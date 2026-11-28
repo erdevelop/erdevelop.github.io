@@ -1095,7 +1095,9 @@ function menuKur() {
   const k = ls.get('sehir-kayit', null), var_ = !KILIT && !!(k && k.oyun);
   $('mDevam').hidden = !var_; $('mDevam').textContent = var_ ? (k.oyun.ad ? k.oyun.ad + ' · ' : '') + T(`Şehre dön · ${Math.floor(k.oyun.nuf)} kişi · ${Math.floor(k.oyun.t / MEVSIM / 4) + 1}. yıl`, `Back to the city · ${Math.floor(k.oyun.nuf)} people · year ${Math.floor(k.oyun.t / MEVSIM / 4) + 1}`) : '';
   $('adlar').hidden = KILIT; if (!$('kAd').value && KB && (KB.ustalar[0] || KB.adlar[0])) $('kAd').placeholder = T('Kralın adı', 'King\'s name') + ' (' + (KB.ustalar[0] || KB.adlar[0]) + ')'; $('sAd').placeholder = T('Şehrin adı', 'City name');
-  $('mYeni').hidden = KILIT; $('mYeni').textContent = var_ ? T('Yeni şehir kur (eskisi silinir)', 'Found a new city (erases the old one)') : T('Şehri kur', 'Found the city'); $('mYeni').className = var_ ? 'ikincil' : 'ana'; delete $('mYeni').dataset.emin;
+  const bitti = var_ && !!k.oyun.kazandi;   // şehir devleti kurulduysa asıl düğme yeni şehir
+  if (bitti) { $('mDevam').textContent = (k.oyun.ad ? k.oyun.ad + ' · ' : '') + T('🏛 Kurduğun şehirde dolaş', '🏛 Wander your finished city'); $('mDevam').className = 'ikincil'; } else $('mDevam').className = 'ana';
+  $('mYeni').hidden = KILIT; $('mYeni').textContent = var_ ? T('Yeni şehir kur (eskisi silinir)', 'Found a new city (erases the old one)') : T('Şehri kur', 'Found the city'); $('mYeni').className = var_ && !bitti ? 'ikincil' : 'ana'; { const d = $('mDevam'), y = $('mYeni'); d.parentNode.insertBefore(d, bitti ? y.nextSibling : $('adlar')); }   // asıl düğme üstte delete $('mYeni').dataset.emin;
   $('rekor').textContent = REKOR.devlet || REKOR.sehir ? T(`🏛 Şehir devleti: ${REKOR.devlet} · 🏙 Şehir: ${REKOR.sehir} · 🛡 Püskürtülen baskın: ${REKOR.puskurt} · 👥 En kalabalık: ${REKOR.enKalabalik}`, `🏛 City-states: ${REKOR.devlet} · 🏙 Cities: ${REKOR.sehir} · 🛡 Raids repelled: ${REKOR.puskurt} · 👥 Largest: ${REKOR.enKalabalik}`) : '';
   document.querySelectorAll('[data-dil]').forEach(e => e.hidden = e.dataset.dil !== (window.erDil && erDil.lang === 'en' ? 'en' : 'tr'));
 }
