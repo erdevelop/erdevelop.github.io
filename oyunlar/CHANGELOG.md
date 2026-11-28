@@ -255,3 +255,10 @@
 - Reversi: oynanabilir kareler işaretli, çevrilme animasyonu, pas kuralı, köşe bilen bilgisayar, çevrimiçi
 - Zar Oyunu: 5 zar, 13 satırlı tablo, üst bölüm bonusu; tek başına rekor ya da 2–4 kişi (bilgisayara karşı / çevrimiçi)
 - Renk Kartları: 108 kart, Atla/Ters/+2/Renk/+4, kart çekip atma; 2–4 kişi bilgisayara karşı ya da çevrimiçi
+
+## İl Bulmaca, Bayrak Bil, Adam Asmaca, Çengel Bulmaca
+- İl Bulmaca: 81 ilin haritası (yakınlaştırılabilir), haritada bul / hangi il / plaka kipleri, bölge seçimi, keşfet ve günün turu
+- Bayrak Bil: 195 ülkenin bayrağı ve başkenti, ters soru, seri kipi, kıta seçimi ve günün testi
+- Adam Asmaca: on konu, 500'ü aşkın Türkçe kelime, ipucu hakkı, seri ve günün kelimesi
+- Çengel Bulmaca: her gün yeni kısa kare bulmaca, sınırsız serbest bulmaca, harf açma ve kontrol, kaldığın yerden devam
+- Veri lisansları: oyunlar/veri/ILLER-LISANS.txt, BAYRAK-LISANS.txt

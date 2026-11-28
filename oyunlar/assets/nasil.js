@@ -114,5 +114,17 @@ window.NASIL = {
     ip: 'Erken turlarda beşli ve kent için şansını dene; şans satırını sona sakla, kötü bir atışı kurtarır.' },
   renkkart: { a: 'Elindeki bütün kartları ilk bitiren ol.',
     n: ['Yerdeki kartla aynı renkte ya da aynı sayıda/simgede bir kartına dokunarak at. Atılabilecek kartlar yukarı kalkık durur.', '⊘ Atla sıradakini atlatır, ⇄ Ters yönü çevirir, +2 sıradakine 2 kart çektirir.', 'Renk kartı her zaman atılır ve rengi sen seçersin; +4 ayrıca sıradakine 4 kart çektirir.', 'Atacak kartın yoksa desteye dokun ve bir kart çek; uyuyorsa hemen atabilirsin.'],
-    ip: 'Özel kartları, sıradaki oyuncunun kartı azaldığında kullan.' }
+    ip: 'Özel kartları, sıradaki oyuncunun kartı azaldığında kullan.' },
+  ilbulmaca: { a: 'Türkiye haritasında 81 ili ne kadar iyi tanıdığını göster.',
+    n: ['Haritada bul: adı yazan ile haritada dokun.', 'Hangi il?: haritada sarı parlayan ilin adını dört seçenekten seç.', 'Plaka: plaka numarası verilen ili haritada bul.', 'Küçük illeri bulmak için iki parmakla yakınlaştır, tek parmakla kaydır ya da + − düğmelerini kullan.', 'Günün turunda herkese aynı 10 soru gelir; Keşfet kipinde illere dokunup plakasını, bölgesini, komşularını öğrenebilirsin.'],
+    ip: 'Serbest oyunda bir bölge seçerek o bölgenin illerini çalışabilirsin.' },
+  bayrak: { a: 'Dünya ülkelerinin bayraklarını ve başkentlerini tanı.',
+    n: ['Bayraktan ülke: gösterilen bayrağın ülkesini dört seçenekten seç.', 'Ülkeden bayrak: adı yazan ülkenin bayrağını seç.', 'Başkentler: ülkenin başkentini seç.', 'Seri kipinde sorular ilk yanlışa kadar sürer; günün testi herkese aynı 10 sorudur.'],
+    ip: 'Serbest oyunda kıta seçerek o kıtanın ülkelerine odaklanabilirsin.' },
+  adamasmaca: { a: 'Gizli kelimeyi 6 yanlış yapmadan harf harf bul.',
+    n: ['Üstte kelimenin konusu yazar; her çizgi bir harftir.', 'Klavyeden bir harfe dokun: kelimede varsa yerine yazılır, yoksa adamın bir parçası çizilir.', '6 yanlışta adam asılır ve kelime gösterilir.', 'Her kelimede bir kez 💡 ipucu kullanıp bir harf açabilirsin.'],
+    ip: 'Önce sesli harfleri dene (A, E, İ, I…); Türkçede en sık geçen harfler bunlardır.' },
+  cengel: { a: 'İpuçlarına bakarak kesişen kelimelerle bulmacayı doldur.',
+    n: ['Bir kareye dokun: o karenin kelimesi vurgulanır, ipucu üstte yazar.', 'Aynı kareye yeniden dokunursan yön (soldan sağa / yukarıdan aşağı) değişir.', 'Alttaki klavyeyle harfleri yaz; ⌫ siler. Listede bir ipucuna dokunarak o kelimeye geçebilirsin.', '💡 Harf aç seçili kelimede bir harfi açar, ✔ Kontrol et yanlış harfleri kırmızıya boyar.'],
+    ip: 'Önce kısa kelimelerle başla; kesişen harfler uzun kelimeleri kolaylaştırır.' }
 };
