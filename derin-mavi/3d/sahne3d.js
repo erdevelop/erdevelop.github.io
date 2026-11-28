@@ -226,7 +226,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
   };
   const yuzey = new THREE.Mesh(new THREE.PlaneGeometry(260, 260, 220, 220), yuzeyMat);
   yuzey.rotation.x = Math.PI / 2; sahne.add(yuzey);
-  const HUZME = [];
+  const HUZME = []; let HUZME_VW = 20;
   for (let i = 0; i < 9; i++) {
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, uniforms: { uGuc: { value: 0.11 } },
@@ -424,7 +424,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     CAYIR3 = YOSUN3 = null; bitkiSon = '';
     if (TM.cay > 0) { CAYIR3 = cayir(Math.round(VW * 9 * TM.cay), [-yarim, yarim, 0.6, 4], 0.55, 0.022, '#3f7a2e', '#9bc45a', 7); ORTAM.add(CAYIR3);
       YOSUN3 = cayir(Math.round(VW * 2.4 * TM.cay), [-yarim, yarim, -13, -6], 4.2, 0.16, '#2f5a26', '#87a84a', 11); ORTAM.add(YOSUN3); }
-    for (const h of HUZME) h.position.set(-VW / 2 + h.userData.ux * VW + (Math.random() - 0.5), 6, -9 + Math.random() * 7);
+    HUZME_VW = VW; for (const h of HUZME) { h.userData.tx = null; h.position.set(-VW / 2 + h.userData.ux * VW + (Math.random() - 0.5), 6, -9 + Math.random() * 7); }
     /* TAKİP KAMERASI DEKORU: yan görünümde kameranın önü (z > 0) ve ekranın iki yanı boş kalır; balığın arkasından bakınca
        buralar görünür. Kayalar, mercan öbekleri, anemonlar, çayır lekeleri ve uzakta iri kaya tepeleri. */
     { const T = TAKIP, dis = yarim + 16, ic = (x, z) => z < -1.2 && Math.abs(x) < yarim; /* yan görünüm dekorunun olduğu yere girme */
@@ -667,10 +667,16 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
       { const br = d.eko && d.eko.berrak != null ? d.eko.berrak : 0.8; berrakP += (br - berrakP) * Math.min(1, dt * 0.6);
         sahne.fog.density = 0.04 * TM.sisK * (0.42 + (1 - berrakP) * 1.9) * (d.hava === 'firtina' ? 1.35 : d.hava === 'yagmur' ? 1.12 : 1); /* berrak suda uzak resif de seçilir */
         SIS.lerp(tmp.set(d.eko && d.eko.bulanNeden === 'kum' ? '#8c8a6c' : '#4f8a66'), Math.max(0, 0.8 - berrakP) * 0.9); }
+      /* takip kamerası yatay ve uzağa bakar: yan görünümdeki 2D ışık katmanı da kapalı olduğu için sahne karanlık kalıyordu.
+         Bu görünümde pozlama ve gök ışığı biraz artar, uzak sis daha açık (ışıklı su) tonuna döner, ışık huzmeleri kameranın çevresine gelir. */
+      const tkp = TK.p * TK.p * (3 - 2 * TK.p);
+      if (tkp > 0) { SIS.lerp(tmp.set(tmAd === 'derin' ? '#1d4a6a' : '#5fb8c8'), 0.32 * tkp * (1 - 0.7 * g)); hemi.intensity *= 1 + 0.4 * tkp; gunes.intensity *= 1 + 0.25 * tkp; }
       sahne.fog.color.copy(SIS);
       kubbeMat.uniforms.uUst.value.copy(RENK.ust).lerp(tmp.set('#24486e'), g * 0.85); kubbeMat.uniforms.uOrta.value.copy(SIS); kubbeMat.uniforms.uAlt.value.copy(RENK.alt).lerp(SIS_N, g);
-      R.toneMappingExposure = 1.12 * (1 - 0.25 * g);
+      R.toneMappingExposure = 1.12 * (1 - 0.25 * g) * (1 + 0.3 * tkp);
       const hz = TM.huzme * (1 - g) * Math.pow(THREE.MathUtils.clamp((isik - 0.5) / 0.8, 0, 1.15), 1.6) * (0.4 + 0.6 * gunesAci.yuk) * (0.6 + 0.4 * Math.min(1, berrakP / 0.85)); HUZME_G = hz;
+      if (tkp > 0.5) for (const h of HUZME) { const u = h.userData; if (u.tx == null || Math.hypot(h.position.x - TK.fp.x, h.position.z - TK.fp.z) > 14) { u.tx = 1; const a = Math.random() * 6.28, r = 3 + Math.random() * 9; h.position.set(TK.fp.x + Math.cos(a) * r, 6, TK.fp.z + Math.sin(a) * r); } }
+      else if (HUZME[0].userData.tx != null) for (const h of HUZME) { h.userData.tx = null; h.position.set(-HUZME_VW / 2 + h.userData.ux * HUZME_VW + (Math.random() - 0.5), 6, -9 + Math.random() * 7); }
       for (const h of HUZME) { h.visible = hz > 0.01; h.material.uniforms.uGuc.value = 0.16 * hz; h.scale.x = 0.75 + 0.35 * Math.sin(t * h.userData.v + h.userData.f); h.lookAt(rpGec.camera.position.x, h.position.y, rpGec.camera.position.z); h.rotateZ(h.userData.a + Math.sin(t * 0.07 + h.userData.f) * 0.04); }
       yuzeyDoku.offset.set(t * 0.01, t * 0.007);
       { const dz = d.deniz == null ? 0.2 : d.deniz; DZ.uT.value = t; DZ.uD.value = dz; DZ.uQ.value = 0.35 + dz * 0.45; DZ.uA.value = Math.max(0.02, (d.dalgaA || 4) * M.k * 0.7);
