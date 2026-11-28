@@ -191,9 +191,9 @@
   function yeniOyun(o) {
     if (o.tohum != null) RS = o.tohum | 0;
     const G = { uid: 0, n: 1, tur: o.ilk != null ? o.ilk : (rnd() < .5 ? 0 : 1), bitti: null, olay: [], p: [], ikinciAltin: o.ikinciAltin || 0, kural: o.kural || '' };
-    for (const p of [0, 1]) { const can = (o.can && o.can[p]) || 20; G.p.push({ can, mcan: can, maxAltin: (o.ekAltin && o.ekAltin[p]) || 0, altin: 0, deste: kar(o.desteler[p].slice()), el: [], saha: [], yorgun: 0, kah: (o.kah && o.kah[p]) || '', guc: false, tuzak: [] }); }
+    for (const p of [0, 1]) { const can = (o.can && o.can[p]) || 20; G.p.push({ can, mcan: Math.max(can, (o.mcan && o.mcan[p]) || 0), maxAltin: (o.ekAltin && o.ekAltin[p]) || 0, altin: 0, deste: kar(o.desteler[p].slice()), el: [], saha: [], yorgun: 0, kah: (o.kah && o.kah[p]) || '', guc: false, tuzak: [] }); }
     for (const p of [0, 1]) ((o.bas && o.bas[p]) || []).forEach(id => cagir(G, p, id));
-    for (const p of [0, 1]) { const n = p === G.tur ? 3 : (o.ikinciKart || 5); /* ikinci başlayan iki kart fazla ve Sikke alır (ilk başlama üstünlüğünü ve güvenceli açılışı dengeler) */ for (let i = 0; i < n; i++) G.p[p].el.push(G.p[p].deste.pop());
+    for (const p of [0, 1]) { const n = (p === G.tur ? 3 : (o.ikinciKart || 5)) + ((o.ekKart && o.ekKart[p]) || 0); /* ikinci başlayan iki kart fazla ve Sikke alır (ilk başlama üstünlüğünü ve güvenceli açılışı dengeler) */ for (let i = 0; i < n; i++) G.p[p].el.push(G.p[p].deste.pop());
       /* güvenceli açılış: destede varsa, elde ilk turda oynanabilecek bir kart bulunsun (ilk başlayana 1, ikinciye Sikke'yle 2 altın) */
       if (o.guvence !== false) { const esik = p === G.tur ? 1 : 2, P = G.p[p];
         if (!P.el.some(id => K[id].m <= esik)) { const aday = P.deste.map((id, i) => K[id].m <= esik ? i : -1).filter(i => i >= 0);
