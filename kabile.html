@@ -145,7 +145,7 @@ details ul{margin:8px 0 0;padding-left:18px;font-size:13.5px}details li{margin:4
         <li><b>Komşu kabile</b> doğuda, nehrin ötesinde: hediye ver, takas et, ittifak kur ya da savaş. Şefleri düşerse kabileleri sana katılır.</li>
         <li><b>Mamut</b> doğu çayırında otlar. Kalın postunu yalnızca <b>mızrak</b> deler; saldırırsan seni ezmeye çalışır.</li>
         <li>Nehri yalnızca <b>sığ geçitlerden</b> rahatça geçebilirsin; derin suda çok yavaşlarsın.</li>
-        <li><b>Mevsimler:</b> her mevsim iki gün sürer; 7. gün <b>kış</b> gelir. Kışın çalılar meyve vermez, av azalır, kabile daha çok yer ve geceleri ateşten uzak kalan üşür. Sonbaharda depoyu doldur.</li>
+        <li><b>Mevsimler:</b> bir gün 5 dakika, her mevsim iki gün sürer; 7. gün (oyunun yaklaşık 30. dakikası) <b>kış</b> gelir, 9. gün sabahı ilkbahar gelince kışı atlatmış olursun. Hedef listesinde kışa kalan süre yazar. Kışın çalılar meyve vermez, av azalır, kabile daha çok yer ve geceleri ateşten uzak kalan üşür. Sonbaharda depoyu doldur.</li>
         <li><b>Bozulma:</b> depodaki fazla yiyecek çürür. <b>Çömlek</b> ve <b>kurutma rafı</b> bunu yavaşlatır.</li>
         <li><b>Keşif:</b> harita sisle kaplı. Kil, çakmaktaşı, yabani tahıl ve mağarayı bulunca yeni keşifler açılır. Mağarada bir <b>mağara ayısı</b> yaşar.</li>
         <li><b>Görevler:</b> kampta bir üyeye dokunup rol ver: 🧺 toplayıcı, 🏹 avcı, 🛡 nöbetçi (kampı korur, kurtları haber verir), 🔮 şaman (iyileştirir, ritüel yapar: av ritüeli, şifa, ateş dansı), 🎣 balıkçı (zıpkın gerekir). ⚙ olanlar genel emre uyar.</li>
@@ -166,7 +166,7 @@ details ul{margin:8px 0 0;padding-left:18px;font-size:13.5px}details li{margin:4
         <li>The <b>neighbouring tribe</b> lives east, across the river: give gifts, trade, ally or fight. If their chief falls, their people join you.</li>
         <li>The <b>mammoth</b> grazes the eastern meadow. Only a <b>spear</b> pierces its thick hide; attack it and it tries to trample you.</li>
         <li>Cross the river easily only at the <b>shallow fords</b>; deep water slows you down a lot.</li>
-        <li><b>Seasons:</b> each season lasts two days; on day 7 <b>winter</b> comes. In winter bushes bear no fruit, game is scarce, the tribe eats more and those far from the fire at night freeze. Fill the store in autumn.</li>
+        <li><b>Seasons:</b> a day lasts 5 minutes and each season two days; on day 7 (about 30 minutes in) <b>winter</b> comes, and when spring arrives on the morning of day 9 you have survived it. The goal list shows how long until winter. In winter bushes bear no fruit, game is scarce, the tribe eats more and those far from the fire at night freeze. Fill the store in autumn.</li>
         <li><b>Spoilage:</b> surplus food in the store rots. <b>Pottery</b> and a <b>drying rack</b> slow it down.</li>
         <li><b>Exploration:</b> the map is covered in fog. Finding clay, flint, wild grain and the cave unlocks new discoveries. A <b>cave bear</b> lives in the cave.</li>
         <li><b>Roles:</b> tap a member at camp to give a role: 🧺 gatherer, 🏹 hunter, 🛡 sentry (guards the camp, warns of wolves), 🔮 shaman (heals and leads rituals: hunting rite, healing, fire dance), 🎣 fisher (needs a harpoon). ⚙ members follow the general order.</li>
@@ -770,7 +770,15 @@ function guncelle(dt) {
 }
 function hedefSatir() {
   if ((O.asama | 0) === 0) return [[!!O.tek.ates, T('🔥 Ateş', '🔥 Fire')], [O.barinak >= 3, T(`🏠 Barınak ${Math.min(O.barinak, 3)}/3`, `🏠 Shelters ${Math.min(O.barinak, 3)}/3`)], [!!O.tek.comlek, T('🏺 Çömlek', '🏺 Pottery')], [kisi() >= 15, T(`👥 Kabile ${Math.min(kisi(), 15)}/15`, `👥 Tribe ${Math.min(kisi(), 15)}/15`)]];
-  return [[!!O.tek.totem, T('🗿 Totem', '🗿 Totem')], [!!O.tek.tarla, T('🌾 İlk tarla', '🌾 First field')], [kisi() >= 25, T(`👥 Kabile ${Math.min(kisi(), 25)}/25`, `👥 Tribe ${Math.min(kisi(), 25)}/25`)], [O.ayi >= 1, T('🐻 Mağara ayısı', '🐻 Cave bear')], [O.mamut >= 1, T(`🦣 Mamut avı`, `🦣 Mammoth hunt`)], [O.kis >= 1, T('❄️ Bir kışı atlat', '❄️ Survive a winter')]];
+  return [[!!O.tek.totem, T('🗿 Totem', '🗿 Totem')], [!!O.tek.tarla, T('🌾 İlk tarla', '🌾 First field')], [kisi() >= 25, T(`👥 Kabile ${Math.min(kisi(), 25)}/25`, `👥 Tribe ${Math.min(kisi(), 25)}/25`)], [O.ayi >= 1, T('🐻 Mağara ayısı', '🐻 Cave bear')], [O.mamut >= 1, T(`🦣 Mamut avı`, `🦣 Mammoth hunt`)], [O.kis >= 1, kisHedef()]];
+}
+/* kış hedefi: kışa ya da ilkbahara (kışın bitişine) ne kadar kaldığını gösterir. Bir gün GUN sn, sabah O.gun = 285'te gelir */
+const mevG = g => Math.floor((g - 1 + 8) / 2) % 4;
+function kisHedef() {
+  if (O.kis >= 1) return T('❄️ Bir kışı atlat', '❄️ Survive a winter');
+  const hedef = kisMi() ? 0 : 3; let n = 1; while (mevG(O.gunN + n) !== hedef && n < 9) n++;
+  const t = (O.gun < 285 ? 285 - O.gun : GUN - O.gun + 285) + (n - 1) * GUN;
+  return kisMi() ? T(`❄️ Kışı atlat · bahara ${sureYaz(t)}`, `❄️ Survive the winter · spring in ${sureYaz(t)}`) : T(`❄️ Bir kışı atlat · kışa ${sureYaz(t)}`, `❄️ Survive a winter · winter in ${sureYaz(t)}`);
 }
 const hedefBaslik = () => O.asama >= 2 ? T('KÖY KURULDU', 'VILLAGE FOUNDED') : O.asama === 1 ? T('HEDEF: KÖY', 'GOAL: VILLAGE') : T('HEDEF: OBA', 'GOAL: SETTLEMENT');
 function koyKontrol() {
