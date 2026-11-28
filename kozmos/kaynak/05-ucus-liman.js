@@ -170,6 +170,7 @@ function kazAdim(dt) {
 function koloniBul(sx, sy, R) { const L2 = []; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const s = sistem(sx + i, sy + j); if (!s) continue; for (const p of s.gez) if (p.kol) L2.push(p); } return L2; }
 function gorevHedef(g) {
   if (g.tip === 'kontrat') return kontratHedef(g);
+  if (g.tip === 'refakat') return Number.isFinite(g.x) ? { x: g.x, y: g.y, dur: 500, ad: T('🚚 Yük gemisi', '🚚 Freighter') } : null;
   if (g.tip === 'imdat') return { x: g.x, y: g.y, dur: 220, ad: g.ad };
   if ((g.tip === 'yan' || g.tip === 'dip') && g.hs) { const s2 = sistem(g.hs[0], g.hs[1]), q = s2 && s2.gez[g.hs[2]]; return q ? { p: q, ad: g.ad } : null; }
   if (g.tip === 'kelle' || g.tip === 'kervan' || g.tip === 'yan') return { x: g.x, y: g.y, dur: 0, ad: g.ad };
@@ -177,7 +178,7 @@ function gorevHedef(g) {
   if (g.tip === 'kesif') { const tm = temel(g.hs[0], g.hs[1]); return tm ? { tm, ad: g.ad } : null; }
   const s = sistem(g.hs[0], g.hs[1]); const p = s && s.gez[g.hs[2]]; return p ? { p, ad: g.ad } : null;
 }
-const gEm = g => ({ acil: '⏱', kirilgan: '🥚', vip: '🕴', seckin: '💎', kontrat: '📜', kesif: '🔭', yolcu: '🧑‍🚀', imdat: '🆘', hikaye: '⭐', kelle: '☠', kervan: '🚚', istila: '👾', yan: '📼', dip: '🕊' }[g.tip] || '📦');
+const gEm = g => ({ refakat: '🚚', acil: '⏱', kirilgan: '🥚', vip: '🕴', seckin: '💎', kontrat: '📜', kesif: '🔭', yolcu: '🧑‍🚀', imdat: '🆘', hikaye: '⭐', kelle: '☠', kervan: '🚚', istila: '👾', yan: '📼', dip: '🕊' }[g.tip] || '📦');
 const gSay = () => GOREV.filter(g => g.tip !== 'imdat' && g.tip !== 'hikaye' && g.tip !== 'kervan' && g.tip !== 'istila' && g.tip !== 'yan' && g.tip !== 'kontrat').length;
 function gorevMetin(g) {
   { const em = ekMetin(g); if (em) return em; }
@@ -220,7 +221,7 @@ function gorevTeklif(p) {
     const id = p.id + '@' + saat + '#oz', q = kols[(r() * kols.length) | 0], ds = Math.hypot(q.s.x - p.s.x, q.s.y - p.s.y) / SEK, yuk = 4 + ((r() * 8) | 0);
     if (!ALINAN.has(id)) L2.unshift({ id, k: p.id, oz: 1, tip: 'teslim', h: q.id, hs: [q.s.t.sx, q.s.t.sy, q.i], ad: kolAd(q), sis: q.s.t.ad, yuk, kisi: 0, odul: odulK((120 + yuk * 9 + ds * 90) * 1.6) });
   }
-  L2.push(...ekGorevler(p, r, saat, kols));
+  L2.push(...ekGorevler(p, r, saat, kols)); salginGorev(p, r, saat, L2); refakatTeklif(p, r, saat, kols, L2);
   return L2;
 }
 function gorevKesif(k) {
@@ -259,7 +260,7 @@ function limanAc(p) {
   if (wp && wp.k === p.s.t.k) wp = null;
   { let tm = 0; for (const k in MODUL) if (MODUL[k] < 100) { tm += 100 - MODUL[k]; MODUL[k] = 100; } if (tm > 5) setTimeout(() => duyur('🔧 ' + T('Liman ekibi gemi sistemlerini onardı', 'The dock crew repaired your ship systems'), 'koloni'), 500); }
   eskMaas(); ekipIyiles(); limanSek = kapsul ? 'gemi' : 'pazar'; limanYaz(); $('liman').hidden = false; limanSahne(p); gorevYaz(); SES.koloni(); basarimKontrol(); kaydet();
-  hikLiman(p); yanLiman(p); kontratLiman(p); $('lmElci').hidden = !yabanciMi(p);
+  hikLiman(p); yanLiman(p); kontratLiman(p); salginLiman(p); $('lmElci').hidden = !yabanciMi(p);
 }
 function limanKapat() { if (!limanP) return; const p = limanP; limanP = null; $('liman').hidden = true; const [px, py] = gezPos(p, simT()), a = Math.atan2(SH.y - py, SH.x - px); SH.vx = Math.cos(a) * 120; SH.vy = Math.sin(a) * 120; kaydet(); SES.tik(); gorevYaz(); if (HIK.a === 0) setTimeout(hikBasla, 900); else if (HIK.a === 10) setTimeout(() => { if (HIK.a === 10 && !diyalogAcik) diyalog(HIKD3.c0, () => hikAdim(11)); }, 900); else if (HIK.a === 5) setTimeout(() => { if (HIK.a === 5 && !diyalogAcik) diyalog(HIKD2.b0, () => hikAdim(6)); }, 900); }
 const IT_SV = [0, 10, 30, 60], IT_AD = [['Yabancı', 'Stranger'], ['Tanıdık', 'Acquaintance'], ['Dost', 'Friend'], ['Müttefik', 'Ally']];
@@ -284,6 +285,7 @@ function limanYaz() {
   let h = '';
   if (limanSek === 'pazar') {
     const bos = kapasite() - kargoDolu(), u = uret(p);
+    h += salginSatir(p);
     if (AG.durum() === 'acik') h += `<div class="dg" style="margin:6px 0 0"><button class="kb al" type="button" data-ppaz>🤝 ${T('Pilot pazarı', 'Pilot market')}</button></div>`;
     h += `<div class="alt" style="margin:4px 0 0;font-size:12.5px">${T('Yeşil: burada üretiliyor (ucuz) · Sarı: burada aranıyor (iyi satılır) · 📈 son 24 saatin fiyatı (nokta: şimdi)', 'Green: produced here (cheap) · Gold: wanted here (sells well) · 📈 last 24 hours of prices (dot: now)')}</div>`;
     for (const m in MAL) {
@@ -298,7 +300,7 @@ function limanYaz() {
   } else if (limanSek === 'gorev') {
     if (GOREV.length) { h += `<div class="alt" style="margin:6px 0 0;font-weight:900;color:var(--ink)">${T('Aldığın görevler', 'Your missions')} (${gSay()}/4)</div>`; GOREV.forEach((g, i) => { h += `<div class="satir"><div>${gorevMetin(g)}<small style="color:var(--altin)">${odulYaz(g)}</small></div><div class="dg">${g.tip === 'hikaye' ? '' : `<button class="kb" type="button" data-iptal="${i}">${T('Bırak', 'Drop')}</button>`}</div></div>`; }); }
     const tek = gorevTeklif(p);
-    h += unSatir() + kontratHtml(p);
+    h += salginSatir(p) + unSatir() + kontratHtml(p);
     h += `<div class="alt" style="margin:12px 0 0;font-weight:900;color:var(--ink)">${T('Bu limandaki işler', 'Jobs at this port')}</div>`;
     if (!tek.length) h += `<div class="alt">${T('Şu an iş yok, sonra tekrar uğra.', 'No jobs right now, come back later.')}</div>`;
     const ar = arananlar(p);
@@ -322,6 +324,7 @@ function limanYaz() {
   } else if (limanSek === 'uret') h += fabrikaYaz(p) + uretYaz(p);
   else if (limanSek === 'ekip') h += ekipYaz(p) + eskortYaz(p);
   else if (limanSek === 'elci') h += elciYaz(p);
+  else if (limanEkSekme(p) != null) h += limanEkSekme(p);
   else {
     if (kapsul) h += `<div class="alt" style="margin:6px 0 0;padding:8px 10px;border-radius:12px;background:rgba(255,200,87,.12);color:#FFE3A6;font-weight:800">🫁 ${T('Kapsüldesin: aşağıdan bir gemi seç ya da satın al. Kaşif her zaman ücretsiz.', 'You are in the pod: pick or buy a ship below. The Explorer is always free.')}</div>`;
     h += `<div class="alt" style="margin:4px 0 0;font-size:12.5px">${T('Gemi türünü seç ya da yenisini al. Boyayı ve gemi adını buradan değiştirirsin.', 'Pick a ship or buy a new one. Change the paint and ship name here.')}</div>`;
@@ -346,7 +349,7 @@ function gemiSec(k) {
 }
 $('liman').addEventListener('click', e => {
   const p = limanP; if (!p) return; const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.s) { if ({ uret: 1, elci: 1 }[b.dataset.s] && kilitli(b.dataset.s)) return; limanSek = b.dataset.s; SES.tik(); limanYaz(); return; }
+  if (b.dataset.s) { if ({ uret: 1, elci: 1, borsa: 1, bar: 1, gozlem: 1 }[b.dataset.s] && kilitli(b.dataset.s)) return; limanSek = b.dataset.s; SES.tik(); limanYaz(); return; }
   if (b.dataset.isle) { isle(p, b.dataset.isle, +b.dataset.n || 1); limanYaz(); return; }
   if (b.hasAttribute('data-tsac')) { if (!kilitli('tasarim')) tasarimAc(); return; }
   if (b.dataset.silal) { const k = b.dataset.silal, S = SILAH[k]; if (!S || kredi < S.f) return; kredi -= S.f; SILAHLAR.add(k); silahS = k; ST.silahA = (ST.silahA || 0) + 1; duyur(S.e + ' ' + T('Yeni silah: ', 'New weapon: ') + '<b>' + L(S.ad) + '</b>', 'koloni', T('Savaşta R ile değiştir', 'Switch with R in combat')); SES.koloni(); basarimKontrol(); kaydet(); limanYaz(); return; }
@@ -355,12 +358,13 @@ $('liman').addEventListener('click', e => {
   if (b.dataset.eskcik != null) { const e = ESK.splice(+b.dataset.eskcik, 1)[0]; if (e) duyur('👋 ' + esc(e.ad) + T(' sözleşmesini bitirdi', ' has left your service'), 'kesif'); SES.tik(); kaydet(); limanYaz(); return; }
   if (b.hasAttribute('data-ppaz')) { tpAc('paz'); return; }
   if (b.id === 'lmKalk') { limanKapat(); return; }
+  if (limanEkTik(b, p)) return;
   const sv = itSv(p);
   if (b.hasAttribute('data-yakit')) { const yf = sv >= 3 ? Math.max(1, Math.ceil(yakitFiyat(p) / 2)) : yakitFiyat(p), n = Math.min(Math.ceil(tank() - yakit), Math.floor(kredi / yf)); if (n > 0) { kredi -= n * yf; yakit = Math.min(tank(), yakit + n); SES.tik(); } }
   else if (b.hasAttribute('data-onar')) { const f = sv >= 3 ? 0 : Math.ceil((maxCan() - can) * 1.5); if (kredi >= f) { kredi -= f; can = maxCan(); SES.koloni(); } }
   else if (b.dataset.al) { const m = b.dataset.al, f = alF(p, m), n = Math.min(+b.dataset.n, kapasite() - kargoDolu(), Math.floor(kredi / f)); if (n > 0) { pzEkle(p, m, -n); const f1 = alF(p, m); { const tut = Math.min(kredi, Math.round(n * (f + f1) / 2)); kredi -= tut; ticKay('al', p, m, n, tut); } KARGO[m] = (KARGO[m] || 0) + n; itEkle(p.id, 1); SES.tik(); } }
   else if (b.dataset.sat) { const m = b.dataset.sat, n = Math.min(+b.dataset.n, KARGO[m] || 0); if (n > 0) { const f0 = satF(p, m); pzEkle(p, m, n); const f1 = satF(p, m); { const gel = Math.round(n * (f0 + f1) / 2); kazan(gel, 'ticaret'); ticKay('sat', p, m, n, gel); } besEkle(p, m, n); frEkle('tuccar', 0.3); if (yabanciMi(p)) dipEkle(p.kol.irk, 0.4); ekipXp('tuccar', 1); KARGO[m] -= n; if (!KARGO[m]) delete KARGO[m]; itEkle(p.id, 1); SES.tik(); } }
-  else if (b.dataset.kabul != null) { const g = (p._tek || [])[+b.dataset.kabul]; if (g && gSay() < 4 && kargoDolu() + (g.yuk || 0) <= kapasite()) { if (g.sure) g.son = Date.now() + g.sure * 1000; GOREV.push(g); ALINAN.add(g.id); SES.koloni(); gorevYaz(); } }
+  else if (b.dataset.kabul != null) { const g = (p._tek || [])[+b.dataset.kabul]; if (g && gSay() < 4 && kargoDolu() + (g.yuk || 0) <= kapasite()) { if (g.sure) g.son = Date.now() + g.sure * 1000; GOREV.push(g); if (g.tip === 'refakat') refBaslat(g); ALINAN.add(g.id); SES.koloni(); gorevYaz(); } }
   else if (b.hasAttribute('data-kon')) kontratKabul(p);
   else if (b.hasAttribute('data-kontes')) kontratLiman(p, true);
   else if (b.dataset.kvup != null) kvYukselt(+b.dataset.kvup);

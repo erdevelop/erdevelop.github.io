@@ -45,3 +45,8 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(url);
   }));
 });
+/* oyun bildirimine dokununca açık sekmeyi öne getir, yoksa oyunu aç */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const k = cs.find(c => /kozmos/.test(c.url)) || cs[0]; return k ? k.focus() : self.clients.openWindow('/kozmos.html'); }));
+});

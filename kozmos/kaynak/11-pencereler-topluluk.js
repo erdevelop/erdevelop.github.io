@@ -122,7 +122,7 @@ function lonYakin() { for (const [, L0] of LON) if (Math.hypot(L0.x - SH.x, L0.y
 function sohYaz() {
   const el = $('tpSoh'); if (!el) return; const sx = Math.floor(SH.x / SEK), sy = Math.floor(SH.y / SEK);
   const L2 = SOH.filter(m => sohKanal === 'hep' || Math.hypot((m.x || 0) - sx, (m.y || 0) - sy) <= 6);
-  el.innerHTML = L2.length ? L2.map(m => `<div class="${m.ben ? 'ben' : ''}"><b>${esc(String(m.n || '?').slice(0, 20))}</b><small>${m.t ? new Date(m.t).toLocaleTimeString(EN() ? 'en-GB' : 'tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}</small><br>${esc(m.m)}</div>`).join('') : `<div style="color:var(--mute)">${sohKanal === 'hep' ? T('Henüz mesaj yok — ilk sen yaz!', 'No messages yet — say hi!') : T('Yakınında (6 sektör) yazan yok.', 'Nobody nearby (6 sectors) has written.')}</div>`;
+  el.innerHTML = L2.length ? L2.map(m => `<div class="${m.ben ? 'ben' : ''}"><b>${avImg(m.av, 18)}${esc(String(m.n || '?').slice(0, 20))}</b><small>${m.t ? new Date(m.t).toLocaleTimeString(EN() ? 'en-GB' : 'tr-TR', { hour: '2-digit', minute: '2-digit' }) : ''}</small><br>${esc(m.m)}</div>`).join('') : `<div style="color:var(--mute)">${sohKanal === 'hep' ? T('Henüz mesaj yok — ilk sen yaz!', 'No messages yet — say hi!') : T('Yakınında (6 sektör) yazan yok.', 'Nobody nearby (6 sectors) has written.')}</div>`;
   el.scrollTop = el.scrollHeight;
 }
 function tpYaz() {
@@ -242,7 +242,7 @@ function fpCiz(t) {
     const tm = temel(sx + i, sy + j); if (!tm) continue; const Y = YT[tm.yt]; ekle(tm.x, tm.y, 0, tm.yr, Y.kd ? 'kd' : 'yildiz', KESIF.has('s:' + tm.k) ? tm.ad : '', Y.g);
     if (Math.abs(i) <= 1 && Math.abs(j) <= 1) { const s2 = sistem(sx + i, sy + j); if (s2) for (const p of s2.gez) { const [px, py] = gezPos(p, tt), hh = ((h32(p.seed, 1, 2) % 1000) / 1000 - 0.5) * p.r * 3; ekle(px, py, hh, p.r, 'gez', KESIF.has('p:' + p.id) ? (p.kol && KESIF.has('k:' + p.id) ? '🏙 ' + kolAd(p) : p.ad) : '', p.P.c); } }
   }
-  for (const k of KORS) ekle(k.x, k.y, 0, k.ana ? 300 : k.us ? 170 : 16, 'kors', k.ad || '', k.ist ? '#7CF0A6' : k.golge ? '#B48CFF' : '#FF5C6E');
+  for (const k of KORS) ekle(k.x, k.y, 0, k.ana ? 300 : k.us || k.kus ? 170 : 16, 'kors', k.ad || '', k.ist ? '#7CF0A6' : k.golge ? '#B48CFF' : '#FF5C6E');
   for (const d of DOST) ekle(d.x, d.y, 0, 16, 'dost', '', '#7FE3FF');
   for (const [, e] of AG.UZAK) ekle(e.cx, e.cy, 0, 16, 'dost', '🛰 ' + String(e.v.n || '').slice(0, 16), '#7CF0A6');
   { const [bx, by] = bankaPos(); ekle(bx, by, 60, 150, 'ist', '🏦', '#FFC857'); const G = galaksi(...galHucre(SH.x, SH.y)); const [ix, iy] = istPos(G); ekle(ix, iy, -80, 220, 'ist', '🛰', '#7FE3FF'); const [kx, ky] = korsanLimanPos(G); ekle(kx, ky, 40, 120, 'ist', '☠', '#FF5C6E'); }

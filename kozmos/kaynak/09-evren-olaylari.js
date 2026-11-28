@@ -8,6 +8,7 @@ function profilCiz() {
   const tip = kapsul ? 'kapsul' : gemiTip, sp = gemiSprite(tip, gemiRenk, 'oyuncu'); x.save(); x.translate(860, 330); x.rotate(-0.45); const sc = 7;
   x.globalCompositeOperation = 'lighter'; for (const [ex, ey] of (MOTOR[tip] || MOTOR.kasif)) { const gx = x.createLinearGradient((ex - 2) * sc, 0, (ex - 26) * sc, 0); gx.addColorStop(0, 'rgba(160,235,255,.9)'); gx.addColorStop(1, 'rgba(120,200,255,0)'); x.fillStyle = gx; x.beginPath(); x.moveTo((ex - 1.8) * sc, (ey - 2.6) * sc); x.quadraticCurveTo((ex - 14) * sc, (ey - 3.2) * sc, (ex - 28) * sc, ey * sc); x.quadraticCurveTo((ex - 14) * sc, (ey + 3.2) * sc, (ex - 1.8) * sc, (ey + 2.6) * sc); x.fill(); } x.globalCompositeOperation = 'source-over';
   x.drawImage(sp.c, sp.x0 * sc, sp.y0 * sc, sp.c.width / SS * sc, sp.c.height / SS * sc); x.restore();
+  if (avKod()) { avatarCiz(x, 1088, 118, 74, avKod()); x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.beginPath(); x.arc(1088, 118, 74, 0, TAU); x.stroke(); }
   // yazılar
   const yaz = (s2, X, Y, f, renk, hz) => { x.font = `${f} ${hz}px Nunito, system-ui, sans-serif`; x.fillStyle = renk; x.fillText(s2, X, Y); };
   x.textAlign = 'left'; yaz('KOZMOS · ' + T('PİLOT KARTI', 'PILOT CARD'), 64, 78, 900, '#7FE3FF', 22);

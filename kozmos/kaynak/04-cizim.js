@@ -515,6 +515,7 @@ function ciz(t) {
   arkaPlan(t);
   nebulaCiz(t);
   dunya(t);
+  genCiz(t);
   kapiCiz(t);
   balinaCiz(t);
   konvoyCiz(t);

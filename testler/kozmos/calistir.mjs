@@ -277,6 +277,30 @@ test('derinlik: kontrat zinciri, kırılgan/süreli işler, defter, koloni iste�
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'derinlik: ' + k + ' = ' + v);
 });
 
+test('genişleme: hisse, kart masası, gözlemevi, korsan üssü, nötron yıldızı, refakat, portre', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const o = {}, S = ms => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('.perde').forEach(p => p.hidden = true);
+    const p = KOZ.evGezegen(); KOZ.kredi = 60000; for (const k of ['borsa', 'bar', 'gozlem']) KOZ.ACL.add(k);
+    KOZ.hisIslem(1, 10); o.hisse = KOZ.ST.his[1] === 10 && KOZ.kredi < 60000; KOZ.hisIslem(1, -100); o.hisseSat = !KOZ.ST.his[1];
+    KOZ.limanAc(p); await S(800);
+    document.querySelector('#lmSek button[data-s="bar"]').click(); await S(60); document.querySelector('[data-km="y:50"]').click(); await S(30);
+    for (let i = 0; i < 6 && !KOZ.KM.bitti; i++) { document.querySelector('[data-km="dur"]').click(); await S(20); } o.kart = ['kaz', 'kay', 'ber'].includes(KOZ.KM.bitti);
+    document.querySelector('#lmSek button[data-s="gozlem"]').click(); await S(60); document.querySelector('[data-gz="bas"]').click(); KOZ.GZ.durum = 'oyna'; for (const i of KOZ.GZ.sira) KOZ.gzDokun(i); o.gozlem = KOZ.GZ.durum === 'ok' && (KOZ.ST.gzl || []).length > 0;
+    document.querySelector('#lmSek button[data-s="borsa"]').click(); await S(60); o.borsaSekme = !!document.querySelector('[data-his]');
+    document.getElementById('lmKalk').click(); await S(300);
+    let us = null, nt = null; for (let y = -30; y < 30 && !(us && nt); y++) for (let x = -30; x < 30; x++) { if (!us) us = KOZ.kusBul(x, y); const c = KOZ.ozelCisim(x, y); if (!nt && c && c.tip === 'notron') nt = c; }
+    KOZ.SH.x = nt.x + 1100; KOZ.SH.y = nt.y; KOZ.SH.vx = KOZ.SH.vy = 0; await S(1200); o.notron = KOZ.KOD.has('y:notron');
+    KOZ.SH.x = us.x + 5000; KOZ.SH.y = us.y; KOZ.SH.vx = KOZ.SH.vy = 0; await S(1200); const k = KOZ.KORS.find(k => k.kus); o.us = !!k;
+    if (k) { const kr = KOZ.kredi; KOZ.korsanOldu(k, KOZ.KORS.indexOf(k)); o.usOdul = KOZ.kredi - kr >= 3000 && (KOZ.ST.kusSay || 0) === 1; }
+    const kols = KOZ.koloniBul(p.s.t.sx, p.s.t.sy, 5).filter(q => q !== p), q = kols[0]; const g = { id: 'rfT', k: p.id, tip: 'refakat', h: q.id, hs: [q.s.t.sx, q.s.t.sy, q.i], ad: 'X', sis: '', yuk: 0, kisi: 0, odul: 1000 };
+    KOZ.GOREV().push(g); KOZ.KORS.length = 0; KOZ.SH.x = 0; KOZ.SH.y = 0; KOZ.refBaslat(g); KOZ.SH.x = g.x + 200; KOZ.SH.y = g.y; KOZ.SH.vx = KOZ.SH.vy = 0; const x0 = g.x; await S(1500); o.refakat = Math.abs(g.x - x0) > 20 && g.can > 0;
+    KOZ.ST.av = '312021'; o.portre = /^<img/.test(KOZ.avImg(KOZ.ST.av, 20));
+    return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'genişleme: ' + k + ' = ' + v);
+});
+
 test('günlük görev: tamamlanınca ödül veriyor', async () => {
   const pg = await sayfa(TEL); await basla(pg);
   await pg.waitForFunction(() => KOZ.GUN.L.length === 3 && KOZ.GUN.H, null, { timeout: 8000 });

@@ -119,6 +119,9 @@ const KILIT = {
   eskort: { e: '🛡', ad: ['Eskort gemileri', 'Escort ships'], yer: ['Limanda 🚀 Gemiler sekmesi · G ile emir', 'The 🚀 Ships tab at ports · G for orders'], s: 6 },
   lon: { e: '🏰', ad: ['Loncalar', 'Guilds'], yer: ['💬 Topluluk → 🏰 Lonca', '💬 Community → 🏰 Guild'], s: 6 },
   paz: { e: '🤝', ad: ['Pilot pazarı', 'Pilot market'], yer: ['💬 Topluluk → 🤝 Pilot pazarı', '💬 Community → 🤝 Pilot market'], s: 6 },
+  bar: { e: '🍸', ad: ['Bar ve kart masası', 'Bar and card table'], yer: ['Limanda 🍸 Bar sekmesi', 'The 🍸 Bar tab at ports'], s: 3 },
+  gozlem: { e: '🔭', ad: ['Gözlemevi', 'Observatory'], yer: ['Limanda 🔭 Gözlemevi sekmesi', 'The 🔭 Observatory tab at ports'], s: 4 },
+  borsa: { e: '📈', ad: ['Şirket hisseleri', 'Company shares'], yer: ['Limanda 📈 Borsa sekmesi', 'The 📈 Shares tab at ports'], s: 5 },
   elci: { e: '🕊', ad: ['Elçilik ve diplomasi', 'Embassy and diplomacy'], yer: ['Limanda 🕊 Elçilik sekmesi', 'The 🕊 Embassy tab at ports'], s: 7 },
   tasarim: { e: '🧩', ad: ['Modüler gemi tasarımı', 'Modular ship design'], yer: ['Limanda 🚀 Gemiler → 🧩 Tasarım', 'Ports: 🚀 Ships → 🧩 Design'], s: 8 },
   hack: { e: '💻', ad: ['Hack ve veri kasaları', 'Hacking and data vaults'], yer: ['Uzayda 🔒 veri kasalarına yaklaş', 'Fly up to 🔒 data vaults in space'], s: 9 },
@@ -141,7 +144,7 @@ function kilitKontrol() {
 }
 function kilitHud() { const g = $('guc'); if (g) g.style.display = acikMi('guc') ? '' : 'none'; }
 setInterval(() => { try { kilitKontrol(); } catch (e) { } }, 2500);
-const KIL_SEK = { am: { bilim: 'bilim', kod: 'kod' }, tp: { yar: 'yaris', lon: 'lon', paz: 'paz', kol: 'kol' }, s: { uret: 'uret', elci: 'elci' } };
+const KIL_SEK = { am: { bilim: 'bilim', kod: 'kod' }, tp: { yar: 'yaris', lon: 'lon', paz: 'paz', kol: 'kol' }, s: { uret: 'uret', elci: 'elci', borsa: 'borsa', bar: 'bar', gozlem: 'gozlem' } };
 function kilitIsaret() { for (const [a, M] of Object.entries(KIL_SEK)) for (const b of document.querySelectorAll(`[data-${a}]`)) { const k = M[b.dataset[a]]; b.classList.toggle('kilitB', !!k && !acikMi(k)); } for (const b of document.querySelectorAll('[data-eskal],[data-tsac]')) b.classList.toggle('kilitB', !acikMi(b.dataset.eskal ? 'eskort' : 'tasarim')); }
 { let bek = 0; const mo = new MutationObserver(() => { if (bek) return; bek = requestAnimationFrame(() => { bek = 0; try { kilitIsaret(); } catch (e) { } }); }); for (const id of ['ambar', 'topluluk', 'liman']) if ($(id)) mo.observe($(id), { childList: true, subtree: true }); }
 /* ================= günlük ve haftalık görevler ================= */
@@ -365,14 +368,14 @@ function mevYaz() {
 }
 
 /* ================= paylaşılabilir pilot sayfası (?pilot=kimlik) ================= */
-function pkVeri() { return { n: pilotAd(), s: sayK('s'), p: sayK('p'), g: sayK('g'), kr: Math.round(ST.kazanc || 0), ko: ST.korsan || 0, go: ST.gorev || 0, gm: gemiTip, prs: PRS, un: KOZM.sec.unvan && UNVAN[KOZM.sec.unvan] ? KOZM.sec.unvan : '', iz: KOZM.sec.iz && IZR[KOZM.sec.iz] ? KOZM.sec.iz : '', kol: KOL ? 1 : 0, t: firebase.database.ServerValue.TIMESTAMP }; }
+function pkVeri() { return { n: pilotAd(), s: sayK('s'), p: sayK('p'), g: sayK('g'), kr: Math.round(ST.kazanc || 0), ko: ST.korsan || 0, go: ST.gorev || 0, gm: gemiTip, prs: PRS, un: KOZM.sec.unvan && UNVAN[KOZM.sec.unvan] ? KOZM.sec.unvan : '', iz: KOZM.sec.iz && IZR[KOZM.sec.iz] ? KOZM.sec.iz : '', kol: KOL ? 1 : 0, av: avKod(), t: firebase.database.ServerValue.TIMESTAMP }; }
 function pkBag() { const id = AG.benimId(); return id ? location.origin + '/kozmos.html?pilot=' + encodeURIComponent(id) : ''; }
 async function pkGoster(id) {
   $('pkIc').innerHTML = `<div class="alt">${T('Pilot kartı yükleniyor…', 'Loading pilot card…')}</div>`; $('pkPen').hidden = false;
   let v = null; for (let i = 0; i < 12 && !v; i++) { if (AG.durum() === 'acik') v = await AG.pkOku(id); if (!v) await new Promise(r => setTimeout(r, 700)); }
   if (!v) { $('pkIc').innerHTML = `<div class="alt">${T('Bu pilotun kartı bulunamadı ya da bağlantı kurulamadı.', 'This pilot’s card could not be found or there is no connection.')}</div>`; return; }
   const G = GEMI[v.gm] || GEMI.kasif, sat = (e, a, n) => `<div style="background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center"><div style="font-size:20px">${e}</div><b style="font-size:18px">${SAYI(n || 0)}</b><div class="alt" style="font-size:11.5px">${a}</div></div>`;
-  $('pkIc').innerHTML = `<div style="text-align:center"><div style="font-size:40px">🧑‍🚀</div><h2 style="margin:4px 0 2px;font-size:24px;font-weight:900">${esc(String(v.n || '?').slice(0, 20))}</h2><div class="alt">${v.prs ? '⭐ ' + T('Prestij ', 'Prestige ') + v.prs + ' · ' : ''}${v.un && UNVAN[v.un] ? '🏷 ' + L(UNVAN[v.un]) + ' · ' : ''}🚀 ${esc(L(G.ad))}${v.kol ? ' · 🌍 ' + T('koloni sahibi', 'colony owner') : ''}</div></div>
+  $('pkIc').innerHTML = `<div style="text-align:center"><div style="font-size:40px">${avGecerli(v.av) ? avImg(v.av, 84).replace('margin-right:5px', 'margin:0') : '🧑‍🚀'}</div><h2 style="margin:4px 0 2px;font-size:24px;font-weight:900">${esc(String(v.n || '?').slice(0, 20))}</h2><div class="alt">${v.prs ? '⭐ ' + T('Prestij ', 'Prestige ') + v.prs + ' · ' : ''}${v.un && UNVAN[v.un] ? '🏷 ' + L(UNVAN[v.un]) + ' · ' : ''}🚀 ${esc(L(G.ad))}${v.kol ? ' · 🌍 ' + T('koloni sahibi', 'colony owner') : ''}</div></div>
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0">${sat('🔭', T('sistem', 'systems'), v.s)}${sat('🪐', T('gezegen', 'planets'), v.p)}${sat('🌌', T('galaksi', 'galaxies'), v.g)}${sat('💰', T('kazanç', 'earned'), v.kr)}${sat('☠', T('korsan', 'pirates'), v.ko)}${sat('📋', T('görev', 'missions'), v.go)}</div>
   <div class="alt" style="text-align:center;font-size:13px">${T('Kozmos’ta uçan bir pilot. Sen de uç, evrende karşılaşın!', 'A pilot flying in Kozmos. Fly too and meet them in the universe!')}</div>`;
 }

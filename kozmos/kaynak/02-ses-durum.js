@@ -120,7 +120,7 @@ function kayitSuz(K) {
   const say = (k, anah, en, ey) => { if (!(k in K)) return; const o = {}; if (obj(K[k])) for (const [a, x] of Object.entries(K[k])) if (Number.isFinite(x) && (!anah || anah.includes(a))) o[a] = ey != null ? Math.max(en, Math.min(ey, x)) : x; K[k] = o; };
   try {
     for (const k of ['acl', 'kesif', 'acik', 'alinan', 'bas', 'tek', 'tak', 'kiys', 'plan', 'arsiv', 'tekno', 'silahlar', 'kod', 'gemiler']) dz(k, str);
-    dz('gorev', g => obj(g) && ['hikaye', 'yan', 'imdat', 'yolcu', 'teslim', 'kervan', 'kesif', 'kelle', 'istila', 'dip', 'sarmal', 'getir', 'git', 'ev', 'yuk', 'acil', 'kirilgan', 'vip', 'seckin', 'kontrat'].includes(g.tip) && (g.tip !== 'kontrat' || (Array.isArray(g.adim) && g.adim.length > 0 && Number.isFinite(g.a))) && (['hikaye', 'yan'].includes(g.tip) || Array.isArray(g.hs))); dz('ekip', e => obj(e) && str(e.rol)); dz('karakol', k => obj(k) && uc(k.hs) && str(k.id));
+    dz('gorev', g => obj(g) && ['hikaye', 'yan', 'imdat', 'yolcu', 'teslim', 'kervan', 'kesif', 'kelle', 'istila', 'dip', 'sarmal', 'getir', 'git', 'ev', 'yuk', 'acil', 'kirilgan', 'vip', 'seckin', 'kontrat', 'refakat'].includes(g.tip) && (g.tip !== 'kontrat' || (Array.isArray(g.adim) && g.adim.length > 0 && Number.isFinite(g.a))) && (['hikaye', 'yan'].includes(g.tip) || Array.isArray(g.hs))); dz('ekip', e => obj(e) && str(e.rol)); dz('karakol', k => obj(k) && uc(k.hs) && str(k.id));
     dz('kervan', k => obj(k) && uc(k.a) && uc(k.b) && str(k.m)); dz('defter', d => obj(d) && Array.isArray(d.m)); dz('esk', e => obj(e) && str(e.t));
     dz('rota', r => obj(r) && Number.isFinite(r.x) && Number.isFinite(r.y)); dz('ziy', uc);
     if ('sl' in K && !uc(K.sl)) K.sl = null;
@@ -229,7 +229,8 @@ const MAL = {
 const URET = { okyanus: [['su', 'gida'], ['elek', 'metal']], orman: [['gida', 'ilac'], ['metal', 'elek']], col: [['cevher', 'luks'], ['su', 'gida']], buz: [['su', 'gaz'], ['gida', 'ilac']], kaya: [['cevher', 'metal'], ['gida', 'su']], lav: [['metal', 'cevher'], ['su', 'gida']], zehir: [['ilac', 'elek'], ['gida', 'su', 'neb']], gaz: [['gaz'], ['gida', 'metal', 'elek']], buzdevi: [['gaz', 'su'], ['gida', 'elek']] };
 MAL.kyaz = { ad: ['Kaçak yazılım', 'Bootleg software'], e: '📀', f: 160 }; MAL.ctek = { ad: ['Çalıntı teknoloji', 'Stolen tech'], e: '📟', f: 240 };
 const KACAK = ['kyaz', 'ctek'];
-const OZEL = ['neb', 'kris', 'krai', 'inci', 'kyaz', 'ctek'], YABAN = ['kris', 'krai', 'inci'];
+MAL.notr = { ad: ['Nötronyum', 'Neutronium'], e: '🧿', f: 520 };
+const OZEL = ['neb', 'kris', 'krai', 'inci', 'kyaz', 'ctek', 'notr'], YABAN = ['kris', 'krai', 'inci'];
 const IRK_URET = { vel: [['kris', 'cevher'], ['elek', 'metal', 'ilac']], krai: [['krai', 'gida'], ['luks', 'ilac', 'elek']], oru: [['inci', 'su'], ['elek', 'cevher', 'metal']] };
 const ISL = {
   alasim: { e: '🧱', ad: ['Alaşım', 'Alloy'], f: 150, g: { cevher: 2, gaz: 1 }, u: 15, ne: ['Cevher Helyum-3 ile eritilir', 'Ore smelted with Helium-3'] },
@@ -249,7 +250,7 @@ function piyasaOlay(cx, cy, saat0) {
   if (PYS.size > 200) PYS.clear(); PYS.set(k, L2); return L2;
 }
 function piyasaKat(p, m, saat) { for (const o of piyasaOlay(Math.floor(p.s.t.sx / 8), Math.floor(p.s.t.sy / 8), saat)) if (o.p === p && o.m === m) return o.kat; return 1; }
-function fiyat(p, m, saat) { const simdi = saat == null; if (saat == null) saat = Math.floor(Date.now() / 3.6e6); const u = uret(p), r = rng(h32(p.seed, m.charCodeAt(0) * 31 + m.length, 99)); let f = MAL[m].f * (u[0].includes(m) ? 0.6 : u[1].includes(m) ? 1.55 : 1) * (YABAN.includes(m) && !yabanciMi(p) ? 1.45 : 1) * (0.9 + r() * 0.2) * piyasaKat(p, m, saat); f *= 1 + 0.08 * Math.sin(saat * 0.7 + r() * 6); if (simdi) f *= pzKat(p, m); return Math.max(1, Math.round(f)); }
+function fiyat(p, m, saat) { const simdi = saat == null; if (saat == null) saat = Math.floor(Date.now() / 3.6e6); const u = uret(p), r = rng(h32(p.seed, m.charCodeAt(0) * 31 + m.length, 99)); let f = MAL[m].f * (u[0].includes(m) ? 0.6 : u[1].includes(m) ? 1.55 : 1) * (YABAN.includes(m) && !yabanciMi(p) ? 1.45 : 1) * (0.9 + r() * 0.2) * piyasaKat(p, m, saat) * salginK(p, m, saat); f *= 1 + 0.08 * Math.sin(saat * 0.7 + r() * 6); if (simdi) f *= pzKat(p, m); return Math.max(1, Math.round(f)); }
 const satFiyat = (p, m) => Math.max(1, Math.round(fiyat(p, m) * 0.9));
 const yakitFiyat = p => p.tip === 'gaz' || p.tip === 'buzdevi' ? 3 : 6;
 const TERS = [

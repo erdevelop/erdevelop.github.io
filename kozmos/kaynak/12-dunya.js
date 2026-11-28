@@ -610,6 +610,7 @@ $('kapiSec').addEventListener('click', e => {
 });
 function korsanCikar() {
   if (ST.zor === 'rahat' && Math.random() < 0.4) return;
+  if (korsBosMu()) return;
   const g = korsanGuc(), n = 1 + (Math.random() < 0.3 + g * 0.4 ? 1 : 0) + (g > 0.6 && Math.random() < 0.4 ? 1 : 0), a0 = Math.random() * TAU;
   for (let i = 0; i < n; i++) { const a = a0 + (i - n / 2) * 0.4, d = 2600 + Math.random() * 600, zr = Math.random() < 0.2 + g * 0.5 ? ['zirh', 'kalkan', 'hizli'][(Math.random() * 3) | 0] : null, mx = Math.round((40 + g * 140) * (zr === 'zirh' ? 1.35 : zr === 'hizli' ? 0.75 : 1)); const k = { x: SH.x + Math.cos(a) * d, y: SH.y + Math.sin(a) * d, vx: 0, vy: 0, a: a + Math.PI, can: mx, max: mx, atT: 1.6 + Math.random(), yon: Math.random() < 0.5 ? 1 : -1, zr }; if (zr === 'kalkan') k.kal = k.kalM = Math.round(mx * 0.7); KORS.push(k); }
   if (KORS.some(k => k.zr) && !ST.zrIp) { ST.zrIp = 1; setTimeout(() => duyur('🔫 ' + T('Farklı korsan türleri!', 'Different pirate types!'), 'kesif', T('⚙ zırhlı: plazma/ray · 🛡 kalkanlı: iyon · ⚡ hızlı: saçma. Silahları limanda Tersane’den alırsın.', '⚙ armoured: plasma/rail · 🛡 shielded: ion · ⚡ fast: scatter. Buy weapons at the Shipyard.')), 2500); }
@@ -622,6 +623,7 @@ function golgeCikar(x, y) {
 }
 function korsanOldu(k, j) {
   if (k.kolos) return;
+  if (k.kus) { kusDustu(k, j); return; }
   if (EKIP.some(e => huyOf(e) === 'cesur')) moralEkle(0.6);
   KORS.splice(j, 1); patlamaEkle(k.x, k.y, k.ana ? 600 : k.us ? 350 : k.boss ? 150 : 70, k.ana || k.us ? '200,160,255' : '255,150,90'); SES.patla(); ST.korsan++;
   if (k.us || k.ana) { HIK.olu = true; if (k.ana) for (let i = KORS.length - 1; i >= 0; i--) if (KORS[i].golge) { patlamaEkle(KORS[i].x, KORS[i].y, 60, '200,160,255'); KORS.splice(i, 1); } }
@@ -639,8 +641,9 @@ function korsanlar(dt, t) {
   const g = korsanGuc();
   for (let i = KORS.length - 1; i >= 0; i--) {
     const k = KORS[i], dx = SH.x - k.x, dy = SH.y - k.y, d = Math.hypot(dx, dy) || 1;
-    if (d > ((k.us || k.ana || k.kolos) ? 20000 : 14000)) { KORS.splice(i, 1); if (!KORS.length) duyur('💨 ' + T('Korsanlardan kurtuldun', 'You escaped the pirates'), 'kesif'); continue; }
+    if (d > ((k.us || k.ana || k.kolos || k.kus) ? 20000 : 14000)) { KORS.splice(i, 1); if (!KORS.length) duyur('💨 ' + T('Korsanlardan kurtuldun', 'You escaped the pirates'), 'kesif'); continue; }
     if (k.kolos) { kolosGuncelle(k, dt, d, dx, dy); continue; }
+    if (k.kus) { kusGuncelle(k, dt, d); continue; }
     if (k.us || k.ana) { devGuncelle(k, dt, d, dx, dy); continue; }
     if (k.sersem > 0) { k.sersem -= dt; k.atT = Math.max(k.atT, 0.25); const sd = Math.exp(-3 * dt); k.vx *= sd; k.vy *= sd; k.x += k.vx * dt; k.y += k.vy * dt; continue; }
     const yak = d < 520, tx = yak ? -dy / d * k.yon : dx / d, ty = yak ? dx / d * k.yon : dy / d, vm = (yak ? 650 : 1500 + g * 350) * (k.zr === 'hizli' ? 1.35 : 1);
@@ -659,7 +662,7 @@ function korsanlar(dt, t) {
   for (let i = MERMI.length - 1; i >= 0; i--) {
     const m = MERMI[i]; m.o += dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.o > m.w) { MERMI.splice(i, 1); continue; }
     if (m.fuze) { const hd = KORS.includes(m.fuze) ? m.fuze : KORS[0]; if (hd) { const ax = hd.x - m.x, ay = hd.y - m.y, al = Math.hypot(ax, ay) || 1, hz = 1300; m.vx += (ax / al * hz - m.vx) * Math.min(1, dt * 3); m.vy += (ay / al * hz - m.vy) * Math.min(1, dt * 3); } if (Math.random() < 0.5) PAR.push({ x: m.x, y: m.y, vx: 0, vy: 0, o: 0, w: 0.4, s: 2, wp: false }); }
-    if (m.d) { for (let j = KORS.length - 1; j >= 0; j--) { const k = KORS[j]; if (m.vur && m.vur.includes(k)) continue; if (Math.hypot(k.x - m.x, k.y - m.y) < (k.kolos ? 420 : k.ana ? 260 : k.us ? 160 : 28)) { k._hf = 1; k.can -= k.ana && !HIK.mizrak ? 0 : silahHasar(m, k); patlamaEkle(m.x, m.y, m.alan ? 46 : 10, m.rk || '127,227,255'); if (m.iyon && !k.kolos && !k.ana && !k.us) k.sersem = 1.4; if (m.alan) alanHasar(m, k); if (m.del > 0) { m.del--; (m.vur = m.vur || []).push(k); } else MERMI.splice(i, 1); if (k.can <= 0 && KORS.includes(k)) korsanOldu(k, KORS.indexOf(k)); break; } } }
+    if (m.d) { for (let j = KORS.length - 1; j >= 0; j--) { const k = KORS[j]; if (m.vur && m.vur.includes(k)) continue; if (Math.hypot(k.x - m.x, k.y - m.y) < (k.kolos ? 420 : k.ana ? 260 : k.kus ? 190 : k.us ? 160 : 28)) { k._hf = 1; k.can -= k.ana && !HIK.mizrak ? 0 : silahHasar(m, k); patlamaEkle(m.x, m.y, m.alan ? 46 : 10, m.rk || '127,227,255'); if (m.iyon && !k.kolos && !k.ana && !k.us && !k.kus) k.sersem = 1.4; if (m.alan) alanHasar(m, k); if (m.del > 0) { m.del--; (m.vur = m.vur || []).push(k); } else MERMI.splice(i, 1); if (k.can <= 0 && KORS.includes(k)) korsanOldu(k, KORS.indexOf(k)); break; } } }
     else if (ESK.length && eskVur(m)) MERMI.splice(i, 1);
     else if (Math.hypot(SH.x - m.x, SH.y - m.y) < 22) { MERMI.splice(i, 1); hasar(m.h); patlamaEkle(m.x, m.y, 12, '255,120,90'); }
   }

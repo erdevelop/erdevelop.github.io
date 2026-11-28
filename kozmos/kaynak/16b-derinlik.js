@@ -52,11 +52,12 @@ function ekGorevler(p, r, saat, kols) {
 }
 function ekMetin(g) {
   const sek = g.hs ? `${T('Sektör', 'Sector')} ${g.hs[0]} : ${g.hs[1]}` : '', kal = ' · ⏳ ' + (g.son ? sureYaz(g.son - Date.now()) : sureYaz((g.sure || 0) * 1000)), sg = g.sag != null ? ` · 🥚 ${Math.round(g.sag)}%` : '', bir = T('birim', 'units');
-  if (g.tip === 'acil') return `⏱ <b>${T('Acil teslimat', 'Rush delivery')}: ${g.yuk} ${bir}</b> → ${esc(g.ad)}<small>${esc(g.sis)} · ${sek}${kal}</small>`;
+  if (g.tip === 'acil') return `${g.sal ? '☣' : '⏱'} <b>${g.sal ? T('İlaç yardımı', 'Medical relief') : T('Acil teslimat', 'Rush delivery')}: ${g.yuk} ${bir}</b> → ${esc(g.ad)}<small>${esc(g.sis)} · ${sek}${kal}</small>`;
   if (g.tip === 'kirilgan') return `🥚 <b>${T('Kırılgan kargo', 'Fragile cargo')}: ${g.yuk} ${bir}</b> → ${esc(g.ad)}<small>${T('aldığın her hasar kargoya da işler', 'every hit you take damages the cargo')}${sg} · ${sek}</small>`;
   if (g.tip === 'vip') return `🕴 <b>VIP: ${esc(g.vip || '?')}</b> → ${esc(g.ad)}<small>${T('korsanlar yolda peşine düşebilir', 'pirates may come after them on the way')} · ${sek}</small>`;
   if (g.tip === 'seckin') return `💎 <b>${T('Seçkin iş', 'Elite job')}: ${g.yuk} ${T('birim, kırılgan ve süreli', 'units, fragile and timed')}</b> → ${esc(g.ad)}<small>${esc(g.sis)}${sg}${kal} · ${sek}</small>`;
   if (g.tip === 'kontrat') return kontratMetin(g);
+  if (g.tip === 'refakat') return `🚚 <b>${T('Refakat', 'Escort')}: ${T('yük gemisini koru', 'protect the freighter')}</b> → ${esc(g.ad)}<small>${Number.isFinite(g.can) ? T('gövde', 'hull') + ' ' + Math.round(g.can / g.max * 100) + '% · ' : ''}${T('sen yanındayken ilerler; korsanlar saldırır', 'it moves while you stay close; pirates will attack')} · ${sek}</small>`;
   return '';
 }
 function kirilganHasar(n) {
@@ -96,7 +97,7 @@ function kontratHedef(g) { const o = g.adim[g.a]; if (!o) return null; if (o.t =
 function kontratAdim(g, mesaj) {
   if (!GOREV.includes(g)) return; g.a++; const pay = Math.round(g.odul * 0.08 / 10) * 10; kazan(pay, 'gorev');
   if (g.a >= g.adim.length) {
-    GOREV = GOREV.filter(x => x !== g); kazan(g.odul, 'gorev'); ST.gorev = (ST.gorev || 0) + 1; ST.kontrat = (ST.kontrat || 0) + 1; if (g.efs) ST.efsK = (ST.efsK || 0) + 1; frEkle('birlik', 2); if (g.k) itEkle(g.k, 15);
+    GOREV = GOREV.filter(x => x !== g); kazan(g.odul, 'gorev'); ST.gorev = (ST.gorev || 0) + 1; ST.kontrat = (ST.kontrat || 0) + 1; { const KS = ST.konS = ST.konS && typeof ST.konS === 'object' ? ST.konS : {}; KS[g.s] = (KS[g.s] || 0) + 1; } if (g.efs) ST.efsK = (ST.efsK || 0) + 1; frEkle('birlik', 2); if (g.k) itEkle(g.k, 15);
     defter('📜 ' + KON_SIR[g.s][0] + ' kontratını bitirdim.', '📜 I completed the ' + KON_SIR[g.s][1] + ' contract.');
     duyur('📜 ' + T('Kontrat tamamlandı: ', 'Contract complete: ') + '<b>' + esc(g.ad) + '</b>', 'galaksi', `+${SAYI(g.odul + pay)} 💰`); SES.galaksi(); basarimKontrol();
   } else { g.hs = g.adim[g.a].hs.slice(); duyur('📜 ' + esc(g.ad) + ' · ' + T('Adım', 'Step') + ' ' + g.a + '/' + g.adim.length + ' ✓', 'koloni', esc(mesaj) + ` · +${SAYI(pay)} 💰 · ` + T('Sıradaki: ', 'Next: ') + konAdMetin(g.adim[g.a])); SES.koloni(); }
@@ -239,7 +240,7 @@ function gazeteHtml() {
 }
 function gazeteYukle() {
   if (AG.durum() !== 'acik') return; haftaKontrol();
-  AG.hafta(ST.hw).then(L2 => { const el = $('gazSira'); if (!el) return; el.innerHTML = L2 && L2.length ? L2.slice(0, 3).map((r, i) => `${['🥇', '🥈', '🥉'][i]} <b>${esc(String(r.n || '?').slice(0, 20))}</b> · ${SAYI(Math.round(r.p || 0))} 💰`).join('<br>') : T('Bu hafta henüz kimse kazanmadı.', 'Nobody has earned yet this week.'); });
+  AG.hafta(ST.hw).then(L2 => { const el = $('gazSira'); if (!el) return; el.innerHTML = L2 && L2.length ? L2.slice(0, 3).map((r, i) => `${['🥇', '🥈', '🥉'][i]} ${avImg(r.av, 18)}<b>${esc(String(r.n || '?').slice(0, 20))}</b> · ${SAYI(Math.round(r.p || 0))} 💰`).join('<br>') : T('Bu hafta henüz kimse kazanmadı.', 'Nobody has earned yet this week.'); });
 }
 
 /* ---- haftalık senaryo: herkes aynı parkurda ---- */

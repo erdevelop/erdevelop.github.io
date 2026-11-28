@@ -96,6 +96,7 @@ function ekCiz(t) {
     const [X, Y] = W2S(k.x, k.y);
     if (X < -30 || X > W + 30 || Y < -30 || Y > H + 30) { const a = Math.atan2(k.y - SH.y, k.x - SH.x); okCiz(GX + Math.cos(a) * 92, GY + Math.sin(a) * 92, a, 8, k.golge ? 'rgba(180,140,255,.95)' : 'rgba(255,80,95,.95)'); continue; }
     if (k.kolos) { kolosCiz(k, X, Y, t); continue; }
+    if (k.kus) { kusCiz(k, X, Y, t, s); continue; }
     if (k.us || k.ana) { devCiz(k, X, Y, t); continue; }
     const kb = k.boss ? 1.9 : 1;
     gemiCizGenel(X, Y, k.a, s * kb, k.golge ? 'golge' : k.boss ? 'avci' : 'korsan', 0, k.ist ? 'ist' : k.golge ? 'golge' : 'korsan', { itki: 0.55 + 0.3 * Math.sin(t * 7 + k.x), t, hasar: k._hf || 0 });

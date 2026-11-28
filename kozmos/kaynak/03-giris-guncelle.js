@@ -203,6 +203,7 @@ function guncelle(dt, t) {
   SH.a += don * donHiz * dt;
   // warp şarjı
   if (warpTus && MODUL.warp < 40) { warpTus = false; if (performance.now() - (SH._wm || 0) > 5000) { SH._wm = performance.now(); duyur('🌀 ' + T('Warp çekirdeği hasarlı!', 'Warp core damaged!'), 'uyari', T('Önce onar: gemi yanındaki 🔧 düğmesi ya da bir koloni', 'Repair it first: the 🔧 button by the ship or a colony')); } }
+  if (warpTus && kozmikVar()) { warpTus = false; if (performance.now() - (SH._kw || 0) > 5000) { SH._kw = performance.now(); duyur('☢ ' + T('Kozmik fırtına: warp çalışmıyor', 'Cosmic storm: warp is offline'), 'uyari'); } }
   if (warpTus && yakit <= 0) { warpTus = false; if (!SH._yb) { SH._yb = 1; duyur('⛽ ' + T('Yakıt bitti: warp yapılamaz', 'Out of fuel: no warp'), 'uyari', T('Bir koloniye yanaşıp yakıt al. Normal uçuş yakıt harcamaz.', 'Dock at a colony to refuel. Normal flight uses no fuel.')); SES.uyari(); } }
   if (yakit > 0) SH._yb = 0;
   if (warpTus) { SH.sarj = Math.min(1, SH.sarj + dt / warpSure()); if (SH.sarj >= 1 && !SH._wd) { SH._wd = 1; duyur('🌀 Warp!', 'kesif'); } }
@@ -291,9 +292,10 @@ function guncelle(dt, t) {
   hudT -= dt; if (hudT <= 0) { hudT = 0.16; hudYaz(v, t); }
   kayitT -= dt; if (kayitT <= 0) { kayitT = 4; kaydet(); }
   hedT = Math.max(0, hedT - dt); selT = Math.max(0, selT - dt);
-  gorevT -= dt; if (gorevT <= 0) { gorevT = 1; derinAdim(); if (KERVAN.length && oyunda) kervanAdim(); if (GOREV.length) gorevYaz(); SES.bolge(bolgeBul()); AG.tur(); }
+  gorevT -= dt; if (gorevT <= 0) { gorevT = 1; derinAdim(); kozmikAdim(); if (ST.his) temettu(); if (KERVAN.length && oyunda) kervanAdim(); if (GOREV.length) gorevYaz(); SES.bolge(bolgeBul()); AG.tur(); }
   AG.gonder();
-  miniT -= dt; if (miniT <= 0) { miniT = 0.1; miniCiz(); }
+  miniT -= dt; if (miniT <= 0) { miniT = 0.1; miniCiz(); miniBozuk(); }
+  genAdim(dt);
   SES.guncelle(oyunda ? SH.itki : 0, v, SH.warp);
 }
 
