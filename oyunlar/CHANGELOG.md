@@ -229,3 +229,7 @@
 - Klasik labirentte bomba bırakma: kırılan kutular, zincirleme patlamalar, bomba/alev/hız güçlendiricileri
 - Bilgisayara karşı 1–3 rakip, üç zorluk; 2 dakikadan sonra kenarlardan duvar örülür, 3 tur alan maçı kazanır
 - Çevrimiçi 2–4 kişi (boş koltuklara bilgisayar oturur); dokunmatik kol ve bomba düğmesi, klavyede ok/WASD + boşluk
+
+## Nasıl oynanır düğmesi
+- Her oyunun başlığında "?" düğmesi: amaç, adım adım oynanış, ipucu ve varsa ayrıntılı kural sayfası
+- Bir oyunu ilk açışta düğme kısa süre parlayarak kendini gösterir

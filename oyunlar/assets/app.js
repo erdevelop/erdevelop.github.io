@@ -135,6 +135,7 @@
     $('#home').hidden=true; $('#player').hidden=false; window.scrollTo(0,0);
     document.body.classList.toggle('ob-odak', !!g.odak); $('#restartBtn').hidden=!!g.noRestart;
     $('#playerTitle').textContent=g.title;
+    nasilHazirla(g);
     const best = (window.Store && window.Store.getBest(g.id)) || 0;
     const bb=$('#bestBadge'); if(best>0){ bb.hidden=false; bb.textContent='En iyi: '+best; } else bb.hidden=true;
     const mount=$('#gameMount');
@@ -190,6 +191,24 @@
   }
   $('#backBtn').onclick=goHome;
   $('#homeBtn').onclick=goHome;
+  /* Nasıl oynanır */
+  const nasilVeri = g => g.nasil || (window.NASIL && window.NASIL[g.id]) || null;
+  const hx = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  function nasilHazirla(g){
+    const b=$('#helpBtn'); if(!b) return; const v=nasilVeri(g); b.hidden=!v; b.classList.remove('yeni');
+    let gor={}; try{ gor=JSON.parse(localStorage.getItem('ob-nasil')||'{}'); }catch(e){}
+    if(v && !gor[g.id]) requestAnimationFrame(()=>b.classList.add('yeni'));
+  }
+  function nasilAc(){
+    const g=currentGame, v=g && nasilVeri(g); if(!v) return;
+    try{ const gor=JSON.parse(localStorage.getItem('ob-nasil')||'{}'); gor[g.id]=1; localStorage.setItem('ob-nasil', JSON.stringify(gor)); }catch(e){}
+    $('#helpBtn').classList.remove('yeni');
+    $('#helpBody').innerHTML = `<h3>${hx(g.title)}: nasıl oynanır?</h3>${v.a?`<p class="help-amac">🎯 ${hx(v.a)}</p>`:''}${v.n?`<ol>${v.n.map(x=>`<li>${hx(x)}</li>`).join('')}</ol>`:''}${v.ip?`<p class="help-ip">💡 ${hx(v.ip)}</p>`:''}
+      <div class="help-alt">${v.k?`<a href="${hx(v.k)}" target="_blank" rel="noopener">Ayrıntılı kurallar</a>`:''}<button id="helpTamam">Anladım</button></div>`;
+    $('#helpModal').hidden=false; $('#helpTamam').onclick=nasilKapat;
+  }
+  function nasilKapat(){ $('#helpModal').hidden=true; }
+  if($('#helpBtn')){ $('#helpBtn').onclick=nasilAc; $('#helpClose').onclick=nasilKapat; $('#helpModal').addEventListener('click', e=>{ if(e.target.id==='helpModal') nasilKapat(); }); addEventListener('keydown', e=>{ if(e.key==='Escape' && !$('#helpModal').hidden) nasilKapat(); }); }
   $('#restartBtn').onclick=()=>{ if(currentGame) mountGame(currentGame); };
 
   // Sosyal paylaşım: oyunu + en iyi skoru paylaş / linki kopyala
