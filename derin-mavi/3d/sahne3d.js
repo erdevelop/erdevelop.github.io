@@ -518,13 +518,13 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
   const PMAX = 600, pPos = new Float32Array(PMAX * 3), pBoy = new Float32Array(PMAX), pTur = new Float32Array(PMAX);
   const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('aBoy', new THREE.BufferAttribute(pBoy, 1)); pGeo.setAttribute('aTur', new THREE.BufferAttribute(pTur, 1));
   const pMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uPR: { value: 1 }, uGece: { value: 0 } },
-    vertexShader: 'attribute float aBoy; attribute float aTur; uniform float uPR; varying float vTur; void main(){ vTur = aTur; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aBoy * uPR * (aTur > 1.5 && aTur != 3.0 ? 5.6 : 2.4); }',
+    vertexShader: 'attribute float aBoy; attribute float aTur; uniform float uPR; varying float vTur; void main(){ vTur = aTur; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = aBoy * uPR * (aTur > 1.5 && aTur != 3.0 ? 3.6 : 2.4); }',
     fragmentShader: `varying float vTur; uniform float uGece; void main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q); if (r > 1.0) discard; vec4 c;
       if (vTur < 0.5 || abs(vTur - 3.0) < 0.5) { /* kabarcık: ince parlak kenar, içi hafif, üstte ışık lekesi */
         vec3 k = abs(vTur - 3.0) < 0.5 ? vec3(1.0, 0.85, 0.35) : vec3(0.92, 0.98, 1.0); float kenar = smoothstep(0.62, 0.9, r) * (1.0 - smoothstep(0.9, 1.0, r)); float lek = smoothstep(0.35, 0.0, length(q - vec2(-0.35, 0.4)));
         c = vec4(k, kenar * 0.75 + lek * 0.7 + 0.06); }
       else if (vTur < 1.5) { float a = 1.0 - smoothstep(0.75, 1.0, r); vec3 k = mix(vec3(0.9, 0.62, 0.33), vec3(1.0, 0.85, 0.6), smoothstep(0.6, -0.4, q.x + q.y)); c = vec4(k, a); }
-      else { float a = exp(-r * r * 4.0); vec3 k = vTur > 3.5 ? vec3(1.0, 0.86, 0.38) : vec3(0.62, 1.0, 0.9); c = vec4(k * (1.0 + uGece * 0.6), a * (0.85 + uGece * 0.3)); }
+      else { float a = exp(-r * r * 5.0); vec3 k = vTur > 3.5 ? vec3(1.0, 0.86, 0.38) : vec3(0.62, 1.0, 0.9); c = vec4(k * (1.0 + uGece * 0.6), a * (0.6 + uGece * 0.35)); } /* plankton: daha küçük ve yumuşak parıltı */
       gl_FragColor = c; }` });
   const PNOK = new THREE.Points(pGeo, pMat); PNOK.frustumCulled = false; PNOK.renderOrder = 5; sahne.add(PNOK);
 
