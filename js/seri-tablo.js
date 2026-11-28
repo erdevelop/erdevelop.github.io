@@ -46,12 +46,12 @@
     var f = await fb(), s = await f.db.ref('organizma/r/' + oyun + hafta()).orderByChild('s').limitToLast(n || 10).once('value'), L = [];
     s.forEach(function (c) { var v = c.val() || {}; L.push({ u: c.key, n: String(v.n || '?').slice(0, 16), s: +v.s || 0, m: v.m | 0 }); }); L.reverse(); return { L: L, uid: f.uid };
   }
-  function iskelet(el, oyun) {
-    el.classList.add('stb'); el.innerHTML = '<h4>🏆 ' + T('Bu haftanın en hızlıları', 'Fastest this week') + ' · ' + T(AD[oyun][0], AD[oyun][1]) + '</h4><ol><li class="bos"><small>⏳ ' + T('Tablo yükleniyor…', 'Loading the table…') + '</small></li></ol>';
+  function iskelet(el, oyun, kisa) {
+    el.classList.add('stb'); el.innerHTML = '<h4>' + (kisa ? '' : '🏆 ' + T('Bu haftanın en hızlıları', 'Fastest this week') + ' · ') + T(AD[oyun][0], AD[oyun][1]) + '</h4><ol><li class="bos"><small>⏳ ' + T('Tablo yükleniyor…', 'Loading the table…') + '</small></li></ol>';
   }
   window.erSeriTablo = {
     liste: function (el, oyun) {
-      if (!el || !AD[oyun]) return; iskelet(el, oyun);
+      if (!el || !AD[oyun]) return; iskelet(el, oyun, true);
       oku(oyun).then(function (r) { listeCiz(el, oyun, r.L, r.uid); }).catch(function () { var ol = el.querySelector('ol'); if (ol) ol.innerHTML = '<li class="bos"><small>' + T('Tablo şu an açılamadı.', 'The table could not be loaded right now.') + '</small></li>'; });
     },
     kart: function (el, oyun, sureSn, ek) {

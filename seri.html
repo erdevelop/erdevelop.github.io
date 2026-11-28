@@ -48,6 +48,10 @@ h1{font-size:32px;font-weight:900;margin:14px 0 2px;text-align:center}
 .dg button{padding:10px 16px;border-radius:12px;border:0;font-weight:900;font-size:15px;cursor:pointer;background:linear-gradient(180deg,var(--acc),var(--acc2));color:#2A1503}
 .dg button.ik{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line)}
 #seriHesap{margin-top:16px}
+.rz{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px;text-align:left}
+.rz div{border:1px solid var(--line);border-radius:14px;padding:9px 10px;background:rgba(0,0,0,.22)}.rz div.yok{opacity:.45;filter:grayscale(1)}
+.rz b{display:block;font-size:14px;font-weight:900}.rz b i{font-style:normal;font-size:20px;margin-right:5px}.rz small{display:block;color:var(--mute);font-weight:700;font-size:12px;line-height:1.35;margin-top:2px}
+.tb4{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -64,6 +68,8 @@ h1{font-size:32px;font-weight:900;margin:14px 0 2px;text-align:center}
     <div class="dg"><button type="button" id="indir" data-en="⬇ Download">⬇ İndir</button><button type="button" id="paylas" class="ik" data-en="↗ Share">↗ Paylaş</button></div>
     <div class="dg" style="margin-top:8px"><a id="profilAc" class="ik" href="/organizma/profil/" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none;padding:11px;border-radius:12px;border:1px solid var(--line);color:inherit;font-weight:800" data-en="🪪 Shareable profile link">🪪 Paylaşılabilir profil bağlantısı</a></div>
   </section>
+  <section class="kart"><h2 data-en="🏅 Series achievements">🏅 Seri başarımları</h2><p class="alt" id="rzOzet" style="margin:0"></p><div class="rz" id="rz"></div></section>
+  <section class="kart"><h2 data-en="🏆 Fastest this week">🏆 Bu haftanın en hızlıları</h2><p class="alt" style="margin:0" data-en="Who finished each game fastest this week. Your own time is added when you finish a game.">Her oyunu bu hafta en hızlı bitirenler. Bir oyunu bitirince senin süren de eklenir.</p><div class="dg" style="margin-top:10px"><button type="button" id="tbAc" data-en="Show the tables">Tabloları göster</button></div><div class="tb4" id="tb4"></div></section>
   <div id="seriHesap"></div>
 </main>
 <script>
@@ -107,7 +113,32 @@ function ciz() {
   const L = veri(), tam = L.filter(a => a.tam).length;
   $('ozet').innerHTML = `<span>✅ ${tam}/6 ${T('aşama', 'stages')}</span><span>${['🦠', '🐟', '🦎', '🔥', '🏛', '👑'][Math.max(0, Math.min(5, L.findIndex(a => !a.tam) < 0 ? 5 : L.findIndex(a => !a.tam)))]} ${T('şu an', 'now')}: ${T(...(L.find(a => !a.tam) || L[5]).ad)}</span>`;
   $('yol').innerHTML = L.map((a, i) => `<div class="asama ${a.durum}" data-no="${i + 1}"><div class="bas"><span class="e">${a.e}</span><span class="g"><b>${T(...a.ad)}</b><small>${T(...a.ne)}</small></span><span class="durum">${a.durum === 'tam' ? T('tamamlandı', 'complete') : a.durum === 'acik' ? (a.basl ? T('sürüyor', 'in progress') : T('açık', 'open')) : '🔒'}</span></div>${a.ist.length ? `<div class="ist">${a.ist.map(q => `<span>${q[0]} ${q[1]}</span>`).join('')}</div>` : ''}${a.durum !== 'kilit' ? `<a class="oyna" href="${a.u}">${a.durum === 'tam' ? T('Yeniden oyna', 'Play again') : T('Oyna', 'Play')} ›</a>` : ''}</div>`).join('');
-  kart(L);
+  kart(L); rozetler();
+}
+/* seri başarımları: bütün oyunların kayıtlarından hesaplanır (sunucuya bir şey yazılmaz) */
+function rozetler() {
+  const og = ls('organizma-kayit') || {}, ya = ls('yaratik-kayit') || {}, yu = ls('yuva-kayit') || {}, ka = ls('kabile-kayit') || {}, se = ls('sehir-kayit') || {}, kr = ls('kucuk-krallik-v1') || {};
+  const yaR = ya.rekor || {}, yuR = yu.rekor || {}, kaR = ka.rekor || {}, seR = se.rekor || {}, kaO = ka.oyun || {}, seO = se.oyun || {};
+  const R = [
+    ['🦠', ['Hayata tutunan', 'Clinging to life'], ['Organizma\'da 10 hayat yaşa', 'Live 10 lives in Organism'], Math.min(10, og.oyun | 0), 10],
+    ['🧬', ['Çok hücreli', 'Multicellular'], ['Organizma\'dan evrimleşip Yaratık\'a geç', 'Evolve from Organism into Creature'], og.gecis ? 1 : 0, 1],
+    ['🐟', ['Uzun soy', 'A long line'], ['Yaratık\'ta 5. nesle ulaş', 'Reach generation 5 in Creature'], Math.min(5, yaR.nesil | 0), 5],
+    ['🏝', ['Karşı kıyı', 'The far shore'], ['Yaratık\'ı bitir: karaya çık', 'Finish Creature: walk onto land'], (ya.gecis || yaR.kazan > 0) ? 1 : 0, 1],
+    ['🌊', ['Yeni soy turu', 'A new lineage'], ['Yaratık\'ta bir soy turu daha başlat', 'Start another lineage run in Creature'], Math.min(1, ya.tur | 0), 1],
+    ['🦎', ['Yaylanın sahibi', 'Lord of the plateau'], ['Yuva\'yı bitir', 'Finish Nest'], yu.kazandi >= 1 ? 1 : 0, 1],
+    ['⚡', ['Hızlı göç', 'Swift migration'], ['Yuva\'yı 30 dakikadan kısa sürede bitir', 'Finish Nest in under 30 minutes'], yuR.enHizli && yuR.enHizli < 1800 ? 1 : 0, 1],
+    ['⭐', ['Köklü tür', 'An old species'], ['Yuva\'da 3 miras biriktir', 'Build up 3 legacy in Nest'], Math.min(3, yu.miras | 0), 3],
+    ['🦣', ['Mamut avcısı', 'Mammoth hunter'], ['Kabile\'de 3 mamut avla', 'Hunt 3 mammoths in Tribe'], Math.min(3, kaR.mamut | 0), 3],
+    ['🏘', ['Köy kurucusu', 'Village founder'], ['Kabile\'de köy kur', 'Found a village in Tribe'], (kaR.koy >= 1 || kaO.asama >= 2) ? 1 : 0, 1],
+    ['👥', ['Kalabalık kabile', 'A crowded tribe'], ['Kabile\'de 40 kişiye ulaş', 'Reach 40 people in Tribe'], Math.min(40, kaR.enKalabalik | 0), 40],
+    ['🏛', ['Şehir devleti', 'City-state'], ['Şehir\'i bitir', 'Finish City'], (seR.devlet >= 1 || seO.kazandi) ? 1 : 0, 1],
+    ['🛡', ['Surların bekçisi', 'Keeper of the walls'], ['Şehir\'de 10 akın püskürt', 'Repel 10 raids in City'], Math.min(10, Math.max(seR.puskurt | 0, seO.puskurt | 0)), 10],
+    ['👑', ['Krallık', 'Kingdom'], ['Küçük Krallık\'ta ana binayı 10. seviyeye çıkar', 'Raise the keep to level 10 in Little Kingdom'], Math.min(10, (kr.lv && kr.lv.main) | 0), 10]
+  ];
+  const hepsi = R.every(r => r[3] >= r[4]); R.push(['🌍', ['Tam yolculuk', 'The whole journey'], ['Bütün başarımları topla', 'Collect every achievement'], hepsi ? 1 : 0, 1]);
+  const n = R.filter(r => r[3] >= r[4]).length;
+  $('rzOzet').textContent = T(`${n}/${R.length} başarım`, `${n}/${R.length} achievements`);
+  $('rz').innerHTML = R.map(r => `<div class="${r[3] >= r[4] ? '' : 'yok'}"><b><i>${r[0]}</i>${T(...r[1])}</b><small>${T(...r[2])}${r[4] > 1 && r[3] < r[4] ? ` · ${r[3]}/${r[4]}` : ''}</small></div>`).join('');
 }
 function kart(L) {
   const c = $('kartC'), x = c.getContext('2d'), W = c.width, H = c.height;
@@ -124,6 +155,7 @@ function kart(L) {
 }
 $('indir').onclick = () => { const a = document.createElement('a'); a.download = 'yolculugum.png'; a.href = $('kartC').toDataURL('image/png'); a.click(); };
 $('paylas').onclick = () => { $('kartC').toBlob(async b => { try { const f = new File([b], 'yolculugum.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: T('Yolculuğum', 'My journey'), text: T('Tek hücreden krallığa yolculuğum', 'My journey from a single cell to a kingdom'), url: 'https://erdevelop.com/seri.html' }); else if (navigator.share) await navigator.share({ title: T('Yolculuğum', 'My journey'), url: 'https://erdevelop.com/seri.html' }); else { await navigator.clipboard.writeText('https://erdevelop.com/seri.html'); $('paylas').textContent = T('Bağlantı kopyalandı', 'Link copied'); } } catch (e) { } }, 'image/png'); };
+$('tbAc').onclick = () => { if (!window.erSeriTablo) return; $('tbAc').parentNode.hidden = true; for (const o of ['yaratik', 'yuva', 'kabile', 'sehir']) { const d = document.createElement('div'); $('tb4').appendChild(d); erSeriTablo.liste(d, o); } };
 ciz(); bulutKrallik(); if (window.erDil && erDil.on) erDil.on(ciz); addEventListener('storage', ciz);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => kart(veri()));
 })();
@@ -131,6 +163,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => kart
 <script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="/js/seri-kayit.js" defer></script>
 <script src="/js/profil-link.js" defer></script>
+<script src="/js/seri-tablo.js" defer></script>
 <script>addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("profilAc");if(a&&window.erProfilLink)a.onclick=e=>{a.href=erProfilLink(document.documentElement.lang==="en"?"en":"tr");};});</script>
 <script src="/js/site.js" defer></script>
 </body>
