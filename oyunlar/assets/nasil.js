@@ -87,5 +87,17 @@ window.NASIL = {
     n: ['Rafındaki taşları sürükleyip tahtaya koy; kelime tek sıra ya da sütunda ve bitişik olmalı.', 'İlk kelime ortadaki yıldızdan geçer; sonrakiler tahtadaki harflere değmeli.', 'Renkli kareler harf (H²/H³) ya da kelime (K²/K³) puanını katlar. 7 taşın hepsini kullanırsan +50.', 'Oyna düğmesiyle kelimeni gönder; uygun kelime yoksa taş değiştirebilir ya da pas geçebilirsin.'], k: '../oyun-kurallari/kelime-masasi/' },
   kizma: { a: 'Dört piyonunu da yolu dolaştırıp kendi evine ilk sen sok.',
     n: ['Sıra sende olunca alttaki zara dokun.', '6 gelirse bir piyonunu ağıldan renkli başlangıç karesine çıkarabilirsin; 6 atan bir daha atar.', 'Zıplayan piyonlar oynatabileceklerindir: birine dokun, zardaki sayı kadar ilerler. Tek seçenek varsa kendiliğinden oynar.', 'Rakibin durduğu kareye gelirsen onu ağılına geri yollarsın. Kendi piyonunun üstüne gelemezsin.', 'Yolu dolaşan piyon kendi rengindeki 4 kareye girer; eve tam sayıyla girilir.'],
-    ip: 'Rakibin 1–6 kare arkasında durmak tehlikelidir; fırsat varsa önce kırmayı, sonra kaçmayı düşün.' }
+    ip: 'Rakibin 1–6 kare arkasında durmak tehlikelidir; fırsat varsa önce kırmayı, sonra kaçmayı düşün.' },
+  istila: { a: 'Sıra sıra inen uzaylıları yere varmadan vur; dalgaları temizledikçe puanın katlanır.',
+    n: ['Parmağını ekranda sağa sola sürükle: gemi parmağını takip eder ve dokunduğun sürece ateş eder.', 'Uzaylılar kenara varınca bir sıra aşağı iner; azaldıkça hızlanırlar.', 'Yeşil kalkanların arkasına saklanabilirsin ama mermiler kalkanları aşındırır.', 'Üstten geçen gizemli gemiyi vurursan büyük puan kazanırsın.', 'Bombaya yakalanırsan bir can gider; uzaylılar yere inerse oyun biter.'],
+    ip: 'Önce kenardaki sütunları temizle: uzaylılar daha geç aşağı iner. Bilgisayarda ← → ve boşluk.' },
+  goktasi: { a: 'Göktaşlarını parçalayarak hayatta kal, dalgaları temizle.',
+    n: ['Sol alttaki ↺ ↻ düğmeleri gemiyi döndürür.', 'Sağdaki ▲ itki verir (gemi kayarak gider), ● ateş eder.', 'Büyük taş ikiye, orta taş ikiye bölünür; küçük taş yok olur.', 'Ekranın bir kenarından çıkan karşıdan girer. Taşa çarparsan bir can gider; her 10.000 puanda bir can kazanırsın.'],
+    ip: 'Ortada durup dönerek ateş etmek çoğu zaman uçmaktan güvenlidir. Bilgisayarda ← → dön, ↑ itki, boşluk ateş.' },
+  karsiya: { a: 'Kurbağayı yoldan ve nehirden geçirip üstteki dört yuvaya yerleştir.',
+    n: ['Ekranı kaydırarak kurbağayı o yöne zıplat; ekrana kısa dokunmak ileri zıplatır.', 'Yolda arabalara çarpma.', 'Nehirde suya basma: kütüklerin ve nilüfer yapraklarının üstünden geç. Bazı yapraklar bir süre suya batar.', 'Üstteki boş yuvalardan birine gir. Dört yuva dolunca bölüm atlarsın.', 'Her kurbağanın 30 saniyesi var (alttaki çubuk).'],
+    ip: 'Kütüğün üstünde akıntıyla kenara sürüklenme; ekrandan çıkarsan suya düşersin.' },
+  hayalet: { a: 'Labirentteki bütün noktaları topla, hayaletlere yakalanma.',
+    n: ['Ekranı kaydırarak yön ver. Dönüşü önceden kaydırırsan, kavşağa gelince kendiliğinden döner.', 'Bütün noktalar bitince yeni bir labirentle sonraki bölüme geçersin.', 'Köşelerdeki büyük noktalar hayaletleri birkaç saniye korkutur: maviye dönenleri yakalarsan 200, 400, 800, 1600 puan alırsın.', 'Normal bir hayalete değersen bir can gider.'],
+    ip: 'Hayaletler aralıklarla köşelerine dağılır; o anlar nefes alma zamanıdır. Mavi hayaletler beyaz yanıp sönmeye başlayınca korkuları bitiyor demektir.' }
 };

@@ -238,3 +238,10 @@
 - 2–4 kişilik klasik kutu oyunu: 6 ile çıkış, 6 atana bir hak daha, kırma, eve tam sayıyla giriş
 - Bilgisayara karşı (1–3 rakip, üç zorluk) ya da çevrimiçi; boş koltuklara bilgisayar oturur
 - Yeni ortak kabuk (assets/coklu.js): çok oyunculu sıra tabanlı oyunlar için menü, çevrimiçi, rövanş, yeniden izleme
+
+## Retro arcade dörtlüsü
+- Uzay İstilacıları: sıra sıra inen uzaylılar, aşınan kalkanlar, gizemli gemi, dalgalar
+- Göktaşı: dönen, itki veren gemi; bölünen taşlar, kenardan sarma, ekran düğmeleri
+- Karşıya Geç: yol ve nehir, batan nilüferler, dört yuva, süre çubuğu, hızlanan bölümler
+- Hayalet Kaçışı: her bölümde yeniden üretilen simetrik labirent, dört farklı karakterde hayalet, korkutan büyük noktalar
+- Ortak retro kabuğu (assets/retro.js): tuval, duraklatma, rekor, dokunmatik kaydırma/sürükleme/düğmeler
