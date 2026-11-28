@@ -228,6 +228,7 @@ body.er-durumlu #oyun{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)
 .kah .ge{width:46px;height:46px;margin:0 auto 4px;border-radius:12px}.kah.sec .ge{box-shadow:0 0 0 2px var(--acc)}
 .sdurak .ge{width:54px;height:54px;border-radius:14px}
 .hd .ge{width:40px;height:40px;border-radius:10px}.hd.gecti .ge{filter:saturate(.75)}
+.dugme.tehlike{background:var(--kirmizi);border-color:color-mix(in srgb,var(--kirmizi) 80%,#000);color:#fff}
 .kart.altink::after{content:'🌟';position:absolute;bottom:14px;right:3px;font-size:10px}
 .kart.sikke .resim{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--altin) 60%,var(--kart)),color-mix(in srgb,var(--altin) 20%,var(--kart)))}
 .birlik.gizli{opacity:.62;border-style:dashed}
@@ -306,13 +307,13 @@ body.er-durumlu #oyun{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)
     <p>💠 <b>Armour:</b> ignores the first damage. ☠ <b>On death</b> and ⏳ <b>end of turn</b> effects trigger on their own. Pick a <b>hero</b> with a once-per-turn power, then take on the 15-stop <b>campaign</b>: every stop unlocks new cards (46 in total) and bosses unlock new heroes. Leave a match and you can resume it later.</p>
         <p>New keywords: 🩸 <b>Lifesteal</b>, 💢 <b>Rage</b>, 🌫 <b>Stealth</b> and ⛏ <b>Siege</b>. The player going second gets 🪙 <b>The Coin</b>. Long-press a card to enlarge it; drag a unit onto its target to attack. Earn up to three stars per stop, take on the <b>hard campaign</b> for golden cards, chase 15 achievements, unlock the Queen through <a href="/GameKingdom10.html">Little Kingdom</a>, and use <b>Play a friend</b> to battle someone online with a 5-letter room code.</p>
     </div>
-    <p style="color:var(--mute);font-size:13px;margin:10px 0 0" data-en="An original game by erdevelop. Progress is stored in this browser.">erdevelop'un özgün oyunudur. İlerleme bu tarayıcıda saklanır.</p>
+    <p style="color:var(--mute);font-size:13px;margin:10px 0 0" data-en="An original game by erdevelop. Progress is stored in this browser. Sound effects partly from Kenney.nl (CC0).">erdevelop'un özgün oyunudur. İlerleme bu tarayıcıda saklanır. Ses efektlerinin bir kısmı Kenney.nl'den (CC0).</p>
   </div>
 </section>
 
 <!-- ================= OYUN ================= -->
 <section id="oyun" hidden>
-  <div class="cubuk"><button type="button" id="bCik">‹ <span data-en="Menu">Menü</span></button><button type="button" id="bSes2"></button><button type="button" id="bHiz" title="Rakip turunun hızı" data-en-title="Enemy turn speed"></button><button type="button" id="bKayit" title="Hamle kaydı" data-en-title="Move log">📜</button><span class="tur" id="turNo"></span></div>
+  <div class="cubuk"><button type="button" id="bCik">‹ <span data-en="Menu">Menü</span></button><button type="button" id="bSes2"></button><button type="button" id="bHiz" title="Rakip turunun hızı" data-en-title="Enemy turn speed"></button><button type="button" id="bKayit" title="Hamle kaydı" data-en-title="Move log">📜</button><button type="button" id="bTeslim" title="Teslim ol" data-en-title="Resign">🏳️</button><span class="tur" id="turNo"></span></div>
   <div class="taraf"><div class="kale" id="kale1" data-h="k1"></div><div class="sayac" id="sayac1"></div></div>
   <div class="saha d" id="saha1"></div>
   <div class="orta"><div id="gunluk"></div><button type="button" id="bitir"></button></div>
@@ -386,7 +387,44 @@ function bip(f, sure = .09, tip = 'triangle', v = .12, kay = 0) {
   if (!KAYIT.ses) return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + kay; o.type = tip; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + sure); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + sure); } catch (e) { }
 }
-const SES = { kart: () => bip(520, .08), vur: () => bip(160, .12, 'square', .1), ol: () => { bip(220, .1, 'sawtooth', .08); bip(140, .16, 'sawtooth', .08, .08); }, iyi: () => { bip(660, .08); bip(880, .1, 'triangle', .1, .08); }, tur: () => bip(740, .07, 'sine', .08), kazan: () => [523, 659, 784, 1047].forEach((f, i) => bip(f, .18, 'triangle', .13, i * .13)), kaybet: () => [392, 330, 262].forEach((f, i) => bip(f, .25, 'sine', .12, i * .18)), olmaz: () => bip(120, .08, 'square', .06), guc: () => { bip(440, .08, 'sine', .1); bip(660, .12, 'sine', .1, .07); }, kalkan: () => bip(900, .1, 'square', .05), buz: () => bip(1200, .18, 'sine', .06) };
+/* gerçek ses dosyaları: /ses/kk/*.mp3 (Kenney CC0 kayıtları + sentez). Gerektikçe yüklenir, önbellekte tutulur. */
+const SES_DIR = '/ses/kk/', SB = {}, SY = {};
+let SES_CIKIS = null;
+function sesBaglam() {
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if (!SES_CIKIS) { const k = AC.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 4; const g = AC.createGain(); g.gain.value = .9; k.connect(g).connect(AC.destination); SES_CIKIS = k; }
+  return AC;
+}
+function sesYukle(ad) {
+  if (SB[ad] || SY[ad]) return SY[ad] || Promise.resolve(SB[ad]);
+  try { sesBaglam(); } catch (e) { return Promise.resolve(null); }
+  SY[ad] = fetch(SES_DIR + ad + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no))).then(buf => (SB[ad] = buf)).catch(() => null);
+  return SY[ad];
+}
+function cal(ad, v = 1, gec = 0, oyna = .05) {
+  if (!KAYIT.ses) return;
+  try {
+    sesBaglam(); if (AC.state === 'suspended') AC.resume();
+    const ver = buf => { if (!buf) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = buf; s.playbackRate.value = 1 + (Math.random() * 2 - 1) * oyna; g.gain.value = v; s.connect(g).connect(SES_CIKIS); s.start(AC.currentTime + gec); };
+    if (SB[ad]) ver(SB[ad]); else { const t0 = performance.now(); sesYukle(ad).then(b => { if (performance.now() - t0 < 350) ver(b); }); }
+  } catch (e) { }
+}
+const rastSes = (ad, n) => ad + Math.floor(Math.random() * n);
+/* saldıran birliğin türüne göre vuruş sesi */
+const VURUS = { kurt: 'pence', ayi: 'pence', yabandomuzu: 'pence', yarasa: 'pence', ejder: 'ates', golgeusta: 'buyu', dev: 'darbe', tasduvar: 'darbe', kalkanci: 'darbe', kocbasi: 'darbe', mancinik: 'darbe', kusatmakulesi: 'darbe', koylu: 'darbe', ciftci: 'darbe', mezarci: 'darbe', demirci: 'darbe', egitmen: 'darbe', rahip: 'darbe', sifaci: 'darbe', haberci: 'darbe', gozcu: 'darbe', bombaci: 'darbe', fedai: 'darbe' };
+const vurusSesi = id => { const k = K[id] || {}, t = k.menzil ? 'ok' : VURUS[id] || 'kilic'; return t === 'ok' ? rastSes('v_ok', 2) : t === 'ates' ? 'v_ates' : t === 'buyu' ? 'v_buyu' : rastSes('v_' + t, 3); };
+const CEKIRDEK = ['kart0', 'kart1', 'kart2', 'v_kilic0', 'v_kilic1', 'v_kilic2', 'v_darbe0', 'v_darbe1', 'v_darbe2', 'v_pence0', 'v_ok0', 'v_ok1', 'kale0', 'kale1', 'olum0', 'olum1', 'kalkan', 'iyi', 'guc', 'buz', 'altin', 'tur', 'olmaz', 'kazan', 'kaybet'];
+function sesOnYukle(desteler) { if (!KAYIT.ses) return; CEKIRDEK.forEach(sesYukle); new Set([].concat(...desteler, 'sikke')).forEach(id => K[id] && sesYukle('k_' + id)); }
+const SES = {
+  kart: () => cal(rastSes('kart', 3), .55, 0, .08),
+  giris: id => K[id] && cal('k_' + id, .8, .06, .03),
+  saldiri: id => cal(vurusSesi(id), .95),
+  vur: () => cal(rastSes('v_darbe', 3), .55),
+  kale: () => cal(rastSes('kale', 2), .9),
+  ol: () => cal(rastSes('olum', 2), .8),
+  iyi: () => cal('iyi', .6), tur: () => cal('tur', .45, 0, 0), kazan: () => cal('kazan', .85, 0, 0), kaybet: () => cal('kaybet', .8, 0, 0),
+  olmaz: () => cal('olmaz', .5), guc: () => cal('guc', .7), kalkan: () => cal('kalkan', .75), buz: () => cal('buz', .7), altin: () => cal('altin', .6)
+};
 function hizDugme() { const b = $('bHiz'); if (b) b.textContent = '⏩ ' + KAYIT.hiz + '×'; }
 function sesDugme() { hizDugme(); const t = (KAYIT.ses ? '🔊 ' : '🔇 '); $('bSes').innerHTML = t + `<span>${T('Ses', 'Sound')}</span>`; $('bSes2').textContent = KAYIT.ses ? '🔊' : '🔇'; }
 [$('bSes'), $('bSes2')].forEach(b => b.onclick = () => { KAYIT.ses = KAYIT.ses ? 0 : 1; kaydet(); sesDugme(); SES.kart(); });
@@ -487,19 +525,20 @@ function konumlar() { const o = {}; document.querySelectorAll('#oyun [data-h]').
 function ucan(x, y, yazi, sinif) { const e = document.createElement('div'); e.className = 'ucan ' + sinif; e.textContent = yazi; e.style.left = x + 'px'; e.style.top = y + 'px'; $('katman').appendChild(e); setTimeout(() => e.remove(), 950); }
 function hayalet(el, sinif, sure) { if (!el) return; const r = el.getBoundingClientRect(), k = el.cloneNode(true); k.removeAttribute('data-h'); k.removeAttribute('data-i'); k.className = k.className.replace(/\b(hedef|dhedef|sec|hazir|olur)\b/g, '') + ' hayalet ' + sinif; k.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:55;pointer-events:none`; $('katman').appendChild(k); setTimeout(() => k.remove(), sure); return k; }
 function sars(h, sinif) { const e = document.querySelector(`#oyun [data-h="${h}"]`); if (e) { e.classList.remove(sinif); void e.offsetWidth; e.classList.add(sinif); } }
-function efektler(ol, once) {
-  const simdi = konumlar(), yer = h => simdi[h] || once[h], say = {};
+function efektler(ol, once, saldiri) {
+  const simdi = konumlar(), yer = h => simdi[h] || once[h], say = {}, calan = {};
+  const bir = (ad, f) => { if (!calan[ad]) { calan[ad] = 1; f(); } };
   for (const o of ol) {
     const p = o.h && yer(o.h); const kay = o.h ? (say[o.h] = (say[o.h] || 0) + 1) - 1 : 0;
-    if (o.t === 'hasar' && p) { ucan(p[0] + kay * 14, p[1] - kay * 16, '-' + o.n, 'h'); SES.vur(); sars(o.h, o.h[0] === 'k' ? 'sarsil' : 'vuruldu'); }
-    else if (o.t === 'iyi' && p) { ucan(p[0], p[1], '+' + o.n, 'i'); SES.iyi(); sars(o.h, 'parla'); }
+    if (o.t === 'hasar' && p) { ucan(p[0] + kay * 14, p[1] - kay * 16, '-' + o.n, 'h'); if (o.h[0] === 'k') bir('kale', SES.kale); else if (!saldiri) bir('vur', SES.vur); sars(o.h, o.h[0] === 'k' ? 'sarsil' : 'vuruldu'); }
+    else if (o.t === 'iyi' && p) { ucan(p[0], p[1], '+' + o.n, 'i'); bir('iyi', SES.iyi); sars(o.h, 'parla'); }
     else if (o.t === 'guc' && p) { ucan(p[0], p[1] - 18, '+' + o.s + '/+' + o.c, 'g'); sars(o.h, 'parla'); }
-    else if (o.t === 'kalkan' && p) { ucan(p[0], p[1] - 6, '💠', 'g'); SES.kalkan(); sars(o.h, 'parla'); }
-    else if (o.t === 'dondu' && p) { ucan(p[0], p[1] - 6, '❄️', 'g'); SES.buz(); }
+    else if (o.t === 'kalkan' && p) { ucan(p[0], p[1] - 6, '💠', 'g'); bir('kalkan', SES.kalkan); sars(o.h, 'parla'); }
+    else if (o.t === 'dondu' && p) { ucan(p[0], p[1] - 6, '❄️', 'g'); bir('buz', SES.buz); }
     else if (o.t === 'ofke' && p) { ucan(p[0], p[1] - 22, '💢 +2', 'h'); sars(o.h, 'parla'); }
     else if (o.t === 'goruldu' && p) { ucan(p[0], p[1] - 6, '👁', 'g'); }
-    else if (o.t === 'altin' && o.p === BEN) { const r = $('altin').getBoundingClientRect(); ucan(r.right - 40, r.top, '+' + o.n + ' 🪙', 'g'); }
-    else if (o.t === 'oldu' && p) SES.ol();
+    else if (o.t === 'altin' && o.p === BEN) { const r = $('altin').getBoundingClientRect(); ucan(r.right - 40, r.top, '+' + o.n + ' 🪙', 'g'); bir('altin', SES.altin); }
+    else if (o.t === 'oldu' && p) { calan.ol = (calan.ol || 0) + 1; if (calan.ol <= 2) SES.ol(); }
     else if (o.t === 'yandi') mesaj = o.p === BEN ? T('Elin dolu: çektiğin kart yandı!', 'Hand full: the drawn card was burned!') : mesaj;
     else if (o.t === 'yorgun') mesaj = o.p === BEN ? T(`Desten bitti: ${o.n} yorgunluk hasarı.`, `Deck empty: ${o.n} fatigue damage.`) : T(`Rakibin destesi bitti: ${o.n} hasar aldı.`, `Enemy deck empty: took ${o.n} damage.`);
   }
@@ -540,6 +579,7 @@ async function yap(a) {
   const once = konumlar(), kim0 = G.tur;
   const onceYazi = a.t === 'oyna' ? (K[G.p[kim0].el[a.i]] || {}).e + ' ' + dil((K[G.p[kim0].el[a.i]] || { ad: { tr: '?', en: '?' } }).ad) + (a.h ? ' → ' + hedefAd(a.h) : '')
     : a.t === 'saldir' ? birAd(kim0, a.uid) + ' ⚔ ' + hedefAd(a.h) : a.t === 'guc' ? (KH[G.p[kim0].kah] || {}).e + ' ' + dil((KH[G.p[kim0].kah] || { guc: { tr: '', en: '' } }).guc) + (a.h ? ' → ' + hedefAd(a.h) : '') : '';
+  const saldiran = a.t === 'saldir' ? (KK.bul(G, kim0, a.uid) || {}).id : null;
   if (a.t === 'saldir') await hamle(a.uid, a.h.t === 'k' ? 'k' + a.h.p : 'b' + a.h.uid);
   const kim = G.tur, id = a.t === 'oyna' ? G.p[kim].el[a.i] : null;
   if (a.t === 'oyna' && kim === BEN && KK.oynanabilir(G, BEN, a.i)) await kartUcur(a.i);
@@ -553,9 +593,10 @@ async function yap(a) {
     else if (o.t === 'hasar' && o.h === 'k' + BEN && ist) ist.aldi = (ist.aldi || 0) + o.n;
   }
   if (a.t === 'bitir' && ist) ist.turOlen = 0;
-  if (a.t === 'oyna') { SES.kart(); mesaj = (kim === BEN ? T('Sen: ', 'You: ') : rakipAd() + ': ') + dil(K[id].ad); if (kim === BEN && ist) { ist.kart[id] = (ist.kart[id] || 0) + 1; if (K[id].tip === 'b') ist.birlik = (ist.birlik || 0) + 1; } }
+  if (a.t === 'oyna') { SES.kart(); SES.giris(id); mesaj = (kim === BEN ? T('Sen: ', 'You: ') : rakipAd() + ': ') + dil(K[id].ad); if (kim === BEN && ist) { ist.kart[id] = (ist.kart[id] || 0) + 1; if (K[id].tip === 'b') ist.birlik = (ist.birlik || 0) + 1; } }
   if (a.t === 'guc') { const k = KH[G.p[kim].kah]; SES.guc(); mesaj = (kim === BEN ? T('Sen: ', 'You: ') : rakipAd() + ': ') + k.e + ' ' + dil(k.guc); if (kim === BEN && ist) ist.guc++; }
-  ciz(); efektler(ol, once); $('gunluk').textContent = mesaj;
+  if (saldiran) SES.saldiri(saldiran);
+  ciz(); efektler(ol, once, !!saldiran); $('gunluk').textContent = mesaj;
   macKaydet();
   await bekleH(ol.some(o => o.t === 'hasar' || o.t === 'oldu' || o.t === 'iyi' || o.t === 'kalkan') ? 470 : 190);
   return true;
@@ -689,7 +730,8 @@ $('oyun').addEventListener('contextmenu', e => { if (e.target.closest('.kart,.bi
 $('bitir').onclick = () => { if (benimTur()) { mesaj = ''; oyuncu({ t: 'bitir' }); } };
 
 /* ---------- maç başı / sonu ---------- */
-function sahne() { gorulen.clear(); $('menu').hidden = true; $('oyun').hidden = false; window.scrollTo(0, 0); ciz(); }
+function sahne() {
+  try { if (G) sesOnYukle([G.p[0].deste, G.p[0].el, G.p[1].deste, G.p[1].el]); } catch (e) { } gorulen.clear(); $('menu').hidden = true; $('oyun').hidden = false; window.scrollTo(0, 0); ciz(); }
 function basla(m, n) {
   if (typeof m === 'number') { n = m; m = 'serbest'; }
   mod = m; durak = n; sec = null; kilit = false; mesaj = ''; KAYITLAR = []; ist = { kale: 0, olen: 0, kayip: 0, guc: 0, kart: {}, aldi: 0, birlik: 0, turOlen: 0, enTur: 0 };
@@ -705,6 +747,7 @@ function devamEt() {
 }
 function ilkTur() { if (!G) return; if (mod === 'cevrim') { pankart(G.tur === BEN ? T('Sen başlıyorsun', 'You go first') : T('Rakip başlıyor', 'Opponent goes first')); if (G.tur === BEN) SES.tur(); return ciz(); } if (G.tur === YZ) { pankart(T('Rakip başlıyor', 'Enemy goes first')); yzTur(); } else { pankart(T('Sen başlıyorsun', 'You go first')); SES.tur(); ciz(); } }
 function bitis() {
+  const teslimBu = teslimOldu; teslimOldu = false;
   const kazandi = G.bitti === BEN, berabere = G.bitti === 2; let yeni = [], yeniKah = null, ilk = false, yildiz = 0, eskiY = 0, altinYeni = [];
   const yb = [];   /* yeni başarımlar */
   ciz(); try { localStorage.removeItem(MAC); } catch (e) { }
@@ -730,7 +773,7 @@ function bitis() {
   const fav = Object.entries(ist.kart).sort((a, b) => b[1] - a[1])[0], sonraki = (mod === 'sefer' || mod === 'zorlu') && kazandi && durak + 1 < SEFER.length ? durak + 1 : -1, sinir = mod === 'zorlu' ? KAYIT.zs : KAYIT.sefer, bittiSefer = mod === 'sefer' && kazandi && ilk && durak + 1 === SEFER.length;
   const ozet = `<div class="ozet"><div><b>${Math.ceil(G.n / 2)}</b><small>${T('tur', 'turns')}</small></div><div><b>${ist.kale}</b><small>${T('kaleye hasar', 'castle damage')}</small></div><div><b>${ist.olen}</b><small>${T('yok edilen', 'destroyed')}</small></div><div><b>${ist.kayip}</b><small>${T('kaybedilen', 'lost')}</small></div></div>${fav ? `<p class="kucuk">${T('En çok oynadığın kart', 'Most played card')}: <b>${K[fav[0]].e} ${esc(dil(K[fav[0]].ad))}</b> ×${fav[1]}${ist.guc ? ' · ' + T('kahraman gücü', 'hero power') + ' ×' + ist.guc : ''}</p>` : ''}`;
   const buMac = G;
-  setTimeout(() => G === buMac && pencere(`<div class="sonuc"><div class="buyuk">${kazandi ? (bittiSefer ? '👑' : '🏆') : berabere ? '🤝' : '🏚️'}</div><h2>${kazandi ? (bittiSefer ? T('Sefer tamamlandı!', 'Campaign complete!') : T('Zafer!', 'Victory!')) : berabere ? T('Berabere', 'Draw') : T('Kalen düştü', 'Your castle fell')}</h2>
+  setTimeout(() => G === buMac && pencere(`<div class="sonuc"><div class="buyuk">${kazandi ? (bittiSefer ? '👑' : '🏆') : berabere ? '🤝' : teslimBu ? '🏳️' : '🏚️'}</div><h2>${kazandi ? (bittiSefer ? T('Sefer tamamlandı!', 'Campaign complete!') : T('Zafer!', 'Victory!')) : berabere ? T('Berabere', 'Draw') : teslimBu ? T('Teslim oldun', 'You resigned') : T('Kalen düştü', 'Your castle fell')}</h2>
     <p>${kazandi ? T(`${dil(rakip.ad)} ${Math.ceil(G.n / 2)}. turda yenildi.`, `${dil(rakip.ad)} was beaten on turn ${Math.ceil(G.n / 2)}.`) : T('Desteni gözden geçirip tekrar dene: ucuz birlikler erken turları kurtarır, Koruma\'lı birlikler kaleni korur.', 'Review your deck and try again: cheap units win early turns, Guard units protect your castle.')}</p>
     ${yildiz ? `<div class="yildizlar">${[1, 2, 3].map(i => `<span class="${i <= yildiz ? 'dolu' : ''} ${i > eskiY && i <= yildiz ? 'yeni' : ''}" style="animation-delay:${i * .18}s">★</span>`).join('')}</div><p class="kucuk">★ ${T('zafer', 'victory')} · ★ ${T('kalen 10+ can', 'castle 10+ health')} · ★ ${T('10 tur ya da daha kısa', '10 turns or fewer')}</p>` : ''}
     ${ozet}
@@ -834,6 +877,20 @@ function nasil(sonra) {
 $('bNasil').onclick = () => nasil();
 $('bHiz').onclick = () => { KAYIT.hiz = KAYIT.hiz >= 3 ? 1 : KAYIT.hiz + 1; kaydet(); hizDugme(); SES.kart(); };
 $('bKayit').onclick = () => kayitAc();
+var teslimOldu = false;
+$('bTeslim').onclick = () => {
+  if (!G || G.bitti != null) return;
+  if (!benimTur()) return olmaz($('bTeslim'), T('Rakibin turu bitince teslim olabilirsin.', 'You can resign once the opponent\'s turn ends.'));
+  pencere(`<h2>🏳️ ${T('Teslim ol', 'Resign')}</h2><p>${T('Maçı bırakmak istiyor musun? Maç yenilgi sayılır.', 'Leave this match? It counts as a loss.')}${mod === 'cevrim' ? ' ' + T('Rakibin kazanmış olur.', 'Your opponent wins.') : ''}</p>
+    <div class="satir"><button class="dugme tehlike" id="pTeslim" type="button">🏳️ ${T('Teslim ol', 'Resign')}</button><button class="dugme ana" id="pVazgec" type="button">${T('Oynamaya devam', 'Keep playing')}</button></div>`, p => {
+    p.querySelector('#pVazgec').onclick = kapat;
+    p.querySelector('#pTeslim').onclick = async () => {
+      kapat(); if (!G || G.bitti != null || !benimTur()) return;
+      if (mod === 'cevrim') { kilit = true; const ok = await agGonder({ t: 'teslim' }); kilit = false; if (!ok) return olmaz(null, T('Bağlantı yok; teslim gönderilemedi.', 'No connection; resign not sent.')); agBitti(); }
+      teslimOldu = true; G.bitti = YZ; bitis();
+    };
+  });
+};
 
 /* ---------- deste kurucu ---------- */
 /* hazır desteler: açık kartlardan, bir anlayışa göre puanlayıp bedel eğrisine oturtur */
