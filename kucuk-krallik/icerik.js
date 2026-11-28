@@ -60,7 +60,7 @@ function kkGX(tur, lv) {
 }
 // ek ganimet çarpanı: lord sancakları, sefere katılan kahraman, ganimet tabanı
 function kkIcLoot() { return (1 + .01 * Math.min(30, S.sancak || 0)) * kahLoot(window._kahAktif) * (window._kkGX || 1); }
-function kkIcGuc() { return kahGuc(window._kahAktif); }
+function kkIcGuc() { return kahGuc(window._kahAktif) * (typeof kkBuf === 'function' ? kkBuf('guc') : 1) * (typeof hanCarp === 'function' ? hanCarp('guc') : 1); }
 
 /* ================= LORD KADEMELERİ ================= */
 // ordu büyüdükçe yeni lordlar daha üst kademeden gelir
@@ -157,6 +157,7 @@ function kkIcSonra(m, o) {
   try {
     const win = (S.st.bw || 0) + (S.st.lw || 0) > o.bw;
     if (o.kah && (win || m.kind === 'boss')) kahXp(o.kah, 1);
+    if (typeof lhEkle === 'function' && (win || m.kind === 'boss')) lhEkle(o.kamp && o.kamp.ej ? 3 : o.lord ? 2 : 1);
     if (o.lord && o.lord.beaten) kkSancakKazan(o.lord);
     if (o.kamp && win && !(S.mobj || []).some(function (y) { return y.id === o.kamp.id; })) {
       if (o.kamp.ej) { const e = etk(); e.ej = (e.ej || 0) + 1; S.st.ejd = (S.st.ejd || 0) + 1; etkIlerle('ejder', 1); etkEjder(); }
@@ -246,7 +247,7 @@ function kkHepsineSira(liste) {
   L.forEach(function (x) {
     const c = cost(x.k, (S.lv[x.k] || 0) + (S.up[x.k] ? (S.upq[x.k] || 0) : 0)); if (!kkVar(c)) { yok++; return; }
     S.w -= c.w; S.s -= c.s; S.g -= c.g; S.i -= c.i;
-    if (S.up[x.k]) S.upq[x.k] = (S.upq[x.k] || 0) + 1; else S.up[x.k] = Date.now() + T(S.lv[x.k] || 0) * 1000 * (D[x.k].req ? Math.pow(.97, S.lv.univ || 0) : 1);
+    if (S.up[x.k]) S.upq[x.k] = (S.upq[x.k] || 0) + 1; else S.up[x.k] = Date.now() + T(S.lv[x.k] || 0) * 1000 * (D[x.k].req ? Math.pow(.97, S.lv.univ || 0) * kkSure('aras') : 1);
     n++;
   });
   if (n) { sfx('tap'); toast((ar ? '📚 ' + kkL(n + ' araştırma sıraya alındı', n + ' research queued') : '🔨 ' + kkL(n + ' bina sıraya alındı', n + ' buildings queued')) + (yok ? kkL(' · ' + yok + ' tanesine kaynak yetmedi', ' · not enough resources for ' + yok) : '')); save(); render(); }
@@ -282,6 +283,9 @@ function kkPendToast(L) {
 
 /* ================= ÇİZİM ================= */
 function icerikRender() {
+  try { if (typeof olayRender === 'function') olayRender(); } catch (e) { }
+  try { if (typeof hanedanRender === 'function') hanedanRender(); } catch (e) { }
+  try { if (typeof lhRender === 'function') lhRender(); } catch (e) { }
   try { etkEjder(); } catch (e) { }
   const ua = $('kkUstaR'); if (ua) { const h = kkArasHtml(); if (ua._h !== h) { ua._h = h; ua.innerHTML = h; ua.classList.toggle('hide', !h); } }
   const u = $('kkUsta'); if (u) { const h = kkUstaHtml(); if (u._h !== h) { u._h = h; u.innerHTML = h; u.classList.toggle('hide', !h); } }
@@ -305,5 +309,8 @@ function icerikInit() {
   const kv = $('kahv'); if (kv && !kv._bag) { kv._bag = 1; kv.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.kaha) kahAl(b.dataset.kaha); if (b.dataset.kahe) kahEgit(b.dataset.kahe); }); }
   // araştırma: Üniversite listesinin üstünde
   const l4 = $('list4'); if (l4 && !$('kkUstaR')) { const d = document.createElement('div'); d.id = 'kkUstaR'; d.className = 'hide'; l4.parentNode.insertBefore(d, l4); d.addEventListener('click', function (e) { const b = e.target.closest('button[data-kkhs]'); if (b) kkHepsineSira('list4'); }); }
+  try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
+  try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
+  try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
   setInterval(function () { try { kkUstaTick(); } catch (e) { } }, 2000);
 }

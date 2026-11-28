@@ -17,7 +17,8 @@ function postaListe() { if (!Array.isArray(S.posta)) S.posta = []; return S.post
 function postaOkunmamis() { return postaListe().filter(function (m) { return !m.ok || postaBekliyor(m); }).length; }
 /* yeni mektup: tur = savas | savunma | krallik */
 function postaEkle(tur, baslik, ozet, ek) {
-  const L = postaListe(), m = Object.assign({ id: Date.now() * 10 + Math.floor(Math.random() * 10), t: Date.now(), tur: tur, b: String(baslik || ''), o: String(ozet || ''), ok: 0 }, ek || {});
+  const L = postaListe(), id = Math.max(Date.now() * 10, (L.length ? L[0].id : 0) + 1, (window._pkSonId || 0) + 1); window._pkSonId = id;
+  const m = Object.assign({ id: id, t: Date.now(), tur: tur, b: String(baslik || ''), o: String(ozet || ''), ok: 0 }, ek || {});
   L.unshift(m);
   if (L.length > POSTA_MAX) { for (let i = L.length - 1; i >= 0 && L.length > POSTA_MAX; i--) if (!L[i].y && !postaBekliyor(L[i])) L.splice(i, 1); } // yıldızlılar ve alınmamış ödüller silinmez
   postaRozet();

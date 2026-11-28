@@ -563,3 +563,6 @@ erDil.kalip({"Ejder İni Sv {n}": "Dragon’s Lair Lv {n}", "Haydut kampı Sv {n
 erDil.kalip({"Başarım: {x}": "Achievement: {x}", "Ödül: +{n} altın": "Reward: +{n} gold", "Koleksiyon ödülü: {n} başarım": "Collection reward: {n} achievements", "Sezon ödül yolu: {n}. kademe": "Season reward path: tier {n}"});
 /* Parti Y3: ses penceresi, tam ekran */
 erDil.dict({"Ses": "Sound", "Tam ekran": "Full screen"});
+/* Parti Y4: hanedan, karar olayları, lonca hedefi */
+erDil.dict({"Hanedan": "Dynasty"});
+erDil.kalip({"Ödül: {n} altın": "Reward: {n} gold"});

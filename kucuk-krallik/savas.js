@@ -33,7 +33,8 @@ function hedefHtml() {
     const ej = E.find(function (e) { return e.k === 'obj' && e.o.ej; });
     let er = '';
     if (ej) { const o = ej.o, T = wTargetEnemy(ej); er = koy(ej, hedefSatir(ej, '🐉', kkL('Ejder İni · Sv ', 'Dragon’s Lair · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · büyük ganimet', ' soldiers · big loot') + yol('obj', o.id), hedefPil(ej))); }
-    if (ek) h += '<p class="hgrp">' + kkL('Haftalık etkinlik', 'Weekly event') + '</p>' + ek + er;
+    const lk = kAyar.lonca && typeof lhHtml === 'function' ? '<article class="card etk">' + lhHtml(true) + '</article>' : '';
+    if (ek || lk) h += '<p class="hgrp">' + kkL('Haftalık etkinlik', 'Weekly event') + '</p>' + ek + er + lk;
   }
 
   // 1) ilerleme: dalga ve sıradaki bölge
