@@ -79,7 +79,8 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
   </div>
   <!-- SAYFALAR -->
   <div data-b="sayfa" hidden>
-    <section class="kart" id="istKapi" hidden><h2>📈 Ziyaret verisi için giriş</h2><p class="alt">Ziyaret kayıtları ayrı bir Firebase projesinde (oyun-bahcesi) tutulur. Site istatistiklerine girdiğin Google hesabıyla bağlan; tarayıcı bunu hatırlar.</p><button class="ana" id="istGir">Google ile bağlan</button><div class="msg" id="istMsj"></div></section>
+    <section class="kart" id="istKapi" hidden><h2>📈 Ziyaret verisi için giriş</h2><p class="alt">Ziyaret kayıtları ayrı bir Firebase projesinde (oyun-bahcesi) tutulur. Site istatistiklerine girdiğin <a href="/hesap.html" target="_blank" rel="noopener">Hesabım</a> e-posta ve şifresiyle bir kez giriş yap; tarayıcı bunu hatırlar.</p>
+      <form id="istForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="istEposta" type="email" autocomplete="username" placeholder="E-posta" required style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:var(--ink);min-width:220px"><input id="istSifre" type="password" autocomplete="current-password" placeholder="Şifre" required style="font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:var(--ink);min-width:160px"><button class="ana" type="submit">Giriş yap</button><a class="alt" href="/hesap.html" target="_blank" rel="noopener">Şifremi unuttum</a></form><div class="msg" id="istMsj"></div></section>
     <section class="kart"><h2>📄 Sayfalar <small id="sayfaOz"></small><span class="sag"><input id="sayfaAra" type="search" placeholder="Sayfa ara…" style="font:inherit;padding:6px 9px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:var(--ink);min-width:200px"><select id="sayfaSira"><option value="n">Görüntülemeye göre</option><option value="h">Hataya göre</option><option value="d">Son değişikliğe göre</option><option value="a">Ada göre</option></select></span></h2>
       <p class="alt" id="ozetDurum">Son 30 gün · ziyaretler günlük özetlerden (bugün gece yarısından sonra eklenir).</p>
       <div class="tablo" id="sayfaT"></div></section>
@@ -275,11 +276,16 @@ async function sohbet() {
 const istApp = firebase.initializeApp({ apiKey: 'AIzaSyBtNow8j7AZQO2sWCiXb1WbOT261wJUGRU', authDomain: 'oyun-bahcesi-62633.firebaseapp.com', projectId: 'oyun-bahcesi-62633', storageBucket: 'oyun-bahcesi-62633.firebasestorage.app', messagingSenderId: '591926138614', appId: '1:591926138614:web:24101e1be195ebc04c3ed7' }, 'ist');
 const istAuth = istApp.auth(), istDb = istApp.firestore();
 let SAYFA = null; // { liste, ist: Map(p → özet), hata: Map(p → [...]), gunler }
-$('istGir').onclick = async () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); try { await istAuth.signInWithPopup(p); yuklendi.sayfa = 0; sayfalar(); } catch (e) { $('istMsj').textContent = 'Bağlanılamadı: ' + (e.code || e.message); } };
+document.addEventListener('click', e => { if (e.target.id === 'istCik') { istAuth.signOut(); $('istMsj').textContent = ''; $('istForm').hidden = false; } });
+$('istForm').onsubmit = async e => {
+  e.preventDefault(); $('istMsj').textContent = '';
+  try { await istAuth.signInWithEmailAndPassword($('istEposta').value.trim(), $('istSifre').value); $('istSifre').value = ''; sayfalar(); }
+  catch (x) { $('istMsj').textContent = /invalid-credential|wrong-password|user-not-found|invalid-email/.test(x.code || '') ? 'E-posta ya da şifre yanlış.' : /too-many-requests/.test(x.code || '') ? 'Çok fazla deneme oldu; biraz sonra yeniden dene.' : 'Giriş olmadı: ' + (x.code || x.message); }
+};
 const istHazir = () => new Promise(r => { const k = istAuth.onAuthStateChanged(u => { k(); r(u); }); });
 async function istVeri() {
   const u = await istHazir();
-  if (!u || u.isAnonymous) { $('istKapi').hidden = false; return { durum: 'giris' }; }
+  if (!u || u.isAnonymous) { $('istKapi').hidden = false; $('istForm').hidden = false; return { durum: 'giris' }; }
   $('istKapi').hidden = true;
   try {
     $('ozetDurum').textContent = 'Günlük özetler güncelleniyor…';
@@ -290,7 +296,7 @@ async function istVeri() {
     $('ozetDurum').textContent = `Son 30 gün (${bas} → ${bit}) · ${L.length} günlük özet${r.yeni ? ' · bu açılışta ' + r.yeni + ' gün özetlendi' : ''}. Bugünün ziyaretleri gece yarısından sonra eklenir.`;
     return { durum: 'ok', L };
   } catch (e) {
-    if (e && e.code === 'permission-denied') { $('istKapi').hidden = false; $('istMsj').innerHTML = 'Bu hesap ziyaret verisini okuyamıyor ya da Firestore kuralına <code>ist_gun</code> bloğu eklenmemiş. <a href="/ozelaraclar/istatistik.html" target="_blank" rel="noopener">Site istatistikleri</a> sayfasını açınca güncel kuralı kopyalayabilirsin.'; }
+    if (e && e.code === 'permission-denied') { $('istKapi').hidden = false; $('istForm').hidden = true; $('istMsj').innerHTML = 'Giriş yapılan hesap (' + esc((istAuth.currentUser || {}).email || '') + ') ziyaret verisini okuyamıyor: ya başka bir hesap ya da Firestore kuralına <code>ist_gun</code> bloğu henüz eklenmemiş. <button type="button" id="istCik">Başka hesapla gir</button> · Bu hesap ziyaret verisini okuyamıyor ya da Firestore kuralına <code>ist_gun</code> bloğu eklenmemiş. <a href="/ozelaraclar/istatistik.html" target="_blank" rel="noopener">Site istatistikleri</a> sayfasını açınca güncel kuralı kopyalayabilirsin.'; }
     $('ozetDurum').textContent = 'Ziyaret verisi alınamadı: ' + (e && (e.code || e.message));
     return { durum: 'hata' };
   }
