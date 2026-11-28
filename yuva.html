@@ -271,7 +271,7 @@ const KILIT = !YRT;
 /* Kayıt (yuva-kayit, v2): üst düzeyde Kabile ve seri sayfasının okuduğu alanlar (kazandi, evrim, pop, oz, hue, nick, miras), "oyun" içinde süren koşu. */
 let K = (() => {
   const k = ls.get('yuva-kayit', null) || {};
-  const o = { v: 2, kazandi: k.kazandi | 0, miras: k.miras | 0, evrim: k.evrim && typeof k.evrim === 'object' ? k.evrim : {}, pop: k.pop | 0, oz: k.oz || {}, hue: +k.hue || (YRT ? YRT.hue : 150), nick: String(k.nick || (YRT ? YRT.nick : '') || '').slice(0, 16), ozZ: k.ozZ || 0, rekor: k.rekor || {}, oyun: k.v === 2 ? k.oyun || null : null, eski: k.v === 1 ? 1 : (k.eski | 0) };
+  const o = { v: 2, kazandi: k.kazandi | 0, miras: k.miras | 0, evrim: k.evrim && typeof k.evrim === 'object' ? k.evrim : {}, pop: k.pop | 0, oz: k.oz || {}, hue: +k.hue || (YRT ? YRT.hue : 150), nick: String(k.nick || (YRT ? YRT.nick : '') || '').slice(0, 16), ozZ: k.ozZ || 0, rekor: k.rekor || {}, rehber: k.rehber && typeof k.rehber === 'object' ? k.rehber : {}, oyun: k.v === 2 ? k.oyun || null : null, eski: k.v === 1 ? 1 : (k.eski | 0) };
   if (o.evrim.uyum !== undefined) delete o.evrim.uyum;
   return o;
 })();
@@ -550,8 +550,27 @@ function olum(d) {
   if (Math.random() < (D.patron ? 1 : 0.25)) KY.push({ x: d.x, y: d.y, t: 'b', n: D.patron ? 30 : 2, f: 0, et: 1 });
   if (D.patron) { duyur(T('🐻 Dağ ayısı yere serildi!', '🐻 The mountain bear is down!'), 'iyi', 4); efekt(d.x, d.y, '💥', 3); }
 }
+/* ilk oyun rehberi: her ipucu bir kez (K.rehber), Yuva'yı henüz bitirmemiş oyunculara. Yaratık'tan gelen oyuncu burada ilk kez gece savunmasıyla karşılaşır */
+let rehZ = 0, rehBasla = 0;
+function rehber(dt) {
+  if ((rehZ -= dt) > 0 || !oyunda || secimAcik) return; rehZ = 1;
+  const R = K.rehber || (K.rehber = {}); if (K.kazandi >= 1 || R.bitti) return;
+  const ver = (id, tr, en, sn) => { if (R[id]) return false; R[id] = 1; duyur(T(tr, en), 'iyi', sn || 8); kayitYaz(); rehZ = 6; return true; };
+  if (evre === 'gunduz') {
+    rehBasla += 1;
+    if (rehBasla > 16 && !O.yapi.some(y => y) && ver('kur', '🧱 Yuvanın çevresindeki + işaretli halkalara dokun: 🌵 diken çalısı ya da 🧱 çamur duvarı kur. Gece yırtıcılar kenarlardan gelecek.', '🧱 Tap the + rings around the nest to build a 🌵 thorn bush or a 🧱 mud wall. At night predators will come from the edges.', 9)) return;
+    if (rehBasla > 8 && O.besin >= st.yumBedel + 10 && !O.yum.length && O.pop + O.yum.length < popUst() && ver('yum', `🥚 ${st.yumBedel} 🫐 ile yumurta bırakabilirsin (🥚 düğmesi). Çatlayan yavrular bekçi ya da toplayıcı olur.`, `🥚 You can lay an egg for ${st.yumBedel} 🫐 (the 🥚 button). Hatchlings become guards or gatherers.`, 9)) return;
+    if (gunKalan > 0 && gunKalan < 15 && ver('gece', '🌙 Gece yaklaşıyor! Yuvanın yanına dön: yırtıcılar birazdan kenarlardan gelecek.', '🌙 Night is coming! Head back to the nest: predators will soon come from the edges.', 7)) return;
+  } else if (evre === 'gece') {
+    if (ver('savas', '⚔️ Yırtıcılara yaklaşınca kendiliğinden ısırırsın. Bir düşmana dokunursan peşine düşersin; ⚡ Atıl önündekileri sersemletir.', '⚔️ You bite predators automatically when you get close. Tap an enemy to chase it; ⚡ Dash stuns whatever is in front of you.', 9)) return;
+    if (E.some(d => !d.olu && DUS[d.t] && DUS[d.t].kacir) && ver('kus', '🕊️ Kuşlar yumurta kaçırır! Kaçmadan yakalarsan yumurta geri gelir. 💧 Tükürücü yavrular kuşları da vurur.', '🕊️ Birds steal eggs! Catch them before they escape and the egg comes back. 💧 Spitter hatchlings hit birds too.', 9)) return;
+  } else if (evre === 'safak') {
+    if (ver('kart', '🧬 Şafak: türün evrimleşiyor. Üç karttan birini seç; seçimin bütün göç boyunca kalır.', '🧬 Dawn: your species evolves. Pick one of three cards; your choice lasts the whole migration.', 8)) return;
+  }
+  if (['kur', 'yum', 'gece', 'savas', 'kus', 'kart'].every(k => R[k])) { R.bitti = 1; kayitYaz(); }
+}
 function guncelle(dt) {
-  zaman += dt; O.sure += dt; st = st || ST(); mevsimTik(dt);
+  zaman += dt; O.sure += dt; st = st || ST(); mevsimTik(dt); rehber(dt);
   /* yumurtalar */
   for (let i = O.yum.length - 1; i >= 0; i--) { O.yum[i] -= dt; if (O.yum[i] <= 0) { O.yum.splice(i, 1); O.pop++; SES.yumurta(); sayi(NX, NY - 30, T('🐣 yeni yavru', '🐣 new hatchling'), '#E2FBD2'); yavrulariKur(); arayuz(); } }
   if (evre === 'gunduz') {
