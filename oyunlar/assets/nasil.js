@@ -99,5 +99,8 @@ window.NASIL = {
     ip: 'Kütüğün üstünde akıntıyla kenara sürüklenme; ekrandan çıkarsan suya düşersin.' },
   hayalet: { a: 'Labirentteki bütün noktaları topla, hayaletlere yakalanma.',
     n: ['Ekranı kaydırarak yön ver. Dönüşü önceden kaydırırsan, kavşağa gelince kendiliğinden döner.', 'Bütün noktalar bitince yeni bir labirentle sonraki bölüme geçersin.', 'Köşelerdeki büyük noktalar hayaletleri birkaç saniye korkutur: maviye dönenleri yakalarsan 200, 400, 800, 1600 puan alırsın.', 'Normal bir hayalete değersen bir can gider.'],
-    ip: 'Hayaletler aralıklarla köşelerine dağılır; o anlar nefes alma zamanıdır. Mavi hayaletler beyaz yanıp sönmeye başlayınca korkuları bitiyor demektir.' }
+    ip: 'Hayaletler aralıklarla köşelerine dağılır; o anlar nefes alma zamanıdır. Mavi hayaletler beyaz yanıp sönmeye başlayınca korkuları bitiyor demektir.' },
+  yilan: { a: 'Yemleri yiyerek uza; kendine (duvarlı modda duvara da) çarpma.',
+    n: ['Ekranı kaydırarak yılana yön ver; bilgisayarda ok tuşları ya da WASD.', 'Her kırmızı yem yılanı uzatır. Arada çıkan mor yem kısa süre durur ama çok uzatır.', 'Klasik modda yemledikçe yılan hızlanır.', 'Arenada başka yılanların gövdesine ya da kafasına çarpan elenir, gövdesi altın yemlere dönüşür. Son kalan kazanır.'],
+    ip: 'Dönüşleri önceden kaydırabilirsin: iki dönüş sıraya girer. Arenada rakibin kafasının önünü kesmek en etkili saldırıdır.' }
 };

@@ -245,3 +245,7 @@
 - Karşıya Geç: yol ve nehir, batan nilüferler, dört yuva, süre çubuğu, hızlanan bölümler
 - Hayalet Kaçışı: her bölümde yeniden üretilen simetrik labirent, dört farklı karakterde hayalet, korkutan büyük noktalar
 - Ortak retro kabuğu (assets/retro.js): tuval, duraklatma, rekor, dokunmatik kaydırma/sürükleme/düğmeler
+
+## Yılan
+- Klasik tek kişilik (duvarlı ya da duvarsız), yemledikçe hızlanır; arada çıkan mor bonus yem
+- Bilgisayar yılanlarına karşı arena (1–3 rakip, üç zorluk) ve çevrimiçi 2–4 kişi; elenen yılan yeme dönüşür
