@@ -249,3 +249,9 @@
 ## Yılan
 - Klasik tek kişilik (duvarlı ya da duvarsız), yemledikçe hızlanır; arada çıkan mor bonus yem
 - Bilgisayar yılanlarına karşı arena (1–3 rakip, üç zorluk) ve çevrimiçi 2–4 kişi; elenen yılan yeme dönüşür
+
+## Dört Taş, Reversi, Zar Oyunu, Renk Kartları
+- Dört Taş: 7×6 tahta, düşen taş animasyonu, üç seviyeli bilgisayar (alfa-beta), çevrimiçi
+- Reversi: oynanabilir kareler işaretli, çevrilme animasyonu, pas kuralı, köşe bilen bilgisayar, çevrimiçi
+- Zar Oyunu: 5 zar, 13 satırlı tablo, üst bölüm bonusu; tek başına rekor ya da 2–4 kişi (bilgisayara karşı / çevrimiçi)
+- Renk Kartları: 108 kart, Atla/Ters/+2/Renk/+4, kart çekip atma; 2–4 kişi bilgisayara karşı ya da çevrimiçi

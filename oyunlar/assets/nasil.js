@@ -102,5 +102,17 @@ window.NASIL = {
     ip: 'Hayaletler aralıklarla köşelerine dağılır; o anlar nefes alma zamanıdır. Mavi hayaletler beyaz yanıp sönmeye başlayınca korkuları bitiyor demektir.' },
   yilan: { a: 'Yemleri yiyerek uza; kendine (duvarlı modda duvara da) çarpma.',
     n: ['Ekranı kaydırarak yılana yön ver; bilgisayarda ok tuşları ya da WASD.', 'Her kırmızı yem yılanı uzatır. Arada çıkan mor yem kısa süre durur ama çok uzatır.', 'Klasik modda yemledikçe yılan hızlanır.', 'Arenada başka yılanların gövdesine ya da kafasına çarpan elenir, gövdesi altın yemlere dönüşür. Son kalan kazanır.'],
-    ip: 'Dönüşleri önceden kaydırabilirsin: iki dönüş sıraya girer. Arenada rakibin kafasının önünü kesmek en etkili saldırıdır.' }
+    ip: 'Dönüşleri önceden kaydırabilirsin: iki dönüş sıraya girer. Arenada rakibin kafasının önünü kesmek en etkili saldırıdır.' },
+  dorttas: { a: 'Dört taşını yatay, dikey ya da çapraz yan yana getiren ilk sen ol.',
+    n: ['Sıran gelince bir sütuna dokun: taşın o sütunun en altındaki boş yere düşer.', 'Rakibin dörtlüsünü de takip et; üçlü yaptığında ucunu kapat.', 'Tahta dolar da kimse dört yapamazsa berabere biter.'],
+    ip: 'Orta sütun en çok dörtlüye katılan sütundur; oraya erken yerleş.' },
+  reversi: { a: 'Oyun sonunda tahtada rakibinden çok taşın olsun.',
+    n: ['Taşını, rakibin taşlarını kendi taşınla arasına sıkıştıracak bir kareye koy (yatay, dikey ya da çapraz). Oynanabilecek kareler noktayla gösterilir.', 'Arada kalan bütün rakip taşları senin rengine döner.', 'Oynayacak yerin yoksa sıra rakibe geçer.', 'İki taraf da oynayamayınca oyun biter; çok taşı olan kazanır.'],
+    ip: 'Köşeleri al: köşedeki taş bir daha çevrilemez. Köşenin hemen yanındaki karelere erken girmek köşeyi rakibe verir.' },
+  zar: { a: '13 tur boyunca puan tablosunu doldur ve en yüksek toplamı yap.',
+    n: ['"Zarları at"a dokun. Bir turda en çok 3 kez atabilirsin.', 'Beğendiğin zarlara dokunup tut (yukarı kalkar); yeniden atınca yalnız tutmadıkların değişir.', 'Sonra tablodaki vurgulu boş satırlardan birine dokunarak yaz; her satırın ne kadar getireceği önceden görünür.', 'Üst bölümde 63’e ulaşırsan +35 bonus. Full 25, küçük kent 30, büyük kent 40, beşli 50.'],
+    ip: 'Erken turlarda beşli ve kent için şansını dene; şans satırını sona sakla, kötü bir atışı kurtarır.' },
+  renkkart: { a: 'Elindeki bütün kartları ilk bitiren ol.',
+    n: ['Yerdeki kartla aynı renkte ya da aynı sayıda/simgede bir kartına dokunarak at. Atılabilecek kartlar yukarı kalkık durur.', '⊘ Atla sıradakini atlatır, ⇄ Ters yönü çevirir, +2 sıradakine 2 kart çektirir.', 'Renk kartı her zaman atılır ve rengi sen seçersin; +4 ayrıca sıradakine 4 kart çektirir.', 'Atacak kartın yoksa desteye dokun ve bir kart çek; uyuyorsa hemen atabilirsin.'],
+    ip: 'Özel kartları, sıradaki oyuncunun kartı azaldığında kullan.' }
 };
