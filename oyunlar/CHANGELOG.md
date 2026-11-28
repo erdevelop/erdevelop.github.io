@@ -266,3 +266,7 @@
 ## Bu hafta kartı ve oyun önerileri
 - Ana sayfada "Bu hafta" kartı: günlük çubuklar, oynanan ve farklı oyun sayısı, aktif gün, rekor, günün bulmacaları, kazanılan XP, en çok oynanan oyunlar, geçen haftayla karşılaştırma ve paylaşma
 - Bir oyun bitince alttan "Bunu sevdiysen şunlara da bak" şeridi: aynı türden ve henüz açmadığın oyunlardan üç öneri
+
+## Milyon Merdiveni İngilizce
+- Menüde Türkçe / English seçimi; 507 sorunun İngilizce çevirisi (oyunlar/veri/milyoner-en.txt), arayüz, jokerler ve paylaşım metni İngilizce
+- Günün yarışması iki dilde ayrı tutulur; seçilen dil hatırlanır
