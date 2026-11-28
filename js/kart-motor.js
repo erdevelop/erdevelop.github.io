@@ -169,7 +169,11 @@
     const G = { uid: 0, n: 1, tur: o.ilk != null ? o.ilk : (rnd() < .5 ? 0 : 1), bitti: null, olay: [], p: [], ikinciAltin: o.ikinciAltin || 0, kural: o.kural || '' };
     for (const p of [0, 1]) { const can = (o.can && o.can[p]) || 20; G.p.push({ can, mcan: can, maxAltin: (o.ekAltin && o.ekAltin[p]) || 0, altin: 0, deste: kar(o.desteler[p].slice()), el: [], saha: [], yorgun: 0, kah: (o.kah && o.kah[p]) || '', guc: false }); }
     for (const p of [0, 1]) ((o.bas && o.bas[p]) || []).forEach(id => cagir(G, p, id));
-    for (const p of [0, 1]) { const n = p === G.tur ? 3 : 4; /* ikinci başlayan bir kart fazla ve Sikke alır (ilk başlama üstünlüğünü dengeler) */ for (let i = 0; i < n; i++) G.p[p].el.push(G.p[p].deste.pop()); }
+    for (const p of [0, 1]) { const n = p === G.tur ? 3 : (o.ikinciKart || 5); /* ikinci başlayan iki kart fazla ve Sikke alır (ilk başlama üstünlüğünü ve güvenceli açılışı dengeler) */ for (let i = 0; i < n; i++) G.p[p].el.push(G.p[p].deste.pop());
+      /* güvenceli açılış: destede varsa, elde ilk turda oynanabilecek bir kart bulunsun (ilk başlayana 1, ikinciye Sikke'yle 2 altın) */
+      if (o.guvence !== false) { const esik = p === G.tur ? 1 : 2, P = G.p[p];
+        if (!P.el.some(id => K[id].m <= esik)) { const aday = P.deste.map((id, i) => K[id].m <= esik ? i : -1).filter(i => i >= 0);
+          if (aday.length) { const di = rast(aday), ei = Math.floor(rnd() * P.el.length), t = P.el[ei]; P.el[ei] = P.deste[di]; P.deste[di] = t; } } } }
     if (o.sikke !== false) G.p[1 - G.tur].el.push('sikke');   /* ikinci başlayana Sikke (ilk başlama üstünlüğünü dengeler) */
     basla(G); G.olay = [];
     if (o.tohum != null) { G.rs = RS; RS = null; }
@@ -252,6 +256,14 @@
     if (!gucEngel(G, p)) { const hs = gucHedefleri(G, p); if (hs) hs.forEach(h => E.push({ t: 'guc', h })); else E.push({ t: 'guc' }); }
     return E;
   }
+  /* maç başında kart değiştirme: seçilen kartlar desteye karışır, yerine yenileri çekilir */
+  function degistir(G, p, idx) {
+    const P = G.p[p], ger = []; [...new Set(idx)].sort((a, b) => b - a).forEach(i => { if (P.el[i] && !K[P.el[i]].koleksiyonDisi) ger.push(P.el.splice(i, 1)[0]); });
+    if (!ger.length) return 0; P.deste.push(...ger); kar(P.deste);
+    for (let i = 0; i < ger.length; i++) P.el.push(P.deste.pop()); return ger.length;
+  }
+  /* yapay zekânın kart değiştirmesi: pahalı (5+) kartları ve ikinci bir 4+ kartı geri yollar */
+  function yzDegistir(G, p) { const el = G.p[p].el; let pahali = 0; return el.map((id, i) => { const m = K[id].m; if (K[id].koleksiyonDisi) return -1; if (m >= 5) return i; if (m >= 4 && pahali++) return i; return -1; }).filter(i => i >= 0); }
   function uygula(G, a) {
     if (G.rs != null) RS = G.rs;
     try { return a.t === 'oyna' ? oyna(G, G.tur, a.i, a.h) : a.t === 'saldir' ? saldir(G, G.tur, a.uid, a.h) : a.t === 'guc' ? gucKullan(G, G.tur, a.h) : bitir(G); }
@@ -290,6 +302,6 @@
     return env > taban + .05 ? en : { t: 'bitir' };
   }
 
-  const KK = { K, KH, KAHRAMANLAR, SEFER, gucEngel, gucHedefleri, BASLANGIC, KILIT_SIRA, DESTELER, EL_MAX, SAHA_MAX, ALTIN_MAX, DESTE, yeniOyun, hedefler, engel, oynanabilir, saldirabilir, saldiriHedefleri, eylemler, uygula, kopya, deger, yzSec, bul, ayni, kar };
+  const KK = { K, KH, KAHRAMANLAR, SEFER, gucEngel, gucHedefleri, BASLANGIC, KILIT_SIRA, DESTELER, EL_MAX, SAHA_MAX, ALTIN_MAX, DESTE, yeniOyun, hedefler, engel, oynanabilir, saldirabilir, saldiriHedefleri, eylemler, uygula, kopya, deger, yzSec, bul, ayni, kar, degistir, yzDegistir };
   if (typeof module !== 'undefined' && module.exports) module.exports = KK; else root.KK = KK;
 })(typeof window !== 'undefined' ? window : globalThis);
