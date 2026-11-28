@@ -544,12 +544,16 @@ const altinSaat = () => { const t = trSaat(); return (t.g === 6 || t.g === 0) &&
 const MEVSIM_SURE = 15 * 60 * 1000, MEVSIM_SIRA = ['ilkbahar', 'yaz', 'sonbahar', 'kis'];
 const mevsimSecim = () => { try { return localStorage.getItem('derin-mevsim') || ''; } catch (e) { return ''; } };
 const mevsimDongu = () => !mevsimSecim();
-const mevsimBlok = t => Math.floor(t / MEVSIM_SURE);
+/* Her açılışta berrak bir yazla başlanır, döngü oradan sürer (yaz → sonbahar → kış → ilkbahar …): oyuncu açar açmaz
+   ilkbaharın plankton yeşilini ya da mercan yumurtlamasının parçacıklarını görmez. Kayma oturum başına bir kez hesaplanır. */
+let MEVSIM_OFS = null;
+const mevsimOfs = () => MEVSIM_OFS ?? (MEVSIM_OFS = simdi() - MEVSIM_SURE - 1);
+const mevsimBlok = t => Math.floor((t - mevsimOfs()) / MEVSIM_SURE);
 const takvimMevsim = t => { const ay = new Date(t).getMonth(); return ay === 11 || ay < 2 ? 'kis' : ay < 5 ? 'ilkbahar' : ay < 8 ? 'yaz' : 'sonbahar'; };
 function mevsimAt(t) { const sec = mevsimSecim(); if (sec === 'takvim') return takvimMevsim(t); if (MEVSIM_SIRA.includes(sec)) return sec; return MEVSIM_SIRA[((mevsimBlok(t) % 4) + 4) % 4]; }
 /* oyun kuralları (kışa özel tür, mevsim etkinliği): döngüdeyken döngüyü, değilse gerçek takvimi izler */
 const kuralMevsim = () => { const t = simdi(); return mevsimDongu() ? mevsimAt(t) : takvimMevsim(t); };
-const mevsimKalan = () => MEVSIM_SURE - (simdi() % MEVSIM_SURE);
+const mevsimKalan = () => MEVSIM_SURE - ((simdi() - mevsimOfs()) % MEVSIM_SURE);
 const kisMevsim = () => kuralMevsim() === 'kis';
 function boyHesap(d) {
   const k = d.tur && TURLER[d.tur] ? TURLER[d.tur].k : 0.7;
@@ -3808,8 +3812,9 @@ function mevsimTarih(d) { return mevsimAt(d.getTime()); }
 const tarihStr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function mercanSonraki() {
   if (SAHNE && SAHNE.tm === 'derin') return '';
-  for (let i = 0; i < 45; i++) { const d = new Date(); d.setDate(d.getDate() + i); d.setHours(21, 30, 0, 0); const mv = mevsimTarih(d), a = frk(((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) / 29.530589) * 29.530589;
-    if ((mv === 'ilkbahar' || mv === 'yaz') && a > 17.2 && a < 21.5) return tarihStr(d); }
+  for (let i = 0; i < 45; i++) { const d = new Date(); d.setDate(d.getDate() + i); d.setHours(20, 0, 0, 0); const a = frk(((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) / 29.530589) * 29.530589;
+    /* mevsimler döngüdeyken o akşamın mevsimi belli değil; yalnızca ay takvimine bakılır (o gece ilkbahar denk gelirse olur) */
+    if ((mevsimDongu() || mevsimTarih(d) === 'ilkbahar') && a > 18.3 && a < 20.4) return tarihStr(d); }
   return '';
 }
 function olaySonraki() {
@@ -5517,7 +5522,7 @@ const EKO_OLAY = {
   orfozBul: { e: '🐟', ad: ['Orfoz buluşması', 'Grouper spawning'], d: ['Bahar dolunayında orfozlar resifte toplanır; daireler çizip birlikte yükselir ve suya yumurta bulutu bırakırlar.', 'At the spring full moon groupers gather on the reef, circle, rise together and release a cloud of eggs.'] }
 };
 function ekoOlay() {
-  if (mevsimDongu()) { const b = mevsimBlok(simdi()), r = tohumRnd('eko-m' + b)(), tur = olayTuru(r, mevsimAt(simdi())); return tur ? { tur, k: 'm' + b + tur } : null; } /* her mevsimin kendi olayı */
+  if (mevsimDongu()) { const b = Math.round(mevsimOfs() / 6e4) + '-' + mevsimBlok(simdi()), r = tohumRnd('eko-m' + b)(), /* oturuma özgü: her açılışta mevsimler yazdan başlar */ tur = olayTuru(r, mevsimAt(simdi())); return tur ? { tur, k: 'm' + b + tur } : null; } /* her mevsimin kendi olayı */
   const gun = Math.floor((ekoSaat() + 3 * 3.6e6) / 864e5), hafta = Math.floor((gun + 3) / 7), gk = ((gun + 3) % 7 + 7) % 7;
   if (gk < 1 || gk > 5) return null; /* haftanın 2.–6. günleri sürer */
   const r = tohumRnd('eko' + hafta)(), mv = HV.m || 'sonbahar';
@@ -5786,7 +5791,8 @@ const ayIsik = () => 0.5 * (1 - Math.cos(ayYasi() / 29.530589 * TAU)); /* 0 yeni
 const GELGIT_T = 12.4206 * 3.6e6;
 const gelgit = () => { const u = ((simdi() - Date.UTC(2000, 0, 6, 3, 0)) % GELGIT_T) / GELGIT_T * TAU; return { sev: Math.cos(u), hiz: Math.abs(Math.sin(u)), yuk: Math.sin(u) < 0 }; };
 function ayYasi() { return frk(((ekoSaat() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) / 29.530589) * 29.530589; }
-function mercanDogumu() { if (NESIL.zorla) return geceDegeri() > 0.6; const mv = HV.m, a = ayYasi(); return (mv === 'ilkbahar' || mv === 'yaz') && a > 17.2 && a < 21.5 && geceDegeri() > 0.6 && SAHNE && SAHNE.tm !== 'derin'; }
+/* mercan yumurtlaması: yalnızca ilkbaharda, dolunaydan sonraki iki gecede, akşam 19.00-22.00 arası (önceden yaz dahil dört gece boyunca bütün gece sürüyordu) */
+function mercanDogumu() { if (NESIL.zorla) return geceDegeri() > 0.6; const mv = HV.m, a = ayYasi(), sa = new Date(simdi()).getHours(); return mv === 'ilkbahar' && a > 18.3 && a < 20.4 && sa >= 19 && sa < 22 && geceDegeri() > 0.6 && SAHNE && SAHNE.tm !== 'derin'; }
 function nesilGuncelle(dt) {
   if (!S || girisAcik || !SAHNE) return;
   const e = ekoS(), gun = ekoGun(), gn = Math.floor(gun), mv = HV.m; e.yum = e.yum || [];
@@ -5827,7 +5833,7 @@ function karGuncelle(dt) {
   const mod = mercanDogumu() ? 'mercan' : (HV.h === 'bulanik' || (ol && ol.tur === 'plankton')) && SAHNE.tm !== 'derin' ? 'plankton' : null;
   if (mod && mod !== KAR.mod) KAR.doruk = mod === 'mercan' ? 40 : 0; /* yumurtlamanın ilk dakikası en yoğun */
   KAR.mod = mod || KAR.mod; KAR.doruk = Math.max(0, KAR.doruk - dt);
-  KAR.hedef = !mod ? 0 : Math.round((mod === 'mercan' ? (KAR.doruk > 0 ? 900 : 520) : 380) * (typeof PERF !== 'undefined' ? PERF.k : 1));
+  KAR.hedef = !mod ? 0 : Math.round((mod === 'mercan' ? (KAR.doruk > 0 ? 560 : 260) : 240) * (typeof PERF !== 'undefined' ? PERF.k : 1)); /* eskisinden seyrek: sahneyi kapatmasın */
   const sy = insSY(), kY = SAHNE.kumY, ak = HV.akinti || 0.5;
   if (KAR.L.length < KAR.hedef) for (let i = 0; i < Math.min(40, KAR.hedef - KAR.L.length); i++) { const z = Math.random();
     KAR.L.push({ x: Math.random() * W, y: KAR.mod === 'mercan' ? kY - Math.random() * 40 * OL : sy + Math.random() * (kY - sy), z, f: Math.random() * TAU, a: 0, c: KAR.mod === 'mercan' ? (Math.random() < 0.6 ? '#FFB3C7' : '#FFC98A') : (Math.random() < 0.7 ? '#DDF5D8' : '#F4FFF0') }); }
@@ -6271,8 +6277,9 @@ function havaHedef() {
   const d = new Date(simdi()), ay = d.getMonth(), q = new URLSearchParams(location.search);
   const m = q.get('mevsim') in MEVSIMLER ? q.get('mevsim') : mevsimAt(d.getTime());
   /* döngüde her 15 dakikalık mevsim kendi havasıyla gelir; takvim ya da sabit mevsimde hava günde dört kez değişir */
-  const blok = Math.floor(d.getHours() / 6), anah = mevsimDongu() ? 'm' + mevsimBlok(d.getTime()) : `${d.getFullYear()}-${ay}-${d.getDate()}-${blok}`;
+  const blok = Math.floor(d.getHours() / 6), acilis = mevsimDongu() && mevsimBlok(d.getTime()) === 1, anah = mevsimDongu() ? 'm' + Math.round(mevsimOfs() / 6e4) + '-' + mevsimBlok(d.getTime()) : `${d.getFullYear()}-${ay}-${d.getDate()}-${blok}`;
   let h = HAVA_ZORLA || q.get('hava');
+  if (!(h in HAVALAR) && acilis) h = 'gunes'; /* açılıştaki yaz: güneşli ve berrak */
   if (!(h in HAVALAR)) { const ag = MEVSIMLER[m].ag, r = tohumRnd('hava' + anah)(); let top = Object.values(ag).reduce((a, b) => a + b, 0) * r; h = Object.keys(ag).find(k => (top -= ag[k]) < 0) || 'gunes'; }
   return { m, h, anah };
 }
