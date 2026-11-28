@@ -202,7 +202,27 @@
               ".write": "auth != null && (root.child('kartlar/odalar/'+$kod+'/ev/uid').val() == auth.uid || root.child('kartlar/odalar/'+$kod+'/konuk/uid').val() == auth.uid)",
               ".validate": "newData.isBoolean()"
             }
+          },
+          "emo": {
+            "$p": {
+              ".write": "auth != null && (root.child('kartlar/odalar/'+$kod+'/ev/uid').val() == auth.uid || root.child('kartlar/odalar/'+$kod+'/konuk/uid').val() == auth.uid)",
+              ".validate": "newData.hasChildren(['e','ts']) && newData.child('e').isString() && newData.child('e').val().length <= 8 && newData.child('ts').isNumber()"
+            }
+          },
+          "rovans": {
+            ".write": "auth != null && !data.exists() && (root.child('kartlar/odalar/'+$kod+'/ev/uid').val() == auth.uid || root.child('kartlar/odalar/'+$kod+'/konuk/uid').val() == auth.uid)",
+            ".validate": "newData.hasChildren(['kod','uid']) && newData.child('kod').isString() && newData.child('kod').val().length == 5 && newData.child('uid').val() == auth.uid"
           }
+        }
+      },
+      "skor": {
+        ".read": true,
+        ".indexOn": [
+          "p"
+        ],
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.hasChildren(['ad','p','g','m']) && newData.child('ad').isString() && newData.child('ad').val().length <= 16 && newData.child('p').isNumber() && newData.child('p').val() >= 0 && newData.child('p').val() <= 1000000 && newData.child('g').isNumber() && newData.child('m').isNumber() && newData.child('g').val() <= newData.child('m').val()"
         }
       }
     }
