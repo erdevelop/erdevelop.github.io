@@ -84,5 +84,8 @@ window.NASIL = {
   amiral: { a: 'Rakibin gemilerini onunkilerden önce batır.',
     n: ['Önce filonu diz: gemiler birbirine (çaprazdan da) değmemeli. Rastgele düğmesi senin yerine dizer.', 'Sonra sırayla rakibin denizinde bir kareye atış yap.', 'İsabet ettirirsen bir daha atarsın. Bir geminin bütün kareleri vurulunca batar.'], k: '../oyun-kurallari/amiral-batti/' },
   kelimemasasi: { a: 'Harf taşlarınla tahtaya kelimeler dizerek rakibinden çok puan topla.',
-    n: ['Rafındaki taşları sürükleyip tahtaya koy; kelime tek sıra ya da sütunda ve bitişik olmalı.', 'İlk kelime ortadaki yıldızdan geçer; sonrakiler tahtadaki harflere değmeli.', 'Renkli kareler harf (H²/H³) ya da kelime (K²/K³) puanını katlar. 7 taşın hepsini kullanırsan +50.', 'Oyna düğmesiyle kelimeni gönder; uygun kelime yoksa taş değiştirebilir ya da pas geçebilirsin.'], k: '../oyun-kurallari/kelime-masasi/' }
+    n: ['Rafındaki taşları sürükleyip tahtaya koy; kelime tek sıra ya da sütunda ve bitişik olmalı.', 'İlk kelime ortadaki yıldızdan geçer; sonrakiler tahtadaki harflere değmeli.', 'Renkli kareler harf (H²/H³) ya da kelime (K²/K³) puanını katlar. 7 taşın hepsini kullanırsan +50.', 'Oyna düğmesiyle kelimeni gönder; uygun kelime yoksa taş değiştirebilir ya da pas geçebilirsin.'], k: '../oyun-kurallari/kelime-masasi/' },
+  kizma: { a: 'Dört piyonunu da yolu dolaştırıp kendi evine ilk sen sok.',
+    n: ['Sıra sende olunca alttaki zara dokun.', '6 gelirse bir piyonunu ağıldan renkli başlangıç karesine çıkarabilirsin; 6 atan bir daha atar.', 'Zıplayan piyonlar oynatabileceklerindir: birine dokun, zardaki sayı kadar ilerler. Tek seçenek varsa kendiliğinden oynar.', 'Rakibin durduğu kareye gelirsen onu ağılına geri yollarsın. Kendi piyonunun üstüne gelemezsin.', 'Yolu dolaşan piyon kendi rengindeki 4 kareye girer; eve tam sayıyla girilir.'],
+    ip: 'Rakibin 1–6 kare arkasında durmak tehlikelidir; fırsat varsa önce kırmayı, sonra kaçmayı düşün.' }
 };

@@ -233,3 +233,8 @@
 ## Nasıl oynanır düğmesi
 - Her oyunun başlığında "?" düğmesi: amaç, adım adım oynanış, ipucu ve varsa ayrıntılı kural sayfası
 - Bir oyunu ilk açışta düğme kısa süre parlayarak kendini gösterir
+
+## Kızma Birader
+- 2–4 kişilik klasik kutu oyunu: 6 ile çıkış, 6 atana bir hak daha, kırma, eve tam sayıyla giriş
+- Bilgisayara karşı (1–3 rakip, üç zorluk) ya da çevrimiçi; boş koltuklara bilgisayar oturur
+- Yeni ortak kabuk (assets/coklu.js): çok oyunculu sıra tabanlı oyunlar için menü, çevrimiçi, rövanş, yeniden izleme
