@@ -262,3 +262,7 @@
 - Adam Asmaca: on konu, 500'ü aşkın Türkçe kelime, ipucu hakkı, seri ve günün kelimesi
 - Çengel Bulmaca: her gün yeni kısa kare bulmaca, sınırsız serbest bulmaca, harf açma ve kontrol, kaldığın yerden devam
 - Veri lisansları: oyunlar/veri/ILLER-LISANS.txt, BAYRAK-LISANS.txt
+
+## Bu hafta kartı ve oyun önerileri
+- Ana sayfada "Bu hafta" kartı: günlük çubuklar, oynanan ve farklı oyun sayısı, aktif gün, rekor, günün bulmacaları, kazanılan XP, en çok oynanan oyunlar, geçen haftayla karşılaştırma ve paylaşma
+- Bir oyun bitince alttan "Bunu sevdiysen şunlara da bak" şeridi: aynı türden ve henüz açmadığın oyunlardan üç öneri

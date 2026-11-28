@@ -96,6 +96,8 @@
     T('king1','masa','King’de bir el oyna',1,e=>e.t==='olay'&&e.ad==='kg_el','king'),
     T('o1ac1','masa','101 Okey’de elini aç',1,e=>e.t==='olay'&&e.ad==='o1_ac','okey101')
   ];
+  const gunNo=k=>{ const [y,m,d]=k.split('-').map(Number); return Math.round(new Date(y,m-1,d).getTime()/864e5); };
+  const gunKey=t=>{ const d=new Date(t); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
   const bugun=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
   const dun=()=>{ const d=new Date(Date.now()-864e5); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
   function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
@@ -114,6 +116,10 @@
     if(e.t==='olay') st.olay[e.ad]=(st.olay[e.ad]||0)+(e.n||1);
     if(e.t==='bitir'){ st.totalPlays++; st.games[e.id]=true; st.say[e.id]=(st.say[e.id]||0)+1; if(e.rekor) st.records++; }
     if(e.t==='gunluk') st.dailyDone++;
+    /* haftalık özet için gün gün kayıt (son 21 gün) */
+    { const k=bugun(); st.gl=st.gl||{}; const g=st.gl[k]||(st.gl[k]={a:{},b:{},x:0,r:0,g:0});
+      if(e.t==='ac') g.a[e.id]=(g.a[e.id]||0)+1; if(e.t==='bitir'){ g.b[e.id]=(g.b[e.id]||0)+1; if(e.rekor) g.r++; } if(e.t==='gunluk') g.g++; if(e.t==='olay'&&/_bitti$/.test(e.ad)){ g.o=g.o||{}; const id=e.ad.replace(/_bitti$/,''); g.o[id]=(g.o[id]||0)+1; } g.x+=xp||0;
+      const K=Object.keys(st.gl); if(K.length>21){ K.sort((a,b)=>gunNo(a)-gunNo(b)).slice(0,K.length-21).forEach(x=>delete st.gl[x]); } }
     /* görevler */
     const G=gorevDurum(st);
     for(const id of G.L){ const g=GOREV.find(x=>x.id===id); if(!g||G.bitti[id]||!g.uyar(e)) continue;
@@ -128,6 +134,7 @@
     write(st);
     if(bildir.length && typeof window.OB_bildir==='function') bildir.forEach((m,i)=>setTimeout(()=>window.OB_bildir(m), 900+i*1500));
     try{ window.dispatchEvent(new CustomEvent('ob-ilerleme')); }catch(x){}
+    try{ const bid=e.t==='bitir'?e.id:(e.t==='olay'&&/_bitti$/.test(e.ad)?e.ad.replace(/_bitti$/,''):null); if(bid) window.dispatchEvent(new CustomEvent('ob-bitti',{detail:{id:bid}})); }catch(x){}
     return { levelUp:newLvl>oldLvl?newLvl:0, badges:yeni, level:newLvl, bildirildi:true };
   }
 
@@ -136,6 +143,13 @@
     onOpen(id){ return isle({t:'ac',id}, 0); },
     onGamePlayed(id, score, isNewRecord){ const st=read(); const ilk=!st.games[id]; return isle({t:'bitir',id,rekor:!!isNewRecord}, 5+(ilk?10:0)+(isNewRecord?25:0)); },
     onDailyDone(){ return isle({t:'gunluk'}, 50); },
+    acilanlar(){ return Object.keys(read().acilan); },
+    hafta(){ const bitenler=g=>{ const o=Object.assign({},g.b); for(const [id,n] of Object.entries(g.o||{})) o[id]=Math.max(o[id]||0,n); return o; }, st=read(), gl=st.gl||{}, simdi=Date.now(), topla=(bas,son)=>{ const o={oyun:0,acilis:0,rekor:0,gunluk:0,xp:0,aktif:0,ids:{}};
+        for(let i=bas;i<son;i++){ const g=gl[gunKey(simdi-i*864e5)]; if(!g) continue; const bb=bitenler(g), b=Object.values(bb).reduce((a,x)=>a+x,0), a=Object.values(g.a).reduce((a,x)=>a+x,0); o.oyun+=b; o.acilis+=a; o.rekor+=g.r; o.gunluk+=g.g; o.xp+=g.x; if(a||b) o.aktif++;
+          for(const [id,n] of Object.entries(g.a)) o.ids[id]=(o.ids[id]||0)+n; for(const [id,n] of Object.entries(bb)) o.ids[id]=(o.ids[id]||0)+n*2; } return o; };
+      const bu=topla(0,7), onceki=topla(7,14);
+      const gunler=[]; for(let i=6;i>=0;i--){ const t=simdi-i*864e5, g=gl[gunKey(t)]; gunler.push({ gun:new Date(t).getDay(), n:g?Object.values(bitenler(g)).reduce((a,x)=>a+x,0)+Object.values(g.a).reduce((a,x)=>a+x,0)*.5:0, bugun:i===0 }); }
+      return { gunler, oyun:bu.oyun, acilis:bu.acilis, rekor:bu.rekor, gunluk:bu.gunluk, xp:bu.xp, aktif:bu.aktif, farkli:Object.keys(bu.ids).length, en:Object.entries(bu.ids).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]), onceki:{oyun:onceki.oyun, xp:onceki.xp, aktif:onceki.aktif} }; },
     olay(ad, n){ return isle({t:'olay',ad,n:n||1}, 0); },
     gorevler(){ const st=read(), G=gorevDurum(st); write(st);
       return { seri:st.gorevSon===bugun()||st.gorevSon===dun()?st.gorevSeri:0, tam:!!G.tam, L:G.L.map(id=>{ const g=GOREV.find(x=>x.id===id)||{metin:id,n:1}; return {id, metin:g.metin, n:g.n, il:Math.min(g.n,G.il[id]||0), bitti:!!G.bitti[id], oyun:g.oyun||null}; }) }; },

@@ -72,6 +72,41 @@
   }
   window.addEventListener('ob-ilerleme', ()=>{ if(!$('#home').hidden) renderDaily(); });
 
+  /* ---------- Bu hafta ---------- */
+  function renderHafta(){
+    if(!window.Progress || !Progress.hafta) return; const H=Progress.hafta(); let el=$('#haftaKart');
+    if(!(H.acilis+H.oyun)){ if(el) el.remove(); return; }
+    if(!el){ el=document.createElement('section'); el.id='haftaKart'; el.className='hafta-kart'; const ch=$('#categoryChips'); ch.parentNode.insertBefore(el, ch); }
+    const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cts'], mx=Math.max(1,...H.gunler.map(g=>g.n)), ad=id=>{ const g=games.find(x=>x.id===id); return g?g.title:id; };
+    const fark=H.oyun-H.onceki.oyun, yorum=H.onceki.oyun? (fark>0?'Geçen haftadan '+fark+' oyun fazla 📈':fark<0?'Geçen haftadan '+(-fark)+' oyun az':'Geçen haftayla aynı tempo'):'';
+    el.innerHTML='<div class="hafta-ust"><span class="gorev-baslik">BU HAFTA</span><button type="button" class="hafta-paylas" data-hp>Paylaş</button></div>'+
+      '<div class="hafta-govde"><div class="hafta-cubuk">'+H.gunler.map(g=>'<span class="'+(g.bugun?'bugun':'')+'"><i style="height:'+Math.max(4,Math.round(g.n/mx*44))+'px'+(g.n?'':';opacity:.25')+'"></i><small>'+GUN[g.gun]+'</small></span>').join('')+'</div>'+
+      '<div class="hafta-say"><b>'+H.oyun+'</b> oyun oynadın<br><b>'+H.farkli+'</b> farklı oyun · <b>'+H.aktif+'</b>/7 gün'+(H.rekor?'<br>📈 <b>'+H.rekor+'</b> rekor':'')+(H.gunluk?'<br>📅 <b>'+H.gunluk+'</b> günün bulmacası':'')+'<br>⭐ +'+H.xp+' XP</div></div>'+
+      (H.en.length?'<div class="hafta-en">En çok: '+H.en.map(id=>'<button type="button" data-oyun="'+id+'">'+ad(id)+'</button>').join('')+'</div>':'')+(yorum?'<div class="hafta-yorum">'+yorum+'</div>':'');
+    el.querySelectorAll('[data-oyun]').forEach(b=> b.onclick=()=>{ const g=games.find(x=>x.id===b.dataset.oyun); if(g) openGame(g); });
+    el.querySelector('[data-hp]').onclick=async()=>{ const m='Oyun Bahçesi’nde bu haftam: '+H.oyun+' oyun, '+H.farkli+' farklı oyun, '+H.aktif+'/7 gün'+(H.rekor?', '+H.rekor+' rekor':'')+(H.en.length?'. En sevdiğim: '+ad(H.en[0]):'')+' 🎮\nerdevelop.com/oyunlar/';
+      try{ if(navigator.share) await navigator.share({text:m}); else { await navigator.clipboard.writeText(m); toast('Kopyalandı'); } }catch(e){} };
+  }
+  window.addEventListener('ob-ilerleme', ()=>{ if(!$('#home').hidden) renderHafta(); });
+
+  /* ---------- Oyun bitince öneri ---------- */
+  let oneriT=0, oneriGosterildi='';
+  function oneriler(g){
+    const ac=new Set((window.Progress&&Progress.acilanlar)?Progress.acilanlar():[]), tok=s=>new Set(String(s||'').toLocaleLowerCase('tr').split(/[^a-zçğıöşü0-9]+/).filter(w=>w.length>3));
+    const T=tok(g.tags+' '+g.title);
+    return vitrin.filter(x=>x.id!==g.id).map(x=>{ let p=(x.category===g.category?3:0)+Math.random()*1.6; const t=tok(x.tags+' '+x.title); T.forEach(w=>{ if(t.has(w)) p+=1; }); if(!ac.has(x.id)) p+=2.2; return [x,p]; }).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  }
+  function oneriGoster(g){
+    let el=$('#oneriSerit'); if(!el){ el=document.createElement('div'); el.id='oneriSerit'; el.className='oneri-serit'; document.body.appendChild(el); }
+    const L=oneriler(g);
+    el.innerHTML='<div class="oneri-ust"><b>Bunu sevdiysen şunlara da bak 👉</b><button type="button" aria-label="Kapat" data-ok>×</button></div><div class="oneri-L">'+L.map(x=>'<button type="button" data-oyun="'+x.id+'"><span class="oneri-ik">'+iconMarkup(x)+'</span><span>'+x.title+'</span></button>').join('')+'</div>';
+    el.classList.add('acik'); clearTimeout(oneriT); oneriT=setTimeout(oneriKapat, 14000);
+    el.querySelector('[data-ok]').onclick=oneriKapat;
+    el.querySelectorAll('[data-oyun]').forEach(b=> b.onclick=()=>{ oneriKapat(); const x=games.find(y=>y.id===b.dataset.oyun); if(x) openGame(x); });
+  }
+  function oneriKapat(){ clearTimeout(oneriT); const el=$('#oneriSerit'); if(el) el.classList.remove('acik'); }
+  window.addEventListener('ob-bitti', e=>{ const id=e.detail&&e.detail.id; if(!currentGame||$('#player').hidden||id!==currentGame.id||oneriGosterildi===id) return; oneriGosterildi=id; clearTimeout(oneriT); oneriT=setTimeout(()=>{ if(currentGame&&currentGame.id===id&&!$('#player').hidden) oneriGoster(currentGame); }, 2600); });
+
   function renderGrid(){
     const grid = $('#gameGrid'); grid.innerHTML='';
     const bests = (window.Store && window.Store.allBests && window.Store.allBests()) || {};
@@ -130,7 +165,7 @@
   let currentGame=null;
   async function openGame(g){
     runCleanup();
-    currentGame=g;
+    currentGame=g; oneriGosterildi=''; if(typeof oneriKapat==='function') oneriKapat();
     try{ window.Progress && Progress.onOpen(g.id); }catch(e){}
     $('#home').hidden=true; $('#player').hidden=false; window.scrollTo(0,0);
     document.body.classList.toggle('ob-odak', !!g.odak); $('#restartBtn').hidden=!!g.noRestart;
@@ -186,7 +221,7 @@
   function goHome(){
     runCleanup(); currentGame=null; document.body.classList.remove('ob-odak');
     $('#player').hidden=true; $('#home').hidden=false;
-    renderGrid(); renderDaily();
+    renderGrid(); renderDaily(); renderHafta(); oneriKapat();
     try{ if(location.hash) location.hash=''; }catch(e){}
   }
   $('#backBtn').onclick=goHome;
@@ -356,7 +391,7 @@
     if(brandTaps>=5){ brandTaps=0; if(window.FX){ FX.record(); } toast('vauvvv! ✨'); } });
 
   // ---------- Başlat ----------
-  renderChips(); renderGrid(); renderDaily();
+  renderChips(); renderGrid(); renderDaily(); renderHafta();
   if(window.Auth){
     window.Auth.onChange(refreshAccountLabel);
     window.Auth.init().then(()=>{ renderGrid(); });
