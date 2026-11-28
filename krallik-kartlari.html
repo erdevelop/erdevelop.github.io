@@ -232,6 +232,12 @@ body.er-durumlu #oyun{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)
 .degisK{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:12px;transition:transform .15s}.degisK .kart{cursor:pointer}
 .degisK .x{position:absolute;inset:0;display:none;place-items:center;font-size:40px;font-weight:900;color:#fff;background:color-mix(in srgb,var(--kirmizi) 55%,transparent);border-radius:12px;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .degisK.sec{transform:translateY(4px) rotate(-3deg)}.degisK.sec .x{display:grid}.degisK:disabled{cursor:default;opacity:.85}
+.kart .soy{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:10px;line-height:1;background:var(--card);border:1.5px solid var(--line);border-radius:9px;padding:2px 4px;z-index:2}
+.kart.tuzakk{border-color:#6E8B5A;background:linear-gradient(180deg,color-mix(in srgb,#6E8B5A 16%,var(--kart)),var(--kart))}.kart.tuzakk .resim{border-radius:10px}
+.tuzaklar{display:flex;gap:4px;align-items:center;min-width:0}.tuzaklar:empty{display:none}
+.tz{width:28px;height:36px;border-radius:7px;display:grid;place-items:center;font-size:16px;box-shadow:var(--golge);border:2px solid #6E8B5A}
+.tz.acik{background:color-mix(in srgb,#6E8B5A 22%,var(--card))}.tz.kapali{background:repeating-linear-gradient(45deg,#5C7A4A 0 5px,#4E6A3E 5px 10px);color:#fff;font-size:14px;animation:tzNabiz 2.4s ease-in-out infinite}
+@keyframes tzNabiz{50%{transform:translateY(-2px)}}
 .dugme.tehlike{background:var(--kirmizi);border-color:color-mix(in srgb,var(--kirmizi) 80%,#000);color:#fff}
 .kart.altink::after{content:'🌟';position:absolute;bottom:14px;right:3px;font-size:10px}
 .kart.sikke .resim{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--altin) 60%,var(--kart)),color-mix(in srgb,var(--altin) 20%,var(--kart)))}
@@ -291,6 +297,7 @@ body.er-durumlu #oyun{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)
       <li>🌫 <b>Gizlenme:</b> Saldırana kadar hedef alınamaz.</li>
       <li>⛏ <b>Kuşatma:</b> Koruma'yı yok sayıp istediği hedefe saldırır.</li>
     </ul>
+    <p><b>Aileler:</b> 🌾 Köylü, 🛡️ Şövalye, 🐾 Hayvan ve 🪨 Kuşatma birlikleri, aile kartlarıyla (Köy Ağası, Sürü Lideri, Şövalye Yemini, Kuşatma Ustası…) güçlenir. <b>🪤 Tuzaklar</b> kapalı kurulur ve rakibin hamlesinde kendiliğinden tetiklenir: Kazık, Pusu, Ağ ve Karşı Büyü. Aynı anda en çok 2 tuzak kurulabilir.</p>
     <p>Maç başında beğenmediğin kartlara dokunup desteden yenilerini çekebilirsin; destende varsa elinde ilk tur oynayabileceğin bir kart mutlaka bulunur. İkinci başlayan oyuncu iki fazla kart ve bir altın kazandıran 🪙 <b>Sikke</b> kartını alır. Bir kartı ya da birliği uzun basarak büyütebilir, birliğini hedefe sürükleyerek saldırabilirsin.</p>
     <h3>Kahramanlar</h3>
     <p>Maça bir kahramanla girersin. Her kahramanın, tur başına bir kez altın karşılığı kullanılan bir gücü vardır: Kral köylü çağırır, Okçubaşı düşman birliğe ok atar, Demirci Usta bir birliği güçlendirir, Başrahibe kaleni iyileştirir, Kraliçe kart çektirir. Üç kahraman sefer patronlarını yenince açılır; Kraliçe ise <a href="/GameKingdom10.html">Küçük Krallık</a>'ta ana binan 5. seviyeye gelince gelir.</p>
@@ -318,18 +325,18 @@ body.er-durumlu #oyun{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px)
 <!-- ================= OYUN ================= -->
 <section id="oyun" hidden>
   <div class="cubuk"><button type="button" id="bCik">‹ <span data-en="Menu">Menü</span></button><button type="button" id="bSes2"></button><button type="button" id="bHiz" title="Rakip turunun hızı" data-en-title="Enemy turn speed"></button><button type="button" id="bKayit" title="Hamle kaydı" data-en-title="Move log">📜</button><button type="button" id="bTeslim" title="Teslim ol" data-en-title="Resign">🏳️</button><span class="tur" id="turNo"></span></div>
-  <div class="taraf"><div class="kale" id="kale1" data-h="k1"></div><div class="sayac" id="sayac1"></div></div>
+  <div class="taraf"><div class="kale" id="kale1" data-h="k1"></div><div class="tuzaklar" id="tuz1"></div><div class="sayac" id="sayac1"></div></div>
   <div class="saha d" id="saha1"></div>
   <div class="orta"><div id="gunluk"></div><button type="button" id="bitir"></button></div>
   <div class="saha" id="saha0"></div>
-  <div class="taraf"><div class="kale" id="kale0" data-h="k0"></div><button type="button" class="guc" id="gucB" hidden></button><div class="altin" id="altin"></div></div>
+  <div class="taraf"><div class="kale" id="kale0" data-h="k0"></div><button type="button" class="guc" id="gucB" hidden></button><div class="tuzaklar" id="tuz0"></div><div class="altin" id="altin"></div></div>
   <div id="detay"></div>
   <div id="el"></div>
 </section>
 </main>
 <div id="katman"></div>
 
-<script src="/js/kart-motor.js?v=5"></script>
+<script src="/js/kart-motor.js?v=6"></script>
 <script>
 (function () {
 'use strict';
@@ -417,7 +424,7 @@ const rastSes = (ad, n) => ad + Math.floor(Math.random() * n);
 /* saldıran birliğin türüne göre vuruş sesi */
 const VURUS = { kurt: 'pence', ayi: 'pence', yabandomuzu: 'pence', yarasa: 'pence', ejder: 'ates', golgeusta: 'buyu', dev: 'darbe', tasduvar: 'darbe', kalkanci: 'darbe', kocbasi: 'darbe', mancinik: 'darbe', kusatmakulesi: 'darbe', koylu: 'darbe', ciftci: 'darbe', mezarci: 'darbe', demirci: 'darbe', egitmen: 'darbe', rahip: 'darbe', sifaci: 'darbe', haberci: 'darbe', gozcu: 'darbe', bombaci: 'darbe', fedai: 'darbe' };
 const vurusSesi = id => { const k = K[id] || {}, t = k.menzil ? 'ok' : VURUS[id] || 'kilic'; return t === 'ok' ? rastSes('v_ok', 2) : t === 'ates' ? 'v_ates' : t === 'buyu' ? 'v_buyu' : rastSes('v_' + t, 3); };
-const CEKIRDEK = ['kart0', 'kart1', 'kart2', 'v_kilic0', 'v_kilic1', 'v_kilic2', 'v_darbe0', 'v_darbe1', 'v_darbe2', 'v_pence0', 'v_ok0', 'v_ok1', 'kale0', 'kale1', 'olum0', 'olum1', 'kalkan', 'iyi', 'guc', 'buz', 'altin', 'tur', 'olmaz', 'kazan', 'kaybet'];
+const CEKIRDEK = ['tuzak', 'tuzakKur', 'kart0', 'kart1', 'kart2', 'v_kilic0', 'v_kilic1', 'v_kilic2', 'v_darbe0', 'v_darbe1', 'v_darbe2', 'v_pence0', 'v_ok0', 'v_ok1', 'kale0', 'kale1', 'olum0', 'olum1', 'kalkan', 'iyi', 'guc', 'buz', 'altin', 'tur', 'olmaz', 'kazan', 'kaybet'];
 function sesOnYukle(desteler) { if (!KAYIT.ses) return; CEKIRDEK.forEach(sesYukle); new Set([].concat(...desteler, 'sikke')).forEach(id => K[id] && sesYukle('k_' + id)); }
 const SES = {
   kart: () => cal(rastSes('kart', 3), .55, 0, .08),
@@ -427,7 +434,7 @@ const SES = {
   kale: () => cal(rastSes('kale', 2), .9),
   ol: () => cal(rastSes('olum', 2), .8),
   iyi: () => cal('iyi', .6), tur: () => cal('tur', .45, 0, 0), kazan: () => cal('kazan', .85, 0, 0), kaybet: () => cal('kaybet', .8, 0, 0),
-  olmaz: () => cal('olmaz', .5), guc: () => cal('guc', .7), kalkan: () => cal('kalkan', .75), buz: () => cal('buz', .7), altin: () => cal('altin', .6)
+  olmaz: () => cal('olmaz', .5), tuzak: () => cal('tuzak', .9), tuzakKur: () => cal('tuzakKur', .6), guc: () => cal('guc', .7), kalkan: () => cal('kalkan', .75), buz: () => cal('buz', .7), altin: () => cal('altin', .6)
 };
 function hizDugme() { const b = $('bHiz'); if (b) b.textContent = '⏩ ' + KAYIT.hiz + '×'; }
 function sesDugme() { hizDugme(); const t = (KAYIT.ses ? '🔊 ' : '🔇 '); $('bSes').innerHTML = t + `<span>${T('Ses', 'Sound')}</span>`; $('bSes2').textContent = KAYIT.ses ? '🔊' : '🔇'; }
@@ -435,20 +442,23 @@ function sesDugme() { hizDugme(); const t = (KAYIT.ses ? '🔊 ' : '🔇 '); $('
 
 /* ---------- kart görünümü ---------- */
 const ozSimge = k => (k.koruma ? '🛡' : '') + (k.kalkan ? '💠' : '') + (k.hucum ? '⚡' : '') + (k.menzil ? '🏹' : '') + (k.cal ? '🩸' : '') + (k.ofke ? '💢' : '') + (k.gizli ? '🌫' : '') + (k.delici ? '⛏' : '') + (k.olum ? '☠' : '') + (k.sonTur ? '⏳' : '');
-const sinifi = k => k.koleksiyonDisi ? 'buyu sikke' : k.tip === 'y' ? 'buyu' : (k.tek || k.m >= 6) ? 'nadir' : k.koruma ? 'savunma' : (k.hucum || k.menzil) ? 'hizli' : '';
+const sinifi = k => k.koleksiyonDisi ? 'buyu sikke' : k.tip === 'z' ? 'buyu tuzakk' : k.tip === 'y' ? 'buyu' : (k.tek || k.m >= 6) ? 'nadir' : k.koruma ? 'savunma' : (k.hucum || k.menzil) ? 'hizli' : '';
 /* kart görselleri: img/kartlar/<id>.webp (256 px). Listede olmayan kart emojiyle görünür. */
 const durakId = i => 'durak' + String(i + 1).padStart(2, '0');
-const RESIMLI = new Set([...Object.keys(K), ...KK.KAHRAMANLAR, ...SEFER.map((d, i) => durakId(i))]);
+/* görseli henüz üretilmemiş kartlar emojiyle görünür */
+const GORSELSIZ = new Set(['koyagasi', 'surulideri', 'kusatmaustasi', 'sovalyeyemini', 'koymeclisi', 'avborusu', 'kazik', 'pusu', 'ag', 'karsibuyu']);
+const RESIMLI = new Set([...Object.keys(K).filter(id => !GORSELSIZ.has(id)), ...KK.KAHRAMANLAR, ...SEFER.map((d, i) => durakId(i))]);
 /* küçük yuvarlak görsel (kahraman, durak, kale); görseli yoksa emoji */
 const gorselE = (id, e) => id && RESIMLI.has(id) ? `<span class="ge">${gorsel(id)}</span>` : `<span class="e">${e}</span>`;
 const gorsel = id => `<img src="/img/kartlar/${id}.webp" alt="" decoding="async" draggable="false">`;
 function kartHtml(id, sinif = '', ek = '') {
   const k = K[id];
-  return `<div class="kart ${sinifi(k)} ${KAYIT.altinK.includes(id) ? 'altink' : ''} ${sinif}" ${ek}><span class="m">${k.m}</span>${ozSimge(k) ? `<span class="oz">${ozSimge(k)}</span>` : ''}<span class="resim${RESIMLI.has(id) ? ' img' : ''}">${RESIMLI.has(id) ? gorsel(id) : `<span class="e">${k.e}</span>`}</span><span class="ad">${esc(dil(k.ad))}</span>${k.tip === 'b' ? `<span class="st s">${k.s}</span><span class="st c">${k.c}</span>` : ''}</div>`;
+  return `<div class="kart ${sinifi(k)} ${KAYIT.altinK.includes(id) ? 'altink' : ''} ${sinif}" ${ek}><span class="m">${k.m}</span>${ozSimge(k) ? `<span class="oz">${ozSimge(k)}</span>` : ''}<span class="resim${RESIMLI.has(id) ? ' img' : ''}">${RESIMLI.has(id) ? gorsel(id) : `<span class="e">${k.e}</span>`}</span><span class="ad">${esc(dil(k.ad))}</span>${k.soy ? `<span class="soy" title="${esc(dil(KK.SOY_AD[k.soy]))}">${KK.SOY_E[k.soy]}</span>` : ''}${k.tip === 'b' ? `<span class="st s">${k.s}</span><span class="st c">${k.c}</span>` : ''}</div>`;
 }
 function kartYazi(id) {
   const k = K[id], P = [];
-  if (k.tip === 'b') P.push(`⚔ ${k.s} · ❤ ${k.c}`); else P.push(T('Büyü', 'Spell'));
+  if (k.tip === 'b') P.push(`⚔ ${k.s} · ❤ ${k.c}`); else P.push(k.tip === 'z' ? '🪤 ' + T('Tuzak: kapalı kurulur, rakibin hamlesinde kendiliğinden tetiklenir', 'Trap: set face down, triggers on the enemy\'s move') : T('Büyü', 'Spell'));
+  if (k.soy) P.push(KK.SOY_E[k.soy] + ' ' + T('Aile', 'Family') + ': ' + dil(KK.SOY_AD[k.soy]));
   if (k.koruma) P.push('🛡 ' + T('Koruma: rakip önce buna saldırmalı', 'Guard: must be attacked first'));
   if (k.kalkan) P.push('💠 ' + T('Zırh: aldığı ilk hasarı yok sayar', 'Armour: ignores the first damage it takes'));
   if (k.hucum) P.push('⚡ ' + T('Hücum: geldiği tur saldırır', 'Charge: can attack right away'));
@@ -484,6 +494,9 @@ function ciz() {
   $('kale1').innerHTML = kaleHtml(YZ, rakip.e, dil(rakip.ad), rakip.g); $('kale0').innerHTML = kaleHtml(BEN, '🏰', T('Kalen', 'Your castle'));
   $('kale1').dataset.h = 'k' + YZ; $('kale0').dataset.h = 'k' + BEN;
   $('kale1').classList.toggle('hedef', hedef.has('k' + YZ)); $('kale0').classList.toggle('dhedef', dost.has('k' + BEN));
+  { const tz = B.tuzak || [], tr = D.tuzak || [];
+    $('tuz0').innerHTML = tz.map(id => `<span class="tz acik" title="${esc(dil(K[id].ad) + ': ' + dil(K[id].yazi))}">${K[id].e}</span>`).join('');
+    $('tuz1').innerHTML = tr.map(() => `<span class="tz kapali" title="${T('Kapalı tuzak', 'Hidden trap')}">❓</span>`).join(''); }
   $('sayac1').innerHTML = (kd ? `<span class="dguc ${D.guc ? 'kul' : ''}" data-dguc="1" title="${esc(dil(kd.guc) + ': ' + dil(kd.yazi))}">${kd.e} ${esc(dil(kd.guc))} 🪙${kd.m}</span>` : '') + `<span title="${T('Altın', 'Gold')}">🪙 ${D.altin}/${D.maxAltin}</span><span title="${T('Eldeki kart', 'Cards in hand')}">🂠 ${D.el.length}</span><span title="${T('Deste', 'Deck')}">📚 ${D.deste.length}</span>`;
   $('altin').innerHTML = Array.from({ length: Math.max(B.maxAltin, B.altin) }, (_, i) => `<i class="${i < B.altin ? 'dolu' : ''}"></i>`).join('') + `<b>🪙 ${B.altin}/${B.maxAltin}</b><span style="font-size:12px;font-weight:800;color:var(--mute);margin-left:6px" title="${T('Deste', 'Deck')}">📚 ${B.deste.length}</span>`;
   const gb = $('gucB');
@@ -540,6 +553,8 @@ function efektler(ol, once, saldiri) {
     else if (o.t === 'kalkan' && p) { ucan(p[0], p[1] - 6, '💠', 'g'); bir('kalkan', SES.kalkan); sars(o.h, 'parla'); }
     else if (o.t === 'dondu' && p) { ucan(p[0], p[1] - 6, '❄️', 'g'); bir('buz', SES.buz); }
     else if (o.t === 'ofke' && p) { ucan(p[0], p[1] - 22, '💢 +2', 'h'); sars(o.h, 'parla'); }
+    else if (o.t === 'tuzak') { const kr = $('kale' + (o.p === BEN ? 0 : 1)).getBoundingClientRect(); ucan(kr.left + kr.width / 2, kr.top - 4, '🪤 ' + dil(K[o.id].ad) + '!', 'g'); bir('tuzak', SES.tuzak); if (o.p !== BEN) onizle(o.id); pankart('🪤 ' + dil(K[o.id].ad)); }
+    else if (o.t === 'tuzakKur' && o.p !== BEN) { bir('tuzakKur', SES.tuzakKur); pankart('🪤 ' + T('Rakip bir tuzak kurdu', 'The enemy set a trap')); }
     else if (o.t === 'goruldu' && p) { ucan(p[0], p[1] - 6, '👁', 'g'); }
     else if (o.t === 'altin' && o.p === BEN) { const r = $('altin').getBoundingClientRect(); ucan(r.right - 40, r.top, '+' + o.n + ' 🪙', 'g'); bir('altin', SES.altin); }
     else if (o.t === 'oldu' && p) { calan.ol = (calan.ol || 0) + 1; if (calan.ol <= 2) SES.ol(); }
@@ -569,7 +584,8 @@ const hedefAd = h => !h ? '' : h.t === 'k' ? (h.p === BEN ? '🏰 ' + T('kalen',
 function kayitYaz(a, kim, onceYazi, ol) {
   if (a.t === 'bitir') { KAYITLAR.push({ ayrac: 1, y: T('Tur ', 'Turn ') + Math.ceil(G.n / 2) + ' · ' + kimAd(G.tur) }); return; }
   const olen = ol.filter(o => o.t === 'oldu').map(o => K[o.id].e), kale = {}; ol.forEach(o => { if (o.t === 'hasar' && o.h[0] === 'k') kale[o.h] = (kale[o.h] || 0) + o.n; if (o.t === 'iyi' && o.h[0] === 'k') kale[o.h] = (kale[o.h] || 0) - o.n; });
-  const ek = Object.entries(kale).map(([h, n]) => `🏰${+h[1] === BEN ? '' : '⚑'} ${n > 0 ? '−' + n : '+' + -n}`).concat(olen.length ? ['☠ ' + olen.join('')] : []).join(' · ');
+  const tz = ol.filter(o => o.t === 'tuzak').map(o => '🪤 ' + dil(K[o.id].ad));
+  const ek = Object.entries(kale).map(([h, n]) => `🏰${+h[1] === BEN ? '' : '⚑'} ${n > 0 ? '−' + n : '+' + -n}`).concat(tz).concat(olen.length ? ['☠ ' + olen.join('')] : []).join(' · ');
   KAYITLAR.push({ p: kim, y: onceYazi, ek }); if (KAYITLAR.length > 80) KAYITLAR.shift();
 }
 function kayitAc() {
@@ -581,7 +597,8 @@ const rakipAd = () => rakip ? dil(rakip.ad) : T('Rakip', 'Enemy');
 /* tek eylemi uygula + canlandır */
 async function yap(a) {
   const once = konumlar(), kim0 = G.tur;
-  const onceYazi = a.t === 'oyna' ? (K[G.p[kim0].el[a.i]] || {}).e + ' ' + dil((K[G.p[kim0].el[a.i]] || { ad: { tr: '?', en: '?' } }).ad) + (a.h ? ' → ' + hedefAd(a.h) : '')
+  const gizliTuzak = a.t === 'oyna' && kim0 !== BEN && (K[G.p[kim0].el[a.i]] || {}).tip === 'z';
+  const onceYazi = gizliTuzak ? '🪤 ' + T('kapalı bir tuzak kurdu', 'set a hidden trap') : a.t === 'oyna' ? (K[G.p[kim0].el[a.i]] || {}).e + ' ' + dil((K[G.p[kim0].el[a.i]] || { ad: { tr: '?', en: '?' } }).ad) + (a.h ? ' → ' + hedefAd(a.h) : '')
     : a.t === 'saldir' ? birAd(kim0, a.uid) + ' ⚔ ' + hedefAd(a.h) : a.t === 'guc' ? (KH[G.p[kim0].kah] || {}).e + ' ' + dil((KH[G.p[kim0].kah] || { guc: { tr: '', en: '' } }).guc) + (a.h ? ' → ' + hedefAd(a.h) : '') : '';
   const saldiran = a.t === 'saldir' ? (KK.bul(G, kim0, a.uid) || {}).id : null;
   if (a.t === 'saldir') await hamle(a.uid, a.h.t === 'k' ? 'k' + a.h.p : 'b' + a.h.uid);
@@ -597,7 +614,7 @@ async function yap(a) {
     else if (o.t === 'hasar' && o.h === 'k' + BEN && ist) ist.aldi = (ist.aldi || 0) + o.n;
   }
   if (a.t === 'bitir' && ist) ist.turOlen = 0;
-  if (a.t === 'oyna') { SES.kart(); SES.giris(id); mesaj = (kim === BEN ? T('Sen: ', 'You: ') : rakipAd() + ': ') + dil(K[id].ad); if (kim === BEN && ist) { ist.kart[id] = (ist.kart[id] || 0) + 1; if (K[id].tip === 'b') ist.birlik = (ist.birlik || 0) + 1; } }
+  if (a.t === 'oyna') { SES.kart(); if (!gizliTuzak) SES.giris(id); mesaj = (kim === BEN ? T('Sen: ', 'You: ') : rakipAd() + ': ') + (gizliTuzak ? '🪤 ' + T('kapalı tuzak', 'hidden trap') : dil(K[id].ad)); if (kim === BEN && ist) { ist.kart[id] = (ist.kart[id] || 0) + 1; if (K[id].tip === 'b') ist.birlik = (ist.birlik || 0) + 1; } }
   if (a.t === 'guc') { const k = KH[G.p[kim].kah]; SES.guc(); mesaj = (kim === BEN ? T('Sen: ', 'You: ') : rakipAd() + ': ') + k.e + ' ' + dil(k.guc); if (kim === BEN && ist) ist.guc++; }
   if (saldiran) SES.saldiri(saldiran);
   ciz(); efektler(ol, once, !!saldiran); $('gunluk').textContent = mesaj;
@@ -618,7 +635,7 @@ async function yzTur() {
   kilit = true; mesaj = ''; ciz(); await bekleH(650);
   for (let k = 0; k < 40 && G && G.bitti == null && G.tur === YZ; k++) {
     const a = KK.yzSec(G, YZ, zor); if (a.t === 'bitir') break;
-    if (a.t === 'oyna') { onizle(G.p[YZ].el[a.i]); await bekleH(850); }
+    if (a.t === 'oyna') { const id0 = G.p[YZ].el[a.i]; if (K[id0].tip !== 'z') { onizle(id0); await bekleH(850); } }
     if (a.t === 'guc') { const kd = KH[G.p[YZ].kah]; pankart(kd.e + ' ' + dil(kd.guc)); await bekleH(700); }
     if (!G) return; await yap(a); await bekleH(260); if (!G) return;
   }
@@ -631,7 +648,7 @@ async function yzTur() {
 
 /* ---------- dokunma ---------- */
 function olmaz(el, m) { SES.olmaz(); if (el) { el.classList.remove('salla'); void el.offsetWidth; el.classList.add('salla'); } mesaj = m; $('gunluk').textContent = m; }
-const ENGEL = { altin: () => T('Altının yetmiyor.', 'Not enough gold.'), saha: () => T('Sahan dolu (en çok 5 birlik).', 'Your field is full (max 5 units).'), hedef: () => T('Bunun için uygun hedef yok.', 'No valid target for this.'), sira: () => T('Sıra sende değil.', 'Not your turn.'), kullanildi: () => T('Kahraman gücünü bu tur kullandın.', 'Hero power already used this turn.'), yok: () => '' };
+const ENGEL = { tuzak: () => T('En çok 2 tuzak kurabilirsin; aynı tuzak iki kez kurulmaz.', 'You can set at most 2 traps, and not the same one twice.'), altin: () => T('Altının yetmiyor.', 'Not enough gold.'), saha: () => T('Sahan dolu (en çok 5 birlik).', 'Your field is full (max 5 units).'), hedef: () => T('Bunun için uygun hedef yok.', 'No valid target for this.'), sira: () => T('Sıra sende değil.', 'Not your turn.'), kullanildi: () => T('Kahraman gücünü bu tur kullandın.', 'Hero power already used this turn.'), yok: () => '' };
 function dokun(t) {
   if (!G || G.bitti != null) return;
   const kartEl = t.closest('#el .kart'), hEl = t.closest('[data-h]'), B = G.p[BEN];
@@ -1026,7 +1043,7 @@ async function agIsle() {
       AG.uyg++; const a = JSON.parse(d.j);
       if (a.t === 'teslim') { G.p[YZ].can = Math.min(G.p[YZ].can, 0); G.bitti = BEN; agBitti(); bitis(); break; }
       kilit = true;
-      if (a.t === 'oyna' && G.p[YZ].el[a.i]) { onizle(G.p[YZ].el[a.i]); await bekleH(750); }
+      if (a.t === 'oyna' && G.p[YZ].el[a.i] && K[G.p[YZ].el[a.i]].tip !== 'z') { onizle(G.p[YZ].el[a.i]); await bekleH(750); }
       if (a.t === 'guc' && KH[G.p[YZ].kah]) { const kd = KH[G.p[YZ].kah]; pankart(kd.e + ' ' + dil(kd.guc)); await bekleH(600); }
       const ok = await yap(a); kilit = false;
       if (!ok) { mesaj = T('Oyunlar uyuşmadı; maçı yeniden yüklüyorum…', 'Games out of sync; reloading the match…'); ciz(); setTimeout(cevrimDon, 600); break; }
