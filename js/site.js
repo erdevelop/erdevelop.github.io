@@ -10,6 +10,26 @@
   const norm = s => String(s || '').toLocaleLowerCase('tr').replace(/[ışğüöçâîûéèêàäß]/g, c => TRM[c]).normalize('NFD').replace(/[̀-ͯ]/g, '');
   const en = (D.documentElement.lang || '').startsWith('en');
 
+  /* ---------------- hata raporu: sayfadaki JavaScript hataları yönetim panelinde görünür ----------------
+     Kişisel veri gönderilmez: sayfa yolu, hata metni, tarayıcı türü, ekran boyutu ve dil. Sayfa başına en fazla 3 rapor;
+     veritabanı kuralı tüm site için 3 saniyede bir raporla sınırlar. Kozmos kendi raporunu gönderdiği için atlanır. */
+  (function () {
+    if (/^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === 'file:' || navigator.webdriver || /^\/kozmos/.test(yol)) return;
+    let n = 0; const gor = {};
+    const GUR = /^Script error\.?$|ResizeObserver loop|Failed to fetch|NetworkError|Load failed|AbortError|The operation was aborted|NotAllowedError|QuotaExceeded|ChunkLoadError|Non-Error promise rejection/i;
+    function rap(m, src, satir) {
+      m = String(m || '').slice(0, 480); src = String(src || '');
+      if (!m || GUR.test(m) || n >= 3 || /-extension:\/\/|^webkit-masked-url/.test(src) || (src && !src.startsWith(location.origin) && !src.startsWith('/'))) return;
+      const k = m + '|' + src + '|' + satir; if (gor[k]) return; gor[k] = 1; n++;
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), b = {};
+      b['hata/' + id] = { m, p: yol.slice(0, 200), s: (src.replace(location.origin, '') + (satir ? ':' + satir : '')).slice(0, 200), t: { '.sv': 'timestamp' }, u: navigator.userAgent.slice(0, 160), e: (innerWidth + 'x' + innerHeight).slice(0, 20), d: (D.documentElement.lang || '').slice(0, 5) };
+      b.hataS = { '.sv': 'timestamp' };
+      try { fetch('https://mesaj1-fc2c5-default-rtdb.firebaseio.com/site.json', { method: 'PATCH', body: JSON.stringify(b), keepalive: true }).catch(() => { }); } catch (e) { }
+    }
+    addEventListener('error', e => { if (e.target && e.target !== window) return; rap(e.message, e.filename, e.lineno); });
+    addEventListener('unhandledrejection', e => { const r = e.reason; rap('Promise: ' + (r && (r.message || r)), r && r.stack ? (String(r.stack).match(/https?:\/\/[^\s)]+/) || [''])[0].replace(/:\d+:\d+$/, '') : location.href, 0); });
+  })();
+
   /* sayfa → grup haritası (tek sefer yüklenir) */
   let haritaP = null;
   const harita = () => haritaP || (haritaP = fetch('/js/harita.json').then(r => r.ok ? r.json() : null).catch(() => null));

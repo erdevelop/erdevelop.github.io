@@ -102,6 +102,18 @@ test('kurallar: sayaçlar şişirilemez (benzetim)', async () => {
   dene('hata yönetici siler', true, { 'kozmos/hata/h1': null }, YON, T0 + 40000);
   dene('yönetici olmayan e-postalı hesap silemez', false, { 'kozmos/hata/h1': null }, { uid: 'u3', token: { email: 'x@example.com', email_verified: true } }, T0 + 40000);
   dene('yönetici listesine kimse yazamaz', false, { 'yoneticiler/u1': true }, A, T0 + 40000);
+  // site geneli hata raporları (girişsiz REST, 3 sn genel sınır) ve yönetici silmeleri
+  const srap = (id, now, ek = {}) => ({ ['site/hata/' + id]: { m: 'TypeError: x', p: '/kesif/pi.html', t: now, ...ek }, 'site/hataS': now });
+  dene('site hata girişsiz', true, srap('a1', T0 + 60000), null, T0 + 60000);
+  dene('site hata hız sınırı', false, srap('a2', T0 + 61000), null, T0 + 61000);
+  dene('site hata 3 sn sonra', true, srap('a2', T0 + 63500), null, T0 + 63500);
+  dene('site hata fazla alan', false, srap('a3', T0 + 70000, { z: 1 }), null, T0 + 70000);
+  dene('site hata üstüne yazma', false, srap('a1', T0 + 80000), null, T0 + 80000);
+  dene('site hata başkası silemez', false, { 'site/hata/a1': null }, A, T0 + 90000);
+  dene('site hata yönetici siler', true, { 'site/hata/a1': null }, YON, T0 + 90000);
+  db.elo = { tavla: { u1: { r: 1500, o: 3, n: 'X', t: 1 } } };
+  dene('elo başkası silemez', false, { 'elo/tavla/u1': null }, B, T0 + 90000);
+  dene('elo yönetici siler', true, { 'elo/tavla/u1': null }, YON, T0 + 90000);
   dene('hata çok uzun', false, { ...rap('h9', T0 + 50000), 'kozmos/hata/h9': { m: 'x'.repeat(600), t: T0 + 50000, v: '1' } }, null, T0 + 50000);
   esit(yanlis, [], 'kural benzetimi');
 });

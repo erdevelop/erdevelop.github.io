@@ -1,0 +1,79 @@
+// Site sağlığı özeti → yonetim/saglik.json (yönetim panelindeki "Site sağlığı" sekmesi okur).
+// Kırık iç bağlantılar, eksik başlık/açıklama/paylaşım görseli, site haritası tutarlılığı ve robots.txt kapsamı.
+// Zaman damgası yazılmaz: dosya yalnızca site gerçekten değişince değişir.
+import fs from 'fs';
+import path from 'path';
+
+const KOK = process.cwd();
+const OZEL = ['ozelaraclar/', 'ozelaraclar.html', 'hakedis/', 'teklif/', 'cephex/', 'TheLine/', 'Opti.html', 'Profil.html', '_arsiv/', 'kesif/yirmibir.html', 'kozmos-yonetim.html', 'yonetim/', 'testler/'];
+const ozel = p => OZEL.some(o => p === o || p.startsWith(o));
+const ATLA = new Set(['.git', 'node_modules', '_arsiv']);
+
+const dosyalar = [];
+(function gez(d) {
+  for (const a of fs.readdirSync(path.join(KOK, d), { withFileTypes: true })) {
+    if (ATLA.has(a.name) || a.name.startsWith('.')) continue;
+    const y = d ? d + '/' + a.name : a.name;
+    if (a.isDirectory()) gez(y); else if (a.name.endsWith('.html')) dosyalar.push(y);
+  }
+})('');
+
+const var_ = p => {
+  try { p = decodeURIComponent(p); } catch (e) { }
+  const f = path.join(KOK, p);
+  if (p === '' || p.endsWith('/')) return fs.existsSync(path.join(f, 'index.html'));
+  if (fs.existsSync(f)) return fs.statSync(f).isDirectory() ? fs.existsSync(path.join(f, 'index.html')) : true;
+  return false;
+};
+
+const kirik = [], eksik = { baslik: [], aciklama: [], gorsel: [], github: [] }, bilgi = {};
+const ATTR = /(?:href|src|poster)\s*=\s*["']([^"'<>{}$`]+)["']/gi;
+for (const f of dosyalar) {
+  const ham = fs.readFileSync(path.join(KOK, f), 'utf8');
+  const noindex = /<meta[^>]+robots[^>]+noindex/i.test(ham), yonlendirme = /http-equiv=["']refresh/i.test(ham);
+  bilgi[f] = { noindex, yonlendirme };
+  if (ozel(f) || yonlendirme) continue;
+  // kod örnekleri ve betik içerikleri bağlantı sayılmaz
+  const s = ham.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|pre|code|textarea)\b[^>]*>[\s\S]*?<\/\1>/gi, m => m.replace(/(?:href|src)\s*=/gi, 'x='));
+  for (const m of s.matchAll(ATTR)) {
+    let u = m[1].trim();
+    if (/^(https?:)?\/\//i.test(u)) { const e = u.match(/^https?:\/\/(?:www\.)?erdevelop\.(?:com|github\.io)\/(.*)$/i); if (!e) continue; u = '/' + e[1]; }
+    else if (/^(mailto|tel|javascript|data|blob|about|sms|whatsapp|intent):|^#/i.test(u)) continue;
+    u = u.split('#')[0].split('?')[0]; if (!u) continue;
+    const hedef = u.startsWith('/') ? u.slice(1) : path.posix.normalize(path.posix.join(path.posix.dirname(f), u));
+    if (hedef.startsWith('..') || !var_(hedef)) kirik.push([f, m[1]]);
+  }
+  if (noindex) continue;
+  if (!/<title[^>]*>[^<]+<\/title>/i.test(ham)) eksik.baslik.push(f);
+  if (!/<meta[^>]+name=["']description["']/i.test(ham)) eksik.aciklama.push(f);
+  const og = (ham.match(/<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)/i) || [])[1];
+  if (!og) eksik.gorsel.push(f);
+  else if (/^https:\/\/erdevelop\.com\//.test(og) && !fs.existsSync(path.join(KOK, og.slice(22).split('?')[0]))) eksik.gorsel.push(f + ' → ' + og);
+  if (/<link[^>]+canonical[^>]+github\.io|og:image["'][^>]*github\.io/i.test(ham)) eksik.github.push(f);
+}
+
+// site haritası
+const sm = fs.existsSync(path.join(KOK, 'sitemap.xml')) ? fs.readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8') : '';
+const loc = [...sm.matchAll(/<loc>https:\/\/erdevelop\.com\/([^<]*)<\/loc>/g)].map(m => m[1]);
+const dosyaOf = u => { u = u.split('?')[0]; return u === '' || u.endsWith('/') ? u + 'index.html' : u; };
+const haritada = new Set(loc.map(dosyaOf));
+const harita = {
+  adres: loc.length,
+  dosyasiYok: loc.filter(u => !fs.existsSync(path.join(KOK, dosyaOf(u)))),
+  ozelVar: loc.filter(u => ozel(dosyaOf(u))),
+  disinda: dosyalar.filter(f => !ozel(f) && !bilgi[f].noindex && !bilgi[f].yonlendirme && !haritada.has(f) && !/^(404|privacyPolicy|apps\/|hesap\.html|.*\/ornek)/.test(f)),
+};
+// robots.txt özel yolları kapsıyor mu
+const rob = fs.existsSync(path.join(KOK, 'robots.txt')) ? fs.readFileSync(path.join(KOK, 'robots.txt'), 'utf8') : '';
+const kapali = [...rob.matchAll(/^Disallow:\s*(\S+)/gim)].map(m => m[1].replace(/^\//, ''));
+const robotsEksik = OZEL.filter(o => !['_arsiv/', 'testler/'].includes(o) && !kapali.some(k => o.startsWith(k)));
+
+const bolum = {};
+for (const f of dosyalar) { if (ozel(f)) continue; const b = f.includes('/') ? f.split('/')[0] + '/' : '(kök)'; bolum[b] = (bolum[b] || 0) + 1; }
+const cikti = {
+  sayfa: { toplam: dosyalar.length, genel: dosyalar.filter(f => !ozel(f)).length, ozel: dosyalar.filter(ozel).length, bolum: Object.fromEntries(Object.entries(bolum).sort((a, b) => b[1] - a[1])) },
+  kirik, eksik, harita, robotsEksik,
+};
+fs.mkdirSync(path.join(KOK, 'yonetim'), { recursive: true });
+fs.writeFileSync(path.join(KOK, 'yonetim/saglik.json'), JSON.stringify(cikti, null, 1) + '\n');
+console.log(`sağlık: ${cikti.sayfa.genel} genel sayfa, ${kirik.length} kırık bağlantı, ${harita.disinda.length} haritada olmayan, robots eksik: ${robotsEksik.join(', ') || 'yok'}`);

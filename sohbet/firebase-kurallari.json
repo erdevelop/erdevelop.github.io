@@ -3,7 +3,7 @@
     "sohbet": {
       "mesajlar": {
         "$id": {
-          ".write": "auth != null && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && (data.child('uid').val() == auth.uid || (root.child('sohbet/ayar/saklama').exists() && root.child('sohbet/ayar/saklama').val() > 0 && data.child('ts').val() < now - root.child('sohbet/ayar/saklama').val()) || (!root.child('sohbet/ayar/saklama').exists() && data.child('ts').val() < now - 3600000))))",
+          ".write": "(auth != null && ((!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && (data.child('uid').val() == auth.uid || (root.child('sohbet/ayar/saklama').exists() && root.child('sohbet/ayar/saklama').val() > 0 && data.child('ts').val() < now - root.child('sohbet/ayar/saklama').val()) || (!root.child('sohbet/ayar/saklama').exists() && data.child('ts').val() < now - 3600000))))) || (auth != null && root.child('yoneticiler').child(auth.uid).val() === true && !newData.exists())",
           ".validate": "newData.hasChildren(['text','ts']) && newData.child('text').isString() && newData.child('text').val().length <= 500 && newData.child('ts').isNumber() && newData.child('ts').val() <= now",
           "uid": {
             ".validate": "newData.val() == auth.uid"
@@ -70,7 +70,7 @@
           "ts"
         ],
         "$oda": {
-          ".write": "auth != null && ((!data.exists() && newData.child('sahip').val() == auth.uid) || (data.exists() && data.child('sahip').val() == auth.uid))",
+          ".write": "(auth != null && ((!data.exists() && newData.child('sahip').val() == auth.uid) || (data.exists() && data.child('sahip').val() == auth.uid))) || (auth != null && root.child('yoneticiler').child(auth.uid).val() === true && !newData.exists())",
           ".validate": "newData.hasChildren(['ad','sahip','ts']) && newData.child('ad').isString() && newData.child('ad').val().length >= 2 && newData.child('ad').val().length <= 40",
           "sahip": {
             ".validate": "!data.exists() || newData.val() == data.val()"
