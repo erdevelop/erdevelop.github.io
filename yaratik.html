@@ -80,6 +80,7 @@ details ul{margin:8px 0 0;padding-left:18px;font-size:13.5px}details li{margin:4
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Yaratık","url":"https://erdevelop.com/yaratik.html","genre":["Action","Survival"],"gamePlatform":"Web browser","playMode":["SinglePlayer"],"inLanguage":["tr","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}</script>
 <script src="/js/sade.js"></script>
 <script src="/js/mevsim.js"></script>
+<script src="/js/seri-tablo.js" defer></script>
 </head>
 <body>
 <canvas id="c" aria-label="Oyun alanı" data-en-aria="Game area"></canvas>
@@ -156,7 +157,7 @@ details ul{margin:8px 0 0;padding-left:18px;font-size:13.5px}details li{margin:4
     </details>
   </div>
 </div>
-<div class="perde" id="sonuc" hidden><div class="kart"><h1 id="sBas"></h1><p id="sMetin"></p><a class="ana" id="sYuva" href="/yuva.html" hidden style="text-align:center;text-decoration:none"></a><button class="ikincil" id="sTur" type="button" hidden style="border-color:rgba(127,200,255,.6);color:#D6ECFF"></button><div id="sTurSec" hidden></div><button class="ana" id="sDevam" type="button"></button><button class="ikincil" id="sMenu" type="button" data-en="Menu">Menü</button></div></div>
+<div class="perde" id="sonuc" hidden><div class="kart"><h1 id="sBas"></h1><p id="sMetin"></p><div id="sTablo"></div><a class="ana" id="sYuva" href="/yuva.html" hidden style="text-align:center;text-decoration:none"></a><button class="ikincil" id="sTur" type="button" hidden style="border-color:rgba(127,200,255,.6);color:#D6ECFF"></button><div id="sTurSec" hidden></div><button class="ana" id="sDevam" type="button"></button><button class="ikincil" id="sMenu" type="button" data-en="Menu">Menü</button></div></div>
 
 <script>
 (() => {
@@ -295,7 +296,7 @@ function olum() {
     duyur(T(`🐣 ${roma(P.nesil)}. nesil yumurtadan çıktı! Mutasyon: `, `🐣 Generation ${roma(P.nesil)} hatched! Mutation: `) + { can: T('daha dayanıklı (+6 can)', 'tougher (+6 health)'), hiz: T('daha hızlı (+%3)', 'faster (+3%)'), isirik: T('daha güçlü ısırık (+2)', 'stronger bite (+2)') }[k], 'iyi', 7);
     SES.yumurta(); oyunYaz();
   } else {
-    oyunda = false; KAYIT.oyun = null; kaydet();
+    oyunda = false; KAYIT.oyun = null; kaydet(); $('sTablo').innerHTML = ''; $('sTablo').className = '';
     $('sBas').textContent = T('☠ Soyun tükendi', '☠ Your line has ended'); $('sMetin').textContent = T(`Yumurtan yoktu. ${roma(P.nesil)}. nesil, ${P.segs.length} boğum, ${Math.round(P.uzak)} m yol. Açtığın parçalar sende kalır.`, `You had no egg. Generation ${roma(P.nesil)}, ${P.segs.length} segments, ${Math.round(P.uzak)} m travelled. Unlocked parts stay with you.`);
     $('sYuva').hidden = true; $('sTur').hidden = true; $('sTurSec').hidden = true; $('sDevam').textContent = T('Yeniden başla', 'Start again'); $('sDevam').onclick = () => { $('sonuc').hidden = true; basla(false); };
     setTimeout(() => { $('sonuc').hidden = false; arayuz(false); }, 900);
@@ -574,6 +575,7 @@ const gecisYaz = () => { const yeni = { segs: P.segs.map(q => q.p), nesil: P.nes
 function kazan() {
   P.kazandi = true; gecisYaz(); KAYIT.rekor.kazan = (KAYIT.rekor.kazan || 0) + 1; KAYIT.rekor.uzak = Math.max(KAYIT.rekor.uzak, Math.round(DW / 10)); KAYIT.rekor.nesil = Math.max(KAYIT.rekor.nesil, P.nesil); oyunYaz(); SES.ac(); durdu = true;
   $('sBas').textContent = T('🏝 Karşı kıyıya ulaştın!', '🏝 You reached the far shore!');
+  if (window.erSeriTablo) erSeriTablo.kart($('sTablo'), 'yaratik', P.sure, P.nesil);   // haftalık en hızlılar + paylaş
   $('sMetin').textContent = T(`${Math.floor(P.sure / 60)} dk ${Math.floor(P.sure % 60)} sn · ${roma(P.nesil)}. nesil · ${P.segs.length} boğum. Yaratığın artık karaya çıkmaya hazır.`, `${Math.floor(P.sure / 60)} min ${Math.floor(P.sure % 60)} s · generation ${roma(P.nesil)} · ${P.segs.length} segments. Your creature is ready to walk onto land.`);
   $('sDevam').textContent = T('Havuzda gezmeye devam et', 'Keep exploring the pool'); $('sDevam').onclick = () => { $('sonuc').hidden = true; durdu = false; };
   $('sYuva').hidden = false; $('sYuva').textContent = T('🏝 Karaya çık → Yuva oyunu', '🏝 Walk onto land → Nest game'); $('sTur').hidden = false; $('sTurSec').hidden = true; turYaz(); $('sonuc').hidden = false;
@@ -1028,7 +1030,7 @@ $('secim').addEventListener('pointerdown', e => { const b = e.target.closest('bu
 $('basla').onclick = () => { if (KAYIT.oyun && KAYIT.oyun.segs && !KAYIT.oyun.kazandi && !$('basla').dataset.emin) { $('basla').dataset.emin = 1; $('basla').textContent = T('Emin misin? Kayıtlı yaşam silinir — tekrar dokun', 'Sure? The saved life will be erased — tap again'); return; } delete $('basla').dataset.emin; $('basla').textContent = T('Yeni yaşama başla', 'Start a new life'); basla(false); };
 $('devam').onclick = () => basla(true);
 $('sTur').onclick = turSecAc; $('sTurSec').addEventListener('click', e => { const b = e.target.closest('[data-kalici]'); if (b) { durdu = false; turBasla(b.dataset.kalici); } });
-$('turBtn').onclick = () => { $('menu').hidden = true; $('sBas').textContent = T('🌊 Yeni soy turu', '🌊 New lineage run'); $('sMetin').textContent = ''; $('sYuva').hidden = true; $('sDevam').textContent = T('Vazgeç', 'Cancel'); $('sDevam').onclick = () => { $('sonuc').hidden = true; menuAc2(); }; turSecAc(); $('sonuc').hidden = false; };
+$('turBtn').onclick = () => { $('sTablo').innerHTML = ''; $('sTablo').className = ''; $('menu').hidden = true; $('sBas').textContent = T('🌊 Yeni soy turu', '🌊 New lineage run'); $('sMetin').textContent = ''; $('sYuva').hidden = true; $('sDevam').textContent = T('Vazgeç', 'Cancel'); $('sDevam').onclick = () => { $('sonuc').hidden = true; menuAc2(); }; turSecAc(); $('sonuc').hidden = false; };
 const menuAc2 = () => { menuKur(); $('menu').hidden = false; };
 $('menuBtn').onclick = menuAc; $('sMenu').onclick = () => { $('sonuc').hidden = true; durdu = false; menuAc(); };
 const sesYaz = () => { const d = SES.duzey(); $('sesBtn').textContent = d <= 0 ? '🔇' : d < 0.5 ? '🔉' : '🔊'; $('sesYuzde').textContent = '%' + Math.round(d * 100); };

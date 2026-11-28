@@ -111,6 +111,7 @@ details ul{margin:8px 0 0;padding-left:18px;font-size:13.5px}details li{margin:4
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Yuva","url":"https://erdevelop.com/yuva.html","genre":["Tower defense","Action","Strategy"],"gamePlatform":"Web browser","playMode":["SinglePlayer"],"inLanguage":["tr","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}</script>
 <script src="/js/sade.js"></script>
 <script src="/js/mevsim.js"></script>
+<script src="/js/seri-tablo.js" defer></script>
 </head>
 <body>
 <canvas id="c" aria-label="Oyun alanı" data-en-aria="Game area"></canvas>
@@ -438,8 +439,9 @@ function kazan() {
   popEvrimYaz(); K.pop = Math.max(K.pop, O.pop);
   K.rekor.kazan = (K.rekor.kazan | 0) + 1; K.rekor.enHizli = K.rekor.enHizli ? Math.min(K.rekor.enHizli, O.sure) : O.sure; K.rekor.oldur = Math.max(K.rekor.oldur | 0, O.oldur);
   const ozet = O; K.oyun = null; kayitYaz();
-  bilgiAc(T('⛰ Yayla senin!', '⛰ The plateau is yours!'), `<p>${T(`Türün kumsaldan yaylaya kadar her geceyi atlattı.`, `Your species survived every night from the beach to the plateau.`)}</p><div class="ist"><span>👥 ${ozet.pop}</span><span>🦴 ${ozet.oldur}</span><span>🧬 ${Object.keys(ozet.evrim).length}</span><span>⏱ ${sureYaz(ozet.sure)}</span></div><p>${ilk ? T('🔥 <b>Sonraki yaşam açıldı: Kabile.</b> Evrimlerin ve nüfusun kabilenin başlangıç özelliklerine dönüşür.', '🔥 <b>The next life is open: Tribe.</b> Your evolutions and population become the tribe\'s starting traits.') : T('🌍 Türün kalıcı oldu.', '🌍 Your species is here to stay.')}</p><p>⭐ ${T(`Miras ${K.miras}: yeni göçlerde ısırık, yavrular ve başlangıç kaynakları güçlenir; yırtıcılar da biraz sertleşir.`, `Legacy ${K.miras}: on new migrations your bite, hatchlings and starting supplies are stronger; predators get a little tougher too.`)}</p>`,
+  bilgiAc(T('⛰ Yayla senin!', '⛰ The plateau is yours!'), `<p>${T(`Türün kumsaldan yaylaya kadar her geceyi atlattı.`, `Your species survived every night from the beach to the plateau.`)}</p><div id="yTablo"></div><div class="ist"><span>👥 ${ozet.pop}</span><span>🦴 ${ozet.oldur}</span><span>🧬 ${Object.keys(ozet.evrim).length}</span><span>⏱ ${sureYaz(ozet.sure)}</span></div><p>${ilk ? T('🔥 <b>Sonraki yaşam açıldı: Kabile.</b> Evrimlerin ve nüfusun kabilenin başlangıç özelliklerine dönüşür.', '🔥 <b>The next life is open: Tribe.</b> Your evolutions and population become the tribe\'s starting traits.') : T('🌍 Türün kalıcı oldu.', '🌍 Your species is here to stay.')}</p><p>⭐ ${T(`Miras ${K.miras}: yeni göçlerde ısırık, yavrular ve başlangıç kaynakları güçlenir; yırtıcılar da biraz sertleşir.`, `Legacy ${K.miras}: on new migrations your bite, hatchlings and starting supplies are stronger; predators get a little tougher too.`)}</p>`,
     [[T('🔥 Kabile\'ye geç', '🔥 Go to Tribe'), () => { location.href = '/kabile.html'; }, 'a'], [T('Menüye dön', 'Back to menu'), () => { menuAc(); }]]);
+  if (window.erSeriTablo) erSeriTablo.kart($('yTablo'), 'yuva', ozet.sure, ozet.oldur);   // haftalık en hızlılar + paylaş
 }
 function yenil() {
   if (bitis) return; oyunda = false; SES.yenilgi();
