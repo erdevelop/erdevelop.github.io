@@ -3,6 +3,7 @@
 // Zaman damgası yazılmaz: dosya yalnızca site gerçekten değişince değişir.
 import fs from 'fs';
 import path from 'path';
+import { execSync } from 'child_process';
 
 const KOK = process.cwd();
 const OZEL = ['ozelaraclar/', 'ozelaraclar.html', 'hakedis/', 'teklif/', 'cephex/', 'TheLine/', 'Opti.html', 'Profil.html', '_arsiv/', 'kesif/yirmibir.html', 'kozmos-yonetim.html', 'yonetim/', 'testler/'];
@@ -68,11 +69,22 @@ const rob = fs.existsSync(path.join(KOK, 'robots.txt')) ? fs.readFileSync(path.j
 const kapali = [...rob.matchAll(/^Disallow:\s*(\S+)/gim)].map(m => m[1].replace(/^\//, ''));
 const robotsEksik = OZEL.filter(o => !['_arsiv/', 'testler/'].includes(o) && !kapali.some(k => o.startsWith(k)));
 
+// sayfa listesi: adres (istatistikteki biçimiyle), başlık, son değişiklik (git) — yönetim panelinin Sayfalar sekmesi için
+const sonDegisim = {};
+try {
+  const log = execSync('git log --name-only --format=%x01%ct -- "*.html"', { cwd: KOK, maxBuffer: 64 << 20 }).toString();
+  let t = 0; for (const s of log.split('\n')) { if (s.startsWith('\x01')) t = +s.slice(1); else if (s && t && !(s in sonDegisim)) sonDegisim[s] = t; }
+} catch (e) { }
+const sayfalar = dosyalar.filter(f => !ozel(f) && !bilgi[f].yonlendirme).sort().map(f => {
+  const ham = fs.readFileSync(path.join(KOK, f), 'utf8');
+  const ti = ((ham.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || '').replace(/\s*\|\s*erdevelop\s*$/i, '').replace(/&amp;/g, '&').trim().slice(0, 100);
+  return ['/' + f.replace(/(^|\/)index\.html$/, '$1'), ti, sonDegisim[f] || 0];
+});
 const bolum = {};
 for (const f of dosyalar) { if (ozel(f)) continue; const b = f.includes('/') ? f.split('/')[0] + '/' : '(kök)'; bolum[b] = (bolum[b] || 0) + 1; }
 const cikti = {
   sayfa: { toplam: dosyalar.length, genel: dosyalar.filter(f => !ozel(f)).length, ozel: dosyalar.filter(ozel).length, bolum: Object.fromEntries(Object.entries(bolum).sort((a, b) => b[1] - a[1])) },
-  kirik, eksik, harita, robotsEksik,
+  kirik, eksik, harita, robotsEksik, sayfalar,
 };
 fs.mkdirSync(path.join(KOK, 'yonetim'), { recursive: true });
 fs.writeFileSync(path.join(KOK, 'yonetim/saglik.json'), JSON.stringify(cikti, null, 1) + '\n');

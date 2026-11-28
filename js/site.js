@@ -15,18 +15,37 @@
      veritabanı kuralı tüm site için 3 saniyede bir raporla sınırlar. Kozmos kendi raporunu gönderdiği için atlanır. */
   (function () {
     if (/^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === 'file:' || navigator.webdriver || /^\/kozmos/.test(yol)) return;
-    let n = 0; const gor = {};
+    let n = 0, nk = 0, icinde = false; const gor = {};
     const GUR = /^Script error\.?$|ResizeObserver loop|Failed to fetch|NetworkError|Load failed|AbortError|The operation was aborted|NotAllowedError|QuotaExceeded|ChunkLoadError|Non-Error promise rejection/i;
-    function rap(m, src, satir) {
+    function rap(m, src, satir, tur) {
       m = String(m || '').slice(0, 480); src = String(src || '');
-      if (!m || GUR.test(m) || n >= 3 || /-extension:\/\/|^webkit-masked-url/.test(src) || (src && !src.startsWith(location.origin) && !src.startsWith('/'))) return;
-      const k = m + '|' + src + '|' + satir; if (gor[k]) return; gor[k] = 1; n++;
+      if (!m || GUR.test(m) || (tur ? nk >= 3 : n >= 3) || /-extension:\/\/|^webkit-masked-url/.test(src) || (src && !src.startsWith(location.origin) && !src.startsWith('/'))) return;
+      const k = m + '|' + src + '|' + satir; if (gor[k]) return; gor[k] = 1; if (tur) nk++; else n++;
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), b = {};
       b['hata/' + id] = { m, p: yol.slice(0, 200), s: (src.replace(location.origin, '') + (satir ? ':' + satir : '')).slice(0, 200), t: { '.sv': 'timestamp' }, u: navigator.userAgent.slice(0, 160), e: (innerWidth + 'x' + innerHeight).slice(0, 20), d: (D.documentElement.lang || '').slice(0, 5) };
+      if (tur) b['hata/' + id].k = tur;
       b.hataS = { '.sv': 'timestamp' };
       try { fetch('https://mesaj1-fc2c5-default-rtdb.firebaseio.com/site.json', { method: 'PATCH', body: JSON.stringify(b), keepalive: true }).catch(() => { }); } catch (e) { }
     }
     addEventListener('error', e => { if (e.target && e.target !== window) return; rap(e.message, e.filename, e.lineno); });
+    // console.error / console.warn: yalnızca sitenin kendi dosyalarından gelenler (dış kütüphane ve reklam iletileri atlanır)
+    ['error', 'warn'].forEach(ad => {
+      const asil = console[ad]; if (typeof asil !== 'function') return;
+      console[ad] = function () {
+        try {
+          if (!icinde) {
+            icinde = true;
+            const yigin = String(new Error().stack || '').split('\n').slice(2), kaynak = (yigin.map(x => (x.match(/(https?:\/\/[^\s)]+?):(\d+):\d+/) || [])).find(x => x[1] && !/\/js\/site\.js/.test(x[1])) || []);
+            if (kaynak[1] && kaynak[1].startsWith(location.origin)) {
+              const metin = Array.from(arguments).map(x => x instanceof Error ? x.message : typeof x === 'object' ? (() => { try { return JSON.stringify(x).slice(0, 200); } catch (e) { return String(x); } })() : String(x)).join(' ');
+              rap((ad === 'error' ? 'console.error: ' : 'console.warn: ') + metin, kaynak[1], +kaynak[2] || 0, ad === 'error' ? 'c' : 'w');
+            }
+            icinde = false;
+          }
+        } catch (e) { icinde = false; }
+        return asil.apply(this, arguments);
+      };
+    });
     addEventListener('unhandledrejection', e => { const r = e.reason; rap('Promise: ' + (r && (r.message || r)), r && r.stack ? (String(r.stack).match(/https?:\/\/[^\s)]+/) || [''])[0].replace(/:\d+:\d+$/, '') : location.href, 0); });
   })();
 

@@ -149,6 +149,7 @@ table.t tr:hover td { background: var(--panel-2); }
       <div class="card"><h2>Ziyaretçiler <small>en çok gelenler (anonim kod)</small></h2><div class="tw scr"><table class="t" id="ziyaretci"></table></div></div>
     </div>
 
+    <div class="card" style="margin-bottom:12px"><h2>Uzun dönem <small id="udAlt">günlük özetlerden</small></h2><div class="st" id="bakim" style="margin:0 0 10px">Günlük özetler hazırlanıyor…</div><div class="chart" id="ud"></div><div class="hb" id="udS" style="margin-top:12px"></div></div>
     <div class="card"><h2>Son görüntülemeler</h2><div class="tw scr"><table class="t" id="son"></table></div></div>
     <p class="st" style="margin-top:14px">Kayıtlar anonimdir: ad, e-posta ya da IP adresi tutulmaz; ziyaretçiyi tarayıcıda saklanan rastgele bir kod ayırt eder. "Kalma süresi" sayfanın ekranda açık durduğu süredir. Bölge, tarayıcının saat diliminden çıkarılır. Hesabım'da "bu tarayıcıyı sayma" açık olan tarayıcılar ve arama motoru botları sayılmaz.</p>
   </div>
@@ -158,6 +159,7 @@ table.t tr:hover td { background: var(--panel-2); }
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/ozelaraclar/ist-ozet.js"></script>
 <script>
 (function () {
 'use strict';
@@ -346,6 +348,40 @@ async function canli() {
   } catch (e) { $('aktifN').textContent = '?'; }
 }
 
+/* ---------- günlük özet, saklama süresi ve uzun dönem ---------- */
+async function bakim() {
+  const el = $('bakim'); if (!window.IstOzet) return;
+  try {
+    const kaynak = async (a, b) => CACHE.from != null && CACHE.from <= a ? Object.values(CACHE.map).filter(e => e.t >= a && e.t < b).map(e => Object.assign({}, e, { yeni: e.y })) : null;
+    const r = await IstOzet.guncelle(db, { kaynak, ilerleme: g => { el.textContent = 'Günlük özet hazırlanıyor: ' + g; } });
+    OKUNAN += r.okunan;
+    const sil = await IstOzet.temizle(db, 90);
+    const kes = Date.now() - 90 * GUN; let at = 0;
+    for (const k in CACHE.map) if (CACHE.map[k].t < kes) { delete CACHE.map[k]; at++; }
+    if (at) { if (CACHE.from != null && CACHE.from < kes) CACHE.from = kes; await IDB.koy('olay', CACHE); }
+    el.textContent = `Ham kayıtlar 90 gün tutulur, sonra yalnızca günlük özet kalır.${r.yeni ? ' Bu açılışta ' + r.yeni + ' gün özetlendi.' : ''}${sil ? ' ' + nf(sil) + ' eski ham kayıt silindi.' : ''}`;
+    await uzunDonem();
+  } catch (e) {
+    if (e && e.code === 'permission-denied') {
+      const u = firebase.auth().currentUser;
+      el.innerHTML = 'Günlük özet için Firestore kuralı güncellenmeli: kural bloğunun tamamını yeniden kopyalayıp <b>Firestore Database › Rules</b> bölümündeki eski <code>ist_olay</code> bloğunun yerine yapıştır ve Publish’e bas. <button class="chip" id="kuralKopya">Kuralı kopyala</button>';
+      $('kuralKopya').onclick = async () => { try { await navigator.clipboard.writeText(kurallar(u && u.uid)); $('kuralKopya').textContent = 'Kopyalandı'; } catch (x) { } };
+    } else el.textContent = 'Günlük özet yapılamadı: ' + (e && (e.code || e.message) || e);
+  }
+}
+async function uzunDonem() {
+  const L = await IstOzet.oku(db, '2000-01-01', '9999-12-31'); OKUNAN += L.length;
+  if (!L.length) { $('ud').innerHTML = '<div class="st">Henüz özetlenmiş gün yok.</div>'; return; }
+  const ay = new Map(); L.forEach(g => { const k = g.g.slice(0, 7), a = ay.get(k) || { n: 0, z: 0, gun: 0 }; a.n += g.n; a.z += g.z; a.gun++; ay.set(k, a); });
+  const A = [...ay].sort((a, b) => a[0] < b[0] ? -1 : 1), mx = Math.max(...A.map(x => x[1].n), 1);
+  const toplam = L.reduce((t, g) => t + g.n, 0);
+  $('udAlt').textContent = `${L.length} gün · ${nf(toplam)} görüntüleme · ${L[0].g} → ${L[L.length - 1].g}`;
+  $('ud').innerHTML = `<div style="display:flex;align-items:flex-end;gap:4px;height:140px">${A.map(([k, a]) => `<div title="${k}: ${nf(a.n)} görüntüleme, günlük ${nf(a.z / a.gun)} ziyaretçi" style="flex:1;min-width:6px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%"><div style="width:100%;max-width:38px;height:${Math.max(2, a.n / mx * 118)}px;background:var(--acc,#3b6fe0);border-radius:4px 4px 0 0"></div><span style="font:10px var(--f-mono);color:var(--muted);margin-top:3px">${k.slice(2).replace('-', '/')}</span></div>`).join('')}</div>`;
+  const S = new Map(); L.forEach(g => (g.s || []).forEach(p => { const x = S.get(p.p) || { ti: p.ti, n: 0 }; x.n += p.n; if (p.ti) x.ti = p.ti; S.set(p.p, x); }));
+  const top = [...S].sort((a, b) => b[1].n - a[1].n).slice(0, 15), smx = top.length ? top[0][1].n : 1;
+  $('udS').innerHTML = top.map(([p, x]) => `<div class="n" title="${esc(p)}" style="background:linear-gradient(90deg,var(--accent-dim,rgba(59,111,224,.15)) ${x.n / smx * 100}%,transparent 0)">${esc(x.ti || p)}</div><div>${nf(x.n)}</div>`).join('');
+}
+
 /* ---------- yükleme ---------- */
 let yukleniyor = false;
 let yukle = async function () {
@@ -388,6 +424,10 @@ function kurallar(uid) {
         && request.resource.data.sn is int && request.resource.data.sn >= resource.data.sn && request.resource.data.sn <= 21600
         && request.time < resource.data.t + duration.value(6, 'h');
       allow read, delete: if request.auth != null && request.auth.uid == '${uid}';
+    }
+    // günlük özetler (90 günden eski ham kayıtlar silinir, özet kalır)
+    match /ist_gun/{g} {
+      allow read, write: if request.auth != null && request.auth.uid == '${uid}';
     }`;
 }
 function kapiGoster(neden, u) {
@@ -419,7 +459,7 @@ if (ORNEK) {
   if (!u) return kapiGoster('giris');
   $('kapi').hidden = true; $('panel').hidden = false; chipCiz();
   const c = await IDB.al('olay'); if (c && c.map) { CACHE = c; ciz(); }
-  await yukle(); canli();
+  await yukle(); canli(); bakim();
   setInterval(() => { if (document.visibilityState === 'visible' && !$('panel').hidden) canli(); }, 30e3);
 });
 })();

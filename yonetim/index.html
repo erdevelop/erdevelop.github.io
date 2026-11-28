@@ -70,17 +70,25 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
   <div class="msg" id="girMsj"></div>
 </section>
 <div id="pano" hidden>
-<nav id="sekmeler"><button data-s="genel" class="on">🏠 Genel</button><button data-s="hata">🐞 Hatalar</button><button data-s="oyun">🎲 Oyunlar</button><button data-s="sohbet">💬 Sohbet</button><button data-s="kozmos">🚀 Kozmos</button><button data-s="istatistik">📈 İstatistik</button><button data-s="saglik">🩺 Site sağlığı</button></nav>
+<nav id="sekmeler"><button data-s="genel" class="on">🏠 Genel</button><button data-s="sayfa">📄 Sayfalar</button><button data-s="hata">🐞 Hatalar</button><button data-s="oyun">🎲 Oyunlar</button><button data-s="sohbet">💬 Sohbet</button><button data-s="kozmos">🚀 Kozmos</button><button data-s="istatistik">📈 İstatistik</button><button data-s="saglik">🩺 Site sağlığı</button></nav>
 <main>
   <!-- GENEL -->
   <div data-b="genel">
     <section class="kart"><h2>Bugün <small id="genelZaman"></small></h2><div class="ozet" id="ozet"></div></section>
     <section class="kart" style="margin-top:16px"><h2>Kısayollar</h2><div id="kisayol"></div></section>
   </div>
+  <!-- SAYFALAR -->
+  <div data-b="sayfa" hidden>
+    <section class="kart" id="istKapi" hidden><h2>📈 Ziyaret verisi için giriş</h2><p class="alt">Ziyaret kayıtları ayrı bir Firebase projesinde (oyun-bahcesi) tutulur. Site istatistiklerine girdiğin Google hesabıyla bağlan; tarayıcı bunu hatırlar.</p><button class="ana" id="istGir">Google ile bağlan</button><div class="msg" id="istMsj"></div></section>
+    <section class="kart"><h2>📄 Sayfalar <small id="sayfaOz"></small><span class="sag"><input id="sayfaAra" type="search" placeholder="Sayfa ara…" style="font:inherit;padding:6px 9px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:var(--ink);min-width:200px"><select id="sayfaSira"><option value="n">Görüntülemeye göre</option><option value="h">Hataya göre</option><option value="d">Son değişikliğe göre</option><option value="a">Ada göre</option></select></span></h2>
+      <p class="alt" id="ozetDurum">Son 30 gün · ziyaretler günlük özetlerden (bugün gece yarısından sonra eklenir).</p>
+      <div class="tablo" id="sayfaT"></div></section>
+    <section class="kart" id="sayfaD" hidden style="margin-top:16px"></section>
+  </div>
   <!-- HATALAR -->
   <section class="kart" data-b="hata" hidden>
-    <h2>🐞 Site hata raporları <small id="hataOz"></small><span class="sag"><select id="hataSure"><option value="1">Son 24 saat</option><option value="7" selected>Son 7 gün</option><option value="0">Hepsi</option></select><button class="sil" id="hataTemizle">Tümünü temizle</button></span></h2>
-    <p class="alt">Sayfalardaki JavaScript hataları, aynı mesaj ve sayfaya göre gruplanır. Kişisel veri tutulmaz: sayfa, hata metni, tarayıcı türü ve ekran boyutu. Kozmos hataları Kozmos sekmesindedir.</p>
+    <h2>🐞 Site hata raporları <small id="hataOz"></small><span class="sag"><select id="hataTur"><option value="">Hepsi</option><option value="h">Hatalar</option><option value="c">console.error</option><option value="w">console.warn</option></select><select id="hataSure"><option value="1">Son 24 saat</option><option value="7" selected>Son 7 gün</option><option value="30">Son 30 gün</option></select><button class="sil" id="hataTemizle">Tümünü temizle</button></span></h2>
+    <p class="alt">Sayfalardaki JavaScript hataları ve sitenin kendi kodundan gelen console.error / console.warn iletileri, aynı mesaj ve sayfaya göre gruplanır. Kişisel veri tutulmaz: sayfa, ileti, tarayıcı türü ve ekran boyutu. Kayıtlar 30 gün sonra kendiliğinden silinir. Kozmos hataları Kozmos sekmesindedir.</p>
     <div class="tablo" id="hataT"></div>
   </section>
   <!-- OYUNLAR -->
@@ -109,6 +117,8 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/ozelaraclar/ist-ozet.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -171,7 +181,7 @@ function sekme(s) {
 $('sekmeler').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) sekme(b.dataset.s); };
 function sekmeYukle(s, zorla) {
   if (yuklendi[s] && !zorla) return; yuklendi[s] = 1;
-  ({ genel, hata: hatalar, oyun: oyunlar, sohbet, saglik, kozmos: () => iframeAc('kozmos', zorla), istatistik: () => iframeAc('istatistik', zorla) })[s]();
+  ({ genel, sayfa: sayfalar, hata: hatalar, oyun: oyunlar, sohbet, saglik, kozmos: () => iframeAc('kozmos', zorla), istatistik: () => iframeAc('istatistik', zorla) })[s]();
 }
 function iframeAc(s, zorla) { const f = document.querySelector(`[data-b="${s}"] iframe`); if (!f.src || zorla) f.src = f.dataset.src; }
 
@@ -195,19 +205,26 @@ async function genel() {
 
 /* ---------- hatalar ---------- */
 let hataVeri = {};
+async function hataTemizlik() { // 30 günden eski raporları sil (panel her açıldığında bir kez)
+  if (hataTemizlik.yapildi) return; hataTemizlik.yapildi = 1;
+  const v = await oku('site/hata', q => q.orderByChild('t').endAt(Date.now() - 30 * 864e5).limitToFirst(500));
+  if (v && !hataMi(v) && Object.keys(v).length) { const u = {}; Object.keys(v).forEach(id => u['site/hata/' + id] = null); try { await db.ref().update(u); } catch (e) { } }
+}
 async function hatalar() {
-  const gunSay = +$('hataSure').value, bas = gunSay ? Date.now() - gunSay * 864e5 : 0;
-  const v = await oku('site/hata', q => bas ? q.orderByChild('t').startAt(bas) : q.orderByChild('t').limitToLast(1000));
+  await hataTemizlik();
+  const gunSay = +$('hataSure').value, bas = Date.now() - gunSay * 864e5, tur = $('hataTur').value;
+  let v = await oku('site/hata', q => q.orderByChild('t').startAt(bas));
+  if (v && !hataMi(v) && tur) v = Object.fromEntries(Object.entries(v).filter(([, h]) => (h.k || 'h') === tur));
   if (hataMi(v)) { $('hataT').innerHTML = `<div class="bos">Okunamadı: ${esc(v.__hata)} (Firebase kuralları yayınlandı mı?)</div>`; return; }
   hataVeri = v || {};
   const grup = {};
-  Object.entries(hataVeri).forEach(([id, h]) => { const k = (h.m || '') + '|' + (h.p || ''); const g = grup[k] || (grup[k] = { m: h.m, p: h.p, s: h.s, ids: [], son: 0, cihaz: {} }); g.ids.push(id); g.son = Math.max(g.son, h.t || 0); const c = cihaz(h.u); g.cihaz[c] = (g.cihaz[c] || 0) + 1; });
+  Object.entries(hataVeri).forEach(([id, h]) => { const k = (h.m || '') + '|' + (h.p || ''); const g = grup[k] || (grup[k] = { m: h.m, p: h.p, s: h.s, k: h.k, ids: [], son: 0, cihaz: {} }); g.ids.push(id); g.son = Math.max(g.son, h.t || 0); const c = cihaz(h.u); g.cihaz[c] = (g.cihaz[c] || 0) + 1; });
   const l = Object.values(grup).sort((a, b) => b.son - a.son);
   $('hataOz').textContent = `${SAYI(Object.keys(hataVeri).length)} rapor · ${l.length} farklı hata`;
-  $('hataT').innerHTML = l.length ? `<table><thead><tr><th>Sayı</th><th>Hata</th><th>Sayfa</th><th>Son</th><th>Cihazlar</th><th></th></tr></thead><tbody>${l.map((g, i) => `<tr><td class="n"><b>${g.ids.length}</b></td><td><code>${esc(g.m)}</code>${g.s ? `<div class="alt kod">${esc(g.s)}</div>` : ''}</td><td><a href="${esc(g.p)}" target="_blank" rel="noopener" class="kod">${esc(g.p)}</a></td><td class="n">${once(g.son)}</td><td>${Object.entries(g.cihaz).map(([c, n]) => `<span class="etk">${esc(c)} ${n}</span>`).join('')}</td><td><button class="sil" data-g="${i}">Sil</button></td></tr>`).join('')}</tbody></table>` : '<div class="bos">Bu dönemde hata raporu yok. 🎉</div>';
+  $('hataT').innerHTML = l.length ? `<table><thead><tr><th>Sayı</th><th>Hata</th><th>Sayfa</th><th>Son</th><th>Cihazlar</th><th></th></tr></thead><tbody>${l.map((g, i) => `<tr><td class="n"><b>${g.ids.length}</b></td><td>${g.k === 'c' ? '<span class="etk k">console.error</span> ' : g.k === 'w' ? '<span class="etk">console.warn</span> ' : ''}<code>${esc(g.m)}</code>${g.s ? `<div class="alt kod">${esc(g.s)}</div>` : ''}</td><td><a href="${esc(g.p)}" target="_blank" rel="noopener" class="kod">${esc(g.p)}</a></td><td class="n">${once(g.son)}</td><td>${Object.entries(g.cihaz).map(([c, n]) => `<span class="etk">${esc(c)} ${n}</span>`).join('')}</td><td><button class="sil" data-g="${i}">Sil</button></td></tr>`).join('')}</tbody></table>` : '<div class="bos">Bu dönemde hata raporu yok. 🎉</div>';
   $('hataT').onclick = async e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = l[+b.dataset.g]; if (!confirm(g.ids.length + ' rapor silinsin mi?')) return; const u = {}; g.ids.forEach(id => u['site/hata/' + id] = null); try { await db.ref().update(u); hatalar(); } catch (x) { alert('Silinemedi: ' + (x.code || x.message)); } };
 }
-$('hataSure').onchange = hatalar;
+$('hataSure').onchange = hatalar; $('hataTur').onchange = hatalar;
 $('hataTemizle').onclick = async () => { if (await silOnay('site/hata', 'Bütün site hata raporları')) hatalar(); };
 
 /* ---------- oyunlar ---------- */
@@ -252,6 +269,72 @@ async function sohbet() {
   const ol = o && !hataMi(o) ? Object.entries(o).map(([k, x]) => ({ k, ...x })).sort((a, b) => (b.ts || 0) - (a.ts || 0)) : [];
   $('oda').innerHTML = hataMi(o) ? `<div class="bos">Okunamadı: ${esc(o.__hata)}</div>` : ol.length ? `<table><thead><tr><th>Oda</th><th>Sahibi</th><th>Açıldı</th><th></th></tr></thead><tbody>${ol.map(x => `<tr><td>${esc(x.ad || x.k)}</td><td>${esc(x.sahipNick || '–')}</td><td class="n">${once(x.ts)}</td><td><button class="sil" data-o="${esc(x.k)}">Listeden kaldır</button></td></tr>`).join('')}</tbody></table>` : '<div class="bos">Oda yok.</div>';
   $('oda').onclick = async e => { const b = e.target.closest('[data-o]'); if (b && await silOnay('sohbet/odalar/' + b.dataset.o, 'Bu oda listeden')) sohbet(); };
+}
+
+/* ---------- sayfalar: ziyaret (günlük özet), hata, sağlık, son değişiklik ---------- */
+const istApp = firebase.initializeApp({ apiKey: 'AIzaSyBtNow8j7AZQO2sWCiXb1WbOT261wJUGRU', authDomain: 'oyun-bahcesi-62633.firebaseapp.com', projectId: 'oyun-bahcesi-62633', storageBucket: 'oyun-bahcesi-62633.firebasestorage.app', messagingSenderId: '591926138614', appId: '1:591926138614:web:24101e1be195ebc04c3ed7' }, 'ist');
+const istAuth = istApp.auth(), istDb = istApp.firestore();
+let SAYFA = null; // { liste, ist: Map(p → özet), hata: Map(p → [...]), gunler }
+$('istGir').onclick = async () => { const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); try { await istAuth.signInWithPopup(p); yuklendi.sayfa = 0; sayfalar(); } catch (e) { $('istMsj').textContent = 'Bağlanılamadı: ' + (e.code || e.message); } };
+const istHazir = () => new Promise(r => { const k = istAuth.onAuthStateChanged(u => { k(); r(u); }); });
+async function istVeri() {
+  const u = await istHazir();
+  if (!u || u.isAnonymous) { $('istKapi').hidden = false; return { durum: 'giris' }; }
+  $('istKapi').hidden = true;
+  try {
+    $('ozetDurum').textContent = 'Günlük özetler güncelleniyor…';
+    const r = await IstOzet.guncelle(istDb, { ilerleme: g => { $('ozetDurum').textContent = 'Günlük özet hazırlanıyor: ' + g; } });
+    IstOzet.temizle(istDb, 90).catch(() => { });
+    const bit = IstOzet.gunAd(Date.now() - 864e5), bas = IstOzet.gunAd(Date.now() - 30 * 864e5);
+    const L = await IstOzet.oku(istDb, bas, bit);
+    $('ozetDurum').textContent = `Son 30 gün (${bas} → ${bit}) · ${L.length} günlük özet${r.yeni ? ' · bu açılışta ' + r.yeni + ' gün özetlendi' : ''}. Bugünün ziyaretleri gece yarısından sonra eklenir.`;
+    return { durum: 'ok', L };
+  } catch (e) {
+    if (e && e.code === 'permission-denied') { $('istKapi').hidden = false; $('istMsj').innerHTML = 'Bu hesap ziyaret verisini okuyamıyor ya da Firestore kuralına <code>ist_gun</code> bloğu eklenmemiş. <a href="/ozelaraclar/istatistik.html" target="_blank" rel="noopener">Site istatistikleri</a> sayfasını açınca güncel kuralı kopyalayabilirsin.'; }
+    $('ozetDurum').textContent = 'Ziyaret verisi alınamadı: ' + (e && (e.code || e.message));
+    return { durum: 'hata' };
+  }
+}
+async function sayfalar() {
+  $('sayfaT').innerHTML = '<div class="bos">Yükleniyor…</div>';
+  const [sag, iv, hv] = await Promise.all([fetch('/yonetim/saglik.json?' + Date.now()).then(r => r.json()).catch(() => null), istVeri(), oku('site/hata', q => q.orderByChild('t').startAt(Date.now() - 30 * 864e5))]);
+  const ist = new Map(), gunler = (iv.L || []).map(g => g.g);
+  (iv.L || []).forEach(g => (g.s || []).forEach(x => { let a = ist.get(x.p); if (!a) ist.set(x.p, a = { n: 0, z: 0, sn: 0, g: 0, c: 0, r: new Map(), gun: {} }); a.n += x.n; a.z += x.z; a.sn += x.sn; a.g += x.g; a.c += x.c; a.gun[g.g] = x.n; (x.r || []).forEach(r => a.r.set(r.k, (a.r.get(r.k) || 0) + r.n)); }));
+  const hata = new Map(); if (hv && !hataMi(hv)) Object.entries(hv).forEach(([id, h]) => { const p = (h.p || '/').replace(/\/index\.html$/, '/'); if (!hata.has(p)) hata.set(p, []); hata.get(p).push({ id, ...h }); });
+  const liste = sag && sag.sayfalar ? sag.sayfalar.map(([p, ti, t]) => ({ p, ti, t })) : [];
+  const bilinen = new Set(liste.map(x => x.p)); ist.forEach((_, p) => { if (!bilinen.has(p)) liste.push({ p, ti: '', t: 0 }); });
+  SAYFA = { liste, ist, hata, gunler, sag, istOk: iv.durum === 'ok' };
+  sayfaTablo();
+}
+function sayfaTablo() {
+  if (!SAYFA) return;
+  const q = $('sayfaAra').value.trim().toLocaleLowerCase('tr'), sira = $('sayfaSira').value, { ist, hata } = SAYFA;
+  let L = SAYFA.liste.filter(x => !q || x.p.toLocaleLowerCase('tr').includes(q) || x.ti.toLocaleLowerCase('tr').includes(q));
+  const n = x => (ist.get(x.p) || {}).n || 0, h = x => (hata.get(x.p) || []).length;
+  L.sort(sira === 'n' ? (a, b) => n(b) - n(a) || a.p.localeCompare(b.p) : sira === 'h' ? (a, b) => h(b) - h(a) || n(b) - n(a) : sira === 'd' ? (a, b) => b.t - a.t : (a, b) => (a.ti || a.p).localeCompare(b.ti || b.p, 'tr'));
+  const topN = [...ist.values()].reduce((t, a) => t + a.n, 0);
+  $('sayfaOz').textContent = `${SAYI(SAYFA.liste.length)} sayfa${SAYFA.istOk ? ' · 30 günde ' + SAYI(topN) + ' görüntüleme' : ''}`;
+  $('sayfaT').innerHTML = `<table><thead><tr><th>Sayfa</th><th style="text-align:right">Görüntüleme</th><th style="text-align:right">Ort. süre</th><th style="text-align:right">Hata</th><th style="text-align:right">Son değişiklik</th></tr></thead><tbody>${L.slice(0, 300).map(x => { const a = ist.get(x.p), hs = h(x); return `<tr data-p="${esc(x.p)}" style="cursor:pointer"><td><b>${esc(x.ti || x.p)}</b><div class="alt kod">${esc(x.p)}</div></td><td class="n">${a ? SAYI(a.n) : SAYFA.istOk ? '0' : '–'}</td><td class="n">${a && a.n ? sureY(a.sn / a.n) : '–'}</td><td class="n">${hs ? `<span class="etk k">${hs}</span>` : '0'}</td><td class="n">${x.t ? tarih(x.t * 1000) : '–'}</td></tr>`; }).join('')}</tbody></table>${L.length > 300 ? `<div class="bos">İlk 300 sayfa gösteriliyor; aramayla daralt.</div>` : ''}`;
+  $('sayfaT').onclick = e => { const tr = e.target.closest('tr[data-p]'); if (tr) sayfaDetay(tr.dataset.p); };
+}
+$('sayfaAra').oninput = sayfaTablo; $('sayfaSira').onchange = sayfaTablo;
+const sureY = s => { s = Math.round(s || 0); if (s < 60) return s + ' sn'; return Math.floor(s / 60) + ' dk ' + (s % 60) + ' sn'; };
+const tarih = t => new Date(t).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
+function sayfaDetay(p) {
+  const x = SAYFA.liste.find(y => y.p === p) || { p, ti: '', t: 0 }, a = SAYFA.ist.get(p), H = (SAYFA.hata.get(p) || []).sort((u, v) => (v.t || 0) - (u.t || 0)), S = SAYFA.sag || { kirik: [], eksik: {} };
+  const dosya = p.replace(/^\//, '').replace(/(^|\/)$/, '$1index.html');
+  const kirik = (S.kirik || []).filter(k => k[0] === dosya), eks = Object.entries(S.eksik || {}).filter(([, l]) => l.some(f => f === dosya || f.startsWith(dosya + ' '))).map(([k]) => ({ baslik: 'başlık yok', aciklama: 'açıklama yok', gorsel: 'paylaşım görseli yok', github: 'eski github.io adresi' })[k]);
+  const G = SAYFA.gunler, mx = Math.max(1, ...G.map(g => (a && a.gun[g]) || 0));
+  const kutu = (k, v, alt) => `<div class="oz"><span>${k}</span><b>${v}</b><small>${alt || ''}</small></div>`;
+  $('sayfaD').hidden = false;
+  $('sayfaD').innerHTML = `<h2>${esc(x.ti || p)} <small><a href="${esc(p)}" target="_blank" rel="noopener">${esc(p)} ↗</a></small><span class="sag"><button id="dKapat">Kapat</button></span></h2>
+    <div class="ozet">${kutu('Görüntüleme · 30 gün', a ? SAYI(a.n) : '–', a ? 'günlük tekil ziyaretçi toplamı ' + SAYI(a.z) : SAYFA.istOk ? 'bu dönemde ziyaret yok' : 'ziyaret verisine bağlanılmadı')}${kutu('Ortalama kalma', a && a.n ? sureY(a.sn / a.n) : '–', 'sayfa ekranda açıkken')}${kutu('Giriş / çıkış', a ? SAYI(a.g) + ' / ' + SAYI(a.c) : '–', 'siteye bu sayfadan giren / buradan çıkan')}${kutu('Hata · 30 gün', SAYI(H.length), H.length ? 'aşağıda' : 'temiz')}${kutu('Son değişiklik', x.t ? tarih(x.t * 1000) : '–', x.t ? once(x.t * 1000) : '')}</div>
+    ${G.length ? `<div class="grup">Günlük görüntüleme</div><div style="display:flex;align-items:flex-end;gap:3px;height:110px">${G.map(g => { const v = (a && a.gun[g]) || 0; return `<div title="${g}: ${v}" style="flex:1;height:${Math.max(v ? 3 : 1, v / mx * 100)}px;background:${v ? 'var(--acc)' : 'var(--cizgi)'};border-radius:3px 3px 0 0"></div>`; }).join('')}</div><div class="alt" style="display:flex;justify-content:space-between"><span>${G[0]}</span><span>${G[G.length - 1]}</span></div>` : ''}
+    ${a && a.r.size ? `<div class="grup">Nereden geldiler</div><div>${[...a.r].sort((u, v) => v[1] - u[1]).slice(0, 10).map(([k, n]) => `<span class="etk">${esc(k)} ${n}</span>`).join(' ')}</div>` : ''}
+    <div class="grup">Sağlık</div><div>${kirik.length || eks.length ? [...kirik.map(k => `<span class="etk k">kırık bağlantı: ${esc(k[1])}</span>`), ...eks.map(e => `<span class="etk k">${e}</span>`)].join(' ') : '<span class="etk y">sorun yok</span>'}</div>
+    <div class="grup">Hata ve konsol kayıtları · 30 gün</div>${H.length ? `<div class="tablo"><table><thead><tr><th>Zaman</th><th>Tür</th><th>İleti</th><th>Cihaz</th></tr></thead><tbody>${H.slice(0, 100).map(h => `<tr><td class="n">${once(h.t)}</td><td>${h.k === 'c' ? '<span class="etk k">console.error</span>' : h.k === 'w' ? '<span class="etk">console.warn</span>' : '<span class="etk k">hata</span>'}</td><td><code>${esc(h.m)}</code>${h.s ? `<div class="alt kod">${esc(h.s)}</div>` : ''}</td><td class="alt">${esc(cihaz(h.u))}<br>${esc(h.e || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="bos">Kayıt yok.</div>'}`;
+  $('dKapat').onclick = () => { $('sayfaD').hidden = true; };
+  $('sayfaD').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 /* ---------- site sağlığı ---------- */

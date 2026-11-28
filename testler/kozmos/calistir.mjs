@@ -108,6 +108,8 @@ test('kurallar: sayaçlar şişirilemez (benzetim)', async () => {
   dene('site hata hız sınırı', false, srap('a2', T0 + 61000), null, T0 + 61000);
   dene('site hata 3 sn sonra', true, srap('a2', T0 + 63500), null, T0 + 63500);
   dene('site hata fazla alan', false, srap('a3', T0 + 70000, { z: 1 }), null, T0 + 70000);
+  dene('site konsol kaydı', true, srap('a4', T0 + 74000, { k: 'c' }), null, T0 + 74000);
+  dene('site kayıt türü uzun', false, srap('a5', T0 + 78000, { k: 'xx' }), null, T0 + 78000);
   dene('site hata üstüne yazma', false, srap('a1', T0 + 80000), null, T0 + 80000);
   dene('site hata başkası silemez', false, { 'site/hata/a1': null }, A, T0 + 90000);
   dene('site hata yönetici siler', true, { 'site/hata/a1': null }, YON, T0 + 90000);
