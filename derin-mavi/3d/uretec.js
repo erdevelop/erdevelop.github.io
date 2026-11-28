@@ -796,6 +796,12 @@ export function yuzenUret(tur, malz, balik, o = {}) {
       break;
     }
     case 'kilic': { const f = balik('kilic'); G.add(f.o); A.b = [{ ...f, i: 0 }]; break; }
+    case 'koza': { /* gece: mukus kozasında uyuyan papağan balığı */
+      const f = balik('papagan'); f.o.scale.setScalar(0.62); f.o.rotation.z = -0.08; G.add(f.o); A.f = f;
+      A.k = ekle(new THREE.SphereGeometry(0.5, 20, 14), malz(new THREE.MeshStandardMaterial({ color: '#dff6ff', transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0, depthWrite: false, side: THREE.DoubleSide })));
+      A.k.scale.set(1, 0.62, 0.55); A.k.castShadow = false;
+      break;
+    }
     case 'palyacocift': case 'papagan': case 'kelebek': case 'barakuda': {
       const P = { palyacocift: ['palyaco', null, [[0.15, 0.05, 0], [-0.5, -0.2, 0.25]], 0.55], papagan: ['papagan', null, [[0, 0, 0]], 1], kelebek: ['melek', '#fff27a', [[0.1, 0, 0], [-0.5, 0.25, -0.3], [-0.6, -0.3, 0.25]], 0.5], barakuda: ['orkinos', '#d8e6ee', [[0, 0, 0], [-0.3, 0.25, -0.4], [-0.6, -0.2, 0.3], [0.2, -0.35, 0.5], [-0.9, 0.05, -0.1]], 0.42] }[tur];
       A.b = P[2].map(([x, y, z], i) => { const f = balik(P[0], P[1]); f.o.position.set(x, y, z); f.o.scale.setScalar(P[3]); if (tur === 'barakuda') f.o.scale.set(P[3] * 1.2, P[3] * 0.5, P[3] * 0.5); G.add(f.o); return { ...f, i }; });
@@ -854,6 +860,7 @@ export function yuzenOyna(G, tur, o, t) {
     case 'cekic': { const d = (o.d || 1) > 0 ? 1 : -1; for (const b of A.b) { b.yuz.faz.value = f * 5 + b.fz; b.t.rotation.x = d * (0.55 + Math.sin(f * 0.7 + b.fz) * 0.12); b.t.rotation.z = Math.sin(f * 0.5 + b.fz) * 0.06; } break; } /* yana yatık yüzer: çekiç başın T biçimi yandan da seçilsin */
     case 'orka': case 'ispermecet': for (const b of A.b) { b.yuz.faz.value = f * (tur === 'orka' ? 1.7 : 0.9) + b.fz; b.t.position.y += 0; } if (A.kal) { A.kal.rotation.z = Math.sin(f * 1.3) * 0.12; A.kal.rotation.x = Math.sin(f * 0.9) * 0.08; } break;
     case 'kilic': A.b[0].yuz.faz.value = f * 9; if (A.b[0].yuz.genlik) A.b[0].yuz.genlik.value = o.savur ? 2.2 : 1; G.rotation.z += o.savur ? Math.sin(f * 30) * 0.1 : 0; break;
+    case 'koza': { const n = 1 + Math.sin(f * 0.8) * 0.035; A.k.scale.set(n, 0.62 * n, 0.55 * n); A.f.yuz.faz.value = f * 1.2; A.f.yuz.genlik.value = 0.12; break; }
     case 'palyacocift': case 'papagan': case 'kelebek': case 'barakuda': for (const b of A.b) { b.yuz.faz.value = f * 9 + b.i; b.o.position.y += Math.sin(f * 1.3 + b.i * 2) * 0.0015; } break;
   }
 }

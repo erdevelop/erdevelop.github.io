@@ -170,7 +170,15 @@ body.foto #ust,body.foto #panel,body.foto #sohbetBtn,body.foto #beceriBtn,body.f
 @keyframes gel{from{opacity:0;transform:translateY(-8px)}}
 #ziyaretBant{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:5;padding:7px 12px;border-radius:13px;background:rgba(5,30,45,.8);border:1px solid rgba(255,200,87,.5);font-weight:800;font-size:13px;white-space:nowrap}
 #ziyaretBant a{color:#FFE29A;margin-left:6px}
-#kamera3.on{background:rgba(255,211,107,.25);border-color:#FFD36B}
+#kamera3.on,#serbest3.on{background:rgba(255,211,107,.25);border-color:#FFD36B}
+body.serbest3 #panel,body.serbest3 #vital{display:none!important}
+#sbKontrol{position:fixed;inset:auto 0 0 0;height:0;z-index:20;pointer-events:none}#sbKontrol[hidden]{display:none}
+#sbJoy{position:fixed;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:rgba(0,30,50,.32);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#sbJoy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#sbDikey{position:fixed;right:calc(86px + env(safe-area-inset-right,0px));bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+#sbDikey button{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(0,30,50,.4);color:#fff;font:800 22px Nunito,sans-serif;touch-action:none}
+#sbDikey button.on{background:rgba(255,211,107,.45)}
+#sbBilgi{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top,0px));transform:translateX(-50%);padding:5px 12px;border-radius:10px;background:rgba(0,20,40,.45);color:#fff;font:700 12.5px Nunito,sans-serif;pointer-events:none;white-space:nowrap}
 #c{transition:opacity .6s}
 #ziyaretBant button{margin-left:8px;padding:3px 9px;border-radius:9px;border:1px solid rgba(255,226,154,.6);background:rgba(255,226,154,.12);color:#FFE29A;font:inherit;cursor:pointer}
 .defterNot{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.defterNot button{padding:8px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:13px;cursor:pointer}.defterNot button.on{border-color:#FFD36B;background:rgba(255,211,107,.18)}
@@ -242,6 +250,7 @@ body.er-durumlu #panel{bottom:32px}
   <button type="button" class="cip" id="fenerCip" hidden title="Gece feneri" data-en-title="Night lamp" aria-label="Gece feneri" data-en-aria="Night lamp">🔦</button>
   <div class="bos"></div>
   <button class="yuv" id="izleBtn" type="button" hidden title="İzleme modu: arayüzü gizle, sadece akvaryumu izle" data-en-title="Watch mode: hide the interface and just watch the aquarium" aria-label="İzleme modu" data-en-aria="Watch mode"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 13c2-3 4-3 6 0s4 3 6 0" stroke-width="1.6"/></svg></button>
+  <button class="yuv" id="serbest3" type="button" hidden title="Serbest dalış: balığını 3D dünyada sür" data-en-title="Free dive: steer your fish through the 3D world">🧭</button>
   <button class="yuv" id="kamera3" type="button" hidden title="Kamera: yan görünüm / balığını takip et" data-en-title="Camera: side view / follow your fish">🎥</button>
   <button class="yuv" id="kalite3" type="button" hidden title="3D görüntü kalitesi" data-en-title="3D graphics quality"></button>
   <div class="cip" id="ag" title="Çevrimiçi durum" data-en-title="Online status"><i></i><span></span></div>
@@ -362,6 +371,7 @@ body.er-durumlu #panel{bottom:32px}
   </div>
 </div>
 
+<div id="sbKontrol" hidden><div id="sbJoy"><i></i></div><div id="sbDikey"><button type="button" id="sbYuk" aria-label="Yukarı">▲</button><button type="button" id="sbAlc" aria-label="Aşağı">▼</button></div><div id="sbBilgi"></div></div>
 <div class="perde" id="modal" hidden><div class="kart" id="modalIc"></div></div>
 
 <div id="avKatman" hidden>
@@ -983,11 +993,23 @@ const SES = (() => {
   function cit(v) { const a = hazir(); if (!a) return; const n = Math.floor(a.sampleRate * 0.012), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6);
     const s = a.createBufferSource(), f = a.createBiquadFilter(), k = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null; s.buffer = b; f.type = 'highpass'; f.frequency.value = 2500 + Math.random() * 3000; k.gain.value = v;
     if (p) { p.pan.value = Math.random() * 2 - 1; s.connect(f).connect(k).connect(p).connect(ana); } else s.connect(f).connect(k).connect(ana); s.start(); }
-  function balinaSarki() { const a = hazir(); if (!a) return; const t0 = a.currentTime, gecikme = a.createDelay(2), geri = a.createGain(), yum = a.createBiquadFilter(); gecikme.delayTime.value = 0.6; geri.gain.value = 0.45; yum.type = 'lowpass'; yum.frequency.value = 900;
-    gecikme.connect(geri).connect(gecikme); gecikme.connect(yum).connect(ana);
+  /* yönlü ses: pan -1 (sol) … 1 (sağ); takip kamerasında kaynağın kameraya göre yönünden hesaplanır */
+  const panla = (node, pan) => { if (!ac.createStereoPanner || !pan) { node.connect(ana); return; } const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); node.connect(p).connect(ana); };
+  function balinaSarki(pan) { const a = hazir(); if (!a) return; const t0 = a.currentTime, gecikme = a.createDelay(2), geri = a.createGain(), yum = a.createBiquadFilter(); gecikme.delayTime.value = 0.6; geri.gain.value = 0.45; yum.type = 'lowpass'; yum.frequency.value = 900;
+    gecikme.connect(geri).connect(gecikme); gecikme.connect(yum); panla(yum, pan || 0);
     [[160, 420, 2.6, 0], [420, 260, 1.8, 2.4], [110, 95, 3.2, 4.6], [300, 620, 1.4, 8], [620, 380, 2, 9.3]].forEach(([f1, f2, d, g]) => { const o = a.createOscillator(), v = a.createOscillator(), vk = a.createGain(), k = a.createGain(), t = t0 + g;
       o.type = 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); v.frequency.value = 5 + Math.random() * 3; vk.gain.value = f1 * 0.02; v.connect(vk).connect(o.frequency);
       k.gain.setValueAtTime(0.0001, t); k.gain.exponentialRampToValueAtTime(0.016, t + d * 0.3); k.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(k); k.connect(yum); k.connect(gecikme); o.start(t); v.start(t); o.stop(t + d + 0.1); v.stop(t + d + 0.1); }); }
+  /* KEŞİF SESLERİ: batık geminin ahşap gıcırtısı, kelp ormanında yaprak hışırtısı, yunus ıslığı, kırlangıç balığının homurtusu */
+  function gicirti(v, pan) { const a = hazir(); if (!a) return; const t = a.currentTime, o = a.createOscillator(), f = a.createBiquadFilter(), k = a.createGain(), f0 = 60 + Math.random() * 70, d = 1 + Math.random() * 0.8;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * (0.65 + Math.random() * 0.7), t + d); f.type = 'bandpass'; f.frequency.value = 260 + Math.random() * 380; f.Q.value = 7;
+    k.gain.setValueAtTime(0.0001, t); k.gain.exponentialRampToValueAtTime(v, t + d * 0.25); k.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(f).connect(k); panla(k, pan); o.start(t); o.stop(t + d + 0.05); }
+  function hisirti(v, pan) { const a = hazir(); if (!a) return; const sure = 1.6, n = Math.floor(a.sampleRate * sure), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), k = a.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 700 + Math.random() * 500; f.Q.value = 0.6; k.gain.value = v; s.connect(f).connect(k); panla(k, pan); s.start(); }
+  function yunusIslik(pan) { const a = hazir(); if (!a) return; const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) { const t = a.currentTime + i * 0.28 + Math.random() * 0.08, o = a.createOscillator(), k = a.createGain(), f0 = 5000 + Math.random() * 2500;
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (Math.random() < 0.5 ? 1.7 : 0.6), t + 0.18); k.gain.setValueAtTime(0.0001, t); k.gain.exponentialRampToValueAtTime(0.004, t + 0.03); k.gain.exponentialRampToValueAtTime(0.0001, t + 0.2); o.connect(k); panla(k, pan); o.start(t); o.stop(t + 0.22); } }
+  function kirlangicHom(pan) { const a = hazir(); if (!a) return; for (let i = 0; i < 4 + Math.floor(Math.random() * 3); i++) { const t = a.currentTime + i * 0.085, o = a.createOscillator(), k = a.createGain(); o.type = 'square'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(110, t + 0.05);
+      k.gain.setValueAtTime(0.0001, t); k.gain.exponentialRampToValueAtTime(0.006, t + 0.01); k.gain.exponentialRampToValueAtTime(0.0001, t + 0.06); o.connect(k); panla(k, pan); o.start(t); o.stop(t + 0.07); } }
   /* CANLI SESLERİ (sentezle): orka ıslığı ve tıkırtısı, ispermeçetin düzenli tık dizisi, orfozun boğuk gümlemesi,
      mantis yumruğunun çatırtısı, mürekkep fışkırması, kılıç savurma ve hidrotermal bacanın derinden uğultusu */
   function orkaIslik() { const a = hazir(); if (!a) return; const t = a.currentTime, n = 2 + Math.floor(Math.random() * 3);
@@ -1040,11 +1062,17 @@ const SES = (() => {
       if (D.gz === 'ispermecet' && Math.random() < 0.2 / 4) ispermecetTik();
       if (D.orfoz && !D.derin && Math.random() < 0.035 / 4) orfozGum();
       /* balina şarkısı */
-      balinaZ -= 0.25; if (balinaZ <= 0) { balinaZ = (D.balina ? 25 : D.kis ? 60 : 160) + Math.random() * 60; if (D.balina || D.kis || Math.random() < 0.3) balinaSarki(); }
+      balinaZ -= 0.25; if (balinaZ <= 0) { balinaZ = (D.balina ? 25 : D.kis ? 60 : 110) + Math.random() * 60; if (D.balina || D.kis || Math.random() < 0.45) balinaSarki(D.k3 ? D.k3.balinaPan : (Math.random() * 1.2 - 0.6)); }
+      /* keşif sesleri: takip kamerasında yönlü ve uzaklığa göre */
+      const K = D.k3;
+      if (K && K.gemi && K.gemi.d < 30 && Math.random() < 0.05) gicirti(0.035 * (1 - K.gemi.d / 30) + 0.004, K.gemi.pan);
+      if (K && K.kelp && K.kelp.d < 24 && Math.random() < 0.09) hisirti(0.025 * (1 - K.kelp.d / 24) + 0.003, K.kelp.pan);
+      if (D.acik && !D.gece && Math.random() < 0.0035) yunusIslik(Math.random() * 1.6 - 0.8);
+      if (D.kirlangic && Math.random() < 0.012) kirlangicHom(Math.random() * 1.2 - 0.6);
     }, 250);
   }
   return {
-    ortam, kabarcik, durumAl: null, balinaSarki, muzik, yakinGecis, orkaIslik, ispermecetTik, orfozGum, mantisVurus, puf, savur,
+    ortam, kabarcik, durumAl: null, balinaSarki, gicirti, hisirti, yunusIslik, kirlangicHom, muzik, yakinGecis, orkaIslik, ispermecetTik, orfozGum, mantisVurus, puf, savur,
     yem: () => { hava(0.18, 0.06, 600); ton(180, 90, 0.18, 'sine', 0.05); setTimeout(() => kabarcik(0.01), 120); },
     lokma: () => ton(520 + Math.random() * 120, 260, 0.09, 'sine', 0.03),
     plankton: altin => altin ? (ton(880, 1320, 0.08, 'sine', 0.03), ton(1320, 1760, 0.1, 'sine', 0.025, 0.07)) : ton(900 + Math.random() * 300, 1500, 0.05, 'sine', 0.018),
@@ -1099,6 +1127,7 @@ function g3Yuzenler() {
   for (const u of UZAK.L) L.push({ id: 'uzak' + u.id + u.tur, tur: u.tur, x: u.x, y: u.y, s: u.s, d: u.d, f: u.f, uzak: true });
   if (YIR.durum === 'gec') L.push({ id: 'yirtici', tur: 'kopekbaligi', x: YIR.x, y: YIR.y, s: 170 * OL, d: YIR.d, f: zaman });
   g3Kucuk(L); g3Avci(L); g3Yeni(L); g3MevsimOlay(L); g3Atik(L);
+  if (GCN.koza) L.push({ id: 'koza', tur: 'koza', x: GCN.koza.x, y: GCN.koza.y, s: 24 * OL, d: 1, f: zaman }); /* gece: papağan balığı kozası */
   if (S && etk('denizati')) EKC.denizati.forEach((d, i) => L.push({ id: 'denizati' + i, tur: 'denizati', x: d.x, y: d.y, s: 40 * OL, d: d.yon || 1, f: d.f }));
   if (S && S.gezgin === bugun()) { const v = EKC.vatoz; L.push({ id: 'gezginVatoz', tur: 'manta', x: v.x, y: v.y, s: 150 * OL, d: v.d, f: zaman }); } /* günün gezgin vatozu: 3D'de manta modeliyle */
   if (TOP.kur) L.push({ id: 'top', tur: 'top', x: TOP.x, y: TOP.y, s: TOP.r, d: 1, f: zaman, don: TOP.x / TOP.r * 0.5 });
@@ -1128,6 +1157,8 @@ async function g3Baslat() {
     const kmb = $('kamera3'); kmb.hidden = false;
     kmb.onclick = () => { const a = G3.takip(!G3.takip()); kmb.classList.toggle('on', a); document.body.classList.toggle('takip3', a); cv.style.opacity = a ? '0' : ''; KUMANDA.aktif = 0;
       duyur(a ? T('🎥 Takip kamerası: balığının arkasındasın. Ok tuşlarıyla yönlendirebilir, 🎥 ile yan görünüme dönebilirsin.', '🎥 Follow camera: you are right behind your fish. Steer with the arrow keys; tap 🎥 to return to the side view.') : T('🎥 Yan görünüm', '🎥 Side view')); };
+    const sbb = $('serbest3'); sbb.hidden = false; sbb.onclick = () => serbestDalis(!G3.serbest());
+    G3.serbestDinle(serbestOlay);
     kb.onclick = () => { const k = G3.kaliteDegis(); try { localStorage.setItem('derin3d-kalite2', k); } catch (e) { } yaz(); duyur(k === 'oto' ? T('⚙️ Otomatik: cihazına ve akıcılığa göre kendini ayarlar', '⚙️ Auto: adapts to your device and smoothness') : '⚙️ ' + AD[k] + (k === 'tasarruf' ? T(' — en akıcı, pili korur', ' — smoothest, saves battery') : k === 'yuksek' ? T(' — en güzel görüntü, güçlü cihazlar için', ' — best looks, for powerful devices') : '')); };
   } catch (e) { console.error(e); t3.remove(); G3 = null; duyur(T('3D görünüm bu cihazda açılamadı, 2D ile devam ediliyor.', '3D view could not start on this device; continuing in 2D.')); }
 }
@@ -2406,7 +2437,7 @@ function ciz(dt) {
   /* derinlik: uzaktakiler önce çizilir ve biraz küçük görünür, yakına gelenler büyür */
   const cizL = [...liste].sort((a, b) => (a.der || 0) - (b.der || 0));
   for (const b of cizL) { const dd = dansDonusum(b, dt); b._dd = dd; b._dans = b.dans ? { tip: b.dans.tip, p: Math.min(1, b.dans.t / 1.3), oy: dd ? dd.oy : 0 } : null; if (G3 && b.d && (b.d.a | 0) > 0) continue; balikCiz(c, b.d, b.x, b.y + (dd ? dd.oy : 0), b.L * (1 + (b.der || 0) * (b.der > 0 ? 0.22 : 0.18)), b.faz, dd && dd.yon != null ? dd.yon : b.yon, { dunya: 1, t: zaman, uyku: b.uyku || b.geceUyku, solgun: b.solgun, aci: dd ? dd.aci : 0, alfa: b.sersem > 0 ? 0.6 + Math.sin(zaman * 30) * 0.3 : 1 }); }
-  nesilCiz(c); karCiz(c); atikCiz(c);
+  nesilCiz(c); karCiz(c); atikCiz(c); geceCanliCiz(c);
   if (!G3) onKatman(c, zaman);
   havaCiz(c, zaman, dt);
   insUstCiz(c); fenerCiz(c);
@@ -2779,8 +2810,11 @@ const TUS = new Set();
 addEventListener('keydown', e => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const k = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd' }[e.code]; if (k && $('modal').hidden && !AV) { TUS.add(k); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd' }[e.code]; if (k) TUS.delete(k); });
 addEventListener('blur', () => TUS.clear());
+/* serbest dalışta: Boşluk/R yukarı, Shift/F aşağı, Esc çıkış */
+addEventListener('keydown', e => { if (!SBK.a || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) return; if (e.code === 'Space' || e.code === 'KeyR') { SBK.ust = 1; e.preventDefault(); e.stopImmediatePropagation(); } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyF') { SBK.alt = 1; e.preventDefault(); } else if (e.code === 'Escape' && $('modal').hidden) serbestDalis(false); }, true);
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'KeyR') SBK.ust = 0; else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyF') SBK.alt = 0; });
 addEventListener('keydown', e => { if (e.code === 'KeyE' && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) && $('modal').hidden && !AV && S && !girisAcik) { beceriKullan(); return; } if (e.code === 'Space' && !(e.target && /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)) && $('modal').hidden && !AV && S && !girisAcik) { e.preventDefault(); atil(); } });
-function klavyeYuz() { if (!TUS.size || !S || girisAcik) return; const b = BAL.get('ben'); if (!b) return; const dx = (TUS.has('r') ? 1 : 0) - (TUS.has('l') ? 1 : 0), dy = (TUS.has('d') ? 1 : 0) - (TUS.has('u') ? 1 : 0); if (dx || dy) { KUMANDA.x = b.x + dx * 90; KUMANDA.y = b.y + dy * 90; KUMANDA.aktif = 0.4; ilkKumanda(); } }
+function klavyeYuz() { if (SBK.a) { serbestGirdi(); return; } if (!TUS.size || !S || girisAcik) return; const b = BAL.get('ben'); if (!b) return; const dx = (TUS.has('r') ? 1 : 0) - (TUS.has('l') ? 1 : 0), dy = (TUS.has('d') ? 1 : 0) - (TUS.has('u') ? 1 : 0); if (dx || dy) { KUMANDA.x = b.x + dx * 90; KUMANDA.y = b.y + dy * 90; KUMANDA.aktif = 0.4; ilkKumanda(); } }
 cv.addEventListener('pointerdown', e => {
   if (girisAcik || !$('modal').hidden) return;
   if (G3 && G3.takip && G3.takip()) return; /* takip kamerasında ekran noktaları yan görünümle örtüşmez */
@@ -2789,7 +2823,7 @@ cv.addEventListener('pointerdown', e => {
   if (insDokun(x, y)) return;
   if (TEMIZ) { temizSil(x, y); return; }
   if (FENER.acik) { FENER.x = x; FENER.y = y; FENER.t = performance.now(); }
-  if (atikDokun(x, y)) return;
+  if (atikDokun(x, y)) return; if (geceCanliDokun(x, y)) return;
   if (surprizVar()) { const p = surprizYeri(); if (Math.hypot(p.x - x, p.y - 14 * OL - y) < 40 * OL) { surprizAc(); return; } }
   if (denizatiDokun(x, y)) return;
   if (sakliDokun(x, y)) return;
@@ -2841,6 +2875,7 @@ function menuAc() {
   const MG = ls.get('derin-menu-grup', {}), mg = (ad, vars) => (ad in MG ? MG[ad] : vars) ? 'open' : '';
   const ic = modal(`<h2>🐟 Derin Mavi</h2><div class="menuL">
     <details data-g="akv" ${mg('akv', 1)}><summary>${T('AKVARYUM', 'AQUARIUM')}</summary>
+    <button type="button" data-m="serbest"><span>🧭</span>${T('Serbest dalış (3D)', 'Free dive (3D)')}</button>
     <button type="button" data-m="yuzey"><span>🌅</span>${T('Yüzeye çık', 'Go to the surface')}</button>
     <button type="button" data-m="dalis"><span>🤿</span>${T('Dalış', 'Dive')}${S.gezi ? `<em>${esc(L2(ALANLAR[S.gezi].ad))}</em>` : ''}</button>
     <button type="button" data-m="gunluk"><span>📜</span>${T('Bugün', 'Today')}${gunlukBekleyen() ? `<em>${gunlukBekleyen()} ${T('bekliyor', 'waiting')}</em>` : ''}</button>
@@ -2886,7 +2921,7 @@ function menuAc() {
     </div>
     <p class="kucuk">${T('Balığın bu tarayıcıda saklanır. <a href="/hesap.html">Hesabınla giriş yapıp</a> senkronu açarsan diğer cihazlarına da gelir.', 'Your fish is stored in this browser. <a href="/hesap.html">Sign in</a> and turn on sync to bring it to your other devices.')}</p>`, { menu: 1 });
   ic.querySelectorAll('details[data-g]').forEach(d => d.ontoggle = () => { MG[d.dataset.g] = d.open ? 1 : 0; ls.set('derin-menu-grup', MG); });
-  ic.querySelectorAll('[data-m]').forEach(b => b.onclick = () => (MENU_GERI.acik = true, { dil: () => { modalKapat(); document.querySelector('#ust [data-dil-btn]').click(); }, tam: () => { modalKapat(); $('tamBtn').click(); }, izle: () => { modalKapat(); setTimeout(() => $('izleBtn').click(), 60); }, d3: () => { kaydet(false); try { localStorage.setItem('derin-gorunum', G3 ? '2d' : '3d'); } catch (e) { } location.href = '/derin-mavi.html'; }, mevsim: mevsimAc, eko: ekoAc, yedek: yedekAc, dalis: geziAc, yuzey: () => { modalKapat(); yuzeyAc(true); }, hafta: () => haftaAc(false), fps: () => { fpsAcik = !fpsAcik; try { localStorage.setItem('derin-fps', fpsAcik ? '1' : '0'); } catch (e) { } menuEmYaz('fps', fpsAcik); }, vital: () => { vitalAcik = !vitalAcik; try { localStorage.setItem('derin-vital', vitalAcik ? '1' : '0'); } catch (e) { } menuEmYaz('vital', vitalAcik); }, akv: akvListeAc, hedef: hedefAc, dukkan: dukkanAc, bas: basarimAc, rekor: rekorAc, sohret: sohretAc, reklam: reklamTeklif, paylas, tasi: tasiAc, nasil: nasilAc, gunluk: gunlukAc, sefer: seferAc, okul: okulAc, unvan: unvanAc, foto: fotoAc, ansik: ansikAc, rehber: () => { S.rehber = 0; S.rb = Object.fromEntries(Object.entries(S.rb).filter(([k]) => k.startsWith('u_'))); S.kumandaOgrendi = 0; kaydet(false); modalKapat(); }, ark: arkadaslarAc, sezon: sezonAc, album: albumAc, etk: etkinlikAc, bild: bildirimAc, oy: oylamaAc })[b.dataset.m]());
+  ic.querySelectorAll('[data-m]').forEach(b => b.onclick = () => (MENU_GERI.acik = true, { dil: () => { modalKapat(); document.querySelector('#ust [data-dil-btn]').click(); }, tam: () => { modalKapat(); $('tamBtn').click(); }, izle: () => { modalKapat(); setTimeout(() => $('izleBtn').click(), 60); }, d3: () => { kaydet(false); try { localStorage.setItem('derin-gorunum', G3 ? '2d' : '3d'); } catch (e) { } location.href = '/derin-mavi.html'; }, mevsim: mevsimAc, eko: ekoAc, yedek: yedekAc, dalis: geziAc, serbest: () => { modalKapat(); if (!G3) { duyur(T('Serbest dalış 3D görünümde açılır: üstteki 🖥 düğmesiyle 3D\'ye geç.', 'Free dive works in the 3D view: switch to 3D with the 🖥 button at the top.')); return; } serbestDalis(true); }, yuzey: () => { modalKapat(); yuzeyAc(true); }, hafta: () => haftaAc(false), fps: () => { fpsAcik = !fpsAcik; try { localStorage.setItem('derin-fps', fpsAcik ? '1' : '0'); } catch (e) { } menuEmYaz('fps', fpsAcik); }, vital: () => { vitalAcik = !vitalAcik; try { localStorage.setItem('derin-vital', vitalAcik ? '1' : '0'); } catch (e) { } menuEmYaz('vital', vitalAcik); }, akv: akvListeAc, hedef: hedefAc, dukkan: dukkanAc, bas: basarimAc, rekor: rekorAc, sohret: sohretAc, reklam: reklamTeklif, paylas, tasi: tasiAc, nasil: nasilAc, gunluk: gunlukAc, sefer: seferAc, okul: okulAc, unvan: unvanAc, foto: fotoAc, ansik: ansikAc, rehber: () => { S.rehber = 0; S.rb = Object.fromEntries(Object.entries(S.rb).filter(([k]) => k.startsWith('u_'))); S.kumandaOgrendi = 0; kaydet(false); modalKapat(); }, ark: arkadaslarAc, sezon: sezonAc, album: albumAc, etk: etkinlikAc, bild: bildirimAc, oy: oylamaAc })[b.dataset.m]());
 }
 /* HAFTALIK ÖZET: pazartesiden pazara karşılaşılan canlılar, albüme yeni girenler, büyüme ve yem; paylaşılabilir görsel kart */
 const haftaKey = t => Math.floor((t + 3 * 3.6e6 + 3 * 864e5) / (7 * 864e5)); /* Türkiye saatiyle pazartesi başlar */
@@ -2895,6 +2930,35 @@ function haftaV() {
   if (!h || h.k !== k) { if (h && h.k === k - 1 && (h.g.length || h.yem)) { S.haftaOnce = h; S.haftaOnce.boy1 = boyHesap(S); S.haftaOnce.alb1 = Object.keys(S.alb).length; S.haftaOnce.bak = 0; }
     h = S.hafta = { k, g: [], yem: 0, boy0: boyHesap(S), alb0: Object.keys(S.alb).length }; }
   return h;
+}
+/* HAFTALIK KEŞİF YARIŞI: akvaryumdakiler arasında bu haftanın puanı = yeni albüm kaydı ×3 + toplanan çöp + keşif (batık gemi,
+   kelp ormanı…) ×5. Puanlar ortak akvaryumun haftalık listesine yazılır; hafta bitince ilk üçe inci (30/20/10), birinciye rozet. */
+const haftaPuan = h => { const yeni = Math.max(0, Object.keys(S.alb).length - (h.alb0 || 0)), cop = h.cop || 0, kes = h.kes || 0; return { yeni, cop, kes, p: yeni * 3 + cop + kes * 5 }; };
+let HYZ = 0;
+function haftaYayin(hemen) {
+  if (!S || !S.akv || NET.durum() !== 'acik') return; const t = performance.now();
+  if (!hemen && t - HYZ < 20000) { clearTimeout(haftaYayin.z); haftaYayin.z = setTimeout(() => haftaYayin(true), 20000 - (t - HYZ)); return; }
+  HYZ = t; const h = haftaV(), p = haftaPuan(h); NET.haftaYaz(S.akv, h.k, S.id, { n: S.ad, y: p.yeni, c: p.cop, k: p.kes, p: p.p });
+}
+function haftaArt(k, n = 1) { if (!S) return; const h = haftaV(), a = k === 'kesif' ? 'kes' : k; h[a] = (h[a] || 0) + n; haftaYayin(); }
+async function yarisAc() {
+  const h = haftaV(), p = haftaPuan(h), kalan = Math.max(0, (h.k + 1) * 7 * 864e5 - 3 * 864e5 - 3 * 3.6e6 - simdi()), gun = Math.ceil(kalan / 864e5);
+  const ic = modal(`<h2>🏆 ${T('Haftalık keşif yarışı', 'Weekly explorer race')}</h2><p class="alt">${T(`Hafta bitimine ${gun} gün · puan: yeni canlı ×3, çöp ×1, keşif ×5`, `${gun} day(s) left · points: new species ×3, litter ×1, discovery ×5`)}</p>
+    <div class="satir"><span style="font-size:22px;width:28px;text-align:center">🐟</span><div class="orta"><b>${esc(S.ad)} · ${p.p} ${T('puan', 'pts')}</b><small>${T(`${p.yeni} yeni canlı · ${p.cop} çöp · ${p.kes} keşif`, `${p.yeni} new species · ${p.cop} litter · ${p.kes} discoveries`)}</small></div></div>
+    <h3 style="margin:14px 0 6px">${T('Akvaryum sıralaması', 'Aquarium ranking')}</h3><div id="yarisL" class="liste"><p class="kucuk">${NET.durum() === 'acik' && S.akv ? T('Yükleniyor…', 'Loading…') : T('Sıralama için çevrimiçi ve bir akvaryumda olmalısın. Puanın yine de sayılıyor.', 'Go online in an aquarium to see the ranking. Your points still count.')}</p></div>
+    <p class="kucuk" style="margin-top:10px">${T('Hafta bitince ilk üç: 30 / 20 / 10 inci; birinciye 🏆 rozet.', 'When the week ends, the top three get 30 / 20 / 10 pearls; the winner gets a 🏆 badge.')}</p>`);
+  if (NET.durum() !== 'acik' || !S.akv) return; haftaYayin(true);
+  const L = await NET.haftaOku(S.akv, h.k), el = ic.querySelector('#yarisL'); if (!el) return;
+  if (!L || !L.length) { el.innerHTML = `<p class="kucuk">${T('Bu hafta henüz kimse puan almadı. İlk sen ol!', 'Nobody has scored this week yet. Be the first!')}</p>`; return; }
+  el.innerHTML = L.slice(0, 12).map((v, i) => `<div class="satir"><span style="font-size:20px;width:28px;text-align:center">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><div class="orta"><b>${esc(adTemizle(v.n) || '?')}${v.id === S.id ? ' · ' + T('sen', 'you') : ''}</b><small>${T(`${v.y || 0} yeni canlı · ${v.c || 0} çöp · ${v.k || 0} keşif`, `${v.y || 0} new · ${v.c || 0} litter · ${v.k || 0} discoveries`)}</small></div><b>${v.p || 0}</b></div>`).join('');
+}
+/* geçen haftanın sonucu: girişte bir kez bakılır, ilk üçe ödül */
+async function yarisSonuc() {
+  if (!S || !S.akv || NET.durum() !== 'acik') return; const k = haftaKey(simdi()) - 1; if (S.yarisOdul === k) return;
+  const L = await NET.haftaOku(S.akv, k); if (!L) return; S.yarisOdul = k; kaydet(false);
+  if (L.length < 2) return; const i = L.findIndex(v => v.id === S.id); if (i < 0 || i > 2 || !(L[i].p > 0)) return;
+  const n = [30, 20, 10][i]; S.inci += n; if (i === 0) albumEkle('ozel:sampiyon'); kaydet(); uiGuncelle();
+  duyur(T(`🏆 Geçen haftanın keşif yarışında ${i + 1}. oldun! +${n} inci`, `🏆 You placed #${i + 1} in last week's explorer race! +${n} pearls`), 1);
 }
 function haftaGor(tur) { if (!S || !CANLI_BILGI[tur] && !TURLER[tur]) return; const h = haftaV(); if (!h.g.includes(tur)) h.g.push(tur); }
 function haftaOzet(gecen) {
@@ -3188,6 +3252,13 @@ const NET = (() => {
       } catch (e) { izinHata(e); return null; }
     },
     defterDinle(a, f) { if (!db || durum === 'kapali' || !/^a\d{1,5}$/.test(a || '')) return; on(db.ref(`${KOK}/z/${a}`).limitToLast(1), 'child_added', s => f(Object.assign({ k: s.key }, s.val()))); },
+    haftaYaz(a, h, id, v) { if (db && durum === 'acik' && /^a\d{1,5}$/.test(a || '')) db.ref(`${KOK}/hf/${a}/${h}/${id}`).set(Object.assign({}, v, { t: TS() })).catch(izinHata); },
+    async haftaOku(a, h) {
+      if (!db || durum !== 'acik' || !/^a\d{1,5}$/.test(a || '')) return null;
+      try { const L = []; (await db.ref(`${KOK}/hf/${a}/${h}`).once('value')).forEach(c => { L.push(Object.assign({ id: c.key }, c.val())); });
+        db.ref(`${KOK}/hf/${a}/${h - 3}`).remove().catch(() => { }); /* üç hafta öncesini temizle */
+        return L.sort((x, y) => (y.p || 0) - (x.p || 0)); } catch (e) { izinHata(e); return null; }
+    },
     async balikOku(a, id) { if (!db || durum !== 'acik' || !/^a\d{1,5}$/.test(a || '')) return null; try { return (await db.ref(`${KOK}/t/${a}/${id}`).once('value')).val(); } catch (e) { return null; } },
     hedefEkle(n) { if (db && durum === 'acik' && akv && !misafir) db.ref(`${KOK}/g/${akv}/w${hafta()}`).transaction(c => (c || 0) + n).catch(izinHata); },
     rekorYaz(v) { if (db && durum === 'acik' && ben) db.ref(`${KOK}/r/${ben}`).set(v).catch(izinHata); },
@@ -3224,6 +3295,7 @@ async function agKur() {
   NET.dinle(gor, S.id, ziyaretModu());
   NET.hediyeDinle(S.id);
   defterBasla();
+  if (!ziyaretModu()) setTimeout(yarisSonuc, 6000);
   sahneKur(); yerliKur();
   uyeYaz(true); NET.rekorYaz(rekorVeri());
   uiGuncelle(); setTimeout(arkadasKontrol, 4000); setTimeout(oyKazananKontrol, 2500); bildirimGuncelle(true);
@@ -3514,6 +3586,11 @@ const ALBUM = [
   { k: 'ozel:nadirkabuk', grup: 'sus', e: '🐚', ad: ['Nadir deniz kabuğu', 'Rare seashell'], ip: ['Kumu eşele', 'Dig in the sand'] },
   { k: 'ozel:sampiyon', grup: 'sus', e: '🏆', ad: ['Yağmur şampiyonu', 'Rain champion'], ip: ['Yem yağmurunda birinci ol', 'Win a food rain'] },
   { k: 'ozel:oy', grup: 'sus', e: '🏅', ad: ['Haftanın balığı', 'Fish of the week'], ip: ['Oylamada birinci ol', 'Win the weekly vote'] },
+  { k: 'ozel:batik', grup: 'sus', e: '⚓', ad: ['Batık gemi', 'Shipwreck'], ip: ['3D serbest dalışta (🧭) uzaklardaki batık gemiyi bul', 'Find the distant shipwreck on a 3D free dive (🧭)'] },
+  { k: 'ozel:kelp', grup: 'sus', e: '🌿', ad: ['Kelp ormanı', 'Kelp forest'], ip: ['3D serbest dalışta (🧭) kelp ormanına git', 'Swim into the kelp forest on a 3D free dive (🧭)'] },
+  { k: 'ozel:hazine', grup: 'sus', e: '🪙', ad: ['Hazine avcısı', 'Treasure hunter'], ip: ['Batık gemideki sandığı aç', 'Open the chest on the shipwreck'] },
+  { k: 'ozel:koza', grup: 'sus', e: '🫧', ad: ['Uyuyan papağan balığı', 'Sleeping parrotfish'], ip: ['Gece resifte mukus kozasında uyuyan papağan balığına dokun', 'At night, tap the parrotfish sleeping in its mucus cocoon on the reef'] },
+  { k: 'ozel:sampiyon', grup: 'sus', e: '🏆', ad: ['Keşif şampiyonu', 'Explorer champion'], ip: ['Haftalık keşif yarışında akvaryumunda birinci ol', 'Win your aquarium\'s weekly explorer race'] },
   { k: 'ozel:yuzey', grup: 'sus', e: '🌅', ad: ['Yüzeyden bakış', 'A look from the surface'], ip: ['Ara sıra beliren 🌅 düğmesiyle yüzeye bak', 'Look at the surface with the 🌅 button that appears now and then'] },
   { k: 'ozel:birlikte', grup: 'sus', e: '🪸', ad: ['Birlikte izledik', 'Watched together'], ip: ['Ortak akvaryumda mercan yumurtlamasını başkalarıyla birlikte izle', 'Watch the coral spawn with others in a shared aquarium'] },
   { k: 'ozel:kurtarma', grup: 'sus', e: '🐢', ad: ['Kurtarıcı', 'Rescuer'], ip: ['Hayalet ağa takılan kaplumbağayı kurtar', 'Free a turtle from a ghost net'] },
@@ -3526,7 +3603,7 @@ const ALBUM = [
 function albumEkle(k, sessiz) {
   if (S && k.startsWith('canli:')) haftaGor(k.slice(6));
   if (!S || S.alb[k] || !ALBUM.some(a => a.k === k)) return;
-  S.alb[k] = simdi(); const n = Object.keys(S.alb).length;
+  S.alb[k] = simdi(); const n = Object.keys(S.alb).length; haftaYayin();
   if (sessiz) { kaydet(false); return; }
   const a = ALBUM.find(x => x.k === k), ad = a.grup === 'tur' ? L2(TURLER[k.slice(4)].ad) : a.grup === 'renk' ? L2(RENKLER[+k.slice(5)].ad) : L2(a.ad);
   if (albumToplu) albumToplu.push(ad); else duyur(T(`📖 Albüme eklendi: ${ad}`, `📖 Added to album: ${ad}`));
@@ -4244,9 +4321,10 @@ function gunlukAc() {
     ${sat('🔎', T('Saklı inci', 'Hidden pearl'), S.sakli === bugun() ? T('Bulundu ✓', 'Found ✓') : T('Kayaların dibinde arada bir parlar', 'It glints by the rocks now and then'))}
     ${sat('🧭', T('Keşif seferi', 'Expedition'), S.sefer ? (simdi() >= S.sefer.bit ? T('Kâşif döndü! Ödülünü al', 'Your explorer is back! Collect') : T(`${sureYaz(S.sefer.bit - simdi())} sonra döner`, `back in ${sureYaz(S.sefer.bit - simdi())}`)) : T(`Bugün ${Math.max(0, SEFER_GUN - (S.seferGun.g === bugun() ? S.seferGun.n : 0))} sefer hakkın var`, `${Math.max(0, SEFER_GUN - (S.seferGun.g === bugun() ? S.seferGun.n : 0))} expeditions left today`), `<button type="button" data-g="sefer">›</button>`)}
     ${sat('🎫', T('Sezon kartı', 'Season pass'), `${sezonSeviye()}/${SEZON_SEV}${S.sezon.al.length < sezonSeviye() ? ' · 🎁 ' + T('ödül bekliyor', 'reward waiting') : ''}`, `<button type="button" data-g="sezon">›</button>`)}
+    ${sat('🏆', T('Haftalık keşif yarışı', 'Weekly explorer race'), (() => { const p = haftaPuan(haftaV()); return T(`${p.p} puan · ${p.yeni} yeni canlı, ${p.cop} çöp, ${p.kes} keşif`, `${p.p} pts · ${p.yeni} new species, ${p.cop} litter, ${p.kes} discoveries`); })(), `<button type="button" data-g="yaris">›</button>`)}
     ${NET.durum() === 'acik' && S.akv ? sat('🌿', T('Ortak hedef', 'Shared goal'), `${ortakHedef}/${(HEDEF[hedefSeviye()] || HEDEF[HEDEF.length - 1]).n}`, `<button type="button" data-g="hedef">›</button>`) : ''}
   </div>`);
-  ic.querySelectorAll('[data-g]').forEach(b => b.onclick = () => ({ etk: etkinlikAc, gorev: gorevAc, sefer: seferAc, sezon: sezonAc, hedef: hedefAc })[b.dataset.g]());
+  ic.querySelectorAll('[data-g]').forEach(b => b.onclick = () => ({ etk: etkinlikAc, gorev: gorevAc, sefer: seferAc, sezon: sezonAc, hedef: hedefAc, yaris: yarisAc })[b.dataset.g]());
 }
 
 /* ---------- 3) keşif seferleri (kâşif denizatı gider, balığın akvaryumda kalır) ---------- */
@@ -4630,7 +4708,9 @@ function canliGuncelle(dt) {
       case 'yildiz': if (!o.sakli) { o.x = kis(o.x + Math.sin(o.f * 0.05) * 1.5 * dt, 20, W - 20); o.aci += dt * 0.03; } break;
       case 'salyangoz': if (!o.sakli) { o.x += o.d * 3 * OL * dt; if (o.x < 30 || o.x > W - 30) o.d *= -1; } break;
       case 'ermit': if (!o.sakli) { o.t -= dt; if (o.t <= 0) { o.d = Math.random() < 0.5 ? -1 : 1; o.t = rnd(2, 6); o.dur = Math.random() < 0.4; } if (!o.dur) o.x = kis(o.x + o.d * 14 * OL * dt, 30, W - 30); } break;
-      case 'ahtapot': if (o.kac > 0) { o.kac -= dt; o.x = kis(o.x + o.kd * 160 * OL * dt, 30, W - 30); } else if (o.kovala) { o.x = kis(o.x + o.kovala * 62 * OL * dt, 30, W - 30); o.d = o.kovala; } else { const av = geceDegeri() > 0.6; o.x = kis(o.x + Math.sin(o.f * (av ? 0.35 : 0.2)) * (av ? 38 : 4) * OL * dt, 30, W - 30); } o.hue = (o.hue + dt * (o.tepki > 0 ? 6 : 12)) % 360; break; /* gece avlanmaya çıkar */
+      case 'ahtapot': if (o.kac > 0) { o.kac -= dt; o.x = kis(o.x + o.kd * 160 * OL * dt, 30, W - 30); } else if (o.kovala) { o.x = kis(o.x + o.kovala * 62 * OL * dt, 30, W - 30); o.d = o.kovala; } else { const av = geceDegeri() > 0.6; o.ev = o.ev ?? o.x; /* gece kovuğundan çıkıp resifin boyunca dolaşır, gün ağarınca kovuğuna döner */
+        if (av) { o.gz = (o.gz || 0) - dt; if (o.gz <= 0 || o.gx == null) { o.gz = rnd(8, 15); o.gx = rnd(50, W - 50); } const dx = o.gx - o.x; if (Math.abs(dx) > 6) { o.x = kis(o.x + Math.sign(dx) * 34 * OL * dt, 30, W - 30); o.d = Math.sign(dx); } }
+        else { const dx = o.ev - o.x; if (Math.abs(dx) > 4) { o.x = kis(o.x + Math.sign(dx) * 26 * OL * dt, 30, W - 30); o.d = Math.sign(dx); } else o.x += Math.sin(o.f * 0.2) * 4 * OL * dt; } } o.hue = (o.hue + dt * (o.tepki > 0 ? 6 : 12)) % 360; break; /* gece avlanmaya çıkar */
       case 'karides': if (o.zipla > 0) { o.zipla -= dt; o.x += o.zd * 220 * OL * dt; o.y = kis(o.y - 60 * dt, A.y1, kumY - 10); } else { const hx = o.ev != null ? o.ev : o.x; o.x += (hx + Math.sin(o.f * 0.7) * 22 - o.x) * dt * 0.8; o.y += (kumY - 30 * OL + Math.sin(o.f * 0.5) * 18 - o.y) * dt * 0.6; } break;
       case 'balon': if (o.sis > 0) o.sis -= dt; else { o.x += Math.sin(o.f * 0.15) * 10 * dt + o.d * 6 * dt; o.y += Math.sin(o.f * 0.3) * 6 * dt; if (o.x < A.x1 + 30 || o.x > A.x2 - 30) o.d *= -1; } o.y = Math.min(o.y, kumY - 34 * OL); /* kuma değmesin */
         /* balıklara çarpmasın: yakın balıktan yavaşça uzaklaşır */
@@ -4651,7 +4731,7 @@ function canliGuncelle(dt) {
   }
   gzGuncelle(dt); yeniGuncelle(dt);
   insGuncelle(dt);
-  perfOlc(dt); atikGuncelle(dt); fenerGuncelle(dt); davranisKare(dt); ortakOlayKare(); yuzeyGuncelle(dt); havaGuncelle(dt); denizGuncelle(dt); ekoKare(dt); yedekHatirlat(dt); uzakGuncelle(dt); nesilGuncelle(dt); karGuncelle(dt);
+  perfOlc(dt); atikGuncelle(dt); fenerGuncelle(dt); davranisKare(dt); ortakOlayKare(); yuzeyGuncelle(dt); geceCanliKare(); havaGuncelle(dt); denizGuncelle(dt); ekoKare(dt); yedekHatirlat(dt); uzakGuncelle(dt); nesilGuncelle(dt); karGuncelle(dt);
   /* yunus: arada bir yüzeyden geçer */
   if (SAHNE.tm !== 'derin') {
     if (!CNL.yunus) { CNL.yunusZ -= dt; if (CNL.yunusZ <= 0) { const d = Math.random() < 0.5 ? 1 : -1; CNL.yunus = { tur: 'yunus', x: d > 0 ? -150 : W + 150, y: A.y1 + 30 * OL, d, f: 0, bekle: 0, tepki: 0 }; CNL.yunusZ = rnd(150, 330); } }
@@ -6423,7 +6503,7 @@ document.addEventListener('pointerdown', e => { if (!$('sesKutu').hidden && !$('
 /* tarayıcılar sesi ancak ilk dokunuştan sonra açar */
 /* çevrimdışı: site geneli service worker sayfayı, kodları ve 3D modelleri önbelleğe alır; internet yokken oyun açılır, ağ özellikleri bağlanınca döner */
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));
-SES.durumAl = () => ({ saglik: S && S.eko ? S.eko.saglik : 0.7, gece: geceDegeri() > 0.6, deniz: DENIZ.d, firtina: HV.h === 'firtina', yagmur: HV.h === 'yagmur', kis: HV.m === 'kis', derin: SAHNE && SAHNE.tm === 'derin', balina: !!((GZ.o && /kambur|balinakb/.test(GZ.o.tur)) || (UZAK.o && /kambur|balinakb/.test(UZAK.o.tur))), acik: SAHNE && SAHNE.tm === 'acik', gz: GZ.o ? GZ.o.tur : '', orfoz: !!ORF.o, baca: SAHNE && SAHNE.tm === 'derin' && CNL.L.some(o => o.tur === 'baca') });
+SES.durumAl = () => ({ saglik: S && S.eko ? S.eko.saglik : 0.7, gece: geceDegeri() > 0.6, deniz: DENIZ.d, firtina: HV.h === 'firtina', yagmur: HV.h === 'yagmur', kis: HV.m === 'kis', derin: SAHNE && SAHNE.tm === 'derin', balina: !!((GZ.o && /kambur|balinakb/.test(GZ.o.tur)) || (UZAK.o && /kambur|balinakb/.test(UZAK.o.tur))), acik: SAHNE && SAHNE.tm === 'acik', gz: GZ.o ? GZ.o.tur : '', orfoz: !!ORF.o, baca: SAHNE && SAHNE.tm === 'derin' && CNL.L.some(o => o.tur === 'baca'), kirlangic: KS.g.some(g => g.tur === 'kirlangic'), k3: G3 && G3.sesKonum ? G3.sesKonum() : null });
 const ilkDokunus = () => { if (SES.duzey() > 0) SES.ortam(); removeEventListener('pointerdown', ilkDokunus, true); removeEventListener('keydown', ilkDokunus, true); };
 addEventListener('pointerdown', ilkDokunus, true); addEventListener('keydown', ilkDokunus, true);
 sesYaz();
@@ -6539,7 +6619,7 @@ function atikDokun(x, y) {
       duyur(T('🐢 Kaplumbağayı kurtardın! Hayalet ağlar yıllarca denizde sürüklenip canlıları tuzağa düşürür. +15 inci', '🐢 You freed the turtle! Ghost nets drift for years and trap wildlife. +15 pearls'), 1); }
     else yaziUcur(g.x, g.y - 40 * OL, `✂️ ${g.kes}/5`); kaydet(false); return true; }
   for (let i = 0; i < ATIK.L.length; i++) { const a = ATIK.L[i]; if (Math.hypot(a.x - x, a.y - y) > 30 * OL) continue;
-    ATIK.L.splice(i, 1); S.su = Math.min(100, (S.su ?? 95) + 3); S.inci += 2; S.atikT = (S.atikT || 0) + 1; gozlem('gAtik'); SES.selam();
+    ATIK.L.splice(i, 1); S.su = Math.min(100, (S.su ?? 95) + 3); S.inci += 2; S.atikT = (S.atikT || 0) + 1; gozlem('gAtik'); haftaArt('cop'); SES.selam();
     for (let k = 0; k < 8; k++) PARC.push({ x: a.x, y: a.y, vx: rnd(-50, 50), vy: rnd(-60, -10), t: 0.8, c: '#BFF3FF', r: 1.6, yildiz: 1 });
     yaziUcur(a.x, a.y - 20 * OL, '♻️ +2');
     if (zaman - ATIK.duy > 120) { ATIK.duy = zaman; duyur(T(`♻️ ${ATIK_TUR[a.tur][0]} topladın, su temizlendi. Denizdeki plastiğin çoğu karadan gelir.`, `♻️ You picked up a ${ATIK_TUR[a.tur][0]}; the water is cleaner. Most ocean plastic comes from land.`)); }
@@ -6764,6 +6844,77 @@ function yzManzaraCiz(dt) {
   /* açılış/kapanış: su yüzeyini delip çıkma */
   const ac = kis(1 - YZ.t / 1.2, 0, 1); if (ac > 0) { c.fillStyle = `rgba(10,60,90,${ac})`; c.fillRect(0, 0, w, h); }
 }
+/* =====================================================================
+   SERBEST DALIŞ (yalnız 3D): balığın takip kamerasıyla 3D dünyada serbestçe sürülür. Klavye: oklar/WASD ileri-geri ve dönüş,
+   Boşluk/R yukarı, Shift/F aşağı, Esc çıkış. Dokunmatik: sol altta joystick, sağda ▲▼. Batık gemiyi ve kelp ormanını keşfet;
+   gemideki sandık günde bir kez inci verir.
+   ===================================================================== */
+const SBK = { a: false, ust: 0, alt: 0, jx: 0, jy: 0, sandikDuy: 0, takipOnce: false };
+const BOLGE_AD = { batik: ['⚓ Batık gemi', '⚓ Shipwreck'], kelp: ['🌿 Kelp ormanı', '🌿 Kelp forest'] };
+function serbestGirdi() {
+  if (!G3) return; const ileri = (TUS.has('u') ? 1 : 0) - (TUS.has('d') ? 1 : 0) - SBK.jy, don = (TUS.has('l') ? 1 : 0) - (TUS.has('r') ? 1 : 0) - SBK.jx;
+  G3.serbestGirdi({ ileri: kis(ileri, -1, 1), don: kis(don, -1, 1), yuk: SBK.ust - SBK.alt });
+  const y = G3.serbestYer(); if (y) { const b = y.bolge ? L2(BOLGE_AD[y.bolge]) : T('Açık su', 'Open water'); $('sbBilgi').textContent = `🧭 ${b} · ${T('yüzeye', 'to surface')} ${Math.max(0, Math.round(y.derin * 1.5))} m`; }
+}
+function serbestDalis(ac) {
+  if (!G3 || !S) return; if (ac === SBK.a) return;
+  if (ac) { if ((S.asama | 0) === 0) { duyur(T('🥚 Balığın önce yumurtadan çıkmalı; sonra serbest dalışa çıkabilirsiniz.', '🥚 Your fish has to hatch first; then you can go on a free dive.')); return; } }
+  if (ac) { SBK.takipOnce = G3.takip(); G3.serbest(true); } else { G3.serbest(false); G3.takip(SBK.takipOnce); }
+  SBK.a = ac; SBK.ust = SBK.alt = SBK.jx = SBK.jy = 0; KUMANDA.aktif = 0;
+  const tk = G3.takip(); $('kamera3').classList.toggle('on', tk); document.body.classList.toggle('takip3', tk); cv.style.opacity = tk ? '0' : '';
+  $('serbest3').classList.toggle('on', ac); $('sbKontrol').hidden = !ac; document.body.classList.toggle('serbest3', ac);
+  const dok = matchMedia('(pointer:coarse)').matches;
+  if (ac) duyur(T('🧭 Serbest dalış: ' + (dok ? 'sol alttaki çubukla yüz, ▲▼ ile yüksel-alçal.' : 'oklarla yüz ve dön, Boşluk yukarı, Shift aşağı, Esc çıkış.') + ' Uzaklarda batık bir gemi ve bir kelp ormanı var!', '🧭 Free dive: ' + (dok ? 'swim with the stick at the bottom left, rise and sink with ▲▼.' : 'swim and turn with the arrows, Space up, Shift down, Esc to exit.') + ' A shipwreck and a kelp forest lie far away!'), 1);
+  else duyur(T('🧭 Serbest dalış bitti', '🧭 Free dive ended'));
+}
+function serbestOlay(ad) {
+  if (!S) return;
+  if (ad === 'batik' || ad === 'kelp') { const k = 'ozel:' + ad, yeni = !S.alb[k]; albumEkle(k); if (yeni && typeof haftaArt === 'function') haftaArt('kesif', 1);
+    duyur(ad === 'batik' ? T('⚓ Batık bir gemi! Gövdesini yosun ve midye sarmış. Güvertede bir sandık var gibi…', '⚓ A shipwreck! Its hull is covered in weed and mussels. There seems to be a chest on deck…') : T('🌿 Kelp ormanı: yüzeye uzanan dev yosunların arasındasın.', '🌿 Kelp forest: you are among giant kelp reaching for the surface.'), 1);
+    if (yeni) { S.inci += 5; yaziUcur(W / 2, H / 2, '+5 💎'); } kaydet(false); return; }
+  if (ad === 'sandik') { const g = gunVeri(), t = performance.now(); if (t - SBK.sandikDuy < 15000) return; SBK.sandikDuy = t;
+    if (!g.hazine) { g.hazine = 1; const n = 8 + Math.floor(Math.random() * 8); S.inci += n; G3.sandikAc(true); SES.basari(); albumEkle('ozel:hazine'); duyur(T(`🪙 Hazine sandığı açıldı: +${n} inci! Yarın yine dolar.`, `🪙 The treasure chest opened: +${n} pearls! It refills tomorrow.`), 1); kaydet(); uiGuncelle(); setTimeout(() => G3 && G3.sandikAc(false), 9000); }
+    else duyur(T('🪙 Sandık bugün boş. Yarın yine gel!', '🪙 The chest is empty today. Come back tomorrow!')); }
+}
+/* dokunmatik joystick ve ▲▼ */
+(() => { const j = $('sbJoy'), top = j.querySelector('i'); let id = null;
+  const ol = e => { const r = j.getBoundingClientRect(), dx = (e.clientX - r.left - r.width / 2) / (r.width / 2), dy = (e.clientY - r.top - r.height / 2) / (r.height / 2), d = Math.hypot(dx, dy), k = d > 1 ? 1 / d : 1; SBK.jx = dx * k; SBK.jy = dy * k; top.style.transform = `translate(${SBK.jx * 40}px,${SBK.jy * 40}px)`; };
+  j.addEventListener('pointerdown', e => { id = e.pointerId; j.setPointerCapture(id); ol(e); e.preventDefault(); });
+  j.addEventListener('pointermove', e => { if (e.pointerId === id) ol(e); });
+  const bit = e => { if (e.pointerId !== id) return; id = null; SBK.jx = SBK.jy = 0; top.style.transform = ''; }; j.addEventListener('pointerup', bit); j.addEventListener('pointercancel', bit);
+  for (const [b, k] of [[$('sbYuk'), 'ust'], [$('sbAlc'), 'alt']]) { b.addEventListener('pointerdown', e => { SBK[k] = 1; b.classList.add('on'); b.setPointerCapture(e.pointerId); e.preventDefault(); }); const kal = () => { SBK[k] = 0; b.classList.remove('on'); }; b.addEventListener('pointerup', kal); b.addEventListener('pointercancel', kal); }
+})();
+/* =====================================================================
+   GECE CANLILARI: gece resif başka bir yere dönüşür.
+   - Papağan balığı bir mercan kovuğunda, kendi ördüğü saydam bir mukus kozası içinde uyur (kokusunu gizler, avcılardan korunur).
+   - Mercan polipleri açılır: gündüz çekilen minik dokunaçlar gece plankton yakalamak için mercanları tüylendirir.
+   - Ahtapot kovuğundan çıkıp resifin boyunca ava çıkar, şafakta geri döner.
+   Gece ilk kez başladığında kısa bir duyuru yapılır; kozaya dokunmak albüme ekler.
+   ===================================================================== */
+const GCN = { duy: '', koza: null };
+function geceCanliKare() {
+  if (!SAHNE || !S) return; const g = geceDegeri(), derin = SAHNE.tm === 'derin';
+  if (g > 0.6 && !derin) { if (!GCN.koza) { const M = SAHNE.mercan || []; const m = M.length ? M[Math.floor(M.length * 0.3)] : null; GCN.koza = { x: m ? m.x + 6 * OL : W * 0.3, y: SAHNE.kumY - (m ? m.s * 0.55 : 30 * OL), f: 0 }; }
+    const k = bugun() + SAHNE.tm; if (GCN.duy !== k) { GCN.duy = k; duyur(T('🌙 Gece canlıları ortaya çıktı: ahtapot ava çıktı, mercan polipleri açıldı, bir papağan balığı kozasına girdi.', '🌙 The night shift is out: the octopus is hunting, the coral polyps have opened and a parrotfish has slipped into its cocoon.')); } }
+  else GCN.koza = null;
+  if (GCN.koza) GCN.koza.f += 1 / 60;
+}
+function geceCanliCiz(c) {
+  const g = geceDegeri(); if (g < 0.45 || !SAHNE || SAHNE.tm === 'derin' || G3) return; const a = Math.min(1, (g - 0.45) / 0.3);
+  /* mercan polipleri: mercanların üstünde minik, hafif parlayan tüycükler */
+  for (const m of SAHNE.mercan || []) { const n = 7; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, x = m.x + (u - 0.5) * m.s * 1.1, y = SAHNE.kumY - m.s * (0.45 + 0.4 * Math.sin(u * Math.PI)) + Math.sin(zaman * 1.3 + i) * 1.5;
+      c.fillStyle = `rgba(255,${200 + (i % 3) * 20},${150 + (i % 2) * 70},${0.55 * a})`; c.beginPath(); c.arc(x, y, 1.6 * OL, 0, TAU); c.fill();
+      c.strokeStyle = `rgba(255,240,220,${0.35 * a})`; c.lineWidth = 0.8; for (let j = 0; j < 4; j++) { const an = j / 4 * TAU + zaman; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(an) * 3 * OL, y + Math.sin(an) * 3 * OL); c.stroke(); } } }
+  /* papağan balığı kozası */
+  const k = GCN.koza; if (!k) return; const nf = 1 + Math.sin(zaman * 0.8) * 0.03, s = 24 * OL;
+  c.save(); c.translate(k.x, k.y); c.globalAlpha = a;
+  c.fillStyle = '#3FB8A8'; c.beginPath(); c.ellipse(0, 0, s * 0.62, s * 0.3, 0, 0, TAU); c.fill(); c.fillStyle = '#E86AA8'; c.beginPath(); c.ellipse(s * 0.38, -s * 0.02, s * 0.2, s * 0.17, 0, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(-s * 0.55, 0); c.lineTo(-s * 0.85, -s * 0.22); c.lineTo(-s * 0.85, s * 0.22); c.closePath(); c.fillStyle = '#2E9A8E'; c.fill();
+  c.fillStyle = 'rgba(220,245,255,.18)'; c.strokeStyle = 'rgba(230,250,255,.55)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(0, 0, s * nf, s * 0.62 * nf, 0, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-s * 0.35, -s * 0.3, s * 0.18, s * 0.07, -0.4, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.font = `${Math.round(11 * OL)}px Nunito`; c.fillText('z', s * 0.6, -s * 0.55 - Math.sin(zaman) * 3); c.restore();
+}
+function geceCanliDokun(x, y) { const k = GCN.koza; if (!k || Math.hypot(x - k.x, y - k.y) > 30 * OL) return false; albumEkle('ozel:koza'); duyur(T('🫧 Papağan balığı uyuyor: kendi salgıladığı mukustan bir koza örmüş. Koza kokusunu gizler, gece avcılarından ve parazitlerden korur. Sabah kozayı bırakıp gider.', '🫧 The parrotfish is asleep inside a cocoon of its own mucus. It hides its scent and protects it from night hunters and parasites. In the morning it leaves the cocoon behind.'), 1); return true; }
 /* =====================================================================
    DAVRANIŞ GÜNLÜĞÜ: balığın günü — ne kadar yüzdü, en çok nerede durdu, kaç kez köpekbalığından kaçtı, ne kadar uyudu…
    ===================================================================== */
@@ -7157,10 +7308,15 @@ function gelPanel() {
 setInterval(() => { if (PANEL.el && PANEL.yenile && !document.hidden) PANEL.yenile(); }, 1000);
 window.DM = { panel: () => gelPanel(),
   gen: g => { if (g === undefined) return S.gen; S.gen = Object.assign(S.gen || genIlk(), typeof g === 'string' ? { m: GEN_MUT[g] ? g : null } : g); kaydet(false); return S.gen; },
-  nesilDene: (n = 20) => { let g = S.gen || genIlk(); const L = []; for (let i = 1; i <= n; i++) { g = genCocuk(g); L.push({ nesil: S.nesil + i, ton: g.h, doygunluk: g.s, açıklık: g.l, 'nadir gen': g.m ? GEN_MUT[g.m].ad[0] : '' }); } console.table(L); return T('(yalnızca deneme; kayıt değişmedi)', '(simulation only; save unchanged)'); }, cihaz: () => G3 ? Object.assign({ kalite: G3.kalite(), otomatik: G3.oto(), fps: Math.round(G3.fps()) }, G3.cihaz()) : { mod: '2D', olcek: OLCEK2D }, durum: () => ({ S, BAL, NET, AV, ALAN, PLK, YIR, CNL, GZ, SAHNE, INS, DENIZ, KS, ORF, MUR, KUS, YERLI, TET, TMZ, KAR, UZAK, MOL, PERF, EKC, g3Yuzenler, ATIK, FENER, gunVeri, davranisHtml, DEFTER, ORTAK, YZ }), eko: o => { Object.assign(ekoS(), o); }, gece: v => { GECE_ZORLA = v == null ? null : kis(+v, 0, 1); }, mercanDogum: v => { NESIL.zorla = !!v; }, yumurtla: () => { const e = ekoS(); e.yum = e.yum || []; e.yum.push({ x: 0.6, g0: ekoGun() - 2.05, n: 16, id: Date.now() }); }, ay: () => ayYasi(), hiz: n => ekoHiz(n), ks: () => ({ gruplar: KS.g.map(g => ({ tur: g.tur, n: g.uy.length, eko: S.eko.ks && S.eko.ks[g.tur] })), orfoz: ORF.o && { tok: ORF.o.tok, hamle: ORF.o.hamle, mod: ORF.o.mod, sak: +ORF.o.sak.toFixed(2), siginak: ORF.o.ev.ad, konum: [Math.round(ORF.o.x), Math.round(ORF.o.y)], oyuk: [Math.round(ORF.o.ev.x), Math.round(ORF.o.ev.y)] } }), orfozTasi: i => { const o = ORF.o; if (!o || !ORF.sig) return; o.si = i == null ? (o.si + 1) % ORF.sig.length : i; o.ev = ORF.sig[o.si]; o.t = 0; o.sigT = rnd(180, 420); return o.ev.ad; }, orfozAc: () => { if (ORF.o) ORF.o.tok = 0; },
+  nesilDene: (n = 20) => { let g = S.gen || genIlk(); const L = []; for (let i = 1; i <= n; i++) { g = genCocuk(g); L.push({ nesil: S.nesil + i, ton: g.h, doygunluk: g.s, açıklık: g.l, 'nadir gen': g.m ? GEN_MUT[g.m].ad[0] : '' }); } console.table(L); return T('(yalnızca deneme; kayıt değişmedi)', '(simulation only; save unchanged)'); }, cihaz: () => G3 ? Object.assign({ kalite: G3.kalite(), otomatik: G3.oto(), fps: Math.round(G3.fps()) }, G3.cihaz()) : { mod: '2D', olcek: OLCEK2D }, durum: () => ({ S, BAL, NET, AV, ALAN, PLK, YIR, CNL, GZ, SAHNE, INS, DENIZ, KS, ORF, MUR, KUS, YERLI, TET, TMZ, KAR, UZAK, MOL, PERF, EKC, g3Yuzenler, ATIK, FENER, gunVeri, davranisHtml, DEFTER, ORTAK, YZ, GCN, geceDegeri }), eko: o => { Object.assign(ekoS(), o); }, gece: v => { GECE_ZORLA = v == null ? null : kis(+v, 0, 1); }, mercanDogum: v => { NESIL.zorla = !!v; }, yumurtla: () => { const e = ekoS(); e.yum = e.yum || []; e.yum.push({ x: 0.6, g0: ekoGun() - 2.05, n: 16, id: Date.now() }); }, ay: () => ayYasi(), hiz: n => ekoHiz(n), ks: () => ({ gruplar: KS.g.map(g => ({ tur: g.tur, n: g.uy.length, eko: S.eko.ks && S.eko.ks[g.tur] })), orfoz: ORF.o && { tok: ORF.o.tok, hamle: ORF.o.hamle, mod: ORF.o.mod, sak: +ORF.o.sak.toFixed(2), siginak: ORF.o.ev.ad, konum: [Math.round(ORF.o.x), Math.round(ORF.o.y)], oyuk: [Math.round(ORF.o.ev.x), Math.round(ORF.o.ev.y)] } }), orfozTasi: i => { const o = ORF.o; if (!o || !ORF.sig) return; o.si = i == null ? (o.si + 1) % ORF.sig.length : i; o.ev = ORF.sig[o.si]; o.t = 0; o.sigT = rnd(180, 420); return o.ev.ad; }, orfozAc: () => { if (ORF.o) ORF.o.tok = 0; },
   mevsimOlay: t => { if (!['kaplumbaga', 'orfozBul'].includes(t)) return "'kaplumbaga' ya da 'orfozBul'"; MOL.o = null; MOL.z = 0; mevsimOlay(0.01, { tur: t }, true); return MOL.o ? t + ' başladı' : 'bu sahnede olmaz'; },
   besinAgi: () => besinAgiAc(),
-  test: { defterBasla, defterYazAc, akvListeAc, modalKapat, ortakYirPlan, simdi, zKay: ms => { ORTAK.dt += ms; }, ziyaret: a => { ziyaretAkv = a; } },
+  test: { defterBasla, defterYazAc, akvListeAc, modalKapat, ortakYirPlan, simdi, yarisAc, yarisSonuc, haftaArt, haftaKey, zKay: ms => { ORTAK.dt += ms; }, ziyaret: a => { ziyaretAkv = a; } },
+  sbGit: (x, z, yaw) => G3 && G3.serbestGit(x, z, yaw),
+  bolgeler: () => G3 && G3.bolgeler(),
+  gizle3: ad => G3 && G3.dbgGizle(ad),
+  sandik3: () => G3 && G3.sandikYer(),
+  yakin3: () => G3 && G3.dbgYakin(),
   yuzey: sa => { YZ.saZ = sa; yuzeyAc(); return 'yüzey açıldı'; },
   cakisma3: () => G3 && G3.cakisma ? G3.cakisma() : null,
   ortakYir: () => { const p = ortakYirPlan(simdi()); return { sonraki: Math.round((p.bas - simdi()) / 1000) + ' sn', yon: p.d }; },
@@ -7172,7 +7328,7 @@ window.DM = { panel: () => gelPanel(),
   yakin: (t = 'kambur') => { GZ.o = null; DM.gz(t); if (!GZ.o) return 'bu sahnede gelmez'; GZ.o.yakin = 1; return t + ' kameranın yanından geçecek (3D)'; },
   kar: () => { NESIL.zorla = 1; setTimeout(() => NESIL.zorla = 0, 60000); return 'mercan yumurtlaması 1 dakika (gece olmalı: DM.gece(1))'; },
   uzakCanli: () => { UZAK.canli = 50; UZAK.z = 0; return 'arka planda hareketli an başladı (50 sn)'; },
-  ses: ad => { const L = ['orkaIslik', 'ispermecetTik', 'orfozGum', 'mantisVurus', 'puf', 'savur', 'balinaSarki', 'sarki', 'gok']; if (!L.includes(ad)) return 'sesler: ' + L.join(', '); SES.ortam(); SES[ad](); return ad; },
+  ses: ad => { const L = ['orkaIslik', 'ispermecetTik', 'orfozGum', 'mantisVurus', 'puf', 'savur', 'balinaSarki', 'sarki', 'gok', 'gicirti', 'hisirti', 'yunusIslik', 'kirlangicHom']; if (!L.includes(ad)) return 'sesler: ' + L.join(', '); SES.ortam(); if (ad === 'gicirti') SES.gicirti(0.04, 0.5); else if (ad === 'hisirti') SES.hisirti(0.03, -0.5); else SES[ad](); return ad; },
   alan: a => { if (!ALANLAR[a]) return 'alanlar: ' + Object.keys(ALANLAR).join(', '); if (gorunenAkv()) return 'ortak akvaryumdayken alan akvaryuma bağlı'; S.alan = a; kaydet(); sahneKur(); yerliKur(); uiGuncelle(); return a + ' sahnesine geçildi'; },
   avci: ad => {
     const cn = t => CNL.L.find(k => k.tur === t);

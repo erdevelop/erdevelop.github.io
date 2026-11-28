@@ -12,6 +12,7 @@ import { UnrealBloomPass } from './addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './addons/postprocessing/OutputPass.js';
 import { mercanUret, MERCAN_RENK, canliUret, canliOyna, yuzenUret, yuzenOyna, insanUret, insanOyna } from './uretec.js';
 import { mergeGeometries } from './addons/utils/BufferGeometryUtils.js';
+import { batikGemi, kelpOrmani } from './dunya3d.js';
 
 const KAL = {
   tasarruf: { dpr: 0.85, golge: false, sm: 512, parca: 100, post: false, kostik: 0.7, cok: 0.35 },
@@ -324,6 +325,32 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
   /* yalnızca takip kamerasında görünen dekor: yan görünümün önünü ve kenarlarını kapatmasın diye ayrı grup */
   const TAKIP = new THREE.Group(); TAKIP.visible = false; sahne.add(TAKIP); let SURU3 = null;
   const ENGEL3 = []; /* takip kamerasının içinden geçmemesi gereken kaya ve mercanlar */
+  /* KEŞİF BÖLGELERİ: batık gemi ve kelp ormanı (serbest dalışta gidilir; yan görünümde uzakta silüet) */
+  let POLIP3 = null, D_KAM = 14; /* yan kameranın z konumu: uzak dekor kameranın etrafına konmasın */
+  const KESIF3 = new THREE.Group(); sahne.add(KESIF3); let BOLGE3 = [], GEMI3 = null, KELP3 = null;
+  /* SERBEST DALIŞ: balığın 3D dünyada doğrudan sürülür (2D oyundan bağımsız). ileri/geri, sağa-sola dönüş, yukarı/aşağı.
+     Kayaların içinden geçemez, kumun altına ve yüzeyin üstüne çıkamaz, uzak sırtların dışına taşmaz. */
+  const SB = { a: false, p: new THREE.Vector3(), yaw: 0, pit: 0, hiz: 0, dikey: 0, faz: 0, g: { ileri: 0, don: 0, yuk: 0 }, bolge: '', cb: null, sandikAcik: false, sandikT: 0 };
+  const sbIleri = new THREE.Vector3(), sbHedef = new THREE.Vector3();
+  function serbestKare(f, s, dt) {
+    const g = SB.g; SB.yaw += g.don * 1.5 * dt;
+    const azami = 2.2 + s * 4; SB.hiz += (g.ileri * azami * (g.ileri < 0 ? 0.4 : 1) - SB.hiz) * Math.min(1, dt * 2.5); SB.dikey += (g.yuk * 1.6 - SB.dikey) * Math.min(1, dt * 3);
+    sbIleri.set(Math.cos(SB.yaw), 0, -Math.sin(SB.yaw));
+    const adim = SB.hiz * dt;
+    if (Math.abs(adim) > 1e-4) { sbHedef.copy(SB.p).addScaledVector(sbIleri, adim + Math.sign(adim) * s * 0.6); const bos = serbest(SB.p, sbHedef), ist = Math.abs(adim) + s * 0.6;
+      if (bos >= ist - 1e-3) SB.p.addScaledVector(sbIleri, adim); else SB.hiz *= 0.3; }
+    SB.p.y += SB.dikey * dt;
+    const ust = M.Hc + (M.H / 2) * M.k - 0.35, alt = Math.max(zeminY(SB.p.x, SB.p.z), kayaY(SB.p.x, SB.p.z)) + s * 0.55;
+    SB.p.y = THREE.MathUtils.clamp(SB.p.y, alt, ust);
+    const rr = Math.hypot(SB.p.x / 1.15, SB.p.z); if (rr > 62) { SB.p.x *= 62 / rr; SB.p.z *= 62 / rr; }
+    SB.faz += dt * (3 + Math.abs(SB.hiz) * 3);
+    f.g.position.copy(SB.p); f.yaw = SB.yaw; f.pit += (THREE.MathUtils.clamp(SB.dikey * 0.35, -0.5, 0.5) - f.pit) * Math.min(1, dt * 3);
+    eul.set(-g.don * 0.25, f.yaw, f.pit); f.g.quaternion.setFromEuler(eul); f.yuz.faz.value = SB.faz; f.yuz.genlik.value = 0.6 + Math.min(1, Math.abs(SB.hiz) / 3); f.g.visible = true;
+    /* bölgeler ve hazine */
+    let bo = ''; for (const b of BOLGE3) if (Math.hypot(SB.p.x - b.x, SB.p.z - b.z) < b.r) bo = b.ad;
+    if (bo !== SB.bolge) { SB.bolge = bo; if (bo && SB.cb) SB.cb(bo); }
+    if (GEMI3 && SB.cb) { const sd = GEMI3.userData.sandik; sd.getWorldPosition(sbHedef); if (sbHedef.distanceTo(SB.p) < 1.8 + s) SB.cb('sandik'); }
+  }
   let DUVAR = null, TUNEL = null;
   /* kaya engeli: mağaralı duvarın ve sol tepeciğin üst yüzeyi bir yükseklik ızgarasına çıkarılır (köşe noktalarından, ışın atmadan ucuzca).
      Mağaranın tüneli ayrıca bir elipsoitle tanımlanır: içi boştur, balık girebilir. */
@@ -409,14 +436,24 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     /* UZAK DERİNLER: sahnenin dört bir yanında (takip kamerası her yöne bakabilir) iki halka resif sırtı ve aralarında
        dağınık kaya, mercan, çayır. Dış halka ufku kapatır (kumun bittiği yer görünmez), iç halka ve dağınık öbekler
        aradaki kumu doldurur. Yan görünümün önündeki alana (kamera ile resif arası) hiçbir şey konmaz. */
-    { const onAlan = (x, z) => z > -21 && z < 16 && Math.abs(x) < yarim + 18, uzKaya = [];
-      const sirt = (x, z, sc, i) => { const o = P[kayalar[i % 4]].clone(true); o.scale.set(sc * ara(1, 1.9), sc * ara(0.6, 1.4), sc * ara(0.9, 1.4)); o.rotation.y = r() * 6.28; o.position.set(x, zeminY(x, z) - 0.38 * sc, z); ORTAM.add(o); };
-      for (let i = 0, N = 34; i < N; i++) { const a = (i / N) * 6.283 + ara(-0.08, 0.08), R = ara(46, 66), x = Math.cos(a) * R * 1.15, z = Math.sin(a) * R; if (onAlan(x, z)) continue; sirt(x, z, ara(8, 16), i); }
-      for (let i = 0, N = 42; i < N; i++) { const a = (i / N) * 6.283 + ara(-0.1, 0.1), R = ara(24, 40), x = Math.cos(a) * R * 1.15, z = Math.sin(a) * R; if (onAlan(x, z)) continue; const sc = ara(2.5, 6.5); sirt(x, z, sc, i + 1); uzKaya.push([x, z, sc]); }
+    /* keşif bölgeleri: önce yerleri belirlenir, uzak kayalar bunların üstüne konmaz */
+    KESIF3.clear(); BOLGE3 = []; GEMI3 = null; KELP3 = null;
+    const kayaTaban = k => P[k].userData.taban ??= (() => { const s = new THREE.Box3().setFromObject(P[k]).getSize(new THREE.Vector3()); return Math.max(0.3, Math.max(s.x, s.z) / 2); })();
+    { const derin = tmAd === 'derin', gx = derin ? -30 : -34, gz = derin ? -34 : -25;
+      const gm = batikGemi((m) => yama(m, {})); gm.position.set(gx, zeminY(gx, gz) - 0.35, gz); gm.rotation.set(0.04, 0.55, 0.16); KESIF3.add(gm); gm.updateMatrixWorld(true); ENGEL3.push(gm); GEMI3 = gm;
+      BOLGE3.push({ ad: 'batik', x: gx, z: gz, r: 11 });
+      if (!derin) { const kx = 44, kz = 22, ust = M.Hc + (M.H / 2) * M.k, kg = kelpOrmani(kx, kz, 9, Math.round(40 * Math.max(0.6, cok)), Math.max(6, (ust - zeminY(kx, kz)) * 0.92), zeminY);
+        const km = new THREE.Mesh(kg, yama(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide }), { salin: true })); km.frustumCulled = false; KESIF3.add(km); KELP3 = km; BOLGE3.push({ ad: 'kelp', x: kx, z: kz, r: 11 }); } }
+    const kesifBos = (x, z, pay = 9) => BOLGE3.every(b => Math.hypot(x - b.x, z - b.z) > b.r + pay);
+    { const onAlan = (x, z) => (z > -21 && z < 16 && Math.abs(x) < yarim + 18) || !kesifBos(x, z), uzKaya = [];
+      /* R: istenen yarı genişlik (dünya birimi); kaya modellerinin kendi boyu ~5-6 birim olduğundan ölçek R / taban */
+      const sirt = (x, z, R, i) => { if (Math.hypot(x, z - D_KAM) < R * 1.9 + 4) return false; /* yan kamerayı içine almasın */ const k = kayalar[i % 4], sc = R / kayaTaban(k), o = P[k].clone(true); o.scale.set(sc * ara(1, 1.9), sc * ara(0.6, 1.3), sc * ara(0.9, 1.4)); o.rotation.y = r() * 6.28; o.position.set(x, zeminY(x, z) - 0.3 * R, z); ORTAM.add(o); ENGEL3.push(o); return true; }; /* serbest dalışta içinden geçilmesin */
+      for (let i = 0, N = 34; i < N; i++) { const a = (i / N) * 6.283 + ara(-0.08, 0.08), R = ara(46, 66), x = Math.cos(a) * R * 1.15, z = Math.sin(a) * R; if (onAlan(x, z)) continue; sirt(x, z, ara(6, 11), i); }
+      for (let i = 0, N = 42; i < N; i++) { const a = (i / N) * 6.283 + ara(-0.1, 0.1), R = ara(24, 40), x = Math.cos(a) * R * 1.15, z = Math.sin(a) * R; if (onAlan(x, z)) continue; const sc = ara(2.5, 5); if (sirt(x, z, sc, i + 1)) uzKaya.push([x, z, sc]); }
       if (mk > 0) for (const [x, z, sc] of uzKaya) for (let j = 0; j < Math.round(3 * mk * cok) + 1; j++) { const a = r() * 6.28, u = sc * ara(0.6, 1.3), k = mercanlar[Math.floor(r() * mercanlar.length)]; koy(k, x + Math.cos(a) * u, z + Math.sin(a) * u * 0.7, ara(1.3, 3), r() * 6.28); }
       /* aradaki kum: dağınık küçük kayalar, mercan öbekleri ve çayır lekeleri */
       for (let i = 0, n = Math.round(70 * Math.max(0.5, cok)); i < n; i++) { const a = r() * 6.283, R = ara(16, 44), x = Math.cos(a) * R * 1.15, z = Math.sin(a) * R; if (onAlan(x, z)) continue;
-        if (r() < 0.35) koy(kayalar[i % 4], x, z, ara(0.8, 2.4), r() * 6.28); else if (mk > 0) { const k = mercanlar[Math.floor(r() * mercanlar.length)]; for (let j = 0, m = 1 + Math.floor(r() * 3); j < m; j++) koy(k, x + ara(-1.2, 1.2), z + ara(-1.2, 1.2), ara(0.9, 2), r() * 6.28); } }
+        if (r() < 0.35) { if (Math.hypot(x, z - D_KAM) > 8) koy(kayalar[i % 4], x, z, ara(0.8, 2.4), r() * 6.28); } else if (mk > 0 && Math.hypot(x, z - D_KAM) > 8) { const k = mercanlar[Math.floor(r() * mercanlar.length)]; for (let j = 0, m = 1 + Math.floor(r() * 3); j < m; j++) koy(k, x + ara(-1.2, 1.2), z + ara(-1.2, 1.2), ara(0.9, 2), r() * 6.28); } }
       if (TM.cay > 0) for (let i = 0; i < 10; i++) { const a = r() * 6.283, R = ara(18, 40), x = Math.cos(a) * R * 1.15, z = Math.sin(a) * R; if (onAlan(x, z)) continue; const w = ara(3, 7); ORTAM.add(cayir(Math.round(w * w * 6 * TM.cay), [x - w / 2, x + w / 2, z - w / 3, z + w / 3], ara(0.6, 1.3), 0.035, '#3f7a2e', '#9bc45a', 40 + i)); }
     }
     for (let i = 0; i < Math.round((VW * 2.2 + 14) * cok * mk); i++) { const k = mercanlar[Math.floor(r() * mercanlar.length)]; koy(k, ara(-yarim - 5, yarim + 5), ara(-21, -10), (k.startsWith('masa') ? ara(0.6, 1.1) : ara(0.9, 1.7)), k.startsWith('yelpaze') ? ara(-0.5, 0.5) : r() * 6.28); }
@@ -425,6 +462,12 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     if (TM.cay > 0) { CAYIR3 = cayir(Math.round(VW * 9 * TM.cay), [-yarim, yarim, 0.6, 4], 0.55, 0.022, '#3f7a2e', '#9bc45a', 7); ORTAM.add(CAYIR3);
       YOSUN3 = cayir(Math.round(VW * 2.4 * TM.cay), [-yarim, yarim, -13, -6], 4.2, 0.16, '#2f5a26', '#87a84a', 11); ORTAM.add(YOSUN3); }
     HUZME_VW = VW; for (const h of HUZME) { h.userData.tx = null; h.position.set(-VW / 2 + h.userData.ux * VW + (Math.random() - 0.5), 6, -9 + Math.random() * 7); }
+    /* GECE POLİPLERİ: yakındaki mercanların üstünde, gece açılan minik parlak polipler (bir nokta bulutu) */
+    if (POLIP3) { sahne.remove(POLIP3); POLIP3.geometry.dispose(); POLIP3 = null; }
+    { const pz = [], pr = [], k = new THREE.Color(), bb = new THREE.Box3(), M = MERCAN3.filter(o => Math.abs(o.position.z) < 14).slice(0, 160);
+      for (const o of M) { o.updateMatrixWorld(true); bb.setFromObject(o); const n = 14; for (let i = 0; i < n; i++) { pz.push(THREE.MathUtils.lerp(bb.min.x, bb.max.x, Math.random()), THREE.MathUtils.lerp(bb.min.y + (bb.max.y - bb.min.y) * 0.35, bb.max.y, Math.random()), THREE.MathUtils.lerp(bb.min.z, bb.max.z, Math.random())); k.setHSL([0.08, 0.95, 0.45, 0.15][i % 4], 0.85, 0.72); pr.push(k.r, k.g, k.b); } }
+      if (pz.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pz, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(pr, 3));
+        POLIP3 = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.09, map: yuvarlak, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); POLIP3.frustumCulled = false; sahne.add(POLIP3); } }
     /* TAKİP KAMERASI DEKORU: yan görünümde kameranın önü (z > 0) ve ekranın iki yanı boş kalır; balığın arkasından bakınca
        buralar görünür. Kayalar, mercan öbekleri, anemonlar, çayır lekeleri ve uzakta iri kaya tepeleri. */
     { const T = TAKIP, dis = yarim + 16, ic = (x, z) => z < -1.2 && Math.abs(x) < yarim; /* yan görünüm dekorunun olduğu yere girme */
@@ -434,7 +477,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
       if (mk > 0) { rast(Math.round((VW * 3.5 + 40) * cok * mk), (x, z) => { const k = mercanlar[Math.floor(r() * mercanlar.length)]; const o = koy(k, x, z, (k.startsWith('yelpaze') ? ara(0.7, 1.3) : k.startsWith('masa') ? ara(0.4, 0.75) : ara(0.45, 1)), r() * 6.28, null, T); if (o) { const i = MERCAN3.indexOf(o); if (i >= 0) MERCAN3.splice(i, 1); } });
         rast(Math.round(8 * mk), (x, z) => koy(r() < 0.5 ? 'anemon_0' : 'anemon_1', x, z, ara(0.8, 1.2), r() * 6, null, T)); }
       /* uzakta, sisin içinde iri kaya tepeleri: ufuk boş görünmesin */
-      for (let i = 0; i < 6; i++) { const yan = i % 2 ? 1 : -1, o = P[kayalar[i % 4]].clone(true), sc = ara(3, 5.5); o.scale.set(sc, sc * ara(0.8, 1.4), sc); o.rotation.y = r() * 6.28; const x = yan * (dis + ara(-2, 6)), z = ara(-14, 8); o.position.set(x, zeminY(x, z) - 0.3 * sc, z); T.add(o); ENGEL3.push(o); }
+      for (let i = 0; i < 6; i++) { const yan = i % 2 ? 1 : -1, kk = kayalar[i % 4], o = P[kk].clone(true), sc = ara(4, 7) / Math.max(0.3, new THREE.Box3().setFromObject(P[kk]).getSize(new THREE.Vector3()).x / 2); o.scale.set(sc, sc * ara(0.8, 1.4), sc); o.rotation.y = r() * 6.28; const x = yan * (dis + ara(-2, 6)), z = ara(-14, 8); o.position.set(x, zeminY(x, z) - 0.3 * sc, z); T.add(o); ENGEL3.push(o); }
       if (TM.cay > 0) for (let i = 0; i < 7; i++) { const x = ara(-dis, dis), z = ara(1, 9), w = ara(2.5, 5); T.add(cayir(Math.round(w * w * 9 * TM.cay), [x - w / 2, x + w / 2, z - w / 3, z + w / 3], ara(0.5, 1.1), 0.03, '#3f7a2e', '#9bc45a', 20 + i)); }
       T.userData.dis = dis; }
   }
@@ -493,7 +536,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
   function ayir(dt) {
     AY.length = 0;
     const ekle = (g, hz, s) => { if (!g || !g.visible) return; AY.push({ g, hz, s, r: yaricap(g), p: g.position, a: 0 }); };
-    for (const f of BAL.values()) ekle(f.g, 3);
+    for (const [id, f] of BAL) if (!(SB.a && id === 'ben')) ekle(f.g, 3);
     for (const [id, c] of YZN) { if (/^(tmz|iz)/.test(id)) continue; /* temizlikçiler balığa değerek çalışır */ const su = /^(goc|ks|kpy|orb|suru)/.exec(id); ekle(c.g, id === 'yirtici' || id.startsWith('gz') ? 1 : c.zs != null ? 2 : 1.5, su ? su[1] : null); }
     for (const c of CAN.values()) ekle(c.g, 0);
     if (INS3) ekle(INS3.g, 0);
@@ -564,7 +607,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     const s = f.g.scale.x, fp = f.g.position, yaw = f.yaw || 0;
     if (TK.ang == null || TK.ilk) TK.ang = yaw; let da = yaw - TK.ang; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
     /* yön değişince sakin döner: küçük kıpırdanmaları yok sayar, dönüş hızı sınırlı */
-    if (Math.abs(da) > 0.12) TK.ang += THREE.MathUtils.clamp(da * Math.min(1, dt * 0.7), -0.75 * dt, 0.75 * dt);
+    if (Math.abs(da) > 0.12 || SB.a) TK.ang += THREE.MathUtils.clamp(da * Math.min(1, dt * (SB.a ? 2.6 : 0.7)), -(SB.a ? 2.4 : 0.75) * dt, (SB.a ? 2.4 : 0.75) * dt); /* serbest dalışta kamera dönüşe daha sıkı uyar */
     const fx = Math.cos(TK.ang), fz = -Math.sin(TK.ang), uz = THREE.MathUtils.clamp(s * 3.4, 0.55, 4.5), yk = uz * 0.32;
     tkV.set(fp.x - fx * uz, fp.y + yk, fp.z - fz * uz); tkV.y = Math.max(tkV.y, zeminY(tkV.x, tkV.z) + 0.25, kayaY(tkV.x, tkV.z) + 0.25); tkV.y = Math.min(tkV.y, M.Hc + (M.H / 2) * M.k + 0.3);
     if (TK.ilk) { TK.poz.copy(tkV); TK.fp.copy(fp); TK.bak.copy(fp); TK.son.copy(tkV); TK.mes = tkV.distanceTo(fp); TK.ilk = false; }
@@ -597,7 +640,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
 
   /* ---------- ekran ↔ dünya ---------- */
   const M = { W: 1, H: 1, kumY: 1, k: 0.01, Hc: 1, VW: 20, magX: 0 };
-  const D = 14;
+  const D = 14; D_KAM = D;
   function boyut(W, H, kumY, magara) {
     const dpr = Math.max(0.6, Math.min(devicePixelRatio || 1, KAL[kalite].dpr) * dprCarp);
     R.setPixelRatio(dpr); R.setSize(W, H, false); komp.setPixelRatio(dpr); komp.setSize(W, H);
@@ -773,6 +816,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
         const dans = b.dans;
         const p0 = dunya(b.x, b.y + (dans ? dans.oy : 0));
         const s = Math.max(0.05, b.L * M.k * (b.tur === 'yavru' ? 0.9 : 1)); f.g.scale.setScalar(s);
+        if (SB.a && b.id === 'ben') { serbestKare(f, s, dt); continue; }
         /* derinlik: ekrandaki yeri aynı kalır, kamera ışını boyunca yaklaşır ya da uzaklaşır (uzakta küçük ve sisli görünür) */
         let zt = b.der ? derZ(p0, b.der > 0 ? b.der * 5 : b.der * 11, s) : 0;
         zt = kayaZ(p0, zt, s * f.alt * 1.05, s * f.yarim * 0.75);
@@ -806,6 +850,8 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
       }
       for (const [id, f] of BAL) if (!gorulen.has(id)) { sahne.remove(f.g); BAL.delete(id); }
       ayir(dt); UZS.kare(t);
+      if (POLIP3) { const o = THREE.MathUtils.clamp((gecePay - 0.45) / 0.3, 0, 1) * (tmAd === 'derin' ? 0 : 0.85); POLIP3.material.opacity = o * (0.8 + 0.2 * Math.sin(t * 1.7)); POLIP3.visible = o > 0.01; }
+      if (GEMI3) { const kp = GEMI3.userData.sandik.userData.kapak; SB.sandikT += ((SB.sandikAcik ? 1 : 0) - SB.sandikT) * Math.min(1, dt * 2); kp.rotation.x = -1.9 * SB.sandikT; }
       const CK = takipKare(dt); rpGec.camera = CK;
       if (KAL[kalite].post) { gunesUzak.set(CK.position.x + gunesAci.x * 0.6, 60, CK.position.z - 30).project(CK); huzmePass.uniforms.uGunes.value.set(gunesUzak.x * 0.5 + 0.5, Math.min(1.6, gunesUzak.y * 0.5 + 0.5)); huzmePass.uniforms.uGuc.value = 0.55 * Math.min(1.25, HUZME_G * 1.1 + 0.15 * TM.huzme * (1 - g)); komp.render(); }
       else R.render(sahne, CK);
@@ -813,6 +859,20 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     /* takip kamerası aç/kapa; değer verilmezse durumu döndürür */
     takip(v) { if (v != null) TK.a = !!v; return TK.a; },
     takipPay: () => TK.p,
+    /* serbest dalış: aç/kapa (açılınca takip kamerası da açılır), girdi, bölge/hazine bildirimi */
+    serbest(v) { if (v != null) { if (v && !SB.a) { const f = BAL.get('ben'); if (f) { SB.p.copy(f.g.position); SB.yaw = f.yaw || 0; } SB.hiz = 0; SB.dikey = 0; SB.bolge = ''; TK.a = true; } SB.a = !!v; } return SB.a; },
+    serbestGirdi(g) { Object.assign(SB.g, g); },
+    sandikYer() { if (!GEMI3) return null; const v = GEMI3.userData.sandik.getWorldPosition(new THREE.Vector3()); return { x: v.x, y: v.y, z: v.z, zemin: zeminY(v.x, v.z) }; },
+    serbestGit(x, z, yaw) { SB.p.set(x, zeminY(x, z) + 1.5, z); if (yaw != null) SB.yaw = yaw; TK.ilk = true; }, /* deneme/ışınlama */
+    serbestDinle(cb) { SB.cb = cb; },
+    sandikAc(v) { SB.sandikAcik = !!v; },
+    serbestYer: () => SB.a ? { x: SB.p.x, y: SB.p.y, z: SB.p.z, bolge: SB.bolge, derin: M.Hc + (M.H / 2) * M.k - SB.p.y } : null,
+    bolgeler: () => BOLGE3.map(b => ({ ...b })),
+    /* yönlü ses için: takip kamerası açıkken kameranın yönü ve batık gemi / kelp ormanına uzaklık ile yön (pan) */
+    sesKonum() { if (TK.p < 0.5) return null; const c = kamT.position, yaw = TK.ang ?? 0, pan = (x, z) => { const a = Math.atan2(-(z - c.z), x - c.x); return -Math.sin(a - yaw); };
+      const o = { balinaPan: pan(-60, -55) }; for (const b of BOLGE3) o[b.ad === 'batik' ? 'gemi' : b.ad] = { d: Math.max(0, Math.hypot(b.x - c.x, b.z - c.z) - b.r * 0.4), pan: pan(b.x, b.z) }; return o; },
+    dbgYakin() { const L = [], b = new THREE.Box3(), kp = kam.position; ORTAM.children.forEach((o, i) => { b.setFromObject(o); const c = b.getCenter(new THREE.Vector3()), sz = b.getSize(new THREE.Vector3()); if (b.distanceToPoint(kp) < 2) L.push({ i, ad: o.name || o.type, c: [c.x, c.y, c.z].map(v => +v.toFixed(1)), sz: [sz.x, sz.y, sz.z].map(v => +v.toFixed(1)) }); }); return { kp: [kp.x, kp.y, kp.z], L }; },
+    dbgGizle(ad) { const o = { kesif: KESIF3, gemi: GEMI3, kelp: KELP3, polip: POLIP3, ortam: ORTAM, takip: TAKIP }[ad]; if (o) o.visible = !o.visible; return o ? o.visible : null; },
     /* hata ayıklama: hâlâ iç içe olan çiftler */
     cakisma: () => { const L = []; for (let i = 0; i < AY.length; i++) for (let j = i + 1; j < AY.length; j++) { const A = AY[i], B = AY[j]; if ((A.hz || B.hz) && !(A.s && A.s === B.s) && A.p.distanceTo(B.p) < (A.r + B.r) * 0.85) L.push([A.hz, B.hz, +A.p.distanceTo(B.p).toFixed(2), +(A.r + B.r).toFixed(2)]); } return { n: AY.length, L }; },
     /* fotoğraf için: hemen yeniden çiz ve tuvali döndür (çizim tamponu aynı görevde okunabilir) */
