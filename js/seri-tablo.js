@@ -54,7 +54,7 @@
       if (!el || !AD[oyun]) return; iskelet(el, oyun, true);
       oku(oyun).then(function (r) { listeCiz(el, oyun, r.L, r.uid); }).catch(function () { var ol = el.querySelector('ol'); if (ol) ol.innerHTML = '<li class="bos"><small>' + T('Tablo şu an açılamadı.', 'The table could not be loaded right now.') + '</small></li>'; });
     },
-    kart: function (el, oyun, sureSn, ek) {
+    kart: function (el, oyun, sureSn, ek, hizli) {   // hizli: hızlı oyun modu, tabloya yazılmaz
       if (!el || !AD[oyun]) return; var A = AD[oyun], s = Math.max(1, Math.min(86399, 86400 - Math.round(sureSn))), m = Math.max(0, Math.min(4000, ek | 0)), ad = nick();
       iskelet(el, oyun);
       var p = document.createElement('div'); p.className = 'stbP'; p.innerHTML = '<button type="button">📤 ' + T('Sonucu paylaş', 'Share your result') + '</button>'; el.appendChild(p);
@@ -66,8 +66,9 @@
       };
       (async function () {
         var f = await fb(), r = f.db.ref('organizma/r/' + oyun + hafta() + '/' + f.uid), e = (await r.once('value')).val();
-        if (sureSn >= 60 && (!e || +e.s < s)) await r.set({ n: ad, s: s, m: m }).catch(function () { });
+        if (!hizli && sureSn >= 60 && (!e || +e.s < s)) await r.set({ n: ad, s: s, m: m }).catch(function () { });
         var o = await oku(oyun); listeCiz(el, oyun, o.L, o.uid);
+        if (hizli) { var li0 = document.createElement('li'); li0.className = 'bos'; li0.innerHTML = '<small>⚡ ' + T('Hızlı oyun süreleri tabloya girmez.', 'Quick game times are not added to the table.') + '</small>'; el.querySelector('ol').appendChild(li0); return; }
         if (!o.L.some(function (x) { return x.u === o.uid; })) { var li = document.createElement('li'); li.className = 'sen'; li.classList.add('bos'); li.innerHTML = '<b>' + esc(ad) + ' · ' + T('sen', 'you') + '</b><span>⏱ ' + sure(86400 - Math.max(s, e ? +e.s : 0)) + '</span>'; el.querySelector('ol').appendChild(li); }
       })().catch(function () { var ol = el.querySelector('ol'); if (ol) ol.innerHTML = '<li class="bos"><small>' + T('Tablo şu an açılamadı; sonucunu yine de paylaşabilirsin.', 'The table could not be loaded; you can still share your result.') + '</small></li>'; });
     },

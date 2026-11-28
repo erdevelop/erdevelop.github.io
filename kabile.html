@@ -130,6 +130,7 @@ details ul{margin:8px 0 0;padding-left:18px;font-size:13.5px}details li{margin:4
     <div id="ozellik"></div>
     <a class="ana" id="kilitLink" href="/yuva.html" hidden data-en="Go to Nest">Yuva'ya git</a>
     <button class="ana" id="mDevam" type="button" hidden></button>
+    <label class="sadeL" id="hizliL"><input type="checkbox" id="hizliSec"><span><span data-en="⚡ Quick game">⚡ Hızlı oyun</span><small data-en="Shorter days and smaller tribe goals: the village comes much sooner. Applies to a new tribe only; not counted in the weekly table.">Günler daha kısa, kabile hedefleri daha küçük: köy çok daha kısa sürede kurulur. Yalnızca yeni kabilede geçerli; haftalık tabloya girmez.</small></span></label>
     <button class="ana" id="mYeni" type="button" hidden></button>
     <label class="sadeL"><input type="checkbox" data-sade><span><span data-en="👁 Calm visuals">👁 Sade görünüm</span><small data-en="Turns off glow, flashes and moving effects; shared by all games">Parlama, ışıltı ve hareketli efektleri kapatır; bütün oyunlarda geçerli</small></span></label>
     <a class="ana" id="sehirLink" href="/sehir.html" hidden data-en="🏛 Next life: City">🏛 Sonraki yaşam: Şehir</a>
@@ -392,6 +393,8 @@ function rakipKur(veri) {
 
 /* ================= oyun kurulumu, kayıt ================= */
 function sisKur() { O.sis = new Array(SX * SY).fill(0); sisAc(KAMP.x, KAMP.y, 950); }
+/* hızlı oyun: gün 1,6 kat hızlı akar, oba/köy nüfus hedefleri küçülür (O.hizli yeni kabilede menüdeki seçimden gelir) */
+const HZ = (n, h) => O && O.hizli ? h : n, GHIZ = () => O && O.hizli ? 1.6 : 1;
 function yeniOyun() {
   const seed = (Math.random() * 1e9) | 0;
   O = { v: 2, seed, sure: 0, gun: 25, gunN: 1, geceN: 0, f: 50 + 40 * EV('depo') + 10 * MIRAS, o: 10 * MIRAS, s: 10 * MIRAS, tek: {}, barinak: 0, yakit: 0, mod: 'izle', rel: 0, rakipYok: false, ittifak: false, mamut: 0, ayi: 0, kis: 0, asama: 0, bulunan: {}, kazandi: 0, dogT: 0, aclik: 0, kayip: 0, av: 0, hue: YV ? YV.hue : 30, ipucu: {} };
@@ -719,7 +722,7 @@ const TEST = { hiz: 1, olumsuz: false };
 function guncelle(dt) {
   if (TEST.olumsuz && RS) { RS.hp = reisCanUst(); for (const u of U) u.hp = uyeCanUst(); if (O.kopek) O.kopek.hp = O.kopek.hpMax; }
   zaman += dt; O.sure += dt;
-  const once = O.gun; O.gun += dt; if (O.gun >= GUN) O.gun -= GUN;
+  const once = O.gun; O.gun += dt * GHIZ(); if (O.gun >= GUN) O.gun -= GUN;
   if (once < 150 && O.gun >= 150) { if (!atesYanar()) duyur(O.tek.ates ? T('🌇 Akşam yaklaşıyor ve ateş sönük — odun getir!', '🌇 Evening is near and the fire is out — bring wood!') : T('🌇 Akşam yaklaşıyor. Ateşin yok: geceleri kurtlar gelir', '🌇 Evening is near. You have no fire: wolves come at night'), 'uyari', 5); else duyur(T('🌇 Akşam yaklaşıyor — kabileyi ateşin yanına topla', '🌇 Evening is near — gather the tribe by the fire'), '', 4); }
   if (once < 195 && O.gun >= 195) geceBasla();
   if (once < 285 && O.gun >= 285) sabah();
@@ -772,14 +775,14 @@ function guncelle(dt) {
   kx += (hx2 - kx) * ck; ky += (hy2 - ky) * ck;
 }
 function hedefSatir() {
-  if ((O.asama | 0) === 0) return [[!!O.tek.ates, T('🔥 Ateş', '🔥 Fire')], [O.barinak >= 3, T(`🏠 Barınak ${Math.min(O.barinak, 3)}/3`, `🏠 Shelters ${Math.min(O.barinak, 3)}/3`)], [!!O.tek.comlek, T('🏺 Çömlek', '🏺 Pottery')], [kisi() >= 15, T(`👥 Kabile ${Math.min(kisi(), 15)}/15`, `👥 Tribe ${Math.min(kisi(), 15)}/15`)]];
-  return [[!!O.tek.totem, T('🗿 Totem', '🗿 Totem')], [!!O.tek.tarla, T('🌾 İlk tarla', '🌾 First field')], [kisi() >= 25, T(`👥 Kabile ${Math.min(kisi(), 25)}/25`, `👥 Tribe ${Math.min(kisi(), 25)}/25`)], [O.ayi >= 1, T('🐻 Mağara ayısı', '🐻 Cave bear')], [O.mamut >= 1, T(`🦣 Mamut avı`, `🦣 Mammoth hunt`)], [O.kis >= 1, kisHedef()]];
+  if ((O.asama | 0) === 0) return [[!!O.tek.ates, T('🔥 Ateş', '🔥 Fire')], [O.barinak >= 3, T(`🏠 Barınak ${Math.min(O.barinak, 3)}/3`, `🏠 Shelters ${Math.min(O.barinak, 3)}/3`)], [!!O.tek.comlek, T('🏺 Çömlek', '🏺 Pottery')], [kisi() >= HZ(15, 10), T(`👥 Kabile ${Math.min(kisi(), HZ(15, 10))}/${HZ(15, 10)}`, `👥 Tribe ${Math.min(kisi(), HZ(15, 10))}/${HZ(15, 10)}`)]];
+  return [[!!O.tek.totem, T('🗿 Totem', '🗿 Totem')], [!!O.tek.tarla, T('🌾 İlk tarla', '🌾 First field')], [kisi() >= HZ(25, 18), T(`👥 Kabile ${Math.min(kisi(), HZ(25, 18))}/${HZ(25, 18)}`, `👥 Tribe ${Math.min(kisi(), HZ(25, 18))}/${HZ(25, 18)}`)], [O.ayi >= 1, T('🐻 Mağara ayısı', '🐻 Cave bear')], [O.mamut >= 1, T(`🦣 Mamut avı`, `🦣 Mammoth hunt`)], [O.kis >= 1, kisHedef()]];
 }
 /* kış hedefi: kışa ya da ilkbahara (kışın bitişine) ne kadar kaldığını gösterir. Bir gün GUN sn, sabah O.gun = 285'te gelir */
 function kisHedef() {
   if (O.kis >= 1) return T('❄️ Bir kışı atlat', '❄️ Survive a winter');
   const hedef = kisMi() ? 0 : 3; let n = 1; while (mevG(O.gunN + n) !== hedef && n < 9) n++;
-  const t = (O.gun < 285 ? 285 - O.gun : GUN - O.gun + 285) + (n - 1) * GUN;
+  const t = ((O.gun < 285 ? 285 - O.gun : GUN - O.gun + 285) + (n - 1) * GUN) / GHIZ();
   return kisMi() ? T(`❄️ Kışı atlat · bahara ${sureYaz(t)}`, `❄️ Survive the winter · spring in ${sureYaz(t)}`) : T(`❄️ Bir kışı atlat · kışa ${sureYaz(t)}`, `❄️ Survive a winter · winter in ${sureYaz(t)}`);
 }
 const hedefBaslik = () => O.asama >= 2 ? T('KÖY KURULDU', 'VILLAGE FOUNDED') : O.asama === 1 ? T('HEDEF: KÖY', 'GOAL: VILLAGE') : T('HEDEF: OBA', 'GOAL: SETTLEMENT');
@@ -790,7 +793,7 @@ function koyKontrol() {
   const ustalar = U.filter(u => lv(u.xp.a) === 3 || lv(u.xp.t) === 3).map(u => u.ad);
   $('sBas').textContent = T('🏘 İlk köy kuruldu!', '🏘 The first village is founded!');
   $('sMetin').innerHTML = `<p>${T(`Totem dikildi, ilk tarla ekildi, kabilen ${kisi()} kişi. Mağara ayısını ve mamutu yendiniz, ${O.kis} kış atlattınız. ${O.gunN} gün, ${sureYaz(O.sure)} sürdü; ${O.kayip} kişi kaybettiniz.`, `The totem stands, the first field is sown and your tribe is ${kisi()} strong. You beat the cave bear and the mammoth and survived ${O.kis} winter(s). It took ${O.gunN} days (${sureYaz(O.sure)}); you lost ${O.kayip}.`)}</p>${ustalar.length ? `<p>⭐ ${T('Ustalar', 'Masters')}: ${esc(ustalar.join(', '))}</p>` : ''}<p>${T('Tek hücreden köye uzanan yolun bu bölümü tamam. Halkın şimdi verimli bir nehir vadisine taşınıp şehir kurabilir.', 'This part of the road from a single cell to a village is complete. Your people can now move to a fertile river valley and build a city.')}</p><a class="ana" href="/sehir.html">${T('🏛 Sonraki yaşam: Şehir', '🏛 Next life: City')}</a>`;
-  $('sMetin').insertAdjacentHTML('beforeend', '<div id="sTablo"></div>'); if (window.erSeriTablo) erSeriTablo.kart($('sTablo'), 'kabile', O.sure, kisi());   // haftalık en hızlılar + paylaş
+  $('sMetin').insertAdjacentHTML('beforeend', '<div id="sTablo"></div>'); if (window.erSeriTablo) erSeriTablo.kart($('sTablo'), 'kabile', O.sure, kisi(), O.hizli);   // haftalık en hızlılar + paylaş
   $('sDevam').textContent = T('Kabileyle devam et', 'Carry on with the tribe'); $('sDevam').onclick = () => { $('sonuc').hidden = true; durdu = false; };
   $('sonuc').hidden = false;
 }
@@ -1259,7 +1262,7 @@ function hud(dt) {
   $('cO').innerHTML = `🪵 ${Math.floor(O.o)}${O.tek.ates ? `<small> 🔥${Math.ceil(O.yakit)}${T('sn', 's')}</small>` : ''}`; $('cO').classList.toggle('az', O.tek.ates && O.o < 2 && O.yakit < 30);
   $('cS').innerHTML = `🪨 ${Math.floor(O.s)}`; $('cD').innerHTML = `🟫 ${O.d | 0}${O.tek.igne ? `<small> 🧥${Math.min(O.giysi | 0, kisi())}/${kisi()}</small>` : ''}`; $('cD').hidden = !(O.d > 0 || O.tek.igne); $('cP').innerHTML = `👥 ${kisi()}<small>/${nufusUst()}</small>`;
   const gc = geceMi(), kalan = gc ? (O.gun < 285 ? 285 - O.gun : 0) : (O.gun < 195 ? 195 - O.gun : GUN - O.gun + 195), mv = MEV[mevsim()];
-  $('cGun').innerHTML = `${mv[0]} ${O.gunN}. ${T('gün', 'day')}<small> · ${gc ? '🌙' : '☀️'} ${sureYaz(kalan)}</small>`; $('cGun').classList.toggle('az', kisMi());
+  $('cGun').innerHTML = `${mv[0]} ${O.gunN}. ${T('gün', 'day')}<small> · ${gc ? '🌙' : '☀️'} ${sureYaz(kalan / GHIZ())}</small>`; $('cGun').classList.toggle('az', kisMi());
   const cb = $('bCan'); cb.firstElementChild.style.width = kis(RS.hp / reisCanUst() * 100, 0, 100) + '%'; cb.lastElementChild.textContent = '👑 ' + Math.max(0, Math.ceil(RS.hp)) + ' / ' + reisCanUst();
   $('hedef').innerHTML = `<b>${hedefBaslik()}</b>` + (O.asama >= 2 ? '' : hedefSatir().map(q => `<div class="${q[0] ? 'ok' : ''}">${q[0] ? '✓' : '·'} ${q[1]}</div>`).join('')) + [O.ritAv > O.sure ? `🦌 ${T('Av ritüeli', 'Hunting rite')} ${sureYaz(O.ritAv - O.sure)}` : '', O.dansGun === O.gunN ? `🔥 ${T('Ateş dansı', 'Fire dance')}` : '', firtina() ? `🌨 ${T('Kar fırtınası', 'Blizzard')} ${sureYaz(O.firtina - O.sure)}` : '', selW() > 1 ? `🌊 ${T('Sel', 'Flood')}` : '', O.yanSay ? `🔥 ${T('Orman yangını', 'Forest fire')}` : '', O.kopek ? `🐕 ${esc(O.kopek.ad)}${O.kopek.yas < 1 ? ' (' + T('yavru', 'cub') + ' %' + Math.floor(O.kopek.yas * 100) + ')' : ''}` : ''].filter(Boolean).map(x => `<div style="margin-top:3px;font-size:12px">${x}</div>`).join('');
   const bt = baglamTur(), bg = $('baglam');
@@ -1292,7 +1295,7 @@ $('baglam').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPro
 function arayuz(ac) { ['cF', 'cO', 'cS', 'cD', 'cP', 'cGun', 'sol', 'mini', 'menuBtn', 'altBar'].forEach(i => $(i).hidden = !ac); $('vurBtn').hidden = !(ac && DOKUNMA); if (!ac) { $('atBtn').hidden = true; pnlKapa(); } }
 function basla(devam) {
   if (KILIT) return;
-  if (!(devam && yukle())) { yeniOyun(); ipucu = O.ipucu = {}; }
+  if (!(devam && yukle())) { yeniOyun(); ipucu = O.ipucu = {}; O.hizli = $('hizliSec').checked ? 1 : 0; if (O.hizli) duyur(T('⚡ Hızlı oyun: günler daha kısa, köy için 18 kişi yeter', '⚡ Quick game: shorter days, 18 people are enough for a village'), 'iyi', 6); }
   boyutla(); kx = RS.x - EW / zum / 2; ky = RS.y - EH / zum / 2; oyunda = true; durdu = false; $('menu').hidden = true; $('sonuc').hidden = true; arayuz(true); hudZ = 0;
   if (!devam) duyur(YV ? T(`🔥 ${YV.nick || 'Türün'} karaya yerleşti; şimdi bir kabile. Reis sensin`, `🔥 ${YV.nick || 'Your species'} has settled on land; now it is a tribe. You are the chief`) : '', 'iyi', 6);
   kaydet();
@@ -1307,12 +1310,13 @@ function menuKur() {
   $('mDevam').hidden = !var_; $('mDevam').textContent = var_ ? T(`Kabileye dön · ${k.oyun.uyeler ? k.oyun.uyeler.length + 1 : 1} kişi · ${k.oyun.gunN || 1 + (k.oyun.geceN | 0)}. gün`, `Back to the tribe · ${k.oyun.uyeler ? k.oyun.uyeler.length + 1 : 1} members · day ${k.oyun.gunN || 1 + (k.oyun.geceN | 0)}`) : '';
   const bitti = var_ && (k.oyun.asama | 0) >= 2;   // köy kurulduysa asıl düğme yeni kabile; eski köyde dolaşmak ikinci seçenek
   if (bitti) { $('mDevam').textContent = T('🏘 Kurduğun köyde dolaş', '🏘 Wander your finished village'); $('mDevam').className = 'ikincil'; } else $('mDevam').className = 'ana';
-  $('mYeni').hidden = KILIT; $('mYeni').textContent = var_ ? T('Yeni kabile kur (eskisi silinir)', 'Found a new tribe (erases the old one)') : T('Kabileyi kur', 'Found the tribe'); $('mYeni').className = var_ && !bitti ? 'ikincil' : 'ana'; { const d = $('mDevam'), y = $('mYeni'); d.parentNode.insertBefore(d, bitti ? y.nextSibling : $('mYeni')); }   // asıl düğme üstte delete $('mYeni').dataset.emin;
+  $('mYeni').hidden = KILIT; $('mYeni').textContent = var_ ? T('Yeni kabile kur (eskisi silinir)', 'Found a new tribe (erases the old one)') : T('Kabileyi kur', 'Found the tribe'); $('mYeni').className = var_ && !bitti ? 'ikincil' : 'ana'; $('hizliL').hidden = KILIT; try { $('hizliSec').checked = localStorage.getItem('kabile-hizli') === '1'; } catch (e) { } { const d = $('mDevam'), y = $('mYeni'); d.parentNode.insertBefore(d, bitti ? y.nextSibling : $('hizliL')); }   // asıl düğme üstte delete $('mYeni').dataset.emin;
   $('rekor').textContent = REKOR.koy || REKOR.mamut || REKOR.oba ? T(`🏘 Köy: ${REKOR.koy} · 🏕 Oba: ${REKOR.oba} · 🦣 Mamut: ${REKOR.mamut} · 👥 En kalabalık: ${REKOR.enKalabalik}`, `🏘 Villages: ${REKOR.koy} · 🏕 Settlements: ${REKOR.oba} · 🦣 Mammoths: ${REKOR.mamut} · 👥 Largest tribe: ${REKOR.enKalabalik}`) : '';
   document.querySelectorAll('[data-dil]').forEach(e => e.hidden = e.dataset.dil !== (window.erDil && erDil.lang === 'en' ? 'en' : 'tr'));
 }
 function menuAc() { kaydet(); oyunda = false; arayuz(false); menuKur(); $('menu').hidden = false; }
 $('menuBtn').onclick = menuAc;
+$('hizliSec').onchange = () => { try { localStorage.setItem('kabile-hizli', $('hizliSec').checked ? '1' : '0'); } catch (e) { } };
 $('mDevam').onclick = () => basla(true);
 $('mYeni').onclick = () => { const b = $('mYeni'), k = ls.get('kabile-kayit', null); if (k && k.oyun && !b.dataset.emin) { b.dataset.emin = 1; b.textContent = T('Emin misin? Tekrar dokun', 'Sure? Tap again'); return; } basla(false); };
 $('sMenu').onclick = () => { $('sonuc').hidden = true; durdu = false; menuAc(); };

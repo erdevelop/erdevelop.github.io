@@ -136,6 +136,7 @@ body.er-durumlu #bilgiBtn{bottom:192px}
     <a class="ana" id="kilitLink" href="/kabile.html" hidden data-en="Go to Tribe">Kabile'ye git</a>
     <button class="ana" id="mDevam" type="button" hidden></button>
     <div id="adlar" hidden style="display:flex;gap:6px;margin-top:10px"><input id="sAd" maxlength="18" placeholder="Şehrin adı" data-en-ph="City name" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25)"><input id="kAd" maxlength="18" placeholder="Kralın adı" data-en-ph="King's name" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25)"></div>
+    <label class="sadeL" id="hizliL"><input type="checkbox" id="hizliSec"><span><span data-en="⚡ Quick game">⚡ Hızlı oyun</span><small data-en="Smaller population, canal and trade goals: the city-state comes sooner. Applies to a new city only; not counted in the weekly table.">Nüfus, kanal ve ticaret hedefleri daha küçük: şehir devleti daha kısa sürede kurulur. Yalnızca yeni şehirde geçerli; haftalık tabloya girmez.</small></span></label>
     <button class="ana" id="mYeni" type="button" hidden></button>
     <label class="sadeL"><input type="checkbox" data-sade><span><span data-en="👁 Calm visuals">👁 Sade görünüm</span><small data-en="Turns off glow, flashes and moving effects; shared by all games">Parlama, ışıltı ve hareketli efektleri kapatır; bütün oyunlarda geçerli</small></span></label>
     <div id="rekor"></div>
@@ -147,7 +148,7 @@ body.er-durumlu #bilgiBtn{bottom:192px}
         <li><b>Harita:</b> sürükleyerek kaydır, tekerlek ya da iki parmakla yakınlaştır, küçük haritaya tıklayıp git. Klavyede W A S D ya da oklar.</li>
         <li><b>Kerpiççi</b> kilini ovadan alır: ovanın hemen kenarına (en çok 2 kare uzağa) kurulur, ovanın içine kurulamaz.</li>
         <li><b>Halk:</b> göçmenler boş ev ve yiyecek oldukça gelir. Evler suya (nehir, kanal, kuyu) yakın olmalı; tapınak ve pazar yakınındaki evler daha çok kişi alır. İşçiler kendiliğinden işlere dağılır, önce tarlalara.</li>
-        <li><b>Taşkın:</b> her ilkbahar nehir taşar; ovadaki tarlalar o mevsim su altındadır ama yaz ve sonbaharda çok verimlidir. Ovaya yalnızca tarla ve kanal kurulur. Yazın sulanmayan bozkır tarlaları kurur: <b>kanal</b> kaz.</li>
+        <li><b>Mevsimler ve taşkın:</b> şehirde zaman hızlı akar: bir mevsim 1 dakika, bir yıl 4 dakika. Her ilkbahar nehir taşar; ovadaki tarlalar o mevsim su altındadır ama yaz ve sonbaharda çok verimlidir. Ovaya yalnızca tarla ve kanal kurulur. Yazın sulanmayan bozkır tarlaları kurur: <b>kanal</b> kaz.</li>
         <li><b>Bilgi (📜):</b> rahipler ve yazıcılar bilgi üretir. Kerpiç, sulama, çivi yazısı, bakır, tekerlek, tunç, yasa taşı ve ziggurat planını bilgiyle bulursun.</li>
         <li><b>Ticaret:</b> pazar kur; dağ halkı kalay, güney kenti yiyecek ve kerpiç getirir. Tunç için kalay şart.</li>
         <li><b>Göçebeler</b> ara ara doğudan ya da güneyden baskın yapar. Uyarı gelince hazırlan: kışlada asker yetiştir, gözcü kulesi ve sur dik. Ambarları yağmalarlar.</li>
@@ -159,7 +160,7 @@ body.er-durumlu #bilgiBtn{bottom:192px}
         <li><b>Map:</b> drag to pan, wheel or two fingers to zoom, click the minimap to jump. W A S D or arrow keys on a keyboard.</li>
         <li>The <b>brickworks</b> takes its clay from the floodplain: build it right at its edge (within 2 tiles), not on it.</li>
         <li><b>People:</b> settlers arrive while there are free houses and food. Houses must be near water (river, canal, well); houses near a temple or market hold more. Workers spread to jobs on their own, fields first.</li>
-        <li><b>Flood:</b> every spring the river floods; floodplain fields are under water that season but very rich in summer and autumn. Only fields and canals may be built on the floodplain. Unirrigated steppe fields dry out in summer: dig <b>canals</b>.</li>
+        <li><b>Seasons and floods:</b> time runs fast in the city: a season lasts 1 minute and a year 4 minutes. Every spring the river floods; floodplain fields are under water that season but very rich in summer and autumn. Only fields and canals may be built on the floodplain. Unirrigated steppe fields dry out in summer: dig <b>canals</b>.</li>
         <li><b>Knowledge (📜):</b> priests and scribes make knowledge. Use it to discover mudbrick, irrigation, cuneiform, copper, the wheel, bronze, the law code and the ziggurat plan.</li>
         <li><b>Trade:</b> build a market; the mountain folk bring tin, the southern city brings food and bricks. Bronze needs tin.</li>
         <li><b>Nomads</b> raid from the east or south now and then. Prepare when warned: train soldiers at barracks, raise towers and walls. They plunder granaries.</li>
@@ -656,9 +657,11 @@ function ipuclari() {
   if (O.tek.tunc && O.r.z < 1 && !say('pazar')) birKez('i6', T('⚪ Tunç için kalay gerekir; kalayı yalnızca pazar kurup dağ halkıyla ticaret yaparak alırsın', '⚪ Bronze needs tin, which you only get by trading with the mountain folk at a market'), 'iyi', 8);
 }
 const ZIG = () => { const zg = BL.find(b => b.t === 'zigurat'); return !!zg && !zg.ins; };
+/* hızlı oyun (O.hizli): aşama hedefleri küçülür */
+const HZ = (n, h) => O && O.hizli ? h : n;
 const HEDEF = [
-  () => [[O.nuf >= 40, T(`👥 Nüfus ${Math.min(40, Math.floor(O.nuf))}/40`, `👥 Population ${Math.min(40, Math.floor(O.nuf))}/40`)], [say('tapinak') > 0, T('⛩ Tapınak', '⛩ Temple')], [say('ambar') > 0, T('🏺 Ambar', '🏺 Granary')], [!!O.tek.kerpic, T('🧱 Kerpiç', '🧱 Mudbrick')]],
-  () => [[O.nuf >= 80, T(`👥 Nüfus ${Math.min(80, Math.floor(O.nuf))}/80`, `👥 Population ${Math.min(80, Math.floor(O.nuf))}/80`)], [!!O.tek.yazi, T('📜 Çivi yazısı', '📜 Cuneiform')], [say('kanal') >= 6, T(`〰 Kanal ${Math.min(6, say('kanal'))}/6`, `〰 Canals ${Math.min(6, say('kanal'))}/6`)], [O.ticaret >= 2, T(`🐪 Ticaret ${Math.min(2, O.ticaret)}/2`, `🐪 Trades ${Math.min(2, O.ticaret)}/2`)], [O.puskurt >= 1, T('🛡 Bir baskını püskürt', '🛡 Repel a raid')]],
+  () => [[O.nuf >= HZ(40, 30), T(`👥 Nüfus ${Math.min(HZ(40, 30), Math.floor(O.nuf))}/${HZ(40, 30)}`, `👥 Population ${Math.min(HZ(40, 30), Math.floor(O.nuf))}/${HZ(40, 30)}`)], [say('tapinak') > 0, T('⛩ Tapınak', '⛩ Temple')], [say('ambar') > 0, T('🏺 Ambar', '🏺 Granary')], [!!O.tek.kerpic, T('🧱 Kerpiç', '🧱 Mudbrick')]],
+  () => [[O.nuf >= HZ(80, 55), T(`👥 Nüfus ${Math.min(HZ(80, 55), Math.floor(O.nuf))}/${HZ(80, 55)}`, `👥 Population ${Math.min(HZ(80, 55), Math.floor(O.nuf))}/${HZ(80, 55)}`)], [!!O.tek.yazi, T('📜 Çivi yazısı', '📜 Cuneiform')], [say('kanal') >= HZ(6, 4), T(`〰 Kanal ${Math.min(HZ(6, 4), say('kanal'))}/${HZ(6, 4)}`, `〰 Canals ${Math.min(HZ(6, 4), say('kanal'))}/${HZ(6, 4)}`)], [O.ticaret >= HZ(2, 1), T(`🐪 Ticaret ${Math.min(HZ(2, 1), O.ticaret)}/${HZ(2, 1)}`, `🐪 Trades ${Math.min(HZ(2, 1), O.ticaret)}/${HZ(2, 1)}`)], [O.puskurt >= 1, T('🛡 Bir baskını püskürt', '🛡 Repel a raid')]],
   () => { const zg = BL.find(b => b.t === 'zigurat'); return [[(!!zg && !zg.ins) || !!O.kent.fetih, zg && zg.ins ? T(`🏛 Ziggurat %${Math.floor(zg.ins * 100)} (ya da güney kentini fethet)`, `🏛 Ziggurat ${Math.floor(zg.ins * 100)}% (or conquer the south)`) : O.kent.fetih ? T('🏆 Güney kenti fethedildi', '🏆 Southern city conquered') : T('🏛 Ziggurat ya da ⚔️ güney kentini fethet', '🏛 Ziggurat or ⚔️ conquer the southern city')], [A.filter(a => a.tunc).length >= 6, T(`🛡 Tunç asker ${Math.min(6, A.filter(a => a.tunc).length)}/6`, `🛡 Bronze soldiers ${Math.min(6, A.filter(a => a.tunc).length)}/6`)], [O.nuf >= 140, T(`👥 Nüfus ${Math.min(140, Math.floor(O.nuf))}/140`, `👥 Population ${Math.min(140, Math.floor(O.nuf))}/140`)], [O.puskurt >= 4, T(`⚔️ Baskın püskürt ${Math.min(4, O.puskurt)}/4`, `⚔️ Raids repelled ${Math.min(4, O.puskurt)}/4`)]]; }
 ];
 const hedefBaslik = () => O.asama >= 3 ? T('ŞEHİR DEVLETİ', 'CITY-STATE') : [T('HEDEF: KASABA', 'GOAL: TOWN'), T('HEDEF: ŞEHİR', 'GOAL: CITY'), T('HEDEF: ŞEHİR DEVLETİ', 'GOAL: CITY-STATE')][O.asama];
@@ -671,7 +674,7 @@ function asamaKontrol() {
     O.kazandi = 1; REKOR.devlet++; kaydet(); durdu = true;
     $('sBas').textContent = T('🏛 Şehir devleti kuruldu!', '🏛 The city-state is founded!');
     $('sMetin').innerHTML = `<p>${T(`${esc(O.ad)}: ${ZIG() ? 'ziggurat göğe yükseldi' : 'güney kenti dize geldi'}, ${Math.floor(O.nuf)} kişilik şehrin tunç zırhlı askerleriyle göçebeleri ${O.puskurt} kez püskürttü. ${yil()}. yıl, ${sureYaz(O.sure)} sürdü.`, `${esc(O.ad)}: ${ZIG() ? 'the ziggurat rises to the sky' : 'the southern city has bowed'}, and your city of ${Math.floor(O.nuf)}, guarded by bronze-armoured soldiers, repelled the nomads ${O.puskurt} times. Year ${yil()}, ${sureYaz(O.sure)} of play.`)}</p>${yaziHtml().replace(/<h2>.*?<\/h2>/, '')}<p>${T('Tek hücreden şehir devletine uzanan yol tamamlandı. Hikâyenin devamı bir krallık: şehrin artık bir krallığın çekirdeği.', 'The road from a single cell to a city-state is complete. The story continues as a kingdom: your city is now the heart of a realm.')}</p><a class="ana" href="/GameKingdom10.html">${T('👑 Sonraki: Küçük Krallık (şehrinin mirasıyla)', '👑 Next: Little Kingdom (with your city\'s legacy)')}</a><a class="ikincil" href="/seri.html">🧬 ${T('Bütün yolculuğun', 'Your whole journey')}</a>`;
-    $('sMetin').insertAdjacentHTML('beforeend', '<div id="sTablo"></div>'); if (window.erSeriTablo) erSeriTablo.kart($('sTablo'), 'sehir', O.sure, Math.floor(O.nuf));   // haftalık en hızlılar + paylaş
+    $('sMetin').insertAdjacentHTML('beforeend', '<div id="sTablo"></div>'); if (window.erSeriTablo) erSeriTablo.kart($('sTablo'), 'sehir', O.sure, Math.floor(O.nuf), O.hizli);   // haftalık en hızlılar + paylaş
     $('sDevam').textContent = T('Şehirde kal', 'Stay in the city'); $('sDevam').onclick = () => { $('sonuc').hidden = true; durdu = false; };
     $('sonuc').hidden = false;
   }
@@ -1082,7 +1085,7 @@ $('bilgiBtn').onclick = () => pnlAc('bilgi');
 function arayuz(ac) { ['kaynak', 'sol', 'mini', 'menuBtn', 'altBar', 'hiz', 'bilgiBtn'].forEach(i => $(i).hidden = !ac); if (!ac) { pnlKapa(); $('secBilgi').hidden = true; sec = null; } }
 function basla(devam) {
   if (KILIT) return;
-  boyutla(); if (!(devam && yukle())) { yeniOyun(); ipucu = O.ipucu = {}; }
+  boyutla(); if (!(devam && yukle())) { yeniOyun(); ipucu = O.ipucu = {}; O.hizli = $('hizliSec').checked ? 1 : 0; if (O.hizli) duyur(T('⚡ Hızlı oyun: aşama hedefleri daha küçük', '⚡ Quick game: smaller stage goals'), 'iyi', 6); }
   miniArka = null; arazi = null; isciDagit(); kislaAta(); zumSinir(); oyunda = true; durdu = false; $('menu').hidden = true; $('sonuc').hidden = true; arayuz(true); hudZ = 0; barKur();
   if (!devam) duyur(KB ? T(`🏛 Kabilen nehir kıyısına yerleşti: ${Math.floor(O.nuf)} kişi${KB.ustalar.length ? ', ustalar: ' + KB.ustalar.slice(0, 4).join(', ') : ''}`, `🏛 Your tribe settled by the river: ${Math.floor(O.nuf)} people${KB.ustalar.length ? ', masters: ' + KB.ustalar.slice(0, 4).join(', ') : ''}`) : '', 'iyi', 7);
   kaydet();
@@ -1099,12 +1102,13 @@ function menuKur() {
   $('adlar').hidden = KILIT; if (!$('kAd').value && KB && (KB.ustalar[0] || KB.adlar[0])) $('kAd').placeholder = T('Kralın adı', 'King\'s name') + ' (' + (KB.ustalar[0] || KB.adlar[0]) + ')'; $('sAd').placeholder = T('Şehrin adı', 'City name');
   const bitti = var_ && !!k.oyun.kazandi;   // şehir devleti kurulduysa asıl düğme yeni şehir
   if (bitti) { $('mDevam').textContent = (k.oyun.ad ? k.oyun.ad + ' · ' : '') + T('🏛 Kurduğun şehirde dolaş', '🏛 Wander your finished city'); $('mDevam').className = 'ikincil'; } else $('mDevam').className = 'ana';
-  $('mYeni').hidden = KILIT; $('mYeni').textContent = var_ ? T('Yeni şehir kur (eskisi silinir)', 'Found a new city (erases the old one)') : T('Şehri kur', 'Found the city'); $('mYeni').className = var_ && !bitti ? 'ikincil' : 'ana'; { const d = $('mDevam'), y = $('mYeni'); d.parentNode.insertBefore(d, bitti ? y.nextSibling : $('adlar')); }   // asıl düğme üstte delete $('mYeni').dataset.emin;
+  $('mYeni').hidden = KILIT; $('mYeni').textContent = var_ ? T('Yeni şehir kur (eskisi silinir)', 'Found a new city (erases the old one)') : T('Şehri kur', 'Found the city'); $('mYeni').className = var_ && !bitti ? 'ikincil' : 'ana'; $('hizliL').hidden = KILIT; try { $('hizliSec').checked = localStorage.getItem('sehir-hizli') === '1'; } catch (e) { } { const d = $('mDevam'), y = $('mYeni'); d.parentNode.insertBefore(d, bitti ? y.nextSibling : $('adlar')); }   // asıl düğme üstte delete $('mYeni').dataset.emin;
   $('rekor').textContent = REKOR.devlet || REKOR.sehir ? T(`🏛 Şehir devleti: ${REKOR.devlet} · 🏙 Şehir: ${REKOR.sehir} · 🛡 Püskürtülen baskın: ${REKOR.puskurt} · 👥 En kalabalık: ${REKOR.enKalabalik}`, `🏛 City-states: ${REKOR.devlet} · 🏙 Cities: ${REKOR.sehir} · 🛡 Raids repelled: ${REKOR.puskurt} · 👥 Largest: ${REKOR.enKalabalik}`) : '';
   document.querySelectorAll('[data-dil]').forEach(e => e.hidden = e.dataset.dil !== (window.erDil && erDil.lang === 'en' ? 'en' : 'tr'));
 }
 function menuAc() { kaydet(); oyunda = false; arayuz(false); menuKur(); $('menu').hidden = false; }
 $('menuBtn').onclick = menuAc;
+$('hizliSec').onchange = () => { try { localStorage.setItem('sehir-hizli', $('hizliSec').checked ? '1' : '0'); } catch (e) { } };
 $('mDevam').onclick = () => basla(true);
 $('mYeni').onclick = () => { const b = $('mYeni'), k = ls.get('sehir-kayit', null); if (k && k.oyun && !b.dataset.emin) { b.dataset.emin = 1; b.textContent = T('Emin misin? Tekrar dokun', 'Sure? Tap again'); return; } basla(false); };
 $('sMenu').onclick = () => { $('sonuc').hidden = true; durdu = false; menuAc(); };
