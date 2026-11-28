@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hayat Oyunu (Conway’s Game of Life) – Tarayıcıda Hücresel Otomat | erdevelop</title>
+<meta name="description" content="Conway’in Hayat Oyunu: hücreleri çiz, oynat ve dört basit kuraldan doğan planör, uzay gemisi, planör tabancası ve pulsar gibi desenleri izle. Hız, ızgara boyutu ve hazır desenler.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.hy-arac { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.hy-arac label { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--f-mono); color: var(--muted); }
+.hy-arac input[type=range] { width: 110px; accent-color: var(--accent); }
+.hy-sahne { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+.hy-sahne canvas { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair; }
+.hy-desen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hy-desen button { font: 600 13px var(--f-body); border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.hy-desen button:hover { border-color: var(--accent); color: var(--accent); }
+.hy-kural { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.hy-kural .panel b { display: block; font: 700 1rem var(--f-display); margin-bottom: 4px; }
+.hy-kural .panel { font-size: 14px; color: var(--text); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/hayat-oyunu.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Hayat Oyunu (Conway’s Game of Life) – Tarayıcıda Hücresel Otomat | erdevelop"><meta property="og:description" content="Conway’in Hayat Oyunu: hücreleri çiz, oynat ve dört basit kuraldan doğan planör, uzay gemisi, planör tabancası ve pulsar gibi desenleri izle. Hız, ızgara boyutu ve hazır desenler."><meta property="og:url" content="https://erdevelop.com/kesif/hayat-oyunu.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-hayat-oyunu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Conway’in Hayat Oyunu", "description": "Conway’in Hayat Oyunu: hücreleri çiz, oynat ve dört basit kuraldan doğan planör, uzay gemisi, planör tabancası ve pulsar gibi desenleri izle. Hız, ızgara boyutu ve hazır desenler.", "url": "https://erdevelop.com/kesif/hayat-oyunu.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / hayat oyunu</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Game of Life">Hayat oyunu</h1><p data-en="Each square is a cell. Whether it lives in the next step depends only on how many neighbours it has. Just four rules, yet you get creatures that walk, shoot and grow forever.">Her kare bir hücre. Bir sonraki adımda yaşayıp yaşamayacağı yalnızca komşu sayısına bağlı. Sadece dört kural; ama ortaya yürüyen, ateş eden, sonsuza dek büyüyen “canlılar” çıkıyor.</p></header>
+  <div class="layer">
+    <div class="hy-arac">
+      <button class="btn pri" type="button" id="oyna" data-en="▶ Play">▶ Oynat</button><button class="btn" type="button" id="adim" data-en="⏭ Step">⏭ Adım</button><button class="btn" type="button" id="rast" data-en="🎲 Random">🎲 Rastgele</button><button class="btn" type="button" id="temizle" data-en="✕ Clear">✕ Temizle</button>
+      <label><span data-en="Speed">Hız</span><input type="range" id="hiz" min="1" max="60" value="12"></label>
+      <label><input type="checkbox" id="sar" checked> <span data-en="Wrap edges">Kenarları birleştir</span></label>
+      <span class="sp"></span><span class="chip" id="nesil">0</span><span class="chip" id="nufus">0</span>
+    </div>
+    <div class="hy-sahne"><canvas id="tuval" width="1200" height="720"></canvas></div>
+    <div class="hy-desen" id="desen"></div>
+    <p class="note" data-en="Click or drag to draw cells (drawing over live cells erases them). Pick a pattern, then tap the board to place it.">Hücre çizmek için tıkla ya da sürükle (canlı hücrenin üstünden başlarsan siler). Bir desen seç, sonra tahtada yerleştirmek istediğin yere dokun.</p>
+  </div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="The four rules">Dört kural</h2></div>
+    <div class="hy-kural">
+      <div class="panel" data-l="tr"><b>Yalnızlık</b>2’den az canlı komşusu olan hücre ölür.</div><div class="panel" data-l="en" hidden><b>Loneliness</b>A live cell with fewer than 2 live neighbours dies.</div>
+      <div class="panel" data-l="tr"><b>Yaşam</b>2 ya da 3 canlı komşusu olan hücre yaşamaya devam eder.</div><div class="panel" data-l="en" hidden><b>Survival</b>A live cell with 2 or 3 live neighbours lives on.</div>
+      <div class="panel" data-l="tr"><b>Kalabalık</b>3’ten fazla canlı komşusu olan hücre ölür.</div><div class="panel" data-l="en" hidden><b>Overcrowding</b>A live cell with more than 3 live neighbours dies.</div>
+      <div class="panel" data-l="tr"><b>Doğum</b>Tam 3 canlı komşusu olan boş kare canlanır.</div><div class="panel" data-l="en" hidden><b>Birth</b>An empty square with exactly 3 live neighbours comes alive.</div>
+    </div></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="fraktal.html" data-en="🌀 Fractal explorer →">🌀 Fraktal gezgini →</a><a class="btn" href="galton.html" data-en="🎯 Galton board →">🎯 Galton tahtası →</a><a class="btn" href="../mikro-dunya/laboratuvar/" data-en="🔬 Micro World lab →">🔬 Mikro Dünya laboratuvarı →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Hayat Oyunu neden bu kadar ünlü?</h2>
+<p>İngiliz matematikçi John Horton Conway 1970’te bu “sıfır oyunculu” oyunu tasarladı: başlangıç desenini sen seçersin, gerisini kurallar yapar. Kurallar o kadar basittir ki kâğıt kalemle oynanabilir; buna rağmen sonuç tahmin edilemez. Bazı desenler yok olur, bazıları sabit kalır, bazıları yanıp söner, bazıları ise tahtada yürüyerek ilerler.</p>
+<p>1970’te Bill Gosper, sonsuza dek planör üreten ilk “tabanca”yı buldu ve böylece bir desenin sınırsız büyüyebileceğini gösterdi. Daha sonra Hayat Oyunu’nun bir bilgisayarın yapabileceği her hesabı yapabildiği (Turing tamlığı) kanıtlandı: planörler bilgi taşıyan sinyaller gibi kullanılarak tahtada mantık kapıları kurulabiliyor.</p>
+<h3>Renkler</h3>
+<p>Turuncu hücreler yeni doğmuş, mavi hücreler en az iki nesildir yaşayan hücrelerdir. “Kenarları birleştir” açıkken tahta bir simit (torus) gibi davranır: sağdan çıkan planör soldan geri girer.</p>
+</div>
+<div data-l="en" hidden>
+<h2>Why is the Game of Life famous?</h2>
+<p>John Horton Conway invented this “zero-player game” in 1970. Simple rules produce unpredictable results: patterns that vanish, sit still, blink or travel. Bill Gosper found the first glider gun, proving unbounded growth, and the Game of Life was later shown to be Turing complete. Orange cells are newborn, blue ones have lived at least two generations.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('tuval'), x = cv.getContext('2d'), W = cv.width, H = cv.height, K = 12, C = W / K | 0, R = H / K | 0;
+let a = new Uint8Array(C * R), b = new Uint8Array(C * R), yas = new Uint16Array(C * R), oyn = false, nesil = 0, son = 0, sec = null;
+/* desenler: RLE yerine hücre listesi (x,y) */
+const parse = s => { const L = []; s.split('/').forEach((satir, y) => [...satir].forEach((c, x) => { if (c === 'O') L.push([x, y]); })); return L; };
+const DESEN = [
+  ['Planör', 'Glider', '.O./..O/OOO'],
+  ['Hafif uzay gemisi', 'Lightweight spaceship', '.O..O/O..../O...O/OOOO.'],
+  ['Pulsar', 'Pulsar', '..OOO...OOO../............./O....O.O....O/O....O.O....O/O....O.O....O/..OOO...OOO../............./..OOO...OOO../O....O.O....O/O....O.O....O/O....O.O....O/............./..OOO...OOO..'],
+  ['Gosper planör tabancası', 'Gosper glider gun', '........................O.........../......................O.O.........../............OO......OO............OO/...........O...O....OO............OO/OO........O.....O...OO............../OO........O...O.OO....O.O.........../..........O.....O.......O.........../...........O...O.................../............OO.....................'],
+  ['R-pentomino', 'R-pentomino', '.OO/OO./.O.'],
+  ['Meşe palamudu', 'Acorn', '.O...../...O.../OO..OOO'],
+  ['Pentadekatlon', 'Pentadecathlon', '..O....O../OO.OOOO.OO/..O....O..'],
+  ['Yanıp sönen', 'Blinker', 'OOO']];
+$('desen').innerHTML = DESEN.map((d, i) => `<button type="button" data-d="${i}">${t(d[0], d[1])}</button>`).join('');
+const i = (c, r) => r * C + c;
+function adim() {
+  const sar = $('sar').checked; let n = 0;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    let k = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; let cc = c + dx, rr = r + dy; if (sar) { cc = (cc + C) % C; rr = (rr + R) % R; } else if (cc < 0 || rr < 0 || cc >= C || rr >= R) continue; k += a[rr * C + cc]; }
+    const j = r * C + c, v = a[j] ? (k === 2 || k === 3 ? 1 : 0) : (k === 3 ? 1 : 0); b[j] = v; yas[j] = v ? (a[j] ? Math.min(yas[j] + 1, 999) : 0) : 0; n += v;
+  }
+  [a, b] = [b, a]; nesil++; return n;
+}
+function ciz() {
+  const fg = TM.css('--fg'), acc = TM.css('--accent'), hot = TM.css('--hot'), cizgi = TM.css('--grid');
+  x.fillStyle = TM.css('--panel'); x.fillRect(0, 0, W, H);
+  x.strokeStyle = cizgi; x.lineWidth = 1; x.beginPath(); for (let c = 0; c <= C; c++) { x.moveTo(c * K + .5, 0); x.lineTo(c * K + .5, R * K); } for (let r = 0; r <= R; r++) { x.moveTo(0, r * K + .5); x.lineTo(C * K, r * K + .5); } x.stroke();
+  let n = 0;
+  for (let j = 0; j < a.length; j++) if (a[j]) { n++; x.fillStyle = yas[j] < 2 ? hot : acc; x.fillRect((j % C) * K + 1, (j / C | 0) * K + 1, K - 1, K - 1); }
+  $('nesil').textContent = t(`nesil ${nf(nesil)}`, `gen. ${nf(nesil)}`); $('nufus').textContent = t(`${nf(n)} canlı`, `${nf(n)} alive`);
+}
+function dongu(now) {
+  if (oyn && now - son > 1000 / +$('hiz').value) { son = now; adim(); ciz(); }
+  requestAnimationFrame(dongu);
+}
+function koy(L, c0, r0) { L.forEach(([dx, dy]) => { const c = (c0 + dx + C) % C, r = (r0 + dy + R) % R; a[i(c, r)] = 1; yas[i(c, r)] = 5; }); ciz(); }
+function rastgele() { for (let j = 0; j < a.length; j++) { a[j] = Math.random() < .22 ? 1 : 0; yas[j] = 5; } nesil = 0; ciz(); }
+function oynat(v) { oyn = v; $('oyna').textContent = oyn ? t('⏸ Durdur', '⏸ Pause') : t('▶ Oynat', '▶ Play'); }
+$('oyna').addEventListener('click', () => oynat(!oyn));
+$('adim').addEventListener('click', () => { oynat(false); adim(); ciz(); });
+$('rast').addEventListener('click', rastgele);
+$('temizle').addEventListener('click', () => { a.fill(0); yas.fill(0); nesil = 0; oynat(false); ciz(); });
+$('desen').addEventListener('click', e => { const bt = e.target.closest('[data-d]'); if (!bt) return; sec = parse(DESEN[+bt.dataset.d][2]); [...$('desen').children].forEach(z => z.style.borderColor = z === bt ? 'var(--accent)' : ''); TM.toast(t('Yerleştirmek için tahtaya dokun', 'Tap the board to place it')); });
+/* çizim */
+let boya = null;
+const hucre = e => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * W / K), Math.floor((e.clientY - r.top) / r.height * H / K)]; };
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const [c, r] = hucre(e); if (c < 0 || r < 0 || c >= C || r >= R) return;
+  if (sec) { const w = Math.max(...sec.map(p => p[0])), h = Math.max(...sec.map(p => p[1])); koy(sec, c - (w >> 1), r - (h >> 1)); sec = null; [...$('desen').children].forEach(z => z.style.borderColor = ''); return; }
+  boya = a[i(c, r)] ? 0 : 1; a[i(c, r)] = boya; yas[i(c, r)] = 5; ciz(); });
+cv.addEventListener('pointermove', e => { if (boya === null) return; const [c, r] = hucre(e); if (c < 0 || r < 0 || c >= C || r >= R) return; if (a[i(c, r)] !== boya) { a[i(c, r)] = boya; yas[i(c, r)] = 5; ciz(); } });
+['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => boya = null));
+document.addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); oynat(!oyn); } });
+TM.onMode(ciz);
+function run() { $('desen').innerHTML = DESEN.map((d, k) => `<button type="button" data-d="${k}">${t(d[0], d[1])}</button>`).join(''); oynat(oyn); ciz(); }
+koy(parse(DESEN[3][2]), 8, 6); koy(parse(DESEN[2][2]), 70, 30); koy(parse(DESEN[1][2]), 20, 44); oynat(true); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

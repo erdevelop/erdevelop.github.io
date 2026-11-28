@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Şimşek Ne Kadar Uzakta? – Şimşek ile Gök Gürültüsü Arası Mesafe Hesaplama | erdevelop</title>
+<meta name="description" content="Şimşeği görünce dokun, gök gürültüsünü duyunca tekrar dokun: fırtınanın kaç kilometre uzakta olduğunu ve yaklaşıp yaklaşmadığını hesapla. Hava sıcaklığına göre ses hızı, 30-30 güvenlik kuralı.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.sm-buyuk { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); align-items: stretch; }
+@media (max-width: 760px) { .sm-buyuk { grid-template-columns: 1fr; } }
+.sm-dugme { border: 0; border-radius: 20px; min-height: 260px; cursor: pointer; font: 800 clamp(1.6rem, 6vw, 2.6rem)/1.15 var(--f-display); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .06s; padding: 20px; }
+.sm-dugme:active { transform: scale(.985); }
+.sm-dugme small { font: 500 15px var(--f-body); opacity: .9; }
+.sm-dugme.bekle { background: linear-gradient(135deg, #3b2f86, #1c1650); }
+.sm-dugme.sayiyor { background: linear-gradient(135deg, #f2b33d, #c8731f); color: #1a1204; }
+.sm-dugme .sure { font: 800 clamp(3rem, 12vw, 5rem)/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.sm-sonuc > b { display: block; font: 800 clamp(2.4rem, 8vw, 3.4rem)/1.05 var(--f-display); color: var(--accent); }
+.sm-sonuc .durum { margin-top: 8px; padding: 10px 12px; border-radius: 10px; font-size: 14.5px; }
+.sm-sonuc .durum.tehlike { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.sm-sonuc .durum.dikkat { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--fg); }
+.sm-sonuc .durum.guvende { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--fg); }
+.sm-gecmis { width: 100%; }
+.sm-ayar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.sm-ayar label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.sm-grafik { width: 100%; height: auto; display: block; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/simsek.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Şimşek Ne Kadar Uzakta? – Şimşek ile Gök Gürültüsü Arası Mesafe Hesaplama | erdevelop"><meta property="og:description" content="Şimşeği görünce dokun, gök gürültüsünü duyunca tekrar dokun: fırtınanın kaç kilometre uzakta olduğunu ve yaklaşıp yaklaşmadığını hesapla. Hava sıcaklığına göre ses hızı, 30-30 güvenlik kuralı."><meta property="og:url" content="https://erdevelop.com/kesif/simsek.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-simsek.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Şimşek mesafesi hesaplayıcı", "description": "Şimşeği görünce dokun, gök gürültüsünü duyunca tekrar dokun: fırtınanın kaç kilometre uzakta olduğunu ve yaklaşıp yaklaşmadığını hesapla. Hava sıcaklığına göre ses hızı, 30-30 güvenlik kuralı.", "url": "https://erdevelop.com/kesif/simsek.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / şimşek mesafesi</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="How far away is the lightning?">Şimşek ne kadar uzakta?</h1><p data-en="Tap the moment you see the flash, tap again when you hear the thunder. The gap tells you how far away the storm is. Take a few readings to see whether it is coming closer.">Şimşeği gördüğün an düğmeye bas, gök gürültüsünü duyduğun an tekrar bas. Aradaki süre, fırtınanın uzaklığını söyler. Birkaç ölçüm yaparsan fırtınanın yaklaşıp yaklaşmadığını da görürsün.</p></header>
+  <div class="layer sm-buyuk">
+    <button class="sm-dugme bekle" type="button" id="dugme"></button>
+    <div class="panel sm-sonuc"><span class="muted small" data-en="Lightning distance">Şimşeğin uzaklığı</span><b id="mesafe">–</b><span class="muted small" id="mesafeAlt"></span><div class="durum" id="durum" hidden></div>
+      <div class="sm-ayar" style="margin-top:14px">
+        <label><span data-en="Or type the seconds">Ya da saniyeyi yaz</span><input class="inp" type="number" id="elle" min="0.5" max="120" step="0.5" style="width:120px" inputmode="decimal"></label>
+        <label><span data-en="Air temperature (°C)">Hava sıcaklığı (°C)</span><input class="inp" type="number" id="sicak" value="20" min="-30" max="50" step="1" style="width:110px" inputmode="numeric"></label>
+      </div>
+    </div>
+  </div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="Is the storm coming closer?">Fırtına yaklaşıyor mu?</h2><span class="sp"></span><button class="btn" type="button" id="temizle" data-en="Clear readings">Ölçümleri temizle</button></div>
+    <div class="panel"><svg class="sm-grafik" id="grafik" viewBox="0 0 640 200" role="img" aria-label="Ölçümlerin zamana göre uzaklığı"></svg><p class="note" id="egilim" style="margin-top:6px"></p>
+      <table class="t sm-gecmis"><thead><tr><th data-en="Time">Saat</th><th class="r" data-en="Seconds">Saniye</th><th class="r" data-en="Distance">Uzaklık</th></tr></thead><tbody id="gecmis"></tbody></table></div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="yercekimi.html" data-en="🪐 Gravity lab →">🪐 Yerçekimi laboratuvarı →</a><a class="btn" href="gunes-firtinasi.html" data-en="🌌 Solar storms →">🌌 Güneş fırtınası →</a><a class="btn" href="../araclar/hava.html" data-en="🌦️ Weather →">🌦️ Hava durumu →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Bu hesap nasıl çalışıyor?</h2>
+<p>Şimşeğin ışığı sana neredeyse anında ulaşır (saniyede 300.000 km), ama gök gürültüsü ses hızıyla, yani saniyede yaklaşık 343 metreyle gelir. Aradaki süreyi saniye olarak ölçüp ses hızıyla çarparsan uzaklığı bulursun. Pratik kural: <b>saniyeyi 3’e böl, kilometreyi bul.</b> 9 saniye ≈ 3 km.</p>
+<p>Ses hızı havanın sıcaklığına bağlıdır: 0 °C’de saniyede 331 m, 30 °C’de 349 m. Sayfa bunu hesaba katar. Gök gürültüsü genellikle en fazla 15–20 km uzaklıktan duyulabilir.</p>
+<h3>30-30 kuralı ve güvenlik</h3>
+<ul><li>Şimşek ile gök gürültüsü arası 30 saniyeden kısaysa (yaklaşık 10 km) yıldırım seni bulabilir: hemen kapalı bir binaya ya da kapıları ve camları kapalı bir araca gir.</li><li>Son gök gürültüsünden sonra dışarı çıkmak için 30 dakika bekle.</li><li>Açık arazide, tepelerde, tek başına duran ağaçların altında, su içinde ve metal çitlerin yanında durma.</li><li>Bu sayfa yalnızca bir tahmin aracıdır; resmî uyarılar için Meteoroloji Genel Müdürlüğü’nü takip et.</li></ul>
+</div>
+<div data-l="en" hidden>
+<h2>How does it work?</h2>
+<p>Light arrives almost instantly, thunder at the speed of sound (about 343 m/s, depending on temperature). Multiply the gap in seconds by the speed of sound; rule of thumb: divide the seconds by 3 to get kilometres. If the gap is under 30 seconds (about 10 km), get indoors and wait 30 minutes after the last thunder. Follow official weather warnings.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+let bas = null, timer = null, olcumler = store.json('erdevelop-simsek', []).filter(o => Date.now() - o.z < 6 * 3600000);
+const sesHizi = () => 331.3 + 0.606 * (+$('sicak').value || 20);   /* m/s, havada sıcaklığa göre */
+const km = sn => sn * sesHizi() / 1000;
+function dugmeCiz(sn) {
+  const d = $('dugme');
+  if (bas == null) { d.className = 'sm-dugme bekle'; d.innerHTML = `⚡ ${t('Şimşeği gördüm', 'I saw the flash')}<small>${t('Şimşek çakar çakmaz dokun', 'Tap the moment it flashes')}</small>`; }
+  else { d.className = 'sm-dugme sayiyor'; d.innerHTML = `<span class="sure">${nf(sn, 1)} s</span>🔊 ${t('Gürültüyü duydum', 'I heard the thunder')}<small>${t('Gök gürültüsünün ilk sesinde dokun', 'Tap at the first sound of thunder')}</small>`; }
+}
+function sonuc(sn) {
+  const k = km(sn); $('mesafe').textContent = k < 10 ? `${nf(k, 1)} km` : `${nf(k, 0)} km`;
+  $('mesafeAlt').textContent = t(`${nf(sn, 1)} saniye · ses hızı ${nf(sesHizi(), 0)} m/s`, `${nf(sn, 1)} seconds · speed of sound ${nf(sesHizi(), 0)} m/s`);
+  const d = $('durum'); d.hidden = false;
+  if (sn <= 30) { d.className = 'durum tehlike'; d.innerHTML = t('⚠️ <b>10 km’den yakın: yıldırım tehlikesi var.</b> Hemen bir binaya ya da kapısı kapalı bir araca gir; açık alanda, ağaç altında ve su kenarında durma. Son gök gürültüsünden sonra 30 dakika bekle.', '⚠️ <b>Closer than 10 km: lightning can reach you.</b> Get inside a building or a hard-topped car now; avoid open ground, trees and water. Wait 30 minutes after the last thunder.'); }
+  else if (sn <= 60) { d.className = 'durum dikkat'; d.innerHTML = t('Fırtına 10–20 km uzakta. Yaklaşıyorsa kapalı bir yere geçmeye hazırlan.', 'The storm is 10–20 km away. If it is approaching, get ready to move indoors.'); }
+  else { d.className = 'durum guvende'; d.innerHTML = t('Fırtına uzakta. Yine de gökyüzünü izlemeye devam et.', 'The storm is far away. Keep an eye on the sky.'); }
+}
+function kaydet(sn) { olcumler.push({ z: Date.now(), s: sn }); olcumler = olcumler.slice(-30); store.put('erdevelop-simsek', olcumler); gecmisCiz(); }
+function gecmisCiz() {
+  $('gecmis').innerHTML = olcumler.slice().reverse().map(o => `<tr><td>${new Date(o.z).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</td><td class="r">${nf(o.s, 1)}</td><td class="r">${nf(km(o.s), 1)} km</td></tr>`).join('') || `<tr><td colspan="3" class="muted">${t('Henüz ölçüm yok.', 'No readings yet.')}</td></tr>`;
+  const g = $('grafik'), Wg = 640, Hg = 200, P = 30;
+  if (olcumler.length < 1) { g.innerHTML = ''; $('egilim').textContent = t('En az iki ölçüm yaptığında fırtınanın yönünü gösterebilirim.', 'Take at least two readings to see which way the storm is moving.'); return; }
+  const t0 = olcumler[0].z, t1 = Math.max(t0 + 60000, olcumler[olcumler.length - 1].z), mk = Math.max(5, ...olcumler.map(o => km(o.s))) * 1.15;
+  const X = z => P + (z - t0) / (t1 - t0) * (Wg - 2 * P), Y = k => Hg - P - k / mk * (Hg - 2 * P);
+  let h = `<rect x="${P}" y="${Y(Math.min(10, mk))}" width="${Wg - 2 * P}" height="${Y(0) - Y(Math.min(10, mk))}" fill="var(--bad)" opacity=".08"/>`;
+  for (let k = 0; k <= mk; k += mk > 25 ? 10 : 5) h += `<line x1="${P}" x2="${Wg - P}" y1="${Y(k)}" y2="${Y(k)}" stroke="var(--grid)"/><text x="${P - 4}" y="${Y(k) + 4}" text-anchor="end" font-size="10" fill="var(--muted)">${k}</text>`;
+  h += `<polyline points="${olcumler.map(o => `${X(o.z).toFixed(1)},${Y(km(o.s)).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>` + olcumler.map(o => `<circle cx="${X(o.z).toFixed(1)}" cy="${Y(km(o.s)).toFixed(1)}" r="4.5" fill="var(--accent)"/>`).join('');
+  g.innerHTML = h;
+  if (olcumler.length >= 2) {
+    /* son ölçümlerden basit doğrusal eğilim (km/dk) */
+    const L = olcumler.slice(-6), n = L.length, mx = L.reduce((a, o) => a + o.z, 0) / n, my = L.reduce((a, o) => a + km(o.s), 0) / n;
+    const egim = L.reduce((a, o) => a + (o.z - mx) * (km(o.s) - my), 0) / Math.max(1, L.reduce((a, o) => a + (o.z - mx) ** 2, 0)) * 60000;
+    const son = km(L[n - 1].s);
+    $('egilim').innerHTML = Math.abs(egim) < 0.05 ? t('Fırtına aşağı yukarı aynı uzaklıkta duruyor.', 'The storm is staying at about the same distance.')
+      : egim < 0 ? t(`<b>Fırtına yaklaşıyor</b>: dakikada yaklaşık ${nf(-egim, 1)} km.${son > 10 ? ` Bu hızla yaklaşık ${nf((son - 10) / -egim, 0)} dakika sonra 10 km’nin içine girer.` : ''}`, `<b>The storm is approaching</b> at about ${nf(-egim, 1)} km a minute.${son > 10 ? ` At this rate it will be within 10 km in about ${nf((son - 10) / -egim, 0)} minutes.` : ''}`)
+      : t(`<b>Fırtına uzaklaşıyor</b>: dakikada yaklaşık ${nf(egim, 1)} km.`, `<b>The storm is moving away</b> at about ${nf(egim, 1)} km a minute.`);
+  } else $('egilim').textContent = t('Bir ölçüm daha yaptığında fırtınanın yönünü gösterebilirim.', 'One more reading and I can show which way the storm is moving.');
+}
+$('dugme').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (bas == null) { bas = performance.now(); timer = setInterval(() => dugmeCiz((performance.now() - bas) / 1000), 100); dugmeCiz(0); if (navigator.vibrate) navigator.vibrate(30); }
+  else { const sn = (performance.now() - bas) / 1000; clearInterval(timer); bas = null; dugmeCiz(0); if (sn < 0.3) return; sonuc(sn); kaydet(sn); if (navigator.vibrate) navigator.vibrate([20, 40, 20]); }
+});
+$('elle').addEventListener('change', () => { const sn = +$('elle').value; if (sn > 0) { sonuc(sn); kaydet(sn); $('elle').value = ''; } });
+$('sicak').addEventListener('input', () => { gecmisCiz(); if (olcumler.length) sonuc(olcumler[olcumler.length - 1].s); });
+$('temizle').addEventListener('click', () => { olcumler = []; store.put('erdevelop-simsek', []); gecmisCiz(); $('durum').hidden = true; $('mesafe').textContent = '–'; $('mesafeAlt').textContent = ''; });
+function run() { dugmeCiz(0); gecmisCiz(); }
+run();
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galton Tahtası – Bilyelerle Çan Eğrisi (Normal Dağılım) Simülasyonu | erdevelop</title>
+<meta name="description" content="Bilyeleri çivilerin arasından bırak, rastgele sekmelerin nasıl çan eğrisine dönüştüğünü izle. Satır sayısını ve sağa sekme olasılığını değiştir; binom dağılımı, ortalama ve standart sapmayla karşılaştır.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.gl-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); align-items: start; }
+@media (max-width: 820px) { .gl-duzen { grid-template-columns: 1fr; } }
+.gl-tuval { width: 100%; height: auto; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.gl-panel { display: grid; gap: 14px; }
+.gl-panel label { display: grid; gap: 6px; font: 500 12px var(--f-mono); color: var(--muted); }
+.gl-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.gl-panel .ctl .btn { flex: 1; justify-content: center; }
+.gl-panel .stat b { font-size: 1.15rem; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/galton.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Galton Tahtası – Bilyelerle Çan Eğrisi (Normal Dağılım) Simülasyonu | erdevelop"><meta property="og:description" content="Bilyeleri çivilerin arasından bırak, rastgele sekmelerin nasıl çan eğrisine dönüştüğünü izle. Satır sayısını ve sağa sekme olasılığını değiştir; binom dağılımı, ortalama ve standart sapmayla karşılaştır."><meta property="og:url" content="https://erdevelop.com/kesif/galton.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-galton.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Galton tahtası", "description": "Bilyeleri çivilerin arasından bırak, rastgele sekmelerin nasıl çan eğrisine dönüştüğünü izle. Satır sayısını ve sağa sekme olasılığını değiştir; binom dağılımı, ortalama ve standart sapmayla karşılaştır.", "url": "https://erdevelop.com/kesif/galton.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / galton tahtası</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Galton board">Galton tahtası</h1><p data-en="At every peg each ball goes left or right, like a coin toss. You can’t predict where one ball lands, but thousands together always draw the same shape: the bell curve.">Her bilye her çivide yazı-tura atar gibi sağa ya da sola sekiyor. Tek bir bilyenin nereye düşeceği tahmin edilemez, ama binlercesi bir araya gelince ortaya hep aynı şekil çıkar: çan eğrisi.</p></header>
+  <div class="layer gl-duzen">
+    <canvas class="gl-tuval" id="tuval" width="900" height="760"></canvas>
+    <div class="panel gl-panel">
+      <div class="ctl"><button class="btn pri" type="button" data-n="1" data-en="+1 ball">+1 bilye</button><button class="btn pri" type="button" data-n="100" data-en="+100">+100</button><button class="btn pri" type="button" data-n="1000" data-en="+1000">+1000</button></div>
+      <label><span><span data-en="Rows of pegs">Çivi sırası</span>: <b id="satY" style="color:var(--fg)">12</b></span><input type="range" id="sat" min="4" max="20" value="12"></label>
+      <label><span><span data-en="Chance of bouncing right">Sağa sekme olasılığı</span>: <b id="pY" style="color:var(--fg)">%50</b></span><input type="range" id="p" min="10" max="90" value="50"></label>
+      <label><span><span data-en="Speed">Hız</span></span><input type="range" id="hiz" min="1" max="10" value="5"></label>
+      <label style="display:flex;align-items:center;gap:8px;font-family:var(--f-body);font-size:14px;color:var(--fg)"><input type="checkbox" id="egri" checked> <span data-en="Show expected curve">Beklenen eğriyi göster</span></label>
+      <div class="stats"><div class="stat"><span data-en="Balls">Bilye</span><b id="say">0</b></div><div class="stat"><span data-en="Mean bin">Ortalama</span><b id="ort">–</b></div><div class="stat"><span data-en="Std. dev.">Std. sapma</span><b id="sd">–</b></div></div>
+      <p class="note" id="teori" style="margin:0"></p>
+      <button class="btn" type="button" id="sifir" data-en="↺ Empty the board">↺ Tahtayı boşalt</button>
+    </div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="fraktal.html" data-en="🌀 Fractal explorer →">🌀 Fraktal gezgini →</a><a class="btn" href="hayat-oyunu.html" data-en="🧬 Game of Life →">🧬 Hayat oyunu →</a><a class="btn" href="pi.html" data-en="π Your birthday in pi →">π Pi’de doğum günün →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Çan eğrisi nereden geliyor?</h2>
+<p>Bu tahtayı 1873’te İngiliz bilim insanı Francis Galton tasarladı. Her çivide bilye sağa ya da sola gider; sonunda düştüğü kutu, yolda kaç kez sağa sektiğine eşittir. Hep sağa ya da hep sola gitmenin tek bir yolu vardır, ama yarı sağa yarı sola gitmenin çok sayıda yolu vardır. Bu yüzden bilyeler ortada toplanır.</p>
+<p>Matematikte buna binom dağılımı denir: n sıra ve p sağa sekme olasılığıyla k. kutuya düşme olasılığı C(n,k)·pᵏ·(1−p)ⁿ⁻ᵏ’dir. Sıra sayısı arttıkça bu dağılım, doğadaki pek çok ölçümün (boy, sınav puanları, ölçüm hataları) uyduğu normal dağılıma, yani çan eğrisine yaklaşır. Bu, istatistiğin temel taşı olan merkezi limit teoreminin gözle görülen bir örneğidir.</p>
+<h3>Deneyebileceklerin</h3>
+<ul><li>Olasılığı %50’den uzaklaştır: eğri yana kayar ve biraz çarpıklaşır.</li><li>Az bilyeyle başla: ilk 10–20 bilye rastgele dağılır; şekil ancak yüzlercesinde belirginleşir.</li><li>Sıra sayısını artır: eğri genişler, çünkü standart sapma √n ile büyür.</li></ul>
+</div>
+<div data-l="en" hidden>
+<h2>Where does the bell curve come from?</h2>
+<p>Francis Galton designed this board in 1873. Each peg sends a ball left or right; its final bin is the number of right bounces. There are many more paths to the middle than to the edges, so balls pile up there. The result is the binomial distribution, which approaches the normal (bell) curve as rows increase: a visible example of the central limit theorem.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+let N = 12, P = 0.5, kutu = [], bilye = [], bekleyen = 0, son = performance.now();
+const cv = $('tuval'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+const UST = 70, CIVI_H = () => Math.min(26, 360 / N), DX = () => Math.min(40, (W - 80) / (N + 1)), KUTU_Y = () => UST + N * CIVI_H() + 30;
+function sifirla() { N = +$('sat').value; P = +$('p').value / 100; kutu = new Array(N + 1).fill(0); bilye = []; bekleyen = 0; istat(); }
+function yeni() { const yol = []; let k = 0; for (let i = 0; i < N; i++) { const r = Math.random() < P ? 1 : 0; yol.push(r); k += r; } return { yol, k, s: 0 }; }
+function konum(b) {
+  /* s: geçilen satır (kesirli). i. satırda bilye, o ana dek sağa sekme sayısına göre yer alır */
+  const i = Math.min(N, Math.floor(b.s)), f = b.s - i, sag = b.yol.slice(0, i).reduce((a, c) => a + c, 0);
+  const xi = W / 2 + (sag - i / 2) * DX(), xn = i < N ? W / 2 + (sag + b.yol[i] - (i + 1) / 2) * DX() : xi;
+  const yy = UST + b.s * CIVI_H() - Math.sin(f * Math.PI) * CIVI_H() * 0.45;
+  return [xi + (xn - xi) * f, yy];
+}
+function ciz() {
+  x.clearRect(0, 0, W, H); const fg = TM.css('--fg'), soluk = TM.css('--muted'), acc = TM.css('--accent'), hot = TM.css('--hot'), dx = DX(), ch = CIVI_H(), ky = KUTU_Y();
+  /* huni */
+  x.fillStyle = soluk; x.globalAlpha = .5; x.beginPath(); x.moveTo(W / 2 - 60, 20); x.lineTo(W / 2 - 8, UST - 18); x.lineTo(W / 2 + 8, UST - 18); x.lineTo(W / 2 + 60, 20); x.fill(); x.globalAlpha = 1;
+  /* çiviler */
+  x.fillStyle = fg; for (let i = 0; i < N; i++) for (let j = 0; j <= i; j++) { x.beginPath(); x.arc(W / 2 + (j - i / 2) * dx, UST + i * ch + 8, 3.2, 0, Math.PI * 2); x.fill(); }
+  /* kutular */
+  const enY = H - 40 - ky, top = kutu.reduce((a, b) => a + b, 0), maks = Math.max(1, ...kutu);
+  const olc = Math.min(enY / maks, 6);
+  for (let k = 0; k <= N; k++) {
+    const cx = W / 2 + (k - N / 2) * dx; x.fillStyle = soluk; x.globalAlpha = .25; x.fillRect(cx - dx / 2, ky, 1, H - 40 - ky); x.globalAlpha = 1;
+    const h = kutu[k] * olc; x.fillStyle = acc; x.fillRect(cx - dx / 2 + 2, H - 40 - h, dx - 4, h);
+    x.fillStyle = soluk; x.font = '400 12px monospace'; x.textAlign = 'center'; x.fillText(k, cx, H - 22);
+  }
+  x.fillStyle = soluk; x.fillRect(0, H - 40, W, 2);
+  /* beklenen binom eğrisi */
+  if ($('egri').checked && top > 0) {
+    let c = 1; const B = []; for (let k = 0; k <= N; k++) { B.push(c * Math.pow(P, k) * Math.pow(1 - P, N - k)); c = c * (N - k) / (k + 1); }
+    x.strokeStyle = hot; x.lineWidth = 3; x.beginPath(); B.forEach((pr, k) => { const cx = W / 2 + (k - N / 2) * dx, y = H - 40 - pr * top * olc; k ? x.lineTo(cx, y) : x.moveTo(cx, y); }); x.stroke();
+  }
+  /* bilyeler */
+  x.fillStyle = hot; bilye.forEach(b => { const [bx, by] = konum(b); x.beginPath(); x.arc(bx, by, 6, 0, Math.PI * 2); x.fill(); });
+}
+function dongu(now) {
+  const dt = Math.min(0.05, (now - son) / 1000); son = now; const hiz = +$('hiz').value;
+  /* bekleyenleri yavaşça bırak; çok fazlaysa fazlasını anında say */
+  if (bekleyen > 0) { const kac = Math.min(bekleyen, Math.max(1, Math.round(hiz * hiz * dt * 6))); for (let i = 0; i < kac; i++) bilye.push(yeni()); bekleyen -= kac; }
+  if (bilye.length > 450) { const fazla = bilye.splice(0, bilye.length - 450); fazla.forEach(b => kutu[b.k]++); istat(); }
+  let bitti = false; bilye.forEach(b => { b.s += dt * hiz * 2.2; if (b.s >= N + 1) { kutu[b.k]++; b.bitti = bitti = true; } });
+  if (bitti) { bilye = bilye.filter(b => !b.bitti); istat(); }
+  ciz(); requestAnimationFrame(dongu);
+}
+function istat() {
+  const top = kutu.reduce((a, b) => a + b, 0), ort = top ? kutu.reduce((a, b, k) => a + b * k, 0) / top : null, sd = top > 1 ? Math.sqrt(kutu.reduce((a, b, k) => a + b * (k - ort) ** 2, 0) / (top - 1)) : null;
+  $('say').textContent = nf(top); $('ort').textContent = ort == null ? '–' : nf(ort, 2); $('sd').textContent = sd == null ? '–' : nf(sd, 2);
+  $('teori').textContent = t(`Kuramsal değerler: ortalama n·p = ${nf(N * P, 2)}, standart sapma √(n·p·(1−p)) = ${nf(Math.sqrt(N * P * (1 - P)), 2)}. Bilye sayısı arttıkça ölçülenler bunlara yaklaşır.`, `Theory: mean n·p = ${nf(N * P, 2)}, standard deviation √(n·p·(1−p)) = ${nf(Math.sqrt(N * P * (1 - P)), 2)}. The more balls, the closer the measured values get.`);
+}
+document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => { const n = +b.dataset.n; if (n >= 1000) { for (let i = 0; i < 900; i++) kutu[yeni().k]++; bekleyen += 100; istat(); } else bekleyen += n; }));
+$('sat').addEventListener('input', () => { $('satY').textContent = $('sat').value; sifirla(); });
+$('p').addEventListener('input', () => { $('pY').textContent = '%' + $('p').value; sifirla(); });
+$('sifir').addEventListener('click', sifirla);
+function run() { istat(); }
+sifirla(); bekleyen = 60; requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

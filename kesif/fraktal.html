@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fraktal Gezgini – Mandelbrot ve Julia Kümelerinde Sonsuz Yakınlaştırma | erdevelop</title>
+<meta name="description" content="Mandelbrot kümesine milyonlarca kez yakınlaş: deniz atı vadisi, fil vadisi, spiraller ve minik Mandelbrot kopyaları. Julia kümeleri, renk paletleri ve PNG olarak kaydetme. Tarayıcıda çalışır.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.fr-sahne { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+.fr-sahne canvas { width: 100%; height: auto; display: block; cursor: zoom-in; touch-action: none; }
+.fr-bilgi { position: absolute; left: 10px; bottom: 10px; font: 500 12px var(--f-mono); color: #fff; background: rgba(0,0,0,.55); padding: 5px 9px; border-radius: 8px; pointer-events: none; }
+.fr-yuk { position: absolute; right: 10px; top: 10px; font: 500 12px var(--f-mono); color: #fff; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 8px; pointer-events: none; }
+.fr-arac { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.fr-arac .sel { min-width: 170px; }
+.fr-paletler { display: flex; gap: 6px; }
+.fr-paletler button { width: 34px; height: 26px; border-radius: 6px; border: 2px solid var(--line); cursor: pointer; padding: 0; }
+.fr-paletler button.on { border-color: var(--accent); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/fraktal.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Fraktal Gezgini – Mandelbrot ve Julia Kümelerinde Sonsuz Yakınlaştırma | erdevelop"><meta property="og:description" content="Mandelbrot kümesine milyonlarca kez yakınlaş: deniz atı vadisi, fil vadisi, spiraller ve minik Mandelbrot kopyaları. Julia kümeleri, renk paletleri ve PNG olarak kaydetme. Tarayıcıda çalışır."><meta property="og:url" content="https://erdevelop.com/kesif/fraktal.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-fraktal.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Fraktal gezgini", "description": "Mandelbrot kümesine milyonlarca kez yakınlaş: deniz atı vadisi, fil vadisi, spiraller ve minik Mandelbrot kopyaları. Julia kümeleri, renk paletleri ve PNG olarak kaydetme. Tarayıcıda çalışır.", "url": "https://erdevelop.com/kesif/fraktal.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / fraktal gezgini</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Fractal explorer">Fraktal gezgini</h1><p data-en="A one-line formula, z → z² + c, draws a world of endless detail. Tap to zoom in; however deep you go, new patterns and tiny copies of the whole keep appearing.">Tek satırlık bir formül, z → z² + c, sonsuz karmaşıklıkta bir dünya çiziyor. Bir noktaya dokunarak yakınlaş; ne kadar derine inersen in, yeni desenler ve kendinin minik kopyaları çıkmaya devam ediyor.</p></header>
+  <div class="layer">
+    <div class="fr-arac">
+      <div class="seg" id="mod"><button type="button" data-m="m" class="on">Mandelbrot</button><button type="button" data-m="j">Julia</button></div>
+      <select class="sel" id="gezi" aria-label="Gezilecek yer"></select>
+      <div class="fr-paletler" id="palet"></div>
+      <span class="sp"></span>
+      <button class="btn" type="button" id="uzak" data-en="− Zoom out">− Uzaklaş</button><button class="btn" type="button" id="bas" data-en="⌂ Start">⌂ Başa dön</button><button class="btn" type="button" id="png" data-en="⬇ PNG">⬇ PNG</button>
+    </div>
+    <div class="fr-sahne"><canvas id="tuval" width="1200" height="760"></canvas><div class="fr-bilgi" id="bilgi"></div><div class="fr-yuk" id="yuk" hidden></div></div>
+    <p class="note" data-en="Tap or click to zoom in ×3 at that point; drag to move; mouse wheel or pinch to zoom. In Mandelbrot mode, Shift+click (or long-press) opens the Julia set for that point.">Bir noktaya dokun ya da tıkla: oraya 3 kat yakınlaşır. Sürükleyerek kaydır; fare tekerleği ya da iki parmakla yakınlaş. Mandelbrot modunda Shift+tık (telefonda uzun basma) o noktanın Julia kümesini açar.</p>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="hayat-oyunu.html" data-en="🧬 Game of Life →">🧬 Hayat oyunu →</a><a class="btn" href="galton.html" data-en="🎯 Galton board →">🎯 Galton tahtası →</a><a class="btn" href="evren.html" data-en="🔭 Scale of the universe →">🔭 Evrenin ölçeği →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Mandelbrot kümesi nedir?</h2>
+<p>Karmaşık düzlemdeki her c noktası için z = 0’dan başlanır ve z → z² + c işlemi tekrar tekrar uygulanır. z sonsuza kaçmıyorsa c kümeye aittir ve siyah boyanır; kaçıyorsa nokta, kaçış hızına göre renklendirilir. Bu kadar basit bir kural, kenarında sonsuz ayrıntı bulunan bir şekil üretir: ne kadar yakınlaşırsan yakınlaş, yeni spiraller, deniz atı kuyrukları ve kümenin kendisinin küçük kopyaları belirir. Kümeyi 1980’de bilgisayarla ilk kez görselleştiren Benoît Mandelbrot, bu tür kendine benzer şekillere “fraktal” adını verdi.</p>
+<p>Julia kümelerinde ise c sabit tutulur ve başlangıç noktası z değiştirilir. Mandelbrot kümesi bir bakıma bütün Julia kümelerinin haritasıdır: Mandelbrot’un içinden seçilen bir c bağlantılı, tek parça bir Julia kümesi verir; dışından seçilen c ise toz gibi dağılmış bir küme.</p>
+<h3>Doğada fraktallar</h3>
+<p>Eğreltiotu yaprakları, karnabahar ve Romanesko brokoli, şimşekler, nehir ağları, kıyı çizgileri ve akciğerlerin hava yolları da benzer şekilde dallanan, kendine benzer yapılardır.</p>
+<p class="small">Teknik not: Hesaplar tarayıcının 64 bitlik sayılarıyla yapılır; yaklaşık 10 trilyon kat yakınlaştırmadan sonra görüntü pikselleşir.</p>
+</div>
+<div data-l="en" hidden>
+<h2>What is the Mandelbrot set?</h2>
+<p>For every point c, start at z = 0 and repeat z → z² + c. If z stays bounded, c is in the set (black); otherwise it is coloured by how fast it escapes. The boundary has infinite detail with endless spirals and tiny copies of the whole. Julia sets fix c and vary the starting z; the Mandelbrot set is a map of all Julia sets. Doubles limit zoom to around 10¹³.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('tuval'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+const BAS = { m: { cx: -0.6, cy: 0, s: 3.2 / W }, j: { cx: 0, cy: 0, s: 3.4 / W } };
+let mod = 'm', cx = BAS.m.cx, cy = BAS.m.cy, s = BAS.m.s, jr = -0.8, ji = 0.156, palet = 0, isci = null, veri = null, maksIt = 200;
+const GEZI = [
+  ['m', 'Bütün küme', 'Whole set', -0.6, 0, 3.2], ['m', 'Deniz atı vadisi', 'Seahorse valley', -0.7453, 0.1127, 0.012], ['m', 'Fil vadisi', 'Elephant valley', 0.2827, 0.0102, 0.02],
+  ['m', 'Spiral', 'Spiral', -0.761574, -0.0847596, 0.0002], ['m', 'Minik Mandelbrot', 'Mini Mandelbrot', -1.7497, 0, 0.05], ['m', 'Derin dal', 'Deep branch', -0.743643887037, 0.131825904205, 0.00003],
+  ['j', 'Julia: kıvrımlı', 'Julia: curly', 0, 0, 3.4, -0.8, 0.156], ['j', 'Julia: Douady tavşanı', 'Julia: Douady rabbit', 0, 0, 3.4, -0.123, 0.745], ['j', 'Julia: dendrit', 'Julia: dendrite', 0, 0, 3.4, 0, 1], ['j', 'Julia: deniz atı', 'Julia: seahorse', 0, 0, 3.4, -0.7269, 0.1889], ['j', 'Julia: San Marco', 'Julia: San Marco', 0, 0, 3.4, -0.75, 0]];
+/* palet: renk durakları */
+const PAL = [
+  [[0, [0, 7, 100]], [.16, [32, 107, 203]], [.42, [237, 255, 255]], [.64, [255, 170, 0]], [.86, [0, 2, 0]], [1, [0, 7, 100]]],
+  [[0, [10, 0, 20]], [.3, [120, 20, 120]], [.55, [255, 90, 60]], [.8, [255, 220, 120]], [1, [10, 0, 20]]],
+  [[0, [0, 20, 10]], [.3, [0, 120, 90]], [.6, [170, 240, 190]], [.85, [20, 60, 120]], [1, [0, 20, 10]]],
+  [[0, [0, 0, 0]], [.5, [255, 255, 255]], [1, [0, 0, 0]]]];
+const LUT = PAL.map(p => { const L = new Uint8ClampedArray(1024 * 3); for (let i = 0; i < 1024; i++) { const u = i / 1024; let k = 0; while (k < p.length - 2 && u > p[k + 1][0]) k++; const [a, A] = p[k], [b, B] = p[k + 1], f = (u - a) / (b - a); for (let c = 0; c < 3; c++) L[i * 3 + c] = A[c] + (B[c] - A[c]) * f; } return L; });
+$('palet').innerHTML = PAL.map((p, i) => `<button type="button" data-p="${i}" class="${i === 0 ? 'on' : ''}" title="${t('Palet', 'Palette')} ${i + 1}" style="background:linear-gradient(90deg,${p.map(q => `rgb(${q[1]})`).join(',')})"></button>`).join('');
+$('gezi').innerHTML = `<option value="">${t('Gezilecek yer seç…', 'Pick a place to visit…')}</option>` + GEZI.map((g, i) => `<option value="${i}">${t(g[1], g[2])}</option>`).join('');
+const ISCI = `onmessage=e=>{const{w,h,cx,cy,s,it,j,jr,ji,id}=e.data;const B=32;for(let y0=0;y0<h;y0+=B){const n=Math.min(B,h-y0),out=new Float32Array(w*n);for(let yy=0;yy<n;yy++){const im0=cy+(y0+yy-h/2)*s;for(let xx=0;xx<w;xx++){const re0=cx+(xx-w/2)*s;let zr,zi,cr,ci;if(j){zr=re0;zi=im0;cr=jr;ci=ji}else{zr=0;zi=0;cr=re0;ci=im0;const q=(re0-.25)**2+im0*im0;if(q*(q+re0-.25)<.25*im0*im0||(re0+1)**2+im0*im0<.0625){out[yy*w+xx]=-1;continue}}let k=0,r2=zr*zr,i2=zi*zi;while(k<it&&r2+i2<=256){zi=2*zr*zi+ci;zr=r2-i2+cr;r2=zr*zr;i2=zi*zi;k++}out[yy*w+xx]=k>=it?-1:k+1-Math.log2(Math.log2(r2+i2)/2)}}postMessage({id,y0,n,out},[out.buffer])}postMessage({id,bitti:1})}`;
+const isciURL = URL.createObjectURL(new Blob([ISCI], { type: 'text/javascript' }));
+let istekNo = 0, img = x.createImageData(W, H);
+function boya(y0, n, out) {
+  const L = LUT[palet], d = img.data, olc = 1024 / 48;
+  for (let i = 0; i < out.length; i++) { const p = (y0 * W + i) * 4, v = out[i]; if (v < 0) { d[p] = d[p + 1] = d[p + 2] = 0; } else { const k = (Math.floor(v * olc) % 1024 + 1024) % 1024 * 3; d[p] = L[k]; d[p + 1] = L[k + 1]; d[p + 2] = L[k + 2]; } d[p + 3] = 255; }
+  x.putImageData(img, 0, 0, 0, y0, W, n);
+}
+function ciz() {
+  if (isci) isci.terminate(); isci = new Worker(isciURL); const id = ++istekNo;
+  const zoom = BAS[mod].s / s; maksIt = Math.round(Math.min(5000, 150 + 60 * Math.log2(Math.max(1, zoom)) * (1 + Math.log2(Math.max(1, zoom)) / 10)));
+  veri = new Float32Array(W * H); $('yuk').hidden = false; $('yuk').textContent = t('çiziliyor…', 'drawing…');
+  isci.onmessage = e => { const m = e.data; if (m.id !== id) return; if (m.bitti) { $('yuk').hidden = true; return; } veri.set(m.out, m.y0 * W); boya(m.y0, m.n, m.out); };
+  isci.postMessage({ w: W, h: H, cx, cy, s, it: maksIt, j: mod === 'j', jr, ji, id });
+  $('bilgi').textContent = `${mod === 'j' ? `Julia c = ${nf(jr, 4)} ${ji < 0 ? '−' : '+'} ${nf(Math.abs(ji), 4)}i · ` : ''}${t('yakınlık', 'zoom')} ×${zoom >= 1e6 ? nf(zoom / 1e6, 1) + t(' milyon', ' million') : nf(zoom, zoom < 10 ? 1 : 0)} · ${t('adım', 'iter.')} ${maksIt}${zoom > 1e13 ? ' · ' + t('hassasiyet sınırı', 'precision limit') : ''}`;
+  try { history.replaceState(null, '', `#${mod},${cx},${cy},${s},${jr},${ji},${palet}`); } catch (e) { }
+}
+const yeniden = () => { if (!veri) return ciz(); for (let y0 = 0; y0 < H; y0 += 64) boya(y0, Math.min(64, H - y0), veri.subarray(y0 * W, (y0 + Math.min(64, H - y0)) * W)); };
+const ekran = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+const dunya = (px, py) => [cx + (px - W / 2) * s, cy + (py - H / 2) * s];
+function yakin(px, py, f) { const [wx, wy] = dunya(px, py); s /= f; cx = wx - (px - W / 2) * s; cy = wy - (py - H / 2) * s; ciz(); }
+function juliaAc(px, py) { const [wx, wy] = dunya(px, py); jr = wx; ji = wy; mod = 'j'; ({ cx, cy, s } = BAS.j); modDugme(); ciz(); TM.toast(t('Bu noktanın Julia kümesi', 'Julia set for this point')); }
+/* işaretçi: tık = yakınlaş, sürükle = kaydır, iki parmak = yakınlaş */
+const P = new Map(); let surukle = null, uzun = null, kip = null;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, ekran(e)); if (P.size === 1) { surukle = { b: ekran(e), cx, cy, hareket: false }; if (mod === 'm') uzun = setTimeout(() => { if (surukle && !surukle.hareket) { surukle = null; juliaAc(...P.values().next().value); } }, 650); } else { clearTimeout(uzun); const [a, b] = [...P.values()]; kip = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cx, cy }; surukle = null; } });
+cv.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, ekran(e));
+  if (kip && P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), f = d / kip.d; const wx = kip.cx + (kip.m[0] - W / 2) * kip.s, wy = kip.cy + (kip.m[1] - H / 2) * kip.s; s = kip.s / f; cx = wx - (kip.m[0] - W / 2) * s; cy = wy - (kip.m[1] - H / 2) * s; x.save(); x.restore(); return; }
+  if (surukle) { const p = ekran(e), dx = p[0] - surukle.b[0], dy = p[1] - surukle.b[1]; if (Math.hypot(dx, dy) > 6) { surukle.hareket = true; clearTimeout(uzun); cv.style.cursor = 'grabbing'; } if (surukle.hareket) { cx = surukle.cx - dx * s; cy = surukle.cy - dy * s; x.putImageData(img, dx, dy); } } });
+const birak = e => { clearTimeout(uzun); if (!P.has(e.pointerId)) return; const p = P.get(e.pointerId); P.delete(e.pointerId); cv.style.cursor = '';
+  if (kip) { if (P.size === 0) { kip = null; ciz(); } return; }
+  if (surukle) { if (surukle.hareket) ciz(); else if (e.shiftKey && mod === 'm') juliaAc(...p); else yakin(p[0], p[1], 3); } surukle = null; };
+cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', e => { P.delete(e.pointerId); surukle = null; kip = null; clearTimeout(uzun); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+let tekerT = null; cv.addEventListener('wheel', e => { e.preventDefault(); const [px, py] = ekran(e), f = Math.exp(-e.deltaY * 0.0015), [wx, wy] = dunya(px, py); s /= f; cx = wx - (px - W / 2) * s; cy = wy - (py - H / 2) * s; clearTimeout(tekerT); tekerT = setTimeout(ciz, 120); }, { passive: false });
+function modDugme() { [...$('mod').children].forEach(b => b.classList.toggle('on', b.dataset.m === mod)); }
+$('mod').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || b.dataset.m === mod) return; mod = b.dataset.m; ({ cx, cy, s } = BAS[mod]); modDugme(); ciz(); });
+$('gezi').addEventListener('change', () => { const g = GEZI[+$('gezi').value]; if (!g) return; mod = g[0]; cx = g[3]; cy = g[4]; s = g[5] / W; if (g[6] != null) { jr = g[6]; ji = g[7]; } modDugme(); ciz(); });
+$('palet').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; palet = +b.dataset.p; [...$('palet').children].forEach(z => z.classList.toggle('on', z === b)); yeniden(); });
+$('uzak').addEventListener('click', () => yakin(W / 2, H / 2, 1 / 3));
+$('bas').addEventListener('click', () => { ({ cx, cy, s } = BAS[mod]); ciz(); });
+$('png').addEventListener('click', () => cv.toBlob(b => TM.download(`fraktal-${mod === 'm' ? 'mandelbrot' : 'julia'}.png`, b)));
+/* adresten durum */
+try { const h = location.hash.slice(1).split(',').map(Number); if (h.length >= 7 && h.slice(1).every(isFinite)) { mod = location.hash[1] === 'j' ? 'j' : 'm'; [, cx, cy, s, jr, ji, palet] = [0, ...h.slice(1)]; palet = Math.max(0, Math.min(3, palet | 0)); modDugme(); [...$('palet').children].forEach((z, i) => z.classList.toggle('on', i === palet)); } } catch (e) { }
+ciz();
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

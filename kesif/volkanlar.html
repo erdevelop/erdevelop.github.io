@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dünyanın Volkanları Haritası – Aktif, Ünlü ve Türkiye’deki Volkanlar | erdevelop</title>
+<meta name="description" content="Etna, Vezüv, Kilauea, Fuji, Krakatau, Tambora ve Yellowstone ile Ağrı, Nemrut, Erciyes, Hasan Dağı gibi Türkiye volkanları haritada: yükseklik, tür, ünlü püskürmeler ve sana en yakın volkan.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+<link rel="stylesheet" href="tema.css">
+<style>
+.leaflet-container { font: 400 12px var(--f-mono); }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--fg); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.leaflet-popup-content { margin: 10px 12px; font: 400 13px var(--f-body); } .leaflet-popup-content b { font: 700 15px var(--f-body); }
+.leaflet-bar a { background: var(--panel); color: var(--fg); border-color: var(--line); } .leaflet-control-attribution { background: color-mix(in srgb, var(--panel) 80%, transparent) !important; color: var(--muted); } .leaflet-control-attribution a { color: var(--accent); }
+.vk-harita { height: min(62vh, 520px); border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
+.vk-ust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.vk-lejant { display: flex; flex-wrap: wrap; gap: 12px; font: 500 12px var(--f-mono); color: var(--muted); margin-top: 8px; }
+.vk-lejant i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+.vk-liste { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.vk-k { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; display: grid; gap: 4px; text-align: left; font: inherit; color: inherit; }
+.vk-k:hover, .vk-k.on { border-color: var(--accent); }
+.vk-k h3 { margin: 0; font: 700 1.05rem var(--f-display); display: flex; align-items: center; gap: 8px; }
+.vk-k h3 i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.vk-k .alt { font: 400 12px var(--f-mono); color: var(--muted); }
+.vk-k p { margin: 0; font-size: 13.5px; color: var(--text); }
+.vk-yakin { font-size: 15px; margin: 10px 0 0; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/volkanlar.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Dünyanın Volkanları Haritası – Aktif, Ünlü ve Türkiye’deki Volkanlar | erdevelop"><meta property="og:description" content="Etna, Vezüv, Kilauea, Fuji, Krakatau, Tambora ve Yellowstone ile Ağrı, Nemrut, Erciyes, Hasan Dağı gibi Türkiye volkanları haritada: yükseklik, tür, ünlü püskürmeler ve sana en yakın volkan."><meta property="og:url" content="https://erdevelop.com/kesif/volkanlar.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-volkanlar.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Dünyanın volkanları haritası", "description": "Etna, Vezüv, Kilauea, Fuji, Krakatau, Tambora ve Yellowstone ile Ağrı, Nemrut, Erciyes, Hasan Dağı gibi Türkiye volkanları haritada: yükseklik, tür, ünlü püskürmeler ve sana en yakın volkan.", "url": "https://erdevelop.com/kesif/volkanlar.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / dünyanın volkanları</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Volcanoes of the world">Dünyanın volkanları</h1><p data-en="From restless giants and history-changing eruptions to Türkiye’s sleeping volcanoes: tap a volcano on the map to read its story. Share your location and I’ll find the one nearest to you.">Sık püsküren devlerden, tarihi değiştiren patlamalara ve Türkiye’nin uyuyan volkanlarına: haritada bir volkana dokun, hikâyesini oku. Konum izni verirsen sana en yakın volkanı da bulurum.</p></header>
+  <div class="layer">
+    <div class="vk-ust">
+      <div class="seg" id="filtre"><button type="button" data-f="hepsi" class="on" data-en="All">Tümü</button><button type="button" data-f="tr" data-en="Türkiye">Türkiye</button><button type="button" data-f="aktif" data-en="Restless">Sık püskürenler</button><button type="button" data-f="unlu" data-en="Famous eruptions">Ünlü püskürmeler</button><button type="button" data-f="super" data-en="Supervolcanoes">Süper volkanlar</button></div>
+      <span class="sp"></span><button class="btn" type="button" id="yakin" data-en="📍 Nearest to me">📍 Bana en yakın</button>
+    </div>
+    <div class="vk-harita" id="harita"></div>
+    <div class="vk-lejant"><span><i style="background:#e53935"></i><span data-en="erupted in the last 50 years">son 50 yılda püskürdü</span></span><span><i style="background:#fb8c00"></i><span data-en="erupted in recorded history">tarihte püskürdü</span></span><span><i style="background:#8e7cc3"></i><span data-en="dormant / sleeping">uykuda</span></span><span><i style="background:#3949ab"></i><span data-en="supervolcano / caldera">süper volkan / kaldera</span></span></div>
+    <p class="vk-yakin" id="yakinSonuc"></p>
+  </div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 id="listeBaslik" data-en="Volcanoes">Volkanlar</h2><span class="meta" id="sayi"></span></div><div class="vk-liste" id="liste"></div>
+    <p class="note" data-en="This is a hand-picked guide, not a live feed. For this week’s eruptions see the Smithsonian Global Volcanism Program weekly report.">Bu sayfa elle hazırlanmış bir rehberdir, canlı veri değildir. Bu hafta hangi volkanların püskürdüğü için <a href="https://volcano.si.edu/reports_weekly.cfm" target="_blank" rel="noopener">Smithsonian Küresel Volkanizma Programı haftalık raporuna</a> bak.</p></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="deprem.html" data-en="🌋 Recent earthquakes →">🌋 Son depremler →</a><a class="btn" href="dunyanin-ici.html" data-en="🌍 Inside the Earth in 3D →">🌍 Dünyanın içi 3D →</a><a class="btn" href="dunya-tarihi.html" data-en="⏳ Earth’s history in 24 hours →">⏳ Dünya tarihinin 24 saati →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Volkan ne zaman “aktif” sayılır?</h2>
+<p>Volkanologlar genellikle son 10.000 yıl içinde (Holosen’de) püskürmüş volkanları aktif ya da potansiyel olarak aktif kabul eder. Dünyada bu tanıma uyan yaklaşık 1.300–1.400 volkan var ve her yıl bunların 50–70 kadarı püskürür. “Uykuda” sözcüğü uzun süredir sessiz olan ama yeniden uyanabilecek volkanlar için kullanılır.</p>
+<p>Volkanların çoğu, levhaların birbirinin altına daldığı Pasifik çevresindeki “Ateş Çemberi”nde dizilir. Hawaii ve İzlanda gibi yerler ise yerkabuğunun altındaki sıcak noktalar ya da levhaların birbirinden ayrıldığı sırtlar üzerindedir.</p>
+<h3>Türkiye’de volkan var mı?</h3>
+<p>Evet. Ağrı, Nemrut, Tendürek, Süphan, Erciyes ve Hasan dağları son 10.000 yılda etkinlik göstermiş volkanlardır. Bugün hiçbiri püskürmüyor, ancak Nemrut ve Tendürek’te hâlâ gaz çıkışı ve sıcak kaynaklar görülür. AFAD ve MTA bu bölgeleri izler. Türkiye volkanlarının son püskürme tarihleri kaynaktan kaynağa farklı verildiği için bu sayfada yaklaşık dönemler kullanıldı.</p>
+<h3>Kaynaklar</h3>
+<ul><li>Smithsonian Enstitüsü Küresel Volkanizma Programı (GVP)</li><li>MTA Türkiye Volkanları sayfaları</li><li>Schmitt ve arkadaşları (2014), Çatalhöyük duvar resmi ve Hasan Dağı püskürmesi, PLOS ONE</li></ul>
+</div>
+<div data-l="en" hidden>
+<h2>When is a volcano “active”?</h2>
+<p>Volcanologists usually count volcanoes that erupted in the last 10,000 years as active or potentially active: about 1,300–1,400 worldwide, of which 50–70 erupt each year. Türkiye’s Ağrı, Nemrut, Tendürek, Süphan, Erciyes and Hasan were active in that period; none is erupting today. This is a curated guide; for current activity see the Smithsonian GVP weekly report.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+/* [ad, enlem, boylam, yükseklik (m), ülke TR, ülke EN, durum, etiketler, açıklama TR, açıklama EN]
+   durum: a = son 50 yılda püskürdü, t = tarihte püskürdü, u = uykuda, s = süper volkan / kaldera */
+const V = [
+  ['Ağrı Dağı', 39.702, 44.299, 5137, 'Türkiye', 'Türkiye', 'u', 'tr', 'Türkiye’nin en yüksek dağı, büyük bir tabakalı volkan. 1840’taki yıkıcı deprem ve heyelanın bir püskürmeyle ilişkisi tartışmalıdır; yakın tarihte kesin bir püskürme bilinmez.', 'Türkiye’s highest peak, a large stratovolcano. Whether the destructive 1840 earthquake and landslide involved an eruption is debated.'],
+  ['Nemrut Dağı', 38.65, 42.23, 2948, 'Türkiye (Bitlis)', 'Türkiye (Bitlis)', 't', 'tr', 'Yaklaşık 9 × 5 km’lik kalderasında bir krater gölü ve sıcak su kaynakları var. Van Gölü’nün oluşumunda rol oynadı. Tarihî kayıtlar 15.–17. yüzyıllarda püskürmeler bildirir; tarihler kaynaktan kaynağa değişir.', 'A 9 × 5 km caldera with a crater lake and hot springs; it helped form Lake Van. Historical records mention eruptions in the 15th–17th centuries, with dates varying by source.'],
+  ['Tendürek Dağı', 39.37, 43.87, 3584, 'Türkiye (Van–Ağrı)', 'Türkiye (Van–Ağrı)', 'u', 'tr', 'Geniş bir kalkan volkan; zirvesindeki fumarollerden hâlâ gaz çıkar. 19. yüzyılda bir püskürme kaydı bulunsa da belirsizdir.', 'A broad shield volcano whose summit vents still steam. A 19th-century eruption is reported but uncertain.'],
+  ['Süphan Dağı', 38.92, 42.82, 4058, 'Türkiye (Bitlis)', 'Türkiye (Bitlis)', 'u', 'tr', 'Van Gölü’nün kuzeyinde, Türkiye’nin ikinci yüksek volkanı. Son buzul çağından sonra da etkindi.', 'North of Lake Van; Türkiye’s second-highest volcano, active after the last ice age.'],
+  ['Erciyes Dağı', 38.53, 35.45, 3917, 'Türkiye (Kayseri)', 'Türkiye (Kayseri)', 'u', 'tr', 'İç Anadolu’nun en yüksek noktası. Kapadokya’nın peri bacalarını oluşturan tüfler, Erciyes ve komşu volkanların milyonlarca yıllık püskürmelerinden kaldı.', 'Central Anatolia’s highest point. The tuff that formed Cappadocia’s fairy chimneys came from millions of years of eruptions by Erciyes and its neighbours.'],
+  ['Hasan Dağı', 38.13, 34.17, 3253, 'Türkiye (Aksaray)', 'Türkiye (Aksaray)', 'u', 'tr unlu', 'Çatalhöyük’teki yaklaşık 9.000 yıllık duvar resminin, Hasan Dağı’nın bir püskürmesini gösteren bilinen en eski volkan çizimi olduğu düşünülüyor; 2014’teki bir çalışma o döneme ait bir püskürmeyi tarihlendirdi.', 'A ~9,000-year-old mural at Çatalhöyük may be the oldest known picture of an eruption, of Hasan Dağı; a 2014 study dated an eruption to that period.'],
+  ['Kula volkanları', 38.58, 28.52, 750, 'Türkiye (Manisa)', 'Türkiye (Manisa)', 'u', 'tr', 'Onlarca genç cüruf konisi ve lav akıntısı; Türkiye’nin ilk UNESCO Küresel Jeoparkı. Antik yazarlar bu kara topraklara “yanık ülke” (Katakekaumene) demişti.', 'Dozens of young cinder cones and lava flows; Türkiye’s first UNESCO Global Geopark, the “burnt land” (Katakekaumene) of ancient writers.'],
+  ['Meke Gölü (Karapınar)', 37.69, 33.64, 1000, 'Türkiye (Konya)', 'Türkiye (Konya)', 'u', 'tr', 'Bir patlama krateri (maar) içinde ortasında cüruf konisi olan göl: “dünyanın nazar boncuğu”. Kuraklık nedeniyle gölün suyu büyük ölçüde çekildi.', 'A lake inside an explosion crater (maar) with a cinder cone in the middle, the “evil-eye bead of the world”; drought has largely dried it.'],
+  ['Etna', 37.751, 14.993, 3357, 'İtalya (Sicilya)', 'Italy (Sicily)', 'a', 'aktif', 'Avrupa’nın en aktif volkanı; neredeyse her yıl lav fıskiyeleri ve akıntıları görülür. Eteklerinde bir milyona yakın insan yaşar.', 'Europe’s most active volcano, with lava fountains almost every year; nearly a million people live on its slopes.'],
+  ['Stromboli', 38.789, 15.213, 924, 'İtalya', 'Italy', 'a', 'aktif', 'Yaklaşık 2.000 yıldır dakikalar arayla küçük patlamalar yapar; denizcilerin “Akdeniz’in feneri”. Bu tür patlamalara onun adı verilmiştir.', 'Small explosions every few minutes for about 2,000 years: the “lighthouse of the Mediterranean”. This style of eruption is named after it.'],
+  ['Vezüv', 40.821, 14.426, 1281, 'İtalya (Napoli)', 'Italy (Naples)', 't', 'unlu', 'MS 79’da Pompeii ve Herculaneum’u kül altında bıraktı. Son püskürmesi 1944’te oldu; bugün dünyanın en tehlikeli volkanlarından sayılır.', 'Buried Pompeii and Herculaneum in AD 79; last erupted in 1944 and is considered one of the world’s most dangerous volcanoes.'],
+  ['Campi Flegrei', 40.827, 14.139, 458, 'İtalya (Napoli)', 'Italy (Naples)', 's', 'super', 'Napoli’nin batısındaki dev kalderanın zemini son yıllarda yükseliyor ve sık küçük depremler oluyor; yakından izlenen süper volkanlardan.', 'The ground of this huge caldera west of Naples has been rising, with frequent small quakes; a closely watched supervolcano.'],
+  ['Santorini (Thera)', 36.404, 25.396, 367, 'Yunanistan', 'Greece', 't', 'unlu', 'MÖ 1600 civarındaki dev Minos püskürmesi adanın ortasını çökertti; Atlantis efsanesine ilham verdiği düşünülür. Son püskürme 1950’de oldu.', 'The huge Minoan eruption around 1600 BC collapsed the island’s centre and may have inspired the Atlantis legend; last eruption 1950.'],
+  ['Hekla', 63.98, -19.70, 1491, 'İzlanda', 'Iceland', 't', 'aktif', 'Orta Çağ’da “cehennemin kapısı” olarak anılırdı. 2000’deki son püskürmesinden beri sessiz ama yeniden şişmekte.', 'Known in the Middle Ages as the “gateway to hell”; quiet since 2000 but inflating again.'],
+  ['Eyjafjallajökull', 63.63, -19.62, 1651, 'İzlanda', 'Iceland', 'a', 'unlu', '2010’daki küçük püskürmesinin kül bulutu, Avrupa’da günlerce yüz binden fazla uçuşun iptaline yol açtı.', 'Its small 2010 eruption sent up an ash cloud that cancelled over 100,000 flights across Europe.'],
+  ['Reykjanes (Sundhnúkur)', 63.88, -22.37, 200, 'İzlanda', 'Iceland', 'a', 'aktif', '800 yıllık sessizliğin ardından 2021’den bu yana yarımadada tekrar tekrar çatlak püskürmeleri oluyor; Grindavík kasabası boşaltıldı.', 'After 800 quiet years, fissure eruptions have recurred since 2021; the town of Grindavík was evacuated.'],
+  ['Kīlauea', 19.421, -155.287, 1222, 'ABD (Hawaii)', 'USA (Hawaii)', 'a', 'aktif', 'Dünyanın en aktif volkanlarından. 2018’de 700’den fazla evi yuttu; lav fıskiyeleri bazen yüzlerce metreye ulaşır.', 'One of the world’s most active volcanoes; in 2018 it destroyed more than 700 homes.'],
+  ['Mauna Loa', 19.475, -155.608, 4169, 'ABD (Hawaii)', 'USA (Hawaii)', 'a', 'aktif', 'Hacim bakımından dünyanın en büyük aktif volkanı; deniz tabanından ölçülünce Everest’ten yüksektir. Son püskürmesi 2022’de.', 'The largest active volcano by volume, taller than Everest measured from the sea floor; last erupted in 2022.'],
+  ['St. Helens', 46.20, -122.18, 2549, 'ABD', 'USA', 'a', 'unlu', '1980’de kuzey yamacı çöktü ve yan yana patladı; zirve 400 metre alçaldı. ABD tarihinin en yıkıcı püskürmesi.', 'In 1980 its north flank collapsed in a sideways blast, lowering the summit by 400 m: the most destructive eruption in US history.'],
+  ['Yellowstone', 44.43, -110.67, 2805, 'ABD', 'USA', 's', 'super', 'Gayzerleri ve kaplıcalarının altında dev bir magma odası var. Son süper püskürmesi yaklaşık 630.000 yıl önce oldu; yakın zamanda bir püskürme beklenmiyor.', 'A vast magma system lies beneath its geysers. The last super-eruption was about 630,000 years ago; none is expected soon.'],
+  ['Popocatépetl', 19.023, -98.622, 5393, 'Meksika', 'Mexico', 'a', 'aktif', 'Meksiko şehrine 70 km uzaklıkta; 1994’ten beri neredeyse kesintisiz kül ve gaz püskürtüyor. Halk arasında “El Popo”.', 'Just 70 km from Mexico City and venting ash almost continuously since 1994; locally “El Popo”.'],
+  ['Parícutin', 19.493, -102.251, 2800, 'Meksika', 'Mexico', 't', 'unlu', '1943’te bir mısır tarlasında, bir çiftçinin gözü önünde doğdu ve 9 yılda 424 metre yükseldi.', 'Born in a cornfield in 1943 in front of a farmer and grew 424 m in nine years.'],
+  ['Cotopaxi', -0.677, -78.436, 5897, 'Ekvador', 'Ecuador', 'a', 'aktif', 'Dünyanın en yüksek aktif volkanlarından; buzullarla kaplı zirvesi püskürmede çamur akıntıları (lahar) yaratabilir.', 'One of the highest active volcanoes; its glacier-capped summit can unleash mudflows (lahars).'],
+  ['Ojos del Salado', -27.109, -68.541, 6893, 'Şili–Arjantin', 'Chile–Argentina', 'u', '', 'Dünyanın en yüksek volkanı; zirve yakınında dünyanın en yüksek gölü sayılan küçük bir krater gölü bulunur.', 'The world’s highest volcano, with what may be the highest lake on Earth near its summit.'],
+  ['Villarrica', -39.42, -71.93, 2847, 'Şili', 'Chile', 'a', 'aktif', 'Kraterinde zaman zaman görülebilen bir lav gölü olan, Şili’nin en aktif volkanlarından biri.', 'One of Chile’s most active volcanoes, with a lava lake sometimes visible in its crater.'],
+  ['Teide', 28.272, -16.642, 3715, 'İspanya (Tenerife)', 'Spain (Tenerife)', 't', '', 'İspanya’nın en yüksek noktası; deniz tabanından yüksekliğiyle dünyanın en büyük volkanlarından. Son püskürme 1909.', 'Spain’s highest point and one of the world’s largest volcanoes from the sea floor; last eruption 1909.'],
+  ['Cumbre Vieja', 28.57, -17.84, 1949, 'İspanya (La Palma)', 'Spain (La Palma)', 'a', 'aktif', '2021’deki 85 günlük püskürmesinde lav akıntıları 3.000’den fazla binayı yuttu ve denize yeni kara ekledi.', 'Its 85-day eruption in 2021 buried more than 3,000 buildings and added new land to the sea.'],
+  ['Krakatau', -6.102, 105.423, 155, 'Endonezya', 'Indonesia', 'a', 'unlu aktif', '1883 patlamasının sesi 4.800 km öteden duyuldu; tsunamiler 36.000’den fazla can aldı. Yerinden doğan Anak Krakatau hâlâ aktif.', 'Its 1883 blast was heard 4,800 km away and tsunamis killed over 36,000; its offspring Anak Krakatau is still active.'],
+  ['Tambora', -8.25, 118.00, 2850, 'Endonezya', 'Indonesia', 't', 'unlu', '1815’te kayıtlı tarihin en güçlü püskürmesini yaptı. Ertesi yıl, 1816, Avrupa ve Kuzey Amerika’da “yazsız yıl” olarak anıldı.', 'Produced the most powerful eruption in recorded history in 1815; 1816 became the “year without a summer”.'],
+  ['Merapi', -7.54, 110.446, 2910, 'Endonezya (Java)', 'Indonesia (Java)', 'a', 'aktif', 'Endonezya’nın en aktif volkanı; adı “ateş dağı” demektir. Kızgın kül çığları (piroklastik akıntılar) ile bilinir.', 'Indonesia’s most active volcano, the “mountain of fire”, known for searing pyroclastic flows.'],
+  ['Toba', 2.58, 98.83, 905, 'Endonezya (Sumatra)', 'Indonesia (Sumatra)', 's', 'super', 'Yaklaşık 74.000 yıl önceki süper püskürmesi, son 2 milyon yılın en büyüklerinden. Geriye 100 km uzunluğunda bir krater gölü kaldı.', 'Its super-eruption about 74,000 years ago was one of the largest in 2 million years, leaving a 100 km crater lake.'],
+  ['Pinatubo', 15.13, 120.35, 1486, 'Filipinler', 'Philippines', 'a', 'unlu', '1991’deki dev püskürmesi atmosfere o kadar çok kükürt saldı ki dünya ortalama sıcaklığı yaklaşık 0,5 °C düştü.', 'Its huge 1991 eruption put so much sulphur into the air that global temperatures fell by about 0.5 °C.'],
+  ['Taal', 14.0, 120.99, 311, 'Filipinler', 'Philippines', 'a', 'aktif', 'Bir gölün içindeki adanın üzerindeki krater gölü: göl içinde ada içinde göl. Küçük ama tehlikeli.', 'A crater lake on an island in a lake: small but dangerous.'],
+  ['Fuji', 35.361, 138.728, 3776, 'Japonya', 'Japan', 't', '', 'Japonya’nın en yüksek ve en simgesel dağı. Son püskürmesi 1707’de oldu; Edo’ya (Tokyo) kül yağdı.', 'Japan’s highest and most iconic peak; its last eruption in 1707 dropped ash on Edo (Tokyo).'],
+  ['Sakurajima', 31.58, 130.66, 1117, 'Japonya', 'Japan', 'a', 'aktif', 'Kagoşima şehrinin karşısında, neredeyse her gün küçük patlamalar yapar; 1914’te lavları onu anakaraya bağladı.', 'Across from Kagoshima city, it erupts almost daily; in 1914 its lava joined it to the mainland.'],
+  ['Kluçevskaya Sopka', 56.056, 160.642, 4754, 'Rusya (Kamçatka)', 'Russia (Kamchatka)', 'a', 'aktif', 'Avrasya’nın en yüksek aktif volkanı; sık sık püskürür.', 'The highest active volcano in Eurasia, erupting frequently.'],
+  ['Hunga Tonga', -20.55, -175.39, 114, 'Tonga', 'Tonga', 'a', 'unlu', '2022’deki denizaltı patlamasının şok dalgası Dünya’yı birkaç kez dolaştı; kül bulutu 57 km yüksekliğe çıkarak rekor kırdı.', 'Its 2022 undersea blast sent a pressure wave around the Earth several times and a record 57 km high plume.'],
+  ['Ruapehu ve Ngauruhoe', -39.28, 175.57, 2797, 'Yeni Zelanda', 'New Zealand', 'a', 'aktif', 'Kuzey Adası’nın en aktif volkanları; komşu Ngauruhoe, Yüzüklerin Efendisi filmlerinde Hüküm Dağı olarak kullanıldı.', 'The North Island’s most active volcanoes; neighbouring Ngauruhoe played Mount Doom in The Lord of the Rings films.'],
+  ['Kilimanjaro', -3.067, 37.355, 5895, 'Tanzanya', 'Tanzania', 'u', '', 'Afrika’nın en yüksek dağı, uykudaki dev bir tabakalı volkan.', 'Africa’s highest mountain, a dormant giant stratovolcano.'],
+  ['Nyiragongo', -1.52, 29.25, 3470, 'DR Kongo', 'DR Congo', 'a', 'aktif', 'Krateri dünyanın en büyük lav göllerinden birini barındırır. Çok akışkan lavı 2002’de Goma şehrinin içine, 2021’de kıyısına kadar ulaştı.', 'Home to one of the largest lava lakes on Earth; its fast lava ran into Goma city in 2002 and to its edge in 2021.'],
+  ['Ol Doinyo Lengai', -2.764, 35.914, 2962, 'Tanzanya', 'Tanzania', 'a', 'aktif', 'Dünyada karbonatit lav püskürten tek aktif volkan: siyah akan lav birkaç gün içinde beyaza döner.', 'The only active volcano erupting carbonatite lava: it flows black and turns white within days.'],
+  ['Erta Ale', 13.60, 40.67, 613, 'Etiyopya', 'Ethiopia', 'a', 'aktif', 'Danakil çölünde, onlarca yıldır lav gölü bulunan bir kalkan volkan; adı “duman çıkan dağ” demektir.', 'A shield volcano in the Danakil desert with a decades-old lava lake; its name means “smoking mountain”.'],
+  ['Erebus', -77.53, 167.15, 3794, 'Antarktika', 'Antarctica', 'a', 'aktif', 'Dünyanın en güneydeki aktif volkanı; buzlar arasında kalıcı bir lav gölü vardır.', 'The southernmost active volcano, with a persistent lava lake amid the ice.'],
+  ['Elbruz', 43.35, 42.44, 5642, 'Rusya', 'Russia', 'u', '', 'Avrupa’nın en yüksek dağı, uykudaki çift zirveli bir volkan.', 'Europe’s highest mountain, a dormant twin-peaked volcano.'],
+  ['Demavend', 35.95, 52.11, 5609, 'İran', 'Iran', 'u', '', 'Asya’nın en yüksek volkanı; zirvesinden hâlâ kükürt kokulu gazlar çıkar.', 'Asia’s highest volcano; sulphurous gases still seep from its summit.']
+];
+const RENK = { a: '#e53935', t: '#fb8c00', u: '#8e7cc3', s: '#3949ab' };
+let harita = null, isaret = [], filtre = 'hepsi', secili = -1;
+const gorunur = v => filtre === 'hepsi' || (filtre === 'aktif' ? v[6] === 'a' && v[7].includes('aktif') : v[7].split(' ').includes(filtre));
+const yuks = m => `${nf(m)} m`;
+function popup(v) { return `<b>${esc(v[0])}</b><br><span style="color:var(--muted)">${esc(t(v[4], v[5]))} · ${yuks(v[3])}</span><p style="margin:6px 0 0">${esc(t(v[8], v[9]))}</p>`; }
+function kur() {
+  harita = TM.map('harita', { center: [30, 20], zoom: 2, minZoom: 1 });
+  isaret = V.map((v, k) => { const m = L.circleMarker([v[1], v[2]], { radius: v[7].includes('tr') ? 8 : 7, color: '#fff', weight: 2, fillColor: RENK[v[6]], fillOpacity: .95 }).bindPopup(popup(v), { maxWidth: 280 }); m.on('click', () => sec(k, false)); return m; });
+  ciz();
+}
+function ciz() {
+  isaret.forEach((m, k) => { if (gorunur(V[k])) m.addTo(harita); else m.remove(); });
+  const L2 = V.map((v, k) => [v, k]).filter(([v]) => gorunur(v));
+  $('sayi').textContent = t(`${L2.length} volkan`, `${L2.length} volcanoes`);
+  $('liste').innerHTML = L2.map(([v, k]) => `<button type="button" class="vk-k ${k === secili ? 'on' : ''}" data-k="${k}"><h3><i style="background:${RENK[v[6]]}"></i>${esc(v[0])}</h3><span class="alt">${esc(t(v[4], v[5]))} · ${yuks(v[3])}</span><p>${esc(t(v[8], v[9]))}</p></button>`).join('');
+  if (filtre === 'tr') harita.fitBounds([[36, 26], [42, 45]]); else if (L2.length) harita.fitBounds(L2.map(([v]) => [v[1], v[2]]), { padding: [20, 20], maxZoom: 5 });
+}
+function sec(k, uc = true) { secili = k; document.querySelectorAll('.vk-k').forEach(b => b.classList.toggle('on', +b.dataset.k === k)); if (uc) { harita.flyTo([V[k][1], V[k][2]], 7, { duration: .8 }); isaret[k].openPopup(); $('harita').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+$('liste').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) sec(+b.dataset.k); });
+$('filtre').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filtre = b.dataset.f; [...$('filtre').children].forEach(x => x.classList.toggle('on', x === b)); ciz(); });
+const mesafe = (a1, o1, a2, o2) => { const r = Math.PI / 180, d = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(d)); };
+$('yakin').addEventListener('click', () => {
+  if (!navigator.geolocation) { TM.toast(t('Tarayıcın konumu desteklemiyor', 'Your browser does not support location')); return; }
+  $('yakinSonuc').textContent = t('Konum bekleniyor…', 'Waiting for location…');
+  navigator.geolocation.getCurrentPosition(p => {
+    const { latitude: la, longitude: lo } = p.coords, S = V.map((v, k) => [mesafe(la, lo, v[1], v[2]), k]).sort((a, b) => a[0] - b[0]);
+    const [d, k] = S[0], a = S.find(([, j]) => V[j][6] === 'a');
+    L.circleMarker([la, lo], { radius: 6, color: '#fff', weight: 2, fillColor: '#00acc1', fillOpacity: 1 }).addTo(harita).bindTooltip(t('Sen', 'You'));
+    $('yakinSonuc').innerHTML = t(`Bu listedeki sana en yakın volkan <b>${esc(V[k][0])}</b>, yaklaşık <b>${nf(d)} km</b> uzakta.${a && a[1] !== k ? ` Son 50 yılda püskürmüş en yakın volkan <b>${esc(V[a[1]][0])}</b> (${nf(a[0])} km).` : ''}`, `The nearest volcano on this list is <b>${esc(V[k][0])}</b>, about <b>${nf(d)} km</b> away.${a && a[1] !== k ? ` The nearest one active in the last 50 years is <b>${esc(V[a[1]][0])}</b> (${nf(a[0])} km).` : ''}`);
+    sec(k);
+  }, () => { $('yakinSonuc').textContent = t('Konum alınamadı. Tarayıcının konum iznini kontrol et.', 'Couldn’t get your location. Check the browser’s location permission.'); }, { timeout: 10000, maximumAge: 600000 });
+});
+function run() { if (!harita) return; isaret.forEach((m, k) => m.setPopupContent(popup(V[k]))); ciz(); }
+kur();
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
