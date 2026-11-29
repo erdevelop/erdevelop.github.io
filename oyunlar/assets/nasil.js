@@ -155,5 +155,9 @@ window.NASIL = {
   bestebir: { a: 'Kendi renginden beş taşı yatay, dikey ya da çapraz yan yana getir.', n: ['Siyah başlar; sırayla boş bir kesişime taş koyulur, taşlar yerinden oynamaz.', 'Beş (ya da daha fazla) taşını bir çizgide dizen kazanır.', 'Telefonda önce gölge taş çıkar; aynı yere tekrar dokununca taş konur.', 'Son konan taşın üstünde kırmızı nokta vardır.'],
     ip: 'İki ucu açık üçlü (_XXX_) rakibi engellemeye zorlar. Aynı hamlede iki tehdit kurarsan rakip ikisini birden kapatamaz.' },
   xox: { a: 'Üç işaretini yan yana, üst üste ya da çapraz diz.', n: ['✕ başlar; oyuncular sırayla boş bir kareye işaret koyar.', 'Üç işaretini bir çizgide dizen kazanır; tahta dolarsa berabere.', 'Zor bilgisayar kusursuz oynar: yenemezsin ama berabere kalabilirsin.'],
-    ip: 'İlk hamlede ortayı ya da bir köşeyi al. Rakip köşeye oynarsa ortayı kaçırma.' }
+    ip: 'İlk hamlede ortayı ya da bir köşeyi al. Rakip köşeye oynarsa ortayı kaçırma.' },
+  kopruler: { a: 'Bütün adaları köprülerle tek bir ağ hâlinde bağla.', n: ['Adadaki sayı, o adaya bağlanan köprü sayısıdır.', 'Köprüler yalnız yatay ya da dikey gider ve birbirini kesemez.', 'İki ada arasında en çok iki köprü olabilir.', 'Bir adaya, sonra bağlanacak adaya dokun (ya da adadan o yöne sürükle): 1 köprü → 2 köprü → kaldır.', 'Sayısı tamamlanan ada yeşil, fazla olan kırmızı olur.'],
+    ip: 'Köşedeki 4 ya da kenardaki 6 gibi adalar bütün komşularına çift köprü ister; işe onlardan başla.' },
+  yildiz: { a: 'Her satıra, her sütuna ve her renkli bölgeye bir yıldız yerleştir.', n: ['10×10 bulmacada bu sayı ikidir.', 'Yıldızlar çapraz dahil hiçbir yönden birbirine değemez.', 'Bir kareye dokun: • (yıldız olamaz işareti) → ★ → boş.', '“Komşuları işaretle”, yıldızların çevresine otomatik • koyar.', 'Kurala uymayan yıldızlar kırmızı yanıp söner.'],
+    ip: 'Tek satıra ya da sütuna sığan küçük bölgelerden başla; o bölgenin yıldızı o satırdadır, satırın geri kalanını işaretleyebilirsin.' }
 };

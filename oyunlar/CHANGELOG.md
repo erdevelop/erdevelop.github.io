@@ -327,3 +327,8 @@
 ## Beşte Bir ve XOX
 - Beşte Bir (gomoku): 15×15 tahta, telefonda iki dokunuşla güvenli taş koyma, 3 seviye bilgisayar, çevrimiçi
 - XOX: kusursuz oynayan zor bilgisayar, çevrimiçi
+
+## Köprüler ve Yıldız Savaşı
+- Köprüler (hashi): Kolay 7×7, Orta 9×9, Zor 11×11; dokun-dokun ya da sürükle ile köprü; ipucu, geri alma, günün bulmacası
+- Yıldız Savaşı (star battle): 6×6, 8×8, 10×10 (iki yıldız); komşuları otomatik işaretleme, hata gösterme, günün bulmacası
+- İkisi de her açılışta bilgisayarla üretilir ve tek çözüm garantilidir
