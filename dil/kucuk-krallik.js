@@ -569,3 +569,5 @@ erDil.kalip({"Ödül: {n} altın": "Reward: {n} gold"});
 /* Parti Y5: çağ sınırı, İmparatorluk, ustalık yıldızları */
 erDil.dict({"İmparatorluk": "Empire", "Ana bina Sv 30 olunca İmparatorluk": "Empire at Town hall Lv 30", "İmparatorluk ilan edildi": "Empire proclaimed", "Usta mimar": "Master builder", "Yıldız toplayıcı": "Star collector", "Altın krallık": "Golden kingdom", "Bu bina tamamlandı": "This building is complete"});
 erDil.kalip({"Çağ sınırı: en çok Sv {n}": "Age limit: up to Lv {n}", "{n}:{n} · sınır": "{n}:{n} · limit", "{n}:{n} · son": "{n}:{n} · last", "{n}:{n} · +{n} sıra · sınır": "{n}:{n} · +{n} queued · limit", "{n}:{n} · +{n} sıra · son": "{n}:{n} · +{n} queued · last"});
+/* Parti Y6: savaş taktiği, araştırma ve teçhizat sınırı */
+erDil.kalip({"{x} sınırı: en çok Sv {n}": "{x} limit: up to Lv {n}"});

@@ -5,24 +5,25 @@
    · Sınırdaki bina 5 ustalık yıldızı alabilir (kalıntı + altın). Her yıldız binaya özgü kalıcı bir etki verir;
      5 yıldızlı bina altın çerçeve alır.
    · Sınırı zaten aşmış eski kayıtlardaki binalar olduğu gibi kalır, yalnızca yeni seviye almaz.
-   Araştırmalar ve teçhizat (Üniversite ve kışlalara bağlı geliştirmeler) bu sınırın dışındadır.
+   · Araştırmalar ve teçhizat bağlı oldukları binayı geçemez: Odun araştırması en çok Üniversite seviyesine,
+     Piyade silahı en çok Piyade kışlası seviyesine çıkar. Bunlarda yıldız yoktur; bağlı bina yükselince açılır.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. */
 
 const CAG_ADIM = 10, CAG_IMP = 30, YLD_MAX = 5;
 function kkCag() { return stg(S.lv); }
-function kkSinir(k) { return !D[k] || D[k].req ? Infinity : CAG_ADIM * kkCag(); }
+function kkSinir(k) { return !D[k] ? Infinity : D[k].req ? (S.lv[D[k].req] || 0) : CAG_ADIM * kkCag(); }
 // seviye + sürmekte olan yükseltme + sıradakiler
 function kkHedefSv(k) { return (S.lv[k] || 0) + (S.up[k] ? 1 : 0) + (S.up[k] ? ((S.upq && S.upq[k]) || 0) : 0); }
 let _kkDyg = {};
 // etkisi tavana dayandı mı: "X → X" (sonraki seviye bir şey katmıyor)
 function kkDoygun(k) {
-  const l = S.lv[k] || 0; if (l < 1 || k === 'main' || !D[k] || D[k].req) return false;
+  const l = S.lv[k] || 0; if (l < 1 || k === 'main' || !D[k]) return false;
   const key = k + ':' + l, c = _kkDyg[key], now = Date.now(); if (c && now - c.t < 4000) return c.v;
   let v = false;
   try { const m = String(effText(k, l)).split(' → '); if (m.length === 2) { const a = m[0].match(/\d[\d.,]*/g) || [], b = m[1].match(/\d[\d.,]*/g) || []; v = !!(a.length && b.length && a[a.length - 1] === b[0]); } } catch (e) { }
   _kkDyg[key] = { v: v, t: now }; return v;
 }
-function kkSinirda(k) { if (!D[k] || D[k].req) return false; return kkHedefSv(k) >= kkSinir(k) || kkDoygun(k); }
+function kkSinirda(k) { if (!D[k] || (D[k].req && !S.lv[D[k].req])) return false; return kkHedefSv(k) >= kkSinir(k) || kkDoygun(k); }
 function kkSinirdaSira(k) { return kkSinirda(k) || kkHedefSv(k) + 1 > kkSinir(k); }
 
 /* ---------------- ustalık yıldızları ---------------- */
@@ -93,11 +94,12 @@ function cagKart(k, l, b) {
   const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + yldMetin(n) : '');
   const ef = $('ef-' + k);
   const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[\d.,%\s]+/, '') : '') : '';
-  let t = dg ? '✓ ' + kkL('Tamamlandı', 'Complete') + ' · ' + son : (kkCag() < 5 ? kkL('Çağ sınırı Sv ' + sinir + '. ' + SN[kkCag()] + ' çağında sınır Sv ' + (sinir + CAG_ADIM) + ' olur.', 'Age limit Lv ' + sinir + '. In the ' + SN[kkCag()] + ' age the limit becomes Lv ' + (sinir + CAG_ADIM) + '.') : kkL('En üst seviye', 'Highest level'));
+  const rq = D[k].req ? D[D[k].req] : null;
+  let t = dg ? '✓ ' + kkL('Tamamlandı', 'Complete') + ' · ' + son : rq ? kkL(kkT(rq.n) + ' Sv ' + sinir + ' sınırı. ' + kkT(rq.n) + ' yükselince yeni seviye açılır.', 'Limited by ' + kkT(rq.n) + ' Lv ' + sinir + '. Upgrade ' + kkT(rq.n) + ' to unlock the next level.') : (kkCag() < 5 ? kkL('Çağ sınırı Sv ' + sinir + '. ' + SN[kkCag()] + ' çağında sınır Sv ' + (sinir + CAG_ADIM) + ' olur.', 'Age limit Lv ' + sinir + '. In the ' + SN[kkCag()] + ' age the limit becomes Lv ' + (sinir + CAG_ADIM) + '.') : kkL('En üst seviye', 'Highest level'));
   if (Y) t += ' · ★ ' + kkL(Y.d[0], Y.d[1]) + (n ? kkL(' (şu an ×' + n + ')', ' (now ×' + n + ')') : '');
   if (ef) ef.textContent = t;
   const co = $('co-' + k);
-  if (!Y || n >= YLD_MAX) { if (co) co.innerHTML = ''; b.textContent = n >= YLD_MAX ? '★ ' + kkL('Ustalaştı', 'Mastered') : '✓'; b.disabled = true; return; }
+  if (!Y || n >= YLD_MAX) { if (co) co.innerHTML = ''; b.textContent = n >= YLD_MAX ? '★ ' + kkL('Ustalaştı', 'Mastered') : rq && !dg ? '🔒 ' + kkT(rq.n) + ' Sv ' + (sinir + 1) : '✓'; b.disabled = true; return; }
   const bd = yldBedel(k);
   if (co) co.innerHTML = '<span class="' + ((S.rel || 0) >= bd.rel ? '' : 'lack') + '">🏺 ' + bd.rel + '</span><span class="' + ((S.g || 0) >= bd.g ? '' : 'lack') + '"><i class="ic g"></i>' + fmt(bd.g) + '</span>';
   b.textContent = '★ ' + kkL('Ustalaştır', 'Master') + ' ' + (n + 1) + '/' + YLD_MAX; b.disabled = (S.rel || 0) < bd.rel || (S.g || 0) < bd.g;
@@ -143,11 +145,13 @@ function bdHtml(k) {
   if (locked) h += bdSatir(kkL('Durum', 'Status'), kkEsc((($('ef-' + k) || {}).textContent) || kkL('Kilitli', 'Locked')));
   else {
     const it = bdIkiTaraf(effText(k, l));
-    if (it) { h += bdSatir(kkL('Şu an', 'Now'), kkEsc(kkT(it[0]))); if (!dg) h += bdSatir(kkSinirda(k) && !busy ? kkL('Sonraki çağda', 'In the next age') : kkL('Sonraki seviye', 'Next level'), kkEsc(kkT(it[1]))); }
+    const rq = D[k].req ? D[D[k].req] : null;
+    if (it) { h += bdSatir(kkL('Şu an', 'Now'), kkEsc(kkT(it[0]))); if (!dg) h += bdSatir(kkSinirda(k) && !busy ? (rq ? kkL(kkT(rq.n) + ' yükselince', 'After upgrading ' + kkT(rq.n)) : kkL('Sonraki çağda', 'In the next age')) : kkL('Sonraki seviye', 'Next level'), kkEsc(kkT(it[1]))); }
     else h += bdSatir(kkL('Sonraki seviye', 'Next level'), kkEsc(kkT(String(effText(k, l)))));
     if (sinirli) {
       const kal = Math.max(0, sinir - l);
-      h += bdSatir(kkL('Çağ', 'Age'), kkEsc(kkT(SN[stg(S.lv) - 1])) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + (stg(S.lv) < 5 ? kkL(' (sonraki çağda ' + (sinir + CAG_ADIM) + ')', ' (next age ' + (sinir + CAG_ADIM) + ')') : ''));
+      if (rq) h += bdSatir(kkL('Bağlı bina', 'Depends on'), kkEsc(kkT(rq.n)) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + kkL(' (bina yükseldikçe artar)', ' (rises with the building)'));
+      else h += bdSatir(kkL('Çağ', 'Age'), kkEsc(kkT(SN[stg(S.lv) - 1])) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + (stg(S.lv) < 5 ? kkL(' (sonraki çağda ' + (sinir + CAG_ADIM) + ')', ' (next age ' + (sinir + CAG_ADIM) + ')') : ''));
       h += bdSatir(kkL('Kalan seviye', 'Levels left'), dg ? '✓ ' + kkL('Tamamlandı (etkisi tavanda)', 'Complete (effect maxed)') : kal ? String(kal) : kkL('Sınırda', 'At the limit'));
     }
     if (busy) h += bdSatir('🔨 ' + kkL('İnşaat', 'Building'), kkL('Sv ', 'Lv ') + (l + 1) + ' · ' + bdSureYaz((S.up[k] - now) / 1000) + (q ? kkL(' · sırada +' + q, ' · +' + q + ' queued') : ''));

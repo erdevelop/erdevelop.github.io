@@ -25,9 +25,9 @@ function kkOyuncuGuc() {
   const A = {}; for (const k in U) A[k] = S.ar[k] || 0;
   (S.sefer || []).forEach(function (m) { for (const k in (m.A || {})) A[k] = (A[k] || 0) + (m.A[k] || 0); });
   let a = 0, h = 0; for (const k in A) { const n = A[k]; if (n > 0 && AT[k]) { let w = 1, d = 1; try { w = tW(k) * (k === 'cat' ? 1.5 : 1); d = tA(k); } catch (e) { } a += n * AT[k] * w; h += n * HP[k] * d; } }
-  let v = Math.sqrt(a * h);
+  let v = Math.sqrt(a * h); window._kkGucHesap = 1;
   try { const cm = kkSavasCm(), ma = (1 + .08 * (S.lv.tatk || 0)) * (1 + vb()) * cm, ha = (1 + .08 * (S.lv.tdef || 0)) * (1 + vb()) * cm; v *= Math.sqrt(ma * ha); } catch (e) { }
-  _kkPG = { t: now, v: v }; return v;
+  window._kkGucHesap = 0; _kkPG = { t: now, v: v }; return v;
 }
 // düşman, oyuncu gücünün en az f katı olsun: geç oyunda dalgalar ve kamplar boş geçmesin
 function kkTaban(E, mult, f) {
@@ -60,7 +60,7 @@ function kkGX(tur, lv) {
 }
 // ek ganimet çarpanı: lord sancakları, sefere katılan kahraman, ganimet tabanı
 function kkIcLoot() { return (1 + .01 * Math.min(30, S.sancak || 0)) * kahLoot(window._kahAktif) * (window._kkGX || 1); }
-function kkIcGuc() { return kahGuc(window._kahAktif) * (typeof kkBuf === 'function' ? kkBuf('guc') : 1) * (typeof hanCarp === 'function' ? hanCarp('guc') : 1); }
+function kkIcGuc() { return (window._takCarp && !window._kkGucHesap ? window._takCarp : 1) * kahGuc(window._kahAktif) * (typeof kkBuf === 'function' ? kkBuf('guc') : 1) * (typeof hanCarp === 'function' ? hanCarp('guc') : 1); }
 
 /* ================= LORD KADEMELERİ ================= */
 // ordu büyüdükçe yeni lordlar daha üst kademeden gelir
@@ -148,12 +148,12 @@ function kkIcOnce(m) {
   const o = { bw: (S.st.bw || 0) + (S.st.lw || 0), kah: m.kah ? kahBul(m.kah) : null };
   if (m.kind === 'obj') { const x = (S.mobj || []).find(function (y) { return y.id === m.target; }); if (x && x.k === 'camp') o.kamp = Object.assign({}, x); }
   if (m.kind === 'lord') { const l = (S.lords || []).find(function (y) { return y.id === m.target; }); if (l) o.lord = l; }
-  window._kahAktif = o.kah || null;
+  window._kahAktif = o.kah || null; window._takCarp = typeof takCarpSefer === 'function' && m.tak && m.dtak ? takCarpSefer(m) : null;
   window._kkGX = m.kind === 'wave' ? kkGX('wave', S.wave || 1) : o.kamp ? kkGX(o.kamp.ej ? 'ejder' : 'camp', o.kamp.lv) : o.lord ? kkGX('lord', o.lord.tier || 1) : 1;
   _kkPG.t = 0; return o;
 }
 function kkIcSonra(m, o) {
-  window._kahAktif = null; window._kkGX = 1; _kkPG.t = 0;
+  window._kahAktif = null; window._takCarp = null; window._kkGX = 1; _kkPG.t = 0;
   try {
     const win = (S.st.bw || 0) + (S.st.lw || 0) > o.bw;
     if (o.kah && (win || m.kind === 'boss')) kahXp(o.kah, 1);
@@ -311,6 +311,7 @@ function icerikInit() {
   const l4 = $('list4'); if (l4 && !$('kkUstaR')) { const d = document.createElement('div'); d.id = 'kkUstaR'; d.className = 'hide'; l4.parentNode.insertBefore(d, l4); d.addEventListener('click', function (e) { const b = e.target.closest('button[data-kkhs]'); if (b) kkHepsineSira('list4'); }); }
   try { if (typeof durumInit === 'function') durumInit(); } catch (e) { console.error('durumInit', e); }
   try { if (typeof cagInit === 'function') cagInit(); } catch (e) { console.error('cagInit', e); }
+  try { if (typeof taktikInit === 'function') taktikInit(); } catch (e) { console.error('taktikInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
