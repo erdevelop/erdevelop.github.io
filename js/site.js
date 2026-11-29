@@ -430,6 +430,141 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
     setTimeout(olustur, 600);
   })();
 
+  /* ---------------- bağlantı: alttan bilgilendirme çubuğu ve Firebase girişine güvence ----------------
+     · Giriş, kayıt, şifre sıfırlama, Google ile giriş ve çıkış her sayfada altta "ne yapılıyor / ne oldu" diye görünür;
+       çubuğa dokununca son işlemlerin listesi açılır.
+     · Bu işlemlere süre sınırı konur: bağlantı takılırsa sayfa sonsuza kadar beklemez, anlaşılır bir hata alır.
+     · iPhone'da ana ekrana eklenen uygulamalarda IndexedDB ilk açılışta takılabiliyor (Firebase girişi hiç yanıt vermiyor);
+       sayfa açılır açılmaz ikinci bir açılışla uyandırılır.
+     · Sayfalar da kullanabilir: erBilgi.is('Kaydediliyor…') → kimlik; erBilgi.bitir(kimlik, 'Kaydedildi', 'ok'|'hata');
+       erBilgi.yaz('Mesaj', 'bilgi'|'ok'|'hata'); erBilgi.hata(e) → okunur hata metni; erBilgi.sureli(promise, ms); erBilgi.ac() */
+  (function () {
+    if (window.erBilgi) return;
+    const t = (tr, e) => (D.documentElement.lang || '').startsWith('en') ? e : tr;
+    /* IndexedDB uyandırma */
+    let idb = null;
+    function uyandir() {
+      if (idb) return idb;
+      idb = new Promise(r => {
+        if (!window.indexedDB) return r(false);
+        let bitti = false; const son = x => { if (!bitti) { bitti = true; r(x); } };
+        const ac = () => { try { const q = indexedDB.open('er-uyandir'); q.onsuccess = () => { try { q.result.close(); } catch (e) { } son(true); }; q.onerror = () => son(false); } catch (e) { son(false); } };
+        ac(); setTimeout(() => { if (!bitti) ac(); }, 700); setTimeout(() => son(false), 3000);
+      });
+      return idb;
+    }
+    uyandir();
+    const sureli = (p, ms, kod) => { let z; return Promise.race([p, new Promise((_, j) => { z = setTimeout(() => { const e = new Error(t('Sunucu yanıt vermedi; internet bağlantını kontrol edip tekrar dene.', 'The server did not answer; check your connection and try again.')); e.code = kod || 'auth/zaman-asimi'; j(e); }, ms); })]).finally(() => clearTimeout(z)); };
+    function hata(e) {
+      const c = String((e && e.code) || ''), m = String((e && e.message) || '');
+      if (/zaman-asimi/.test(c)) return t('sunucu yanıt vermedi; internet bağlantını kontrol edip tekrar dene', 'the server did not answer; check your connection and try again');
+      if (e && e.type === 'error' && !c) return t('servis yüklenemedi (internet ya da içerik engelleyici)', 'the service could not load (network or content blocker)');
+      if (/network-request-failed/.test(c)) return t('internet bağlantısı yok ya da zayıf', 'no or weak internet connection');
+      if (/wrong-password|invalid-credential|invalid-login/.test(c)) return t('e-posta veya şifre hatalı', 'wrong e-mail or password');
+      if (/user-not-found/.test(c)) return t('bu e-postayla kayıtlı hesap yok', 'no account with this e-mail');
+      if (/email-already/.test(c)) return t('bu e-posta zaten kayıtlı', 'this e-mail is already registered');
+      if (/weak-password/.test(c)) return t('şifre çok zayıf (en az 6 karakter)', 'password too weak (at least 6 characters)');
+      if (/invalid-email|missing-email/.test(c)) return t('geçersiz e-posta', 'invalid e-mail');
+      if (/too-many-requests/.test(c)) return t('çok fazla deneme; biraz bekleyip tekrar dene', 'too many attempts; wait a bit and try again');
+      if (/user-disabled/.test(c)) return t('bu hesap kapatılmış', 'this account is disabled');
+      if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return t('giriş penceresi kapatıldı', 'the sign-in window was closed');
+      if (/popup-blocked/.test(c)) return t('tarayıcı giriş penceresini engelledi', 'the browser blocked the sign-in window');
+      if (/requests-from-referer|unauthorized-domain|api-key/.test(c + m)) return t('bu adresten girişe izin verilmiyor (Firebase ayarı)', 'sign-in is not allowed from this address (Firebase setting)');
+      if (/permission-denied/.test(c)) return t('sunucu izin vermedi (veritabanı kuralı)', 'the server refused (database rule)');
+      if (/unavailable/.test(c)) return t('sunucuya ulaşılamıyor', 'the server is unreachable');
+      return c || m || t('bilinmeyen hata', 'unknown error');
+    }
+    /* çubuk ve geçmiş */
+    const L = [], aktif = {}; let say = 0, gizle = 0, bar = null, pnl = null;
+    const saat = x => { const d = new Date(x); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => ('0' + n).slice(-2)).join(':'); };
+    const ikon = tr => tr === 'ok' ? '✓' : tr === 'hata' ? '⚠️' : tr === 'ag' ? '📶' : 'ℹ️';
+    function kur() {
+      if (bar || !D.body) return;
+      const st = D.createElement('style');
+      st.textContent = '#er-bilgi{all:unset;box-sizing:border-box;position:fixed;left:0;right:0;bottom:0;z-index:2147482100;display:flex;align-items:center;gap:8px;min-height:30px;padding:5px 12px calc(5px + env(safe-area-inset-bottom,0px));background:rgba(22,24,30,.95);color:#eef1f6;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-top:1px solid rgba(255,255,255,.16);cursor:pointer;transform:translateY(110%);transition:transform .25s ease}'
+        + '#er-bilgi.on{transform:none}#er-bilgi.hata{background:rgba(110,28,28,.96)}#er-bilgi.ok .ebi{color:#8fdc99}#er-bilgi .ebm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#er-bilgi .ebg{opacity:.7;font-size:12px;white-space:nowrap}'
+        + '#er-bilgi .ebs{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:erbs .8s linear infinite;vertical-align:-2px}@keyframes erbs{to{transform:rotate(360deg)}}'
+        + 'body.er-durumlu #er-bilgi{bottom:22px}'
+        + '#er-bilgi-l{position:fixed;left:8px;right:8px;bottom:calc(40px + env(safe-area-inset-bottom,0px));z-index:2147482101;max-width:520px;margin:0 auto;max-height:55vh;overflow:auto;box-sizing:border-box;background:#fff;color:#1d2330;border:1px solid rgba(0,0,0,.12);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.3);padding:8px 12px;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}#er-bilgi-l[hidden]{display:none}body.er-durumlu #er-bilgi-l{bottom:62px}'
+        + '@media (prefers-color-scheme:dark){#er-bilgi-l{background:#1c2028;color:#e8ecf2;border-color:rgba(255,255,255,.14)}}'
+        + '#er-bilgi-l .ebh{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:4px}#er-bilgi-l .ebh button{all:unset;cursor:pointer;padding:2px 8px;font-size:15px;opacity:.7}'
+        + '#er-bilgi-l .ebr{display:flex;gap:8px;padding:5px 0;border-top:1px solid rgba(127,127,127,.22)}#er-bilgi-l .ebr.hata .ebrm{color:#c0392b}@media (prefers-color-scheme:dark){#er-bilgi-l .ebr.hata .ebrm{color:#ff8a80}}#er-bilgi-l .ebt{opacity:.6;font-variant-numeric:tabular-nums;white-space:nowrap}#er-bilgi-l .ebrm{flex:1;min-width:0}'
+        + '@media (prefers-reduced-motion:reduce){#er-bilgi{transition:none}#er-bilgi .ebs{animation-duration:2s}}@media print{#er-bilgi,#er-bilgi-l{display:none!important}}';
+      D.head.appendChild(st);
+      bar = D.createElement('button'); bar.id = 'er-bilgi'; bar.type = 'button'; bar.setAttribute('aria-live', 'polite');
+      bar.innerHTML = '<span class="ebi"></span><span class="ebm"></span><span class="ebg">' + t('Geçmiş ▴', 'History ▴') + '</span>';
+      pnl = D.createElement('div'); pnl.id = 'er-bilgi-l'; pnl.hidden = true; pnl.setAttribute('role', 'dialog');
+      pnl.innerHTML = '<div class="ebh"><span>📋 ' + t('Son işlemler', 'Recent activity') + '</span><button type="button" aria-label="' + t('Kapat', 'Close') + '">✕</button></div><div class="ebl"></div>';
+      D.body.appendChild(bar); D.body.appendChild(pnl);
+      bar.addEventListener('click', ac); pnl.querySelector('.ebh button').addEventListener('click', ac);
+      ciz();
+    }
+    function listeCiz() {
+      if (!pnl || pnl.hidden) return;
+      pnl.querySelector('.ebl').innerHTML = L.length ? L.map(e => '<div class="ebr ' + (aktif[e.id] ? 'is' : e.tur) + '"><span class="ebt">' + saat(e.t) + '</span><span>' + (aktif[e.id] ? '⏳' : ikon(e.tur)) + '</span><span class="ebrm">' + esc(e.m) + '</span></div>').join('') : '<p style="margin:6px 0;opacity:.7">' + t('Henüz bir işlem yok.', 'Nothing yet.') + '</p>';
+    }
+    function ciz(odak) {
+      if (!bar) { if (D.body) kur(); if (!bar) return; }
+      const ak = Object.keys(aktif), e = ak.length ? L.find(x => x.id === +ak[ak.length - 1]) : L.find(x => x.id === odak) || null;
+      if (e) {
+        const is = !!aktif[e.id], sn = is ? Math.round((Date.now() - aktif[e.id]) / 1000) : 0;
+        bar.querySelector('.ebi').innerHTML = is ? '<i class="ebs" aria-hidden="true"></i>' : ikon(e.tur);
+        bar.querySelector('.ebm').textContent = e.m + (is && sn >= 3 ? ' · ' + sn + t(' sn', ' s') : '');
+        bar.className = 'on ' + (is ? 'is' : e.tur); D.body.classList.add('er-bilgili');
+        clearTimeout(gizle); if (!ak.length) gizle = setTimeout(kapat, e.tur === 'hata' ? 9000 : 5000);
+      }
+      listeCiz();
+    }
+    function kapat() { if (Object.keys(aktif).length || (pnl && !pnl.hidden)) return; if (bar) bar.className = ''; D.body.classList.remove('er-bilgili'); }
+    function ac() {
+      if (!bar) kur(); if (!pnl) return;
+      pnl.hidden = !pnl.hidden;
+      if (!pnl.hidden) { listeCiz(); if (!bar.classList.contains('on')) { if (L[0]) ciz(L[0].id); else { bar.className = 'on bilgi'; bar.querySelector('.ebi').textContent = 'ℹ️'; bar.querySelector('.ebm').textContent = t('Son işlemler', 'Recent activity'); D.body.classList.add('er-bilgili'); } } clearTimeout(gizle); }
+      else gizle = setTimeout(kapat, 2500);
+    }
+    function yaz(m, tur, goster) {
+      tur = tur || 'bilgi'; const id = ++say; L.unshift({ id, m: String(m), tur, t: Date.now() }); if (L.length > 40) L.length = 40;
+      if (tur === 'is') aktif[id] = Date.now();
+      if (goster !== false) ciz(id); else listeCiz();
+      return id;
+    }
+    function bitir(id, m, tur) { delete aktif[id]; const e = L.find(x => x.id === id); if (e) { if (m) e.m = String(m); e.tur = tur || 'ok'; e.t = Date.now(); } ciz(id); }
+    window.erBilgi = { yaz, is: m => yaz(m, 'is'), bitir, hata, sureli, ac, uyandir, liste: () => L.slice(), kendi: 0 };
+    setInterval(() => { if (Object.keys(aktif).length) ciz(); }, 1000);
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', kur); else kur();
+    addEventListener('offline', () => yaz(t('İnternet bağlantısı koptu', 'Internet connection lost'), 'hata'));
+    addEventListener('online', () => yaz(t('İnternet bağlantısı geri geldi', 'Internet connection is back'), 'ag'));
+    if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) yaz(t('Ana ekran uygulaması olarak açıldı: kayıt ve hesap girişi Safari’den ve diğer ana ekran simgelerinden ayrı tutulur.', 'Opened as a Home Screen app: saves and sign-in are kept separate from Safari and other Home Screen icons.'), 'bilgi', false);
+    /* Firebase (compat) yüklenince giriş işlemlerini sar */
+    const IS = {
+      signInWithEmailAndPassword: [t('Hesaba giriş yapılıyor…', 'Signing in…'), t('Giriş yapıldı', 'Signed in'), t('Giriş başarısız', 'Sign-in failed'), 25000],
+      createUserWithEmailAndPassword: [t('Hesap oluşturuluyor…', 'Creating your account…'), t('Hesap oluşturuldu', 'Account created'), t('Kayıt başarısız', 'Sign-up failed'), 25000],
+      sendPasswordResetEmail: [t('Şifre sıfırlama e-postası gönderiliyor…', 'Sending the password reset e-mail…'), t('Şifre sıfırlama e-postası gönderildi', 'Password reset e-mail sent'), t('E-posta gönderilemedi', 'Could not send the e-mail'), 25000],
+      signOut: [t('Hesaptan çıkış yapılıyor…', 'Signing out…'), t('Hesaptan çıkış yapıldı', 'Signed out'), t('Çıkış yapılamadı', 'Could not sign out'), 20000],
+      signInWithPopup: [t('Giriş penceresi açıldı…', 'Sign-in window opened…'), t('Giriş yapıldı', 'Signed in'), t('Giriş başarısız', 'Sign-in failed'), 0]
+    };
+    let sarildi = false;
+    function sar() {
+      const A = window.firebase && firebase.auth && firebase.auth.Auth; if (!A || !A.prototype || sarildi) return sarildi;
+      sarildi = true;
+      Object.keys(IS).forEach(ad => {
+        const o = A.prototype[ad]; if (typeof o !== 'function' || o.__er) return;
+        const [is, ok, kot, ms] = IS[ad];
+        const w = function () {
+          const sessiz = window.erBilgi.kendi > 0, id = sessiz ? 0 : yaz(is, 'is');
+          const a = arguments, p = ms ? Promise.resolve(uyandir()).then(() => o.apply(this, a)) : o.apply(this, a); /* açılır pencere beklemeden açılmalı */
+          const q = ms ? sureli(p, ms) : p;
+          return q.then(r => { if (id) bitir(id, ok + (r && r.user && r.user.email ? ': ' + r.user.email : ''), 'ok'); return r; },
+            e => { if (id) bitir(id, kot + ': ' + hata(e), 'hata'); throw e; });
+        };
+        w.__er = 1; A.prototype[ad] = w;
+      });
+      return true;
+    }
+    let dene = 0; const iv = setInterval(() => { if (sar() || ++dene > 2400) clearInterval(iv); }, 500);
+    sar();
+  })();
+
   /* ---------------- cihazlar arası senkron (hesapta açıldıysa) ---------------- */
   let acik = false; try { acik = localStorage.getItem('erdevelop-sync') === '1'; } catch (e) { }
   /* kendi Firebase yüklemesi olan sayfalar: hesap sayfası senkronu kendisi yapar */

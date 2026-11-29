@@ -417,15 +417,16 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <script src="kucuk-krallik/sistem.js?v=8"></script>
 <script src="kucuk-krallik/rapor.js?v=8"></script>
 <script src="kucuk-krallik/posta.js?v=12"></script>
-<script src="kucuk-krallik/icerik.js?v=13"></script>
+<script src="kucuk-krallik/icerik.js?v=14"></script>
 <script src="kucuk-krallik/olay.js?v=1"></script>
 <script src="kucuk-krallik/hanedan.js?v=1"></script>
 <script src="kucuk-krallik/lonca.js?v=1"></script>
+<script src="kucuk-krallik/durum.js?v=2"></script>
 <script src="kucuk-krallik/ordu.js?v=10"></script>
 <script src="kucuk-krallik/lord.js?v=10"></script>
 <script src="kucuk-krallik/savunma.js?v=10"></script>
 <script src="kucuk-krallik/profil.js?v=11"></script>
-<script src="kucuk-krallik/cevrimici.js?v=10"></script>
+<script src="kucuk-krallik/cevrimici.js?v=12"></script>
 <script src="kucuk-krallik/tuccar.js?v=10"></script>
 <script src="kucuk-krallik/ses.js?v=12"></script>
 <script>
@@ -869,9 +870,9 @@ const yJs=src=>new Promise((r,j)=>{const s=document.createElement('script');s.sr
 let fbH=null;
 const girisYok=()=>{$('kBd').innerHTML='Buluta kaydetmek için yukarıdaki <b>Hesap</b> bölümünden giriş yap.';toast('Önce hesabına giriş yap')};
 $('kBul').onclick=()=>bulutaKaydet(false);
-$('kBulY').onclick=async()=>{try{const h=await bulut();if(!h)return girisYok();const d=await h.ref.get(),k=d.exists&&d.data().krallik;if(!k||!k.v){$('kBd').textContent='Hesabında kayıtlı oyun yok.';return toast('Bulutta kayıt yok')}
+$('kBulY').onclick=async()=>{const _id=kkDurum(kkL('Buluttaki kayıt alınıyor…','Fetching the cloud save…'),'is');try{const h=await bulut();if(!h){kkDurumBitir(_id,kkL('Önce hesabına giriş yap','Sign in to your account first'),'hata');return girisYok()}const d=await kkSureli(h.ref.get(),25000);kkDurumBitir(_id,kkL('Buluttaki kayıt alındı','Cloud save fetched'),'ok');const k=d.exists&&d.data().krallik;if(!k||!k.v){$('kBd').textContent='Hesabında kayıtlı oyun yok.';return toast('Bulutta kayıt yok')}
  const x=JSON.parse(k.v);if(!confirm(EN()?'Load the cloud save? It replaces your current progress.\n\nCloud ('+new Date(k.t).toLocaleString('en-GB')+'): '+erDil.tr(ozet(x))+'\nNow: '+erDil.tr(ozet(S)):'Buluttaki kayıt yüklensin mi? Şu anki ilerlemenin yerine geçer.\n\nBulut ('+new Date(k.t).toLocaleString('tr-TR')+'): '+ozet(x)+'\nŞu an: '+ozet(S)))return;kAc(x,'Bulut kaydı')}
- catch(e){toast('Buluttan alınamadı: '+(e&&(e.code||e.message)||'bağlantı kurulamadı'))}};
+ catch(e){kkDurumBitir(_id,kkL('Buluttan alınamadı: ','Could not fetch from the cloud: ')+kkHataMetin(e),'hata');toast('Buluttan alınamadı: '+kkHataMetin(e))}};
 $('kOto').onchange=()=>{kAyar.oto=$('kOto').checked;kSak();if(kAyar.oto)bulutaKaydet(false)};
 $('kBil').onchange=async()=>{kAyar.bil=$('kBil').checked;kSak();if(kAyar.bil&&'Notification' in window&&Notification.permission==='default'){try{const r=await Notification.requestPermission();if(r!=='granted'){toast('Bildirim izni verilmedi; sekme başlığında sayaç görünecek')}}catch(e){}}
  if(kAyar.bil&&!('Notification' in window))toast('Bu tarayıcı bildirim desteklemiyor; sekme başlığında sayaç görünecek')};
