@@ -291,3 +291,7 @@
 ## Taş Eşleme
 - Mahjong solitaire: Kolay (46 taş), Orta (112), Zor (182) dizilimleri, telefona uygun dikey düzen
 - Her dağıtım çözülebilir; karıştırma da çözülebilir düzen kurar. İpucu, geri alma, günün dağıtımı
+
+## Kaydırmalı Bulmaca ve Kanat Çırp
+- Kaydırmalı Bulmaca: 3×3, 4×4, 5×5; sayılar, üç hazır resim ya da kendi fotoğrafın (yalnız cihazda saklanır). Satır/sütun boyu çoklu kaydırma
+- Kanat Çırp: tek dokunuşla uçan kuş, hareketli sütunlar, madalyalar
