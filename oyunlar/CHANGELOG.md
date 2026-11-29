@@ -332,3 +332,8 @@
 - Köprüler (hashi): Kolay 7×7, Orta 9×9, Zor 11×11; dokun-dokun ya da sürükle ile köprü; ipucu, geri alma, günün bulmacası
 - Yıldız Savaşı (star battle): 6×6, 8×8, 10×10 (iki yıldız); komşuları otomatik işaretleme, hata gösterme, günün bulmacası
 - İkisi de her açılışta bilgisayarla üretilir ve tek çözüm garantilidir
+
+## Haftanın bulmacası ve meydan okuma
+- Köprüler (Zor) ve Yıldız Savaşı (10×10) için 🏆 Haftanın bulmacası: herkese aynı bulmaca, en iyi süreye göre haftalık sıralama (ipucu başına +30 sn), pazartesi yenilenir
+- ⚔️ Meydan oku: Köprüler, Yıldız Savaşı, Taş Eşleme, FreeCell ve Örümcek'te bitirince paylaşılan bağlantı arkadaşına aynı bulmacayı açar; bitince süreler karşılaştırılır
+- Firebase kurallarına 'bulmaca_hafta' eklendi (firebase-kurallari-oyunlar.json) — konsolda yayınlanması gerekir

@@ -1,6 +1,6 @@
 /* Oyun Bahçesi — Service Worker (offline oynanabilirlik)
    Sürüm değişince eski önbellek silinir. Uygulama kabuğu + oyunlar + three.js önbelleğe alınır. */
-const VERSION = 'ob-v85';
+const VERSION = 'ob-v86';
 const CORE = [
   './',
   './index.html',
@@ -13,7 +13,7 @@ const CORE = [
   './assets/daily.js',
   './assets/seri.js',
   './assets/progress.js',
-  './assets/dil.js','./assets/profil.js','./assets/ozgun.js','./assets/nasil.js',
+  './assets/dil.js','./assets/profil.js','./assets/ozgun.js','./assets/meydan.js','./assets/nasil.js',
   './assets/app.js',
   './assets/favicon.svg',
   './assets/icon-192.png',

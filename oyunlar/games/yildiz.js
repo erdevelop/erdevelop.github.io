@@ -112,31 +112,32 @@ registerGame({
     const kaydet = () => { try { api.saveState && api.saveState(D); } catch (e) { } };
     const kok = document.createElement('div'); kok.className = 'ys'; root.append(kok); const q = s => kok.querySelector(s);
     const GN = gun();
-    let P = null, M = [], G = [], t0 = 0, saatT = 0, gunluk = false, bitti = false, paylasMetin = '', ipucu = 0;
-    this._p = () => paylasMetin;
+    let P = null, M = [], G = [], t0 = 0, saatT = 0, gunluk = false, bitti = false, paylasMetin = '', ipucu = 0, haftalik = false, meydan = null;
+    this._p = () => typeof paylasMetin === 'function' ? paylasMetin() : paylasMetin;
     function menu() {
       clearInterval(saatT); P = null; const g = D.gunO && D.gunO.g === GN;
       kok.innerHTML = `<div class="ys-menu"><h2>⭐ Yıldız Savaşı</h2><p>Her satıra, her sütuna ve her renkli bölgeye bir yıldız koy (10×10'da ikişer). Yıldızlar çapraz dahil hiçbir yönden birbirine değemez.</p>
         ${D.kayit ? '<button class="ana" data-a="devam">▶ Kaldığın yerden devam</button>' : ''}
         <button class="${D.kayit ? '' : 'ana'}" data-a="gunluk">📅 Günün bulmacası (8×8)${g ? ' ✓ ' + mmss(D.gunO.s) : ''}</button>
+        <button data-a="hafta">🏆 Haftanın bulmacası (10×10)${D.hafta && D.hafta.h === (window.Masa && Masa.hafta ? Masa.hafta() : '') ? ' · senin süren ' + mmss(D.hafta.s) : ''}</button>
         <div class="sat">${Object.keys(SEV).map(k => `<button data-a="sev" data-v="${k}" class="${D.sev === k ? 'on' : ''}">${SEV[k]}${D.en[k] ? `<br><small>en iyi ${mmss(D.en[k])}</small>` : ''}</button>`).join('')}</div>
         <button data-a="yeni">🎲 Yeni bulmaca</button></div>`;
     }
-    function basla(g, eski) {
-      gunluk = g; bitti = false; G = []; ipucu = 0;
-      const sev = eski ? eski.sev : g ? 'orta' : D.sev, tohum = eski ? eski.tohum : g ? 47000 + GN * 23 : (Math.random() * 2 ** 31) | 0;
+    function basla(g, eski, oz) {
+      gunluk = g; bitti = false; G = []; ipucu = 0; haftalik = !!(oz && oz.hafta) || !!(eski && eski.hf); meydan = oz && oz.meydan || null;
+      const sev = oz ? oz.sev : eski ? eski.sev : g ? 'orta' : D.sev, tohum = oz ? oz.tohum : eski ? eski.tohum : g ? 47000 + GN * 23 : (Math.random() * 2 ** 31) | 0;
       kok.innerHTML = '<p style="text-align:center;font-weight:700;color:var(--ink-soft)">Bulmaca hazırlanıyor…</p>';
       setTimeout(() => {
         P = null; for (let i = 0; i < 30 && !P; i++) P = uret(sev, tohum + i * 7919); if (!P) { kok.innerHTML = '<p>Bulmaca üretilemedi.</p>'; return; }
         P.sev = sev; P.tohum = tohum; M = eski ? eski.M.slice() : Array(P.n * P.n).fill(0); t0 = Date.now() - (eski ? eski.t * 1000 : 0); if (eski) { gunluk = eski.g === GN; ipucu = eski.ip || 0; }
-        kok.innerHTML = `<div class="ys-ust"><button data-a="menu">☰</button><div class="say"><b id="ys-s">0:00</b> · ${SEV[sev]}${gunluk ? ' · günün' : ''}</div><button data-a="geri">↶ Geri</button></div>
-          <div class="ys-t" id="ys-t" style="grid-template-columns:repeat(${P.n},1fr)"></div><div class="ys-not" id="ys-n">Dokun: • işaret → ★ yıldız → boş</div>
+        kok.innerHTML = `<div class="ys-ust"><button data-a="menu">☰</button><div class="say"><b id="ys-s">0:00</b> · ${SEV[sev]}${gunluk ? ' · günün' : haftalik ? ' · haftanın' : ''}</div><button data-a="geri">↶ Geri</button></div>
+          <div class="ys-t" id="ys-t" style="grid-template-columns:repeat(${P.n},1fr)"></div>${meydan ? `<div class="ys-not" style="color:var(--ink);font-size:14px">⚔️ ${(meydan.ad || 'Arkadaşın').replace(/[<>&]/g, '')} bu bulmacayı ${mmss(meydan.sure)} sürede çözdü. Yenebilir misin?</div>` : ''}<div class="ys-not" id="ys-n">Dokun: • işaret → ★ yıldız → boş</div>
           <div class="ys-ust"><button data-a="oto" style="flex:1">• Komşuları işaretle</button><button data-a="ipucu" style="flex:1">💡 İpucu</button></div><div id="ys-alt"></div>`;
         ciz(); clearInterval(saatT); saatT = setInterval(sure, 1000); sure(); ses('click');
       }, 30);
     }
     function sure() { const e = q('#ys-s'); if (e) e.textContent = mmss(Math.floor((Date.now() - t0) / 1000)); if (P && !bitti && Math.floor((Date.now() - t0) / 1000) % 5 === 0) sakla(); }
-    function sakla() { if (!P || bitti) return; D.kayit = { sev: P.sev, tohum: P.tohum, M, t: Math.floor((Date.now() - t0) / 1000), g: gunluk ? GN : -1, ip: ipucu }; kaydet(); }
+    function sakla() { if (!P || bitti) return; D.kayit = { sev: P.sev, tohum: P.tohum, M, t: Math.floor((Date.now() - t0) / 1000), g: gunluk ? GN : -1, ip: ipucu, hf: haftalik && P.tohum === Meydan.haftaTohum('yildiz') ? 1 : 0 }; kaydet(); }
     function hatalar() { const n = P.n, k = P.k, H = new Set(), Y = []; for (let i = 0; i < n * n; i++) if (M[i] === 2) Y.push(i);
       for (const a of Y) for (const b of Y) if (a < b && Math.abs(a % n - b % n) <= 1 && Math.abs(((a / n) | 0) - ((b / n) | 0)) <= 1) { H.add(a); H.add(b); }
       for (let j = 0; j < n; j++) { const r = Y.filter(i => ((i / n) | 0) === j), c = Y.filter(i => i % n === j), g = Y.filter(i => P.R[i] === j); [r, c, g].forEach(L => { if (L.length > k) L.forEach(i => H.add(i)); }); }
@@ -151,24 +152,26 @@ registerGame({
       bitti = true; clearInterval(saatT); const s = Math.floor((Date.now() - t0) / 1000), sev = P.sev; D.kayit = null; D.coz[sev] = (D.coz[sev] || 0) + 1; if (!ipucu && (!D.en[sev] || s < D.en[sev])) D.en[sev] = s;
       if (gunluk) { D.gunO = { g: GN, s }; if (window.Seri) Seri.kaydet('yildiz', GN, { ok: true, b: s < 120 ? 0 : s < 300 ? 1 : s < 600 ? 2 : 3, min: true }); if (D.gunB !== GN) { D.gunB = GN; try { window.Progress && Progress.onDailyDone && Progress.onDailyDone(); } catch (e) { } } }
       kaydet(); api.submitScore(Math.max(10, ({ kolay: 500, orta: 1500, zor: 4000 })[sev] - s * 2 - ipucu * 100)); ses('win'); try { window.FX && FX.confetti(); } catch (e) { } try { window.Progress && Progress.olay('yildiz_bitti'); } catch (e) { }
-      paylasMetin = `⭐ Yıldız Savaşı${gunluk ? ' · günün bulmacası #' + (GN + 1) : ' · ' + SEV[sev]}: ${mmss(s)}${ipucu ? `, ${ipucu} ipucu` : ''}\nerdevelop.com/oyunlar/#o/yildiz`;
-      q('#ys-n').textContent = ''; q('#ys-alt').innerHTML = `<div class="ys-son"><b>🎉 Bütün yıldızlar yerinde!</b><div>${mmss(s)}${ipucu ? ` · ${ipucu} ipucu` : ''}</div><div class="s"><button class="ana" data-a="yeni">🎲 Yeni</button><button data-a="paylas">Paylaş</button><button data-a="menu">Menü</button></div></div>`;
+      const net = s + ipucu * 30; if (haftalik) D.hafta = { h: Masa.hafta(), s: Math.min(net, D.hafta && D.hafta.h === Masa.hafta() ? D.hafta.s : 1e9) }; kaydet();
+      paylasMetin = `⭐ Yıldız Savaşı${gunluk ? ' · günün bulmacası #' + (GN + 1) : haftalik ? ' · haftanın bulmacası' : ' · ' + SEV[sev]}: ${mmss(s)}${ipucu ? `, ${ipucu} ipucu` : ''}\n`; const pmTohum = P.tohum; paylasMetin = (b => () => b + 'Aynı bulmacayı sen de dene: ' + Meydan.baglanti('yildiz', sev, pmTohum, net))(paylasMetin);
+      q('#ys-n').textContent = ''; q('#ys-alt').innerHTML = `<div class="ys-son"><b>🎉 Bütün yıldızlar yerinde!</b><div>${mmss(s)}${ipucu ? ` · ${ipucu} ipucu` : ''}</div>${meydan ? Meydan.sonucKutu(meydan, net) : ''}<div class="s"><button class="ana" data-a="yeni">🎲 Yeni</button><button data-a="paylas">⚔️ Meydan oku</button><button data-a="menu">Menü</button></div><div id="ys-hf"></div></div>`;
+      if (haftalik) Meydan.haftaPanel(q('#ys-hf'), 'yildiz', net);
       if (gunluk && window.Seri) q('#ys-alt').appendChild(Seri.panel('yildiz', { etiketler: ['<2 dk', '2–5 dk', '5–10 dk', '10+ dk'], baslik: 'Günün bulmacası', api }));
     }
     kok.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]');
       if (b) { const a = b.dataset.a;
         if (a === 'sev') { D.sev = b.dataset.v; kaydet(); menu(); } else if (a === 'gunluk') { const yap = !(D.gunO && D.gunO.g === GN); if (!yap) api.toast && api.toast('Bugünün bulmacasını çözdün; serbest oyna!'); basla(yap); }
-        else if (a === 'yeni') { D.kayit = null; basla(false); } else if (a === 'devam') basla(false, D.kayit); else if (a === 'menu') { sakla(); menu(); }
+        else if (a === 'yeni') { D.kayit = null; basla(false); } else if (a === 'hafta') { D.kayit = null; basla(false, null, { sev: 'zor', tohum: Meydan.haftaTohum('yildiz'), hafta: 1 }); } else if (a === 'devam') basla(false, D.kayit); else if (a === 'menu') { sakla(); menu(); }
         else if (a === 'geri') { if (G.length && !bitti) { M = G.pop(); ciz(); ses('click'); } }
         else if (a === 'oto') { if (bitti) return; G.push(M.slice()); const n = P.n; M.forEach((v, i) => { if (v !== 2) return; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = i % n + dx, y = ((i / n) | 0) + dy; if (x >= 0 && y >= 0 && x < n && y < n && M[y * n + x] === 0) M[y * n + x] = 1; } }); ciz(); }
         else if (a === 'ipucu') { if (bitti) return; const n = P.n; let i = M.findIndex((v, j) => v === 2 && !P.cozum[j]); if (i < 0) i = P.cozum.findIndex((v, j) => v && M[j] !== 2); if (i < 0) return; G.push(M.slice()); M[i] = P.cozum[i] ? 2 : 1; ipucu++; ciz(); const el = q(`[data-i="${i}"]`); if (el) el.animate([{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], 500); kontrol(); }
-        else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: paylasMetin }) : navigator.clipboard.writeText(paylasMetin); api.toast && api.toast('Sonuç kopyalandı'); } catch (x) { } }
+        else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: this._p() }) : navigator.clipboard.writeText(this._p()); api.toast && api.toast('Meydan okuma bağlantısı kopyalandı'); } catch (x) { } }
         return; }
       const c = e.target.closest('.ys-t i'); if (!c || !P || bitti) return; const i = +c.dataset.i; G.push(M.slice()); M[i] = (M[i] + 1) % 3; ses(M[i] === 2 ? 'click' : 'tap'); ciz(); sakla(); kontrol();
     });
     api.onCleanup(() => { sakla(); clearInterval(saatT); root.classList.remove('ys-mount'); });
-    menu();
+    const MY = window.Meydan && Meydan.oku('yildiz'); if (MY && BOY[MY.sev]) basla(false, null, { sev: MY.sev, tohum: MY.tohum, meydan: MY }); else menu();
     if (/[?&]ystest/.test(location.search)) window.__ys = { P: () => P, M: () => M };
   }
 });

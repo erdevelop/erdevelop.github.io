@@ -741,6 +741,34 @@
         ".write": true,
         ".validate": "newData.val() == now && (!data.exists() || now - data.val() >= 3000)"
       }
+    },
+    "bulmaca_hafta": {
+      "$hafta": {
+        ".read": "auth != null",
+        ".validate": "$hafta.matches(/^[0-9]{4}-[0-9]{2}$/)",
+        "$oyun": {
+          ".indexOn": [
+            "s"
+          ],
+          ".validate": "$oyun.matches(/^[a-z0-9]{2,12}$/)",
+          "$uid": {
+            ".write": "(auth != null && auth.uid == $uid) || (auth != null && root.child('yoneticiler').child(auth.uid).val() === true && !newData.exists())",
+            ".validate": "newData.hasChildren(['n','s','t'])",
+            "n": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 86400 && (!data.exists() || newData.val() < data.val())"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000 && (!data.exists() || newData.val() >= data.val() + 10000)"
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        }
+      }
     }
   }
 }

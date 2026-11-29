@@ -98,32 +98,33 @@ registerGame({
     const kaydet = () => { try { api.saveState && api.saveState(D); } catch (e) { } };
     const kok = document.createElement('div'); kok.className = 'kp'; root.append(kok); const q = s => kok.querySelector(s);
     const GN = gun();
-    let P = null, K = [], G = [], sec = -1, t0 = 0, saatT = 0, gunluk = false, bitti = false, paylasMetin = '', kes = [];
-    this._p = () => paylasMetin;
+    let P = null, K = [], G = [], sec = -1, t0 = 0, saatT = 0, gunluk = false, bitti = false, paylasMetin = '', kes = [], ip = 0, haftalik = false, meydan = null;
+    this._p = () => typeof paylasMetin === 'function' ? paylasMetin() : paylasMetin;
     function menu() {
       clearInterval(saatT); P = null; const g = D.gunO && D.gunO.g === GN;
       kok.innerHTML = `<div class="kp-menu"><h2>🌉 Köprüler</h2><p>Adaları köprülerle bağla. Her adanın sayısı, ona bağlanan köprü sayısıdır. Köprüler kesişmez, iki ada arasında en çok iki köprü olur ve bütün adalar birbirine bağlanmalı.</p>
         ${D.kayit ? '<button class="ana" data-a="devam">▶ Kaldığın yerden devam</button>' : ''}
         <button class="${D.kayit ? '' : 'ana'}" data-a="gunluk">📅 Günün bulmacası (Orta)${g ? ' ✓ ' + mmss(D.gunO.s) : ''}</button>
+        <button data-a="hafta">🏆 Haftanın bulmacası (Zor)${D.hafta && D.hafta.h === (window.Masa && Masa.hafta ? Masa.hafta() : '') ? ' · senin süren ' + mmss(D.hafta.s) : ''}</button>
         <div class="sat">${Object.keys(SEV).map(k => `<button data-a="sev" data-v="${k}" class="${D.sev === k ? 'on' : ''}">${SEV[k]}${D.en[k] ? `<br><small>en iyi ${mmss(D.en[k])}</small>` : ''}</button>`).join('')}</div>
         <button data-a="yeni">🎲 Yeni bulmaca: ${SEV[D.sev]}</button></div>`;
     }
-    function basla(g, eski) {
-      gunluk = g; bitti = false; sec = -1; G = [];
-      const sev = eski ? eski.sev : g ? 'orta' : D.sev, tohum = eski ? eski.tohum : g ? 31000 + GN * 17 : (Math.random() * 2 ** 31) | 0;
+    function basla(g, eski, oz) {
+      gunluk = g; bitti = false; sec = -1; G = []; ip = eski ? eski.ip || 0 : 0; haftalik = !!(oz && oz.hafta) || !!(eski && eski.hf); meydan = oz && oz.meydan || null;
+      const sev = oz ? oz.sev : eski ? eski.sev : g ? 'orta' : D.sev, tohum = oz ? oz.tohum : eski ? eski.tohum : g ? 31000 + GN * 17 : (Math.random() * 2 ** 31) | 0;
       kok.innerHTML = '<p style="text-align:center;font-weight:700;color:var(--ink-soft)">Bulmaca hazırlanıyor…</p>';
       setTimeout(() => {
         let t = tohum; P = null; for (let i = 0; i < 20 && !P; i++) P = uret(sev, t + i * 7919); if (!P) { kok.innerHTML = '<p>Bulmaca üretilemedi.</p>'; return; }
         P.sev = sev; P.tohum = tohum; kes = kenarlar(P.W, P.H, P.A).kes;
         K = eski ? eski.K.slice() : P.E.map(() => 0); t0 = Date.now() - (eski ? eski.t * 1000 : 0); if (eski) gunluk = eski.g === GN;
-        kok.innerHTML = `<div class="kp-ust"><button data-a="menu">☰</button><div class="say"><b id="kp-s">0:00</b> · ${SEV[sev]}${gunluk ? ' · günün bulmacası' : ''}</div><button data-a="geri">↶ Geri</button></div>
-          <div class="kp-tahta" id="kp-t"></div><div class="kp-not" id="kp-n">Bir adaya dokun, sonra bağlamak istediğin adaya dokun (ya da sürükle).</div>
+        kok.innerHTML = `<div class="kp-ust"><button data-a="menu">☰</button><div class="say"><b id="kp-s">0:00</b> · ${SEV[sev]}${gunluk ? ' · günün bulmacası' : haftalik ? ' · haftanın bulmacası' : ''}</div><button data-a="geri">↶ Geri</button></div>
+          <div class="kp-tahta" id="kp-t"></div>${meydan ? `<div class="kp-not" style="color:var(--ink);font-size:14px">⚔️ ${(meydan.ad || 'Arkadaşın').replace(/[<>&]/g, '')} bu bulmacayı ${mmss(meydan.sure)} sürede çözdü. Yenebilir misin?</div>` : ''}<div class="kp-not" id="kp-n">Bir adaya dokun, sonra bağlamak istediğin adaya dokun (ya da sürükle).</div>
           <div class="kp-ust"><button data-a="temizle" style="flex:1">🧹 Temizle</button><button data-a="ipucu" style="flex:1">💡 İpucu</button></div><div id="kp-alt"></div>`;
         ciz(); clearInterval(saatT); saatT = setInterval(sure, 1000); sure(); ses('click');
       }, 30);
     }
     function sure() { const e = q('#kp-s'); if (e) e.textContent = mmss(Math.floor((Date.now() - t0) / 1000)); if (P && !bitti && Math.floor((Date.now() - t0) / 1000) % 5 === 0) sakla(); }
-    function sakla() { if (!P || bitti) return; D.kayit = { sev: P.sev, tohum: P.tohum, K, t: Math.floor((Date.now() - t0) / 1000), g: gunluk ? GN : -1 }; kaydet(); }
+    function sakla() { if (!P || bitti) return; D.kayit = { sev: P.sev, tohum: P.tohum, K, t: Math.floor((Date.now() - t0) / 1000), g: gunluk ? GN : -1, ip, hf: haftalik && P.tohum === Meydan.haftaTohum('kopruler') ? 1 : 0 }; kaydet(); }
     const toplam = i => P.E.reduce((s, e, k) => s + (e[0] === i || e[1] === i ? K[k] : 0), 0);
     function ciz() {
       const t = q('#kp-t'); if (!t || !P) return; const u = 40, W = P.W * u, H = P.H * u, cx = a => a.x * u + u / 2, cy = a => a.y * u + u / 2;
@@ -147,8 +148,10 @@ registerGame({
       bitti = true; clearInterval(saatT); const s = Math.floor((Date.now() - t0) / 1000), sev = P.sev; D.kayit = null; D.coz[sev] = (D.coz[sev] || 0) + 1; if (!D.en[sev] || s < D.en[sev]) D.en[sev] = s;
       if (gunluk) { D.gunO = { g: GN, s }; if (window.Seri) Seri.kaydet('kopruler', GN, { ok: true, b: s < 120 ? 0 : s < 240 ? 1 : s < 420 ? 2 : 3, min: true }); if (D.gunB !== GN) { D.gunB = GN; try { window.Progress && Progress.onDailyDone && Progress.onDailyDone(); } catch (e) { } } }
       kaydet(); api.submitScore(Math.max(10, ({ kolay: 600, orta: 1500, zor: 3000 })[sev] - s * 2)); ses('win'); try { window.FX && FX.confetti(); } catch (e) { } try { window.Progress && Progress.olay('kopruler_bitti'); } catch (e) { }
-      paylasMetin = `🌉 Köprüler${gunluk ? ' · günün bulmacası #' + (GN + 1) : ' · ' + SEV[sev]}: ${mmss(s)}\nerdevelop.com/oyunlar/#o/kopruler`;
-      q('#kp-n').textContent = ''; q('#kp-alt').innerHTML = `<div class="kp-son"><b>🎉 Bütün adalar bağlandı!</b><div>${mmss(s)}</div><div class="s"><button class="ana" data-a="yeni">🎲 Yeni</button><button data-a="paylas">Paylaş</button><button data-a="menu">Menü</button></div></div>`;
+      const net = s + ip * 30; if (haftalik) D.hafta = { h: Masa.hafta(), s: Math.min(net, D.hafta && D.hafta.h === Masa.hafta() ? D.hafta.s : 1e9) }; kaydet();
+      paylasMetin = `🌉 Köprüler${gunluk ? ' · günün bulmacası #' + (GN + 1) : haftalik ? ' · haftanın bulmacası' : ' · ' + SEV[sev]}: ${mmss(s)}${ip ? `, ${ip} ipucu` : ''}\n`; const pmTohum = P.tohum; paylasMetin = (b => () => b + 'Aynı bulmacayı sen de dene: ' + Meydan.baglanti('kopruler', sev, pmTohum, net))(paylasMetin);
+      q('#kp-n').textContent = ''; q('#kp-alt').innerHTML = `<div class="kp-son"><b>🎉 Bütün adalar bağlandı!</b><div>${mmss(s)}${ip ? ` · ${ip} ipucu` : ''}</div>${meydan ? Meydan.sonucKutu(meydan, net) : ''}<div class="s"><button class="ana" data-a="yeni">🎲 Yeni</button><button data-a="paylas">⚔️ Meydan oku</button><button data-a="menu">Menü</button></div><div id="kp-hf"></div></div>`;
+      if (haftalik) Meydan.haftaPanel(q('#kp-hf'), 'kopruler', net);
       if (gunluk && window.Seri) q('#kp-alt').appendChild(Seri.panel('kopruler', { etiketler: ['<2 dk', '2–4 dk', '4–7 dk', '7+ dk'], baslik: 'Günün bulmacası', api }));
     }
     /* dokunma: ada → ada (dokun-dokun ya da sürükle) */
@@ -167,15 +170,15 @@ registerGame({
     kok.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a;
       if (a === 'sev') { D.sev = b.dataset.v; kaydet(); menu(); } else if (a === 'gunluk') { if (D.gunO && D.gunO.g === GN) { api.toast && api.toast('Bugünün bulmacasını çözdün; yarın yenisi gelecek. Serbest oyna!'); } basla(!(D.gunO && D.gunO.g === GN)); }
-      else if (a === 'yeni') { D.kayit = null; basla(false); } else if (a === 'devam') basla(false, D.kayit); else if (a === 'menu') { sakla(); menu(); }
+      else if (a === 'yeni') { D.kayit = null; basla(false); } else if (a === 'hafta') { D.kayit = null; basla(false, null, { sev: 'zor', tohum: Meydan.haftaTohum('kopruler'), hafta: 1 }); } else if (a === 'devam') basla(false, D.kayit); else if (a === 'menu') { sakla(); menu(); }
       else if (a === 'geri') { if (G.length && !bitti) { K = G.pop(); sec = -1; ciz(); ses('click'); } }
       else if (a === 'temizle') { if (!bitti && K.some(x => x)) { G.push(K.slice()); K = K.map(() => 0); sec = -1; ciz(); } }
       else if (a === 'ipucu') { if (bitti) return; const k = P.E.findIndex((e, i) => K[i] !== P.cozum[i]); if (k < 0) return; G.push(K.slice());
-        /* yanlış köprüyü düzelt ya da eksik bir köprüyü kur */ K[k] = P.cozum[k]; kes[k].forEach(m => { if (K[m] && P.cozum[m] === 0) K[m] = 0; }); q('#kp-n').textContent = '💡 Bir köprü düzeltildi.'; ciz(); kontrol(); }
-      else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: paylasMetin }) : navigator.clipboard.writeText(paylasMetin); api.toast && api.toast('Sonuç kopyalandı'); } catch (x) { } }
+        /* yanlış köprüyü düzelt ya da eksik bir köprüyü kur */ K[k] = P.cozum[k]; kes[k].forEach(m => { if (K[m] && P.cozum[m] === 0) K[m] = 0; }); ip++; q('#kp-n').textContent = '💡 Bir köprü düzeltildi.'; ciz(); kontrol(); }
+      else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: this._p() }) : navigator.clipboard.writeText(this._p()); api.toast && api.toast('Meydan okuma bağlantısı kopyalandı'); } catch (x) { } }
     });
     api.onCleanup(() => { sakla(); clearInterval(saatT); root.classList.remove('kp-mount'); });
-    menu();
+    const MY = window.Meydan && Meydan.oku('kopruler'); if (MY && BOY[MY.sev]) basla(false, null, { sev: MY.sev, tohum: MY.tohum, meydan: MY }); else menu();
     if (/[?&]kptest/.test(location.search)) window.__kp = { P: () => P, K: () => K, bagla };
   }
 });

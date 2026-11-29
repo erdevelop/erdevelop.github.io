@@ -73,7 +73,7 @@ registerGame({
     const kaydet = () => { try { api.saveState && api.saveState(D); } catch (e) { } };
     const kok = E('div', { class: 'te' }); root.append(kok); const q = s => kok.querySelector(s);
     const GN = gun();
-    let S = null, G = [], sec = -1, t0 = 0, saatT = 0, gunluk = false, bitti = false, kar = 0, paylasMetin = '';
+    let S = null, G = [], sec = -1, t0 = 0, saatT = 0, gunluk = false, bitti = false, kar = 0, paylasMetin = '', tohum = 0, meydan = null;
     this._p = () => paylasMetin;
     function menu() {
       clearInterval(saatT); S = null; const g = D.gunO && D.gunO.g === GN;
@@ -84,16 +84,16 @@ registerGame({
         <button data-a="soluk">${D.soluk ? '☑' : '☐'} Kilitli taşları soluk göster</button>
         ${Object.keys(D.en).length ? `<p>En iyi süreler: ${Object.entries(D.en).map(([k, s]) => DIZ[k].ad.split(' · ')[0] + ' ' + mmss(s)).join(' · ')}</p>` : ''}</div>`;
     }
-    function basla(g, eski) {
-      gunluk = g; bitti = false; sec = -1; G = []; kar = 0;
-      if (eski) { S = { dz: eski.dz, P: DIZ[eski.dz].L, T: eski.T }; t0 = Date.now() - eski.t * 1000; gunluk = eski.g === GN; kar = eski.kar || 0; }
-      else S = dagit(g ? 'orta' : D.dz, g ? 77000 + GN * 131 : (Math.random() * 2 ** 31) | 0), t0 = Date.now();
-      kok.innerHTML = `<div class="te-ust"><button data-a="menu">☰</button><div class="say"><b id="te-s">0:00</b> · <span id="te-k"></span><br><span id="te-h"></span></div><button data-a="geri">↶ Geri</button></div><div class="te-masa" id="te-m"></div>
+    function basla(g, eski, oz) {
+      gunluk = g; bitti = false; sec = -1; G = []; kar = 0; meydan = oz || null;
+      if (eski) { S = { dz: eski.dz, P: DIZ[eski.dz].L, T: eski.T }; t0 = Date.now() - eski.t * 1000; gunluk = eski.g === GN; kar = eski.kar || 0; tohum = eski.tohum || 0; }
+      else { tohum = oz ? oz.tohum : g ? 77000 + GN * 131 : (Math.random() * 2 ** 31) | 0; S = dagit(oz ? oz.sev : g ? 'orta' : D.dz, tohum); t0 = Date.now(); }
+      kok.innerHTML = `<div class="te-ust"><button data-a="menu">☰</button><div class="say"><b id="te-s">0:00</b> · <span id="te-k"></span><br><span id="te-h"></span></div><button data-a="geri">↶ Geri</button></div>${meydan ? `<div style="text-align:center;font-weight:800;font-size:13.5px">⚔️ ${(meydan.ad || 'Arkadaşın').replace(/[<>&]/g, '')} bu dağıtımı ${mmss(meydan.sure)} sürede bitirdi. Yenebilir misin?</div>` : ''}<div class="te-masa" id="te-m"></div>
         <div class="te-alt"><button data-a="ipucu">💡 İpucu</button><button data-a="kar">🔀 Karıştır</button></div>`;
       ciz(true); clearInterval(saatT); saatT = setInterval(sure, 1000); sure(); ses('click');
     }
     function sure() { const s = Math.floor((Date.now() - t0) / 1000), e = q('#te-s'); if (e) e.textContent = mmss(s); if (S && !bitti && s % 5 === 0) sakla(); }
-    function sakla() { if (!S || bitti) return; D.kayit = { dz: S.dz, T: S.T, t: Math.floor((Date.now() - t0) / 1000), g: gunluk ? GN : -1, kar }; kaydet(); }
+    function sakla() { if (!S || bitti) return; D.kayit = { dz: S.dz, T: S.T, t: Math.floor((Date.now() - t0) / 1000), g: gunluk ? GN : -1, kar, tohum }; kaydet(); }
     let el = [];
     function ciz(yeni) {
       const m = q('#te-m'); if (!m) return; const P = S.P;
@@ -123,8 +123,8 @@ registerGame({
       bitti = true; clearInterval(saatT); const s = Math.floor((Date.now() - t0) / 1000), dz = S.dz; D.kayit = null; D.coz[dz] = (D.coz[dz] || 0) + 1; if (!D.en[dz] || s < D.en[dz]) D.en[dz] = s;
       if (gunluk) { D.gunO = { g: GN, s }; if (window.Seri) Seri.kaydet('tasesleme', GN, { ok: true, b: s < 240 ? 0 : s < 420 ? 1 : s < 600 ? 2 : 3, min: true }); if (D.gunB !== GN) { D.gunB = GN; try { window.Progress && Progress.onDailyDone && Progress.onDailyDone(); } catch (e) { } } }
       kaydet(); api.submitScore(Math.max(10, S.P.length * 25 - s - kar * 40)); ses('win'); try { window.FX && FX.confetti(); } catch (e) { } try { window.Progress && Progress.olay('tasesleme_bitti'); } catch (e) { }
-      paylasMetin = `🀄 Taş Eşleme${gunluk ? ' · günün dağıtımı #' + (GN + 1) : ' · ' + DIZ[dz].ad}: ${mmss(s)}${kar ? `, ${kar} karıştırma` : ''}\nerdevelop.com/oyunlar/#o/tasesleme`;
-      const p = document.createElement('div'); p.className = 'te-son'; p.innerHTML = `<div><h3>🎉 Masa temiz!</h3><p>${mmss(s)}${kar ? ` · ${kar} karıştırma` : ''}</p><button class="ana" data-a="yeni">🎲 Yeni dağıtım</button><button data-a="paylas">Paylaş</button><button data-a="menu">Menü</button></div>`; q('#te-m').appendChild(p);
+      paylasMetin = `🀄 Taş Eşleme${gunluk ? ' · günün dağıtımı #' + (GN + 1) : ' · ' + DIZ[dz].ad}: ${mmss(s)}${kar ? `, ${kar} karıştırma` : ''}\n${tohum ? 'Aynı dağıtımı sen de dene: ' + Meydan.baglanti('tasesleme', dz, tohum, s) : 'erdevelop.com/oyunlar/#o/tasesleme'}`;
+      const p = document.createElement('div'); p.className = 'te-son'; p.innerHTML = `<div><h3>🎉 Masa temiz!</h3><p>${mmss(s)}${kar ? ` · ${kar} karıştırma` : ''}</p>${meydan ? Meydan.sonucKutu(meydan, s) : ''}<button class="ana" data-a="yeni">🎲 Yeni dağıtım</button><button data-a="paylas">${tohum ? '⚔️ Meydan oku' : 'Paylaş'}</button><button data-a="menu">Menü</button></div>`; q('#te-m').appendChild(p);
     }
     kok.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]');
@@ -144,7 +144,7 @@ registerGame({
     });
     const yb = () => { if (S) ciz(); }; addEventListener('resize', yb);
     api.onCleanup(() => { sakla(); clearInterval(saatT); removeEventListener('resize', yb); root.classList.remove('te-mount'); });
-    menu();
+    const MY = window.Meydan && Meydan.oku('tasesleme'); if (MY && DIZ[MY.sev]) basla(false, null, MY); else menu();
     if (/[?&]tetest/.test(location.search)) window.__te = { S: () => S, hamleler: () => hamleler(S) };
   }
 });
