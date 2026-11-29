@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sürü Simülasyonu – Kuş ve Balık Sürüleri Üç Basit Kuralla Nasıl Hareket Eder? (Boids) | erdevelop</title>
+<meta name="description" content="Sığırcık sürüleri ve balık okulları lider olmadan nasıl dans eder? Ayrılma, hizalanma ve birleşme kurallarını değiştir, sürüye yırtıcı gibi dal, engeller koy. Craig Reynolds’un ünlü Boids modeliyle canlı simülasyon.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.sr-tuval { width: 100%; height: auto; display: block; border-radius: 12px; touch-action: none; cursor: crosshair; }
+.sr-panel { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.sr-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.sr-panel label.cb { display: flex; align-items: center; gap: 8px; font: 400 14px var(--f-body); color: var(--fg); }
+.sr-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.sr-kural { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.sr-kural .panel { margin: 0; }
+.sr-kural svg { width: 100%; height: auto; max-height: 120px; display: block; margin-bottom: 6px; }
+.sr-kural h3 { margin: 0 0 4px; font-size: 15px; }
+.sr-kural p { margin: 0; font-size: 13.5px; color: var(--text); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/suru.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Sürü Simülasyonu – Kuş ve Balık Sürüleri Üç Basit Kuralla Nasıl Hareket Eder? (Boids) | erdevelop"><meta property="og:description" content="Sığırcık sürüleri ve balık okulları lider olmadan nasıl dans eder? Ayrılma, hizalanma ve birleşme kurallarını değiştir, sürüye yırtıcı gibi dal, engeller koy. Craig Reynolds’un ünlü Boids modeliyle canlı simülasyon."><meta property="og:url" content="https://erdevelop.com/kesif/suru.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-suru.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sürü simülasyonu", "description": "Sığırcık sürüleri ve balık okulları lider olmadan nasıl dans eder? Ayrılma, hizalanma ve birleşme kurallarını değiştir, sürüye yırtıcı gibi dal, engeller koy. Craig Reynolds’un ünlü Boids modeliyle canlı simülasyon.", "url": "https://erdevelop.com/kesif/suru.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / sürü simülasyonu</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Flocking: three rules, one dance">Sürü simülasyonu: üç kural, bir dans</h1><p data-en="Thousands of starlings ripple across the sky like one creature, yet nobody leads them. Each bird just watches its nearest neighbours and follows three simple rules. Change the rules, swoop into the flock like a predator with your finger or mouse, and watch it split and re-form.">Binlerce sığırcık gökyüzünde tek bir canlı gibi dalgalanır, ama kimse onlara yön vermez. Her kuş yalnızca yakın komşularına bakıp üç basit kurala uyar. Kuralları değiştir, parmağınla ya da farenle sürüye yırtıcı gibi dal ve sürünün nasıl dağılıp yeniden birleştiğini izle.</p></header>
+  <div class="layer"><div class="ctl" style="margin-bottom:10px">
+    <div class="seg" id="tema"><button type="button" class="on" data-v="kus" data-en="🐦 Starlings">🐦 Sığırcık</button><button type="button" data-v="balik" data-en="🐟 Fish">🐟 Balık</button></div>
+    <div class="seg" id="hazir"><button type="button" class="on" data-h="denge" data-en="Balanced">Dengeli</button><button type="button" data-h="ayril" data-en="Separation only">Yalnız ayrılma</button><button type="button" data-h="birles" data-en="Cohesion only">Yalnız birleşme</button><button type="button" data-h="hizala" data-en="Alignment only">Yalnız hizalanma</button></div>
+  </div>
+  <canvas class="sr-tuval" id="tuval" width="1100" height="620" role="img" aria-label="Sürü simülasyonu"></canvas>
+  <p class="note" data-en="Move your mouse or finger over the flock to act as a predator. With “Place obstacles” on, tap to add rocks.">Farenle ya da parmağınla sürünün üzerinde gezin: yırtıcı sensin. “Engel koy” açıkken dokunduğun yere kaya eklenir.</p></div>
+  <div class="layer"><div class="panel sr-panel">
+    <label><span><span data-en="Separation">Ayrılma</span>: <b id="aY" style="color:var(--fg)"></b></span><input type="range" id="a" min="0" max="30" value="15"></label>
+    <label><span><span data-en="Alignment">Hizalanma</span>: <b id="hY" style="color:var(--fg)"></b></span><input type="range" id="h" min="0" max="30" value="10"></label>
+    <label><span><span data-en="Cohesion">Birleşme</span>: <b id="bY" style="color:var(--fg)"></b></span><input type="range" id="b" min="0" max="30" value="10"></label>
+    <label><span><span data-en="Sight range">Görüş mesafesi</span>: <b id="gY" style="color:var(--fg)"></b></span><input type="range" id="g" min="15" max="120" value="55"></label>
+    <label><span><span data-en="Count">Sayı</span>: <b id="nY" style="color:var(--fg)"></b></span><input type="range" id="n" min="20" max="700" step="10" value="350"></label>
+    <label><span><span data-en="Speed">Hız</span>: <b id="vY" style="color:var(--fg)"></b></span><input type="range" id="v" min="10" max="60" value="32"></label>
+    <label class="cb"><input type="checkbox" id="yirtici"> <span data-en="Add a hunting falcon / shark">Avcı ekle (doğan / köpekbalığı)</span></label>
+    <label class="cb"><input type="checkbox" id="engel"> <span data-en="Place obstacles (tap)">Engel koy (dokun)</span></label>
+    <div class="ctl"><button class="btn" type="button" id="temizle" data-en="Clear obstacles">Engelleri kaldır</button></div>
+  </div></div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="The three rules">Üç kural</h2></div>
+    <div class="sr-kural">
+      <div class="panel"><svg viewBox="0 0 200 100"><circle cx="100" cy="50" r="42" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><path d="M100 50l-14-6 3 6-3 6z" fill="var(--accent)" transform="rotate(-90 100 50)"/><path d="M78 40l-12-5 3 5-3 5z" fill="var(--muted)"/><path d="M118 38l-12-5 3 5-3 5z" fill="var(--muted)"/><path d="M100 50L100 22" stroke="#e53935" stroke-width="3" marker-end="url(#ok)"/><defs><marker id="ok" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0L6 3 0 6z" fill="#e53935"/></marker></defs></svg><h3 data-en="1. Separation">1. Ayrılma</h3><p data-en="Don’t crowd: steer away from neighbours that are too close.">Çarpışma: çok yakındaki komşulardan uzaklaş.</p></div>
+      <div class="panel"><svg viewBox="0 0 200 100"><circle cx="100" cy="50" r="42" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><g fill="var(--muted)"><path d="M80 36l-12-5 3 5-3 5z" transform="rotate(-20 74 36)"/><path d="M124 34l-12-5 3 5-3 5z" transform="rotate(-20 118 34)"/><path d="M120 70l-12-5 3 5-3 5z" transform="rotate(-20 114 70)"/></g><path d="M106 50l-14-6 3 6-3 6z" fill="var(--accent)" transform="rotate(25 100 50)"/><path d="M100 50L128 40" stroke="#e53935" stroke-width="3" marker-end="url(#ok)"/></svg><h3 data-en="2. Alignment">2. Hizalanma</h3><p data-en="Go the same way: turn towards the average heading of your neighbours.">Aynı yöne git: komşularının ortalama yönüne dön.</p></div>
+      <div class="panel"><svg viewBox="0 0 200 100"><circle cx="100" cy="50" r="42" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><g fill="var(--muted)"><path d="M128 30l-12-5 3 5-3 5z"/><path d="M134 54l-12-5 3 5-3 5z"/><path d="M118 72l-12-5 3 5-3 5z"/></g><circle cx="122" cy="52" r="3" fill="#e53935"/><path d="M76 50l-14-6 3 6-3 6z" fill="var(--accent)"/><path d="M76 50L112 51" stroke="#e53935" stroke-width="3" marker-end="url(#ok)"/></svg><h3 data-en="3. Cohesion">3. Birleşme</h3><p data-en="Stay together: steer towards the centre of your neighbours.">Bir arada kal: komşularının merkezine doğru yönel.</p></div>
+    </div></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="kus-gocu.html" data-en="🐦 Bird migration calendar →">🐦 Kuş göçü takvimi →</a><a class="btn" href="av-avci.html" data-en="🦊 Predator and prey →">🦊 Av ve avcı →</a><a class="btn" href="kaos.html" data-en="🌀 Chaos and the butterfly effect →">🌀 Kaos ve kelebek etkisi →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Lider olmadan nasıl bu kadar düzenliler?</h2>
+<p>1986’da bilgisayar grafikçisi Craig Reynolds, sürü davranışını taklit etmek için “Boids” adlı bir model geliştirdi. Her sanal kuş yalnızca yakınındaki birkaç komşuya bakıyor ve üç kurala uyuyordu: çok yaklaşma (ayrılma), komşularınla aynı yöne git (hizalanma) ve onlardan uzaklaşma (birleşme). Bu kadar basit kurallardan, gerçek sürülere çok benzeyen karmaşık ve canlı hareketler ortaya çıktı. Model daha sonra filmlerde yarasa sürüleri ve kalabalık sahneleri için kullanıldı.</p>
+<p>Gerçek sığırcıklar üzerine yapılan araştırmalar, her kuşun mesafeden bağımsız olarak en yakın 6–7 komşusunu izlediğini gösteriyor. Bir yırtıcı yaklaştığında kaçış hareketi komşudan komşuya dalga gibi yayılır; bu yüzden sürünün kenarında oluşan bir kıvrım saniyede yüzlerce kuşa ulaşır. Balık okullarında da benzer kurallar işler.</p>
+<h3>Ortaya çıkan davranış</h3>
+<p>Kimsenin planlamadığı ama basit yerel kurallardan doğan bu düzene <b>ortaya çıkan davranış</b> (emergence) denir. Karınca yolları, trafik sıkışıklıkları ve hatta beyindeki sinir hücreleri de benzer şekilde çalışır. Kuralları tek tek kapatarak her birinin sürüye ne kattığını görebilirsin.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How can they be so orderly without a leader?</h2>
+<p>In 1986 Craig Reynolds created “Boids”, where each virtual bird sees only nearby neighbours and follows three rules: don’t crowd (separation), match their heading (alignment) and stay close (cohesion). Lifelike flocking emerges from these simple rules, and the model went on to animate bat swarms and crowds in films. Studies of real starlings show each bird tracks its nearest 6–7 neighbours; escape manoeuvres ripple through the flock like a wave. Order that nobody planned, arising from simple local rules, is called emergence.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('tuval'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+let B = [], engeller = [], tema = 'kus', av = null, yir = null;
+const HAZIR = { denge: [15, 10, 10], ayril: [20, 0, 0], birles: [2, 0, 20], hizala: [3, 20, 0] };
+const D = () => ({ a: +$('a').value / 10, h: +$('h').value / 10, b: +$('b').value / 10, g: +$('g').value, n: +$('n').value, v: +$('v').value / 10 });
+function yaz() { const d = D(); $('aY').textContent = nf(d.a, 1); $('hY').textContent = nf(d.h, 1); $('bY').textContent = nf(d.b, 1); $('gY').textContent = d.g + ' px'; $('nY').textContent = d.n; $('vY').textContent = nf(d.v, 1); }
+function sayiAyarla() { const n = D().n; while (B.length < n) { const a = Math.random() * 7; B.push({ x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * 2, vy: Math.sin(a) * 2 }); } B.length = n; }
+function adim() {
+  const d = D(), G = d.g, izg = new Map(), hucre = (px, py) => ((px / G) | 0) + ((py / G) | 0) * 1000;
+  for (const p of B) { const k = hucre(p.x, p.y); (izg.get(k) || izg.set(k, []).get(k)).push(p); }
+  const ayrim = Math.min(G * .45, 22), maxK = .09;
+  for (const p of B) {
+    let ax = 0, ay = 0, hx = 0, hy = 0, cx = 0, cy = 0, n = 0, sx = 0, sy = 0; const gx = (p.x / G) | 0, gy = (p.y / G) | 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const L = izg.get((gx + i) + (gy + j) * 1000); if (!L) continue;
+      for (const q of L) { if (q === p) continue; let dx = q.x - p.x, dy = q.y - p.y; const d2 = dx * dx + dy * dy; if (d2 > G * G) continue;
+        n++; hx += q.vx; hy += q.vy; cx += dx; cy += dy; if (d2 < ayrim * ayrim && d2 > 0) { const dd = Math.sqrt(d2); sx -= dx / dd * (ayrim - dd) / ayrim; sy -= dy / dd * (ayrim - dd) / ayrim; } } }
+    if (n) { const hv = Math.hypot(hx, hy) || 1; ax += (hx / hv * d.v - p.vx) * .05 * d.h; ay += (hy / hv * d.v - p.vy) * .05 * d.h; ax += cx / n * .0016 * d.b; ay += cy / n * .0016 * d.b; }
+    ax += sx * .12 * d.a; ay += sy * .12 * d.a;
+    const kac = (ox, oy, r, k) => { const dx = p.x - ox, dy = p.y - oy, dd = Math.hypot(dx, dy); if (dd < r && dd > 0) { ax += dx / dd * k * (1 - dd / r); ay += dy / dd * k * (1 - dd / r); } };
+    if (av) kac(av.x, av.y, 140, 1.1); if (yir && $('yirtici').checked) kac(yir.x, yir.y, 130, 1.1);
+    for (const e of engeller) kac(e.x, e.y, e.r + 30, .9);
+    const m = 70; if (p.x < m) ax += (m - p.x) * .004; if (p.x > W - m) ax -= (p.x - W + m) * .004; if (p.y < m) ay += (m - p.y) * .004; if (p.y > H - m) ay -= (p.y - H + m) * .004;
+    const al = Math.hypot(ax, ay); if (al > maxK * 4) { ax *= maxK * 4 / al; ay *= maxK * 4 / al; }
+    p.vx += ax; p.vy += ay; let v = Math.hypot(p.vx, p.vy); const lo = d.v * .55, hi = d.v * 1.25; if (v > hi) { p.vx *= hi / v; p.vy *= hi / v; } else if (v < lo) { p.vx *= lo / (v || 1); p.vy *= lo / (v || 1); }
+  }
+  for (const p of B) { p.x += p.vx; p.y += p.vy; p.x = Math.max(2, Math.min(W - 2, p.x)); p.y = Math.max(2, Math.min(H - 2, p.y)); }
+  if ($('yirtici').checked) { if (!yir) yir = { x: W / 2, y: -40, vx: 0, vy: 3 }; let en = 1e12, h = null; for (const p of B) { const dd = (p.x - yir.x) ** 2 + (p.y - yir.y) ** 2; if (dd < en) { en = dd; h = p; } }
+    if (h) { const dx = h.x - yir.x, dy = h.y - yir.y, dd = Math.hypot(dx, dy) || 1, hv = d.v * 1.15; yir.vx += (dx / dd * hv - yir.vx) * .05; yir.vy += (dy / dd * hv - yir.vy) * .05; }
+    yir.x += yir.vx; yir.y += yir.vy; } else yir = null;
+}
+function ciz() {
+  const kus = tema === 'kus', g = x.createLinearGradient(0, 0, 0, H);
+  if (kus) { g.addColorStop(0, '#f6b26b'); g.addColorStop(.55, '#f9d9a8'); g.addColorStop(1, '#b7c9e2'); } else { g.addColorStop(0, '#1b6f9a'); g.addColorStop(1, '#062a45'); }
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (const e of engeller) { x.fillStyle = kus ? '#5d4a3a' : '#2e4a3a'; x.beginPath(); x.arc(e.x, e.y, e.r, 0, 7); x.fill(); }
+  x.fillStyle = kus ? 'rgba(25,20,30,.9)' : 'rgba(220,235,245,.92)';
+  for (const p of B) { const a = Math.atan2(p.vy, p.vx), c = Math.cos(a), s = Math.sin(a), L = kus ? 5.5 : 7, w = kus ? 3.2 : 2.6;
+    x.beginPath(); x.moveTo(p.x + c * L, p.y + s * L); x.lineTo(p.x - c * L * .6 - s * w, p.y - s * L * .6 + c * w); x.lineTo(p.x - c * L * .3, p.y - s * L * .3); x.lineTo(p.x - c * L * .6 + s * w, p.y - s * L * .6 - c * w); x.fill(); }
+  if (yir) { const a = Math.atan2(yir.vy, yir.vx); x.save(); x.translate(yir.x, yir.y); x.rotate(a); x.fillStyle = kus ? '#3b2314' : '#506878'; x.beginPath(); x.moveTo(18, 0); x.lineTo(-12, -11); x.lineTo(-6, 0); x.lineTo(-12, 11); x.fill(); x.restore(); }
+  if (av) { x.strokeStyle = 'rgba(229,57,53,.75)'; x.lineWidth = 2; x.beginPath(); x.arc(av.x, av.y, 16, 0, 7); x.stroke(); }
+}
+function nokta(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+cv.addEventListener('pointermove', e => { if (!$('engel').checked) av = nokta(e); });
+cv.addEventListener('pointerleave', () => av = null); cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') av = null; });
+cv.addEventListener('pointerdown', e => { const p = nokta(e); if ($('engel').checked) engeller.push({ x: p.x, y: p.y, r: 22 + Math.random() * 18 }); else av = p; });
+$('temizle').addEventListener('click', () => engeller = []);
+$('tema').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tema = b.dataset.v; $('tema').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); });
+$('hazir').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const [a, h, bb] = HAZIR[b.dataset.h]; $('a').value = a; $('h').value = h; $('b').value = bb; $('hazir').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); yaz(); });
+['a', 'h', 'b', 'g', 'n', 'v'].forEach(i => $(i).addEventListener('input', () => { yaz(); sayiAyarla(); if ('ahb'.includes(i)) $('hazir').querySelectorAll('button').forEach(z => z.classList.remove('on')); }));
+let gorunur = true; new IntersectionObserver(e => gorunur = e[0].isIntersecting).observe(cv);
+function dongu() { if (gorunur) { adim(); ciz(); } requestAnimationFrame(dongu); }
+function run() { yaz(); }
+yaz(); sayiAyarla(); ciz(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

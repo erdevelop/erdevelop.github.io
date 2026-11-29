@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kaos ve Kelebek Etkisi – Çift Sarkaç ve Lorenz Çekicisi Simülasyonu | erdevelop</title>
+<meta name="description" content="Neredeyse aynı yerden bırakılan 100 çift sarkaç birkaç saniye sonra bambaşka yönlere savrulur. Milyarda birlik farkın nasıl büyüdüğünü, hava durumunun neden iki haftadan uzun tahmin edilemediğini çift sarkaç ve Lorenz kelebeğiyle gör.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.ks-bolum[hidden] { display: none; }
+.ks-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 860px) { .ks-duzen { grid-template-columns: 1fr; } }
+.ks-tuval { width: 100%; height: auto; display: block; border-radius: 12px; background: #0b0f1c; }
+.ks-panel { display: grid; gap: 11px; }
+.ks-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.ks-panel label.cb { display: flex; align-items: center; gap: 8px; font: 400 14px var(--f-body); color: var(--fg); }
+.ks-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.ks-panel .seg { flex-wrap: wrap; }
+.ks-grafik { width: 100%; height: auto; display: block; }
+.ks-mesaj { font-size: 15px; margin: 8px 0 0; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/kaos.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Kaos ve Kelebek Etkisi – Çift Sarkaç ve Lorenz Çekicisi Simülasyonu | erdevelop"><meta property="og:description" content="Neredeyse aynı yerden bırakılan 100 çift sarkaç birkaç saniye sonra bambaşka yönlere savrulur. Milyarda birlik farkın nasıl büyüdüğünü, hava durumunun neden iki haftadan uzun tahmin edilemediğini çift sarkaç ve Lorenz kelebeğiyle gör."><meta property="og:url" content="https://erdevelop.com/kesif/kaos.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-kaos.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Kaos ve kelebek etkisi", "description": "Neredeyse aynı yerden bırakılan 100 çift sarkaç birkaç saniye sonra bambaşka yönlere savrulur. Milyarda birlik farkın nasıl büyüdüğünü, hava durumunun neden iki haftadan uzun tahmin edilemediğini çift sarkaç ve Lorenz kelebeğiyle gör.", "url": "https://erdevelop.com/kesif/kaos.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / kaos ve kelebek etkisi</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Chaos and the butterfly effect">Kaos ve kelebek etkisi</h1><p data-en="All these pendulums start almost exactly the same: the difference is smaller than the width of an atom. They swing together for a few seconds, then each goes its own way. The laws are exact, yet the outcome can’t be predicted. That is chaos.">Bu sarkaçların hepsi neredeyse aynı yerden bırakılıyor: aralarındaki fark bir atomun genişliğinden bile küçük. Birkaç saniye birlikte sallanıyorlar, sonra her biri kendi yoluna gidiyor. Fizik kuralları kesin ama sonuç tahmin edilemiyor: buna kaos denir.</p></header>
+  <div class="layer"><div class="seg" id="sekme"><button type="button" class="on" data-b="sarkac" data-en="Double pendulum">Çift sarkaç</button><button type="button" data-b="lorenz" data-en="Lorenz butterfly">Lorenz kelebeği</button></div></div>
+  <section class="ks-bolum" id="b-sarkac"><div class="layer ks-duzen">
+    <canvas class="ks-tuval" id="sc" width="720" height="620" role="img" aria-label="Çift sarkaç simülasyonu"></canvas>
+    <div class="panel ks-panel">
+      <label><span data-en="Number of pendulums">Sarkaç sayısı</span><div class="seg" id="adet"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="10">10</button><button type="button" class="on" data-v="100">100</button></div></label>
+      <label><span data-en="Difference between neighbours">Komşular arası fark</span><div class="seg" id="fark"><button type="button" data-v="1e-3">0,001°</button><button type="button" class="on" data-v="1e-6">0,000001°</button><button type="button" data-v="1e-9">10⁻⁹ °</button></div></label>
+      <label><span><span data-en="Start angle (upper arm)">Başlangıç açısı (üst kol)</span>: <b id="a1Y" style="color:var(--fg)"></b></span><input type="range" id="a1" min="10" max="179" value="120"></label>
+      <label><span><span data-en="Start angle (lower arm)">Başlangıç açısı (alt kol)</span>: <b id="a2Y" style="color:var(--fg)"></b></span><input type="range" id="a2" min="-179" max="179" value="150"></label>
+      <label class="cb"><input type="checkbox" id="iz" checked> <span data-en="Draw the path of the tip">Uç noktanın izini çiz</span></label>
+      <div class="ctl"><button class="btn pri" type="button" id="sBas" data-en="↺ Release again">↺ Yeniden bırak</button><button class="btn" type="button" id="sDur" data-en="⏸ Pause">⏸ Durdur</button></div>
+      <div class="stats"><div class="stat"><span data-en="Time">Süre</span><b id="sZ">0</b></div><div class="stat"><span data-en="Biggest gap">En büyük fark</span><b id="sF">–</b></div></div>
+      <p class="ks-mesaj" id="sM"></p>
+    </div>
+  </div>
+  <div class="layer"><div class="panel"><h3 style="margin:0 0 6px;font-size:15px" data-en="How fast the difference grows (log scale)">Fark ne kadar hızlı büyüyor? (logaritmik)</h3><canvas class="ks-grafik" id="sg" width="900" height="200"></canvas>
+    <p class="note" data-en="A straight rising line on a log scale means exponential growth: the gap multiplies by the same factor every second.">Logaritmik ölçekte düz yükselen bir çizgi üstel büyüme demektir: fark her saniye aynı oranda katlanır.</p></div></div></section>
+  <section class="ks-bolum" id="b-lorenz" hidden><div class="layer ks-duzen">
+    <canvas class="ks-tuval" id="lc" width="720" height="620" role="img" aria-label="Lorenz çekicisi"></canvas>
+    <div class="panel ks-panel">
+      <p style="margin:0;font-size:14px" data-en="Two weather models that start 0.00001 apart. Watch them follow the same wings, then split.">İki hava durumu modeli, başlangıçta yalnızca 0,00001 farkla. Önce aynı kanatları izliyorlar, sonra ayrılıyorlar.</p>
+      <label><span><span data-en="Rotate">Döndür</span>: <b id="rY" style="color:var(--fg)"></b></span><input type="range" id="r" min="0" max="360" value="0"></label>
+      <label><span><span data-en="ρ (rho)">ρ (rho)</span>: <b id="rhoY" style="color:var(--fg)"></b></span><input type="range" id="rho" min="10" max="60" step=".5" value="28"></label>
+      <div class="ctl"><button class="btn pri" type="button" id="lBas" data-en="↺ Restart">↺ Yeniden başlat</button></div>
+      <div class="stats"><div class="stat"><span data-en="Model time">Model zamanı</span><b id="lZ">0</b></div><div class="stat"><span data-en="Gap">Fark</span><b id="lF">–</b></div></div>
+      <p class="note" data-en="With ρ below about 24.7 the motion settles to a fixed point; above it chaos appears.">ρ yaklaşık 24,7’nin altındayken hareket bir noktaya oturur; üstünde kaos başlar.</p>
+    </div></div></section>
+  <div class="layer"><div class="ctl"><a class="btn" href="fraktal.html" data-en="🌀 Fractal explorer →">🌀 Fraktal gezgini →</a><a class="btn" href="yercekimi.html" data-en="🍎 Gravity lab →">🍎 Yerçekimi laboratuvarı →</a><a class="btn" href="suru.html" data-en="🐟 Flocking simulator →">🐟 Sürü simülasyonu →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Kaos nedir?</h2>
+<p>Günlük dilde kaos “karmaşa” demektir, ama bilimde anlamı farklıdır: kuralları tamamen belli olan, içinde hiç rastgelelik bulunmayan bir sistemin yine de uzun vadede tahmin edilememesi. Bunun nedeni <b>başlangıç koşullarına hassas bağımlılıktır</b>. Başlangıçtaki küçücük bir fark her saniye katlanarak büyür ve bir süre sonra sistemin tüm davranışını değiştirir.</p>
+<p>Çift sarkaç bunun en güzel örneğidir: iki kollu basit bir sarkaç, ama hareketi asla tekrar etmez. Yukarıdaki grafikte farkın logaritmik ölçekte düz bir çizgi gibi yükseldiğini görebilirsin; bu, farkın üstel olarak büyüdüğü anlamına gelir. Başlangıç farkını bin kat küçültmek, sarkaçların ayrılmasını yalnızca birkaç saniye geciktirir.</p>
+<h3>Kelebek etkisi ve hava durumu</h3>
+<p>1961’de meteorolog Edward Lorenz bilgisayarındaki hava modelini tekrar çalıştırırken bir sayıyı 0,506127 yerine 0,506 olarak girdi. Sonuç birkaç hafta sonrası için tamamen farklı bir hava tahmini oldu. Lorenz bu keşfi 1972’de “Brezilya’da bir kelebeğin kanat çırpması Teksas’ta bir kasırgaya yol açabilir mi?” başlıklı konuşmasıyla anlattı. Sağdaki kanat biçimli şekil, onun basitleştirilmiş modelinin çizdiği <b>Lorenz çekicisidir</b>. Hava durumunun yaklaşık iki haftadan daha ileri güvenilir şekilde tahmin edilememesinin temel nedeni budur.</p>
+</div>
+<div data-l="en" hidden>
+<h2>What is chaos?</h2>
+<p>In science, chaos means a system with completely fixed rules and no randomness that still can’t be predicted in the long run, because of sensitive dependence on initial conditions: a tiny difference multiplies every second until it changes everything. The double pendulum is the classic example; on the log-scale chart the gap rises in a straight line, i.e. exponentially, so making the starting gap 1,000 times smaller buys only a few extra seconds. In 1961 Edward Lorenz re-ran a weather model with 0.506 instead of 0.506127 and got a completely different forecast; his 1972 talk asked whether a butterfly in Brazil could set off a tornado in Texas. The wing-shaped Lorenz attractor comes from his simplified model, and it is why weather can’t be forecast reliably beyond about two weeks.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+/* ---- çift sarkaç ---- */
+const sc = $('sc'), sx = sc.getContext('2d'), SW = sc.width, SH = sc.height, g = 9.81, L = 1;
+let S = [], zaman = 0, calis = true, izler = [], farkGec = [], ayrildi = null;
+function turev(s) {
+  const [a1, a2, w1, w2] = s, d = a1 - a2, den = 3 - Math.cos(2 * d);
+  return [w1, w2, (-3 * g * Math.sin(a1) - g * Math.sin(a1 - 2 * a2) - 2 * Math.sin(d) * (w2 * w2 * L + w1 * w1 * L * Math.cos(d))) / (L * den), (2 * Math.sin(d) * (2 * w1 * w1 * L + 2 * g * Math.cos(a1) + w2 * w2 * L * Math.cos(d))) / (L * den)];
+}
+function rk4(s, h, f) { const k1 = f(s), k2 = f(s.map((v, i) => v + h / 2 * k1[i])), k3 = f(s.map((v, i) => v + h / 2 * k2[i])), k4 = f(s.map((v, i) => v + h * k3[i])); return s.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])); }
+const segDeger = id => $(id).querySelector('.on').dataset.v;
+function sKur() {
+  const n = +segDeger('adet'), e = +segDeger('fark') * Math.PI / 180, a1 = +$('a1').value * Math.PI / 180, a2 = +$('a2').value * Math.PI / 180;
+  S = Array.from({ length: n }, (_, i) => [a1 + i * e, a2, 0, 0]); zaman = 0; izler = S.map(() => []); farkGec = []; ayrildi = null;
+  $('a1Y').textContent = $('a1').value + '°'; $('a2Y').textContent = $('a2').value + '°'; $('sM').textContent = '';
+}
+const aci = a => { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+function sAdim() {
+  const h = .002; for (let k = 0; k < 8; k++) S = S.map(s => rk4(s, h, turev)); zaman += h * 8;
+  if (S.length > 1) { let m = 0; for (const s of S) m = Math.max(m, Math.abs(aci(s[1] - S[0][1])), Math.abs(aci(s[0] - S[0][0]))); farkGec.push([zaman, Math.max(1e-14, m)]); if (farkGec.length > 4000) farkGec.shift();
+    if (ayrildi == null && m > .35) { ayrildi = zaman; $('sM').innerHTML = t(`Sarkaçlar <b>${nf(zaman, 1)}. saniyede</b> belirgin şekilde ayrıldı. Başlangıç farkı ${segDeger('fark') === '1e-9' ? 'milyarda bir derece' : segDeger('fark') === '1e-6' ? 'milyonda bir derece' : 'binde bir derece'} idi.`, `The pendulums visibly split after <b>${nf(zaman, 1)} s</b>. They started ${segDeger('fark') === '1e-9' ? 'a billionth' : segDeger('fark') === '1e-6' ? 'a millionth' : 'a thousandth'} of a degree apart.`); } }
+  if ($('iz').checked) S.forEach((s, i) => { if (i % Math.max(1, Math.round(S.length / 10)) !== 0) return; const p = uc(s); izler[i].push(p); if (izler[i].length > 500) izler[i].shift(); });
+}
+const OL = 138, O = [SW / 2, SH * .48];
+function uc(s) { return [O[0] + OL * Math.sin(s[0]) + OL * Math.sin(s[1]), O[1] + OL * Math.cos(s[0]) + OL * Math.cos(s[1])]; }
+function sCiz() {
+  sx.fillStyle = '#0b0f1c'; sx.fillRect(0, 0, SW, SH); const n = S.length, renk = i => n === 1 ? '#ffb74d' : `hsl(${i / n * 300},90%,60%)`;
+  if ($('iz').checked) izler.forEach((iz, i) => { if (iz.length < 2) return; sx.strokeStyle = renk(i); sx.globalAlpha = .45; sx.lineWidth = 1.4; sx.beginPath(); iz.forEach((p, k) => k ? sx.lineTo(p[0], p[1]) : sx.moveTo(p[0], p[1])); sx.stroke(); });
+  sx.globalAlpha = n > 20 ? .55 : .95;
+  S.forEach((s, i) => { const p1 = [O[0] + OL * Math.sin(s[0]), O[1] + OL * Math.cos(s[0])], p2 = uc(s); sx.strokeStyle = renk(i); sx.lineWidth = n > 20 ? 1.6 : 3; sx.beginPath(); sx.moveTo(O[0], O[1]); sx.lineTo(p1[0], p1[1]); sx.lineTo(p2[0], p2[1]); sx.stroke(); sx.fillStyle = renk(i); sx.beginPath(); sx.arc(p2[0], p2[1], n > 20 ? 3 : 7, 0, 7); sx.fill(); });
+  sx.globalAlpha = 1; sx.fillStyle = '#fff'; sx.beginPath(); sx.arc(O[0], O[1], 5, 0, 7); sx.fill();
+  $('sZ').textContent = t(`${nf(zaman, 1)} sn`, `${nf(zaman, 1)} s`);
+  const son = farkGec[farkGec.length - 1]; $('sF').textContent = !son ? '–' : son[1] < 1e-3 ? (son[1] * 180 / Math.PI).toExponential(1) + '°' : nf(son[1] * 180 / Math.PI, 1) + '°';
+  sGrafik();
+}
+function sGrafik() {
+  const c = $('sg').getContext('2d'), GW = 900, GH = 200, Lf = 56; c.clearRect(0, 0, GW, GH);
+  const tmax = Math.max(20, zaman), lo = -14, hi = 1, X = tt => Lf + tt / tmax * (GW - Lf - 10), Y = v => 10 + (hi - Math.log10(v)) / (hi - lo) * (GH - 36);
+  c.strokeStyle = TM.css('--grid'); c.fillStyle = TM.css('--muted'); c.font = '400 15px monospace'; c.textAlign = 'right';
+  for (let e = lo; e <= hi; e += 3) { const y = Y(10 ** e); c.beginPath(); c.moveTo(Lf, y); c.lineTo(GW, y); c.stroke(); c.fillText(`10^${e}`, Lf - 6, y + 5); }
+  c.textAlign = 'center'; for (let tt = 0; tt <= tmax; tt += tmax > 40 ? 10 : 5) c.fillText(tt + (tt ? '' : t(' sn', ' s')), X(tt), GH - 6);
+  c.strokeStyle = TM.css('--accent'); c.lineWidth = 2.5; c.beginPath(); farkGec.forEach(([tt, v], i) => i ? c.lineTo(X(tt), Y(v)) : c.moveTo(X(tt), Y(v))); c.stroke();
+  if (S.length < 2) { c.fillStyle = TM.css('--muted'); c.font = '400 17px sans-serif'; c.fillText(t('Farkı görmek için en az 2 sarkaç seç.', 'Choose at least 2 pendulums to see the gap.'), GW / 2, GH / 2); }
+}
+/* ---- Lorenz ---- */
+const lc = $('lc'), lx = lc.getContext('2d'), LW = lc.width, LH = lc.height;
+let Lz = [], lzaman = 0, lizler = [[], []];
+function lKur() { let s0 = [1, 1, 1]; for (let i = 0; i < 6000; i++) s0 = rk4(s0, .005, lorenz); Lz = [s0, [s0[0] + 1e-5, s0[1], s0[2]]]; lzaman = 0; lizler = [[], []]; $('rhoY').textContent = nf(+$('rho').value, 1); $('rY').textContent = $('r').value + '°'; }
+function lorenz(s) { const r = +$('rho').value; return [10 * (s[1] - s[0]), s[0] * (r - s[2]) - s[1], s[0] * s[1] - 8 / 3 * s[2]]; }
+function lAdim() { for (let k = 0; k < 4; k++) { Lz = Lz.map(s => rk4(s, .004, lorenz)); lzaman += .004; } Lz.forEach((s, i) => { lizler[i].push(s.slice()); if (lizler[i].length > 2500) lizler[i].shift(); }); }
+function lCiz() {
+  lx.fillStyle = '#0b0f1c'; lx.fillRect(0, 0, LW, LH); const a = +$('r').value * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), rho = +$('rho').value, k = 11.5 * 28 / Math.max(20, rho);
+  const P = s => [LW / 2 + (s[0] * ca - s[1] * sa) * k, LH - 40 - s[2] * k * .95];
+  [['#4fc3f7', 0], ['#ff8a65', 1]].forEach(([r, i]) => { const L2 = lizler[i]; lx.strokeStyle = r; lx.lineWidth = 1.3; lx.globalAlpha = .8; lx.beginPath(); L2.forEach((s, j) => { const p = P(s); j ? lx.lineTo(p[0], p[1]) : lx.moveTo(p[0], p[1]); }); lx.stroke();
+    const p = P(Lz[i]); lx.globalAlpha = 1; lx.fillStyle = r; lx.beginPath(); lx.arc(p[0], p[1], 6, 0, 7); lx.fill(); });
+  const d = Math.hypot(...Lz[0].map((v, i) => v - Lz[1][i]));
+  $('lZ').textContent = nf(lzaman, 1); $('lF').textContent = d < .01 ? d.toExponential(1) : nf(d, 2);
+}
+/* ---- ortak ---- */
+let bolum = 'sarkac';
+$('sekme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; bolum = b.dataset.b; $('sekme').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); document.querySelectorAll('.ks-bolum').forEach(s => s.hidden = s.id !== 'b-' + bolum); if (bolum === 'lorenz' && !Lz.length) lKur(); });
+['adet', 'fark'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); sKur(); }));
+['a1', 'a2'].forEach(i => $(i).addEventListener('input', sKur));
+$('sBas').addEventListener('click', () => { sKur(); calis = true; $('sDur').textContent = t('⏸ Durdur', '⏸ Pause'); });
+$('sDur').addEventListener('click', () => { calis = !calis; $('sDur').textContent = calis ? t('⏸ Durdur', '⏸ Pause') : t('▶ Devam', '▶ Resume'); });
+$('lBas').addEventListener('click', lKur); $('r').addEventListener('input', () => $('rY').textContent = $('r').value + '°'); $('rho').addEventListener('input', () => { $('rhoY').textContent = nf(+$('rho').value, 1); });
+function dongu() { if (bolum === 'sarkac') { if (calis) sAdim(); sCiz(); } else { lAdim(); lCiz(); } requestAnimationFrame(dongu); }
+TM.onMode(() => sGrafik());
+function run() { $('rhoY').textContent = nf(+$('rho').value, 1); sGrafik(); }
+sKur(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

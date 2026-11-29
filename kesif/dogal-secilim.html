@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Doğal Seçilim Simülasyonu – Evrimi Gözünle Gör: Hız, Boy ve Görüş Yarışı | erdevelop</title>
+<meta name="description" content="Yiyecek arayan küçük canlılar; her biri farklı hız, boy ve görüş mesafesine sahip. Yiyemeyen ölür, iki yiyecek bulan yavrular, yavrular küçük farklarla doğar. Nesiller boyunca hangi özelliklerin kazandığını grafiklerle izle.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.ds-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 860px) { .ds-duzen { grid-template-columns: 1fr; } }
+.ds-tuval { width: 100%; height: auto; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.ds-panel { display: grid; gap: 11px; }
+.ds-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.ds-panel label.cb { display: flex; align-items: center; gap: 8px; font: 400 14px var(--f-body); color: var(--fg); }
+.ds-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.ds-grafikler { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.ds-grafikler canvas { width: 100%; height: auto; display: block; }
+.ds-grafikler h3 { margin: 0 0 6px; font-size: 15px; }
+.ds-lejant { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 400 12px var(--f-mono); color: var(--muted); margin-top: 6px; }
+.ds-lejant i { display: inline-block; width: 14px; height: 3px; vertical-align: 3px; margin-right: 5px; }
+#sayilar .stat b { font-size: clamp(1.1rem, 3.6vw, 1.45rem); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/dogal-secilim.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Doğal Seçilim Simülasyonu – Evrimi Gözünle Gör: Hız, Boy ve Görüş Yarışı | erdevelop"><meta property="og:description" content="Yiyecek arayan küçük canlılar; her biri farklı hız, boy ve görüş mesafesine sahip. Yiyemeyen ölür, iki yiyecek bulan yavrular, yavrular küçük farklarla doğar. Nesiller boyunca hangi özelliklerin kazandığını grafiklerle izle."><meta property="og:url" content="https://erdevelop.com/kesif/dogal-secilim.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-dogal-secilim.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Doğal seçilim simülasyonu", "description": "Yiyecek arayan küçük canlılar; her biri farklı hız, boy ve görüş mesafesine sahip. Yiyemeyen ölür, iki yiyecek bulan yavrular, yavrular küçük farklarla doğar. Nesiller boyunca hangi özelliklerin kazandığını grafiklerle izle.", "url": "https://erdevelop.com/kesif/dogal-secilim.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / doğal seçilim</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Natural selection: watch evolution happen">Doğal seçilim: evrimi gözünle gör</h1><p data-en="Each day food is scattered around. A creature that finds none dies, one that finds one survives, one that finds two has a baby. Babies resemble their parents with small differences. Is speed an advantage, or does it burn too much energy? Watch for yourself.">Her gün dünyaya yiyecek saçılıyor. Hiç yiyecek bulamayan canlı ölür, bir tane bulan hayatta kalır, iki tane bulan yavru yapar. Yavrular ebeveynlerine benzer ama küçük farklarla doğar. Hızlı olmak avantaj mı, yoksa çok enerji mi harcatıyor? Kendin izle.</p></header>
+  <div class="layer ds-duzen">
+    <div><canvas class="ds-tuval" id="tuval" width="760" height="520" role="img" aria-label="Doğal seçilim simülasyonu"></canvas>
+      <p class="note" data-en="Colour shows speed (blue slow → red fast), size shows body size, faint ring shows sight range.">Renk hızı (mavi yavaş → kırmızı hızlı), büyüklük gövdeyi, soluk halka görüş mesafesini gösterir.</p></div>
+    <div class="panel ds-panel">
+      <label><span><span data-en="Food per day">Günlük yiyecek</span>: <b id="yY" style="color:var(--fg)"></b></span><input type="range" id="y" min="10" max="120" step="5" value="50"></label>
+      <label><span><span data-en="Mutation strength">Mutasyon gücü</span>: <b id="muY" style="color:var(--fg)"></b></span><input type="range" id="mu" min="0" max="30" value="10"></label>
+      <label><span><span data-en="Simulation speed">Simülasyon hızı</span>: <b id="hzY" style="color:var(--fg)"></b></span><input type="range" id="hz" min="1" max="12" value="3"></label>
+      <label class="cb"><input type="checkbox" id="yam"> <span data-en="Big ones can eat small ones (20% bigger)">Büyükler küçükleri yiyebilir (%20 büyükse)</span></label>
+      <label class="cb"><input type="checkbox" id="gor" checked> <span data-en="Show sight range">Görüş halkalarını göster</span></label>
+      <div class="ctl"><button class="btn pri" type="button" id="bas" data-en="↺ Restart">↺ Yeniden başlat</button><button class="btn" type="button" id="dur" data-en="⏸ Pause">⏸ Durdur</button><button class="btn" type="button" id="atla" data-en="⏩ +20 days">⏩ +20 gün</button></div>
+      <div class="stats" id="sayilar"></div>
+    </div>
+  </div>
+  <div class="layer ds-grafikler">
+    <div class="panel"><h3 data-en="Population">Nüfus</h3><canvas id="g1" width="600" height="240"></canvas><div class="ds-lejant"><span><i style="background:var(--accent)"></i><span data-en="creatures">canlı sayısı</span></span><span><i style="background:#43a047"></i><span data-en="food">yiyecek</span></span></div></div>
+    <div class="panel"><h3 data-en="Average traits (start = 1)">Ortalama özellikler (başlangıç = 1)</h3><canvas id="g2" width="600" height="240"></canvas><div class="ds-lejant"><span><i style="background:#e53935"></i><span data-en="speed">hız</span></span><span><i style="background:#8e24aa"></i><span data-en="size">boy</span></span><span><i style="background:#fb8c00"></i><span data-en="sight">görüş</span></span></div></div>
+    <div class="panel"><h3 data-en="Today’s creatures: speed vs size">Bugünkü canlılar: hız ve boy</h3><canvas id="g3" width="600" height="240"></canvas></div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="kalitim.html" data-en="🫛 Heredity lab →">🫛 Kalıtım laboratuvarı →</a><a class="btn" href="av-avci.html" data-en="🦊 Predator and prey →">🦊 Av ve avcı →</a><a class="btn" href="salgin.html" data-en="🦠 Epidemic simulator →">🦠 Salgın simülasyonu →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Doğal seçilim nasıl işler?</h2>
+<p>Charles Darwin’in 1859’da açıkladığı doğal seçilim üç basit koşula dayanır: bireyler birbirinden farklıdır (<b>çeşitlilik</b>), bu farklar yavrulara geçer (<b>kalıtım</b>) ve bazı farklar hayatta kalma ya da üreme şansını artırır (<b>seçilim</b>). Bu üçü bir araya gelince, avantaj sağlayan özellikler nesiller boyunca kendiliğinden yaygınlaşır. Kimse “hızlı ol” demez; hızlı olanlar daha çok yavru bıraktığı için nüfus hızlanır.</p>
+<p>Bu simülasyonda her canlının üç özelliği var: hız, boy ve görüş mesafesi. Ama hiçbir şey bedava değil: her adımda harcanan enerji <b>boy³</b>, <b>hız³</b> ve <b>görüş²</b> ile artar. Çok hızlı ya da çok büyük bir canlı yiyeceğe önce ulaşır ama enerjisi çabuk biter. Bu yüzden özellikler sonsuza kadar artmaz, ortamın koşullarına göre bir dengede durur.</p>
+<h3>Deneyebileceğin şeyler</h3>
+<p>Yiyeceği azalt: rekabet artınca hangi özellik öne çıkıyor? “Büyükler küçükleri yiyebilir” seçeneğini aç: boy aniden değerli hale gelir ve küçükler ya kaçmak için hızlanır ya da yok olur. Mutasyonu sıfırla: çeşitlilik olmadan evrim durur. Simülasyon, Primer adlı bilim kanalının ünlü evrim videolarından esinlenmiştir.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How does natural selection work?</h2>
+<p>Darwin’s idea rests on three things: individuals differ (variation), differences are inherited, and some differences help survival or reproduction (selection). Together they make helpful traits spread over generations without anyone planning it. Here each creature has speed, size and sight, but energy used per step grows with size³, speed³ and sight², so traits settle at a balance that depends on the environment. Try less food, turn on “big ones can eat small ones”, or set mutation to zero and watch evolution stop. Inspired by Primer’s evolution videos.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('tuval'), x = cv.getContext('2d'), W = cv.width, H = cv.height, GUNADIM = 420, ENERJI = 520;
+let C = [], F = [], gun = 0, adimNo = 0, gecmis = [], calis = true;
+const renkHiz = v => `hsl(${Math.max(0, Math.min(240, 240 - (v - .5) * 160))},80%,52%)`;
+function yaz() { $('yY').textContent = $('y').value; $('muY').textContent = t(`%${$('mu').value}`, `${$('mu').value}%`); $('hzY').textContent = `${$('hz').value}×`; }
+function kenar() { const k = Math.random() * 4 | 0, r = Math.random(); return k === 0 ? [r * W, 8] : k === 1 ? [r * W, H - 8] : k === 2 ? [8, r * H] : [W - 8, r * H]; }
+function kur() { C = []; gun = 0; gecmis = []; for (let i = 0; i < 20; i++) C.push({ v: 1, s: 1, g: 1 }); sabah(); kaydet(); }
+function sabah() {
+  adimNo = 0; F = []; const n = +$('y').value; for (let i = 0; i < n; i++) F.push({ x: 40 + Math.random() * (W - 80), y: 40 + Math.random() * (H - 80) });
+  C.forEach(c => { [c.x, c.y] = kenar(); c.e = ENERJI; c.yedi = 0; c.yon = Math.random() * 7; c.olu = false; });
+}
+const yaricap = c => 6 * c.s, gorus = c => 55 * c.g, maliyet = c => .35 * c.s ** 3 + .45 * c.v ** 3 + .2 * c.g ** 2;
+function adim() {
+  const yam = $('yam').checked;
+  for (const c of C) {
+    if (c.olu || c.e <= 0 || c.yedi >= 2) continue;
+    let hx = null, hy = null, en = gorus(c) ** 2;
+    for (const f of F) { const d = (f.x - c.x) ** 2 + (f.y - c.y) ** 2; if (d < en) { en = d; hx = f.x; hy = f.y; } }
+    if (yam) for (const o of C) if (o !== c && !o.olu && c.s >= 1.2 * o.s) { const d = (o.x - c.x) ** 2 + (o.y - c.y) ** 2; if (d < en) { en = d; hx = o.x; hy = o.y; } }
+    if (hx != null) c.yon = Math.atan2(hy - c.y, hx - c.x); else c.yon += (Math.random() - .5) * .5;
+    const h = 1.6 * c.v; c.x += Math.cos(c.yon) * h; c.y += Math.sin(c.yon) * h;
+    if (c.x < 5 || c.x > W - 5) { c.yon = Math.PI - c.yon; c.x = Math.max(5, Math.min(W - 5, c.x)); }
+    if (c.y < 5 || c.y > H - 5) { c.yon = -c.yon; c.y = Math.max(5, Math.min(H - 5, c.y)); }
+    c.e -= maliyet(c);
+    const r2 = (yaricap(c) + 3) ** 2;
+    for (let i = F.length - 1; i >= 0; i--) if ((F[i].x - c.x) ** 2 + (F[i].y - c.y) ** 2 < r2) { F.splice(i, 1); c.yedi++; if (c.yedi >= 2) break; }
+    if (yam && c.yedi < 2) for (const o of C) if (o !== c && !o.olu && c.s >= 1.2 * o.s && (o.x - c.x) ** 2 + (o.y - c.y) ** 2 < yaricap(c) ** 2) { o.olu = true; c.yedi++; if (c.yedi >= 2) break; }
+  }
+  adimNo++;
+  if (adimNo >= GUNADIM || C.every(c => c.olu || c.e <= 0 || c.yedi >= 2) || (!F.length && !$('yam').checked)) aksam();
+}
+function aksam() {
+  const mu = +$('mu').value / 100, m = v => Math.max(.25, Math.min(4, v * (1 + (Math.random() * 2 - 1) * mu * 1.7))), yeni = [];
+  for (const c of C) { if (c.olu || c.yedi === 0) continue; yeni.push({ v: c.v, s: c.s, g: c.g }); if (c.yedi >= 2) yeni.push({ v: m(c.v), s: m(c.s), g: m(c.g) }); }
+  C = yeni.slice(0, 600); gun++; kaydet(); sabah();
+}
+function kaydet() { const n = C.length || 1, o = k => C.reduce((a, c) => a + c[k], 0) / n; gecmis.push({ n: C.length, f: +$('y').value, v: C.length ? o('v') : null, s: C.length ? o('s') : null, g: C.length ? o('g') : null }); }
+function ciz() {
+  x.clearRect(0, 0, W, H); const gor = $('gor').checked;
+  x.fillStyle = '#43a047'; for (const f of F) { x.beginPath(); x.arc(f.x, f.y, 3.2, 0, 7); x.fill(); }
+  for (const c of C) { if (c.olu) continue; const r = yaricap(c);
+    if (gor) { x.globalAlpha = .08; x.fillStyle = renkHiz(c.v); x.beginPath(); x.arc(c.x, c.y, gorus(c), 0, 7); x.fill(); x.globalAlpha = 1; }
+    x.globalAlpha = c.e <= 0 && c.yedi < 2 ? .35 : 1; x.fillStyle = renkHiz(c.v); x.beginPath(); x.arc(c.x, c.y, r, 0, 7); x.fill();
+    if (c.yedi) { x.fillStyle = '#fff'; x.font = `700 ${Math.max(9, r * 1.2)}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.yedi, c.x, c.y + .5); } x.globalAlpha = 1; }
+}
+function cizgi(cv2, seriler, ymax, ymin = 0) {
+  const g = cv2.getContext('2d'), GW = cv2.width, GH = cv2.height, L = 48, n = Math.max(20, gecmis.length), sx = (GW - L - 6) / (n - 1), Y = v => GH - 26 - (v - ymin) / (ymax - ymin) * (GH - 40);
+  g.clearRect(0, 0, GW, GH); g.strokeStyle = TM.css('--grid'); g.fillStyle = TM.css('--muted'); g.font = '400 17px monospace'; g.textAlign = 'right'; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const v = ymin + (ymax - ymin) * k / 4, yy = Y(v); g.beginPath(); g.moveTo(L, yy); g.lineTo(GW, yy); g.stroke(); g.fillText(Math.abs(ymax) < 10 ? nf(v, 1) : nf(v), L - 4, yy + 4); }
+  g.textAlign = 'center'; g.fillText(t(`gün ${gecmis.length - 1}`, `day ${gecmis.length - 1}`), GW - 60, GH - 4);
+  for (const [k, renk] of seriler) { g.strokeStyle = renk; g.lineWidth = 2.5; g.beginPath(); let ilk = true; gecmis.forEach((h, i) => { if (h[k] == null) return; const px = L + i * sx, py = Y(h[k]); ilk ? g.moveTo(px, py) : g.lineTo(px, py); ilk = false; }); g.stroke(); }
+}
+function grafikler() {
+  const nmax = Math.max(40, ...gecmis.map(h => Math.max(h.n, h.f)));
+  cizgi($('g1'), [['f', '#43a047'], ['n', TM.css('--accent')]], Math.ceil(nmax / 20) * 20);
+  const tm = Math.max(2, ...gecmis.flatMap(h => [h.v || 0, h.s || 0, h.g || 0]));
+  cizgi($('g2'), [['v', '#e53935'], ['s', '#8e24aa'], ['g', '#fb8c00']], Math.ceil(tm * 2) / 2);
+  const g = $('g3').getContext('2d'), GW = 600, GH = 240, L = 40; g.clearRect(0, 0, GW, GH);
+  const vm = Math.max(2, ...C.map(c => c.v)), sm = Math.max(2, ...C.map(c => c.s)), X = v => L + v / vm * (GW - L - 10), Y = s => GH - 26 - s / sm * (GH - 36);
+  g.strokeStyle = TM.css('--grid'); g.fillStyle = TM.css('--muted'); g.font = '400 17px monospace'; g.textAlign = 'center';
+  g.beginPath(); g.moveTo(L, GH - 26); g.lineTo(GW, GH - 26); g.moveTo(L, 0); g.lineTo(L, GH - 26); g.stroke();
+  g.fillText(t('hız →', 'speed →'), GW - 50, GH - 4); g.save(); g.translate(16, 50); g.rotate(-Math.PI / 2); g.fillText(t('boy →', 'size →'), -20, 0); g.restore();
+  g.fillText('1', X(1), GH - 6); g.textAlign = 'right'; g.fillText('1', L - 4, Y(1) + 4);
+  g.globalAlpha = .7; for (const c of C) { g.fillStyle = renkHiz(c.v); g.beginPath(); g.arc(X(c.v), Y(c.s), 2 + c.g * 2.2, 0, 7); g.fill(); } g.globalAlpha = 1;
+}
+function istat() {
+  const h = gecmis[gecmis.length - 1] || {};
+  $('sayilar').innerHTML = [[t('Gün', 'Day'), nf(gun)], [t('Canlı', 'Creatures'), nf(C.length)], [t('Ort. hız', 'Avg. speed'), h.v == null ? '–' : nf(h.v, 2)], [t('Ort. boy', 'Avg. size'), h.s == null ? '–' : nf(h.s, 2)], [t('Ort. görüş', 'Avg. sight'), h.g == null ? '–' : nf(h.g, 2)]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+}
+let sonGun = -1;
+function dongu() {
+  if (calis) { const k = +$('hz').value; for (let i = 0; i < k * 2; i++) { if (!C.length) break; adim(); } }
+  ciz(); if (gun !== sonGun) { sonGun = gun; grafikler(); istat(); }
+  if (!C.length && calis) { calis = false; $('dur').textContent = t('▶ Devam', '▶ Resume'); TM.toast(t('Tüm canlılar öldü. Yiyeceği artırıp yeniden başlat.', 'Everyone died. Add more food and restart.'), 4000); }
+  requestAnimationFrame(dongu);
+}
+['y', 'mu', 'hz'].forEach(i => $(i).addEventListener('input', yaz));
+$('bas').addEventListener('click', () => { kur(); sonGun = -1; calis = true; $('dur').textContent = t('⏸ Durdur', '⏸ Pause'); });
+$('dur').addEventListener('click', () => { calis = !calis; $('dur').textContent = calis ? t('⏸ Durdur', '⏸ Pause') : t('▶ Devam', '▶ Resume'); });
+$('atla').addEventListener('click', () => { const h = gun + 20; let s = 0; while (gun < h && C.length && s < 200000) { adim(); s++; } });
+TM.onMode(() => grafikler());
+function run() { yaz(); istat(); grafikler(); }
+yaz(); kur(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

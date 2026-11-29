@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gizli Mesajlar – Mors Alfabesi Çevirici, Sezar Şifresi ve Enigma Makinesi Simülatörü | erdevelop</title>
+<meta name="description" content="Mesajını Mors alfabesine çevir, sesli ve ışıklı dinle; Sezar şifresiyle gizle ve harf sıklığıyla kır; II. Dünya Savaşı’nın Enigma makinesini rotorları, halkaları ve fiş paneliyle kendin kullan.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.gm-bolum[hidden] { display: none; }
+.gm-iki { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 760px) { .gm-iki { grid-template-columns: 1fr; } }
+.gm-iki .panel { margin: 0; display: grid; gap: 8px; align-content: start; }
+.gm-metin { width: 100%; min-height: 110px; resize: vertical; font: 500 16px/1.5 var(--f-mono); box-sizing: border-box; }
+.gm-cikti { font: 600 17px/1.7 var(--f-mono); background: var(--panel-2); border-radius: 8px; padding: 12px; min-height: 110px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.gm-cikti .on { background: var(--accent); color: #fff; border-radius: 3px; }
+.gm-lamba { height: 70px; border-radius: 12px; background: #1b1f2a; transition: background .03s; display: flex; align-items: center; justify-content: center; font: 700 28px var(--f-mono); color: #444; }
+.gm-lamba.yan { background: #ffe082; color: #5d4037; box-shadow: 0 0 40px #ffe082; }
+.gm-ctl label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.gm-ctl input[type=range] { width: 140px; accent-color: var(--accent); }
+.gm-tablo { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; font: 500 13px var(--f-mono); }
+.gm-tablo span { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; display: flex; justify-content: space-between; gap: 6px; }
+.gm-tablo b { color: var(--accent); }
+.gm-alfa { display: grid; gap: 2px; font: 600 14px var(--f-mono); overflow-x: auto; padding-bottom: 4px; }
+.gm-alfa div { display: flex; gap: 2px; }
+.gm-alfa span { min-width: 24px; text-align: center; padding: 4px 0; border-radius: 4px; background: var(--panel); border: 1px solid var(--line); }
+.gm-alfa div:last-child span { background: var(--accent-dim); color: var(--accent); }
+.gm-kaba { max-height: 300px; overflow: auto; font: 500 13.5px var(--f-mono); }
+.gm-kaba div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; padding: 3px 4px; border-radius: 4px; }
+.gm-kaba div.en { background: var(--accent-dim); }
+.gm-kaba div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gm-rotor { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.gm-rotor > div { display: grid; gap: 4px; justify-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+.gm-rotor small { font: 500 11px var(--f-mono); color: var(--muted); }
+.gm-pencere { font: 700 24px var(--f-mono); background: #f5ecd7; color: #222; border-radius: 6px; width: 44px; text-align: center; padding: 6px 0; box-shadow: inset 0 2px 6px rgba(0,0,0,.35); }
+.gm-rotor select { font: 500 13px var(--f-mono); }
+.gm-lambalar { display: grid; gap: 6px; justify-content: center; margin-top: 6px; }
+.gm-lambalar div { display: flex; gap: 6px; justify-content: center; }
+.gm-lambalar span { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 13px var(--f-mono); background: #2a2e38; color: #777; }
+.gm-lambalar span.yan { background: #ffe082; color: #3e2723; box-shadow: 0 0 14px #ffe082; }
+@media (max-width: 420px) { .gm-lambalar span { width: 26px; height: 26px; font-size: 11px; } .gm-lambalar div { gap: 4px; } }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/gizli-mesaj.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Gizli Mesajlar – Mors Alfabesi Çevirici, Sezar Şifresi ve Enigma Makinesi Simülatörü | erdevelop"><meta property="og:description" content="Mesajını Mors alfabesine çevir, sesli ve ışıklı dinle; Sezar şifresiyle gizle ve harf sıklığıyla kır; II. Dünya Savaşı’nın Enigma makinesini rotorları, halkaları ve fiş paneliyle kendin kullan."><meta property="og:url" content="https://erdevelop.com/kesif/gizli-mesaj.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-gizli-mesaj.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Gizli mesajlar: Mors, Sezar ve Enigma", "description": "Mesajını Mors alfabesine çevir, sesli ve ışıklı dinle; Sezar şifresiyle gizle ve harf sıklığıyla kır; II. Dünya Savaşı’nın Enigma makinesini rotorları, halkaları ve fiş paneliyle kendin kullan.", "url": "https://erdevelop.com/kesif/gizli-mesaj.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / gizli mesajlar</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Secret messages: Morse, Caesar, Enigma">Gizli mesajlar: Mors, Sezar, Enigma</h1><p data-en="People have hidden messages for thousands of years. Turn your text into the telegraph’s dots and dashes, encrypt and crack it with Julius Caesar’s letter shift, and run the Enigma machine whose breaking is said to have shortened World War II.">İnsanlar binlerce yıldır mesajlarını gizlemeye çalışıyor. Telgrafın Mors alfabesiyle mesajını kısa ve uzun seslere çevir, Jül Sezar’ın harf kaydırma yöntemiyle şifrele ve kır, II. Dünya Savaşı’nda kırılması savaşı kısalttığı söylenen Enigma makinesini kendin çalıştır.</p></header>
+  <div class="layer"><div class="seg" id="sekme"><button type="button" class="on" data-b="mors" data-en="· — Morse">· — Mors</button><button type="button" data-b="sezar" data-en="🏛 Caesar">🏛 Sezar</button><button type="button" data-b="enigma" data-en="⚙ Enigma">⚙ Enigma</button></div></div>
+  <section class="gm-bolum" id="b-mors"><div class="layer gm-iki">
+    <div class="panel"><label style="font:500 12px var(--f-mono);color:var(--muted)" for="mGir" data-en="Text or Morse (use . and -)">Metin ya da Mors (. ve - kullan)</label><textarea class="inp gm-metin" id="mGir">MERHABA DÜNYA</textarea>
+      <div class="ctl gm-ctl"><button class="btn pri" type="button" id="mCal" data-en="▶ Play">▶ Çal</button><button class="btn" type="button" id="mDur" data-en="■ Stop">■ Durdur</button><button class="btn" type="button" id="mSos">SOS</button><label><span data-en="Speed">Hız</span> <input type="range" id="mHiz" min="5" max="30" value="15"> <b id="mHizY"></b></label></div></div>
+    <div class="panel"><span style="font:500 12px var(--f-mono);color:var(--muted)" id="mBas"></span><div class="gm-cikti" id="mCik"></div><div class="gm-lamba" id="lamba"></div></div>
+  </div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="Morse alphabet">Mors alfabesi</h2></div><div class="gm-tablo" id="mTablo"></div></div></section>
+  <section class="gm-bolum" id="b-sezar" hidden><div class="layer gm-iki">
+    <div class="panel"><label style="font:500 12px var(--f-mono);color:var(--muted)" for="sGir" data-en="Message">Mesaj</label><textarea class="inp gm-metin" id="sGir"></textarea>
+      <div class="ctl gm-ctl"><label><span data-en="Shift">Kaydırma</span> <input type="range" id="sKay" min="1" max="28" value="3"> <b id="sKayY">3</b></label><div class="seg" id="sYon"><button type="button" class="on" data-v="1" data-en="Encrypt">Şifrele</button><button type="button" data-v="-1" data-en="Decrypt">Çöz</button></div></div>
+      <div class="gm-alfa" id="sAlfa"></div></div>
+    <div class="panel"><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Result">Sonuç</span><div class="gm-cikti" id="sCik"></div><div class="ctl"><button class="btn" type="button" id="sKopya" data-en="Use as new message ↺">Yeni mesaj olarak kullan ↺</button></div></div>
+  </div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="Crack it: try every shift">Kır: tüm kaydırmaları dene</h2></div>
+    <div class="panel"><p style="margin:0 0 8px" id="sKabaNot"></p><div class="gm-kaba" id="sKaba"></div></div></div></section>
+  <section class="gm-bolum" id="b-enigma" hidden><div class="layer"><div class="panel">
+    <div class="gm-rotor" id="rotorlar"></div>
+    <label style="display:grid;gap:4px;margin-top:12px;font:500 12px var(--f-mono);color:var(--muted)"><span data-en="Plugboard pairs (e.g. AB CD EF)">Fiş paneli çiftleri (örn. AB CD EF)</span><input class="inp" id="fis" value="" placeholder="AB CD EF" autocapitalize="characters" style="font-family:var(--f-mono)"></label>
+    <div class="gm-lambalar" id="lambalar"></div>
+  </div></div>
+  <div class="layer gm-iki">
+    <div class="panel"><label style="font:500 12px var(--f-mono);color:var(--muted)" for="eGir" data-en="Message (letters A–Z)">Mesaj (A–Z harfleri)</label><textarea class="inp gm-metin" id="eGir">MERHABA</textarea></div>
+    <div class="panel"><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Enigma output">Enigma çıktısı</span><div class="gm-cikti" id="eCik"></div><p class="note" style="margin:0" data-en="Enigma is symmetric: set the same starting positions and type the output to get the original back.">Enigma simetriktir: aynı başlangıç ayarlarıyla çıktıyı yazarsan asıl mesajı geri alırsın.</p><div class="ctl"><button class="btn" type="button" id="eCoz" data-en="Decrypt this output ↺">Bu çıktıyı çöz ↺</button></div></div>
+  </div></section>
+  <div class="layer"><div class="ctl"><a class="btn" href="sifre.html" data-en="🔑 How fast can your password be cracked? →">🔑 Şifren kaç saniyede kırılır? →</a><a class="btn" href="sayi.html" data-en="🔢 The story of a number →">🔢 Sayının hikâyesi →</a><a class="btn" href="spektrogram.html" data-en="🎤 See your voice →">🎤 Sesini gör →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Mors alfabesi</h2>
+<p>Samuel Morse ve Alfred Vail’in 1830’larda telgraf için geliştirdiği bu kodda her harf kısa (·) ve uzun (−) sinyallerden oluşur. En sık kullanılan harflere en kısa kodlar verilmiştir: E tek bir nokta, T tek bir çizgidir. Kısa sinyal 1 birim, uzun 3 birim sürer; harfler arasında 3, kelimeler arasında 7 birim boşluk bırakılır. Türkçedeki Ç, Ğ, Ö, Ş ve Ü için uluslararası alfabeye eklenmiş özel kodlar kullanılır. Yardım çağrısı SOS (··· −−− ···), kolay tanınsın diye seçilmiştir.</p>
+<h2>Sezar şifresi</h2>
+<p>Romalı tarihçi Suetonius’a göre Jül Sezar, gizli mektuplarında her harfi alfabede üç harf sonrasıyla değiştirirdi. Bu yöntem kolaydır ama çok zayıftır: Türk alfabesinde yalnızca 28 olası kaydırma vardır ve hepsi saniyeler içinde denenebilir. Dahası, her dilde bazı harfler daha sık kullanılır (Türkçede A, E ve İ); şifreli metindeki harf sıklığına bakmak doğru kaydırmayı hemen ele verir. Buna <b>frekans analizi</b> denir ve ilk kez 9. yüzyılda Arap bilgin el-Kindî tarafından anlatılmıştır.</p>
+<h2>Enigma makinesi</h2>
+<p>Almanya’nın II. Dünya Savaşı’nda kullandığı Enigma, her tuşa basıldığında dönen rotorlar sayesinde aynı harfi her seferinde farklı bir harfe çevirirdi. Yalnızca fiş paneli 150 trilyondan fazla farklı bağlantı sunuyordu; rotor seçimi, başlangıç konumları ve halka ayarlarıyla birlikte olasılık sayısı 10²⁰’yi aşıyordu. Polonyalı matematikçiler Marian Rejewski, Jerzy Różycki ve Henryk Zygalski’nin çalışmaları üzerine, Alan Turing ve Bletchley Park ekibi şifreyi kırmak için “Bombe” makinelerini geliştirdi. Enigma’nın bir zayıflığı da bir harfin asla kendisine şifrelenememesiydi. Bu sayfadaki simülatör, gerçek M3 makinesinin rotor kablolamasını ve “çift adım” davranışını taklit eder.</p>
+</div>
+<div data-l="en" hidden>
+<h2>Morse, Caesar and Enigma</h2>
+<p>Morse code (1830s, Samuel Morse and Alfred Vail) gives the shortest codes to the most common letters: E is a dot, T a dash. A dot lasts 1 unit, a dash 3, with 3 units between letters and 7 between words; extra codes cover letters like Ç, Ğ, Ö, Ş and Ü. Julius Caesar reportedly shifted each letter by three. With only 25 possible keys (28 in Turkish) and uneven letter frequencies, it is easily broken by frequency analysis, first described by al-Kindi in the 9th century. Germany’s WWII Enigma changed the substitution with every key press through rotating rotors; the plugboard alone allowed over 150 trillion wirings, and all settings together exceeded 10²⁰. Building on work by Polish mathematicians Rejewski, Różycki and Zygalski, Alan Turing and Bletchley Park built the “Bombe” to break it. One weakness: a letter could never be encrypted as itself. This simulator reproduces the real M3 rotor wiring and double-stepping.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+/* ---- Mors ---- */
+const MORS = { A: '.-', B: '-...', C: '-.-.', Ç: '-.-..', D: '-..', E: '.', F: '..-.', G: '--.', Ğ: '--.-.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', Ö: '---.', P: '.--.', Q: '--.-', R: '.-.', S: '...', Ş: '.--..', T: '-', U: '..-', Ü: '..--', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+  0: '-----', 1: '.----', 2: '..---', 3: '...--', 4: '....-', 5: '.....', 6: '-....', 7: '--...', 8: '---..', 9: '----.', '.': '.-.-.-', ',': '--..--', '?': '..--..', '!': '-.-.--', '/': '-..-.', '(': '-.--.', ')': '-.--.-', ':': '---...', '=': '-...-', '+': '.-.-.', '-': '-....-', '"': '.-..-.', '@': '.--.-.' };
+const TERS = Object.fromEntries(Object.entries(MORS).map(([k, v]) => [v, k]));
+const buyuk = s => s.toLocaleUpperCase('tr').replace(/İ/g, 'I');
+let mParca = [], mCalan = null;
+function morsMu(s) { return /^[\s.\-·−—/|]+$/.test(s.trim()) && /[.\-·−—]/.test(s); }
+function mCevir() {
+  const s = $('mGir').value;
+  if (morsMu(s)) { const n = s.replace(/[·]/g, '.').replace(/[−—]/g, '-').trim(); const out = n.split(/\s*[/|]\s*|\s{3,}/).map(k => k.trim().split(/\s+/).map(h => TERS[h] || (h ? '?' : '')).join('')).join(' ');
+    $('mBas').textContent = t('Çözülen metin', 'Decoded text'); $('mCik').textContent = out; mParca = n.split(''); return; }
+  $('mBas').textContent = t('Mors kodu', 'Morse code');
+  const kel = buyuk(s).trim().split(/\s+/).filter(Boolean); mParca = [];
+  $('mCik').innerHTML = kel.map((k, ki) => [...k].map((h, hi) => { const m = MORS[h]; if (!m) return ''; return `<span data-k="${ki}-${hi}">${m.replace(/\./g, '·').replace(/-/g, '−')}</span>`; }).filter(Boolean).join(' ')).join(' <b style="color:var(--muted)">/</b> ');
+}
+function mDurdur() { if (mCalan) { mCalan.stop = true; try { mCalan.ctx.close(); } catch (e) { } mCalan = null; } $('lamba').classList.remove('yan'); document.querySelectorAll('#mCik .on').forEach(e => e.classList.remove('on')); }
+async function mCal(metin) {
+  mDurdur(); const s = metin ?? $('mGir').value, wpm = +$('mHiz').value, b = 1.2 / wpm; let ctx;
+  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { TM.toast(t('Ses çalınamadı', 'Audio unavailable')); return; }
+  const durum = { ctx, stop: false }; mCalan = durum; const osc = ctx.createOscillator(), g = ctx.createGain(); osc.frequency.value = 650; g.gain.value = 0; osc.connect(g).connect(ctx.destination); osc.start();
+  const dizi = []; const ekle = (kod, id) => { [...kod].forEach((c, i) => { dizi.push([c === '.' ? 1 : 3, true, id]); if (i < kod.length - 1) dizi.push([1, false]); }); };
+  if (morsMu(s)) { const n = s.replace(/[·]/g, '.').replace(/[−—]/g, '-').trim(); n.split(/\s*[/|]\s*/).forEach((k, ki) => { k.trim().split(/\s+/).forEach((h, hi) => { ekle(h); dizi.push([3, false]); }); dizi.push([4, false]); }); }
+  else buyuk(s).trim().split(/\s+/).forEach((k, ki) => { [...k].forEach((h, hi) => { if (MORS[h]) { ekle(MORS[h], `${ki}-${hi}`); dizi.push([3, false]); } }); dizi.push([4, false]); });
+  let tt = ctx.currentTime + .1; const zam = [];
+  for (const [n, ac, id] of dizi) { if (ac) { g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.35, tt + .005); g.gain.setValueAtTime(.35, tt + n * b - .005); g.gain.linearRampToValueAtTime(0, tt + n * b); zam.push([tt, tt + n * b, id]); } tt += n * b; }
+  const t0 = performance.now() / 1000 - ctx.currentTime;
+  const dongu = () => { if (durum.stop) return; const now = performance.now() / 1000 - t0; const z = zam.find(([a, bb]) => now >= a && now < bb); $('lamba').classList.toggle('yan', !!z);
+    document.querySelectorAll('#mCik span.on').forEach(e => { if (!z || e.dataset.k !== z[2]) e.classList.remove('on'); }); if (z && z[2]) { const el = document.querySelector(`#mCik span[data-k="${z[2]}"]`); if (el) el.classList.add('on'); }
+    if (now < tt + .1) requestAnimationFrame(dongu); else mDurdur(); };
+  requestAnimationFrame(dongu);
+}
+$('mTablo').innerHTML = Object.entries(MORS).map(([k, v]) => `<span><b>${k}</b>${v.replace(/\./g, '·').replace(/-/g, '−')}</span>`).join('');
+$('mGir').addEventListener('input', mCevir); $('mCal').addEventListener('click', () => mCal()); $('mDur').addEventListener('click', mDurdur); $('mSos').addEventListener('click', () => { $('mGir').value = 'SOS'; mCevir(); mCal('SOS'); });
+$('mHiz').addEventListener('input', () => $('mHizY').textContent = t(`${$('mHiz').value} kelime/dk`, `${$('mHiz').value} wpm`));
+/* ---- Sezar ---- */
+const ALF = () => (window.erDil && erDil.lang === 'en') ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+const SIK_TR = { A: 11.9, B: 2.8, C: 1, Ç: 1.2, D: 4.7, E: 8.9, F: .5, G: 1.3, Ğ: 1.1, H: 1.2, I: 5.1, İ: 8.6, J: .03, K: 4.7, L: 5.9, M: 3.8, N: 7.5, O: 2.5, Ö: .8, P: .9, R: 6.9, S: 3, Ş: 1.8, T: 3.3, U: 3.2, Ü: 1.9, V: 1, Y: 3.3, Z: 1.5 };
+const SIK_EN = { A: 8.2, B: 1.5, C: 2.8, D: 4.3, E: 12.7, F: 2.2, G: 2, H: 6.1, I: 7, J: .15, K: .77, L: 4, M: 2.4, N: 6.7, O: 7.5, P: 1.9, Q: .1, R: 6, S: 6.3, T: 9.1, U: 2.8, V: 1, W: 2.4, X: .15, Y: 2, Z: .07 };
+const sBuyuk = s => (window.erDil && erDil.lang === 'en') ? s.toUpperCase() : s.toLocaleUpperCase('tr');
+function kaydir(s, k) { const A = ALF(), n = A.length; return [...sBuyuk(s)].map(c => { const i = A.indexOf(c); return i < 0 ? c : A[((i + k) % n + n) % n]; }).join(''); }
+function puan(s) { const S = (window.erDil && erDil.lang === 'en') ? SIK_EN : SIK_TR; let p = 0; for (const c of s) if (S[c]) p += Math.log(S[c]); else if (/\p{L}/u.test(c)) p += Math.log(.01); return p; }
+function sezar() {
+  const A = ALF(), n = A.length; $('sKay').max = n - 1; if (+$('sKay').value > n - 1) $('sKay').value = 3;
+  const k = +$('sKay').value, yon = +$('sYon').querySelector('.on').dataset.v; $('sKayY').textContent = k;
+  $('sCik').textContent = kaydir($('sGir').value, k * yon);
+  $('sAlfa').innerHTML = `<div>${[...A].map(c => `<span>${c}</span>`).join('')}</div><div>${[...A].map((c, i) => `<span>${A[(i + k) % n]}</span>`).join('')}</div>`;
+  const src = yon === 1 ? $('sCik').textContent : sBuyuk($('sGir').value), L = [];
+  for (let i = 1; i < n; i++) { const d = kaydir(src, -i); L.push([i, d, puan(d)]); } const en = L.reduce((a, b) => b[2] > a[2] ? b : a, L[0]);
+  $('sKaba').innerHTML = L.map(([i, d]) => `<div class="${i === en[0] ? 'en' : ''}"><b>−${i}</b><span>${esc(d)}</span></div>`).join('');
+  $('sKabaNot').innerHTML = t(`Sezar şifresinde yalnızca ${n - 1} olası anahtar var; hepsini denemek saniyeler sürer. Harf sıklığına göre en olası çözüm: <b>${en[0]} kaydırma</b> (vurgulu satır).`, `Caesar has only ${n - 1} possible keys, so trying them all takes seconds. Based on letter frequency the most likely answer is <b>shift ${en[0]}</b> (highlighted).`);
+}
+$('sGir').value = 'Gizli bir mesaj yazmanın en eski yollarından biri'; ['sGir', 'sKay'].forEach(i => $(i).addEventListener('input', sezar));
+$('sYon').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('sYon').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); sezar(); });
+$('sKopya').addEventListener('click', () => { $('sGir').value = $('sCik').textContent; const b = $('sYon').querySelectorAll('button'); b.forEach(z => z.classList.toggle('on', z.dataset.v === (b[0].classList.contains('on') ? '-1' : '1'))); sezar(); });
+/* ---- Enigma (M3) ---- */
+const ROT = { I: ['EKMFLGDQVZNTOWYHXUSPAIBRCJ', 'Q'], II: ['AJDKSIRUXBLHWTMCQGZNPYFVOE', 'E'], III: ['BDFHJLCPRTXVZNYEIWGAKMUSQO', 'V'], IV: ['ESOVPZJAYQUIRHXLNFTGKDCMWB', 'J'], V: ['VZBRGITYUPSDNHLXAWMJQOFECK', 'Z'] };
+const YANSITICI = 'YRUHQSLDPXNGOKMIEBFZCWVJAT', AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', idx = c => c.charCodeAt(0) - 65;
+const eAyar = { r: ['I', 'II', 'III'], p: [0, 0, 0], h: [0, 0, 0] };
+function enigma(metin, ayar) {
+  const R = ayar.r.map(k => ({ ileri: [...ROT[k][0]].map(idx), geri: [], centik: idx(ROT[k][1]) })); R.forEach(r => r.ileri.forEach((v, i) => r.geri[v] = i));
+  const p = ayar.p.slice(), h = ayar.h, fis = [...Array(26).keys()];
+  ($('fis').value.toUpperCase().match(/[A-Z]{2}/g) || []).forEach(([a, b]) => { const x = idx(a), y = idx(b); if (fis[x] === x && fis[y] === y && x !== y) { fis[x] = y; fis[y] = x; } });
+  const gec = (c, r, i, yon) => { const k = (p[i] - h[i] + 26) % 26; return (r[yon][(c + k) % 26] - k + 26) % 26; };
+  let out = '', son = null;
+  for (const ch of metin) { const c0 = AZ.indexOf(ch); if (c0 < 0) { out += ch; continue; }
+    if (p[1] === R[1].centik) { p[0] = (p[0] + 1) % 26; p[1] = (p[1] + 1) % 26; } else if (p[2] === R[2].centik) p[1] = (p[1] + 1) % 26; p[2] = (p[2] + 1) % 26;
+    let c = fis[c0]; c = gec(c, R[2], 2, 'ileri'); c = gec(c, R[1], 1, 'ileri'); c = gec(c, R[0], 0, 'ileri'); c = idx(YANSITICI[c]); c = gec(c, R[0], 0, 'geri'); c = gec(c, R[1], 1, 'geri'); c = gec(c, R[2], 2, 'geri'); c = fis[c];
+    out += AZ[c]; son = AZ[c]; }
+  return { out, p, son };
+}
+const latin = s => s.toLocaleUpperCase('tr').replace(/[ÇĞİÖŞÜ]/g, c => ({ Ç: 'C', Ğ: 'G', İ: 'I', Ö: 'O', Ş: 'S', Ü: 'U' }[c])).replace(/[^A-Z\n ]/g, '');
+function rotorCiz(son) {
+  $('rotorlar').innerHTML = [0, 1, 2].map(i => `<div><small>${[t('sol', 'left'), t('orta', 'middle'), t('sağ', 'right')][i]}</small><select data-i="${i}" aria-label="rotor">${Object.keys(ROT).map(k => `<option ${k === eAyar.r[i] ? 'selected' : ''}>${k}</option>`).join('')}</select><button class="btn" type="button" data-up="${i}" style="padding:2px 10px">▲</button><span class="gm-pencere">${AZ[son ? son[i] : eAyar.p[i]]}</span><button class="btn" type="button" data-dn="${i}" style="padding:2px 10px">▼</button><small>${t('halka', 'ring')} <select data-h="${i}">${[...AZ].map((c, k) => `<option value="${k}" ${k === eAyar.h[i] ? 'selected' : ''}>${c}</option>`).join('')}</select></small></div>`).join('')
+    + `<div style="border:0;background:none;align-self:center"><small>${t('yansıtıcı', 'reflector')}</small><b style="font:600 15px var(--f-mono)">UKW-B</b></div>`;
+}
+function lambaCiz(yan) { $('lambalar').innerHTML = ['QWERTZUIO', 'ASDFGHJK', 'PYXCVBNML'].map(r => `<div>${[...r].map(c => `<span class="${c === yan ? 'yan' : ''}">${c}</span>`).join('')}</div>`).join(''); }
+function eRun() { const m = latin($('eGir').value); if (m !== $('eGir').value) { const pos = $('eGir').selectionStart; $('eGir').value = m; try { $('eGir').setSelectionRange(pos, pos); } catch (e) { } } const r = enigma(m, eAyar); $('eCik').textContent = r.out; rotorCiz(r.p); lambaCiz(r.son); }
+$('rotorlar').addEventListener('change', e => { const s = e.target; if (s.dataset.i != null) eAyar.r[+s.dataset.i] = s.value; if (s.dataset.h != null) eAyar.h[+s.dataset.h] = +s.value; eRun(); });
+$('rotorlar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.up != null) eAyar.p[+b.dataset.up] = (eAyar.p[+b.dataset.up] + 1) % 26; if (b.dataset.dn != null) eAyar.p[+b.dataset.dn] = (eAyar.p[+b.dataset.dn] + 25) % 26; eRun(); });
+$('eGir').addEventListener('input', eRun); $('fis').addEventListener('input', eRun);
+$('eCoz').addEventListener('click', () => { $('eGir').value = $('eCik').textContent; eRun(); });
+/* ---- sekmeler ---- */
+$('sekme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('sekme').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); document.querySelectorAll('.gm-bolum').forEach(s => s.hidden = s.id !== 'b-' + b.dataset.b); mDurdur(); });
+function run() { mCevir(); $('mHizY').textContent = t(`${$('mHiz').value} kelime/dk`, `${$('mHiz').value} wpm`); sezar(); eRun(); }
+run();
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

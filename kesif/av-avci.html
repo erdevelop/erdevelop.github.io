@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Av ve Avcı Simülasyonu – Tavşanlar, Tilkiler ve Doğanın Dengesi (Lotka–Volterra) | erdevelop</title>
+<meta name="description" content="Otlakta tavşanlar ot yer, tilkiler tavşan avlar. Tavşan çoğalınca tilki çoğalır, tilki çoğalınca tavşan azalır. Doğadaki bu dalgalanmayı canlı izle, ot, üreme ve av ayarlarıyla dengeyi bozmayı ya da korumayı dene.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.aa-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 860px) { .aa-duzen { grid-template-columns: 1fr; } }
+.aa-tuval { width: 100%; height: auto; display: block; border-radius: 10px; image-rendering: pixelated; border: 1px solid var(--line); }
+.aa-panel { display: grid; gap: 11px; }
+.aa-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.aa-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.aa-grafik { display: grid; gap: 14px; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+@media (max-width: 760px) { .aa-grafik { grid-template-columns: 1fr; } }
+.aa-grafik canvas { width: 100%; height: auto; display: block; }
+.aa-grafik h3 { margin: 0 0 6px; font-size: 15px; }
+.aa-lejant { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 400 12px var(--f-mono); color: var(--muted); margin-top: 6px; }
+.aa-lejant i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }
+#sayilar .stat b { font-size: clamp(1.1rem, 3.6vw, 1.45rem); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/av-avci.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Av ve Avcı Simülasyonu – Tavşanlar, Tilkiler ve Doğanın Dengesi (Lotka–Volterra) | erdevelop"><meta property="og:description" content="Otlakta tavşanlar ot yer, tilkiler tavşan avlar. Tavşan çoğalınca tilki çoğalır, tilki çoğalınca tavşan azalır. Doğadaki bu dalgalanmayı canlı izle, ot, üreme ve av ayarlarıyla dengeyi bozmayı ya da korumayı dene."><meta property="og:url" content="https://erdevelop.com/kesif/av-avci.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-av-avci.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Av ve avcı simülasyonu", "description": "Otlakta tavşanlar ot yer, tilkiler tavşan avlar. Tavşan çoğalınca tilki çoğalır, tilki çoğalınca tavşan azalır. Doğadaki bu dalgalanmayı canlı izle, ot, üreme ve av ayarlarıyla dengeyi bozmayı ya da korumayı dene.", "url": "https://erdevelop.com/kesif/av-avci.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / av ve avcı</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Predator and prey: nature’s balance">Av ve avcı: doğanın dengesi</h1><p data-en="Rabbits eat grass and multiply; foxes hunt rabbits and multiply. When rabbits are plentiful, foxes increase; when foxes increase, rabbits fall; then the foxes go hungry… Watch these cycles appear on their own and try to keep the balance.">Tavşanlar ot yiyip çoğalır, tilkiler tavşan avlayıp çoğalır. Tavşan bolken tilkiler artar, tilkiler artınca tavşanlar azalır, sonra tilkiler aç kalır… Bu iniş çıkışların nasıl kendiliğinden oluştuğunu izle ve dengeyi korumaya çalış.</p></header>
+  <div class="layer aa-duzen">
+    <div><canvas class="aa-tuval" id="tuval" width="720" height="495" role="img" aria-label="Av ve avcı simülasyonu"></canvas>
+      <div class="aa-lejant"><span><i style="background:#f5f5f5;border:1px solid #999"></i><span data-en="rabbit">tavşan</span></span><span><i style="background:#ef6c00"></i><span data-en="fox">tilki</span></span><span><i style="background:#4c9a2a"></i><span data-en="grass">ot</span></span><span><i style="background:#8d6e4a"></i><span data-en="eaten grass">yenmiş ot</span></span></div></div>
+    <div class="panel aa-panel">
+      <label><span><span data-en="Grass regrowth time">Otun yeniden büyüme süresi</span>: <b id="otY" style="color:var(--fg)"></b></span><input type="range" id="ot" min="3" max="60" value="12"></label>
+      <label><span><span data-en="Rabbit birth rate">Tavşan üreme hızı</span>: <b id="tuY" style="color:var(--fg)"></b></span><input type="range" id="tu" min="1" max="12" value="6"></label>
+      <label><span><span data-en="Fox birth rate">Tilki üreme hızı</span>: <b id="fuY" style="color:var(--fg)"></b></span><input type="range" id="fu" min="1" max="12" value="4"></label>
+      <label><span><span data-en="Energy a fox gets from a rabbit">Tilkinin bir tavşandan aldığı enerji</span>: <b id="feY" style="color:var(--fg)"></b></span><input type="range" id="fe" min="5" max="40" value="15"></label>
+      <label><span><span data-en="Speed">Hız</span>: <b id="hzY" style="color:var(--fg)"></b></span><input type="range" id="hz" min="1" max="10" value="2"></label>
+      <div class="ctl"><button class="btn pri" type="button" id="bas" data-en="↺ Restart">↺ Yeniden başlat</button><button class="btn" type="button" id="dur" data-en="⏸ Pause">⏸ Durdur</button></div>
+      <div class="ctl"><button class="btn" type="button" id="artiT" data-en="+30 rabbits">+30 tavşan</button><button class="btn" type="button" id="artiF" data-en="+10 foxes">+10 tilki</button></div>
+      <div class="stats" id="sayilar"></div>
+    </div>
+  </div>
+  <div class="layer aa-grafik">
+    <div class="panel"><h3 data-en="Population over time">Zaman içinde nüfus</h3><canvas id="g1" width="760" height="260"></canvas><div class="aa-lejant"><span><i style="background:#8a94a6"></i><span data-en="rabbits">tavşan</span></span><span><i style="background:#ef6c00"></i><span data-en="foxes">tilki</span></span><span><i style="background:#4c9a2a"></i><span data-en="grass">ot</span></span><span><span data-en="each line on its own scale">her eğri kendi ölçeğinde</span></span></div></div>
+    <div class="panel"><h3 data-en="Rabbits vs foxes">Tavşan – tilki döngüsü</h3><canvas id="g2" width="400" height="260"></canvas></div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="dogal-secilim.html" data-en="🧬 Natural selection →">🧬 Doğal seçilim →</a><a class="btn" href="suru.html" data-en="🐟 Flocking simulator →">🐟 Sürü simülasyonu →</a><a class="btn" href="hayat-oyunu.html" data-en="⬛ Game of Life →">⬛ Hayat oyunu →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Doğadaki iniş çıkışlar</h2>
+<p>1920’lerde iki bilim insanı, Alfred Lotka ve Vito Volterra, birbirinden habersiz aynı denklemleri buldu: av çoğaldıkça avcı çoğalır, avcı çoğaldıkça av azalır, av azalınca avcı aç kalıp azalır ve döngü baştan başlar. Bu yüzden iki nüfusun grafiği dalgalar halinde ilerler ve avcının dalgası avınkini biraz geriden izler. Sağdaki grafikte bu döngü bir halka gibi görünür.</p>
+<p>Gerçek hayattaki en ünlü örnek Kanada’daki kar ayakkabılı tavşan ile vaşaktır: Hudson’s Bay Company’nin 100 yıllık kürk kayıtlarında iki türün sayısı yaklaşık 10 yılda bir birlikte yükselip düşer.</p>
+<h3>Bu simülasyon nasıl çalışıyor?</h3>
+<p>Her tavşan ve tilki otlakta rastgele dolaşır ve her adımda biraz enerji harcar. Tavşanlar ot yiyerek, tilkiler tavşan yakalayarak enerji kazanır; enerjisi biten ölür. Her adımda belirli bir olasılıkla çoğalırlar ve enerjilerini yavruyla paylaşırlar. Yenen ot bir süre sonra yeniden büyür. Model, NetLogo’nun klasik “Wolf Sheep Predation” modelinden uyarlanmıştır. Ayarları değiştirdiğinde bazen dalgalar sönümlenir, bazen biri ya da ikisi birden yok olur; doğadaki dengenin ne kadar hassas olduğunu gösterir.</p>
+</div>
+<div data-l="en" hidden>
+<h2>Nature’s ups and downs</h2>
+<p>In the 1920s Alfred Lotka and Vito Volterra independently found the same equations: more prey means more predators, more predators mean fewer prey, then predators starve and the cycle restarts. The two populations rise and fall in waves, the predator lagging behind the prey; plotted against each other they make a loop. The classic real example is the Canada lynx and snowshoe hare in a century of Hudson’s Bay Company fur records. Here rabbits and foxes wander, spend energy, eat (grass or rabbits), reproduce and die, adapted from NetLogo’s “Wolf Sheep Predation”. Some settings make the cycles fade; others wipe out one or both species.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const GX = 80, GY = 55, HC = 9, cv = $('tuval'), x = cv.getContext('2d');
+const img = x.createImageData(GX, GY), kucuk = document.createElement('canvas'); kucuk.width = GX; kucuk.height = GY; const kx = kucuk.getContext('2d');
+let ot, otSay, T = [], F = [], tik = 0, gecmis = [], calis = true;
+const A = () => ({ ot: +$('ot').value, tu: +$('tu').value / 100, fu: +$('fu').value / 100, fe: +$('fe').value });
+function yaz() { const a = A(); $('otY').textContent = t(`${a.ot} adım`, `${a.ot} ticks`); $('tuY').textContent = t(`%${nf(a.tu * 100)}`, `${nf(a.tu * 100)}%`); $('fuY').textContent = t(`%${nf(a.fu * 100)}`, `${nf(a.fu * 100)}%`); $('feY').textContent = a.fe; $('hzY').textContent = `${$('hz').value}×`; }
+const yeniHayvan = (e) => ({ x: Math.random() * GX, y: Math.random() * GY, h: Math.random() * 7, e });
+function kur() {
+  ot = new Int16Array(GX * GY); const a = A(); for (let i = 0; i < ot.length; i++) ot[i] = Math.random() < .5 ? 0 : Math.floor(Math.random() * a.ot) + 1;
+  T = Array.from({ length: 150 }, () => yeniHayvan(Math.random() * 8)); F = Array.from({ length: 40 }, () => yeniHayvan(Math.random() * 40)); tik = 0; gecmis = []; kaydet();
+}
+function yuru(h) { h.h += (Math.random() - .5) * 1.75; h.x = (h.x + Math.cos(h.h) + GX) % GX; h.y = (h.y + Math.sin(h.h) + GY) % GY; }
+const hucre = h => (h.y | 0) * GX + (h.x | 0);
+function adim() {
+  const a = A(), yeniT = [], yeniF = [];
+  for (const r of T) { yuru(r); r.e -= 1; const c = hucre(r); if (ot[c] === 0) { ot[c] = a.ot; r.e += 4; } if (r.e < 0) continue; yeniT.push(r); if (Math.random() < a.tu) { r.e /= 2; const b = { x: r.x, y: r.y, h: Math.random() * 7, e: r.e }; yeniT.push(b); } }
+  T = yeniT; const harita = new Map(); T.forEach((r, i) => { const c = hucre(r); (harita.get(c) || harita.set(c, []).get(c)).push(i); });
+  const olu = new Uint8Array(T.length);
+  for (const f of F) { yuru(f); f.e -= 1; const L = harita.get(hucre(f)); if (L) { const i = L.find(k => !olu[k]); if (i != null) { olu[i] = 1; f.e += a.fe; } } if (f.e < 0) continue; yeniF.push(f); if (Math.random() < a.fu) { f.e /= 2; yeniF.push({ x: f.x, y: f.y, h: Math.random() * 7, e: f.e }); } }
+  T = T.filter((_, i) => !olu[i]); F = yeniF;
+  otSay = 0; for (let i = 0; i < ot.length; i++) { if (ot[i] > 0) ot[i]--; if (ot[i] === 0) otSay++; }
+  tik++; if (T.length > 6000) T.length = 6000; if (F.length > 3000) F.length = 3000;
+  if (tik % 2 === 0) kaydet();
+}
+function kaydet() { if (otSay == null) { otSay = 0; for (let i = 0; i < ot.length; i++) if (ot[i] === 0) otSay++; } gecmis.push([T.length, F.length, otSay]); if (gecmis.length > 900) gecmis.shift(); }
+function ciz() {
+  const d = img.data; for (let i = 0; i < ot.length; i++) { const k = i * 4; if (ot[i] === 0) { d[k] = 76; d[k + 1] = 154; d[k + 2] = 42; } else { d[k] = 141; d[k + 1] = 110; d[k + 2] = 74; } d[k + 3] = 255; }
+  kx.putImageData(img, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(kucuk, 0, 0, GX * HC, GY * HC);
+  x.fillStyle = '#f5f5f5'; x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1;
+  for (const r of T) { x.beginPath(); x.arc(r.x * HC, r.y * HC, 3, 0, 7); x.fill(); x.stroke(); }
+  x.fillStyle = '#ef6c00'; for (const f of F) { x.beginPath(); x.moveTo(f.x * HC + Math.cos(f.h) * 7, f.y * HC + Math.sin(f.h) * 7); x.lineTo(f.x * HC + Math.cos(f.h + 2.4) * 5, f.y * HC + Math.sin(f.h + 2.4) * 5); x.lineTo(f.x * HC + Math.cos(f.h - 2.4) * 5, f.y * HC + Math.sin(f.h - 2.4) * 5); x.fill(); x.stroke(); }
+}
+function grafik() {
+  const g = $('g1').getContext('2d'), GW = 760, GH = 260, n = Math.max(200, gecmis.length), sx = (GW - 10) / (n - 1);
+  const mx = [0, 1, 2].map(k => Math.max(k === 1 ? 10 : 50, ...gecmis.map(h => h[k])) * 1.08), Y = (v, k) => GH - 8 - v / mx[k] * (GH - 16);
+  g.clearRect(0, 0, GW, GH); g.strokeStyle = TM.css('--grid'); g.lineWidth = 1; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(0, GH * k / 4); g.lineTo(GW, GH * k / 4); g.stroke(); }
+  [[2, '#4c9a2a', 1.5], [0, '#8a94a6', 2.5], [1, '#ef6c00', 2.5]].forEach(([k, r, lw]) => { g.strokeStyle = r; g.lineWidth = lw; g.beginPath(); gecmis.forEach((h, i) => { const px = 5 + i * sx, py = Y(h[k], k); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); });
+  const p = $('g2').getContext('2d'), PW = 400, PH = 260, tm = Math.max(50, ...gecmis.map(h => h[0])) * 1.05, fm = Math.max(10, ...gecmis.map(h => h[1])) * 1.05, X = v => 40 + v / tm * (PW - 50), YY = v => PH - 30 - v / fm * (PH - 40);
+  p.clearRect(0, 0, PW, PH); p.strokeStyle = TM.css('--grid'); p.beginPath(); p.moveTo(40, PH - 30); p.lineTo(PW, PH - 30); p.moveTo(40, 0); p.lineTo(40, PH - 30); p.stroke();
+  p.fillStyle = TM.css('--muted'); p.font = '400 15px monospace'; p.textAlign = 'right'; p.fillText(t('tavşan →', 'rabbits →'), PW - 6, PH - 8); p.save(); p.translate(16, 10); p.rotate(-Math.PI / 2); p.fillText(t('tilki →', 'foxes →'), 0, 0); p.restore();
+  const son = gecmis.slice(-600); p.lineWidth = 1.8; son.forEach((h, i) => { if (!i) return; const o = son[i - 1]; p.strokeStyle = `rgba(239,108,0,${.15 + .85 * i / son.length})`; p.beginPath(); p.moveTo(X(o[0]), YY(o[1])); p.lineTo(X(h[0]), YY(h[1])); p.stroke(); });
+  const s = son[son.length - 1]; if (s) { p.fillStyle = '#ef6c00'; p.beginPath(); p.arc(X(s[0]), YY(s[1]), 5, 0, 7); p.fill(); }
+}
+function istat() {
+  $('sayilar').innerHTML = [[t('Adım', 'Tick'), nf(tik)], [t('Tavşan', 'Rabbits'), nf(T.length)], [t('Tilki', 'Foxes'), nf(F.length)], [t('Ot', 'Grass'), t(`%${nf(otSay / ot.length * 100)}`, `${nf(otSay / ot.length * 100)}%`)]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+}
+let uyari = '';
+function dongu() {
+  if (calis) { const k = +$('hz').value; for (let i = 0; i < k; i++) adim(); }
+  ciz(); if (calis) { grafik(); istat(); }
+  const u = !T.length ? 'T' : !F.length ? 'F' : '';
+  if (u && u !== uyari) TM.toast(u === 'T' ? t('Tavşanlar tükendi; tilkiler de açlıktan ölecek. Yeniden başlat ya da tavşan ekle.', 'Rabbits are gone; foxes will starve too. Restart or add rabbits.') : t('Tilkiler tükendi; tavşanlar artık sadece otla sınırlı. Tilki ekleyebilirsin.', 'Foxes are gone; rabbits are limited only by grass. You can add foxes.'), 4500);
+  uyari = u; requestAnimationFrame(dongu);
+}
+['ot', 'tu', 'fu', 'fe', 'hz'].forEach(i => $(i).addEventListener('input', yaz));
+$('bas').addEventListener('click', () => { kur(); calis = true; $('dur').textContent = t('⏸ Durdur', '⏸ Pause'); });
+$('dur').addEventListener('click', () => { calis = !calis; $('dur').textContent = calis ? t('⏸ Durdur', '⏸ Pause') : t('▶ Devam', '▶ Resume'); });
+$('artiT').addEventListener('click', () => { for (let i = 0; i < 30; i++) T.push(yeniHayvan(6)); });
+$('artiF').addEventListener('click', () => { for (let i = 0; i < 10; i++) F.push(yeniHayvan(30)); });
+TM.onMode(() => grafik());
+function run() { yaz(); istat(); grafik(); }
+yaz(); kur(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Salgın Simülasyonu – Eğriyi Düzleştir: Aşı, Sosyal Mesafe ve Karantina | erdevelop</title>
+<meta name="description" content="Bir şehirde hastalık nasıl yayılır? Yüzlerce toptan oluşan bir kasabada bulaşma, aşı oranı, sosyal mesafe ve karantinayı değiştir; salgın eğrisinin nasıl düzleştiğini, sürü bağışıklığını ve R sayısını canlı izle.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.sg-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 860px) { .sg-duzen { grid-template-columns: 1fr; } }
+.sg-tuval { width: 100%; height: auto; display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.sg-panel { display: grid; gap: 12px; }
+.sg-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.sg-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.sg-hazir { display: flex; flex-wrap: wrap; gap: 6px; }
+.sg-hazir .btn { font-size: 12px; padding: 6px 9px; }
+.sg-hazir .btn.on { border-color: var(--accent); color: var(--accent); }
+.sg-grafik { width: 100%; height: auto; display: block; margin-top: 4px; }
+.sg-lejant { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 12px var(--f-mono); color: var(--muted); margin-top: 8px; }
+.sg-lejant i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 5px; }
+.sg-mesaj { margin: 10px 0 0; font-size: 15px; min-height: 1.5em; }
+.sg-mesaj b { color: var(--accent); }
+#sayilar .stat b { font-size: clamp(1.1rem, 3.6vw, 1.45rem); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/salgin.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Salgın Simülasyonu – Eğriyi Düzleştir: Aşı, Sosyal Mesafe ve Karantina | erdevelop"><meta property="og:description" content="Bir şehirde hastalık nasıl yayılır? Yüzlerce toptan oluşan bir kasabada bulaşma, aşı oranı, sosyal mesafe ve karantinayı değiştir; salgın eğrisinin nasıl düzleştiğini, sürü bağışıklığını ve R sayısını canlı izle."><meta property="og:url" content="https://erdevelop.com/kesif/salgin.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-salgin.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Salgın simülasyonu", "description": "Bir şehirde hastalık nasıl yayılır? Yüzlerce toptan oluşan bir kasabada bulaşma, aşı oranı, sosyal mesafe ve karantinayı değiştir; salgın eğrisinin nasıl düzleştiğini, sürü bağışıklığını ve R sayısını canlı izle.", "url": "https://erdevelop.com/kesif/salgin.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / salgın simülasyonu</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Epidemic simulator: flatten the curve">Salgın simülasyonu: eğriyi düzleştir</h1><p data-en="Each ball is a person. Red ones are ill, grey ones not yet infected, green ones recovered, blue ones vaccinated. Change the measures and watch how the outbreak spreads, how the peak drops and whether hospitals overflow.">Her top bir kişi. Kırmızılar hasta, griler henüz hastalanmamış, yeşiller iyileşmiş, maviler aşılı. Önlemleri değiştir ve salgının nasıl yayıldığını, zirvenin nasıl alçaldığını ve hastane kapasitesinin aşılıp aşılmadığını izle.</p></header>
+  <div class="layer sg-duzen">
+    <div><canvas class="sg-tuval" id="tuval" width="760" height="500" role="img" aria-label="Salgın simülasyonu"></canvas>
+      <div class="sg-lejant"><span><i style="background:#9aa4b2"></i><span data-en="susceptible">sağlıklı</span></span><span><i style="background:#e53935"></i><span data-en="ill">hasta</span></span><span><i style="background:#43a047"></i><span data-en="recovered">iyileşmiş</span></span><span><i style="background:#1e88e5"></i><span data-en="vaccinated">aşılı</span></span><span><i style="background:transparent;border:2px solid #e53935;box-sizing:border-box"></i><span data-en="isolated">karantinada</span></span></div></div>
+    <div class="panel sg-panel">
+      <div class="sg-hazir" id="hazir"><button class="btn on" type="button" data-h="serbest" data-en="No measures">Önlem yok</button><button class="btn" type="button" data-h="mesafe" data-en="Distancing">Sosyal mesafe</button><button class="btn" type="button" data-h="asi" data-en="Vaccine 70%">Aşı %70</button><button class="btn" type="button" data-h="karantina" data-en="Quarantine">Karantina</button></div>
+      <label><span><span data-en="Chance of infection on contact">Temasta bulaşma olasılığı</span>: <b id="bY" style="color:var(--fg)"></b></span><input type="range" id="b" min="5" max="100" value="45"></label>
+      <label><span><span data-en="People staying at home">Evde kalanlar</span>: <b id="mY" style="color:var(--fg)"></b></span><input type="range" id="m" min="0" max="95" step="5" value="0"></label>
+      <label><span><span data-en="Vaccinated">Aşılı</span>: <b id="aY" style="color:var(--fg)"></b></span><input type="range" id="a" min="0" max="95" step="5" value="0"></label>
+      <label><span><span data-en="Ill people isolated">Karantinaya alınan hasta</span>: <b id="kY" style="color:var(--fg)"></b></span><input type="range" id="k" min="0" max="100" step="10" value="0"></label>
+      <label><span><span data-en="Days to recover">İyileşme süresi</span>: <b id="dY" style="color:var(--fg)"></b></span><input type="range" id="d" min="4" max="20" value="10"></label>
+      <div class="ctl"><button class="btn pri" type="button" id="bas" data-en="↺ Restart">↺ Yeniden başlat</button><button class="btn" type="button" id="dur" data-en="⏸ Pause">⏸ Durdur</button></div>
+    </div>
+  </div>
+  <div class="layer"><div class="panel">
+    <div class="stats" id="sayilar"></div>
+    <canvas class="sg-grafik" id="grafik" width="900" height="200" role="img" aria-label="Salgın eğrisi"></canvas>
+    <p class="sg-mesaj" id="mesaj"></p>
+  </div></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="dogal-secilim.html" data-en="🧬 Natural selection simulator →">🧬 Doğal seçilim simülasyonu →</a><a class="btn" href="av-avci.html" data-en="🦊 Predator and prey →">🦊 Av ve avcı →</a><a class="btn" href="hayat-oyunu.html" data-en="⬛ Game of Life →">⬛ Hayat oyunu →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Salgınlar nasıl yayılır?</h2>
+<p>Bu simülasyon, epidemiyolojideki klasik <b>SIR modelinin</b> görsel bir sürümüdür: insanlar sağlıklı ama hastalanabilir (S), hasta ve bulaştırıcı (I) ya da iyileşmiş ve bağışık (R) olabilir. Hasta bir kişi yakınından geçen sağlıklı kişilere belirli bir olasılıkla hastalığı bulaştırır, birkaç gün sonra iyileşir.</p>
+<p>Salgının hızını belirleyen en önemli sayı <b>R</b>’dir: bir hastanın ortalama kaç kişiye bulaştırdığı. R 1’den büyükse salgın büyür, 1’in altına inerse söner. Sosyal mesafe ve karantina temas sayısını, aşı ise hastalanabilecek kişi sayısını azaltarak R’yi düşürür.</p>
+<h3>Eğriyi düzleştirmek</h3>
+<p>Önlemler bazen toplam hasta sayısını çok azaltmaz ama hastalığı zamana yayar: zirve alçalır, hastaneler aynı anda gelen hastaları karşılayabilir. Grafikteki kesikli çizgi bu kapasiteyi temsil eder. Aşı oranı yeterince yükseldiğinde, aşısız insanlar bile korunur; buna <b>sürü bağışıklığı</b> denir. Bu basit model gerçek bir hastalığı tahmin etmek için değil, temel fikirleri görmek için tasarlanmıştır.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How do outbreaks spread?</h2>
+<p>This is a visual version of the classic SIR model: people are susceptible (S), infectious (I) or recovered and immune (R). An ill person infects nearby susceptible people with some probability and recovers after a few days. The key number is R, the average number of people each case infects: above 1 the outbreak grows, below 1 it fades. Distancing and quarantine cut contacts; vaccines cut the number who can be infected. Flattening the curve spreads cases over time so hospitals can cope, and high vaccination protects even unvaccinated people (herd immunity). This toy model is for intuition, not prediction.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('tuval'), x = cv.getContext('2d'), W = cv.width, H = cv.height, gcv = $('grafik'), gx = gcv.getContext('2d');
+const N = 340, R = 4.6, BUL = 11, GUN = 24, RENK = { S: '#9aa4b2', I: '#e53935', R: '#43a047', V: '#1e88e5' };
+const HAZIR = { serbest: { b: 45, m: 0, a: 0, k: 0 }, mesafe: { b: 45, m: 75, a: 0, k: 0 }, asi: { b: 45, m: 0, a: 70, k: 0 }, karantina: { b: 45, m: 0, a: 0, k: 80 } };
+let P = [], sayac = 0, kare = 0, gecmis = [], zirve = 0, zirveGun = 0, calis = true, bitti = false, kapasite = .15;
+function ayar() { const v = i => +$(i).value; return { b: v('b') / 100, m: v('m') / 100, a: v('a') / 100, k: v('k') / 100, d: v('d') }; }
+function yaz() { const A = ayar(); $('bY').textContent = t(`%${nf(A.b * 100)}`, `${nf(A.b * 100)}%`); $('mY').textContent = t(`%${nf(A.m * 100)}`, `${nf(A.m * 100)}%`); $('aY').textContent = t(`%${nf(A.a * 100)}`, `${nf(A.a * 100)}%`); $('kY').textContent = t(`%${nf(A.k * 100)}`, `${nf(A.k * 100)}%`); $('dY').textContent = t(`${A.d} gün`, `${A.d} days`); }
+function kur() {
+  const A = ayar(); P = []; sayac = 0; kare = 0; gecmis = []; zirve = 0; zirveGun = 0; bitti = false;
+  for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, sabit = Math.random() < A.m, h = 1.15;
+    P.push({ x: R + Math.random() * (W - 2 * R), y: R + Math.random() * (H - 2 * R), vx: sabit ? 0 : Math.cos(a) * h, vy: sabit ? 0 : Math.sin(a) * h, sabit, d: Math.random() < A.a ? 'V' : 'S', t: 0, bul: 0, kar: false }); }
+  const ilk = P.filter(p => p.d === 'S').slice(0, 3); ilk.forEach(p => { p.d = 'I'; p.sira = sayac++; p.t = 0; p.kar = false; if (p.sabit) { const a = Math.random() * 7; p.vx = Math.cos(a) * 1.15; p.vy = Math.sin(a) * 1.15; } });
+  kaydet(); yaz();
+}
+function adim() {
+  const A = ayar(), izg = new Map(), k = c => c;
+  for (const p of P) { if (!p.kar && !p.sabit) { p.x += p.vx; p.y += p.vy; if (p.x < R || p.x > W - R) { p.vx *= -1; p.x = Math.max(R, Math.min(W - R, p.x)); } if (p.y < R || p.y > H - R) { p.vy *= -1; p.y = Math.max(R, Math.min(H - R, p.y)); } }
+    const key = ((p.x / BUL) | 0) + ((p.y / BUL) | 0) * 1000; (izg.get(key) || izg.set(key, []).get(key)).push(p); }
+  const pr = 1 - Math.pow(1 - A.b, 1 / 6);
+  for (const p of P) { if (p.d !== 'I' || p.kar) continue; const gx0 = (p.x / BUL) | 0, gy0 = (p.y / BUL) | 0;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const L = izg.get((gx0 + i) + (gy0 + j) * 1000); if (!L) continue;
+      for (const q of L) if (q.d === 'S') { const dx = q.x - p.x, dy = q.y - p.y; if (dx * dx + dy * dy < BUL * BUL && Math.random() < pr) { q.d = 'I'; q.sira = sayac++; q.t = 0; q.kar = false; p.bul++; } } } }
+  for (const p of P) if (p.d === 'I') { p.t++; if (!p.kar && p.t === Math.round(GUN * 2) && Math.random() < A.k) p.kar = true; if (p.t > A.d * GUN) { p.d = 'R'; p.kar = false; } }
+  kare++; if (kare % GUN === 0) kaydet();
+}
+function say() { const c = { S: 0, I: 0, R: 0, V: 0 }; P.forEach(p => c[p.d]++); return c; }
+function kaydet() { const c = say(); gecmis.push(c); if (c.I > zirve) { zirve = c.I; zirveGun = gecmis.length - 1; } if (c.I === 0 && gecmis.length > 1) bitti = true; }
+function ciz() {
+  x.clearRect(0, 0, W, H);
+  for (const p of P) { x.beginPath(); x.arc(p.x, p.y, R, 0, 7); if (p.kar) { x.strokeStyle = RENK.I; x.lineWidth = 2; x.stroke(); } else { x.fillStyle = RENK[p.d]; x.fill(); } }
+  grafik(); istat();
+}
+function grafik() {
+  const GW = gcv.width, GH = gcv.height, n = Math.max(60, gecmis.length), sx = GW / (n - 1), y = v => GH - v / N * (GH - 6);
+  gx.clearRect(0, 0, GW, GH);
+  const kat = [['I', c => 0, c => c.I], ['S', c => c.I, c => c.I + c.S], ['R', c => c.I + c.S, c => c.I + c.S + c.R], ['V', c => c.I + c.S + c.R, c => N]];
+  for (const [ad, alt, ust] of kat) { gx.fillStyle = RENK[ad]; gx.globalAlpha = ad === 'I' ? 1 : .45; gx.beginPath();
+    gecmis.forEach((c, i) => gx.lineTo(i * sx, y(ust(c)))); for (let i = gecmis.length - 1; i >= 0; i--) gx.lineTo(i * sx, y(alt(gecmis[i]))); gx.closePath(); gx.fill(); }
+  gx.globalAlpha = 1; gx.strokeStyle = TM.css('--fg'); gx.setLineDash([6, 5]); gx.lineWidth = 1.5; gx.beginPath(); gx.moveTo(0, y(N * kapasite)); gx.lineTo(GW, y(N * kapasite)); gx.stroke(); gx.setLineDash([]);
+  gx.fillStyle = TM.css('--fg'); gx.font = '600 13px "IBM Plex Mono", monospace'; gx.textAlign = 'right'; gx.fillText(t('hastane kapasitesi', 'hospital capacity'), GW - 6, y(N * kapasite) - 6);
+}
+function istat() {
+  const c = gecmis[gecmis.length - 1] || say(), gun = Math.floor(kare / GUN), top = N - c.S - c.V, biten = P.filter(p => p.d === 'R' && p.sira < 20), r0 = biten.length >= 5 ? biten.reduce((a, p) => a + p.bul, 0) / biten.length : null;
+  const yz = v => t(`%${nf(v)}`, `${nf(v)}%`);
+  $('sayilar').innerHTML = [[t('Gün', 'Day'), nf(gun)], [t('Şu an hasta', 'Ill now'), nf(c.I)], [t('Zirve', 'Peak'), `${nf(zirve)} <small>${t(`${zirveGun}. gün`, `day ${zirveGun}`)}</small>`], [t('Toplam hastalanan', 'Ever infected'), yz(top / N * 100)], [t('İlk hastaların R’si', 'R of first cases'), r0 == null ? '–' : nf(r0, 1)]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
+  const asim = zirve > N * kapasite;
+  $('mesaj').innerHTML = bitti ? t(`Salgın <b>${gun}. günde</b> bitti. Nüfusun ${yz(top / N * 100)}’i hastalandı, ${yz(c.S / N * 100)}’i hiç hastalanmadı. ${asim ? `Zirvede hasta sayısı hastane kapasitesinin <b>${nf(zirve / (N * kapasite), 1)} katına</b> çıktı.` : 'Hastane kapasitesi <b>hiç aşılmadı</b>. 👏'}`,
+    `The outbreak ended on <b>day ${gun}</b>. ${yz(top / N * 100)} of people got ill, ${yz(c.S / N * 100)} never did. ${asim ? `At the peak, patients reached <b>${nf(zirve / (N * kapasite), 1)}×</b> hospital capacity.` : 'Hospital capacity was <b>never exceeded</b>. 👏'}`)
+    : c.I > N * kapasite ? t('⚠️ Hasta sayısı hastane kapasitesini aştı!', '⚠️ Patients exceed hospital capacity!') : '';
+}
+let son = 0;
+function dongu(now) { if (calis && !bitti) { const k = Math.min(4, Math.max(1, Math.round((now - son) / 16.7))); for (let i = 0; i < k; i++) adim(); ciz(); } son = now; requestAnimationFrame(dongu); }
+['b', 'm', 'a', 'k', 'd'].forEach(i => $(i).addEventListener('input', () => { yaz(); $('hazir').querySelectorAll('.btn').forEach(b => b.classList.remove('on')); }));
+['m', 'a'].forEach(i => $(i).addEventListener('change', kur));
+$('hazir').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const h = HAZIR[b.dataset.h]; Object.entries(h).forEach(([k, v]) => $(k).value = v); $('hazir').querySelectorAll('.btn').forEach(z => z.classList.toggle('on', z === b)); kur(); });
+$('bas').addEventListener('click', kur);
+$('dur').addEventListener('click', () => { calis = !calis; $('dur').textContent = calis ? t('⏸ Durdur', '⏸ Pause') : t('▶ Devam', '▶ Resume'); });
+TM.onMode(() => grafik());
+function run() { yaz(); istat(); grafik(); }
+kur(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

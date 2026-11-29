@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sayısal Loto Kazanma Olasılığı – Süper Loto, Şans Topu, On Numara Hesaplayıcı ve Simülasyon | erdevelop</title>
+<meta name="description" content="Çılgın Sayısal Loto’da 6 bilmenin olasılığı 622 milyonda bir. Süper Loto, Şans Topu ve On Numara’nın tüm ikramiye olasılıklarını hesapla, kendi sayılarınla 10 yıl ya da 1 milyon çekiliş oyna ve sonucu gör.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.pg-oyun { display: flex; flex-wrap: wrap; gap: 6px; }
+.pg-oyun .btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.pg-buyuk { font: 800 clamp(1.8rem, 6vw, 3rem)/1.1 var(--f-display); color: var(--accent); margin: 6px 0; font-variant-numeric: tabular-nums; }
+.pg-tablo { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pg-tablo th, .pg-tablo td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.pg-tablo th:first-child, .pg-tablo td:first-child { text-align: left; }
+.pg-tablo th { font: 500 11.5px var(--f-mono); color: var(--muted); text-transform: uppercase; }
+.pg-benzet { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.pg-benzet .panel { margin: 0; }
+.pg-benzet .em { font-size: 30px; }
+.pg-benzet b { display: block; font: 700 1.25rem var(--f-display); color: var(--accent); margin: 4px 0; }
+.pg-benzet p { margin: 0; font-size: 13.5px; color: var(--text); }
+.pg-izgara { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-width: 520px; }
+.pg-izgara button { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--fg); font: 600 12px var(--f-mono); cursor: pointer; padding: 0; touch-action: manipulation; }
+.pg-izgara button.on { background: var(--accent); color: var(--on-accent, #fff); border-color: var(--accent); }
+.pg-izgara.ek button.on { background: #e53935; border-color: #e53935; }
+.pg-sim { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 760px) { .pg-sim { grid-template-columns: 1fr; } }
+.pg-cubuk .s { display: grid; grid-template-columns: 90px minmax(0, 1fr) 90px; gap: 8px; align-items: center; font-size: 13.5px; margin-bottom: 6px; }
+.pg-cubuk .c { height: 18px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.pg-cubuk .c i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.pg-cubuk b { font: 600 12.5px var(--f-mono); text-align: right; }
+.pg-not { margin: 10px 0 0; font-size: 15px; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/piyango.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Sayısal Loto Kazanma Olasılığı – Süper Loto, Şans Topu, On Numara Hesaplayıcı ve Simülasyon | erdevelop"><meta property="og:description" content="Çılgın Sayısal Loto’da 6 bilmenin olasılığı 622 milyonda bir. Süper Loto, Şans Topu ve On Numara’nın tüm ikramiye olasılıklarını hesapla, kendi sayılarınla 10 yıl ya da 1 milyon çekiliş oyna ve sonucu gör."><meta property="og:url" content="https://erdevelop.com/kesif/piyango.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-piyango.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Piyango gerçeği", "description": "Çılgın Sayısal Loto’da 6 bilmenin olasılığı 622 milyonda bir. Süper Loto, Şans Topu ve On Numara’nın tüm ikramiye olasılıklarını hesapla, kendi sayılarınla 10 yıl ya da 1 milyon çekiliş oyna ve sonucu gör.", "url": "https://erdevelop.com/kesif/piyango.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / piyango gerçeği</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Lottery reality check: what are your odds?">Piyango gerçeği: kazanma şansın ne?</h1><p data-en="The chance of hitting the Turkish “Çılgın Sayısal Loto” jackpot is 1 in 622 million, a number too big to imagine. Here the odds are turned into concrete pictures, and you can play thousands of draws with your own numbers in seconds.">Çılgın Sayısal Loto’da büyük ikramiyeyi tutturma şansı 622 milyonda bir. Bu sayı o kadar büyük ki aklımız kavrayamıyor. Burada olasılıkları somut örneklere çeviriyoruz ve kendi sayılarınla binlerce çekilişi saniyeler içinde oynatıyoruz.</p></header>
+  <div class="layer"><div class="pg-oyun" id="oyun"></div></div>
+  <div class="layer"><div class="panel">
+    <p style="margin:0;font:500 12px var(--f-mono);color:var(--muted)" id="kural"></p>
+    <div class="pg-buyuk" id="buyuk"></div>
+    <p style="margin:0 0 12px" id="buyuk2"></p>
+    <div class="tscroll"><table class="pg-tablo" id="tablo"></table></div>
+  </div></div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="What does that number look like?">Bu sayı neye benziyor?</h2></div><div class="pg-benzet" id="benzet"></div></div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="Play with your own numbers">Kendi sayılarınla oyna</h2><span class="sp"></span><button class="btn" type="button" id="rast" data-en="🎲 Random numbers">🎲 Rastgele seç</button></div>
+    <div class="pg-sim">
+      <div class="panel"><p style="margin:0 0 8px" id="secNot"></p><div class="pg-izgara" id="izgara"></div><div id="ekKutu" hidden><p style="margin:12px 0 8px" data-en="Plus one number from 1–14:">Ayrıca 1–14 arasından bir sayı:</p><div class="pg-izgara ek" id="ek"></div></div></div>
+      <div class="panel">
+        <div class="ctl"><button class="btn pri" type="button" data-n="520" data-en="▶ Once a week for 10 years">▶ 10 yıl her hafta</button><button class="btn pri" type="button" data-n="3120" data-en="▶ Once a week for 60 years">▶ 60 yıl her hafta</button><button class="btn" type="button" data-n="1000000" data-en="▶ 1 million draws">▶ 1 milyon çekiliş</button></div>
+        <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px"><span data-en="Price per ticket (example, TL)">Kolon ücreti (örnek, TL)</span><input class="inp" type="number" id="ucret" min="0" step="0.5" value="20" style="width:90px"></label>
+        <div class="pg-cubuk" id="sim"></div><p class="pg-not" id="simNot"></p>
+      </div>
+    </div></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="dogum-paradoksu.html" data-en="🎂 The birthday paradox →">🎂 Doğum günü paradoksu →</a><a class="btn" href="monty-hall.html" data-en="🚪 The Monty Hall problem →">🚪 Monty Hall problemi →</a><a class="btn" href="galton.html" data-en="🎯 Galton board →">🎯 Galton tahtası →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Olasılık nasıl hesaplanıyor?</h2>
+<p>90 sayıdan 6 tanesini seçmenin farklı yollarının sayısı “90’ın 6’lı kombinasyonu”dur: 90 × 89 × 88 × 87 × 86 × 85 ÷ (6 × 5 × 4 × 3 × 2 × 1) = 622.614.630. Çekilen 6 sayı bunlardan yalnızca biridir. Daha az sayı bilmenin olasılığı, doğru ve yanlış sayıların kaç farklı şekilde seçilebileceği sayılarak bulunur (hipergeometrik dağılım). On Numara’da 80 sayıdan 22’si çekildiği için hesap biraz farklıdır; hiç bilmemek bile bir ikramiye kademesidir.</p>
+<h3>Uğurlu sayılar işe yarar mı?</h3>
+<p>Hayır. Her çekiliş bir öncekinden bağımsızdır: uzun süredir çıkmayan bir sayının çıkma “sırası” gelmez, 1-2-3-4-5-6 da herhangi bir kombinasyon kadar olasıdır. Ama sayı seçimi bir şeyi değiştirir: doğum günleri gibi 31’in altındaki sayılar ya da düzgün diziler çok kişi tarafından oynandığı için, tutarsa ikramiyeyi daha çok kişiyle paylaşırsın.</p>
+<p>Şans oyunlarında satılan biletlerden toplanan paranın yalnızca bir kısmı ikramiye olarak dağıtılır; bu yüzden uzun vadede oyuncular ortalama olarak her zaman kaybeder. Kurallar ve kademeler zamanla değişebilir; güncel kurallar için Milli Piyango’nun resmi sitesine bakabilirsin. Kolon ücreti yalnızca örnektir, güncel fiyatı kendin girebilirsin. Şans oyunlarını eğlence olarak gör, yatırım olarak değil.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How are the odds calculated?</h2>
+<p>The number of ways to choose 6 of 90 is the binomial coefficient C(90, 6) = 622,614,630; only one is drawn. Smaller prizes use the hypergeometric distribution. In On Numara 22 of 80 balls are drawn, so even zero matches is a prize tier. Lucky numbers don’t help: draws are independent and 1-2-3-4-5-6 is as likely as any other ticket, but popular picks (birthdays, patterns) mean sharing the jackpot with more people. Only part of ticket revenue is paid out as prizes, so players lose on average in the long run. Rules may change; check Milli Piyango’s official site. The ticket price is just an example you can edit.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const C = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+const OYUN = {
+  sayisal: { ad: ['Çılgın Sayısal Loto', 'Çılgın Sayısal Loto'], n: 90, k: 6, cek: 6, kural: ['90 sayıdan 6’sını seç · 6 top çekilir', 'Pick 6 of 90 · 6 balls drawn'], min: 2 },
+  super: { ad: ['Süper Loto', 'Süper Loto'], n: 60, k: 6, cek: 6, kural: ['60 sayıdan 6’sını seç · 6 top çekilir', 'Pick 6 of 60 · 6 balls drawn'], min: 2 },
+  sans: { ad: ['Şans Topu', 'Şans Topu'], n: 34, k: 5, cek: 5, ek: 14, kural: ['34 sayıdan 5’ini ve 14 sayıdan 1’ini seç', 'Pick 5 of 34 plus 1 of 14'], min: 1 },
+  on: { ad: ['On Numara', 'On Numara'], n: 80, k: 10, cek: 22, kural: ['80 sayıdan 10’unu seç · 22 top çekilir', 'Pick 10 of 80 · 22 balls drawn'], min: 0 }
+};
+let oy = 'sayisal', secim = [], ekSec = null;
+function olasilik(o, m, e) { /* m: ana eşleşme, e: ek top tuttu mu (Şans Topu) */
+  const ana = C(o.cek, m) * C(o.n - o.cek, o.k - m) / C(o.n, o.k); if (!o.ek) return ana; return ana * (e ? 1 / o.ek : (o.ek - 1) / o.ek);
+}
+function kademe(o) {
+  if (o.ek) return ['5+1', '5+0', '4+1', '4+0', '3+1', '3+0', '2+1', '1+1', '0+1'].map(a => [a, olasilik(o, +a[0], +a[2])]);
+  const L = []; for (let m = o.k; m >= 0; m--) { if (o === OYUN.on ? !(m >= 6 || m === 0) : m < o.min) continue; L.push([String(m), olasilik(o, m)]); } return L;
+}
+const birde = p => p > 0 ? t(`1’de ${nf(1 / p)}`, `1 in ${nf(1 / p)}`) : '–';
+function oyunCiz() {
+  $('oyun').innerHTML = Object.entries(OYUN).map(([k, o]) => `<button class="btn ${k === oy ? 'on' : ''}" type="button" data-o="${k}">${o.ad[0]}</button>`).join('');
+  const o = OYUN[oy], L = kademe(o), J = L[0][1], tek = 1 / J;
+  $('kural').textContent = t(o.kural[0], o.kural[1]);
+  $('buyuk').textContent = birde(J);
+  $('buyuk2').innerHTML = t(`Büyük ikramiye (${L[0][0]} bilmek) olasılığı: %${(J * 100).toPrecision(2).replace('.', ',')}. Kolon başına herhangi bir ikramiye kazanma şansı ise yaklaşık <b>${birde(L.reduce((a, b) => a + b[1], 0))}</b>.`, `Jackpot (${L[0][0]} correct) probability: ${(J * 100).toPrecision(2)}%. Chance of winning any prize per ticket: about <b>${birde(L.reduce((a, b) => a + b[1], 0))}</b>.`);
+  $('tablo').innerHTML = `<tr><th>${t('Bilinen', 'Matches')}</th><th>${t('Olasılık', 'Odds')}</th><th>${t('Her hafta oynarsan ortalama', 'Playing weekly, on average every')}</th></tr>` + L.map(([a, p]) => `<tr><td><b>${a}</b></td><td>${birde(p)}</td><td>${yilYaz(1 / p / 52)}</td></tr>`).join('');
+  const turk = 85.7e6, yazi = Math.log2(tek), pir = tek * 0.025 / 1e6, kol = tek * 0.01 / 1000;
+  $('benzet').innerHTML = [
+    ['🪙', t(`${nf(yazi, 1)} kez üst üste yazı`, `${nf(yazi, 1)} heads in a row`), t(`Bir parayı atıp art arda ${Math.round(yazi)} kez yazı getirmek, bu oyunun büyük ikramiyesiyle hemen hemen aynı şanstır.`, `Tossing a coin and getting ${Math.round(yazi)} heads in a row is about as likely as this jackpot.`)],
+    ['🇹🇷', tek > turk ? t(`${nf(tek / turk, 1)} Türkiye nüfusu`, `${nf(tek / turk, 1)} × Turkey’s population`) : t(`Türkiye’nin %${nf(tek / turk * 100, 1)}’i`, `${nf(tek / turk * 100, 1)}% of Turkey`), t(`Tüm Türkiye’nin (85,7 milyon kişi) içinden ${tek > turk ? `${nf(tek / turk, 1)} kat daha büyük bir kalabalıkta` : 'rastgele seçilen'} tek bir kişinin sen olması.`, `Being the one person picked at random from ${tek > turk ? `a crowd ${nf(tek / turk, 1)} times Turkey’s 85.7 million` : 'Turkey’s 85.7 million people'}.`)],
+    ['🍚', pir >= 1 ? t(`${nf(pir, 1)} ton pirinç`, `${nf(pir, 1)} tonnes of rice`) : t(`${nf(pir * 1000)} kg pirinç`, `${nf(pir * 1000)} kg of rice`), t(`Her olasılık bir pirinç tanesi olsaydı (0,025 g) yığın bu kadar ağır olurdu. Gözü kapalı içinden tek bir işaretli taneyi bul.`, `If each combination were a grain of rice (0.025 g), the pile would weigh this much. Find the single marked grain blindfolded.`)],
+    ['📏', t(`${nf(kol)} km kâğıt`, `${nf(kol)} km of paper`), t(`Her kolon 1 cm’lik bir kâğıt şerit olsaydı, tüm olasılıklar yan yana ${kol > 40075 ? `Dünya’nın çevresini ${nf(kol / 40075, 1)} kez dolaşırdı` : kol > 1000 ? `İstanbul’dan ${nf(kol / 1300, 1)} kez Van’a uzanırdı` : 'bu kadar uzanırdı'}.`, `If every ticket were a 1 cm strip, all combinations side by side would ${kol > 40075 ? `circle the Earth ${nf(kol / 40075, 1)} times` : 'stretch this far'}.`)],
+    ['📅', yilYaz(tek / 52), t('Her hafta bir kolon oynasaydın büyük ikramiyeyi ortalama bu kadar sürede bir kez tuttururdun. İnsanlık tarihi yaklaşık 300 bin yıl.', 'Playing one ticket a week, this is the average wait for one jackpot. Modern humans have existed for about 300,000 years.')]
+  ].map(([e, b, p]) => `<div class="panel"><div class="em">${e}</div><b>${b}</b><p>${p}</p></div>`).join('');
+  izgaraCiz(); simTemizle();
+}
+function yilYaz(y) { if (y < 1) return t(`${nf(y * 52)} hafta`, `${nf(y * 52)} weeks`); if (y >= 1e6) return t(`${nf(y / 1e6, 1)} milyon yıl`, `${nf(y / 1e6, 1)} million years`); return t(`${nf(y)} yıl`, `${nf(y)} year${Math.round(y) === 1 ? '' : 's'}`); }
+function rastgele(n, k) { const a = Array.from({ length: n }, (_, i) => i + 1); for (let i = 0; i < k; i++) { const j = i + Math.floor(Math.random() * (n - i)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); }
+function rastSec() { const o = OYUN[oy]; secim = rastgele(o.n, o.k).sort((a, b) => a - b); ekSec = o.ek ? 1 + Math.floor(Math.random() * o.ek) : null; }
+function izgaraCiz() {
+  const o = OYUN[oy]; if (secim.length !== o.k || secim.some(v => v > o.n)) rastSec();
+  $('izgara').innerHTML = Array.from({ length: o.n }, (_, i) => `<button type="button" class="${secim.includes(i + 1) ? 'on' : ''}" data-v="${i + 1}">${i + 1}</button>`).join('');
+  $('ekKutu').hidden = !o.ek; if (o.ek) $('ek').innerHTML = Array.from({ length: o.ek }, (_, i) => `<button type="button" class="${ekSec === i + 1 ? 'on' : ''}" data-v="${i + 1}">${i + 1}</button>`).join('');
+  $('secNot').innerHTML = t(`<b>${o.k}</b> sayı seç (${secim.length}/${o.k}). Hangi sayıları seçtiğin şansını değiştirmez.`, `Pick <b>${o.k}</b> numbers (${secim.length}/${o.k}). Which ones you pick doesn’t change your odds.`);
+}
+function simTemizle() { $('sim').innerHTML = ''; $('simNot').innerHTML = t('Bir süre seç ve oyna.', 'Choose a period and play.'); }
+async function sim(N) {
+  const o = OYUN[oy]; if (secim.length !== o.k) { TM.toast(t(`Önce ${o.k} sayı seç.`, `Pick ${o.k} numbers first.`)); return; }
+  const benim = new Uint8Array(o.n + 1); secim.forEach(v => benim[v] = 1);
+  const say = {}, havuz = Array.from({ length: o.n }, (_, i) => i + 1); let ilkJ = null;
+  const btn = document.querySelectorAll('[data-n]'); btn.forEach(b => b.disabled = true);
+  for (let i = 0; i < N;) {
+    const son = Math.min(N, i + 50000);
+    for (; i < son; i++) { let m = 0; for (let k = 0; k < o.cek; k++) { const j = k + Math.floor(Math.random() * (o.n - k)); const v = havuz[j]; havuz[j] = havuz[k]; havuz[k] = v; m += benim[v]; }
+      let ad; if (o.ek) { const e = (1 + Math.floor(Math.random() * o.ek)) === ekSec ? 1 : 0; ad = `${m}+${e}`; } else ad = String(m);
+      say[ad] = (say[ad] || 0) + 1; if (ad === kademe(o)[0][0] && ilkJ == null) ilkJ = i + 1; }
+    $('simNot').textContent = t(`Oynanıyor… ${nf(i)} / ${nf(N)}`, `Playing… ${nf(i)} / ${nf(N)}`); await new Promise(r => setTimeout(r));
+  }
+  btn.forEach(b => b.disabled = false);
+  const L = kademe(o), max = Math.max(1, ...L.map(([a]) => say[a] || 0)), kazanan = L.reduce((a, [k]) => a + (say[k] || 0), 0);
+  $('sim').innerHTML = L.map(([a, p]) => `<div class="s"><span>${a} ${t('bilen', 'match')}</span><div class="c"><i style="width:${(say[a] || 0) / max * 100}%"></i></div><b>${nf(say[a] || 0)}</b></div>`).join('');
+  const tl = N * (+$('ucret').value || 0), yil = N / 52;
+  $('simNot').innerHTML = t(`${N === 1e6 ? '1 milyon çekilişte' : `${nf(yil)} yıl boyunca her hafta oynayınca`} <b>${nf(kazanan)}</b> kez bir ikramiye kademesine girdin. Büyük ikramiye: <b>${ilkJ ? `${nf(ilkJ)}. çekilişte çıktı! 🎉` : 'hiç çıkmadı'}</b>. Bu kadar kolon için yaklaşık <b>${nf(tl)} TL</b> harcardın.`,
+    `${N === 1e6 ? 'Over 1 million draws' : `Playing weekly for ${nf(yil)} years`} you reached a prize tier <b>${nf(kazanan)}</b> times. Jackpot: <b>${ilkJ ? `hit on draw ${nf(ilkJ)}! 🎉` : 'never'}</b>. You would have spent about <b>${nf(tl)} TL</b>.`);
+}
+$('oyun').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; oy = b.dataset.o; secim = []; oyunCiz(); });
+$('izgara').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = +b.dataset.v, o = OYUN[oy];
+  if (secim.includes(v)) secim = secim.filter(x => x !== v); else if (secim.length < o.k) secim.push(v); else TM.toast(t(`En fazla ${o.k} sayı seçebilirsin.`, `You can pick at most ${o.k}.`));
+  secim.sort((a, b) => a - b); b.classList.toggle('on', secim.includes(v)); $('secNot').innerHTML = t(`<b>${o.k}</b> sayı seç (${secim.length}/${o.k}). Hangi sayıları seçtiğin şansını değiştirmez.`, `Pick <b>${o.k}</b> numbers (${secim.length}/${o.k}). Which ones you pick doesn’t change your odds.`); });
+$('ek').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ekSec = +b.dataset.v; $('ek').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); });
+$('rast').addEventListener('click', () => { rastSec(); izgaraCiz(); });
+document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => sim(+b.dataset.n)));
+function run() { oyunCiz(); }
+oyunCiz();
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
