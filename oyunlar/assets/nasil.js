@@ -133,5 +133,11 @@ window.NASIL = {
     ip: 'Herkesin aklına gelen cevaplar 5 puan getirir; az bilinen ama doğru cevaplar daha değerlidir.' },
   cizbil: { a: 'Sıra sendeyken gizli kelimeyi çiz, diğerlerinin çizimini de herkesten önce bil.',
     n: ['Çevrimiçinde sırası gelen üç kelimeden birini seçer (zor kelime daha çok puan getirir).', 'Çizen kelimeyi parmağıyla çizer; harf ya da rakam yazmak yasak.', 'Diğerleri alttaki kutuya tahmin yazar. Ne kadar erken bilirsen o kadar çok puan alırsın; çizen de her bilen için puan kazanır.', 'Süre ilerledikçe kelimenin bazı harfleri ipucu olarak açılır.', 'Aynı telefonda kipinde takımlar sırayla çizer; bilen takıma hıza göre 1–3 puan.'],
-    ip: 'Önce genel şekli çiz, ayrıntıyı sonra ekle. Renkler çok yardımcı olur.' }
+    ip: 'Önce genel şekli çiz, ayrıntıyı sonra ekle. Renkler çok yardımcı olur.' },
+  sayiavi: { a: 'Gizli 4 haneli sayıyı en az tahminle bul.',
+    n: ['Gizli sayının rakamları birbirinden farklıdır ve 0 ile başlamaz.', 'Tuşlarla 4 haneli tahminini yaz ve "Tahmin et"e bas.', 'Yeşil nokta: doğru rakam doğru yerde. Turuncu nokta: doğru rakam yanlış yerde. Hangi rakam olduğu söylenmez.', 'Çok kişide herkesin ayrı gizli sayısı vardır; sırayla tahmin edilir, turu tamamlayınca en az tahminle bulan kazanır.'],
+    ip: 'İlk iki tahminde hiç tekrar etmeyen rakamlar dene (örneğin 1234 ve 5678); hangi rakamların içinde olduğunu çabucak öğrenirsin.' },
+  tabu: { a: 'Kartın üstündeki kelimeyi, altındaki 5 yasaklı kelimeyi kullanmadan takımına anlat.',
+    n: ['İki takım olun; sırası gelen takımdan biri anlatıcı olur ve telefonu alır.', 'Karşı takımdan biri kartı görecek şekilde yanında dursun: yasaklı kelime söylenirse "Tabu!" der.', 'Takım bilirse "Bildi" (+1), yasaklı kelime söylenirse "Tabu" (−1), zor kartı "Pas" ile geç (turda 3 hak).', 'Süre dolunca sıra diğer takıma geçer; turlar bitince çok puanı olan takım kazanır.'],
+    ip: 'El kol hareketi, ses taklidi ve kelimenin parçalarını söylemek de yasak sayılır; anlaşmayı oyundan önce yapın.' }
 };

@@ -278,3 +278,7 @@
 ## Çiz Bil
 - Çevrimiçi 2–4 kişi: üç kelimeden birini seç, çiz; diğerleri tahmin eder. Erken bilene çok puan, ipucu harfleri, "çok yaklaştın" uyarısı
 - Aynı telefonda iki takımlı parti kipi; renkler, kalınlık, silgi, geri al
+
+## Sayı Avı ve Tabu
+- Sayı Avı: 4 haneli gizli sayı, +/− ipuçları; tek başına ya da 2–4 kişi yarış, bilgisayara karşı ya da çevrimiçi
+- Tabu: 150 kart, iki takım aynı telefonda, süre/tur seçimi, pas hakkı
