@@ -31,7 +31,11 @@
   let activeCat = 'Tümü';
   let query = '';
   const vitrin = games.filter(g=>!g.gizli);   /* gizli oyunlar yalnızca doğrudan bağlantıyla açılır */
-  const cats = ['Tümü', ...Array.from(new Set(vitrin.map(g=>g.category)))];
+  const FAVK='⭐ Favoriler', favler=()=>window.Fav?Fav.liste():[];
+  const catsTum = ['Tümü', ...Array.from(new Set(vitrin.map(g=>g.category)))];
+  let cats = catsTum.slice();
+  function catsGuncelle(){ cats = favler().length ? [catsTum[0], FAVK, ...catsTum.slice(1)] : catsTum.slice(); if(!cats.includes(activeCat)) activeCat='Tümü'; }
+  catsGuncelle();
 
   function renderChips(){
     const nav = $('#categoryChips'); nav.innerHTML='';
@@ -53,7 +57,7 @@
     if(!window.Progress || !Progress.gorevler) return;
     let el=$('#dailyBanner');
     if(!el){ el=document.createElement('section'); el.id='dailyBanner'; el.className='gorev-kart';
-      const chips=$('#categoryChips'); chips.parentNode.insertBefore(el, chips); }
+      const chips=$('#klasikH')||$('#categoryChips'); chips.parentNode.insertBefore(el, chips); }
     const G=Progress.gorevler(), bitti=G.L.filter(x=>x.bitti).length;
     el.innerHTML='<div class="gorev-ust"><span class="gorev-baslik">GÜNLÜK GÖREVLER <small>'+bitti+'/3</small></span>'+(G.seri>0?'<span class="daily-streak">🔥 '+G.seri+' gün</span>':'')+'<button class="gorev-rozet" type="button" data-rozet>🏅 Rozetler</button></div>'+
       G.L.map(t=>'<button class="gorev'+(t.bitti?' ok':'')+'" type="button"'+(t.oyun?' data-oyun="'+t.oyun+'"':'')+'><span class="gorev-ik">'+(t.bitti?'✓':'')+'</span><span class="gorev-ad">'+t.metin+'</span><span class="gorev-say">'+(t.n>1?t.il+'/'+t.n:(t.bitti?'+30':'+30 XP'))+'</span></button>').join('')+
@@ -76,7 +80,7 @@
   function renderHafta(){
     if(!window.Progress || !Progress.hafta) return; const H=Progress.hafta(); let el=$('#haftaKart');
     if(!(H.acilis+H.oyun)){ if(el) el.remove(); return; }
-    if(!el){ el=document.createElement('section'); el.id='haftaKart'; el.className='hafta-kart'; const ch=$('#categoryChips'); ch.parentNode.insertBefore(el, ch); }
+    if(!el){ el=document.createElement('section'); el.id='haftaKart'; el.className='hafta-kart'; const ch=$('#klasikH')||$('#categoryChips'); ch.parentNode.insertBefore(el, ch); }
     const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cts'], mx=Math.max(1,...H.gunler.map(g=>g.n)), ad=id=>{ const g=games.find(x=>x.id===id); return g?g.title:id; };
     const fark=H.oyun-H.onceki.oyun, yorum=H.onceki.oyun? (fark>0?'Geçen haftadan '+fark+' oyun fazla 📈':fark<0?'Geçen haftadan '+(-fark)+' oyun az':'Geçen haftayla aynı tempo'):'';
     el.innerHTML='<div class="hafta-ust"><span class="gorev-baslik">BU HAFTA</span><button type="button" class="hafta-paylas" data-hp>Paylaş</button></div>'+
@@ -111,7 +115,7 @@
     const grid = $('#gameGrid'); grid.innerHTML='';
     const bests = (window.Store && window.Store.allBests && window.Store.allBests()) || {};
     const list = vitrin.filter(g=>{
-      const okCat = activeCat==='Tümü' || g.category===activeCat;
+      const okCat = activeCat==='Tümü' || (activeCat===FAVK ? favler().includes(g.id) : g.category===activeCat);
       const q = query.trim().toLowerCase();
       const okQ = !q || g.title.toLowerCase().includes(q) || (g.tags||'').toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
       return okCat && okQ;
@@ -166,7 +170,8 @@
   async function openGame(g){
     runCleanup();
     currentGame=g; oneriGosterildi=''; if(typeof oneriKapat==='function') oneriKapat();
-    try{ window.Progress && Progress.onOpen(g.id); }catch(e){}
+    try{ if(!g.sayfa) window.Progress && Progress.onOpen(g.id); }catch(e){}
+    favHazirla(g);
     $('#home').hidden=true; $('#player').hidden=false; window.scrollTo(0,0);
     document.body.classList.toggle('ob-odak', !!g.odak); $('#restartBtn').hidden=!!g.noRestart;
     $('#playerTitle').textContent=g.title;
@@ -224,10 +229,16 @@
     renderGrid(); renderDaily(); renderHafta(); oneriKapat();
     try{ if(location.hash) location.hash=''; }catch(e){}
   }
+  /* Profil sayfası ve favoriler */
+  const PROFIL={ id:'profil', title:'Profilim', sayfa:true, noRestart:true, shareText(){ const s=window.Progress&&Progress.state(); return s?('Oyun Bahçesi’nde seviye '+s.level+': '+s.totalPlays+' oyun, '+s.badges.filter(x=>x.got).length+' rozet 🎮'):'Oyun Bahçesi'; }, render(root,api){ window.ProfilSayfa.render(root,api,openGame); } };
+  function favHazirla(g){ const b=$('#favBtn'); if(!b) return; b.hidden=!!g.sayfa||!window.Fav; if(b.hidden) return; const v=Fav.var(g.id); b.textContent=v?'★':'☆'; b.classList.toggle('fav-on',v); b.title=v?'Favorilerden çıkar':'Favorilere ekle'; b.setAttribute('aria-label',b.title); }
+  if($('#favBtn')) $('#favBtn').onclick=()=>{ if(!currentGame||!window.Fav) return; const v=Fav.degistir(currentGame.id); favHazirla(currentGame); toast(v?'⭐ Favorilere eklendi':'Favorilerden çıkarıldı'); if(window.FX&&FX.click) try{FX.click();}catch(e){} };
+  window.addEventListener('ob-fav', ()=>{ catsGuncelle(); if(!$('#home').hidden){ renderChips(); renderGrid(); } });
   $('#backBtn').onclick=goHome;
   $('#homeBtn').onclick=goHome;
   /* Nasıl oynanır */
-  const nasilVeri = g => g.nasil || (window.NASIL && window.NASIL[g.id]) || null;
+  const nasilEN = g => window.Dil && Dil.en && window.NASIL_EN && NASIL_EN[g.id];
+  const nasilVeri = g => nasilEN(g) || g.nasil || (window.NASIL && window.NASIL[g.id]) || null;
   const hx = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   function nasilHazirla(g){
     const b=$('#helpBtn'); if(!b) return; const v=nasilVeri(g); b.hidden=!v; b.classList.remove('yeni');
@@ -238,7 +249,7 @@
     const g=currentGame, v=g && nasilVeri(g); if(!v) return;
     try{ const gor=JSON.parse(localStorage.getItem('ob-nasil')||'{}'); gor[g.id]=1; localStorage.setItem('ob-nasil', JSON.stringify(gor)); }catch(e){}
     $('#helpBtn').classList.remove('yeni');
-    $('#helpBody').innerHTML = `<h3>${hx(g.title)}: nasıl oynanır?</h3>${v.a?`<p class="help-amac">🎯 ${hx(v.a)}</p>`:''}${v.n?`<ol>${v.n.map(x=>`<li>${hx(x)}</li>`).join('')}</ol>`:''}${v.ip?`<p class="help-ip">💡 ${hx(v.ip)}</p>`:''}
+    $('#helpBody').innerHTML = `<h3>${hx(g.title)}: nasıl oynanır?</h3>${window.Dil&&Dil.en&&!nasilEN(g)?'<p class="help-ip">🇹🇷 This game is in Turkish; here are its instructions in Turkish.</p>':''}${v.a?`<p class="help-amac">🎯 ${hx(v.a)}</p>`:''}${v.n?`<ol>${v.n.map(x=>`<li>${hx(x)}</li>`).join('')}</ol>`:''}${v.ip?`<p class="help-ip">💡 ${hx(v.ip)}</p>`:''}
       <div class="help-alt">${v.k?`<a href="${hx(v.k)}" target="_blank" rel="noopener">Ayrıntılı kurallar</a>`:''}<button id="helpTamam">Anladım</button></div>`;
     $('#helpModal').hidden=false; $('#helpTamam').onclick=nasilKapat;
   }
@@ -369,7 +380,7 @@
   }
   function openProfile(){ openModal(profileHTML());
     body.querySelectorAll('.score-row').forEach(r=> r.onclick=()=>{ const g=games.find(x=>x.id===r.dataset.id); closeModal(); if(g) openGame(g); }); }
-  const scoreBtn=$('#scoreBtn'); if(scoreBtn) scoreBtn.onclick=openProfile;
+  const scoreBtn=$('#scoreBtn'); if(scoreBtn) scoreBtn.onclick=()=>{ if(window.ProfilSayfa) openGame(PROFIL); else openProfile(); };
 
   // ---------- Ses ----------
   function soundIcon(){ const b=$('#soundBtn'); if(!b||!window.FX) return;
@@ -399,7 +410,7 @@
   // İlk oyunu hash'ten aç (paylaşılan link)
   window.addEventListener('load', ()=>{
     const h=location.hash.replace(/^#o\//,'');
-    if(h){ const g=games.find(x=>x.id===h); if(g) openGame(g); }
+    if(h){ const g=h==='profil'?PROFIL:games.find(x=>x.id===h); if(g) openGame(g); }
   });
 
   // ---------- PWA: service worker + ana ekrana ekle ----------

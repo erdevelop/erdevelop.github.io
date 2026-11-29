@@ -295,3 +295,25 @@
 ## Kaydırmalı Bulmaca ve Kanat Çırp
 - Kaydırmalı Bulmaca: 3×3, 4×4, 5×5; sayılar, üç hazır resim ya da kendi fotoğrafın (yalnız cihazda saklanır). Satır/sütun boyu çoklu kaydırma
 - Kanat Çırp: tek dokunuşla uçan kuş, hareketli sütunlar, madalyalar
+
+## Kutu İtme
+- Sokoban: 70 bölüm (25 kolay, 25 orta, 20 zor), bilgisayarla üretildi; her birinin çözülebilirliği ve en az itme sayısı doğrulandı
+- Kaydırma, ok tuşları, ekran okları ya da dokunduğun kareye otomatik yürüme; sınırsız geri alma, en az itmeye göre yıldız
+
+## İngilizce portal
+- Menüler, kartlar, oyun adları ve açıklamaları, günlük görevler, rozetler, hesap ve skor pencereleri İngilizce (🌐 English düğmesi ya da ?lang=en)
+- Sitenin dil tercihiyle ortak (erdevelop-lang)
+
+## İngilizce oyunlar
+- Bayrak Bil, Adam Asmaca ve Çengel Bulmaca'ya 🇬🇧 English seçeneği: İngilizce ülke/başkent adları, 10 konuda 500+ İngilizce kelime, 286 kelimelik İngilizce bulmaca listesi (oyunlar/veri/bulmaca-en.txt)
+- İngilizce günün kelimesi ve günün bulmacası ayrı tutulur; portal İngilizceyse bu oyunlar ve Milyon Merdiveni İngilizce açılır
+- Bu oyunların ve Günlük Kelime'nin "Nasıl oynanır" yardımı İngilizce
+
+## Profil sayfası ve arkadaş yarışı
+- 🏆 düğmesi artık Profilim sayfasını açar (#o/profil): seviye ve XP, 6 sayılık özet, son 3 haftanın günlük grafiği, favoriler, en çok oynananlar, rekorlar, rozetler, profil paylaşma
+- Favoriler: oyun ekranındaki ☆ düğmesi; ana sayfada "⭐ Favoriler" sekmesi
+- Arkadaşlarınla bu hafta: arkadaş listendeki kişilerle haftalık çevrimiçi galibiyet yarışı (pazartesi sıfırlanır)
+
+## Özgün oyunlar vitrini
+- Ana sayfanın en üstünde "✨ Sadece Oyun Bahçesi'nde": Tek Hücreden Krallığa serisi (Organizma → Yaratık → Yuva → Kabile → Şehir → Küçük Krallık, Yolculuğun sayfasına bağlantı) ve Kozmos, Derin Mavi, Mutfak, Krallık Kartları
+- Portal oyunları "🎲 Klasikler" başlığı altında; arama yapılınca vitrin gizlenir. Türkçe ve İngilizce

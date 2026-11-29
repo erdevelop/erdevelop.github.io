@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 if (!window.registerGame) return;
-const KITA = ['Avrupa', 'Asya', 'Afrika', 'Amerika', 'Okyanusya'];
+const KITA = ['Avrupa', 'Asya', 'Afrika', 'Amerika', 'Okyanusya'], KITA_EN = { Avrupa: 'Europe', Asya: 'Asia', Afrika: 'Africa', Amerika: 'Americas', Okyanusya: 'Oceania' };
 const gun = () => window.Seri ? Seri.bugun() : Math.floor(Date.now() / 864e5);
 function rng(t) { return () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,23 +37,25 @@ registerGame({
     if (!document.getElementById('by-css')) { const s = document.createElement('style'); s.id = 'by-css'; s.textContent = CSS; document.head.appendChild(s); }
     root.innerHTML = ''; root.classList.add('by-mount');
     const ses = n => { try { api.sound && api.sound(n); } catch (e) { } };
-    let D = Object.assign({ v: 1, kita: 'hepsi', oyn: 0, enSeri: 0, gunB: -1, gunO: null }, (api.loadState && api.loadState()) || {});
+    let D = Object.assign({ v: 1, kita: 'hepsi', oyn: 0, enSeri: 0, gunB: -1, gunO: null, dil: window.Dil && Dil.en ? 'en' : 'tr' }, (api.loadState && api.loadState()) || {});
+    const EN = () => D.dil === 'en', t = (tr, en) => EN() ? en : tr, ad = u => EN() ? u.ae || u.a : u.a, bk = u => EN() ? u.be || u.b : u.b, kt = k => EN() ? KITA_EN[k] || k : k;
     const kaydet = () => { try { api.saveState && api.saveState(D); } catch (e) { } };
     const kok = E('div', { class: 'by' }); root.append(kok); const q = s => kok.querySelector(s);
     let U = null, T = null, canli = true;
-    kok.innerHTML = '<p style="text-align:center;font-weight:700;color:var(--ink-soft)">Yükleniyor…</p>';
-    fetch('veri/ulkeler.json').then(r => r.json()).then(v => { U = v; if (canli) menu(); }).catch(() => { kok.innerHTML = '<p style="text-align:center">Veriler yüklenemedi.</p>'; });
+    kok.innerHTML = `<p style="text-align:center;font-weight:700;color:var(--ink-soft)">${t('Yükleniyor…', 'Loading…')}</p>`;
+    fetch('veri/ulkeler.json').then(r => r.json()).then(v => { U = v; if (canli) menu(); }).catch(() => { kok.innerHTML = `<p style="text-align:center">${t('Veriler yüklenemedi.', 'Could not load data.')}</p>`; });
     const havuz = (kip) => U.filter(u => (D.kita === 'hepsi' || u.t === D.kita) && (kip !== 'baskent' || u.b));
     function menu() {
       T = null; const g = D.gunO && D.gunO.g === GN;
-      kok.innerHTML = `<div class="by-menu"><h2>🏳️ Bayrak Bil</h2><p>Dünyanın 195 ülkesi: bayraklar ve başkentler.</p>
-        <button class="by-b ana" data-a="gunluk">📅 Günün testi${g ? ` · ${D.gunO.d}/10 ✓` : ''}<small>Herkese aynı 10 soru: bayrak ve başkent karışık</small></button>
-        <p style="text-align:left;font-size:13px;font-weight:800">Serbest oyunda kıta:</p>
-        <div class="by-sec">${[['hepsi', 'Tümü'], ...KITA.map(k => [k, k])].map(([k, t]) => `<button data-kita="${k}" class="${D.kita === k ? 'ak' : ''}">${t}</button>`).join('')}</div>
-        <button class="by-b" data-a="bayrak">🏳️ Bayraktan ülke<small>Bayrağı gör, ülkesini seç</small></button>
-        <button class="by-b" data-a="ters">🔁 Ülkeden bayrak<small>Ülkenin adını oku, bayrağını seç</small></button>
-        <button class="by-b" data-a="baskent">🏛️ Başkentler<small>Ülkenin başkentini seç</small></button>
-        <button class="by-b" data-a="seri">🔥 Seri<small>Karışık sorular, ilk yanlışa kadar. Rekorun: ${D.enSeri}</small></button></div>`;
+      kok.innerHTML = `<div class="by-menu"><h2>🏳️ ${t('Bayrak Bil', 'Flag Quiz')}</h2><p>${t('Dünyanın 195 ülkesi: bayraklar ve başkentler.', 'All 195 countries of the world: flags and capitals.')}</p>
+        <div class="by-sec">${[['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English']].map(([k, x]) => `<button data-dil="${k}" class="${D.dil === k ? 'ak' : ''}">${x}</button>`).join('')}</div>
+        <button class="by-b ana" data-a="gunluk">📅 ${t('Günün testi', 'Daily quiz')}${g ? ` · ${D.gunO.d}/10 ✓` : ''}<small>${t('Herkese aynı 10 soru: bayrak ve başkent karışık', 'The same 10 questions for everyone: flags and capitals')}</small></button>
+        <p style="text-align:left;font-size:13px;font-weight:800">${t('Serbest oyunda kıta:', 'Continent for free play:')}</p>
+        <div class="by-sec">${[['hepsi', t('Tümü', 'All')], ...KITA.map(k => [k, kt(k)])].map(([k, x]) => `<button data-kita="${k}" class="${D.kita === k ? 'ak' : ''}">${x}</button>`).join('')}</div>
+        <button class="by-b" data-a="bayrak">🏳️ ${t('Bayraktan ülke', 'Flag to country')}<small>${t('Bayrağı gör, ülkesini seç', 'See the flag, pick the country')}</small></button>
+        <button class="by-b" data-a="ters">🔁 ${t('Ülkeden bayrak', 'Country to flag')}<small>${t('Ülkenin adını oku, bayrağını seç', 'Read the country, pick its flag')}</small></button>
+        <button class="by-b" data-a="baskent">🏛️ ${t('Başkentler', 'Capitals')}<small>${t('Ülkenin başkentini seç', 'Pick the capital city')}</small></button>
+        <button class="by-b" data-a="seri">🔥 ${t('Seri', 'Streak')}<small>${t('Karışık sorular, ilk yanlışa kadar. Rekorun: ', 'Mixed questions until your first mistake. Your best: ')}${D.enSeri}</small></button></div>`;
     }
     function soruUret(kip, r, H) {
       const u = H[Math.floor(r() * H.length)], t = kip === 'karisik' ? (r() < .4 ? 'baskent' : r() < .5 ? 'ters' : 'bayrak') : kip;
@@ -74,19 +76,19 @@ registerGame({
     }
     function soru() {
       const s = T.Q[T.i]; T.cevap = false; if (T.kip !== 'seri') q('#by-il').children[T.i].className = 's';
-      q('#by-sk').textContent = T.kip === 'seri' ? `Seri: ${T.son.length} · rekor ${D.enSeri}` : `${T.i + 1}/${T.Q.length}`;
+      q('#by-sk').textContent = T.kip === 'seri' ? `${t('Seri', 'Streak')}: ${T.son.length} · ${t('rekor', 'best')} ${D.enSeri}` : `${T.i + 1}/${T.Q.length}`;
       let ust = '', sec = '';
-      if (s.t === 'bayrak') { ust = `<div class="bb">${bay(s.u.k)}</div><p>Bu hangi ülkenin bayrağı?</p>`; sec = `<div class="by-sk4">${s.sec.map(x => `<button data-k="${x.k}">${esc(x.a)}</button>`).join('')}</div>`; }
-      else if (s.t === 'ters') { ust = `<p>Bayrağını bul:</p><h3>${esc(s.u.a)}</h3>`; sec = `<div class="by-sk4 bayraklar">${s.sec.map(x => `<button data-k="${x.k}" aria-label="Bayrak">${bay(x.k)}</button>`).join('')}</div>`; }
-      else { ust = `<div class="bb" style="width:min(120px,36%)">${bay(s.u.k)}</div><h3>${esc(s.u.a)}</h3><p>Başkenti neresi?</p>`; sec = `<div class="by-sk4">${s.sec.map(x => `<button data-k="${x.k}">${esc(x.b)}</button>`).join('')}</div>`; }
+      if (s.t === 'bayrak') { ust = `<div class="bb">${bay(s.u.k)}</div><p>${t('Bu hangi ülkenin bayrağı?', 'Which country’s flag is this?')}</p>`; sec = `<div class="by-sk4">${s.sec.map(x => `<button data-k="${x.k}">${esc(ad(x))}</button>`).join('')}</div>`; }
+      else if (s.t === 'ters') { ust = `<p>${t('Bayrağını bul:', 'Find the flag of:')}</p><h3>${esc(ad(s.u))}</h3>`; sec = `<div class="by-sk4 bayraklar">${s.sec.map(x => `<button data-k="${x.k}" aria-label="${t('Bayrak', 'Flag')}">${bay(x.k)}</button>`).join('')}</div>`; }
+      else { ust = `<div class="bb" style="width:min(120px,36%)">${bay(s.u.k)}</div><h3>${esc(ad(s.u))}</h3><p>${t('Başkenti neresi?', 'What is the capital?')}</p>`; sec = `<div class="by-sk4">${s.sec.map(x => `<button data-k="${x.k}">${esc(bk(x))}</button>`).join('')}</div>`; }
       q('#by-s').innerHTML = `<div class="by-soru">${ust}</div>${sec}`; q('#by-n').textContent = '';
     }
     function cevap(k) {
       const s = T.Q[T.i], ok = k === s.u.k; T.cevap = true; T.son.push(ok ? 1 : 0); ses(ok ? 'score' : 'bad');
       kok.querySelectorAll('.by-sk4 button').forEach(b => { b.disabled = true; if (b.dataset.k === s.u.k) b.classList.add('dogru'); else if (b.dataset.k === k) b.classList.add('yanlis'); });
       if (T.kip !== 'seri') q('#by-il').children[T.i].className = ok ? 'd' : 'y';
-      const bilgi = `${esc(s.u.a)}${s.u.b ? ' · başkent: ' + esc(s.u.b) : ''} · ${s.u.t}`;
-      q('#by-n').innerHTML = `${ok ? '✅' : '❌'} ${bilgi}<br><button class="by-b ana" data-a="sonraki" style="text-align:center;margin-top:8px;width:100%">${T.kip === 'seri' ? (ok ? 'Devam ›' : 'Sonucu gör') : T.i + 1 < T.Q.length ? 'Sonraki ›' : 'Sonucu gör'}</button>`;
+      const bilgi = `${esc(ad(s.u))}${s.u.b ? ' · ' + t('başkent', 'capital') + ': ' + esc(bk(s.u)) : ''} · ${kt(s.u.t)}`;
+      q('#by-n').innerHTML = `${ok ? '✅' : '❌'} ${bilgi}<br><button class="by-b ana" data-a="sonraki" style="text-align:center;margin-top:8px;width:100%">${T.kip === 'seri' ? (ok ? t('Devam ›', 'Continue ›') : t('Sonucu gör', 'See result')) : T.i + 1 < T.Q.length ? t('Sonraki ›', 'Next ›') : t('Sonucu gör', 'See result')}</button>`;
     }
     function sonraki() {
       if (T.kip === 'seri') { if (!T.son[T.son.length - 1]) return bitir(); let s, d = 0; do { s = soruUret('karisik', T.r, T.H); d++; } while (T.kullan.has(s.u.k) && d < 40); T.kullan.add(s.u.k); if (T.kullan.size >= T.H.length) T.kullan.clear(); T.Q.push(s); T.i++; return soru(); }
@@ -95,23 +97,24 @@ registerGame({
     function bitir() {
       const d = T.son.reduce((a, b) => a + b, 0), izgara = T.son.map(v => v ? '🟩' : '🟥').join(''); D.oyn++;
       if (T.kip === 'seri') { const yeni = d > D.enSeri; if (yeni) D.enSeri = d; kaydet(); api.submitScore(d); ses(yeni ? 'win' : 'lose');
-        oyun._paylas = `Bayrak Bil serisi: art arda ${d} doğru 🔥\nerdevelop.com/oyunlar/#o/bayrak`;
-        kok.innerHTML = `<div class="by-son"><h3>${yeni && d ? '🏆 Yeni rekor!' : 'Seri bitti'}</h3><p>Art arda <b>${d}</b> doğru · rekorun ${D.enSeri}</p><button class="by-b ana" data-a="seri" style="text-align:center">↻ Yeniden dene</button><button class="by-b" data-a="paylas" style="text-align:center">Paylaş</button><button class="by-b" data-a="menu" style="text-align:center">Menü</button></div>`; return; }
+        oyun._paylas = t(`Bayrak Bil serisi: art arda ${d} doğru 🔥`, `Flag Quiz streak: ${d} correct in a row 🔥`) + '\nerdevelop.com/oyunlar/#o/bayrak';
+        kok.innerHTML = `<div class="by-son"><h3>${yeni && d ? t('🏆 Yeni rekor!', '🏆 New record!') : t('Seri bitti', 'Streak over')}</h3><p>${t('Art arda', 'In a row:')} <b>${d}</b> ${t('doğru · rekorun', 'correct · best')} ${D.enSeri}</p><button class="by-b ana" data-a="seri" style="text-align:center">↻ ${t('Yeniden dene', 'Try again')}</button><button class="by-b" data-a="paylas" style="text-align:center">${t('Paylaş', 'Share')}</button><button class="by-b" data-a="menu" style="text-align:center">${t('Menü', 'Menu')}</button></div>`; return; }
       if (T.g) { D.gunO = { g: GN, d, z: izgara }; if (window.Seri) Seri.kaydet('bayrak', GN, { ok: d >= 6, b: d >= 10 ? 3 : d >= 8 ? 2 : d >= 6 ? 1 : 0 }); if (D.gunB !== GN) { D.gunB = GN; try { window.Progress && Progress.onDailyDone && Progress.onDailyDone(); } catch (e) { } } }
       kaydet(); ses(d >= 8 ? 'win' : 'click'); try { window.Progress && Progress.olay('bayrak_bitti'); } catch (e) { }
-      oyun._paylas = `Bayrak Bil${T.g ? ' · günün testi #' + (GN + 1) : ''}: ${d}/10\n${izgara}\nerdevelop.com/oyunlar/#o/bayrak`;
-      kok.innerHTML = `<div class="by-son"><h3>${d === 10 ? '🏆 Kusursuz!' : d >= 8 ? '👏 Harika!' : d >= 5 ? 'Fena değil!' : 'Biraz daha çalışalım'}</h3><p class="izgara">${izgara}</p><p>${d}/10 doğru</p>
-        <button class="by-b ana" data-a="${T.g ? 'bayrak' : T.kip}" style="text-align:center">↻ ${T.g ? 'Serbest oyna' : 'Yeni tur'}</button><button class="by-b" data-a="paylas" style="text-align:center">Paylaş</button><button class="by-b" data-a="menu" style="text-align:center">Menü</button></div>`;
-      if (T.g && window.Seri) kok.appendChild(Seri.panel('bayrak', { etiketler: ['0–5', '6–7', '8–9', '10'], baslik: 'Günün testi', api }));
+      oyun._paylas = `${t('Bayrak Bil', 'Flag Quiz')}${T.g ? ' · ' + t('günün testi', 'daily quiz') + ' #' + (GN + 1) : ''}: ${d}/10\n${izgara}\nerdevelop.com/oyunlar/#o/bayrak`;
+      kok.innerHTML = `<div class="by-son"><h3>${d === 10 ? t('🏆 Kusursuz!', '🏆 Perfect!') : d >= 8 ? t('👏 Harika!', '👏 Great!') : d >= 5 ? t('Fena değil!', 'Not bad!') : t('Biraz daha çalışalım', 'Keep practising')}</h3><p class="izgara">${izgara}</p><p>${d}/10 ${t('doğru', 'correct')}</p>
+        <button class="by-b ana" data-a="${T.g ? 'bayrak' : T.kip}" style="text-align:center">↻ ${T.g ? t('Serbest oyna', 'Free play') : t('Yeni tur', 'New round')}</button><button class="by-b" data-a="paylas" style="text-align:center">${t('Paylaş', 'Share')}</button><button class="by-b" data-a="menu" style="text-align:center">${t('Menü', 'Menu')}</button></div>`;
+      if (T.g && window.Seri) kok.appendChild(Seri.panel('bayrak', { etiketler: ['0–5', '6–7', '8–9', '10'], baslik: t('Günün testi', 'Daily quiz'), api }));
     }
     kok.addEventListener('click', e => {
-      const kt = e.target.closest('[data-kita]'); if (kt) { D.kita = kt.dataset.kita; kaydet(); ses('click'); return menu(); }
+      const kb0 = e.target.closest('[data-kita]'); if (kb0) { D.kita = kb0.dataset.kita; kaydet(); ses('click'); return menu(); }
+      const dl = e.target.closest('[data-dil]'); if (dl) { D.dil = dl.dataset.dil; kaydet(); ses('click'); return menu(); }
       const kb = e.target.closest('.by-sk4 button'); if (kb && T && !T.cevap) return cevap(kb.dataset.k);
       const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
       if (a === 'menu') menu(); else if (a === 'sonraki') sonraki();
-      else if (a === 'gunluk') { if (D.gunO && D.gunO.g === GN) { kok.innerHTML = `<div class="by-son"><h3>Bugünün testi tamam</h3><p class="izgara">${D.gunO.z}</p><p>${D.gunO.d}/10 doğru. Yarın yeni sorular!</p><button class="by-b ana" data-a="seri" style="text-align:center">🔥 Seri kipine geç</button><button class="by-b" data-a="menu" style="text-align:center">Menü</button></div>`; if (window.Seri) kok.appendChild(Seri.panel('bayrak', { etiketler: ['0–5', '6–7', '8–9', '10'], baslik: 'Günün testi', api })); return; } basla('gunluk'); }
+      else if (a === 'gunluk') { if (D.gunO && D.gunO.g === GN) { kok.innerHTML = `<div class="by-son"><h3>${t('Bugünün testi tamam', 'Today’s quiz is done')}</h3><p class="izgara">${D.gunO.z}</p><p>${D.gunO.d}/10 ${t('doğru. Yarın yeni sorular!', 'correct. New questions tomorrow!')}</p><button class="by-b ana" data-a="seri" style="text-align:center">🔥 ${t('Seri kipine geç', 'Play streak mode')}</button><button class="by-b" data-a="menu" style="text-align:center">${t('Menü', 'Menu')}</button></div>`; if (window.Seri) kok.appendChild(Seri.panel('bayrak', { etiketler: ['0–5', '6–7', '8–9', '10'], baslik: t('Günün testi', 'Daily quiz'), api })); return; } basla('gunluk'); }
       else if (['bayrak', 'ters', 'baskent', 'seri'].includes(a)) basla(a);
-      else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: oyun._paylas }) : navigator.clipboard.writeText(oyun._paylas); api.toast && api.toast('Sonuç kopyalandı'); } catch (x) { } }
+      else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: oyun._paylas }) : navigator.clipboard.writeText(oyun._paylas); api.toast && api.toast(t('Sonuç kopyalandı', 'Result copied')); } catch (x) { } }
     });
     api.onCleanup(() => { canli = false; root.classList.remove('by-mount'); });
     if (/[?&]bytest/.test(location.search)) window.__by = { T: () => T };

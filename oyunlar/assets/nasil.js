@@ -121,13 +121,13 @@ window.NASIL = {
     ip: 'Serbest oyunda bir bölge seçerek o bölgenin illerini çalışabilirsin.' },
   bayrak: { a: 'Dünya ülkelerinin bayraklarını ve başkentlerini tanı.',
     n: ['Bayraktan ülke: gösterilen bayrağın ülkesini dört seçenekten seç.', 'Ülkeden bayrak: adı yazan ülkenin bayrağını seç.', 'Başkentler: ülkenin başkentini seç.', 'Seri kipinde sorular ilk yanlışa kadar sürer; günün testi herkese aynı 10 sorudur.'],
-    ip: 'Serbest oyunda kıta seçerek o kıtanın ülkelerine odaklanabilirsin.' },
+    ip: 'Serbest oyunda kıta seçerek o kıtanın ülkelerine odaklanabilirsin. Menüdeki 🇬🇧 English düğmesiyle ülke ve başkent adlarını İngilizce görebilirsin.' },
   adamasmaca: { a: 'Gizli kelimeyi 6 yanlış yapmadan harf harf bul.',
     n: ['Üstte kelimenin konusu yazar; her çizgi bir harftir.', 'Klavyeden bir harfe dokun: kelimede varsa yerine yazılır, yoksa adamın bir parçası çizilir.', '6 yanlışta adam asılır ve kelime gösterilir.', 'Her kelimede bir kez 💡 ipucu kullanıp bir harf açabilirsin.'],
-    ip: 'Önce sesli harfleri dene (A, E, İ, I…); Türkçede en sık geçen harfler bunlardır.' },
+    ip: 'Önce sesli harfleri dene (A, E, İ, I…); Türkçede en sık geçen harfler bunlardır. Menüdeki 🇬🇧 English düğmesiyle İngilizce kelimelerle oynayabilirsin.' },
   cengel: { a: 'İpuçlarına bakarak kesişen kelimelerle bulmacayı doldur.',
     n: ['Bir kareye dokun: o karenin kelimesi vurgulanır, ipucu üstte yazar.', 'Aynı kareye yeniden dokunursan yön (soldan sağa / yukarıdan aşağı) değişir.', 'Alttaki klavyeyle harfleri yaz; ⌫ siler. Listede bir ipucuna dokunarak o kelimeye geçebilirsin.', '💡 Harf aç seçili kelimede bir harfi açar, ✔ Kontrol et yanlış harfleri kırmızıya boyar.'],
-    ip: 'Önce kısa kelimelerle başla; kesişen harfler uzun kelimeleri kolaylaştırır.' },
+    ip: 'Önce kısa kelimelerle başla; kesişen harfler uzun kelimeleri kolaylaştırır. Menüdeki 🇬🇧 English düğmesiyle İngilizce bulmaca çözebilirsin.' },
   isimsehir: { a: 'Her turda çekilen harfle başlayan isim, şehir, hayvan, bitki, eşya ve ülke yazıp en çok puanı topla.',
     n: ['Tur başında büyük harf görünür; 90 saniyen var.', 'Altı kutuya o harfle başlayan birer kelime yaz.', 'Bitirince "DUR!" düğmesine bas: diğer herkese yalnızca 10 saniye kalır.', 'Çevrimiçinde cevaplar oylanır: uymayan cevaba dokunup itiraz edersin; diğerlerinin yarısı itiraz ederse cevap sayılmaz.', 'Puan: kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5.'],
     ip: 'Herkesin aklına gelen cevaplar 5 puan getirir; az bilinen ama doğru cevaplar daha değerlidir.' },
@@ -149,5 +149,7 @@ window.NASIL = {
   kaydirma: { a: 'Karışık parçaları kaydırarak sıraya diz (ya da resmi tamamla).', n: ['Boş kareyle aynı satırda ya da sütunda olan bir parçaya dokun: o parça ve aradakiler boşluğa doğru kayar.', 'Sayılarda 1’den başlayarak soldan sağa, yukarıdan aşağıya dizilmeli; boşluk sağ altta kalır.', 'Resim seçersen parçalarda küçük numaralar yardımcı olur (menüden kapatabilirsin).', '📷 ile kendi fotoğrafını seçebilirsin; fotoğraf yalnız bu cihazda saklanır.'],
     ip: 'Önce üst satırı, sonra sol sütunu tamamla; kalan küçük alanı aynı yöntemle çöz. Son iki parçayı birlikte yerleştirmek için döndürme hilesini kullan.' },
   kanatcirp: { a: 'Kuşu sütunlara ve yere çarpmadan olabildiğince uzağa uçur.', n: ['Ekrana her dokunuşta kuş kanat çırpıp yükselir; dokunmazsan düşer.', 'Sütunların arasındaki boşluktan her geçiş 1 puan.', '15 puandan sonra sütunlar aşağı yukarı oynamaya başlar, boşluklar daralır.', '10, 25 ve 50 puanda bronz, gümüş, altın madalya.'],
-    ip: 'Sık ve kısa dokunuşlar yap; boşluğun biraz altında uç, dokunuş seni yukarı taşır.' }
+    ip: 'Sık ve kısa dokunuşlar yap; boşluğun biraz altında uç, dokunuş seni yukarı taşır.' },
+  kutuitme: { a: 'Bütün kutuları yeşil hedeflerin üstüne it.', n: ['Mavi karakteri kaydırarak, ok tuşlarıyla ya da ekrandaki oklarla yürüt; boş bir kareye dokunursan oraya kendisi yürür.', 'Kutuya doğru yürüyünce kutuyu bir kare iter. Kutular çekilemez ve aynı anda yalnız bir kutu itilir.', 'Bütün kutular hedefe oturunca bölüm biter.', 'Yıldızlar itme sayısına göre: en az itmeyle çözersen 3 yıldız.', '↶ Geri ile istediğin kadar geri al, ⟲ ile bölümü baştan başlat.'],
+    ip: 'Bir kutuyu köşeye ya da hedef olmayan bir duvar boyuna itersen bir daha çıkaramazsın; itmeden önce kutunun nereye gideceğini düşün.' }
 };
