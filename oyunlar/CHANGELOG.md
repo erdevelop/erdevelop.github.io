@@ -317,3 +317,9 @@
 ## Özgün oyunlar vitrini
 - Ana sayfanın en üstünde "✨ Sadece Oyun Bahçesi'nde": Tek Hücreden Krallığa serisi (Organizma → Yaratık → Yuva → Kabile → Şehir → Küçük Krallık, Yolculuğun sayfasına bağlantı) ve Kozmos, Derin Mavi, Mutfak, Krallık Kartları
 - Portal oyunları "🎲 Klasikler" başlığı altında; arama yapılınca vitrin gizlenir. Türkçe ve İngilizce
+
+## Vitrin: Minik Mutfak, seri ilerlemesi, son oynananlar, çocuklar
+- Minik Mutfak vitrinde ("👧 Çocuklar" etiketiyle)
+- Tek Hücreden Krallığa kartları oyunların kendi kayıtlarından ilerleme gösterir: ✓ Bitti, ▶ Devam, Sıradaki, 🔒; sıra kaldığın oyuna kayar
+- 🕘 Son oynadıkların: portal ve özgün oyunlar bir arada
+- Klasiklerde "👧 Çocuklar" sekmesi; aramada özgün oyunlar da çıkar
