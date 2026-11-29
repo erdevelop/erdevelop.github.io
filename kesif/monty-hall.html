@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monty Hall Problemi – Kapıyı Değiştirmeli misin? Oyna ve Simüle Et | erdevelop</title>
+<meta name="description" content="Üç kapı, bir araba, iki keçi. Bir kapı seçtikten sonra sunucu keçili bir kapıyı açıyor: seçimini değiştirmeli misin? Oyunu oyna, binlerce turu simüle et, 100 kapılı sürümle sezgini düzelt.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.mh-kapilar { display: grid; gap: 14px; max-width: 640px; margin: 0 auto; }
+.mh-kapi { aspect-ratio: 3 / 4.4; border: 0; border-radius: 14px 14px 6px 6px; cursor: pointer; position: relative; padding: 0; background: #8d5524; box-shadow: inset 0 0 0 6px #6d3f17, 0 6px 16px rgba(0,0,0,.2); color: #fff; font: 800 2.2rem var(--f-display); transition: transform .15s; overflow: hidden; touch-action: manipulation; }
+.mh-kapi:hover:not(:disabled) { transform: translateY(-3px); }
+.mh-kapi:disabled { cursor: default; }
+.mh-kapi .no { position: absolute; top: 16%; left: 0; right: 0; text-align: center; }
+.mh-kapi .tok { position: absolute; right: 14%; top: 54%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: #f2c534; }
+.mh-kapi.secili { box-shadow: inset 0 0 0 6px #6d3f17, 0 0 0 5px var(--accent), 0 6px 16px rgba(0,0,0,.2); }
+.mh-kapi.acik { background: var(--panel-2); box-shadow: inset 0 0 0 3px var(--line); }
+.mh-kapi.acik .no, .mh-kapi.acik .tok { display: none; }
+.mh-kapi .ic { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-size: clamp(2.4rem, 9vw, 4.2rem); }
+.mh-kapi.acik .ic { display: flex; }
+.mh-kapi .et { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font: 700 12px var(--f-mono); color: var(--accent); }
+.mh-mesaj { text-align: center; font-size: 18px; min-height: 2.6em; margin: 16px 0 10px; }
+.mh-mesaj b { color: var(--accent); }
+.mh-dugmeler { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.mh-dugmeler .btn { font-size: 15px; padding: 10px 16px; }
+.mh-ist { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.mh-cub { margin-top: 6px; }
+.mh-cub .satir { display: grid; grid-template-columns: 110px minmax(0, 1fr) 70px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 14px; }
+.mh-cub .yol { height: 18px; background: var(--panel-2); border-radius: 5px; overflow: hidden; }
+.mh-cub .yol i { display: block; height: 100%; border-radius: 5px; transition: width .3s; }
+.mh-cub b { font: 600 13px var(--f-mono); text-align: right; }
+.mh-yuz { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin-top: 10px; }
+.mh-yuz i { aspect-ratio: 3/4; border-radius: 3px; background: #8d5524; }
+.mh-yuz i.sen { background: var(--accent); }
+.mh-yuz i.acik { background: var(--grid); }
+.mh-yuz i.kalan { background: #f57c00; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/monty-hall.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Monty Hall Problemi – Kapıyı Değiştirmeli misin? Oyna ve Simüle Et | erdevelop"><meta property="og:description" content="Üç kapı, bir araba, iki keçi. Bir kapı seçtikten sonra sunucu keçili bir kapıyı açıyor: seçimini değiştirmeli misin? Oyunu oyna, binlerce turu simüle et, 100 kapılı sürümle sezgini düzelt."><meta property="og:url" content="https://erdevelop.com/kesif/monty-hall.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-monty-hall.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Monty Hall problemi", "description": "Üç kapı, bir araba, iki keçi. Bir kapı seçtikten sonra sunucu keçili bir kapıyı açıyor: seçimini değiştirmeli misin? Oyunu oyna, binlerce turu simüle et, 100 kapılı sürümle sezgini düzelt.", "url": "https://erdevelop.com/kesif/monty-hall.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / monty hall problemi</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="The Monty Hall problem">Monty Hall problemi</h1><p data-en="Behind one of three doors is a car, behind the others goats. You pick a door; the host, who knows where the car is, opens another door with a goat and asks: “Do you want to switch?” Play the puzzle that even annoyed mathematicians.">Üç kapıdan birinin arkasında araba, diğerlerinde keçi var. Bir kapı seçiyorsun, sunucu arabanın yerini bilerek kalan kapılardan keçili olanı açıyor ve soruyor: “Kapını değiştirmek ister misin?” Matematikçileri bile kızdıran bu soruyu kendin oyna.</p></header>
+  <div class="layer"><div class="panel">
+    <div class="mh-kapilar" id="kapilar" style="grid-template-columns:repeat(3,1fr)"></div>
+    <p class="mh-mesaj" id="mesaj"></p><div class="mh-dugmeler" id="dugmeler"></div>
+  </div></div>
+  <div class="layer mh-ist">
+    <div class="panel"><h3 style="margin:0 0 4px" data-en="Your games">Senin oyunların</h3><div class="mh-cub" id="benim"></div></div>
+    <div class="panel"><h3 style="margin:0 0 4px" data-en="Let the computer play">Bilgisayar oynasın</h3><div class="ctl" style="margin:6px 0 10px"><button class="btn pri" type="button" id="sim" data-en="▶ Play 1,000 times each">▶ Her yoldan 1.000 oyun</button></div><div class="mh-cub" id="simSonuc"></div></div>
+  </div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="Still not convinced? Try 100 doors">Hâlâ ikna olmadın mı? 100 kapıyı düşün</h2></div>
+    <div class="panel"><p style="margin:0" id="yuzNot"></p><div class="mh-yuz" id="yuz"></div><div class="ctl" style="margin-top:10px"><button class="btn" type="button" id="yuzYeni" data-en="↺ Again">↺ Tekrar</button></div></div></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="dogum-paradoksu.html" data-en="🎂 The birthday paradox →">🎂 Doğum günü paradoksu →</a><a class="btn" href="galton.html" data-en="🎯 Galton board →">🎯 Galton tahtası →</a><a class="btn" href="yarisma.html" data-en="🏆 Trivia quiz →">🏆 Bilgi yarışması →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Neden değiştirmek daha iyi?</h2>
+<p>İlk seçtiğinde arabayı bulma şansın 3’te 1’dir; yani 3’te 2 ihtimalle araba diğer iki kapıdan birindedir. Sunucu kapı açarken rastgele davranmaz: arabanın yerini bilir ve her zaman keçili bir kapı açar. Böylece “diğer iki kapı”ya ait 3’te 2’lik şansın tamamı, kapalı kalan tek kapıda toplanır. Kalırsan 3’te 1, değiştirirsen 3’te 2 ihtimalle kazanırsın.</p>
+<p>Bulmaca adını ABD’deki “Let’s Make a Deal” yarışmasının sunucusu Monty Hall’dan alır. 1990’da Marilyn vos Savant bir dergi köşesinde “değiştirin” diye yazınca binlerce okuyucu, aralarında matematik doktorası olanlar da vardı, ona yanıldığını söyleyen mektuplar gönderdi. Ünlü matematikçi Paul Erdős bile ancak bilgisayar simülasyonunu gördükten sonra ikna oldu.</p>
+<h3>Püf noktası</h3>
+<p>Değiştirmenin avantajı, sunucunun bilgisine dayanır. Sunucu kapıyı rastgele açsaydı ve şans eseri keçi çıksaydı, iki kapının şansı eşit (yarı yarıya) olurdu. Sezgimizin yanılmasının nedeni bu farkı gözden kaçırmasıdır.</p>
+</div>
+<div data-l="en" hidden>
+<h2>Why does switching win?</h2>
+<p>Your first pick is right 1 time in 3, so 2 times in 3 the car is behind one of the other doors. The host knows where it is and always opens a goat door, so that whole 2/3 chance moves to the remaining closed door. Stay: 1/3; switch: 2/3. When Marilyn vos Savant explained this in 1990, thousands of readers, some with PhDs, wrote to say she was wrong. If the host opened a door at random, it would really be 50/50.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+let araba, secim, acilan, durum, ist = store.json('erdevelop-monty', { kd: 0, kk: 0, dd: 0, dk: 0 });
+const KAPI = () => document.querySelectorAll('.mh-kapi');
+function yeni() { araba = Math.floor(Math.random() * 3); secim = acilan = null; durum = 'sec'; ciz(); }
+function ciz() {
+  $('kapilar').innerHTML = [0, 1, 2].map(i => { const acik = i === acilan || durum === 'bitti'; return `<button type="button" class="mh-kapi ${i === secim ? 'secili' : ''} ${acik ? 'acik' : ''}" data-i="${i}" ${durum === 'bitti' || i === acilan ? 'disabled' : ''} aria-label="${t('Kapı', 'Door')} ${i + 1}"><span class="no">${i + 1}</span><span class="tok"></span><span class="ic">${i === araba ? '🚗' : '🐐'}</span>${i === secim ? `<span class="et">${t('seçimin', 'your pick')}</span>` : ''}</button>`; }).join('');
+  const m = $('mesaj'), d = $('dugmeler');
+  if (durum === 'sec') { m.innerHTML = t('Bir kapı seç.', 'Pick a door.'); d.innerHTML = ''; }
+  else if (durum === 'karar') { m.innerHTML = t(`${acilan + 1}. kapının arkasında keçi var! <b>${secim + 1}. kapıda kalmak</b> mı istersin, yoksa <b>değiştirmek</b> mi?`, `Door ${acilan + 1} hides a goat! Do you want to <b>stay with door ${secim + 1}</b> or <b>switch</b>?`);
+    d.innerHTML = `<button class="btn" type="button" data-k="kal">${t('Kal', 'Stay')}</button><button class="btn pri" type="button" data-k="degis">${t('Değiştir', 'Switch')}</button>`; }
+  else { const kazandi = secim === araba; m.innerHTML = kazandi ? t('🎉 <b>Arabayı kazandın!</b>', '🎉 <b>You won the car!</b>') : t('🐐 Keçi çıktı. Araba başka kapıdaydı.', '🐐 A goat. The car was behind another door.'); d.innerHTML = `<button class="btn pri" type="button" data-k="yeni">${t('↺ Yeni oyun', '↺ New game')}</button>`; }
+  istCiz();
+}
+$('kapilar').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || durum !== 'sec') return; secim = +b.dataset.i;
+  const secenek = [0, 1, 2].filter(i => i !== secim && i !== araba); acilan = secenek[Math.floor(Math.random() * secenek.length)]; durum = 'karar'; ciz(); });
+$('dugmeler').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+  if (k === 'yeni') return yeni();
+  if (k === 'degis') secim = [0, 1, 2].find(i => i !== secim && i !== acilan);
+  const kaz = secim === araba; if (k === 'kal') { ist.kd++; if (kaz) ist.kk++; } else { ist.dd++; if (kaz) ist.dk++; } store.put('erdevelop-monty', ist); durum = 'bitti'; ciz(); });
+const cub = (ad, k, n, renk) => `<div class="satir"><span>${ad}</span><div class="yol"><i style="width:${n ? k / n * 100 : 0}%;background:${renk}"></i></div><b>${n ? t(`%${nf(k / n * 100)}`, `${nf(k / n * 100)}%`) : '–'}</b></div><div class="muted small" style="margin:-4px 0 8px">${t(`${nf(n)} oyunda ${nf(k)} araba`, `${nf(k)} cars in ${nf(n)} games`)}</div>`;
+function istCiz() { $('benim').innerHTML = cub(t('Kaldığında', 'Staying'), ist.kk, ist.kd, 'var(--muted)') + cub(t('Değiştirdiğinde', 'Switching'), ist.dk, ist.dd, 'var(--accent)'); }
+$('sim').addEventListener('click', () => { let k = 0, d = 0; for (let i = 0; i < 1000; i++) { const a = Math.floor(Math.random() * 3), s = Math.floor(Math.random() * 3); if (s === a) k++; else d++; }
+  $('simSonuc').innerHTML = cub(t('Hep kalan', 'Always stay'), k, 1000, 'var(--muted)') + cub(t('Hep değiştiren', 'Always switch'), d, 1000, 'var(--accent)'); });
+function yuz() {
+  const a = Math.floor(Math.random() * 100), s = Math.floor(Math.random() * 100), kalan = s === a ? (s + 1 + Math.floor(Math.random() * 99)) % 100 : a;
+  $('yuz').innerHTML = Array.from({ length: 100 }, (_, i) => `<i class="${i === s ? 'sen' : i === kalan ? 'kalan' : 'acik'}" title="${i + 1}"></i>`).join('');
+  $('yuzNot').innerHTML = t(`100 kapıdan birini seçtin (mavi, ${s + 1}. kapı). Sunucu arabanın yerini bildiği için 98 keçili kapıyı açtı; geriye yalnızca bir kapı kaldı (turuncu, ${kalan + 1}. kapı). Sence araba hangisinde? İlk seçiminin doğru olma şansı 100’de 1’di ve sunucu bunu değiştiremez; kalan kapının şansı 100’de 99.`, `You picked one of 100 doors (blue, door ${s + 1}). Knowing where the car is, the host opened 98 goat doors; one door is left (orange, door ${kalan + 1}). Where’s the car? Your first pick had a 1 in 100 chance and the host can’t change that; the other door has 99 in 100.`);
+}
+$('yuzYeni').addEventListener('click', yuz);
+function run() { ciz(); yuz(); }
+yeni(); yuz();
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

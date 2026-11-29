@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asteroit Çarpma Simülatörü – Şehrine Bir Göktaşı Düşerse Ne Olur? | erdevelop</title>
+<meta name="description" content="Bir asteroidin boyutunu, hızını, açısını ve malzemesini seç, haritada istediğin şehre düşür: krater çapı, ateş topu, şok dalgası, yanık ve cam kırılma yarıçapları, deprem büyüklüğü ve havada patlama yüksekliği. Çelyabinsk, Tunguska ve dinozorları yok eden asteroit hazır ayarlarıyla.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+<link rel="stylesheet" href="tema.css">
+<style>
+.leaflet-container { font: 400 12px var(--f-mono); }
+.leaflet-bar a { background: var(--panel); color: var(--fg); border-color: var(--line); } .leaflet-control-attribution { background: color-mix(in srgb, var(--panel) 80%, transparent) !important; color: var(--muted); } .leaflet-control-attribution a { color: var(--accent); }
+.as-duzen { display: grid; gap: 14px; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); align-items: start; }
+@media (max-width: 860px) { .as-duzen { grid-template-columns: 1fr; } }
+.as-panel { display: grid; gap: 14px; }
+.as-panel label { display: grid; gap: 6px; font: 500 12px var(--f-mono); color: var(--muted); }
+.as-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.as-panel b.d { color: var(--fg); }
+.as-hazir { display: flex; flex-wrap: wrap; gap: 6px; }
+.as-hazir button { font: 600 12.5px var(--f-body); border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 999px; padding: 5px 10px; cursor: pointer; }
+.as-hazir button.on { border-color: var(--accent); color: var(--accent); }
+.as-harita { height: min(70vh, 600px); border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
+.as-ozet { font-size: 17px; line-height: 1.6; margin: 0; }
+.as-ozet b { color: var(--hot); }
+.as-sonuc { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.as-s { background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--r); border-radius: 12px; padding: 10px 12px; }
+.as-s span { display: block; font: 500 12px var(--f-mono); color: var(--muted); }
+.as-s b { font: 800 1.35rem var(--f-display); }
+.as-s p { margin: 2px 0 0; font-size: 13px; color: var(--text); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/asteroit.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Asteroit Çarpma Simülatörü – Şehrine Bir Göktaşı Düşerse Ne Olur? | erdevelop"><meta property="og:description" content="Bir asteroidin boyutunu, hızını, açısını ve malzemesini seç, haritada istediğin şehre düşür: krater çapı, ateş topu, şok dalgası, yanık ve cam kırılma yarıçapları, deprem büyüklüğü ve havada patlama yüksekliği. Çelyabinsk, Tunguska ve dinozorları yok eden asteroit hazır ayarlarıyla."><meta property="og:url" content="https://erdevelop.com/kesif/asteroit.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-asteroit.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Asteroit çarpma simülatörü", "description": "Bir asteroidin boyutunu, hızını, açısını ve malzemesini seç, haritada istediğin şehre düşür: krater çapı, ateş topu, şok dalgası, yanık ve cam kırılma yarıçapları, deprem büyüklüğü ve havada patlama yüksekliği. Çelyabinsk, Tunguska ve dinozorları yok eden asteroit hazır ayarlarıyla.", "url": "https://erdevelop.com/kesif/asteroit.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / asteroit çarpması</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Asteroid impact simulator">Asteroit çarpma simülatörü</h1><p data-en="Pick a space rock, set its size and speed and drop it anywhere on the map. Will it explode in the air or hit the ground? How big is the crater, and how far do the blast and heat reach?">Bir göktaşı seç, boyutunu ve hızını ayarla, haritada bir yere düşür. Havada mı patlar, yere mi çarpar? Krater ne kadar büyük olur, şok dalgası ve ısı nereye kadar ulaşır?</p></header>
+  <div class="layer as-duzen">
+    <div class="panel as-panel">
+      <div><div class="muted small" style="margin-bottom:6px" data-en="Famous impacts">Ünlü çarpmalar</div><div class="as-hazir" id="hazir"></div></div>
+      <label><span><span data-en="Diameter">Çap</span>: <b class="d" id="cY"></b></span><input type="range" id="cap" min="0" max="1000" value="400"></label>
+      <label><span><span data-en="Speed">Hız</span>: <b class="d" id="hY"></b></span><input type="range" id="hiz" min="11" max="72" value="17"></label>
+      <label><span><span data-en="Entry angle">Giriş açısı</span>: <b class="d" id="aY"></b></span><input type="range" id="aci" min="10" max="90" value="45"></label>
+      <label><span data-en="Material">Malzeme</span><select class="sel" id="tur"><option value="1000" data-en="Comet ice (1,000 kg/m³)">Kuyruklu yıldız buzu (1.000 kg/m³)</option><option value="3000" selected data-en="Stony (3,000 kg/m³)">Taş (3.000 kg/m³)</option><option value="8000" data-en="Iron (8,000 kg/m³)">Demir (8.000 kg/m³)</option></select></label>
+      <label><span data-en="Target">Hedef</span><div class="seg" id="hedef"><button type="button" data-h="kara" class="on" data-en="Land">Kara</button><button type="button" data-h="deniz" data-en="Sea (4 km deep)">Deniz (4 km derin)</button></div></label>
+      <p class="note" style="margin:0" data-en="Tap the map to choose where it lands.">Düşeceği yeri seçmek için haritaya dokun.</p>
+    </div>
+    <div><div class="as-harita" id="harita"></div></div>
+  </div>
+  <div class="layer"><p class="as-ozet" id="ozet"></p></div>
+  <div class="layer"><div class="as-sonuc" id="sonuc"></div>
+    <p class="note" data-en="Simplified estimates based on Collins, Melosh & Marcus (2005), the method behind the Earth Impact Effects Program. Real effects depend on terrain, buildings and weather.">Collins, Melosh ve Marcus’un (2005) Dünya Çarpma Etkileri Programı’nda kullanılan formüllere dayanan basitleştirilmiş tahminlerdir. Gerçek etkiler arazi, yapılar ve hava durumuna göre değişir.</p></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="volkanlar.html" data-en="🌋 Volcanoes of the world →">🌋 Dünyanın volkanları →</a><a class="btn" href="deprem.html" data-en="📈 Recent earthquakes →">📈 Son depremler →</a><a class="btn" href="dunya-tarihi.html" data-en="🦖 Earth’s history in 24 hours →">🦖 Dünya tarihinin 24 saati →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Bu hesaplar nasıl yapılıyor?</h2>
+<p>Bir göktaşının taşıdığı enerji kütlesine ve hızının karesine bağlıdır: E = ½ m v². Saniyede 17 km hızla gelen 100 metrelik taş bir asteroit, yaklaşık 50 megatonluk enerji taşır; bu, Hiroşima bombasının 3.000 katından fazladır. Sayfa, Purdue ve Imperial College araştırmacılarının geliştirdiği Dünya Çarpma Etkileri Programı’nın (Collins, Melosh ve Marcus, 2005) formüllerini basitleştirerek kullanır.</p>
+<p>Küçük taşlar atmosfere çarptığında hava basıncı onları parçalar ve enerji havada açığa çıkar: 2013’te Rusya’nın Çelyabinsk kentinin üzerinde yaklaşık 30 km yükseklikte patlayan 20 metrelik göktaşı binlerce camı kırdı ve 1.500 kişiyi yaraladı. 1908’de Sibirya’daki Tunguska patlaması 2.000 km²’den geniş bir ormandaki 80 milyon ağacı devirdi. Daha büyük ve demir göktaşları ise yere ulaşıp krater açar: Arizona’daki 1,2 km çaplı Barringer Krateri yaklaşık 50.000 yıl önce 50 metrelik bir demir göktaşıyla oluştu. Dinozorların sonunu getiren yaklaşık 10 km’lik asteroit, Meksika’da 180 km çaplı Chicxulub kraterini açtı.</p>
+<h3>Endişelenmeli miyiz?</h3>
+<p>Dünya’ya tehlikeli büyüklükteki asteroitlerin çarpması çok nadirdir: Çelyabinsk boyutundakiler birkaç on yılda bir, 1 km’den büyükler yüz binlerce yılda bir beklenir. NASA ve ESA, Dünya’ya yaklaşabilecek 1 km’den büyük asteroitlerin büyük çoğunluğunu bulmuş ve izliyor; bilinen hiçbirinin önümüzdeki yüzyılda çarpması beklenmiyor. Apophis 13 Nisan 2029’da Dünya’nın çok yakınından, ama güvenle geçecek; buradaki Apophis ayarı yalnızca bir “ya olsaydı” örneğidir. 2022’de NASA’nın DART aracı, bir asteroidin yörüngesini çarparak değiştirmenin mümkün olduğunu gösterdi.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How is this calculated?</h2>
+<p>Impact energy is E = ½mv². The page uses simplified formulas from the Earth Impact Effects Program (Collins, Melosh & Marcus, 2005): atmospheric breakup and airburst altitude, crater size, fireball, blast overpressure, thermal radiation and seismic magnitude. Chelyabinsk (2013) exploded ~30 km up; Tunguska (1908) flattened 80 million trees; Chicxulub ended the dinosaurs. No known large asteroid is expected to hit Earth this century; Apophis will pass safely in 2029.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const HAZIR = [
+  ['celyabinsk', 'Çelyabinsk (2013)', 'Chelyabinsk (2013)', 20, 19, 18, 3000, [55.15, 61.4]],
+  ['tunguska', 'Tunguska (1908)', 'Tunguska (1908)', 60, 15, 45, 3000, [60.9, 101.9]],
+  ['barringer', 'Barringer Krateri', 'Meteor Crater', 50, 12.8, 45, 8000, [35.03, -111.02]],
+  ['apophis', 'Apophis (varsayımsal)', 'Apophis (hypothetical)', 370, 12.6, 45, 3000, [41.01, 28.98]],
+  ['chicxulub', 'Dinozorların sonu', 'End of the dinosaurs', 10000, 20, 60, 3000, [21.3, -89.5]]];
+let yerKonum = [41.01, 28.98], hedef = 'kara', harita, katman, hazirSec = null;
+const capM = () => { const v = +$('cap').value / 1000; return Math.round(Math.pow(10, 0 + v * 4.3) * 10) / 10; };   /* 1 m – 20 km, logaritmik */
+const capSur = m => Math.round(Math.log10(m) / 4.3 * 1000);
+const uzun = m => m >= 1000 ? `${nf(m / 1000, m < 10000 ? 1 : 0)} km` : `${nf(m)} m`;
+function enerjiYaz(E) { const kt = E / 4.184e12; if (kt < 1) return t(`${nf(kt * 1000, 0)} ton TNT`, `${nf(kt * 1000, 0)} tonnes of TNT`); if (kt < 1000) return t(`${nf(kt, 1)} kiloton`, `${nf(kt, 1)} kilotons`); const mt = kt / 1000; return mt < 1e6 ? t(`${nf(mt, mt < 10 ? 2 : 0)} megaton`, `${nf(mt, mt < 10 ? 2 : 0)} megatons`) : t(`${nf(mt / 1e6, 1)} milyon megaton`, `${nf(mt / 1e6, 1)} million megatons`); }
+/* basınç (Pa) → ölçekli uzaklık (m/kt^1/3); Collins ve ark. 2005, yüzey patlaması */
+function olcekli(p) { const f = r => 75000 * 290 / (4 * r) * (1 + 3 * Math.pow(290 / r, 1.3)) - p; let a = 1, b = 1e7; for (let i = 0; i < 80; i++) { const m = Math.sqrt(a * b); if (f(m) > 0) a = m; else b = m; } return Math.sqrt(a * b); }
+function hesap() {
+  const L = capM(), v = +$('hiz').value * 1000, th = +$('aci').value * Math.PI / 180, ri = +$('tur').value, g = 9.81, H = 8000, Cd = 2, fp = 7;
+  const m = ri * Math.PI * L ** 3 / 6, E = 0.5 * m * v * v, kt = E / 4.184e12;
+  /* atmosferde parçalanma (Collins eq. 9–18) */
+  const Y = Math.pow(10, 2.107 + 0.0624 * Math.sqrt(ri)), If = 4.07 * Cd * H * Y / (ri * L * v * v * Math.sin(th));
+  let patlama = null;
+  if (If < 1) { const zs = -H * (Math.log(Y / (v * v)) + 1.308 - 0.314 * If - 1.303 * Math.sqrt(1 - If)), rz = Math.exp(-zs / H), l = L * Math.sin(th) * Math.sqrt(ri / (Cd * rz)), zb = zs - 2 * H * Math.log(1 + l / (2 * H) * Math.sqrt(fp * fp - 1)); if (zb > 0) patlama = zb; }
+  const R = { L, E, kt, patlama, m };
+  if (patlama == null) {
+    if (hedef === 'kara') { const rt = 2500, Dtc = 1.161 * Math.pow(ri / rt, 1 / 3) * Math.pow(L, 0.78) * Math.pow(v, 0.44) * Math.pow(g, -0.22) * Math.pow(Math.sin(th), 1 / 3); R.krater = Dtc * 1.25 < 3200 ? Dtc * 1.25 : 1.17 * Math.pow(Dtc, 1.13) / Math.pow(3200, 0.13); }
+    else { const Dw = 1.365 * Math.pow(ri / 1000, 1 / 3) * Math.pow(L, 0.78) * Math.pow(v, 0.44) * Math.pow(g, -0.22) * Math.pow(Math.sin(th), 1 / 3); R.su = Dw; R.dalga = r => Math.min(4000, Dw / 14) * Math.min(1, (Dw / 2) / r); }
+    R.ates = 0.002 * Math.pow(E, 1 / 3); R.deprem = 0.67 * Math.log10(E) - 5.87;
+  }
+  const k3 = Math.cbrt(Math.max(kt, 1e-9)), yer = p => { const s = olcekli(p) * k3, z = patlama || 0; return s > z ? Math.sqrt(s * s - z * z) : 0; };
+  R.r20 = yer(138000); R.r5 = yer(34000); R.cam = yer(1000);
+  const Q = 0.42e6 * Math.pow(kt / 1000, 1 / 6), eta = 3e-3; R.yanik = Math.sqrt(eta * E / (2 * Math.PI * Q)); if (patlama) R.yanik = Math.sqrt(Math.max(0, R.yanik ** 2 - patlama ** 2));
+  return R;
+}
+function run() {
+  const R = hesap();
+  $('cY').textContent = uzun(R.L); $('hY').textContent = `${$('hiz').value} km/s`; $('aY').textContent = `${$('aci').value}°`;
+  const hiro = R.kt / 15, katYaz = k => k >= 1e9 ? t(`${nf(k / 1e9, 1)} milyar`, `${nf(k / 1e9, 1)} billion`) : k >= 1e6 ? t(`${nf(k / 1e6, 1)} milyon`, `${nf(k / 1e6, 1)} million`) : k < 10 ? nf(k, 1) : nf(k);
+  $('ozet').innerHTML = (R.patlama ? t(`<b>${uzun(R.L)}</b>’lik göktaşı yere ulaşamadan, yaklaşık <b>${nf(R.patlama / 1000, 1)} km</b> yükseklikte parçalanıp havada patlar.`, `The <b>${uzun(R.L)}</b> rock breaks up and explodes in the air at about <b>${nf(R.patlama / 1000, 1)} km</b> altitude before reaching the ground.`)
+    : t(`<b>${uzun(R.L)}</b>’lik göktaşı ${hedef === 'kara' ? 'yere' : 'denize'} saniyede ${$('hiz').value} km hızla çarpar.`, `The <b>${uzun(R.L)}</b> rock hits the ${hedef === 'kara' ? 'ground' : 'sea'} at ${$('hiz').value} km per second.`))
+    + ' ' + t(`Açığa çıkan enerji <b>${enerjiYaz(R.E)}</b>; bu, Hiroşima’ya atılan bombanın yaklaşık <b>${katYaz(hiro)}</b> katı.`, `It releases <b>${enerjiYaz(R.E)}</b>, about <b>${katYaz(hiro)}</b> times the Hiroshima bomb.`)
+    + (R.L < 3 ? ' ' + t('Bu kadar küçük cisimler genellikle atmosferde yanıp bir “ateş topu” olarak görülür; birkaç parçası göktaşı olarak yere düşebilir.', 'Objects this small usually burn up as a bright fireball; a few fragments may reach the ground as meteorites.') : '');
+  const S = [];
+  if (R.krater) S.push(['#3e2723', t('Krater çapı', 'Crater diameter'), uzun(R.krater), t('Kraterin içi tamamen yok olur.', 'Everything inside is gone.'), R.krater / 2]);
+  if (R.su) S.push(['#0277bd', t('Sudaki çukur', 'Cavity in the water'), uzun(R.su), t(`Kıyıya 100 km uzakta dalga ~${uzun(R.dalga(1e5))}, 1.000 km uzakta ~${uzun(R.dalga(1e6))}.`, `Wave ~${uzun(R.dalga(1e5))} at 100 km, ~${uzun(R.dalga(1e6))} at 1,000 km.`), R.su / 2]);
+  if (R.ates) S.push(['#ff6f00', t('Ateş topu', 'Fireball'), uzun(R.ates), t('Her şeyi buharlaştıran kızgın gaz küresi.', 'A ball of searing gas that vaporises everything.'), R.ates]);
+  if (R.r20 > 0) S.push(['#b71c1c', t('Betonarme yıkılır', 'Concrete buildings destroyed'), uzun(R.r20), t('Şok dalgası 20 psi (138 kPa).', 'Blast wave 20 psi (138 kPa).'), R.r20]);
+  if (R.r5 > 0) S.push(['#e53935', t('Çoğu bina yıkılır', 'Most buildings collapse'), uzun(R.r5), t('Şok dalgası 5 psi (34 kPa).', 'Blast wave 5 psi (34 kPa).'), R.r5]);
+  if (R.yanik > 0) S.push(['#f9a825', t('Üçüncü derece yanık', 'Third-degree burns'), uzun(R.yanik), t('Açıkta kalan insanlar için ısı ışıması.', 'Heat radiation for people in the open.'), R.yanik]);
+  if (R.cam > 0) S.push(['#5c6bc0', t('Camlar kırılır', 'Windows shatter'), uzun(R.cam), t('Uçuşan camlar en sık yaralanma nedenidir.', 'Flying glass causes most injuries.'), R.cam]);
+  if (R.deprem) S.push(['#6d4c41', t('Deprem büyüklüğü', 'Earthquake magnitude'), nf(Math.max(0, R.deprem), 1), t('Çarpmanın sarsıntısı.', 'Ground shaking from the impact.'), 0]);
+  $('sonuc').innerHTML = S.map(([r, a, d, n]) => `<div class="as-s" style="--r:${r}"><span>${a}</span><b>${d}</b><p>${n}</p></div>`).join('') || `<div class="as-s" style="--r:var(--ok)"><span>${t('Sonuç', 'Result')}</span><b>${t('Zararsız', 'Harmless')}</b><p>${t('Yerde kayda değer bir etki beklenmez.', 'No significant effect on the ground.')}</p></div>`;
+  ciz(S);
+}
+function ciz(S) {
+  if (!harita) return; katman.clearLayers();
+  const D = S.filter(s => s[4] > 0).sort((a, b) => b[4] - a[4]);
+  D.forEach(([r, a, , , rad]) => L.circle(yerKonum, { radius: rad, color: r, weight: 2, fillColor: r, fillOpacity: .18 }).bindTooltip(a).addTo(katman));
+  L.circleMarker(yerKonum, { radius: 5, color: '#fff', weight: 2, fillColor: '#000', fillOpacity: 1 }).addTo(katman);
+  if (D.length) { const b = L.circle(yerKonum, { radius: D[0][4] }).addTo(harita); harita.fitBounds(b.getBounds(), { padding: [20, 20], maxZoom: 13 }); b.remove(); }
+}
+function hazirCiz() { $('hazir').innerHTML = HAZIR.map(h => `<button type="button" data-k="${h[0]}" class="${h[0] === hazirSec ? 'on' : ''}">${t(h[1], h[2])}</button>`).join(''); }
+$('hazir').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const h = HAZIR.find(x => x[0] === b.dataset.k);
+  $('cap').value = capSur(h[3]); $('hiz').value = h[4]; $('aci').value = h[5]; $('tur').value = h[6]; yerKonum = h[7]; hedef = 'kara'; [...$('hedef').children].forEach(x => x.classList.toggle('on', x.dataset.h === 'kara'));
+  hazirSec = h[0]; run(); });
+['cap', 'hiz', 'aci', 'tur'].forEach(id => $(id).addEventListener('input', () => { hazirSec = null; run(); }));
+$('hedef').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; hedef = b.dataset.h; [...$('hedef').children].forEach(x => x.classList.toggle('on', x === b)); run(); });
+harita = TM.map('harita', { center: yerKonum, zoom: 9 }); katman = L.layerGroup().addTo(harita);
+harita.on('click', e => { yerKonum = [e.latlng.lat, e.latlng.lng]; run(); });
+const run0 = run; run = () => { hazirCiz(); run0(); };
+$('cap').value = capSur(100); hazirCiz(); run0();
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ses Spektrogramı ve Online Akort – Sesini Gör, Notanı Bul | erdevelop</title>
+<meta name="description" content="Mikrofona konuş, ıslık çal, şarkı söyle ya da bir enstrüman çal: sesin frekans resmini (spektrogram) canlı izle, çaldığın notayı ve akort sapmasını gör. Ses dosyası da açabilirsin. Ses hiçbir yere gönderilmez.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.sp-ust { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.sp-ust .btn.pri { font-size: 15px; padding: 10px 16px; }
+.sp-sahne { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #05070f; }
+.sp-sahne canvas { display: block; width: 100%; height: auto; }
+.sp-bos { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #cfd8ff; padding: 20px; font-size: 15px; }
+.sp-alt { display: grid; gap: 14px; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); margin-top: 14px; }
+@media (max-width: 820px) { .sp-alt { grid-template-columns: 1fr; } }
+.sp-akort { text-align: center; }
+.sp-nota { font: 800 4rem/1 var(--f-display); }
+.sp-nota small { font-size: .38em; color: var(--muted); margin-left: 4px; }
+.sp-adi { font: 600 15px var(--f-body); color: var(--text); margin-top: 2px; min-height: 1.4em; }
+.sp-gosterge { position: relative; height: 34px; margin: 16px 6px 4px; border-radius: 8px; background: linear-gradient(90deg, #e53935, #fbc02d 35%, #43a047 47%, #43a047 53%, #fbc02d 65%, #e53935); }
+.sp-gosterge i { position: absolute; top: -6px; bottom: -6px; width: 4px; border-radius: 2px; background: var(--fg); left: 50%; transform: translateX(-2px); transition: left .12s; }
+.sp-olcek { display: flex; justify-content: space-between; font: 400 11px var(--f-mono); color: var(--muted); }
+.sp-hz { font: 500 13px var(--f-mono); color: var(--muted); margin-top: 6px; }
+.sp-dalga { width: 100%; height: 140px; display: block; }
+.sp-ayar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/spektrogram.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Ses Spektrogramı ve Online Akort – Sesini Gör, Notanı Bul | erdevelop"><meta property="og:description" content="Mikrofona konuş, ıslık çal, şarkı söyle ya da bir enstrüman çal: sesin frekans resmini (spektrogram) canlı izle, çaldığın notayı ve akort sapmasını gör. Ses dosyası da açabilirsin. Ses hiçbir yere gönderilmez."><meta property="og:url" content="https://erdevelop.com/kesif/spektrogram.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-spektrogram.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Ses spektrogramı ve akort aleti", "description": "Mikrofona konuş, ıslık çal, şarkı söyle ya da bir enstrüman çal: sesin frekans resmini (spektrogram) canlı izle, çaldığın notayı ve akort sapmasını gör. Ses dosyası da açabilirsin. Ses hiçbir yere gönderilmez.", "url": "https://erdevelop.com/kesif/spektrogram.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / ses spektrogramı</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="See your sound">Sesini gör</h1><p data-en="Turn on the microphone and talk, whistle, sing or play your guitar. Sound waves become a live picture: which frequencies are strong? The tuner in the middle shows the note you are playing and how far off it is.">Mikrofonu aç ve konuş, ıslık çal, şarkı söyle ya da gitarını çal. Ses dalgaları canlı bir resme dönüşür: hangi frekanslar ne kadar güçlü? Ortadaki akort göstergesi çaldığın notayı ve ne kadar saptığını söyler.</p></header>
+  <div class="layer">
+    <div class="sp-ust">
+      <button class="btn pri" type="button" id="mik" data-en="🎤 Start microphone">🎤 Mikrofonu aç</button>
+      <label class="btn" style="cursor:pointer"><input type="file" id="dosya" accept="audio/*" hidden><span data-en="📂 Open audio file">📂 Ses dosyası aç</span></label>
+      <button class="btn" type="button" id="dur" hidden data-en="⏸ Pause">⏸ Duraklat</button>
+      <span class="sp"></span>
+      <div class="seg" id="olcek"><button type="button" data-o="log" class="on" data-en="Musical (log)">Müzik (log)</button><button type="button" data-o="lin" data-en="Linear">Doğrusal</button></div>
+    </div>
+    <div class="sp-sahne"><canvas id="spek" width="1200" height="460"></canvas><div class="sp-bos" id="bos" data-en="Press “Start microphone” and allow access. Your sound stays on your device; nothing is recorded or sent.">“Mikrofonu aç”a bas ve izin ver. Ses yalnızca cihazında işlenir; hiçbir şey kaydedilmez ya da gönderilmez.</div></div>
+    <div class="sp-alt">
+      <div class="panel sp-akort"><div class="muted small" data-en="Tuner">Akort</div><div class="sp-nota" id="nota">–</div><div class="sp-adi" id="notaAd"></div>
+        <div class="sp-gosterge"><i id="ibre"></i></div><div class="sp-olcek"><span>−50</span><span>0</span><span>+50 cent</span></div><div class="sp-hz" id="hz">– Hz</div></div>
+      <div class="panel"><div class="muted small" data-en="Waveform">Dalga biçimi</div><svg class="sp-dalga" id="dalga" viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="sp-ayar"><span class="muted small" data-en="Try:">Dene:</span><span class="chip" data-en="whistle → one bright line">ıslık → tek parlak çizgi</span><span class="chip" data-en="vowels “a-e-i-o-u” → shifting bands">“a-e-ı-o-u” → kayan bantlar</span><span class="chip" data-en="“sss” → high hiss">“sss” → tiz hışırtı</span><span class="chip" data-en="guitar string → note + harmonics">gitar teli → nota + harmonikler</span></div></div>
+    </div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="isitme.html" data-en="👂 Hearing age test →">👂 İşitme yaşı testi →</a><a class="btn" href="isik.html" data-en="🌈 Light and prism lab →">🌈 Işık ve prizma laboratuvarı →</a><a class="btn" href="simsek.html" data-en="⚡ How far is the lightning? →">⚡ Şimşek ne kadar uzakta? →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Spektrogram neyi gösteriyor?</h2>
+<p>Ses, havadaki basınç dalgalarıdır. Bir sesin içinde aynı anda birçok frekans bulunur; bilgisayar bunları Fourier dönüşümü denen bir hesapla ayırır. Spektrogramda yatay eksen zamanı, dikey eksen frekansı (aşağıda kalın, yukarıda ince sesler), renk de o frekansın gücünü gösterir: siyahtan mora, turuncuya ve sarıya doğru güçlenir.</p>
+<p>Islık neredeyse tek bir frekanstan oluştuğu için tek bir parlak çizgi çizer. Konuşurken ve şarkı söylerken ise temel frekansın üstünde, onun 2, 3, 4… katlarında “harmonikler” görürsün; sesine rengini veren bunlardır. Ünlü harfleri değiştirdiğinde ağzının şekli bazı harmonikleri güçlendirir: “a” ile “i” arasındaki fark spektrogramda kayan bantlar (formantlar) olarak görünür. “S” ve “ş” gibi sessizler ise 4.000 Hz üstünde dağınık bir hışırtı bırakır.</p>
+<h3>Akort nasıl çalışıyor?</h3>
+<p>Akort göstergesi sesin tekrarlanma süresini (periyodunu) bularak temel frekansı hesaplar ve en yakın notayla karşılaştırır. La notası (A4) 440 Hz’dir; bir oktav yukarı çıkınca frekans iki katına çıkar. İki nota arası 100 cent’tir; ±5 cent’lik sapma çoğu kulak için fark edilmez. Gitar telleri kalından inceye E2, A2, D3, G3, B3, E4 notalarına akort edilir.</p>
+<p class="small">Mikrofon sesi yalnızca tarayıcında işlenir; kaydedilmez ve hiçbir sunucuya gönderilmez.</p>
+</div>
+<div data-l="en" hidden>
+<h2>What does a spectrogram show?</h2>
+<p>Time runs left to right, frequency bottom to top, and colour shows strength. A whistle is one bright line; voices show a fundamental plus harmonics, and vowels shift bands called formants. The tuner finds the repeating period of the sound, converts it to the nearest note (A4 = 440 Hz) and shows the offset in cents. Audio is processed only in your browser; nothing is recorded or sent.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('spek'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+const NOTA = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], SOLF = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
+let ctx = null, an = null, kaynak = null, akis = null, ses = null, calis = false, olcek = 'log', frek, zaman, renk;
+/* inferno benzeri renk tablosu */
+renk = (() => { const D = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 255, 164]], L = []; for (let i = 0; i < 256; i++) { const u = i / 255 * (D.length - 1), k = Math.min(D.length - 2, Math.floor(u)), f = u - k; L.push(D[k].map((c, j) => Math.round(c + (D[k + 1][j] - c) * f))); } return L; })();
+function baslat(src) {
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
+  if (kaynak) try { kaynak.disconnect(); } catch (e) { }
+  an = ctx.createAnalyser(); an.fftSize = 8192; an.smoothingTimeConstant = 0; an.minDecibels = -100; an.maxDecibels = -20;
+  kaynak = src; kaynak.connect(an); frek = new Uint8Array(an.frequencyBinCount); zaman = new Float32Array(an.fftSize);
+  $('bos').hidden = true; $('dur').hidden = false; calis = true; $('dur').textContent = t('⏸ Duraklat', '⏸ Pause');
+}
+$('mik').addEventListener('click', async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('bos').textContent = t('Tarayıcın mikrofonu desteklemiyor ya da sayfa güvenli (https) açılmadı.', 'Your browser doesn’t support the microphone, or the page isn’t on https.'); return; }
+  try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ctx ||= new (window.AudioContext || window.webkitAudioContext)(); baslat(ctx.createMediaStreamSource(akis)); }
+  catch (e) { $('bos').hidden = false; $('bos').textContent = t('Mikrofona izin verilmedi. Tarayıcının adres çubuğundaki izinlerden açabilirsin.', 'Microphone access was denied. You can allow it from the browser’s site permissions.'); }
+});
+$('dosya').addEventListener('change', () => { const f = $('dosya').files[0]; if (!f) return; ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+  if (ses) { ses.pause(); } ses = new Audio(URL.createObjectURL(f)); ses.loop = true; const s = ctx.createMediaElementSource(ses); s.connect(ctx.destination); baslat(s); ses.play(); });
+$('dur').addEventListener('click', () => { calis = !calis; $('dur').textContent = calis ? t('⏸ Duraklat', '⏸ Pause') : t('▶ Devam', '▶ Resume'); if (ses) calis ? ses.play() : ses.pause(); });
+$('olcek').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; olcek = b.dataset.o; [...$('olcek').children].forEach(z => z.classList.toggle('on', z === b)); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); });
+const ETK = 46, FMIN = 40, FMAX = 16000;
+function yHz(y) { const u = 1 - y / H; return olcek === 'log' ? FMIN * Math.pow(FMAX / FMIN, u) : u * FMAX; }
+function etiketler() { x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(W - ETK, 0, ETK, H); x.fillStyle = '#cfd8ff'; x.font = '12px monospace'; x.textAlign = 'right';
+  const L = olcek === 'log' ? [50, 100, 200, 500, 1000, 2000, 5000, 10000] : [1000, 3000, 5000, 7000, 9000, 11000, 13000, 15000];
+  L.forEach(f => { const u = olcek === 'log' ? Math.log(f / FMIN) / Math.log(FMAX / FMIN) : f / FMAX, y = H - u * H; x.fillText(f >= 1000 ? f / 1000 + 'k' : f, W - 4, y + 4); x.fillRect(W - ETK, y, 4, 1); }); }
+/* temel frekans: otokorelasyon */
+function perde(buf, sr) {
+  let rms = 0; for (const v of buf) rms += v * v; rms = Math.sqrt(rms / buf.length); if (rms < 0.012) return null;
+  const n = Math.min(buf.length, 4096), minL = Math.floor(sr / 1500), maxL = Math.floor(sr / 50); let enI = -1, en = 0; const c = new Float32Array(maxL + 2);
+  for (let l = minL; l <= maxL + 1; l++) { let s = 0; for (let i = 0; i < n - l; i++) s += buf[i] * buf[i + l]; c[l] = s; }
+  for (let l = minL + 1; l <= maxL; l++) if (c[l] > c[l - 1] && c[l] >= c[l + 1] && c[l] > en) { en = c[l]; enI = l; }
+  let e0 = 0; for (let i = 0; i < n; i++) e0 += buf[i] * buf[i]; if (enI < 0 || en / e0 < 0.5) return null;
+  const a = c[enI - 1], b = c[enI], d = c[enI + 1], kay = (a - d) / (2 * (a - 2 * b + d)); return sr / (enI + (isFinite(kay) ? kay : 0));
+}
+let sonNota = 0;
+function kare() {
+  requestAnimationFrame(kare); if (!an || !calis) return;
+  an.getByteFrequencyData(frek); an.getFloatTimeDomainData(zaman);
+  const sr = ctx.sampleRate, ny = sr / 2, gen = W - ETK;
+  x.drawImage(cv, 2, 0, gen - 2, H, 0, 0, gen - 2, H);
+  const img = x.createImageData(2, H);
+  for (let y = 0; y < H; y++) { const f = yHz(y), k = Math.min(frek.length - 1, Math.round(f / ny * frek.length)), v = frek[k], c = renk[v]; for (let j = 0; j < 2; j++) { const p = (y * 2 + j) * 4; img.data[p] = c[0]; img.data[p + 1] = c[1]; img.data[p + 2] = c[2]; img.data[p + 3] = 255; } }
+  x.putImageData(img, gen - 2, 0); etiketler();
+  /* dalga */ let d = ''; const adim = Math.floor(2048 / 300); for (let i = 0; i < 300; i++) d += `${i ? 'L' : 'M'}${i * 2} ${(70 - zaman[i * adim] * 120).toFixed(1)}`; $('dalga').innerHTML = `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+  const now = performance.now(), f0 = perde(zaman, sr);
+  if (f0) { sonNota = now; const m = 69 + 12 * Math.log2(f0 / 440), r = Math.round(m), cent = Math.round((m - r) * 100), ni = ((r % 12) + 12) % 12, ok = Math.floor(r / 12) - 1;
+    $('nota').innerHTML = `${NOTA[ni]}<small>${ok}</small>`; $('notaAd').textContent = `${SOLF[ni]} · ${Math.abs(cent) <= 5 ? t('tam akort ✓', 'in tune ✓') : cent < 0 ? t(`${-cent} cent pes`, `${-cent} cents flat`) : t(`${cent} cent tiz`, `${cent} cents sharp`)}`;
+    $('ibre').style.left = `${50 + cent}%`; $('hz').textContent = `${nf(f0, 1)} Hz`; }
+  else if (now - sonNota > 800) { $('nota').textContent = '–'; $('notaAd').textContent = ''; $('hz').textContent = '– Hz'; $('ibre').style.left = '50%'; }
+}
+x.fillStyle = '#000'; x.fillRect(0, 0, W, H); etiketler(); requestAnimationFrame(kare);
+document.addEventListener('visibilitychange', () => { if (document.hidden && ses) ses.pause(); });
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

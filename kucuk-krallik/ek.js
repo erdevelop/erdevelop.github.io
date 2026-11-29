@@ -274,6 +274,7 @@ function kkPopAc(x, y) {
       if (b.dataset.pa === 'up') { const bt = $('bt-' + k); if (bt && !bt.disabled) bt.click(); kkPopYaz(); }
       else if (b.dataset.pa === 'sp') { const sp = $('sp-' + k); if (sp && !sp.disabled) sp.click(); kkPopYaz(); }
       else if (b.dataset.pa === 'kart') { kkPopKapat(); const tb = document.querySelector('.tab[data-t="b"]'); if (tb && !tb.classList.contains('on')) tb.click(); const bt = $('bt-' + k), card = bt && bt.closest('article'); if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); } }
+      else if (b.dataset.pa === 'det') { kkPopKapat(); if (typeof binaDetayAc === 'function') binaDetayAc(k); }
       else if (b.dataset.pa === 'x') kkPopKapat(); }); }
   kkPopYaz(); p.classList.remove('hide');
   const r = p.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
@@ -287,7 +288,7 @@ function kkPopYaz() {
     '<p class="eff" style="margin:4px 0 6px">' + kkEsc(($('ef-' + k) || {}).textContent || '') + '</p>' +
     (busy ? '<p class="eff" style="margin:0 0 6px">🔨 ' + kkL('İnşaat sürüyor: ', 'Under construction: ') + tm(Math.max(0, (S.up[k] - Date.now()) / 1000)) + '</p>' : '') +
     '<div class="cost" style="font-size:13px;margin-bottom:8px">' + (($('co-' + k) || {}).innerHTML || '') + '</div>' +
-    '<div class="btns wrapb" style="gap:6px"><button data-pa="up"' + (bt && bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-pa="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-pa="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
+    '<div class="btns wrapb" style="gap:6px"><button data-pa="up"' + (bt && bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-pa="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-pa="det">ⓘ ' + kkL('Ayrıntılar', 'Details') + '</button><button class="sm g" data-pa="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
   if (p._h !== h) { p.innerHTML = h; p._h = h; }
 }
 function kkPopKapat() { const p = $('kkPop'); if (p) p.classList.add('hide'); kkPopK = null; }

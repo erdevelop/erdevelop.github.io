@@ -110,7 +110,106 @@ function cagStil() {
   document.head.appendChild(st);
 }
 function cagInit() {
-  cagStil();
+  cagStil(); binaDetayInit();
   // Revir yıldızı: yaralı kurtarma
   try { const o = window.kkWoundAdd; if (typeof o === 'function' && !o._yld) { const w = function () { return o.apply(this, arguments) + yldToplam('yara'); }; w._yld = 1; window.kkWoundAdd = w; } } catch (e) { }
+}
+
+/* ---------------- bina ayrıntı penceresi: karta (başlığa) ya da köydeki binaya dokununca ----------------
+   Seviye ve çağ sınırı, kalan seviye, şu anki ve sonraki etki, sonraki seviyenin bedeli ve süresi,
+   sınıra kadar toplam bedel, sürmekte olan inşaat, ustalık yıldızları ve toplam yıldız etkisi. */
+let _bdK = null, _bdT = 0;
+function bdMaliyetHtml(c) { return ['w', 's', 'g', 'i'].filter(function (r) { return c[r]; }).map(function (r) { return '<span class="' + ((S[r] || 0) >= c[r] ? '' : 'lack') + '"><i class="ic ' + r + '"></i>' + fmt(c[r]) + '</span>'; }).join(' ') || '—'; }
+function bdSure(k, l) { return T(l) * (D[k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1); }
+function bdYildizEtki(Y, n, en) { return (en ? Y.d[1] : Y.d[0]).replace(/\d+(?:[.,]\d+)?/g, function (x) { return String(Math.round(parseFloat(x.replace(',', '.')) * n * 10) / 10).replace('.', en ? '.' : ','); }); }
+// uzun süreler: 4 sa 8 dk · 12 gün 3 sa
+function bdSureYaz(sn) { sn = Math.max(0, sn); if (sn < 3600) return tm(sn); const g = Math.floor(sn / 86400), h = Math.floor(sn % 86400 / 3600), d = Math.floor(sn % 3600 / 60); return g ? kkL(g + ' gün ' + h + ' sa', g + 'd ' + h + 'h') : kkL(h + ' sa ' + d + ' dk', h + 'h ' + d + 'm'); }
+// "Odun 2.724 → 3.189 /sn" → ["Odun 2.724 /sn", "Odun 3.189 /sn"]
+function bdIkiTaraf(t) {
+  const m = String(t).split(' → '); if (m.length !== 2) return null;
+  const NUM = /^\s*[+\-−]?%?[\d.,]+(?:Mn|Mr|Tn|K|M|B)?/;
+  const pm = m[0].match(/^(.*?)[+\-−]?%?\d/), on = pm ? pm[1] : '', son = m[1].replace(NUM, '');
+  return [m[0] + son, on + m[1]];
+}
+function bdSatir(a, b) { return '<div class="bdr"><span>' + a + '</span><b>' + b + '</b></div>'; }
+function bdHtml(k) {
+  const l = S.lv[k] || 0, busy = !!S.up[k], q = (S.upq && S.upq[k]) || 0, now = Date.now();
+  const locked = (D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]);
+  const sinir = kkSinir(k), sinirli = isFinite(sinir), dg = kkDoygun(k), n = kkYildiz(k), Y = YLD[k];
+  const ets = String(effText(k, l)).split(' → ');
+  let h = '<div class="bdh"><b>' + kkEsc(kkT(D[k].n)) + '</b><span class="lv">' + (l ? kkL('Sv ', 'Lv ') + l : kkL('Yeni', 'New')) + (sinirli ? ' / ' + sinir : '') + '</span>' + (Y && n ? '<span class="bdy">' + yldMetin(n) + '</span>' : '') + '<button class="mini" data-bdx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>';
+  if (sinirli) h += '<div class="bdbar"><i style="width:' + Math.min(100, Math.round(l / sinir * 100)) + '%"></i></div>';
+  h += '<div class="bdt">';
+  if (locked) h += bdSatir(kkL('Durum', 'Status'), kkEsc((($('ef-' + k) || {}).textContent) || kkL('Kilitli', 'Locked')));
+  else {
+    const it = bdIkiTaraf(effText(k, l));
+    if (it) { h += bdSatir(kkL('Şu an', 'Now'), kkEsc(kkT(it[0]))); if (!dg) h += bdSatir(kkSinirda(k) && !busy ? kkL('Sonraki çağda', 'In the next age') : kkL('Sonraki seviye', 'Next level'), kkEsc(kkT(it[1]))); }
+    else h += bdSatir(kkL('Sonraki seviye', 'Next level'), kkEsc(kkT(String(effText(k, l)))));
+    if (sinirli) {
+      const kal = Math.max(0, sinir - l);
+      h += bdSatir(kkL('Çağ', 'Age'), kkEsc(kkT(SN[stg(S.lv) - 1])) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + (stg(S.lv) < 5 ? kkL(' (sonraki çağda ' + (sinir + CAG_ADIM) + ')', ' (next age ' + (sinir + CAG_ADIM) + ')') : ''));
+      h += bdSatir(kkL('Kalan seviye', 'Levels left'), dg ? '✓ ' + kkL('Tamamlandı (etkisi tavanda)', 'Complete (effect maxed)') : kal ? String(kal) : kkL('Sınırda', 'At the limit'));
+    }
+    if (busy) h += bdSatir('🔨 ' + kkL('İnşaat', 'Building'), kkL('Sv ', 'Lv ') + (l + 1) + ' · ' + bdSureYaz((S.up[k] - now) / 1000) + (q ? kkL(' · sırada +' + q, ' · +' + q + ' queued') : ''));
+    if (!kkSinirda(k) || (busy && !kkSinirdaSira(k))) {
+      const nl = l + (busy ? 1 + q : 0);
+      h += bdSatir(kkL('Sonraki seviyenin bedeli', 'Next level costs'), bdMaliyetHtml(cost(k, nl)) + ' · ⏱ ' + bdSureYaz(bdSure(k, nl)));
+      if (sinirli && !dg && sinir - nl > 1) {
+        const top = { w: 0, s: 0, g: 0, i: 0 }; let sn = 0;
+        for (let i = nl; i < sinir; i++) { const c = cost(k, i); top.w += c.w; top.s += c.s; top.g += c.g; top.i += c.i; sn += bdSure(k, i); }
+        h += bdSatir(kkL('Sınıra kadar toplam', 'Total up to the limit'), bdMaliyetHtml(top) + ' · ⏱ ' + bdSureYaz(sn));
+      }
+    }
+  }
+  h += '</div>';
+  if (Y) {
+    h += '<p class="bdh2">★ ' + kkL('Ustalık yıldızları', 'Mastery stars') + ' <small>' + n + ' / ' + YLD_MAX + '</small></p><div class="bdt">';
+    h += bdSatir(kkL('Her yıldız', 'Each star'), kkEsc(kkL(Y.d[0], Y.d[1])));
+    if (n) h += bdSatir(kkL('Şu anki toplam', 'Current total'), kkEsc(bdYildizEtki(Y, n, EN())));
+    if (n < YLD_MAX) {
+      const bd = yldBedel(k);
+      h += bdSatir(kkL('Sonraki yıldız', 'Next star'), (kkSinirda(k) && !busy ? '' : '<small>' + kkL('bina sınıra gelince açılır', 'opens when the building reaches its limit') + '</small> · ') + '<span class="' + ((S.rel || 0) >= bd.rel ? '' : 'lack') + '">🏺 ' + bd.rel + '</span> <span class="' + ((S.g || 0) >= bd.g ? '' : 'lack') + '"><i class="ic g"></i>' + fmt(bd.g) + '</span>');
+    } else h += bdSatir(kkL('Durum', 'Status'), '🏅 ' + kkL('Ustalaştı (altın çerçeve)', 'Mastered (golden frame)'));
+    h += '</div>';
+  }
+  const bt = $('bt-' + k), sp = $('sp-' + k);
+  h += '<div class="btns wrapb bdb"><button data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-bda="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-bda="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
+  return h;
+}
+function binaDetayCiz() { const m = $('bdM'); if (!m || m.classList.contains('hide') || !_bdK) return; const k = m.querySelector('.bdk'), h = bdHtml(_bdK); if (k._h !== h) { k._h = h; k.innerHTML = h; } }
+function binaDetayAc(k) {
+  if (!D[k]) return; _bdK = k; let m = $('bdM');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'bdM'; m.className = 'hide'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.innerHTML = '<div class="bdk card"></div>'; document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      if (e.target === m) return binaDetayKapat();
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.bdx) return binaDetayKapat();
+      const k2 = _bdK;
+      if (b.dataset.bda === 'up') { const x = $('bt-' + k2); if (x && !x.disabled) x.click(); }
+      if (b.dataset.bda === 'sp') { const x = $('sp-' + k2); if (x && !x.disabled) x.click(); }
+      if (b.dataset.bda === 'kart') { binaDetayKapat(); const c = $('c-' + k2), pane = c && c.closest('.pane'), tb = pane && document.querySelector('.tab[data-t="' + pane.id.replace('p-', '') + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); setTimeout(function () { if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('kkparla'); setTimeout(function () { c.classList.remove('kkparla'); }, 1600); } }, 80); return; }
+      setTimeout(binaDetayCiz, 30);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') binaDetayKapat(); });
+  }
+  m.querySelector('.bdk')._h = ''; m.classList.remove('hide'); binaDetayCiz();
+  clearInterval(_bdT); _bdT = setInterval(binaDetayCiz, 1000);
+}
+function binaDetayKapat() { const m = $('bdM'); if (m) m.classList.add('hide'); _bdK = null; clearInterval(_bdT); }
+function binaDetayInit() {
+  const st = document.createElement('style');
+  st.textContent = '#bdM{position:fixed;inset:0;z-index:190;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,12,.45)}#bdM.hide{display:none}' +
+    '#bdM .bdk{width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;margin:0;padding:14px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}' +
+    '.bdh{display:flex;align-items:center;gap:8px}.bdh b{font-size:17px}.bdh .lv{color:var(--mute);font-weight:700}.bdh .bdy{color:#a77a1c;letter-spacing:1px}.bdh .mini{margin-left:auto}' +
+    '.bdbar{height:7px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 6px}.bdbar i{display:block;height:100%;background:var(--acc)}' +
+    '.bdt{display:flex;flex-direction:column}.bdr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.bdr:first-child{border-top:0}.bdr>span{color:var(--mute);flex:0 0 auto;max-width:45%}.bdr>b{text-align:right;font-weight:600}.bdr b span{white-space:nowrap}.bdr .lack{color:var(--lack)}' +
+    '.bdh2{margin:10px 0 2px;font-weight:800;font-size:14px;color:#a77a1c}.bdh2 small{color:var(--mute);font-weight:700}.bdb{margin-top:12px;gap:6px}' +
+    'article.card[id^="c-"]>.top{cursor:pointer}article.card[id^="c-"]>.top h3::after{content:" ⓘ";font-size:.75em;opacity:.45;font-family:system-ui,sans-serif}';
+  document.head.appendChild(st);
+  // kartın başlığına dokununca (düğmelere değil)
+  document.addEventListener('click', function (e) {
+    const t = e.target.closest && e.target.closest('article.card[id^="c-"]>.top'); if (!t || e.target.closest('button,a,input')) return;
+    const k = t.parentNode.id.slice(2); if (D[k]) binaDetayAc(k);
+  });
 }
