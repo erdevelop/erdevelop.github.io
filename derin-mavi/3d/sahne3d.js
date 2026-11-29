@@ -484,7 +484,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
   /* UZAKTA DOLAŞAN SÜRÜLER: sisin içinde dönüp duran, yüzlerce balıktan oluşan sürüler (tek çizim çağrısı; her iki görünümde) */
   const UZS = (() => {
     const g = new THREE.ConeGeometry(0.09, 0.5, 5); g.rotateZ(-Math.PI / 2); const kuy = new THREE.ConeGeometry(0.08, 0.16, 3); kuy.rotateZ(Math.PI / 2); kuy.translate(-0.3, 0, 0);
-    const geo = mergeGeometries([g.toNonIndexed(), kuy.toNonIndexed()]); geo.scale(1, 1, 0.45);
+    const geo = mergeGeometries([g.index ? g.toNonIndexed() : g, kuy.index ? kuy.toNonIndexed() : kuy]); geo.scale(1, 1, 0.45);
     const mat = new THREE.MeshStandardMaterial({ color: '#9fb8c8', roughness: 0.5, metalness: 0.35 });
     const S = [[-30, -34, 9, 120, 0.11], [26, -40, 7, 90, -0.13], [-46, -12, 6, 70, 0.09], [44, -18, 8, 100, -0.1], [4, -55, 11, 140, 0.07], [-36, 34, 8, 100, 0.1], [34, 38, 9, 110, -0.09], [0, 50, 10, 120, 0.08], [-56, 12, 7, 80, -0.12], [56, 8, 7, 80, 0.11]], top = S.reduce((a, q) => a + q[3], 0);
     const im = new THREE.InstancedMesh(geo, mat, top); im.frustumCulled = false; sahne.add(im);

@@ -54,7 +54,7 @@ const MERCAN_DUZ = new Set(['mantar', 'kabarcik', 'yaprak', 'kup', 'deri', 'tops
 function cevir(profil, seg, dalga) {
   const g = new THREE.LatheGeometry(profil.map(([x, y]) => new THREE.Vector2(Math.max(0.001, x), y)), seg);
   if (dalga) { const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const a = Math.atan2(v.z, v.x), rr = Math.hypot(v.x, v.z); const [dr, dy] = dalga(a, rr, v.y); const k = rr > 1e-4 ? (rr + dr) / rr : 1; p.setXYZ(i, v.x * k, v.y + dy, v.z * k); } }
-  return g.toNonIndexed();
+  return g.index ? g.toNonIndexed() : g;
 }
 
 /* tur: 'geyik' | 'gorgon' | 'parmak' | 'kirbac' | 'karanfil'; hepsi yaklaşık 1 birim boyda */
@@ -146,7 +146,7 @@ export function mercanUret(tur, tohum, renk) {
       for (let k = 0; k < 6; k++) { const q = p.clone().addScaledVector(d, ara(0.13, 0.18)); d.x += ara(-0.3, 0.3); d.z += ara(-0.3, 0.3); d.normalize(); parca.push(dal(p, q, rr, rr * 0.95, 7), top(q, rr * 1.05, 7)); p = q; } }
   } else if (tur === 'topsun') { /* top süngeri: yumru yumru iri bir küre, üstünde birkaç delik */
     const g = new THREE.IcosahedronGeometry(0.4, 3), p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + 0.12 * Math.sin(v.x * 18) * Math.sin(v.y * 16) * Math.sin(v.z * 17); v.multiplyScalar(k); p.setXYZ(i, v.x, v.y * 0.8 + 0.3, v.z); }
-    parca.push(g.toNonIndexed());
+    parca.push(g.index ? g.toNonIndexed() : g);
   } else if (tur === 'agac') { salin = true; /* yumuşak ağaç mercanı (Dendronephthya): şeffaf dallarda küme küme renkli polip topları */
     const kok = new THREE.Vector3(), govde = new THREE.Vector3(ara(-0.05, 0.05), 0.4, ara(-0.05, 0.05)); parca.push(dal(kok, govde, 0.09, 0.06, 8));
     for (let i = 0; i < 9; i++) { const a = i * 2.4 + r(), q = govde.clone().add(new THREE.Vector3(Math.cos(a) * ara(0.15, 0.3), ara(0.1, 0.5), Math.sin(a) * ara(0.15, 0.3))); parca.push(dal(govde, q, 0.04, 0.025, 6));
@@ -158,7 +158,7 @@ export function mercanUret(tur, tohum, renk) {
   }
   const yMax = ({ kirbac: 1.2, mantar: 0.2, kabarcik: 0.42, yaprak: 0.32, deri: 0.42, kup: 0.3, tuy: 0.4, topsun: 0.62, zoant: 0.09, agac: 0.9, ipsun: 0.9 })[tur] || 1;
   const renkFn = tur === 'karanfil' ? ((v, col) => { const u = Math.min(1, Math.max(0, v.y) / 1.05); col.copy(ra).lerp(rb, Math.pow(u, 3) * 1.0); }) : renkY(yMax, tur === 'parmak' ? 2.2 : 1.5);
-  const g = mergeGeometries(parca.map(p => boya(p.toNonIndexed ? p.toNonIndexed() : p, renkFn, v => Math.max(0, v.y) * (tur === 'kirbac' ? 0.35 : 0.12), r() * 6.28)));
+  const g = mergeGeometries(parca.map(p => boya(p.index ? p.toNonIndexed() : p, renkFn, v => Math.max(0, v.y) * (tur === 'kirbac' ? 0.35 : 0.12), r() * 6.28)));
   if (tur === 'karanfil') { /* polipler: üst bölgedeki küçük topları uç rengine boya */
     const c = g.attributes.color, p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) > 0.62) { tmp.copy(rb).offsetHSL(0, 0, (Math.sin(i) * 0.06)); c.setXYZ(i, tmp.r, tmp.g, tmp.b); } }
   }
