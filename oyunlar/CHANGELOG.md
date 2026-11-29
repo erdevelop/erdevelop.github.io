@@ -295,3 +295,11 @@
 ## Kaydırmalı Bulmaca ve Kanat Çırp
 - Kaydırmalı Bulmaca: 3×3, 4×4, 5×5; sayılar, üç hazır resim ya da kendi fotoğrafın (yalnız cihazda saklanır). Satır/sütun boyu çoklu kaydırma
 - Kanat Çırp: tek dokunuşla uçan kuş, hareketli sütunlar, madalyalar
+
+## Kutu İtme
+- Sokoban: 70 bölüm (25 kolay, 25 orta, 20 zor), bilgisayarla üretildi; her birinin çözülebilirliği ve en az itme sayısı doğrulandı
+- Kaydırma, ok tuşları, ekran okları ya da dokunduğun kareye otomatik yürüme; sınırsız geri alma, en az itmeye göre yıldız
+
+## İngilizce portal
+- Menüler, kartlar, oyun adları ve açıklamaları, günlük görevler, rozetler, hesap ve skor pencereleri İngilizce (🌐 English düğmesi ya da ?lang=en)
+- Sitenin dil tercihiyle ortak (erdevelop-lang)

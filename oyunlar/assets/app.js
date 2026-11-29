@@ -227,7 +227,8 @@
   $('#backBtn').onclick=goHome;
   $('#homeBtn').onclick=goHome;
   /* Nasıl oynanır */
-  const nasilVeri = g => g.nasil || (window.NASIL && window.NASIL[g.id]) || null;
+  const nasilEN = g => window.Dil && Dil.en && window.NASIL_EN && NASIL_EN[g.id];
+  const nasilVeri = g => nasilEN(g) || g.nasil || (window.NASIL && window.NASIL[g.id]) || null;
   const hx = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   function nasilHazirla(g){
     const b=$('#helpBtn'); if(!b) return; const v=nasilVeri(g); b.hidden=!v; b.classList.remove('yeni');
@@ -238,7 +239,7 @@
     const g=currentGame, v=g && nasilVeri(g); if(!v) return;
     try{ const gor=JSON.parse(localStorage.getItem('ob-nasil')||'{}'); gor[g.id]=1; localStorage.setItem('ob-nasil', JSON.stringify(gor)); }catch(e){}
     $('#helpBtn').classList.remove('yeni');
-    $('#helpBody').innerHTML = `<h3>${hx(g.title)}: nasıl oynanır?</h3>${v.a?`<p class="help-amac">🎯 ${hx(v.a)}</p>`:''}${v.n?`<ol>${v.n.map(x=>`<li>${hx(x)}</li>`).join('')}</ol>`:''}${v.ip?`<p class="help-ip">💡 ${hx(v.ip)}</p>`:''}
+    $('#helpBody').innerHTML = `<h3>${hx(g.title)}: nasıl oynanır?</h3>${window.Dil&&Dil.en&&!nasilEN(g)?'<p class="help-ip">🇹🇷 This game is in Turkish; here are its instructions in Turkish.</p>':''}${v.a?`<p class="help-amac">🎯 ${hx(v.a)}</p>`:''}${v.n?`<ol>${v.n.map(x=>`<li>${hx(x)}</li>`).join('')}</ol>`:''}${v.ip?`<p class="help-ip">💡 ${hx(v.ip)}</p>`:''}
       <div class="help-alt">${v.k?`<a href="${hx(v.k)}" target="_blank" rel="noopener">Ayrıntılı kurallar</a>`:''}<button id="helpTamam">Anladım</button></div>`;
     $('#helpModal').hidden=false; $('#helpTamam').onclick=nasilKapat;
   }
