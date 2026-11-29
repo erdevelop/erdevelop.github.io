@@ -282,3 +282,8 @@
 ## Sayı Avı ve Tabu
 - Sayı Avı: 4 haneli gizli sayı, +/− ipuçları; tek başına ya da 2–4 kişi yarış, bilgisayara karşı ya da çevrimiçi
 - Tabu: 150 kart, iki takım aynı telefonda, süre/tur seçimi, pas hakkı
+
+## FreeCell ve Örümcek
+- FreeCell: 4 boş hücre, otomatik temel toplama, çoklu kart taşıma kuralı, ipucu, sınırsız geri alma
+- Örümcek: 1, 2 ya da 4 renk zorluk, tam diziler kendiliğinden kalkar
+- İkisinde de günün dağıtımı (seri takibi), kaldığın yerden devam

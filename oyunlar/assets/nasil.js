@@ -139,5 +139,9 @@ window.NASIL = {
     ip: 'İlk iki tahminde hiç tekrar etmeyen rakamlar dene (örneğin 1234 ve 5678); hangi rakamların içinde olduğunu çabucak öğrenirsin.' },
   tabu: { a: 'Kartın üstündeki kelimeyi, altındaki 5 yasaklı kelimeyi kullanmadan takımına anlat.',
     n: ['İki takım olun; sırası gelen takımdan biri anlatıcı olur ve telefonu alır.', 'Karşı takımdan biri kartı görecek şekilde yanında dursun: yasaklı kelime söylenirse "Tabu!" der.', 'Takım bilirse "Bildi" (+1), yasaklı kelime söylenirse "Tabu" (−1), zor kartı "Pas" ile geç (turda 3 hak).', 'Süre dolunca sıra diğer takıma geçer; turlar bitince çok puanı olan takım kazanır.'],
-    ip: 'El kol hareketi, ses taklidi ve kelimenin parçalarını söylemek de yasak sayılır; anlaşmayı oyundan önce yapın.' }
+    ip: 'El kol hareketi, ses taklidi ve kelimenin parçalarını söylemek de yasak sayılır; anlaşmayı oyundan önce yapın.' },
+  freecell: { a: 'Bütün kartları türlerine göre A’dan K’ye dört temele taşı.', n: ['Bütün kartlar açık dağıtılır; üstte 4 boş hücre ve 4 temel var.', 'Sütunlarda kartı bir büyüğünün üstüne, kırmızı-siyah sırayla koyabilirsin.', 'Boş hücreye istediğin tek kartı bekletebilirsin.', 'Birden çok kartı birlikte taşıyabilirsin; ne kadar boş hücre ve boş sütun varsa o kadar çok kart.', 'Karta dokun: en uygun yere gider. Gidecek yeri yoksa seçilir; sonra hedefe dokun.'],
+    ip: 'Hücreleri hemen doldurma; boş bir sütun açmak, en değerli hamledir.' },
+  orumcek: { a: 'Aynı türden K’den A’ya 8 tam dizi kurup masadan kaldır.', n: ['104 kart 10 sütuna dağıtılır; her sütunda yalnız en alttaki kart açık.', 'Bir kartı, türüne bakmadan bir büyüğünün üstüne koyabilirsin.', 'Birlikte taşınabilen kartlar yalnız aynı türden sıralı dizilerdir.', 'K’den A’ya aynı türden tam dizi oluşunca kendiliğinden kalkar.', 'Sağ üstteki desteye dokununca her sütuna bir kart dağıtılır (boş sütun olmamalı).'],
+    ip: 'Önce 1 renkle başla. Mümkünse aynı türün üstüne koy; boş sütunlar çok değerlidir.' }
 };
