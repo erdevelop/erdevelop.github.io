@@ -53,7 +53,16 @@ const CSS = `
 .oz-adim.tam i,.oz-adim.tam em{background:#16a34a}.oz-adim.devam em,.oz-adim.sira em{background:var(--accent)}.oz-adim.devam{box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(15,23,42,.08)}
 .oz-adim.kilit img{filter:grayscale(.7) brightness(.85)}.oz-adim.kilit div{opacity:.7}
 .oz-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px}.oz-iki{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:700px){.oz-adim{flex:1 0 150px}.oz-seri{overflow-x:visible}}
+@media(min-width:700px){.oz-adim{flex:1 1 0;min-width:0}.oz-seri{overflow:visible}}
+@media(max-width:699px){
+.oz-seri{flex-direction:column;overflow:visible;gap:6px;padding:0;margin:0;position:relative}
+.oz-seri::before{content:'';position:absolute;left:47px;top:20px;bottom:20px;width:3px;border-radius:2px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.oz-adim{flex:none;display:flex;align-items:center;gap:10px;padding:6px;border-radius:14px}
+.oz-adim img{width:84px;flex:none;border-radius:10px;position:relative;z-index:1}
+.oz-adim div{padding:0;flex:1;min-width:0}.oz-adim span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oz-adim i{left:12px;top:12px;z-index:2}
+.oz-adim em{position:static;flex:none;margin-right:4px;align-self:center}
+.oz-adim:not(:last-child)::after{display:none}}
 .oz-seri::-webkit-scrollbar{height:6px}.oz-seri::-webkit-scrollbar-track{background:transparent}.oz-seri::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink-soft) 40%,transparent);border-radius:3px}.oz-seri{scrollbar-color:color-mix(in srgb,var(--ink-soft) 40%,transparent) transparent}
 .oz-buyuk{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--card);text-decoration:none;color:var(--ink);box-shadow:0 1px 0 var(--line,rgba(0,0,0,.06)),0 8px 22px rgba(15,23,42,.07);transition:transform .15s}
 .oz-buyuk div{padding:9px 10px 11px;display:flex;flex-direction:column;gap:3px}.oz-buyuk b{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.oz-buyuk b em{font-style:normal;margin-left:auto;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink,var(--accent))}.oz-buyuk b em.c{background:#fde68a;color:#92400e}
@@ -80,13 +89,11 @@ function kur() {
     const D = seriDurum(), ET = { tam: t('✓ Bitti', '✓ Done'), devam: t('▶ Devam', '▶ Continue'), sira: t('Sıradaki', 'Up next'), kilit: '🔒' };
     s.innerHTML = `<h2 class="oz-h">✨ ${t('Sadece Oyun Bahçesi’nde', 'Only in the Game Garden')}<small>${t('erdevelop’un kendi oyunları', 'erdevelop’s own games')}</small></h2>
       <h2 class="oz-h" style="font-size:15px;margin-top:2px">🧬 ${t('Organizma serisi', 'The Organism series')}<small>${t('tek hücreden şehre, 5 bölüm', 'from a single cell to a city, 5 parts')} · ${D.filter(x => x === 'tam').length}/5 ${t('tamamlandı', 'completed')}</small><a href="../seri.html">${t('Yolculuğun ›', 'Your journey ›')}</a></h2>
-      <div class="oz-seri">${SERI.map((x, i) => `<a class="oz-adim ${D[i]}" href="../${x[0]}.html" data-oz="${x[0]}"><img src="ozgun/${x[0]}.jpg" alt="" loading="lazy" width="560" height="294"><i>${D[i] === 'tam' ? '✓' : i + 1}</i><em>${ET[D[i]]}</em><div><b>${ad(x)}</b><span>${ac(x)}</span></div></a>`).join('')}</div>
+      <div class="oz-seri">${SERI.map((x, i) => `<a class="oz-adim ${D[i]}" href="../${x[0]}.html" data-oz="${x[0]}"><img src="ozgun/${x[0]}.jpg" alt="" loading="lazy" width="560" height="294"><i>${D[i] === 'tam' ? '✓' : i + 1}</i><div><b>${ad(x)}</b><span>${ac(x)}</span></div><em>${ET[D[i]]}</em></a>`).join('')}</div>
       <h2 class="oz-h" style="font-size:15px;margin-top:4px">👑 ${t('Küçük Krallık evreni', 'The Little Kingdom world')}<small>${t('strateji ve kart savaşı', 'strategy and card battles')}</small></h2>
       <div class="oz-izgara oz-iki">${KRALLIK.map(x => buyuk(x)).join('')}</div>
       <h2 class="oz-h" style="font-size:15px;margin-top:4px">🎮 ${t('Diğer özgün oyunlar', 'More originals')}</h2>
       <div class="oz-izgara">${DIGER.map(x => buyuk(x)).join('')}</div>`;
-    const ilk = D.findIndex(x => x === 'devam' || x === 'sira'), row = s.querySelector('.oz-seri');
-    if (ilk > 1 && row) requestAnimationFrame(() => { const k = row.children[ilk]; if (k) row.scrollLeft = k.offsetLeft - row.offsetLeft - 4; });
     sonCiz(son); if (araKutu && araKutu.value.trim()) { s.hidden = true; son.hidden = true; }
   };
   const araKutu = document.getElementById('search');
