@@ -11,9 +11,10 @@ function kkBuf(k) {
   return x;
 }
 // üretim ve ganimet çarpanı (sm içinden çağrılır)
-function kkCarp(r) { if (r === 'eat') return 1; return kkBuf(r) * (typeof hanCarp === 'function' ? hanCarp(r) : 1); }
+function kkCarp(r) { if (r === 'eat') return 1; return kkBuf(r) * (typeof hanCarp === 'function' ? hanCarp(r) : 1) * (typeof yldCarp === 'function' ? yldCarp(r) : 1); }
 // süre çarpanı: insa (yapım), aras (araştırma), egit (eğitim)
-function kkSure(k) { return kkBuf(k) * (typeof hanCarp === 'function' ? hanCarp(k) : 1); }
+// (adı kkSure değil: ek.js'teki kkSure süreyi yazıya çevirir)
+function kkSureCarp(k, u) { return kkBuf(k) * (typeof hanCarp === 'function' ? hanCarp(k) : 1) * (typeof yldCarp === 'function' ? yldCarp(k, u) : 1); }
 function kkBufEkle(k, x, dk) { if (!Array.isArray(S.kbuf)) S.kbuf = []; const now = Date.now(); S.kbuf = S.kbuf.filter(function (b) { return b.e > now; }); S.kbuf.push({ k: k, x: x, e: now + dk * 60000 }); _kkPG.t = 0; }
 const BUFAD = { w: ['🪵 odun', '🪵 wood'], s: ['🪨 taş', '🪨 stone'], f: ['🍞 yemek', '🍞 food'], a: ['💧 su', '💧 water'], i: ['⛓️ demir', '⛓️ iron'], uretim: ['📈 üretim', '📈 output'], loot: ['💰 ganimet', '💰 loot'], insa: ['🔨 yapım', '🔨 building'], aras: ['📚 araştırma', '📚 research'], egit: ['🏹 eğitim', '🏹 training'], guc: ['⚔️ güç', '⚔️ power'] };
 function kkBufMetin(k, x) { const a = BUFAD[k] || [k, k], p = Math.round((x - 1) * 100); return kkL(a[0], a[1]) + ' ' + (p >= 0 ? '+' : '−') + '%' + Math.abs(p); }

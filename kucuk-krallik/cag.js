@@ -1,0 +1,116 @@
+/* Küçük Krallık · Çağa bağlı bina sınırı ve ustalık yıldızları
+   · Binalar en çok "10 × çağ" seviyesine çıkar: Köy 10, Kasaba 20, Şehir 30, Krallık 40, İmparatorluk 50.
+     İmparatorluk, Ana bina 30. seviyeye gelince ilan edilir.
+   · Etkisi bir tavana dayanan bina (ör. Tüccar %99, Gözcü kulesi 72 saat) tavana ulaştığı seviyede "Tamamlandı" olur.
+   · Sınırdaki bina 5 ustalık yıldızı alabilir (kalıntı + altın). Her yıldız binaya özgü kalıcı bir etki verir;
+     5 yıldızlı bina altın çerçeve alır.
+   · Sınırı zaten aşmış eski kayıtlardaki binalar olduğu gibi kalır, yalnızca yeni seviye almaz.
+   Araştırmalar ve teçhizat (Üniversite ve kışlalara bağlı geliştirmeler) bu sınırın dışındadır.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. */
+
+const CAG_ADIM = 10, CAG_IMP = 30, YLD_MAX = 5;
+function kkCag() { return stg(S.lv); }
+function kkSinir(k) { return !D[k] || D[k].req ? Infinity : CAG_ADIM * kkCag(); }
+// seviye + sürmekte olan yükseltme + sıradakiler
+function kkHedefSv(k) { return (S.lv[k] || 0) + (S.up[k] ? 1 : 0) + (S.up[k] ? ((S.upq && S.upq[k]) || 0) : 0); }
+let _kkDyg = {};
+// etkisi tavana dayandı mı: "X → X" (sonraki seviye bir şey katmıyor)
+function kkDoygun(k) {
+  const l = S.lv[k] || 0; if (l < 1 || k === 'main' || !D[k] || D[k].req) return false;
+  const key = k + ':' + l, c = _kkDyg[key], now = Date.now(); if (c && now - c.t < 4000) return c.v;
+  let v = false;
+  try { const m = String(effText(k, l)).split(' → '); if (m.length === 2) { const a = m[0].match(/\d[\d.,]*/g) || [], b = m[1].match(/\d[\d.,]*/g) || []; v = !!(a.length && b.length && a[a.length - 1] === b[0]); } } catch (e) { }
+  _kkDyg[key] = { v: v, t: now }; return v;
+}
+function kkSinirda(k) { if (!D[k] || D[k].req) return false; return kkHedefSv(k) >= kkSinir(k) || kkDoygun(k); }
+function kkSinirdaSira(k) { return kkSinirda(k) || kkHedefSv(k) + 1 > kkSinir(k); }
+
+/* ---------------- ustalık yıldızları ---------------- */
+// her yıldızın etkisi: üretim (w,s,f,a,i,uretim), cap, loot, guc, aras, insa, egit (u: yalnız o birim), off (saat), yara
+const YLD = {
+  main: { e: { uretim: .03 }, d: ['bütün üretim +%3', 'all output +3%'] },
+  wood: { e: { w: .08 }, d: ['odun +%8', 'wood +8%'] },
+  stone: { e: { s: .08 }, d: ['taş +%8', 'stone +8%'] },
+  iron: { e: { i: .08 }, d: ['demir +%8', 'iron +8%'] },
+  farm: { e: { f: .08 }, d: ['yemek +%8', 'food +8%'] },
+  well: { e: { a: .08 }, d: ['su +%8', 'water +8%'] },
+  saw: { e: { w: .05, insa: -.02 }, d: ['odun +%5, yapım süresi −%2', 'wood +5%, build time −2%'] },
+  mason: { e: { s: .05, insa: -.02 }, d: ['taş +%5, yapım süresi −%2', 'stone +5%, build time −2%'] },
+  store: { e: { cap: .10 }, d: ['depo kapasitesi +%10', 'storage +10%'] },
+  wall: { e: { cap: .05, guc: .02 }, d: ['depo +%5, savaş gücü +%2', 'storage +5%, battle power +2%'] },
+  tower: { e: { off: 4 }, d: ['çevrimdışı birikim +4 saat', 'offline gains +4 hours'] },
+  trader: { e: { loot: .05 }, d: ['ticaret ağı: ganimet +%5', 'trade network: loot +5%'] },
+  univ: { e: { aras: -.05 }, d: ['araştırma süresi −%5', 'research time −5%'] },
+  revir: { e: { yara: .03 }, d: ['yaralı kurtarma +%3', 'wounded saved +3%'] },
+  inf: { e: { egit: -.06 }, u: 1, d: ['piyade eğitimi −%6', 'infantry training −6%'] },
+  spear: { e: { egit: -.06 }, u: 1, d: ['mızrakçı eğitimi −%6', 'spearman training −6%'] },
+  arch: { e: { egit: -.06 }, u: 1, d: ['okçu eğitimi −%6', 'archer training −6%'] },
+  cav: { e: { egit: -.06 }, u: 1, d: ['süvari eğitimi −%6', 'cavalry training −6%'] },
+  cat: { e: { egit: -.06 }, u: 1, d: ['katapult eğitimi −%6', 'catapult training −6%'] },
+  tatk: { e: { guc: .02 }, d: ['savaş gücü +%2', 'battle power +2%'] },
+  tdef: { e: { guc: .02 }, d: ['savaş gücü +%2', 'battle power +2%'] }
+};
+function kkYildiz(k) { return (S.yld && S.yld[k]) || 0; }
+let _yldC = { t: 0, m: {} };
+// bütün yıldızların toplam etkisi (çarpan); u: birim (eğitim süresi o birime özel)
+function yldCarp(r, u) {
+  if (!S.yld) return 1;
+  const now = Date.now(), key = r + (u || '');
+  if (now - _yldC.t > 1500) _yldC = { t: now, m: {} };
+  if (_yldC.m[key] != null) return _yldC.m[key];
+  let x = 1;
+  for (const k in S.yld) {
+    const n = S.yld[k] || 0, Y = YLD[k]; if (!n || !Y) continue;
+    if (Y.u) { if (r === 'egit' && u === k) x *= 1 + Y.e.egit * n; continue; }
+    const e = Y.e;
+    if (e[r] != null && r !== 'off' && r !== 'yara') x *= 1 + e[r] * n;
+    if (e.uretim && r.length === 1 && 'wsfai'.indexOf(r) >= 0) x *= 1 + e.uretim * n;
+  }
+  _yldC.m[key] = x; return x;
+}
+function yldToplam(r) { let t = 0; for (const k in (S.yld || {})) { const Y = YLD[k]; if (Y && Y.e[r]) t += Y.e[r] * (S.yld[k] || 0); } return t; }
+function yldBedel(k) {
+  const n = kkYildiz(k) + 1, c = cost(k, Math.max(0, (S.lv[k] || 1) - 1));
+  return { rel: n, g: Math.max(500, Math.round(((c.w || 0) + (c.s || 0)) * .25 * n)) };
+}
+function yldAl(k) {
+  if (!YLD[k] || !kkSinirda(k) || S.up[k]) return;
+  const n = kkYildiz(k); if (n >= YLD_MAX) return;
+  const b = yldBedel(k);
+  if ((S.rel || 0) < b.rel || (S.g || 0) < b.g) return toast(kkL('Gerekli: ' + b.rel + ' kalıntı ve ' + fmt(b.g) + ' altın', 'Needed: ' + b.rel + ' relics and ' + fmt(b.g) + ' gold'));
+  S.rel -= b.rel; S.g -= b.g; S.yld = S.yld || {}; S.yld[k] = n + 1; _yldC.t = 0; try { _kkPG.t = 0; } catch (e) { }
+  const m = '★ ' + kkL(D[k].n + ' ustalık yıldızı ' + (n + 1) + '/' + YLD_MAX + ': ' + YLD[k].d[0], D[k].n + ' mastery star ' + (n + 1) + '/' + YLD_MAX + ': ' + YLD[k].d[1]);
+  toast(m); sfx(n + 1 === YLD_MAX ? 'win' : 'coin');
+  if (n + 1 === YLD_MAX) try { postaEkle('krallik', '🏅 ' + kkL(D[k].n + ' ustalaştı', D[k].n + ' mastered'), kkL('5 ustalık yıldızının hepsi alındı; bina altın çerçeve kazandı.', 'All 5 mastery stars earned; the building gets a golden frame.'), { ik: '★' }); } catch (e) { }
+  save(); render();
+}
+function yldMetin(n) { return '★'.repeat(n) + '☆'.repeat(YLD_MAX - n); }
+
+// sınırdaki binanın kartı (ana çizim döngüsünden çağrılır)
+function cagKart(k, l, b) {
+  const n = kkYildiz(k), dg = kkDoygun(k), sinir = kkSinir(k), Y = YLD[k], c = $('c-' + k);
+  if (c) { c.classList.add('sinirda'); c.classList.toggle('usta', n >= YLD_MAX); }
+  const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + yldMetin(n) : '');
+  const ef = $('ef-' + k);
+  const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[\d.,%\s]+/, '') : '') : '';
+  let t = dg ? '✓ ' + kkL('Tamamlandı', 'Complete') + ' · ' + son : (kkCag() < 5 ? kkL('Çağ sınırı Sv ' + sinir + '. ' + SN[kkCag()] + ' çağında sınır Sv ' + (sinir + CAG_ADIM) + ' olur.', 'Age limit Lv ' + sinir + '. In the ' + SN[kkCag()] + ' age the limit becomes Lv ' + (sinir + CAG_ADIM) + '.') : kkL('En üst seviye', 'Highest level'));
+  if (Y) t += ' · ★ ' + kkL(Y.d[0], Y.d[1]) + (n ? kkL(' (şu an ×' + n + ')', ' (now ×' + n + ')') : '');
+  if (ef) ef.textContent = t;
+  const co = $('co-' + k);
+  if (!Y || n >= YLD_MAX) { if (co) co.innerHTML = ''; b.textContent = n >= YLD_MAX ? '★ ' + kkL('Ustalaştı', 'Mastered') : '✓'; b.disabled = true; return; }
+  const bd = yldBedel(k);
+  if (co) co.innerHTML = '<span class="' + ((S.rel || 0) >= bd.rel ? '' : 'lack') + '">🏺 ' + bd.rel + '</span><span class="' + ((S.g || 0) >= bd.g ? '' : 'lack') + '"><i class="ic g"></i>' + fmt(bd.g) + '</span>';
+  b.textContent = '★ ' + kkL('Ustalaştır', 'Master') + ' ' + (n + 1) + '/' + YLD_MAX; b.disabled = (S.rel || 0) < bd.rel || (S.g || 0) < bd.g;
+}
+function cagStil() {
+  const st = document.createElement('style');
+  st.textContent = 'article.card.sinirda .foot button[id^="bt-"]{background:linear-gradient(180deg,#b98a2c,#8a6418);color:#fff8e6;border-color:#6d4f12}article.card.sinirda .foot button[id^="bt-"]:disabled{opacity:.55}' +
+    'article.card.usta{border:2px solid #c9a14a!important;box-shadow:0 0 0 2px color-mix(in srgb,#c9a14a 30%,transparent),0 4px 14px rgba(150,110,30,.25)!important}article.card.sinirda .lv{color:#a77a1c;font-weight:700}' +
+    'article.card.usta .foot button[id^="bt-"]{opacity:1!important;background:transparent;color:#a77a1c;border-color:transparent;box-shadow:none}';
+  document.head.appendChild(st);
+}
+function cagInit() {
+  cagStil();
+  // Revir yıldızı: yaralı kurtarma
+  try { const o = window.kkWoundAdd; if (typeof o === 'function' && !o._yld) { const w = function () { return o.apply(this, arguments) + yldToplam('yara'); }; w._yld = 1; window.kkWoundAdd = w; } } catch (e) { }
+}

@@ -234,7 +234,7 @@ function achHtml() {
 /* ================= İNŞAAT USTASI ================= */
 function kkListeKeys(id) { return ORDER.filter(function (k) { const c = $('c-' + k); return c && c.parentNode && c.parentNode.id === id; }); }
 function kkBinaKeys() { return kkListeKeys('list'); }
-function kkBinaAcik(k) { return !((D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req])); }
+function kkBinaAcik(k) { return !((D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req])) && !(typeof kkSinirdaSira === 'function' && kkSinirdaSira(k)); }
 function kkVar(c) { return S.w >= c.w && S.s >= c.s && S.g >= c.g && S.i >= c.i; }
 function kkCostTop(c) { return (c.w || 0) + (c.s || 0) + (c.g || 0) * 5 + (c.i || 0) * 2; }
 // her binaya bir seviye: boştaysa başlat, çalışıyorsa sıraya ekle; ucuzdan pahalıya
@@ -247,7 +247,7 @@ function kkHepsineSira(liste) {
   L.forEach(function (x) {
     const c = cost(x.k, (S.lv[x.k] || 0) + (S.up[x.k] ? (S.upq[x.k] || 0) : 0)); if (!kkVar(c)) { yok++; return; }
     S.w -= c.w; S.s -= c.s; S.g -= c.g; S.i -= c.i;
-    if (S.up[x.k]) S.upq[x.k] = (S.upq[x.k] || 0) + 1; else S.up[x.k] = Date.now() + T(S.lv[x.k] || 0) * 1000 * (D[x.k].req ? Math.pow(.97, S.lv.univ || 0) * kkSure('aras') : 1);
+    if (S.up[x.k]) S.upq[x.k] = (S.upq[x.k] || 0) + 1; else S.up[x.k] = Date.now() + T(S.lv[x.k] || 0) * 1000 * (D[x.k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1);
     n++;
   });
   if (n) { sfx('tap'); toast((ar ? '📚 ' + kkL(n + ' araştırma sıraya alındı', n + ' research queued') : '🔨 ' + kkL(n + ' bina sıraya alındı', n + ' buildings queued')) + (yok ? kkL(' · ' + yok + ' tanesine kaynak yetmedi', ' · not enough resources for ' + yok) : '')); save(); render(); }
@@ -310,6 +310,7 @@ function icerikInit() {
   // araştırma: Üniversite listesinin üstünde
   const l4 = $('list4'); if (l4 && !$('kkUstaR')) { const d = document.createElement('div'); d.id = 'kkUstaR'; d.className = 'hide'; l4.parentNode.insertBefore(d, l4); d.addEventListener('click', function (e) { const b = e.target.closest('button[data-kkhs]'); if (b) kkHepsineSira('list4'); }); }
   try { if (typeof durumInit === 'function') durumInit(); } catch (e) { console.error('durumInit', e); }
+  try { if (typeof cagInit === 'function') cagInit(); } catch (e) { console.error('cagInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
