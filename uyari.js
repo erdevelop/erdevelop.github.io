@@ -123,9 +123,11 @@
   const start = () => {
     place();
     if (!TR.onay) return;
-    if (!kapsam) { ask(); return; }
-    /* kapsam: yalnızca belirtilen bölümlerle ilk etkileşimde sor */
-    const hit = e => { const el = e.target.closest && e.target.closest(kapsam); if (!el || ok() || open) return; e.preventDefault(); e.stopPropagation(); if (e.target.blur) e.target.blur(); ask(() => { const t = e.target; if (t && t.focus) t.focus(); }); };
+    /* Pencere sayfa açılınca çıkmaz (içeriği kapatmasın): aracın giriş alanlarıyla ilk etkileşimde sorulur.
+       kapsam verilmişse yalnızca o bölümler; verilmemişse başlık, menü ve alt bilgi dışındaki tüm form öğeleri. */
+    const SEC = kapsam || 'input,select,textarea,button,canvas,[contenteditable="true"]';
+    const DIS = 'header,nav,footer,.topbar,#p-ust,#p-alt,#er-yol,#er-benzer,.er-onay,.er-uyari,[data-onaysiz]';
+    const hit = e => { const el = e.target.closest && e.target.closest(SEC); if (!el || (!kapsam && el.closest(DIS)) || ok() || open) return; e.preventDefault(); e.stopPropagation(); if (e.target.blur) e.target.blur(); ask(() => { const t = e.target; if (t && t.focus) t.focus(); }); };
     document.addEventListener('pointerdown', hit, true); document.addEventListener('focusin', hit, true); document.addEventListener('keydown', hit, true);
   };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', start) : start();

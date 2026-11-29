@@ -109,7 +109,8 @@
           ic = '<h2>' + (E ? (ogr ? 'More like this' : 'Similar tools') : (ogr ? 'Benzer içerikler' : 'Benzer araçlar')) + '<a href="' + g.u + '">' + L(g.t) + ' →</a></h2>'
             + '<div class="er-b">' + sira.map(x => '<a href="/' + esc(x[0]) + '">' + esc(x[E ? 2 : 1]) + '</a>').join('') + '</div>';
         }
-        kutu.innerHTML = ic + '<div class="er-k">' + Object.keys(h.k).map(id => '<a href="' + h.k[id].u + '">' + L(h.k[id].t) + '</a>').join('') + '<a href="/Tools.html">' + (E ? 'All tools' : 'Tüm araçlar') + '</a></div>';
+        kutu.innerHTML = ic + '<div class="er-k">' + Object.keys(h.k).map(id => '<a href="' + h.k[id].u + '">' + L(h.k[id].t) + '</a>').join('') + '<a href="/Tools.html">' + (E ? 'All tools' : 'Tüm araçlar') + '</a></div>'
+          + (D.getElementById('p-alt') ? '' : '<p class="er-y"><a href="/hakkinda.html">' + (E ? 'About' : 'Hakkında') + '</a> · <a href="/hakkinda.html#iletisim">' + (E ? 'Contact' : 'İletişim') + '</a> · <a href="/gizlilik.html">' + (E ? 'Privacy' : 'Gizlilik') + '</a> · <a href="/kullanim.html">' + (E ? 'Terms of use' : 'Kullanım şartları') + '</a></p>');
       };
       ciz();
       (bar || basB).insertAdjacentElement('afterend', yolEl);
