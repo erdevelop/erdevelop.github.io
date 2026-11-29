@@ -57,7 +57,7 @@
     if(!window.Progress || !Progress.gorevler) return;
     let el=$('#dailyBanner');
     if(!el){ el=document.createElement('section'); el.id='dailyBanner'; el.className='gorev-kart';
-      const chips=$('#categoryChips'); chips.parentNode.insertBefore(el, chips); }
+      const chips=$('#klasikH')||$('#categoryChips'); chips.parentNode.insertBefore(el, chips); }
     const G=Progress.gorevler(), bitti=G.L.filter(x=>x.bitti).length;
     el.innerHTML='<div class="gorev-ust"><span class="gorev-baslik">GÜNLÜK GÖREVLER <small>'+bitti+'/3</small></span>'+(G.seri>0?'<span class="daily-streak">🔥 '+G.seri+' gün</span>':'')+'<button class="gorev-rozet" type="button" data-rozet>🏅 Rozetler</button></div>'+
       G.L.map(t=>'<button class="gorev'+(t.bitti?' ok':'')+'" type="button"'+(t.oyun?' data-oyun="'+t.oyun+'"':'')+'><span class="gorev-ik">'+(t.bitti?'✓':'')+'</span><span class="gorev-ad">'+t.metin+'</span><span class="gorev-say">'+(t.n>1?t.il+'/'+t.n:(t.bitti?'+30':'+30 XP'))+'</span></button>').join('')+
@@ -80,7 +80,7 @@
   function renderHafta(){
     if(!window.Progress || !Progress.hafta) return; const H=Progress.hafta(); let el=$('#haftaKart');
     if(!(H.acilis+H.oyun)){ if(el) el.remove(); return; }
-    if(!el){ el=document.createElement('section'); el.id='haftaKart'; el.className='hafta-kart'; const ch=$('#categoryChips'); ch.parentNode.insertBefore(el, ch); }
+    if(!el){ el=document.createElement('section'); el.id='haftaKart'; el.className='hafta-kart'; const ch=$('#klasikH')||$('#categoryChips'); ch.parentNode.insertBefore(el, ch); }
     const GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cts'], mx=Math.max(1,...H.gunler.map(g=>g.n)), ad=id=>{ const g=games.find(x=>x.id===id); return g?g.title:id; };
     const fark=H.oyun-H.onceki.oyun, yorum=H.onceki.oyun? (fark>0?'Geçen haftadan '+fark+' oyun fazla 📈':fark<0?'Geçen haftadan '+(-fark)+' oyun az':'Geçen haftayla aynı tempo'):'';
     el.innerHTML='<div class="hafta-ust"><span class="gorev-baslik">BU HAFTA</span><button type="button" class="hafta-paylas" data-hp>Paylaş</button></div>'+

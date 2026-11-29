@@ -313,3 +313,7 @@
 - 🏆 düğmesi artık Profilim sayfasını açar (#o/profil): seviye ve XP, 6 sayılık özet, son 3 haftanın günlük grafiği, favoriler, en çok oynananlar, rekorlar, rozetler, profil paylaşma
 - Favoriler: oyun ekranındaki ☆ düğmesi; ana sayfada "⭐ Favoriler" sekmesi
 - Arkadaşlarınla bu hafta: arkadaş listendeki kişilerle haftalık çevrimiçi galibiyet yarışı (pazartesi sıfırlanır)
+
+## Özgün oyunlar vitrini
+- Ana sayfanın en üstünde "✨ Sadece Oyun Bahçesi'nde": Tek Hücreden Krallığa serisi (Organizma → Yaratık → Yuva → Kabile → Şehir → Küçük Krallık, Yolculuğun sayfasına bağlantı) ve Kozmos, Derin Mavi, Mutfak, Krallık Kartları
+- Portal oyunları "🎲 Klasikler" başlığı altında; arama yapılınca vitrin gizlenir. Türkçe ve İngilizce
