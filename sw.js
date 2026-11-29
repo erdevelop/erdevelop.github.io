@@ -2,7 +2,7 @@
    Strateji: sayfalar her zaman önce ağdan alınır (güncel kalır), ağ yoksa son kaydedilen kopya açılır.
    Değişmeyen kütüphaneler (CDN, yazı tipleri) önbellekten verilir. Büyük dosyalar ve kendi service worker'ı olan klasörler önbelleğe alınmaz. */
 const V = 'erdevelop-v4', PAGES = V + '-sayfa', LIBS = V + '-kutup';
-const CORE = ['/', '/css/portal.css', '/css/kabuk.css', '/js/portal.js', '/js/site.js', '/js/harita.json', '/dil.js', '/araclar/', '/muhendislik/', '/ogren/', '/tarayici-oyunlari/', '/Tools.html', '/404.html', '/favicon.svg', '/kesif/tema.css', '/kesif/tema.js',
+const CORE = ['/', '/css/portal.css', '/css/kabuk.css', '/js/portal.js', '/js/site.js', '/js/harita.json', '/dil.js?v=2', '/araclar/', '/muhendislik/', '/ogren/', '/tarayici-oyunlari/', '/Tools.html', '/404.html', '/favicon.svg', '/kesif/tema.css', '/kesif/tema.js',
   '/kesif/ruzgar.html', '/kesif/cam.html', '/kesif/kar.html', '/kesif/profil.html', '/kesif/genlesme.html', '/kesif/yogusma.html', '/kesif/ucw.html', '/kesif/ral.html', '/kesif/gunes.html',
   '/derin-mavi.html', '/derin-mavi/3d/sahne3d.js', '/derin-mavi/3d/uretec.js', '/derin-mavi/3d/yukleyici.js', '/derin-mavi/3d/addons/libs/meshopt_decoder.module.js', '/derin-mavi/3d/three.module.min.js', '/arac_kutusu.html', '/YakitHesapla.html', '/cam-agirlik.html', '/cephe-bolme.html'];
 const SKIP = [/^\/oyunlar\//, /^\/cephex\/pyodide\//, /^\/_/, /\.(zip|mp4|webm|mov|pdf)$/i, /^\/araclar\/lib\/(reactos|v86\/ubuntu)\//, /\.(wasm|bin|zst)$/i];
