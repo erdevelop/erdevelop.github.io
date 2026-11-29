@@ -32,7 +32,8 @@
   let query = '';
   const vitrin = games.filter(g=>!g.gizli);   /* gizli oyunlar yalnızca doğrudan bağlantıyla açılır */
   const FAVK='⭐ Favoriler', favler=()=>window.Fav?Fav.liste():[];
-  const catsTum = ['Tümü', ...Array.from(new Set(vitrin.map(g=>g.category)))];
+  const COCK='👧 Çocuklar', COCUK=['hafiza','balon','renklitop','renksirala','kaydirma','tasesleme','kanatcirp','karsiya','cizbil','boru','kizma','yilan','bayrak','g2048'];
+  const catsTum = ['Tümü', ...Array.from(new Set(vitrin.map(g=>g.category))), COCK];
   let cats = catsTum.slice();
   function catsGuncelle(){ cats = favler().length ? [catsTum[0], FAVK, ...catsTum.slice(1)] : catsTum.slice(); if(!cats.includes(activeCat)) activeCat='Tümü'; }
   catsGuncelle();
@@ -115,7 +116,7 @@
     const grid = $('#gameGrid'); grid.innerHTML='';
     const bests = (window.Store && window.Store.allBests && window.Store.allBests()) || {};
     const list = vitrin.filter(g=>{
-      const okCat = activeCat==='Tümü' || (activeCat===FAVK ? favler().includes(g.id) : g.category===activeCat);
+      const okCat = activeCat==='Tümü' || (activeCat===FAVK ? favler().includes(g.id) : activeCat===COCK ? COCUK.includes(g.id) : g.category===activeCat);
       const q = query.trim().toLowerCase();
       const okQ = !q || g.title.toLowerCase().includes(q) || (g.tags||'').toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
       return okCat && okQ;
@@ -171,6 +172,7 @@
     runCleanup();
     currentGame=g; oneriGosterildi=''; if(typeof oneriKapat==='function') oneriKapat();
     try{ if(!g.sayfa) window.Progress && Progress.onOpen(g.id); }catch(e){}
+    try{ if(!g.sayfa && window.Son) Son.ekle(g.id); }catch(e){}
     favHazirla(g);
     $('#home').hidden=true; $('#player').hidden=false; window.scrollTo(0,0);
     document.body.classList.toggle('ob-odak', !!g.odak); $('#restartBtn').hidden=!!g.noRestart;
@@ -279,6 +281,7 @@
   window.addEventListener('hashchange', ()=>{
     const h=location.hash.replace(/^#/,'');
     if(!h && currentGame) goHome();
+    const m=h.match(/^o\/([a-z0-9-]+)/); if(m && (!currentGame || currentGame.id!==m[1])){ const g=m[1]==='profil'?PROFIL:games.find(x=>x.id===m[1]); if(g) openGame(g); }
   });
 
   // ---------- Hesap ----------

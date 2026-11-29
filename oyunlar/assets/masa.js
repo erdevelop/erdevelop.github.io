@@ -27,6 +27,7 @@ async function gercek() {
     kopunca: (p, v) => v === null ? db.ref(p).onDisconnect().remove() : db.ref(p).onDisconnect().update(v), kopuncaIptal: p => db.ref(p).onDisconnect().cancel(),
     acik: p => db.ref(p).orderByChild('t').limitToLast(30).once('value').then(s => s.val() || {}),
     ilk: (p, alan, n) => db.ref(p).orderByChild(alan).limitToLast(n).once('value').then(s => s.val() || {}),
+    enKucuk: (p, alan, n) => db.ref(p).orderByChild(alan).limitToFirst(n).once('value').then(s => s.val() || {}),
     now: () => Date.now() + fark };
 }
 function baglan() {
@@ -125,7 +126,7 @@ async function hizli(oyun, koltuk, ad) {
 /* ---------- haftalık sıralama ve karşılıklı skor ----------
    masa_sira/<yıl-hafta>/<uid> = { n: ad, g: galibiyet, o: oyun, t }  (yalnız en az iki kişinin oynadığı çevrimiçi oyunlar sayılır)
    Karşılıklı skor bu cihazda tutulur: aynı rakiple (anonim kimliğiyle) tüm zamanlar. */
-const ADLAR_OYUN = { tavla: 'Tavla', okey: 'Okey', okey101: '101 Okey', batak: 'Batak', king: 'King', tombala: 'Tombala', mangala: 'Mangala', dokuztas: 'Dokuz Taş', amiral: 'Amiral Battı', kelimemasasi: 'Kelime Masası', pisti: 'Pişti', dama: 'Dama', satranc: 'Satranç', bombaci: 'Bombacı', kizma: 'Kızma Birader', yilan: 'Yılan', dorttas: 'Dört Taş', reversi: 'Reversi', zar: 'Zar Oyunu', renkkart: 'Renk Kartları', isimsehir: 'İsim Şehir', cizbil: 'Çiz Bil', sayiavi: 'Sayı Avı' };
+const ADLAR_OYUN = { tavla: 'Tavla', okey: 'Okey', okey101: '101 Okey', batak: 'Batak', king: 'King', tombala: 'Tombala', mangala: 'Mangala', dokuztas: 'Dokuz Taş', amiral: 'Amiral Battı', kelimemasasi: 'Kelime Masası', pisti: 'Pişti', dama: 'Dama', satranc: 'Satranç', bombaci: 'Bombacı', kizma: 'Kızma Birader', yilan: 'Yılan', dorttas: 'Dört Taş', reversi: 'Reversi', zar: 'Zar Oyunu', renkkart: 'Renk Kartları', isimsehir: 'İsim Şehir', cizbil: 'Çiz Bil', sayiavi: 'Sayı Avı', bestebir: 'Beşte Bir', xox: 'XOX' };
 function hafta(d) { d = d || new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), g = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - g); const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return y + '-' + String(w).padStart(2, '0'); }
 function haftaAraligi() { const d = new Date(), g = (d.getDay() + 6) % 7, a = new Date(d.getFullYear(), d.getMonth(), d.getDate() - g), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6), f = x => x.toLocaleDateString(window.Dil && Dil.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' }); return f(a) + ' – ' + f(b); }
 const KARSI = 'ob-masa-karsi', SAYILAN = 'ob-masa-sayilan';
@@ -218,6 +219,13 @@ async function eloGuncelle(oda, r) {
   const yeniR = Math.round(Math.max(100, Math.min(3000, ben.r + Math.max(-40, Math.min(40, k * (r - e))))));
   await DB.tx('elo/' + oda.oyun + '/' + UID, c => { c = c || { r: 1200, o: 0 }; const simdi = DB.now(); if (simdi < (c.t || 0) + 10000) return; return { r: Math.max(c.r - 40, Math.min(c.r + 40, yeniR)), o: (c.o || 0) + 1, n: (adAl() || '?').slice(0, 16), t: simdi }; }).catch(() => { });
 }
+/* haftanın bulmacası: herkese aynı bulmaca, en iyi süre (sn) — bulmaca_hafta/<yıl-hafta>/<oyun>/<uid> = { n, s, t } */
+async function bulmacaGonder(oyun, sure, ad) { await baglan(); if (ad) adKoy(ad); const n = (adAl() || '').slice(0, 16); if (!n) throw new Error('ad');
+  const r = await DB.tx('bulmaca_hafta/' + hafta() + '/' + oyun + '/' + UID, c => (c && c.s <= sure) ? undefined : { n, s: Math.max(10, Math.round(sure)), t: DB.now() }); return r && r.ok !== false; }
+async function bulmacaSira(oyun) { await baglan(); const L = await DB.enKucuk('bulmaca_hafta/' + hafta() + '/' + oyun, 's', 50);
+  const A = Object.entries(L || {}).map(([u, v]) => Object.assign({ u }, v)).filter(x => x && x.s > 0).sort((a, b) => a.s - b.s || a.t - b.t);
+  let ben = A.find(x => x.u === UID) || null; if (!ben) { const v = await DB.get('bulmaca_hafta/' + hafta() + '/' + oyun + '/' + UID).catch(() => null); if (v) ben = Object.assign({ u: UID }, v); }
+  return { liste: A.slice(0, 20), ben, sira: A.findIndex(x => x.u === UID) + 1, uid: UID, aralik: haftaAraligi() }; }
 async function eloSira(oyun) { await baglan(); const L = await DB.ilk('elo/' + oyun, 'r', 30); return Object.entries(L || {}).map(([u, v]) => Object.assign({ u }, v)).filter(x => x && x.o > 0).sort((a, b) => b.r - a.r); }
 /* ---------- turnuva madalyaları ve ayın şampiyonu ---------- */
 const MADALYA = 'ob-turnuva-madalya', SAMP = 'ob-turnuva-samp';
@@ -414,5 +422,5 @@ function sohbet(oda, o) {
   const birak = oda.mesajDinle(balon);
   return { kapat() { birak(); kapatPano(); d.remove(); document.removeEventListener('pointerdown', disari, true); } };
 }
-window.Masa = { arkadasSira, simdi: () => DB ? DB.now() : Date.now(), izle, canliListe, baglan, kur, katil, hizli, lobi, sohbet, IFADE, adAl, adKoy, sonuc, karsi, karsiYazi, siralama, hafta, turnuva, turnuvaSirala, arkadaslar, arkadasEkle, arkadasSil, sonRakipler, davetEt, durumlar, eloAl, eloSira, sampiyon, turnuvaOdul, ADLAR_OYUN, get uid() { return UID; } };
+window.Masa = { arkadasSira, bulmacaGonder, bulmacaSira, haftaNo: () => hafta(), simdi: () => DB ? DB.now() : Date.now(), izle, canliListe, baglan, kur, katil, hizli, lobi, sohbet, IFADE, adAl, adKoy, sonuc, karsi, karsiYazi, siralama, hafta, turnuva, turnuvaSirala, arkadaslar, arkadasEkle, arkadasSil, sonRakipler, davetEt, durumlar, eloAl, eloSira, sampiyon, turnuvaOdul, ADLAR_OYUN, get uid() { return UID; } };
 })();

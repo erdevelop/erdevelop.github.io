@@ -85,7 +85,7 @@ function kur(root, api, o) {
   const kaydet = () => { try { api.saveState && api.saveState(D); } catch (e) { } };
   const kok = E('div', { class: 'km' }); root.append(kok); const q = s => kok.querySelector(s);
   const GN = gun();
-  let S = null, G = [], sec = null, t0 = 0, hamle = 0, saatT = 0, gunluk = false, tohum = 0, el = new Map(), W = 0, cw = 0, ch = 0, bitti = false;
+  let meydan = null, S = null, G = [], sec = null, t0 = 0, hamle = 0, saatT = 0, gunluk = false, tohum = 0, el = new Map(), W = 0, cw = 0, ch = 0, bitti = false;
   function menu() {
     clearInterval(saatT); S = null; const g = D.gunO && D.gunO.g === GN;
     kok.innerHTML = `<div class="km-menu"><h2>${o.emoji} ${o.baslik}</h2><p>${o.giris}</p>${o.menuEk ? o.menuEk(D) : ''}
@@ -93,11 +93,12 @@ function kur(root, api, o) {
       <button class="${D.kayit ? '' : 'ana'}" data-a="gunluk">📅 Günün dağıtımı${g ? ' ✓' : ''}</button><button data-a="yeni">🎲 Yeni dağıtım</button>
       ${D.oyn ? `<p>${D.coz}/${D.oyn} oyun çözüldü${D.en ? ` · en hızlı ${Math.floor(D.en / 60)}:${String(D.en % 60).padStart(2, '0')}` : ''}</p>` : ''}</div>`;
   }
-  function basla(gun_, eski) {
-    gunluk = gun_; bitti = false; sec = null; el = new Map();
+  function basla(gun_, eski, oz) {
+    gunluk = gun_; bitti = false; sec = null; el = new Map(); meydan = oz || null; if (oz && o.id === 'orumcek' && [1, 2, 4].includes(+oz.sev)) D.kat = +oz.sev;
     if (eski) { S = eski.S; G = []; hamle = eski.h; t0 = Date.now() - eski.t * 1000; gunluk = eski.g === GN; tohum = eski.tohum; }
+    else if (oz) { tohum = oz.tohum; S = o.dagit(tohum, D.kat); G = []; hamle = 0; t0 = Date.now(); }
     else { tohum = gun_ ? 9100 + GN * 37 + (o.id === 'orumcek' ? D.kat * 7 : 0) : (Math.random() * 2 ** 31) | 0; S = o.dagit(tohum, D.kat); G = []; hamle = 0; t0 = Date.now(); }
-    kok.innerHTML = `<div class="km-ust"><button data-a="menu">☰</button><div class="say"><b id="km-t">0:00</b> · <span id="km-h">0</span> hamle${o.ustEk ? ' · <span id="km-e"></span>' : ''}</div><button data-a="ipucu">💡</button><button data-a="geri">↶ Geri</button></div><div class="km-masa" id="km-m"></div>`;
+    kok.innerHTML = `<div class="km-ust"><button data-a="menu">☰</button><div class="say"><b id="km-t">0:00</b> · <span id="km-h">0</span> hamle${o.ustEk ? ' · <span id="km-e"></span>' : ''}</div><button data-a="ipucu">💡</button><button data-a="geri">↶ Geri</button></div>${meydan ? `<div style="text-align:center;font-weight:800;font-size:13.5px">⚔️ ${(meydan.ad || 'Arkadaşın').replace(/[<>&]/g, '')} bu dağıtımı ${Math.floor(meydan.sure / 60)}:${String(meydan.sure % 60).padStart(2, '0')} sürede çözdü. Yenebilir misin?</div>` : ''}<div class="km-masa" id="km-m"></div>`;
     boyut(); ciz(); clearInterval(saatT); saatT = setInterval(sure, 1000); sure(); ses('click');
   }
   function sure() { const s = Math.floor((Date.now() - t0) / 1000), x = q('#km-t'); if (x) x.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (S && !bitti && s % 5 === 0) sakla(); }
@@ -125,8 +126,8 @@ function kur(root, api, o) {
     bitti = true; clearInterval(saatT); const s = Math.floor((Date.now() - t0) / 1000); D.oyn++; D.coz++; if (!D.en || s < D.en) D.en = s; D.kayit = null;
     if (gunluk) { D.gunO = { g: GN, s, h: hamle }; if (window.Seri) Seri.kaydet(o.id, GN, { ok: true, b: hamle < o.iyi[0] ? 0 : hamle < o.iyi[1] ? 1 : 2, min: true }); if (D.gunB !== GN) { D.gunB = GN; try { window.Progress && Progress.onDailyDone && Progress.onDailyDone(); } catch (e) { } } }
     kaydet(); api.submitScore(Math.max(10, 3000 - s * 2 - hamle * 5)); ses('win'); try { window.FX && FX.confetti(); } catch (e) { } try { window.Progress && Progress.olay(o.id + '_bitti'); } catch (e) { }
-    o.paylasMetin = `${o.baslik}${gunluk ? ' · günün dağıtımı #' + (GN + 1) : ''}: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, ${hamle} hamle 🃏\nerdevelop.com/oyunlar/#o/${o.id}`;
-    const p = document.createElement('div'); p.className = 'km-son'; p.innerHTML = `<div><h3>🎉 Çözdün!</h3><p>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ${hamle} hamle</p><button class="ana" data-a="yeni">🎲 Yeni dağıtım</button><button data-a="paylas">Paylaş</button><button data-a="menu">Menü</button></div>`; q('#km-m').appendChild(p);
+    o.paylasMetin = `${o.baslik}${gunluk ? ' · günün dağıtımı #' + (GN + 1) : ''}: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, ${hamle} hamle 🃏\nAynı dağıtımı sen de dene: ${window.Meydan ? Meydan.baglanti(o.id, o.id === 'orumcek' ? D.kat : '-', tohum, s) : 'erdevelop.com/oyunlar/#o/' + o.id}`;
+    const p = document.createElement('div'); p.className = 'km-son'; p.innerHTML = `<div><h3>🎉 Çözdün!</h3><p>${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · ${hamle} hamle</p>${meydan && window.Meydan ? Meydan.sonucKutu(meydan, s) : ''}<button class="ana" data-a="yeni">🎲 Yeni dağıtım</button><button data-a="paylas">⚔️ Meydan oku</button><button data-a="menu">Menü</button></div>`; q('#km-m').appendChild(p);
   }
   function ipucu() { const h = o.ipucu(S); if (!h) { api.toast && api.toast(o.ipYok || 'Görünen hamle yok. Geri almayı dene.'); return; } const e = el.get(h.u); if (e) { e.classList.remove('ip'); void e.offsetWidth; e.classList.add('ip'); } else if (h.mesaj) api.toast && api.toast(h.mesaj); }
   kok.addEventListener('click', e => {
@@ -144,7 +145,7 @@ function kur(root, api, o) {
   });
   const yb = () => { if (S) { boyut(); ciz(); } }; addEventListener('resize', yb);
   api.onCleanup(() => { sakla(); clearInterval(saatT); removeEventListener('resize', yb); root.classList.remove('km-mount'); });
-  menu();
+  const MY = window.Meydan && Meydan.oku(o.id); if (MY) basla(false, null, MY); else menu();
   return { S: () => S, paylas: () => o.paylasMetin };
 }
 /* ---------- FreeCell görünümü ---------- */

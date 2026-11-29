@@ -317,3 +317,23 @@
 ## Özgün oyunlar vitrini
 - Ana sayfanın en üstünde "✨ Sadece Oyun Bahçesi'nde": Tek Hücreden Krallığa serisi (Organizma → Yaratık → Yuva → Kabile → Şehir → Küçük Krallık, Yolculuğun sayfasına bağlantı) ve Kozmos, Derin Mavi, Mutfak, Krallık Kartları
 - Portal oyunları "🎲 Klasikler" başlığı altında; arama yapılınca vitrin gizlenir. Türkçe ve İngilizce
+
+## Vitrin: Minik Mutfak, seri ilerlemesi, son oynananlar, çocuklar
+- Minik Mutfak vitrinde ("👧 Çocuklar" etiketiyle)
+- Tek Hücreden Krallığa kartları oyunların kendi kayıtlarından ilerleme gösterir: ✓ Bitti, ▶ Devam, Sıradaki, 🔒; sıra kaldığın oyuna kayar
+- 🕘 Son oynadıkların: portal ve özgün oyunlar bir arada
+- Klasiklerde "👧 Çocuklar" sekmesi; aramada özgün oyunlar da çıkar
+
+## Beşte Bir ve XOX
+- Beşte Bir (gomoku): 15×15 tahta, telefonda iki dokunuşla güvenli taş koyma, 3 seviye bilgisayar, çevrimiçi
+- XOX: kusursuz oynayan zor bilgisayar, çevrimiçi
+
+## Köprüler ve Yıldız Savaşı
+- Köprüler (hashi): Kolay 7×7, Orta 9×9, Zor 11×11; dokun-dokun ya da sürükle ile köprü; ipucu, geri alma, günün bulmacası
+- Yıldız Savaşı (star battle): 6×6, 8×8, 10×10 (iki yıldız); komşuları otomatik işaretleme, hata gösterme, günün bulmacası
+- İkisi de her açılışta bilgisayarla üretilir ve tek çözüm garantilidir
+
+## Haftanın bulmacası ve meydan okuma
+- Köprüler (Zor) ve Yıldız Savaşı (10×10) için 🏆 Haftanın bulmacası: herkese aynı bulmaca, en iyi süreye göre haftalık sıralama (ipucu başına +30 sn), pazartesi yenilenir
+- ⚔️ Meydan oku: Köprüler, Yıldız Savaşı, Taş Eşleme, FreeCell ve Örümcek'te bitirince paylaşılan bağlantı arkadaşına aynı bulmacayı açar; bitince süreler karşılaştırılır
+- Firebase kurallarına 'bulmaca_hafta' eklendi (firebase-kurallari-oyunlar.json) — konsolda yayınlanması gerekir
