@@ -287,3 +287,7 @@
 - FreeCell: 4 boş hücre, otomatik temel toplama, çoklu kart taşıma kuralı, ipucu, sınırsız geri alma
 - Örümcek: 1, 2 ya da 4 renk zorluk, tam diziler kendiliğinden kalkar
 - İkisinde de günün dağıtımı (seri takibi), kaldığın yerden devam
+
+## Taş Eşleme
+- Mahjong solitaire: Kolay (46 taş), Orta (112), Zor (182) dizilimleri, telefona uygun dikey düzen
+- Her dağıtım çözülebilir; karıştırma da çözülebilir düzen kurar. İpucu, geri alma, günün dağıtımı

@@ -143,5 +143,7 @@ window.NASIL = {
   freecell: { a: 'Bütün kartları türlerine göre A’dan K’ye dört temele taşı.', n: ['Bütün kartlar açık dağıtılır; üstte 4 boş hücre ve 4 temel var.', 'Sütunlarda kartı bir büyüğünün üstüne, kırmızı-siyah sırayla koyabilirsin.', 'Boş hücreye istediğin tek kartı bekletebilirsin.', 'Birden çok kartı birlikte taşıyabilirsin; ne kadar boş hücre ve boş sütun varsa o kadar çok kart.', 'Karta dokun: en uygun yere gider. Gidecek yeri yoksa seçilir; sonra hedefe dokun.'],
     ip: 'Hücreleri hemen doldurma; boş bir sütun açmak, en değerli hamledir.' },
   orumcek: { a: 'Aynı türden K’den A’ya 8 tam dizi kurup masadan kaldır.', n: ['104 kart 10 sütuna dağıtılır; her sütunda yalnız en alttaki kart açık.', 'Bir kartı, türüne bakmadan bir büyüğünün üstüne koyabilirsin.', 'Birlikte taşınabilen kartlar yalnız aynı türden sıralı dizilerdir.', 'K’den A’ya aynı türden tam dizi oluşunca kendiliğinden kalkar.', 'Sağ üstteki desteye dokununca her sütuna bir kart dağıtılır (boş sütun olmamalı).'],
-    ip: 'Önce 1 renkle başla. Mümkünse aynı türün üstüne koy; boş sütunlar çok değerlidir.' }
+    ip: 'Önce 1 renkle başla. Mümkünse aynı türün üstüne koy; boş sütunlar çok değerlidir.' },
+  tasesleme: { a: 'Aynı resimli taşları ikişer ikişer eşleştirip masadaki bütün taşları kaldır.', n: ['Yalnız serbest taşları seçebilirsin: üstünde taş olmayan ve sağı ya da solu boş olan taşlar.', 'Serbest bir taşa dokun, sonra aynı resimli başka bir serbest taşa dokun: ikisi de kalkar.', 'Kilitli taşlar soluk görünür (menüden kapatabilirsin).', 'Açık eşleşme kalmazsa 🔀 Karıştır: kalan taşlar çözülebilir biçimde yeniden dağıtılır.'],
+    ip: 'Önce yüksek yığınların tepesini ve uzun sıraların uçlarını aç; aynı türden dört taş varsa hangi ikisini alacağını düşün.' }
 };
