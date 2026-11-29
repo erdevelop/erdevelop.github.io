@@ -18,6 +18,12 @@
     var q = null, s = null;
     try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { }
     if (q === 'en' || q === 'tr') return q;
+    /* arama motoru ve reklam tarayıcıları (Googlebot ABD'den, İngilizce tarayıcıyla gelir) sayfayı kodunda yazan dilde görsün;
+       İngilizce sürüm için ayrı adres (?lang=en ya da /en/) ve hreflang kullanılır */
+    if (/bot\b|bot\/|crawl|spider|slurp|mediapartners|adsbot|google-inspectiontool|chrome-lighthouse|bingpreview|facebookexternalhit/i.test(navigator.userAgent || '')) {
+      var hl = (document.documentElement.getAttribute('lang') || 'tr').slice(0, 2).toLowerCase();
+      return hl === 'en' ? 'en' : 'tr';
+    }
     try { s = localStorage.getItem(KEY); } catch (e) { }
     if (s === 'en' || s === 'tr') return s;
     /* nereden giriliyorsa: cihazın saat dilimi Türkiye ise Türkçe (tarayıcı dili İngilizce olsa bile);
