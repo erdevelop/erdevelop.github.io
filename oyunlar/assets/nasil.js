@@ -130,5 +130,8 @@ window.NASIL = {
     ip: 'Önce kısa kelimelerle başla; kesişen harfler uzun kelimeleri kolaylaştırır.' },
   isimsehir: { a: 'Her turda çekilen harfle başlayan isim, şehir, hayvan, bitki, eşya ve ülke yazıp en çok puanı topla.',
     n: ['Tur başında büyük harf görünür; 90 saniyen var.', 'Altı kutuya o harfle başlayan birer kelime yaz.', 'Bitirince "DUR!" düğmesine bas: diğer herkese yalnızca 10 saniye kalır.', 'Çevrimiçinde cevaplar oylanır: uymayan cevaba dokunup itiraz edersin; diğerlerinin yarısı itiraz ederse cevap sayılmaz.', 'Puan: kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5.'],
-    ip: 'Herkesin aklına gelen cevaplar 5 puan getirir; az bilinen ama doğru cevaplar daha değerlidir.' }
+    ip: 'Herkesin aklına gelen cevaplar 5 puan getirir; az bilinen ama doğru cevaplar daha değerlidir.' },
+  cizbil: { a: 'Sıra sendeyken gizli kelimeyi çiz, diğerlerinin çizimini de herkesten önce bil.',
+    n: ['Çevrimiçinde sırası gelen üç kelimeden birini seçer (zor kelime daha çok puan getirir).', 'Çizen kelimeyi parmağıyla çizer; harf ya da rakam yazmak yasak.', 'Diğerleri alttaki kutuya tahmin yazar. Ne kadar erken bilirsen o kadar çok puan alırsın; çizen de her bilen için puan kazanır.', 'Süre ilerledikçe kelimenin bazı harfleri ipucu olarak açılır.', 'Aynı telefonda kipinde takımlar sırayla çizer; bilen takıma hıza göre 1–3 puan.'],
+    ip: 'Önce genel şekli çiz, ayrıntıyı sonra ekle. Renkler çok yardımcı olur.' }
 };

@@ -274,3 +274,7 @@
 ## İsim Şehir
 - Harf çekilir; isim, şehir, hayvan, bitki, eşya, ülke. DUR düğmesi, 90 sn süre, 3/5/7 tur
 - Çevrimiçi 2–4 kişi oylamalı (itiraz sistemi), bilgisayara karşı oyunda cevaplar listeler ve sözlükle denetlenir
+
+## Çiz Bil
+- Çevrimiçi 2–4 kişi: üç kelimeden birini seç, çiz; diğerleri tahmin eder. Erken bilene çok puan, ipucu harfleri, "çok yaklaştın" uyarısı
+- Aynı telefonda iki takımlı parti kipi; renkler, kalınlık, silgi, geri al
