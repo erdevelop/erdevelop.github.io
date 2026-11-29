@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Labirent Üretici ve Çözücü – A*, Genişlik Öncelikli Arama ve Sağ El Kuralı Görselleştirme | erdevelop</title>
+<meta name="description" content="Bilgisayarın rastgele labirent ürettiğini izle, sonra A*, genişlik öncelikli arama (BFS), derinlik öncelikli arama (DFS) ve sağ el kuralının çıkışı nasıl bulduğunu karşılaştır. İstersen labirenti kendin çöz.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.lb-ust { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.lb-ust label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.lb-ust select { font: 500 14px var(--f-body); }
+.lb-tuval { width: 100%; height: auto; display: block; border-radius: 10px; background: #0b0f1c; touch-action: none; image-rendering: pixelated; }
+.lb-say { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 10px; }
+@media (max-width: 560px) { .lb-say { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.lb-tus { display: none; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; margin-top: 10px; }
+.lb-tus.acik { display: grid; }
+.lb-tus button { height: 52px; font-size: 22px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); touch-action: manipulation; }
+.lb-mesaj { font-size: 15px; margin: 10px 0 0; }
+.lb-mesaj b { color: var(--accent); }
+.lb-lejant { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 12px var(--f-mono); color: var(--muted); margin-top: 8px; }
+.lb-lejant i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/labirent.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Labirent Üretici ve Çözücü – A*, Genişlik Öncelikli Arama ve Sağ El Kuralı Görselleştirme | erdevelop"><meta property="og:description" content="Bilgisayarın rastgele labirent ürettiğini izle, sonra A*, genişlik öncelikli arama (BFS), derinlik öncelikli arama (DFS) ve sağ el kuralının çıkışı nasıl bulduğunu karşılaştır. İstersen labirenti kendin çöz."><meta property="og:url" content="https://erdevelop.com/kesif/labirent.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-labirent.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Labirent üretici ve çözücü", "description": "Bilgisayarın rastgele labirent ürettiğini izle, sonra A*, genişlik öncelikli arama (BFS), derinlik öncelikli arama (DFS) ve sağ el kuralının çıkışı nasıl bulduğunu karşılaştır. İstersen labirenti kendin çöz.", "url": "https://erdevelop.com/kesif/labirent.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / labirent</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Maze: build, solve, race">Labirent: üret, çöz, yarış</h1><p data-en="The computer weaves a brand new maze every time, then tries different strategies to find the exit: diving in blindly, spreading evenly in every direction, or heading smartly towards the goal. Which tries the fewest paths? You can play too.">Bilgisayar her seferinde yepyeni bir labirent örüyor. Sonra çıkışı bulmak için farklı stratejiler deniyor: körlemesine dalmak, her yöne eşit yayılmak ya da hedefe doğru akıllıca ilerlemek. Hangisi daha az yol dener? İstersen sen de oyna.</p></header>
+  <div class="layer"><div class="panel lb-ust">
+    <label><span data-en="Size">Boyut</span><select class="inp" id="boy"><option value="12" data-en="Small">Küçük</option><option value="22" selected data-en="Medium">Orta</option><option value="36" data-en="Large">Büyük</option><option value="60" data-en="Huge">Dev</option></select></label>
+    <label><span data-en="Builder">Üretici</span><select class="inp" id="ure"><option value="dfs" data-en="Backtracker (long corridors)">Geri izleme (uzun koridorlar)</option><option value="prim" data-en="Prim (many branches)">Prim (çok dallı)</option></select></label>
+    <label><input type="checkbox" id="dongu"> <span data-en="Add loops (several routes)">Döngü ekle (birden çok yol)</span></label>
+    <button class="btn pri" type="button" id="uret" data-en="🧱 New maze">🧱 Yeni labirent</button>
+    <span class="sp"></span>
+    <label><span data-en="Solver">Çözücü</span><select class="inp" id="coz"><option value="astar">A*</option><option value="bfs" data-en="Breadth-first (BFS)">Genişlik öncelikli (BFS)</option><option value="dfs" data-en="Depth-first (DFS)">Derinlik öncelikli (DFS)</option><option value="el" data-en="Right-hand rule">Sağ el kuralı</option></select></label>
+    <button class="btn" type="button" id="cozBtn" data-en="🤖 Solve">🤖 Çöz</button><button class="btn" type="button" id="oyna" data-en="🎮 Play myself">🎮 Kendim oynayayım</button>
+  </div></div>
+  <div class="layer"><div class="panel">
+    <canvas class="lb-tuval" id="cv" width="900" height="600" role="img" aria-label="Labirent"></canvas>
+    <div class="lb-lejant"><span><i style="background:#43a047"></i><span data-en="start">başlangıç</span></span><span><i style="background:#e53935"></i><span data-en="exit">çıkış</span></span><span><i style="background:#3949ab"></i><span data-en="explored">denenen</span></span><span><i style="background:#ffca28"></i><span data-en="path found">bulunan yol</span></span></div>
+    <div class="lb-tus" id="tus"><span></span><button type="button" data-d="0,-1">↑</button><span></span><button type="button" data-d="-1,0">←</button><button type="button" data-d="0,1">↓</button><button type="button" data-d="1,0">→</button></div>
+    <div class="lb-say" id="say"></div><p class="lb-mesaj" id="mesaj"></p>
+  </div></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="siralama.html" data-en="📊 Sorting algorithms →">📊 Sıralama algoritmaları →</a><a class="btn" href="hayat-oyunu.html" data-en="⬛ Game of Life →">⬛ Hayat oyunu →</a><a class="btn" href="fraktal.html" data-en="🌀 Fractal explorer →">🌀 Fraktal gezgini →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Labirent nasıl üretilir?</h2>
+<p><b>Geri izleme</b> yönteminde bilgisayar rastgele bir yöne kazarak ilerler; çıkmaza girince geri dönüp henüz kazılmamış bir yan yol arar. Bu yöntem uzun, kıvrımlı koridorlar üretir. <b>Prim</b> yönteminde ise labirent, kenarından rastgele noktalar eklenerek büyür ve çok sayıda kısa çıkmaz sokak oluşur. Her iki yöntem de “mükemmel” labirent üretir: iki nokta arasında tam olarak bir yol vardır. “Döngü ekle” seçeneği bazı duvarları yıkarak birden fazla yol açar.</p>
+<h3>Çıkış nasıl bulunur?</h3>
+<p>Bu yol bulma algoritmaları GPS navigasyonundan oyunlardaki karakterlere, internet trafiğinin yönlendirilmesinden robotlara kadar her yerde kullanılır. <b>Genişlik öncelikli arama</b> (BFS) başlangıçtan her yöne aynı hızda yayılır ve en kısa yolu garanti eder. <b>Derinlik öncelikli arama</b> (DFS) bir yola dalıp sonuna kadar gider. 1968’de geliştirilen <b>A*</b> algoritması ise hedefin yönünü tahmin ederek arar ve en kısa yolu çok daha az hücre deneyerek bulur. Bir labirentte kaybolursan <b>sağ el kuralı</b> işe yarar: elini sağ duvardan hiç kaldırmadan yürürsen, döngüsü olmayan bir labirentten mutlaka çıkarsın.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How are mazes made and solved?</h2>
+<p>The backtracker carves in random directions and backs up at dead ends, making long winding corridors; Prim’s method grows the maze from random frontier cells, making many short dead ends. Both make “perfect” mazes with exactly one route between any two points; “add loops” knocks out some walls. Pathfinding powers GPS, game characters, network routing and robots. Breadth-first search spreads evenly and guarantees the shortest path; depth-first search dives down one route; A* (1968) uses an estimate of the distance to the goal and finds the shortest path while exploring far fewer cells. If you are ever lost in a maze without loops, keep your right hand on the wall and you will get out.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('cv'), x = cv.getContext('2d');
+let G = [], GW = 0, GH = 0, anim = null, durum = {}, oyun = null, sonuc = {};
+const BAS = () => [1, 1], SON = () => [GW - 2, GH - 2], id = (a, b) => b * GW + a;
+function* uretDFS() { const ziy = new Set([id(1, 1)]), yig = [[1, 1]]; G[id(1, 1)] = 1;
+  while (yig.length) { const [a, b] = yig[yig.length - 1], K = [[2, 0], [-2, 0], [0, 2], [0, -2]].map(([dx, dy]) => [a + dx, b + dy, dx, dy]).filter(([p, q]) => p > 0 && q > 0 && p < GW - 1 && q < GH - 1 && !ziy.has(id(p, q)));
+    if (!K.length) { yig.pop(); continue; } const [p, q, dx, dy] = K[Math.floor(Math.random() * K.length)]; G[id(a + dx / 2, b + dy / 2)] = 1; G[id(p, q)] = 1; ziy.add(id(p, q)); yig.push([p, q]); yield; } }
+function* uretPrim() { G[id(1, 1)] = 1; const sinir = []; const ekle = (a, b) => [[2, 0], [-2, 0], [0, 2], [0, -2]].forEach(([dx, dy]) => { const p = a + dx, q = b + dy; if (p > 0 && q > 0 && p < GW - 1 && q < GH - 1 && !G[id(p, q)]) sinir.push([p, q, a, b]); }); ekle(1, 1);
+  while (sinir.length) { const [p, q, a, b] = sinir.splice(Math.floor(Math.random() * sinir.length), 1)[0]; if (G[id(p, q)]) continue; G[id(p, q)] = 1; G[id((p + a) / 2, (q + b) / 2)] = 1; ekle(p, q); yield; } }
+function yeni() {
+  const n = +$('boy').value, oran = cv.width / cv.height; let c = n, r = Math.max(6, Math.round(n / oran)); if (innerWidth < 600 && n > 12) { r = Math.round(n * .9); c = Math.round(r * .62); }
+  GW = c * 2 + 1; GH = r * 2 + 1; cv.height = Math.round(cv.width * GH / GW); G = new Uint8Array(GW * GH); oyun = null; $('tus').classList.remove('acik'); sonuc = {};
+  const gen = $('ure').value === 'dfs' ? uretDFS() : uretPrim(); durum = { tur: 'uret' }; const adim = Math.max(1, Math.round(GW * GH / 900));
+  anim = () => { for (let i = 0; i < adim; i++) { if (gen.next().done) { if ($('dongu').checked) dongulestir(); durum = { tur: 'hazir' }; anim = null; mesaj(); break; } } ciz(); };
+  mesaj();
+}
+function dongulestir() { const n = Math.round(GW * GH * .02); for (let k = 0; k < n; k++) { const a = 1 + Math.floor(Math.random() * (GW - 2)), b = 1 + Math.floor(Math.random() * (GH - 2)); if (!G[id(a, b)] && ((a % 2 === 0 && b % 2 === 1) || (a % 2 === 1 && b % 2 === 0))) G[id(a, b)] = 1; } }
+const komsu = (a, b) => [[1, 0], [0, 1], [-1, 0], [0, -1]].map(([dx, dy]) => [a + dx, b + dy]).filter(([p, q]) => G[id(p, q)]);
+function* coz(tur) {
+  const [sx, sy] = BAS(), [hx, hy] = SON(), once = new Map([[id(sx, sy), -1]]), gorulen = new Set([id(sx, sy)]); durum.gorulen = gorulen; durum.yol = [];
+  if (tur === 'el') { let a = sx, b = sy, yon = 0; const Y = [[1, 0], [0, 1], [-1, 0], [0, -1]], yol = [[a, b]]; let s = 0;
+    while ((a !== hx || b !== hy) && s++ < GW * GH * 4) { for (const d of [1, 0, 3, 2]) { const ny = (yon + d) % 4, [dx, dy] = Y[ny]; if (G[id(a + dx, b + dy)]) { yon = ny; a += dx; b += dy; break; } } gorulen.add(id(a, b)); yol.push([a, b]); durum.yol = yol; durum.adim = yol.length; yield; }
+    return yol; }
+  const h = (a, b) => Math.abs(a - hx) + Math.abs(b - hy), g = new Map([[id(sx, sy), 0]]); let ac = [[sx, sy]];
+  while (ac.length) {
+    let i = 0; if (tur === 'astar') { let en = Infinity; ac.forEach(([a, b], k) => { const f = g.get(id(a, b)) + h(a, b); if (f < en) { en = f; i = k; } }); } else if (tur === 'dfs') i = ac.length - 1;
+    const [a, b] = ac.splice(i, 1)[0]; if (a === hx && b === hy) break;
+    for (const [p, q] of komsu(a, b)) { const k = id(p, q); if (gorulen.has(k)) continue; gorulen.add(k); once.set(k, id(a, b)); g.set(k, g.get(id(a, b)) + 1); ac.push([p, q]); }
+    durum.acik = ac; yield;
+  }
+  const yol = []; let k = id(hx, hy); while (k !== -1 && k != null) { yol.unshift([k % GW, Math.floor(k / GW)]); k = once.get(k); } return yol;
+}
+function cozBasla() {
+  if (durum.tur === 'uret') return; oyun = null; $('tus').classList.remove('acik'); const tur = $('coz').value, gen = coz(tur); durum = { tur: 'coz', alg: tur }; const adim = Math.max(1, Math.round(GW * GH / 1400));
+  anim = () => { for (let i = 0; i < adim; i++) { const r = gen.next(); if (r.done) { durum.yol = r.value; durum.tur = 'bitti'; sonuc[tur] = { den: durum.gorulen.size, yol: r.value.length }; anim = null; mesaj(); break; } } ciz(); istat(); };
+}
+function ciz() {
+  const W = cv.width, H = cv.height, s = W / GW; x.fillStyle = '#0b0f1c'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#eceff1'; for (let b = 0; b < GH; b++) for (let a = 0; a < GW; a++) if (G[id(a, b)]) x.fillRect(a * s, b * s, s + .5, s + .5);
+  if (durum.gorulen) { x.fillStyle = 'rgba(57,73,171,.55)'; for (const k of durum.gorulen) x.fillRect((k % GW) * s, Math.floor(k / GW) * s, s + .5, s + .5); }
+  if (durum.acik) { x.fillStyle = '#7986cb'; for (const [a, b] of durum.acik) x.fillRect(a * s, b * s, s + .5, s + .5); }
+  const yol = durum.yol || []; if (yol.length) { x.strokeStyle = '#ffca28'; x.lineWidth = Math.max(2, s * .45); x.lineJoin = x.lineCap = 'round'; x.beginPath(); yol.forEach(([a, b], i) => { const px = (a + .5) * s, py = (b + .5) * s; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); }
+  if (oyun) { x.strokeStyle = 'rgba(255,202,40,.6)'; x.lineWidth = Math.max(2, s * .3); x.beginPath(); oyun.iz.forEach(([a, b], i) => { const px = (a + .5) * s, py = (b + .5) * s; i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.fillStyle = '#29b6f6'; x.beginPath(); x.arc((oyun.a + .5) * s, (oyun.b + .5) * s, s * .42, 0, 7); x.fill(); }
+  const [sx, sy] = BAS(), [hx, hy] = SON(); x.fillStyle = '#43a047'; x.fillRect(sx * s, sy * s, s, s); x.fillStyle = '#e53935'; x.fillRect(hx * s, hy * s, s, s);
+}
+function istat() {
+  const A = { astar: 'A*', bfs: 'BFS', dfs: 'DFS', el: t('Sağ el', 'Right hand') };
+  $('say').innerHTML = (oyun ? [[t('Adım', 'Moves'), nf(oyun.iz.length - 1)], [t('Süre', 'Time'), t(`${nf((performance.now() - oyun.t0) / 1000, 1)} sn`, `${nf((performance.now() - oyun.t0) / 1000, 1)} s`)]] : [[t('Denenen hücre', 'Cells explored'), durum.gorulen ? nf(durum.gorulen.size) : '–'], [t('Yol uzunluğu', 'Path length'), durum.tur === 'bitti' ? nf(durum.yol.length) : '–']])
+    .concat(Object.entries(sonuc).slice(-2).map(([k, v]) => [`${A[k]}`, t(`${nf(v.den)} denendi · yol ${nf(v.yol)}`, `${nf(v.den)} explored · path ${nf(v.yol)}`)])).map(([a, b]) => `<div class="stat"><span>${a}</span><b style="font-size:clamp(1rem,3.4vw,1.3rem);white-space:normal">${b}</b></div>`).join('');
+}
+function mesaj() {
+  const M = { astar: t('<b>A*</b> her adımda “buraya kadar gelinen yol + hedefe kuş uçuşu uzaklık” en küçük olan hücreyi seçer. Haritalar ve oyunlar en çok bunu kullanır.', '<b>A*</b> always expands the cell with the smallest “distance so far + straight-line distance to goal”. Maps and games use it most.'), bfs: t('<b>BFS</b> su gibi her yöne eşit yayılır. En kısa yolu her zaman bulur ama çok hücre dener.', '<b>BFS</b> spreads evenly like water. It always finds the shortest path but explores a lot.'), dfs: t('<b>DFS</b> bir koridora dalar, çıkmaz sokağa girince geri döner. Bazen şanslıdır ama bulduğu yol en kısa olmayabilir.', '<b>DFS</b> dives down a corridor and backtracks at dead ends. Sometimes lucky, but its path may not be the shortest.'), el: t('<b>Sağ el kuralı</b>: elini hep sağ duvarda tut ve yürü. Döngüsüz labirentlerde her zaman çıkışa ulaştırır ama uzun yoldan.', '<b>Right-hand rule</b>: keep your hand on the right wall and walk. In loop-free mazes it always gets out, the long way.') };
+  $('mesaj').innerHTML = durum.tur === 'uret' ? t('Labirent örülüyor…', 'Building the maze…') : oyun ? (oyun.bitti ? t(`🎉 Çıkışı <b>${nf(oyun.iz.length - 1)}</b> adımda, <b>${nf(oyun.sure, 1)} saniyede</b> buldun!`, `🎉 You escaped in <b>${nf(oyun.iz.length - 1)}</b> moves and <b>${nf(oyun.sure, 1)} s</b>!`) : t('Ok tuşları, WASD ya da ekrandaki oklarla yeşil köşeden kırmızı köşeye git. Telefonda labirentin üzerinde kaydırabilirsin.', 'Use arrow keys, WASD or the on-screen arrows to get from the green corner to the red one. On a phone you can swipe on the maze.')) : M[$('coz').value];
+  istat();
+}
+function oynaBasla() { if (durum.tur === 'uret') return; durum = { tur: 'hazir' }; const [a, b] = BAS(); oyun = { a, b, iz: [[a, b]], t0: performance.now(), bitti: false }; $('tus').classList.add('acik'); mesaj(); ciz(); }
+function git(dx, dy) { if (!oyun || oyun.bitti) return; let { a, b } = oyun; if (!G[id(a + dx, b + dy)]) return;
+  do { a += dx; b += dy; oyun.iz.push([a, b]); } while (komsu(a, b).length === 2 && G[id(a + dx, b + dy)] && !(a === SON()[0] && b === SON()[1]));
+  oyun.a = a; oyun.b = b; const [hx, hy] = SON(); if (a === hx && b === hy) { oyun.bitti = true; oyun.sure = (performance.now() - oyun.t0) / 1000; } mesaj(); ciz(); }
+addEventListener('keydown', e => { if (!oyun) return; const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] }[e.key]; if (D) { e.preventDefault(); git(...D); } });
+$('tus').addEventListener('click', e => { const b = e.target.closest('button'); if (b) git(...b.dataset.d.split(',').map(Number)); });
+let dok = null; cv.addEventListener('pointerdown', e => dok = [e.clientX, e.clientY]); cv.addEventListener('pointerup', e => { if (!dok || !oyun) return; const dx = e.clientX - dok[0], dy = e.clientY - dok[1]; if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) git(Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 0, Math.abs(dy) >= Math.abs(dx) ? Math.sign(dy) : 0); dok = null; });
+$('uret').addEventListener('click', yeni); $('cozBtn').addEventListener('click', cozBasla); $('oyna').addEventListener('click', oynaBasla); $('coz').addEventListener('change', mesaj);
+function yerel() { document.querySelectorAll('select option[data-en]').forEach(o => { if (!o.dataset.tr) o.dataset.tr = o.textContent; o.textContent = window.erDil && erDil.lang === 'en' ? o.dataset.en : o.dataset.tr; }); }
+function dongu() { if (anim) anim(); else if (oyun && !oyun.bitti) istat(); requestAnimationFrame(dongu); }
+function run() { yerel(); mesaj(); }
+yerel(); yeni(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

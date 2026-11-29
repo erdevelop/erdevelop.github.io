@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fourier ile Çiz – Dönen Çemberler Her Şekli Nasıl Çizer? Fourier Serisi Görselleştirme | erdevelop</title>
+<meta name="description" content="Ekrana bir şekil çiz ve dönen çemberlerin (epicycle) onu nasıl yeniden çizdiğini izle. Çember sayısını değiştir, kare dalganın sinüslerden nasıl oluştuğunu sesli dinle. Fourier dönüşümünü görerek anla.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.fr-bolum[hidden] { display: none; }
+.fr-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr); align-items: start; }
+@media (max-width: 860px) { .fr-duzen { grid-template-columns: 1fr; } }
+.fr-tuval { width: 100%; height: auto; display: block; border-radius: 12px; background: #0b0f1c; touch-action: none; cursor: crosshair; }
+.fr-panel { display: grid; gap: 11px; }
+.fr-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.fr-panel label.cb { display: flex; align-items: center; gap: 8px; font: 400 14px var(--f-body); color: var(--fg); }
+.fr-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.fr-hazir { display: flex; flex-wrap: wrap; gap: 6px; }
+.fr-hazir .btn { font-size: 13px; padding: 6px 10px; }
+.fr-mesaj { font-size: 15px; margin: 0; }
+.fr-mesaj b { color: var(--accent); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/fourier.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Fourier ile Çiz – Dönen Çemberler Her Şekli Nasıl Çizer? Fourier Serisi Görselleştirme | erdevelop"><meta property="og:description" content="Ekrana bir şekil çiz ve dönen çemberlerin (epicycle) onu nasıl yeniden çizdiğini izle. Çember sayısını değiştir, kare dalganın sinüslerden nasıl oluştuğunu sesli dinle. Fourier dönüşümünü görerek anla."><meta property="og:url" content="https://erdevelop.com/kesif/fourier.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-fourier.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Fourier ile çiz", "description": "Ekrana bir şekil çiz ve dönen çemberlerin (epicycle) onu nasıl yeniden çizdiğini izle. Çember sayısını değiştir, kare dalganın sinüslerden nasıl oluştuğunu sesli dinle. Fourier dönüşümünü görerek anla.", "url": "https://erdevelop.com/kesif/fourier.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / Fourier ile çiz</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Draw with Fourier: spinning circles">Fourier ile çiz: dönen çemberler</h1><p data-en="Draw any shape with your finger or mouse. A chain of circles spinning at different speeds will redraw it. Change the number of circles and see how a complex line is just a sum of simple rotations.">Parmağınla ya da farenle herhangi bir şekil çiz. Birbirine bağlı, farklı hızlarda dönen çemberler o şekli yeniden çizecek. Çember sayısını azaltıp artırarak, karmaşık bir çizginin basit dönüşlerin toplamı olduğunu gör.</p></header>
+  <div class="layer"><div class="seg" id="sekme"><button type="button" class="on" data-b="ciz" data-en="✏️ Draw">✏️ Çiz</button><button type="button" data-b="dalga" data-en="〰 Build a wave">〰 Dalga kur</button></div></div>
+  <section class="fr-bolum" id="b-ciz"><div class="layer fr-duzen">
+    <canvas class="fr-tuval" id="cv" width="760" height="560" role="img" aria-label="Fourier çizim alanı"></canvas>
+    <div class="panel fr-panel">
+      <p class="fr-mesaj" id="durum"></p>
+      <div class="fr-hazir" id="hazir"></div>
+      <label><span><span data-en="Number of circles">Çember sayısı</span>: <b id="nY" style="color:var(--fg)"></b></span><input type="range" id="n" min="1" max="200" value="200"></label>
+      <label><span><span data-en="Speed">Hız</span>: <b id="hzY" style="color:var(--fg)"></b></span><input type="range" id="hz" min="1" max="10" value="4"></label>
+      <label class="cb"><input type="checkbox" id="cember" checked> <span data-en="Show circles">Çemberleri göster</span></label>
+      <label class="cb"><input type="checkbox" id="asil"> <span data-en="Show original drawing">Asıl çizimi göster</span></label>
+      <div class="ctl"><button class="btn" type="button" id="temizle" data-en="🧽 Clear and draw">🧽 Temizle ve çiz</button></div>
+    </div></div></section>
+  <section class="fr-bolum" id="b-dalga" hidden><div class="layer fr-duzen">
+    <canvas class="fr-tuval" id="wv" width="760" height="420" role="img" aria-label="Fourier dalga"></canvas>
+    <div class="panel fr-panel">
+      <div class="seg" id="tur"><button type="button" class="on" data-v="kare" data-en="Square">Kare</button><button type="button" data-v="testere" data-en="Sawtooth">Testere</button><button type="button" data-v="ucgen" data-en="Triangle">Üçgen</button></div>
+      <label><span><span data-en="Number of sine waves">Sinüs dalgası sayısı</span>: <b id="wnY" style="color:var(--fg)"></b></span><input type="range" id="wn" min="1" max="40" value="3"></label>
+      <div class="ctl"><button class="btn pri" type="button" id="dinle" data-en="🔊 Listen">🔊 Dinle</button></div>
+      <p class="fr-mesaj" id="wM"></p>
+    </div></div></section>
+  <div class="layer"><div class="ctl"><a class="btn" href="dalga.html" data-en="〰 Wave lab →">〰 Dalga laboratuvarı →</a><a class="btn" href="spektrogram.html" data-en="🎤 See your voice: spectrogram →">🎤 Sesini gör: spektrogram →</a><a class="btn" href="fraktal.html" data-en="🌀 Fractal explorer →">🌀 Fraktal gezgini →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Fourier serisi nedir?</h2>
+<p>Fransız matematikçi Joseph Fourier 1807’de ısının yayılmasını incelerken şaşırtıcı bir fikir öne sürdü: tekrar eden her dalga, farklı frekanslarda ve büyüklüklerde basit sinüs dalgalarının toplamı olarak yazılabilir. Bir sinüs dalgası, dönen bir çemberin gölgesi gibidir; bu yüzden çemberleri uç uca ekleyerek her türlü kapalı çizgiyi çizmek mümkündür. Her çember farklı hızda döner: biri bir turda bir kez, diğeri iki kez, üç kez… Çemberlerin büyüklükleri ve başlangıç açıları, çizdiğin şekilden <b>Fourier dönüşümü</b> ile hesaplanır.</p>
+<p>Bu fikir modern dünyanın her yerinde: MP3 ve JPEG sıkıştırma, gürültü giderme, ses tanıma, MR görüntüleme ve cep telefonu iletişimi, sinyalleri frekanslarına ayırmaya dayanır. Kulağımızın iç kısmı da sesleri benzer şekilde frekanslarına ayırır.</p>
+<h3>Antik çağdan bir benzerlik</h3>
+<p>Antik Yunan gökbilimcileri gezegenlerin hareketini “episikl” adı verilen iç içe dönen çemberlerle açıklamaya çalışmıştı. Yeterince çember eklenince hemen her yörünge taklit edilebiliyordu; bugün bunun nedeninin tam da Fourier serileri olduğunu biliyoruz. Bu sayfadaki çizim, şeklini 256 eşit aralıklı noktaya böler ve en büyükten en küçüğe sıralanmış çemberleri kullanır.</p>
+</div>
+<div data-l="en" hidden>
+<h2>What is a Fourier series?</h2>
+<p>In 1807 Joseph Fourier proposed that any repeating wave can be written as a sum of simple sine waves of different frequencies and sizes. A sine wave is the shadow of a spinning circle, so chaining circles end to end can draw any closed curve; each spins at a whole-number speed, and their sizes and starting angles come from the Fourier transform of your drawing. The idea powers MP3 and JPEG compression, noise reduction, speech recognition, MRI and mobile communications. Ancient astronomers’ “epicycles” worked for the same reason. Here your shape is resampled to 256 equally spaced points and the circles are sorted from largest to smallest.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('cv'), x = cv.getContext('2d'), W = cv.width, H = cv.height, N = 256;
+let nokta = [], katsayi = [], cizim = [], iz = [], zaman = 0, ciziyor = false, ham = [];
+function yenidenOrnekle(P, n) {
+  if (P.length < 2) return []; const d = [0]; for (let i = 1; i < P.length; i++) d.push(d[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const L = d[d.length - 1] + Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]), K = [...P, P[0]], D = [...d, L], out = []; let j = 0;
+  for (let k = 0; k < n; k++) { const s = k / n * L; while (j < D.length - 2 && D[j + 1] < s) j++; const f = (s - D[j]) / ((D[j + 1] - D[j]) || 1); out.push([K[j][0] + (K[j + 1][0] - K[j][0]) * f, K[j][1] + (K[j + 1][1] - K[j][1]) * f]); }
+  return out;
+}
+function dft(P) {
+  const n = P.length, C = [];
+  for (let k = 0; k < n; k++) { let re = 0, im = 0; for (let t2 = 0; t2 < n; t2++) { const a = -2 * Math.PI * k * t2 / n; re += P[t2][0] * Math.cos(a) - P[t2][1] * Math.sin(a); im += P[t2][0] * Math.sin(a) + P[t2][1] * Math.cos(a); }
+    re /= n; im /= n; const f = k <= n / 2 ? k : k - n; C.push({ f, a: Math.hypot(re, im), p: Math.atan2(im, re) }); }
+  return C.sort((a, b) => b.a - a.a);
+}
+function hazirla(P) { ham = P; nokta = yenidenOrnekle(P, N).map(([a, b]) => [a - W / 2, b - H / 2]); katsayi = dft(nokta); $('n').max = katsayi.length; $('n').value = Math.min(+$('n').value, katsayi.length); iz = []; zaman = 0; yaz(); }
+const SEKIL = {
+  kalp: () => Array.from({ length: 300 }, (_, i) => { const t2 = i / 300 * 2 * Math.PI; return [W / 2 + 14 * 16 * Math.sin(t2) ** 3, H / 2 - 14 * (13 * Math.cos(t2) - 5 * Math.cos(2 * t2) - 2 * Math.cos(3 * t2) - Math.cos(4 * t2)) - 20]; }),
+  yildiz: () => Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? 100 : 240, a = i / 10 * 2 * Math.PI - Math.PI / 2; return [W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r]; }),
+  kare: () => [[W / 2 - 200, H / 2 - 200], [W / 2 + 200, H / 2 - 200], [W / 2 + 200, H / 2 + 200], [W / 2 - 200, H / 2 + 200]],
+  sonsuz: () => Array.from({ length: 300 }, (_, i) => { const t2 = i / 300 * 2 * Math.PI, d = 1 + Math.sin(t2) ** 2; return [W / 2 + 300 * Math.cos(t2) / d, H / 2 + 300 * Math.sin(t2) * Math.cos(t2) / d]; }),
+  kus: () => [[160, 300], [260, 240], [330, 270], [380, 180], [420, 260], [520, 210], [620, 250], [520, 280], [470, 330], [420, 300], [380, 380], [330, 320], [250, 330]],
+};
+function hazirCiz() { $('hazir').innerHTML = [['kalp', t('❤️ Kalp', '❤️ Heart')], ['yildiz', t('⭐ Yıldız', '⭐ Star')], ['kare', t('⬛ Kare', '⬛ Square')], ['sonsuz', t('∞ Sonsuz', '∞ Infinity')], ['kus', t('🕊 Kuş', '🕊 Bird')]].map(([k, a]) => `<button class="btn" type="button" data-k="${k}">${a}</button>`).join(''); }
+function yaz() {
+  const n = +$('n').value; $('nY').textContent = n; $('hzY').textContent = `${$('hz').value}×`;
+  $('durum').innerHTML = !katsayi.length ? t('Siyah alana bir şekil çiz. Kalemi kaldırdığında çemberler devreye girer.', 'Draw a shape in the dark area. When you lift your pen the circles take over.') : n <= 3 ? t(`Yalnızca <b>${n}</b> çember: şekil kaba bir elips gibi. Çember ekledikçe ayrıntılar belirir.`, `Only <b>${n}</b> circle(s): just a rough ellipse. Add circles to bring out detail.`) : t(`<b>${n}</b> dönen çember şeklini çiziyor. En büyük çemberler şeklin genel hatlarını, küçükler ayrıntıları verir.`, `<b>${n}</b> spinning circles draw your shape. The biggest give its outline, the small ones the detail.`);
+}
+function ciz() {
+  x.fillStyle = '#0b0f1c'; x.fillRect(0, 0, W, H);
+  if (ciziyor || !katsayi.length) { x.strokeStyle = '#ffe082'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); ham.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke(); return; }
+  if ($('asil').checked) { x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 2; x.beginPath(); nokta.forEach((p, i) => i ? x.lineTo(p[0] + W / 2, p[1] + H / 2) : x.moveTo(p[0] + W / 2, p[1] + H / 2)); x.closePath(); x.stroke(); }
+  const n = +$('n').value; let cx = W / 2, cy = H / 2; const g = $('cember').checked;
+  for (let i = 0; i < n; i++) { const c = katsayi[i], a = c.f * zaman + c.p, nx = cx + c.a * Math.cos(a), ny = cy + c.a * Math.sin(a);
+    if (g && c.f !== 0) { x.strokeStyle = 'rgba(120,170,255,.28)'; x.lineWidth = 1; x.beginPath(); x.arc(cx, cy, c.a, 0, 7); x.stroke(); x.strokeStyle = 'rgba(200,220,255,.6)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(nx, ny); x.stroke(); }
+    cx = nx; cy = ny; }
+  iz.push([cx, cy]); if (iz.length > N + 2) iz.shift();
+  x.strokeStyle = '#ffb74d'; x.lineWidth = 3; x.lineJoin = 'round'; x.beginPath(); iz.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.stroke();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, 4, 0, 7); x.fill();
+}
+const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+cv.addEventListener('pointerdown', e => { ciziyor = true; ham = [P(e)]; katsayi = []; iz = []; cv.setPointerCapture(e.pointerId); yaz(); });
+cv.addEventListener('pointermove', e => { if (!ciziyor) return; const p = P(e), o = ham[ham.length - 1]; if (Math.hypot(p[0] - o[0], p[1] - o[1]) > 2) ham.push(p); });
+cv.addEventListener('pointerup', () => { if (!ciziyor) return; ciziyor = false; if (ham.length > 5) hazirla(ham); else { ham = []; yaz(); } });
+$('hazir').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hazirla(SEKIL[b.dataset.k]()); });
+$('temizle').addEventListener('click', () => { katsayi = []; ham = []; iz = []; yaz(); });
+['n', 'hz'].forEach(i => $(i).addEventListener('input', () => { iz = []; yaz(); }));
+/* ---- dalga kur ---- */
+const wv = $('wv'), w = wv.getContext('2d'), WW = wv.width, WH = wv.height; let wt = 0;
+const terimler = () => { const tur = $('tur').querySelector('.on').dataset.v, n = +$('wn').value, L = [];
+  for (let k = 1; L.length < n; k++) { if (tur === 'kare' && k % 2 === 0) continue; if (tur === 'ucgen' && k % 2 === 0) continue;
+    const a = tur === 'kare' ? 4 / (Math.PI * k) : tur === 'testere' ? 2 / (Math.PI * k) * (k % 2 ? 1 : -1) : 8 / (Math.PI * Math.PI * k * k) * (((k - 1) / 2) % 2 ? -1 : 1); L.push([k, a, 0]); } return L; };
+function wCiz() {
+  w.fillStyle = '#0b0f1c'; w.fillRect(0, 0, WW, WH); const L = terimler(), R = 70, ox = 130, oy = WH / 2; let cx = ox, cy = oy;
+  L.forEach(([k, a, f]) => { const r = R * Math.abs(a), an = k * wt + f + (a < 0 ? Math.PI : 0), nx = cx + r * Math.cos(an), ny = cy - r * Math.sin(an);
+    w.strokeStyle = 'rgba(120,170,255,.3)'; w.lineWidth = 1; w.beginPath(); w.arc(cx, cy, r, 0, 7); w.stroke(); w.strokeStyle = 'rgba(200,220,255,.7)'; w.beginPath(); w.moveTo(cx, cy); w.lineTo(nx, ny); w.stroke(); cx = nx; cy = ny; });
+  const x0 = 290; w.strokeStyle = 'rgba(255,255,255,.35)'; w.setLineDash([4, 4]); w.beginPath(); w.moveTo(cx, cy); w.lineTo(x0, cy); w.stroke(); w.setLineDash([]);
+  w.strokeStyle = '#ffb74d'; w.lineWidth = 3; w.beginPath();
+  for (let i = 0; i <= WW - x0 - 10; i++) { const tt = wt - i * .02; let s = 0; L.forEach(([k, a, f]) => s += a * Math.sin(k * tt + f)); const px = x0 + i, py = oy - R * s; i ? w.lineTo(px, py) : w.moveTo(px, py); } w.stroke();
+  w.strokeStyle = 'rgba(255,255,255,.12)'; w.beginPath(); w.moveTo(x0, oy); w.lineTo(WW, oy); w.stroke();
+}
+function wYaz() { const n = +$('wn').value, tur = $('tur').querySelector('.on').dataset.v; $('wnY').textContent = n;
+  $('wM').innerHTML = { kare: t(`Kare dalga yalnızca <b>tek sayılı</b> harmoniklerden oluşur: 1, 3, 5, 7… ve her birinin büyüklüğü 1/k ile küçülür. ${n} sinüsle köşeler ${n < 8 ? 'hâlâ yuvarlak' : 'keskinleşiyor ama köşelerde küçük taşmalar (Gibbs olgusu) hep kalır'}.`, `A square wave uses only <b>odd</b> harmonics (1, 3, 5, 7…) shrinking as 1/k. With ${n} sines the corners are ${n < 8 ? 'still rounded' : 'sharpening, but a small overshoot at the corners (the Gibbs phenomenon) never goes away'}.`), testere: t('Testere dalgası <b>tüm</b> harmonikleri 1/k büyüklükle içerir; bu yüzden sesi en parlak ve “vızıltılı” olandır. Synthesizer’ların temel dalgalarından biridir.', 'A sawtooth contains <b>all</b> harmonics at 1/k strength, so it sounds the brightest and buzziest; a staple of synthesizers.'), ucgen: t('Üçgen dalga da tek harmoniklerden oluşur ama büyüklükleri 1/k² ile çok hızlı küçülür. Bu yüzden sesi yumuşaktır ve birkaç sinüs bile onu iyi taklit eder.', 'A triangle wave also uses odd harmonics, but they fade as 1/k², so it sounds soft and a few sines already copy it well.') }[tur]; }
+$('wn').addEventListener('input', wYaz); $('tur').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('tur').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); wYaz(); });
+let ses = null;
+$('dinle').addEventListener('click', () => { try { ses = ses || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } const L = terimler(), re = new Float32Array(L[L.length - 1][0] + 1), im = new Float32Array(re.length);
+  L.forEach(([k, a, f]) => { if (f) re[k] = a; else im[k] = a; }); const o = ses.createOscillator(), g = ses.createGain(); o.setPeriodicWave(ses.createPeriodicWave(re, im)); o.frequency.value = 220; const s = ses.currentTime; g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.25, s + .05); g.gain.setValueAtTime(.25, s + 1.4); g.gain.exponentialRampToValueAtTime(.0001, s + 1.8); o.connect(g).connect(ses.destination); o.start(s); o.stop(s + 1.9); });
+/* ---- ortak ---- */
+let bolum = 'ciz';
+$('sekme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; bolum = b.dataset.b; $('sekme').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); document.querySelectorAll('.fr-bolum').forEach(s => s.hidden = s.id !== 'b-' + bolum); });
+function dongu() { if (bolum === 'ciz') { if (katsayi.length && !ciziyor) zaman += 2 * Math.PI / N * +$('hz').value / 2; if (zaman > 2 * Math.PI) zaman -= 2 * Math.PI; ciz(); } else { wt += .03; wCiz(); } requestAnimationFrame(dongu); }
+function run() { hazirCiz(); yaz(); wYaz(); }
+run(); hazirla(SEKIL.kalp()); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

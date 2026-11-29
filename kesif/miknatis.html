@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mıknatıs ve Manyetik Alan Çizgileri Simülasyonu – Pusula, Demir Tozu, Çekme ve İtme | erdevelop</title>
+<meta name="description" content="Mıknatısları sürükle ve döndür; pusula iğnelerinin nasıl döndüğünü, demir tozunun hangi desenleri oluşturduğunu ve manyetik alan çizgilerini canlı gör. Zıt kutupların çekip aynı kutupların ittiğini kendin keşfet.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.mk-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); align-items: start; }
+@media (max-width: 860px) { .mk-duzen { grid-template-columns: 1fr; } }
+.mk-tuval { width: 100%; height: auto; display: block; border-radius: 12px; background: #f5f1e8; touch-action: none; cursor: grab; }
+.mk-panel { display: grid; gap: 11px; }
+.mk-hazir { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk-hazir .btn { font-size: 12.5px; padding: 6px 9px; }
+.mk-mesaj { font-size: 14.5px; margin: 0; }
+.mk-mesaj b { color: var(--accent); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/miknatis.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Mıknatıs ve Manyetik Alan Çizgileri Simülasyonu – Pusula, Demir Tozu, Çekme ve İtme | erdevelop"><meta property="og:description" content="Mıknatısları sürükle ve döndür; pusula iğnelerinin nasıl döndüğünü, demir tozunun hangi desenleri oluşturduğunu ve manyetik alan çizgilerini canlı gör. Zıt kutupların çekip aynı kutupların ittiğini kendin keşfet."><meta property="og:url" content="https://erdevelop.com/kesif/miknatis.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-miknatis.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Mıknatıs ve manyetik alan", "description": "Mıknatısları sürükle ve döndür; pusula iğnelerinin nasıl döndüğünü, demir tozunun hangi desenleri oluşturduğunu ve manyetik alan çizgilerini canlı gör. Zıt kutupların çekip aynı kutupların ittiğini kendin keşfet.", "url": "https://erdevelop.com/kesif/miknatis.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / mıknatıs</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Magnets and field lines">Mıknatıs ve alan çizgileri</h1><p data-en="Make the invisible force field around a magnet visible. Drag, rotate and line up magnets; compasses show the field’s direction and iron filings draw its pattern. Why do north and south attract, and why do two norths push apart?">Bir mıknatısın etrafındaki görünmez kuvvet alanını görünür yap. Mıknatısları sürükle, döndür, yan yana getir; pusulalar alanın yönünü gösterir, demir tozu desen çizer. Kuzey ile güney neden çekişir, iki kuzey neden birbirini iter?</p></header>
+  <div class="layer mk-duzen">
+    <div><canvas class="mk-tuval" id="cv" width="860" height="580" role="img" aria-label="Mıknatıs alanı"></canvas>
+      <p class="note" data-en="Drag a magnet to move it. Drag its round handle, use the mouse wheel or the rotate button to turn it.">Mıknatısı sürükleyerek taşı. Yuvarlak tutamağı sürükleyerek, fare tekerleğiyle ya da döndür düğmesiyle çevir.</p></div>
+    <div class="panel mk-panel">
+      <div class="seg" id="gor" style="display:flex;flex-wrap:wrap"><button type="button" class="on" data-v="pusula" data-en="🧭 Compasses">🧭 Pusulalar</button><button type="button" data-v="cizgi" data-en="〰 Field lines">〰 Alan çizgileri</button><button type="button" data-v="toz" data-en="✨ Iron filings">✨ Demir tozu</button></div>
+      <div class="mk-hazir" id="hazir"></div>
+      <div class="ctl"><button class="btn" type="button" id="ekle" data-en="➕ Add magnet">➕ Mıknatıs ekle</button><button class="btn" type="button" id="dondur" data-en="↻ Rotate selected">↻ Seçiliyi döndür</button><button class="btn" type="button" id="sil" data-en="🗑 Remove selected">🗑 Seçiliyi kaldır</button></div>
+      <p class="mk-mesaj" id="mesaj"></p>
+    </div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="devre.html" data-en="🔌 Circuit lab →">🔌 Devre laboratuvarı →</a><a class="btn" href="gunes-firtinasi.html" data-en="🌌 Solar storms and auroras →">🌌 Güneş fırtınası ve kutup ışığı →</a><a class="btn" href="dunyanin-ici.html" data-en="🌍 Inside the Earth 3D →">🌍 Dünyanın içi 3D →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Mıknatıslar nasıl çalışır?</h2>
+<p>Her mıknatısın iki kutbu vardır: kuzey ve güney. Zıt kutuplar birbirini çeker, aynı kutuplar iter. Bir mıknatısı ikiye kessen iki küçük mıknatıs elde edersin; tek başına bir kuzey kutbu yoktur. Manyetizma, atomlardaki elektronların dönüş hareketinden doğar. Demir, nikel ve kobalt gibi maddelerde bu küçük atomik mıknatıslar aynı yöne dizilebilir; bu yüzden bu metaller mıknatısa yapışır.</p>
+<p>Mıknatısın etrafındaki etki alanına <b>manyetik alan</b> denir. Alan çizgileri hayali çizgilerdir: mıknatısın dışında kuzey kutuptan çıkıp güney kutba girerler ve asla kesişmezler. 1600 yılında William Gilbert, Dünya’nın kendisinin dev bir mıknatıs olduğunu öne sürdü. Pusulanın kuzeyi gösteren ucu aslında bir “kuzey kutbu”dur; yani coğrafi kuzeyde Dünya’nın manyetik güney kutbu bulunur.</p>
+<h3>Hayatın her yerinde</h3>
+<p>Elektrik motorları, hoparlörler, sabit diskler, MR cihazları ve buzdolabı kapakları mıknatıslarla çalışır. Dünya’nın manyetik alanı da bizi Güneş’ten gelen yüklü parçacıklardan korur; bu parçacıklar kutuplara yönlendiğinde kutup ışıkları oluşur. Bu simülasyon iki boyutludur ve mıknatısın kutuplarını iki nokta gibi ele alır; gerçek alan üç boyutludur ama desen aynıdır.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How do magnets work?</h2>
+<p>Every magnet has a north and a south pole; opposites attract and likes repel. Cut a magnet in half and you get two smaller magnets: there is no lone north pole. Magnetism comes from the spin of electrons; in iron, nickel and cobalt the tiny atomic magnets can line up, so these metals stick to magnets. Field lines leave the north pole, enter the south pole and never cross. In 1600 William Gilbert proposed that Earth itself is a giant magnet; a compass’s north-seeking end is a north pole, so Earth’s magnetic south pole sits in the geographic north. Motors, speakers, hard drives and MRI scanners all use magnets, and Earth’s field shields us from solar particles, making auroras. This 2D simulation treats each pole as a point; the real field is 3D but the pattern is the same.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('cv'), x = cv.getContext('2d'), W = cv.width, H = cv.height, ML = 140, MW = 40;
+let MK = [], secili = 0, gorunum = 'pusula', surukle = null, toz = null;
+const kutup = m => { const c = Math.cos(m.a), s = Math.sin(m.a), d = ML / 2 - 10; return [[m.x + c * d, m.y + s * d, 1], [m.x - c * d, m.y - s * d, -1]]; };
+function alan(px, py) { let bx = 0, by = 0; for (const m of MK) for (const [qx, qy, q] of kutup(m)) { const dx = px - qx, dy = py - qy, r2 = dx * dx + dy * dy + 40, r = Math.sqrt(r2); bx += q * dx / (r2 * r); by += q * dy / (r2 * r); } return [bx * 1e4, by * 1e4]; }
+const icinde = (m, px, py) => { const c = Math.cos(-m.a), s = Math.sin(-m.a), dx = px - m.x, dy = py - m.y, u = dx * c - dy * s, v = dx * s + dy * c; return Math.abs(u) < ML / 2 && Math.abs(v) < MW / 2; };
+const tutamak = m => [m.x - Math.sin(m.a) * (MW / 2 + 22), m.y + Math.cos(m.a) * (MW / 2 + 22)];
+function mkCiz(m, i) {
+  x.save(); x.translate(m.x, m.y); x.rotate(m.a); x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 8; x.shadowOffsetY = 3;
+  x.fillStyle = '#e53935'; x.fillRect(0, -MW / 2, ML / 2, MW); x.fillStyle = '#1e88e5'; x.fillRect(-ML / 2, -MW / 2, ML / 2, MW); x.shadowColor = 'transparent';
+  if (i === secili) { x.strokeStyle = '#ffb300'; x.lineWidth = 3; x.strokeRect(-ML / 2 - 2, -MW / 2 - 2, ML + 4, MW + 4); }
+  x.fillStyle = '#fff'; x.font = '800 22px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.save(); x.translate(ML / 4, 0); x.rotate(-m.a); x.fillText(t('K', 'N'), 0, 1); x.restore(); x.save(); x.translate(-ML / 4, 0); x.rotate(-m.a); x.fillText(t('G', 'S'), 0, 1); x.restore();
+  x.restore();
+  if (i === secili) { const [hx, hy] = tutamak(m); x.strokeStyle = '#ffb300'; x.lineWidth = 2; x.beginPath(); x.moveTo(m.x, m.y); x.lineTo(hx, hy); x.stroke(); x.fillStyle = '#ffb300'; x.beginPath(); x.arc(hx, hy, 9, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = '700 12px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('↻', hx, hy + 1); }
+}
+function pusulalar() { const A = 44; for (let py = A / 2; py < H; py += A) for (let px = A / 2; px < W; px += A) { if (MK.some(m => icinde(m, px, py))) continue; const [bx, by] = alan(px, py), b = Math.hypot(bx, by); if (b < 1e-6) continue;
+  const a = Math.atan2(by, bx), L = 15, g = Math.min(1, .25 + Math.log10(1 + b * 3) * .7); x.save(); x.translate(px, py); x.rotate(a); x.globalAlpha = g;
+  x.fillStyle = '#e53935'; x.beginPath(); x.moveTo(L, 0); x.lineTo(0, -4); x.lineTo(0, 4); x.fill(); x.fillStyle = '#90a4ae'; x.beginPath(); x.moveTo(-L, 0); x.lineTo(0, -4); x.lineTo(0, 4); x.fill(); x.globalAlpha = 1; x.fillStyle = '#455a64'; x.beginPath(); x.arc(0, 0, 2, 0, 7); x.fill(); x.restore(); } }
+function cizgiler() {
+  x.lineWidth = 1.6; const kaynak = [];
+  for (const m of MK) for (const [qx, qy, q] of kutup(m)) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + .1; kaynak.push([qx + Math.cos(a) * 12, qy + Math.sin(a) * 12, q]); }
+  for (const [sx, sy, q] of kaynak) { let px = sx, py = sy; x.strokeStyle = q > 0 ? 'rgba(198,40,40,.55)' : 'rgba(21,101,192,.4)'; x.beginPath(); x.moveTo(px, py);
+    for (let s = 0; s < 700; s++) { const [bx, by] = alan(px, py), b = Math.hypot(bx, by); if (!b) break; px += q * bx / b * 4; py += q * by / b * 4; x.lineTo(px, py);
+      if (px < -20 || py < -20 || px > W + 20 || py > H + 20) break; if (MK.some(m => kutup(m).some(([kx, ky, kq]) => kq === -q && Math.hypot(px - kx, py - ky) < 10))) break; } x.stroke(); }
+}
+function tozCiz() {
+  if (!toz) toz = Array.from({ length: 5200 }, () => [Math.random() * W, Math.random() * H]); x.strokeStyle = 'rgba(55,55,60,.75)'; x.lineWidth = 1.3; x.beginPath();
+  for (const [px, py] of toz) { if (MK.some(m => icinde(m, px, py))) continue; const [bx, by] = alan(px, py), b = Math.hypot(bx, by); if (b < .02) continue; const L = Math.min(7, 2 + b * 2), ux = bx / b * L, uy = by / b * L; x.moveTo(px - ux, py - uy); x.lineTo(px + ux, py + uy); } x.stroke();
+}
+function ciz() { x.fillStyle = '#f5f1e8'; x.fillRect(0, 0, W, H); if (gorunum === 'pusula') pusulalar(); else if (gorunum === 'cizgi') cizgiler(); else tozCiz(); MK.forEach(mkCiz); }
+let bekliyor = false; const istek = () => { if (bekliyor) return; bekliyor = true; requestAnimationFrame(() => { bekliyor = false; ciz(); }); };
+const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+cv.addEventListener('pointerdown', e => { const [px, py] = P(e); const s = MK[secili]; if (s) { const [hx, hy] = tutamak(s); if (Math.hypot(px - hx, py - hy) < 18) { surukle = { tur: 'don', i: secili }; cv.setPointerCapture(e.pointerId); return; } }
+  for (let i = MK.length - 1; i >= 0; i--) if (icinde(MK[i], px, py)) { secili = i; surukle = { tur: 'tas', i, dx: px - MK[i].x, dy: py - MK[i].y }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; istek(); mesaj(); return; } });
+cv.addEventListener('pointermove', e => { if (!surukle) return; const [px, py] = P(e), m = MK[surukle.i]; if (surukle.tur === 'tas') { m.x = Math.max(20, Math.min(W - 20, px - surukle.dx)); m.y = Math.max(20, Math.min(H - 20, py - surukle.dy)); } else m.a = Math.atan2(py - m.y, px - m.x) - Math.PI / 2; istek(); mesaj(); });
+cv.addEventListener('pointerup', () => { surukle = null; cv.style.cursor = ''; });
+cv.addEventListener('wheel', e => { const [px, py] = P(e), i = MK.findIndex(m => icinde(m, px, py)); if (i < 0) return; e.preventDefault(); MK[i].a += Math.sign(e.deltaY) * Math.PI / 12; secili = i; istek(); mesaj(); }, { passive: false });
+const HAZIR = () => ({ tek: [t('Tek mıknatıs', 'One magnet'), [[W / 2, H / 2, 0]]], cek: [t('Çekenler (K–G)', 'Attracting (N–S)'), [[W / 2 - 110, H / 2, 0], [W / 2 + 110, H / 2, 0]]], it: [t('İtenler (K–K)', 'Repelling (N–N)'), [[W / 2 - 110, H / 2, 0], [W / 2 + 110, H / 2, Math.PI]]], yan: [t('Yan yana', 'Side by side'), [[W / 2, H / 2 - 60, 0], [W / 2, H / 2 + 60, Math.PI]]], dort: [t('Dört mıknatıs', 'Four magnets'), [[W / 2 - 150, H / 2, -Math.PI / 2], [W / 2 + 150, H / 2, Math.PI / 2], [W / 2, H / 2 - 150, 0], [W / 2, H / 2 + 150, Math.PI]]] });
+function hazirYukle(k) { MK = HAZIR()[k][1].map(([a, b, c]) => ({ x: a, y: b, a: c })); secili = 0; ciz(); mesaj(); }
+function mesaj() {
+  let ic = ''; if (MK.length === 2) { const [a, b] = MK, ka = kutup(a), kb = kutup(b); let en = 1e9, tur = 0; for (const p of ka) for (const q of kb) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < en) { en = d; tur = p[2] * q[2]; } }
+    ic = en < 140 ? (tur < 0 ? t(' En yakın kutuplar <b>zıt</b>: mıknatıslar birbirini <b>çeker</b>. Aradaki alan çizgileri bir kutuptan ötekine köprü kurar.', ' The nearest poles are <b>opposite</b>: the magnets <b>attract</b>. Field lines bridge from one pole to the other.') : t(' En yakın kutuplar <b>aynı</b>: mıknatıslar birbirini <b>iter</b>. Aradaki alan çizgileri birbirinden kaçar, ortada alanın sıfır olduğu bir nokta oluşur.', ' The nearest poles are <b>alike</b>: the magnets <b>repel</b>. Field lines swerve away and a null point forms between them.')) : ''; }
+  $('mesaj').innerHTML = { pusula: t('Her pusula iğnesinin kırmızı ucu manyetik alanın yönünü gösterir: mıknatısın dışında <b>kuzeyden güneye</b> doğru.', 'Each compass’s red tip points along the field: outside the magnet, <b>from north to south</b>.'), cizgi: t('Alan çizgileri kuzey kutuptan çıkıp güney kutba girer. Çizgilerin sık olduğu yerde alan güçlüdür.', 'Field lines leave the north pole and enter the south pole. Where they crowd together, the field is strong.'), toz: t('Demir tozu taneleri küçük pusulalar gibi alan boyunca dizilir; bu desen yüzyıllardır alanı görmenin en kolay yoludur.', 'Iron filings line up like tiny compasses; for centuries this has been the easiest way to see a field.') }[gorunum] + ic;
+}
+$('gor').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gorunum = b.dataset.v; $('gor').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); ciz(); mesaj(); });
+$('hazir').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hazirYukle(b.dataset.h); });
+$('ekle').addEventListener('click', () => { if (MK.length >= 5) return TM.toast(t('En fazla 5 mıknatıs.', 'Up to 5 magnets.')); MK.push({ x: 120 + Math.random() * (W - 240), y: 90 + Math.random() * (H - 180), a: Math.random() * 6.28 }); secili = MK.length - 1; ciz(); mesaj(); });
+$('dondur').addEventListener('click', () => { if (MK[secili]) { MK[secili].a += Math.PI / 2; ciz(); mesaj(); } });
+$('sil').addEventListener('click', () => { if (MK[secili]) { MK.splice(secili, 1); secili = 0; ciz(); mesaj(); } });
+function run() { $('hazir').innerHTML = Object.entries(HAZIR()).map(([k, [a]]) => `<button class="btn" type="button" data-h="${k}">${a}</button>`).join(''); ciz(); mesaj(); }
+run(); hazirYukle('cek');
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

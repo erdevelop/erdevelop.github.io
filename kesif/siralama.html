@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sıralama Algoritmaları Görselleştirme – Kabarcık, Hızlı, Birleştirmeli Sıralama Yarışı (Sesli) | erdevelop</title>
+<meta name="description" content="Bilgisayarlar sayıları nasıl sıralar? Kabarcık, seçmeli, eklemeli, birleştirmeli, hızlı ve yığın sıralamayı sesli ve renkli izle, karşılaştırma sayılarını gör, dört algoritmayı aynı anda yarıştır.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.sr-ust { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.sr-ust label { display: flex; align-items: center; gap: 8px; font: 500 12px var(--f-mono); color: var(--muted); }
+.sr-ust input[type=range] { width: 130px; accent-color: var(--accent); }
+.sr-ust select { font: 500 14px var(--f-body); }
+.sr-alan { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.sr-alan.yaris { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .sr-alan.yaris { grid-template-columns: 1fr; } }
+.sr-kutu { background: #0b0f1c; border-radius: 12px; padding: 10px; }
+.sr-kutu canvas { width: 100%; height: auto; display: block; }
+.sr-kutu .bas { display: flex; justify-content: space-between; gap: 8px; font: 500 12.5px var(--f-mono); color: #cfd8dc; margin-bottom: 6px; flex-wrap: wrap; }
+.sr-kutu .bas b { color: #fff; font-family: var(--f-body); font-size: 14px; }
+.sr-kutu .bas .bitti { color: #69f0ae; }
+.sr-tablo { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sr-tablo th, .sr-tablo td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.sr-tablo th { font: 500 11.5px var(--f-mono); color: var(--muted); text-transform: uppercase; }
+.sr-tablo td:nth-child(2), .sr-tablo td:nth-child(3) { font-family: var(--f-mono); white-space: nowrap; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/siralama.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Sıralama Algoritmaları Görselleştirme – Kabarcık, Hızlı, Birleştirmeli Sıralama Yarışı (Sesli) | erdevelop"><meta property="og:description" content="Bilgisayarlar sayıları nasıl sıralar? Kabarcık, seçmeli, eklemeli, birleştirmeli, hızlı ve yığın sıralamayı sesli ve renkli izle, karşılaştırma sayılarını gör, dört algoritmayı aynı anda yarıştır."><meta property="og:url" content="https://erdevelop.com/kesif/siralama.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-siralama.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Sıralama algoritmaları", "description": "Bilgisayarlar sayıları nasıl sıralar? Kabarcık, seçmeli, eklemeli, birleştirmeli, hızlı ve yığın sıralamayı sesli ve renkli izle, karşılaştırma sayılarını gör, dört algoritmayı aynı anda yarıştır.", "url": "https://erdevelop.com/kesif/siralama.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / sıralama algoritmaları</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Sorting algorithms">Sıralama algoritmaları</h1><p data-en="How does a computer put a shuffled list in order? Each method has a strategy: some compare neighbours one by one, others split the list and merge it back. Watch the bars dance, hear every comparison and race the algorithms.">Bir bilgisayar karışık bir listeyi nasıl sıraya koyar? Her yöntemin bir stratejisi var: kimi komşuları tek tek karşılaştırır, kimi listeyi ikiye bölüp birleştirir. Çubukların dansını izle, her karşılaştırmanın sesini dinle ve algoritmaları yarıştır.</p></header>
+  <div class="layer"><div class="panel sr-ust">
+    <div class="seg" id="mod"><button type="button" class="on" data-v="tek" data-en="One algorithm">Tek algoritma</button><button type="button" data-v="yaris" data-en="🏁 Race of four">🏁 Dörtlü yarış</button></div>
+    <select class="inp" id="alg" aria-label="Algoritma"></select>
+    <select class="inp" id="veri" aria-label="Veri"><option value="karisik" data-en="Shuffled">Karışık</option><option value="azkarisik" data-en="Nearly sorted">Neredeyse sıralı</option><option value="ters" data-en="Reversed">Ters sıralı</option><option value="tekrar" data-en="Few unique values">Az farklı değer</option></select>
+    <label><span data-en="Bars">Çubuk</span> <input type="range" id="n" min="8" max="300" value="80"> <b id="nY" style="color:var(--fg)"></b></label>
+    <label><span data-en="Speed">Hız</span> <input type="range" id="hz" min="1" max="12" value="5"></label>
+    <label style="font:400 14px var(--f-body);color:var(--fg)"><input type="checkbox" id="ses" checked> <span data-en="Sound">Ses</span></label>
+    <span class="sp"></span><button class="btn pri" type="button" id="bas" data-en="▶ Sort">▶ Sırala</button><button class="btn" type="button" id="karis" data-en="🔀 Shuffle">🔀 Karıştır</button>
+  </div></div>
+  <div class="layer"><div class="sr-alan" id="alan"></div></div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="Cheat sheet">Kısa karşılaştırma</h2></div><div class="tscroll"><table class="sr-tablo" id="tablo"></table></div></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="labirent.html" data-en="🧩 Maze generator and solver →">🧩 Labirent üretici ve çözücü →</a><a class="btn" href="fourier.html" data-en="✏️ Draw with Fourier →">✏️ Fourier ile çiz →</a><a class="btn" href="hayat-oyunu.html" data-en="⬛ Game of Life →">⬛ Hayat oyunu →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Neden bu kadar çok sıralama yöntemi var?</h2>
+<p>Sıralama, bilgisayar biliminin en temel problemlerinden biridir: arama motorları, e-tablolar, oyunlardaki skor listeleri ve veritabanları sürekli bir şeyleri sıraya koyar. Algoritmaların hızı, kaç <b>karşılaştırma</b> ve kaç <b>yazma</b> yaptıklarıyla ölçülür. Kabarcık, seçmeli ve eklemeli sıralama basittir ama eleman sayısı ikiye katlanınca işlem sayısı dört katına çıkar (O(n²)). Birleştirmeli, hızlı ve yığın sıralama ise “böl ve yönet” fikriyle çok daha az işlem yapar (O(n log n)): bir milyon sayıyı sıralarken fark, yaklaşık bir trilyon işlemle 20 milyon işlem arasındaki farktır.</p>
+<p>Hiçbir algoritma her durumda en iyi değildir. Eklemeli sıralama neredeyse sıralı verilerde çok hızlıdır; hızlı sıralama pratikte genellikle en hızlısıdır ama kötü pivot seçimlerinde yavaşlayabilir; birleştirmeli sıralama her zaman aynı hızda çalışır ama ek bellek ister. Taban (radix) sıralama hiç karşılaştırma yapmadan basamaklara göre dağıtır. Bu yüzden Python ve Java gibi diller, birleştirmeli ve eklemeli sıralamayı birleştiren “Timsort” gibi karma yöntemler kullanır.</p>
+<p>Çubukların yüksekliği değeri, sesin perdesi de karşılaştırılan değeri gösterir. Sarı karşılaştırmayı, kırmızı yer değiştirmeyi, yeşil yerine oturmuş elemanları belirtir.</p>
+</div>
+<div data-l="en" hidden>
+<h2>Why so many ways to sort?</h2>
+<p>Sorting is one of computer science’s most basic problems. Algorithms are judged by how many comparisons and writes they make. Bubble, selection and insertion sort are simple but quadruple their work when the list doubles (O(n²)); merge, quick and heap sort use divide and conquer and need far fewer steps (O(n log n)): for a million numbers, roughly 20 million operations instead of a trillion. No algorithm is best everywhere: insertion sort flies on nearly sorted data, quicksort is usually fastest in practice, merge sort is steady but needs extra memory, and radix sort makes no comparisons at all. Python and Java use hybrids like Timsort. Bar height shows value and pitch follows the value being compared; yellow marks comparisons, red swaps and green finished items.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const ALG = () => ({
+  kabarcik: [t('Kabarcık sıralama', 'Bubble sort'), 'O(n²)', t('Yan yana iki elemanı karşılaştırır, büyüğü sağa iter. En büyükler “kabarcık” gibi sona yükselir.', 'Compares neighbours and pushes the bigger one right; large values bubble to the end.')],
+  secmeli: [t('Seçmeli sıralama', 'Selection sort'), 'O(n²)', t('Her turda kalanların en küçüğünü bulup başa koyar. Az yazma yapar ama çok karşılaştırır.', 'Finds the smallest remaining item and puts it next; few writes, many comparisons.')],
+  eklemeli: [t('Eklemeli sıralama', 'Insertion sort'), 'O(n²)', t('İskambil kartı dizer gibi: her yeni elemanı soldaki sıralı kısımda doğru yere sokar. Neredeyse sıralı listelerde çok hızlıdır.', 'Like sorting playing cards: inserts each new item into the sorted part. Very fast on nearly sorted lists.')],
+  birlestirmeli: [t('Birleştirmeli sıralama', 'Merge sort'), 'O(n log n)', t('Listeyi ikiye böler, her yarıyı sıralar ve sıralı iki yarıyı fermuar gibi birleştirir.', 'Splits the list in half, sorts each half and zips them together.')],
+  hizli: [t('Hızlı sıralama', 'Quicksort'), t('O(n log n) ort.', 'O(n log n) avg.'), t('Bir “pivot” seçer, küçükleri sola büyükleri sağa ayırır ve iki tarafı ayrı ayrı sıralar. Pratikte genellikle en hızlısıdır.', 'Picks a pivot, moves smaller items left and larger right, then sorts each side. Usually fastest in practice.')],
+  yigin: [t('Yığın sıralama', 'Heap sort'), 'O(n log n)', t('Listeyi bir “yığın” ağacına çevirir; en büyüğü tepeden alıp sona koyar, ağacı onarır, tekrarlar.', 'Turns the list into a heap tree, moves the largest to the end, repairs the heap, repeats.')],
+  shell: [t('Shell sıralama', 'Shell sort'), '≈ O(n^1.3)', t('Önce uzak elemanları karşılaştırıp aralığı giderek küçülten gelişmiş bir eklemeli sıralama.', 'An improved insertion sort that compares far-apart items first and shrinks the gap.')],
+  taban: [t('Taban (radix) sıralama', 'Radix sort'), 'O(n·k)', t('Hiç karşılaştırma yapmaz: sayıları önce birler, sonra onlar basamağına göre kovalara dağıtır.', 'Makes no comparisons: distributes numbers into buckets digit by digit.')]
+});
+function* kabarcik(a) { const n = a.length; for (let i = 0; i < n - 1; i++) { let d = false; for (let j = 0; j < n - 1 - i; j++) { yield ['k', j, j + 1]; if (a[j] > a[j + 1]) { yield ['d', j, j + 1]; d = true; } } yield ['s', n - 1 - i]; if (!d) break; } }
+function* secmeli(a) { const n = a.length; for (let i = 0; i < n - 1; i++) { let m = i; for (let j = i + 1; j < n; j++) { yield ['k', m, j]; if (a[j] < a[m]) m = j; } if (m !== i) yield ['d', i, m]; yield ['s', i]; } }
+function* eklemeli(a) { for (let i = 1; i < a.length; i++) { let j = i; while (j > 0) { yield ['k', j - 1, j]; if (a[j - 1] > a[j]) { yield ['d', j - 1, j]; j--; } else break; } } }
+function* birlestirmeli(a) { function* bl(l, r) { if (r - l < 1) return; const m = (l + r) >> 1; yield* bl(l, m); yield* bl(m + 1, r); const L = a.slice(l, m + 1), R = a.slice(m + 1, r + 1); let i = 0, j = 0, k = l;
+  while (i < L.length && j < R.length) { yield ['k', l + i, m + 1 + j]; yield ['y', k++, L[i] <= R[j] ? L[i++] : R[j++]]; } while (i < L.length) yield ['y', k++, L[i++]]; while (j < R.length) yield ['y', k++, R[j++]]; } yield* bl(0, a.length - 1); }
+function* hizli(a) { function* qs(l, r) { if (l >= r) return; const m = (l + r) >> 1; yield ['d', m, r]; const p = a[r]; let i = l; for (let j = l; j < r; j++) { yield ['k', j, r]; if (a[j] < p) { if (i !== j) yield ['d', i, j]; i++; } } yield ['d', i, r]; yield ['s', i]; yield* qs(l, i - 1); yield* qs(i + 1, r); } yield* qs(0, a.length - 1); }
+function* yigin(a) { const n = a.length; function* asagi(i, m) { for (;;) { let b = i; const l = 2 * i + 1, r = l + 1; if (l < m) { yield ['k', l, b]; if (a[l] > a[b]) b = l; } if (r < m) { yield ['k', r, b]; if (a[r] > a[b]) b = r; } if (b === i) return; yield ['d', i, b]; i = b; } }
+  for (let i = (n >> 1) - 1; i >= 0; i--) yield* asagi(i, n); for (let m = n - 1; m > 0; m--) { yield ['d', 0, m]; yield ['s', m]; yield* asagi(0, m); } }
+function* shell(a) { const n = a.length; for (let g = n >> 1; g > 0; g = g === 2 ? 1 : Math.floor(g / 2.2)) for (let i = g; i < n; i++) { let j = i; while (j >= g) { yield ['k', j - g, j]; if (a[j - g] > a[j]) { yield ['d', j - g, j]; j -= g; } else break; } } }
+function* taban(a) { const mx = Math.max(...a); for (let e = 1; Math.floor(mx / e) > 0; e *= 10) { const K = Array.from({ length: 10 }, () => []); for (let i = 0; i < a.length; i++) { yield ['o', i]; K[Math.floor(a[i] / e) % 10].push(a[i]); } let k = 0; for (const b of K) for (const v of b) yield ['y', k++, v]; } }
+const GEN = { kabarcik, secmeli, eklemeli, birlestirmeli, hizli, yigin, shell, taban };
+let kutular = [], calis = false, ses = null, sonSes = 0;
+function veriUret(n) { const tur = $('veri').value; let a = Array.from({ length: n }, (_, i) => i + 1);
+  if (tur === 'tekrar') a = a.map(v => Math.ceil(v / n * 5) * Math.ceil(n / 5));
+  if (tur === 'ters') return a.reverse(); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (tur === 'azkarisik') { a.sort((x, y) => x - y); for (let k = 0; k < Math.max(1, n / 20); k++) { const i = Math.floor(Math.random() * n), j = Math.min(n - 1, i + 1 + Math.floor(Math.random() * 4)); [a[i], a[j]] = [a[j], a[i]]; } }
+  return a; }
+function kur() {
+  calis = false; $('bas').textContent = t('▶ Sırala', '▶ Sort'); const n = +$('n').value, yaris = $('mod').querySelector('.on').dataset.v === 'yaris', a0 = veriUret(n);
+  const L = yaris ? ['kabarcik', 'eklemeli', 'birlestirmeli', 'hizli'] : [$('alg').value];
+  $('alan').className = 'sr-alan' + (yaris ? ' yaris' : ''); const A = ALG();
+  $('alan').innerHTML = L.map((k, i) => `<div class="sr-kutu"><div class="bas"><b>${A[k][0]}</b><span id="st${i}"></span></div><canvas id="cv${i}" width="${yaris ? 600 : 1100}" height="${yaris ? 260 : 380}"></canvas></div>`).join('');
+  kutular = L.map((k, i) => ({ k, a: a0.slice(), gen: null, kar: 0, yaz: 0, vurgu: [], sirali: new Set(), bitti: false, cv: $('cv' + i), st: $('st' + i), sure: 0 }));
+  kutular.forEach(ciz); kutular.forEach(istat);
+}
+function ciz(K) {
+  const c = K.cv.getContext('2d'), W = K.cv.width, H = K.cv.height, n = K.a.length, mx = Math.max(...K.a), bw = W / n; c.clearRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) { const h = K.a[i] / mx * (H - 6); c.fillStyle = K.bitti ? `hsl(${140 + K.a[i] / mx * 60},70%,55%)` : K.vurgu.includes(i) ? (K.vurguTur === 'd' || K.vurguTur === 'y' ? '#ff5252' : '#ffd740') : K.sirali.has(i) ? '#69f0ae' : `hsl(${210 + K.a[i] / mx * 60},70%,${50 + K.a[i] / mx * 15}%)`;
+    c.fillRect(i * bw + (bw > 3 ? .5 : 0), H - h, Math.max(1, bw - (bw > 3 ? 1 : 0)), h); }
+}
+function istat(K) { K.st.innerHTML = `${t('karşılaştırma', 'comparisons')} <b style="font-family:var(--f-mono)">${nf(K.kar)}</b> · ${t('yazma', 'writes')} <b style="font-family:var(--f-mono)">${nf(K.yaz)}</b>${K.bitti ? ` · <span class="bitti">✓ ${t('bitti', 'done')}</span>` : ''}`; }
+function bip(v, mx) { if (!$('ses').checked) return; const now = performance.now(); if (now - sonSes < 18) return; sonSes = now; try { ses = ses || new (window.AudioContext || window.webkitAudioContext)(); const o = ses.createOscillator(), g = ses.createGain(), s = ses.currentTime; o.type = 'triangle'; o.frequency.value = 180 + v / mx * 900; g.gain.setValueAtTime(.06, s); g.gain.exponentialRampToValueAtTime(.0001, s + .07); o.connect(g).connect(ses.destination); o.start(s); o.stop(s + .08); } catch (e) { } }
+function adim(K) {
+  if (K.bitti) return; if (!K.gen) K.gen = GEN[K.k](K.a);
+  const r = K.gen.next(); if (r.done) { K.bitti = true; K.vurgu = []; bip(K.a.length, K.a.length); return; }
+  const [op, i, j] = r.value; K.vurguTur = op;
+  if (op === 'k') { K.kar++; K.vurgu = [i, j]; }
+  else if (op === 'd') { [K.a[i], K.a[j]] = [K.a[j], K.a[i]]; K.yaz += 2; K.vurgu = [i, j]; }
+  else if (op === 'y') { K.a[i] = j; K.yaz++; K.vurgu = [i]; }
+  else if (op === 's') K.sirali.add(i); else if (op === 'o') K.vurgu = [i];
+  if (op !== 's') bip(K.a[K.vurgu[0]] || 1, K.a.length);
+}
+function dongu() {
+  if (calis) { const hz = +$('hz').value, k = Math.round(Math.pow(1.85, hz - 1)); let bitmeyen = false;
+    for (const K of kutular) { for (let i = 0; i < k; i++) adim(K); ciz(K); istat(K); if (!K.bitti) bitmeyen = true; }
+    if (!bitmeyen) { calis = false; $('bas').textContent = t('▶ Sırala', '▶ Sort'); if (kutular.length > 1) { const s = [...kutular].sort((a, b) => (a.kar + a.yaz) - (b.kar + b.yaz)); TM.toast(t(`🏆 En az işlemle bitiren: ${ALG()[s[0].k][0]}`, `🏆 Fewest operations: ${ALG()[s[0].k][0]}`), 4000); } } }
+  requestAnimationFrame(dongu);
+}
+function algCiz() { const A = ALG(), v = $('alg').value || 'hizli'; $('alg').innerHTML = Object.entries(A).map(([k, a]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${a[0]}</option>`).join('');
+  $('tablo').innerHTML = `<tr><th>${t('Algoritma', 'Algorithm')}</th><th>${t('Süre', 'Time')}</th><th>${t('Fikir', 'Idea')}</th></tr>` + Object.values(A).map(([a, b, c]) => `<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join(''); }
+$('bas').addEventListener('click', () => { if (kutular.every(K => K.bitti)) kur(); calis = !calis; $('bas').textContent = calis ? t('⏸ Durdur', '⏸ Pause') : t('▶ Devam', '▶ Resume'); try { ses = ses || new (window.AudioContext || window.webkitAudioContext)(); ses.resume(); } catch (e) { } });
+$('karis').addEventListener('click', kur); ['alg', 'veri'].forEach(i => $(i).addEventListener('change', kur));
+$('n').addEventListener('input', () => { $('nY').textContent = $('n').value; kur(); });
+$('mod').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('mod').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); $('alg').disabled = b.dataset.v === 'yaris'; kur(); });
+function yerel() { document.querySelectorAll('#veri option[data-en]').forEach(o => { if (!o.dataset.tr) o.dataset.tr = o.textContent; o.textContent = window.erDil && erDil.lang === 'en' ? o.dataset.en : o.dataset.tr; }); }
+function run() { yerel(); algCiz(); $('nY').textContent = $('n').value; kur(); }
+run(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

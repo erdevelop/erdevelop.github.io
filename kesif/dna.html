@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DNA’dan Proteine – Genetik Kod, Transkripsiyon, Translasyon ve Mutasyon Simülasyonu | erdevelop</title>
+<meta name="description" content="Bir DNA dizisi yaz ya da örnek seç; DNA’nın mRNA’ya nasıl kopyalandığını ve ribozomun her üç harfi bir amino aside çevirerek proteini nasıl ördüğünü izle. Tek harflik bir mutasyonun orak hücre anemisine nasıl yol açtığını gör.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.dn-gir { display: grid; gap: 10px; }
+.dn-gir textarea { width: 100%; min-height: 70px; font: 600 16px/1.5 var(--f-mono); letter-spacing: 1px; text-transform: uppercase; box-sizing: border-box; resize: vertical; }
+.dn-hazir { display: flex; flex-wrap: wrap; gap: 6px; }
+.dn-hazir .btn { font-size: 12.5px; padding: 6px 9px; }
+.dn-serit { overflow-x: auto; padding-bottom: 6px; }
+.dn-sira { display: flex; gap: 2px; font: 700 15px var(--f-mono); align-items: center; }
+.dn-sira > span.et { min-width: 74px; font: 500 11.5px var(--f-mono); color: var(--muted); position: sticky; left: 0; background: var(--panel); z-index: 1; padding-right: 6px; }
+.dn-b { width: 22px; height: 26px; display: grid; place-items: center; border-radius: 4px; color: #fff; flex: none; cursor: pointer; user-select: none; }
+.dn-b.A { background: #43a047; } .dn-b.T { background: #e53935; } .dn-b.G { background: #fb8c00; } .dn-b.C { background: #1e88e5; } .dn-b.U { background: #8e24aa; }
+.dn-b.soluk { opacity: .35; }
+.dn-b.mut { outline: 3px solid #ffeb3b; outline-offset: 1px; }
+.dn-bag { width: 22px; height: 10px; flex: none; display: grid; place-items: center; }
+.dn-bag i { width: 2px; height: 10px; background: var(--line); }
+.dn-kodon { display: flex; gap: 6px; flex-wrap: nowrap; }
+.dn-k { flex: none; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); padding: 5px 6px; text-align: center; min-width: 62px; transition: transform .2s; }
+.dn-k b { display: block; font: 700 14px var(--f-mono); letter-spacing: 1px; }
+.dn-k span { display: block; font: 600 12px var(--f-body); }
+.dn-k small { display: block; font: 400 10.5px var(--f-mono); color: var(--muted); }
+.dn-k.aktif { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+.dn-k.dur { background: #ffebee; border-color: #e53935; } :root[data-mode="dark"] .dn-k.dur { background: #4a1c1c; }
+.dn-k.basla { border-color: #43a047; }
+.dn-k.degisti { outline: 3px solid #ffeb3b; }
+.dn-protein { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 44px; }
+.dn-aa { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 13px var(--f-mono); color: #fff; flex: none; animation: dnGel .35s ease; }
+@keyframes dnGel { from { transform: scale(0); } to { transform: scale(1); } }
+.dn-sonuc { font-size: 15px; margin: 10px 0 0; }
+.dn-sonuc b { color: var(--accent); }
+.dn-tablo { width: 100%; border-collapse: collapse; font: 500 12px var(--f-mono); }
+.dn-tablo td, .dn-tablo th { border: 1px solid var(--line); padding: 3px 4px; text-align: left; }
+.dn-tablo th { background: var(--panel-2); text-align: center; }
+.dn-tablo td.on { background: var(--accent); color: #fff; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/dna.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="DNA’dan Proteine – Genetik Kod, Transkripsiyon, Translasyon ve Mutasyon Simülasyonu | erdevelop"><meta property="og:description" content="Bir DNA dizisi yaz ya da örnek seç; DNA’nın mRNA’ya nasıl kopyalandığını ve ribozomun her üç harfi bir amino aside çevirerek proteini nasıl ördüğünü izle. Tek harflik bir mutasyonun orak hücre anemisine nasıl yol açtığını gör."><meta property="og:url" content="https://erdevelop.com/kesif/dna.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-dna.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "DNA’dan proteine", "description": "Bir DNA dizisi yaz ya da örnek seç; DNA’nın mRNA’ya nasıl kopyalandığını ve ribozomun her üç harfi bir amino aside çevirerek proteini nasıl ördüğünü izle. Tek harflik bir mutasyonun orak hücre anemisine nasıl yol açtığını gör.", "url": "https://erdevelop.com/kesif/dna.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / DNA’dan proteine</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="From DNA to protein">DNA’dan proteine</h1><p data-en="Every cell in your body carries a recipe book written in four letters (A, T, G, C). The cell copies a recipe into mRNA, then the ribosome turns every three letters into an amino acid and strings the protein together. Change one letter and see what happens to the protein.">Vücudundaki her hücre, dört harfle (A, T, G, C) yazılmış bir tarif kitabı taşır. Hücre bu tarifi önce mRNA’ya kopyalar, sonra ribozom her üç harfi bir amino aside çevirip proteini zincir gibi örer. Bir harfi değiştir ve proteinin nasıl değiştiğini gör.</p></header>
+  <div class="layer"><div class="panel dn-gir">
+    <div class="dn-hazir" id="hazir"></div>
+    <textarea class="inp" id="dna" spellcheck="false" aria-label="DNA dizisi"></textarea>
+    <p class="note" style="margin:0" data-en="Tap a letter in the DNA strip below to mutate it (A→T→G→C).">Aşağıdaki DNA şeridinde bir harfe dokunarak onu değiştirebilirsin (A→T→G→C).</p>
+    <div class="ctl"><button class="btn pri" type="button" id="cevir" data-en="▶ Translate">▶ Proteine çevir</button><button class="btn" type="button" id="ekle" data-en="➕ Insert a letter">➕ Harf ekle</button><button class="btn" type="button" id="cikar" data-en="➖ Delete a letter">➖ Harf sil</button></div>
+  </div></div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="1 · DNA → mRNA (transcription)">1 · DNA → mRNA (transkripsiyon)</h2></div>
+    <div class="panel dn-serit" id="serit"></div></div>
+  <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="2 · mRNA → protein (translation)">2 · mRNA → protein (translasyon)</h2></div>
+    <div class="panel"><div class="dn-serit"><div class="dn-kodon" id="kodon"></div></div>
+      <h3 style="margin:14px 0 6px;font-size:15px" data-en="Protein chain">Protein zinciri</h3><div class="dn-protein" id="protein"></div><p class="dn-sonuc" id="sonuc"></p></div></div>
+  <div class="layer"><details class="panel"><summary style="cursor:pointer;font-weight:600" data-en="🧾 The genetic code table">🧾 Genetik kod tablosu</summary><div class="tscroll" style="margin-top:10px"><table class="dn-tablo" id="tablo"></table></div></details></div>
+  <div class="layer"><div class="ctl"><a class="btn" href="kalitim.html" data-en="🫛 Heredity lab →">🫛 Kalıtım laboratuvarı →</a><a class="btn" href="dogal-secilim.html" data-en="🧬 Natural selection →">🧬 Doğal seçilim →</a><a class="btn" href="kan-grubu.html" data-en="🩸 Child’s blood type →">🩸 Çocuğun kan grubu →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Genetik kod nasıl çalışır?</h2>
+<p>DNA, A (adenin), T (timin), G (guanin) ve C (sitozin) harfleriyle yazılmış çok uzun bir zincirdir; iki sarmal birbirine A–T ve G–C eşleşmeleriyle bağlanır. Bir proteine ihtiyaç duyulduğunda hücre, o proteinin tarifini içeren gen bölgesini <b>mRNA</b> adlı geçici bir kopyaya çevirir (transkripsiyon). mRNA’da T yerine U (urasil) kullanılır. Ardından <b>ribozom</b>, mRNA’yı üçer harflik gruplar (<b>kodon</b>) halinde okur ve her kodona karşılık gelen <b>amino asidi</b> zincire ekler (translasyon). AUG kodonu başlangıç işaretidir, UAA, UAG ve UGA ise “dur” demektir.</p>
+<p>64 farklı kodon ama yalnızca 20 amino asit vardır; bu yüzden çoğu amino asidi birden fazla kodon kodlar. Bu sayede bazı tek harf değişiklikleri proteini hiç etkilemez (sessiz mutasyon). Diğerleri bir amino asidi değiştirir, erken bir “dur” sinyali yaratır ya da bir harf eklenip silinince okuma çerçevesini tamamen kaydırır.</p>
+<h3>Tek harf, büyük fark</h3>
+<p>Hemoglobin geninde tek bir A harfinin T’ye dönüşmesi, proteinin 6. amino asidini glutamik asitten valine çevirir. Bu küçük değişiklik alyuvarların orak biçimini almasına ve orak hücre anemisine yol açar. Aynı mutasyonu tek kopya halinde taşıyanlar sıtmaya karşı daha dirençlidir; bu yüzden mutasyon sıtmanın yaygın olduğu bölgelerde, Türkiye’de de özellikle Çukurova’da daha sık görülür. Bu sayfadaki hemoglobin dizisi gerçek insan HBB geninin ilk 31 kodonudur (gösterim için sonuna DUR kodonu eklendi); “MERAKLI” proteini ise eğlence için uydurulmuş bir dizidir.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How does the genetic code work?</h2>
+<p>DNA is a long chain written in A, T, G and C, its two strands pairing A–T and G–C. To make a protein, the cell copies a gene into mRNA (transcription), using U instead of T. The ribosome reads the mRNA three letters at a time (codons) and adds the matching amino acid (translation); AUG means start, and UAA, UAG and UGA mean stop. With 64 codons and only 20 amino acids, many letter changes are silent; others swap an amino acid, create an early stop, or shift the whole reading frame. A single A→T change in the haemoglobin gene turns amino acid 6 from glutamic acid into valine, causing sickle-cell anaemia; carriers are more resistant to malaria, so it is commoner where malaria was widespread, including Turkey’s Çukurova. The haemoglobin sequence here is the first 31 codons of human HBB (with a STOP added for display); the “MERAKLI” protein is made up for fun.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const KOD = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG', B4 = 'UCAG';
+const AA = () => ({ A: ['Ala', t('Alanin', 'Alanine'), '#8bc34a'], R: ['Arg', t('Arginin', 'Arginine'), '#3f51b5'], N: ['Asn', t('Asparajin', 'Asparagine'), '#00acc1'], D: ['Asp', t('Aspartik asit', 'Aspartic acid'), '#e53935'], C: ['Cys', t('Sistein', 'Cysteine'), '#fdd835'], Q: ['Gln', t('Glutamin', 'Glutamine'), '#26a69a'], E: ['Glu', t('Glutamik asit', 'Glutamic acid'), '#c62828'], G: ['Gly', t('Glisin', 'Glycine'), '#9e9e9e'], H: ['His', t('Histidin', 'Histidine'), '#5c6bc0'], I: ['Ile', t('İzolösin', 'Isoleucine'), '#43a047'], L: ['Leu', t('Lösin', 'Leucine'), '#2e7d32'], K: ['Lys', t('Lizin', 'Lysine'), '#1e88e5'], M: ['Met', t('Metiyonin', 'Methionine'), '#f9a825'], F: ['Phe', t('Fenilalanin', 'Phenylalanine'), '#6d4c41'], P: ['Pro', t('Prolin', 'Proline'), '#ab47bc'], S: ['Ser', t('Serin', 'Serine'), '#ff7043'], T: ['Thr', t('Treonin', 'Threonine'), '#ff8a65'], W: ['Trp', t('Triptofan', 'Tryptophan'), '#5d4037'], Y: ['Tyr', t('Tirozin', 'Tyrosine'), '#8d6e63'], V: ['Val', t('Valin', 'Valine'), '#558b2f'], '*': ['Stop', t('DUR', 'STOP'), '#e53935'] });
+const kodon = c => { const i = B4.indexOf(c[0]) * 16 + B4.indexOf(c[1]) * 4 + B4.indexOf(c[2]); return KOD[i]; };
+const HBB = 'ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGTGA';
+const HAZIR = () => [[t('🧬 “MERAKLI” proteini', '🧬 “MERAKLI” protein'), 'GCCATGGAACGTGCGAAACTGATTTAAGC'], [t('🩸 Hemoglobin (sağlıklı)', '🩸 Haemoglobin (healthy)'), HBB], [t('🩸 Orak hücre mutasyonu', '🩸 Sickle-cell mutation'), HBB.slice(0, 19) + 'T' + HBB.slice(20)], [t('🎲 Rastgele', '🎲 Random'), null]];
+let dizi = '', onceki = '', anim = null, mutasyon = -1;
+const temiz = s => s.toUpperCase().replace(/U/g, 'T').replace(/[^ATGC]/g, '');
+function cevir(s) { const r = s.replace(/T/g, 'U'), b = r.indexOf('AUG'), K = []; if (b < 0) return { b, K, r }; for (let i = b; i + 3 <= r.length; i += 3) { const c = r.slice(i, i + 3), a = kodon(c); K.push([i, c, a]); if (a === '*') break; } return { b, K, r }; }
+function seritCiz() {
+  const r = dizi.replace(/T/g, 'U'), es = { A: 'T', T: 'A', G: 'C', C: 'G' }, { b, K } = cevir(dizi), son = K.length ? K[K.length - 1][0] + 3 : -1, ic = i => b >= 0 && i >= b && i < son;
+  const s1 = [...dizi].map((c, i) => `<span class="dn-b ${c} ${ic(i) ? '' : 'soluk'} ${i === mutasyon ? 'mut' : ''}" data-i="${i}" title="${i + 1}">${c}</span>`).join('');
+  const bg = [...dizi].map(() => '<span class="dn-bag"><i></i></span>').join('');
+  const s2 = [...dizi].map((c, i) => `<span class="dn-b ${es[c]} soluk">${es[c]}</span>`).join('');
+  const s3 = [...r].map((c, i) => `<span class="dn-b ${c} ${ic(i) ? '' : 'soluk'}">${c}</span>`).join('');
+  $('serit').innerHTML = `<div class="dn-sira"><span class="et">${t('DNA (kodlayan)', 'DNA (coding)')}</span>${s1}</div><div class="dn-sira"><span class="et"></span>${bg}</div><div class="dn-sira"><span class="et">${t('DNA (kalıp)', 'DNA (template)')}</span>${s2}</div><div class="dn-sira" style="margin-top:12px"><span class="et">mRNA</span>${s3}</div>`;
+}
+function proteinCiz(adim = Infinity) {
+  const { b, K } = cevir(dizi), A = AA(), eski = cevir(onceki).K;
+  $('kodon').innerHTML = b < 0 ? `<p style="margin:0">${t('Dizide başlangıç kodonu (ATG) yok; ribozom nereden başlayacağını bilemez.', 'No start codon (ATG) in the sequence; the ribosome doesn’t know where to begin.')}</p>` : K.map(([i, c, a], k) => { const d = eski[k] && eski[k][2] !== a; return `<div class="dn-k ${a === '*' ? 'dur' : k === 0 ? 'basla' : ''} ${k === adim ? 'aktif' : ''} ${d && onceki ? 'degisti' : ''}" style="opacity:${k <= adim ? 1 : .35}"><b>${c}</b><span>${A[a][0]}</span><small>${A[a][1]}</small></div>`; }).join('');
+  const P = K.filter(([, , a]) => a !== '*').slice(0, Math.min(adim + 1, K.length));
+  $('protein').innerHTML = P.map(([, , a], k) => `<span class="dn-aa" title="${A[a][1]}" style="background:${A[a][2]}${eski[k] && eski[k][2] !== a && onceki ? ';outline:3px solid #ffeb3b' : ''}">${a}</span>`).join('');
+  if (adim < K.length - 1) return;
+  const harf = K.filter(([, , a]) => a !== '*').map(k => k[2]).join(''), dur = K.length && K[K.length - 1][2] === '*', eskiH = eski.filter(([, , a]) => a !== '*').map(k => k[2]).join('');
+  let m = b < 0 ? '' : t(`Ribozom <b>${K.length}</b> kodon okudu ve <b>${harf.length}</b> amino asitlik bir zincir ördü${dur ? ', sonra bir DUR kodonunda bıraktı' : ' ama DUR kodonu bulamadı'}. Tek harfli kodlarla protein: <b style="font-family:var(--f-mono)">${harf}</b>.`, `The ribosome read <b>${K.length}</b> codons and built a chain of <b>${harf.length}</b> amino acids${dur ? ', then stopped at a STOP codon' : ' but found no STOP codon'}. In one-letter code: <b style="font-family:var(--f-mono)">${harf}</b>.`);
+  if (onceki && onceki !== dizi) { const fark = [...harf].findIndex((c, i) => c !== eskiH[i]);
+    m += ' ' + (harf === eskiH ? t('🟢 Mutasyon <b>sessiz</b>: kodon değişti ama aynı amino asidi kodluyor, protein aynı kaldı.', '🟢 A <b>silent</b> mutation: the codon changed but codes for the same amino acid, so the protein is unchanged.')
+      : harf.length < eskiH.length && eskiH.startsWith(harf) ? t(`🔴 <b>Anlamsız (nonsense) mutasyon</b>: araya erken bir DUR kodonu girdi, protein ${harf.length}. amino asitte kesildi.`, `🔴 A <b>nonsense</b> mutation: an early STOP codon cut the protein short at ${harf.length} amino acids.`)
+      : Math.abs(dizi.length - onceki.length) % 3 ? t('🔴 <b>Çerçeve kayması</b>: bir harf eklenip silinince okuma çerçevesi kaydı, o noktadan sonraki bütün amino asitler değişti.', '🔴 A <b>frameshift</b>: adding or removing a letter shifted the reading frame, changing every amino acid after it.')
+      : t(`🟠 <b>Yanlış anlamlı (missense) mutasyon</b>: ${fark + 1}. amino asit ${AA()[eskiH[fark]] ? AA()[eskiH[fark]][1] : '?'} yerine ${AA()[harf[fark]] ? AA()[harf[fark]][1] : '?'} oldu.`, `🟠 A <b>missense</b> mutation: amino acid ${fark + 1} changed from ${AA()[eskiH[fark]] ? AA()[eskiH[fark]][1] : '?'} to ${AA()[harf[fark]] ? AA()[harf[fark]][1] : '?'}.`)); }
+  if (dizi === HAZIR()[2][1]) m += ' ' + t('Bu, <b>orak hücre anemisine</b> yol açan ünlü mutasyondur: hemoglobinin 6. amino asidi (baştaki metiyonin sayılmadan) glutamik asit yerine valin olur ve alyuvarlar orak biçimini alır.', 'This is the famous <b>sickle-cell</b> mutation: amino acid 6 of haemoglobin (not counting the first methionine) becomes valine instead of glutamic acid and red cells bend into a sickle shape.');
+  $('sonuc').innerHTML = m;
+}
+function basla(animasyon = true) {
+  cancelAnimationFrame(anim); seritCiz(); const { K } = cevir(dizi); if (!animasyon || !K.length) { proteinCiz(); return; }
+  let k = 0, son = 0; const ad = now => { if (now - son > 380) { proteinCiz(k); const el = $('kodon').children[k]; if (el) el.scrollIntoView({ block: 'nearest', inline: 'center' }); k++; son = now; } if (k < K.length) anim = requestAnimationFrame(ad); else proteinCiz(); }; anim = requestAnimationFrame(ad);
+}
+function ayarla(s, onc = '') { onceki = onc; dizi = temiz(s); $('dna').value = dizi; }
+$('dna').addEventListener('input', () => { const s = temiz($('dna').value); onceki = dizi; dizi = s; mutasyon = -1; basla(false); });
+$('serit').addEventListener('click', e => { const b = e.target.closest('.dn-b[data-i]'); if (!b) return; const i = +b.dataset.i, sira = 'ATGC', yeni = sira[(sira.indexOf(dizi[i]) + 1) % 4]; onceki = dizi; dizi = dizi.slice(0, i) + yeni + dizi.slice(i + 1); mutasyon = i; $('dna').value = dizi; basla(false); });
+$('ekle').addEventListener('click', () => { const i = Math.min(dizi.length, Math.max(0, cevir(dizi).b + 7)); onceki = dizi; dizi = dizi.slice(0, i) + 'A' + dizi.slice(i); mutasyon = i; $('dna').value = dizi; basla(false); });
+$('cikar').addEventListener('click', () => { const i = Math.min(dizi.length - 1, Math.max(0, cevir(dizi).b + 7)); onceki = dizi; dizi = dizi.slice(0, i) + dizi.slice(i + 1); mutasyon = -1; $('dna').value = dizi; basla(false); });
+$('cevir').addEventListener('click', () => { onceki = ''; mutasyon = -1; basla(true); });
+$('hazir').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const H = HAZIR()[+b.dataset.i]; let s = H[1]; if (!s) { s = 'ATG'; for (let i = 0; i < 30; i++) { let c; do { c = 'ATGC'[Math.random() * 4 | 0] + 'ATGC'[Math.random() * 4 | 0] + 'ATGC'[Math.random() * 4 | 0]; } while (['TAA', 'TAG', 'TGA'].includes(c)); s += c; } s += 'TAA'; }
+  const onc = +b.dataset.i === 2 ? HAZIR()[1][1] : ''; ayarla(s, onc); mutasyon = +b.dataset.i === 2 ? 19 : -1; basla(true); });
+function tablo() { const A = AA(); let h = `<tr><th></th>${[...B4].map(c => `<th>${c}</th>`).join('')}</tr>`; for (const a of B4) for (const c of B4) { h += '<tr>' + (c === 'U' ? `<th rowspan="4">${a}</th>` : '') + [...B4].map(b => { const k = a + b + c, aa = kodon(k); return `<td>${k} ${A[aa][0]}</td>`; }).join('') + '</tr>'; } $('tablo').innerHTML = h; }
+function run() { $('hazir').innerHTML = HAZIR().map(([a], i) => `<button class="btn" type="button" data-i="${i}">${a}</button>`).join(''); tablo(); seritCiz(); proteinCiz(); }
+run(); ayarla(HAZIR()[0][1]); basla(true);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

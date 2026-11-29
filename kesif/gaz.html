@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gaz Molekülleri Simülasyonu – Basınç, Hacim, Sıcaklık ve İdeal Gaz Yasası | erdevelop</title>
+<meta name="description" content="Bir kaptaki yüzlerce molekülün çarpışmasını izle. Isıt, soğut, pistonu it, molekül ekle; basıncın nasıl değiştiğini ölç. Boyle, Charles ve ideal gaz yasasını, moleküllerin hız dağılımını (Maxwell–Boltzmann) canlı gör.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.gz-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 860px) { .gz-duzen { grid-template-columns: 1fr; } }
+.gz-tuval { width: 100%; height: auto; display: block; border-radius: 12px; background: #0b0f1c; }
+.gz-panel { display: grid; gap: 11px; }
+.gz-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.gz-panel label.cb { display: flex; align-items: center; gap: 8px; font: 400 14px var(--f-body); color: var(--fg); }
+.gz-panel input[type=range] { width: 100%; accent-color: var(--accent); }
+.gz-panel .stats .stat b { font-size: clamp(1.05rem, 3.4vw, 1.35rem); }
+.gz-grafik { width: 100%; height: auto; display: block; }
+.gz-mesaj { font-size: 14.5px; margin: 0; }
+.gz-mesaj b { color: var(--accent); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/gaz.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Gaz Molekülleri Simülasyonu – Basınç, Hacim, Sıcaklık ve İdeal Gaz Yasası | erdevelop"><meta property="og:description" content="Bir kaptaki yüzlerce molekülün çarpışmasını izle. Isıt, soğut, pistonu it, molekül ekle; basıncın nasıl değiştiğini ölç. Boyle, Charles ve ideal gaz yasasını, moleküllerin hız dağılımını (Maxwell–Boltzmann) canlı gör."><meta property="og:url" content="https://erdevelop.com/kesif/gaz.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-gaz.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Gaz molekülleri simülasyonu", "description": "Bir kaptaki yüzlerce molekülün çarpışmasını izle. Isıt, soğut, pistonu it, molekül ekle; basıncın nasıl değiştiğini ölç. Boyle, Charles ve ideal gaz yasasını, moleküllerin hız dağılımını (Maxwell–Boltzmann) canlı gör.", "url": "https://erdevelop.com/kesif/gaz.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / gaz molekülleri</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Gas molecules">Gaz molekülleri</h1><p data-en="The air in a balloon is countless molecules colliding billions of times a second. Pressure is them hitting the walls; temperature is how fast they move. Heat the box, push the piston, add molecules and watch the numbers change.">Bir balonun içindeki hava, saniyede milyarlarca kez çarpışan sayısız molekülden oluşur. Basınç, bu moleküllerin duvarlara çarpmasıdır; sıcaklık ise ne kadar hızlı hareket ettikleridir. Kabı ısıt, pistonu it, molekül ekle ve sayıların nasıl değiştiğini gör.</p></header>
+  <div class="layer gz-duzen">
+    <div><canvas class="gz-tuval" id="cv" width="760" height="480" role="img" aria-label="Gaz kabı"></canvas>
+      <div class="panel" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:15px" data-en="Speed distribution">Hız dağılımı</h3><canvas class="gz-grafik" id="hist" width="760" height="180"></canvas><p class="note" style="margin:4px 0 0" data-en="Bars: molecules in this box. Curve: Maxwell–Boltzmann prediction.">Çubuklar: kaptaki moleküller. Eğri: Maxwell–Boltzmann tahmini.</p></div></div>
+    <div class="panel gz-panel">
+      <label><span><span data-en="Temperature">Sıcaklık</span>: <b id="tY" style="color:var(--fg)"></b></span><input type="range" id="T" min="50" max="1200" step="10" value="300"></label>
+      <label><span><span data-en="Volume (piston)">Hacim (piston)</span>: <b id="vY" style="color:var(--fg)"></b></span><input type="range" id="V" min="25" max="100" value="100"></label>
+      <label><span><span data-en="Number of molecules">Molekül sayısı</span>: <b id="nY" style="color:var(--fg)"></b></span><input type="range" id="N" min="10" max="500" step="10" value="150"></label>
+      <label class="cb"><input type="checkbox" id="sabit" checked> <span data-en="Keep temperature constant (heat bath)">Sıcaklığı sabit tut (ısı banyosu)</span></label>
+      <div class="stats"><div class="stat"><span data-en="Pressure">Basınç</span><b id="P">–</b></div><div class="stat"><span data-en="Measured temperature">Ölçülen sıcaklık</span><b id="Tm">–</b></div><div class="stat"><span>PV ÷ NT</span><b id="sabitler">–</b></div></div>
+      <p class="gz-mesaj" id="mesaj"></p>
+    </div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="devre.html" data-en="🔌 Circuit lab →">🔌 Devre laboratuvarı →</a><a class="btn" href="molekul.html" data-en="⚛️ 3D molecule explorer →">⚛️ Molekül gezgini 3D →</a><a class="btn" href="bozunma.html" data-en="☢️ Radioactive decay →">☢️ Radyoaktif bozunma →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Basınç ve sıcaklık nedir?</h2>
+<p>Bir gaz, sürekli hareket eden ve birbirine çarpan moleküllerden oluşur. Oda sıcaklığında havadaki moleküller saniyede yaklaşık 500 metre hızla hareket eder ve her biri saniyede milyarlarca kez çarpışır. Moleküller kabın duvarına çarptıkça onu iter; bu itmelerin toplamı <b>basınç</b>tır. Moleküllerin ortalama hareket enerjisi ise <b>sıcaklık</b>tır: gazı ısıtmak molekülleri hızlandırmak demektir.</p>
+<h3>Gaz yasaları</h3>
+<p>1662’de Robert Boyle, sıcaklık sabitken gazın hacmini yarıya indirince basıncın iki katına çıktığını buldu. Jacques Charles ve Joseph Gay-Lussac da sıcaklıkla hacim ve basınç arasındaki ilişkiyi gösterdi. Bunlar tek bir denklemde birleşir: <b>PV = NkT</b> (basınç × hacim = molekül sayısı × sabit × sıcaklık). Simülasyonda bu oranın her koşulda 1 civarında kaldığını görebilirsin; küçük dalgalanmalar molekül sayısının az olmasından kaynaklanır.</p>
+<p>Moleküllerin hepsi aynı hızda gitmez: çarpışmalarla bazıları hızlanır, bazıları yavaşlar. James Clerk Maxwell ve Ludwig Boltzmann 19. yüzyılda bu hızların nasıl dağıldığını hesapladı. Rastgele başlatsan bile birkaç saniye içinde moleküller kendiliğinden bu dağılıma ulaşır. Simülasyon iki boyutlu olduğu için dağılım eğrisi iki boyutlu gazınkidir; basınç değerleri karşılaştırma içindir, sıcaklık kelvin (K) cinsindendir.</p>
+</div>
+<div data-l="en" hidden>
+<h2>What are pressure and temperature?</h2>
+<p>A gas is molecules constantly moving and colliding; in room-temperature air they travel at about 500 m/s. Their pushes on the walls add up to pressure, and their average kinetic energy is temperature. Boyle (1662) found that halving the volume at constant temperature doubles the pressure; Charles and Gay-Lussac linked temperature with volume and pressure. Together: PV = NkT, and in the simulation PV ÷ NT stays close to 1, with small wiggles because there are few molecules. Collisions spread the speeds into the Maxwell–Boltzmann distribution within seconds. The simulation is two-dimensional, so the curve is the 2D version; pressures are for comparison and temperature is in kelvin.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('cv'), x = cv.getContext('2d'), W = cv.width, H = cv.height, R = 4.2, VRMS300 = 2.0;
+let M = [], piston = W, pistonHedef = W, darbe = 0, kare = 0, Pdeg = 0, PdegOrt = null, ilkSabit = null;
+const vrms = T => VRMS300 * Math.sqrt(T / 300);
+function ekle(n, T) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, s = vrms(T) * Math.sqrt(-Math.log(Math.random() || 1e-9)) ; M.push({ x: R + Math.random() * (piston - 2 * R), y: R + Math.random() * (H - 2 * R), vx: Math.cos(a) * s, vy: Math.sin(a) * s }); } }
+function sicaklik() { if (!M.length) return 0; const ke = M.reduce((a, m) => a + m.vx * m.vx + m.vy * m.vy, 0) / M.length; return 300 * ke / (VRMS300 * VRMS300); }
+function adim() {
+  const hedefV = +$('V').value / 100 * W; pistonHedef = hedefV; const vp = Math.max(-1.5, Math.min(1.5, pistonHedef - piston)); piston += vp;
+  for (const m of M) { m.x += m.vx; m.y += m.vy;
+    if (m.x < R) { m.x = R; darbe += 2 * Math.abs(m.vx); m.vx = Math.abs(m.vx); }
+    if (m.x > piston - R) { m.x = piston - R; const rel = m.vx - vp; if (rel > 0) { darbe += 2 * Math.abs(rel); m.vx = 2 * vp - m.vx; } }
+    if (m.y < R) { m.y = R; darbe += 2 * Math.abs(m.vy); m.vy = Math.abs(m.vy); } if (m.y > H - R) { m.y = H - R; darbe += 2 * Math.abs(m.vy); m.vy = -Math.abs(m.vy); } }
+  const G = 2 * R, izg = new Map(); M.forEach((m, i) => { const k = ((m.x / G) | 0) * 1000 + ((m.y / G) | 0); (izg.get(k) || izg.set(k, []).get(k)).push(i); });
+  for (const [k, L] of izg) { const gx = Math.floor(k / 1000), gy = k % 1000; for (const dx of [0, 1]) for (const dy of [-1, 0, 1]) { if (dx === 0 && dy < 0) continue; const L2 = dx || dy ? izg.get((gx + dx) * 1000 + gy + dy) : L; if (!L2) continue;
+    for (const i of L) for (const j of L2) { if (L2 === L && j <= i) continue; const a = M[i], b = M[j], ex = b.x - a.x, ey = b.y - a.y, d2 = ex * ex + ey * ey; if (d2 >= G * G || d2 === 0) continue;
+      const d = Math.sqrt(d2), nx = ex / d, ny = ey / d, rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv >= 0) continue; a.vx += rv * nx; a.vy += rv * ny; b.vx -= rv * nx; b.vy -= rv * ny; const o = (G - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; } } }
+  if ($('sabit').checked) { const T = +$('T').value, Tm = sicaklik(); if (Tm > 0) { const f = Math.sqrt(1 + (T / Tm - 1) * .05); M.forEach(m => { m.vx *= f; m.vy *= f; }); } }
+  kare++;
+  if (kare % 60 === 0) { const cevre = 2 * piston + 2 * H, p = darbe / cevre / 60; darbe = 0; PdegOrt = PdegOrt == null ? p : PdegOrt * .6 + p * .4; }
+}
+const KPA = (() => { const N = 150, T = 300, A = W * H, kT = VRMS300 * VRMS300 / 2; return 101.3 / (N * kT / A); })();
+function ciz() {
+  x.fillStyle = '#0b0f1c'; x.fillRect(0, 0, W, H); const vm = vrms(+$('T').value) * 2.2;
+  for (const m of M) { const s = Math.hypot(m.vx, m.vy) / vm; x.fillStyle = `hsl(${Math.max(0, 220 - s * 220)},85%,${55 + s * 10}%)`; x.beginPath(); x.arc(m.x, m.y, R, 0, 7); x.fill(); }
+  x.fillStyle = '#78909c'; x.fillRect(piston, 0, 14, H); x.fillStyle = '#546e7a'; x.fillRect(piston + 14, H / 2 - 10, W, 20);
+  x.strokeStyle = '#90a4ae'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, W - 3, H - 3);
+}
+function hist() {
+  const c = $('hist').getContext('2d'), GW = 760, GH = 180, T = sicaklik() || +$('T').value, kTm = VRMS300 * VRMS300 / 2 * T / 300, vmax = Math.sqrt(kTm) * 4, B = 30, say = new Array(B).fill(0);
+  M.forEach(m => { const v = Math.hypot(m.vx, m.vy), i = Math.floor(v / vmax * B); if (i < B) say[i]++; }); const dv = vmax / B, f = v => M.length * dv * v / kTm * Math.exp(-v * v / (2 * kTm)), ymax = Math.max(...say, f(Math.sqrt(kTm))) * 1.15;
+  c.clearRect(0, 0, GW, GH); c.fillStyle = TM.css('--accent'); c.globalAlpha = .55; say.forEach((s, i) => { const h = s / ymax * (GH - 24); c.fillRect(i * GW / B + 1, GH - 20 - h, GW / B - 2, h); }); c.globalAlpha = 1;
+  c.strokeStyle = '#e53935'; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i <= 100; i++) { const v = i / 100 * vmax, px = v / vmax * GW, py = GH - 20 - f(v + dv / 2) / ymax * (GH - 24); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
+  c.fillStyle = TM.css('--muted'); c.font = '400 14px monospace'; c.fillText(t('yavaş', 'slow'), 4, GH - 4); c.textAlign = 'right'; c.fillText(t('hızlı →', 'fast →'), GW - 4, GH - 4); c.textAlign = 'left';
+}
+function istat() {
+  const Tm = sicaklik(), V = piston / W * 100, P = PdegOrt == null ? null : PdegOrt * KPA, oran = P == null ? null : (P * (V / 100)) / (M.length * Tm) / (101.3 / (150 * 300));
+  $('tY').textContent = `${$('T').value} K (${nf(+$('T').value - 273, 0)} °C)`; $('vY').textContent = t(`%${$('V').value}`, `${$('V').value}%`); $('nY').textContent = $('N').value;
+  $('P').textContent = P == null ? '…' : `${nf(P, 0)} kPa`; $('Tm').textContent = `${nf(Tm, 0)} K`; $('sabitler').textContent = oran == null ? '…' : nf(oran, 2);
+  $('mesaj').innerHTML = !$('sabit').checked ? t('Isı banyosu kapalı: pistonu hızla itersen moleküller hareket eden duvardan hızlanarak seker ve gaz <b>ısınır</b> (bisiklet pompasının ısınması gibi). Pistonu geri çekince gaz <b>soğur</b>.', 'Heat bath off: push the piston fast and molecules bounce off the moving wall faster, so the gas <b>heats up</b> (like a bicycle pump). Pull it back and the gas <b>cools</b>.')
+    : t(`Son sütun (PV ÷ NT) neredeyse hep <b>1</b> civarında kalır: hacmi yarıya indirirsen basınç iki katına çıkar (Boyle), sıcaklığı iki katına çıkarırsan basınç da ikiye katlanır (Gay-Lussac). Bu <b>ideal gaz yasasıdır</b>: PV = NkT.`, `The last box (PV ÷ NT) stays close to <b>1</b>: halve the volume and pressure doubles (Boyle); double the temperature and pressure doubles (Gay-Lussac). That is the <b>ideal gas law</b>: PV = NkT.`);
+}
+function sayiAyarla() { const n = +$('N').value; if (M.length < n) ekle(n - M.length, sicaklik() || +$('T').value); else M.length = n; }
+$('N').addEventListener('input', sayiAyarla); ['T', 'V', 'N'].forEach(i => $(i).addEventListener('input', istat)); $('sabit').addEventListener('change', istat);
+$('T').addEventListener('input', () => { if (!$('sabit').checked) { const T = +$('T').value, Tm = sicaklik(); if (Tm > 0) { const f = Math.sqrt(T / Tm); M.forEach(m => { m.vx *= f; m.vy *= f; }); } } });
+function dongu() { for (let i = 0; i < 2; i++) adim(); ciz(); if (kare % 10 === 0) { hist(); istat(); } requestAnimationFrame(dongu); }
+TM.onMode(hist);
+function run() { istat(); hist(); }
+ekle(150, 300); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

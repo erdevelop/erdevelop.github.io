@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elektrik Devresi Kurma Simülasyonu – Pil, Ampul, Direnç ve Anahtarla Seri ve Paralel Devre | erdevelop</title>
+<meta name="description" content="Sanal devre tahtasında pil, ampul, direnç, anahtar ve kablo bağla; akımın aktığını, ampullerin parlaklığını, gerilimi ve akımı canlı ölç. Seri ve paralel bağlama, Ohm yasası ve kısa devreyi deneyerek öğren.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.dv-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1.6fr) minmax(250px, 1fr); align-items: start; }
+@media (max-width: 860px) { .dv-duzen { grid-template-columns: 1fr; } }
+.dv-tuval { width: 100%; height: auto; display: block; border-radius: 12px; background: #0f1a14; touch-action: manipulation; cursor: pointer; }
+.dv-arac { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.dv-arac button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: 600 12px var(--f-body); cursor: pointer; }
+.dv-arac button span { font-size: 20px; }
+.dv-arac button.on { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.dv-panel { display: grid; gap: 11px; }
+.dv-panel label { display: grid; gap: 4px; font: 500 12px var(--f-mono); color: var(--muted); }
+.dv-panel select { font: 500 14px var(--f-body); }
+.dv-hazir { display: flex; flex-wrap: wrap; gap: 6px; }
+.dv-hazir .btn { font-size: 12.5px; padding: 6px 9px; }
+.dv-bilgi { font-size: 14.5px; margin: 0; }
+.dv-bilgi b { color: var(--accent); }
+.dv-uyari { background: #ffebee; color: #b71c1c; border-radius: 8px; padding: 8px 10px; font-size: 14px; font-weight: 600; }
+:root[data-mode="dark"] .dv-uyari { background: #4a1c1c; color: #ffcdd2; }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/devre.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Elektrik Devresi Kurma Simülasyonu – Pil, Ampul, Direnç ve Anahtarla Seri ve Paralel Devre | erdevelop"><meta property="og:description" content="Sanal devre tahtasında pil, ampul, direnç, anahtar ve kablo bağla; akımın aktığını, ampullerin parlaklığını, gerilimi ve akımı canlı ölç. Seri ve paralel bağlama, Ohm yasası ve kısa devreyi deneyerek öğren."><meta property="og:url" content="https://erdevelop.com/kesif/devre.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-devre.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Elektrik devresi laboratuvarı", "description": "Sanal devre tahtasında pil, ampul, direnç, anahtar ve kablo bağla; akımın aktığını, ampullerin parlaklığını, gerilimi ve akımı canlı ölç. Seri ve paralel bağlama, Ohm yasası ve kısa devreyi deneyerek öğren.", "url": "https://erdevelop.com/kesif/devre.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / devre laboratuvarı</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Circuit lab">Devre laboratuvarı</h1><p data-en="Connect batteries, bulbs, resistors and switches with wires. When current flows, the bulbs light up. Why does brightness change when two bulbs are in series or in parallel? What happens with a short circuit? Try it all safely.">Pilleri, ampulleri, dirençleri ve anahtarları kablolarla bağla. Elektronlar kabloda akmaya başlayınca ampuller yanar. İki ampulü art arda ya da yan yana bağlayınca parlaklıkları neden değişir? Kısa devre yaparsan ne olur? Hepsini güvenle dene.</p></header>
+  <div class="layer dv-duzen">
+    <div><canvas class="dv-tuval" id="cv" width="840" height="560" role="img" aria-label="Devre tahtası"></canvas>
+      <p class="note" data-en="Pick a part, then tap between two dots to place it. Tap a part again with the same tool to flip a battery; with the hand tool, tap a switch to open or close it, or tap any part to measure it.">Bir parça seç, sonra iki nokta arasına dokunarak yerleştir. Aynı araçla tekrar dokunursan pil ters döner. El aracıyla anahtarı açıp kapatabilir, herhangi bir parçaya dokunarak ölçüm yapabilirsin.</p></div>
+    <div class="panel dv-panel">
+      <div class="dv-arac" id="arac"></div>
+      <label><span data-en="Battery voltage">Pil gerilimi</span><select class="inp" id="volt"><option value="1.5">1,5 V</option><option value="4.5">4,5 V</option><option value="6" selected>6 V</option><option value="9">9 V</option><option value="12">12 V</option></select></label>
+      <label><span data-en="Resistor value">Direnç değeri</span><select class="inp" id="ohm"><option value="5">5 Ω</option><option value="10" selected>10 Ω</option><option value="47">47 Ω</option><option value="100">100 Ω</option></select></label>
+      <div class="dv-hazir" id="hazir"></div>
+      <div id="uyari"></div>
+      <p class="dv-bilgi" id="bilgi"></p>
+      <div class="stats" id="sayilar"></div>
+    </div>
+  </div>
+  <div class="layer"><div class="ctl"><a class="btn" href="miknatis.html" data-en="🧲 Magnets and field lines →">🧲 Mıknatıs ve alan çizgileri →</a><a class="btn" href="simsek.html" data-en="⚡ How far is the lightning? →">⚡ Şimşek ne kadar uzakta? →</a><a class="btn" href="gaz.html" data-en="💨 Gas molecules →">💨 Gaz molekülleri →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Elektrik devresi nasıl çalışır?</h2>
+<p>Pil, iki ucu arasında bir “elektriksel basınç” farkı yaratır; buna <b>gerilim</b> (volt) denir. Devre kapalıysa, yani pilin artı ucundan eksi ucuna kesintisiz bir yol varsa, yükler bu yol boyunca akar: buna <b>akım</b> (amper) denir. Ampul ve direnç gibi parçalar akıma karşı koyar; bu karşı koyma <b>direnç</b>tir (ohm). Üçü arasındaki ilişki <b>Ohm yasası</b>dır: akım = gerilim ÷ direnç. Anahtar açılınca yol kesilir ve akım durur.</p>
+<h3>Seri ve paralel</h3>
+<p>İki ampulü art arda (<b>seri</b>) bağlarsan akım ikisinden de sırayla geçmek zorundadır; toplam direnç artar, akım azalır ve ampuller sönük yanar. Biri bozulursa diğeri de söner (eski yılbaşı ışıkları gibi). Yan yana (<b>paralel</b>) bağlarsan her ampul pilin tam gerilimini alır ve parlak yanar ama pil iki kat akım verir, daha çabuk biter. Evlerdeki prizler ve lambalar paralel bağlıdır; bu yüzden bir lamba sönünce diğerleri yanmaya devam eder.</p>
+<p><b>Kısa devre</b>, akımın hiç direnç olmayan bir kablodan kestirmeden geçmesidir. Akım çok büyür, kablolar ve pil ısınır; gerçek hayatta yangına yol açabilir. Evlerdeki sigortalar bu yüzden vardır. Bu simülasyonda ampul 6 V’ta 3 W’lık (12 Ω) bir ampul gibi davranır ve pillerin küçük bir iç direnci vardır.</p>
+</div>
+<div data-l="en" hidden>
+<h2>How does a circuit work?</h2>
+<p>A battery creates an electrical pressure difference called voltage. When there is a closed loop from + to −, charge flows around it: that is current. Bulbs and resistors resist the flow, and Ohm’s law links the three: current = voltage ÷ resistance. In series, current must pass through each bulb in turn, total resistance rises and the bulbs dim; if one fails, all go out. In parallel each bulb gets the full voltage and shines brightly, but the battery supplies more current and runs down faster; home sockets and lights are wired in parallel. A short circuit lets current bypass all resistance, so it becomes huge and things heat up, which is why homes have fuses. Here a bulb behaves like a 6 V, 3 W (12 Ω) lamp and batteries have a small internal resistance.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const cv = $('cv'), x = cv.getContext('2d'), W = cv.width, H = cv.height, NC = 7, NR = 5, SP = 120, OX = (W - (NC - 1) * SP) / 2, OY = (H - (NR - 1) * SP) / 2;
+const AMPUL_R = 12, AMPUL_P = 3, TEL_R = .01, PIL_R = .15;
+let P = new Map(), arac = 'tel', sonuc = null, secili = null, faz = 0;
+const nk = (c, r) => r * NC + c, npos = n => [OX + (n % NC) * SP, OY + Math.floor(n / NC) * SP];
+const ek = (a, b) => a < b ? `${a}-${b}` : `${b}-${a}`;
+const ARAC = () => [['el', '✋', t('El', 'Hand')], ['tel', '〰', t('Kablo', 'Wire')], ['pil', '🔋', t('Pil', 'Battery')], ['ampul', '💡', t('Ampul', 'Bulb')], ['direnc', '▭', t('Direnç', 'Resistor')], ['anahtar', '⏻', t('Anahtar', 'Switch')], ['sil', '🧽', t('Sil', 'Erase')]];
+function cozumle() {
+  const n = NC * NR, A = Array.from({ length: n }, () => new Float64Array(n)), B = new Float64Array(n);
+  for (let i = 0; i < n; i++) A[i][i] += 1e-9;
+  const g = (a, b, G) => { A[a][a] += G; A[b][b] += G; A[a][b] -= G; A[b][a] -= G; };
+  for (const p of P.values()) { const [a, b] = p.uc;
+    if (p.tur === 'tel') g(a, b, 1 / TEL_R); else if (p.tur === 'ampul') g(a, b, 1 / AMPUL_R); else if (p.tur === 'direnc') g(a, b, 1 / p.R); else if (p.tur === 'anahtar') { if (p.kapali) g(a, b, 1 / TEL_R); }
+    else if (p.tur === 'pil') { const art = p.arti === a ? a : b, eksi = art === a ? b : a; g(a, b, 1 / PIL_R); B[art] += p.V / PIL_R; B[eksi] -= p.V / PIL_R; } }
+  for (let i = 0; i < n; i++) { let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [B[i], B[m]] = [B[m], B[i]];
+    for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; if (!f) continue; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; B[r] -= f * B[i]; } }
+  const V = new Float64Array(n); for (let i = n - 1; i >= 0; i--) { let s = B[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * V[c]; V[i] = s / A[i][i]; }
+  for (const p of P.values()) { const [a, b] = p.uc, dv = V[a] - V[b];
+    p.I = p.tur === 'tel' ? dv / TEL_R : p.tur === 'ampul' ? dv / AMPUL_R : p.tur === 'direnc' ? dv / p.R : p.tur === 'anahtar' ? (p.kapali ? dv / TEL_R : 0) : (() => { const sg = p.arti === a ? 1 : -1; return -sg * (p.V - sg * dv) / PIL_R; })();
+    p.U = Math.abs(dv); }
+  sonuc = V;
+}
+function yerlestir(a, b) {
+  const k = ek(a, b), var_ = P.get(k);
+  if (arac === 'sil') { P.delete(k); secili = null; }
+  else if (arac === 'el') { if (var_) { if (var_.tur === 'anahtar') var_.kapali = !var_.kapali; secili = k; } }
+  else if (var_ && var_.tur === arac && arac === 'pil') { var_.arti = var_.arti === a ? b : a; secili = k; }
+  else { const p = { tur: arac, uc: [a, b] }; if (arac === 'pil') { p.V = +$('volt').value; p.arti = a; } if (arac === 'direnc') p.R = +$('ohm').value; if (arac === 'anahtar') p.kapali = true; P.set(k, p); secili = k; }
+  cozumle(); bilgi();
+}
+function enYakin(px, py) { let en = 1e9, s = null; for (let r = 0; r < NR; r++) for (let c = 0; c < NC; c++) { const a = nk(c, r); for (const [dc, dr] of [[1, 0], [0, 1]]) { if (c + dc >= NC || r + dr >= NR) continue; const b = nk(c + dc, r + dr), [x1, y1] = npos(a), [x2, y2] = npos(b), d = Math.hypot(px - (x1 + x2) / 2, py - (y1 + y2) / 2); if (d < en) { en = d; s = [a, b]; } } } return en < SP * .45 ? s : null; }
+cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(), s = enYakin((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H); if (s) yerlestir(...s); });
+function bilgi() {
+  const piller = [...P.values()].filter(p => p.tur === 'pil'), kisa = piller.some(p => Math.abs(p.I) > 8), ampuller = [...P.values()].filter(p => p.tur === 'ampul');
+  $('uyari').innerHTML = kisa ? `<div class="dv-uyari">⚠️ ${t('Kısa devre! Akım neredeyse hiç dirençle karşılaşmadan pilden geçiyor. Gerçekte pil ısınır, kablolar yanabilir.', 'Short circuit! Current flows through almost no resistance. In real life the battery heats up and wires can burn.')}</div>` : '';
+  const s = secili && P.get(secili);
+  const AD = { tel: t('Kablo', 'Wire'), pil: t('Pil', 'Battery'), ampul: t('Ampul', 'Bulb'), direnc: t('Direnç', 'Resistor'), anahtar: t('Anahtar', 'Switch') };
+  $('bilgi').innerHTML = s ? t(`<b>${AD[s.tur]}</b>${s.tur === 'direnc' ? ` (${s.R} Ω)` : s.tur === 'ampul' ? ` (${AMPUL_R} Ω)` : s.tur === 'pil' ? ` (${nf(s.V, 1)} V)` : s.tur === 'anahtar' ? (s.kapali ? ' (kapalı)' : ' (açık)') : ''}: gerilim <b>${nf(s.U, 2)} V</b>, akım <b>${nf(Math.abs(s.I) * 1000, 0)} mA</b>${s.tur === 'ampul' || s.tur === 'direnc' ? `, güç <b>${nf(s.U * Math.abs(s.I), 2)} W</b>` : ''}.`, `<b>${AD[s.tur]}</b>${s.tur === 'direnc' ? ` (${s.R} Ω)` : s.tur === 'ampul' ? ` (${AMPUL_R} Ω)` : s.tur === 'pil' ? ` (${nf(s.V, 1)} V)` : s.tur === 'anahtar' ? (s.kapali ? ' (closed)' : ' (open)') : ''}: voltage <b>${nf(s.U, 2)} V</b>, current <b>${nf(Math.abs(s.I) * 1000, 0)} mA</b>${s.tur === 'ampul' || s.tur === 'direnc' ? `, power <b>${nf(s.U * Math.abs(s.I), 2)} W</b>` : ''}.`)
+    : t('Ohm yasası: <b>akım = gerilim ÷ direnç</b>. Ölçüm için el aracıyla bir parçaya dokun.', 'Ohm’s law: <b>current = voltage ÷ resistance</b>. Tap a part with the hand tool to measure it.');
+  const topI = piller.reduce((a, p) => a + Math.abs(p.I), 0), topP = ampuller.reduce((a, p) => a + p.U * Math.abs(p.I), 0);
+  $('sayilar').innerHTML = [[t('Pillerden çıkan akım', 'Current from batteries'), `${nf(topI * 1000)} mA`], [t('Ampullerin gücü', 'Power in bulbs'), `${nf(topP, 2)} W`]].map(([a, b]) => `<div class="stat"><span>${a}</span><b style="font-size:1.3rem">${b}</b></div>`).join('');
+}
+function parca(p) {
+  const [a, b] = p.uc, [x1, y1] = npos(a), [x2, y2] = npos(b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, ang = Math.atan2(y2 - y1, x2 - x1), L = SP, I = Math.abs(p.I || 0), sec = secili === ek(a, b);
+  x.save(); x.translate(mx, my); x.rotate(ang); const kab = (u, v) => { x.strokeStyle = '#b0bec5'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(u, 0); x.lineTo(v, 0); x.stroke(); };
+  if (sec) { x.strokeStyle = 'rgba(66,165,245,.5)'; x.lineWidth = 16; x.beginPath(); x.moveTo(-L / 2, 0); x.lineTo(L / 2, 0); x.stroke(); }
+  if (p.tur === 'tel') kab(-L / 2, L / 2);
+  else if (p.tur === 'pil') { kab(-L / 2, -12); kab(12, L / 2); const s = p.arti === a ? -1 : 1; x.fillStyle = '#263238'; x.fillRect(-14, -17, 28, 34); x.fillStyle = '#ffca28'; x.fillRect(s < 0 ? -14 : 6, -17, 8, 34); x.fillStyle = '#fff'; x.font = '700 15px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.rotate(-ang); x.fillText(`${nf(p.V, 1)}V`, 0, ang ? 0 : -27); x.restore(); x.fillStyle = '#ff8a80'; x.fillText('+', s * 26, -14); }
+  else if (p.tur === 'ampul') { kab(-L / 2, -16); kab(16, L / 2); const pw = (p.U || 0) * I, f = Math.min(1, pw / AMPUL_P); if (f > .01) { const g = x.createRadialGradient(0, 0, 2, 0, 0, 20 + 40 * f); g.addColorStop(0, `rgba(255,236,150,${.9 * f + .1})`); g.addColorStop(1, 'rgba(255,200,60,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 20 + 40 * f, 0, 7); x.fill(); }
+    x.fillStyle = f > .01 ? `rgb(255,${200 + 55 * f},${90 + 120 * f})` : '#455a64'; x.strokeStyle = '#cfd8dc'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 16, 0, 7); x.fill(); x.stroke(); x.strokeStyle = '#37474f'; x.beginPath(); x.moveTo(-8, -8); x.lineTo(8, 8); x.moveTo(8, -8); x.lineTo(-8, 8); x.stroke(); }
+  else if (p.tur === 'direnc') { kab(-L / 2, -24); kab(24, L / 2); x.strokeStyle = '#ffab91'; x.lineWidth = 4; x.beginPath(); x.moveTo(-24, 0); for (let i = 0; i < 6; i++) x.lineTo(-20 + i * 8, i % 2 ? 9 : -9); x.lineTo(24, 0); x.stroke(); x.save(); x.rotate(-ang); x.fillStyle = '#ffccbc'; x.font = '600 13px sans-serif'; x.textAlign = 'center'; x.fillText(`${p.R}Ω`, ang ? 22 : 0, ang ? 4 : -16); x.restore(); }
+  else if (p.tur === 'anahtar') { kab(-L / 2, -18); kab(18, L / 2); x.fillStyle = '#cfd8dc'; x.beginPath(); x.arc(-18, 0, 5, 0, 7); x.arc(18, 0, 5, 0, 7); x.fill(); x.strokeStyle = p.kapali ? '#a5d6a7' : '#ef9a9a'; x.lineWidth = 5; x.beginPath(); x.moveTo(-18, 0); x.lineTo(-18 + 36 * Math.cos(p.kapali ? 0 : -.6), 36 * Math.sin(p.kapali ? 0 : -.6)); x.stroke(); }
+  if (I > 1e-4) { const yon = Math.sign(p.I), adim = 18, kay = ((faz * Math.min(6, Math.sqrt(I) * 6) * yon) % adim + adim) % adim; x.fillStyle = '#ffee58'; for (let s = -L / 2 + kay; s < L / 2; s += adim) { x.beginPath(); x.arc(s, p.tur === 'tel' || p.tur === 'anahtar' ? 0 : (Math.abs(s) < 26 ? -20 : 0), 2.6, 0, 7); x.fill(); } }
+  x.restore();
+}
+function ciz() {
+  x.fillStyle = '#0f1a14'; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.18)'; for (let n = 0; n < NC * NR; n++) { const [px, py] = npos(n); x.beginPath(); x.arc(px, py, 4, 0, 7); x.fill(); }
+  for (const p of P.values()) parca(p);
+  x.fillStyle = '#cfd8dc'; for (const p of P.values()) for (const n of p.uc) { const [px, py] = npos(n); x.beginPath(); x.arc(px, py, 6, 0, 7); x.fill(); }
+}
+const HAZIR = () => ({
+  basit: [t('Pil + ampul', 'Battery + bulb'), [['pil', 8, 15], ['tel', 8, 9], ['tel', 9, 10], ['ampul', 10, 17], ['tel', 17, 16], ['tel', 16, 15]]],
+  seri: [t('Seri 2 ampul', '2 bulbs in series'), [['pil', 8, 15], ['ampul', 8, 9], ['ampul', 9, 10], ['tel', 10, 17], ['tel', 17, 16], ['tel', 16, 15]]],
+  paralel: [t('Paralel 2 ampul', '2 bulbs in parallel'), [['pil', 8, 15], ['tel', 8, 9], ['tel', 9, 10], ['ampul', 9, 16], ['ampul', 10, 17], ['tel', 17, 16], ['tel', 16, 15]]],
+  anahtar: [t('Anahtarlı', 'With switch'), [['pil', 8, 15], ['anahtar', 8, 9], ['tel', 9, 10], ['ampul', 10, 17], ['tel', 17, 16], ['tel', 16, 15]]],
+  direnc: [t('Direnç ile kısma', 'Dimmer resistor'), [['pil', 8, 15], ['direnc', 8, 9], ['tel', 9, 10], ['ampul', 10, 17], ['tel', 17, 16], ['tel', 16, 15]]],
+  kisa: [t('⚠️ Kısa devre', '⚠️ Short circuit'), [['pil', 8, 15], ['tel', 8, 9], ['ampul', 9, 16], ['tel', 16, 15], ['tel', 9, 10], ['tel', 10, 17], ['tel', 17, 16]]]
+});
+function hazirYukle(k) { P = new Map(); const ilk = arac; for (const [tur, a, b] of HAZIR()[k][1]) { arac = tur; yerlestir(a + 1, b + 1); } arac = ilk; secili = null; cozumle(); bilgi(); }
+function aracCiz() { $('arac').innerHTML = ARAC().map(([k, e, a]) => `<button type="button" class="${k === arac ? 'on' : ''}" data-a="${k}"><span>${e}</span>${a}</button>`).join(''); $('hazir').innerHTML = Object.entries(HAZIR()).map(([k, [a]]) => `<button class="btn" type="button" data-h="${k}">${a}</button>`).join(''); }
+$('arac').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; arac = b.dataset.a; aracCiz(); });
+$('hazir').addEventListener('click', e => { const b = e.target.closest('button'); if (b) hazirYukle(b.dataset.h); });
+function dongu() { faz += 1; ciz(); requestAnimationFrame(dongu); }
+function run() { aracCiz(); bilgi(); }
+aracCiz(); hazirYukle('basit'); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<script src="/dil.js"></script>
+<script src="/dil/ortak.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pi Sayısını Tahmin Et – Monte Carlo Yöntemi, Buffon’un İğnesi ve Sonsuz Seriler | erdevelop</title>
+<meta name="description" content="Rastgele noktalar atarak, yere iğneler saçarak ya da sonsuz toplamlarla π sayısına yaklaş. Monte Carlo simülasyonu, Buffon’un iğne deneyi ve Leibniz, Nilakantha serilerinin ne kadar hızlı yakınsadığını canlı izle.">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b1220"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<link rel="stylesheet" href="tema.css">
+<style>
+.pt-bolum[hidden] { display: none; }
+.pt-duzen { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 800px) { .pt-duzen { grid-template-columns: 1fr; } }
+.pt-tuval { width: 100%; height: auto; display: block; border-radius: 12px; background: #0b0f1c; }
+.pt-panel { display: grid; gap: 11px; }
+.pt-tahmin { font: 800 clamp(2rem, 7vw, 3rem)/1.05 var(--f-mono); font-variant-numeric: tabular-nums; }
+.pt-tahmin .d { color: var(--ok); } .pt-tahmin .y { color: var(--muted); }
+.pt-grafik { width: 100%; height: auto; display: block; }
+.pt-seri { display: grid; gap: 10px; }
+.pt-seri .s { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.pt-seri .s b { font-size: 15px; }
+.pt-seri .s code { grid-column: 1 / -1; font: 500 13px var(--f-mono); color: var(--muted); overflow-wrap: anywhere; }
+.pt-seri .s .v { font: 700 18px var(--f-mono); }
+</style>
+<!-- paylaşım, arama motoru ve reklam etiketleri -->
+<link rel="canonical" href="https://erdevelop.com/kesif/pi-tahmin.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Pi Sayısını Tahmin Et – Monte Carlo Yöntemi, Buffon’un İğnesi ve Sonsuz Seriler | erdevelop"><meta property="og:description" content="Rastgele noktalar atarak, yere iğneler saçarak ya da sonsuz toplamlarla π sayısına yaklaş. Monte Carlo simülasyonu, Buffon’un iğne deneyi ve Leibniz, Nilakantha serilerinin ne kadar hızlı yakınsadığını canlı izle."><meta property="og:url" content="https://erdevelop.com/kesif/pi-tahmin.html"><meta property="og:image" content="https://erdevelop.com/og/kesif-pi-tahmin.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR"><meta name="twitter:card" content="summary_large_image">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Pi’yi tahmin et", "description": "Rastgele noktalar atarak, yere iğneler saçarak ya da sonsuz toplamlarla π sayısına yaklaş. Monte Carlo simülasyonu, Buffon’un iğne deneyi ve Leibniz, Nilakantha serilerinin ne kadar hızlı yakınsadığını canlı izle.", "url": "https://erdevelop.com/kesif/pi-tahmin.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="../"><span>er</span>develop<span>_</span></a><span class="crumb">/ meraklılar / pi’yi tahmin et</span><span class="sp"></span>
+  <a class="tb" href="../meraklilar-kosesi/" data-en="Curious">Meraklılar</a><button class="tb" type="button" data-dil-btn aria-label="Switch to English">EN</button><button class="tb" type="button" id="modeBtn">LIGHT</button>
+</div></div>
+<main class="wrap">
+  <header class="head"><h1 data-en="Estimate pi">Pi’yi tahmin et</h1><p data-en="You don’t need to measure a circle to find π. Throw random grains into a square, scatter matchsticks on the floor, or add and subtract fractions: they all creep towards 3.14159… See which method gets there fastest.">π sayısını bulmak için çember ölçmen gerekmez. Bir kareye rastgele kum taneleri at, yere kibrit çöpleri saç ya da kesirleri toplayıp çıkar: hepsi yavaş yavaş 3,14159…’a yaklaşır. Hangi yöntemin daha hızlı olduğunu kendin gör.</p></header>
+  <div class="layer"><div class="seg" id="sekme" style="display:flex;flex-wrap:wrap"><button type="button" class="on" data-b="mc" data-en="🎯 Random dots">🎯 Rastgele noktalar</button><button type="button" data-b="buffon" data-en="🪡 Buffon’s needle">🪡 Buffon’un iğnesi</button><button type="button" data-b="seri" data-en="➕ Infinite sums">➕ Sonsuz toplamlar</button></div></div>
+  <section class="pt-bolum" id="b-mc"><div class="layer pt-duzen">
+    <canvas class="pt-tuval" id="mc" width="600" height="600" role="img" aria-label="Monte Carlo"></canvas>
+    <div class="panel pt-panel"><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Estimate of π">π tahmini</span><div class="pt-tahmin" id="mcT">–</div><p style="margin:0" id="mcN"></p>
+      <div class="ctl"><button class="btn pri" type="button" data-mc="100">+100</button><button class="btn pri" type="button" data-mc="10000">+10.000</button><button class="btn" type="button" id="mcOto" data-en="▶ Keep throwing">▶ Sürekli at</button><button class="btn" type="button" id="mcSil" data-en="↺ Reset">↺ Sıfırla</button></div>
+      <canvas class="pt-grafik" id="mcG" width="600" height="220"></canvas></div></div></section>
+  <section class="pt-bolum" id="b-buffon" hidden><div class="layer pt-duzen">
+    <canvas class="pt-tuval" id="bf" width="600" height="600" role="img" aria-label="Buffon iğnesi"></canvas>
+    <div class="panel pt-panel"><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Estimate of π">π tahmini</span><div class="pt-tahmin" id="bfT">–</div><p style="margin:0" id="bfN"></p>
+      <div class="ctl"><button class="btn pri" type="button" data-bf="10">+10</button><button class="btn pri" type="button" data-bf="1000">+1.000</button><button class="btn" type="button" id="bfOto" data-en="▶ Keep throwing">▶ Sürekli at</button><button class="btn" type="button" id="bfSil" data-en="↺ Reset">↺ Sıfırla</button></div>
+      <canvas class="pt-grafik" id="bfG" width="600" height="220"></canvas></div></div></section>
+  <section class="pt-bolum" id="b-seri" hidden><div class="layer">
+    <div class="panel" style="margin-bottom:12px"><label style="display:grid;gap:4px;font:500 12px var(--f-mono);color:var(--muted)"><span><span data-en="Number of terms">Terim sayısı</span>: <b id="tY" style="color:var(--fg)"></b></span><input type="range" id="tr" min="0" max="100" value="30" style="accent-color:var(--accent)"></label></div>
+    <div class="pt-seri" id="seri"></div>
+    <canvas class="pt-grafik" id="srG" width="900" height="260" style="margin-top:12px"></canvas></div></section>
+  <div class="layer"><div class="ctl"><a class="btn" href="pi.html" data-en="π Your birthday in pi →">π Pi’de doğum günün →</a><a class="btn" href="galton.html" data-en="🎯 Galton board →">🎯 Galton tahtası →</a><a class="btn" href="asal-sarmal.html" data-en="🔢 Prime spiral →">🔢 Asal sayı sarmalı →</a></div></div>
+<style>
+.er-about{max-width:860px;margin:40px auto 28px;padding:20px 22px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:12px;line-height:1.65;font-size:15px;color:inherit;box-sizing:border-box;text-align:left;font-family:inherit}
+.er-about h2{font-size:1.15rem;line-height:1.3;margin:0 0 10px;color:inherit}
+.er-about h3{font-size:1rem;margin:18px 0 6px;color:inherit}
+.er-about p{margin:0 0 10px}.er-about p,.er-about li{opacity:.9}
+.er-about ol,.er-about ul{padding-left:22px;margin:6px 0}.er-about li{margin:4px 0}
+.er-about a{color:inherit;text-decoration:underline}
+@media (max-width:600px){.er-about{margin:28px 12px 20px;padding:16px;font-size:14.5px}}
+details.er-fab{position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:min(520px,calc(100vw - 24px));font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+details.er-fab>summary{list-style:none;cursor:pointer;display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(20,24,33,.82);color:#f2f4f8;border:1px solid rgba(255,255,255,.18);font-size:13px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);user-select:none}
+details.er-fab>summary::-webkit-details-marker{display:none}
+details.er-fab[open]>summary{margin-bottom:8px}
+details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;background:rgba(20,24,33,.96);color:#eef1f6;border-color:rgba(255,255,255,.18);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+</style>
+<section class="er-about" id="hakkinda" aria-labelledby="hakkinda-b">
+<div data-l="tr">
+<h2 id="hakkinda-b">Rastgelelikle π bulmak</h2>
+<p><b>Monte Carlo yöntemi</b>, adını kumarhaneleriyle ünlü Monaco’nun semtinden alır: bir şeyi hesaplamak için çok sayıda rastgele deneme yapılır. Bir karenin içine rastgele noktalar atılırsa, köşedeki çeyrek dairenin içine düşenlerin oranı alanların oranına, yani π/4’e yaklaşır. Yöntem yavaştır: bir basamak daha doğruluk için yaklaşık 100 kat daha fazla nokta gerekir. Ama aynı fikir bugün hava durumu tahminlerinden nükleer fiziğe, finans risk hesaplarına kadar her yerde kullanılır.</p>
+<p>1777’de Fransız doğa bilimci Comte de Buffon şu soruyu sordu: paralel çizgili bir zemine rastgele atılan bir iğnenin çizgilerden birini kesme olasılığı nedir? Cevabın içinde π çıkar. Bu yüzden iğne atarak π’yi tahmin etmek mümkündür; tarih boyunca bunu binlerce iğneyle elle deneyenler oldu.</p>
+<h3>Sonsuz seriler</h3>
+<p>π hiç bitmeyen ve hiç tekrarlamayan bir sayıdır (irrasyoneldir), bu yüzden kesirlerle tam olarak yazılamaz ama sonsuz toplamlarla istenen hassasiyette hesaplanabilir. Hint matematikçi Madhava ve Nilakantha bu serileri 14.–16. yüzyıllarda buldu; Avrupa’da Leibniz ve Wallis 17. yüzyılda keşfetti. Leibniz serisi çok yavaştır: 100 terimde bile ancak 2 basamak doğrudur. John Machin’in 1706’daki formülü ise o kadar hızlıdır ki elle 100 basamak hesaplamaya yetmiştir. Bugün bilgisayarlar π’nin 100 trilyondan fazla basamağını hesapladı.</p>
+</div>
+<div data-l="en" hidden>
+<h2>Finding π with randomness and sums</h2>
+<p>The Monte Carlo method, named after Monaco’s casino district, estimates things with many random trials: the share of random dots landing in a quarter circle approaches π/4. It is slow (about 100 times more dots per extra digit) but the idea is used everywhere from weather forecasting to finance. In 1777 the Comte de Buffon showed that the chance of a dropped needle crossing a line on a striped floor involves π. π is irrational, but infinite series can compute it to any precision: Madhava and Nilakantha found such series in India centuries before Leibniz and Wallis in Europe. Leibniz’s series is painfully slow; John Machin’s 1706 formula is fast enough to compute 100 digits by hand. Computers have now calculated over 100 trillion digits.</p>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
+
+<script src="tema.js"></script>
+<script>
+const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
+const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
+const PI = Math.PI;
+function rakamlar(v) { const s = v.toFixed(6), g = PI.toFixed(6); let i = 0; while (i < s.length && s[i] === g[i]) i++; const dg = s.slice(0, i), yn = s.slice(i), sep = window.erDil && erDil.lang === 'en' ? '.' : ','; return `<span class="d">${dg.replace('.', sep)}</span><span class="y">${yn.replace('.', sep)}</span>`; }
+function hataGrafik(cv, veri, ad) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); if (veri.length < 2) return;
+  const nmax = veri[veri.length - 1][0], X = n => 50 + Math.log10(n) / Math.log10(Math.max(10, nmax)) * (W - 60), lo = -6, Y = e => 10 + (Math.log10(Math.max(1e-6, e)) - 0) / (lo - 0) * (H - 40);
+  c.strokeStyle = TM.css('--grid'); c.fillStyle = TM.css('--muted'); c.font = '400 15px monospace'; c.textAlign = 'right';
+  for (let e = 0; e >= lo; e -= 2) { const y = Y(10 ** e); c.beginPath(); c.moveTo(50, y); c.lineTo(W, y); c.stroke(); c.fillText(`10^${e}`, 46, y + 5); }
+  c.textAlign = 'center'; c.fillText(t('deneme sayısı (log) →', 'trials (log) →'), W / 2, H - 6);
+  c.strokeStyle = TM.css('--accent'); c.lineWidth = 2; c.beginPath(); veri.forEach(([n, v], i) => { const px = X(n), py = Y(Math.abs(v - PI)); i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke();
+  c.fillStyle = TM.css('--fg'); c.textAlign = 'left'; c.fillText(t('|tahmin − π|', '|estimate − π|'), 56, 22);
+}
+/* ---- Monte Carlo ---- */
+const mc = $('mc'), mx = mc.getContext('2d'); let mIc = 0, mTop = 0, mGec = [], mOto = false;
+function mcSil() { mIc = 0; mTop = 0; mGec = []; mx.fillStyle = '#0b0f1c'; mx.fillRect(0, 0, 600, 600); mx.strokeStyle = 'rgba(255,255,255,.5)'; mx.lineWidth = 2; mx.strokeRect(1, 1, 598, 598); mx.beginPath(); mx.arc(0, 600, 598, -Math.PI / 2, 0); mx.stroke(); mcYaz(); }
+function mcAt(n) { for (let i = 0; i < n; i++) { const a = Math.random(), b = Math.random(), ic = a * a + b * b <= 1; mTop++; if (ic) mIc++; if (n <= 20000 || i % 3 === 0) { mx.fillStyle = ic ? 'rgba(255,183,77,.85)' : 'rgba(79,195,247,.85)'; mx.fillRect(a * 600, 600 - b * 600, 2, 2); } if ((mTop & (mTop - 1)) === 0 || mTop % 2000 === 0) mGec.push([mTop, 4 * mIc / mTop]); } mcYaz(); }
+function mcYaz() { const v = mTop ? 4 * mIc / mTop : 0; $('mcT').innerHTML = mTop ? rakamlar(v) : '–';
+  $('mcN').innerHTML = t(`Karenin içine <b>${nf(mTop)}</b> nokta atıldı, <b>${nf(mIc)}</b> tanesi çeyrek dairenin içine düştü. Çeyrek dairenin alanı karenin π/4’ü olduğu için π ≈ 4 × ${nf(mIc)} ÷ ${nf(mTop)}.`, `<b>${nf(mTop)}</b> dots thrown, <b>${nf(mIc)}</b> inside the quarter circle. Its area is π/4 of the square, so π ≈ 4 × ${nf(mIc)} ÷ ${nf(mTop)}.`); hataGrafik($('mcG'), mGec); }
+document.querySelectorAll('[data-mc]').forEach(b => b.addEventListener('click', () => mcAt(+b.dataset.mc)));
+$('mcOto').addEventListener('click', () => { mOto = !mOto; $('mcOto').textContent = mOto ? t('⏸ Durdur', '⏸ Stop') : t('▶ Sürekli at', '▶ Keep throwing'); }); $('mcSil').addEventListener('click', mcSil);
+/* ---- Buffon ---- */
+const bf = $('bf'), bx = bf.getContext('2d'), CIZ = 75, IG = 60; let bKes = 0, bTop = 0, bGec = [], bOto = false;
+function bfSil() { bKes = 0; bTop = 0; bGec = []; bx.fillStyle = '#f3e5c8'; bx.fillRect(0, 0, 600, 600); bx.strokeStyle = '#8d6e63'; bx.lineWidth = 2; for (let y = 0; y <= 600; y += CIZ) { bx.beginPath(); bx.moveTo(0, y); bx.lineTo(600, y); bx.stroke(); } bfYaz(); }
+function bfAt(n) { for (let i = 0; i < n; i++) { const cx = Math.random() * 600, cy = Math.random() * 600, a = Math.random() * PI, dy = Math.sin(a) * IG / 2, dx = Math.cos(a) * IG / 2, y1 = cy - dy, y2 = cy + dy, kes = Math.floor(y1 / CIZ) !== Math.floor(y2 / CIZ); bTop++; if (kes) bKes++;
+  if (n <= 2000 || i % 5 === 0) { bx.strokeStyle = kes ? 'rgba(229,57,53,.8)' : 'rgba(30,136,229,.55)'; bx.lineWidth = 2; bx.beginPath(); bx.moveTo(cx - dx, y1); bx.lineTo(cx + dx, y2); bx.stroke(); }
+  if (bKes && ((bTop & (bTop - 1)) === 0 || bTop % 500 === 0)) bGec.push([bTop, 2 * IG * bTop / (CIZ * bKes)]); } bfYaz(); }
+function bfYaz() { const v = bKes ? 2 * IG * bTop / (CIZ * bKes) : 0; $('bfT').innerHTML = bKes ? rakamlar(v) : '–';
+  $('bfN').innerHTML = t(`<b>${nf(bTop)}</b> iğne atıldı, <b>${nf(bKes)}</b> tanesi bir çizgiyi kesti (kırmızılar). İğne uzunluğu çizgi aralığının 4/5’i olduğunda kesme olasılığı 2 × 4/5 ÷ π’dir; buradan π ≈ ${nf(1.6, 1)} × ${nf(bTop)} ÷ ${nf(bKes)}.`, `<b>${nf(bTop)}</b> needles thrown, <b>${nf(bKes)}</b> crossed a line (red). With needles 4/5 of the line spacing, the crossing chance is 2 × 4/5 ÷ π, so π ≈ 1.6 × ${nf(bTop)} ÷ ${nf(bKes)}.`); hataGrafik($('bfG'), bGec); }
+document.querySelectorAll('[data-bf]').forEach(b => b.addEventListener('click', () => bfAt(+b.dataset.bf)));
+$('bfOto').addEventListener('click', () => { bOto = !bOto; $('bfOto').textContent = bOto ? t('⏸ Durdur', '⏸ Stop') : t('▶ Sürekli at', '▶ Keep throwing'); }); $('bfSil').addEventListener('click', bfSil);
+/* ---- seriler ---- */
+const SERI = () => [
+  ['Leibniz (1674)', 'π = 4 × (1 − 1/3 + 1/5 − 1/7 + …)', n => { let s = 0; for (let k = 0; k < n; k++) s += (k % 2 ? -1 : 1) / (2 * k + 1); return 4 * s; }, '#e57373'],
+  ['Wallis (1656)', 'π = 2 × (2/1 · 2/3 · 4/3 · 4/5 · 6/5 · 6/7 · …)', n => { let p = 1; for (let k = 1; k <= n; k++) p *= (4 * k * k) / (4 * k * k - 1); return 2 * p; }, '#ffb74d'],
+  ['Nilakantha (~1500)', 'π = 3 + 4/(2·3·4) − 4/(4·5·6) + 4/(6·7·8) − …', n => { let s = 3; for (let k = 1; k <= n; k++) s += (k % 2 ? 4 : -4) / ((2 * k) * (2 * k + 1) * (2 * k + 2)); return s; }, '#81c784'],
+  [t('Machin (1706)', 'Machin (1706)'), 'π = 16·arctan(1/5) − 4·arctan(1/239)', n => { const at = (x, m) => { let s = 0; for (let k = 0; k < m; k++) s += (k % 2 ? -1 : 1) * x ** (2 * k + 1) / (2 * k + 1); return s; }; return 16 * at(1 / 5, n) - 4 * at(1 / 239, n); }, '#64b5f6']
+];
+function seri() { const n = +$('tr').value; $('tY').textContent = n; const S = SERI();
+  $('seri').innerHTML = S.map(([a, f, fn, r]) => { const v = n ? fn(n) : (a.startsWith('Nila') ? 3 : 0); return `<div class="s"><b style="color:${r}">${a}</b><span class="v">${n ? rakamlar(v) : '–'}</span><code>${f}</code></div>`; }).join('');
+  const c = $('srG').getContext('2d'), W = 900, H = 260; c.clearRect(0, 0, W, H); const X = k => 50 + k / 100 * (W - 60), lo = -16, Y = e => 10 + Math.log10(Math.max(1e-16, e)) / lo * (H - 40);
+  c.strokeStyle = TM.css('--grid'); c.fillStyle = TM.css('--muted'); c.font = '400 15px monospace'; c.textAlign = 'right'; for (let e = 0; e >= lo; e -= 4) { const y = Y(10 ** e); c.beginPath(); c.moveTo(50, y); c.lineTo(W, y); c.stroke(); c.fillText(`10^${e}`, 46, y + 5); }
+  c.textAlign = 'center'; c.fillText(t('terim sayısı →', 'terms →'), W / 2, H - 6);
+  S.forEach(([, , fn, r]) => { c.strokeStyle = r; c.lineWidth = 2.5; c.beginPath(); for (let k = 1; k <= 100; k++) { const px = X(k), py = Y(Math.abs(fn(k) - PI)); k > 1 ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); });
+  c.strokeStyle = TM.css('--fg'); c.setLineDash([4, 4]); c.beginPath(); c.moveTo(X(n), 10); c.lineTo(X(n), H - 30); c.stroke(); c.setLineDash([]); }
+$('tr').addEventListener('input', seri);
+/* ---- ortak ---- */
+$('sekme').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('sekme').querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); document.querySelectorAll('.pt-bolum').forEach(s => s.hidden = s.id !== 'b-' + b.dataset.b); });
+function dongu() { if (mOto) mcAt(400); if (bOto) bfAt(40); requestAnimationFrame(dongu); }
+TM.onMode(() => { hataGrafik($('mcG'), mGec); hataGrafik($('bfG'), bGec); seri(); });
+function run() { mcYaz(); bfYaz(); seri(); }
+mcSil(); bfSil(); seri(); requestAnimationFrame(dongu);
+</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
