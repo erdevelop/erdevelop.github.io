@@ -12,17 +12,19 @@ const SERI = [
   ['yaratik', 'Yaratık', 'Creature', 'Gövdeni genlerinden kur', 'Build your body from your genes', 'evrim deniz canlı evolution'],
   ['yuva', 'Yuva', 'Nest', 'Karada yuvanı savun', 'Defend your nest on land', 'savunma yumurta defense'],
   ['kabile', 'Kabile', 'Tribe', 'Ateş, mızrak ve ilk köy', 'Fire, spears and the first village', 'taş devri mamut ateş stone age'],
-  ['sehir', 'Şehir', 'City', 'Nehir vadisinde şehir devleti', 'A city-state in a river valley', 'şehir kurma strateji mezopotamya city builder'],
-  ['GameKingdom10', 'Küçük Krallık', 'Little Kingdom', 'Köyden krallığa strateji', 'From village to kingdom', 'krallık köy strateji asker kingdom']
+  ['sehir', 'Şehir', 'City', 'Nehir vadisinde şehir devleti', 'A city-state in a river valley', 'şehir kurma strateji mezopotamya city builder']
+];
+const KRALLIK = [
+  ['GameKingdom10', 'Küçük Krallık', 'Little Kingdom', 'Köyünü krallığa büyüt: odun, taş, çiftlik, asker, dünya haritası ve seferler.', 'Grow your village into a kingdom: wood, stone, farms, soldiers, a world map and campaigns.', 'krallık köy strateji asker kingdom'],
+  ['krallik-kartlari', 'Krallık Kartları', 'Kingdom Cards', 'Aynı evrende kart savaşı: 5 kahraman, 56 kart, bilgisayara karşı ya da çevrimiçi maç.', 'A card battler in the same world: 5 heroes, 56 cards, against the computer or online.', 'kart savaş deste card']
 ];
 const DIGER = [
   ['kozmos', 'Kozmos', 'Kozmos', 'Uçsuz bucaksız uzayda gemini uçur: gezegenler, koloniler, korsanlar, galaksiler.', 'Fly your ship through a vast universe: planets, colonies, pirates and galaxies.', 'uzay gemi gezegen galaksi space'],
   ['derin-mavi', 'Derin Mavi', 'Deep Blue', 'Larvadan dev balığa: her gün besle, büyüt, arkadaşlarınla ortak akvaryumda yaşa.', 'From larva to giant fish: feed it daily and live in a shared aquarium with friends.', 'balık akvaryum deniz fish'],
   ['mutfak', 'Mutfak', 'Kitchen', 'Kendi lokantanı işlet: yıka, doğra, pişir, servis et. 25 tarif.', 'Run your own restaurant: wash, chop, cook and serve. 25 recipes.', 'yemek aşçı lokanta cooking'],
   ['minik-mutfak', 'Minik Mutfak', 'Little Kitchen', 'Çocuklar için yazısız yemek oyunu: resimli sipariş, sesli yönerge, 8 yemek.', 'A no-text cooking game for kids: picture orders, spoken hints, 8 dishes.', 'çocuk yemek mutfak kids cooking', 'cocuk'],
-  ['krallik-kartlari', 'Krallık Kartları', 'Kingdom Cards', 'Küçük Krallık evreninde kart savaşı: 5 kahraman, 56 kart, çevrimiçi maç.', 'A card battler in the Little Kingdom world: 5 heroes, 56 cards, online matches.', 'kart savaş deste card']
 ];
-const OZ = {}; SERI.concat(DIGER).forEach(x => { OZ[x[0]] = x; });
+const OZ = {}; SERI.concat(KRALLIK, DIGER).forEach(x => { OZ[x[0]] = x; });
 /* son oynananlar: portal oyunları (id) ve özgün sayfalar ('@' + sayfa) */
 const SON = 'ob-son';
 const Son = window.Son = {
@@ -31,11 +33,11 @@ const Son = window.Son = {
 };
 /* seri ilerlemesi: seri.html ile aynı ölçütler */
 function seriDurum() {
-  const og = ls('organizma-kayit') || {}, ya = ls('yaratik-kayit') || {}, yu = ls('yuva-kayit') || {}, ka = ls('kabile-kayit') || {}, se = ls('sehir-kayit') || {}, kr = ls('kucuk-krallik-v1');
+  const og = ls('organizma-kayit') || {}, ya = ls('yaratik-kayit') || {}, yu = ls('yuva-kayit') || {}, ka = ls('kabile-kayit') || {}, se = ls('sehir-kayit') || {};
   const kaO = ka.oyun || {}, kaR = ka.rekor || {}, seO = se.oyun || {}, seR = se.rekor || {};
-  const tam = [!!og.gecis, !!(ya.gecis || ((ya.rekor || {}).kazan > 0)), yu.kazandi >= 1, (kaR.koy >= 1) || kaO.asama >= 2, (seR.devlet >= 1) || !!seO.kazandi, !!(kr && kr.lv && kr.lv.main >= 10)];
-  const basl = [(og.oyun | 0) > 0, !!(ya.oyun || (ya.rekor || {}).nesil), !!yu.pop, !!ka.oyun || !!kaR.enKalabalik, !!se.oyun, !!(kr && kr.lv)];
-  let once = true; return tam.map((x, i) => { const d = x ? 'tam' : basl[i] ? 'devam' : (once || (i === 5 && tam[4])) ? 'sira' : 'kilit'; once = x; return d; });
+  const tam = [!!og.gecis, !!(ya.gecis || ((ya.rekor || {}).kazan > 0)), yu.kazandi >= 1, (kaR.koy >= 1) || kaO.asama >= 2, (seR.devlet >= 1) || !!seO.kazandi];
+  const basl = [(og.oyun | 0) > 0, !!(ya.oyun || (ya.rekor || {}).nesil), !!yu.pop, !!ka.oyun || !!kaR.enKalabalik, !!se.oyun];
+  let once = true; return tam.map((x, i) => { const d = x ? 'tam' : basl[i] ? 'devam' : once ? 'sira' : 'kilit'; once = x; return d; });
 }
 const CSS = `
 .oz{display:flex;flex-direction:column;gap:12px;margin:4px 0 18px}
@@ -50,7 +52,9 @@ const CSS = `
 .oz-adim em{position:absolute;right:7px;top:8px;font-style:normal;font-size:10.5px;font-weight:900;padding:3px 7px;border-radius:999px;background:rgba(15,23,42,.72);color:#fff}
 .oz-adim.tam i,.oz-adim.tam em{background:#16a34a}.oz-adim.devam em,.oz-adim.sira em{background:var(--accent)}.oz-adim.devam{box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(15,23,42,.08)}
 .oz-adim.kilit img{filter:grayscale(.7) brightness(.85)}.oz-adim.kilit div{opacity:.7}
-.oz-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px}
+.oz-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px}.oz-iki{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:700px){.oz-adim{flex:1 0 150px}.oz-seri{overflow-x:visible}}
+.oz-seri::-webkit-scrollbar{height:6px}.oz-seri::-webkit-scrollbar-track{background:transparent}.oz-seri::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink-soft) 40%,transparent);border-radius:3px}.oz-seri{scrollbar-color:color-mix(in srgb,var(--ink-soft) 40%,transparent) transparent}
 .oz-buyuk{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--card);text-decoration:none;color:var(--ink);box-shadow:0 1px 0 var(--line,rgba(0,0,0,.06)),0 8px 22px rgba(15,23,42,.07);transition:transform .15s}
 .oz-buyuk div{padding:9px 10px 11px;display:flex;flex-direction:column;gap:3px}.oz-buyuk b{font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.oz-buyuk b em{font-style:normal;margin-left:auto;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink,var(--accent))}.oz-buyuk b em.c{background:#fde68a;color:#92400e}
 .oz-buyuk span{font-size:12px;font-weight:600;color:var(--ink-soft);line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -75,8 +79,11 @@ function kur() {
   const ciz = () => {
     const D = seriDurum(), ET = { tam: t('✓ Bitti', '✓ Done'), devam: t('▶ Devam', '▶ Continue'), sira: t('Sıradaki', 'Up next'), kilit: '🔒' };
     s.innerHTML = `<h2 class="oz-h">✨ ${t('Sadece Oyun Bahçesi’nde', 'Only in the Game Garden')}<small>${t('erdevelop’un kendi oyunları', 'erdevelop’s own games')}</small></h2>
-      <h2 class="oz-h" style="font-size:15px;margin-top:2px">🧬 ${t('Tek Hücreden Krallığa', 'From a Single Cell to a Kingdom')}<small>${D.filter(x => x === 'tam').length}/6 ${t('tamamlandı', 'completed')}</small><a href="../seri.html">${t('Yolculuğun ›', 'Your journey ›')}</a></h2>
+      <h2 class="oz-h" style="font-size:15px;margin-top:2px">🧬 ${t('Organizma serisi', 'The Organism series')}<small>${t('tek hücreden şehre, 5 bölüm', 'from a single cell to a city, 5 parts')} · ${D.filter(x => x === 'tam').length}/5 ${t('tamamlandı', 'completed')}</small><a href="../seri.html">${t('Yolculuğun ›', 'Your journey ›')}</a></h2>
       <div class="oz-seri">${SERI.map((x, i) => `<a class="oz-adim ${D[i]}" href="../${x[0]}.html" data-oz="${x[0]}"><img src="ozgun/${x[0]}.jpg" alt="" loading="lazy" width="560" height="294"><i>${D[i] === 'tam' ? '✓' : i + 1}</i><em>${ET[D[i]]}</em><div><b>${ad(x)}</b><span>${ac(x)}</span></div></a>`).join('')}</div>
+      <h2 class="oz-h" style="font-size:15px;margin-top:4px">👑 ${t('Küçük Krallık evreni', 'The Little Kingdom world')}<small>${t('strateji ve kart savaşı', 'strategy and card battles')}</small></h2>
+      <div class="oz-izgara oz-iki">${KRALLIK.map(x => buyuk(x)).join('')}</div>
+      <h2 class="oz-h" style="font-size:15px;margin-top:4px">🎮 ${t('Diğer özgün oyunlar', 'More originals')}</h2>
       <div class="oz-izgara">${DIGER.map(x => buyuk(x)).join('')}</div>`;
     const ilk = D.findIndex(x => x === 'devam' || x === 'sira'), row = s.querySelector('.oz-seri');
     if (ilk > 1 && row) requestAnimationFrame(() => { const k = row.children[ilk]; if (k) row.scrollLeft = k.offsetLeft - row.offsetLeft - 4; });
@@ -94,7 +101,7 @@ function kur() {
   const araEl = document.createElement('section'); araEl.className = 'oz-ara'; araEl.hidden = true; s.after(araEl);
   const norm = x => x.toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '');
   if (araKutu) araKutu.addEventListener('input', () => { const q = norm(araKutu.value.trim()), bos = !q; s.hidden = !bos; son.hidden = !bos || !son.innerHTML; h.hidden = !bos;
-    const M = bos ? [] : SERI.concat(DIGER).filter(x => norm([x[1], x[2], x[3], x[4], x[5]].join(' ')).includes(q));
+    const M = bos ? [] : SERI.concat(KRALLIK, DIGER).filter(x => norm([x[1], x[2], x[3], x[4], x[5]].join(' ')).includes(q));
     araEl.hidden = !M.length; araEl.innerHTML = M.length ? `<h2 class="oz-h" style="font-size:15px">✨ ${t('Özgün oyunlarda', 'In original games')}</h2><div class="oz-izgara">${M.map(x => buyuk(x, SERI.includes(x) ? '🧬 ' + t('Seri', 'Series') : '')).join('')}</div>` : ''; });
   /* başka sayfadan dönünce ilerlemeyi ve son oynananları tazele */
   addEventListener('pageshow', e => { if (e.persisted) ciz(); });
