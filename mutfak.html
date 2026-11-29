@@ -40,6 +40,8 @@ button{cursor:pointer}
 h2{font-size:16px;font-weight:900;margin:0 0 8px}
 .bilgi-k{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:var(--golge)}
 .bilgi-k p{margin:0 0 10px}
+.bolgeH{grid-column:1/-1;margin:10px 0 2px;font-size:15px}
+.dostlar h4{margin:10px 0 6px;font-size:14px}.dostlar .dost{display:inline-flex;gap:5px;align-items:center;background:var(--bg,#FFF7EC);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin:0 6px 6px 0;font-size:13px}.dostlar .dost small{opacity:.7}
 .tarifler{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .tarif{display:grid;grid-template-columns:40px 1fr;align-items:center;column-gap:8px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 10px}
 .tarif:hover{border-color:var(--acc)}
@@ -187,7 +189,7 @@ ol.yap li.simdi{color:var(--acc2);font-weight:900}
     <h2>🏪 <span data-en="Restaurant">Dükkân</span> <span class="kucuk" id="itibarY"></span></h2>
     <p class="kucuk" data-en="Customers arrive with orders and limited patience. Earn coins, buy tools, spices and new recipes.">Müşteriler sipariş verir, sabırları sınırlı. Kazandığın 🪙 ile alet, baharat ve yeni tarif al.</p>
     <div class="satir" style="margin:0"><button class="dugme ana buyuk" id="bDukkan" type="button"></button><button class="dugme" id="bPazar" type="button">🧺 <span data-en="Market">Pazar</span></button><button class="dugme" id="bAlis" type="button">🛒 <span data-en="Shop">Alışveriş</span></button><button class="dugme" id="bHafta" type="button">🏆 <span data-en="Weekly">Haftalık</span></button></div>
-    <div id="yorumlar"></div><div id="haftaT"></div>
+    <div id="yorumlar"></div><div id="dostlar"></div><div id="haftaT"></div>
   </div>
   <div class="bilgi-k">
     <h2>👥 <span data-en="Cook with a friend">Arkadaşla mutfak</span></h2>
@@ -195,6 +197,7 @@ ol.yap li.simdi{color:var(--acc2);font-weight:900}
     <div class="ortaksat"><button class="dugme ana" id="bOdaKur" type="button">➕ <span data-en="Create room">Oda kur</span></button><input id="odaKod" maxlength="5" placeholder="KOD" aria-label="Oda kodu"><button class="dugme" id="bOdaKatil" type="button" data-en="Join">Katıl</button></div>
   </div>
   <div class="bilgi-k" id="gunlukK"></div>
+  <div class="bilgi-k" id="yarisK"></div>
   <div class="bilgi-k">
     <h2>📒 <span data-en="Recipe book">Tarif defteri</span> <span class="kucuk" id="defterSay"></span></h2>
     <p class="kucuk" data-en="Tap a recipe to read it and practise without customers.">Bir tarife dokun: nasıl yapıldığını oku, müşterisiz pratik yap.</p>
@@ -324,7 +327,7 @@ const sureYaz = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60)
 const KEY = 'erdevelop-mutfak';
 let KAYIT = { y: {}, p: 0, s: 0, ses: 1, tit: 1, kil: 1, goz: 1, muz: 1, ilk: 0, gun: 1, acik: {}, def: {}, nick: '', gunluk: {}, st: {}, roz: {}, stok: null, itibar: 3, yorum: [], kendi: [] };
 try { Object.assign(KAYIT, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
-for (const k of ['y', 'acik', 'def', 'gunluk', 'st', 'roz']) if (!KAYIT[k] || typeof KAYIT[k] !== 'object') KAYIT[k] = {};
+for (const k of ['y', 'acik', 'def', 'gunluk', 'st', 'roz', 'dost']) if (!KAYIT[k] || typeof KAYIT[k] !== 'object') KAYIT[k] = {};
 for (const k of ['yorum', 'kendi']) if (!Array.isArray(KAYIT[k])) KAYIT[k] = [];
 const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(KAYIT)); } catch (e) { } };
 
@@ -883,6 +886,160 @@ const yeniTarifler = [
   },
 ];
 TARIFLER.push(...yeniTarifler);
+/* ================= 4. paket: dolma–sarma, tencere yemekleri, yöresel mutfaklar ================= */
+function balikSek() {
+  const o = [];
+  for (let i = 0; i <= 10; i++) { const u = i / 10, y = -44 + u * 78, w = 9 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 1.5; o.push([w, y, 1]); }
+  o.push([9, 44, 1], [0, 38, 1], [-9, 44, 1]);
+  for (let i = 10; i >= 0; i--) { const u = i / 10, y = -44 + u * 78, w = 9 * Math.sin(Math.PI * Math.min(1, u * 1.15)) + 1.5; o.push([-w, y, 1]); }
+  return o;
+}
+function yaprakSek() { const o = []; for (let i = 0; i < 18; i++) { const a = -Math.PI / 2 + i / 18 * Math.PI * 2, r = 1 + 0.12 * Math.sin(a * 5); o.push([Math.cos(a) * 44 * r, Math.sin(a) * 38 * r + 4, 1]); } return o; }
+Object.assign(TIP, {
+  hamsi: { ad: ['Hamsi', 'Anchovy'], e: '🐟', ic: '#EAD9D4', kab: '#7E96AA', pis: '#D7A257', yan: '#3A2416', sek: balikSek, des: 'lif', sY: 24, sS: 25 },
+  fasulye: { ad: ['Fasulye', 'Green beans'], e: '🫛', ic: '#BEDD8E', kab: '#5C9C3A', pis: '#7C9A48', yan: '#2E3418', sek: () => konik(13, 11, -62, 62), sap: [0, -62], sapT: 'sap', des: 'oz', yika: 1, sY: 32, sS: 36 },
+  yaprak: { ad: ['Yaprak', 'Vine leaf'], e: '🍃', ic: '#86AE5E', kab: '#5E8A3E', pis: '#6E8644', yan: '#2E3418', sek: yaprakSek, des: 'yaprak', yika: 1, sY: 30, sS: 40 },
+  sarma: { ad: ['Sarma', 'Stuffed leaf'], e: '🌯', ic: '#7C9A52', kab: '#5E7E3E', pis: '#6E7E42', yan: '#2E3418', sek: () => yuvarlakDortgen(46, 19, 8), sY: 30, sS: 34, sF: 40 },
+  bhamur: { ad: ['Bulgur hamuru', 'Bulgur dough'], e: '🟤', ic: '#D3A869', kab: '#C29457', pis: '#A86A2E', yan: '#3A2416', sek: () => elips(34, 29, 20, 0, 0.06), sY: 30, sS: 30 },
+  icli: { ad: ['İçli köfte', 'Kibbeh'], e: '🧆', ic: '#C99A5B', kab: '#B98A4E', pis: '#9A5A24', yan: '#2E1A10', sek: () => elips(24, 15, 16, 0, 0.02), sY: 30, sS: 36, sF: 45 },
+  mkofte: { ad: ['Mercimek köftesi', 'Lentil patty'], e: '🟠', ic: '#E58A3E', kab: '#D7782F', pis: '#B8642A', yan: '#3A2416', sek: () => elips(20, 11, 14, 0, 0.05), sY: 40, sS: 40 },
+});
+RAF.push('hamsi', 'fasulye', 'yaprak');
+Object.assign(TOPLU, {
+  bulgur: { ad: ['Bulgur', 'Bulgur'], e: '🟫', renk: '#D9B26E', pisR: '#C9974F', yan: '#5A3416', sS: 30, sY: 45, sF: 60 },
+  kfasulye: { ad: ['Kuru fasulye', 'Haricot beans'], e: '⚪', renk: '#F1E9D8', pisR: '#E7D2A4', yan: '#5A3416', sS: 50, sY: 70, sF: 80 },
+  misirunu: { ad: ['Mısır unu', 'Cornmeal'], e: '🌽', renk: '#F4CF57', pisR: '#E8B33E', yan: '#5A3416', sS: 30, sY: 32, sF: 50 },
+});
+Object.assign(ESYA, {
+  bulgur: { ad: ['Bulgur', 'Bulgur'], tur: 'paket', ver: { toplu: 'bulgur', h: 0.06 }, renk: '#C99A55' },
+  kfasulye: { ad: ['Kuru fasulye', 'Dry beans'], tur: 'paket', ver: { toplu: 'kfasulye', h: 0.06 }, renk: '#D9CBB0' },
+  misirunu: { ad: ['Mısır unu', 'Cornmeal'], tur: 'paket', ver: { toplu: 'misirunu', h: 0.06 }, renk: '#E9B83A' },
+});
+const BOLGE_AD = { ev: ['🏠 Ev yemekleri', '🏠 Home cooking'], karadeniz: ['🌊 Karadeniz', '🌊 Black Sea'], ege: ['🫒 Ege', '🫒 Aegean'], guneydogu: ['🌶️ Güneydoğu', '🌶️ Southeast'] };
+const pirincli = { pirinc: 1 }, kiymali = { kiyma: 1 };
+{ const i = TARIFLER.findIndex(t => t.id === 'karniyarik'); if (i >= 0) TARIFLER.splice(i, 1); }
+TARIFLER.push(
+  {
+    id: 'sarma', e: '🌯', ad: ['Zeytinyağlı sarma', 'Stuffed vine leaves'], zor: 3, fiyat: 55, kilit: 140, alet: ['kase'], sabir: 360, bolge: 'ege',
+    gerek: [{ tip: 'sarma', min: 3, pis: [0.9, 2], icerik: pirincli }], sivi: null, bah: {}, uyar: ['nane', 'salca', 'limon', 'karabiber'], izin: ['limon'], yagIyi: 1,
+    ipucu: ['Kâseye pirinç ve ince doğranmış soğan koy, nane ve salça ekle; 🥄 karıştır, iç olsun. Asma yaprağını tahtaya koy, üstüne içten bir parça bırak, ✋ yaprağın kenarına dokun: sarılır. 3 sarmayı tencerede biraz su ve yağla kısık ateşte pişir.', 'Put rice and finely chopped onion in the bowl, add mint and paste; stir with the 🥄 into a filling. Lay a vine leaf on the board, drop a bit of filling on it, tap the leaf edge with ✋: it rolls up. Simmer 3 rolls with a little water and oil.'],
+    adim: [
+      [['Kâsede pirinç + ince soğan, 🥄 karıştır', 'Rice + finely chopped onion in the bowl, stir'], () => yerde('harc', null, p => p.icerik && p.icerik.pirinc).length || yerde('kofte', null, p => p.icerik && p.icerik.pirinc).length || yerde('sarma').length],
+      [['Yaprağı tahtaya koy, üstüne iç bırak', 'Leaf on the board, filling on top'], () => yerde('sarma').length || yerde('yaprak', ['tahta']).length],
+      [['✋ Yaprağa dokun, sarılsın (3 tane)', 'Tap the leaf with ✋ to roll it (make 3)'], () => yerde('sarma').length >= 3],
+      [['Tencerede az su ve yağla kısık ateşte pişir', 'Simmer with a little water and oil'], () => kapta('sarma', p => p.pis > 0.9).length >= 3],
+    ],
+  },
+  {
+    id: 'dolma', e: '🫑', ad: ['Biber dolması', 'Stuffed peppers'], zor: 3, fiyat: 55, kilit: 150, alet: ['kase'], sabir: 360, bolge: 'ev',
+    gerek: [{ tip: 'biber', oz: 'dolma', adet: 2, pis: [0.9, 2], icerik: pirincli }], sivi: null, bah: { tuz: 1 }, uyar: ['nane', 'salca', 'karabiber'], izin: ['limon', 'domates'], yagIyi: 1,
+    ipucu: ['Pirinç + soğanla iç hazırla (kâsede karıştır). Biberi yıka, tahtada 🔪 bıçakla dokun: kapağı ve çekirdeği çıkar, çöpe at. İçten bir parçayı biberin üstüne koy, ✋ dokun: dolar. 2 dolmayı tencerede az suyla pişir.', 'Make the rice + onion filling in the bowl. Wash a pepper, tap it on the board with the 🔪 to cut the cap and seeds out (bin them). Put some filling on it and tap with ✋ to stuff it. Simmer 2 of them in a little water.'],
+    adim: [
+      [['Kâsede pirinç + soğan karıştır: iç', 'Rice + onion in the bowl, stir: filling'], () => yerde('harc', null, p => p.icerik && p.icerik.pirinc).length || yerde('kofte', null, p => p.icerik && p.icerik.pirinc).length || yerde('biber', null, p => p.oz === 'dolma').length],
+      [['Biberi yıka, tahtada 🔪 dokunup oy', 'Wash the pepper, tap with 🔪 to hollow it'], () => yerde('biber', null, p => p.oz === 'oyuk' || p.oz === 'dolma').length],
+      [['İçi koy, ✋ dokun: dolsun (2 tane)', 'Add filling, tap with ✋ (make 2)'], () => yerde('biber', null, p => p.oz === 'dolma').length >= 2],
+      [['Tencerede az suyla pişir', 'Simmer in a little water'], () => kapta('biber', p => p.oz === 'dolma' && p.pis > 0.9).length >= 2],
+    ],
+  },
+  {
+    id: 'kurufasulye', e: '🫘', ad: ['Kuru fasulye', 'Bean stew'], zor: 2, fiyat: 40, kilit: 100, alet: [], sabir: 320, bolge: 'ev',
+    gerek: [{ tip: 'sogan', soy: 1, kesim: 'dogra', pis: [0.6, 2.4] }], toplu: [{ t: 'kfasulye', min: 0.04, pis: [0.9, 2.2] }], sivi: 'corba', bah: { tuz: 1, salca: 1 }, uyar: ['pulbiber', 'karabiber', 'tereyag'], izin: ['biber', 'domates', 'sarimsak'],
+    ipucu: ['Tencerede yağı ısıt, doğranmış soğanı kavur, salçayı ekle. Su koy, kuru fasulyeyi dök. Orta-kısık ateşte uzun pişir (~50 sn), 🥄 kâseye al.', 'Heat oil in the pot, fry the chopped onion, add paste. Add water and the beans. Cook a good while on medium-low (~50 s), ladle into a bowl.'],
+    adim: [
+      [['Soğanı soy, doğra, yağda kavur', 'Peel, chop and fry the onion'], () => kapta('sogan', p => p.pis > 0.4).length >= 2],
+      [['Salça ve su ekle', 'Add paste and water'], () => ['tencere', 'tencere2'].some(k => K(k).su > 0.3) || sivi('tabak1') > 0.1],
+      [['Kuru fasulyeyi dök, pişir', 'Add the beans and cook'], () => Object.values(KAP).some(k => k.top.kfasulye && k.top.kfasulye.pis > 0.9)],
+      [['🥄 Kâseye al', 'Ladle into a bowl'], () => topT('kfasulye', TABAKLAR) > 0.02],
+    ],
+  },
+  {
+    id: 'karniyarik', e: '🍆', ad: ['Karnıyarık', 'Stuffed aubergine'], zor: 3, fiyat: 60, kilit: 140, alet: ['kase', 'firin'], sabir: 380, bolge: 'ev', yag: 1,
+    gerek: [{ tip: 'patlican', oz: 'karni', pis: [0.9, 2.2], icerik: kiymali, ortam: 'firin', sapOk: 1, yika: 1 }], sivi: 'kuru', bah: { tuz: 1 }, uyar: ['karabiber', 'salca', 'pulbiber'], izin: ['domates', 'biber', 'maydanoz'],
+    ipucu: ['Patlıcanı yıka, bütün olarak tavada yağda biraz kızart. Tahtada 🔪 dokun: ortasından yarılır. Kâsede kıyma + soğan + domates karıştırıp harç yap, harçtan bir parçayı patlıcana koy, ✋ dokun. Fırında 180–200° pişir.', 'Wash the aubergine and fry it whole in oil for a bit. Tap it on the board with the 🔪 to split it. Mix mince + onion + tomato in the bowl, put some on the aubergine, tap with ✋. Bake at 180–200°.'],
+    adim: [
+      [['Patlıcanı yıka, tavada bütün kızart', 'Wash, fry the aubergine whole'], () => yerde('patlican', null, p => p.pis > 0.4).length],
+      [['Tahtada 🔪 dokunup ortasından yar', 'Split it with a 🔪 tap on the board'], () => yerde('patlican', null, p => p.oz === 'yarik' || p.oz === 'karni').length],
+      [['Kıymalı harç yap, koy, ✋ dokun', 'Make the mince mix, add it, tap ✋'], () => yerde('patlican', null, p => p.oz === 'karni').length],
+      [['Fırında pişir, tabağa al', 'Bake, then plate'], () => tabakta('patlican').length],
+    ],
+  },
+  {
+    id: 'mercimekkofte', e: '🟠', ad: ['Mercimek köftesi', 'Lentil patties'], zor: 3, fiyat: 45, kilit: 130, alet: ['kase'], sabir: 360, bolge: 'guneydogu',
+    gerek: [{ tip: 'mkofte', min: 4, pis: 'cig', icerik: { mercimek: 1, bulgur: 1 } }], sivi: 'kuru', bah: { salca: 1 }, uyar: ['pulbiber', 'kimyon', 'tuz', 'limon'], sus: ['maydanoz'], izin: ['limon'],
+    ipucu: ['Tencerede kırmızı mercimeği haşla (~45 sn). 🥄 Kaşıkla kâseye al, bulgur, ince doğranmış soğan ve salça ekle, karıştır. Harca ✋ dokunarak köfteler yap (4+), tabağa diz.', 'Boil the red lentils (~45 s). Ladle them into the bowl, add bulgur, finely chopped onion and paste, stir. Tap the mix with ✋ to shape patties (4+), arrange them on the plate.'],
+    adim: [
+      [['Tencerede mercimeği haşla', 'Boil the lentils'], () => Object.values(KAP).some(k => k.top.mercimek && k.top.mercimek.pis > 0.8) || yerde('mkofte').length || yerde('harc', null, p => p.icerik && p.icerik.mercimek).length],
+      [['🥄 Kâseye al, bulgur + soğan + salça, karıştır', 'Into the bowl with bulgur, onion, paste; stir'], () => yerde('harc', null, p => p.icerik && p.icerik.mercimek).length || yerde('mkofte').length],
+      [['✋ Dokunarak köfte yap (4+)', 'Tap with ✋ to shape patties (4+)'], () => yerde('mkofte').length >= 4],
+      [['Tabağa diz', 'Arrange on the plate'], () => tabakta('mkofte').length >= 4],
+    ],
+  },
+  {
+    id: 'hamsi', e: '🐟', ad: ['Hamsi tava', 'Fried anchovies'], zor: 2, fiyat: 45, kilit: 110, alet: ['kase'], sabir: 300, bolge: 'karadeniz', yag: 1,
+    gerek: [{ tip: 'hamsi', oz: 'unlu', adet: 4, pis: [0.9, 1.6] }], sivi: 'kuru', bah: { tuz: 1 }, uyar: ['limon'], izin: ['limon', 'sogan', 'maydanoz'],
+    ipucu: ['Kâseye biraz un koy, hamsileri tek tek una bula (kâseye at). Tavada bolca yağ kızdır, unlu hamsileri diz, iki yüzü kızarsın (~25 sn). Limonla servis et.', 'Put some flour in the bowl and toss each anchovy in it. Heat plenty of oil, fry the floured fish until golden on both sides (~25 s). Serve with lemon.'],
+    adim: [
+      [['Kâseye un koy, hamsileri una bula (4)', 'Flour in the bowl, coat 4 anchovies'], () => yerde('hamsi', null, p => p.oz === 'unlu').length >= 4],
+      [['Tavada yağı kızdır', 'Heat oil in the pan'], () => ['tava', 'tava2'].some(k => K(k).yag > 5 && K(k).T > 120) || kapta('hamsi', p => p.pis > 0.5).length],
+      [['Hamsileri kızart', 'Fry the anchovies'], () => kapta('hamsi', p => p.pis > 0.9).length >= 4],
+      [['Tabağa al, limon', 'Plate them with lemon'], () => tabakta('hamsi').length >= 4],
+    ],
+  },
+  {
+    id: 'mihlama', e: '🧀', ad: ['Mıhlama', 'Cheese cornmeal fondue'], zor: 2, fiyat: 40, kilit: 120, alet: ['rende'], sabir: 300, bolge: 'karadeniz',
+    gerek: [{ tip: 'peynir', kesim: 'rende', pis: [0.3, 2] }], toplu: [{ t: 'misirunu', min: 0.03, pis: [0.8, 2], kav: 4 }], sivi: null, bah: { tereyag: 1 }, uyar: ['tuz'], izin: [],
+    ipucu: ['Tavada tereyağını erit, mısır ununu dök ve 🥄 karıştırarak kavur. Biraz su ekle, rendelenmiş kaşarı koy; karıştır, peynir uzayınca tabağa al.', 'Melt butter in the pan, add the cornmeal and toast it while stirring. Add a little water and the grated cheese; stir until it gets stretchy, then plate it.'],
+    adim: [
+      [['Tavada tereyağı erit', 'Melt butter in the pan'], () => ['tava', 'tava2', 'tencere2'].some(k => K(k).yag > 3 || (K(k).bah.tereyag || 0) > 0) || topT('misirunu', TABAKLAR) > 0],
+      [['Mısır ununu kavur', 'Toast the cornmeal'], () => Object.values(KAP).some(k => k.top.misirunu && k.top.misirunu.kav > 4)],
+      [['Su ve rendelenmiş kaşar ekle, karıştır', 'Add water and grated cheese, stir'], () => kapta('peynir', p => p.rende && p.pis > 0.3).length],
+      [['Tabağa al', 'Plate it'], () => topT('misirunu', TABAKLAR) > 0.02],
+    ],
+  },
+  {
+    id: 'zeytinyaglifasulye', e: '🫛', ad: ['Zeytinyağlı taze fasulye', 'Green beans in olive oil'], zor: 2, fiyat: 40, kilit: 100, alet: [], sabir: 320, bolge: 'ege', yagIyi: 1,
+    gerek: [{ tip: 'fasulye', kesim: 'dogra', yika: 1, pis: [0.9, 2.2], min: 6 }, { tip: 'sogan', soy: 1, kesim: 'dogra', pis: [0.6, 2.4] }, { tip: 'domates', kesim: 'kup', pis: [0.5, 2.6] }], sivi: null, bah: { tuz: 1 }, uyar: ['seker'], izin: ['sarimsak', 'havuc'],
+    ipucu: ['Fasulyeleri yıka, iki ucunu kes, iri doğra. Tencerede bol yağla soğanı kavur, fasulye ve domatesi ekle, biraz su koy. Kısık ateşte pişir (~40 sn). Ege usulü: ılık ya da soğuk.', 'Wash the beans, trim both ends, chop them roughly. Fry onion in plenty of oil, add beans and tomato and a little water. Simmer (~40 s). Aegean style: warm or cold.'],
+    adim: [
+      [['Fasulyeyi yıka, uçlarını kes, doğra', 'Wash, trim and chop the beans'], () => yerde('fasulye', null, p => p.a < p.ba * 0.5 && !p.sap).length >= 6],
+      [['Soğanı yağda kavur, domates ekle', 'Fry onion in oil, add tomato'], () => kapta('sogan', p => p.pis > 0.4).length && kapta('domates').length],
+      [['Fasulyeyi ekle, az su koy, pişir', 'Add beans, a little water, simmer'], () => kapta('fasulye', p => p.pis > 0.9).length >= 6],
+      [['Tabağa al', 'Plate it'], () => tabakta('fasulye').length >= 6],
+    ],
+  },
+  {
+    id: 'lahmacun', e: '🫓', ad: ['Lahmacun', 'Lahmacun'], zor: 3, fiyat: 55, kilit: 160, alet: ['kase', 'firin'], sabir: 360, bolge: 'guneydogu',
+    gerek: [{ tip: 'yufka', ortam: 'firin', pis: [0.9, 1.5] }, { tip: 'harc', ortam: 'firin', pis: [0.9, 1.6], icerik: kiymali }], sivi: 'kuru', bah: {}, uyar: ['pulbiber', 'salca', 'tuz'], izin: ['maydanoz', 'limon'], sus: ['maydanoz'],
+    ipucu: ['Kâsede kıyma + ince soğan + domates + biber karıştır: harç (✋ dokunma, bütün kalsın). Hamuru yoğur, oklavayla ince aç. Harcı yufkanın üstüne koy, tahtayı fırın tepsisine dök. 220° kısa süre pişir, maydanoz ve limonla servis et.', 'Mix mince + finely chopped onion + tomato + pepper into a paste (don\'t tap it, keep it whole). Roll the dough out thin, put the paste on the sheet, tip the board onto the oven tray. Bake hot and short; serve with parsley and lemon.'],
+    adim: [
+      [['Kıymalı harcı karıştır', 'Mix the mince paste'], () => yerde('harc', null, p => p.icerik && p.icerik.kiyma).length],
+      [['Hamuru oklavayla ince aç', 'Roll the dough out thin'], () => yerde('yufka').length],
+      [['Harcı yufkaya koy, fırına ver', 'Paste on the sheet, into the oven'], () => kapta('harc', null, ['firin']).length && kapta('yufka', null, ['firin']).length],
+      [['Pişince tabağa al', 'When baked, plate it'], () => tabakta('yufka').length],
+    ],
+  },
+  {
+    id: 'iclikofte', e: '🧆', ad: ['İçli köfte', 'Kibbeh'], zor: 3, fiyat: 60, kilit: 180, alet: ['kase'], sabir: 400, bolge: 'guneydogu', yag: 1,
+    gerek: [{ tip: 'icli', min: 3, pis: [0.9, 1.6], icerik: kiymali }], sivi: 'kuru', bah: {}, uyar: ['pulbiber', 'kimyon', 'tuz'], izin: ['limon', 'maydanoz'],
+    ipucu: ['Önce kâsede kıyma + soğan karıştırıp iç harcı yap, tahtaya al. Sonra kâseye bulgur, biraz un ve su koy, karıştır: bulgur hamuru. Hamuru tahtaya koy, üstüne iç harçtan parça bırak, ✋ hamura dokun: içli köfte olur (3 tane). Tavada bol yağda kızart.', 'First mix mince + onion in the bowl for the filling, move it to the board. Then bulgur, a little flour and water in the bowl, stir: bulgur dough. Put the dough on the board, drop some filling on it and tap the dough with ✋ to wrap a kibbeh (make 3). Deep-fry in oil.'],
+    adim: [
+      [['Kıyma + soğan: iç harç', 'Mince + onion: the filling'], () => yerde('harc', null, p => p.icerik && p.icerik.kiyma).length || yerde('kofte', null, p => p.icerik && p.icerik.kiyma).length || yerde('icli').length],
+      [['Bulgur + un + su: dış hamur', 'Bulgur + flour + water: the shell'], () => yerde('bhamur').length || yerde('icli').length],
+      [['İçi hamura koy, ✋ dokun (3 tane)', 'Filling on the dough, tap ✋ (make 3)'], () => yerde('icli').length >= 3],
+      [['Bol yağda kızart', 'Deep-fry'], () => kapta('icli', p => p.pis > 0.9).length >= 3],
+    ],
+  },
+);
+
+/* ================= düzenli müşteriler ================= */
+const DUZENLI = [
+  { ad: 'Ahmet Bey', yuz: '👴', fav: ['kurufasulye', 'mercimek', 'corba', 'dolma'], istek: 'aztuz', not: ['az tuz sever', 'likes it low in salt'] },
+  { ad: 'Zeynep Hanım', yuz: '👩‍🦱', fav: ['zeytinyaglifasulye', 'sarma', 'salata', 'patlicansalata'], istek: 'vejetaryen', not: ['et yemez', 'vegetarian'] },
+  { ad: 'Mehmet Usta', yuz: '👨‍🔧', fav: ['lahmacun', 'kofte', 'karniyarik', 'iclikofte'], istek: 'bolaci', not: ['acı sever', 'loves it spicy'] },
+  { ad: 'Elif', yuz: '👧', fav: ['makarna', 'kek', 'sutlac', 'patates'], istek: 'cocuk', not: ['küçük ama titiz', 'small but picky'] },
+  { ad: 'Hasan Dayı', yuz: '🧔', fav: ['hamsi', 'mihlama', 'cay', 'kahvalti'], istek: null, not: ['Karadenizli, hamsiye bayılır', 'from the Black Sea, loves anchovies'] },
+  { ad: 'Ayşe Teyze', yuz: '👵', fav: ['sutlac', 'helva', 'dolma', 'kahve'], istek: 'sogansiz', not: ['soğanı sevmez', 'dislikes onion'] },
+];
 /* ================= durum ================= */
 const W = 1880, H = 1000;
 const TABAKLAR = ['tabak1', 'tabak2', 'tabak3'];
@@ -992,7 +1149,8 @@ const BOLGE = [{ id: 'hazir', x: 380 }, { id: 'ocak', x: 1050 }, { id: 'servis',
 function duzen() {
   const Y = {};
   Y.rafH = 186;
-  Y.raf = RAF.map((k, i) => ({ k, x: 12 + (i % 8) * 93, y: i < 8 ? 10 : 98, w: 86, h: 80 }));
+  const rs = Math.ceil(RAF.length / 2), rw = Math.min(93, 744 / rs);
+  Y.raf = RAF.map((k, i) => ({ k, x: 12 + (i % rs) * rw, y: i < rs ? 10 : 98, w: rw - 6, h: 80 }));
   Y.lavabo = { x: 14, y: 214, w: 170, h: 170 };
   Y.lavabo2 = { x: 14, y: 396, w: 170, h: 160 };
   Y.suzgec = { x: 99, y: 476, r: 58 };
@@ -1008,6 +1166,7 @@ function duzen() {
   Y.esya = {
     makarna: [52, 690], pirinc: [122, 690], mercimek: [192, 690], un: [262, 690], irmik: [332, 690],
     seker: [52, 800], sut: [122, 800], cay: [192, 800], kahve: [262, 800], yogurt: [332, 800],
+    bulgur: [402, 690], kfasulye: [402, 800], misirunu: [472, 690],
     oklava: [610, 612], kapak: [1298, 138],
     su: [796, 140], yag: [852, 140], tuz: [904, 146], karabiber: [948, 146], pulbiber: [992, 146], kekik: [1036, 146], kimyon: [1080, 146], nane: [1124, 146], sumak: [1168, 146], salca: [1218, 144],
   };
@@ -1199,6 +1358,7 @@ function kabaKoy(pc, ad, x, y) {
   if (kapParca(ad).length > 80) { toast(T('Kap çok dolu', 'It is too full')); pc.yer = 'tezgah'; const [bx, by] = bosYer(); pc.x = bx; pc.y = by; return; }
   pc.yer = ad; kapIcineYerles(pc, ad, x, y); ust(pc);
   if (Kp.kirli && ad !== 'lavabo') Kp.kirliIcerik = true;
+  if (pc.tip === 'hamsi' && ad === 'kase') unaBula();
   if (ad === 'lavabo') { pc.yikT = 0; SES.su(); return; }
   if (!sicak) { ton(300, 220, 0.05, 0.07, 'triangle'); return; }
   if (Kp.su > 0.05) { SES.blop(); parcacik(pc.x, pc.y, 'damla', 4); }
@@ -1503,24 +1663,27 @@ function rendele(pc) {
 const HARC_TIP = ['kiyma', 'sogan', 'sarimsak', 'maydanoz', 'biber', 'yumurta', 'peynir', 'harc'];
 function harcYap() {
   const ps = kapParca('kase').filter(p => !p.cop && HARC_TIP.includes(p.tip) && p.tip !== 'harc');
-  if (!ps.some(p => p.tip === 'kiyma')) return;
+  if (!harcUygun()) return;
   let h = kapParca('kase').find(p => p.tip === 'harc');
   const ic = h ? h.icerik : {}, bah = h ? (h.bah || {}) : {};
   let top = h ? h.a : 0;
   ps.forEach(p => { ic[p.tip] = (ic[p.tip] || 0) + p.a; top += p.a; if (p.bah) for (const s in p.bah) bah[s] = (bah[s] || 0) + p.bah[s]; sil(p); });
   const Kp = KAP.kase; for (const s in Kp.bah) bah[s] = (bah[s] || 0) + Kp.bah[s]; Kp.bah = {};
+  for (const t of ['pirinc', 'mercimek', 'bulgur']) if (Kp.top[t]) { const a = Kp.top[t].m * 25000; ic[t] = (ic[t] || 0) + a; top += a; delete Kp.top[t]; }
+  Kp.su = 0;
   const hedefA = top * 0.9;
   if (h) { const k = hedefA / h.a; olcekle(h.p, Math.sqrt(k)); h.a = hedefA; }
   else { const r = Math.sqrt(hedefA / Math.PI / 0.83); h = yeniParca('harc', L.kase.x, L.kase.y, elips(r, r * 0.83, 24, 0, 0.06)); P.push(h); h.yer = 'kase'; }
   h.icerik = ic; h.bah = bah; h.ba = h.a; h.yik = true;
   kapIcineYerles(h, 'kase', L.kase.x, L.kase.y);
-  toast(T('Harç hazır! ✋ Elle dokunarak köfte yap', 'The mix is ready! Tap it with ✋ to shape meatballs'));
+  toast(ic.kiyma ? T('Harç hazır! ✋ Elle dokunarak köfte yap', 'The mix is ready! Tap it with ✋ to shape meatballs') : ic.mercimek ? T('Mercimek harcı hazır! Tahtaya al, ✋ dokunarak köfte yap', 'Lentil mix ready! Move it to the board, tap ✋ to shape') : T('İç hazır! Tahtaya al, parça parça kullan', 'Filling ready! Move it to the board and use it bit by bit'));
   ton(400, 300, 0.12, 0.12, 'triangle');
 }
 function kofteYap(h) {
-  const ka = 680;
-  if (h.a < 1000) { h.tip = 'kofte'; const p = elips(18, 12.5, 16, 0, 0.04); const k = Math.sqrt(h.a / alan(p)); olcekle(p, k); h.p = p; h.ba = h.a; h.des = [0, 0]; ton(500, 400, 0.06, 0.1, 'triangle'); return h; }
-  const k = yeniParca('kofte', h.x + rnd(-40, 40), h.y + rnd(-30, 30));
+  const ka = h.icerik && h.icerik.pirinc && !h.icerik.kiyma ? 450 : 680;
+  const sonTip = h.icerik && h.icerik.mercimek ? 'mkofte' : 'kofte';
+  if (h.a < 1000) { h.tip = sonTip; const p = sonTip === 'mkofte' ? elips(20, 11, 14, 0, 0.05) : elips(18, 12.5, 16, 0, 0.04); const k = Math.sqrt(h.a / alan(p)); olcekle(p, k); h.p = p; h.ba = h.a; h.des = [0, 0]; ton(500, 400, 0.06, 0.1, 'triangle'); return h; }
+  const k = yeniParca(sonTip, h.x + rnd(-40, 40), h.y + rnd(-30, 30));
   k.icerik = Object.assign({}, h.icerik); k.yik = true;
   const f = ka / h.a; k.bah = {}; if (h.bah) for (const s in h.bah) { k.bah[s] = h.bah[s] * f; h.bah[s] -= k.bah[s]; }
   const kk = Math.sqrt(ka / k.a); olcekle(k.p, kk); k.a = ka; k.ba = ka;
@@ -1631,7 +1794,7 @@ function cizgiKes(kok, ax, ay, bx, by) {
 }
 function cirakCalis() {
   if (CIRAK_MESGUL > SAAT()) { toast(T('Çırak meşgul…', 'The apprentice is busy…')); return; }
-  const isler = P.filter(p => p.yer === 'tahta' && !p.cop && !p.oz && p.a > p.ba * 0.5 && !['harc', 'hamur', 'yufka', 'dolu', 'kek', 'kofte', 'makarna'].includes(p.tip));
+  const isler = P.filter(p => p.yer === 'tahta' && !p.cop && !p.oz && p.a > p.ba * 0.5 && !['harc', 'hamur', 'yufka', 'dolu', 'kek', 'kofte', 'makarna', 'sarma', 'bhamur', 'icli', 'mkofte', 'hamsi', 'yaprak'].includes(p.tip));
   if (!isler.length) { toast(T('Tahtada çırağa iş yok', 'Nothing on the board for the apprentice')); return; }
   CIRAK_MESGUL = SAAT() + 2 + isler.length * 1.2;
   toast('🧑‍🍳 ' + T('Çırak işe koyuldu', 'The apprentice gets to work'));
@@ -1648,7 +1811,7 @@ function cirakCalis() {
     const kok = pc.kok, ps = P.filter(q => q.kok === kok && q.yer === 'tahta' && !q.cop);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; ps.forEach(q => q.p.forEach(v => { x0 = Math.min(x0, q.x + v[0]); x1 = Math.max(x1, q.x + v[0]); y0 = Math.min(y0, q.y + v[1]); y1 = Math.max(y1, q.y + v[1]); }));
     const W0 = pc.w0 || 40, yat = s => { for (let y = y0 + s; y < y1 - 3; y += s) cizgiKes(kok, x0 - 10, y, x1 + 10, y); }, dik = s => { for (let x = x0 + s; x < x1 - 3; x += s) cizgiKes(kok, x, y0 - 10, x, y1 + 10); };
-    if (kes === 'halka') yat(Math.max(9, W0 * 0.22));
+    if (kes === 'halka') yat(Math.max(9, W0 * (uzunMu(pc) ? 0.45 : 0.22)));
     else if (kes === 'ince') { yat(Math.max(7, W0 * 0.15)); dik(Math.max(7, W0 * 0.15)); }
     else if (kes === 'julyen' || kes === 'cubuk') { dik(Math.max(7, W0 * (kes === 'cubuk' ? 0.25 : 0.16))); yat((y1 - y0) / 2); }
     else if (kes === 'iri') dik((x1 - x0) / 2);
@@ -1703,6 +1866,7 @@ function degerlendir(tr, tab = 'tabak1') {
     let arr = ps.filter(p => p.tip === g.tip && !p.cop);
     if (g.oz === 'yumurta') arr = arr.filter(p => p.oz === 'yumurta');
     if (g.oz === 'hyumurta') { const ham = arr.filter(p => p.oz === 'yumurta'); arr = arr.filter(p => p.oz === 'hyumurta'); if (!arr.length && ham.length) { puan -= agirlik * 0.5; kotu(T('Yumurta soyulmamış', 'The egg wasn\'t peeled')); continue; } }
+    if (g.oz && OZ_AD[g.oz]) { const ham = arr; arr = arr.filter(p => p.oz === g.oz); if (!arr.length && ham.length) { puan -= agirlik * 0.6; kotu(`${ad} ${AD(OZ_AD[g.oz])}`); continue; } }
     if (!arr.length) { puan -= agirlik; kotu(T(`${ad} yok`, `No ${ad.toLowerCase()}`), -agirlik); continue; }
     let kayip = 0;
     const kk = kokSay(arr);
@@ -1727,7 +1891,7 @@ function degerlendir(tr, tab = 'tabak1') {
       else if (kz.some(p => !p.kozSoy)) { kayip += 0.3; kotu(T(`${ad} yanık kabuğu soyulmamış`, `${ad} charred skin left on`)); }
       else iyi(T(`${ad} güzel közlenmiş 🔥`, `${ad} nicely charred 🔥`));
     }
-    if (arr.some(p => p.sap)) { kayip += 0.25; kotu(T(`${ad} sapı kalmış`, `${ad} stem left on`)); }
+    if (!g.sapOk && arr.some(p => p.sap)) { kayip += 0.25; kotu(T(`${ad} sapı kalmış`, `${ad} stem left on`)); }
     if (TIP[g.tip].yika) {
       const kirli = arr.filter(p => !p.yik && !(p.kabuk === false && TIP[g.tip].soy));
       if (kirli.length > arr.length * 0.3) { kayip += cigTarif ? 0.3 : 0.1; kotu(T(`${ad} yıkanmamış`, `${ad} not washed`)); }
@@ -1741,6 +1905,11 @@ function degerlendir(tr, tab = 'tabak1') {
       if (g.tip === 'dolu') {
         const ic = arr[0].icerik || {};
         if (g.icerik.peynir && !ic.peynir) { kayip += 0.35; kotu(T('İçinde kaşar yok', 'No cheese inside')); } else iyi(T('İçi dolu dolu', 'Generously filled'));
+      }
+      if (!['kofte', 'dolu', 'kek'].includes(g.tip)) {
+        const ic = {}; arr.forEach(p => { if (p.icerik) for (const k in p.icerik) ic[k] = (ic[k] || 0) + p.icerik[k]; });
+        const yok = Object.keys(g.icerik).filter(k => !ic[k]);
+        if (yok.length) { kayip += 0.35 * yok.length; kotu(T('İçinde eksik: ', 'Missing inside: ') + yok.map(icAd).join(', ')); } else iyi(T('İçi tam kıvamında', 'Well filled'));
       }
       if (g.tip === 'kek') {
         const ic = arr[0].icerik || {};
@@ -1881,9 +2050,10 @@ function malzemeSatir(tr) {
     if (g.ortam === 'firin') ip.push(T('fırında', 'baked'));
     if (g.koz) ip.push(T('közle, kabuğunu soy', 'char, then peel'));
     if (g.oz === 'hyumurta') ip.push(T('haşla, soy', 'boil, peel'));
+    if (g.oz && OZ_IP[g.oz]) ip.push(AD(OZ_IP[g.oz]));
     if (g.tip === 'dolu') ip.push(T('kaşarlı, katlanmış', 'cheese, folded'));
     let ok = false;
-    const arr = yerde(g.tip, PISYER.concat(['kase'])).filter(p => g.oz !== 'yumurta' || p.oz === 'yumurta');
+    const arr = yerde(g.tip, PISYER.concat(['kase'])).filter(p => g.oz === 'yumurta' ? p.oz === 'yumurta' : (g.oz && OZ_AD[g.oz]) ? p.oz === g.oz : true);
     if (arr.length) {
       ok = true;
       if (g.kesim && g.kesim !== 'butun') { const kabul = KESIM_KABUL[g.kesim]; ok = arr.filter(p => kabul.includes(kesimTur(p))).length >= arr.length * 0.6; }
@@ -2021,6 +2191,7 @@ function parcaTasi(pc, p, eski) {
       if (iptal || o.hr < 8 * 1) {
         pc.yer = pc.eskiYer; pc.x = pc.eskiX; pc.y = pc.eskiY;
         if (!iptal && pc.tip === 'harc') kofteYap(pc);
+        else if (!iptal && doldurulur(pc)) doldur(pc);
         else if (!iptal && pc.tip === 'yufka' && pc.yer === 'tahta') katla(pc);
         else if (!iptal && pc.tip === 'limon' && pc.a > pc.ba * 0.9 && ARAC === 'el') toast(T('Limonu sıkmak için önce ikiye kes', 'Cut the lemon in half first to squeeze it'));
         return;
@@ -2215,6 +2386,7 @@ function bicakBasla(p) {
       if (!pc) return;
       if (pc.oz === 'yumurta') { if (pc.pis >= 0.85) yumurtaSoy(pc); else yumurtaKir(pc, 'tahta', pc.x, pc.y); return; }
       if ((pc.koz || 0) >= 8 && !pc.kozSoy) { kozSoy(pc); return; }
+      if (oyulur(pc)) { oy(pc); return; }
       if (pc.kabuk && TIP[pc.tip].soy) soy(pc);
       else if (pc.cop) toast(T('Bu çöp: çöp kutusuna sürükle', 'That\'s a scrap: drag it to the bin'));
       else if (pc.tip === 'harc') kofteYap(pc);
@@ -2254,7 +2426,9 @@ function kasikBasla(k, p) {
           kapParca(k).filter(pc => pc.oz === 'yumurta_ic' && mesafe(q.x, q.y, pc.x, pc.y) < 50).forEach(pc => cirp(pc, k));
           if (Math.random() < 0.12) { const km = kapParca(k).find(pc => pc.tip === 'kiyma' && pc.a > 260 && mesafe(q.x, q.y, pc.x, pc.y) < 45); if (km && k !== 'kase') ufala(km, k); }
           if (k === 'kase') {
-            if (Kp.karis > 700 && kapParca('kase').some(pc => pc.tip === 'kiyma' && !pc.cop)) { Kp.karis = 0; harcYap(); }
+            unaBula();
+            if (Kp.karis > 700 && harcUygun()) { Kp.karis = 0; harcYap(); }
+            else if (Kp.karis > 500 && Kp.top.bulgur && Kp.top.un && Kp.su > 0.02 && !Kp.top.mercimek) { Kp.karis = 0; bhamurYap(); }
             else if (Kp.karis > 650 && !Kp.cirp && Kp.top.un && (Kp.top.sut || Kp.top.yumurta || kapParca('kase').some(pc => pc.tip === 'yumurta'))) { Kp.karis = 0; hamurYap(); }
             else if (Kp.karis > 500 && Kp.top.un && Kp.su > 0.03 && !Kp.top.seker && !Kp.top.sut && !Kp.top.yumurta) { Kp.karis = 0; hamurTopuYap(); }
           }
@@ -2382,6 +2556,7 @@ function parcaCiz(pc, ol = 1) {
   yol(pc.p); cx.strokeStyle = css(koyu(butun ? dis : ic, 0.22), 0.7); cx.lineWidth = 1; cx.stroke();
   if (pc.sap) sapCiz(t, pc.sap[0], pc.sap[1], pc);
   if (pc.bah) { let i = 0; for (const s in pc.bah) { if (s === 'tuz' || s === 'salca' || s === 'limon' || s === 'tereyag') continue; const n = Math.min(10, Math.round(pc.bah[s] * 4)); cx.fillStyle = BAH[s].tane; for (let j = 0; j < n; j++) { const a = sr(pc.kok * 7 + i * 31 + j) * Math.PI * 2, r = sr(pc.kok + j * 3 + i) * yaricap(pc) * 0.7; daireYol(Math.cos(a) * r, Math.sin(a) * r, 1.3); cx.fill(); } i++; } }
+  ozCiz(pc);
   cx.restore();
 }
 function desenCiz(t, pc, ic, butun) {
@@ -2481,7 +2656,7 @@ function kilavuzCiz(pc) {
   cx.setLineDash([5, 5]); cx.lineWidth = 1.6; cx.strokeStyle = 'rgba(255,255,255,.75)';
   const W0 = pc.w0 || 40, yatay = s => { for (let y = y0 + s; y < y1 - 2; y += s) { cx.beginPath(); cx.moveTo(x0 - 4, y); cx.lineTo(x1 + 4, y); cx.stroke(); } }, dikey = s => { for (let x = x0 + s; x < x1 - 2; x += s) { cx.beginPath(); cx.moveTo(x, y0 - 4); cx.lineTo(x, y1 + 4); cx.stroke(); } };
   const k = g.kesim;
-  if (k === 'halka') yatay(Math.max(9, W0 * 0.22));
+  if (k === 'halka') yatay(Math.max(9, W0 * (uzunMu(pc) ? 0.45 : 0.22)));
   else if (k === 'kup' || k === 'dogra') { yatay(Math.max(10, W0 * 0.3)); dikey(Math.max(10, W0 * 0.3)); }
   else if (k === 'ince') { yatay(Math.max(7, W0 * 0.16)); dikey(Math.max(7, W0 * 0.16)); }
   else if (k === 'julyen' || k === 'cubuk') { dikey(Math.max(7, W0 * (k === 'cubuk' ? 0.25 : 0.16))); if (fr > 0.6) yatay((y1 - y0) / 2); }
@@ -2538,7 +2713,7 @@ function pencereCiz(now) {
   dekorCiz(now);
   if (MOD === 'dukkan' && GUN) musteriCiz(now);
   else {
-    const ad = MOD === 'gunluk' ? '⭐ ' + T('Günün tarifi', 'Recipe of the day') : MOD === 'serbest' ? '🧑‍🍳 ' + T('Serbest mutfak', 'Free kitchen') : '📒 ' + T('Pratik', 'Practice');
+    const ad = MOD === 'yaris' && YARIS ? '🏁 ' + T('Yarışma', 'Contest') + ' ' + (YARIS.puan.length + 1) + '/' + YARIS.sira.length : MOD === 'gunluk' ? '⭐ ' + T('Günün tarifi', 'Recipe of the day') : MOD === 'serbest' ? '🧑‍🍳 ' + T('Serbest mutfak', 'Free kitchen') : '📒 ' + T('Pratik', 'Practice');
     yuvarlak(p.x + p.w / 2 - 150, 110, 300, 70, 16); cx.fillStyle = 'rgba(255,255,255,.85)'; cx.fill(); cx.strokeStyle = '#D9C6A8'; cx.lineWidth = 2; cx.stroke();
     yazi(ad, p.x + p.w / 2, 145, 22, '#6A4E35');
   }
@@ -2983,6 +3158,7 @@ function ciz(now) {
   yuvarlak(k.x - k.w / 2, k.y - k.h / 2 - 6, k.w, k.h + 6, 10); cx.fillStyle = '#D9B27A'; cx.fill(); cx.strokeStyle = '#C49A60'; cx.stroke();
   yuvarlak(k.x - 16, k.y - 4, 32, 9, 4.5); cx.fillStyle = '#B88D55'; cx.fill();
   P.forEach(pc => { if (pc.yer === 'tahta' && !pc.uc) { parcaCiz(pc); kilavuzCiz(pc); } });
+  kesimOzetCiz();
   cx.restore();
   rendeAletCiz();
   if (aletVar('cirak')) butonCiz(L.cirak, '🧑‍🍳 ' + T('Çırak', 'Helper'), CIRAK_MESGUL > now ? '#9AA3A8' : '#D9784A');
@@ -3055,12 +3231,20 @@ function musteriGelsin(i) {
     if (ikinci && ikinci.id !== tr.id) tarifler.push(ikinci.id);
   }
   const elestirmen = GUN.no >= 3 && !kul.some(c => c.elestirmen) && Math.random() < 0.12;
-  const yuz = elestirmen ? '🧐' : sec(YUZ.filter(y => !kul.some(c => c.yuz === y))), ad = elestirmen ? T('Eleştirmen', 'Critic') : sec(ISIM.filter(n => !kul.some(c => c.ad === n)));
+  let duz = null;
+  if (!elestirmen && GUN.no >= 2 && Math.random() < 0.32) {
+    const ad = DUZENLI.filter(d => !kul.some(c => c.duzenli === d.ad)), fs = ad.filter(d => d.fav.some(id => TARIF(id) && tarifHazir(TARIF(id))));
+    if (fs.length) { duz = sec(fs); tr = sec(duz.fav.map(TARIF).filter(t => t && tarifHazir(t))); tarifler = [tr.id]; }
+  }
+  const yuz = elestirmen ? '🧐' : duz ? duz.yuz : sec(YUZ.filter(y => !kul.some(c => c.yuz === y))), ad = elestirmen ? T('Eleştirmen', 'Critic') : duz ? duz.ad : sec(ISIM.filter(n => !kul.some(c => c.ad === n)));
   const dekor = 1 + 0.08 * ((KAYIT.acik.dekor1 ? 1 : 0) + (KAYIT.acik.dekor2 ? 1 : 0) + (KAYIT.acik.dekor3 ? 1 : 0));
   const sabir = tarifler.reduce((s2, id) => s2 + TARIF(id).sabir * (s2 ? 0.6 : 1), 0) * (GUN.no <= 2 ? 1.3 : GUN.no <= 5 ? 1.1 : 1) * dekor * (elestirmen ? 0.8 : 1);
-  GUN.slot[i] = { id: Math.random().toString(36).slice(2, 8), yuz, ad, tarif: tarifler[0], tarifler, bitti: [], istek: elestirmen ? null : istekSec(tr), elestirmen, sabir, kalan: sabir, geldi: SAAT(), gidis: 0, tepki: null, soz: null, kazanc: 0 };
+  const istek = elestirmen ? null : duz ? (duz.istek && ISTEK[duz.istek].uy(tr) ? duz.istek : null) : istekSec(tr);
+  GUN.slot[i] = { id: Math.random().toString(36).slice(2, 8), yuz, ad, tarif: tarifler[0], tarifler, bitti: [], istek, duzenli: duz ? duz.ad : null, elestirmen, sabir: duz ? sabir * 1.1 : sabir, kalan: sabir, geldi: SAAT(), gidis: 0, tepki: null, soz: null, kazanc: 0 };
   GUN.sonuc[i] = null;
-  SES.zil(); toast(`${yuz} ${ad}: ${AD(tr.ad)} ${T('istiyor', 'please')}`);
+  SES.zil();
+  if (duz) { const d = KAYIT.dost[duz.ad]; toast(`💛 ${yuz} ${ad}${d ? '' : ' (' + T('yeni düzenli müşteri', 'new regular') + ')'}: ${AD(tr.ad)} · ${AD(duz.not)}`); }
+  else toast(`${yuz} ${ad}: ${AD(tr.ad)} ${T('istiyor', 'please')}`);
   if (PANEL_SEC == null || !GUN.slot[PANEL_SEC]) PANEL_SEC = i;
   panelSekmeSalla(); panelCiz(true);
 }
@@ -3100,6 +3284,11 @@ function servisEt(i) {
   let bahsis = s.yildiz >= 2 && hiz > 0.4 ? Math.round(tr.fiyat * 0.25 * hiz * itb * dek) : 0;
   if (s.yildiz === 3) bahsis += 5;
   if (istekOk) bahsis += 4;
+  if (c.duzenli) {
+    const d = KAYIT.dost[c.duzenli] || (KAYIT.dost[c.duzenli] = { n: 0, k: 0 }); d.n++;
+    if (s.yildiz >= 2 && istekOk !== false) { d.k = Math.min(5, d.k + 1); bahsis += d.k * 2; toast(`💛 ${c.yuz} ${c.duzenli}: ${'❤️'.repeat(d.k)}`); } else d.k = Math.max(0, d.k - 1);
+    if (d.k >= 5) ist('dost5');
+  }
   c.bitti.push(tr.id); c.kazanc += kazanc + bahsis;
   const tamam = c.bitti.length >= c.tarifler.length;
   if (tamam && c.tarifler.length > 1) { bahsis += 10; toast(T('🍱 Menü tamam! +10 bahşiş', '🍱 Combo complete! +10 tip')); }
@@ -3370,6 +3559,9 @@ const ROZETLER = [
   { id: 'hamurcu', e: '🫓', ad: ['Hamurcu', 'Dough maker'], ac: ['5 yufka aç', 'Roll out 5 sheets'], k: s => s.yufka >= 5 },
   { id: 'kendi', e: '💡', ad: ['Mucit', 'Inventor'], ac: ['Kendi tarifini kaydet', 'Save your own recipe'], k: s => s.kendi >= 1 },
   { id: 'ortak', e: '👥', ad: ['Takım işi', 'Teamwork'], ac: ['Arkadaşınla dükkânda servis yap', 'Serve with a friend in the shop'], k: s => s.ortak >= 1 },
+  { id: 'sarmaci', e: '🌯', ad: ['Sarma ustası', 'Roll master'], ac: ['10 sarma, dolma ya da içli köfte yap', 'Make 10 rolls, stuffed veg or kibbeh'], k: s => s.doldur >= 10 },
+  { id: 'dost5', e: '💛', ad: ['Mahallenin gözdesi', 'Neighbourhood favourite'], ac: ['Bir düzenli müşterinin gönlünü tamamen kazan', 'Win a regular\'s heart completely'], k: s => s.dost5 >= 1 },
+  { id: 'yaris400', e: '🏁', ad: ['Yarışmacı', 'Contender'], ac: ['Günün yarışmasında 400+ puan topla', 'Score 400+ in the daily contest'], k: s => s.yaris400 >= 1 },
   { id: 'foto', e: '📸', ad: ['Yemek fotoğrafçısı', 'Food photographer'], ac: ['Tabağının fotoğrafını kaydet ya da paylaş', 'Save or share a photo of your plate'], k: s => s.foto >= 1 },
 ];
 function ist(k, n = 1) { KAYIT.st[k] = (KAYIT.st[k] || 0) + n; if (k !== 'kes' && k !== 'cop' && k !== 'soganKes') rozetKontrol(); else if (KAYIT.st[k] % 10 === 0) rozetKontrol(); }
@@ -3777,6 +3969,216 @@ function pasAl(pas) {
   toast('🤝 ' + (pas.n || '?') + T(' tahtasını uzattı', ' passed their board')); SES.zil(); titret([20, 30, 20]);
   if (PANX) bolgeye('hazir');
 }
+/* ================= 4. paket mekanikleri ================= */
+Object.assign(STOK_GUN, { hamsi: 2, fasulye: 4, yaprak: 8 });
+const OZ_AD = { dolma: ['doldurulmamış', 'not stuffed'], karni: ['yarılıp doldurulmamış', 'not split and stuffed'], unlu: ['una bulanmamış', 'not coated in flour'], oyuk: ['oyulmuş', 'hollowed'] };
+const OZ_IP = { dolma: ['oy, içini doldur', 'hollow, stuff'], karni: ['kızart, yar, doldur', 'fry, split, stuff'], unlu: ['una bula', 'coat in flour'] };
+const icAd = k => AD((TOPLU[k] || TIP[k] || { ad: [k, k] }).ad).toLocaleLowerCase(EN() ? 'en' : 'tr');
+
+/* kâsede karışım uygun mu: kıyma ya da pirinç+soğan ya da (haşlanmış) mercimek+bulgur */
+function harcUygun() {
+  const Kp = KAP.kase, ps = kapParca('kase').filter(p => !p.cop);
+  if (ps.some(p => p.tip === 'kiyma')) return true;
+  if (Kp.top.pirinc && Kp.top.pirinc.m > 0.01 && ps.some(p => p.tip === 'sogan')) return true;
+  if (Kp.top.mercimek && Kp.top.bulgur && Kp.top.mercimek.m > 0.01 && Kp.top.bulgur.m > 0.005) {
+    if (Kp.top.mercimek.pis < 0.75) { if (SAAT() - (Kp.mUyari || 0) > 6) { Kp.mUyari = SAAT(); toast(T('Önce mercimeği tencerede haşla', 'Boil the lentils in the pot first')); } return false; }
+    return true;
+  }
+  return false;
+}
+/* bulgur + un + su → içli köfte dış hamuru */
+function bhamurYap() {
+  const Kp = KAP.kase, m = Kp.top.bulgur.m + Kp.top.un.m;
+  const a = 1100 + m * 9000, r = Math.sqrt(a / Math.PI / 0.86);
+  const h = yeniParca('bhamur', L.kase.x, L.kase.y, elips(r, r * 0.86, 20, 0, 0.06));
+  delete Kp.top.bulgur; delete Kp.top.un; Kp.su = 0; h.yik = true; h.bah = Object.assign({}, Kp.bah); Kp.bah = {};
+  P.push(h); h.yer = 'kase'; kapIcineYerles(h, 'kase', L.kase.x, L.kase.y);
+  toast(T('Bulgur hamuru hazır! Tahtaya al, üstüne iç koy, ✋ dokun', 'Bulgur dough ready! Put it on the board, add filling, tap ✋'));
+  ton(380, 280, 0.12, 0.12, 'triangle');
+}
+/* hamsiyi una bula */
+function unaBula() {
+  const Kp = KAP.kase; if (!Kp.top.un || Kp.top.un.m < 0.004) return;
+  kapParca('kase').filter(p => p.tip === 'hamsi' && !p.oz).forEach(p => { p.oz = 'unlu'; Kp.top.un.m = Math.max(0, Kp.top.un.m - 0.002); parcacik(p.x, p.y, 'buhar', 3); });
+}
+
+/* ================= doldurma, sarma, oyma ================= */
+const dolguMu = q => q.tip === 'harc' || q.tip === 'kofte';
+function dolguBul(pc) {
+  const r = Math.max(26, yaricap(pc) * 1.05);
+  return P.filter(q => q !== pc && q.yer === 'tahta' && !q.cop && dolguMu(q) && (icinde(pc.p, q.x - pc.x, q.y - pc.y) || mesafe(q.x, q.y, pc.x, pc.y) < r));
+}
+function icerikTopla(arr, icerik, bah) {
+  arr.forEach(q => {
+    if (q.icerik) for (const k in q.icerik) icerik[k] = (icerik[k] || 0) + q.icerik[k];
+    if (q.bah) for (const s in q.bah) bah[s] = (bah[s] || 0) + q.bah[s];
+  });
+}
+const doldurulur = pc => pc.yer === 'tahta' && !pc.cop && (pc.tip === 'yaprak' || pc.tip === 'bhamur' || (pc.tip === 'biber' && pc.oz === 'oyuk') || (pc.tip === 'patlican' && pc.oz === 'yarik'));
+function sekilAta(pc, p0) { pc.p = p0; pc.a = alan(p0); pc.ba = pc.a; pc.des = [0, 0]; const b = boyut(p0); pc.w0 = b.w; pc.L0 = b.L; pc.ax0 = eksenAci(p0); }
+function doldur(pc) {
+  const ic = dolguBul(pc);
+  if (!ic.length) {
+    toast(pc.tip === 'bhamur' ? T('Hamurun üstüne biraz iç harç koy, sonra dokun', 'Put some filling on the dough, then tap') : T('Önce üstüne iç koy (kâsede karıştırdığın harçtan)', 'Put some filling on it first (the mix from the bowl)'));
+    return;
+  }
+  const icerik = {}, bah = Object.assign({}, pc.bah || {});
+  if (pc.tip === 'bhamur') {
+    /* hamurdan bir parça alıp içi sarar: yeni içli köfte */
+    const pay = Math.min(pc.a, 1000);
+    icerikTopla(ic, icerik, bah); ic.forEach(sil);
+    const k = yeniParca('icli', pc.x + rnd(-30, 30), pc.y + rnd(-20, 20)); k.icerik = icerik; k.bah = bah; k.yik = true;
+    olcekle(k.p, Math.sqrt(1.1)); sekilAta(k, k.p); k.yer = 'tahta'; P.push(k); tahtayaYerles(k, k.x, k.y);
+    if (pc.a - pay < 400) sil(pc); else { const kk = (pc.a - pay) / pc.a; olcekle(pc.p, Math.sqrt(kk)); pc.a -= pay; pc.ba = pc.a; }
+    ton(480, 360, 0.08, 0.12, 'triangle'); titret(8); ist('doldur');
+    toast(T('İçli köfte oldu 🧆', 'A kibbeh is ready 🧆'));
+    return;
+  }
+  icerikTopla(ic, icerik, bah); ic.forEach(sil);
+  if (pc.tip === 'yaprak') {
+    const p0 = yuvarlakDortgen(46, 19, 8); sekilAta(pc, p0); pc.tip = 'sarma'; pc.yik = true;
+    toast(T('Sarıldı 🌯', 'Rolled 🌯'));
+  } else if (pc.tip === 'biber') { pc.oz = 'dolma'; toast(T('Biber doldu 🫑', 'Pepper stuffed 🫑')); }
+  else if (pc.tip === 'patlican') { pc.oz = 'karni'; toast(T('Karnıyarık hazır, fırına! 🍆', 'Stuffed, now bake it! 🍆')); }
+  pc.icerik = icerik; pc.bah = bah;
+  tahtayaYerles(pc, pc.x, pc.y); ton(420, 300, 0.1, 0.12, 'triangle'); titret(8); ist('doldur');
+}
+/* bıçakla dokununca: tarif istiyorsa biberi oy, patlıcanı yar */
+function oyulur(pc) {
+  if (pc.yer !== 'tahta' || pc.cop || pc.oz || pc.a < pc.ba * 0.85) return false;
+  const tr = PANEL_TARIF(); if (!tr) return false;
+  return (tr.gerek || []).some(g => g.tip === pc.tip && ((pc.tip === 'biber' && g.oz === 'dolma') || (pc.tip === 'patlican' && g.oz === 'karni')));
+}
+function oy(pc) {
+  SES.kes(); titret(8);
+  if (pc.tip === 'biber') {
+    const r = yaricap(pc);
+    const kap = yeniParca('biber', 0, 0, elips(14, 8, 12)); kap.cop = 'sap'; kap.sap = null; kap.kabuk = false; kap.yer = 'tahta'; P.push(kap); tahtayaYerles(kap, pc.x + r + 16, pc.y - 20);
+    const ck = yeniParca('biber', 0, 0, elips(9, 6, 10)); ck.cop = 'cekirdek'; ck.sap = null; ck.kabuk = false; ck.yer = 'tahta'; ck.renk = '#F4F0D0'; P.push(ck); tahtayaYerles(ck, pc.x + r + 18, pc.y + 18);
+    pc.sap = null; pc.oz = 'oyuk';
+    toast(T('Oyuldu! Kapağı ve çekirdeği çöpe at, içine harç koy, ✋ dokun', 'Hollowed! Bin the cap and seeds, add filling, tap ✋'));
+  } else {
+    pc.oz = 'yarik';
+    toast(T('Ortasından yarıldı. İçine kıymalı harç koy, ✋ dokun', 'Split down the middle. Add the mince mix, tap ✋'));
+  }
+}
+/* oyuk, dolma, yarık, unlu görünümü (parçanın kendi koordinatında) */
+function ozCiz(pc) {
+  if (!pc.oz) return;
+  const r = yaricap(pc), [dx, dy] = pc.des;
+  if (pc.oz === 'unlu') { cx.save(); yol(pc.p); cx.clip(); cx.fillStyle = 'rgba(255,250,236,.55)'; cx.fill(); cx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 12; i++) { daireYol((sr(pc.kok + i) - 0.5) * r * 1.2, (sr(pc.kok * 7 + i) - 0.5) * r * 3, 1.6); cx.fill(); } cx.restore(); return; }
+  if (pc.tip === 'biber' && (pc.oz === 'oyuk' || pc.oz === 'dolma')) {
+    let y0 = 1e9; pc.p.forEach(q => { y0 = Math.min(y0, q[1]); });
+    cx.beginPath(); cx.ellipse(0, y0 + 8, r * 0.42, 7, 0, 0, Math.PI * 2);
+    cx.fillStyle = pc.oz === 'dolma' ? css(pisRenk(TIP.biber, pc, '#F2EBD8')) : '#2F4A22'; cx.fill();
+    if (pc.oz === 'dolma') { cx.fillStyle = 'rgba(180,60,40,.55)'; for (let i = 0; i < 5; i++) { daireYol((i - 2) * r * 0.14, y0 + 7 + (i % 2) * 2, 1.6); cx.fill(); } }
+    return;
+  }
+  if (pc.tip === 'patlican' && (pc.oz === 'yarik' || pc.oz === 'karni')) {
+    cx.save(); yol(pc.p); cx.clip();
+    cx.beginPath(); cx.ellipse(dx * 0.2, dy * 0.2 + 6, r * 0.22, r * 0.85, 0, 0, Math.PI * 2);
+    cx.fillStyle = pc.oz === 'karni' ? css(pisRenk(TIP.kiyma, pc, '#B9524F')) : '#EFE6C8'; cx.fill();
+    if (pc.oz === 'karni') { cx.fillStyle = '#D9412E'; for (let i = 0; i < 4; i++) { daireYol(dx * 0.2 + (i % 2 ? 4 : -4), dy * 0.2 - r * 0.5 + i * r * 0.35, 3); cx.fill(); } }
+    cx.restore();
+  }
+}
+
+/* ================= kesim kılavuzu: tahtadaki doğrama özeti ================= */
+function kesimOzetCiz() {
+  const tr = PANEL_TARIF(); if (!tr || !KAYIT.kil) return;
+  const gruplar = new Map();
+  for (const pc of P) {
+    if (pc.yer !== 'tahta' || pc.cop || pc.uc || pc.oz) continue;
+    const g = (tr.gerek || []).find(x => x.tip === pc.tip && x.kesim && x.kesim !== 'butun' && x.kesim !== 'rende');
+    if (!g || pc.a > pc.ba * 0.97) continue;
+    const k = pc.kok; if (!gruplar.has(k)) gruplar.set(k, { g, ps: [] }); gruplar.get(k).ps.push(pc);
+  }
+  for (const { g, ps } of gruplar.values()) {
+    const kabul = KESIM_KABUL[g.kesim] || [g.kesim];
+    let ok = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9;
+    for (const pc of ps) {
+      const iyi = kabul.includes(kesimTur(pc)); if (iyi) ok++;
+      pc.p.forEach(q => { x0 = Math.min(x0, pc.x + q[0]); x1 = Math.max(x1, pc.x + q[0]); y0 = Math.min(y0, pc.y + q[1]); });
+      if (ARAC === 'bicak') { daireYol(pc.x, pc.y, 3.2); cx.fillStyle = iyi ? '#2E9E6B' : '#E0703A'; cx.fill(); cx.strokeStyle = '#fff'; cx.lineWidth = 1.2; cx.stroke(); }
+    }
+    const tam = ok >= ps.length * 0.6, m = `${TIP[g.tip].e} ${ok}/${ps.length} ${kesimAd(g.kesim)} ${tam ? '✓' : '✗'}`;
+    cx.font = `800 ${px(11)}px Nunito, system-ui, sans-serif`;
+    const w = cx.measureText(m).width + 14, x = clamp((x0 + x1) / 2, L.tahta.x + w / 2 + 2, L.tahta.x + L.tahta.w - w / 2 - 2), y = Math.max(L.tahta.y + 12, y0 - 12);
+    yuvarlak(x - w / 2, y - 10, w, 20, 10); cx.fillStyle = tam ? 'rgba(46,158,107,.92)' : 'rgba(224,112,58,.92)'; cx.fill();
+    yazi(m, x, y + 1, px(11), '#fff', 'center', 'middle');
+  }
+}
+const uzunMu = pc => (pc.L0 || 0) >= 2.2 * (pc.w0 || 40);
+
+/* ================= düzenli müşteriler ================= */
+function dostYaz() {
+  const d = KAYIT.dost || {}, tan = DUZENLI.filter(x => d[x.ad]);
+  if (!tan.length) return `<p class="kucuk" style="margin:8px 0 0">💛 ${T('Düzenli müşteriler 2. günden sonra uğramaya başlar; onları memnun et, bahşişleri artsın.', 'Regulars start dropping by from day 2; keep them happy for bigger tips.')}</p>`;
+  return `<div class="dostlar"><h4>💛 ${T('Düzenli müşterilerin', 'Your regulars')}</h4>${tan.map(x => `<span class="dost" title="${esc(AD(x.not))}">${x.yuz} <b>${esc(x.ad)}</b> <small>${esc(AD(x.not))}</small> ${'❤️'.repeat(d[x.ad].k) || '🤍'}</span>`).join('')}</div>`;
+}
+
+/* ================= günün yarışması ================= */
+let YARIS = null;
+function yarisSira() {
+  const k = gunAnahtar();
+  let h = 2166136261; for (const c of 'yaris' + k) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd2 = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+  const havuz = TARIFLER.filter(t => !t.gizli && !t.kendi && t.zor <= 2 && !t.icecek).sort((a, b) => a.id < b.id ? -1 : 1);
+  const s = [];
+  while (s.length < 5 && havuz.length) s.push(havuz.splice(Math.floor(rnd2() * havuz.length), 1)[0].id);
+  return s;
+}
+function yarisBasla() { YARIS = { sira: yarisSira(), i: 0, puan: [], t0: SAAT() }; oyunAc('yaris', TARIF(YARIS.sira[0])); toast('🏁 ' + T('Yarışma başladı! 5 yemek, süre işliyor', 'The contest is on! 5 dishes, the clock is running')); }
+function yarisServis(tr, sonuc) {
+  YARIS.puan.push(sonuc.puan);
+  const son = YARIS.puan.length >= YARIS.sira.length, top = YARIS.puan.reduce((a, b) => a + b, 0), sure = SAAT() - YARIS.t0;
+  defterYaz(tr.id, sonuc); KAYIT.s++; kaydet();
+  let h = `<h3>🏁 ${T('Yarışma', 'Contest')} ${YARIS.puan.length}/${YARIS.sira.length} · ${tr.e} ${esc(AD(tr.ad))}</h3>
+    <div class="yildiz">${yildizYaz(sonuc.yildiz)}</div><div class="puan">${sonuc.puan} / 100</div>
+    <ul class="notlar">${sonuc.notlar.map(n => `<li>${n.ok ? '✅' : '⚠️'} ${esc(n.m)}</li>`).join('')}</ul>
+    <p class="kucuk" style="text-align:center">${YARIS.sira.map((id, i) => `${TARIF(id).e} ${YARIS.puan[i] != null ? YARIS.puan[i] : '…'}`).join(' · ')}<br>⏱ ${sureYaz(sure)}</p>`;
+  if (!son) {
+    const sn = TARIF(YARIS.sira[YARIS.puan.length]);
+    h += `<div class="satir" style="justify-content:center;margin:12px 0 0"><button class="dugme ana" type="button" data-s="yarisSonraki">▶ ${T('Sıradaki', 'Next')}: ${sn.e} ${esc(AD(sn.ad))}</button><button class="dugme" type="button" data-s="menu">📋 ${T('Bırak', 'Quit')}</button></div>`;
+  } else {
+    const k = gunAnahtar(); const eski = KAYIT.yaris && KAYIT.yaris.k === k ? KAYIT.yaris.en : 0;
+    KAYIT.yaris = { k, en: Math.max(eski, top) }; const kaz = Math.round(top / 10); KAYIT.p += kaz; kaydet(); seriYedek();
+    if (top >= 400) ist('yaris400');
+    h += `<div class="puan" style="font-size:22px">🏆 ${T('Toplam', 'Total')}: <b>${top}</b> / 500 · +${kaz} 🪙</div>
+      <div class="nick"><input id="nickIn" maxlength="16" value="${esc(nick())}" aria-label="${T('Takma ad', 'Nickname')}"><button type="button" id="nickKaydet">${T('Adımı kaydet', 'Save name')}</button></div><div id="yTablo"></div>
+      <div class="satir" style="justify-content:center;margin:12px 0 0"><button class="dugme ana" type="button" data-s="yarisYeniden">🔁 ${T('Yeniden dene', 'Try again')}</button><button class="dugme" type="button" data-s="menu">📋 ${T('Menü', 'Menu')}</button></div>`;
+    YARIS.bitti = { top, sure };
+  }
+  tabakTemizle('tabak1');
+  $('sonucIc').innerHTML = h; $('sonuc').hidden = false; SES.ding();
+  if (son) {
+    const v = YARIS.bitti;
+    yarisTablo($('yTablo'), v);
+    $('nickKaydet').onclick = () => { KAYIT.nick = $('nickIn').value.trim().slice(0, 16); kaydet(); yarisTablo($('yTablo'), v); };
+  }
+}
+async function yarisYaz(top, sure) {
+  const f = await TABLO.fb(), r = f.db.ref('organizma/r/mutfaky' + gunAnahtar() + '/' + f.uid), e = (await r.once('value')).val();
+  const s = Math.min(86400, top * 160 + Math.max(0, 159 - Math.floor(sure / 10)));
+  if (!e || +e.s < s) await r.set({ n: nick(), s, m: Math.min(4000, top) });
+}
+function yarisTablo(el, yazdir) {
+  el.innerHTML = `<div class="tablo"><h4>🏁 ${T('Bugünün yarışması', 'Today\'s contest')}</h4><ol><li class="bos">⏳ ${T('Yükleniyor…', 'Loading…')}</li></ol></div>`;
+  const ol = el.querySelector('ol');
+  (async () => {
+    if (yazdir) await yarisYaz(yazdir.top, yazdir.sure).catch(() => { });
+    const f = await TABLO.fb(), sn = await f.db.ref('organizma/r/mutfaky' + gunAnahtar()).orderByChild('s').limitToLast(10).once('value'), L2 = [];
+    sn.forEach(c => { const v = c.val() || {}; L2.push({ u: c.key, n: String(v.n || '?').slice(0, 16), s: +v.s || 0, m: v.m | 0 }); }); L2.reverse();
+    ol.innerHTML = L2.length ? L2.map(r => `<li class="${r.u === f.uid ? 'sen' : ''}"><b>${esc(r.n)}</b><span>${r.m}/500 · ⏱ ~${sureYaz((159 - (r.s % 160)) * 10)}</span></li>`).join('') : `<li class="bos">${T('Bugün henüz kimse yarışmadı. İlk sen ol!', 'Nobody has raced today yet. Be the first!')}</li>`;
+  })().catch(() => { ol.innerHTML = `<li class="bos">${T('Sıralama şu an açılamadı.', 'The ranking could not be loaded right now.')}</li>`; });
+}
+function yarisKart() {
+  const s = yarisSira(), k = gunAnahtar(), en = KAYIT.yaris && KAYIT.yaris.k === k ? KAYIT.yaris.en : null;
+  return `<h2>🏁 ${T('Günün yarışması', 'Daily contest')}</h2>
+    <p class="kucuk" style="margin:0 0 8px">${T('Herkese aynı 5 yemek, aynı sırayla. Puanların toplanır, süre eşitlikte ayırır.', 'Everyone gets the same 5 dishes in the same order. Scores add up; time breaks ties.')}</p>
+    <div class="gunluk"><span class="e" style="font-size:26px;letter-spacing:2px">${s.map(id => TARIF(id).e).join('')}</span><div style="flex:1"><span class="kucuk">${en != null ? T('Bugünkü en iyin: ', 'Your best today: ') + en + '/500' : T('Bugün henüz yarışmadın', 'Not raced yet today')}</span></div></div>
+    <div class="satir" style="margin:8px 0 0"><button class="dugme ana" type="button" id="bYaris">🏁 ${T('Başla', 'Start')}</button><button class="dugme" type="button" id="bYarisT">🏆 ${T('Sıralama', 'Ranking')}</button></div><div id="yarisT"></div>`;
+}
 /* ================= arayüz ================= */
 let toastT = 0;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('gor'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('gor'), 2100); }
@@ -3816,6 +4218,7 @@ function panelCiz(zorla) {
       h += `<details class="sonkutu" ${SONAC ? 'open' : ''}><summary>${s.yuz} ${T('Son servis', 'Last served')}: ${s.tr.e} ${'⭐'.repeat(s.s.yildiz) || '—'} ${s.s.puan}/100 · +${s.kazanc + s.bahsis} 🪙</summary><ul>${s.s.notlar.map(n => `<li>${n.ok ? '✅' : '⚠️'} ${esc(n.m)}</li>`).join('')}</ul>${s.foto ? `<div class="foto" data-k="son"><img src="${s.foto}" alt=""><div class="satir" style="justify-content:center;margin:6px 0 0"><button class="dugme" type="button" data-foto="indir">⬇️</button><button class="dugme" type="button" data-foto="paylas">📤</button></div></div>` : ''}</details>`;
     }
     const c = PANEL_SEC != null && GUN.slot[PANEL_SEC];
+    if (c && c.duzenli) { const dz = DUZENLI.find(x => x.ad === c.duzenli), d = KAYIT.dost[c.duzenli]; h += `<p class="kucuk" style="margin:6px 0 0">💛 ${T('Düzenli müşteri', 'Regular')}: <b>${esc(c.duzenli)}</b> — ${esc(AD(dz.not))} ${d ? '❤️'.repeat(d.k) : ''}</p>`; }
     if (c && c.istek) h += `<p class="ipucu" style="margin:6px 0 0">⚠️ ${T('Özel istek', 'Special request')}: <b>${ISTEK[c.istek].e} ${esc(AD(ISTEK[c.istek].ad))}</b></p>`;
     if (c && c.tarifler.length > 1) h += `<p class="kucuk" style="margin:6px 0 0">🍱 ${T('Menü', 'Combo')}: ${c.tarifler.map(id => (c.bitti.includes(id) ? '✓ ' : '') + TARIF(id).e + ' ' + esc(AD(TARIF(id).ad))).join(' + ')}</p>`;
     if (c && c.elestirmen) h += `<p class="kucuk" style="margin:6px 0 0">🧐 ${T('Yemek eleştirmeni: titiz ve sabırsız. İyi puan itibarını çok artırır!', 'Food critic: strict and impatient. A good score boosts your reputation a lot!')}</p>`;
@@ -3877,6 +4280,7 @@ function servis() {
       for (const t in KAP[tab].top) sonuc.notlar.push({ ok: 1, m: TOPLU[t].e + ' ' + AD(TOPLU[t].ad) + ' · ' + pisDurum(KAP[tab].top[t].pis, suda(KAP[tab].top[t].oy)).ad });
     }
   }
+  if (MOD === 'yaris' && YARIS && tr) { yarisServis(tr, sonuc); return; }
   const sure = SAAT() - BASLA;
   let kazanc = serbest ? 2 : sonuc.yildiz * 10 + (sonuc.puan >= 95 ? 10 : 0);
   if (tr && !serbest) defterYaz(tr.id, sonuc);
@@ -3926,7 +4330,9 @@ $('sonuc').addEventListener('click', e => {
   const b = e.target.closest('[data-s]'); if (!b) return;
   $('sonuc').hidden = true;
   const s = b.dataset.s;
-  if (s === 'tekrar') { if (TARIF_A && TARIF_A.id === 'ders') dersBasla(); else oyunAc(MOD, TARIF_A); }
+  if (s === 'yarisSonraki' && YARIS) { YARIS.i = YARIS.puan.length; oyunAc('yaris', TARIF(YARIS.sira[YARIS.i])); }
+  else if (s === 'yarisYeniden') yarisBasla();
+  else if (s === 'tekrar') { if (TARIF_A && TARIF_A.id === 'ders') dersBasla(); else oyunAc(MOD, TARIF_A); }
   else if (s === 'menu') menuGoster();
   else if (s === 'gun' || s === 'dukkan') oyunAc('dukkan');
   else if (s === 'alis') { menuGoster(); alisAc(); }
@@ -3939,7 +4345,7 @@ function oyunAc(mod, tr) {
   GUN = null; if (mod === 'dukkan') gunYeni();
   $('menu').hidden = true; $('oyun').hidden = false; $('govde').classList.remove('acik');
   L = null;
-  $('oyunAd').textContent = mod === 'dukkan' ? (ORTAK ? '👥 ' : '🏪 ') + T('Gün', 'Day') + ' ' + GUN.no : mod === 'serbest' ? '🧑‍🍳 ' + T('Serbest mutfak', 'Free kitchen') : (mod === 'gunluk' ? '⭐ ' : '') + tr.e + ' ' + AD(tr.ad);
+  $('oyunAd').textContent = mod === 'dukkan' ? (ORTAK ? '👥 ' : '🏪 ') + T('Gün', 'Day') + ' ' + GUN.no : mod === 'serbest' ? '🧑‍🍳 ' + T('Serbest mutfak', 'Free kitchen') : (mod === 'gunluk' ? '⭐ ' : mod === 'yaris' ? '🏁 ' : '') + tr.e + ' ' + AD(tr.ad);
   aracSec('el');
   requestAnimationFrame(() => {
     yerlesim(); sifirla(); if (mod === 'dukkan') { const g = GUN; GUN = g; }
@@ -3978,12 +4384,18 @@ function menuCiz() {
   $('dersK').innerHTML = KAYIT.dersOk ? '' : `<div class="bilgi-k" style="border-color:var(--acc)"><h2>🎓 ${T('İlk ders', 'First lesson')}</h2><p class="kucuk">${T('Oklarla adım adım: yıka, kes, çöpe at, pişir, servis et. 2 dakika sürer.', 'Step by step with arrows: wash, cut, bin, cook, serve. Takes 2 minutes.')}</p><div class="satir" style="margin:0"><button class="dugme ana buyuk" type="button" id="bDers">🎓 ${T('Derse başla', 'Start the lesson')}</button></div></div>`;
   if ($('bDers')) $('bDers').onclick = dersBasla;
   $('itibarY').textContent = '· 🏅 ' + itibarYaz();
+  $('dostlar').innerHTML = dostYaz();
+  $('yarisK').innerHTML = yarisKart(); $('bYaris').onclick = yarisBasla; $('bYarisT').onclick = () => yarisTablo($('yarisT'));
   $('yorumlar').innerHTML = (KAYIT.yorum || []).slice(0, 3).map(y => `<p class="yorum">${'⭐'.repeat(y.y) || '—'} “${esc(y.m)}” <span class="kucuk">— ${esc(y.a)}</span></p>`).join('');
   $('kendiK').innerHTML = KAYIT.kendi.length ? `<h2 style="margin-top:14px">💡 ${T('Kendi tariflerim', 'My recipes')}</h2>` + KAYIT.kendi.map((t, i) => `<div class="kendi"><b>💡 ${esc(t.ad)}</b><button type="button" data-kn="pis" data-i="${i}">🍳</button><button type="button" data-kn="pay" data-i="${i}">📤</button><button type="button" data-kn="sil" data-i="${i}">🗑️</button></div>`).join('') : '';
   $('rozetK').innerHTML = rozetlerHTML(); $('rozetSay').textContent = `· ${Object.keys(KAYIT.roz).length}/${ROZETLER.length}`;
-  $('tarifler').innerHTML = goster.map(t => {
+  const sira = ['', 'ev', 'karadeniz', 'ege', 'guneydogu'];
+  const gs = goster.slice().sort((a, b) => sira.indexOf(a.bolge || '') - sira.indexOf(b.bolge || ''));
+  let onceki = null;
+  $('tarifler').innerHTML = gs.map(t => {
     const d = KAYIT.def[t.id], kilit = !tarifAcik(t);
-    return `<button class="tarif ${d ? '' : 'yok'}" type="button" data-t="${t.id}"><span class="e">${t.e}</span><b>${esc(AD(t.ad))}</b><small>${'●'.repeat(t.zor)}${'○'.repeat(3 - t.zor)}${kilit ? ' · 🔒 ' + T('dükkânda kilitli', 'locked in shop') : d ? ' · ' + T('en iyi', 'best') + ' ' + d.en : ''}</small><span class="y">${yildizYaz(KAYIT.y[t.id] || 0)}</span></button>`;
+    const bas = (t.bolge || '') !== onceki ? (onceki = t.bolge || '', t.bolge ? `<h3 class="bolgeH">${AD(BOLGE_AD[t.bolge])}</h3>` : '') : '';
+    return bas + `<button class="tarif ${d ? '' : 'yok'}" type="button" data-t="${t.id}"><span class="e">${t.e}</span><b>${esc(AD(t.ad))}</b><small>${'●'.repeat(t.zor)}${'○'.repeat(3 - t.zor)}${kilit ? ' · 🔒 ' + T('dükkânda kilitli', 'locked in shop') : d ? ' · ' + T('en iyi', 'best') + ' ' + d.en : ''}</small><span class="y">${yildizYaz(KAYIT.y[t.id] || 0)}</span></button>`;
   }).join('');
 }
 $('tarifler').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) tarifGoster(b.dataset.t); });
@@ -4081,6 +4493,7 @@ menuCiz();
   else if (h === 'ders') dersBasla();
   else if (h === 'serbest' || h === 'dukkan') oyunAc(h);
   else if (h === 'gunluk') oyunAc('gunluk', gununTarifi());
+  else if (h === 'yaris') yarisBasla();
   else { const t = TARIF(h); if (t) oyunAc('pratik', t); }
 }
 requestAnimationFrame(dongu);
@@ -4090,6 +4503,7 @@ window.MUTFAK = {
   ekran: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + OX + (x - CAMX) * S, r.top + OY + (y - CAMY) * S]; },
   kam: (x, y) => { CAMX = clamp(x, 0, Math.max(0, W - VW)); CAMY = clamp(y || 0, 0, Math.max(0, H - VH)); bolgeUI(); },
   aracSec, P: () => P, KAP: () => KAP, OCAK: () => OCAK, FIRIN: () => FIRIN, KALIP: () => KALIP, L: () => L, GUN: () => GUN, KAYIT: () => KAYIT,
+  doldur, oy, oyulur, harcUygun, bhamurYap, yarisBasla, yarisSira, YARIS: () => YARIS, musteriGelsin, servis, PANEL_TARIF, kofteYap2: h => kofteYap(h), harcYap,
   ist, rozetKontrol, geriAl, dersBasla, DERS: () => DERS, ORTAK: () => ORTAK, odaKur, odayaKatil, ortakBaslat, LOBI: () => LOBI, katla, oklavaAc, hamurTopuYap, kozSoy, yumurtaSoy, cirakCalis, pazarAc, stokSay, imzaCikar, tarifDen, fotoCek, yakinlas,
   yeniParca, bol, soy, kabaKoy, oyunAc, degerlendir, TARIFLER, servis, servisEt, yumurtaKir, cirp, tasi, kapBosalt, sifirla, kesimTur, harcYap, kofteYap, hamurYap, kekCikar, kalipTasi, topluEkle, tani, rendele, durum: () => ({ S, VW, VH, PANX, PANY, CAMX, CAMY }),
 };
