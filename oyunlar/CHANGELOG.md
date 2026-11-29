@@ -270,3 +270,7 @@
 ## Milyon Merdiveni İngilizce
 - Menüde Türkçe / English seçimi; 507 sorunun İngilizce çevirisi (oyunlar/veri/milyoner-en.txt), arayüz, jokerler ve paylaşım metni İngilizce
 - Günün yarışması iki dilde ayrı tutulur; seçilen dil hatırlanır
+
+## İsim Şehir
+- Harf çekilir; isim, şehir, hayvan, bitki, eşya, ülke. DUR düğmesi, 90 sn süre, 3/5/7 tur
+- Çevrimiçi 2–4 kişi oylamalı (itiraz sistemi), bilgisayara karşı oyunda cevaplar listeler ve sözlükle denetlenir

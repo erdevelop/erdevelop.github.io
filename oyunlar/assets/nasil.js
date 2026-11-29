@@ -127,5 +127,8 @@ window.NASIL = {
     ip: 'Önce sesli harfleri dene (A, E, İ, I…); Türkçede en sık geçen harfler bunlardır.' },
   cengel: { a: 'İpuçlarına bakarak kesişen kelimelerle bulmacayı doldur.',
     n: ['Bir kareye dokun: o karenin kelimesi vurgulanır, ipucu üstte yazar.', 'Aynı kareye yeniden dokunursan yön (soldan sağa / yukarıdan aşağı) değişir.', 'Alttaki klavyeyle harfleri yaz; ⌫ siler. Listede bir ipucuna dokunarak o kelimeye geçebilirsin.', '💡 Harf aç seçili kelimede bir harfi açar, ✔ Kontrol et yanlış harfleri kırmızıya boyar.'],
-    ip: 'Önce kısa kelimelerle başla; kesişen harfler uzun kelimeleri kolaylaştırır.' }
+    ip: 'Önce kısa kelimelerle başla; kesişen harfler uzun kelimeleri kolaylaştırır.' },
+  isimsehir: { a: 'Her turda çekilen harfle başlayan isim, şehir, hayvan, bitki, eşya ve ülke yazıp en çok puanı topla.',
+    n: ['Tur başında büyük harf görünür; 90 saniyen var.', 'Altı kutuya o harfle başlayan birer kelime yaz.', 'Bitirince "DUR!" düğmesine bas: diğer herkese yalnızca 10 saniye kalır.', 'Çevrimiçinde cevaplar oylanır: uymayan cevaba dokunup itiraz edersin; diğerlerinin yarısı itiraz ederse cevap sayılmaz.', 'Puan: kategoride tek geçerli cevap 20, farklı cevap 10, aynı cevap 5.'],
+    ip: 'Herkesin aklına gelen cevaplar 5 puan getirir; az bilinen ama doğru cevaplar daha değerlidir.' }
 };
