@@ -121,7 +121,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
       <p class="kucuk">A simple little sibling of the bigger <a href="/mutfak.html">Kitchen</a> game on erdevelop.</p>
     </div>
     <div class="sat"><button type="button" class="yuv" data-dil-btn style="width:auto;padding:0 16px;border-radius:14px;font-size:16px">EN</button></div>
-    <div id="seriHesap" data-anahtar='{"m":"erdevelop-minik-mutfak"}' data-ad='{"m":["Minik Mutfak","Little Kitchen"]}' data-aciklama="Minik Mutfak yıldızları hesabına yedekleniyor|Little Kitchen stars are backed up to your account" data-link="0"></div>
+    <div id="seriHesap" data-anahtar='{"mk":"erdevelop-minik-mutfak"}' data-ad='{"mk":["Minik Mutfak","Little Kitchen"]}' data-aciklama="Minik Mutfak yıldızları hesabına yedekleniyor|Little Kitchen stars are backed up to your account" data-link="0"></div>
     <button class="kapat" type="button" id="bBilgiKapat">👍</button>
   </div>
 </div>
@@ -148,9 +148,22 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /* ---------------- kayıt ---------------- */
 const ANAHTAR = 'erdevelop-minik-mutfak';
 let KAYIT = { y: 0, en: {}, ses: 1, konus: 1, say: 0, acilan: [] };
-function kayitYukle() { try { Object.assign(KAYIT, JSON.parse(localStorage.getItem(ANAHTAR) || '{}')); } catch (e) { } if (!Array.isArray(KAYIT.acilan)) KAYIT.acilan = []; if (!KAYIT.en || typeof KAYIT.en !== 'object') KAYIT.en = {}; }
-kayitYukle();
 function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(KAYIT)); } catch (e) { } }
+const KAYIT0 = () => ({ y: 0, en: {}, ses: 1, konus: 1, say: 0, acilan: [] });
+function kayitYukle() {
+  let v = {};
+  try { v = JSON.parse(localStorage.getItem(ANAHTAR) || '{}') || {}; } catch (e) { v = {}; }
+  /* başka bir oyunun kaydı karışmışsa (ör. büyük Mutfak'ın yedeği) sıfırdan başla */
+  const yabanci = typeof v !== 'object' || Array.isArray(v) || typeof v.y === 'object' || 'gun' in v || 'def' in v || 'acik' in v;
+  const ses = v && v.ses != null ? v.ses : 1;
+  KAYIT = Object.assign(KAYIT0(), yabanci ? { ses: ses ? 1 : 0 } : v);
+  if (typeof KAYIT.y !== 'number' || !isFinite(KAYIT.y) || KAYIT.y < 0) KAYIT.y = 0;
+  if (typeof KAYIT.say !== 'number') KAYIT.say = 0;
+  if (!Array.isArray(KAYIT.acilan)) KAYIT.acilan = [];
+  if (!KAYIT.en || typeof KAYIT.en !== 'object' || Array.isArray(KAYIT.en)) KAYIT.en = {};
+  if (yabanci) kaydet();
+}
+kayitYukle();
 
 /* ---------------- ses efektleri (WebAudio ile üretilir) ---------------- */
 let AC = null, ANA = null, NOISE = null;
@@ -1695,7 +1708,8 @@ function adimBul() {
    ===================================================================== */
 const acikMi = tr => KAYIT.y >= tr.kilit;
 function siparisAc(id) {
-  const acik = TARIFLER.filter(acikMi);
+  let acik = TARIFLER.filter(acikMi);
+  if (!acik.length) acik = TARIFLER.filter(t => !t.kilit);
   let tr = id ? TARIF(id) : null;
   if (!tr) {
     /* az yapılanları biraz daha sık seç, aynısını üst üste verme */
