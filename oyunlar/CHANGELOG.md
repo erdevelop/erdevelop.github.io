@@ -270,3 +270,24 @@
 ## Milyon Merdiveni İngilizce
 - Menüde Türkçe / English seçimi; 507 sorunun İngilizce çevirisi (oyunlar/veri/milyoner-en.txt), arayüz, jokerler ve paylaşım metni İngilizce
 - Günün yarışması iki dilde ayrı tutulur; seçilen dil hatırlanır
+
+## İsim Şehir
+- Harf çekilir; isim, şehir, hayvan, bitki, eşya, ülke. DUR düğmesi, 90 sn süre, 3/5/7 tur
+- Çevrimiçi 2–4 kişi oylamalı (itiraz sistemi), bilgisayara karşı oyunda cevaplar listeler ve sözlükle denetlenir
+
+## Çiz Bil
+- Çevrimiçi 2–4 kişi: üç kelimeden birini seç, çiz; diğerleri tahmin eder. Erken bilene çok puan, ipucu harfleri, "çok yaklaştın" uyarısı
+- Aynı telefonda iki takımlı parti kipi; renkler, kalınlık, silgi, geri al
+
+## Sayı Avı ve Tabu
+- Sayı Avı: 4 haneli gizli sayı, +/− ipuçları; tek başına ya da 2–4 kişi yarış, bilgisayara karşı ya da çevrimiçi
+- Tabu: 150 kart, iki takım aynı telefonda, süre/tur seçimi, pas hakkı
+
+## FreeCell ve Örümcek
+- FreeCell: 4 boş hücre, otomatik temel toplama, çoklu kart taşıma kuralı, ipucu, sınırsız geri alma
+- Örümcek: 1, 2 ya da 4 renk zorluk, tam diziler kendiliğinden kalkar
+- İkisinde de günün dağıtımı (seri takibi), kaldığın yerden devam
+
+## Taş Eşleme
+- Mahjong solitaire: Kolay (46 taş), Orta (112), Zor (182) dizilimleri, telefona uygun dikey düzen
+- Her dağıtım çözülebilir; karıştırma da çözülebilir düzen kurar. İpucu, geri alma, günün dağıtımı
