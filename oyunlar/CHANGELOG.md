@@ -308,3 +308,8 @@
 - Bayrak Bil, Adam Asmaca ve Çengel Bulmaca'ya 🇬🇧 English seçeneği: İngilizce ülke/başkent adları, 10 konuda 500+ İngilizce kelime, 286 kelimelik İngilizce bulmaca listesi (oyunlar/veri/bulmaca-en.txt)
 - İngilizce günün kelimesi ve günün bulmacası ayrı tutulur; portal İngilizceyse bu oyunlar ve Milyon Merdiveni İngilizce açılır
 - Bu oyunların ve Günlük Kelime'nin "Nasıl oynanır" yardımı İngilizce
+
+## Profil sayfası ve arkadaş yarışı
+- 🏆 düğmesi artık Profilim sayfasını açar (#o/profil): seviye ve XP, 6 sayılık özet, son 3 haftanın günlük grafiği, favoriler, en çok oynananlar, rekorlar, rozetler, profil paylaşma
+- Favoriler: oyun ekranındaki ☆ düğmesi; ana sayfada "⭐ Favoriler" sekmesi
+- Arkadaşlarınla bu hafta: arkadaş listendeki kişilerle haftalık çevrimiçi galibiyet yarışı (pazartesi sıfırlanır)

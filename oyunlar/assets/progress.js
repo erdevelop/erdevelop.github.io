@@ -151,6 +151,10 @@
       const gunler=[]; for(let i=6;i>=0;i--){ const t=simdi-i*864e5, g=gl[gunKey(t)]; gunler.push({ gun:new Date(t).getDay(), n:g?Object.values(bitenler(g)).reduce((a,x)=>a+x,0)+Object.values(g.a).reduce((a,x)=>a+x,0)*.5:0, bugun:i===0 }); }
       return { gunler, oyun:bu.oyun, acilis:bu.acilis, rekor:bu.rekor, gunluk:bu.gunluk, xp:bu.xp, aktif:bu.aktif, farkli:Object.keys(bu.ids).length, en:Object.entries(bu.ids).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]), onceki:{oyun:onceki.oyun, xp:onceki.xp, aktif:onceki.aktif} }; },
     olay(ad, n){ return isle({t:'olay',ad,n:n||1}, 0); },
+    /* profil: son n günün oyun/XP dökümü (eskiden yeniye) ve oyun başına bitirme sayıları */
+    gecmis(n){ n=Math.min(21,n||21); const st=read(), gl=st.gl||{}, simdi=Date.now(), L=[]; for(let i=n-1;i>=0;i--){ const t=simdi-i*864e5, g=gl[gunKey(t)]; let b=0; if(g){ const o=Object.assign({},g.b); for(const [id,k] of Object.entries(g.o||{})) o[id]=Math.max(o[id]||0,k); b=Object.values(o).reduce((a,x)=>a+x,0); } L.push({ t, gun:new Date(t).getDay(), oyun:b, xp:g?g.x:0, acilis:g?Object.values(g.a).reduce((a,x)=>a+x,0):0, bugun:i===0 }); } return L; },
+    sayilar(){ const st=read(); return Object.assign({}, st.say); },
+    ozet(){ const st=read(); return { dailyDone:st.dailyDone, gorevSeri:st.gorevSon===bugun()||st.gorevSon===dun()?st.gorevSeri:0, enSeri:bestStreak() }; },
     gorevler(){ const st=read(), G=gorevDurum(st); write(st);
       return { seri:st.gorevSon===bugun()||st.gorevSon===dun()?st.gorevSeri:0, tam:!!G.tam, L:G.L.map(id=>{ const g=GOREV.find(x=>x.id===id)||{metin:id,n:1}; return {id, metin:g.metin, n:g.n, il:Math.min(g.n,G.il[id]||0), bitti:!!G.bitti[id], oyun:g.oyun||null}; }) }; },
     state(){ const st=read(); const L=levelOf(st.xp); const bs=bestStreak();

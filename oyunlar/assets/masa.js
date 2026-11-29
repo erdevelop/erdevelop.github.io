@@ -127,7 +127,7 @@ async function hizli(oyun, koltuk, ad) {
    Karşılıklı skor bu cihazda tutulur: aynı rakiple (anonim kimliğiyle) tüm zamanlar. */
 const ADLAR_OYUN = { tavla: 'Tavla', okey: 'Okey', okey101: '101 Okey', batak: 'Batak', king: 'King', tombala: 'Tombala', mangala: 'Mangala', dokuztas: 'Dokuz Taş', amiral: 'Amiral Battı', kelimemasasi: 'Kelime Masası', pisti: 'Pişti', dama: 'Dama', satranc: 'Satranç', bombaci: 'Bombacı', kizma: 'Kızma Birader', yilan: 'Yılan', dorttas: 'Dört Taş', reversi: 'Reversi', zar: 'Zar Oyunu', renkkart: 'Renk Kartları', isimsehir: 'İsim Şehir', cizbil: 'Çiz Bil', sayiavi: 'Sayı Avı' };
 function hafta(d) { d = d || new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), g = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - g); const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return y + '-' + String(w).padStart(2, '0'); }
-function haftaAraligi() { const d = new Date(), g = (d.getDay() + 6) % 7, a = new Date(d.getFullYear(), d.getMonth(), d.getDate() - g), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6), f = x => x.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }); return f(a) + ' – ' + f(b); }
+function haftaAraligi() { const d = new Date(), g = (d.getDay() + 6) % 7, a = new Date(d.getFullYear(), d.getMonth(), d.getDate() - g), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6), f = x => x.toLocaleDateString(window.Dil && Dil.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' }); return f(a) + ' – ' + f(b); }
 const KARSI = 'ob-masa-karsi', SAYILAN = 'ob-masa-sayilan';
 const karsiOku = () => { try { return JSON.parse(localStorage.getItem(KARSI) || '{}'); } catch (e) { return {}; } };
 function karsi(oyun, uid) { return karsiOku()[oyun + ':' + uid] || null; }
@@ -207,6 +207,10 @@ setTimeout(() => { if (arkadaslar().length || jOku(SON).length) arkaPlan(); }, 2
 /* ---------- Elo puanı (iki kişilik oyunlar) ----------
    elo/<oyun>/<uid> = { r, o: oyun sayısı, n, t } — herkes yalnız kendi puanını yazar; kural tek oyunda en çok 40 puan oynamaya izin verir. */
 const ELO_OYUN = ['tavla', 'satranc', 'dama', 'mangala', 'dokuztas', 'amiral', 'kelimemasasi'];
+/* arkadaş yarışı: bu haftanın çevrimiçi sonuçları, ben + arkadaşlarım (masa_sira) */
+async function arkadasSira() { await baglan(); const L = [{ u: UID, n: adAl ? adAl() : '' }].concat(arkadaslar().slice(0, 40)), h = hafta();
+  const R = await Promise.all(L.map(x => DB.get('masa_sira/' + h + '/' + x.u).then(v => ({ u: x.u, n: (v && v.n) || x.n || '?', g: (v && v.g) || 0, o: (v && v.o) || 0, ben: x.u === UID })).catch(() => ({ u: x.u, n: x.n || '?', g: 0, o: 0, ben: x.u === UID }))));
+  return { hafta: h, aralik: haftaAraligi(), liste: R.sort((a, b) => b.g - a.g || b.o - a.o || a.n.localeCompare(b.n, 'tr')) }; }
 async function eloAl(oyun, u) { await baglan(); const v = await DB.get('elo/' + oyun + '/' + (u || UID)).catch(() => null); return v || { r: 1200, o: 0 }; }
 async function eloGuncelle(oda, r) {
   const K = oda.koltuklar(), x = K.find(y => y && y.uid !== UID); if (!x) return;
@@ -410,5 +414,5 @@ function sohbet(oda, o) {
   const birak = oda.mesajDinle(balon);
   return { kapat() { birak(); kapatPano(); d.remove(); document.removeEventListener('pointerdown', disari, true); } };
 }
-window.Masa = { simdi: () => DB ? DB.now() : Date.now(), izle, canliListe, baglan, kur, katil, hizli, lobi, sohbet, IFADE, adAl, adKoy, sonuc, karsi, karsiYazi, siralama, hafta, turnuva, turnuvaSirala, arkadaslar, arkadasEkle, arkadasSil, sonRakipler, davetEt, durumlar, eloAl, eloSira, sampiyon, turnuvaOdul, ADLAR_OYUN, get uid() { return UID; } };
+window.Masa = { arkadasSira, simdi: () => DB ? DB.now() : Date.now(), izle, canliListe, baglan, kur, katil, hizli, lobi, sohbet, IFADE, adAl, adKoy, sonuc, karsi, karsiYazi, siralama, hafta, turnuva, turnuvaSirala, arkadaslar, arkadasEkle, arkadasSil, sonRakipler, davetEt, durumlar, eloAl, eloSira, sampiyon, turnuvaOdul, ADLAR_OYUN, get uid() { return UID; } };
 })();

@@ -31,7 +31,11 @@
   let activeCat = 'Tümü';
   let query = '';
   const vitrin = games.filter(g=>!g.gizli);   /* gizli oyunlar yalnızca doğrudan bağlantıyla açılır */
-  const cats = ['Tümü', ...Array.from(new Set(vitrin.map(g=>g.category)))];
+  const FAVK='⭐ Favoriler', favler=()=>window.Fav?Fav.liste():[];
+  const catsTum = ['Tümü', ...Array.from(new Set(vitrin.map(g=>g.category)))];
+  let cats = catsTum.slice();
+  function catsGuncelle(){ cats = favler().length ? [catsTum[0], FAVK, ...catsTum.slice(1)] : catsTum.slice(); if(!cats.includes(activeCat)) activeCat='Tümü'; }
+  catsGuncelle();
 
   function renderChips(){
     const nav = $('#categoryChips'); nav.innerHTML='';
@@ -111,7 +115,7 @@
     const grid = $('#gameGrid'); grid.innerHTML='';
     const bests = (window.Store && window.Store.allBests && window.Store.allBests()) || {};
     const list = vitrin.filter(g=>{
-      const okCat = activeCat==='Tümü' || g.category===activeCat;
+      const okCat = activeCat==='Tümü' || (activeCat===FAVK ? favler().includes(g.id) : g.category===activeCat);
       const q = query.trim().toLowerCase();
       const okQ = !q || g.title.toLowerCase().includes(q) || (g.tags||'').toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
       return okCat && okQ;
@@ -166,7 +170,8 @@
   async function openGame(g){
     runCleanup();
     currentGame=g; oneriGosterildi=''; if(typeof oneriKapat==='function') oneriKapat();
-    try{ window.Progress && Progress.onOpen(g.id); }catch(e){}
+    try{ if(!g.sayfa) window.Progress && Progress.onOpen(g.id); }catch(e){}
+    favHazirla(g);
     $('#home').hidden=true; $('#player').hidden=false; window.scrollTo(0,0);
     document.body.classList.toggle('ob-odak', !!g.odak); $('#restartBtn').hidden=!!g.noRestart;
     $('#playerTitle').textContent=g.title;
@@ -224,6 +229,11 @@
     renderGrid(); renderDaily(); renderHafta(); oneriKapat();
     try{ if(location.hash) location.hash=''; }catch(e){}
   }
+  /* Profil sayfası ve favoriler */
+  const PROFIL={ id:'profil', title:'Profilim', sayfa:true, noRestart:true, shareText(){ const s=window.Progress&&Progress.state(); return s?('Oyun Bahçesi’nde seviye '+s.level+': '+s.totalPlays+' oyun, '+s.badges.filter(x=>x.got).length+' rozet 🎮'):'Oyun Bahçesi'; }, render(root,api){ window.ProfilSayfa.render(root,api,openGame); } };
+  function favHazirla(g){ const b=$('#favBtn'); if(!b) return; b.hidden=!!g.sayfa||!window.Fav; if(b.hidden) return; const v=Fav.var(g.id); b.textContent=v?'★':'☆'; b.classList.toggle('fav-on',v); b.title=v?'Favorilerden çıkar':'Favorilere ekle'; b.setAttribute('aria-label',b.title); }
+  if($('#favBtn')) $('#favBtn').onclick=()=>{ if(!currentGame||!window.Fav) return; const v=Fav.degistir(currentGame.id); favHazirla(currentGame); toast(v?'⭐ Favorilere eklendi':'Favorilerden çıkarıldı'); if(window.FX&&FX.click) try{FX.click();}catch(e){} };
+  window.addEventListener('ob-fav', ()=>{ catsGuncelle(); if(!$('#home').hidden){ renderChips(); renderGrid(); } });
   $('#backBtn').onclick=goHome;
   $('#homeBtn').onclick=goHome;
   /* Nasıl oynanır */
@@ -370,7 +380,7 @@
   }
   function openProfile(){ openModal(profileHTML());
     body.querySelectorAll('.score-row').forEach(r=> r.onclick=()=>{ const g=games.find(x=>x.id===r.dataset.id); closeModal(); if(g) openGame(g); }); }
-  const scoreBtn=$('#scoreBtn'); if(scoreBtn) scoreBtn.onclick=openProfile;
+  const scoreBtn=$('#scoreBtn'); if(scoreBtn) scoreBtn.onclick=()=>{ if(window.ProfilSayfa) openGame(PROFIL); else openProfile(); };
 
   // ---------- Ses ----------
   function soundIcon(){ const b=$('#soundBtn'); if(!b||!window.FX) return;
@@ -400,7 +410,7 @@
   // İlk oyunu hash'ten aç (paylaşılan link)
   window.addEventListener('load', ()=>{
     const h=location.hash.replace(/^#o\//,'');
-    if(h){ const g=games.find(x=>x.id===h); if(g) openGame(g); }
+    if(h){ const g=h==='profil'?PROFIL:games.find(x=>x.id===h); if(g) openGame(g); }
   });
 
   // ---------- PWA: service worker + ana ekrana ekle ----------
