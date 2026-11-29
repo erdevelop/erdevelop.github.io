@@ -69,7 +69,7 @@ registerGame({
     if (!document.getElementById('mm-css')) { const s = document.createElement('style'); s.id = 'mm-css'; s.textContent = CSS; document.head.appendChild(s); }
     root.innerHTML = ''; root.classList.add('mm-mount');
     const ses = n => { try { api.sound && api.sound(n); } catch (e) { } };
-    let D = Object.assign({ v: 1, en: 0, oyn: 0, mil: 0, gunB: -1, gunO: null, gunOen: null, sure: 1, gec: [], dil: /^en/i.test(navigator.language || '') && !/^tr/i.test(navigator.language || '') ? 'en' : 'tr' }, (api.loadState && api.loadState()) || {});
+    let D = Object.assign({ v: 1, en: 0, oyn: 0, mil: 0, gunB: -1, gunO: null, gunOen: null, sure: 1, gec: [], dil: window.Dil && Dil.en ? 'en' : 'tr' }, (api.loadState && api.loadState()) || {});
     DIL = D.dil; const gk = () => DIL === 'en' ? 'gunOen' : 'gunO';
     function enYukle(sonra) { if (HEN) return sonra(); sahne(`<div class="mm-menu"><p>Loading questions…</p></div>`); fetch('veri/milyoner-en.txt').then(r => r.text()).then(m => { HEN = enHavuz(m); sonra(); }).catch(() => { DIL = D.dil = 'tr'; kaydet(); menu(); api.toast && api.toast('İngilizce sorular yüklenemedi'); }); }
     const havuz = () => DIL === 'en' ? HEN : HAVUZ;

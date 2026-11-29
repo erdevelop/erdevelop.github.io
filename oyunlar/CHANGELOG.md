@@ -303,3 +303,8 @@
 ## İngilizce portal
 - Menüler, kartlar, oyun adları ve açıklamaları, günlük görevler, rozetler, hesap ve skor pencereleri İngilizce (🌐 English düğmesi ya da ?lang=en)
 - Sitenin dil tercihiyle ortak (erdevelop-lang)
+
+## İngilizce oyunlar
+- Bayrak Bil, Adam Asmaca ve Çengel Bulmaca'ya 🇬🇧 English seçeneği: İngilizce ülke/başkent adları, 10 konuda 500+ İngilizce kelime, 286 kelimelik İngilizce bulmaca listesi (oyunlar/veri/bulmaca-en.txt)
+- İngilizce günün kelimesi ve günün bulmacası ayrı tutulur; portal İngilizceyse bu oyunlar ve Milyon Merdiveni İngilizce açılır
+- Bu oyunların ve Günlük Kelime'nin "Nasıl oynanır" yardımı İngilizce

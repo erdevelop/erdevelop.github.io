@@ -21,6 +21,14 @@ if (!en) return;
 document.documentElement.lang = 'en';
 /* oyun adları ve açıklamaları: Türkçe ad aramada kalsın */
 (window.GAMES || []).forEach(g => { const o = OYUN[g.id]; if (!o) return; g.trTitle = g.title; g.tags = (g.tags || '') + ' ' + g.title + ' ' + o[0]; g.title = o[0]; g.aciklama = o[1]; });
+const KELIME_EN = { a: 'Find the hidden five-letter word in six tries.', n: ['Type a five-letter word and press Enter.', 'Green: the letter is in the right spot. Yellow: it is in the word but elsewhere. Grey: it is not in the word.', 'Use the colours to make your next guess.', 'Everyone gets the same word each day.'], ip: 'Start with a word that has common, different letters.' };
+window.NASIL_EN = {
+  gunlukkelime: KELIME_EN, 'gunlukkelime-en': KELIME_EN, 'gunlukkelime-fr': KELIME_EN, 'gunlukkelime-de': KELIME_EN,
+  milyoner: { a: 'Answer 12 questions correctly and climb to 1,000,000.', n: ['Pick one of four answers before the timer runs out.', 'A wrong answer drops you back to the last safe level (2,000 or 15,000).', 'Lifelines: 50:50, ask the audience and phone a friend. Each can be used once.', 'Not sure? Walk away and keep what you have won so far.'], ip: 'Switch the questions to English with the 🇬🇧 English button in the menu.' },
+  bayrak: { a: 'Show how well you know the flags and capitals of all 195 countries.', n: ['Flag to country: see a flag and pick the country.', 'Country to flag: read a country name and pick its flag.', 'Capitals: pick the capital city of the country shown.', 'Streak: mixed questions until your first mistake. The daily quiz has the same 10 questions for everyone.'], ip: 'Pick 🇬🇧 English in the menu for English country and capital names. You can limit free play to one continent.' },
+  adamasmaca: { a: 'Guess the hidden word letter by letter before the hangman is complete.', n: ['The topic of the word is shown at the top.', 'Tap a letter (or type it). If it is in the word, every occurrence is revealed.', 'Each wrong letter adds a part to the drawing; six mistakes and you lose.', 'You get one hint per word, which reveals a letter.'], ip: 'Pick 🇬🇧 English in the menu for English words. Start with common vowels like E and A.' },
+  cengel: { a: 'Fill the small crossword using the clues.', n: ['Tap a square to choose a word; tap it again to switch between across and down.', 'Type with the on-screen keyboard or your own keyboard.', 'Reveal opens one letter, Check marks wrong letters in red.', 'The daily puzzle is the same for everyone and saves your progress.'], ip: 'Pick 🇬🇧 English in the menu for an English crossword. Fill the short words first; they give you letters for the long ones.' }
+};
 const SOZ = {
   /* üst bar, ana ekran */
   'Oyun Bahçesi': 'Game Garden', 'Oyna, biraz dağıl.': 'Play, unwind a little.',
