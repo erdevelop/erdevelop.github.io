@@ -151,5 +151,9 @@ window.NASIL = {
   kanatcirp: { a: 'Kuşu sütunlara ve yere çarpmadan olabildiğince uzağa uçur.', n: ['Ekrana her dokunuşta kuş kanat çırpıp yükselir; dokunmazsan düşer.', 'Sütunların arasındaki boşluktan her geçiş 1 puan.', '15 puandan sonra sütunlar aşağı yukarı oynamaya başlar, boşluklar daralır.', '10, 25 ve 50 puanda bronz, gümüş, altın madalya.'],
     ip: 'Sık ve kısa dokunuşlar yap; boşluğun biraz altında uç, dokunuş seni yukarı taşır.' },
   kutuitme: { a: 'Bütün kutuları yeşil hedeflerin üstüne it.', n: ['Mavi karakteri kaydırarak, ok tuşlarıyla ya da ekrandaki oklarla yürüt; boş bir kareye dokunursan oraya kendisi yürür.', 'Kutuya doğru yürüyünce kutuyu bir kare iter. Kutular çekilemez ve aynı anda yalnız bir kutu itilir.', 'Bütün kutular hedefe oturunca bölüm biter.', 'Yıldızlar itme sayısına göre: en az itmeyle çözersen 3 yıldız.', '↶ Geri ile istediğin kadar geri al, ⟲ ile bölümü baştan başlat.'],
-    ip: 'Bir kutuyu köşeye ya da hedef olmayan bir duvar boyuna itersen bir daha çıkaramazsın; itmeden önce kutunun nereye gideceğini düşün.' }
+    ip: 'Bir kutuyu köşeye ya da hedef olmayan bir duvar boyuna itersen bir daha çıkaramazsın; itmeden önce kutunun nereye gideceğini düşün.' },
+  bestebir: { a: 'Kendi renginden beş taşı yatay, dikey ya da çapraz yan yana getir.', n: ['Siyah başlar; sırayla boş bir kesişime taş koyulur, taşlar yerinden oynamaz.', 'Beş (ya da daha fazla) taşını bir çizgide dizen kazanır.', 'Telefonda önce gölge taş çıkar; aynı yere tekrar dokununca taş konur.', 'Son konan taşın üstünde kırmızı nokta vardır.'],
+    ip: 'İki ucu açık üçlü (_XXX_) rakibi engellemeye zorlar. Aynı hamlede iki tehdit kurarsan rakip ikisini birden kapatamaz.' },
+  xox: { a: 'Üç işaretini yan yana, üst üste ya da çapraz diz.', n: ['✕ başlar; oyuncular sırayla boş bir kareye işaret koyar.', 'Üç işaretini bir çizgide dizen kazanır; tahta dolarsa berabere.', 'Zor bilgisayar kusursuz oynar: yenemezsin ama berabere kalabilirsin.'],
+    ip: 'İlk hamlede ortayı ya da bir köşeyi al. Rakip köşeye oynarsa ortayı kaçırma.' }
 };

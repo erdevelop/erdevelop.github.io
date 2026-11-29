@@ -323,3 +323,7 @@
 - Tek Hücreden Krallığa kartları oyunların kendi kayıtlarından ilerleme gösterir: ✓ Bitti, ▶ Devam, Sıradaki, 🔒; sıra kaldığın oyuna kayar
 - 🕘 Son oynadıkların: portal ve özgün oyunlar bir arada
 - Klasiklerde "👧 Çocuklar" sekmesi; aramada özgün oyunlar da çıkar
+
+## Beşte Bir ve XOX
+- Beşte Bir (gomoku): 15×15 tahta, telefonda iki dokunuşla güvenli taş koyma, 3 seviye bilgisayar, çevrimiçi
+- XOX: kusursuz oynayan zor bilgisayar, çevrimiçi
