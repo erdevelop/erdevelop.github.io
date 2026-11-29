@@ -53,8 +53,15 @@ for (const f of dosyalar) {
   if (/<link[^>]+canonical[^>]+github\.io|og:image["'][^>]*github\.io/i.test(ham)) eksik.github.push(f);
 }
 
-// site haritası
-const sm = fs.existsSync(path.join(KOK, 'sitemap.xml')) ? fs.readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8') : '';
+// site haritası — eski alan adıyla (erdevelop.github.io) eklenmiş adresler erdevelop.com'a çevrilir, tekrarlar ayıklanır
+let sm = fs.existsSync(path.join(KOK, 'sitemap.xml')) ? fs.readFileSync(path.join(KOK, 'sitemap.xml'), 'utf8') : '';
+if (sm.includes('erdevelop.github.io/')) {
+  const gor = new Set();
+  sm = sm.replace(/https:\/\/erdevelop\.github\.io\//g, 'https://erdevelop.com/')
+    .replace(/[ \t]*<url>[\s\S]*?<\/url>[ \t]*\r?\n?/g, u => { const l = (u.match(/<loc>(.*?)<\/loc>/) || [])[1]; if (gor.has(l)) return ''; gor.add(l); return u; });
+  fs.writeFileSync(path.join(KOK, 'sitemap.xml'), sm);
+  console.log('site haritası: erdevelop.github.io adresleri erdevelop.com olarak düzeltildi');
+}
 const loc = [...sm.matchAll(/<loc>https:\/\/erdevelop\.com\/([^<]*)<\/loc>/g)].map(m => m[1]);
 const dosyaOf = u => { u = u.split('?')[0]; return u === '' || u.endsWith('/') ? u + 'index.html' : u; };
 const haritada = new Set(loc.map(dosyaOf));
