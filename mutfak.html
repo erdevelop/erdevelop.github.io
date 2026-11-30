@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script src="/dil.js?v=2"></script>
+<script src="/dil.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F3EEE6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#2A2622" media="(prefers-color-scheme: dark)">
@@ -3408,10 +3408,19 @@ const TABLO = (() => {
     const f = await fb(), r = f.db.ref('organizma/r/mutfak' + gunAnahtar() + '/' + f.uid), e = (await r.once('value')).val();
     const s = Math.min(86400, puan * 800 + (799 - Math.min(799, Math.round(sure))));
     if (!e || +e.s < s) await r.set({ n: nick(), s, m: puan });
+    else if (e.n !== nick()) await r.set({ ...e, n: nick() });
   }
   return { oku, yaz, fb };
 })();
 function nick() { return String(KAYIT.nick || '').trim().slice(0, 16) || T('Aşçı', 'Cook') + '-' + (100 + (Math.abs(KAYIT.s * 37 + 11) % 900)); }
+/* takma ad değişince bugünkü/haftalık/yarışma kayıtlarındaki adı da güncelle */
+async function adlariTazele() {
+  const f = await TABLO.fb(), n = nick();
+  for (const yol of ['mutfak' + gunAnahtar(), 'mutfakh' + haftaKey(), 'mutfaky' + gunAnahtar()]) {
+    const r = f.db.ref('organizma/r/' + yol + '/' + f.uid), e = (await r.once('value')).val();
+    if (e && e.n !== n) await r.set({ ...e, n });
+  }
+}
 function tabloCiz(el, yazdir) {
   el.innerHTML = `<div class="tablo"><h4>🏆 ${T('Bugünün sıralaması', 'Today\'s ranking')} · ${gununTarifi().e} ${AD(gununTarifi().ad)}</h4><ol><li class="bos">⏳ ${T('Yükleniyor…', 'Loading…')}</li></ol></div>`;
   const ol = el.querySelector('ol');
@@ -3518,6 +3527,7 @@ function haftaKey() { const d0 = new Date(Date.now() + 3 * 3600e3); let d = new 
 async function haftaYaz(kazanc, gunNo) {
   const s = Math.min(86400, Math.round(kazanc * 20 + Math.min(19, gunNo))), f = await TABLO.fb(), r = f.db.ref('organizma/r/mutfakh' + haftaKey() + '/' + f.uid), e = (await r.once('value')).val();
   if (!e || +e.s < s) await r.set({ n: nick(), s, m: Math.min(4000, gunNo) });
+  else if (e.n !== nick()) await r.set({ ...e, n: nick() });
 }
 function haftaCiz(el) {
   el.innerHTML = `<div class="tablo"><h4>🏆 ${T('Haftanın en kazançlı günleri', 'This week\'s best days')}</h4><ol><li class="bos">⏳ ${T('Yükleniyor…', 'Loading…')}</li></ol></div>`;
@@ -4154,13 +4164,14 @@ function yarisServis(tr, sonuc) {
   if (son) {
     const v = YARIS.bitti;
     yarisTablo($('yTablo'), v);
-    $('nickKaydet').onclick = () => { KAYIT.nick = $('nickIn').value.trim().slice(0, 16); kaydet(); yarisTablo($('yTablo'), v); };
+    $('nickKaydet').onclick = () => { KAYIT.nick = $('nickIn').value.trim().slice(0, 16); kaydet(); adlariTazele().catch(() => { }).then(() => yarisTablo($('yTablo'), v)); };
   }
 }
 async function yarisYaz(top, sure) {
   const f = await TABLO.fb(), r = f.db.ref('organizma/r/mutfaky' + gunAnahtar() + '/' + f.uid), e = (await r.once('value')).val();
   const s = Math.min(86400, top * 160 + Math.max(0, 159 - Math.floor(sure / 10)));
   if (!e || +e.s < s) await r.set({ n: nick(), s, m: Math.min(4000, top) });
+  else if (e.n !== nick()) await r.set({ ...e, n: nick() });
 }
 function yarisTablo(el, yazdir) {
   el.innerHTML = `<div class="tablo"><h4>🏁 ${T('Bugünün yarışması', 'Today\'s contest')}</h4><ol><li class="bos">⏳ ${T('Yükleniyor…', 'Loading…')}</li></ol></div>`;
@@ -4304,7 +4315,7 @@ function servis() {
   if (gunluk) {
     const v = { puan: sonuc.puan, sure };
     tabloCiz($('gTablo'), v);
-    $('nickKaydet').onclick = () => { KAYIT.nick = $('nickIn').value.trim().slice(0, 16); kaydet(); tabloCiz($('gTablo'), v); };
+    $('nickKaydet').onclick = () => { KAYIT.nick = $('nickIn').value.trim().slice(0, 16); kaydet(); adlariTazele().catch(() => { }).then(() => tabloCiz($('gTablo'), v)); };
   }
   const foto = fotoCek(tab, serbest ? null : tr, serbest ? null : sonuc);
   const dersSon = TARIF_A && TARIF_A.id === 'ders';
@@ -4378,7 +4389,13 @@ function menuCiz() {
   $('gunlukK').innerHTML = `<h2>⭐ ${T('Günün tarifi', 'Recipe of the day')}</h2><div class="gunluk"><span class="e">${gt.e}</span><div style="flex:1"><b>${esc(AD(gt.ad))}</b><span class="kucuk">${en != null ? T('Bugünkü en iyin: ', 'Your best today: ') + en + '/100' : T('Herkes aynı tarifi pişirir, en yüksek puan kazanır.', 'Everyone cooks the same dish; highest score wins.')}</span></div></div>
     <div class="satir" style="margin:10px 0 0"><button class="dugme ana" type="button" id="bGunluk">🍳 ${T('Pişir', 'Cook')}</button><button class="dugme" type="button" id="bTablo">🏆 ${T('Sıralama', 'Ranking')}</button></div><div id="mTablo"></div>`;
   $('bGunluk').onclick = () => oyunAc('gunluk', gt);
-  $('bTablo').onclick = () => tabloCiz($('mTablo'));
+  $('bTablo').onclick = () => {
+    const m = $('mTablo');
+    m.innerHTML = `<div class="nick"><input id="mNick" maxlength="16" value="${esc(nick())}" aria-label="${T('Takma ad', 'Nickname')}"><button type="button" id="mNickK">${T('Adımı kaydet', 'Save name')}</button></div><div id="mTablo2"></div>`;
+    const ciz = () => adlariTazele().catch(() => { }).then(() => tabloCiz($('mTablo2')));
+    $('mNickK').onclick = () => { KAYIT.nick = $('mNick').value.trim().slice(0, 16); kaydet(); ciz(); };
+    ciz();
+  };
   const goster = TARIFLER.filter(t => !t.gizli);
   $('defterSay').textContent = `· ${pis}/${goster.length}`;
   $('dersK').innerHTML = KAYIT.dersOk ? '' : `<div class="bilgi-k" style="border-color:var(--acc)"><h2>🎓 ${T('İlk ders', 'First lesson')}</h2><p class="kucuk">${T('Oklarla adım adım: yıka, kes, çöpe at, pişir, servis et. 2 dakika sürer.', 'Step by step with arrows: wash, cut, bin, cook, serve. Takes 2 minutes.')}</p><div class="satir" style="margin:0"><button class="dugme ana buyuk" type="button" id="bDers">🎓 ${T('Derse başla', 'Start the lesson')}</button></div></div>`;
