@@ -294,7 +294,7 @@ const sayfa = k => {
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: g.h.tr, url, inLanguage: 'tr', description: k.aciklama[0],
     isPartOf: { '@type': 'WebSite', name: 'erdevelop', url: SITE }, breadcrumb: ldYol([...parca, { n: g.h.tr, u: url }]),
     mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.t.tr, url: SITE + it.f.replace(/(^|\/)index\.html(?=$|#)/, '$1') })) } };
-  const kardes = kp && kp.alt.length > 1 ? `<nav class="p-kardes" aria-label="Kategoriler" data-en-aria="Categories">${kp.alt.map(id => { const kk = katOf(id); return `<a href="../${kk.yol}/"${id === k.id ? ' class="on" aria-current="page"' : ''}><span data-en="${esc(kk.kisa[1])}">${esc(kk.kisa[0])}</span><small>${grup(id).items.length}</small></a>`; }).join('')}<a href="../Tools.html" data-en="Full list">Tüm liste</a></nav>` : '';
+  const kardes = kp && kp.alt.length > 1 ? `<nav class="p-kardes" aria-label="Kategoriler" data-en-aria="Categories">${kp.alt.map(id => { const kk = katOf(id); return `<a href="../${kk.yol}/"${id === k.id ? ' class="on" aria-current="page"' : ''}><span data-en="${esc(kk.kisa[1])}">${esc(kk.kisa[0])}</span><small>${grup(id).items.length}</small></a>`; }).join('')}<a href="../Tools.html" data-en="Full list">Tüm liste</a></nav>` : oyun ? `<nav class="p-kardes" aria-label="Bölümler" data-en-aria="Sections"><a href="../cocuk-oyunlari/"><span data-en="👧 For kids">👧 Çocuklar için</span></a><a href="../oyunlar/"><span data-en="Game Garden">Oyun Bahçesi</span></a><a href="../oyun-kurallari/"><span data-en="Game rules">Oyun kuralları</span></a></nav>` : '';
   const gorselli = oyun ? items.filter(it => ogYol(it.f)) : [], digerleri = oyun ? items.filter(it => !ogYol(it.f)) : items;
   const bilim = k.id === 'bilim', altlar = bilim ? [...BILIM_ALT, DIGER].map(a => ({ ...a, items: items.filter(it => bilimAlt(it) === a.id) })).filter(a => a.items.length) : [];
   const yeniSay = bilim ? items.filter(it => tag(it.tag)).length : 0;
@@ -302,7 +302,7 @@ const sayfa = k => {
   const bilimGovde = bilim ? altlar.map(a => `<section class="m-bol" id="${a.id}" data-a="${a.id}" style="scroll-margin-top:80px"><div class="p-sh"><h2><span data-en="${esc(a.ad[1])}">${esc(a.ad[0])}</span><small>${a.items.length}</small></h2></div><div class="kartlar">
 ${a.items.map(it => kart(it, '', tag(it.tag) ? ' data-yeni="1"' : '')).join('\n')}
 </div></section>`).join('\n') : '';
-  const bahce = oyun ? `<section class="p wrap"><div class="genis"><a href="../oyunlar/" style="--ton:var(--violet)"><b data-en="Game Garden">Oyun Bahçesi</b><span data-en="Short mini games and daily puzzles in one place.">Kısa mini oyunlar ve günlük bulmacalar tek yerde.</span><u data-en="Open →">Aç →</u></a><a href="../oyun-kurallari/" style="--ton:var(--green)"><b data-en="Game rules">Oyun kuralları</b><span data-en="How to play Okey, 101, Batak, Pişti, Tavla, draughts and chess, in Turkish.">Okey, 101, Batak, Pişti, Tavla, Dama ve Satranç nasıl oynanır?</span><u data-en="Read →">Oku →</u></a></div></section>` : '';
+  const bahce = oyun ? `<section class="p wrap"><div class="genis"><a href="../cocuk-oyunlari/" style="--ton:var(--rose)"><b data-en="👧 For kids">👧 Çocuklar için</b><span data-en="Educational games for families: reading, money, science, circuits and plants.">Ailelere eğitici oyunlar: okuma yazma, para, bilim, devre ve bitki.</span><u data-en="Open →">Aç →</u></a><a href="../oyunlar/" style="--ton:var(--violet)"><b data-en="Game Garden">Oyun Bahçesi</b><span data-en="Short mini games and daily puzzles in one place.">Kısa mini oyunlar ve günlük bulmacalar tek yerde.</span><u data-en="Open →">Aç →</u></a><a href="../oyun-kurallari/" style="--ton:var(--green)"><b data-en="Game rules">Oyun kuralları</b><span data-en="How to play Okey, 101, Batak, Pişti, Tavla, draughts and chess, in Turkish.">Okey, 101, Batak, Pişti, Tavla, Dama ve Satranç nasıl oynanır?</span><u data-en="Read →">Oku →</u></a></div></section>` : '';
   return `${kafa({ baslik, aciklama: k.aciklama[0], url, ld })}
 <body data-bolum="${bolum}" style="--ton:${ton}">
 <header id="p-ust"></header>
@@ -328,6 +328,60 @@ ${digerleri.map(it => kart(it)).join('\n')}
   ${doc([g.h.tr, g.h.en], k.yazi)}
 </main>
 ${kuyruk(bilim ? BILIM_JS : SUZ.replace("'#liste > a'", "'#liste .kartlar > a, #liste .vitrin > a'"))}`;
+};
+
+/* ---- çocuklar için oyunlar (/cocuk-oyunlari/): Oyunlar grubundaki öğelerden seçilir.
+   Yeni bir çocuk oyunu eklenince f yolunu aşağıdaki listelerden birine yaz. Oyun Bahçesi'nin kısa oyunları
+   oyunlar/assets/app.js içindeki COCUK listesinden (Oyun Bahçesi'ndeki 👧 Çocuklar sekmesi) kendiliğinden gelir.
+   Sayfa çocuklara değil ailelere seslenir; reklam betiği bu sayfaya bilerek konmaz (COPPA ve çocuklara yönelik içerik). ---- */
+const COCUK = {
+  ton: 'var(--rose)', yol: 'cocuk-oyunlari',
+  baslik: ['Çocuklar İçin Eğitici Oyunlar: Okuma Yazma, Para, Bilim, Devre, Bitki | erdevelop', 'Educational Games for Kids: Reading, Money, Science, Circuits, Plants | erdevelop'],
+  ad: ['Çocuklar için oyunlar', 'Games for kids'],
+  aciklama: ['Ailelerin çocuklarıyla birlikte oynayabileceği ücretsiz, eğitici tarayıcı oyunları: ilk okuma yazma, para sayma, yemek yapma, bilim deneyleri, elektrik devreleri, köprü kurma, bitki yetiştirme ve kısa beceri oyunları. Üyelik ve kurulum yok.', 'Free, educational browser games families can play together: first reading and writing, counting money, cooking, science experiments, circuits, bridge building, growing plants and short skill games. No sign-up, nothing to install.'],
+  bolumler: [
+    { id: 'kucuk', ad: ['🧸 Küçükler için', '🧸 For little ones'], alt: ['Okul öncesi ve ilkokulun ilk yılları: yazısız ya da sesli yönergeli oyunlar.', 'Pre-school and the first school years: games with pictures or spoken instructions.'],
+      f: ['minik-mutfak.html', 'harf-firini.html', 'bakkal.html'] },
+    { id: 'kesif', ad: ['🔬 Keşfet ve öğren', '🔬 Explore and learn'], alt: ['Deney yap, devre kur, köprü tasarla, bitki yetiştir: oynarken bilimin nasıl çalıştığını gör.', 'Run experiments, build circuits, design bridges, grow plants: see how science works while you play.'],
+      f: ['deney-lab.html', 'elektrik.html', 'kopru.html', 'sera.html', 'simya.html', 'mikro-dunya/quiz/'] },
+  ],
+  yazi: [['Bu sayfa sitedeki çocuklara uygun oyunları bir araya getirir. Küçükler için olanlar az yazıyla, resim ve sesle yönlendirir; büyük çocuklar için olanlar deney, devre, köprü ve bitki gibi konuları oynayarak öğretir. Her oyunun sonuçları gerçek kurallara göre hesaplanır: devredeki akım, köprüdeki kuvvet, sıvıların karışınca ne yaptığı.', 'Oyunlar üyelik istemez, bir şey indirmez; ilerleme yalnızca kullandığınız tarayıcıda saklanır. Küçük çocukların bir büyükle birlikte oynamasını öneririz: oyundaki soruları birlikte konuşmak öğrenmeyi kalıcı yapar.'],
+    ['This page gathers the games on the site that suit children. The ones for little ones guide with pictures and sound instead of text; the ones for older children teach experiments, circuits, bridges and plants through play. Results follow real rules: the current in a circuit, the forces in a bridge, what liquids do when mixed.', 'No sign-up and nothing to download; progress is saved only in the browser you use. We suggest little ones play with a grown-up: talking about the game together helps learning stick.']],
+};
+const cocukSayfa = () => {
+  const g = grup('games'); if (!g) return null;
+  const bul = f => g.items.find(it => it.f === f);
+  let bahceId = []; try { const m = /COCUK\s*=\s*\[([^\]]*)\]/.exec(fs.readFileSync(path.join(KOK, 'oyunlar/assets/app.js'), 'utf8')); if (m) bahceId = m[1].match(/[a-z0-9]+/g) || []; } catch (e) { }
+  const bolumler = [...COCUK.bolumler.map(b => ({ ...b, items: b.f.map(bul).filter(Boolean) })),
+    { id: 'bahce', ad: ['🎈 Oyun Bahçesi’nden kısa oyunlar', '🎈 Short games from the Game Garden'], alt: ['Birkaç dakikalık hafıza, renk, nişan ve beceri oyunları.', 'Memory, colour, aiming and skill games that take a few minutes.'],
+      items: bahceId.map(id => bul('oyunlar/#o/' + id)).filter(Boolean) }].filter(b => b.items.length);
+  const hepsi = bolumler.flatMap(b => b.items), url = SITE + COCUK.yol + '/', oyunlarU = SITE + 'tarayici-oyunlari/';
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: COCUK.ad[0], url, inLanguage: 'tr', description: COCUK.aciklama[0], audience: { '@type': 'PeopleAudience', suggestedMinAge: 4 },
+    isPartOf: { '@type': 'WebSite', name: 'erdevelop', url: SITE }, breadcrumb: ldYol([{ n: 'Oyunlar ve eğlence', u: oyunlarU }, { n: COCUK.ad[0], u: url }]),
+    mainEntity: { '@type': 'ItemList', numberOfItems: hepsi.length, itemListElement: hepsi.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.t.tr, url: SITE + it.f.replace(/(^|\/)index\.html(?=$|#)/, '$1') })) } };
+  const govde = bolumler.map(b => { const gorsel = b.items.filter(it => ogYol(it.f)), diger = b.items.filter(it => !ogYol(it.f));
+    return `  <section class="p wrap" id="${b.id}" style="scroll-margin-top:80px">
+    <div class="p-sh"><h2><span data-en="${esc(b.ad[1])}">${esc(b.ad[0])}</span><small>${b.items.length}</small></h2></div>
+    <p class="c-alt" data-en="${esc(b.alt[1])}">${esc(b.alt[0])}</p>
+${gorsel.length ? `    <div class="vitrin" style="margin-bottom:14px;--ton:${COCUK.ton}">\n${gorsel.map(vitrinKart).join('\n')}\n    </div>\n` : ''}${diger.length ? `    <div class="kartlar">\n${diger.map(it => kart(it)).join('\n')}\n    </div>\n` : ''}  </section>`; }).join('\n');
+  /* reklam betiği olmadan sayfa başı */
+  const bas = kafa({ baslik: COCUK.baslik[0], aciklama: COCUK.aciklama[0], url, ld }).replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^\n]*\n/, '')
+    .replace(`content="${SITE}og/Tools.jpg"`, `content="${SITE}og/${fs.existsSync(path.join(KOK, 'og/cocuk-oyunlari.jpg')) ? 'cocuk-oyunlari' : 'oyunlar'}.jpg"`);
+  return `${bas}
+<body data-bolum="oyunlar" style="--ton:${COCUK.ton}">
+<header id="p-ust"></header>
+<style>.c-alt{margin:-6px 0 14px;color:var(--muted,#667);font-size:15px}</style>
+<main>
+  <div class="p-bas"><div class="wrap">
+    ${yol([{ u: '../tarayici-oyunlari/', t: ['Oyunlar ve eğlence', 'Games & fun'] }, { t: COCUK.ad }])}
+    <h1 data-en="${esc(COCUK.ad[1])}">${esc(COCUK.ad[0])}</h1>
+    <p class="lead" data-en="${esc(COCUK.aciklama[1])}">${esc(COCUK.aciklama[0])}</p>
+    <nav class="p-kardes" aria-label="Bölümler" data-en-aria="Sections">${bolumler.map(b => `<a href="#${b.id}"><span data-en="${esc(b.ad[1])}">${esc(b.ad[0])}</span><small>${b.items.length}</small></a>`).join('')}<a href="../tarayici-oyunlari/"><span data-en="All games">Tüm oyunlar</span><small>${g.items.length}</small></a></nav>
+  </div></div>
+${govde}
+  ${doc(COCUK.ad, COCUK.yazi)}
+</main>
+${kuyruk()}`;
 };
 
 /* ---- kapı sayfası: alt kategoriler ve her birinden öne çıkanlar ---- */
@@ -399,6 +453,7 @@ ${kuyruk()}`;
 let n = 0;
 const yaz = (yolu, html) => { if (!html) return; fs.mkdirSync(path.join(KOK, yolu), { recursive: true }); fs.writeFileSync(path.join(KOK, yolu, 'index.html'), html); n++; };
 for (const k of KATEGORI) yaz(k.yol, sayfa(k));
+yaz(COCUK.yol, cocukSayfa());
 for (const h of KAPI) yaz(h.yol, kapiSayfa(h));
 yaz(OGREN.yol, ogrenSayfa());
 

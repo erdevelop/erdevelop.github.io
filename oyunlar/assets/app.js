@@ -114,6 +114,7 @@
 
   function renderGrid(){
     const grid = $('#gameGrid'); grid.innerHTML='';
+    if(activeCat===COCK){ const s=document.createElement('a'); s.href='../cocuk-oyunlari/'; s.className='cocuk-serit'; s.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,#FCE7F3,#EDE9FE);color:#831843;font-weight:800;text-decoration:none;font-size:14px'; const tt=(x,y)=>(window.Dil&&Dil.t)?Dil.t(x,y):x; s.innerHTML='<span style="font-size:24px">👧</span><span style="flex:1">'+tt('Daha fazlası: Harf Fırını, Bakkal, Minik Mutfak, Deney Lab, Elektrik Atölyesi, Sera… <u>Çocuk oyunları sayfası →</u>','More: Letter Bakery, Corner Shop, Little Kitchen, Science Lab, Electric Workshop, Greenhouse… <u>Games for kids page →</u>')+'</span>'; grid.appendChild(s); }
     const bests = (window.Store && window.Store.allBests && window.Store.allBests()) || {};
     const list = vitrin.filter(g=>{
       const okCat = activeCat==='Tümü' || (activeCat===FAVK ? favler().includes(g.id) : activeCat===COCK ? COCUK.includes(g.id) : g.category===activeCat);
