@@ -127,7 +127,7 @@
              "ust" = yalnızca yazı sayfaları (rehber, eğitim) için başlık altı. Hesap kutularının üstüne ve oyunlara reklam konmaz. */
   const REKLAM = { acik: false, yayinci: 'ca-pub-4775308844679394', yuva: { alt: '', ust: '' } };
   (function () {
-    if (!REKLAM.acik || window.top !== window || /[?&]gom=1/.test(location.search) || /^\/(ozelaraclar|oyunlar)\//.test(yol) || /^\/(ingilizce|fransizca|almanca|Planla)\.html$|^\/araclar\/konsol\.html$|^\/organizma\/profil\/|^\/egitimler\/panom\//.test(yol)) return; /* uygulama, kulüp ve hesap sayfalarına reklam yok */
+    if (!REKLAM.acik || window.top !== window || /[?&]gom=1/.test(location.search) || /^\/(ozelaraclar|oyunlar)\//.test(yol) || /^\/(ingilizce|fransizca|almanca|Planla|mutfak|minik-mutfak)\.html$|^\/araclar\/konsol\.html$|^\/organizma\/profil\/|^\/egitimler\/panom\//.test(yol)) return; /* uygulama, kulüp ve hesap sayfalarına reklam yok */
     const portal = D.documentElement.hasAttribute('data-portal'), bar = D.querySelector('.topbar') || D.querySelector('body > header .back');
     if (!portal && !bar) return; /* oyunlar ve tam ekran sayfalar */
     try { if (/hidden|clip/.test(getComputedStyle(D.body).overflowY)) return; } catch (e) { }
