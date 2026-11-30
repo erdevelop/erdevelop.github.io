@@ -493,7 +493,9 @@ let K = { b: BASLANGIC.slice(), ip: 3, kaz: 0, ws: null, gizle: 0, ses: 1, yeni:
 try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); if (k && Array.isArray(k.b)) K = Object.assign(K, k); } catch (e) { }
 K.b = K.b.filter(x => OB[x]); BASLANGIC.forEach(x => { if (!K.b.includes(x)) K.b.push(x); });
 let B = new Set(K.b), YENI = new Set((K.yeni || []).filter(x => OB[x]));
-let kt = 0; function kaydet() { clearTimeout(kt); kt = setTimeout(() => { K.b = [...B]; K.yeni = [...YENI]; K.ws = WS.map(o => [o.id, Math.round(o.x), Math.round(o.y)]); try { localStorage.setItem(ANAHTAR, JSON.stringify(K)); } catch (e) { } }, 250); }
+let kt = 0; function yaz() { clearTimeout(kt); kt = 0; K.b = [...B]; K.yeni = [...YENI]; K.ws = WS.map(o => [o.id, Math.round(o.x), Math.round(o.y)]); try { localStorage.setItem(ANAHTAR, JSON.stringify(K)); } catch (e) { } }
+function kaydet() { clearTimeout(kt); kt = setTimeout(yaz, 250); }
+addEventListener('pagehide', () => { if (kt) yaz(); });
 
 /* ---------- ses ---------- */
 let AC = null;
@@ -744,6 +746,10 @@ function metinler() {
 }
 if (window.erDil) erDil.on(metinler);
 addEventListener('storage', e => { if (e.key === ANAHTAR) location.reload(); });
+
+/* geri: geldiği sayfaya (site içiyse) döner; doğrudan açıldıysa Oyun Bahçesi'ne gider */
+(() => { const g = document.querySelector('.geri'); let r = null; try { r = document.referrer ? new URL(document.referrer) : null; } catch (e) { }
+  if (r && r.origin === location.origin && r.pathname !== location.pathname) { g.href = r.pathname + r.search + r.hash; g.addEventListener('click', e => { if (history.length > 1) { e.preventDefault(); history.back(); } }); } })();
 
 /* başlangıç */
 metinler();
