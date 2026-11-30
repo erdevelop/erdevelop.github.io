@@ -1,7 +1,7 @@
 /* Özgün oyunlar vitrini — yalnız erdevelop'ta olan, sitede kendi sayfasında duran oyunlar. Ana sayfada en üstte:
    "🕘 Son oynadıkların" (portal + özgün oyunlar, localStorage 'ob-son'), "Tek Hücreden Krallığa" serisi (oyunların kendi kayıtlarından
    ilerleme: ✓ bitti / ▶ devam / sıradaki / 🔒), diğer özgün oyunlar; altında "🎲 Klasikler". Aramada özgün oyunlar da çıkar.
-   Kartlar oyunun kendi sayfasına gider (../<sayfa>.html). Küçük görseller: oyunlar/ozgun/<sayfa>.jpg (og görsellerinden). */
+   Kartlar oyunun kendi sayfasına gider (../<sayfa>.html). Küçük görseller: oyunlar/ozgun/<sayfa>.jpg (og/<sayfa>.jpg'den 560×294). Yeni oyunda bu dosyayı da ekle; yoksa og görseli gösterilir. */
 (function () {
 'use strict';
 const en = () => !!(window.Dil && Dil.en), t = (tr, e) => en() ? e : tr;
@@ -81,7 +81,7 @@ const CSS = `
 .klasik-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:14px 0 2px;font-size:18px;font-weight:900;letter-spacing:-.01em}.klasik-h small{font-size:12.5px;font-weight:700;color:var(--ink-soft)}
 `;
 const ad = x => en() ? x[2] : x[1], ac = x => en() ? x[4] : x[3];
-const buyuk = (x, et) => `<a class="oz-buyuk" href="../${x[0]}.html" data-oz="${x[0]}"><img src="ozgun/${x[0]}.jpg" alt="" loading="lazy" width="560" height="294"><div><b>${ad(x)}${x[6] === 'cocuk' ? `<em class="c">${t('👧 Çocuklar', '👧 Kids')}</em>` : `<em>${et || t('Özgün', 'Original')}</em>`}</b><span>${ac(x)}</span></div></a>`;
+const buyuk = (x, et) => `<a class="oz-buyuk" href="../${x[0]}.html" data-oz="${x[0]}"><img src="ozgun/${x[0]}.jpg" alt="" onerror="this.onerror=null;this.src='../og/${x[0]}.jpg'" loading="lazy" width="560" height="294"><div><b>${ad(x)}${x[6] === 'cocuk' ? `<em class="c">${t('👧 Çocuklar', '👧 Kids')}</em>` : `<em>${et || t('Özgün', 'Original')}</em>`}</b><span>${ac(x)}</span></div></a>`;
 function sonCiz(el) {
   const G = window.GAMES || [], L = Son.liste().map(id => { if (id[0] === '@') { const x = OZ[id.slice(1)]; return x && `<a href="../${x[0]}.html" data-oz="${x[0]}"><img src="../logo/${x[0]}.svg" alt="" onerror="this.style.visibility='hidden'">${ad(x)}</a>`; }
     const g = G.find(y => y.id === id && !y.gizli); return g && `<a href="#o/${g.id}"><img src="logo/${g.id}.svg" alt="" onerror="this.style.visibility='hidden'">${g.title}</a>`; }).filter(Boolean).slice(0, 8);
@@ -96,7 +96,7 @@ function kur() {
     const D = seriDurum(), ET = { tam: t('✓ Bitti', '✓ Done'), devam: t('▶ Devam', '▶ Continue'), sira: t('Sıradaki', 'Up next'), kilit: '🔒' };
     s.innerHTML = `<h2 class="oz-h">✨ ${t('Sadece Oyun Bahçesi’nde', 'Only in the Game Garden')}<small>${t('erdevelop’un kendi oyunları', 'erdevelop’s own games')}</small></h2>
       <h2 class="oz-h" style="font-size:15px;margin-top:2px">🧬 ${t('Organizma serisi', 'The Organism series')}<small>${t('tek hücreden şehre, 5 bölüm', 'from a single cell to a city, 5 parts')} · ${D.filter(x => x === 'tam').length}/5 ${t('tamamlandı', 'completed')}</small><a href="../seri.html">${t('Yolculuğun ›', 'Your journey ›')}</a></h2>
-      <div class="oz-seri">${SERI.map((x, i) => `<a class="oz-adim ${D[i]}" href="../${x[0]}.html" data-oz="${x[0]}"><img src="ozgun/${x[0]}.jpg" alt="" loading="lazy" width="560" height="294"><i>${D[i] === 'tam' ? '✓' : i + 1}</i><div><b>${ad(x)}</b><span>${ac(x)}</span></div><em>${ET[D[i]]}</em></a>`).join('')}</div>
+      <div class="oz-seri">${SERI.map((x, i) => `<a class="oz-adim ${D[i]}" href="../${x[0]}.html" data-oz="${x[0]}"><img src="ozgun/${x[0]}.jpg" alt="" onerror="this.onerror=null;this.src='../og/${x[0]}.jpg'" loading="lazy" width="560" height="294"><i>${D[i] === 'tam' ? '✓' : i + 1}</i><div><b>${ad(x)}</b><span>${ac(x)}</span></div><em>${ET[D[i]]}</em></a>`).join('')}</div>
       <h2 class="oz-h" style="font-size:15px;margin-top:4px">👑 ${t('Küçük Krallık evreni', 'The Little Kingdom world')}<small>${t('strateji ve kart savaşı', 'strategy and card battles')}</small></h2>
       <div class="oz-izgara oz-iki">${KRALLIK.map(x => buyuk(x)).join('')}</div>
       <h2 class="oz-h" style="font-size:15px;margin-top:4px">🎮 ${t('Diğer özgün oyunlar', 'More originals')}</h2>
