@@ -337,3 +337,7 @@
 - Köprüler (Zor) ve Yıldız Savaşı (10×10) için 🏆 Haftanın bulmacası: herkese aynı bulmaca, en iyi süreye göre haftalık sıralama (ipucu başına +30 sn), pazartesi yenilenir
 - ⚔️ Meydan oku: Köprüler, Yıldız Savaşı, Taş Eşleme, FreeCell ve Örümcek'te bitirince paylaşılan bağlantı arkadaşına aynı bulmacayı açar; bitince süreler karşılaştırılır
 - Firebase kurallarına 'bulmaca_hafta' eklendi (firebase-kurallari-oyunlar.json) — konsolda yayınlanması gerekir
+
+## Tek Taş
+- Ahşap tahtada klasik peg solitaire: Üçgen (15), Küçük artı (20), İngiliz (33); üçü de tek taşla çözülebilir
+- Çözücü destekli ipucu, sınırsız geri alma, kaldığın yerden devam; İngiliz tahtada ortada tek taş "Deha"

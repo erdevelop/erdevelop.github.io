@@ -159,5 +159,7 @@ window.NASIL = {
   kopruler: { a: 'Bütün adaları köprülerle tek bir ağ hâlinde bağla.', n: ['Adadaki sayı, o adaya bağlanan köprü sayısıdır.', 'Köprüler yalnız yatay ya da dikey gider ve birbirini kesemez.', 'İki ada arasında en çok iki köprü olabilir.', 'Bir adaya, sonra bağlanacak adaya dokun (ya da adadan o yöne sürükle): 1 köprü → 2 köprü → kaldır.', 'Sayısı tamamlanan ada yeşil, fazla olan kırmızı olur.'],
     ip: 'Köşedeki 4 ya da kenardaki 6 gibi adalar bütün komşularına çift köprü ister; işe onlardan başla.' },
   yildiz: { a: 'Her satıra, her sütuna ve her renkli bölgeye bir yıldız yerleştir.', n: ['10×10 bulmacada bu sayı ikidir.', 'Yıldızlar çapraz dahil hiçbir yönden birbirine değemez.', 'Bir kareye dokun: • (yıldız olamaz işareti) → ★ → boş.', '“Komşuları işaretle”, yıldızların çevresine otomatik • koyar.', 'Kurala uymayan yıldızlar kırmızı yanıp söner.'],
-    ip: 'Tek satıra ya da sütuna sığan küçük bölgelerden başla; o bölgenin yıldızı o satırdadır, satırın geri kalanını işaretleyebilirsin.' }
+    ip: 'Tek satıra ya da sütuna sığan küçük bölgelerden başla; o bölgenin yıldızı o satırdadır, satırın geri kalanını işaretleyebilirsin.' },
+  tektas: { a: 'Taşları atlatarak tahtada tek taş bırak.', n: ['Bir taşa dokun, sonra yeşil yanan boş deliğe dokun.', 'Taş, yanındaki taşın üstünden atlar; atlanan taş tahtadan kalkar.', 'Atlama yalnız düz çizgide olur (üçgen tahtada çapraz da).', 'Hiç hamle kalmayınca oyun biter: ne kadar az taş kalırsa o kadar iyi.', 'İngiliz tahtada son taş ortada kalırsa “Deha” olursun.'],
+    ip: 'Taşları kenarlara dağıtma; köşelerde tek kalan taşı bir daha alamazsın. 💡 İpucu, tek taşa giden bir hamle gösterir.' }
 };
