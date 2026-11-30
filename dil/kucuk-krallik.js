@@ -571,3 +571,7 @@ erDil.dict({"İmparatorluk": "Empire", "Ana bina Sv 30 olunca İmparatorluk": "E
 erDil.kalip({"Çağ sınırı: en çok Sv {n}": "Age limit: up to Lv {n}", "{n}:{n} · sınır": "{n}:{n} · limit", "{n}:{n} · son": "{n}:{n} · last", "{n}:{n} · +{n} sıra · sınır": "{n}:{n} · +{n} queued · limit", "{n}:{n} · +{n} sıra · son": "{n}:{n} · +{n} queued · last"});
 /* Parti Y6: savaş taktiği, araştırma ve teçhizat sınırı */
 erDil.kalip({"{x} sınırı: en çok Sv {n}": "{x} limit: up to Lv {n}"});
+/* Parti Y7: kuşatma mühendisliği */
+erDil.dict({"Kuşatma mühendisliği": "Siege engineering"});
+erDil.kalip({"Katapultların Dünya Kuşatması'na hasarı ×{n} → ×{n}": "Catapult damage to the World Siege ×{n} → ×{n}"});
+erDil.dict({"Uzmanlık: Dünya Kuşatması surları": "Specialty: World Siege walls", "Teçhizat › Kuşatma mühendisliği ile güçlenir": "Grows stronger with Equipment › Siege engineering"});

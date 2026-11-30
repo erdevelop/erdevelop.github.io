@@ -136,8 +136,9 @@ function autoOrdu(B,def,risk){const H=wHomeArmy(),of=tot(H);if(of<1)return null;
  const sc=function(f){const A={};for(const k in H){const n=Math.min(H[k],Math.ceil(H[k]*f));if(n>0)A[k]=n}return A};
  let lo=0,hi=1;for(let i=0;i<14&&hi-lo>.002;i++){const m=(lo+hi)/2;if(good(sc(m)))hi=m;else lo=m;}
  const A=sc(hi);
- /* birim birim kırp: gereksiz türleri azalt (karşı birimler kendiliğinden öne çıkar) */
- Object.keys(A).sort(function(a,b){return A[b]-A[a]}).forEach(function(k){let l=0,h=A[k];while(l<h){const m=Math.floor((l+h)/2),T=Object.assign({},A);if(m>0)T[k]=m;else delete T[k];if(tot(T)>=1&&good(T))h=m;else l=m+1;}if(h>0)A[k]=h;else delete A[k];});
+ /* birim birim kırp: önce pahalı birimler (katapult, süvari…) azaltılır; zafer için gerekmiyorsa evde kalır, ucuz birimler öne çıkar */
+ const deger=function(k){const u=U[k]||{},c=u.c||{};let v=0;for(const r in c)v+=c[r];return v*(u.t||1);};
+ Object.keys(A).sort(function(a,b){return deger(b)-deger(a)}).forEach(function(k){let l=0,h=A[k];while(l<h){const m=Math.floor((l+h)/2),T=Object.assign({},A);if(m>0)T[k]=m;else delete T[k];if(tot(T)>=1&&good(T))h=m;else l=m+1;}if(h>0)A[k]=h;else delete A[k];});
  /* güvenlik payı: %20 (en az +1) */
  if(!risk)for(const k in A)A[k]=Math.min(H[k],Math.ceil(A[k]*1.2)+(A[k]<10?1:0));
  if(!good(A))for(const k in H)A[k]=H[k];

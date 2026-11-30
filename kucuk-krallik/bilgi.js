@@ -32,7 +32,8 @@ const BILGI = {
     [bS('Nasıl çalışır?', 'How does it work?'), bS('Vuruş eğitimi her seviyede vuruşu, savunma eğitimi canı %8 artırır.', 'Attack training adds 8% attack per level, defence training 8% health.')]]],
   techizat: () => [bS('Teçhizat', 'Equipment'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Her birliğe ayrı silah (vuruş) ve zırh (can).', 'A separate weapon (attack) and armour (health) for each unit.')],
-    [bS('Nasıl çalışır?', 'How does it work?'), bS('Her seviye o birliğe +%10 verir. Bir teçhizat, birliğin kışla seviyesini geçemez.', 'Each level gives that unit +10%. Equipment cannot exceed the unit’s barracks level.')]]],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Her seviye o birliğe +%10 verir. Bir teçhizat, birliğin kışla seviyesini geçemez.', 'Each level gives that unit +10%. Equipment cannot exceed the unit’s barracks level.')],
+    [bS('Kuşatma mühendisliği', 'Siege engineering'), bS('Kuşatma atölyesi kurulunca açılır. Her seviye katapultların Dünya Kuşatması’ndaki sur hasarını +%25 artırır (Sv 4’te 2 kat, Sv 8’de 3 kat). Atölyenin seviyesini geçemez.', 'Unlocks with the Siege workshop. Each level adds +25% to catapult damage against the World Siege walls (×2 at Lv 4, ×3 at Lv 8). Cannot exceed the workshop level.')]]],
   kislalar: () => [bS('Kışlalar', 'Barracks'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Birlikleri açar ve eğitim hızını belirler.', 'They unlock units and set training speed.')],
     [bS('Nasıl çalışır?', 'How does it work?'), bS('Her seviye o birliğin eğitimini %12 hızlandırır ve teçhizatının çıkabileceği seviyeyi bir artırır.', 'Each level trains that unit 12% faster and raises its equipment cap by one.')]]],
