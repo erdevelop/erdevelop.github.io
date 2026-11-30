@@ -93,6 +93,10 @@ const yz = (x, d = 2) => '%' + fmt(x * 100, d);
 const gunFark = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
 
 const VAR = { yasal: [31, 'Yasal faiz 31 Temmuz 2026\'dan beri yıllık %31 (önce %24). Sözleşmede oran yoksa uygulanır.'], avans: [39.75, 'Tacirler arası alacaklarda TCMB avans faizi uygulanır; oran yıl içinde değişebilir, güncelini TCMB\'den kontrol et.'], vergi: [3.7, 'Vergi borçlarında gecikme zammı 13 Kasım 2025\'ten beri aylık %3,7 (önce %4,5); ay kesirleri gün hesabıyla.'], ozel: [0, 'Sözleşmedeki yıllık oranı yaz.'] };
+const DONEM = {
+  yasal: [['2006-01-01', 9], ['2024-06-01', 24], ['2026-07-31', 31]],
+  vergi: [['2019-12-30', 1.6], ['2022-07-21', 2.5], ['2023-11-14', 3.5], ['2024-05-21', 4.5], ['2025-11-13', 3.7]]
+};
 let sonTur = null;
 function hesapla() {
   document.querySelectorAll('[data-bugun]').forEach(el => { if (!el.value) el.value = isoDay(today0()); });
@@ -101,8 +105,20 @@ function hesapla() {
   byId('l-oran').textContent = tur === 'vergi' ? 'Aylık oran (%)' : 'Yıllık oran (%)'; byId('h-oran').textContent = VAR[tur][1];
   const ana = num('g-ana'), a = pd('g-bas'), b = pd('g-bit'), o = num('g-oran') / 100;
   if (!(ana > 0) || !a || !b || b <= a || !(o >= 0)) { show('o-ana', '', [], 'Anapara, iki tarih ve oran gir.'); return; }
-  const gun = gunFark(a, b), faiz = tur === 'vergi' ? ana * o * gun / 30 : ana * o * gun / 365;
-  show('o-ana', tl(ana + faiz), [['Gün sayısı', fmt(gun, 0) + ' gün'], [tur === 'vergi' ? 'Gecikme zammı' : 'İşlemiş faiz', tl(faiz)], ['Anapara', tl(ana)], ['Günlük faiz', tl(faiz / gun)]], 'Anapara + faiz (basit faiz)');
+  const gun = gunFark(a, b), bol = tur === 'vergi' ? 30 : 365;
+  /* yasal faiz ve gecikme zammında oran dönem dönem değişti: varsayılan oran seçiliyken her gün kendi dönemindeki oranla işler */
+  const D = DONEM[tur], donemli = D && Math.abs(o * 100 - VAR[tur][0]) < 1e-9;
+  let faiz = 0; const satir = [];
+  if (donemli) {
+    for (let i = 0; i < D.length; i++) {
+      const bas = new Date(D[i][0] + 'T00:00:00'), son = D[i + 1] ? new Date(D[i + 1][0] + 'T00:00:00') : null;
+      const x = a > bas ? a : bas, y = son && son < b ? son : b; if (y <= x) continue;
+      const g = gunFark(x, y), f = ana * D[i][1] / 100 * g / bol; faiz += f;
+      satir.push([x.toLocaleDateString('tr-TR') + ' – ' + new Date(y - 864e5).toLocaleDateString('tr-TR') + ' · %' + fmt(D[i][1], 2) + (tur === 'vergi' ? ' aylık' : ' yıllık') + ' · ' + fmt(g, 0) + ' gün', tl(f)]);
+    }
+    if (a < new Date(D[0][0] + 'T00:00:00')) satir.unshift(['Uyarı', D[0][0].split('-').reverse().join('.') + ' öncesi için oran tablosu yok; o günler hesaba katılmadı']);
+  } else faiz = ana * o * gun / bol;
+  show('o-ana', tl(ana + faiz), [['Gün sayısı', fmt(gun, 0) + ' gün'], [tur === 'vergi' ? 'Gecikme zammı' : 'İşlemiş faiz', tl(faiz)], ['Anapara', tl(ana)], ...(satir.length > 1 ? satir : []), ['Günlük ortalama', tl(faiz / gun)]], 'Anapara + faiz (basit faiz' + (donemli && satir.length > 1 ? ', dönem dönem oranla' : '') + ')');
 }
 kalici('gecikme', hesapla);
 

@@ -102,14 +102,14 @@ function hesapla() {
   document.querySelectorAll('[data-bugun]').forEach(el => { if (!el.value) el.value = isoDay(today0()); });
   const a = pd('k-gir'), b = pd('k-cik'), brut = num('k-brut') || 0, ek = num('k-ek') || 0, kum = num('k-kum') || 0;
   if (!a || !b || b <= a || !(brut > 0)) { show('o-ana', '', [], 'Giriş ve çıkış tarihini ve brüt maaşı gir.'); return; }
-  const gun = gunFark(a, b) + 1, S = sure(a, b), yil = gun / 365;
+  const b1 = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1), gun = gunFark(a, b1), S = sure(a, b1), yil = S.y + S.m / 12 + S.g / 365;   /* giriş ve çıkış günü dahil; yıl + ay/12 + gün/365 (Yargıtay uygulaması) */
   const giy = brut + ek, tv = TAVAN(b), esas = Math.min(giy, tv);
   let h = kv('Çalışma süresi', `${S.y} yıl ${S.m} ay ${S.g} gün (${fmt(gun, 0)} gün)`);
   let top = 0;
   if (byId('k-kdm').checked) {
     const kb = esas * yil, dv = kb * .00759, kn = kb - dv; top += kn;
     h += grp('Kıdem tazminatı');
-    if (gun < 365) h += '<div class="nt">1 yıldan kısa çalışmada kıdem tazminatı doğmaz.</div>';
+    if (S.y < 1) h += '<div class="nt">1 yıldan kısa çalışmada kıdem tazminatı doğmaz.</div>';
     else {
       h += kv('Giydirilmiş brüt ücret', tl(giy));
       h += kv('Tavan (' + new Date(YIL.kidemTavan(b).bas).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }) + ' dönemi)', tl(tv));
@@ -118,7 +118,7 @@ function hesapla() {
       h += kv('Damga vergisi (binde 7,59)', '− ' + tl(dv), 'neg');
       h += kv('Net kıdem tazminatı', tl(kn), 'top');
     }
-    if (gun < 365) top -= kn;
+    if (S.y < 1) top -= kn;
   }
   if (byId('k-ihb').checked) {
     const hafta = gun < 183 ? 2 : gun < 548 ? 4 : gun < 1095 ? 6 : 8, ib = giy / 30 * hafta * 7;

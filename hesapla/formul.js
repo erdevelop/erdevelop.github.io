@@ -8,7 +8,11 @@
   /* sayı okuma: "1.234,56", "1234.56", "%18", "₺ 500" gibi girdileri sayıya çevirir */
   function pnum(s) {
     s = String(s == null ? '' : s).replace(/\s/g, '').replace(/[₺%]/g, ''); if (!s) return NaN;
-    if (s.indexOf(',') > -1 && s.indexOf('.') > -1) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(',', '.');
+    const vi = s.lastIndexOf(','), ni = s.lastIndexOf('.');
+    if (vi > -1 && ni > -1) s = vi > ni ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');   /* 1.234,56 ya da 1,234.56 */
+    else if (ni > -1 && /^[-+]?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');                      /* 50.000 → 50000 (binlik nokta) */
+    else if (vi > -1 && /^[-+]?[1-9]\d{0,2}(,\d{3}){2,}$/.test(s)) s = s.replace(/,/g, '');                        /* 1,000,000 */
+    else s = s.replace(',', '.');
     const v = parseFloat(s); return isFinite(v) ? v : NaN;
   }
 
