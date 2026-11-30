@@ -405,11 +405,11 @@ yaz(OGREN.yol, ogrenSayfa());
 /* ---- js/harita.json: sayfa → grup; site.js yol çubuğunu ve "benzer araçlar" kutusunu bundan kurar ---- */
 {
   const temiz = f => f.replace(/[#?].*$/, '').replace(/(^|\/)index\.html$/, '$1');
-  const kapilar = Object.fromEntries(KAPI.map(k => [k.id, { t: k.ad, u: '/' + k.yol + '/' }])); kapilar.oyunlar = { t: ['Oyunlar', 'Games'], u: '/tarayici-oyunlari/' }; kapilar.ogren = { t: OGREN.ad, u: '/ogren/' };
+  const kapilar = Object.fromEntries(KAPI.map(k => [k.id, { t: k.ad, u: '/' + k.yol + '/' }])); kapilar.oyunlar = { t: ['Oyunlar', 'Games'], u: '/tarayici-oyunlari/' }; kapilar.ogren = { t: OGREN.ad, u: '/ogren/' }; kapilar.yapayzeka = { t: ['Yapay Zekâ', 'AI'], u: '/yapay-zeka/' };
   const gruplar = {}, sayfalar = {}, ogeler = {};
   for (const g of G) {
     if (g.lock || !g.items) continue;
-    const k = katOf(g.id), kp = g.id === 'games' ? 'oyunlar' : (kapiOf(g.id) || {}).id || (OGREN.egitim.includes(g.id) ? 'ogren' : null);
+    const k = katOf(g.id), kp = g.id === 'games' ? 'oyunlar' : g.id === 'ai' ? 'yapayzeka' : (kapiOf(g.id) || {}).id || (OGREN.egitim.includes(g.id) ? 'ogren' : null);
     if (!kp) continue;
     gruplar[g.id] = { t: [g.h.tr, g.h.en], u: k ? '/' + k.yol + '/' : g.id === 'ai' ? '/yapay-zeka/' : '/egitimler/#' + g.id, k: kp };
     ogeler[g.id] = [];

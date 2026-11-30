@@ -111,7 +111,7 @@
       const ciz = () => {
         const E = ing(), L = t => esc(t[E ? 1 : 0]);
         const p = [['/', ['Ana sayfa', 'Home']]];
-        if (g) { const k = h.k[g.k]; p.push([k.u, k.t]); p.push([g.u, g.t]); }
+        if (g) { const k = h.k[g.k]; p.push([k.u, k.t]); if (g.u !== k.u) p.push([g.u, g.t]); }
         else if (sb) { const k = h.k[sb[3] || 'ogren']; p.push([k.u, k.t]); p.push([sb[2], sb[1]]); }
         const burasi = '/' + sayfa;
         yolEl.innerHTML = '<div><ol>' + p.map(x => x[0] === burasi ? '<li aria-current="page">' + L(x[1]) + '</li>' : '<li><a href="' + x[0] + '">' + L(x[1]) + '</a></li>').join('') + '</ol>'
