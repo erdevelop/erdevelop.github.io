@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>Yangın Kaçış Hesabı – Kullanıcı Yükü, Çıkış Sayısı, Kapı ve Merdiven Genişliği, Kaçış Uzaklığı | erdevelop</title>
+<meta name="description" content="Binaların Yangından Korunması Hakkında Yönetmelik Ek-5’e göre kat alanlarından kullanıcı yükünü, gereken çıkış sayısını, kapı ve merdiven genişliğini, tek yön ve toplam kaçış uzaklığı sınırlarını ve yüksek bina koşullarını hesapla.">
+<link rel="canonical" href="https://erdevelop.com/hesapla/yangin-kacis-hesaplama.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Yangın Kaçış Hesabı – Kullanıcı Yükü, Çıkış Sayısı, Kapı ve Merdiven Genişliği, Kaçış Uzaklığı"><meta property="og:description" content="Binaların Yangından Korunması Hakkında Yönetmelik Ek-5’e göre kat alanlarından kullanıcı yükünü, gereken çıkış sayısını, kapı ve merdiven genişliğini, tek yön ve toplam kaçış uzaklığı sınırlarını ve yüksek bina koşullarını hesapla."><meta property="og:url" content="https://erdevelop.com/hesapla/yangin-kacis-hesaplama.html"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://erdevelop.com/og/hesapla-yangin-kacis-hesaplama.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erdevelop.com/og/hesapla-yangin-kacis-hesaplama.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}.kv.ok b{color:#0f9d7a}
+.tw{overflow-x:auto}
+.cizim{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cizim svg{display:block;width:100%;height:auto;max-height:360px}
+.cizim .alt{font-size:.78rem;color:var(--muted);margin:4px 4px 0}
+.satir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}
+.satir label{margin-top:0}
+.satir .sil{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;width:44px;height:46px;font-size:1.1rem;cursor:pointer}
+.tbl td,.tbl th{padding:6px 6px;vertical-align:top}
+.tbl td:nth-child(2),.tbl td:nth-child(3),.tbl td:nth-child(4){white-space:nowrap}
+.rozet{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700}
+.rozet.ok{background:color-mix(in srgb,#0f9d7a 16%,transparent);color:#0f9d7a}
+.rozet.bad{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.rozet.inf{background:var(--acc-soft);color:var(--acc)}
+.not{border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.not.uy{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}.satir{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Yangın Kaçış Ön Kontrolü", "url": "https://erdevelop.com/hesapla/yangin-kacis-hesaplama.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Binaların Yangından Korunması Hakkında Yönetmelik Ek-5’e göre kat alanlarından kullanıcı yükünü, gereken çıkış sayısını, kapı ve merdiven genişliğini, tek yön ve toplam kaçış uzaklığı sınırlarını ve yüksek bina koşullarını hesapla."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kullanıcı yükü nasıl hesaplanır?", "acceptedAnswer": {"@type": "Answer", "text": "Katın her bölümünün alanı, Binaların Yangından Korunması Hakkında Yönetmelik Ek-5/A’daki kullanıcı yükü katsayısına bölünür. Büroda 10 m²/kişi, mağazada 5 m²/kişi, lokanta ve toplantı salonlarında 1,5 m²/kişi kullanılır. 500 m² büro katının kullanıcı yükü 50 kişidir."}}, {"@type": "Question", "name": "Kaç kişiye kaç çıkış gerekir?", "acceptedAnswer": {"@type": "Answer", "text": "Kullanıcı yükü 50’yi aşan yerlerde en az 2, 500’ü aşan yerlerde en az 3, 1000’i aşan yerlerde en az 4 çıkış gerekir. Yüksek tehlikeli yerlerde 25 kişiyi aşınca 2 çıkış gerekir."}}, {"@type": "Question", "name": "Kaçış merdiveni en az kaç cm olmalı?", "acceptedAnswer": {"@type": "Answer", "text": "Kaçış yolları ve merdivenler en az 80 cm, yüksek binalarda en az 120 cm olmalıdır. Gereken genişlik ayrıca kullanıcı yüküne göre 50 cm’lik birim genişliklerle hesaplanır; büro binalarında bir birim genişlik merdivende 60 kişiye yeter."}}, {"@type": "Question", "name": "Tek yön kaçış uzaklığı kaç metre?", "acceptedAnswer": {"@type": "Answer", "text": "Kullanım sınıfına ve sprinkler olup olmamasına göre değişir. Büro binalarında tek yön kaçış uzaklığı sprinklersiz 15 m, sprinklerli 30 m; en yakın çıkışa toplam uzaklık sprinklersiz 45 m, sprinklerli 75 m’dir."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://erdevelop.com/"}, {"@type": "ListItem", "position": 2, "name": "Mimari", "item": "https://erdevelop.com/mimari/"}, {"@type": "ListItem", "position": 3, "name": "Mimari hesaplar", "item": "https://erdevelop.com/mimari-hesaplar/"}, {"@type": "ListItem", "position": 4, "name": "Yangın Kaçış Ön Kontrolü", "item": "https://erdevelop.com/hesapla/yangin-kacis-hesaplama.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap"><div class="hrow"><a class="back" href="../mimari-hesaplar/" aria-label="Mimari hesaplar">‹</a><h1>🚪 Yangın Kaçış Ön Kontrolü</h1></div></div></header>
+<main class="wrap">
+  <p class="lead">Katın kullanım sınıfını ve alanlarını gir; kullanıcı yükünü, gereken çıkış sayısını, kapı ve merdiven genişliklerini ve izin verilen kaçış uzaklıklarını gör.</p>
+
+  <div class="box"><h3>Bina ve kat</h3>
+    <div class="row3">
+      <div><label for="y-sinif">Kullanım sınıfı</label><select id="y-sinif"></select></div>
+      <div><label for="y-spr">Sprinkler</label><select id="y-spr"><option value="0">Yok</option><option value="1">Tüm binada var</option></select></div>
+      <div><label for="y-bh">Bina yüksekliği (m)</label><input id="y-bh" inputmode="decimal" placeholder="en üst kullanılan kat döşemesi"></div>
+    </div>
+    <div class="row">
+      <div><label for="y-yh">Yapı yüksekliği (m)</label><input id="y-yh" inputmode="decimal" placeholder="en alt kottan en üste"></div>
+      <div><label for="y-cik">Planlanan çıkış sayısı</label><input id="y-cik" inputmode="numeric" placeholder="isteğe bağlı"></div>
+    </div>
+  </div>
+  <div class="box"><h3>Kat alanları (kullanıcı yükü için)</h3>
+    <div id="satirlar"></div>
+    <div class="btns"><button type="button" class="btn ghost sm" id="ekle">+ Alan ekle</button></div>
+    <p class="hint">Ek-5/A’ya göre ilk dört satırdaki kullanımlarda net, diğerlerinde brüt alan girilir.</p>
+  </div>
+  <div class="box"><h3>Ölçülen kaçış uzaklıkları <small style="color:var(--muted);font-weight:400">(isteğe bağlı)</small></h3>
+    <div class="row3">
+      <div><label for="y-tek">Tek yön kaçış (m)</label><input id="y-tek" inputmode="decimal" placeholder="0"></div>
+      <div><label for="y-top">En yakın çıkışa toplam (m)</label><input id="y-top" inputmode="decimal" placeholder="0"></div>
+      <div><label for="y-cikmaz">Çıkmaz koridor (m)</label><input id="y-cikmaz" inputmode="decimal" placeholder="0"></div>
+    </div>
+  </div>
+  <div class="box"><h3>Sonuç</h3><div class="res" id="o-ana" aria-live="polite"></div></div>
+  <section class="about" id="hakkinda">
+<h2>Yangın kaçış hesabı nasıl yapılır?</h2>
+<p>Hesap <b>Binaların Yangından Korunması Hakkında Yönetmelik</b>’in kaçış yolları bölümüne ve Ek-5 tablolarına dayanır ve üç adımdan oluşur:</p>
+<ol>
+<li><b>Kullanıcı yükü:</b> Her alan, Ek-5/A’daki kişi başına alan katsayısına bölünür. Örneğin büroda 10 m²/kişi, mağazada 5 m²/kişi, lokanta ve toplantı salonunda 1,5 m²/kişi.</li>
+<li><b>Çıkış sayısı:</b> 50’den fazla kişi için en az 2 çıkış, 500’den fazla için en az 3, 1000’den fazla için en az 4 çıkış gerekir. Yüksek tehlikeli yerlerde 25 kişiyi aşınca 2 çıkış gerekir.</li>
+<li><b>Çıkış genişliği:</b> Kaçış kapasitesi 50 cm’lik birim genişlik üzerinden hesaplanır. Ek-5/B, her kullanım sınıfı için bir birim genişlikten geçebilecek kişi sayısını kapı, merdiven ve koridor için ayrı ayrı verir. Gereken genişlik = (kullanıcı yükü ÷ birim kapasite, yukarı yuvarlanmış) × 50 cm.</li>
+</ol>
+<h3>En az genişlikler</h3>
+<ul>
+<li>Hiçbir kaçış yolu, kapı ya da merdiven 80 cm’den dar olamaz; odalara hizmet eden koridorlar en az 110 cm.</li>
+<li>Kullanıcı yüküne göre çıkışlar: 50–500 kişi için en az 100 cm, 501–2000 kişi için 150 cm, 2000’den fazla için 200 cm.</li>
+<li>Yüksek binalarda kaçış yolları ve merdivenler en az 120 cm.</li>
+</ul>
+<h3>Yüksek bina</h3>
+<p>Bina yüksekliği 21,50 m’den ya da yapı yüksekliği 30,50 m’den fazla olan binalar yüksek binadır. Konutlarda yapı yüksekliği 21,50–30,50 m arasında en az iki merdiven ve bunlardan biri korunumlu; 30,50–51,50 m arasında iki korunumlu merdiven, en az biri yangın güvenlik holü ya da basınçlandırmalı; 51,50 m’nin üzerinde her ikisi de yangın güvenlik holü ve basınçlandırmalı olmalıdır.</p>
+<p>Bu sayfa bir <b>ön kontrol</b>dür. Yangın güvenliği tasarımı, yönetmeliğin tamamına göre yetkili bir uzman tarafından yapılmalı ve itfaiye onayından geçmelidir.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>Kullanıcı yükü nasıl hesaplanır?</summary><p>Katın her bölümünün alanı, Binaların Yangından Korunması Hakkında Yönetmelik Ek-5/A’daki kullanıcı yükü katsayısına bölünür. Büroda 10 m²/kişi, mağazada 5 m²/kişi, lokanta ve toplantı salonlarında 1,5 m²/kişi kullanılır. 500 m² büro katının kullanıcı yükü 50 kişidir.</p></details><details><summary>Kaç kişiye kaç çıkış gerekir?</summary><p>Kullanıcı yükü 50’yi aşan yerlerde en az 2, 500’ü aşan yerlerde en az 3, 1000’i aşan yerlerde en az 4 çıkış gerekir. Yüksek tehlikeli yerlerde 25 kişiyi aşınca 2 çıkış gerekir.</p></details><details><summary>Kaçış merdiveni en az kaç cm olmalı?</summary><p>Kaçış yolları ve merdivenler en az 80 cm, yüksek binalarda en az 120 cm olmalıdır. Gereken genişlik ayrıca kullanıcı yüküne göre 50 cm’lik birim genişliklerle hesaplanır; büro binalarında bir birim genişlik merdivende 60 kişiye yeter.</p></details><details><summary>Tek yön kaçış uzaklığı kaç metre?</summary><p>Kullanım sınıfına ve sprinkler olup olmamasına göre değişir. Büro binalarında tek yön kaçış uzaklığı sprinklersiz 15 m, sprinklerli 30 m; en yakın çıkışa toplam uzaklık sprinklersiz 45 m, sprinklerli 75 m’dir.</p></details></div>
+<p class="hint" style="margin-top:12px">Sonuçlar eğitim ve ön bilgi amaçlıdır. Yönetmelikler değişebilir; belediyelerin kendi imar ve otopark yönetmelikleri ile plan notları farklı değerler getirebilir. Proje ve ruhsat kararlarından önce güncel mevzuatı ve ilgili idareyi kontrol et, bir uzmana danış. Hesap tarayıcında yapılır, girdiğin değerler hiçbir yere gönderilmez. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer mimari hesaplar</h3>
+  <div class="rel"><a href="imar-hesaplama.html"><span>🏗️</span>İmar Hesabı (TAKS, KAKS)</a><a href="emsal-harici-alan-hesaplama.html"><span>📋</span>Emsal Harici Alanlar</a><a href="otopark-hesaplama.html"><span>🅿️</span>Otopark İhtiyacı</a><a href="rampa-hesaplama.html"><span>♿</span>Rampa ve Erişilebilirlik</a><a href="olcek-alan-cevirici.html"><span>📏</span>Ölçek ve Alan Çevirici</a><a href="merdiven-hesaplama.html"><span>🪜</span>Merdiven Hesaplama</a><a href="../mimari/"><span>🏛️</span>Mimari bölümü</a></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer>© 2026 erdevelop · <a href="../mimari/" style="color:inherit">Mimari</a> · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="../hesapla/formul.js"></script><script src="../hesapla/hesap.js"></script>
+<script>
+'use strict';
+function kalici(key, fn) {
+  const LSK = 'hesapla:' + key + ':';
+  document.querySelectorAll('main input[id], main select[id]').forEach(el => {
+    if (el.dataset.gecici != null) return;
+    try { const v = localStorage.getItem(LSK + el.id); if (v != null) { if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; } } catch (e) { }
+    const s = () => { try { localStorage.setItem(LSK + el.id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value); } catch (e) { } fn(); };
+    el.addEventListener('input', s); el.addEventListener('change', s);
+  });
+  document.querySelectorAll('.seg[data-for]').forEach(sg => {
+    const inp = byId(sg.dataset.for);
+    const boya = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === inp.value));
+    sg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.v; inp.dispatchEvent(new Event('change')); boya(); });
+    boya();
+  });
+  fn();
+}
+const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>${v}</b></div>`;
+const grp = t => `<div class="grp">${t}</div>`;
+const roz = (ok, a, b) => `<span class="rozet ${ok ? 'ok' : 'bad'}">${ok ? (a || 'uygun') : (b || 'aşıyor')}</span>`;
+const m2 = (x, d = 1) => fmt(x, d) + ' m²';
+const yaz = (id, h) => { byId(id).innerHTML = h; };
+
+
+/* Ek-5/B: ad, tek yön [sprinklersiz, sprinklerli], toplam [..], birim kapasite [dış kapı, diğer kapı, merdiven, rampa/koridor], çıkmaz koridor [..] */
+const SINIF = [
+  ['Apartman (konut)', [15, 30], [30, 75], [50, 40, 30, 50], [15, 20]],
+  ['Büro binası', [15, 30], [45, 75], [100, 80, 60, 100], [15, 20]],
+  ['Mağaza, dükkân, market', [15, 25], [45, 60], [100, 80, 60, 100], [15, 20]],
+  ['Toplanma amaçlı bina', [15, 25], [45, 60], [100, 80, 60, 100], [15, 20]],
+  ['Okul ve eğitim yapısı', [15, 30], [45, 75], [100, 80, 60, 100], [15, 20]],
+  ['Otel, pansiyon', [15, 20], [30, 45], [50, 40, 30, 50], [15, 20]],
+  ['Yurt, yatakhane', [15, 30], [45, 75], [50, 40, 30, 50], [15, 20]],
+  ['Hastane, huzurevi', [15, 25], [30, 45], [30, 30, 30, 30], [15, 20]],
+  ['Otopark ve depo', [15, 25], [45, 60], [100, 80, 60, 100], [15, 20]],
+  ['Endüstriyel yapı', [15, 25], [30, 60], [100, 80, 60, 100], [15, 20]],
+  ['Yüksek tehlikeli yer', [10, 20], [20, 35], [50, 40, 30, 50], [10, 20]],
+];
+/* Ek-5/A: ad, m²/kişi, net mi */
+const YUK = [
+  ['Konferans, çok amaçlı salon, lokanta, kantin, bekleme, sinema, düğün salonu', 1.5, 1],
+  ['Dans salonu, bar, gece kulübü – oturulan', 1.0, 1],
+  ['Dans salonu, bar, gece kulübü – ayakta', 0.5, 1],
+  ['Sergi alanı, film ve kayıt stüdyosu', 1.5, 1],
+  ['Terminal bekleme salonu', 3, 0],
+  ['Derslik, bilgisayar odası, seminer salonu', 1.5, 0],
+  ['Resepsiyon, bekleme alanı, atrium zemini', 3, 0],
+  ['Çok amaçlı spor tesisi', 3, 0],
+  ['Süpermarket, mağaza, dükkân', 5, 0],
+  ['Sanat galerisi, müze, atölye', 5, 0],
+  ['Fitness, aerobik, okuma salonu', 5, 0],
+  ['Ofis, dernek, halk kütüphanesi', 10, 0],
+  ['Öğrenci yatak odası', 10, 0],
+  ['Paketleme, fabrika üretim alanı', 10, 0],
+  ['Hastane yatak odası, hemşire odası', 20, 0],
+  ['Mutfak, çamaşırhane', 10, 0],
+  ['Otel yatak odası', 20, 0],
+  ['Hastane laboratuvarı, eczane', 20, 0],
+  ['Muayenehane, öğrenci laboratuvarı', 5, 0],
+  ['Depo, ambar, makine dairesi', 30, 0],
+  ['Otopark', 30, 0],
+];
+byId('y-sinif').innerHTML = SINIF.map((s, i) => `<option value="${i}">${s[0]}</option>`).join('');
+const LS = 'hesapla:yangin:satir';
+let S = []; try { S = JSON.parse(localStorage.getItem(LS) || '[]'); } catch (e) { }
+if (!Array.isArray(S) || !S.length) S = [{ t: 11, m: '' }];
+const kaydet = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { } };
+const sec = YUK.map((y, i) => `<option value="${i}">${y[0]} (${fmt(y[1], 1)} m²/kişi${y[2] ? ', net' : ''})</option>`).join('');
+function cizSatir() {
+  byId('satirlar').innerHTML = S.map((s, i) => `<div class="satir" data-i="${i}"><div><label>Kullanım</label><select data-k="t" aria-label="Alan kullanımı">${sec}</select></div><div><label>Alan (m²)</label><input data-k="m" inputmode="decimal" value="${s.m}" placeholder="0"></div><button type="button" class="sil" data-sil="${i}" aria-label="Satırı sil">✕</button></div>`).join('');
+  byId('satirlar').querySelectorAll('.satir').forEach(el => { el.querySelector('select').value = String(S[+el.dataset.i].t); });
+}
+byId('satirlar').addEventListener('input', e => { const r = e.target.closest('.satir'); if (!r) return; S[+r.dataset.i][e.target.dataset.k] = e.target.dataset.k === 't' ? +e.target.value : e.target.value; kaydet(); hesapla(); });
+byId('satirlar').addEventListener('change', e => { const r = e.target.closest('.satir'); if (!r || e.target.dataset.k !== 't') return; S[+r.dataset.i].t = +e.target.value; kaydet(); hesapla(); });
+byId('satirlar').addEventListener('click', e => { const b = e.target.closest('[data-sil]'); if (!b) return; S.splice(+b.dataset.sil, 1); if (!S.length) S.push({ t: 11, m: '' }); kaydet(); cizSatir(); hesapla(); });
+byId('ekle').addEventListener('click', () => { S.push({ t: 6, m: '' }); kaydet(); cizSatir(); hesapla(); });
+
+function hesapla() {
+  const C = SINIF[+byId('y-sinif').value] || SINIF[0], spr = byId('y-spr').value === '1' ? 1 : 0;
+  const bh = num('y-bh'), yh = num('y-yh'), plan = Math.round(num('y-cik')) || 0;
+  let yuk = 0; const det = [];
+  for (const s of S) { const Y = YUK[s.t], m = HF.pnum(s.m); if (!Y || !(m > 0)) continue; const n = Math.ceil(m / Y[1] - 1e-9); yuk += n; det.push(fmt(m, 0) + ' ÷ ' + fmt(Y[1], 1) + ' = ' + n); }
+  if (!yuk) { show('o-ana'); return; }
+  const tehlike = C[0] === 'Yüksek tehlikeli yer';
+  const cik = tehlike ? (yuk > 25 ? 2 : 1) : yuk > 1000 ? 4 : yuk > 500 ? 3 : yuk > 50 ? 2 : 1;
+  const yuksek = bh > 21.5 || yh > 30.5;
+  const enAz = Math.max(80, yuksek ? 120 : 0, yuk > 2000 ? 200 : yuk > 500 ? 150 : yuk >= 50 ? 100 : 0);
+  const gen = cap => Math.ceil(yuk / cap - 1e-9) * 50;
+  const n = Math.max(cik, plan || 0), ad = ['Dışarı çıkış kapıları', 'Diğer kapılar ve koridor kapıları', 'Kaçış merdivenleri', 'Rampa ve koridorlar'];
+  const r = [];
+  r.push(kv('Kullanıcı yükü', yuk + ' kişi', 'top'));
+  if (det.length > 1) r.push(kv('Satırlar', '<small>' + det.join(' · ') + '</small>'));
+  r.push(kv('Gereken en az çıkış sayısı', cik + (cik === 1 ? ' (tek çıkışa ancak yönetmelikteki koşullarla izin verilir)' : '') + (plan ? ' · planlanan ' + plan + ' ' + roz(plan >= cik) : ''), plan && plan < cik ? 'neg' : ''));
+  r.push(grp('Gereken toplam genişlik (birim genişlik 50 cm)'));
+  C[3].forEach((cap, i) => { const t = gen(cap), her = Math.max(enAz, Math.ceil(t / n / 5) * 5); r.push(kv(ad[i], fmt(t, 0) + ' cm toplam · ' + n + ' çıkışta her biri en az ' + fmt(her, 0) + ' cm <small>(' + cap + ' kişi/birim)</small>')); });
+  r.push(kv('Her çıkış ve kaçış yolu için en az', enAz + ' cm' + (yuksek ? ' (yüksek bina)' : '')));
+  r.push(kv('Odalara hizmet eden koridor', 'en az ' + (yuksek ? 120 : 110) + ' cm'));
+  r.push(grp('Kaçış uzaklığı sınırları (' + (spr ? 'sprinklerli' : 'sprinklersiz') + ')'));
+  const tek = num('y-tek'), top = num('y-top'), cm = num('y-cikmaz');
+  const ol = (v, s) => v > 0 ? ' · ölçülen ' + fmt(v, 1) + ' m ' + roz(v <= s + 1e-9) : '';
+  r.push(kv('Tek yön kaçış', C[1][spr] + ' m' + ol(tek, C[1][spr]), tek > C[1][spr] ? 'neg' : ''));
+  r.push(kv('En yakın çıkışa toplam', C[2][spr] + ' m' + ol(top, C[2][spr]), top > C[2][spr] ? 'neg' : ''));
+  r.push(kv('Çıkmaz koridor', C[4][spr] + ' m' + ol(cm, C[4][spr]), cm > C[4][spr] ? 'neg' : ''));
+  if (C[0].startsWith('Apartman')) r.push(kv('Daire içinde daire kapısına', (spr ? 30 : 20) + ' m'));
+  if (bh > 0 || yh > 0) {
+    r.push(grp('Bina yüksekliği'));
+    r.push(kv('Yüksek bina mı?', yuksek ? '<span class="rozet bad">evet</span>' : '<span class="rozet ok">hayır</span>'));
+    if (C[0].startsWith('Apartman') && yh > 0) {
+      const m = yh <= 21.5 ? 'tek merdiven yeterli olabilir (koşullu)' : yh <= 30.5 ? 'en az 2 merdiven, biri korunumlu' : yh <= 51.5 ? '2 korunumlu merdiven, en az biri yangın güvenlik holü ya da basınçlandırmalı' : '2 korunumlu merdiven, ikisi de yangın güvenlik holü ve basınçlandırmalı; itfaiye asansörü';
+      r.push(kv('Konut merdiven gereği', m));
+    }
+  }
+  show('o-ana', yuk + ' kişi · ' + cik + ' çıkış', [], C[0] + ' · kullanıcı yükü ve gereken en az çıkış');
+  byId('o-ana').insertAdjacentHTML('beforeend', r.join('') + '<div class="not">Bu bir ön kontroldür; yangın güvenliği tasarımı yetkili bir uzmana yaptırılmalı ve itfaiye onayından geçmelidir.</div>');
+}
+cizSatir();
+kalici('yangin', hesapla);
+
+</script>
+<script src="/uyari.js" data-tur="muhendislik" data-metin="Bu araç yönetmeliklerin temel hükümleriyle ön kontrol yapar; imar durumu belgesi, belediye yönetmeliği, proje onayı ya da ruhsat yerine geçmez. Uygulamaya esas kararlar için ilgili idareye ve yetkili bir mimar ya da mühendise danış."></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+<script src="/js/paylas.js" defer></script>
+</body>
+</html>

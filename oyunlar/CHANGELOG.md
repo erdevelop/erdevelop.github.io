@@ -337,3 +337,26 @@
 - Köprüler (Zor) ve Yıldız Savaşı (10×10) için 🏆 Haftanın bulmacası: herkese aynı bulmaca, en iyi süreye göre haftalık sıralama (ipucu başına +30 sn), pazartesi yenilenir
 - ⚔️ Meydan oku: Köprüler, Yıldız Savaşı, Taş Eşleme, FreeCell ve Örümcek'te bitirince paylaşılan bağlantı arkadaşına aynı bulmacayı açar; bitince süreler karşılaştırılır
 - Firebase kurallarına 'bulmaca_hafta' eklendi (firebase-kurallari-oyunlar.json) — konsolda yayınlanması gerekir
+
+## Tek Taş
+- Ahşap tahtada klasik peg solitaire: Üçgen (15), Küçük artı (20), İngiliz (33); üçü de tek taşla çözülebilir
+- Çözücü destekli ipucu, sınırsız geri alma, kaldığın yerden devam; İngiliz tahtada ortada tek taş "Deha"
+
+## Mücevher
+- Üçlü eşleştirme: çizgili taş, bomba, renk küresi ve özel taş birleşimleri; zincirleme patlama animasyonları
+- 30 bölüm (puan ve renk toplama hedefleri, yıldızlar), 90 saniyelik zamanlı kip, günün oyunu (seri takibi)
+
+## Domino
+- Çift-altı, çekmeli domino: 2–4 kişi, bilgisayara karşı (3 seviye) ya da çevrimiçi
+- Zincir kaydırmasız, yılan gibi satır satır dizilir; iki uca da uyan taşta hangi uca koyacağını seçersin
+
+## Kelime Oyunu
+- Televizyon biçimi: 4'ten 10 harfe 14 soru, 4 dakika, harf al / cevapla, 20 saniyelik cevap süresi
+- 270+ kelimelik yeni tanım listesi (oyunlar/veri/kelimeoyunu-tr.txt), günün yarışması ve seri takibi
+
+## Hava Hokeyi
+- Dikey masa, fizikli disk ve raketler; bilgisayara karşı 3 seviye ya da aynı telefonda iki kişi (çoklu dokunuş)
+
+## Bilardo
+- 8 toplu amerikan bilardosu: dikey masa, 6 cep, gerçekçi fizik, nişan çizgisi ve hedef top yönü, güç kaydırıcısı
+- Bilgisayara karşı 3 seviye ya da çevrimiçi; faulde elde top; tekrar izleme (fizik her tarayıcıda aynı sonucu verir)

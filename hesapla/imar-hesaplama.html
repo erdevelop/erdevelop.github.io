@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>İmar Hesabı – TAKS, KAKS (Emsal), Kat Adedi ve İnşaat Alanı Hesaplama | erdevelop</title>
+<meta name="description" content="Parsel alanı, TAKS ve KAKS (emsal) ile taban alanını, toplam inşaat alanını, kat adedini, bina yüksekliğini ve çekme mesafelerine göre yapılaşma alanını hesapla; Planlı Alanlar İmar Yönetmeliği 2026 değerleriyle.">
+<link rel="canonical" href="https://erdevelop.com/hesapla/imar-hesaplama.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="İmar Hesabı – TAKS, KAKS (Emsal), Kat Adedi ve İnşaat Alanı Hesaplama"><meta property="og:description" content="Parsel alanı, TAKS ve KAKS (emsal) ile taban alanını, toplam inşaat alanını, kat adedini, bina yüksekliğini ve çekme mesafelerine göre yapılaşma alanını hesapla; Planlı Alanlar İmar Yönetmeliği 2026 değerleriyle."><meta property="og:url" content="https://erdevelop.com/hesapla/imar-hesaplama.html"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://erdevelop.com/og/hesapla-imar-hesaplama.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erdevelop.com/og/hesapla-imar-hesaplama.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}.kv.ok b{color:#0f9d7a}
+.tw{overflow-x:auto}
+.cizim{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cizim svg{display:block;width:100%;height:auto;max-height:360px}
+.cizim .alt{font-size:.78rem;color:var(--muted);margin:4px 4px 0}
+.satir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}
+.satir label{margin-top:0}
+.satir .sil{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;width:44px;height:46px;font-size:1.1rem;cursor:pointer}
+.tbl td,.tbl th{padding:6px 6px;vertical-align:top}
+.tbl td:nth-child(2),.tbl td:nth-child(3),.tbl td:nth-child(4){white-space:nowrap}
+.rozet{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700}
+.rozet.ok{background:color-mix(in srgb,#0f9d7a 16%,transparent);color:#0f9d7a}
+.rozet.bad{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.rozet.inf{background:var(--acc-soft);color:var(--acc)}
+.not{border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.not.uy{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}.satir{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "İmar Hesabı: TAKS, KAKS ve Kat Adedi", "url": "https://erdevelop.com/hesapla/imar-hesaplama.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Parsel alanı, TAKS ve KAKS (emsal) ile taban alanını, toplam inşaat alanını, kat adedini, bina yüksekliğini ve çekme mesafelerine göre yapılaşma alanını hesapla; Planlı Alanlar İmar Yönetmeliği 2026 değerleriyle."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "TAKS ve KAKS nedir?", "acceptedAnswer": {"@type": "Answer", "text": "TAKS, binanın parsele oturduğu taban alanının net parsel alanına oranıdır. KAKS (emsal) ise emsale dahil bütün kat alanlarının toplamının net parsel alanına oranıdır. 1000 m² parselde TAKS 0,40 ise taban alanı en fazla 400 m², KAKS 1,20 ise toplam emsale esas alan 1200 m² olur."}}, {"@type": "Question", "name": "Emsal 1,50 ne demek?", "acceptedAnswer": {"@type": "Answer", "text": "Emsal 1,50, parsel alanının 1,5 katı kadar emsale esas inşaat alanı yapılabileceği anlamına gelir. 500 m² net parselde 750 m² emsale esas alan yapılabilir. Merdiven evi, balkon gibi emsal harici alanlar bunun üzerine eklenir."}}, {"@type": "Question", "name": "Kat adedi nasıl bulunur?", "acceptedAnswer": {"@type": "Answer", "text": "Kat adedi yaklaşık olarak KAKS ÷ TAKS ile bulunur. TAKS 0,30 ve KAKS 1,50 ise yaklaşık 5 kat yapılabilir. Plandaki Hmax, kat yükseklikleri ve çekme mesafeleri bu sayıyı sınırlayabilir."}}, {"@type": "Question", "name": "İnşaat alanı emsalden neden büyük çıkar?", "acceptedAnswer": {"@type": "Answer", "text": "Emsale dahil olmayan alanlar (merdiven evi, balkonlar, kapıcı dairesi, bodrum otoparkı, sığınak vb.) emsale esas alanın üzerine eklenir. Bu yüzden toplam inşaat alanı çoğu zaman emsale esas alanın 1,3–1,6 katı olur."}}, {"@type": "Question", "name": "TAKS en fazla kaç olabilir?", "acceptedAnswer": {"@type": "Answer", "text": "Planlı Alanlar İmar Yönetmeliği’ne göre ayrık ve blok nizamda imar planında aksi belirtilmemişse TAKS en fazla 0,40’tır. Plan farklı bir değer verebilir; geçerli olan imar durumu belgesindeki değerdir."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://erdevelop.com/"}, {"@type": "ListItem", "position": 2, "name": "Mimari", "item": "https://erdevelop.com/mimari/"}, {"@type": "ListItem", "position": 3, "name": "Mimari hesaplar", "item": "https://erdevelop.com/mimari-hesaplar/"}, {"@type": "ListItem", "position": 4, "name": "İmar Hesabı: TAKS, KAKS ve Kat Adedi", "item": "https://erdevelop.com/hesapla/imar-hesaplama.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap"><div class="hrow"><a class="back" href="../mimari-hesaplar/" aria-label="Mimari hesaplar">‹</a><h1>🏗️ İmar Hesabı: TAKS, KAKS ve Kat Adedi</h1></div></div></header>
+<main class="wrap">
+  <p class="lead">Parsel alanını ve imar durumundaki TAKS ile KAKS değerlerini gir; taban alanını, emsale esas inşaat alanını, kat adedini ve binanın parsele nasıl sığdığını gör.</p>
+
+  <div class="box"><h3>Parsel ve imar durumu</h3>
+    <div class="row3">
+      <div><label for="i-brut">Parsel alanı (tapu, m²)</label><input id="i-brut" inputmode="decimal" placeholder="1000"></div>
+      <div><label for="i-terk">Yola / kamuya terk (m²)</label><input id="i-terk" inputmode="decimal" value="0"></div>
+      <div><label for="i-kul">Kullanım</label><select id="i-kul"><option value="konut">Konut</option><option value="zt">Zemin ticaret + konut</option><option value="ticaret">Ticaret / büro</option></select></div>
+    </div>
+    <div class="row3">
+      <div><label for="i-taks">TAKS</label><input id="i-taks" inputmode="decimal" value="0,40"></div>
+      <div><label for="i-kaks">KAKS (emsal)</label><input id="i-kaks" inputmode="decimal" value="1,20"></div>
+      <div><label for="i-hmax">Hmax (m, varsa)</label><input id="i-hmax" inputmode="decimal" placeholder="boş = sınırsız"></div>
+    </div>
+    <div class="chips" aria-label="Hazır değerler"><button type="button" data-ornek="0.30,0.60">TAKS 0,30 · KAKS 0,60</button><button type="button" data-ornek="0.35,1.05">0,35 · 1,05</button><button type="button" data-ornek="0.40,1.20">0,40 · 1,20</button><button type="button" data-ornek="0.40,2.00">0,40 · 2,00</button><button type="button" data-ornek="0.50,2.50">0,50 · 2,50</button></div>
+  </div>
+  <div class="box"><h3>Parsel ölçüleri ve çekme mesafeleri <small style="color:var(--muted);font-weight:400">(isteğe bağlı)</small></h3>
+    <div class="row">
+      <div><label for="i-w">Yol cephesi genişliği (m)</label><input id="i-w" inputmode="decimal" placeholder="25"></div>
+      <div><label for="i-d">Parsel derinliği (m)</label><input id="i-d" inputmode="decimal" placeholder="40"></div>
+    </div>
+    <div class="row3">
+      <div><label for="i-on">Ön bahçe (m)</label><input id="i-on" inputmode="decimal" value="5"></div>
+      <div><label for="i-yan">Yan bahçe (m)</label><input id="i-yan" inputmode="decimal" value="3"></div>
+      <div><label for="i-arka">Arka bahçe (m)</label><input id="i-arka" inputmode="decimal" value="3"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="i-artis" checked> 4 kattan sonraki her kat için yan ve arka bahçeyi 0,50 m artır</label>
+    <div class="row">
+      <div><label for="i-daire">Ortalama daire brüt alanı (m²)</label><input id="i-daire" inputmode="decimal" value="120"></div>
+      <div><label for="i-kat">Kat adedini sabitle (isteğe bağlı)</label><input id="i-kat" inputmode="numeric" placeholder="boş = en az kat"></div>
+    </div>
+  </div>
+  <div class="box"><h3>Sonuç</h3><div class="res" id="o-ana" aria-live="polite"></div>
+    <div class="cizim" id="o-ciz" hidden></div>
+  </div>
+  <section class="about" id="hakkinda">
+<h2>TAKS, KAKS ve kat adedi nasıl hesaplanır?</h2>
+<p><b>TAKS</b> (taban alanı katsayısı), binanın oturduğu alanın net parsel alanına oranıdır: taban alanı = TAKS × net parsel. <b>KAKS</b> ya da <b>emsal</b> (kat alanları katsayısı), emsale dahil bütün katların toplamının net parsel alanına oranıdır: emsale esas inşaat alanı = KAKS × net parsel. İkisi de yola ve kamuya terkler düşüldükten sonra kalan <b>net parsel</b> üzerinden hesaplanır.</p>
+<p>Kat adedi yaklaşık olarak KAKS ÷ TAKS'tır; sayfa bunu çekme mesafeleri ve Hmax ile birlikte kontrol eder. Örneğin 1000 m² net parselde TAKS 0,40 ve KAKS 1,20 ile taban alanı 400 m², emsale esas alan 1200 m² olur; bu alan en az 3 katta kullanılabilir.</p>
+<h3>Yönetmelikteki temel değerler</h3>
+<ul>
+<li><b>TAKS:</b> Ayrık ve blok nizamda, imar planında aksi belirtilmemişse en fazla 0,40. KAKS verilmeyip çekme mesafeleriyle yapılaşma belirlenen parsellerde TAKS 0,60'ı geçemez (1 Temmuz 2026 değişikliği).</li>
+<li><b>Çekme mesafeleri:</b> Planda aksi yoksa ön bahçe en az 5 m, yan ve arka bahçe en az 3 m. Dört kattan fazla binalarda yan ve arka bahçe mesafesi her fazla kat için 0,50 m artar.</li>
+<li><b>Kat yükseklikleri</b> (döşemeden döşemeye, planda aksi yoksa): konutta 3,60 m (bodrum hariç 3 katı geçmeyen binalarda 4,00 m); zemin katı ticari konut binalarında zemin 4,50 m, diğer katlar 3,60 m; ticaret alanlarında zemin 4,50 m, diğer katlar 4,00 m.</li>
+<li><b>Emsal harici alanlar:</b> Merdiven evi, balkon, kapıcı dairesi gibi emsale katılmayan alanların toplamı, emsale esas alanın %30'unu aşamaz. Ayrıntı için <a href="emsal-harici-alan-hesaplama.html">Emsal Harici Alanlar</a> aracına bak.</li>
+</ul>
+<p>Değerler Planlı Alanlar İmar Yönetmeliği'nden (son değişiklik: Resmî Gazete 1 Temmuz 2026, sayı 33297) alınmıştır. İstanbul, Ankara gibi büyükşehirlerin kendi imar yönetmelikleri ve 1/1000 uygulama imar planı notları bu değerleri değiştirebilir; parselinin değerleri için belediyeden <b>imar durumu belgesi</b> al.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>TAKS ve KAKS nedir?</summary><p>TAKS, binanın parsele oturduğu taban alanının net parsel alanına oranıdır. KAKS (emsal) ise emsale dahil bütün kat alanlarının toplamının net parsel alanına oranıdır. 1000 m² parselde TAKS 0,40 ise taban alanı en fazla 400 m², KAKS 1,20 ise toplam emsale esas alan 1200 m² olur.</p></details><details><summary>Emsal 1,50 ne demek?</summary><p>Emsal 1,50, parsel alanının 1,5 katı kadar emsale esas inşaat alanı yapılabileceği anlamına gelir. 500 m² net parselde 750 m² emsale esas alan yapılabilir. Merdiven evi, balkon gibi emsal harici alanlar bunun üzerine eklenir.</p></details><details><summary>Kat adedi nasıl bulunur?</summary><p>Kat adedi yaklaşık olarak KAKS ÷ TAKS ile bulunur. TAKS 0,30 ve KAKS 1,50 ise yaklaşık 5 kat yapılabilir. Plandaki Hmax, kat yükseklikleri ve çekme mesafeleri bu sayıyı sınırlayabilir.</p></details><details><summary>İnşaat alanı emsalden neden büyük çıkar?</summary><p>Emsale dahil olmayan alanlar (merdiven evi, balkonlar, kapıcı dairesi, bodrum otoparkı, sığınak vb.) emsale esas alanın üzerine eklenir. Bu yüzden toplam inşaat alanı çoğu zaman emsale esas alanın 1,3–1,6 katı olur.</p></details><details><summary>TAKS en fazla kaç olabilir?</summary><p>Planlı Alanlar İmar Yönetmeliği’ne göre ayrık ve blok nizamda imar planında aksi belirtilmemişse TAKS en fazla 0,40’tır. Plan farklı bir değer verebilir; geçerli olan imar durumu belgesindeki değerdir.</p></details></div>
+<p class="hint" style="margin-top:12px">Sonuçlar eğitim ve ön bilgi amaçlıdır. Yönetmelikler değişebilir; belediyelerin kendi imar ve otopark yönetmelikleri ile plan notları farklı değerler getirebilir. Proje ve ruhsat kararlarından önce güncel mevzuatı ve ilgili idareyi kontrol et, bir uzmana danış. Hesap tarayıcında yapılır, girdiğin değerler hiçbir yere gönderilmez. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer mimari hesaplar</h3>
+  <div class="rel"><a href="emsal-harici-alan-hesaplama.html"><span>📋</span>Emsal Harici Alanlar</a><a href="otopark-hesaplama.html"><span>🅿️</span>Otopark İhtiyacı</a><a href="rampa-hesaplama.html"><span>♿</span>Rampa ve Erişilebilirlik</a><a href="yangin-kacis-hesaplama.html"><span>🚪</span>Yangın Kaçış Ön Kontrolü</a><a href="olcek-alan-cevirici.html"><span>📏</span>Ölçek ve Alan Çevirici</a><a href="merdiven-hesaplama.html"><span>🪜</span>Merdiven Hesaplama</a><a href="../mimari/"><span>🏛️</span>Mimari bölümü</a></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer>© 2026 erdevelop · <a href="../mimari/" style="color:inherit">Mimari</a> · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="../hesapla/formul.js"></script><script src="../hesapla/hesap.js"></script>
+<script>
+'use strict';
+function kalici(key, fn) {
+  const LSK = 'hesapla:' + key + ':';
+  document.querySelectorAll('main input[id], main select[id]').forEach(el => {
+    if (el.dataset.gecici != null) return;
+    try { const v = localStorage.getItem(LSK + el.id); if (v != null) { if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; } } catch (e) { }
+    const s = () => { try { localStorage.setItem(LSK + el.id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value); } catch (e) { } fn(); };
+    el.addEventListener('input', s); el.addEventListener('change', s);
+  });
+  document.querySelectorAll('.seg[data-for]').forEach(sg => {
+    const inp = byId(sg.dataset.for);
+    const boya = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === inp.value));
+    sg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.v; inp.dispatchEvent(new Event('change')); boya(); });
+    boya();
+  });
+  fn();
+}
+const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>${v}</b></div>`;
+const grp = t => `<div class="grp">${t}</div>`;
+const roz = (ok, a, b) => `<span class="rozet ${ok ? 'ok' : 'bad'}">${ok ? (a || 'uygun') : (b || 'aşıyor')}</span>`;
+const m2 = (x, d = 1) => fmt(x, d) + ' m²';
+const yaz = (id, h) => { byId(id).innerHTML = h; };
+
+
+const UST = (n, kul) => { /* her katın yüksekliği, alttan üste */
+  const h = [];
+  for (let i = 0; i < n; i++) {
+    if (kul === 'konut') h.push(n <= 3 ? 4.00 : 3.60);
+    else if (kul === 'zt') h.push(i === 0 ? 4.50 : 3.60);
+    else h.push(i === 0 ? 4.50 : 4.00);
+  }
+  return h;
+};
+document.querySelectorAll('[data-ornek]').forEach(b => b.addEventListener('click', () => {
+  const [t, k] = b.dataset.ornek.split(',');
+  byId('i-taks').value = t.replace('.', ','); byId('i-kaks').value = k.replace('.', ',');
+  byId('i-kaks').dispatchEvent(new Event('change'));
+}));
+function hesapla() {
+  const brut = num('i-brut'), terk = num('i-terk') || 0, taks = num('i-taks'), kaks = num('i-kaks'), hmax = num('i-hmax');
+  const kul = byId('i-kul').value, W = num('i-w'), D = num('i-d'), on = num('i-on') || 0, yan0 = num('i-yan') || 0, arka0 = num('i-arka') || 0;
+  const artis = byId('i-artis').checked, daire = num('i-daire'), katSabit = Math.round(num('i-kat'));
+  const net = brut - terk;
+  if (!(net > 0) || !(taks > 0) || !(kaks > 0)) { show('o-ana'); byId('o-ciz').hidden = true; return; }
+  const olcu = W > 0 && D > 0;
+  const tabanT = taks * net, emsal = kaks * net;
+  const cek = n => { const ek = artis ? Math.max(0, n - 4) * 0.5 : 0; return { yan: yan0 + ek, arka: arka0 + ek }; };
+  const zarf = n => { if (!olcu) return Infinity; const c = cek(n); return Math.max(0, W - 2 * c.yan) * Math.max(0, D - on - c.arka); };
+  const taban = n => Math.min(tabanT, zarf(n));
+  const yuk = n => UST(n, kul).reduce((a, b) => a + b, 0);
+  let n = 0, sinir = '';
+  if (katSabit > 0) n = katSabit;
+  else {
+    for (let k = 1; k <= 80; k++) { if (hmax > 0 && yuk(k) > hmax + 1e-6) { sinir = 'hmax'; break; } n = k; if (k * taban(k) >= emsal - 1e-6) break; if (taban(k) <= 0) { sinir = 'zarf'; break; } }
+  }
+  if (!n) { show('o-ana', '', [], '<span class="rozet bad">Hmax en az bir kata bile izin vermiyor</span>'); return; }
+  const tb = taban(n), kullan = Math.min(emsal, n * tb), katAlan = kullan / n, H = yuk(n), c = cek(n);
+  const eksik = emsal - kullan;
+  const r = [];
+  r.push(kv('Net parsel alanı', m2(net)));
+  r.push(kv('En fazla taban alanı (TAKS × net)', m2(tabanT)));
+  if (olcu) r.push(kv('Çekme mesafeleriyle kalan alan', m2(zarf(n)) + (zarf(n) < tabanT ? ' <span class="rozet bad">TAKS’ı sınırlıyor</span>' : '')));
+  r.push(kv('Emsale esas inşaat alanı (KAKS × net)', m2(emsal), 'top'));
+  r.push(grp('Bina'));
+  r.push(kv('Kat adedi (bodrum hariç)', n + ' kat'));
+  r.push(kv('Kat başına emsal alanı', m2(katAlan)));
+  r.push(kv('Kullanılabilen emsal', m2(kullan) + (eksik > 0.5 ? ' <span class="rozet bad">' + m2(eksik, 0) + ' kullanılamıyor</span>' : ' <span class="rozet ok">tamamı</span>')));
+  r.push(kv('Yaklaşık bina yüksekliği', fmt(H, 2) + ' m' + (hmax > 0 ? (H <= hmax + 1e-6 ? ' ' + roz(true, 'Hmax ' + fmt(hmax, 2) + ' m içinde') : ' ' + roz(false, '', 'Hmax aşılıyor')) : '')));
+  r.push(kv('Kat yükseklikleri', [...new Set(UST(n, kul).map(x => fmt(x, 2)))].join(' / ') + ' m'));
+  if (olcu) r.push(kv('Yan / arka bahçe (' + n + ' kat için)', fmt(c.yan, 2) + ' m / ' + fmt(c.arka, 2) + ' m'));
+  r.push(grp('Ek alanlar (yaklaşık)'));
+  r.push(kv('Emsal harici alan sınırı (%30)', m2(0.30 * emsal)));
+  r.push(kv('Toplam inşaat alanı (emsal + %30, bodrum hariç)', m2(1.30 * kullan)));
+  if (daire > 0) {
+    const konutAlan = kul === 'zt' ? Math.max(0, kullan - katAlan) : kul === 'konut' ? kullan : 0;
+    if (konutAlan > 0) {
+      const d = Math.floor(konutAlan / daire);
+      const oran = daire < 80 ? 1 / 3 : daire < 120 ? 1 / 2 : daire < 180 ? 1 : 2;
+      r.push(kv('Yaklaşık daire sayısı', d + ' daire' + (kul === 'zt' ? ' (zemin kat ticari)' : '')));
+      r.push(kv('Konut otopark ihtiyacı (Ek-1)', Math.ceil(d * oran - 1e-9) + ' araç' + ' <a href="otopark-hesaplama.html">ayrıntı →</a>'));
+    }
+  }
+  let not = '';
+  if (taks > 0.40 + 1e-9) not += '<div class="not uy">TAKS 0,40’ın üzerinde: ayrık ve blok nizamda bu ancak imar planı açıkça izin veriyorsa mümkündür.</div>';
+  if (sinir === 'hmax') not += '<div class="not uy">Hmax sınırı yüzünden emsalin tamamı kullanılamıyor. Daha geniş taban alanı ya da daha düşük kat yükseklikleri gerekir.</div>';
+  if (sinir === 'zarf') not += '<div class="not uy">Çekme mesafeleri bu kadar kata yer bırakmıyor; parsel ölçülerini kontrol et.</div>';
+  show('o-ana', m2(emsal, 0) + ' · ' + n + ' kat', [], 'emsale esas inşaat alanı ve gereken kat adedi');
+  byId('o-ana').insertAdjacentHTML('beforeend', r.join('') + not);
+  ciz(n, tb, W, D, on, c, olcu, net, UST(n, kul));
+}
+function ciz(n, tb, W, D, on, c, olcu, net, kh) {
+  const el = byId('o-ciz'); el.hidden = false;
+  if (!olcu) { const a = Math.sqrt(net); W = a; D = a; on = 0; c = { yan: 0, arka: 0 }; }
+  const s = Math.min(300 / W, 300 / D), w = W * s, d = D * s;
+  let bwx, bdx, ox, oy;
+  if (!olcu) { bwx = bdx = Math.sqrt(tb); ox = 20 + (w - bwx * s) / 2; oy = 20 + (d - bdx * s) / 2; }
+  else {
+    const zw = Math.max(0, W - 2 * c.yan), zd = Math.max(0, D - on - c.arka);
+    if (zw * zd > tb) { const k = Math.sqrt(tb / (zw * zd)); bwx = zw * k; bdx = zd * k; } else { bwx = zw; bdx = zd; }
+    ox = 20 + c.yan * s + (zw - bwx) * s / 2; oy = 20 + d - on * s - bdx * s;
+  }
+  /* kesit */
+  const H = kh.reduce((a, b) => a + b, 0), es = Math.min(240 / H, 300 / W), ex = 380;
+  let kat = '', y = 20 + 240, top = 0;
+  for (let i = 0; i < kh.length; i++) { const hh = kh[i] * es; y -= hh; kat += `<rect x="${ex + (W - bwx) * es / 2}" y="${y}" width="${bwx * es}" height="${hh}" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="1"/>`; }
+  top = y;
+  const yaziStil = 'font:600 20px system-ui;fill:var(--muted)';
+  el.innerHTML = `<svg viewBox="0 -10 ${ex + Math.max(W * es, 120) + 70} ${Math.max(d, 260) + 60}" role="img" aria-label="Parsel planı ve bina kesiti">
+  <rect x="20" y="20" width="${w}" height="${d}" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"/>
+  ${olcu ? `<rect x="${20 + c.yan * s}" y="${20 + c.arka * s}" width="${Math.max(0, W - 2 * c.yan) * s}" height="${Math.max(0, D - on - c.arka) * s}" fill="none" stroke="var(--acc)" stroke-dasharray="3 3" opacity=".6"/>` : ''}
+  <rect x="${ox}" y="${oy}" width="${bwx * s}" height="${bdx * s}" fill="var(--acc)" opacity=".85"/>
+  <line x1="20" y1="${20 + d + 14}" x2="${20 + w}" y2="${20 + d + 14}" stroke="var(--ink)" stroke-width="3"/>
+  <text x="${20 + w / 2}" y="${20 + d + 38}" text-anchor="middle" style="${yaziStil}">YOL</text>
+  <text x="${20 + w / 2}" y="12" text-anchor="middle" style="${yaziStil}">${olcu ? fmt(W, 1) + ' × ' + fmt(D, 1) + ' m' : 'parsel (kare varsayıldı)'}</text>
+  <line x1="${ex - 10}" y1="260" x2="${ex + W * es + 10}" y2="260" stroke="var(--ink)" stroke-width="1.5"/>
+  ${kat}
+  ${(() => { const hm = num('i-hmax'); return hm > 0 ? `<line x1="${ex - 10}" y1="${260 - hm * es}" x2="${ex + W * es + 10}" y2="${260 - hm * es}" stroke="var(--warn)" stroke-dasharray="4 3"/><text x="${ex + W * es + 12}" y="${264 - hm * es}" style="font:600 20px system-ui;fill:var(--warn)">Hmax</text>` : ''; })()}
+  <text x="${ex + W * es / 2}" y="${top - 6}" text-anchor="middle" style="${yaziStil}">${n} kat · ${fmt(H, 1)} m</text>
+  <text x="${ex + W * es / 2}" y="284" text-anchor="middle" style="${yaziStil}">kesit</text>
+</svg><div class="alt">Solda plan: kesik çizgi parsel, mavi kesik çizgi çekme mesafeleriyle kalan alan, dolu alan taban alanı. Sağda kat yükseklikleriyle kesit.</div>`;
+}
+kalici('imar', hesapla);
+
+</script>
+<script src="/uyari.js" data-tur="muhendislik" data-metin="Bu araç yönetmeliklerin temel hükümleriyle ön kontrol yapar; imar durumu belgesi, belediye yönetmeliği, proje onayı ya da ruhsat yerine geçmez. Uygulamaya esas kararlar için ilgili idareye ve yetkili bir mimar ya da mühendise danış."></script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+<script src="/js/paylas.js" defer></script>
+</body>
+</html>
