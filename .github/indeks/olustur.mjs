@@ -29,14 +29,18 @@ const urlOf = p => '/' + p.replace(/(^|\/)index\.html$/, '$1');
 
 function tur(p) {
   if (/^yapay-zek[ai]\/|^egitimler\/(yapay-zeka|makine-ogrenmesi)|^ogrenme_labaratuvari\/|^araclar\/(arka-plan-silme|ses-yazi|ocr|belge-ara|kisisel-veri-maskele|token-sayaci|cevirmen|ozetleyici|istem-kutuphanesi)\./.test(p)) return 'Yapay zekâ';
+  if (/^(ingilizce|fransizca|almanca)\.html$|^apps\/kelime-notu|^egitimler\/(teknik-ingilizce|yapay-zeka-ingilizce)\/|^diller\/|^rehber\/dil-kulupleri\//.test(p)) return 'Dil';
   if (/^rehber\//.test(p)) return 'Rehber';
   if (/^oyun-kurallari\//.test(p)) return 'Oyun kuralları';
   if (/^egitimler\//.test(p)) return 'Eğitim';
-  if (/^kesif\//.test(p)) return 'Cephe';
+  if (/^kesif\/(rapor|cam|ruzgar|kar|sehim|ankraj|silikon|profil|genlesme|derz|isil-kirilma|ucw|yogusma|bukum)\.html$/.test(p)) return 'Cephe';
+  if (/^kesif\/(ral|saha|gunes|kitaplik)\.html$/.test(p)) return 'Araç';
+  if (/^kesif\/yarisma\.html$/.test(p)) return 'Oyun';
+  if (/^kesif\/|^mikro-dunya\/|^micro-world\/|^meraklilar-kosesi\//.test(p)) return 'Bilim';
+  if (/^muzik\//.test(p)) return 'Müzik';
   if (/^komutlar\//.test(p)) return 'Komutlar';
   if (/^hesapla\//.test(p)) return 'Hesaplama';
   if (/^araclar\//.test(p)) return 'Araç';
-  if (/^(ingilizce|fransizca|almanca)\.html$/.test(p)) return 'Dil kulübü';
   if (/^oyunlar\/|^2048\/|GameKingdom|^three\.html/.test(p)) return 'Oyun';
   if (/^(hakkinda|gizlilik|kullanim|hesap|index|Tools)\.html$/.test(p)) return 'Site';
   return 'Araç';

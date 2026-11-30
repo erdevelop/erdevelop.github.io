@@ -1,13 +1,16 @@
 /* erdevelop · portal üst menüsü ve alt bilgisi (tek kaynak).
    Sayfada <header id="p-ust"></header> ve <footer id="p-alt"></footer> yer tutucuları olmalı; bu dosya </body> öncesinde yüklenir.
-   Etkin bölüm <body data-bolum="araclar|muhendislik|mimari|muzik|oyunlar|ogren"> ile seçilir. Menü değişecekse yalnızca buradaki MENU'yü düzenle. */
+   Etkin bölüm <body data-bolum="araclar|para|muhendislik|mimari|muzik|diller|oyunlar|ogren"> ile seçilir. Menü değişecekse yalnızca buradaki MENU'yü düzenle. */
 (function () {
   'use strict';
   var D = document, H = D.documentElement;
   var MENU = [
     { id: 'araclar', tr: 'Araçlar', en: 'Tools', u: '/araclar/', alt: [
-      ['Hesaplama araçları', 'Calculators', '/hesaplama-araclari/'], ['Belge ve PDF', 'Files & PDF', '/belge-araclari/'], ['Geliştirici araçları', 'Developer tools', '/gelistirici-araclari/'],
+      ['Günlük hesaplar', 'Everyday calculators', '/hesaplama-araclari/'], ['Belge ve PDF', 'Files & PDF', '/belge-araclari/'], ['Geliştirici araçları', 'Developer tools', '/gelistirici-araclari/'],
       ['Telefon araçları', 'Phone tools', '/telefon-araclari/'], ['Günlük araçlar', 'Everyday tools', '/gunluk-araclar/'], ['Tüm araçlar listesi', 'Full list of tools', '/Tools.html', 1]] },
+    { id: 'para', tr: 'Para', en: 'Money', u: '/para/', alt: [
+      ['Maaş ve çalışma', 'Salary & work', '/maas-hesaplari/'], ['Vergi, kredi ve faiz', 'Tax, loans & interest', '/vergi-kredi-hesaplari/'], ['Brüt net maaş', 'Gross to net salary', '/hesapla/brut-net-maas-hesaplama.html'], ['KDV hesaplama', 'VAT calculator', '/hesapla/kdv-hesaplama.html'], ['Kredi taksiti', 'Loan instalments', '/hesapla/kredi-hesaplama.html'],
+      ['Para ve Maaş ana sayfası', 'Money home', '/para/', 1]] },
     { id: 'muhendislik', tr: 'Mühendislik', en: 'Engineering', u: '/muhendislik/', alt: [
       ['Cephe hesapları', 'Facade calculations', '/cephe-hesaplari/'], ['CAD komutları', 'CAD commands', '/cad-komutlari/'],
       ['Mühendislik ana sayfası', 'Engineering home', '/muhendislik/', 1]] },
@@ -17,9 +20,12 @@
     { id: 'muzik', tr: 'Müzik', en: 'Music', u: '/muzik/', alt: [
       ['Çal ve pratik', 'Play and practise', '/muzik-cal/'], ['Öğren ve hesapla', 'Learn and calculate', '/muzik-ogren/'], ['Online piyano', 'Online piano', '/muzik/piyano.html'], ['Metronom', 'Metronome', '/muzik/metronom.html'], ['Akort', 'Tuner', '/muzik/akort.html'], ['Türk makamları', 'Turkish makams', '/muzik/makamlar.html'],
       ['Müzik ana sayfası', 'Music home', '/muzik/', 1]] },
+    { id: 'diller', tr: 'Diller', en: 'Languages', u: '/diller/', alt: [
+      ['İngilizce Kulübü', 'English Club', '/ingilizce.html'], ['Almanca Kulübü', 'German Club', '/almanca.html'], ['Fransızca Kulübü', 'French Club', '/fransizca.html'], ['Kelime Notu', 'Word notebook', '/apps/kelime-notu.html'], ['Teknik İngilizce', 'Technical English', '/egitimler/teknik-ingilizce/'],
+      ['Diller ana sayfası', 'Languages home', '/diller/', 1]] },
     { id: 'oyunlar', tr: 'Oyunlar', en: 'Games', u: '/tarayici-oyunlari/' },
     { id: 'ogren', tr: 'Öğren', en: 'Learn', u: '/ogren/', alt: [
-      ['Eğitimler', 'Courses', '/egitimler/'], ['Yapay zekâ', 'AI', '/yapay-zeka/'], ['Dil kulüpleri', 'Language clubs', '/rehber/dil-kulupleri/'], ['Rehberler', 'Guides', '/rehber/'], ['Meraklılar Köşesi', 'Curious Corner', '/meraklilar-kosesi/'], ['Mikro Dünya', 'Micro World', '/mikro-dunya/'],
+      ['Eğitimler', 'Courses', '/egitimler/'], ['Yapay zekâ', 'AI', '/yapay-zeka/'], ['Diller', 'Languages', '/diller/'], ['Rehberler', 'Guides', '/rehber/'], ['Meraklılar Köşesi', 'Curious Corner', '/meraklilar-kosesi/'], ['Mikro Dünya', 'Micro World', '/mikro-dunya/'],
       ['Öğren ana sayfası', 'Learn home', '/ogren/', 1]] },
     { id: 'hakkinda', tr: 'Hakkında', en: 'About', u: '/hakkinda.html' }
   ];
@@ -94,7 +100,7 @@
         yarim.filter(function (f) { return ad[f]; }).slice(0, nK).forEach(function (f) {
           out.push('<a href="/' + e(f) + '" style="--ton:var(--amber)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg></i><span>' + e(ad[f][E ? 1 : 0]) + '<small>%' + Math.round(kurs[f].p) + (E ? ' done' : ' tamamlandı') + '</small><em><b style="width:' + Math.round(kurs[f].p) + '%"></b></em></span></a>'); });
         (Array.isArray(son) ? son : []).filter(function (x) { return x && ad[x[0]]; }).slice(0, nA).forEach(function (x) { var a = ad[x[0]], g = h.g[a[2]], oy = g.k === 'oyunlar';
-          out.push('<a href="/' + e(x[0]) + '" style="--ton:var(--' + (oy ? 'violet' : g.k === 'muhendislik' ? 'green' : g.k === 'mimari' ? 'teal' : g.k === 'muzik' ? 'coral' : 'blue') + ')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (oy ? '<path d="M8 5.500v13l11-6.500z"/>' : '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>') + '</svg></i><span>' + e(a[E ? 1 : 0]) + '<small>' + e(g.t[E ? 1 : 0]) + '</small></span></a>'); });
+          out.push('<a href="/' + e(x[0]) + '" style="--ton:var(--' + (oy ? 'violet' : g.k === 'muhendislik' ? 'green' : g.k === 'mimari' ? 'teal' : g.k === 'muzik' ? 'coral' : g.k === 'para' ? 'gold' : g.k === 'diller' ? 'sky' : 'blue') + ')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (oy ? '<path d="M8 5.500v13l11-6.500z"/>' : '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>') + '</svg></i><span>' + e(a[E ? 1 : 0]) + '<small>' + e(g.t[E ? 1 : 0]) + '</small></span></a>'); });
         if (!out.length) { kutu.hidden = true; return; }
         kutu.querySelector('.hizli').innerHTML = out.join(''); kutu.hidden = false;
       };
