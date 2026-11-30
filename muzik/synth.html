@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>Online Synth ve Theremin – Dokunarak Ses Üret, Gam Kilidi, Vibrato, Yankı (Tarayıcıda Synthesizer) | erdevelop</title>
+<meta name="description" content="Ekranı dokunmatik bir synthesizer ya da theremine çevir: parmağını kaydırarak ses yüksekliğini, yukarı aşağı hareketle ses düzeyini ya da parlaklığı değiştir. Gam kilidi (majör, minör, pentatonik, blues, hicaz), dalga biçimi, vibrato, glide ve yankı.">
+<link rel="canonical" href="https://erdevelop.com/muzik/synth.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Online Synth ve Theremin – Dokunarak Ses Üret, Gam Kilidi, Vibrato, Yankı (Tarayıcıda Synthesizer)"><meta property="og:description" content="Ekranı dokunmatik bir synthesizer ya da theremine çevir: parmağını kaydırarak ses yüksekliğini, yukarı aşağı hareketle ses düzeyini ya da parlaklığı değiştir. Gam kilidi (majör, minör, pentatonik, blues, hicaz), dalga biçimi, vibrato, glide ve yankı."><meta property="og:url" content="https://erdevelop.com/muzik/synth.html"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://erdevelop.com/og/muzik-synth.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erdevelop.com/og/muzik-synth.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}.kv.ok b{color:#0f9d7a}
+.tw{overflow-x:auto}
+.cizim{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cizim svg{display:block;width:100%;height:auto;max-height:360px}
+.cizim .alt{font-size:.78rem;color:var(--muted);margin:4px 4px 0}
+.satir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}
+.satir label{margin-top:0}
+.satir .sil{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;width:44px;height:46px;font-size:1.1rem;cursor:pointer}
+.tbl td,.tbl th{padding:6px 6px;vertical-align:top}
+.tbl td:nth-child(2),.tbl td:nth-child(3),.tbl td:nth-child(4){white-space:nowrap}
+.rozet{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700}
+.rozet.ok{background:color-mix(in srgb,#0f9d7a 16%,transparent);color:#0f9d7a}
+.rozet.bad{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.rozet.inf{background:var(--acc-soft);color:var(--acc)}
+.not{border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.not.uy{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}.satir{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+
+.ped-kutu{padding:10px}
+.ped-kutu .ust{display:flex;align-items:baseline;gap:10px;margin:0 4px 8px}
+.ped-kutu .ust b{font-size:1.6rem;color:var(--acc);min-width:84px}.ped-kutu .ust span{color:var(--muted);font-variant-numeric:tabular-nums}
+#ped{display:block;width:100%;height:min(62vh,420px);border-radius:12px;background:#0b1020;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.kaydir{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin-top:6px}
+.kaydir label{font-size:.82rem}.kaydir output{float:right;color:var(--ink);font-weight:600}.kaydir input{padding:0}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Dokunmatik Synth ve Theremin", "url": "https://erdevelop.com/muzik/synth.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Ekranı dokunmatik bir synthesizer ya da theremine çevir: parmağını kaydırarak ses yüksekliğini, yukarı aşağı hareketle ses düzeyini ya da parlaklığı değiştir. Gam kilidi (majör, minör, pentatonik, blues, hicaz), dalga biçimi, vibrato, glide ve yankı."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Theremin nedir?", "acceptedAnswer": {"@type": "Answer", "text": "Theremin, 1920’lerde Lev Termen’in icat ettiği, dokunmadan çalınan elektronik bir çalgıdır. Çalan kişi bir elini dikey antene yaklaştırıp uzaklaştırarak ses yüksekliğini, öteki elini yatay antene göre oynatarak ses düzeyini değiştirir."}}, {"@type": "Question", "name": "Online synth telefonda çalışır mı?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Alana parmağınla dokunup kaydırman yeterli; birden fazla parmakla akor da çalabilirsin. Ses gelmiyorsa telefonun sessiz modunu kapat."}}, {"@type": "Question", "name": "Gam kilidi ne işe yarar?", "acceptedAnswer": {"@type": "Answer", "text": "Gam kilidi her dokunuşu seçtiğin gamın en yakın notasına oturtur. Böylece yanlış nota çalmadan melodi kurabilir, pentatonik ya da blues gamında rahatça doğaçlama yapabilirsin."}}, {"@type": "Question", "name": "Synth sesini nasıl değiştirebilirim?", "acceptedAnswer": {"@type": "Answer", "text": "Dalga biçimini (sinüs, üçgen, testere, kare), vibratoyu, glide süresini, yankıyı ve kalınlığı değiştirerek farklı sesler elde edebilirsin. Dikey ekseni “parlaklık” yaparsan parmağını yukarı taşıdıkça ses açılır."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://erdevelop.com/"}, {"@type": "ListItem", "position": 2, "name": "Müzik", "item": "https://erdevelop.com/muzik/"}, {"@type": "ListItem", "position": 3, "name": "Çal ve pratik", "item": "https://erdevelop.com/muzik-cal/"}, {"@type": "ListItem", "position": 4, "name": "Dokunmatik Synth ve Theremin", "item": "https://erdevelop.com/muzik/synth.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap"><div class="hrow"><a class="back" href="../muzik/" aria-label="Müzik">‹</a><h1>🌀 Dokunmatik Synth ve Theremin</h1></div></div></header>
+<main class="wrap">
+  <p class="lead">Alana dokun ve parmağını kaydır: yatayda ses inceler, dikeyde güçlenir. Birden fazla parmakla akor çalabilirsin. Gam kilidiyle her dokunuş seçtiğin gamın bir notasına oturur.</p>
+
+  <div class="box ped-kutu">
+    <div class="ust"><b id="s-nota">—</b><span id="s-hz">Dokun ve kaydır</span></div>
+    <canvas id="ped" aria-label="Dokunmatik ses alanı: yatay ses yüksekliği, dikey ses düzeyi" role="application" tabindex="0"></canvas>
+  </div>
+  <div class="box"><h3>Ses</h3>
+    <div class="row3">
+      <div><label for="s-dalga">Dalga</label><select id="s-dalga"><option value="sine">Sinüs (theremin)</option><option value="triangle">Üçgen (yumuşak)</option><option value="sawtooth">Testere (parlak)</option><option value="square">Kare (8-bit)</option></select></div>
+      <div><label for="s-gam">Gam kilidi</label><select id="s-gam"><option value="serbest">Serbest (kaydırmalı)</option></select></div>
+      <div><label for="s-kok">Gamın kökü</label><select id="s-kok"></select></div>
+    </div>
+    <div class="row3">
+      <div><label for="s-alt">En pes nota</label><select id="s-alt"><option value="36">Do2</option><option value="48" selected>Do3</option><option value="60">Do4</option></select></div>
+      <div><label for="s-gen">Genişlik</label><select id="s-gen"><option value="1">1 oktav</option><option value="2" selected>2 oktav</option><option value="3">3 oktav</option></select></div>
+      <div><label for="s-dik">Dikey eksen</label><select id="s-dik"><option value="ses">Ses düzeyi</option><option value="filtre">Parlaklık (filtre)</option></select></div>
+    </div>
+    <div class="kaydir">
+      <label>Vibrato <output id="o-vib"></output><input type="range" id="s-vib" min="0" max="60" value="12"></label>
+      <label>Glide <output id="o-gli"></output><input type="range" id="s-gli" min="0" max="400" value="40"></label>
+      <label>Yankı <output id="o-yan"></output><input type="range" id="s-yan" min="0" max="80" value="25"></label>
+      <label>Kalınlık <output id="o-kal"></output><input type="range" id="s-kal" min="0" max="30" value="0"></label>
+    </div>
+  </div>
+  <section class="about" id="hakkinda">
+<h2>Theremin ve synthesizer</h2>
+<p><b>Theremin</b>, çalgıya dokunmadan, ellerin iki antene uzaklığıyla çalınan elektronik bir çalgıdır: bir el ses yüksekliğini, öteki ses düzeyini belirler. Bu sayfa aynı fikri dokunmatik ekrana taşır: parmağın yatay konumu sesin yüksekliğini, dikey konumu ses düzeyini ya da parlaklığını belirler. Perdeler arasında kesintisiz kaydığı için gerçek theremin gibi “kayan” sesler çıkar.</p>
+<h3>Ayarlar ne işe yarar?</h3>
+<ul>
+<li><b>Dalga:</b> sinüs en saf, theremine en yakın sestir; üçgen yumuşak, testere parlak ve kalabalık, kare eski oyun konsolları gibi çınlar.</li>
+<li><b>Gam kilidi:</b> dokunuşu seçtiğin gamın en yakın notasına oturtur; pentatonik gamda hangi notaya basarsan bas birbiriyle uyumlu sesler çıkar. Alan da gamın notalarına göre şeritlere bölünür.</li>
+<li><b>Glide:</b> nota değiştirince yeni perdeye kayma süresi (portamento).</li>
+<li><b>Vibrato:</b> sese saniyede yaklaşık beş kez inip çıkan hafif bir titreşim verir; değer sent cinsindendir.</li>
+<li><b>Yankı:</b> sesin gecikmeli tekrarlarını ekler. <b>Kalınlık:</b> birbirinden birkaç sent farklı iki osilatörü birlikte çalarak sesi genişletir.</li>
+</ul>
+<p>Birden fazla parmakla dokunursan her parmak ayrı bir ses üretir. Bilgisayarda fareyle tıklayıp sürükleyerek çalabilirsin. Akorları denemek için <a href="piyano.html">piyano</a>, gamları görmek için <a href="akor-gam.html">akor ve gam bulucu</a> sayfasına bakabilirsin.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>Theremin nedir?</summary><p>Theremin, 1920’lerde Lev Termen’in icat ettiği, dokunmadan çalınan elektronik bir çalgıdır. Çalan kişi bir elini dikey antene yaklaştırıp uzaklaştırarak ses yüksekliğini, öteki elini yatay antene göre oynatarak ses düzeyini değiştirir.</p></details><details><summary>Online synth telefonda çalışır mı?</summary><p>Evet. Alana parmağınla dokunup kaydırman yeterli; birden fazla parmakla akor da çalabilirsin. Ses gelmiyorsa telefonun sessiz modunu kapat.</p></details><details><summary>Gam kilidi ne işe yarar?</summary><p>Gam kilidi her dokunuşu seçtiğin gamın en yakın notasına oturtur. Böylece yanlış nota çalmadan melodi kurabilir, pentatonik ya da blues gamında rahatça doğaçlama yapabilirsin.</p></details><details><summary>Synth sesini nasıl değiştirebilirim?</summary><p>Dalga biçimini (sinüs, üçgen, testere, kare), vibratoyu, glide süresini, yankıyı ve kalınlığı değiştirerek farklı sesler elde edebilirsin. Dikey ekseni “parlaklık” yaparsan parmağını yukarı taşıdıkça ses açılır.</p></details></div>
+<p class="hint" style="margin-top:12px">Sesler tarayıcında üretilir; hiçbir ses dosyası indirilmez. Ses gelmiyorsa telefonun sessiz modunu kapat ve sayfaya bir kez dokun. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer müzik araçları</h3>
+  <div class="rel"><a href="piyano.html"><span>🎹</span>Piyano</a><a href="ritim-makinesi.html"><span>🥁</span>Ritim Makinesi</a><a href="gitar-akorlari.html"><span>🎸</span>Gitar Akorları</a><a href="metronom.html"><span>⏱️</span>Metronom</a><a href="akort.html"><span>🎚️</span>Akort</a><a href="bpm.html"><span>👆</span>BPM ve Gecikme</a><a href="eslik-calar.html"><span>🎛️</span>Eşlik Çalar</a><a href="minik-orkestra.html"><span>🐘</span>Minik Orkestra</a><a href="../muzik/"><span>🎵</span>Müzik bölümü</a></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer>© 2026 erdevelop · <a href="../muzik/" style="color:inherit">Müzik</a> · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="../hesapla/formul.js"></script><script src="../hesapla/hesap.js"></script><script src="ses.js"></script>
+<script>
+'use strict';
+function kalici(key, fn) {
+  const LSK = 'muzik:' + key + ':';
+  document.querySelectorAll('main input[id], main select[id]').forEach(el => {
+    if (el.dataset.gecici != null) return;
+    try { const v = localStorage.getItem(LSK + el.id); if (v != null) { if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; } } catch (e) { }
+    const s = () => { try { localStorage.setItem(LSK + el.id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value); } catch (e) { } fn(); };
+    el.addEventListener('input', s); el.addEventListener('change', s);
+  });
+  document.querySelectorAll('.seg[data-for]').forEach(sg => {
+    const inp = byId(sg.dataset.for);
+    const boya = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === inp.value));
+    sg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.v; inp.dispatchEvent(new Event('change')); boya(); });
+    boya();
+  });
+  fn();
+}
+const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>${v}</b></div>`;
+const grp = t => `<div class="grp">${t}</div>`;
+const roz = (ok, a, b) => `<span class="rozet ${ok ? 'ok' : 'bad'}">${ok ? (a || 'uygun') : (b || 'aşıyor')}</span>`;
+const m2 = (x, d = 1) => fmt(x, d) + ' m²';
+const yaz = (id, h) => { byId(id).innerHTML = h; };
+
+
+const M = Muzik, cv = byId('ped'), g2 = cv.getContext('2d');
+byId('s-gam').innerHTML += M.GAM.filter(g => g.id !== 'krom').map(g => `<option value="${g.id}">${g.ad}</option>`).join('') + '<option value="krom">Kromatik (12 yarım ses)</option>';
+byId('s-kok').innerHTML = M.TR.map((t, i) => `<option value="${i}">${t}</option>`).join('');
+byId('s-gam').value = 'pmaj';
+let W = 0, Hc = 0, dpr = 1;
+function boyut() { dpr = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); W = r.width; Hc = r.height; cv.width = W * dpr; cv.height = Hc * dpr; g2.setTransform(dpr, 0, 0, dpr, 0, 0); }
+new ResizeObserver(boyut).observe(cv); boyut();
+const alt = () => +byId('s-alt').value, gen = () => +byId('s-gen').value * 12;
+function izinli() { const g = byId('s-gam').value; if (g === 'serbest') return null; const G = M.GAM.find(x => x.id === g), k = +byId('s-kok').value, L = []; for (let m = alt() - 1; m <= alt() + gen() + 1; m++) if (G.a.includes(((m - k) % 12 + 12) % 12)) L.push(m); return L; }
+function perde(x) { const m = alt() + x / W * gen(); const L = izinli(); if (!L) return m; let b = L[0]; for (const n of L) if (Math.abs(n - m) < Math.abs(b - m)) b = n; return b; }
+/* efekt zinciri */
+let giris = null, gecik, geriBes, yas;
+function zincir() {
+  if (giris) return; const C = M.ctx();
+  giris = C.createGain(); giris.gain.value = .9; gecik = C.createDelay(1.5); gecik.delayTime.value = .32; geriBes = C.createGain(); yas = C.createGain();
+  giris.connect(M.out()); giris.connect(gecik); gecik.connect(geriBes); geriBes.connect(gecik); gecik.connect(yas); yas.connect(M.out());
+  ayar();
+}
+function ayar() {
+  const v = +byId('s-yan').value / 100; if (yas) { yas.gain.value = v * .8; geriBes.gain.value = Math.min(.75, v * .9); }
+  byId('o-vib').textContent = byId('s-vib').value + ' sent'; byId('o-gli').textContent = byId('s-gli').value + ' ms'; byId('o-yan').textContent = '%' + byId('s-yan').value; byId('o-kal').textContent = byId('s-kal').value + ' sent';
+}
+const SESLER = new Map(), RENK = ['#6ea0ff', '#ff8a5b', '#5fd3a2', '#f5c34a', '#c58cff'];
+function sesAc(id, x, y) {
+  zincir(); const C = M.ctx(), t = C.currentTime, m = perde(x), f = M.frek(m);
+  const tip = byId('s-dalga').value, kal = +byId('s-kal').value;
+  const g = C.createGain(), lp = C.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4; g.gain.value = 0;
+  const lfo = C.createOscillator(), lg = C.createGain(); lfo.frequency.value = 5.5; lg.gain.value = +byId('s-vib').value; lfo.connect(lg);
+  const osc = [0, 1].slice(0, kal ? 2 : 1).map(i => { const o = C.createOscillator(); o.type = tip; o.frequency.value = f; o.detune.value = kal ? (i ? kal : -kal) : 0; lg.connect(o.detune); o.connect(lp); o.start(t); return o; });
+  lp.connect(g); g.connect(giris); lfo.start(t);
+  const v = { osc, g, lp, lfo, lg, m, renk: RENK[SESLER.size % RENK.length], iz: [] };
+  SESLER.set(id, v); guncelle(id, x, y, true);
+}
+function guncelle(id, x, y, ilk) {
+  const v = SESLER.get(id); if (!v) return; const C = M.ctx(), t = C.currentTime;
+  x = Math.max(0, Math.min(W, x)); y = Math.max(0, Math.min(Hc, y));
+  const m = perde(x), f = M.frek(m), gl = +byId('s-gli').value / 1000, ust = 1 - y / Hc, tip = byId('s-dalga').value;
+  const kazanc = (tip === 'sine' ? .34 : tip === 'triangle' ? .3 : .16) / Math.sqrt(Math.max(1, SESLER.size));
+  v.osc.forEach(o => { if (ilk || !gl) o.frequency.setValueAtTime(f, t); else o.frequency.setTargetAtTime(f, t, gl / 3); });
+  if (byId('s-dik').value === 'ses') { v.lp.frequency.setTargetAtTime(9000, t, .02); v.g.gain.setTargetAtTime(kazanc * (.08 + .92 * ust), t, ilk ? .015 : .03); }
+  else { v.lp.frequency.setTargetAtTime(220 * Math.pow(40, ust), t, .03); v.g.gain.setTargetAtTime(kazanc, t, ilk ? .015 : .03); }
+  v.m = m; v.x = x; v.y = y; v.iz.push([x, y]); if (v.iz.length > 40) v.iz.shift();
+  const yuv = Math.round(m), sent = (m - yuv) * 100;
+  byId('s-nota').textContent = M.ad(yuv); byId('s-hz').textContent = fmt(f, 1) + ' Hz' + (Math.abs(sent) > 2 ? ' · ' + (sent > 0 ? '+' : '') + fmt(sent, 0) + ' sent' : '');
+}
+function sesKapat(id) {
+  const v = SESLER.get(id); if (!v) return; const C = M.ctx(), t = C.currentTime;
+  v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, .07);
+  v.osc.forEach(o => o.stop(t + .6)); v.lfo.stop(t + .6); SESLER.delete(id);
+}
+const xy = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); const [x, y] = xy(e); sesAc(e.pointerId, x, y); });
+cv.addEventListener('pointermove', e => { if (!SESLER.has(e.pointerId)) return; const [x, y] = xy(e); guncelle(e.pointerId, x, y); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => cv.addEventListener(ev, e => sesKapat(e.pointerId)));
+cv.addEventListener('contextmenu', e => e.preventDefault());
+/* klavye: ok tuşlarıyla tek ses (erişilebilirlik) */
+let kx = .5, ky = .4, kAcik = false;
+cv.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-.02, 0], ArrowRight: [.02, 0], ArrowUp: [0, -.05], ArrowDown: [0, .05] }[e.key];
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (kAcik) { sesKapat('k'); kAcik = false; } else { sesAc('k', kx * W, ky * Hc); kAcik = true; } return; }
+  if (!d) return; e.preventDefault(); kx = Math.max(0, Math.min(1, kx + d[0])); ky = Math.max(0, Math.min(1, ky + d[1])); if (kAcik) guncelle('k', kx * W, ky * Hc);
+});
+cv.addEventListener('blur', () => { if (kAcik) { sesKapat('k'); kAcik = false; } });
+/* çizim */
+function ciz() {
+  g2.fillStyle = 'rgba(11,16,32,.34)'; g2.fillRect(0, 0, W, Hc);
+  const L = izinli(), a = alt(), n = gen(), X = m => (m - a) / n * W;
+  g2.font = '600 11px system-ui'; g2.textAlign = 'center';
+  if (L) {
+    L.forEach((m, i) => { const x0 = i ? (X(L[i - 1]) + X(m)) / 2 : 0, x1 = i < L.length - 1 ? (X(m) + X(L[i + 1])) / 2 : W; const kok = ((m - +byId('s-kok').value) % 12 + 12) % 12 === 0; g2.fillStyle = kok ? 'rgba(110,160,255,.10)' : (i % 2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,0)'); g2.fillRect(Math.max(0, x0), 0, Math.min(W, x1) - Math.max(0, x0), Hc); if (X(m) > 8 && X(m) < W - 8 && (i === 0 || X(m) - X(L[i - 1]) >= 18 || kok)) { g2.fillStyle = kok ? 'rgba(150,190,255,.85)' : 'rgba(220,228,255,.5)'; g2.fillText(M.ad(m, { oktav: false }), X(m), Hc - 10); } });
+  } else {
+    for (let m = Math.ceil(a); m <= a + n; m++) { const x = X(m), siyah = [1, 3, 6, 8, 10].includes(m % 12); g2.strokeStyle = m % 12 === 0 ? 'rgba(150,190,255,.45)' : siyah ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.12)'; g2.beginPath(); g2.moveTo(x, 0); g2.lineTo(x, Hc); g2.stroke(); if (!siyah && x > 8 && x < W - 8 && (W / n >= 22 || m % 12 === 0 || m % 12 === 7)) { g2.fillStyle = m % 12 === 0 ? 'rgba(150,190,255,.85)' : 'rgba(220,228,255,.45)'; g2.fillText(M.ad(m, { oktav: m % 12 === 0 }), x, Hc - 10); } }
+  }
+  for (const v of SESLER.values()) {
+    g2.strokeStyle = v.renk; g2.lineWidth = 3; g2.lineCap = 'round'; g2.beginPath(); v.iz.forEach(([x, y], i) => i ? g2.lineTo(x, y) : g2.moveTo(x, y)); g2.stroke();
+    const xx = v.x, yy = v.y, r = 16 + 10 * (1 - yy / Hc); g2.fillStyle = v.renk; g2.globalAlpha = .25; g2.beginPath(); g2.arc(xx, yy, r * 1.8, 0, 7); g2.fill(); g2.globalAlpha = 1; g2.beginPath(); g2.arc(xx, yy, r * .55, 0, 7); g2.fill();
+    if (L) { const sx = X(v.m); g2.strokeStyle = v.renk; g2.globalAlpha = .5; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(sx, 0); g2.lineTo(sx, Hc); g2.stroke(); g2.globalAlpha = 1; }
+  }
+  if (!SESLER.size) { g2.fillStyle = 'rgba(220,228,255,.35)'; g2.font = '500 14px system-ui'; g2.fillText('Dokun ve kaydır', W / 2, Hc / 2); }
+  requestAnimationFrame(ciz);
+}
+['s-vib', 's-gli', 's-yan', 's-kal'].forEach(id => byId(id).addEventListener('input', ayar));
+byId('s-vib').addEventListener('input', () => { for (const v of SESLER.values()) v.lg.gain.value = +byId('s-vib').value; });
+kalici('synth', ayar);
+g2.fillStyle = '#0b1020'; g2.fillRect(0, 0, W, Hc); ciz();
+
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+<script src="/js/paylas.js" defer></script>
+</body>
+</html>

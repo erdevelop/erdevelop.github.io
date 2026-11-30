@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>Desibel Hesaplama – dB Toplama, Mesafeyle Ses Düzeyi, Günlük Gürültü Maruziyeti (LEX,8h), Pa ↔ dB Çevirici | erdevelop</title>
+<meta name="description" content="Desibel toplama ve çıkarma, mesafe arttıkça ses düzeyinin düşüşü (nokta ve çizgi kaynak), çalışma ortamında günlük gürültü maruziyeti LEX,8h ve yönetmelikteki 80, 85, 87 dB(A) değerleri, Pa, dBu ve dBV çevirici.">
+<link rel="canonical" href="https://erdevelop.com/muzik/desibel.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Desibel Hesaplama – dB Toplama, Mesafeyle Ses Düzeyi, Günlük Gürültü Maruziyeti (LEX,8h), Pa ↔ dB Çevirici"><meta property="og:description" content="Desibel toplama ve çıkarma, mesafe arttıkça ses düzeyinin düşüşü (nokta ve çizgi kaynak), çalışma ortamında günlük gürültü maruziyeti LEX,8h ve yönetmelikteki 80, 85, 87 dB(A) değerleri, Pa, dBu ve dBV çevirici."><meta property="og:url" content="https://erdevelop.com/muzik/desibel.html"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://erdevelop.com/og/muzik-desibel.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erdevelop.com/og/muzik-desibel.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}.kv.ok b{color:#0f9d7a}
+.tw{overflow-x:auto}
+.cizim{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cizim svg{display:block;width:100%;height:auto;max-height:360px}
+.cizim .alt{font-size:.78rem;color:var(--muted);margin:4px 4px 0}
+.satir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}
+.satir label{margin-top:0}
+.satir .sil{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;width:44px;height:46px;font-size:1.1rem;cursor:pointer}
+.tbl td,.tbl th{padding:6px 6px;vertical-align:top}
+.tbl td:nth-child(2),.tbl td:nth-child(3),.tbl td:nth-child(4){white-space:nowrap}
+.rozet{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700}
+.rozet.ok{background:color-mix(in srgb,#0f9d7a 16%,transparent);color:#0f9d7a}
+.rozet.bad{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.rozet.inf{background:var(--acc-soft);color:var(--acc)}
+.not{border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.not.uy{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}.satir{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+
+.satir{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+#o-ref td{white-space:normal!important}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--acc)}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Desibel Hesapları", "url": "https://erdevelop.com/muzik/desibel.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Desibel toplama ve çıkarma, mesafe arttıkça ses düzeyinin düşüşü (nokta ve çizgi kaynak), çalışma ortamında günlük gürültü maruziyeti LEX,8h ve yönetmelikteki 80, 85, 87 dB(A) değerleri, Pa, dBu ve dBV çevirici."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "80 dB + 80 dB kaç dB eder?", "acceptedAnswer": {"@type": "Answer", "text": "İki eşit ses düzeyi toplandığında sonuç 3 dB artar: 80 dB + 80 dB = 83 dB. Desibeller logaritmik olduğu için doğrudan toplanmaz."}}, {"@type": "Question", "name": "Mesafe iki katına çıkınca ses kaç dB azalır?", "acceptedAnswer": {"@type": "Answer", "text": "Açık alanda nokta kaynakta yaklaşık 6 dB, yol gibi çizgi kaynakta yaklaşık 3 dB azalır. Kapalı ortamda yansımalar yüzünden azalma daha az olur."}}, {"@type": "Question", "name": "İş yerinde gürültü sınırı kaç dB?", "acceptedAnswer": {"@type": "Answer", "text": "Türkiye’de 2013 tarihli gürültü yönetmeliğine göre 8 saatlik günlük maruziyet için en düşük eylem değeri 80 dB(A), en yüksek eylem değeri 85 dB(A), aşılamayacak sınır değer 87 dB(A)’dır."}}, {"@type": "Question", "name": "dB(A) ne demek?", "acceptedAnswer": {"@type": "Answer", "text": "dB(A), insan kulağının farklı frekanslara duyarlılığını hesaba katan A ağırlıklı ses düzeyidir. Kulak bas ve çok tiz seslere daha az duyarlı olduğu için bu frekanslar ölçümde azaltılır. Gürültü sınırları dB(A) ile verilir."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://erdevelop.com/"}, {"@type": "ListItem", "position": 2, "name": "Müzik", "item": "https://erdevelop.com/muzik/"}, {"@type": "ListItem", "position": 3, "name": "Ses ve akustik", "item": "https://erdevelop.com/muzik-akustik/"}, {"@type": "ListItem", "position": 4, "name": "Desibel Hesapları", "item": "https://erdevelop.com/muzik/desibel.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap"><div class="hrow"><a class="back" href="../muzik/" aria-label="Müzik">‹</a><h1>🔊 Desibel Hesapları</h1></div></div></header>
+<main class="wrap">
+  <p class="lead">Desibeller doğrudan toplanmaz: 80 dB + 80 dB = 83 dB’dir. Burada ses düzeylerini topla, mesafeyle düşüşünü bul, günlük gürültü maruziyetini hesapla ve birimleri çevir.</p>
+
+  <input type="hidden" id="d-mod" value="topla">
+  <div class="seg" data-for="d-mod" role="tablist" aria-label="Hesap türü"><button type="button" data-v="topla">Toplama</button><button type="button" data-v="mesafe">Mesafe</button><button type="button" data-v="maruz">Günlük maruziyet</button><button type="button" data-v="cevir">Çevirici</button></div>
+  <div class="box" data-m="topla" style="margin-top:12px"><h3>Ses düzeylerini topla</h3>
+    <label for="t-liste">Ses düzeyleri (dB), boşluk ya da virgülle</label><input id="t-liste" value="80 80 75">
+    <div class="res" id="o-topla" aria-live="polite"></div>
+    <div class="grp">Arka plan gürültüsünü çıkar</div>
+    <div class="row"><div><label for="t-top">Ölçülen toplam (dB)</label><input id="t-top" inputmode="decimal" value="68"></div><div><label for="t-arka">Arka plan (dB)</label><input id="t-arka" inputmode="decimal" value="62"></div></div>
+    <div class="res" id="o-cikar"></div>
+  </div>
+  <div class="box" data-m="mesafe" style="margin-top:12px"><h3>Mesafeyle ses düzeyi</h3>
+    <div class="row3">
+      <div><label for="m-l1">Ölçülen düzey (dB)</label><input id="m-l1" inputmode="decimal" value="90"></div>
+      <div><label for="m-r1">Ölçüm mesafesi (m)</label><input id="m-r1" inputmode="decimal" value="1"></div>
+      <div><label for="m-r2">Yeni mesafe (m)</label><input id="m-r2" inputmode="decimal" value="10"></div>
+    </div>
+    <div class="row"><div><label for="m-tur">Kaynak türü</label><select id="m-tur"><option value="20">Nokta kaynak (hoparlör, makine)</option><option value="10">Çizgi kaynak (yoğun yol, boru hattı)</option></select></div><div><label for="m-hedef">Hedef düzey (dB)</label><input id="m-hedef" inputmode="decimal" value="55"></div></div>
+    <div class="res" id="o-mesafe"></div>
+    <div class="tw" id="o-mtab" style="margin-top:10px"></div>
+  </div>
+  <div class="box" data-m="maruz" style="margin-top:12px"><h3>Günlük gürültü maruziyeti (L<sub>EX,8saat</sub>)</h3>
+    <p class="hint" style="margin-top:0">Gün içinde maruz kalınan her gürültü düzeyini ve süresini gir. Ortam ölçümü dB(A) cinsinden olmalıdır.</p>
+    <div id="mz-satir"></div>
+    <div class="btns"><button type="button" class="btn ghost sm" id="mz-ekle">+ Satır ekle</button></div>
+    <div class="res" id="o-maruz" aria-live="polite"></div>
+    <div class="grp">Tek bir düzeyde izin verilen süre</div>
+    <div class="row"><div><label for="mz-tek">Gürültü düzeyi dB(A)</label><input id="mz-tek" inputmode="decimal" value="94"></div></div>
+    <div class="res" id="o-sure"></div>
+  </div>
+  <div class="box" data-m="cevir" style="margin-top:12px"><h3>Birim çevirici</h3>
+    <div class="row"><div><label for="c-pa">Ses basıncı (Pa)</label><input id="c-pa" inputmode="decimal" value="1"></div><div><label for="c-spl">Ses basınç düzeyi (dB SPL)</label><input id="c-spl" inputmode="decimal" value=""></div></div>
+    <div class="row"><div><label for="c-oran">Oran (kat)</label><input id="c-oran" inputmode="decimal" value="2"></div><div><label for="c-db">dB</label><input id="c-db" inputmode="decimal" value="6"></div></div>
+    <div class="row"><div><label for="c-v">Gerilim (V)</label><input id="c-v" inputmode="decimal" value="1,228"></div><div><label for="c-dbu">dBu</label><input id="c-dbu" inputmode="decimal" value=""></div></div>
+    <div class="res" id="o-cevir"></div>
+  </div>
+  <div class="box"><h3>Günlük seslerin yaklaşık düzeyleri</h3><div class="tw" id="o-ref"></div></div>
+  <section class="about" id="hakkinda">
+<h2>Desibel nasıl hesaplanır?</h2>
+<p>Desibel (dB) logaritmik bir ölçektir: ses basıncı 10 kat artınca düzey 20 dB, ses gücü 10 kat artınca 10 dB artar. Bu yüzden desibeller doğrudan toplanmaz; önce enerjiye çevrilir, toplanır, sonra yeniden desibele dönülür:</p>
+<p style="text-align:center"><b>L<sub>toplam</sub> = 10 · log<sub>10</sub>(10<sup>L1/10</sup> + 10<sup>L2/10</sup> + …)</b></p>
+<p>Aynı düzeydeki iki kaynak 3 dB, on kaynak 10 dB artış verir. Aralarında 10 dB’den fazla fark olan iki sesten küçüğü toplamı neredeyse değiştirmez.</p>
+<h3>Mesafe</h3>
+<p>Açık alanda nokta kaynaktan uzaklaştıkça her mesafe iki katına çıktığında düzey yaklaşık <b>6 dB</b> düşer (ters kare yasası: ΔL = 20 · log(r₂/r₁)). Yoğun trafikli bir yol gibi çizgi kaynakta düşüş her iki katında yaklaşık <b>3 dB</b>’dir. Kapalı odalarda yansımalar nedeniyle düşüş daha azdır.</p>
+<h3>Çalışma ortamında gürültü</h3>
+<p><b>Çalışanların Gürültü ile İlgili Risklerden Korunmalarına Dair Yönetmelik</b> (Resmî Gazete, 28.07.2013, sayı 28721) sekiz saatlik günlük maruziyet düzeyi L<sub>EX,8saat</sub> için şu değerleri belirler:</p>
+<table><tr><th>Değer</th><th>L<sub>EX,8saat</sub></th><th>Tepe ses basıncı</th></tr>
+<tr><td>En düşük maruziyet eylem değeri</td><td>80 dB(A)</td><td>135 dB(C) · 112 Pa</td></tr>
+<tr><td>En yüksek maruziyet eylem değeri</td><td>85 dB(A)</td><td>137 dB(C) · 140 Pa</td></tr>
+<tr><td>Maruziyet sınır değeri</td><td>87 dB(A)</td><td>140 dB(C) · 200 Pa</td></tr></table>
+<ul>
+<li><b>80 dB(A)</b> aşılınca işveren kulak koruyucuyu çalışanların kullanımına hazır bulundurur, çalışanları bilgilendirir ve eğitir.</li>
+<li><b>85 dB(A)</b> ve üstünde kulak koruyucu kullanılması sağlanır ve denetlenir, gürültüyü azaltan bir eylem planı uygulanır, alanlar işaretlenir ve işitme testleri yaptırılır.</li>
+<li><b>87 dB(A)</b> sınır değeri hiçbir durumda aşılamaz; bu değer kontrol edilirken kulak koruyucunun etkisi hesaba katılır, eylem değerlerinde katılmaz.</li>
+</ul>
+<p>Günlük maruziyet L<sub>EX,8saat</sub> = 10 · log<sub>10</sub>(Σ (t<sub>i</sub>/8) · 10<sup>L<sub>i</sub>/10</sup>) formülüyle hesaplanır; t<sub>i</sub> saat cinsinden süredir. Süre yarıya inince izin verilen düzey 3 dB artar. Bu sayfa eğitim ve ön bilgi amaçlıdır; işyerindeki gerçek değer kalibre bir cihazla ve uygun yöntemle yapılan ölçümle belirlenir.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>80 dB + 80 dB kaç dB eder?</summary><p>İki eşit ses düzeyi toplandığında sonuç 3 dB artar: 80 dB + 80 dB = 83 dB. Desibeller logaritmik olduğu için doğrudan toplanmaz.</p></details><details><summary>Mesafe iki katına çıkınca ses kaç dB azalır?</summary><p>Açık alanda nokta kaynakta yaklaşık 6 dB, yol gibi çizgi kaynakta yaklaşık 3 dB azalır. Kapalı ortamda yansımalar yüzünden azalma daha az olur.</p></details><details><summary>İş yerinde gürültü sınırı kaç dB?</summary><p>Türkiye’de 2013 tarihli gürültü yönetmeliğine göre 8 saatlik günlük maruziyet için en düşük eylem değeri 80 dB(A), en yüksek eylem değeri 85 dB(A), aşılamayacak sınır değer 87 dB(A)’dır.</p></details><details><summary>dB(A) ne demek?</summary><p>dB(A), insan kulağının farklı frekanslara duyarlılığını hesaba katan A ağırlıklı ses düzeyidir. Kulak bas ve çok tiz seslere daha az duyarlı olduğu için bu frekanslar ölçümde azaltılır. Gürültü sınırları dB(A) ile verilir.</p></details></div>
+<p class="hint" style="margin-top:12px">Sesler tarayıcında üretilir; hiçbir ses dosyası indirilmez. Ses gelmiyorsa telefonun sessiz modunu kapat ve sayfaya bir kez dokun. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer müzik araçları</h3>
+  <div class="rel"><a href="frekans-nota.html"><span>〰️</span>Frekans ↔ Nota</a><a href="oda-akustigi.html"><span>🏠</span>Oda Akustiği</a><a href="piyano.html"><span>🎹</span>Piyano</a><a href="ritim-makinesi.html"><span>🥁</span>Ritim Makinesi</a><a href="gitar-akorlari.html"><span>🎸</span>Gitar Akorları</a><a href="metronom.html"><span>⏱️</span>Metronom</a><a href="akort.html"><span>🎚️</span>Akort</a><a href="bpm.html"><span>👆</span>BPM ve Gecikme</a><a href="../muzik/"><span>🎵</span>Müzik bölümü</a></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer>© 2026 erdevelop · <a href="../muzik/" style="color:inherit">Müzik</a> · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="../hesapla/formul.js"></script><script src="../hesapla/hesap.js"></script><script src="ses.js"></script>
+<script>
+'use strict';
+function kalici(key, fn) {
+  const LSK = 'muzik:' + key + ':';
+  document.querySelectorAll('main input[id], main select[id]').forEach(el => {
+    if (el.dataset.gecici != null) return;
+    try { const v = localStorage.getItem(LSK + el.id); if (v != null) { if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; } } catch (e) { }
+    const s = () => { try { localStorage.setItem(LSK + el.id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value); } catch (e) { } fn(); };
+    el.addEventListener('input', s); el.addEventListener('change', s);
+  });
+  document.querySelectorAll('.seg[data-for]').forEach(sg => {
+    const inp = byId(sg.dataset.for);
+    const boya = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === inp.value));
+    sg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.v; inp.dispatchEvent(new Event('change')); boya(); });
+    boya();
+  });
+  fn();
+}
+const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>${v}</b></div>`;
+const grp = t => `<div class="grp">${t}</div>`;
+const roz = (ok, a, b) => `<span class="rozet ${ok ? 'ok' : 'bad'}">${ok ? (a || 'uygun') : (b || 'aşıyor')}</span>`;
+const m2 = (x, d = 1) => fmt(x, d) + ' m²';
+const yaz = (id, h) => { byId(id).innerHTML = h; };
+
+
+const log10 = Math.log10, enerji = L => Math.pow(10, L / 10), dbE = E => 10 * log10(E);
+let MZ = [[95, 2], [85, 3], [75, 3]];
+try { const e = JSON.parse(localStorage.getItem('muzik:db:maruz')); if (Array.isArray(e) && e.length) MZ = e; } catch (e) { }
+const mzKaydet = () => { try { localStorage.setItem('muzik:db:maruz', JSON.stringify(MZ)); } catch (e) { } };
+function mzCiz() {
+  byId('mz-satir').innerHTML = MZ.map((r, i) => `<div class="satir"><div><label for="mz-l${i}">Düzey dB(A)</label><input id="mz-l${i}" data-i="${i}" data-k="0" data-gecici inputmode="decimal" value="${String(r[0]).replace('.', ',')}"></div><div><label for="mz-t${i}">Süre (saat)</label><input id="mz-t${i}" data-i="${i}" data-k="1" data-gecici inputmode="decimal" value="${String(r[1]).replace('.', ',')}"></div><button type="button" class="sil" data-sil="${i}" aria-label="Satırı sil">×</button></div>`).join('');
+}
+byId('mz-satir').addEventListener('input', e => { const i = +e.target.dataset.i; if (isNaN(i)) return; MZ[i][+e.target.dataset.k] = pnum(e.target.value); mzKaydet(); hesapla(); });
+byId('mz-satir').addEventListener('click', e => { const b = e.target.closest('[data-sil]'); if (!b) return; MZ.splice(+b.dataset.sil, 1); mzKaydet(); mzCiz(); hesapla(); });
+byId('mz-ekle').onclick = () => { MZ.push([80, 1]); mzKaydet(); mzCiz(); hesapla(); };
+const saatYaz = h => { if (!isFinite(h)) return '—'; if (h >= 24) return '24 saatten fazla'; const m = Math.round(h * 60); if (m < 1) return Math.round(h * 3600) + ' saniye'; return (m >= 60 ? Math.floor(m / 60) + ' sa ' : '') + (m % 60 ? m % 60 + ' dk' : ''); };
+function durum(L) { return L >= 87 ? ['Sınır değer aşılıyor', 'bad'] : L >= 85 ? ['En yüksek eylem değeri aşılıyor', 'bad'] : L >= 80 ? ['En düşük eylem değeri aşılıyor', 'inf'] : ['Eylem değerlerinin altında', 'ok']; }
+let cevirSon = 'c-pa';
+['c-pa', 'c-spl', 'c-oran', 'c-db', 'c-v', 'c-dbu'].forEach(id => byId(id).addEventListener('input', () => { cevirSon = id; }));
+function hesapla() {
+  const mod = byId('d-mod').value;
+  document.querySelectorAll('[data-m]').forEach(b => b.hidden = b.dataset.m !== mod);
+  /* toplama */
+  const L = byId('t-liste').value.split(/[\s;]+|,(?=\s)|,(?!\d)/).map(x => pnum(x)).filter(x => isFinite(x));
+  if (L.length) { const T = dbE(L.reduce((a, b) => a + enerji(b), 0)), mx = Math.max(...L);
+    show('o-topla', fmt(T, 1) + ' dB', [['Kaynak sayısı', L.length], ['En yüksek kaynaktan artış', '+' + fmt(T - mx, 1) + ' dB'], ['Ortalama (enerji)', fmt(dbE(L.reduce((a, b) => a + enerji(b), 0) / L.length), 1) + ' dB'], ['Aynı kaynaktan 2 / 4 / 10 tane', [2, 4, 10].map(n => fmt(mx + 10 * log10(n), 1)).join(' / ') + ' dB']], 'Toplam ses düzeyi');
+  } else show('o-topla');
+  const tt = num('t-top'), ta = num('t-arka');
+  if (isFinite(tt) && isFinite(ta)) { if (tt > ta) { const k = dbE(enerji(tt) - enerji(ta)); show('o-cikar', fmt(k, 1) + ' dB', [['Fark', fmt(tt - ta, 1) + ' dB'], ['Güvenilirlik', tt - ta >= 10 ? 'Arka plan etkisi ihmal edilebilir' : tt - ta >= 3 ? 'Düzeltme anlamlı' : 'Fark 3 dB’den az; sonuç güvenilmez']], 'Arka plan olmadan kaynağın düzeyi'); } else show('o-cikar', '—', [], 'Toplam, arka plandan büyük olmalı'); } else show('o-cikar');
+  /* mesafe */
+  const l1 = num('m-l1'), r1 = num('m-r1'), r2 = num('m-r2'), k = +byId('m-tur').value, hd = num('m-hedef');
+  if (isFinite(l1) && r1 > 0) {
+    const at = r => l1 - k * log10(r / r1);
+    const rows = [['Mesafe iki katına çıkınca', '−' + fmt(k * log10(2), 1) + ' dB']];
+    if (isFinite(hd)) rows.push([fmt(hd, 0) + ' dB’e düştüğü mesafe', hd < l1 ? fmt(r1 * Math.pow(10, (l1 - hd) / k), 1) + ' m' : '—']);
+    show('o-mesafe', r2 > 0 ? fmt(at(r2), 1) + ' dB' : '—', rows, r2 > 0 ? fmt(r2, 1) + ' m uzakta (açık alan, yaklaşık)' : '');
+    const D = [.5, 1, 2, 4, 8, 16, 32, 64, 128].map(x => x * r1);
+    byId('o-mtab').innerHTML = `<table class="tbl"><thead><tr><th>Mesafe</th>${D.map(d => `<th>${fmt(d, 1)} m</th>`).join('')}</tr></thead><tbody><tr><td>Düzey</td>${D.map(d => `<td>${fmt(at(d), 1)}</td>`).join('')}</tr></tbody></table>`;
+  } else { show('o-mesafe'); byId('o-mtab').innerHTML = ''; }
+  /* maruziyet */
+  const G = MZ.filter(r => isFinite(r[0]) && r[1] > 0);
+  if (G.length) {
+    const top = G.reduce((a, r) => a + r[1], 0), lex = dbE(G.reduce((a, r) => a + r[1] / 8 * enerji(r[0]), 0)), [d, c] = durum(lex);
+    const pay = G.map(r => r[1] / 8 * enerji(r[0])), ps = pay.reduce((a, b) => a + b, 0);
+    show('o-maruz', fmt(lex, 1) + ' dB(A)', [['Durum', `<span class="rozet ${c}">${d}</span>`], ['Toplam süre', fmt(top, 2) + ' saat'], ['Doz (85 dB(A) = %100)', '%' + fmt(100 * ps / enerji(85), 0)], ['Doz (87 dB(A) sınır = %100)', '%' + fmt(100 * ps / enerji(87), 0)]], 'L<sub>EX,8saat</sub> · günlük maruziyet düzeyi');
+    byId('o-maruz').insertAdjacentHTML('beforeend', G.map((r, i) => `<div class="kv"><span>${fmt(r[0], 1)} dB(A) · ${fmt(r[1], 2)} sa</span><b>payı %${fmt(100 * pay[i] / ps, 0)}</b></div>`).join(''));
+  } else show('o-maruz');
+  const lt = num('mz-tek');
+  if (isFinite(lt)) show('o-sure', saatYaz(8 * Math.pow(10, (85 - lt) / 10)), [['80 dB(A) eylem değerine kadar', saatYaz(8 * Math.pow(10, (80 - lt) / 10))], ['87 dB(A) sınır değerine kadar', saatYaz(8 * Math.pow(10, (87 - lt) / 10))]], fmt(lt, 1) + ' dB(A) düzeyinde 85 dB(A) eylem değerine ulaşma süresi (başka gürültü yokken)'); else show('o-sure');
+  /* çevirici: son değiştirilen alandan ötekine */
+  const P0 = 20e-6;
+  const bos = id => byId(id).value.trim() === '';
+  if (bos('c-spl') && num('c-pa') > 0) byId('c-spl').value = fmt(20 * log10(num('c-pa') / P0), 2);
+  if (bos('c-db') && num('c-oran') > 0) byId('c-db').value = fmt(20 * log10(num('c-oran')), 2);
+  if (bos('c-dbu') && num('c-v') > 0) byId('c-dbu').value = fmt(20 * log10(num('c-v') / .7746), 2);
+  if (cevirSon === 'c-pa' && num('c-pa') > 0) byId('c-spl').value = fmt(20 * log10(num('c-pa') / P0), 2);
+  if (cevirSon === 'c-spl' && isFinite(num('c-spl'))) byId('c-pa').value = fmt(P0 * Math.pow(10, num('c-spl') / 20), 6);
+  if (cevirSon === 'c-oran' && num('c-oran') > 0) byId('c-db').value = fmt(20 * log10(num('c-oran')), 2);
+  if (cevirSon === 'c-db' && isFinite(num('c-db'))) byId('c-oran').value = fmt(Math.pow(10, num('c-db') / 20), 4);
+  if (cevirSon === 'c-v' && num('c-v') > 0) byId('c-dbu').value = fmt(20 * log10(num('c-v') / .7746), 2);
+  if (cevirSon === 'c-dbu' && isFinite(num('c-dbu'))) byId('c-v').value = fmt(.7746 * Math.pow(10, num('c-dbu') / 20), 4);
+  const o = num('c-oran'), v = num('c-v');
+  show('o-cevir', '', [['Basınç ' + fmt(num('c-pa'), 4) + ' Pa', fmt(num('c-spl'), 1) + ' dB SPL'], ['Genlik oranı ' + fmt(o, 3) + ' kat (gerilim, basınç)', fmt(20 * log10(o), 2) + ' dB'], ['Güç oranı ' + fmt(o, 3) + ' kat', fmt(10 * log10(o), 2) + ' dB'], ['Gerilim ' + fmt(v, 4) + ' V', fmt(20 * log10(v / .7746), 2) + ' dBu · ' + fmt(20 * log10(v), 2) + ' dBV']], 'Referanslar: 20 µPa, 0,775 V (dBu), 1 V (dBV)');
+}
+const REF = [[0, 'İşitme eşiği'], [20, 'Yaprak hışırtısı'], [30, 'Fısıltı'], [40, 'Sessiz kütüphane'], [60, 'Normal konuşma (1 m)'], [70, 'Elektrikli süpürge'], [80, 'Yoğun trafik'], [85, 'İş yerinde kulak koruyucu zorunluluğu (8 saatlik ortalama)'], [95, 'Motosiklet, matkap'], [105, 'Konser, gece kulübü'], [120, 'Siren yakını'], [130, 'Ağrı eşiği']];
+byId('o-ref').innerHTML = `<table class="tbl"><tbody>${REF.map(([d, a]) => `<tr><td style="width:70px"><b>${d} dB</b></td><td>${a}<div class="bar"><i style="width:${d / 1.3}%"></i></div></td></tr>`).join('')}</tbody></table><p class="hint">Değerler yaklaşıktır; kaynağa ve mesafeye göre değişir.</p>`;
+mzCiz();
+kalici('db', hesapla);
+
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+<script src="/js/paylas.js" defer></script>
+</body>
+</html>
