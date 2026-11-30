@@ -307,13 +307,14 @@ function gerekenler() {
 async function hazirla() {
   const L = gerekenler().filter(a => !TAMPON.has(a.replace(/^#/, '')));
   if (!L.length) return;
-  durum('Sesler yükleniyor…');
-  try { await Promise.all(L.map(a => a.startsWith('#') ? sesYukle(a.slice(1)) : ornekYukle(a))); durum(''); }
+  const onceki = $('s-durum').textContent; durum('Sesler yükleniyor…');
+  try { await Promise.all(L.map(a => a.startsWith('#') ? sesYukle(a.slice(1)) : ornekYukle(a))); if ($('s-durum').textContent === 'Sesler yükleniyor…') durum(onceki); }
   catch (e) { durum('Bazı sesler yüklenemedi; internet bağlantını kontrol et.'); }
 }
 /* ---------- ses motoru (canlı ve çevrimdışı) ---------- */
-let IR = null;
-function irYap() { if (IR) return IR; const sr = 44100, L = sr * 2.4; IR = new AudioBuffer({ length: L, sampleRate: sr, numberOfChannels: 2 }); for (let c = 0; c < 2; c++) { const d = IR.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2) * (i < 600 ? i / 600 : 1); } return IR; }
+const IR = new Map();
+/* ConvolverNode, yankı tamponunun örnekleme hızının bağlamınkiyle aynı olmasını ister (44,1 / 48 kHz) */
+function irYap(sr) { if (IR.has(sr)) return IR.get(sr); const L = Math.round(sr * 2.4), b = new AudioBuffer({ length: L, sampleRate: sr, numberOfChannels: 2 }); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 3.2) * (i < 600 ? i / 600 : 1); } IR.set(sr, b); return b; }
 const KS = new Map();
 function ksTampon(f) {
   const a = Math.round(f * 4); if (KS.has(a)) return KS.get(a);
@@ -326,7 +327,7 @@ function ksTampon(f) {
 function motorKur(C, hedef, canli) {
   const ana = C.createGain(), komp = C.createDynamicsCompressor(); komp.threshold.value = -12; komp.knee.value = 14; komp.ratio.value = 3.5; komp.attack.value = .005; komp.release.value = .2;
   ana.connect(komp); komp.connect(hedef);
-  const conv = C.createConvolver(); conv.buffer = irYap(); const yg = C.createGain(); yg.gain.value = .9; conv.connect(yg); yg.connect(ana);
+  const conv = C.createConvolver(); conv.buffer = irYap(C.sampleRate); const yg = C.createGain(); yg.gain.value = .9; conv.connect(yg); yg.connect(ana);
   const D = new Map(), kaynak = canli ? new Set() : null;
   function dugum(k) {
     let d = D.get(k.id);
@@ -457,7 +458,8 @@ function konumYaz(a) {
   if (calis) { const k = PRJ.kanallar[SEC]; document.querySelectorAll('#editor .su').forEach(e => e.classList.remove('su')); if (k && k.tur === 'davul') { const p = desenBul(k, bar); if (p && p.L === k.h) document.querySelectorAll(`#editor .dg-iz button.a[data-s="${a % 16}"]`).forEach(e => e.classList.add('su')); } if (k && k.tur === 'nota') { const p = desenBul(k, bar); const su = $('rulo-su'); if (su) { if (p && p.L === k.h) { su.hidden = false; su.style.left = ((p.ic * 16 + a % 16) * HUC) + 'px'; } else su.hidden = true; } } }
 }
 async function basla(sayim) {
-  await hazirla(); const C = M.ctx(); canliMotor();
+  await hazirla(); const C = M.ctx();
+  try { canliMotor(); } catch (e) { E = null; durum('Ses motoru başlatılamadı: ' + (e && e.message || e)); return; }
   calis = true; kuyruk = []; ilkAdim = true;
   adim = PRJ.dongu && (basAdim < PRJ.db * 16 || basAdim >= PRJ.ds * 16) ? PRJ.db * 16 : basAdim;
   sonraki = C.currentTime + .1;
@@ -640,7 +642,7 @@ $('editor').addEventListener('click', async e => {
   const is = e.target.closest('[data-is]');
   if (is) {
     const a = is.dataset.is;
-    if (a === 'sil') { if (!confirm('“' + k.ad + '” kanalı silinsin mi?')) return; degis(() => { PRJ.kanallar.splice(SEC, 1); SEC = Math.max(0, SEC - 1); }); return; }
+    if (a === 'sil') { const ad = k.ad; degis(() => { PRJ.kanallar.splice(SEC, 1); SEC = Math.max(0, SEC - 1); }); durum('“' + ad + '” kanalı silindi. Geri almak için ↶'); return; }
     if (a === 'kopya') { const L = HARF.find(x => !k.desen[x]); if (!L) { durum('Sekiz desenin hepsi dolu.'); return; } degis(() => { k.desen[L] = JSON.parse(JSON.stringify(k.desen[k.h])); k.h = L; }); durum('Desen ' + L + ' harfine kopyalandı.'); return; }
     if (a === 'yay') { degis(() => { for (let b = 0; b < PRJ.uzun; b++) k.dizi[b] = k.h; }); return; }
     if (a === 'temizle') { degis(() => k.desen[k.h] = k.tur === 'davul' ? bosDavul() : { boy: k.desen[k.h].boy || 1, n: [] }); return; }
@@ -821,7 +823,7 @@ $('s-uzun').onchange = () => { degis(() => { PRJ.uzun = +$('s-uzun').value; PRJ.
 $('s-swing').oninput = () => { PRJ.swing = +$('s-swing').value / 100; sakla(); };
 $('s-ana').oninput = () => { PRJ.ana = +$('s-ana').value / 100; E && E.guncelle(); sakla(); };
 $('s-geri').onclick = geriAl;
-$('s-ornek').onchange = () => { const v = $('s-ornek').value; $('s-ornek').value = ''; if (!v) return; if (PRJ.kanallar.length && !confirm('Mevcut proje kapatılsın mı? (Geri al ile dönebilirsin.)')) return; if (calis) dur(); GECMIS.push(JSON.stringify(PRJ)); ornekProje(v); SEC = 0; basAdim = 0; sakla(); ayarlariYaz(); hepsiniCiz(); E && E.guncelle(); hazirla(); durum(v === 'bos' ? 'Boş proje açıldı.' : PRJ.ad + ' açıldı. ▶ ile dinle, kanallara dokunarak düzenle.'); };
+$('s-ornek').onchange = () => { const v = $('s-ornek').value; $('s-ornek').value = ''; if (!v) return; if (calis) dur(); GECMIS.push(JSON.stringify(PRJ)); ornekProje(v); SEC = 0; basAdim = 0; sakla(); ayarlariYaz(); hepsiniCiz(); E && E.guncelle(); hazirla(); durum((v === 'bos' ? 'Boş proje açıldı.' : PRJ.ad + ' açıldı. ▶ ile dinle, kanallara dokunarak düzenle.') + ' Önceki projeye ↶ geri al ile dönebilirsin.'); };
 $('s-kaydet').onclick = projeKaydet;
 $('s-ac').onchange = e => { if (e.target.files[0]) projeAc(e.target.files[0]); e.target.value = ''; };
 $('s-wav').onclick = wavIndir;
