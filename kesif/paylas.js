@@ -31,7 +31,7 @@
     x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 1; for (let i = 60; i < S; i += 60) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, S); x.moveTo(0, i); x.lineTo(S, i); x.stroke(); }
     x.fillStyle = renk; x.fillRect(80, 92, 10, 52);
     x.textBaseline = 'alphabetic'; x.fillStyle = '#fff'; x.font = '700 44px "Chakra Petch", "IBM Plex Sans", sans-serif'; x.fillText('erdevelop', 112, 138); const w1 = x.measureText('erdevelop').width; x.fillStyle = renk; x.fillText('_', 112 + w1, 138);
-    x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 26px "IBM Plex Mono", monospace'; x.fillText(T('MERAKLILAR KÖŞESİ', 'CURIOUS CORNER'), 112 + w1 + 40, 136);
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 26px "IBM Plex Mono", monospace'; x.fillText(o.ust ? T(o.ust[0], o.ust[1]) : T('MERAKLILAR KÖŞESİ', 'CURIOUS CORNER'), 112 + w1 + 40, 136);
     x.font = '150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textBaseline = 'middle'; x.fillText(o.emoji || '✨', 80, 300); x.textBaseline = 'alphabetic';
     x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '600 46px "IBM Plex Sans", sans-serif'; let y = 470; for (const s of sar(x, o.baslik, S - 160).slice(0, 2)) { x.fillText(s, 80, y); y += 58; }
     x.fillStyle = '#fff'; sigdir(x, o.deger, 700, 170, '"Chakra Petch", "IBM Plex Sans", sans-serif', S - 160, 70); y += x.measureText('M').width * .1 + 130; x.fillText(o.deger, 80, y);

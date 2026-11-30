@@ -107,9 +107,13 @@ const nameOf = () => (A.user.displayName || A.info.name || (A.user.email || '').
 
 /* başka bir sayfadan (ör. Derin Mavi'nin "Hesabımla yedekle" düğmesi) gelindiyse: ne yapılacağını anlatır, senkron bölümünü gösterir ve geri döndürür */
 const GERI = (() => { const g = new URLSearchParams(location.search).get('geri') || ''; return /^\/(?!\/)[\w\-./]*$/.test(g) ? g : ''; })();
-const GERI_AD = { '/derin-mavi.html': "Derin Mavi'ye" }[GERI] || 'geldiğin sayfaya';
+const GERI_AD = { '/derin-mavi.html': "Derin Mavi'ye", '/kesif/kitaplik.html': 'Kitaplığına' }[GERI] || 'geldiğin sayfaya';
+/* kendi kaydını doğrudan hesaba yazan sayfalar: senkron açmaya gerek yok */
+const GERI_DOGRUDAN = { '/kesif/kitaplik.html': 'Kitap listen' }[GERI] || '';
 function geriGoster() {
   const b = $('geriBar'); if (!GERI || !b) return; b.hidden = false; const on = syAcik();
+  if (GERI_DOGRUDAN) { b.innerHTML = !A.user ? `<b>🔐 ${esc(GERI_DOGRUDAN)} için giriş yap</b><p class="d" style="margin:6px 0 10px">Hesabın yoksa aşağıdan ücretsiz açabilirsin. Giriş yaptıktan sonra ${esc(GERI_DOGRUDAN.toLocaleLowerCase('tr'))} kendiliğinden hesabına kaydedilir; senkron açmana gerek yok.</p><a class="btn" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`
+    : `<b>✅ Giriş yaptın</b><p class="d" style="margin:6px 0 10px">${esc(GERI_DOGRUDAN)} artık hesabına kaydediliyor; diğer cihazlarda aynı hesapla girmen yeterli.</p><a class="btn pri" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`; return; }
   b.innerHTML = !A.user ? `<b>🔐 Yedeklemek için önce giriş yap</b><p class="d" style="margin:6px 0 10px">Hesabın yoksa aşağıdan ücretsiz açabilirsin. Girişten sonra <b>Cihazlar arası senkron</b> bölümünde otomatik senkronu aç; kaydın hesabına yedeklenir.</p><a class="btn" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`
     : on ? `<b>✅ Senkron bu cihazda açık</b><p class="d" style="margin:6px 0 10px">Kaydın hesabına yedekleniyor; diğer cihazlarda da aynı hesapla girip senkronu açman yeterli.</p><a class="btn pri" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`
     : `<b>Son adım: senkronu aç</b><p class="d" style="margin:6px 0 10px">Aşağıdaki <b>Cihazlar arası senkron</b> bölümünde “Bu cihazda otomatik senkron” kutusunu işaretle.</p><a class="btn" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`;
