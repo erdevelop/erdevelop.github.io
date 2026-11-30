@@ -82,7 +82,26 @@
       + '<div><h3>erdevelop</h3>'
       + '<a class="l" href="/tarayici-oyunlari/" data-en="Games">Oyunlar</a><a class="l" href="/yenilikler.html" data-en="What\'s new">Yenilikler</a><a class="l" href="/hakkinda.html" data-en="About">Hakkında</a><a class="l" href="/hakkinda.html#iletisim" data-en="Contact">İletişim</a>'
       + '<a class="l" href="/gizlilik.html" data-en="Privacy">Gizlilik</a><a class="l" href="/kullanim.html" data-en="Terms of use">Kullanım koşulları</a></div>'
-      + '</div><div class="wrap p-telif"><span>© ' + new Date().getFullYear() + ' erdevelop</span><span data-en="Calculations are for educational and preliminary purposes only.">Hesaplar eğitim ve ön bilgi amaçlıdır.</span><a href="/feed.xml" style="margin-left:auto">RSS</a></div>';
+      + '</div><div class="wrap p-telif"><span>© ' + new Date().getFullYear() + ' erdevelop</span><span data-en="Calculations are for educational and preliminary purposes only.">Hesaplar eğitim ve ön bilgi amaçlıdır.</span><span id="p-surum" style="margin-left:auto"></span><a href="/feed.xml">RSS</a></div>';
+    /* sürüm: GitHub Actions her yayından sonra /surum.json yazar (tarih saat · commit).
+       Açık sayfa sunucudakinden eskiyse (Last-Modified farklı) "yeni sürüm var" bağlantısı çıkar. */
+    if (window.fetch) setTimeout(function () {
+      var yer = D.getElementById('p-surum'); if (!yer) return;
+      fetch('/surum.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.v) return;
+        yer.innerHTML = '<span data-en="Version">Sürüm</span> ' + e(j.v);
+        yer.title = 'commit ' + (j.c || '');
+        return fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+          var sv = Date.parse(r.headers.get('last-modified') || ''), bu = Date.parse(D.lastModified);
+          if (sv && bu && sv - bu > 5000) {
+            var a = D.createElement('a'); a.href = location.pathname + location.search + location.hash; a.style.cssText = 'margin-left:8px;font-weight:600;color:var(--ton,var(--violet))';
+            a.textContent = (D.documentElement.lang === 'en' ? '↻ New version, reload' : '↻ Yeni sürüm var, yenile');
+            a.onclick = function (ev) { ev.preventDefault(); location.reload(); };
+            yer.appendChild(a);
+          }
+        });
+      }).catch(function () { });
+    }, 1500);
   }
   /* ---- "Kaldığın yerden devam et": yarım kalan eğitimler (erdevelop-egitim-ozet) ve son açılan araçlar (erdevelop-son) ----
      Sayfada <section id="p-devam" hidden data-arac="6" data-kurs="2"> varsa doldurur; kayıt yoksa bölüm gizli kalır.
