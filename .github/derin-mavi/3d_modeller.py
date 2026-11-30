@@ -901,21 +901,55 @@ def tup(ad, ana, n=4, tohum=1):
 tup('tup_0', '#8E5BA8', 4, 2)
 tup('tup_1', '#D2793C', 5, 5)
 
-# deniz yelpazesi
+# deniz yelpazesi: tek bir düzlem değil; 2-3 lob, çanak gibi kavisli, dalları ince bir ağla birbirine bağlı
 def yelpaze(ad, ana, tohum=1):
     rnd = random.Random(tohum)
     bm = bmesh.new()
     A = renk(ana)
-    def dal(p, a, l, r, n):
-        d = Vector((math.cos(a), 0, math.sin(a)))
-        e = p + d * l
-        m = Matrix.Translation((p + e) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        bmesh.ops.create_cone(bm, cap_ends=False, segments=5, radius1=r, radius2=r * 0.8, depth=l, matrix=m)
-        if n > 0:
-            dal(e, a - rnd.uniform(0.25, 0.42), l * 0.82, r * 0.8, n - 1)
-            dal(e, a + rnd.uniform(0.25, 0.42), l * 0.82, r * 0.8, n - 1)
-    dal(Vector((0, 0, 0)), math.pi / 2, 0.35, 0.03, 7)
-    return bm_obje(ad, bm, malz('mercan', 0.7), lambda co, n: karis(carp(A, 0.6), A, co.z / 1.6))
+    def boru(p, e, r1, r2, seg=6):
+        dd = e - p
+        if dd.length < 1e-4:
+            return
+        m = Matrix.Translation((p + e) / 2) @ dd.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+        bmesh.ops.create_cone(bm, cap_ends=False, segments=seg, radius1=r1, radius2=r2, depth=dd.length, matrix=m)
+    def lob(koku, don, egim, olc, bukum, kademe):
+        """bir yelpaze lobu: dallar önce düz (xz) düzlemde hesaplanır, sonra çanak kavsi verilip döndürülür"""
+        uclar = {}
+        def kavis(p):
+            # çanak: kenarlara doğru öne kıvrılır, üst kısım hafif dalgalı
+            y = bukum * (p.x * p.x) * 1.6 + 0.06 * math.sin(p.z * 5 + tohum) + 0.04 * math.sin(p.x * 7)
+            q = Vector((p.x, y, p.z)) * olc
+            q = Matrix.Rotation(egim, 3, 'X') @ q
+            q = Matrix.Rotation(don, 3, 'Z') @ q
+            return q + koku
+        def dal(p, a, l, r, n):
+            e = p + Vector((math.cos(a), 0, math.sin(a))) * l
+            # kalın dallar iki parçalı (kavsi izlesin), ince uçlar tek parça ve az kenarlı: köşe sayısı düşük kalsın
+            k = 2 if n >= kademe - 2 else 1
+            ps = [p + (e - p) * t / k for t in range(k + 1)]
+            for i in range(k):
+                boru(kavis(ps[i]), kavis(ps[i + 1]), r * olc * (1 - 0.1 * i), r * olc * (0.9 - 0.1 * i), 6 if n >= kademe - 1 else 5 if n >= 3 else 4)
+            uclar.setdefault(n, []).append((a, e))
+            if n > 0:
+                dal(e, a - rnd.uniform(0.22, 0.42), l * rnd.uniform(0.78, 0.86), r * 0.8, n - 1)
+                dal(e, a + rnd.uniform(0.22, 0.42), l * rnd.uniform(0.78, 0.86), r * 0.8, n - 1)
+        dal(Vector((0, 0, 0)), math.pi / 2 + rnd.uniform(-0.12, 0.12), 0.36 if kademe >= 6 else 0.4, 0.034, kademe)
+        # ağ: aynı kademedeki komşu dal uçları ince çubuklarla bağlanır (gerçek gorgonyalardaki kafes)
+        for n, L in uclar.items():
+            if n > 3:
+                continue
+            L.sort(key=lambda t: t[0])
+            for (a1, p1), (a2, p2) in zip(L, L[1:]):
+                if (p2 - p1).length < 0.22:
+                    boru(kavis(p1), kavis(p2), 0.007 * olc, 0.007 * olc, 4)
+    # ana lob + yanlarda 1-2 küçük lob; hepsi aynı kökten, farklı yöne bakar
+    lob(Vector((0, 0, 0)), 0, rnd.uniform(-0.12, 0.12), 1.0, 0.35, 6)
+    for k in range(1 + (rnd.random() < 0.6)):
+        sag = 1 if k == 0 else -1
+        lob(Vector((sag * 0.015, 0.01, 0.2 + 0.06 * k)), sag * rnd.uniform(0.55, 0.9), rnd.uniform(-0.25, 0.1), rnd.uniform(0.62, 0.78), 0.45, 5)
+    # kalın, kısa gövde
+    boru(Vector((0, 0, -0.02)), Vector((0, 0, 0.12)), 0.05, 0.036, 8)
+    return bm_obje(ad, bm, malz('mercan', 0.7), lambda co, n: karis(carp(A, 0.6), A, min(1, co.z / 1.4)))
 yelpaze('yelpaze_0', '#B0306A', 4)
 yelpaze('yelpaze_1', '#C9482A', 8)
 
