@@ -188,7 +188,7 @@ function komkRender() {
   let el = $('komk');
   if (!el) {
     const kv = $('komv'); if (!kv) return;
-    const h2 = document.createElement('h2'); h2.textContent = kkL('Komutan kartları', 'Commander cards'); h2.id = 'komkh';
+    const h2 = document.createElement('h2'); h2.textContent = kkL('Komutan kartları', 'Commander cards'); h2.id = 'komkh'; h2.dataset.bk = 'komutankart'; try { bilgiTak(); } catch (e) { }
     el = document.createElement('article'); el.className = 'card'; el.id = 'komk';
     kv.parentNode.insertBefore(h2, kv.nextSibling); h2.parentNode.insertBefore(el, h2.nextSibling);
     el.addEventListener('click', function (e) {

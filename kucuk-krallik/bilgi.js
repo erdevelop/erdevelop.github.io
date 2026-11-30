@@ -1,0 +1,160 @@
+/* Küçük Krallık · Bilgi (ⓘ) düğmeleri
+   Her bölümün başlığına bir ⓘ düğmesi eklenir; dokununca "Ne işe yarar · Nasıl çalışır · Sonucu" penceresi açılır.
+   Başlıklar data-bk="anahtar" ile işaretlenir (dilden bağımsız). Bazı bilgiler oyunun o anki durumuna göre hesaplanır.
+   Satır içi bilgi için herhangi bir öğeye data-bilgi="anahtar" verilebilir.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. bilgiInit, icerikInit içinden çağrılır. */
+
+// [başlık, [[soru, açıklama], ...]] — her metin [tr, en]
+function bS(tr, en) { return [tr, en]; }
+const BILGI = {
+  binalar: () => [bS('Binalar', 'Buildings'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Kaynak üretir, depolar; orduyu, araştırmayı ve yeni özellikleri açar.', 'They produce and store resources and unlock the army, research and new features.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Her seviye etkisini artırır, bedeli de artar. Aynı anda yapılan inşaat sayısı inşaatçılara bağlıdır; "+sıra" ile 5 seviyeye kadar sıraya alabilirsin. Bir bina en çok "10 × çağ" seviyeye çıkar (Köy 10 … İmparatorluk 50). Çağ, Ana binanın seviyesiyle ilerler.', 'Each level raises its effect and its cost. How many you build at once depends on builders; queue up to 5 levels with "+queue". A building can reach at most "10 × age" (Village 10 … Empire 50). The age advances with the Town hall level.')],
+    [bS('Sonucu', 'Result'), bS('Sınıra gelen binayı ★ ile ustalaştırabilirsin (5 yıldız, binaya özel kalıcı bonus). Etkisi artık büyümeyen bina "Tamamlandı" olur. Başlığa dokununca bütün değerleri görürsün.', 'A building at its cap can be mastered with ★ (5 stars, permanent building-specific bonus). One whose effect no longer grows becomes "Complete". Tap its title for all values.')]]],
+  gorev: () => [bS('Günlük görevler', 'Daily quests'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Her gün yenilenen küçük hedefler; altın ve sezon puanı getirir.', 'Small goals that refresh every day; they give gold and season points.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Hedef tamamlanınca "Al" düğmesi açılır. Hedefler krallığın büyüklüğüne göre ayarlanır; ödüller Şehir çağından sonra üretimine göre büyür.', 'When a goal is done its "Claim" button unlocks. Goals scale to your kingdom; from the City age the rewards grow with your production.')],
+    [bS('Sonucu', 'Result'), bS('Gün bitince alınmayan ödül kaybolur.', 'Unclaimed rewards are lost at the end of the day.')]]],
+  cark: () => [bS('Günlük çark', 'Daily wheel'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Günde bir bedava ödül: kaynak, altın, nadiren taç.', 'A free daily reward: resources, gold, rarely a crown.')],
+    [bS('Sonucu', 'Result'), bS('Ödül, krallığın büyüdükçe birkaç dakikalık üretimin kadar büyür.', 'As your kingdom grows the reward grows to several minutes of your production.')]]],
+  gorevler: () => [bS('Görevler', 'Quests'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Oyunu adım adım öğreten görev zinciri; her biri kaynak ve altın verir.', 'A quest chain that teaches the game step by step; each gives resources and gold.')]]],
+  ordu: () => [bS('Ordu', 'Army'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Savaş, savunma, keşif ve kaynak toplama için askerler.', 'Soldiers for war, defence, scouting and gathering.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Her birlik kendi kışlasında eğitilir. Askerler her saniye yemek ve su tüketir; ikisinden biri biterse yeni asker eğitilemez. Asker sayısı nüfus kapasitesini aşarsa mutluluk düşer.', 'Each unit trains in its own barracks. Soldiers eat food and drink water every second; if either runs out you cannot train. If soldiers exceed population capacity, happiness drops.')],
+    [bS('Sonucu', 'Result'), bS('Birlikler birbirini yener: piyade okçuyu, okçu mızrakçıyı, mızrakçı süvariyi, süvari piyadeyi. "Ordunun tamamı" penceresi evde, seferde, eğitimde ve revirdeki herkesi gösterir.', 'Units counter each other: infantry beats archers, archers beat spearmen, spearmen beat cavalry, cavalry beats infantry. The "Whole army" window shows everyone at home, marching, training and wounded.')]]],
+  kesif: () => [bS('Keşif ve harabeler', 'Scouting and ruins'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Keşif ekipleri harabelere gider, altın ve kaynak bulur.', 'Scouting parties visit ruins and find gold and resources.')],
+    [bS('Sonucu', 'Result'), bS('Uzak harabeler daha çok getirir ama daha uzun sürer; bazı keşifçiler dönmez ve Valhalla’ya ruh olarak katılır.', 'Far ruins pay more but take longer; some scouts do not return and join Valhalla as souls.')]]],
+  egitim: () => [bS('Askeri eğitim', 'Military training'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Bütün askerlerin vuruşunu ve canını kalıcı olarak artırır.', 'Permanently raises attack and health of all soldiers.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Vuruş eğitimi her seviyede vuruşu, savunma eğitimi canı %8 artırır.', 'Attack training adds 8% attack per level, defence training 8% health.')]]],
+  techizat: () => [bS('Teçhizat', 'Equipment'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Her birliğe ayrı silah (vuruş) ve zırh (can).', 'A separate weapon (attack) and armour (health) for each unit.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Her seviye o birliğe +%10 verir. Bir teçhizat, birliğin kışla seviyesini geçemez.', 'Each level gives that unit +10%. Equipment cannot exceed the unit’s barracks level.')]]],
+  kislalar: () => [bS('Kışlalar', 'Barracks'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Birlikleri açar ve eğitim hızını belirler.', 'They unlock units and set training speed.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Her seviye o birliğin eğitimini %12 hızlandırır ve teçhizatının çıkabileceği seviyeyi bir artırır.', 'Each level trains that unit 12% faster and raises its equipment cap by one.')]]],
+  savas: () => [bS('Savaş', 'War'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Ganimet, kalıcı bonus, sezon puanı ve kartlar için sefere çıkarsın.', 'You march for loot, permanent bonuses, season points and cards.')],
+    [bS('Hedefler', 'Targets'), bS('Dalga: sıradaki düşman, her zafer zorlaştırır. Bölge: fethedince kalıcı üretim. Haydut kampı: süreli ganimet. Lord: kademeli rakip, yenince sancak ve kart şansı. Dünya Kuşatması: birkaç seferde yıkılan sur, kalıntı ve kart. Ejder ini: büyük ganimet. Kaynak alanı: savaş yok, askerler toplar.', 'Wave: the next enemy, each win makes it harder. Region: permanent production once conquered. Bandit camp: timed loot. Lord: tiered rival, banner and card chance. World Siege: walls that fall after several marches, relics and cards. Dragon lair: big loot. Resource field: no battle, soldiers gather.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Hedefe dokununca ordu düşmana göre ayarlanır. Taktik ve kahraman seçebilirsin. Sefer gidip döner; savaş varışta olur. Düşen askerlerin bir kısmı revire yaralı döner, gerisi Valhalla’ya gider.', 'Tap a target and the army adjusts to the enemy. Pick a tactic and heroes. The march goes and returns; the battle happens on arrival. Some fallen soldiers return wounded, the rest go to Valhalla.')],
+    [bS('Taktik', 'Tactic'), bS('🛡️ Kalkan duvarı Ok yağmurunu, 🏹 Ok yağmuru Kanat saldırısını, 🐎 Kanat saldırısı Kalkan duvarını yener. Yenen +%20, yenilen −%15 güç. Düşmanın taktiğini Gözcü kulesi (Sv 10 tahmin, Sv 25 kesin), Kâşif kahraman ya da Sun Tzu gösterir.', '🛡️ beats 🏹, 🏹 beats 🐎, 🐎 beats 🛡️. Winner +20%, loser −15% power. The Watchtower (Lv 10 guess, Lv 25 certain), a Pathfinder hero or Sun Tzu reveal the enemy tactic.')]]],
+  hedefsec: () => [bS('Taktik (odaklı saldırı)', 'Tactic (focus fire)'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Saldırı ve savunmada ordunun önce hangi düşman birliğine yükleneceğini seçersin.', 'Choose which enemy unit your army hits first in attack and defence.')],
+    [bS('Sonucu', 'Result'), bS('Tehlikeli birliği önce düşürmek kayıplarını azaltır. Bu, sefer kartındaki Kalkan/Kanat/Ok taktiğinden ayrıdır; ikisi birlikte çalışır.', 'Taking out the dangerous unit first lowers your losses. This is separate from the Shield/Flank/Arrow tactic on the march card; both work together.')]]],
+  savunma: () => [bS('Savunma', 'Defence'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Krallığına zaman zaman baskın gelir; evdeki ordun ve surların savunur.', 'Raids hit your kingdom from time to time; your army at home and your walls defend.')],
+    [bS('Sonucu', 'Result'), bS('Kazanırsan altın alırsın; kaybedersen kaynak çalınır ve misilleme hakkı doğar. Seferdeki askerler savunmaya katılmaz. Büyük Kale harikası savunma gücünü artırır.', 'Win and you get gold; lose and resources are stolen, and you can retaliate. Marching soldiers do not defend. The Great Fortress wonder boosts defence.')]]],
+  misilleme: () => [bS('Misilleme', 'Retaliation'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Seni yağmalayan baskıncılara karşılık verirsin.', 'Strike back at raiders who looted you.')],
+    [bS('Sonucu', 'Result'), bS('Baskından sonra kısa bir süre açıktır. Kazanırsan ganimet alırsın; süre dolarsa hak kaybolur.', 'Open for a short time after a raid. Win and you take loot; when time runs out the chance is gone.')]]],
+  tuccar: () => [bS('Tüccar', 'Merchant'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Fazla kaynağı eksik olanla takas edersin.', 'Swap surplus resources for missing ones.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Oranı Tüccar binasının seviyesi, Ticaret hukuku araştırması ve piyasa belirler; piyasa 6 saatte bir değişir (↑ pahalı, ↓ ucuz).', 'The rate depends on the Merchant building level, the Trade law research and the market, which changes every 6 hours (↑ dear, ↓ cheap).')]]],
+  hazine: () => [bS('Hazine', 'Treasury'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Altını güvenle saklar ve büyütür.', 'Keeps gold safe and grows it.')],
+    [bS('Sonucu', 'Result'), bS('Saatte %1,5 bileşik faiz (Merkez Banka harikasıyla daha çok). Hazinedeki altın baskınlarda ve olaylarda kaybolmaz ama harcamak için çekmen gerekir.', '1.5% compound interest per hour (more with the Central Bank wonder). Gold in the treasury is safe from raids and events, but you must withdraw it to spend.')]]],
+  kervan: () => [bS('Ticaret seferi', 'Trade caravan'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Bir kaynağı kervanla gönderip altına çevirirsin.', 'Send a resource by caravan and turn it into gold.')],
+    [bS('Sonucu', 'Result'), bS('Yaklaşık 8 dakikada %25 kârla döner; piyasa yüksekken daha kârlı.', 'Returns in about 8 minutes with ~25% profit; better when the market is high.')]]],
+  universite: () => [bS('Üniversite', 'University'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Üretimi, inşaat ve eğitim hızını, ticareti ve depoyu kalıcı olarak geliştiren araştırmalar.', 'Research that permanently improves production, build and training speed, trade and storage.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Bir araştırma bağlı olduğu binanın seviyesini geçemez (çoğu için Üniversite). Her Üniversite seviyesi araştırmaları %3 hızlandırır.', 'A research cannot exceed the level of the building it depends on (mostly the University). Each University level speeds research by 3%.')]]],
+  lordguc: () => [bS('Lord gücü', 'Lord power'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Krallığının genel puanı: binalar, ordu, araştırma, savaş ve keşiften gelir.', 'Your kingdom’s overall score from buildings, army, research, war and scouting.')],
+    [bS('Sonucu', 'Result'), bS('Unvanını belirler, her 400 puan yetenek puanı getirir, Yeniden doğuşta kazanacağın taçları belirler ve sıralamalarda görünür.', 'It sets your title, every 400 points gives skill points, it decides crowns on Rebirth and it shows on leaderboards.')]]],
+  hanedan: () => {
+    const H = typeof hanKur === 'function' ? hanKur() : null; let durum = bS('', '');
+    if (H) { const oz = HAN_OZ[H.h.oz] || {}, c = H.cocuk[H.varis]; durum = bS('Şu an: ' + hanTamAd(H.h) + ' · ' + (oz.n || '') + ' (' + (oz.d || '') + '). Hanedan mirası +%' + hanMiras() + (c ? '. Varis: ' + hanCocukUnvan(c) + ' ' + c.ad : '') + '.', 'Now: ' + hanTamAd(H.h) + ' · ' + (oz.ne || '') + '. Dynasty legacy +' + hanMiras() + '%' + (c ? '. Heir: ' + c.ad : '') + '.'); }
+    return [bS('Hanedan', 'Dynasty'), [
+      [bS('Ne işe yarar?', 'What is it for?'), bS('Hükümdarının bir özelliği vardır (ör. Kurucu: yapım süresi −%12) ve krallığa bunu verir.', 'Your ruler has a trait (e.g. Founder: build time −12%) that applies to the kingdom.')],
+      [bS('Nasıl çalışır?', 'How does it work?'), bS('1 oyun yılı ≈ 1,5 saat. Hükümdar yaşlanır, çocukları olur (en çok 3), ömrü dolunca ölür ve varisi tahta çıkar. Varis 16 yaşına gelince tahtı istediğin an devredebilirsin.', '1 game year ≈ 1.5 hours. The ruler ages, has up to 3 children and dies at the end of life; the heir takes the throne. Once the heir is 16 you can hand over the throne at any time.')],
+      [bS('Sonucu', 'Result'), bS('Her biten nesil bütün üretime kalıcı +%1 katar (en çok +%20). Tahta çıkan yeni hükümdarın özelliği eskisinin yerini alır.', 'Each finished generation adds a permanent +1% to all production (max +20%). The new ruler’s trait replaces the old one.')],
+      [bS('Durum', 'Status'), durum]]];
+  },
+  devret: () => {
+    const H = typeof hanKur === 'function' ? hanKur() : null; if (!H) return null;
+    const c = H.cocuk[H.varis], eo = HAN_OZ[H.h.oz] || {}, yo = c ? HAN_OZ[c.oz] || {} : {}, digerleri = H.cocuk.filter(function (x, i) { return i !== H.varis; }).map(function (x) { return x.ad; });
+    const kim = c ? hanCocukUnvan(c) + ' ' + c.ad : '';
+    return [bS('Tahtı devretmek', 'Handing over the throne'), [
+      [bS('Ne olur?', 'What happens?'), bS(kim + ' tahta çıkar (' + (c && c.cins === 'k' ? 'Kraliçe' : 'Kral') + '). ' + hanTamAd(H.h) + ' soy ağacına geçer.', kim + ' takes the throne. ' + hanTamAd(H.h) + ' moves to the family tree.')],
+      [bS('Kazandıkların', 'You gain'), bS((yo.i || '') + ' ' + (yo.n || '') + ': ' + (yo.d || '') + ' · Hanedan mirası +%' + hanMiras() + ' → +%' + Math.min(20, hanMiras() + 1) + ' (bütün üretim, kalıcı) · Genç bir hükümdar: uzun bir saltanat.', (yo.i || '') + ' ' + (yo.ne || '') + ' · Dynasty legacy +' + hanMiras() + '% → +' + Math.min(20, hanMiras() + 1) + '% (all production, permanent) · A young ruler: a long reign.')],
+      [bS('Kaybettiklerin', 'You lose'), bS((eo.i || '') + ' ' + (eo.n || '') + ': ' + (eo.d || '') + ' artık geçerli olmaz.' + (digerleri.length ? ' Diğer çocuklar (' + digerleri.join(', ') + ') tahta hak iddia edemez; yeni hükümdarın çocukları zamanla doğar.' : ''), (eo.i || '') + ' ' + (eo.ne || '') + ' no longer applies.' + (digerleri.length ? ' The other children (' + digerleri.join(', ') + ') leave the line; the new ruler’s children are born over time.' : ''))],
+      [bS('Ne zaman?', 'When?'), bS('Mevcut özellik daha işine yarıyorsa bekleyebilirsin; hükümdar ölünce varis zaten tahta çıkar ve miras yine artar. Yaşlı hükümdar için erken devretmek mirası hızlandırır.', 'If the current trait serves you better you can wait; when the ruler dies the heir takes over anyway and the legacy still grows. Handing over early speeds up the legacy.')]]];
+  },
+  askerguc: () => [bS('Asker gücü', 'Soldier power'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Her birliğin bir askerinin vuruş ve canını, bütün bonuslar dahil gösterir.', 'Shows one soldier’s attack and health per unit, all bonuses included.')]]],
+  komutan: () => [bS('Komutan', 'Commander'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Baş komutan bütün savaşlarda güç verir; kartının kendine özgü yeteneği de devreye girer.', 'The commander adds power in every battle and its card’s unique ability applies.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Komutan altınla yükselir. Kılıç ve zırh +%2, sancak ganimet +%3 / seviye verir. Belirli seviyelerde ustalık yuvası açılır. Kılıç, zırh, sancak ve ustalıklar karargâhındır; baş komutan değişince yerinde kalır.', 'Upgrade the commander with gold. Sword and armour give +2%, banner +3% loot per level. Mastery slots open at set levels. Sword, armour, banner and masteries belong to your headquarters and stay when you switch commanders.')]]],
+  komutankart: () => [bS('Komutan kartları', 'Commander cards'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Tarihin ünlü komutanlarını toplarsın; her biri farklı yetenek getirir.', 'Collect history’s famous commanders; each brings a different ability.')],
+    [bS('Nasıl gelir?', 'How do I get them?'), bS('Günde bir ücretsiz çağrı, altınla ya da taçla çağrı; lord ve ejder zaferleri ile Dünya Kuşatması. En geç 10 çağrıda bir Destansı, 40’ta bir Efsanevi.', 'A free daily call, calls with gold or a crown; lord and dragon wins and the World Siege. An Epic at least every 10 calls, a Legendary every 40.')],
+    [bS('Sonucu', 'Result'), bS('Her kart tüm savaş gücüne +%1, her ek yıldız +%0,5 katar. Aynı kart yıldız parçası verir: 2★ için 1, 3★ için 2, 4★ için 3, 5★ için 4 parça. Her yıldız seviye sınırını 10 artırır ve kartın etkisini %10 güçlendirir.', 'Every card adds +1% to all battle power and every extra star +0.5%. Duplicates give star shards: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★. Each star raises the level cap by 10 and the card’s effects by 10%.')]]],
+  kahraman: () => [bS('Kahramanlar', 'Heroes'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Sefere katılan kahramanlar o savaşa güç, ganimet, hız ya da yaralı dönüşü katar.', 'Heroes on a march add power, loot, speed or wounded returns to that battle.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Hedef kartında seçilir. Bir sefere Krallık çağına kadar 1, Krallık’ta 2, İmparatorluk’ta 3 kahraman katılır. Seferdeki kahraman başka sefere katılamaz.', 'Pick them on the target card. Up to 1 hero per march before the Kingdom age, 2 in the Kingdom, 3 in the Empire. A hero on a march cannot join another.')],
+    [bS('Sonucu', 'Result'), bS('Her zafer deneyim verir; altınla da eğitilir (en çok Sv 50). Sv 10 Kıdemli (×1,1), 25 Usta (×1,25), 40 Efsane (×1,5).', 'Each victory gives experience; you can also train with gold (up to Lv 50). Lv 10 Veteran (×1.1), 25 Master (×1.25), 40 Legend (×1.5).')]]],
+  yetenek: () => [bS('Yetenekler', 'Skills'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Puanlarla kalıcı bonuslar: üretim, vuruş ve can, takas, inşaat ve eğitim hızı.', 'Permanent bonuses bought with points: production, attack and health, trade, build and training speed.')],
+    [bS('Nasıl gelir?', 'How do I get points?'), bS('Her 400 lord gücü ve her taç 2 puan verir. Yeniden doğuşta yetenekler kalır.', 'Every 400 lord power and every crown give 2 points. Skills survive Rebirth.')]]],
+  harika: () => [bS('Harikalar', 'Wonders'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Şehir çağında açılan, pahalı ama güçlü yapılar: mutluluk ve nüfus, üretim, depo, altın, saldırı ve savunma gücü, hazine faizi.', 'Expensive but powerful structures from the City age: happiness and population, production, storage, gold, attack and defence, treasury interest.')]]],
+  tacagaci: () => [bS('Taç ağacı', 'Crown tree'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Taçlarını kalıcı dallara yatırırsın: üretim +%3, asker gücü +%3, hız %2, depo +%10 (seviye başına).', 'Invest crowns in permanent branches: production +3%, army power +3%, speed 2%, storage +10% per level.')],
+    [bS('Sonucu', 'Result'), bS('Taçlar hiç kaybolmaz. Yeniden doğuşta dallar boşalır ve taçlarını (yenileriyle birlikte) yeniden dağıtırsın.', 'Crowns are never lost. On Rebirth the branches empty and you spend your crowns (plus the new ones) again.')]]],
+  yeniden: () => [bS('Yeniden doğuş', 'Rebirth'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Krallığı sıfırdan, daha güçlü başlatıp taç kazanırsın.', 'Restart your kingdom stronger and earn crowns.')],
+    [bS('Sıfırlanır', 'Resets'), bS('Binalar, ordu, kaynaklar, görevler, fetihler.', 'Buildings, army, resources, quests, conquests.')],
+    [bS('Kalır', 'Stays'), bS('Taçlar, yetenekler, Valhalla ruhları, istatistikler, başarımlar, kalıntılar, kahramanlar, komutan kartları ve hanedan (hükümdar yeni çağ için tahttan iner, varisi çıkar).', 'Crowns, skills, Valhalla souls, statistics, achievements, relics, heroes, commander cards and the dynasty (the ruler steps down, the heir takes over).')],
+    [bS('Sonucu', 'Result'), bS('Her taç üretimi %5, asker gücünü %2 artırır. Bu turdaki en yüksek lord gücün ne kadar yüksekse o kadar taç alırsın (en az 2.000).', 'Each crown adds 5% production and 2% army power. The higher this run’s best lord power, the more crowns (minimum 2,000).')]]],
+  valhalla: () => {
+    const v = S.val || 0, b = typeof vb === 'function' ? vb() : 0, sn = typeof vbSonraki === 'function' ? vbSonraki() : 0;
+    return [bS('Valhalla', 'Valhalla'), [
+      [bS('Ne işe yarar?', 'What is it for?'), bS('Savaşta ve keşifte ölen her asker bir ruh olur; ruhlar bütün askerlerine vuruş ve can verir.', 'Every soldier who dies in battle or scouting becomes a soul; souls give all soldiers attack and health.')],
+      [bS('Nasıl çalışır?', 'How does it work?'), bS('İlk 20.000 ruha kadar bonus hızla +%60’a yaklaşır. Sonrasında sınır yok: ruh sayısı her ikiye katlandığında +%12 daha eklenir (40.000’de ≈ +%72, 80.000’de ≈ +%84 …).', 'Up to 20,000 souls the bonus quickly approaches +60%. After that there is no cap: every doubling of souls adds another +12% (≈ +72% at 40,000, ≈ +84% at 80,000 …).')],
+      [bS('Durum', 'Status'), bS('Ruhlar: ' + fmt(v) + ' · bonus +%' + (b * 100).toFixed(1) + (sn ? ' · sonraki +%12 için ' + fmt(sn) + ' ruh' : ''), 'Souls: ' + fmt(v) + ' · bonus +' + (b * 100).toFixed(1) + '%' + (sn ? ' · next +12% at ' + fmt(sn) + ' souls' : ''))],
+      [bS('Sonucu', 'Result'), bS('Savaştıkça kaybettiğin askerler seni güçlendirir; Yeniden doğuşta ruhlar kalır.', 'The soldiers you lose make you stronger; souls survive Rebirth.')]]];
+  },
+  sezon: () => [bS('Sezon ödül yolu', 'Season reward path'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Oynadıkça dolan basamaklı ödül yolu: altın, kaynak ve her 5 basamakta bir kalıntı.', 'A tiered path that fills as you play: gold, resources and a relic every 5 tiers.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Savaşlar, görevler ve günlük işler sezon puanı verir. Ödüller Şehir çağından sonra krallığınla büyür. Sezon bitince yol sıfırlanır.', 'Battles, quests and daily tasks give season points. Rewards grow with your kingdom from the City age. The path resets each season.')]]],
+  basarim: () => [bS('Başarımlar', 'Achievements'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Uzun vadeli hedefler; her biri altın verir, belirli sayılarda koleksiyon ödülü açılır.', 'Long-term goals; each gives gold and collection rewards unlock at set counts.')]]],
+  posta: () => [bS('Posta', 'Mail'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Olaylar, savaş raporları ve ekli ödüller burada toplanır.', 'Events, battle reports and attached rewards arrive here.')],
+    [bS('Sonucu', 'Result'), bS('"Tümünü oku ve al" bütün ekli ödülleri tek seferde verir; yıldızlı mektuplar silinmez.', '"Read and claim all" grabs every attachment at once; starred letters are kept.')]]],
+  skor: () => [bS('Skor tablosu', 'Leaderboard'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Kendi rekorların ve sıralaman.', 'Your records and ranking.')]]],
+  grafik: () => [bS('Grafikler', 'Charts'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Lord gücünün ve kaynaklarının zamanla nasıl değiştiğini gösterir.', 'Shows how your lord power and resources changed over time.')]]],
+  istatistik: () => [bS('Oyun istatistikleri', 'Game statistics'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Toplam üretim, savaşlar, kayıplar gibi sayaçlar; başarımlar bunlara bakar.', 'Counters like total production, battles and losses; achievements use them.')]]],
+  arena: () => [bS('Arena', 'Arena'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Gerçek oyuncuların ordularıyla dostça düello; kazandıkça arena puanı ve altın.', 'Friendly duels against real players’ armies; wins give arena points and gold.')],
+    [bS('Sonucu', 'Result'), bS('Asker kaybetmezsin. Sezon sonunda en yüksek puanına göre ödül gelir.', 'You lose no soldiers. At season end you get a reward based on your best score.')]]],
+  rakip: () => [bS('Rakip lordlar', 'Rival lords'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Diğer oyuncuların krallıkları; ordularını görür, düelloya çağırırsın.', 'Other players’ kingdoms; see their armies and challenge them to duels.')]]],
+  lonca: () => [bS('Lonca', 'Guild'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Arkadaşlarınla ortak skor ve haftalık ortak hedef.', 'A shared score and weekly goal with friends.')],
+    [bS('Sonucu', 'Result'), bS('Haftalık hedef dolunca bütün üyeler posta ile ödül alır.', 'When the weekly goal is met every member gets a reward by mail.')]]],
+  hesap: () => [bS('Hesap', 'Account'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Giriş yaparsan oyunun buluta kaydedilir; başka cihazdan devam edersin.', 'Sign in to save to the cloud and continue on another device.')]]]
+};
+function bilgiAc(k) {
+  const f = BILGI[k]; if (!f) return; const v = f(); if (!v || typeof kkMAc !== 'function') return;
+  const tr = function (x) { return kkL(x[0], x[1]); };
+  const g = v[1].filter(function (r) { return r[1] && r[1][0]; }).map(function (r) { return '<div class="bgr"><b>' + kkEsc(tr(r[0])) + '</b><p>' + kkEsc(tr(r[1])) + '</p></div>'; }).join('');
+  kkMAc('ⓘ ' + kkEsc(tr(v[0])), '<div class="bg">' + g + '</div>');
+  try { sfx('tap'); } catch (e) { }
+}
+function bilgiDugme(k) { return '<button class="bi" type="button" data-bilgi="' + k + '" aria-label="' + kkL('Bilgi', 'Info') + '" title="' + kkL('Bilgi', 'Info') + '">i</button>'; }
+function bilgiTak() {
+  document.querySelectorAll('[data-bk]').forEach(function (h) { if (h.querySelector(':scope > .bi')) return; h.insertAdjacentHTML('beforeend', bilgiDugme(h.dataset.bk)); });
+}
+function bilgiInit() {
+  const st = document.createElement('style');
+  st.textContent = '.bi{display:inline-flex!important;align-items:center;justify-content:center;width:20px!important;height:20px!important;min-width:0!important;max-width:20px!important;flex:0 0 20px!important;min-height:0!important;padding:0!important;margin:0 0 0 8px;border-radius:50%;border:1.5px solid currentColor;background:transparent!important;box-shadow:none!important;color:var(--mute);font:italic 700 12px/1 Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;vertical-align:middle;cursor:pointer;opacity:.85;flex:none}.bi:hover{opacity:1;color:var(--acc)}' +
+    '.bg{display:flex;flex-direction:column;gap:10px}.bgr b{display:block;font-size:13px;color:var(--acc)}.bgr p{margin:2px 0 0;font-size:14px;line-height:1.5}';
+  document.head.appendChild(st);
+  // yakalama evresinde: açılır başlıkların kendi tıklamasından önce
+  document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('[data-bilgi]'); if (!b) return; e.preventDefault(); e.stopPropagation(); bilgiAc(b.dataset.bilgi); }, true);
+  bilgiTak(); setTimeout(bilgiTak, 1500);
+}

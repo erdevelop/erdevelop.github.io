@@ -349,6 +349,7 @@ function icerikInit() {
   try { if (typeof taktikInit === 'function') taktikInit(); } catch (e) { console.error('taktikInit', e); }
   try { if (typeof kimlikInit === 'function') kimlikInit(); } catch (e) { console.error('kimlikInit', e); }
   try { if (typeof komkInit === 'function') komkInit(); } catch (e) { console.error('komkInit', e); }
+  try { if (typeof bilgiInit === 'function') bilgiInit(); } catch (e) { console.error('bilgiInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }

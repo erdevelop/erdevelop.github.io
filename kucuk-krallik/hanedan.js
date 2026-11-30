@@ -106,7 +106,7 @@ function hanHtml() {
       (v ? '<small class="hanv">✓ ' + kkL('Varis', 'Heir') + '</small>' : '<button class="sm g" data-hanv="' + i + '">' + kkL('Varis yap', 'Make heir') + '</button>') + '</div>';
   });
   const vc = H.cocuk[H.varis];
-  if (vc) s += '<div class="btns" style="margin-top:8px">' + (hanCocukYas(vc, now) >= 16 ? '<button class="sm" data-hand="1">👑 ' + kkL('Tahtı ' + vc.ad + '’a devret', 'Pass the throne to ' + vc.ad) + '</button>' : '<small style="color:var(--mute)">' + kkL('Varis 16 yaşına gelince tahtı devredebilirsin.', 'You can pass the throne once the heir is 16.') + '</small>') + '</div>';
+  if (vc) s += '<div class="btns" style="margin-top:8px">' + (hanCocukYas(vc, now) >= 16 ? '<button class="sm" data-hand="1">👑 ' + kkL('Tahtı ' + vc.ad + '’a devret', 'Pass the throne to ' + vc.ad) + '</button>' : '<small style="color:var(--mute)">' + kkL('Varis 16 yaşına gelince tahtı devredebilirsin.', 'You can pass the throne once the heir is 16.') + '</small>') + (typeof bilgiDugme === 'function' ? bilgiDugme('devret') : '') + '</div>';
   if (H.gecmis.length) s += '<details class="hand"><summary>' + kkL('Soy ağacı', 'Family tree') + ' <small>' + H.gecmis.length + '</small></summary>' + H.gecmis.slice().reverse().map(function (g) { const o = HAN_OZ[g.oz] || {}; return '<div class="hang"><span>' + (o.i || '') + ' <b>' + kkEsc(hanTamAd(g)) + '</b></span><small>' + kkL(g.yil + ' yıl tahtta · dalga ' + g.dalga, g.yil + ' years · wave ' + g.dalga) + '</small></div>'; }).join('') + '</details>';
   return s;
 }
