@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>BPM Bulucu (Dokunarak Tempo) ve BPM → ms Delay Hesaplayıcı | erdevelop</title>
+<meta name="description" content="Ekrana ya da boşluk tuşuna vuruşlarda dokunarak şarkının BPM’ini bul. BPM’den nota sürelerini (dörtlük, sekizlik, noktalı, üçleme) ms ve Hz olarak, delay ve reverb ön gecikmesini, ölçü sayısından parça süresini hesapla.">
+<link rel="canonical" href="https://erdevelop.com/muzik/bpm.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="BPM Bulucu (Dokunarak Tempo) ve BPM → ms Delay Hesaplayıcı"><meta property="og:description" content="Ekrana ya da boşluk tuşuna vuruşlarda dokunarak şarkının BPM’ini bul. BPM’den nota sürelerini (dörtlük, sekizlik, noktalı, üçleme) ms ve Hz olarak, delay ve reverb ön gecikmesini, ölçü sayısından parça süresini hesapla."><meta property="og:url" content="https://erdevelop.com/muzik/bpm.html"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://erdevelop.com/og/muzik-bpm.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erdevelop.com/og/muzik-bpm.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}.kv.ok b{color:#0f9d7a}
+.tw{overflow-x:auto}
+.cizim{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cizim svg{display:block;width:100%;height:auto;max-height:360px}
+.cizim .alt{font-size:.78rem;color:var(--muted);margin:4px 4px 0}
+.satir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}
+.satir label{margin-top:0}
+.satir .sil{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;width:44px;height:46px;font-size:1.1rem;cursor:pointer}
+.tbl td,.tbl th{padding:6px 6px;vertical-align:top}
+.tbl td:nth-child(2),.tbl td:nth-child(3),.tbl td:nth-child(4){white-space:nowrap}
+.rozet{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700}
+.rozet.ok{background:color-mix(in srgb,#0f9d7a 16%,transparent);color:#0f9d7a}
+.rozet.bad{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.rozet.inf{background:var(--acc-soft);color:var(--acc)}
+.not{border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.not.uy{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}.satir{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+
+.tap{width:min(260px,72vw);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc));color:var(--acc-ink);font:800 1.6rem system-ui;cursor:pointer;box-shadow:0 10px 30px color-mix(in srgb,var(--acc) 35%,transparent);touch-action:manipulation;transition:transform .06s}
+.tap small{display:block;font:500 .72rem system-ui;opacity:.85;margin-top:6px}
+.tap:active,.tap.vur{transform:scale(.96)}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "BPM Bulucu ve Gecikme (ms) Hesabı", "url": "https://erdevelop.com/muzik/bpm.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Ekrana ya da boşluk tuşuna vuruşlarda dokunarak şarkının BPM’ini bul. BPM’den nota sürelerini (dörtlük, sekizlik, noktalı, üçleme) ms ve Hz olarak, delay ve reverb ön gecikmesini, ölçü sayısından parça süresini hesapla."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "120 BPM kaç ms?", "acceptedAnswer": {"@type": "Answer", "text": "120 BPM’de bir dörtlük vuruş 500 ms, sekizlik 250 ms, onaltılık 125 ms sürer. Noktalı sekizlik 375 ms, sekizlik üçleme yaklaşık 167 ms’dir."}}, {"@type": "Question", "name": "Delay süresi nasıl hesaplanır?", "acceptedAnswer": {"@type": "Answer", "text": "Dörtlük delay için 60 000’i BPM’e böl. Sekizlik için sonucu ikiye, onaltılık için dörde böl; noktalı nota için 1,5 ile, üçleme için ⅔ ile çarp."}}, {"@type": "Question", "name": "Bir şarkının BPM’ini nasıl bulurum?", "acceptedAnswer": {"@type": "Answer", "text": "Şarkıyı dinlerken her vuruşta bu sayfadaki düğmeye dokun. Birkaç vuruştan sonra ortalama tempo gösterilir; 8–10 dokunuş genellikle yeterince kesin sonuç verir."}}, {"@type": "Question", "name": "Kaç ölçü kaç dakika eder?", "acceptedAnswer": {"@type": "Answer", "text": "4/4 ölçüde bir ölçü 4 vuruştur. Süre = ölçü sayısı × 4 × 60 ÷ BPM saniye. 120 BPM’de 96 ölçü 192 saniye, yani 3 dakika 12 saniyedir."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://erdevelop.com/"}, {"@type": "ListItem", "position": 2, "name": "Müzik", "item": "https://erdevelop.com/muzik/"}, {"@type": "ListItem", "position": 3, "name": "Çal ve pratik", "item": "https://erdevelop.com/muzik-cal/"}, {"@type": "ListItem", "position": 4, "name": "BPM Bulucu ve Gecikme (ms) Hesabı", "item": "https://erdevelop.com/muzik/bpm.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap"><div class="hrow"><a class="back" href="../muzik/" aria-label="Müzik">‹</a><h1>👆 BPM Bulucu ve Gecikme (ms) Hesabı</h1></div></div></header>
+<main class="wrap">
+  <p class="lead">Müziğin vuruşlarında büyük düğmeye dokun; tempo ölçülür. Aşağıda o tempoya göre delay ve nota süreleri hesaplanır.</p>
+
+  <div class="box" style="text-align:center">
+    <button type="button" class="tap" id="b-tap" aria-label="Vuruşta dokun">DOKUN<small id="b-say">vuruşlarda dokun · boşluk tuşu da olur</small></button>
+    <div class="res" id="o-tap" aria-live="polite" style="margin-top:12px"></div>
+    <div class="btns" style="justify-content:center"><button type="button" class="btn ghost sm" id="b-sifir">Sıfırla</button><button type="button" class="btn ghost sm" id="b-aktar">Bu tempoyu aşağıya aktar</button></div>
+  </div>
+  <div class="box"><h3>BPM → ms</h3>
+    <div class="row3">
+      <div><label for="b-bpm">Tempo (BPM)</label><input id="b-bpm" inputmode="decimal" value="120"></div>
+      <div><label for="b-olcu">Ölçü</label><select id="b-olcu"><option value="4">4/4</option><option value="3">3/4</option><option value="6">6/8</option><option value="2">2/4</option></select></div>
+      <div><label for="b-bar">Ölçü sayısı (süre için)</label><input id="b-bar" inputmode="numeric" placeholder="ör. 96"></div>
+    </div>
+    <div class="res" id="o-ana" aria-live="polite"></div>
+    <div class="tw" id="o-tab" style="margin-top:10px"></div>
+  </div>
+  <div class="box"><h3>ms → BPM</h3>
+    <div class="row">
+      <div><label for="b-ms">Süre (ms)</label><input id="b-ms" inputmode="decimal" placeholder="500"></div>
+      <div><label for="b-msnota">Bu süre bir…</label><select id="b-msnota"><option value="1">dörtlük vuruş</option><option value="0.5">sekizlik</option><option value="4">ölçü (4/4)</option></select></div>
+    </div>
+    <div class="res" id="o-ms"></div>
+  </div>
+  <section class="about" id="hakkinda">
+<h2>BPM nasıl bulunur?</h2>
+<p>Şarkıyı çalarken her vuruşta (genellikle ayağını vurduğun yerde) büyük düğmeye dokun. Dört-beş vuruştan sonra tempo görünür; ne kadar çok dokunursan ölçüm o kadar kesinleşir. İki saniyeden uzun ara verirsen ölçüm yeniden başlar.</p>
+<h3>BPM’den milisaniyeye</h3>
+<p>Bir dörtlük vuruşun süresi <b>60 000 ÷ BPM</b> milisaniyedir: 120 BPM’de 500 ms. Diğer nota değerleri bundan türetilir:</p>
+<ul>
+<li>Sekizlik = dörtlük ÷ 2, onaltılık = dörtlük ÷ 4, ikilik = dörtlük × 2</li>
+<li><b>Noktalı</b> nota normalin 1,5 katı (noktalı sekizlik delay, sekizliğin 1,5 katıdır; birçok gitar ve vokal efektinde kullanılır)</li>
+<li><b>Üçleme</b> normalin ⅔’ü</li>
+</ul>
+<p>Delay (yankı) süresini parçanın temposuna eşitlemek, yankıların vuruşlarla çakışmasını ve karışmasını önler. Reverb için ön gecikme (pre-delay) genellikle bir otuzikilik ya da onaltılık nota kadar seçilir; böylece vokal ya da enstrüman yankının önünde net duyulur. Hz değeri, LFO ile çalışan efektlerde (tremolo, chorus, filtre) tempoya uygun hızı verir.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>120 BPM kaç ms?</summary><p>120 BPM’de bir dörtlük vuruş 500 ms, sekizlik 250 ms, onaltılık 125 ms sürer. Noktalı sekizlik 375 ms, sekizlik üçleme yaklaşık 167 ms’dir.</p></details><details><summary>Delay süresi nasıl hesaplanır?</summary><p>Dörtlük delay için 60 000’i BPM’e böl. Sekizlik için sonucu ikiye, onaltılık için dörde böl; noktalı nota için 1,5 ile, üçleme için ⅔ ile çarp.</p></details><details><summary>Bir şarkının BPM’ini nasıl bulurum?</summary><p>Şarkıyı dinlerken her vuruşta bu sayfadaki düğmeye dokun. Birkaç vuruştan sonra ortalama tempo gösterilir; 8–10 dokunuş genellikle yeterince kesin sonuç verir.</p></details><details><summary>Kaç ölçü kaç dakika eder?</summary><p>4/4 ölçüde bir ölçü 4 vuruştur. Süre = ölçü sayısı × 4 × 60 ÷ BPM saniye. 120 BPM’de 96 ölçü 192 saniye, yani 3 dakika 12 saniyedir.</p></details></div>
+<p class="hint" style="margin-top:12px">Sesler tarayıcında üretilir; hiçbir ses dosyası indirilmez. Ses gelmiyorsa telefonun sessiz modunu kapat ve sayfaya bir kez dokun. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer müzik araçları</h3>
+  <div class="rel"><a href="piyano.html"><span>🎹</span>Piyano</a><a href="ritim-makinesi.html"><span>🥁</span>Ritim Makinesi</a><a href="gitar-akorlari.html"><span>🎸</span>Gitar Akorları</a><a href="metronom.html"><span>⏱️</span>Metronom</a><a href="akort.html"><span>🎚️</span>Akort</a><a href="makamlar.html"><span>🪕</span>Türk Makamları</a><a href="nota-okuma.html"><span>🎼</span>Nota Okuma</a><a href="kulak-egitimi.html"><span>👂</span>Kulak Eğitimi</a><a href="../muzik/"><span>🎵</span>Müzik bölümü</a></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer>© 2026 erdevelop · <a href="../muzik/" style="color:inherit">Müzik</a> · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="../hesapla/formul.js"></script><script src="../hesapla/hesap.js"></script><script src="ses.js"></script>
+<script>
+'use strict';
+function kalici(key, fn) {
+  const LSK = 'muzik:' + key + ':';
+  document.querySelectorAll('main input[id], main select[id]').forEach(el => {
+    if (el.dataset.gecici != null) return;
+    try { const v = localStorage.getItem(LSK + el.id); if (v != null) { if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; } } catch (e) { }
+    const s = () => { try { localStorage.setItem(LSK + el.id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value); } catch (e) { } fn(); };
+    el.addEventListener('input', s); el.addEventListener('change', s);
+  });
+  document.querySelectorAll('.seg[data-for]').forEach(sg => {
+    const inp = byId(sg.dataset.for);
+    const boya = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === inp.value));
+    sg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.v; inp.dispatchEvent(new Event('change')); boya(); });
+    boya();
+  });
+  fn();
+}
+const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>${v}</b></div>`;
+const grp = t => `<div class="grp">${t}</div>`;
+const roz = (ok, a, b) => `<span class="rozet ${ok ? 'ok' : 'bad'}">${ok ? (a || 'uygun') : (b || 'aşıyor')}</span>`;
+const m2 = (x, d = 1) => fmt(x, d) + ' m²';
+const yaz = (id, h) => { byId(id).innerHTML = h; };
+
+
+const M = Muzik;
+let T = [];
+function dokun() {
+  const t = performance.now(); if (T.length && t - T[T.length - 1] > 2000) T = []; T.push(t); if (T.length > 24) T.shift();
+  const b = byId('b-tap'); b.classList.add('vur'); setTimeout(() => b.classList.remove('vur'), 80);
+  if (T.length < 2) { show('o-tap', '…', [], 'dokunmaya devam et'); byId('b-say').textContent = '1 vuruş'; return; }
+  const d = []; for (let i = 1; i < T.length; i++) d.push(T[i] - T[i - 1]);
+  const ort = (T[T.length - 1] - T[0]) / (T.length - 1), bpm = 60000 / ort;
+  const sap = Math.sqrt(d.reduce((a, x) => a + (x - ort) ** 2, 0) / d.length) / ort * 100;
+  show('o-tap', fmt(bpm, 1) + ' BPM', [], T.length + ' vuruş · tutarlılık ±%' + fmt(sap, 1) + ' · yuvarlak ' + Math.round(bpm) + ' BPM');
+  byId('b-say').textContent = T.length + ' vuruş';
+}
+byId('b-tap').addEventListener('pointerdown', e => { e.preventDefault(); dokun(); });
+addEventListener('keydown', e => { if (e.key === ' ' && !e.target.closest('input,select,textarea')) { e.preventDefault(); if (!e.repeat) dokun(); } });
+byId('b-sifir').onclick = () => { T = []; show('o-tap'); byId('b-say').textContent = 'vuruşlarda dokun · boşluk tuşu da olur'; };
+byId('b-aktar').onclick = () => { if (T.length < 2) return; const bpm = 60000 / ((T[T.length - 1] - T[0]) / (T.length - 1)); byId('b-bpm').value = fmt(bpm, 1); byId('b-bpm').dispatchEvent(new Event('input')); byId('b-bpm').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+function hesapla() {
+  const bpm = num('b-bpm'), olcu = +byId('b-olcu').value, bar = num('b-bar');
+  if (!(bpm > 0)) { show('o-ana'); byId('o-tab').innerHTML = ''; } else {
+    const q = 60000 / bpm;
+    const N = [['Birlik (tam)', 4], ['İkilik', 2], ['Dörtlük', 1], ['Sekizlik', .5], ['Onaltılık', .25], ['Otuzikilik', .125]];
+    byId('o-tab').innerHTML = `<table class="tbl"><thead><tr><th>Nota</th><th>Normal</th><th>Noktalı</th><th>Üçleme</th></tr></thead><tbody>${N.map(([ad, k]) => `<tr><td>${ad}</td><td><b>${fmt(q * k, 1)} ms</b><br><small>${fmt(1000 / (q * k), 2)} Hz</small></td><td>${fmt(q * k * 1.5, 1)} ms<br><small>${fmt(1000 / (q * k * 1.5), 2)} Hz</small></td><td>${fmt(q * k * 2 / 3, 1)} ms<br><small>${fmt(1000 / (q * k * 2 / 3), 2)} Hz</small></td></tr>`).join('')}</tbody></table>`;
+    const vurus = olcu === 6 ? 3 : olcu, r = [];
+    r.push(kv('Bir vuruş (dörtlük)', fmt(q, 1) + ' ms'));
+    r.push(kv('Bir ölçü (' + (olcu === 6 ? '6/8' : olcu + '/4') + ')', fmt(q * vurus, 0) + ' ms · ' + fmt(q * vurus / 1000, 3) + ' sn'));
+    r.push(kv('Reverb ön gecikmesi (önerilen)', fmt(q / 8, 0) + '–' + fmt(q / 4, 0) + ' ms'));
+    r.push(kv('Kısa reverb kuyruğu (yarım ölçü)', fmt(q * vurus / 2, 0) + ' ms'));
+    if (bar > 0) { const s = bar * vurus * q / 1000; r.push(kv(fmt(bar, 0) + ' ölçünün süresi', Math.floor(s / 60) + ' dk ' + fmt(s % 60, 1) + ' sn', 'top')); }
+    show('o-ana', fmt(q, 1) + ' ms', [], 'dörtlük vuruş, ' + fmt(bpm, 1) + ' BPM');
+    byId('o-ana').insertAdjacentHTML('beforeend', r.join(''));
+  }
+  const ms = num('b-ms'), k = +byId('b-msnota').value;
+  if (ms > 0) show('o-ms', fmt(60000 * k / ms, 2) + ' BPM', [], fmt(ms, 0) + ' ms bir ' + byId('b-msnota').selectedOptions[0].text + ' ise'); else show('o-ms');
+}
+kalici('bpm', hesapla);
+
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+<script src="/js/paylas.js" defer></script>
+</body>
+</html>

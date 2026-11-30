@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>Frekans Nota Çevirici – Hz’den Notaya, Notadan Hz’e, Sent, MIDI, Dalga Boyu ve Nota Frekans Tablosu | erdevelop</title>
+<meta name="description" content="Frekansı (Hz) en yakın notaya ve sent sapmasına, notayı frekansa çevir. La = 440, 432 ya da istediğin referans; MIDI numarası, dalga boyu, iki frekans arasındaki aralık ve bütün notaların frekans tablosu, sesli.">
+<link rel="canonical" href="https://erdevelop.com/muzik/frekans-nota.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Frekans Nota Çevirici – Hz’den Notaya, Notadan Hz’e, Sent, MIDI, Dalga Boyu ve Nota Frekans Tablosu"><meta property="og:description" content="Frekansı (Hz) en yakın notaya ve sent sapmasına, notayı frekansa çevir. La = 440, 432 ya da istediğin referans; MIDI numarası, dalga boyu, iki frekans arasındaki aralık ve bütün notaların frekans tablosu, sesli."><meta property="og:url" content="https://erdevelop.com/muzik/frekans-nota.html"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://erdevelop.com/og/muzik-frekans-nota.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erdevelop.com/og/muzik-frekans-nota.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}.kv.ok b{color:#0f9d7a}
+.tw{overflow-x:auto}
+.cizim{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cizim svg{display:block;width:100%;height:auto;max-height:360px}
+.cizim .alt{font-size:.78rem;color:var(--muted);margin:4px 4px 0}
+.satir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}
+.satir label{margin-top:0}
+.satir .sil{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;width:44px;height:46px;font-size:1.1rem;cursor:pointer}
+.tbl td,.tbl th{padding:6px 6px;vertical-align:top}
+.tbl td:nth-child(2),.tbl td:nth-child(3),.tbl td:nth-child(4){white-space:nowrap}
+.rozet{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700}
+.rozet.ok{background:color-mix(in srgb,#0f9d7a 16%,transparent);color:#0f9d7a}
+.rozet.bad{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.rozet.inf{background:var(--acc-soft);color:var(--acc)}
+.not{border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.not.uy{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}.satir{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+.tbl td button{border:0;background:none;color:var(--acc);font-weight:700;cursor:pointer;padding:0 4px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Frekans ↔ Nota Çevirici", "url": "https://erdevelop.com/muzik/frekans-nota.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Frekansı (Hz) en yakın notaya ve sent sapmasına, notayı frekansa çevir. La = 440, 432 ya da istediğin referans; MIDI numarası, dalga boyu, iki frekans arasındaki aralık ve bütün notaların frekans tablosu, sesli."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "440 Hz hangi nota?", "acceptedAnswer": {"@type": "Answer", "text": "440 Hz, La4 (A4) notasıdır ve uluslararası akort standardıdır. Orta Do’nun (Do4) üstündeki La’dır."}}, {"@type": "Question", "name": "Orta Do kaç Hz?", "acceptedAnswer": {"@type": "Answer", "text": "La4 = 440 Hz referansıyla orta Do (Do4, C4) yaklaşık 261,63 Hz’tir."}}, {"@type": "Question", "name": "Sent nedir?", "acceptedAnswer": {"@type": "Answer", "text": "Sent, aralıkları ölçmek için kullanılan birimdir: bir yarım ses 100 sent, bir oktav 1200 senttir. Akort cihazları bir notanın ne kadar pes ya da tiz olduğunu sentle gösterir."}}, {"@type": "Question", "name": "Frekans iki katına çıkınca ne olur?", "acceptedAnswer": {"@type": "Answer", "text": "Frekans iki katına çıkınca aynı nota bir oktav tiz duyulur. 220 Hz La3, 440 Hz La4, 880 Hz La5’tir."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://erdevelop.com/"}, {"@type": "ListItem", "position": 2, "name": "Müzik", "item": "https://erdevelop.com/muzik/"}, {"@type": "ListItem", "position": 3, "name": "Öğren ve hesapla", "item": "https://erdevelop.com/muzik-ogren/"}, {"@type": "ListItem", "position": 4, "name": "Frekans ↔ Nota Çevirici", "item": "https://erdevelop.com/muzik/frekans-nota.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap"><div class="hrow"><a class="back" href="../muzik/" aria-label="Müzik">‹</a><h1>〰️ Frekans ↔ Nota Çevirici</h1></div></div></header>
+<main class="wrap">
+  <p class="lead">Frekans yaz, hangi nota olduğunu ve ne kadar saptığını gör; ya da notayı seç, frekansını bul. Her değeri dinleyebilirsin.</p>
+
+  <div class="box"><h3>Frekans → nota</h3>
+    <div class="row3">
+      <div><label for="f-hz">Frekans (Hz)</label><input id="f-hz" inputmode="decimal" value="440"></div>
+      <div><label for="f-ref">Referans La4 (Hz)</label><input id="f-ref" inputmode="decimal" value="440" list="refler"><datalist id="refler"><option value="440"><option value="432"><option value="442"><option value="415"></datalist></div>
+      <div><label for="f-ad">Nota adları</label><select id="f-ad"><option value="tr">Do Re Mi</option><option value="en">C D E</option></select></div>
+    </div>
+    <div class="res" id="o-ana" aria-live="polite"></div>
+    <div class="btns"><button type="button" class="btn ghost sm" id="f-cal">▶ Bu frekansı dinle</button><button type="button" class="btn ghost sm" id="f-cal2">▶ En yakın notayı dinle</button></div>
+  </div>
+  <div class="box"><h3>Nota → frekans</h3>
+    <div class="row3">
+      <div><label for="n-nota">Nota</label><select id="n-nota"></select></div>
+      <div><label for="n-okt">Oktav</label><select id="n-okt"></select></div>
+      <div><label for="n-sent">Sent sapma</label><input id="n-sent" inputmode="decimal" value="0"></div>
+    </div>
+    <div class="res" id="o-nota"></div>
+  </div>
+  <div class="box"><h3>İki frekans arasındaki aralık</h3>
+    <div class="row"><div><label for="i-a">Birinci (Hz)</label><input id="i-a" inputmode="decimal" placeholder="440"></div><div><label for="i-b">İkinci (Hz)</label><input id="i-b" inputmode="decimal" placeholder="660"></div></div>
+    <div class="res" id="o-aralik"></div>
+  </div>
+  <div class="box"><h3>Nota frekans tablosu</h3>
+    <div class="row"><div><label for="t-okt">Oktavlar</label><select id="t-okt"><option value="0-2">0 – 2</option><option value="2-4" selected>2 – 4</option><option value="4-6">4 – 6</option><option value="6-8">6 – 8</option></select></div></div>
+    <div class="tw" id="o-tab"></div>
+  </div>
+  <section class="about" id="hakkinda">
+<h2>Frekans ile nota arasındaki ilişki</h2>
+<p>Bir notanın frekansı, bir oktav yukarıda iki katına çıkar. Eşit düzenli (12 sesli) sistemde oktav 12 eşit yarım sese bölünür; her yarım ses frekansı 2<sup>1/12</sup> ≈ 1,0595 kat artırır. Referans olarak <b>La4 = 440 Hz</b> kullanılır ve diğer bütün notalar buradan hesaplanır:</p>
+<p style="text-align:center"><b>f = 440 × 2<sup>(n − 69) / 12</sup></b></p>
+<p>Burada <i>n</i>, notanın MIDI numarasıdır (La4 = 69, orta Do = Do4 = 60). Bir yarım ses 100 <b>sent</b>tir; sent, akorttaki küçük sapmaları ölçmek için kullanılır ve kulak çoğu zaman 5 sentten küçük farkları ayırt edemez.</p>
+<p><b>Dalga boyu</b>, sesin havada (20 °C’de yaklaşık 343 m/s) bir titreşimde aldığı yoldur: λ = 343 ÷ f. La4’ün dalga boyu yaklaşık 78 cm, insan kulağının duyabildiği en pes ses olan 20 Hz’inki ise 17 metredir.</p>
+<p>432 Hz akort zaman zaman “doğal” akort olarak anılsa da bunun bilimsel bir temeli yoktur; uluslararası standart 440 Hz’dir. Orkestralar çoğunlukla 440–443 Hz arasında akort eder.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>440 Hz hangi nota?</summary><p>440 Hz, La4 (A4) notasıdır ve uluslararası akort standardıdır. Orta Do’nun (Do4) üstündeki La’dır.</p></details><details><summary>Orta Do kaç Hz?</summary><p>La4 = 440 Hz referansıyla orta Do (Do4, C4) yaklaşık 261,63 Hz’tir.</p></details><details><summary>Sent nedir?</summary><p>Sent, aralıkları ölçmek için kullanılan birimdir: bir yarım ses 100 sent, bir oktav 1200 senttir. Akort cihazları bir notanın ne kadar pes ya da tiz olduğunu sentle gösterir.</p></details><details><summary>Frekans iki katına çıkınca ne olur?</summary><p>Frekans iki katına çıkınca aynı nota bir oktav tiz duyulur. 220 Hz La3, 440 Hz La4, 880 Hz La5’tir.</p></details></div>
+<p class="hint" style="margin-top:12px">Sesler tarayıcında üretilir; hiçbir ses dosyası indirilmez. Ses gelmiyorsa telefonun sessiz modunu kapat ve sayfaya bir kez dokun. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer müzik araçları</h3>
+  <div class="rel"><a href="piyano.html"><span>🎹</span>Piyano</a><a href="ritim-makinesi.html"><span>🥁</span>Ritim Makinesi</a><a href="gitar-akorlari.html"><span>🎸</span>Gitar Akorları</a><a href="metronom.html"><span>⏱️</span>Metronom</a><a href="akort.html"><span>🎚️</span>Akort</a><a href="bpm.html"><span>👆</span>BPM ve Gecikme</a><a href="makamlar.html"><span>🪕</span>Türk Makamları</a><a href="nota-okuma.html"><span>🎼</span>Nota Okuma</a><a href="../muzik/"><span>🎵</span>Müzik bölümü</a></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer>© 2026 erdevelop · <a href="../muzik/" style="color:inherit">Müzik</a> · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="../hesapla/formul.js"></script><script src="../hesapla/hesap.js"></script><script src="ses.js"></script>
+<script>
+'use strict';
+function kalici(key, fn) {
+  const LSK = 'muzik:' + key + ':';
+  document.querySelectorAll('main input[id], main select[id]').forEach(el => {
+    if (el.dataset.gecici != null) return;
+    try { const v = localStorage.getItem(LSK + el.id); if (v != null) { if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; } } catch (e) { }
+    const s = () => { try { localStorage.setItem(LSK + el.id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value); } catch (e) { } fn(); };
+    el.addEventListener('input', s); el.addEventListener('change', s);
+  });
+  document.querySelectorAll('.seg[data-for]').forEach(sg => {
+    const inp = byId(sg.dataset.for);
+    const boya = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === inp.value));
+    sg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.v; inp.dispatchEvent(new Event('change')); boya(); });
+    boya();
+  });
+  fn();
+}
+const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>${v}</b></div>`;
+const grp = t => `<div class="grp">${t}</div>`;
+const roz = (ok, a, b) => `<span class="rozet ${ok ? 'ok' : 'bad'}">${ok ? (a || 'uygun') : (b || 'aşıyor')}</span>`;
+const m2 = (x, d = 1) => fmt(x, d) + ' m²';
+const yaz = (id, h) => { byId(id).innerHTML = h; };
+
+
+const M = Muzik;
+byId('n-nota').innerHTML = M.TR.map((t, i) => `<option value="${i}">${t} · ${M.EN[i]}</option>`).join('');
+byId('n-okt').innerHTML = Array.from({ length: 9 }, (_, i) => `<option${i === 4 ? ' selected' : ''}>${i}</option>`).join('');
+byId('n-nota').value = '9';
+const ref = () => num('f-ref') > 0 ? num('f-ref') : 440, en = () => byId('f-ad').value === 'en';
+const lam = f => 343 / f;
+const lamYaz = l => l >= 1 ? fmt(l, 2) + ' m' : fmt(l * 100, 1) + ' cm';
+function hesapla() {
+  const a4 = ref(), f = num('f-hz');
+  if (f > 0) {
+    const m = M.midi(f, a4), n = Math.round(m), sent = (m - n) * 100;
+    show('o-ana', M.ad(n, { en: en() }) + ' ' + (sent >= 0 ? '+' : '') + fmt(sent, 1) + ' sent', [], 'en yakın nota ' + fmt(M.frek(n, a4), 2) + ' Hz');
+    byId('o-ana').insertAdjacentHTML('beforeend', kv('MIDI numarası', fmt(m, 2)) + kv('Periyot', fmt(1000 / f, 3) + ' ms') + kv('Dalga boyu (343 m/s)', lamYaz(lam(f))) + kv('Bir oktav pes / tiz', fmt(f / 2, 2) + ' Hz / ' + fmt(f * 2, 2) + ' Hz'));
+  } else show('o-ana');
+  const n = (+byId('n-okt').value + 1) * 12 + +byId('n-nota').value, s = num('n-sent') || 0, fn = M.frek(n + s / 100, a4);
+  show('o-nota', fmt(fn, 3) + ' Hz', [], M.ad(n, { en: en() }) + ' · MIDI ' + n + ' · dalga boyu ' + lamYaz(lam(fn)));
+  const a = num('i-a'), b = num('i-b');
+  if (a > 0 && b > 0) {
+    const c = 1200 * Math.log2(b / a), y = c / 100, ADL = ['aynı ses', 'küçük ikili', 'büyük ikili', 'küçük üçlü', 'büyük üçlü', 'tam dörtlü', 'triton', 'tam beşli', 'küçük altılı', 'büyük altılı', 'küçük yedili', 'büyük yedili', 'oktav'];
+    const r = Math.abs(Math.round(y)), ok = r % 12, oktav = Math.floor(r / 12);
+    show('o-aralik', (c >= 0 ? '+' : '−') + fmt(Math.abs(c), 1) + ' sent', [], (oktav && ok ? oktav + ' oktav + ' : '') + (ok === 0 && oktav ? oktav + ' oktav' : ADL[ok]) + ' (' + fmt(Math.abs(y), 2) + ' yarım ses, oran ' + fmt(b / a, 4) + ')');
+  } else show('o-aralik');
+  const [o0, o1] = byId('t-okt').value.split('-').map(Number);
+  let h = '<table class="tbl"><thead><tr><th>Nota</th>' + Array.from({ length: o1 - o0 + 1 }, (_, i) => `<th>Oktav ${o0 + i}</th>`).join('') + '</tr></thead><tbody>';
+  for (let i = 0; i < 12; i++) { h += `<tr><td><b>${en() ? M.EN[i] : M.TR[i]}</b></td>`; for (let o = o0; o <= o1; o++) { const mm = (o + 1) * 12 + i; h += `<td><button type="button" data-m="${mm}" aria-label="${M.ad(mm)} dinle">▶</button>${fmt(M.frek(mm, a4), 2)}</td>`; } h += '</tr>'; }
+  byId('o-tab').innerHTML = h + '</tbody></table>';
+}
+byId('o-tab').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) M.ton(M.frek(+b.dataset.m, ref()), 0, .9, 'triangle', .3); });
+byId('f-cal').onclick = () => { const f = num('f-hz'); if (f > 0) M.ton(f, 0, 1.2, 'sine', .3); };
+byId('f-cal2').onclick = () => { const f = num('f-hz'); if (f > 0) M.ton(M.frek(Math.round(M.midi(f, ref())), ref()), 0, 1.2, 'sine', .3); };
+kalici('frekans', hesapla);
+
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+<script src="/js/paylas.js" defer></script>
+</body>
+</html>
