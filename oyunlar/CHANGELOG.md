@@ -345,3 +345,7 @@
 ## Mücevher
 - Üçlü eşleştirme: çizgili taş, bomba, renk küresi ve özel taş birleşimleri; zincirleme patlama animasyonları
 - 30 bölüm (puan ve renk toplama hedefleri, yıldızlar), 90 saniyelik zamanlı kip, günün oyunu (seri takibi)
+
+## Domino
+- Çift-altı, çekmeli domino: 2–4 kişi, bilgisayara karşı (3 seviye) ya da çevrimiçi
+- Zincir kaydırmasız, yılan gibi satır satır dizilir; iki uca da uyan taşta hangi uca koyacağını seçersin
