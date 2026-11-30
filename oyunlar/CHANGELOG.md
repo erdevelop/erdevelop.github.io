@@ -341,3 +341,7 @@
 ## Tek Taş
 - Ahşap tahtada klasik peg solitaire: Üçgen (15), Küçük artı (20), İngiliz (33); üçü de tek taşla çözülebilir
 - Çözücü destekli ipucu, sınırsız geri alma, kaldığın yerden devam; İngiliz tahtada ortada tek taş "Deha"
+
+## Mücevher
+- Üçlü eşleştirme: çizgili taş, bomba, renk küresi ve özel taş birleşimleri; zincirleme patlama animasyonları
+- 30 bölüm (puan ve renk toplama hedefleri, yıldızlar), 90 saniyelik zamanlı kip, günün oyunu (seri takibi)
