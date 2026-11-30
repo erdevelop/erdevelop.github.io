@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>Online Ses Editörü – Ses Kes, Birleştir, Gürültü Azalt, Normalleştir, Efekt Uygula, MP3 ve WAV Kaydet | erdevelop</title>
+<meta name="description" content="Tarayıcıda Audacity benzeri ses düzenleme: dosya aç ya da mikrofonla kaydet, dalga formunda seç, kes, kopyala, yapıştır, kırp. Gürültü azaltma, normalleştirme, ses yükseltme, fade in/out, ekolayzır, yankı, reverb, kompresör, tempo ve ton değiştirme, sessizlikleri kırpma. MP3 ya da WAV olarak indir. Dosya cihazından çıkmaz.">
+<link rel="canonical" href="https://erdevelop.com/muzik/ses-editoru.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Online Ses Editörü – Ses Kes, Birleştir, Gürültü Azalt, Normalleştir, Efekt Uygula, MP3 ve WAV Kaydet"><meta property="og:description" content="Tarayıcıda Audacity benzeri ses düzenleme: dosya aç ya da mikrofonla kaydet, dalga formunda seç, kes, kopyala, yapıştır, kırp. Gürültü azaltma, normalleştirme, ses yükseltme, fade in/out, ekolayzır, yankı, reverb, kompresör, tempo ve ton değiştirme, sessizlikleri kırpma. MP3 ya da WAV olarak indir. Dosya cihazından çıkmaz."><meta property="og:url" content="https://erdevelop.com/muzik/ses-editoru.html"><meta property="og:locale" content="tr_TR"><meta property="og:image" content="https://erdevelop.com/og/muzik-ses-editoru.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://erdevelop.com/og/muzik-ses-editoru.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}.kv.ok b{color:#0f9d7a}
+.tw{overflow-x:auto}
+.cizim{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cizim svg{display:block;width:100%;height:auto;max-height:360px}
+.cizim .alt{font-size:.78rem;color:var(--muted);margin:4px 4px 0}
+.satir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:6px}
+.satir label{margin-top:0}
+.satir .sil{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:10px;width:44px;height:46px;font-size:1.1rem;cursor:pointer}
+.tbl td,.tbl th{padding:6px 6px;vertical-align:top}
+.tbl td:nth-child(2),.tbl td:nth-child(3),.tbl td:nth-child(4){white-space:nowrap}
+.rozet{display:inline-block;border-radius:999px;padding:1px 8px;font-size:.75rem;font-weight:700}
+.rozet.ok{background:color-mix(in srgb,#0f9d7a 16%,transparent);color:#0f9d7a}
+.rozet.bad{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.rozet.inf{background:var(--acc-soft);color:var(--acc)}
+.not{border-left:3px solid var(--acc);background:var(--acc-soft);border-radius:0 10px 10px 0;padding:8px 12px;font-size:.86rem;margin-top:10px}
+.not.uy{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+@media (max-width:560px){.row3{grid-template-columns:1fr 1fr}.satir{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+
+.e-ust{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.tr{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.tr+.tr{margin-top:6px}
+.tb{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;min-width:38px;height:38px;padding:0 9px;font:600 .9rem system-ui;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:2px;margin:0}
+.tb:disabled{opacity:.4;cursor:default}
+.tb.buyuk{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);min-width:52px;font-size:1.05rem}
+.tb.kay{color:#d33}.tb.kay.on{background:#d33;color:#fff;animation:yan 1s infinite}.tb.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+@keyframes yan{50%{opacity:.55}}
+.ayr{width:1px;height:26px;background:var(--line);margin:0 3px}
+.dosyab{position:relative;overflow:hidden}.dosyab input{position:absolute;opacity:0;width:1px;height:1px}
+.chk{display:inline-flex;align-items:center;gap:4px;font-size:.84rem;margin:0 4px;cursor:pointer}.chk input{width:auto;margin:0}
+.zaman{font:700 1.05rem ui-monospace,monospace;background:var(--bg);border-radius:8px;padding:8px 10px;min-width:104px;text-align:center}
+.seviye{width:70px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.seviye i{display:block;height:100%;width:0;background:#0f9d7a}
+.dk{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;user-select:none;-webkit-user-select:none}
+.dk.ust{outline:3px dashed var(--acc)}
+#e-cet{display:block;width:100%;height:26px;background:var(--bg);border-bottom:1px solid var(--line);cursor:pointer}
+#e-dalga{display:block;width:100%;height:clamp(180px,38vh,340px);cursor:text;touch-action:pan-y}
+.dk.el #e-dalga{cursor:grab;touch-action:none}
+.oyn{position:absolute;top:0;bottom:0;width:2px;background:var(--warn);pointer-events:none}
+.bos{position:absolute;inset:26px 0 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);text-align:center;padding:10px;pointer-events:none}
+.bos b{color:var(--ink);font-size:1.05rem}
+#e-kay{width:100%;margin:6px 0 0;padding:0}
+.sbil{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.82rem;color:var(--muted);margin-top:6px}
+.sbil label{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:.8rem}.sbil input{width:96px;padding:5px 6px;font-size:.85rem}
+#e-bilgi{color:var(--ink);font-weight:600}
+.ikili{display:grid;grid-template-columns:1.6fr 1fr;gap:12px;align-items:start}
+@media (max-width:860px){.ikili{grid-template-columns:1fr}}
+.efler{display:flex;flex-wrap:wrap;gap:6px}
+.efler button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 11px;font:600 .82rem system-ui;cursor:pointer}
+.efler button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+#ef-form{margin-top:10px}
+#ef-form .efk{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+#ef-form .efk h4{margin:0 0 4px;font-size:1rem}#ef-form .efk p{margin:0 0 8px;font-size:.84rem;color:var(--muted)}
+.ilerleme{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}.ilerleme i{display:block;height:100%;width:0;background:var(--acc)}
+@media (max-width:640px){.tb span{display:none}.zaman{min-width:92px;font-size:.95rem}}
+
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Ses Editörü (Online)", "url": "https://erdevelop.com/muzik/ses-editoru.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Tarayıcıda Audacity benzeri ses düzenleme: dosya aç ya da mikrofonla kaydet, dalga formunda seç, kes, kopyala, yapıştır, kırp. Gürültü azaltma, normalleştirme, ses yükseltme, fade in/out, ekolayzır, yankı, reverb, kompresör, tempo ve ton değiştirme, sessizlikleri kırpma. MP3 ya da WAV olarak indir. Dosya cihazından çıkmaz."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Sesteki uğultu ve cızırtı nasıl temizlenir?", "acceptedAnswer": {"@type": "Answer", "text": "Önce yalnızca gürültünün duyulduğu birkaç saniyelik bir bölümü seç ve Gürültü azaltma efektinde “Gürültü profilini al”a bas. Sonra temizlemek istediğin bölümü (ya da hiçbir şeyi seçmeden tüm sesi) seçip Uygula’ya bas. Gerekirse ekolayzırdaki alçak kesme ile 80 Hz altındaki uğultuyu da atabilirsin."}}, {"@type": "Question", "name": "Bir şarkının ya da kaydın bir kısmı nasıl kesilir?", "acceptedAnswer": {"@type": "Answer", "text": "Dosyayı aç, istediğin kısmı dalga formunun üstünde sürükleyerek seç ve Kırp’a bas; yalnızca seçili kısım kalır. Ya da istemediğin kısmı seçip Sil’e bas. Sonucu MP3 olarak indir."}}, {"@type": "Question", "name": "Ses dosyam bir sunucuya yükleniyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Hayır. Dosya tarayıcında açılır ve cihazında işlenir; hiçbir yere gönderilmez. Yalnızca MP3 kaydederken kodlama kitaplığı internetten indirilir, ses dosyan değil."}}, {"@type": "Question", "name": "Telefonda kullanılabilir mi?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Parmağınla sürükleyerek seçim yapabilir, düğmelerle yakınlaşıp uzaklaşabilirsin. Çok uzun dosyalar telefonun belleğine göre yavaş açılabilir."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ana sayfa", "item": "https://erdevelop.com/"}, {"@type": "ListItem", "position": 2, "name": "Müzik", "item": "https://erdevelop.com/muzik/"}, {"@type": "ListItem", "position": 3, "name": "Çal ve pratik", "item": "https://erdevelop.com/muzik-cal/"}, {"@type": "ListItem", "position": 4, "name": "Ses Editörü (Online)", "item": "https://erdevelop.com/muzik/ses-editoru.html"}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap wide"><div class="hrow"><a class="back" href="../muzik/" aria-label="Müzik">‹</a><h1>🎧 Ses Editörü (Online)</h1></div></div></header>
+<main class="wrap wide">
+  <p class="lead">Bir ses dosyası aç ya da mikrofonla kaydet. Dalga formunun üstünde sürükleyerek bir bölüm seç; kes, kopyala, sil, efekt uygula ve sonucu MP3 ya da WAV olarak indir. Her şey tarayıcında yapılır.</p>
+
+  <div class="e-ust">
+    <div class="tr">
+      <label class="tb dosyab" title="Ses dosyası aç">📂<span> Aç</span><input type="file" id="e-ac" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" data-gecici></label>
+      <button type="button" class="tb kay" id="e-kayit" title="Mikrofonla kayıt (imleç konumuna eklenir)">⏺<span> Kayıt</span></button>
+      <button type="button" class="tb buyuk" id="e-cal" title="Çal / durdur (boşluk)" aria-label="Çal">▶</button>
+      <button type="button" class="tb" id="e-basa" title="Başa git (Home)" aria-label="Başa git">⏮</button>
+      <button type="button" class="tb" id="e-sona" title="Sona git (End)" aria-label="Sona git">⏭</button>
+      <label class="chk"><input type="checkbox" id="e-dongu"> Seçimi döngüle</label>
+      <span class="zaman" id="e-zaman">0:00.000</span>
+      <span class="seviye" id="e-sev"><i></i></span>
+    </div>
+    <div class="tr">
+      <button type="button" class="tb" data-k="geri" title="Geri al (Ctrl+Z)">↶</button>
+      <button type="button" class="tb" data-k="ileri" title="Yinele (Ctrl+Y)">↷</button>
+      <span class="ayr"></span>
+      <button type="button" class="tb" data-k="kes" title="Kes (Ctrl+X)">✂<span> Kes</span></button>
+      <button type="button" class="tb" data-k="kopyala" title="Kopyala (Ctrl+C)">⧉<span> Kopyala</span></button>
+      <button type="button" class="tb" data-k="yapistir" title="Yapıştır (Ctrl+V)">📋<span> Yapıştır</span></button>
+      <button type="button" class="tb" data-k="sil" title="Seçimi sil (Delete)">⌫<span> Sil</span></button>
+      <button type="button" class="tb" data-k="kirp" title="Seçim dışını at (Ctrl+T)">⊡<span> Kırp</span></button>
+      <button type="button" class="tb" data-k="sessiz" title="Seçimi sessizleştir (Ctrl+L)">🔇<span> Sessiz</span></button>
+      <button type="button" class="tb" data-k="tum" title="Tümünü seç (Ctrl+A)">⬚<span> Tümü</span></button>
+      <span class="ayr"></span>
+      <button type="button" class="tb" data-k="z-" title="Uzaklaş (−)">🔍−</button>
+      <button type="button" class="tb" data-k="z+" title="Yakınlaş (+)">🔍+</button>
+      <button type="button" class="tb" data-k="zsec" title="Seçime yakınlaş">⇔</button>
+      <button type="button" class="tb" data-k="zhep" title="Tümünü göster">⤢</button>
+      <button type="button" class="tb" id="e-el" title="Kaydırma modu: sürükleyerek gez">✋</button>
+    </div>
+  </div>
+  <div class="dk" id="dk">
+    <canvas id="e-cet" height="26"></canvas>
+    <canvas id="e-dalga"></canvas>
+    <div class="oyn" id="e-oyn" hidden></div>
+    <div class="bos" id="e-bos"><b>Ses dosyasını buraya sürükle</b><span>ya da 📂 Aç, ⏺ Kayıt ile başla · MP3, WAV, M4A, OGG, FLAC</span></div>
+  </div>
+  <input type="range" id="e-kay" min="0" max="0" value="0" aria-label="Dalga formunda gezin">
+  <div class="sbil">
+    <span id="e-bilgi">Dosya yok</span>
+    <label>Seçim başı <input id="s-a" type="number" step="0.001" min="0" data-gecici></label>
+    <label>sonu <input id="s-b" type="number" step="0.001" min="0" data-gecici></label>
+    <label>uzunluk <input id="s-u" type="number" step="0.001" min="0" data-gecici></label>
+    <button type="button" class="btn ghost sm" id="e-analiz">📊 Analiz</button>
+    <span id="e-anz"></span>
+  </div>
+  <p class="hint" id="e-durum" aria-live="polite"></p>
+  <div class="ikili">
+    <div class="box"><h3>Efektler</h3>
+      <p class="hint" style="margin-top:0">Seçim varsa yalnızca seçime, yoksa sesin tamamına uygulanır.</p>
+      <div class="efler" id="efler"></div>
+      <div id="ef-form"></div>
+    </div>
+    <div class="box"><h3>Dışa aktar</h3>
+      <div class="row"><div><label for="x-bic">Biçim</label><select id="x-bic"><option value="mp3-192">MP3 · 192 kbps</option><option value="mp3-128">MP3 · 128 kbps</option><option value="mp3-320">MP3 · 320 kbps</option><option value="wav">WAV · 16 bit (kayıpsız)</option></select></div><div><label for="x-ad">Dosya adı</label><input id="x-ad" value="ses" data-gecici></div></div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="x-sec" data-gecici> Yalnızca seçili bölümü kaydet</label>
+      <div class="btns"><button type="button" class="btn" id="x-indir" disabled>⬇ İndir</button></div>
+      <div class="ilerleme" id="x-il" hidden><i></i></div>
+      <p class="hint" id="x-not"></p>
+    </div>
+  </div>
+  <section class="about" id="hakkinda">
+<h2>Online ses editörü ile neler yapılır?</h2>
+<p>Bu sayfa, Audacity gibi masaüstü ses programlarının en çok kullanılan işlerini tarayıcıya taşır. Ses dosyan bilgisayarına ya da telefonuna yüklenmez, başka bir yere de gönderilmez: dosya tarayıcının belleğinde açılır, düzenlenir ve indirdiğinde yeniden cihazına kaydedilir.</p>
+<h3>Temel düzenleme</h3>
+<ul>
+<li><b>Seçmek:</b> dalga formunun üstünde fareyle ya da parmağınla sürükle. Shift tuşuyla tıklayınca seçim genişler. Tek tıklama imleci o noktaya koyar; çalma oradan başlar.</li>
+<li><b>Kes, kopyala, yapıştır, sil:</b> seçili bölümü kesip başka bir yere yapıştırabilir, istenmeyen kısımları silebilirsin. <b>Kırp</b>, seçim dışında kalan her şeyi atar.</li>
+<li><b>Yakınlaştırma:</b> 🔍 düğmeleri, Ctrl + fare tekerleği ya da + ve − tuşlarıyla. Shift + tekerlek ya da alttaki kaydırma çubuğuyla sesin içinde gezilir. ✋ kaydırma modunda sürükleyerek gezebilirsin.</li>
+<li><b>Geri al:</b> son 15 işlem geri alınabilir (Ctrl+Z, Ctrl+Y).</li>
+<li><b>Kayıt:</b> ⏺ mikrofonla kaydeder; kayıt imlecin olduğu yere eklenir, seçim varsa seçimin yerine geçer.</li>
+</ul>
+<h3>Efektler</h3>
+<ul>
+<li><b>Ses düzeyi ve normalleştirme:</b> sesi desibel cinsinden yükselt ya da alçalt; normalleştirme en yüksek noktayı hedef düzeye (genellikle −1 dB) getirir.</li>
+<li><b>Gürültü azaltma:</b> önce yalnızca gürültünün olduğu kısa bir bölümü (örneğin konuşmadan önceki uğultu) seçip “Gürültü profilini al”, sonra temizlenecek bölümü seçip uygula. Yöntem, her frekansta gürültü düzeyinin altında kalan sesi bastıran spektral kapıdır.</li>
+<li><b>Fade in / fade out:</b> sesin yavaşça açılması ya da kapanması.</li>
+<li><b>Ekolayzır:</b> bas, orta ve tiz ayarı; alçak ve yüksek frekans kesme (uğultu ve cızırtı için).</li>
+<li><b>Yankı, reverb, kompresör:</b> tekrar eden yankı, salon etkisi ve ses düzeyini dengeleyen sıkıştırma.</li>
+<li><b>Hız, tempo ve ton:</b> hız hem tempoyu hem tonu değiştirir; tempo yalnızca süreyi, ton yalnızca perdeyi değiştirir (WSOLA yöntemi).</li>
+<li><b>Sessizlikleri kırp:</b> baştaki ve sondaki sessizliği atar ya da aradaki uzun sessizlikleri kısaltır; konuşma ve podcast kayıtları için kullanışlıdır.</li>
+<li><b>Ton üret:</b> belirli frekansta sinüs, kare, testere dalga ya da beyaz gürültü ekler.</li>
+</ul>
+<p>Efekt panelindeki <b>Önizle</b> düğmesi efekti seçimin ilk 8 saniyesine uygulayıp çalar; beğenirsen Uygula’ya bas. Uzun dosyalar (30 dakikanın üstü) cihazın belleğine göre yavaş çalışabilir.</p>
+<h3>Kaydetme</h3>
+<p>Sonucu <b>MP3</b> (128, 192, 320 kbps) ya da kayıpsız <b>WAV</b> olarak indirebilirsin. MP3 kodlaması için açık kaynaklı lamejs kitaplığı (LGPL) ilk kullanımda yüklenir. Başka bir eserin kaydını düzenliyorsan, paylaşmadan önce hak sahibinin iznini almayı unutma.</p>
+<p>Çok kanallı müzik yapmak için <a href="studyo.html">Müzik Stüdyosu</a>na, yalnızca tempo ve ton değiştirmek için <a href="tempo-ton.html">tempo ve ton değiştirici</a>ye bakabilirsin.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>Sesteki uğultu ve cızırtı nasıl temizlenir?</summary><p>Önce yalnızca gürültünün duyulduğu birkaç saniyelik bir bölümü seç ve Gürültü azaltma efektinde “Gürültü profilini al”a bas. Sonra temizlemek istediğin bölümü (ya da hiçbir şeyi seçmeden tüm sesi) seçip Uygula’ya bas. Gerekirse ekolayzırdaki alçak kesme ile 80 Hz altındaki uğultuyu da atabilirsin.</p></details><details><summary>Bir şarkının ya da kaydın bir kısmı nasıl kesilir?</summary><p>Dosyayı aç, istediğin kısmı dalga formunun üstünde sürükleyerek seç ve Kırp’a bas; yalnızca seçili kısım kalır. Ya da istemediğin kısmı seçip Sil’e bas. Sonucu MP3 olarak indir.</p></details><details><summary>Ses dosyam bir sunucuya yükleniyor mu?</summary><p>Hayır. Dosya tarayıcında açılır ve cihazında işlenir; hiçbir yere gönderilmez. Yalnızca MP3 kaydederken kodlama kitaplığı internetten indirilir, ses dosyan değil.</p></details><details><summary>Telefonda kullanılabilir mi?</summary><p>Evet. Parmağınla sürükleyerek seçim yapabilir, düğmelerle yakınlaşıp uzaklaşabilirsin. Çok uzun dosyalar telefonun belleğine göre yavaş açılabilir.</p></details></div>
+<p class="hint" style="margin-top:12px">Sesler tarayıcında üretilir; hiçbir ses dosyası indirilmez, mikrofon sesi de cihazından çıkmaz. Ses gelmiyorsa telefonun sessiz modunu kapat ve sayfaya bir kez dokun. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer müzik araçları</h3>
+  <div class="rel"><a href="piyano.html"><span>🎹</span>Piyano</a><a href="ritim-makinesi.html"><span>🥁</span>Ritim Makinesi</a><a href="gitar-akorlari.html"><span>🎸</span>Gitar Akorları</a><a href="metronom.html"><span>⏱️</span>Metronom</a><a href="akort.html"><span>🎚️</span>Akort</a><a href="bpm.html"><span>👆</span>BPM ve Gecikme</a><a href="eslik-calar.html"><span>🎛️</span>Eşlik Çalar</a><a href="synth.html"><span>🌀</span>Dokunmatik Synth</a><a href="../muzik/"><span>🎵</span>Müzik bölümü</a></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer>© 2026 erdevelop · <a href="../muzik/" style="color:inherit">Müzik</a> · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="../hesapla/formul.js"></script><script src="../hesapla/hesap.js"></script><script src="ses.js"></script>
+<script>
+'use strict';
+function kalici(key, fn) {
+  const LSK = 'muzik:' + key + ':';
+  document.querySelectorAll('main input[id], main select[id]').forEach(el => {
+    if (el.dataset.gecici != null) return;
+    try { const v = localStorage.getItem(LSK + el.id); if (v != null) { if (el.type === 'checkbox') el.checked = v === '1'; else el.value = v; } } catch (e) { }
+    const s = () => { try { localStorage.setItem(LSK + el.id, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value); } catch (e) { } fn(); };
+    el.addEventListener('input', s); el.addEventListener('change', s);
+  });
+  document.querySelectorAll('.seg[data-for]').forEach(sg => {
+    const inp = byId(sg.dataset.for);
+    const boya = () => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === inp.value));
+    sg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inp.value = b.dataset.v; inp.dispatchEvent(new Event('change')); boya(); });
+    boya();
+  });
+  fn();
+}
+const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>${v}</b></div>`;
+const grp = t => `<div class="grp">${t}</div>`;
+const roz = (ok, a, b) => `<span class="rozet ${ok ? 'ok' : 'bad'}">${ok ? (a || 'uygun') : (b || 'aşıyor')}</span>`;
+const m2 = (x, d = 1) => fmt(x, d) + ' m²';
+const yaz = (id, h) => { byId(id).innerHTML = h; };
+
+
+const M = Muzik, $ = id => byId(id);
+/* ---------- durum ---------- */
+let SR = 44100, KAN = [], PK = [], ADI = 'ses', DEG = false;
+let SEC = { a: 0, b: 0 }, BAS = 0, SPP = 100, GERI = [], ILERI = [], PANO = null, BUF = null, PROFIL = null;
+const uz = () => KAN.length ? KAN[0].length : 0;
+const db2 = d => Math.pow(10, d / 20), dbYaz = v => v > 0 ? fmt(20 * Math.log10(v), 1) + ' dB' : '−∞ dB';
+const sYaz = s => { s = Math.max(0, s); const m = Math.floor(s / 60), h = Math.floor(m / 60); return (h ? h + ':' + String(m % 60).padStart(2, '0') : m) + ':' + (s % 60).toFixed(3).padStart(6, '0'); };
+const durum = t => { $('e-durum').textContent = t || ''; };
+const bolge = () => SEC.b > SEC.a ? [SEC.a, SEC.b] : [0, uz()];
+/* ---------- tepe önbelleği ---------- */
+const BL = 256;
+function tepeKur() {
+  PK = KAN.map(c => { const nb = Math.ceil(c.length / BL), p = new Float32Array(nb * 2); for (let b = 0; b < nb; b++) { let mn = 1, mx = -1; const e = Math.min(c.length, (b + 1) * BL); for (let i = b * BL; i < e; i++) { const v = c[i]; if (v < mn) mn = v; if (v > mx) mx = v; } p[2 * b] = mn; p[2 * b + 1] = mx; } return p; });
+}
+function minmax(ch, s0, s1) {
+  const c = KAN[ch], p = PK[ch]; s0 = Math.max(0, Math.floor(s0)); s1 = Math.min(c.length, Math.ceil(s1)); let mn = 1, mx = -1;
+  if (s1 - s0 > BL * 3) {
+    const b0 = Math.ceil(s0 / BL), b1 = Math.floor(s1 / BL);
+    for (let i = s0; i < b0 * BL; i++) { const v = c[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+    for (let b = b0; b < b1; b++) { if (p[2 * b] < mn) mn = p[2 * b]; if (p[2 * b + 1] > mx) mx = p[2 * b + 1]; }
+    for (let i = b1 * BL; i < s1; i++) { const v = c[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+  } else for (let i = s0; i < s1; i++) { const v = c[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+  return mn > mx ? [0, 0] : [mn, mx];
+}
+/* ---------- çizim ---------- */
+const cv = $('e-dalga'), g = cv.getContext('2d'), cc = $('e-cet'), gc = cc.getContext('2d');
+let CW = 0, CH = 0, DPR = 1;
+function boyut() { DPR = Math.min(2, devicePixelRatio || 1); const r = cv.getBoundingClientRect(); CW = r.width; CH = r.height; cv.width = CW * DPR; cv.height = CH * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); cc.width = CW * DPR; cc.height = 26 * DPR; gc.setTransform(DPR, 0, 0, DPR, 0, 0); sinirla(); ciz(); }
+new ResizeObserver(boyut).observe(cv);
+const renk = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#888';
+const X = s => (s - BAS) / SPP, S = x => BAS + x * SPP;
+function sinirla() { const n = uz(); const enAz = .02, enCok = Math.max(1, n / Math.max(1, CW)); SPP = Math.max(enAz, Math.min(enCok, SPP)); BAS = Math.max(0, Math.min(BAS, n - CW * SPP)); const k = $('e-kay'); k.max = Math.max(0, Math.round(n - CW * SPP)); k.step = Math.max(1, Math.round(SPP)); k.value = Math.round(BAS); k.disabled = +k.max <= 0; }
+let cizBekle = 0;
+function ciz() { if (cizBekle) return; cizBekle = requestAnimationFrame(() => { cizBekle = 0; cizHemen(); }); }
+function cizHemen() {
+  const acc = renk('--acc'), ink = renk('--muted'), n = uz(), K = KAN.length;
+  g.clearRect(0, 0, CW, CH); gc.clearRect(0, 0, CW, 26);
+  $('e-bos').hidden = n > 0;
+  if (!n) { $('e-oyn').hidden = !CAL; return; }
+  if (SEC.b > SEC.a) { g.fillStyle = acc; g.globalAlpha = .16; const x0 = Math.max(0, X(SEC.a)), x1 = Math.min(CW, X(SEC.b)); if (x1 > x0) g.fillRect(x0, 0, x1 - x0, CH); g.globalAlpha = 1; }
+  const lh = CH / K;
+  for (let c = 0; c < K; c++) {
+    const orta = lh * c + lh / 2, yk = lh / 2 * .94;
+    g.strokeStyle = ink; g.globalAlpha = .25; g.beginPath(); g.moveTo(0, orta + .5); g.lineTo(CW, orta + .5); if (c) { g.moveTo(0, lh * c + .5); g.lineTo(CW, lh * c + .5); } g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = acc; g.strokeStyle = acc;
+    if (SPP < 1.5) {
+      g.lineWidth = 1.4; g.beginPath(); const s0 = Math.floor(BAS), s1 = Math.min(n, Math.ceil(BAS + CW * SPP) + 1);
+      for (let s = s0; s < s1; s++) { const x = X(s), y = orta - KAN[c][s] * yk; s === s0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+      if (SPP < .25) for (let s = s0; s < s1; s++) { g.beginPath(); g.arc(X(s), orta - KAN[c][s] * yk, 2.2, 0, 7); g.fill(); }
+    } else {
+      for (let x = 0; x < CW; x++) { const s0 = S(x); if (s0 >= n) break; const [mn, mx] = minmax(c, s0, s0 + SPP); const y0 = orta - mx * yk, y1 = orta - mn * yk; g.fillRect(x, y0, 1, Math.max(1, y1 - y0)); }
+    }
+  }
+  if (SEC.b === SEC.a) { const x = X(SEC.a); if (x >= 0 && x <= CW) { g.fillStyle = renk('--ink'); g.fillRect(Math.round(x), 0, 1, CH); } }
+  /* cetvel */
+  const sn = SPP / SR, ADIM = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200];
+  const ad = ADIM.find(a => a / sn >= 80) || 1200, ilk = Math.ceil(BAS / SR / ad) * ad;
+  gc.fillStyle = ink; gc.strokeStyle = ink; gc.font = '10px ui-monospace,monospace'; gc.textBaseline = 'top';
+  for (let t = ilk; t * SR < BAS + CW * SPP; t += ad) { const x = X(t * SR); gc.globalAlpha = .6; gc.fillRect(Math.round(x), 14, 1, 12); gc.globalAlpha = .9; const yz = ad < 1 ? sYaz(t).replace(/0+$/, '').replace(/\.$/, '') : sYaz(t).replace(/\.000$/, ''); gc.fillText(yz, x + 3, 3); for (let k = 1; k < 5; k++) { const xx = X((t + ad * k / 5) * SR); gc.globalAlpha = .3; gc.fillRect(Math.round(xx), 20, 1, 6); } }
+  gc.globalAlpha = 1;
+  if (SEC.b > SEC.a) { gc.fillStyle = acc; gc.globalAlpha = .35; gc.fillRect(X(SEC.a), 0, X(SEC.b) - X(SEC.a), 26); gc.globalAlpha = 1; }
+}
+/* ---------- bilgi ---------- */
+function bilgiYaz() {
+  const n = uz();
+  $('e-bilgi').textContent = n ? ADI + ' · ' + sYaz(n / SR) + ' · ' + fmt(SR / 1000, 1) + ' kHz · ' + (KAN.length === 1 ? 'mono' : 'stereo') : 'Dosya yok';
+  const [a, b] = SEC.b > SEC.a ? [SEC.a, SEC.b] : [SEC.a, SEC.a];
+  [['s-a', a], ['s-b', b], ['s-u', b - a]].forEach(([id, v]) => { if (document.activeElement !== $(id)) $(id).value = (v / SR).toFixed(3); });
+  if (!CAL) $('e-zaman').textContent = sYaz(SEC.a / SR);
+  $('x-indir').disabled = !n; $('e-anz').textContent = '';
+  document.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k; b.disabled = !n && k !== 'yapistir' ? true : (k === 'geri' ? !GERI.length : k === 'ileri' ? !ILERI.length : k === 'yapistir' ? !PANO : ['kes', 'kopyala', 'sil', 'kirp', 'sessiz', 'zsec'].includes(k) ? SEC.b <= SEC.a : false); });
+}
+/* ---------- düzenleme altyapısı ---------- */
+function kaydet() { GERI.push({ KAN, SR, SEC: { ...SEC } }); const lim = uz() > 2e7 ? 5 : 15; while (GERI.length > lim) GERI.shift(); ILERI = []; }
+function bitti(mesaj) { BUF = null; tepeKur(); DEG = true; sinirla(); ciz(); bilgiYaz(); if (mesaj) durum(mesaj); }
+function geriAl() { if (!GERI.length) return; durdur(); ILERI.push({ KAN, SR, SEC: { ...SEC } }); const s = GERI.pop(); KAN = s.KAN; SR = s.SR; SEC = s.SEC; bitti('Geri alındı.'); }
+function yinele() { if (!ILERI.length) return; durdur(); GERI.push({ KAN, SR, SEC: { ...SEC } }); const s = ILERI.pop(); KAN = s.KAN; SR = s.SR; SEC = s.SEC; bitti('Yinelendi.'); }
+function birles(a, b, yeni) { /* [0,a) + yeni + [b,n) */ return KAN.map((c, i) => { const y = yeni ? yeni[i % yeni.length] : new Float32Array(0), o = new Float32Array(a + y.length + (c.length - b)); o.set(c.subarray(0, a)); o.set(y, a); o.set(c.subarray(b), a + y.length); return o; }); }
+function kanalUydur(L, sr) {
+  let o = L; if (sr !== SR) o = o.map(c => yenidenOrnekle(c, sr / SR));
+  if (!KAN.length) return o;
+  if (o.length === KAN.length) return o;
+  if (o.length === 1) return KAN.map(() => o[0]);
+  const m = new Float32Array(o[0].length); for (let i = 0; i < m.length; i++) m[i] = (o[0][i] + o[1][i]) / 2; return [m];
+}
+function yenidenOrnekle(c, r) { const n = Math.max(1, Math.floor(c.length / r)), o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * r, k = Math.floor(x), t = x - k; o[i] = (c[k] || 0) * (1 - t) + (c[k + 1] || 0) * t; } return o; }
+const KOMUT = {
+  kes() { if (SEC.b <= SEC.a) return; KOMUT.kopyala(); KOMUT.sil(true); durum('Kesildi: ' + sYaz(PANO[0].length / PANO.sr)); },
+  kopyala() { if (SEC.b <= SEC.a) return; PANO = KAN.map(c => c.slice(SEC.a, SEC.b)); PANO.sr = SR; bilgiYaz(); durum('Kopyalandı: ' + sYaz((SEC.b - SEC.a) / SR)); },
+  yapistir() {
+    if (!PANO) return; durdur();
+    if (!KAN.length) { SR = PANO.sr; KAN = PANO.map(c => c.slice()); SEC = { a: 0, b: uz() }; GERI = []; bitti('Yapıştırıldı.'); hepsiniGoster(); return; }
+    const y = kanalUydur(PANO, PANO.sr); kaydet(); const a = SEC.a, b = Math.max(SEC.a, SEC.b); KAN = birles(a, b, y); SEC = { a, b: a + y[0].length }; bitti('Yapıştırıldı: ' + sYaz(y[0].length / SR));
+  },
+  sil(sessiz) { if (SEC.b <= SEC.a) return; durdur(); kaydet(); const L = SEC.b - SEC.a; KAN = birles(SEC.a, SEC.b, null); SEC = { a: SEC.a, b: SEC.a }; bitti(sessiz === true ? '' : 'Silindi: ' + sYaz(L / SR)); },
+  kirp() { if (SEC.b <= SEC.a) return; durdur(); kaydet(); KAN = KAN.map(c => c.slice(SEC.a, SEC.b)); SEC = { a: 0, b: uz() }; BAS = 0; bitti('Seçim dışı atıldı.'); hepsiniGoster(); },
+  sessiz() { if (SEC.b <= SEC.a) return; durdur(); kaydet(); KAN = KAN.map(c => { const o = c.slice(); o.fill(0, SEC.a, SEC.b); return o; }); bitti('Sessizleştirildi.'); },
+  tum() { if (!uz()) return; SEC = { a: 0, b: uz() }; ciz(); bilgiYaz(); },
+  geri: geriAl, ileri: yinele,
+  'z+'() { yakin(1 / 2); }, 'z-'() { yakin(2); },
+  zsec() { if (SEC.b <= SEC.a) return; SPP = (SEC.b - SEC.a) / (CW * .9); BAS = SEC.a - (SEC.b - SEC.a) * .05; sinirla(); ciz(); },
+  zhep() { hepsiniGoster(); },
+};
+function hepsiniGoster() { SPP = Math.max(1, uz() / Math.max(1, CW)); BAS = 0; sinirla(); ciz(); }
+function yakin(f, merkez) { if (!uz()) return; const m = merkez != null ? merkez : (CAL ? konum() : SEC.b > SEC.a ? (SEC.a + SEC.b) / 2 : SEC.a), x = X(m); SPP *= f; sinirla(); BAS = m - (x >= 0 && x <= CW ? x : CW / 2) * SPP; sinirla(); ciz(); }
+document.querySelector('.e-ust').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) KOMUT[b.dataset.k](); });
+/* ---------- dosya açma ---------- */
+function cozumle(ab) { const C = M.ctx(); return new Promise((ok, no) => { const p = C.decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); }); }
+async function dosyaAc(f) {
+  if (!f) return; if (DEG && uz() && !confirm('Kaydedilmemiş değişiklikler var. Yeni dosya açılsın mı?')) return;
+  durdur(); durum('Açılıyor: ' + f.name + '…');
+  try {
+    const b = await cozumle(await f.arrayBuffer());
+    if (b.duration > 3 * 3600) { durum('Bu dosya çok uzun (3 saatten fazla).'); return; }
+    SR = b.sampleRate; KAN = []; for (let c = 0; c < Math.min(2, b.numberOfChannels); c++) KAN.push(b.getChannelData(c).slice());
+    ADI = f.name.replace(/\.[^.]+$/, '') || 'ses'; $('x-ad').value = ADI + '-duzenlenmis'; GERI = []; ILERI = []; SEC = { a: 0, b: 0 }; DEG = false; PROFIL = null;
+    bitti(); DEG = false; hepsiniGoster(); durum('Açıldı. Bir bölüm seçmek için dalga formunun üstünde sürükle.');
+  } catch (e) { durum('Bu dosya açılamadı. MP3, WAV, M4A ya da OGG dene.'); }
+}
+$('e-ac').addEventListener('change', e => { dosyaAc(e.target.files[0]); e.target.value = ''; });
+const dk = $('dk');
+['dragenter', 'dragover'].forEach(v => dk.addEventListener(v, e => { e.preventDefault(); dk.classList.add('ust'); }));
+['dragleave', 'drop'].forEach(v => dk.addEventListener(v, e => { e.preventDefault(); dk.classList.remove('ust'); }));
+dk.addEventListener('drop', e => dosyaAc(e.dataTransfer.files[0]));
+addEventListener('beforeunload', e => { if (DEG && uz()) { e.preventDefault(); e.returnValue = ''; } });
+/* ---------- fareyle seçim ---------- */
+let SUR = null, EL = false;
+$('e-el').onclick = () => { EL = !EL; $('e-el').classList.toggle('on', EL); dk.classList.toggle('el', EL); };
+cv.addEventListener('pointerdown', e => {
+  if (!uz()) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, s = Math.max(0, Math.min(uz(), Math.round(S(x))));
+  if (EL || e.button === 1) { SUR = { el: 1, x0: e.clientX, bas0: BAS }; cv.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+  if (e.pointerType === 'touch') { SUR = { dokunma: 1, x0: e.clientX, y0: e.clientY, s, id: e.pointerId, bekle: 1 }; return; }
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  const capa = e.shiftKey ? (Math.abs(s - SEC.a) > Math.abs(s - SEC.b) ? SEC.a : SEC.b) : s;
+  SUR = { capa, x0: e.clientX }; SEC = { a: Math.min(capa, s), b: Math.max(capa, s) }; if (CAL) durdur(); ciz(); bilgiYaz();
+});
+cv.addEventListener('pointermove', e => {
+  if (!SUR) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+  if (SUR.el) { BAS = SUR.bas0 - (e.clientX - SUR.x0) * SPP; sinirla(); ciz(); return; }
+  if (SUR.dokunma && SUR.bekle) { const dx = Math.abs(e.clientX - SUR.x0), dy = Math.abs(e.clientY - SUR.y0); if (dy > 10 && dy > dx) { SUR = null; return; } if (dx > 8) { SUR = { capa: SUR.s, x0: SUR.x0 }; cv.setPointerCapture(e.pointerId); if (CAL) durdur(); } else return; }
+  const s = Math.max(0, Math.min(uz(), Math.round(S(x)))); SEC = { a: Math.min(SUR.capa, s), b: Math.max(SUR.capa, s) };
+  if (x > CW - 10) { BAS += SPP * 12; sinirla(); } else if (x < 10) { BAS -= SPP * 12; sinirla(); }
+  ciz(); bilgiYaz();
+});
+cv.addEventListener('pointerup', e => {
+  if (!SUR) return; const S0 = SUR; SUR = null;
+  if (S0.dokunma && S0.bekle) { if (CAL) durdur(); SEC = { a: S0.s, b: S0.s }; ciz(); bilgiYaz(); return; }
+  if (!S0.el && Math.abs(e.clientX - S0.x0) < 3) { SEC = { a: SEC.a === SEC.b || !e.shiftKey ? S0.capa : SEC.a, b: SEC.a === SEC.b || !e.shiftKey ? S0.capa : SEC.b }; ciz(); bilgiYaz(); }
+});
+cv.addEventListener('pointercancel', () => { SUR = null; });
+cv.addEventListener('wheel', e => {
+  if (!uz()) return; const r = cv.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) { e.preventDefault(); yakin(e.deltaY > 0 ? 1.25 : .8, S(e.clientX - r.left)); return; }
+  const dx = e.shiftKey ? e.deltaY : e.deltaX; if (Math.abs(dx) > 0) { e.preventDefault(); BAS += dx * SPP; sinirla(); ciz(); }
+}, { passive: false });
+cc.addEventListener('pointerdown', e => { if (!uz()) return; const r = cc.getBoundingClientRect(); const s = Math.max(0, Math.min(uz(), Math.round(S(e.clientX - r.left)))); const c = CAL; if (c) durdur(); SEC = { a: s, b: s }; ciz(); bilgiYaz(); if (c) oynat(); });
+$('e-kay').addEventListener('input', () => { BAS = +$('e-kay').value; ciz(); });
+function secimGir(id) {
+  const v = Math.round((parseFloat($(id).value) || 0) * SR), n = uz(); let { a, b } = SEC; if (b < a) b = a;
+  if (id === 's-a') a = Math.min(Math.max(0, v), n); if (id === 's-b') b = Math.min(Math.max(0, v), n); if (id === 's-u') b = Math.min(n, a + Math.max(0, v));
+  SEC = { a: Math.min(a, b), b: Math.max(a, b) }; ciz(); bilgiYaz();
+}
+['s-a', 's-b', 's-u'].forEach(id => $(id).addEventListener('change', () => secimGir(id)));
+$('e-analiz').onclick = () => {
+  if (!uz()) return; const [a, b] = bolge(); let tepe = 0, top = 0, dc = 0, kes = 0;
+  KAN.forEach(c => { for (let i = a; i < b; i++) { const v = c[i], m = Math.abs(v); if (m > tepe) tepe = m; top += v * v; dc += v; if (m >= .999) kes++; } });
+  const N = (b - a) * KAN.length || 1;
+  $('e-anz').innerHTML = `Tepe <b>${dbYaz(tepe)}</b> · RMS <b>${dbYaz(Math.sqrt(top / N))}</b> · DC ${fmt(dc / N * 100, 2)}%${kes ? ` · <b style="color:var(--warn)">${kes} kırpılmış örnek</b>` : ''}`;
+};
+/* ---------- çalma ---------- */
+let CAL = null, raf = 0;
+function tampon() { if (BUF && BUF.length === uz() && BUF.sampleRate === SR) return BUF; const C = M.ctx(); BUF = C.createBuffer(KAN.length, uz(), SR); KAN.forEach((c, i) => BUF.copyToChannel(c, i)); return BUF; }
+function oynat() {
+  if (!uz()) return; durdur(); const C = M.ctx(), b = tampon(), src = C.createBufferSource(), an = C.createAnalyser(); src.buffer = b; an.fftSize = 1024;
+  src.connect(an); an.connect(C.destination);
+  const secim = SEC.b > SEC.a, a = secim ? SEC.a : (SEC.a >= uz() - 10 ? 0 : SEC.a), son = secim ? SEC.b : uz(), dongu = secim && $('e-dongu').checked;
+  if (dongu) { src.loop = true; src.loopStart = a / SR; src.loopEnd = son / SR; src.start(0, a / SR); } else src.start(0, a / SR, (son - a) / SR);
+  CAL = { src, an, t0: C.currentTime, a, son, dongu, veri: new Float32Array(1024) };
+  src.onended = () => { if (CAL && CAL.src === src) { const sonK = CAL.son; CAL = null; cancelAnimationFrame(raf); $('e-oyn').hidden = true; $('e-cal').textContent = '▶'; $('e-sev').firstChild.style.width = '0'; if (!secim) { SEC = { a: Math.min(sonK, uz()), b: Math.min(sonK, uz()) }; } ciz(); bilgiYaz(); } };
+  $('e-cal').textContent = '■'; izle();
+}
+function konum() { if (!CAL) return SEC.a; const C = M.ctx(); let p = (C.currentTime - CAL.t0) * SR; if (CAL.dongu) { const L = CAL.son - CAL.a; p = p % L; } return Math.min(CAL.son, CAL.a + p); }
+function izle() {
+  if (!CAL) return; const p = konum(), x = X(p);
+  if (x > CW - 4 || x < 0) { BAS = p - (x > CW ? 0 : CW * .05 * SPP); sinirla(); ciz(); }
+  const o = $('e-oyn'); o.hidden = false; o.style.left = X(p) + 'px'; $('e-zaman').textContent = sYaz(p / SR);
+  CAL.an.getFloatTimeDomainData(CAL.veri); let m = 0; for (let i = 0; i < CAL.veri.length; i += 2) m = Math.max(m, Math.abs(CAL.veri[i]));
+  const sv = $('e-sev').firstChild; sv.style.width = Math.min(100, m * 100) + '%'; sv.style.background = m > .99 ? '#d33' : '#0f9d7a';
+  raf = requestAnimationFrame(izle);
+}
+function durdur() { if (!CAL) return; const s = CAL.src; CAL = null; try { s.stop(); } catch (e) { } cancelAnimationFrame(raf); $('e-oyn').hidden = true; $('e-cal').textContent = '▶'; $('e-sev').firstChild.style.width = '0'; }
+$('e-cal').onclick = () => { if (KAYIT) { kayitBitir(); return; } CAL ? durdur() : oynat(); };
+$('e-basa').onclick = () => { const c = CAL; durdur(); SEC = { a: 0, b: 0 }; BAS = 0; sinirla(); ciz(); bilgiYaz(); if (c) oynat(); };
+$('e-sona').onclick = () => { durdur(); SEC = { a: uz(), b: uz() }; BAS = uz(); sinirla(); ciz(); bilgiYaz(); };
+/* ---------- kayıt ---------- */
+let KAYIT = null;
+async function kayitBasla() {
+  durdur(); const C = M.ctx(); let akis;
+  try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { durum(e && e.name === 'NotAllowedError' ? 'Mikrofon izni verilmedi. Adres çubuğundaki simgeden izin verebilirsin.' : 'Mikrofon açılamadı.'); return; }
+  const src = C.createMediaStreamSource(akis), sp = C.createScriptProcessor(4096, 1, 1), sus = C.createGain(); sus.gain.value = 0;
+  KAYIT = { akis, src, sp, sus, parca: [], n: 0, sr: C.sampleRate };
+  sp.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); KAYIT.parca.push(new Float32Array(d)); KAYIT.n += d.length; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, Math.abs(d[i])); const sv = $('e-sev').firstChild; sv.style.width = Math.min(100, m * 120) + '%'; sv.style.background = m > .98 ? '#d33' : '#0f9d7a'; $('e-zaman').textContent = '⏺ ' + sYaz(KAYIT.n / KAYIT.sr); };
+  src.connect(sp); sp.connect(sus); sus.connect(C.destination);
+  $('e-kayit').classList.add('on'); $('e-cal').textContent = '■'; durum('Kaydediliyor… Bitirmek için ⏺ ya da ■ düğmesine bas.');
+}
+function kayitBitir() {
+  const R = KAYIT; if (!R) return; KAYIT = null; try { R.sp.disconnect(); R.src.disconnect(); R.sus.disconnect(); } catch (e) { } R.akis.getTracks().forEach(t => t.stop());
+  $('e-kayit').classList.remove('on'); $('e-cal').textContent = '▶'; $('e-sev').firstChild.style.width = '0';
+  if (R.n < R.sr * .1) { durum('Kayıt çok kısa.'); bilgiYaz(); return; }
+  const d = new Float32Array(R.n); let o = 0; R.parca.forEach(p => { d.set(p, o); o += p.length; });
+  if (!KAN.length) { SR = R.sr; KAN = [d]; ADI = 'kayit'; $('x-ad').value = 'kayit'; GERI = []; SEC = { a: 0, b: d.length }; bitti('Kayıt alındı: ' + sYaz(d.length / SR)); hepsiniGoster(); return; }
+  const y = kanalUydur([d], R.sr); kaydet(); const a = SEC.a, b = Math.max(SEC.a, SEC.b); KAN = birles(a, b, y); SEC = { a, b: a + y[0].length }; bitti('Kayıt eklendi: ' + sYaz(y[0].length / SR));
+}
+$('e-kayit').onclick = () => KAYIT ? kayitBitir() : kayitBasla();
+/* ---------- işçi (WSOLA, yeniden örnekleme, gürültü azaltma) ---------- */
+const isciKod = function () {
+  function fft(re, im, ters) {
+    const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let L = 2; L <= n; L <<= 1) { const a = (ters ? 2 : -2) * Math.PI / L, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += L) { let cr = 1, ci = 0; for (let k = 0; k < L / 2; k++) { const u = i + k, v = u + L / 2, tr = re[v] * cr - im[v] * ci, ti = re[v] * ci + im[v] * cr; re[v] = re[u] - tr; im[v] = im[u] - ti; re[u] += tr; im[u] += ti; const nc = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nc; } } }
+    if (ters) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+  const N = 2048, HOP = 512, W = new Float32Array(N); for (let i = 0; i < N; i++) W[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  function profil(k) {
+    const P = new Float64Array(N / 2 + 1); let say = 0; const re = new Float64Array(N), im = new Float64Array(N);
+    k.forEach(x => { for (let o = 0; o + N <= x.length; o += HOP) { for (let i = 0; i < N; i++) { re[i] = x[o + i] * W[i]; im[i] = 0; } fft(re, im); for (let b = 0; b <= N / 2; b++) P[b] += Math.hypot(re[b], im[b]); say++; } });
+    for (let b = 0; b <= N / 2; b++) P[b] /= Math.max(1, say); return P;
+  }
+  function nr(k, P, azalt, hass, ilerle) {
+    const tab = Math.pow(10, -azalt / 20), esik = Math.pow(10, hass / 20), re = new Float64Array(N), im = new Float64Array(N), G = new Float64Array(N / 2 + 1), Gs = new Float64Array(N / 2 + 1), Mo = new Float64Array(N / 2 + 1);
+    return k.map((x, ci) => {
+      const L = x.length, pad = new Float32Array(L + 2 * N); pad.set(x, N); const y = new Float32Array(pad.length), toplamW = new Float32Array(pad.length); Gs.fill(1); Mo.fill(0);
+      for (let o = 0; o + N <= pad.length; o += HOP) {
+        for (let i = 0; i < N; i++) { re[i] = pad[o + i] * W[i]; im[i] = 0; } fft(re, im);
+        for (let b = 0; b <= N / 2; b++) { const m = Math.hypot(re[b], im[b]), ms = (m + Mo[b]) / 2; Mo[b] = m; G[b] = ms > P[b] * esik ? 1 : tab; }
+        for (let b = 0; b <= N / 2; b++) { const s = Math.min(G[b], (G[Math.max(0, b - 1)] + 2 * G[b] + G[Math.min(N / 2, b + 1)]) / 4 + tab); Gs[b] = s > Gs[b] ? s : Gs[b] * .5 + s * .5; }
+        for (let b = 0; b <= N / 2; b++) { re[b] *= Gs[b]; im[b] *= Gs[b]; if (b && b < N / 2) { re[N - b] = re[b]; im[N - b] = -im[b]; } }
+        fft(re, im, true);
+        for (let i = 0; i < N; i++) { y[o + i] += re[i] * W[i]; toplamW[o + i] += W[i] * W[i]; }
+        if ((o / HOP) % 200 === 0) ilerle((ci + o / pad.length) / k.length);
+      }
+      const out = new Float32Array(L); for (let i = 0; i < L; i++) { const w = toplamW[i + N]; out[i] = w > 1e-3 ? y[i + N] / w : 0; } return out;
+    });
+  }
+  function wsola(k, sr, s, ilerle) {
+    const L = k[0].length, CH = k.length; if (L < 8192) return k.map(x => x.slice());
+    const n = sr > 60000 ? 4096 : 2048, Hs = n / 2, Ha = Hs / s, D = n / 4, w = new Float32Array(n); for (let i = 0; i < n; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / n);
+    const mono = new Float32Array(L); for (const x of k) for (let i = 0; i < L; i++) mono[i] += x[i] / CH;
+    const Ly = Math.ceil((Math.ceil(L / Ha) + 2) * Hs + n), y = k.map(() => new Float32Array(Ly)), wt = new Float32Array(Ly);
+    const ben = (a, b, ad) => { let t = 0; for (let i = 0; i < Hs; i += ad) t += mono[a + i] * mono[b + i]; return t; };
+    let onc = 0, son = 0;
+    for (let f = 0; ; f++) {
+      const nom = Math.round(f * Ha); if (nom + n >= L) break; let pos = nom;
+      if (f) { const hedef = Math.min(L - n - 1, onc + Hs), a0 = Math.max(0, nom - D), a1 = Math.min(L - n - 1, nom + D); let en = -Infinity, ep = nom; for (let p = a0; p <= a1; p += 4) { const v = ben(p, hedef, 4); if (v > en) { en = v; ep = p; } } en = -Infinity; for (let p = Math.max(a0, ep - 3); p <= Math.min(a1, ep + 3); p++) { const v = ben(p, hedef, 1); if (v > en) { en = v; pos = p; } } }
+      const o = f * Hs; for (let c = 0; c < CH; c++) { const x = k[c], yy = y[c]; for (let i = 0; i < n; i++) yy[o + i] += w[i] * x[pos + i]; } for (let i = 0; i < n; i++) wt[o + i] += w[i];
+      onc = pos; son = o + n; if (f % 300 === 0) ilerle(nom / L);
+    }
+    const hedefL = Math.round(L * s);
+    return y.map(a => { const o = new Float32Array(hedefL); for (let i = 0; i < hedefL && i < son; i++) o[i] = wt[i] > .05 ? a[i] / Math.max(wt[i], 1e-3) * (wt[i] > .5 ? 1 : wt[i] * 2) : 0; return o; });
+  }
+  function ornekle(k, r) { return k.map(a => { const n = Math.max(1, Math.floor((a.length - 3) / r)), o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * r, j = Math.floor(x), t = x - j, p0 = a[j > 0 ? j - 1 : 0], p1 = a[j], p2 = a[j + 1], p3 = a[j + 2]; o[i] = p1 + .5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0))); } return o; }); }
+  self.onmessage = e => {
+    const { id, is, k, sr, p } = e.data, ilerle = v => self.postMessage({ id, ilerleme: v });
+    let r;
+    if (is === 'profil') r = profil(k);
+    else if (is === 'nr') r = nr(k, p.P, p.azalt, p.hass, ilerle);
+    else if (is === 'tempo') r = wsola(k, sr, p.s, ilerle);
+    else if (is === 'ton') r = ornekle(wsola(k, sr, p.r, v => ilerle(v * .9)), p.r);
+    else if (is === 'hiz') r = ornekle(k, p.r);
+    self.postMessage({ id, sonuc: r });
+  };
+};
+let ISCI = null, iid = 0; const BEK = new Map();
+function isci(is, k, p) {
+  if (!ISCI) { ISCI = new Worker(URL.createObjectURL(new Blob(['(' + isciKod.toString() + ')()'], { type: 'text/javascript' }))); ISCI.onmessage = e => { const b = BEK.get(e.data.id); if (!b) return; if (e.data.ilerleme != null) { ilerleme(e.data.ilerleme); return; } BEK.delete(e.data.id); b(e.data.sonuc); }; }
+  return new Promise(ok => { const id = ++iid; BEK.set(id, ok); ISCI.postMessage({ id, is, k, sr: SR, p }); });
+}
+const ilerleme = v => { const el = $('ef-il'); if (el) { el.hidden = false; el.firstChild.style.width = Math.round(v * 100) + '%'; } };
+/* çevrimdışı Web Audio ile işleme */
+async function cevrimdisi(seg, kur, ek) {
+  const L = seg[0].length + (ek || 0), C = new OfflineAudioContext(seg.length, Math.max(1, L), SR), b = C.createBuffer(seg.length, seg[0].length, SR);
+  seg.forEach((c, i) => b.copyToChannel(c, i)); const s = C.createBufferSource(); s.buffer = b; kur(C, s, C.destination); s.start(0);
+  const r = await C.startRendering(); return seg.map((_, i) => r.getChannelData(i).slice());
+}
+let IRB = null;
+function ir(sr, sure) { const L = Math.round(sr * sure), b = new AudioBuffer({ length: L, sampleRate: sr, numberOfChannels: 2 }); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 4) * (i < 300 ? i / 300 : 1); } return b; }
+const tepeBul = seg => { let t = 0; seg.forEach(c => { for (let i = 0; i < c.length; i++) { const m = Math.abs(c[i]); if (m > t) t = m; } }); return t; };
+const olcekle = (seg, k) => seg.map(c => { const o = new Float32Array(c.length); for (let i = 0; i < c.length; i++) o[i] = c[i] * k; return o; });
+/* ---------- efektler ---------- */
+const EF = [
+  { id: 'kazanc', ad: 'Ses düzeyi', ac: 'Sesi desibel cinsinden yükselt ya da alçalt. +6 dB yaklaşık iki kat genliktir.', al: [['db', 'Değişim (dB)', 'sayi', 3, -40, 40, .5]], f: (s, p) => olcekle(s, db2(p.db)) },
+  { id: 'normal', ad: 'Normalleştir', ac: 'En yüksek noktayı hedef düzeye getirir. DC ofseti de kaldırabilir.', al: [['db', 'Hedef tepe (dB)', 'sayi', -1, -30, 0, .5], ['dc', 'DC ofseti kaldır', 'chk', true]], f: (s, p) => { if (p.dc) s = s.map(c => { let m = 0; for (let i = 0; i < c.length; i++) m += c[i]; m /= c.length || 1; return c.map(v => v - m); }); const t = tepeBul(s); return t ? olcekle(s, db2(p.db) / t) : s; } },
+  { id: 'nr', ad: 'Gürültü azaltma', ac: '1) Yalnızca gürültünün olduğu kısa bir bölümü seçip profili al. 2) Temizlenecek bölümü seç (ya da seçimi kaldır) ve uygula.', al: [['azalt', 'Azaltma (dB)', 'sayi', 12, 3, 40, 1], ['hass', 'Hassasiyet (dB)', 'sayi', 9, 0, 24, 1]], ozel: 'profil', f: async (s, p) => { if (!PROFIL) throw new Error('Önce gürültü profilini al.'); return isci('nr', s, { P: PROFIL, azalt: p.azalt, hass: p.hass }); } },
+  { id: 'fin', ad: 'Fade in', ac: 'Seçimin başından sonuna doğru ses sıfırdan açılır.', al: [['egri', 'Eğri', 'sec', 'esit', [['dogru', 'Doğrusal'], ['esit', 'Eşit güç'], ['log', 'Yumuşak (üstel)']]]], f: (s, p) => s.map(c => { const n = c.length, o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / Math.max(1, n - 1); o[i] = c[i] * (p.egri === 'dogru' ? x : p.egri === 'esit' ? Math.sin(x * Math.PI / 2) : x * x); } return o; }) },
+  { id: 'fout', ad: 'Fade out', ac: 'Seçimin sonuna doğru ses yavaşça kapanır.', al: [['egri', 'Eğri', 'sec', 'esit', [['dogru', 'Doğrusal'], ['esit', 'Eşit güç'], ['log', 'Yumuşak (üstel)']]]], f: (s, p) => s.map(c => { const n = c.length, o = new Float32Array(n); for (let i = 0; i < n; i++) { const x = 1 - i / Math.max(1, n - 1); o[i] = c[i] * (p.egri === 'dogru' ? x : p.egri === 'esit' ? Math.sin(x * Math.PI / 2) : x * x); } return o; }) },
+  { id: 'eq', ad: 'Ekolayzır ve filtre', ac: 'Bas (100 Hz), orta (1 kHz) ve tiz (8 kHz) ayarı. Alçak kesme uğultuyu, yüksek kesme cızırtıyı azaltır (0 = kapalı).', al: [['bas', 'Bas (dB)', 'sayi', 0, -24, 24, 1], ['orta', 'Orta (dB)', 'sayi', 0, -24, 24, 1], ['tiz', 'Tiz (dB)', 'sayi', 0, -24, 24, 1], ['hp', 'Alçak kesme (Hz)', 'sayi', 0, 0, 2000, 10], ['lp', 'Yüksek kesme (Hz)', 'sayi', 0, 0, 20000, 100]], f: (s, p) => cevrimdisi(s, (C, src, d) => { let n = src; const ek = (type, f, gain, q) => { const b = C.createBiquadFilter(); b.type = type; b.frequency.value = f; if (gain != null) b.gain.value = gain; if (q) b.Q.value = q; n.connect(b); n = b; }; if (p.hp > 0) { ek('highpass', p.hp, null, .707); ek('highpass', p.hp, null, .707); } if (p.bas) ek('lowshelf', 100, p.bas); if (p.orta) ek('peaking', 1000, p.orta, .8); if (p.tiz) ek('highshelf', 8000, p.tiz); if (p.lp > 0) { ek('lowpass', p.lp, null, .707); ek('lowpass', p.lp, null, .707); } n.connect(d); }) },
+  { id: 'kompr', ad: 'Kompresör', ac: 'Yüksek kısımları bastırarak ses düzeyini dengeler; konuşma kayıtlarını daha anlaşılır yapar.', al: [['esik', 'Eşik (dB)', 'sayi', -20, -60, 0, 1], ['oran', 'Oran', 'sayi', 4, 1, 20, .5], ['norm', 'Sonra normalleştir (−1 dB)', 'chk', true]], f: async (s, p) => { let r = await cevrimdisi(s, (C, src, d) => { const k = C.createDynamicsCompressor(); k.threshold.value = p.esik; k.ratio.value = p.oran; k.knee.value = 6; k.attack.value = .005; k.release.value = .2; src.connect(k); k.connect(d); }); if (p.norm) { const t = tepeBul(r); if (t) r = olcekle(r, db2(-1) / t); } return r; } },
+  { id: 'yanki', ad: 'Yankı (eko)', ac: 'Sesin gecikmeli tekrarlarını ekler.', al: [['ms', 'Gecikme (ms)', 'sayi', 300, 20, 2000, 10], ['fb', 'Tekrar (%)', 'sayi', 40, 0, 90, 5], ['mix', 'Karışım (%)', 'sayi', 40, 0, 100, 5]], f: (s, p) => { const d = Math.round(p.ms * SR / 1000), fb = p.fb / 100, mix = p.mix / 100; let r = s.map(c => { const n = c.length, e = new Float32Array(n), o = new Float32Array(n); for (let i = 0; i < n; i++) { e[i] = i >= d ? c[i - d] + fb * e[i - d] : 0; o[i] = c[i] + mix * e[i]; } return o; }); const t = tepeBul(r); return t > .99 ? olcekle(r, .99 / t) : r; } },
+  { id: 'reverb', ad: 'Reverb (salon)', ac: 'Sese oda ya da salon yankısı ekler. Dosyanın sonuna uygulanırsa yankının kuyruğu da eklenir.', al: [['sure', 'Yankı süresi (s)', 'sayi', 1.8, .2, 6, .1], ['mix', 'Karışım (%)', 'sayi', 25, 0, 100, 5]], f: async (s, p, kuyruk) => { const r = await cevrimdisi(s, (C, src, d) => { const cv_ = C.createConvolver(); cv_.buffer = ir(SR, p.sure); const kuru = C.createGain(), islak = C.createGain(); kuru.gain.value = 1 - p.mix / 200; islak.gain.value = p.mix / 100 * .6; src.connect(kuru); kuru.connect(d); src.connect(cv_); cv_.connect(islak); islak.connect(d); }, kuyruk ? Math.round(p.sure * SR) : 0); const t = tepeBul(r); return t > .99 ? olcekle(r, .99 / t) : r; } },
+  { id: 'hiz', ad: 'Hız değiştir', ac: 'Plak gibi: hız artınca hem tempo hem ton yükselir.', al: [['yuzde', 'Hız (%)', 'sayi', 110, 25, 400, 1]], f: (s, p) => isci('hiz', s, { r: p.yuzde / 100 }) },
+  { id: 'tempo', ad: 'Tempo değiştir', ac: 'Ton aynı kalır, süre değişir. %80 daha yavaş, %120 daha hızlı.', al: [['yuzde', 'Tempo (%)', 'sayi', 90, 25, 400, 1]], f: (s, p) => isci('tempo', s, { s: 100 / p.yuzde }) },
+  { id: 'ton', ad: 'Ton değiştir', ac: 'Süre aynı kalır, perde değişir. +12 bir oktav tiz.', al: [['yari', 'Yarım ses', 'sayi', 2, -12, 12, 1], ['sent', 'Sent', 'sayi', 0, -100, 100, 1]], f: (s, p) => { const r = Math.pow(2, (p.yari + p.sent / 100) / 12); return isci('ton', s, { r }); } },
+  { id: 'ters', ad: 'Ters çevir', ac: 'Sesi sondan başa doğru çevirir.', al: [], f: s => s.map(c => c.slice().reverse()) },
+  { id: 'sess', ad: 'Sessizlikleri kırp', ac: 'Baştaki ve sondaki sessizliği atar; istersen aradaki uzun sessizlikleri de kısaltır.', al: [['esik', 'Sessizlik eşiği (dB)', 'sayi', -45, -80, -10, 1], ['kisalt', 'Aradaki sessizlikleri kısalt', 'chk', false], ['enuz', 'En uzun sessizlik (s)', 'sayi', .5, .1, 5, .1]], f: (s, p) => {
+      const n = s[0].length, pen = Math.max(1, Math.round(SR * .01)), esik = db2(p.esik), ses = new Uint8Array(Math.ceil(n / pen));
+      for (let w = 0; w < ses.length; w++) { let m = 0; for (const c of s) for (let i = w * pen; i < Math.min(n, (w + 1) * pen); i++) m = Math.max(m, Math.abs(c[i])); ses[w] = m > esik ? 1 : 0; }
+      let ilk = ses.indexOf(1), son = ses.lastIndexOf(1); if (ilk < 0) return s.map(() => new Float32Array(0));
+      const tut = []; let w = ilk, enuz = Math.round(p.enuz * SR / pen);
+      while (w <= son) { if (ses[w] || !p.kisalt) { tut.push(w); w++; continue; } let e = w; while (e <= son && !ses[e]) e++; for (let q = w; q < Math.min(e, w + enuz); q++) tut.push(q); w = e; }
+      return s.map(c => { const o = new Float32Array(tut.length * pen); let k = 0; for (const q of tut) { const a = q * pen, b = Math.min(n, a + pen); o.set(c.subarray(a, b), k); k += b - a; } return o.subarray(0, k).slice(); });
+    } },
+  { id: 'uret', ad: 'Ton üret', ac: 'İmlecin olduğu yere (seçim varsa seçimin yerine) ses üretir.', al: [['tip', 'Dalga', 'sec', 'sine', [['sine', 'Sinüs'], ['square', 'Kare'], ['saw', 'Testere'], ['gurultu', 'Beyaz gürültü'], ['sessiz', 'Sessizlik']]], ['f', 'Frekans (Hz)', 'sayi', 440, 20, 20000, 1], ['db', 'Düzey (dB)', 'sayi', -12, -60, 0, 1], ['sure', 'Süre (s)', 'sayi', 2, .05, 600, .05]], uret: 1, f: (s, p) => { const n = Math.round(p.sure * SR), a = db2(p.db), K = Math.max(1, KAN.length), o = new Float32Array(n), w = 2 * Math.PI * p.f / SR; for (let i = 0; i < n; i++) { const ph = (i * p.f / SR) % 1; o[i] = a * (p.tip === 'sine' ? Math.sin(w * i) : p.tip === 'square' ? (ph < .5 ? 1 : -1) * .8 : p.tip === 'saw' ? (2 * ph - 1) * .8 : p.tip === 'gurultu' ? Math.random() * 2 - 1 : 0); } const f_ = Math.min(n >> 1, Math.round(SR * .005)); for (let i = 0; i < f_; i++) { o[i] *= i / f_; o[n - 1 - i] *= i / f_; } return Array.from({ length: K }, () => o.slice()); } },
+  { id: 'kanal', ad: 'Kanallar', ac: 'Stereo sesi monoya çevir, mono sesi stereo yap ya da sol ve sağ kanalı değiştir. Tüm dosyaya uygulanır.', al: [['is', 'İşlem', 'sec', 'mono', [['mono', 'Mono’ya çevir'], ['stereo', 'Stereo yap'], ['takas', 'Sol ↔ sağ değiştir'], ['sol', 'Yalnızca sol kanalı tut'], ['sag', 'Yalnızca sağ kanalı tut']]]], kanal: 1 },
+];
+let EFSEC = null;
+$('efler').innerHTML = EF.map(e => `<button type="button" data-ef="${e.id}">${e.ad}</button>`).join('');
+$('efler').onclick = e => { const b = e.target.closest('[data-ef]'); if (!b) return; EFSEC = EF.find(x => x.id === b.dataset.ef); efCiz(); };
+function efCiz() {
+  document.querySelectorAll('#efler button').forEach(b => b.classList.toggle('on', EFSEC && b.dataset.ef === EFSEC.id));
+  if (!EFSEC) { $('ef-form').innerHTML = ''; return; } const e = EFSEC; let kayitli = {}; try { kayitli = JSON.parse(localStorage.getItem('muzik:editor:ef:' + e.id)) || {}; } catch (x) { }
+  let h = `<div class="efk"><h4>${e.ad}</h4><p>${e.ac}</p>`;
+  if (e.al.length) h += '<div class="row3">' + e.al.map(([id, et, tip, vars, a, b, st]) => { const v = kayitli[id] != null ? kayitli[id] : vars; return tip === 'sayi' ? `<div><label for="ef-${id}">${et}</label><input id="ef-${id}" type="number" min="${a}" max="${b}" step="${st}" value="${v}" data-gecici></div>` : tip === 'chk' ? `<div><label class="chk" style="margin-top:22px"><input type="checkbox" id="ef-${id}"${v ? ' checked' : ''} data-gecici> ${et}</label></div>` : `<div><label for="ef-${id}">${et}</label><select id="ef-${id}" data-gecici>${a.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`; }).join('') + '</div>';
+  h += `<div class="btns">${e.ozel === 'profil' ? `<button type="button" class="btn ghost sm" id="ef-profil">🎯 Gürültü profilini al${PROFIL ? ' ✓' : ''}</button>` : ''}${e.kanal || e.uret ? '' : '<button type="button" class="btn ghost sm" id="ef-onizle">▶ Önizle (8 s)</button>'}<button type="button" class="btn sm" id="ef-uygula">Uygula</button></div><div class="ilerleme" id="ef-il" hidden><i></i></div></div>`;
+  $('ef-form').innerHTML = h;
+}
+function parametre(e) { const p = {}; e.al.forEach(([id, , tip, vars, a, b]) => { const el = $('ef-' + id); p[id] = tip === 'chk' ? el.checked : tip === 'sec' ? el.value : Math.max(a, Math.min(b, parseFloat(String(el.value).replace(',', '.')) || 0)); }); try { localStorage.setItem('muzik:editor:ef:' + e.id, JSON.stringify(p)); } catch (x) { } return p; }
+let MESGUL = false;
+$('ef-form').addEventListener('click', async ev => {
+  const e = EFSEC; if (!e || MESGUL) return; const id = ev.target.id;
+  if (id === 'ef-profil') { if (SEC.b <= SEC.a) { durum('Önce yalnızca gürültünün olduğu bir bölüm seç (en az yarım saniye).'); return; } if (SEC.b - SEC.a < SR * .2) { durum('Gürültü bölümü çok kısa; en az yarım saniye seç.'); return; } MESGUL = true; PROFIL = await isci('profil', KAN.map(c => c.slice(SEC.a, SEC.b))); MESGUL = false; efCiz(); durum('Gürültü profili alındı (' + sYaz((SEC.b - SEC.a) / SR) + '). Şimdi temizlenecek bölümü seç ya da seçimi kaldır ve Uygula’ya bas.'); return; }
+  if (id === 'ef-onizle') { if (!uz()) return; const p = parametre(e), [a, b] = bolge(), son = Math.min(b, a + 8 * SR); MESGUL = true; try { const r = await e.f(KAN.map(c => c.slice(a, son)), p, false); durdur(); const C = M.ctx(), bf = C.createBuffer(r.length, Math.max(1, r[0].length), SR); r.forEach((c, i) => bf.copyToChannel(c, i)); const s = C.createBufferSource(); s.buffer = bf; s.connect(C.destination); s.start(); durum('Önizleme çalıyor…'); } catch (x) { durum(x.message || 'Önizleme yapılamadı.'); } MESGUL = false; $('ef-il') && ($('ef-il').hidden = true); return; }
+  if (id !== 'ef-uygula') return;
+  const p = parametre(e);
+  if (e.kanal) { if (!uz()) return; durdur(); kaydet(); if (p.is === 'mono') { if (KAN.length === 2) { const m = new Float32Array(uz()); for (let i = 0; i < m.length; i++) m[i] = (KAN[0][i] + KAN[1][i]) / 2; KAN = [m]; } } else if (p.is === 'stereo') { if (KAN.length === 1) KAN = [KAN[0], KAN[0].slice()]; } else if (KAN.length === 2) { KAN = p.is === 'takas' ? [KAN[1], KAN[0]] : p.is === 'sol' ? [KAN[0]] : [KAN[1]]; } bitti(e.ad + ': ' + (KAN.length === 1 ? 'mono' : 'stereo')); return; }
+  if (e.uret) { const r = e.f(null, p); if (!KAN.length) { SR = M.ctx().sampleRate; KAN = r.map(c => c.slice(0, 0)); ADI = 'ses'; GERI = []; } durdur(); kaydet(); const a = SEC.a, b = Math.max(SEC.a, SEC.b); const y = r.slice(0, KAN.length); KAN = birles(a, b, y); SEC = { a, b: a + y[0].length }; bitti(e.ad + ' eklendi.'); if (GERI.length === 1 && uz() === y[0].length) hepsiniGoster(); return; }
+  if (!uz()) return;
+  const [a, b] = bolge(); if (b - a < 2) return;
+  MESGUL = true; durdur(); durum(e.ad + ' uygulanıyor…'); const bas = performance.now();
+  try {
+    const r = await e.f(KAN.map(c => c.slice(a, b)), p, b === uz());
+    kaydet(); KAN = birles(a, b, r); const sec = SEC.b > SEC.a; SEC = sec ? { a, b: a + r[0].length } : { a: Math.min(SEC.a, uz()), b: Math.min(SEC.a, uz()) };
+    bitti(e.ad + ' uygulandı (' + fmt((performance.now() - bas) / 1000, 1) + ' s).');
+  } catch (x) { durum(x.message || 'Efekt uygulanamadı.'); }
+  MESGUL = false; $('ef-il') && ($('ef-il').hidden = true);
+});
+/* ---------- dışa aktarma ---------- */
+function betikYukle(src) { return new Promise((ok, no) => { if (window.lamejs) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('MP3 kodlayıcı yüklenemedi; internet bağlantını kontrol et ya da WAV seç.')); document.head.appendChild(s); }); }
+async function mp3Yap(seg, kbps) {
+  await betikYukle('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');
+  let sr = SR; if (![32000, 44100, 48000, 22050, 24000, 16000].includes(sr)) { seg = seg.map(c => yenidenOrnekle(c, sr / 44100)); sr = 44100; }
+  const K = seg.length, enc = new lamejs.Mp3Encoder(K, sr, kbps), n = seg[0].length, B = 1152, parca = [];
+  const i16 = c => { const o = new Int16Array(c.length); for (let i = 0; i < c.length; i++) { const v = Math.max(-1, Math.min(1, c[i])); o[i] = v < 0 ? v * 32768 : v * 32767; } return o; };
+  for (let o = 0; o < n; o += B * 200) {
+    const L = seg.map(c => i16(c.subarray(o, Math.min(n, o + B * 200))));
+    for (let i = 0; i < L[0].length; i += B) { const d = K === 2 ? enc.encodeBuffer(L[0].subarray(i, i + B), L[1].subarray(i, i + B)) : enc.encodeBuffer(L[0].subarray(i, i + B)); if (d.length) parca.push(new Uint8Array(d)); }
+    $('x-il').hidden = false; $('x-il').firstChild.style.width = Math.round(o / n * 100) + '%'; await new Promise(r => setTimeout(r, 0));
+  }
+  const d = enc.flush(); if (d.length) parca.push(new Uint8Array(d)); return new Blob(parca, { type: 'audio/mpeg' });
+}
+$('x-indir').onclick = async () => {
+  if (!uz() || MESGUL) return; const yalniz = $('x-sec').checked && SEC.b > SEC.a, [a, b] = yalniz ? [SEC.a, SEC.b] : [0, uz()], seg = KAN.map(c => c.subarray(a, b)), bic = $('x-bic').value;
+  MESGUL = true; $('x-indir').disabled = true; $('x-not').textContent = 'Hazırlanıyor…';
+  try {
+    let blob, uzanti;
+    if (bic === 'wav') { blob = M.wav({ numberOfChannels: seg.length, sampleRate: SR, length: seg[0].length, getChannelData: i => seg[i] }); uzanti = 'wav'; }
+    else { blob = await mp3Yap(seg, +bic.split('-')[1]); uzanti = 'mp3'; }
+    const ad = ($('x-ad').value || 'ses').replace(/[\\/:*?"<>|]/g, '').trim() || 'ses', url = URL.createObjectURL(blob), l = document.createElement('a'); l.href = url; l.download = ad + '.' + uzanti; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    DEG = false; $('x-not').textContent = ad + '.' + uzanti + ' indirildi · ' + sYaz((b - a) / SR) + ' · ' + fmt(blob.size / 1048576, 2) + ' MB';
+  } catch (x) { $('x-not').textContent = x.message || 'Kaydedilemedi.'; }
+  MESGUL = false; $('x-indir').disabled = false; $('x-il').hidden = true;
+};
+/* ---------- klavye ---------- */
+addEventListener('keydown', e => {
+  const t = document.activeElement, yaziyor = /INPUT|SELECT|TEXTAREA/.test(t.tagName) && !['range', 'checkbox', 'file'].includes(t.type); if (yaziyor) return;
+  const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (e.code === 'Space') { e.preventDefault(); $('e-cal').click(); return; }
+  if (c && k === 'z' && !e.shiftKey) { e.preventDefault(); geriAl(); return; }
+  if (c && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); yinele(); return; }
+  if (c && k === 'x') { e.preventDefault(); KOMUT.kes(); return; } if (c && k === 'c') { e.preventDefault(); KOMUT.kopyala(); return; } if (c && k === 'v') { e.preventDefault(); KOMUT.yapistir(); return; }
+  if (c && k === 'a') { e.preventDefault(); KOMUT.tum(); return; } if (c && k === 't') { e.preventDefault(); KOMUT.kirp(); return; } if (c && k === 'l') { e.preventDefault(); KOMUT.sessiz(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { if (SEC.b > SEC.a) { e.preventDefault(); KOMUT.sil(); } return; }
+  if (e.key === 'Home') { e.preventDefault(); $('e-basa').click(); return; } if (e.key === 'End') { e.preventDefault(); $('e-sona').click(); return; }
+  if (e.key === '+' || e.key === '=') { yakin(.5); return; } if (e.key === '-') { yakin(2); return; }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { if (!uz()) return; e.preventDefault(); const d = (e.key === 'ArrowLeft' ? -1 : 1) * Math.max(1, Math.round(CW * SPP / 20)); const s = Math.max(0, Math.min(uz(), (e.key === 'ArrowLeft' ? SEC.a : SEC.b) + d)); SEC = e.shiftKey ? { a: Math.min(SEC.a, s), b: Math.max(SEC.b, s) } : { a: s, b: s }; ciz(); bilgiYaz(); }
+});
+bilgiYaz(); efCiz();
+
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+<script src="/js/paylas.js" defer></script>
+</body>
+</html>
