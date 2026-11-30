@@ -484,7 +484,8 @@ console.log(`kapı ve kategori sayfaları: ${n}`);
    ve ana sayfa elle seçilmiş listeyi gösterir. Dosyaya ziyaret sayıları yazılmaz, yalnızca sıra yazılır. */
 if (process.env.POPULER === '1') {
   const adaylar = [];
-  for (const h of KAPI) for (const id of h.alt) for (const it of grup(id).items) { if (!it.f.includes('#') && !/^https?:/.test(it.f) && !adaylar.some(a => a.f === it.f)) adaylar.push({ f: it.f, tr: it.t.tr, en: en(it.t) || it.t.tr, i: ICON[it.i] || '', k: h.id }); }
+  const ekGrup = [['oyunlar', 'games'], ['yapayzeka', 'ai'], ...OGREN.egitim.map(id => ['ogren', id])];   /* ana sayfadaki "Oyna" ve "Öğren" seçenekleri için */
+  for (const h of [...KAPI, ...ekGrup.map(([k, id]) => ({ id: k, alt: [id] }))]) for (const id of h.alt) for (const it of (grup(id) || { items: [] }).items) { if (!it.f.includes('#') && !/^https?:/.test(it.f) && !adaylar.some(a => a.f === it.f)) adaylar.push({ f: it.f, tr: it.t.tr, en: en(it.t) || it.t.tr, i: ICON[it.i] || '', k: h.id }); }
   const bekle = ms => new Promise(r => setTimeout(r, ms));
   let hata = 0;
   for (const a of adaylar) {
@@ -495,7 +496,7 @@ if (process.env.POPULER === '1') {
     } catch (e) { a.n = 0; hata++; }
     await bekle(260);
   }
-  const sirali = adaylar.filter(a => a.n > 0).sort((x, y) => y.n - x.n).slice(0, 12);
+  const sirali = adaylar.filter(a => a.n > 0).sort((x, y) => y.n - x.n).slice(0, 60);   /* ana sayfa her seçeneğe kendi grubundan alır */
   /* veri azken sıra rastlantıya döner: 8. sıradaki araç ayda en az ESIK ziyaret almadıkça elle seçilmiş liste kalır */
   const ESIK = 25;
   if (hata < 20 && sirali.length >= 8 && sirali[7].n < ESIK) console.log(`populer: veri henüz az (8. sıra ${sirali[7].n} ziyaret, eşik ${ESIK}); dosya değişmedi`);
