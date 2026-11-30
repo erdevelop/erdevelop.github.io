@@ -356,3 +356,7 @@
 
 ## Hava Hokeyi
 - Dikey masa, fizikli disk ve raketler; bilgisayara karşı 3 seviye ya da aynı telefonda iki kişi (çoklu dokunuş)
+
+## Bilardo
+- 8 toplu amerikan bilardosu: dikey masa, 6 cep, gerçekçi fizik, nişan çizgisi ve hedef top yönü, güç kaydırıcısı
+- Bilgisayara karşı 3 seviye ya da çevrimiçi; faulde elde top; tekrar izleme (fizik her tarayıcıda aynı sonucu verir)
