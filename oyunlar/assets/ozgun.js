@@ -25,6 +25,7 @@ const DIGER = [
   ['minik-mutfak', 'Minik Mutfak', 'Little Kitchen', 'Çocuklar için yazısız yemek oyunu: resimli sipariş, sesli yönerge, 17 yemek, büyük şef seviyesi.', 'A no-text cooking game for kids: picture orders, spoken hints, 17 dishes and a big chef level.', 'çocuk yemek mutfak kids cooking', 'cocuk'],
   ['deney-lab', 'Deney Lab', 'Science Lab', 'Sanal bilim laboratuvarı: karıştır, ısıt, dondur, ölç; 29 keşif.', 'A virtual science lab: mix, heat, freeze and measure; 29 discoveries.', 'deney bilim kimya laboratuvar science experiment', 'cocuk'],
   ['simya', 'Simya', 'Alchemy', 'Parçacıkları birleştir: atomlardan yıldızlara, hücrelerden uygarlığa 150 keşif.', 'Combine particles: from atoms to stars, from cells to civilisation; 150 discoveries.', 'birleştir simya atom element kimya evren little alchemy combine'],
+  ['elektrik', 'Elektrik Atölyesi', 'Electric Workshop', 'Pil, ampul, LED, motor ve zille devre kur; seri, paralel, kısa devre.', 'Build circuits with batteries, bulbs, LEDs, motors and buzzers.', 'elektrik devre pil ampul fizik circuit electricity', 'cocuk'],
 ];
 const OZ = {}; SERI.concat(KRALLIK, DIGER).forEach(x => { OZ[x[0]] = x; });
 /* son oynananlar: portal oyunları (id) ve özgün sayfalar ('@' + sayfa) */
