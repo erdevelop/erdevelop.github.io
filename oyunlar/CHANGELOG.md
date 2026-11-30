@@ -349,3 +349,7 @@
 ## Domino
 - Çift-altı, çekmeli domino: 2–4 kişi, bilgisayara karşı (3 seviye) ya da çevrimiçi
 - Zincir kaydırmasız, yılan gibi satır satır dizilir; iki uca da uyan taşta hangi uca koyacağını seçersin
+
+## Kelime Oyunu
+- Televizyon biçimi: 4'ten 10 harfe 14 soru, 4 dakika, harf al / cevapla, 20 saniyelik cevap süresi
+- 270+ kelimelik yeni tanım listesi (oyunlar/veri/kelimeoyunu-tr.txt), günün yarışması ve seri takibi
