@@ -38,6 +38,19 @@
     yangin: { tr: 'Binaların Yangından Korunması Hakkında Yönetmelik', en: 'Fire Protection Regulation for Buildings', k: 'mevzuat.gov.tr', u: 'https://www.mevzuat.gov.tr' },
     erisim: { tr: 'TS 9111 (engelli erişimi) ve Planlı Alanlar İmar Yönetmeliği', en: 'TS 9111 accessibility and zoning regulation', k: 'TSE / mevzuat.gov.tr', u: 'https://www.mevzuat.gov.tr' },
     deprem: { tr: 'Türkiye Bina Deprem Yönetmeliği (TBDY 2018)', en: 'Turkish Building Earthquake Code 2018', k: 'AFAD', u: 'https://www.afad.gov.tr' },
+    ts1991_4: { tr: 'TS EN 1991-1-4 Eurocode 1, rüzgar etkileri (Türkiye için ulusal rüzgar haritası yok; temel hız proje şartnamesinden)', en: 'EN 1991-1-4 wind actions', k: 'TSE', u: 'https://www.tse.org.tr' },
+    ts498: { tr: 'TS 498 yük değerleri (kar bölgeleri ve rüzgar karşılaştırması)', en: 'TS 498 design loads', k: 'TSE', u: 'https://www.tse.org.tr' },
+    ts1991_3: { tr: 'TS EN 1991-1-3 Eurocode 1, kar yükleri', en: 'EN 1991-1-3 snow loads', k: 'TSE', u: 'https://www.tse.org.tr' },
+    en16612: { tr: 'EN 16612 cam levhaların yanal yük dayanımı', en: 'EN 16612 lateral load resistance of glass', k: 'CEN / TSE' },
+    cam_tur: { tr: 'EN 572, EN 1863, EN 12150 (float, ısıl işlemli ve temperli cam)', en: 'EN 572, EN 1863, EN 12150 glass types', k: 'CEN / TSE' },
+    ts1990: { tr: 'TS EN 1990 yük katsayıları (1,35 öz ağırlık, 1,5 rüzgar)', en: 'EN 1990 partial factors', k: 'TSE', u: 'https://www.tse.org.tr' },
+    ts1992_4: { tr: 'TS EN 1992-4 betona ankraj tasarımı; dübel dayanımları ürünün ETA belgesinden', en: 'EN 1992-4 fastenings in concrete', k: 'TSE', u: 'https://www.tse.org.tr' },
+    ead090005: { tr: 'EAD 090005-00-0404 (eski ETAG 002) yapısal silikon; tasarım değerleri ürünün ETA belgesinden', en: 'EAD 090005 structural sealant glazing', k: 'EOTA', u: 'https://www.eota.eu' },
+    iso11600: { tr: 'ISO 11600 mastik hareket kapasitesi sınıfları', en: 'ISO 11600 sealant classes', k: 'ISO' },
+    iso12631: { tr: 'TS EN ISO 12631 giydirme cephe ısıl geçirgenliği (bileşen yöntemi)', en: 'EN ISO 12631 thermal transmittance of curtain walls', k: 'TSE / ISO' },
+    iso13788: { tr: 'TS EN ISO 13788 iç yüzey sıcaklığı, yoğuşma ve küf kriteri', en: 'EN ISO 13788 surface condensation', k: 'TSE / ISO' },
+    malzeme: { tr: 'Isıl genleşme katsayıları: EN 1999-1-1 (alüminyum), EN 1993-1-1 (çelik)', en: 'Thermal expansion coefficients from EN 1999-1-1 and EN 1993-1-1', k: 'CEN' },
+    kfaktor: { tr: 'Sac büküm payı K faktörü yöntemi (karşılaştırma: DIN 6935)', en: 'Sheet metal K-factor bend allowance (cf. DIN 6935)', k: 'DIN' },
     ts206: { tr: 'TS EN 206 beton sınıfları', en: 'TS EN 206 concrete classes', k: 'TSE' },
     ts12056: { tr: 'TS EN 12056-3 yağmur suyu drenajı', en: 'EN 12056-3 roof drainage', k: 'TSE' },
     en1991: { tr: 'TS EN 1991-1-1 korkuluk yatay yükleri', en: 'EN 1991-1-1 barrier loads', k: 'TSE' },
@@ -49,7 +62,7 @@
   const tarih = s => new Date(s + 'T00:00:00').toLocaleDateString(en() ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const st = document.createElement('style');
-  st.textContent = `.er-veri{max-width:860px;margin:18px 0 8px;padding:12px 16px;border:1px solid var(--line,#cfd8e1);border-radius:10px;font-size:13px;line-height:1.6;color:var(--text,inherit);background:color-mix(in srgb,var(--accent,#2f6fb5) 5%,transparent)}
+  st.textContent = `.er-veri{max-width:860px;margin:18px auto 8px;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line,#cfd8e1);border-radius:10px;font-size:13px;line-height:1.6;color:var(--text,inherit);background:color-mix(in srgb,var(--accent,#2f6fb5) 5%,transparent)}
 .er-veri h3{font-size:13.5px;margin:0 0 6px;font-weight:700;color:var(--fg,inherit)}.er-veri ul{margin:0 0 8px;padding-left:18px}.er-veri li{margin:3px 0}
 .er-veri .tr{opacity:.75;white-space:nowrap}.er-veri a{color:inherit}.er-veri p{margin:6px 0 0}.er-veri .ip{border-top:1px dashed var(--line,#cfd8e1);padding-top:8px;margin-top:8px}
 @media print{.er-veri{background:none}}`;

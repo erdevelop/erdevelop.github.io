@@ -23,9 +23,11 @@
     { id: 'diller', tr: 'Diller', en: 'Languages', u: '/diller/', alt: [
       ['İngilizce Kulübü', 'English Club', '/ingilizce.html'], ['Almanca Kulübü', 'German Club', '/almanca.html'], ['Fransızca Kulübü', 'French Club', '/fransizca.html'], ['Kelime Notu', 'Word notebook', '/apps/kelime-notu.html'], ['Teknik İngilizce', 'Technical English', '/egitimler/teknik-ingilizce/'],
       ['Diller ana sayfası', 'Languages home', '/diller/', 1]] },
-    { id: 'oyunlar', tr: 'Oyunlar', en: 'Games', u: '/tarayici-oyunlari/' },
+    { id: 'oyunlar', tr: 'Oyunlar', en: 'Games', u: '/tarayici-oyunlari/', alt: [
+      ['Özgün oyunlar', 'Original games', '/tarayici-oyunlari/'], ['Oyun Bahçesi', 'Game Garden', '/oyunlar/'], ['Çocuk oyunları', 'Kids’ games', '/cocuk-oyunlari/'], ['Oyun kuralları', 'Game rules', '/oyun-kurallari/'],
+      ['Oyunlar ana sayfası', 'Games home', '/tarayici-oyunlari/', 1]] },
     { id: 'ogren', tr: 'Öğren', en: 'Learn', u: '/ogren/', alt: [
-      ['Eğitimler', 'Courses', '/egitimler/'], ['Yapay zekâ', 'AI', '/yapay-zeka/'], ['Diller', 'Languages', '/diller/'], ['Rehberler', 'Guides', '/rehber/'], ['Meraklılar Köşesi', 'Curious Corner', '/meraklilar-kosesi/'], ['Mikro Dünya', 'Micro World', '/mikro-dunya/'],
+      ['Eğitimler', 'Courses', '/egitimler/'], ['Yapay zekâ', 'AI', '/yapay-zeka/'], ['Diller', 'Languages', '/diller/'], ['Rehberler', 'Guides', '/rehber/'], ['Keşfet', 'Explore', '/meraklilar-kosesi/'], ['Mikro Dünya', 'Micro World', '/mikro-dunya/'],
       ['Öğren ana sayfası', 'Learn home', '/ogren/', 1]] },
     { id: 'hakkinda', tr: 'Hakkında', en: 'About', u: '/hakkinda.html' }
   ];
