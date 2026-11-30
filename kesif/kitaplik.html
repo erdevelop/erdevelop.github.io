@@ -35,6 +35,17 @@
 .kt-bul .eb .btn { padding: 6px 9px; font-size: 12px; }
 @media (max-width: 640px) { .kt-bul { grid-template-columns: 46px minmax(0, 1fr); } .kt-bul .kt-k { width: 46px; } .kt-bul .eb { grid-column: 1 / -1; justify-content: flex-start; } }
 .kt-arac { margin: 16px 0 10px; }
+.kt-yzl { all: unset; cursor: pointer; color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; }
+.kt-kaynak { font: 500 10px var(--f-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: 1px; }
+.kt-yok { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.kt-yok b { display: block; color: var(--fg); font: 600 15px var(--f-display); margin-bottom: 4px; }
+.kt-yok p { margin: 0 0 12px; color: var(--text); font-size: 13.5px; }
+.kt-alt { font-size: 13px; color: var(--muted); padding: 4px 2px; }
+.kt-alt a, .kt-alt button { all: unset; cursor: pointer; color: var(--accent); }
+.kt-alt a:hover, .kt-alt button:hover { text-decoration: underline; }
+.kt-baslik { font: 600 14px var(--f-display); color: var(--fg); padding: 2px; }
+.kt-foto { display: flex; gap: 12px; align-items: center; }
+.kt-foto .kt-k { width: 64px; flex: none; }
 .kt-arac .inp { flex: 1; min-width: 150px; }
 @media (max-width: 680px) { .kt-arac .inp { flex-basis: 100%; } .kt-arac .sel { flex: 1 1 0; min-width: 0; font-size: 13px; padding: 8px 6px; } }
 .kt-k { position: relative; aspect-ratio: 2 / 3; border-radius: 3px; overflow: hidden; background: var(--kr, #456); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
@@ -107,8 +118,8 @@ dialog.kt-dlg::backdrop { background: rgba(5, 8, 12, .62); }
 .kt-yildiz button { all: unset; cursor: pointer; font-size: 26px; line-height: 1; color: var(--line); }
 .kt-yildiz button.on { color: var(--hot); }
 .kt-x { position: absolute; right: 10px; top: 10px; z-index: 3; }
-.kt-dl .seg { width: 100%; }
-.kt-dl .seg button { flex: 1; font-size: 13px; padding: 9px 6px; }
+.kt-dl .seg, .kt-form .seg { width: 100%; }
+.kt-dl .seg button, .kt-form .seg button { flex: 1; font-size: 13px; padding: 9px 6px; }
 @media (max-width: 600px) { .kt-dl { grid-template-columns: 1fr; padding: 52px 16px 16px; } .kt-dl-sol { grid-template-columns: 96px minmax(0, 1fr); align-items: start; } .kt-form { grid-template-columns: 1fr 1fr; } }
 .kt-ist { display: grid; gap: 14px; }
 .kt-ist .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -165,8 +176,8 @@ dialog.kt-dlg::backdrop { background: rgba(5, 8, 12, .62); }
     <div class="kt-ekle" id="ekle" hidden>
       <h2 data-en="Find a book and add it">Kitabı bul, listene ekle</h2>
       <form class="ctl" id="araF" autocomplete="off">
-        <input class="inp grow" id="q" placeholder="Kitap adı, yazar ya da ISBN" data-en-ph="Title, author or ISBN" aria-label="Kitap ara" data-en-aria="Search books">
-        <div class="seg" id="kaynak"><button type="button" data-v="gb">Google Books</button><button type="button" data-v="ol">Open Library</button></div>
+        <div class="seg" id="mod"><button type="button" data-v="kitap" data-en="📖 Title">📖 Kitap adı</button><button type="button" data-v="yazar" data-en="✍️ Author">✍️ Yazar</button></div>
+        <input class="inp grow" id="q" placeholder="Kitabın adı ya da ISBN" data-en-ph="Book title or ISBN" aria-label="Kitap ara" data-en-aria="Search books">
         <button class="btn pri" type="submit" data-en="Search">Ara</button>
         <button class="btn" type="button" id="elleAc" data-en="✍ Add manually">✍ Elle ekle</button>
       </form>
@@ -214,7 +225,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <h3>İstatistikler</h3>
 <ul><li>En çok okuduğun türler ve yazarlar, okuduklarının yüzdesiyle.</li><li>Bu yıl aylara göre ve yıllara göre okuduğun kitap sayısı.</li><li>Toplam okunan sayfa, ortalama kitap kalınlığı, ortalama puan ve bir kitabı kaç günde bitirdiğin.</li><li>Yıllık okuma hedefi: hedefin önünde mi gerisinde mi olduğunu ve ayda kaç kitap okuman gerektiğini gösterir.</li><li>Rekorların: en kalın, en ince, en hızlı bitirdiğin ve en çok beğendiğin kitap.</li></ul>
 <h3>Bilmen gerekenler</h3>
-<ul><li>Listeni Excel’de açabileceğin bir CSV dosyası ya da yedek olarak JSON dosyası halinde indirebilirsin; yedeği başka bir cihazda içe aktarabilirsin.</li><li>Katalogdaki sayfa sayısı baskıya göre değişebilir; kitabına dokunup düzeltebilirsin.</li><li>Türkçe kitaplarda Google Books genelde daha çok sonuç verir; çıkmazsa Open Library’yi ya da ISBN ile aramayı dene.</li></ul>
+<ul><li>Listeni Excel’de açabileceğin bir CSV dosyası ya da yedek olarak JSON dosyası halinde indirebilirsin; yedeği başka bir cihazda içe aktarabilirsin.</li><li>Katalogdaki sayfa sayısı baskıya göre değişebilir; kitabına dokunup düzeltebilirsin.</li><li>Arama Google Books ve Open Library’de aynı anda yapılır. Kitap çıkmazsa “Yazar” ile arayıp yazarın bütün kitaplarını listeleyebilirsin. Yeni çıkan Türkçe kitaplar kataloglarda olmayabilir; o zaman kitabı elle ekleyip kapağının fotoğrafını çekebilirsin.</li></ul>
 </div>
 <div data-l="en" hidden>
 <h2>About My Library</h2>
@@ -225,7 +236,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <h3>Statistics</h3>
 <ul><li>Your top genres and authors, with their share of what you have read.</li><li>Books read per month this year and per year.</li><li>Total pages, average book length, average rating and how many days a book takes you.</li><li>A yearly reading goal that shows whether you are ahead or behind and how many books a month you need.</li><li>Your records: the longest, shortest, fastest-finished and best-loved books.</li></ul>
 <h3>Good to know</h3>
-<ul><li>Download your list as a CSV file for Excel, or as a JSON backup that you can import on another device.</li><li>Catalogue page counts depend on the edition; open the book to correct it.</li><li>For Turkish books Google Books usually returns more results; otherwise try Open Library or search by ISBN.</li></ul>
+<ul><li>Download your list as a CSV file for Excel, or as a JSON backup that you can import on another device.</li><li>Catalogue page counts depend on the edition; open the book to correct it.</li><li>Search runs on Google Books and Open Library at once. If a book does not show up, search by “Author” to list all of the author’s books. Brand-new books may be missing from the catalogues; add them by hand and snap a photo of the cover.</li></ul>
 </div>
 </section>
 </main>
@@ -359,7 +370,7 @@ addEventListener('online', () => bulutEsitle());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && B.uid && Date.now() - B.son > 15000) bulutEsitle(); else if (document.visibilityState === 'hidden' && B.bekleyen) bulutEsitle(); });
 
 /* ---------------- durum ve görünüm ---------------- */
-const S = { sekme: store.get('kitaplik:sekme', ''), gorunum: store.get('kitaplik:gorunum', 'liste'), q: '', tur: '', yil: '', sira: store.json('kitaplik:sira', {}), kaynak: store.get('kitap:src', 'gb'), sonuc: [], arandi: '' };
+const S = { sekme: store.get('kitaplik:sekme', ''), gorunum: store.get('kitaplik:gorunum', 'liste'), q: '', tur: '', yil: '', sira: store.json('kitaplik:sira', {}), mod: store.get('kitaplik:mod', 'kitap') === 'yazar' ? 'yazar' : 'kitap', sonuc: [], arandi: '', aranMod: 'kitap', hata: '' };
 if (!['0', '1', '2', 'hepsi', 'ist'].includes(S.sekme)) S.sekme = kitaplar().some(b => b.st === 2) || !kitaplar().length ? '2' : kitaplar().some(b => b.st === 1) ? '1' : '0';
 const SIRALAR = {
   tarih: [() => t('Bitirme tarihi', 'Date finished'), b => b.bit || '0', -1], eklenme: [() => t('Eklenme', 'Date added'), b => b.at || 0, -1],
@@ -469,45 +480,86 @@ function ekle(x, st) {
 }
 async function konuGetir(b, key) { try { const j = await TM.json('https://openlibrary.org' + key + '.json'); const ds = typeof j.description === 'string' ? j.description : (j.description && j.description.value) || ''; const k = D.k[b.id]; if (ds && k && !k.konu) { k.konu = kisalt(ds); k.u = simdi(); kaydet(); } } catch (e) { } }
 
-/* ---------------- arama ---------------- */
+/* ---------------- arama: iki katalogda birden ---------------- */
 const https = u => u ? String(u).replace(/^http:/, 'https:') : '';
-async function ara(q) {
-  S.arandi = q; $('sonuc').innerHTML = `<div class="empty"><span class="spin"></span> ${t('aranıyor…', 'searching…')}</div>`;
-  const isbn = q.replace(/[-\s]/g, ''), isI = /^(\d{9}[\dXx]|\d{13})$/.test(isbn);
-  try {
-    if (S.kaynak === 'gb') {
-      const j = await TM.json(`https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q=${encodeURIComponent(isI ? 'isbn:' + isbn : q)}`);
-      S.sonuc = (j.items || []).map(it => { const v = it.volumeInfo || {}, kat = (v.categories || []).join(' / '), ids = v.industryIdentifiers || [];
-        return { id: 'gb_' + idTemiz(it.id), t: (v.title || '') + (v.subtitle ? ': ' + v.subtitle : ''), a: (v.authors || []).join(', '), y: (v.publishedDate || '').slice(0, 4), pg: v.pageCount || 0,
-          img: https((v.imageLinks || {}).thumbnail || (v.imageLinks || {}).smallThumbnail), konu: kisalt(v.description), pub: v.publisher || '', lang: v.language || '', link: https(v.infoLink),
-          isbn: ((ids.find(x => x.type === 'ISBN_13') || ids.find(x => x.type === 'ISBN_10')) || {}).identifier || '', tur: turTahmin(kat, v.description) }; });
-    } else {
-      const j = await TM.json(`https://openlibrary.org/search.json?limit=20&fields=key,title,subtitle,author_name,first_publish_year,cover_i,number_of_pages_median,publisher,language,subject,isbn,first_sentence&${isI ? 'isbn=' + isbn : 'q=' + encodeURIComponent(q)}`);
-      S.sonuc = (j.docs || []).map(d => { const kat = (d.subject || []).slice(0, 15).join(' / '), fs = Array.isArray(d.first_sentence) ? d.first_sentence[0] : d.first_sentence;
-        return { id: 'ol_' + idTemiz(String(d.key).replace(/^\/(works|books)\//, '')), olKey: d.key, t: (d.title || '') + (d.subtitle ? ': ' + d.subtitle : ''), a: (d.author_name || []).slice(0, 3).join(', '), y: d.first_publish_year ? String(d.first_publish_year) : '',
-          pg: d.number_of_pages_median || 0, img: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '', konu: kisalt(fs || ''), pub: (d.publisher || [])[0] || '', lang: (d.language || []).slice(0, 2).join(', '),
-          link: 'https://openlibrary.org' + d.key, isbn: (d.isbn || [])[0] || '', tur: turTahmin(kat) }; });
-    }
-    sonucCiz();
-  } catch (e) { $('sonuc').innerHTML = `<div class="empty err">${esc(e.message)}</div>`; }
+const gbDon = it => { const v = it.volumeInfo || {}, kat = (v.categories || []).join(' / '), ids = v.industryIdentifiers || [];
+  return { id: 'gb_' + idTemiz(it.id), kay: 'Google', t: (v.title || '') + (v.subtitle ? ': ' + v.subtitle : ''), a: (v.authors || []).join(', '), y: (v.publishedDate || '').slice(0, 4), pg: v.pageCount || 0,
+    img: https((v.imageLinks || {}).thumbnail || (v.imageLinks || {}).smallThumbnail), konu: kisalt(v.description), pub: v.publisher || '', lang: v.language || '', link: https(v.infoLink),
+    isbn: ((ids.find(x => x.type === 'ISBN_13') || ids.find(x => x.type === 'ISBN_10')) || {}).identifier || '', tur: turTahmin(kat, v.description) }; };
+const olDon = d => { const kat = (d.subject || []).slice(0, 15).join(' / '), fs = Array.isArray(d.first_sentence) ? d.first_sentence[0] : d.first_sentence;
+  return { id: 'ol_' + idTemiz(String(d.key).replace(/^\/(works|books)\//, '')), kay: 'Open Library', olKey: d.key, t: (d.title || '') + (d.subtitle ? ': ' + d.subtitle : ''), a: (d.author_name || []).slice(0, 3).join(', '), y: d.first_publish_year ? String(d.first_publish_year) : '',
+    pg: d.number_of_pages_median || 0, img: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : '', konu: kisalt(fs || ''), pub: (d.publisher || [])[0] || '', lang: (d.language || []).slice(0, 2).join(', '),
+    link: 'https://openlibrary.org' + d.key, isbn: (d.isbn || [])[0] || '', tur: turTahmin(kat) }; };
+const OLF = 'fields=key,title,subtitle,author_name,first_publish_year,cover_i,number_of_pages_median,publisher,language,subject,isbn,first_sentence';
+/* aynı kitap iki katalogda da çıktıysa tek satır: eksik bilgiler birbirinden tamamlanır */
+function birles(L) {
+  const o = [], m = new Map();
+  for (const x of L) { if (!x.t) continue; const k = norm(x.t.replace(/:.*$/, '')) + '|' + norm((x.a || '').split(',')[0]);
+    const v = m.get(k); if (!v) { m.set(k, x); o.push(x); continue; }
+    for (const f of ['img', 'pg', 'konu', 'pub', 'isbn', 'tur', 'y']) if (!v[f] && x[f]) v[f] = x[f];
+    if (!v.olKey && x.olKey) v.olKey = x.olKey; if (!v.kay.includes(x.kay)) v.kay += ' + ' + x.kay; }
+  return o;
 }
+const yazarUyar = (q, a) => { const w = norm(q).split(' ').filter(x => x.length > 1), h = norm(a); return w.every(x => h.includes(x)); };
+async function ara(q, mod = S.mod) {
+  S.arandi = q; S.aranMod = mod; S.sonuc = []; S.hata = '';
+  $('sonuc').innerHTML = `<div class="empty"><span class="spin"></span> ${mod === 'yazar' ? t('yazarın kitapları aranıyor…', 'finding the author’s books…') : t('aranıyor…', 'searching…')}</div>`;
+  const isbn = q.replace(/[-\s]/g, ''), isI = /^(\d{9}[\dXx]|\d{13})$/.test(isbn), e = encodeURIComponent;
+  let istek;
+  if (isI) istek = [TM.json(`https://www.googleapis.com/books/v1/volumes?maxResults=20&q=isbn:${isbn}`).then(j => (j.items || []).map(gbDon)), TM.json(`https://openlibrary.org/search.json?limit=20&${OLF}&isbn=${isbn}`).then(j => (j.docs || []).map(olDon))];
+  else if (mod === 'yazar') istek = [0, 40].map(b => TM.json(`https://www.googleapis.com/books/v1/volumes?maxResults=40&startIndex=${b}&printType=books&q=${e('inauthor:"' + q + '"')}`).then(j => (j.items || []).map(gbDon)))
+    .concat(TM.json(`https://openlibrary.org/search.json?limit=80&${OLF}&author=${e(q)}`).then(j => (j.docs || []).map(olDon)));
+  else istek = [TM.json(`https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books&q=${e(q)}`).then(j => (j.items || []).map(gbDon)), TM.json(`https://openlibrary.org/search.json?limit=20&${OLF}&q=${e(q)}`).then(j => (j.docs || []).map(olDon))];
+  const R = await Promise.allSettled(istek); if (S.arandi !== q || S.aranMod !== mod) return;
+  let L = R.flatMap(r => r.status === 'fulfilled' ? r.value : []);
+  if (!L.length && R.every(r => r.status === 'rejected')) S.hata = R[0].reason && R[0].reason.message || 'hata';
+  if (mod === 'yazar' && !isI) { L = L.filter(x => yazarUyar(q, x.a)); }
+  S.sonuc = birles(L);
+  if (mod === 'yazar' && !isI) S.sonuc.sort((a, b) => (b.y || '0').localeCompare(a.y || '0') || norm(a.t).localeCompare(norm(b.t), 'tr'));
+  sonucCiz();
+}
+const disLinkler = q => { const e = encodeURIComponent(q); return `<a href="https://www.kitapyurdu.com/index.php?route=product/search&filter_name=${e}" target="_blank" rel="noopener">Kitapyurdu ↗</a> · <a href="https://1000kitap.com/ara?q=${e}" target="_blank" rel="noopener">1000Kitap ↗</a> · <a href="https://www.google.com/search?q=${encodeURIComponent(q + ' kitap sayfa sayısı')}" target="_blank" rel="noopener">Google ↗</a>`; };
 function sonucCiz() {
   if (!S.arandi) { $('sonuc').innerHTML = ''; return; }
-  if (!S.sonuc.length) { $('sonuc').innerHTML = `<div class="empty">${t('Sonuç yok. Diğer kaynağı, farklı bir yazımı ya da “Elle ekle”yi dene.', 'No results. Try the other source, another spelling or “Add manually”.')}</div>`; return; }
-  $('sonuc').innerHTML = S.sonuc.map((x, i) => { const v = varMi(x);
-    return `<div class="kt-bul">${kapak(x)}<div><b>${esc(x.t)}</b><div class="m">${esc([x.a, x.y, x.pg ? nf(x.pg) + ' ' + t('sayfa', 'pages') : '', x.pub].filter(Boolean).join(' · '))}</div><div style="margin-top:4px">${turCip(x.tur)}</div>${x.konu ? `<div class="kz">${esc(x.konu)}</div>` : ''}</div>
-<div class="eb">${v ? `<button class="btn" type="button" data-ac="${esc(v.id)}">${DUR[v.st][2]} ${t('Listende', 'In your list')}: ${dAd(v.st)}</button>` : [2, 1, 0].map(st => `<button class="btn${st === 2 ? ' pri' : ''}" type="button" data-ekle="${i}" data-st="${st}">＋ ${dAd(st)}</button>`).join('')}</div></div>`; }).join('');
+  const q = S.arandi, yz = S.aranMod === 'yazar';
+  if (!S.sonuc.length) {
+    $('sonuc').innerHTML = `<div class="kt-yok"><b>🔍 ${yz ? t(`“${esc(q)}” adlı yazarın kitabı kataloglarda bulunamadı`, `No books by “${esc(q)}” in the catalogues`) : t(`“${esc(q)}” kataloglarda bulunamadı`, `“${esc(q)}” is not in the catalogues`)}</b>
+<p>${S.hata ? t('Kataloglara ulaşılamadı: ', 'Could not reach the catalogues: ') + esc(S.hata) + '. ' : ''}${t('Yeni çıkan ve küçük yayınevlerinden çıkan Türkçe kitaplar Google Books ve Open Library’de çoğu zaman yer almıyor. Kitabı elle ekleyebilir, kapağının fotoğrafını çekip koyabilirsin; sayfa sayısına aşağıdaki sitelerden bakabilirsin.', 'New and small-press Turkish books are often missing from Google Books and Open Library. Add the book by hand and snap a photo of its cover; the sites below show its page count.')}</p>
+<div class="ctl"><button class="btn pri" type="button" data-elle>✍ ${yz ? t('Bu yazarın kitabını elle ekle', 'Add a book by this author') : t('Bu kitabı elle ekle', 'Add this book manually')}</button>${!yz ? `<button class="btn" type="button" data-yazar-ara>✍️ ${t('Yazar adıyla ara', 'Search by author')}</button>` : `<button class="btn" type="button" data-kitap-ara>📖 ${t('Kitap adıyla ara', 'Search by title')}</button>`}</div>
+<div class="kt-alt" style="margin-top:10px">${t('Bilgisine bak:', 'Look it up:')} ${disLinkler(q)}</div></div>`;
+    return;
+  }
+  const bas = yz ? `<div class="kt-baslik">✍️ ${esc(q)} · ${nf(S.sonuc.length)} ${t('kitap bulundu', S.sonuc.length === 1 ? 'book found' : 'books found')}</div>` : '';
+  $('sonuc').innerHTML = bas + S.sonuc.map((x, i) => { const v = varMi(x);
+    const yazar = x.a ? (yz ? esc(x.a) : `<button type="button" class="kt-yzl" data-yazar="${esc(x.a.split(',')[0].trim())}" title="${t('Bu yazarın kitapları', 'Books by this author')}">${esc(x.a)}</button>`) : '';
+    return `<div class="kt-bul">${kapak(x)}<div><b>${esc(x.t)}<span class="kt-kaynak">${esc(x.kay)}</span></b><div class="m">${[yazar, esc([x.y, x.pg ? nf(x.pg) + ' ' + t('sayfa', 'pages') : '', x.pub].filter(Boolean).join(' · '))].filter(Boolean).join(' · ')}</div><div style="margin-top:4px">${turCip(x.tur)}</div>${x.konu ? `<div class="kz">${esc(x.konu)}</div>` : ''}</div>
+<div class="eb">${v ? `<button class="btn" type="button" data-ac="${esc(v.id)}">${DUR[v.st][2]} ${t('Listende', 'In your list')}: ${dAd(v.st)}</button>` : [2, 1, 0].map(st => `<button class="btn${st === 2 ? ' pri' : ''}" type="button" data-ekle="${i}" data-st="${st}">＋ ${dAd(st)}</button>`).join('')}</div></div>`; }).join('')
+    + `<div class="kt-alt">${t('Aradığın kitap yok mu?', 'Not the book you want?')} <button type="button" data-elle>✍ ${t('Elle ekle', 'Add manually')}</button>${!yz ? ` · <button type="button" data-yazar-ara>✍️ ${t('yazar adıyla ara', 'search by author')}</button>` : ''} · ${disLinkler(q)}</div>`;
 }
 $('sonuc').onclick = e => {
   const a = e.target.closest('[data-ekle]'); if (a) { ekle(S.sonuc[+a.dataset.ekle], +a.dataset.st); sonucCiz(); return; }
-  const o = e.target.closest('[data-ac]'); if (o) detay(o.dataset.ac);
+  const o = e.target.closest('[data-ac]'); if (o) { detay(o.dataset.ac); return; }
+  const y = e.target.closest('[data-yazar]'); if (y) { modYap('yazar'); $('q').value = y.dataset.yazar; ara(y.dataset.yazar, 'yazar'); return; }
+  if (e.target.closest('[data-yazar-ara]')) { modYap('yazar'); $('q').value = ''; $('q').focus(); TM.toast(t('Yazarın adını yaz', 'Type the author’s name')); return; }
+  if (e.target.closest('[data-kitap-ara]')) { modYap('kitap'); $('q').value = ''; $('q').focus(); return; }
+  if (e.target.closest('[data-elle]')) elleEkle(S.aranMod === 'yazar' ? { a: S.arandi } : { t: S.arandi });
 };
-$('araF').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) ara(q); };
-function kaynakCiz() { document.querySelectorAll('#kaynak button').forEach(b => b.classList.toggle('on', b.dataset.v === S.kaynak)); }
-document.querySelectorAll('#kaynak button').forEach(b => b.onclick = () => { S.kaynak = b.dataset.v; store.set('kitap:src', S.kaynak); kaynakCiz(); const q = $('q').value.trim(); if (q) ara(q); });
+$('araF').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (q) ara(q, S.mod); };
+function modYap(m) { S.mod = m; store.set('kitaplik:mod', m); modCiz(); }
+function modCiz() { document.querySelectorAll('#mod button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mod)); $('q').placeholder = S.mod === 'yazar' ? t('Yazarın adı, ör. Adora Yağmur', 'Author name, e.g. Agatha Christie') : t('Kitabın adı ya da ISBN', 'Book title or ISBN'); }
+document.querySelectorAll('#mod button').forEach(b => b.onclick = () => { if (S.mod === b.dataset.v) return; modYap(b.dataset.v); const q = $('q').value.trim(); if (q) ara(q, S.mod); else $('q').focus(); });
 function ekleGoster(ac, odak = true) { $('ekle').hidden = !ac; $('ekleAc').textContent = ac ? t('✕ Eklemeyi kapat', '✕ Close') : t('＋ Kitap ekle', '＋ Add a book'); if (ac && odak) setTimeout(() => $('q').focus(), 50); }
 $('ekleAc').onclick = () => ekleGoster($('ekle').hidden);
 
+/* ---------------- kapak fotoğrafı: küçültülüp kitabın içine yazılır (≈10 KB) ---------------- */
+function fotoKucult(f) {
+  return new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image();
+    im.onload = () => { const W = 160, H = 240, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      const o = Math.max(W / im.width, H / im.height), w = im.width * o, h = im.height * o; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+      URL.revokeObjectURL(u); let q = .72, d = c.toDataURL('image/jpeg', q); while (d.length > 16000 && q > .35) { q -= .1; d = c.toDataURL('image/jpeg', q); } res(d); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error(t('Resim açılamadı', 'Could not open the image'))); }; im.src = u; });
+}
+const fotoAlan = (id, img) => `<div class="kt-f kt-g"><span>${t('Kapak', 'Cover')}</span><div class="kt-foto"><span id="${id}On">${kapak({ t: '', a: '', img })}</span><div class="ctl"><label class="btn">📷 ${t('Fotoğraf çek / seç', 'Take / pick a photo')}<input type="file" accept="image/*" id="${id}" hidden></label>${img ? `<button class="btn" type="button" id="${id}Sil">${t('Kaldır', 'Remove')}</button>` : ''}</div></div></div>`;
 /* ---------------- ayrıntı / düzenleme ---------------- */
 const dlg = $('dlg');
 function turSecenek(sec) {
@@ -528,7 +580,9 @@ ${alan('sf', t('Kaçıncı sayfadasın', 'Current page'), 'number')}${alan('bas'
 <div class="kt-f" data-f-kutu="r"><span>${t('Puanın', 'Your rating')}</span><div class="kt-yildiz" id="dPuan">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-r="${n}" class="${(b.r || 0) >= n ? 'on' : ''}" aria-label="${n} ${t('yıldız', 'stars')}">★</button>`).join('')}</div></div>
 <label class="kt-f kt-g"><span>${t('Konusu', 'Subject')}</span><textarea class="inp" data-f="konu" maxlength="1200">${esc(b.konu || '')}</textarea></label>
 <label class="kt-f kt-g"><span>${t('Notun', 'Your notes')}</span><textarea class="inp" data-f="n" maxlength="2000" placeholder="${t('Sevdiğin bir alıntı, kime önerirsin…', 'A quote you liked, who you would recommend it to…')}">${esc(b.n || '')}</textarea></label>
-<label class="kt-f kt-g"><span>${t('Kapak resmi adresi (isteğe bağlı)', 'Cover image URL (optional)')}</span><input class="inp" type="url" data-f="img" value="${esc(b.img || '')}" placeholder="https://…"></label>
+${fotoAlan('dFoto', b.img)}
+<label class="kt-f kt-g"><span>${t('ya da kapak resmi adresi', 'or cover image URL')}</span><input class="inp" type="url" data-f="img" value="${esc(/^data:/.test(b.img || '') ? '' : b.img || '')}" placeholder="https://…"></label>
+${alan('pub', t('Yayınevi', 'Publisher'))}${alan('isbn', 'ISBN')}
 <div class="ctl kt-g"><button class="btn" type="button" id="dSil">🗑 ${t('Listeden çıkar', 'Remove')}</button><span class="sp" style="flex:1"></span><button class="btn pri" type="button" data-kapat>${t('Tamam', 'Done')}</button></div>
 </div></div>`;
   const goster = () => { const st = b.st; dlg.querySelector('[data-f-kutu="sf"]').hidden = st !== 1; dlg.querySelector('[data-f-kutu="bas"]').hidden = st === 0; dlg.querySelector('[data-f-kutu="bit"]').hidden = st !== 2; dlg.querySelector('[data-f-kutu="r"]').hidden = st !== 2;
@@ -539,36 +593,45 @@ ${alan('sf', t('Kaçıncı sayfadasın', 'Current page'), 'number')}${alan('bas'
     const f = el.dataset.f; let v = el.value;
     if (f === 'tur' && v === '__yeni') { const yeni = (prompt(t('Tür adı:', 'Genre name:')) || '').trim().slice(0, 40); if (!yeni) { el.value = b.tur || ''; return; } v = yeni; el.innerHTML = turSecenek(v); }
     if (f === 'pg' || f === 'sf') v = Math.max(0, Math.round(+v || 0));
-    if (f === 'img') v = /^https:\/\//.test(v.trim()) ? v.trim() : '';
+    if (f === 'img') { v = /^https:\/\//.test(v.trim()) ? v.trim() : (/^data:/.test(b.img || '') ? b.img : ''); }
     b[f] = v; yaz();
   }));
   $('dDur').onclick = e => { const x = e.target.closest('[data-s]'); if (!x) return; D.k[b.id] = b; delete D.sil[b.id]; durumYap(b, +x.dataset.s); degisti = true; kaydet(false); goster(); };
   $('dPuan').onclick = e => { const x = e.target.closest('[data-r]'); if (!x) return; const r = +x.dataset.r; b.r = b.r === r ? 0 : r; dlg.querySelectorAll('#dPuan button').forEach(y => y.classList.toggle('on', +y.dataset.r <= (b.r || 0))); yaz(); };
+  const kapakYenile = () => { dlg.querySelectorAll('.kt-dl-sol > .kt-k').forEach(k => k.outerHTML = kapak(b)); $('dFotoOn').innerHTML = kapak({ t: '', a: '', img: b.img }); };
+  $('dFoto').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { b.img = await fotoKucult(f); dlg.querySelector('[data-f="img"]').value = ''; yaz(); kapakYenile(); TM.toast(t('Kapak eklendi', 'Cover added')); } catch (er) { TM.toast(er.message); } };
+  if ($('dFotoSil')) $('dFotoSil').onclick = () => { b.img = ''; dlg.querySelector('[data-f="img"]').value = ''; yaz(); kapakYenile(); };
   $('dSil').onclick = () => { if (sil(b.id)) { degisti = false; dlg.close(); } };
   dlg.querySelectorAll('[data-kapat]').forEach(x => x.onclick = () => dlg.close());
   dlg.onclose = () => { if (degisti) ciz(); if (S.arandi) sonucCiz(); };
   dlg.showModal();
 }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-function elleEkle() {
+function elleEkle(on = {}) {
+  let foto = '';
+  const yazarlar = [...new Set(kitaplar().map(b => (b.a || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
   dlg.innerHTML = `<button class="btn kt-x" type="button" data-kapat aria-label="${t('Kapat', 'Close')}">✕</button><form class="kt-form" id="elleF" style="padding:20px">
 <h2 class="kt-g" style="margin:0;font:600 1.15rem var(--f-display)">${t('Kitabı elle ekle', 'Add a book manually')}</h2>
-<label class="kt-f kt-g"><span>${t('Kitabın adı', 'Title')} *</span><input class="inp" id="eT" required maxlength="300"></label>
-<label class="kt-f kt-g"><span>${t('Yazar', 'Author')}</span><input class="inp" id="eA" maxlength="200"></label>
+<label class="kt-f kt-g"><span>${t('Kitabın adı', 'Title')} *</span><input class="inp" id="eT" required maxlength="300" value="${esc(on.t || '')}"></label>
+<label class="kt-f kt-g"><span>${t('Yazar', 'Author')}</span><input class="inp" id="eA" maxlength="200" list="eAL" value="${esc(on.a || '')}"><datalist id="eAL">${yazarlar.map(a => `<option value="${esc(a)}">`).join('')}</datalist></label>
 <label class="kt-f"><span>${t('Sayfa sayısı', 'Pages')}</span><input class="inp" id="eP" type="number" min="0" inputmode="numeric"></label>
 <label class="kt-f"><span>${t('Tür', 'Genre')}</span><select class="sel" id="eTur">${turSecenek('').replace(/<option value="__yeni">.*?<\/option>/, '')}</select></label>
+<label class="kt-f"><span>${t('Yayınevi', 'Publisher')}</span><input class="inp" id="eY" maxlength="120"></label>
+<label class="kt-f"><span>ISBN</span><input class="inp" id="eI" maxlength="20" inputmode="numeric"></label>
 <label class="kt-f kt-g"><span>${t('Konusu', 'Subject')}</span><textarea class="inp" id="eK" maxlength="1200"></textarea></label>
+${fotoAlan('eFoto', '')}
 <div class="seg kt-g" id="eDur">${[2, 1, 0].map(i => `<button type="button" data-s="${i}" class="${i === 2 ? 'on' : ''}">${DUR[i][2]} ${dAd(i)}</button>`).join('')}</div>
 <div class="ctl kt-g"><span class="sp" style="flex:1"></span><button class="btn" type="button" data-kapat>${t('Vazgeç', 'Cancel')}</button><button class="btn pri" type="submit">${t('Ekle', 'Add')}</button></div></form>`;
   let st = 2;
   $('eDur').onclick = e => { const x = e.target.closest('[data-s]'); if (!x) return; st = +x.dataset.s; $('eDur').querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); };
   dlg.querySelectorAll('[data-kapat]').forEach(x => x.onclick = () => dlg.close());
   dlg.onclose = null;
-  $('elleF').onsubmit = e => { e.preventDefault(); const x = { id: 'el_' + simdi().toString(36) + Math.random().toString(36).slice(2, 6), t: $('eT').value.trim(), a: $('eA').value.trim(), pg: Math.round(+$('eP').value || 0), tur: $('eTur').value, konu: $('eK').value.trim() };
+  $('eFoto').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { foto = await fotoKucult(f); $('eFotoOn').innerHTML = kapak({ t: '', a: '', img: foto }); } catch (er) { TM.toast(er.message); } };
+  $('elleF').onsubmit = e => { e.preventDefault(); const x = { id: 'el_' + simdi().toString(36) + Math.random().toString(36).slice(2, 6), t: $('eT').value.trim(), a: $('eA').value.trim(), pg: Math.round(+$('eP').value || 0), tur: $('eTur').value, konu: $('eK').value.trim(), pub: $('eY').value.trim(), isbn: $('eI').value.replace(/[^\dXx]/g, ''), img: foto };
     if (!x.t) return; const v = varMi(x); if (v) { TM.toast(t('Bu kitap zaten listende', 'Already in your list')); return; } ekle(x, st); dlg.close(); S.sekme = String(st); ciz(); };
-  dlg.showModal(); setTimeout(() => $('eT').focus(), 30);
+  dlg.showModal(); setTimeout(() => (on.t ? $('eA') : $('eT')).focus(), 30);
 }
-$('elleAc').onclick = elleEkle;
+$('elleAc').onclick = () => elleEkle();
 
 /* ---------------- liste olayları ---------------- */
 $('liste').addEventListener('click', e => {
@@ -671,8 +734,8 @@ $('imp').onchange = async e => {
 $('yazdir').onclick = () => print();
 
 /* ---------------- başlat ---------------- */
-function run() { ciz(); hesapCiz(); kaynakCiz(); if (S.arandi) sonucCiz(); ekleGoster(!$('ekle').hidden, false); }
-kaynakCiz(); ciz(); ekleGoster(!kitaplar().length, false);
+function run() { ciz(); hesapCiz(); modCiz(); if (S.arandi) sonucCiz(); ekleGoster(!$('ekle').hidden, false); }
+modCiz(); ciz(); ekleGoster(!kitaplar().length, false);
 bulutBasla();
 </script>
 <script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
