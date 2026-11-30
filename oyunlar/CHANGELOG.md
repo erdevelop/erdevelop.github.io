@@ -353,3 +353,6 @@
 ## Kelime Oyunu
 - Televizyon biçimi: 4'ten 10 harfe 14 soru, 4 dakika, harf al / cevapla, 20 saniyelik cevap süresi
 - 270+ kelimelik yeni tanım listesi (oyunlar/veri/kelimeoyunu-tr.txt), günün yarışması ve seri takibi
+
+## Hava Hokeyi
+- Dikey masa, fizikli disk ve raketler; bilgisayara karşı 3 seviye ya da aynı telefonda iki kişi (çoklu dokunuş)
