@@ -27,6 +27,30 @@ const meta = (h, n) => { const m = h.match(new RegExp(`<meta[^>]+name=["']${n}["
 const kisa = t => t.replace(/\s*[|·]\s*erdevelop.*$/i, '').replace(/\s+[–—-]\s+erdevelop.*$/i, '').trim();
 const urlOf = p => '/' + p.replace(/(^|\/)index\.html$/, '$1');
 
+/* Tools.html'deki gruplar: kökteki oyun ve hesap sayfaları yol kuralıyla bulunamaz, hangi grupta listelendiklerine bakılır */
+const GRUP_TUR = { games: 'Oyun', calc: 'Hesaplama', maas: 'Hesaplama', vergi: 'Hesaplama', arch: 'Hesaplama', facade: 'Cephe', bilim: 'Bilim', lang: 'Dil', ai: 'Yapay zekâ', cad: 'Komutlar', mcal: 'Müzik', mogren: 'Müzik', mturk: 'Müzik', makustik: 'Müzik' };
+const grupTur = (() => {
+  const m = {};
+  try {
+    const tools = readFileSync(join(ROOT, 'Tools.html'), 'utf8');
+    const gBas = tools.indexOf('[', tools.indexOf('const G = ['));
+    let d = 0, gSon = gBas, q = null;
+    for (let i = gBas; i < tools.length; i++) {
+      const c = tools[i];
+      if (q) { if (c === '\\') { i++; continue; } if (c === q) q = null; continue; }
+      if (c === "'" || c === '"' || c === '`') { q = c; continue; }
+      if (c === '[' || c === '{') d++; else if (c === ']' || c === '}') { d--; if (d === 0) { gSon = i + 1; break; } }
+    }
+    for (const g of new Function('return ' + tools.slice(gBas, gSon))()) for (const it of g.items || []) {
+      const f = String(it.f || '').split('#')[0].replace(/\/$/, '/index.html');
+      if (f && GRUP_TUR[g.id] && !m[f]) m[f] = GRUP_TUR[g.id];
+    }
+  } catch (e) { console.warn('Tools.html grupları okunamadı:', e.message); }
+  return m;
+})();
+/* kategori ve kapı sayfaları (bot üretir) */
+const KAPI_SAYFA = /^(para|diller|mimari|muhendislik|araclar|ogren|tarayici-oyunlari|meraklilar-kosesi|maas-hesaplari|vergi-kredi-hesaplari|dil-ogren|hesaplama-araclari|cephe-hesaplari|mimari-hesaplar|belge-araclari|gelistirici-araclari|gunluk-araclar|tasarim-araclari|telefon-araclari|cad-komutlari|muzik|muzik-[a-z]+)\/index\.html$/;
+
 function tur(p) {
   if (/^yapay-zek[ai]\/|^egitimler\/(yapay-zeka|makine-ogrenmesi)|^ogrenme_labaratuvari\/|^araclar\/(arka-plan-silme|ses-yazi|ocr|belge-ara|kisisel-veri-maskele|token-sayaci|cevirmen|ozetleyici|istem-kutuphanesi)\./.test(p)) return 'Yapay zekâ';
   if (/^(ingilizce|fransizca|almanca)\.html$|^apps\/kelime-notu|^egitimler\/(teknik-ingilizce|yapay-zeka-ingilizce)\/|^diller\/|^rehber\/dil-kulupleri\//.test(p)) return 'Dil';
@@ -42,7 +66,9 @@ function tur(p) {
   if (/^hesapla\//.test(p)) return 'Hesaplama';
   if (/^araclar\//.test(p)) return 'Araç';
   if (/^oyunlar\/|^2048\/|GameKingdom|^three\.html/.test(p)) return 'Oyun';
-  if (/^(hakkinda|gizlilik|kullanim|hesap|index|Tools)\.html$/.test(p)) return 'Site';
+  if (/^(hakkinda|gizlilik|kullanim|hesap|index|Tools|yenilikler)\.html$/.test(p) || KAPI_SAYFA.test(p)) return 'Site';
+  if (grupTur[p]) return grupTur[p];
+  if (/^(kozmos|organizma|yaratik|yuva|kabile|sehir|derin-mavi|krallik-kartlari|seri)\.html$|^apps\/(meteor-war|numbermatic)/.test(p)) return 'Oyun';
   return 'Araç';
 }
 
