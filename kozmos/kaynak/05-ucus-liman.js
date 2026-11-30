@@ -236,11 +236,12 @@ function gorevYaz() {
   const P = $('gorevPanel'); P.hidden = !GOREV.length || !gorevAcik || !oyunda;
   if (P.hidden) { P.innerHTML = ''; return; }
   const t = simT(), sira = GOREV.map((g, i) => { const h = gorevHedef(g), [x, y] = h ? otoPos(h, t) : [SH.x, SH.y]; return { g, i, d: Math.hypot(x - SH.x, y - SH.y) }; }).sort((a, b) => a.d - b.d);
-  const html = sira.map(({ g, i, d }) => `<div class="gv"><div>${gorevMetin(g)}<small style="color:var(--altin)">${odulYaz(g)} · <span style="color:var(--acc)">📍 ${mesafeYaz(d)}</span></small></div><button class="kb" type="button" data-git="${i}">${T('Git', 'Go')}</button></div>`).join('');
+  const html = sira.map(({ g, i, d }) => `<div class="gv"><div>${gorevMetin(g)}<small style="color:var(--altin)">${odulYaz(g)} · <span style="color:var(--acc)">📍 ${mesafeYaz(d)}</span></small></div><div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto"><button class="kb" type="button" data-git="${i}">${T('Git', 'Go')}</button><button class="kb" type="button" data-gbil="${i}" title="${T('Ne yapmalıyım?', 'What do I do?')}" style="padding:3px 8px">ℹ</button></div></div>`).join('');
   if (html !== P._h) { P._h = html; P.innerHTML = html; }
 }
 $('gorevCip').onclick = () => { gorevAcik = !gorevAcik; gorevYaz(); SES.tik(); };
 $('gorevPanel').addEventListener('click', e => {
+  const bi = e.target.closest('[data-gbil]'); if (bi) { gorevBilgiAc(GOREV[+bi.dataset.gbil]); SES.tik(); return; }
   const b = e.target.closest('[data-git]'); if (!b) return; const g = GOREV[+b.dataset.git], h = g && gorevHedef(g); if (!h) return;
   const [x, y] = otoPos(h, simT()), tm = h.tm || (h.p && h.p.s.t);
   wp = tm ? { x: tm.x, y: tm.y, k: tm.k, ad: g.ad } : { x, y, k: '', ad: g.ad };
@@ -305,7 +306,7 @@ function limanYaz() {
     if (!tek.length) h += `<div class="alt">${T('Şu an iş yok, sonra tekrar uğra.', 'No jobs right now, come back later.')}</div>`;
     const ar = arananlar(p);
     if (ar.length) { h += `<div class="alt" style="margin:12px 0 0;font-weight:900;color:#FFB3A6">☠ ${T('Aranan korsanlar', 'Wanted pirates')}</div>`; ar.forEach((g, i) => { const dol = gSay() >= 4; h += `<div class="satir"><div>${gorevMetin(g)}<small style="color:var(--altin)">+${SAYI(g.odul)} 💰 · ${mesafeYaz(Math.hypot(g.x - SH.x, g.y - SH.y))}</small></div><div class="dg"><button class="kb al" type="button" data-kelle="${i}" ${dol ? 'disabled' : ''}>${dol ? T('En çok 4', 'Max 4') : T('Avı kabul et', 'Take the bounty')}</button></div></div>`; }); limanP._ar = ar; }
-    tek.forEach((g, i) => { const yer = kargoDolu() + (g.yuk || 0) <= kapasite(), dol = gSay() >= 4; h += `<div class="satir"><div>${gorevMetin(g)}<small style="color:var(--altin)">+${SAYI(g.odul)} 💰${g.yuk ? ' · 📦 ' + g.yuk + T(' birim yer kaplar', ' units of space') : ''}</small></div><div class="dg"><button class="kb al" type="button" data-kabul="${i}" ${!yer || dol ? 'disabled' : ''}>${dol ? T('En çok 4', 'Max 4') : !yer ? T('Ambar dolu', 'Hold full') : T('Kabul et', 'Accept')}</button></div></div>`; });
+    tek.forEach((g, i) => { const yer = kargoDolu() + (g.yuk || 0) <= kapasite(), dol = gSay() >= 4; h += `<div class="satir"><div>${gorevMetin(g)}<small style="color:var(--altin)">+${SAYI(g.odul)} 💰${g.yuk ? ' · 📦 ' + g.yuk + T(' birim yer kaplar', ' units of space') : ''}</small></div><div class="dg"><button class="kb" type="button" data-tbil="${i}" title="${T('Ne yapmalıyım?', 'What do I do?')}">ℹ</button><button class="kb al" type="button" data-kabul="${i}" ${!yer || dol ? 'disabled' : ''}>${dol ? T('En çok 4', 'Max 4') : !yer ? T('Ambar dolu', 'Hold full') : T('Kabul et', 'Accept')}</button></div></div>`; });
     limanP._tek = tek;
   } else if (limanSek === 'ters') {
     h += `<div class="alt" style="margin:4px 0 0;font-weight:900;color:var(--ink)">🧰 ${T('Teçhizat', 'Equipment')} (${TAK.length}/${slotSay()} ${T('yuva', 'slots')})</div>`;
@@ -359,6 +360,7 @@ $('liman').addEventListener('click', e => {
   if (b.hasAttribute('data-ppaz')) { tpAc('paz'); return; }
   if (b.id === 'lmKalk') { limanKapat(); return; }
   if (limanEkTik(b, p)) return;
+  if (b.dataset.tbil != null) { const v = b.dataset.tbil; gorevBilgiAc(v === 'kon' ? p._kon : v === 'akt' ? kontratAktif() : (p._tek || [])[+v]); SES.tik(); return; }
   const sv = itSv(p);
   if (b.hasAttribute('data-yakit')) { const yf = sv >= 3 ? Math.max(1, Math.ceil(yakitFiyat(p) / 2)) : yakitFiyat(p), n = Math.min(Math.ceil(tank() - yakit), Math.floor(kredi / yf)); if (n > 0) { kredi -= n * yf; yakit = Math.min(tank(), yakit + n); SES.tik(); } }
   else if (b.hasAttribute('data-onar')) { const f = sv >= 3 ? 0 : Math.ceil((maxCan() - can) * 1.5); if (kredi >= f) { kredi -= f; can = maxCan(); SES.koloni(); } }

@@ -6398,7 +6398,10 @@ function havaCiz(c, t, dt) {
   const derin = SAHNE.tm === 'derin', sy = typeof insSY === 'function' ? insSY() : 30, gece = geceDegeri();
   c.save();
   /* sabah ve akşam ışığı: güneş alçakken su altı turuncuya ve altına döner */
-  { const gd = gunesDurum(), a = gd.sic * (1 - gece) * (derin ? 0.3 : 1) * Math.min(1.2, havaIsik(t)); if (a > 0.03) { c.globalCompositeOperation = 'soft-light'; const g = c.createLinearGradient(gd.u < 0.5 ? 0 : W, 0, gd.u < 0.5 ? W : 0, H * 0.6); g.addColorStop(0, `rgba(255,150,70,${(a * 0.55).toFixed(3)})`); g.addColorStop(1, `rgba(255,190,120,${(a * 0.15).toFixed(3)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; } }
+  /* 3D görünümde 2D katman saydamdır: tam ekran ton dolguları WebGL sahnesiyle karışmaz, üstüne süt beyazı bir perde gibi biner
+     (yazın 'screen' parlaklığı ekranı yıkıyordu). Işık, renk ve bulanıklığı orada 3D sahne kendisi verir; burada yalnız şimşek kalır. */
+  const g3 = !!G3;
+  if (!g3) { const gd = gunesDurum(), a = gd.sic * (1 - gece) * (derin ? 0.3 : 1) * Math.min(1.2, havaIsik(t)); if (a > 0.03) { c.globalCompositeOperation = 'soft-light'; const g = c.createLinearGradient(gd.u < 0.5 ? 0 : W, 0, gd.u < 0.5 ? W : 0, H * 0.6); g.addColorStop(0, `rgba(255,150,70,${(a * 0.55).toFixed(3)})`); g.addColorStop(1, `rgba(255,190,120,${(a * 0.15).toFixed(3)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; } }
   /* ayaz: yüzeyde ince buz, çatlaklardan ışık */
   if (HV.h === 'ayaz' && !derin) {
     const g = c.createLinearGradient(0, 0, 0, sy + 10 * OL); g.addColorStop(0, 'rgba(235,248,255,.55)'); g.addColorStop(1, 'rgba(210,235,250,.12)'); c.fillStyle = g; c.fillRect(0, 0, W, sy + 10 * OL);
@@ -6455,6 +6458,7 @@ function havaCiz(c, t, dt) {
   }
   if (HV.simsek > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = `rgba(215,228,255,${HV.simsek * (0.7 + 0.3 * Math.sin(t * 60))})`; c.fillRect(0, 0, W, H); HV.simsek = Math.max(0, HV.simsek - dt * 1.6); c.globalCompositeOperation = 'source-over'; }
   /* renk: mevsimin tonu, havanın grisi, planktonun yeşili, genel aydınlık (gece biraz bastırılır) */
+  if (g3) { c.restore(); return; }
   const gk = (1 - gece * 0.6) * (derin ? 0.35 : 1);
   c.globalCompositeOperation = 'soft-light'; c.fillStyle = `rgba(${HV.renk.map(Math.round).join(',')},${HV.guc * 2 * (derin ? 0.5 : 1)})`; c.fillRect(0, 0, W, H);
   if (HV.yesil > 0.01) { c.fillStyle = `rgba(110,190,90,${HV.yesil * 1.6})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; c.fillStyle = `rgba(120,170,110,${HV.yesil * 0.35})`; c.fillRect(0, 0, W, H); }

@@ -176,7 +176,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
             if (uKostikMod > 0.5) kk = kostik3(kp * 1.25, uZaman * uKostikHiz, 0.1 + uz * 0.12 + uKostikNet * 0.18);
             else { vec2 tp = kp * 0.2; float ka = texture2D(uKostik, tp + vec2(uZaman * 0.021, uZaman * 0.013)).r, kb = texture2D(uKostik, tp * 1.31 + vec2(-uZaman * 0.017, uZaman * 0.023)).r; kk = vec3(min(ka, kb)); kk = kk * kk * 2.6; }
             vec3 ki = kk * uKostikRenk * yon * yuk * mix(1.0, 0.35, uz) * uKostikGuc;
-            outgoingLight += diffuseColor.rgb * ki * 1.45 + ki * 0.08; }
+            outgoingLight += diffuseColor.rgb * ki * 1.2 + ki * 0.05; }
         }
         #include <opaque_fragment>`);
     };
@@ -231,8 +231,9 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
   for (let i = 0; i < 9; i++) {
     const m = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, uniforms: { uGuc: { value: 0.11 } },
-      vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'varying vec2 vU; uniform float uGuc; void main(){ float x = (vU.x - 0.5) * 2.0; gl_FragColor = vec4(vec3(0.78, 0.94, 1.0), exp(-x * x * 3.5) * pow(vU.y, 1.8) * smoothstep(0.0, 0.25, vU.y) * uGuc); }'
+      vertexShader: 'varying vec2 vU; varying float vD; void main(){ vU = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }',
+      /* kameraya yaklaşan huzme söner: yakından bütün ekranı beyaz bir perdeyle kaplamasın */
+      fragmentShader: 'varying vec2 vU; varying float vD; uniform float uGuc; void main(){ float x = (vU.x - 0.5) * 2.0; gl_FragColor = vec4(vec3(0.78, 0.94, 1.0), exp(-x * x * 3.5) * pow(vU.y, 1.8) * smoothstep(0.0, 0.25, vU.y) * smoothstep(3.0, 9.0, vD) * uGuc); }'
     });
     const h = new THREE.Mesh(new THREE.PlaneGeometry(1.6 + Math.random() * 2.2, 30), m); h.userData = { a: 0.12 + Math.random() * 0.1, f: Math.random() * 9, v: 0.15 + Math.random() * 0.2, ux: i / 8 }; sahne.add(h); HUZME.push(h);
   }
@@ -623,11 +624,11 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uGunes; uniform float uGuc; varying vec2 vUv;
       void main(){ vec3 taban = texture2D(tDiffuse, vUv).rgb; vec2 d = (vUv - uGunes) * (0.9 / 48.0); vec2 uv = vUv; float ag = 1.0; vec3 top = vec3(0.0);
-        for (int i = 0; i < 48; i++) { uv -= d; vec3 s = texture2D(tDiffuse, clamp(uv, 0.001, 0.999)).rgb; float l = max(0.0, dot(s, vec3(0.3, 0.59, 0.11)) - 0.62); top += l * ag; ag *= 0.955; }
-        gl_FragColor = vec4(taban + top * uGuc * 0.06 * vec3(0.85, 0.97, 1.0), 1.0); }`
+        for (int i = 0; i < 48; i++) { uv -= d; vec3 s = texture2D(tDiffuse, clamp(uv, 0.001, 0.999)).rgb; float l = max(0.0, dot(s, vec3(0.3, 0.59, 0.11)) - 0.78); top += l * ag; ag *= 0.955; }
+        gl_FragColor = vec4(taban + top * uGuc * 0.045 * vec3(0.85, 0.97, 1.0), 1.0); }`
   });
   komp.addPass(huzmePass);
-  komp.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.32, 0.55, 0.86));
+  komp.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.2, 0.5, 0.92));
   komp.addPass(new ShaderPass({
     uniforms: { tDiffuse: { value: null } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -701,7 +702,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
         gunes.position.set(-30 + u * 60, 18 + yuk * 42, 14).normalize().multiplyScalar(32); const sic = 1 - THREE.MathUtils.smoothstep(yuk, 0.15, 0.6);
         gunes.color.set('#ffffff').lerp(tmp.set('#ffae6a'), sic * 0.85); gunesAci = { x: -30 + u * 60, sic, yuk }; }
       gunes.intensity = 3.3 * TM.isik * (1 - 0.85 * g) * Math.min(1.35, isik) * (0.55 + 0.45 * gunesAci.yuk); ay.intensity = 0.9 * g * (tmAd === 'derin' ? 0.3 : 1) * (0.3 + 0.95 * (d.ayIsik ?? 0.7)); hemi.intensity = 1.15 * (tmAd === 'derin' ? 0.55 : 1) * (1 - 0.6 * g) * (0.75 + 0.25 * Math.min(1.2, isik));
-      U.kostikGuc.value = KAL[kalite].kostik * TM.kost * (1 - 0.9 * g) * Math.min(1.35, isik) * (0.45 + 0.55 * gunesAci.yuk) * (0.55 + 0.45 * Math.min(1, berrakP / 0.9));
+      U.kostikGuc.value = Math.min(1.1, KAL[kalite].kostik * TM.kost * (1 - 0.9 * g) * Math.min(1.35, isik) * (0.45 + 0.55 * gunesAci.yuk) * (0.55 + 0.45 * Math.min(1, berrakP / 0.9))); /* üst sınır: öğlen yazında ağ kumu yakmasın */
       U.kostikMod.value = KAL[kalite].kostikIslem ? 1 : 0;
       U.gunesYon.value.copy(gunes.position).normalize(); U.kostikRenk.value.copy(gunes.color).lerp(tmp.set('#bff4ff'), 0.35);
       { const dz = d.deniz == null ? 0.3 : d.deniz; U.kostikHiz.value = 0.7 + dz * 1.1; U.kostikNet.value = Math.max(0, dz - 0.45) * 1.6; } /* fırtınada ağ hızlanır ve dağılır */
@@ -716,11 +717,13 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
       if (tkp > 0) { SIS.lerp(tmp.set(tmAd === 'derin' ? '#1d4a6a' : '#5fb8c8'), 0.32 * tkp * (1 - 0.7 * g)); hemi.intensity *= 1 + 0.4 * tkp; gunes.intensity *= 1 + 0.25 * tkp; }
       sahne.fog.color.copy(SIS);
       kubbeMat.uniforms.uUst.value.copy(RENK.ust).lerp(tmp.set('#24486e'), g * 0.85); kubbeMat.uniforms.uOrta.value.copy(SIS); kubbeMat.uniforms.uAlt.value.copy(RENK.alt).lerp(SIS_N, g);
-      R.toneMappingExposure = 1.12 * (1 - 0.25 * g) * (1 + 0.3 * tkp);
+      /* berrak yaz suyu zaten çok aydınlık: pozlama biraz kısılır ki kum ve kayalar beyaza kaçıp göz yormasın */
+      const yazP = THREE.MathUtils.clamp((berrakP - 0.78) / 0.15, 0, 1) * (1 - g) * Math.min(1, isik);
+      R.toneMappingExposure = 1.12 * (1 - 0.25 * g) * (1 + 0.18 * tkp) * (1 - 0.12 * yazP);
       const hz = TM.huzme * (1 - g) * Math.pow(THREE.MathUtils.clamp((isik - 0.5) / 0.8, 0, 1.15), 1.6) * (0.4 + 0.6 * gunesAci.yuk) * (0.6 + 0.4 * Math.min(1, berrakP / 0.85)); HUZME_G = hz;
-      if (tkp > 0.5) for (const h of HUZME) { const u = h.userData; if (u.tx == null || Math.hypot(h.position.x - TK.fp.x, h.position.z - TK.fp.z) > 14) { u.tx = 1; const a = Math.random() * 6.28, r = 3 + Math.random() * 9; h.position.set(TK.fp.x + Math.cos(a) * r, 6, TK.fp.z + Math.sin(a) * r); } }
+      if (tkp > 0.5) for (const h of HUZME) { const u = h.userData; if (u.tx == null || Math.hypot(h.position.x - TK.fp.x, h.position.z - TK.fp.z) > 18) { u.tx = 1; const a = Math.random() * 6.28, r = 7 + Math.random() * 9; h.position.set(TK.fp.x + Math.cos(a) * r, 6, TK.fp.z + Math.sin(a) * r); } }
       else if (HUZME[0].userData.tx != null) for (const h of HUZME) { h.userData.tx = null; h.position.set(-HUZME_VW / 2 + h.userData.ux * HUZME_VW + (Math.random() - 0.5), 6, -9 + Math.random() * 7); }
-      for (const h of HUZME) { h.visible = hz > 0.01; h.material.uniforms.uGuc.value = 0.16 * hz; h.scale.x = 0.75 + 0.35 * Math.sin(t * h.userData.v + h.userData.f); h.lookAt(rpGec.camera.position.x, h.position.y, rpGec.camera.position.z); h.rotateZ(h.userData.a + Math.sin(t * 0.07 + h.userData.f) * 0.04); }
+      for (const h of HUZME) { h.visible = hz > 0.01; h.material.uniforms.uGuc.value = 0.12 * hz; h.scale.x = 0.75 + 0.35 * Math.sin(t * h.userData.v + h.userData.f); h.lookAt(rpGec.camera.position.x, h.position.y, rpGec.camera.position.z); h.rotateZ(h.userData.a + Math.sin(t * 0.07 + h.userData.f) * 0.04); }
       yuzeyDoku.offset.set(t * 0.01, t * 0.007);
       { const dz = d.deniz == null ? 0.2 : d.deniz; DZ.uT.value = t; DZ.uD.value = dz; DZ.uQ.value = 0.35 + dz * 0.45; DZ.uA.value = Math.max(0.02, (d.dalgaA || 4) * M.k * 0.7);
         yuzeyMat.opacity = 0.2 + dz * 0.12; if (d.sy != null) yuzey.position.y = M.Hc + (M.H / 2 - d.sy) * M.k; }

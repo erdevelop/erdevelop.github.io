@@ -22,7 +22,8 @@ const DIGER = [
   ['kozmos', 'Kozmos', 'Kozmos', 'Uçsuz bucaksız uzayda gemini uçur: gezegenler, koloniler, korsanlar, galaksiler.', 'Fly your ship through a vast universe: planets, colonies, pirates and galaxies.', 'uzay gemi gezegen galaksi space'],
   ['derin-mavi', 'Derin Mavi', 'Deep Blue', 'Larvadan dev balığa: her gün besle, büyüt, arkadaşlarınla ortak akvaryumda yaşa.', 'From larva to giant fish: feed it daily and live in a shared aquarium with friends.', 'balık akvaryum deniz fish'],
   ['mutfak', 'Mutfak', 'Kitchen', 'Kendi lokantanı işlet: yıka, doğra, pişir, servis et. 25 tarif.', 'Run your own restaurant: wash, chop, cook and serve. 25 recipes.', 'yemek aşçı lokanta cooking'],
-  ['minik-mutfak', 'Minik Mutfak', 'Little Kitchen', 'Çocuklar için yazısız yemek oyunu: resimli sipariş, sesli yönerge, 8 yemek.', 'A no-text cooking game for kids: picture orders, spoken hints, 8 dishes.', 'çocuk yemek mutfak kids cooking', 'cocuk'],
+  ['minik-mutfak', 'Minik Mutfak', 'Little Kitchen', 'Çocuklar için yazısız yemek oyunu: resimli sipariş, sesli yönerge, 17 yemek, büyük şef seviyesi.', 'A no-text cooking game for kids: picture orders, spoken hints, 17 dishes and a big chef level.', 'çocuk yemek mutfak kids cooking', 'cocuk'],
+  ['deney-lab', 'Deney Lab', 'Science Lab', 'Sanal bilim laboratuvarı: karıştır, ısıt, dondur, ölç; 29 keşif.', 'A virtual science lab: mix, heat, freeze and measure; 29 discoveries.', 'deney bilim kimya laboratuvar science experiment', 'cocuk'],
 ];
 const OZ = {}; SERI.concat(KRALLIK, DIGER).forEach(x => { OZ[x[0]] = x; });
 /* son oynananlar: portal oyunları (id) ve özgün sayfalar ('@' + sayfa) */
