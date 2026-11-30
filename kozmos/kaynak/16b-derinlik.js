@@ -111,9 +111,9 @@ function kontratLiman(p, elle) {
 function kontratKesif(k) { const g = kontratAktif(); if (!g) return; const o = g.adim[g.a]; if (o && o.t === 'kesif' && o.h === k) setTimeout(() => kontratAdim(g, T('Sistem keşfedildi', 'System discovered')), 1200); }
 function kontratHtml(p) {
   const g = kontratAktif(); let h = `<div class="alt" style="margin:12px 0 0;font-weight:900;color:var(--ink)">📜 ${T('Şirket kontratı', 'Company contract')}</div>`;
-  if (g) { const o = g.adim[g.a], burada = o && o.t === 'getir' && o.h === p.id; return h + `<div class="satir"><div>${kontratMetin(g)}</div>${burada ? `<div class="dg"><button class="kb al" type="button" data-kontes ${(KARGO[o.m] || 0) < o.n ? 'disabled' : ''}>${T('Teslim et', 'Deliver')}</button></div>` : ''}</div>`; }
+  if (g) { const o = g.adim[g.a], burada = o && o.t === 'getir' && o.h === p.id; return h + `<div class="satir"><div>${kontratMetin(g)}</div><div class="dg"><button class="kb" type="button" data-tbil="akt">ℹ</button></div>${burada ? `<div class="dg"><button class="kb al" type="button" data-kontes ${(KARGO[o.m] || 0) < o.n ? 'disabled' : ''}>${T('Teslim et', 'Deliver')}</button></div>` : ''}</div>`; }
   const k = kontratTeklif(p); p._kon = k; if (!k) return h + `<div class="alt">${T('Bugün bu limanda kontrat yok. Başka limanlara uğra.', 'No contract at this port today. Try other ports.')}</div>`;
-  return h + `<div class="satir"><div>📜 <b>${esc(k.ad)}${k.efs ? ' · 👑 ' + T('Efsane kontratı', 'Legendary contract') : ''}</b> — ${k.adim.length} ${T('adım', 'steps')}<small>${k.adim.map(konAdMetin).join(' → ')}<br><span style="color:var(--altin)">+${SAYI(k.odul)} 💰 · ${T('her adımda ara ödeme', 'a payment at every step')}</span></small></div><div class="dg"><button class="kb al" type="button" data-kon>${T('Kabul et', 'Accept')}</button></div></div>`;
+  return h + `<div class="satir"><div>📜 <b>${esc(k.ad)}${k.efs ? ' · 👑 ' + T('Efsane kontratı', 'Legendary contract') : ''}</b> — ${k.adim.length} ${T('adım', 'steps')}<small>${k.adim.map(konAdMetin).join(' → ')}<br><span style="color:var(--altin)">+${SAYI(k.odul)} 💰 · ${T('her adımda ara ödeme', 'a payment at every step')}</span></small></div><div class="dg"><button class="kb" type="button" data-tbil="kon">ℹ</button><button class="kb al" type="button" data-kon>${T('Kabul et', 'Accept')}</button></div></div>`;
 }
 function kontratKabul(p) { const k = p._kon; if (!k || kontratAktif() || ALINAN.has(k.id)) return; GOREV.unshift(JSON.parse(JSON.stringify(k))); ALINAN.add(k.id); p._kon = null; duyur('📜 ' + T('Kontrat imzalandı: ', 'Contract signed: ') + '<b>' + esc(k.ad) + '</b>', 'koloni', konAdMetin(k.adim[0])); SES.koloni(); gorevYaz(); kaydet(); }
 
@@ -218,7 +218,7 @@ function ortamAdim() {
 /* ---- dönemsel adım (saniyede bir) ---- */
 let derinT = 0;
 function derinAdim() {
-  if (!oyunda) return; gorevZaman(); ortamAdim();
+  if (!oyunda) return; gorevZaman(); ortamAdim(); kontratKesifKontrol();
   if (--derinT > 0) return; derinT = 30; kolIstekAdim();
 }
 
@@ -292,3 +292,45 @@ async function tasiPaylas() {
   ls.set('kozmos-tasi', kod); try { history.replaceState(null, '', location.pathname); } catch (e) { }
   setTimeout(() => { try { const b = document.querySelector('[data-ms="kayit"]'); if (b) b.click(); const d = $('bulDet'); if (d) d.open = true; bulYaz(); } catch (e) { } }, 600);
 })();
+
+/* ---- görev bilgi düğmesi (ℹ): ne yapılacağını adım adım anlatır ---- */
+const GB_GIT = ['“Git” düğmesi hedefi işaretler; otopilottaysan gemi kendisi gider.', '“Go” marks the target; in autopilot the ship flies there itself.'];
+function konAdimNe(o) {
+  if (o.t === 'kesif') return T(`<b>${esc(o.ad)}</b> içindeki yıldız sistemine git ve sistemin içinde <b>yavaşla</b>: hızın düşükken sistem keşfedilir ve adım tamamlanır. Bir limana yanaşmana gerek yok. Sistem zaten keşfedilmişse adım kendiliğinden geçer.`, `Fly to the star system in <b>${esc(o.ad)}</b> and <b>slow down</b> inside it: the system is discovered at low speed and the step completes. No need to dock. If it is already discovered the step passes by itself.`);
+  if (o.t === 'getir') return T(`Ambarında <b>${o.n} ${MAL[o.m].e} ${L(MAL[o.m].ad)}</b> varken <b>${esc(o.ad)}</b> limanına yanaş; mallar teslim edilir. Malı başka bir limanın 🛒 Pazar sekmesinden alabilirsin. Hedef limandan alırsan Görevler sekmesindeki “Teslim et” düğmesine bas.`, `Dock at <b>${esc(o.ad)}</b> with <b>${o.n} ${MAL[o.m].e} ${L(MAL[o.m].ad)}</b> in your hold; the goods are handed over. Buy them in another port’s 🛒 Market tab. If you buy them at the destination, press “Deliver” in its Missions tab.`);
+  return T(`<b>${esc(o.ad)}</b> limanına git ve yanaş. Yanaştığın an adım tamamlanır.`, `Go to <b>${esc(o.ad)}</b> and dock. The step completes as soon as you dock.`);
+}
+function gorevBilgi(g) {
+  const hed = g.ad ? `<b>${esc(g.ad)}</b>` : T('hedef', 'the target'); let bas = '', h = '';
+  const sure = g.son ? `<br><br>⏳ ${T('Kalan süre', 'Time left')}: <b>${sureYaz(g.son - Date.now())}</b>` : '';
+  if (g.tip === 'kontrat') {
+    bas = '📜 ' + esc(g.ad); h = T('Çok adımlı bir şirket kontratı. Adımları sırayla yap; her adımda ara ödeme, sonunda büyük ödül var.', 'A multi-step company contract. Do the steps in order; each step pays, the final reward is big.') + '<br>';
+    h += g.adim.map((o, i) => `<div style="margin:8px 0 0;padding:6px 8px;border-radius:10px;${i === g.a ? 'background:rgba(255,200,87,.12);border:1px solid rgba(255,200,87,.45)' : 'opacity:' + (i < g.a ? '.55' : '.8')}">${i < g.a ? '✅' : i === g.a ? '▶' : '•'} <b>${T('Adım', 'Step')} ${i + 1}</b>: ${konAdMetin(o)}${i === g.a ? '<br><small>' + konAdimNe(o) + '</small>' : ''}</div>`).join('');
+  } else if (g.tip === 'teslim' || g.tip === 'acil' || g.tip === 'kirilgan' || g.tip === 'seckin') {
+    bas = gEm(g) + ' ' + T('Kargo teslimatı', 'Cargo delivery'); h = T(`Kargo zaten ambarında. ${hed} limanına git ve yanaş; yanaştığında teslim edilir, ödül hemen gelir.`, `The cargo is already in your hold. Go to ${hed} and dock; it is delivered when you dock and you are paid at once.`);
+    if (g.sure) h += '<br><br>⏱ ' + T('Süreli iş: süre dolarsa görev iptal olur.', 'Timed job: if time runs out the mission is cancelled.');
+    if (g.sag != null) h += '<br><br>🥚 ' + T(`Kırılgan kargo: aldığın her hasar kargoya da işler (şu an %${Math.round(g.sag)}). Ödül kargonun sağlamlığıyla orantılı; %0 olursa görev biter. Çarpışmalardan, korsanlardan ve yıldızlardan uzak dur.`, `Fragile cargo: every hit you take damages it (now ${Math.round(g.sag)}%). The reward scales with its condition; at 0% the mission fails. Avoid collisions, pirates and stars.`);
+    if (g.sal) h += '<br><br>☣ ' + T('Bu ilaçlar karantinadaki koloniye gidiyor.', 'This medicine is for a quarantined colony.');
+  } else if (g.tip === 'yolcu' || g.tip === 'vip') {
+    bas = gEm(g) + ' ' + T('Yolcu taşıma', 'Passenger transport'); h = T(`Yolcular gemide. ${hed} limanına git ve yanaş; indikleri an ödül gelir. Gemide 🛏 kabin modülü varsa ödül artar.`, `The passengers are aboard. Go to ${hed} and dock; you are paid when they disembark. A 🛏 cabin module raises the reward.`);
+    if (g.tip === 'vip') h += '<br><br>🕴 ' + T('VIP yolcunun peşinde korsanlar var: yolun ortasında saldırabilirler. Savaşmaya ya da kaçmaya hazır ol.', 'Pirates are after the VIP: they may attack midway. Be ready to fight or flee.');
+  } else if (g.tip === 'kesif') {
+    bas = '🔭 ' + T('Keşif', 'Exploration'); h = T('İşaretli sektördeki yıldız sistemine git ve sistemin içinde <b>yavaşla</b>. Düşük hızdayken sistem keşfedilir ve ödül gelir; yanaşmana gerek yok.', 'Fly to the star system in the marked sector and <b>slow down</b> inside it. At low speed the system is discovered and you are paid; no docking needed.');
+  } else if (g.tip === 'refakat') {
+    bas = '🚚 ' + T('Refakat', 'Escort'); h = T(`Yük gemisini ${hed} limanına götürmen gerekiyor. Gemi yalnızca sen yanındayken (yaklaşık 3.500 birim) ilerler; uzaklaşırsan durup seni bekler. Yolda korsanlar ona ateş eder: onları vur. Yük gemisi batarsa görev başarısız olur. “Git” düğmesi seni yük gemisine götürür.`, `Escort the freighter to ${hed}. It only moves while you stay close (about 3,500 units); if you drift away it waits. Pirates shoot at it on the way: take them down. If it sinks the mission fails. “Go” takes you to the freighter.`);
+  } else if (g.tip === 'imdat') {
+    bas = '🆘 ' + T('İmdat', 'Distress'); h = T('Yakıtı biten bir gemi yardım bekliyor. Yanına git; yakıtın yetiyorsa gemi yanında beliren düğmeyle 5 yakıt aktar.', 'A ship that ran out of fuel needs help. Fly to it; if you have enough fuel, transfer 5 with the button that appears beside your ship.');
+  } else if (g.tip === 'kelle') {
+    bas = '☠ ' + T('Kelle avı', 'Bounty'); h = T('Aranan korsan işaretli sektörde. Oraya git, onu bul ve yok et; ödül otomatik gelir. Güçlüdür, gemini önceden onar.', 'The wanted pirate is in the marked sector. Go there, find and destroy them; the reward is automatic. They are tough, repair first.');
+  } else if (g.tip === 'kervan') {
+    bas = '🚚 ' + T('Kervan saldırı altında', 'Convoy under attack'); h = T('Kervanına korsanlar saldırıyor. Süre dolmadan yetiş ve korsanları kov, yoksa yük yağmalanır.', 'Pirates are attacking your convoy. Get there in time and drive them off, or the cargo is looted.');
+  } else if (g.tip === 'istila') {
+    bas = '👾 ' + T('Uzaylı istilası', 'Alien raid'); h = T('Bir koloni saldırı altında. Süre dolmadan oraya git ve saldıran gemileri yok et.', 'A colony is under attack. Get there before time runs out and destroy the attackers.');
+  } else {
+    bas = gEm(g) + ' ' + T('Hikâye görevi', 'Story mission'); h = T('Görev kartındaki adımı izle. Hedefe yaklaşınca gemi yanında ilgili düğme belirir (örneğin 💻 hackle, 📡 tara, 🛬 yanaş). Adım tamamlanınca sıradaki adım kendiliğinden gelir.', 'Follow the step on the mission card. Near the target a matching button appears beside your ship (for example 💻 hack, 📡 scan, 🛬 dock). When a step completes the next one appears.') + `<br><br><span style="opacity:.85">${gorevMetin(g)}</span>`;
+  }
+  return [bas, h + sure + '<br><br>🧭 ' + L(GB_GIT)];
+}
+function gorevBilgiAc(g) { if (!g) return; const [b, h] = gorevBilgi(g); diyalog([[b, b], [h, h]]); }
+/* kontratın keşif adımı zaten keşfedilmiş bir sisteme denk gelirse takılı kalmasın */
+function kontratKesifKontrol() { const g = kontratAktif(); if (!g) return; const o = g.adim[g.a]; if (o && o.t === 'kesif' && KESIF.has(o.h) && !g._kk) { g._kk = 1; setTimeout(() => { g._kk = 0; kontratAdim(g, T('Sistem zaten keşfedilmişti', 'The system was already discovered')); }, 600); } }
