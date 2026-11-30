@@ -54,10 +54,10 @@ export const KATEGORI = [
     yazi: [['Gün içinde ihtiyaç duyabileceğin pratik sayfalar: bulunduğun yerin hava durumu ve saatlik tahmini, okuma listeleri, yapılacaklar ve fikirler için tahtalar. Son depremler artık Meraklılar Köşesi’nde.'],
       ['Practical pages you may need during the day: the weather and hourly forecast where you are, reading lists, and boards for to-dos and ideas. Recent earthquakes now live in the Curious Corner.']] },
   { id: 'bilim', yol: 'meraklilar-kosesi', kisa: ['Meraklılar', 'Curious'],
-    baslik: ['Meraklılar Köşesi: Ay Evresi, Gökyüzü, ISS, Periyodik Tablo, Deniz Suyu Sıcaklığı', 'Curious Corner: Moon Phase, Night Sky, ISS, Periodic Table, Sea Temperature'],
-    aciklama: ['Ay evresi, bu gece görünen gezegenler, gökyüzü olayları takvimi, ISS geçişleri, gün ışığı, güneş fırtınası, Güneş sistemi ve evrenin ölçeği, periyodik tablo, deniz suyu sıcaklığı, tarihte bugün, yükselen burç ve Mikro Dünya. Ücretsiz, üyeliksiz.', 'Moon phase, tonight’s planets, a sky events calendar, ISS passes, daylight, solar storms, the solar system and universe to scale, the periodic table, sea temperature, on this day, rising sign and Micro World. Free, no sign-up.'],
-    yazi: [['Meraklılar Köşesi, “şu an gökyüzünde ne var?” sorusunu soranlar için hazırlandı. Ay evresi, gezegenlerin konumu ve uzay istasyonunun geçişleri seçtiğin şehre göre, gök mekaniği formülleriyle doğrudan tarayıcında hesaplanır; bir uygulama yüklemen ya da üye olman gerekmez. Yükselen burç sayfası aynı hassas gökyüzü hesaplarını kullanır ama astrolojinin kendisi bilimsel değildir; o sayfa eğlence içindir.', 'Son depremler, NASA’nın günün astronomi fotoğrafı ve mikroskobik canlıları anlatan Mikro Dünya da burada. Öğretmenler için ders planları ve evde yapılabilecek basit deneyler Mikro Dünya bölümünde.'],
-      ['The Curious Corner is for anyone who asks “what’s in the sky right now?”. Moon phases, planet positions and space station passes are calculated for your chosen city with celestial mechanics, right in your browser; nothing to install, no sign-up. The rising sign page uses the same precise sky positions, but astrology itself is not a science; that page is for fun.', 'Recent earthquakes, NASA’s astronomy picture of the day and Micro World, about microscopic life, are here too. Lesson plans for teachers and simple experiments to try at home are in the Micro World section.']] },
+    baslik: ['Meraklılar Köşesi: Uzay, Bilim Deneyleri, Simülasyonlar ve Kendini Test Et', 'Curious Corner: Space, Science Experiments, Simulations and Self-Tests'],
+    aciklama: ['Ay evresi ve gökyüzü, deprem ve iklim, hafıza, görme ve tepki testleri, Fourier ve sıralama algoritmaları, devre ve gaz simülasyonları, DNA ve kalıtım, nüfus piramidi ve daha fazlası. Ücretsiz, üyeliksiz, tarayıcıda çalışır.', 'Moon phase and the night sky, earthquakes and climate, memory, vision and reaction tests, Fourier and sorting algorithms, circuit and gas simulations, DNA and heredity, population pyramids and more. Free, no sign-up, in your browser.'],
+    yazi: [['Meraklılar Köşesi, “bu nasıl çalışıyor?” diye soranlar için hazırlanmış etkileşimli bilim sayfalarından oluşur. Gökyüzünde şu an ne olduğunu gösteren hesaplayıcılardan kendi hafızanı, görmeni ve işitmeni ölçen testlere, gaz moleküllerinden DNA’ya kadar onlarca simülasyon burada. Hepsi tarayıcında çalışır; bir uygulama yüklemen ya da üye olman gerekmez.', 'Sayfaları yukarıdaki başlıklarla konuya göre süzebilir, aramayla bulabilir ya da “Rastgele bir merak” düğmesiyle şansına bırakabilirsin. Testlerin sonucunu bir kart olarak paylaşabilirsin. Mikroskobik canlıları anlatan Mikro Dünya, öğretmenler için ders planları ve evde yapılabilecek deneyler de burada. Yükselen burç sayfası hassas gökyüzü hesaplarını kullanır ama astrolojinin kendisi bilimsel değildir; o sayfa eğlence içindir.'],
+      ['The Curious Corner is a set of interactive science pages for anyone who asks “how does this work?”. From calculators showing what is in the sky right now to tests of your memory, vision and hearing, and simulations from gas molecules to DNA, everything runs in your browser with nothing to install and no sign-up.', 'Filter the pages by topic with the buttons above, search them, or let “Random curiosity” pick one for you. You can share your test results as a card. Micro World, about microscopic life, lesson plans for teachers and experiments to try at home are here too. The rising sign page uses precise sky calculations, but astrology itself is not a science; that page is for fun.']] },
   { id: 'games', yol: 'tarayici-oyunlari', kisa: ['Oyunlar', 'Games'],
     baslik: ['Ücretsiz Tarayıcı Oyunları: Strateji, Kart, Hayatta Kalma', 'Free Browser Games: Strategy, Cards, Survival'],
     aciklama: ['İndirmeden oynanan ücretsiz oyunlar: Küçük Krallık, Krallık Kartları, Organizma serisi, Kozmos, Derin Mavi, bilgi yarışması, sudoku ve daha fazlası. Telefonda da çalışır.', 'Free games you play without downloading: Little Kingdom, Kingdom Cards, the Organism series, Kozmos, Deep Blue, a trivia quiz, sudoku and more. They work on phones too.'],
@@ -65,6 +65,19 @@ export const KATEGORI = [
       ['Games that open in the browser and play straight away: a calm village strategy, a card battle, the Organism series from a single cell to a city, space exploration, raising a fish in the ocean, daily puzzles and a trivia quiz. Progress is saved in this browser; no account needed.', 'For dozens of short mini games, have a look at the Game Garden too.']] },
 ];
 
+/* Meraklılar Köşesi alt başlıkları. Tools.html'de bir öğeye alt: 'uzay' gibi bir alan yazılırsa o geçerli olur;
+   yazılmazsa aşağıdaki listeden bulunur, hiçbirinde yoksa “Diğer” başlığına düşer. */
+export const BILIM_ALT = [
+  { id: 'uzay', ad: ['🌌 Uzay ve gökyüzü', '🌌 Space and sky'], f: ['ay', 'gokyuzu', 'iss', 'burc', 'olaylar', 'gunes-firtinasi', 'dogum-gunu', 'gunes-sistemi', 'evren-3d', 'takimyildiz', 'evren', 'uzay', 'gezegen-yas', 'sinyal', 'asteroit'] },
+  { id: 'dunya', ad: ['🌍 Dünya, doğa ve iklim', '🌍 Earth, nature and climate'], f: ['gun-isigi', 'gece-gunduz', 'iklim', 'hava-kalitesi', 'dunyanin-ici', 'simsek', 'volkanlar', 'kus-gocu', 'ulke-boyut', 'antipod', 'deniz-seviyesi', 'kar-tanesi', 'deprem', 'deniz', 'karbon'] },
+  { id: 'test', ad: ['🧠 Kendini test et', '🧠 Test yourself'], f: ['hafiza', 'gorme', 'kor-nokta', 'isitme', 'tepki', 'yazma-hizi', 'kronotip', 'uyku', 'illuzyon', 'hayat-haftalar', 'hayvan-kiyas', 'kan-grubu', 'vucut'] },
+  { id: 'matematik', ad: ['🔢 Matematik ve bilgisayar', '🔢 Maths and computing'], f: ['pi', 'pi-tahmin', 'sayi', 'asal-sarmal', 'fourier', 'siralama', 'labirent', 'galton', 'fraktal', 'hayat-oyunu', 'dogum-paradoksu', 'monty-hall', 'piyango', 'sifre', 'gizli-mesaj'] },
+  { id: 'fizik', ad: ['⚛️ Fizik ve kimya', '⚛️ Physics and chemistry'], f: ['yercekimi', 'isik', 'dalga', 'spektrogram', 'kaos', 'devre', 'miknatis', 'gaz', 'bozunma', 'molekul', 'periyodik'] },
+  { id: 'yasam', ad: ['🧬 Yaşam ve biyoloji', '🧬 Life and biology'], f: ['dna', 'kalitim', 'dogal-secilim', 'av-avci', 'salgin', 'suru', 'mikro-dunya'] },
+  { id: 'toplum', ad: ['📊 İnsanlık, tarih ve veri', '📊 People, history and data'], f: ['dunya-koy', 'nufus-piramidi', 'kacinci-insan', 'dunya-sayac', 'dunya-tarihi', 'tarihte-bugun', 'merak-karti'] },
+];
+const DIGER = { id: 'diger', ad: ['✨ Diğer', '✨ More'] };
+const bilimAlt = it => { if (it.alt) return it.alt; const ad = /^kesif\/([a-z0-9-]+)\.html/.exec(it.f)?.[1] || (it.f.startsWith('mikro-dunya/') ? 'mikro-dunya' : ''); const b = BILIM_ALT.find(a => a.f.includes(ad)); return b ? b.id : 'diger'; };
 const tools = fs.readFileSync(path.join(KOK, 'Tools.html'), 'utf8');
 /* Tools.html'deki betikten ICON ve G dizisini çıkar (egitimler.mjs ile aynı yöntem) */
 const bas = tools.indexOf('(() => {', tools.indexOf('<script>', tools.indexOf('const LB') - 400));
@@ -107,7 +120,7 @@ const OGREN = { id: 'ogren', yol: 'ogren', ton: 'var(--amber)', ad: ['Öğren', 
     { u: 'yapay-zeka/', ton: 'var(--violet)', t: ['Yapay zekâ', 'AI'], d: ['Çevirmen, özetleyici, istem kütüphanesi, cihazında çalışan yapay zekâ ve sesli robot Yapay Zeki.', 'Translator, summariser, prompt library, on-device AI and Yapay Zeki, the voice robot.'], c: ['Dene →', 'Try them →'] },
     { u: 'rehber/dil-kulupleri/', ton: 'var(--blue)', t: ['Dil kulüpleri', 'Language clubs'], d: ['İngilizce, Almanca ve daha fazlasını arkadaşlarınla birlikte çalış; kelime defteri tut.', 'Study English, German and more with friends; keep a word notebook.'], c: ['Katıl →', 'Join →'] },
     { u: 'rehber/', ton: 'var(--green)', t: ['Rehberler', 'Guides'], d: ['“Nasıl hesaplanır?” yazıları: maaş, kira, KDV, rüzgâr yükü, cam kalınlığı ve daha fazlası, adım adım.', 'How-it’s-calculated articles: salary, rent, VAT, wind load, glass thickness and more, step by step.'], c: ['Oku →', 'Read →'] },
-    { u: 'meraklilar-kosesi/', ton: 'var(--violet)', t: ['Meraklılar Köşesi', 'Curious Corner'], d: ['Ay evresi, bu gece görünen gezegenler, ISS geçişleri, yükselen burç, son depremler ve Mikro Dünya.', 'Moon phase, tonight’s planets, ISS passes, rising sign, recent earthquakes and Micro World.'], c: ['Keşfet →', 'Explore →'] },
+    { u: 'meraklilar-kosesi/', ton: 'var(--violet)', t: ['Meraklılar Köşesi', 'Curious Corner'], d: ['Gökyüzü ve uzay, hafıza ve görme testleri, simülasyonlar, DNA, nüfus piramidi ve 80’den fazla etkileşimli bilim sayfası.', 'Sky and space, memory and vision tests, simulations, DNA, population pyramids and 80+ interactive science pages.'], c: ['Keşfet →', 'Explore →'] },
     { u: 'egitimler/sozluk/', ton: 'var(--amber)', t: ['Terimler sözlüğü', 'Glossary'], d: ['Cephe, CAD ve yapay zekâ terimlerinin kısa ve anlaşılır açıklamaları.', 'Short, clear explanations of facade, CAD and AI terms.'], c: ['Aç →', 'Open →'] },
   ],
   yazi: [['Öğren bölümü sitedeki bütün öğrenme içeriğini bir araya getirir. Eğitimler kısa günlük derslerden oluşur ve çoğu bir hafta ile bir ay arasında sürer. Rehberler tek bir soruyu baştan sona anlatır ve ilgili hesap aracına bağlanır. Hepsi ücretsizdir, üyelik gerekmez.'],
@@ -116,9 +129,9 @@ const kapiOf = id => id === 'games' ? null : id === 'bilim' ? { ...OGREN, alt: [
 const katOf = id => KATEGORI.find(k => k.id === id);
 const grup = id => G.find(x => x.id === id);
 
-const kart = (it, ton) => {
+const kart = (it, ton, ek = '') => {
   const tg = tag(it.tag);
-  return `<a class="kart" href="${esc(href(it.f))}"${ton ? ` style="--ton:${ton}"` : ''} data-s="${esc(fold(it.t.tr + ' ' + en(it.t) + ' ' + (it.d ? it.d.tr + ' ' + en(it.d) : '') + ' ' + it.f))}">
+  return `<a class="kart" href="${esc(href(it.f))}"${ton ? ` style="--ton:${ton}"` : ''}${ek} data-s="${esc(fold(it.t.tr + ' ' + en(it.t) + ' ' + (it.d ? it.d.tr + ' ' + en(it.d) : '') + ' ' + it.f))}">
   ${it.logo ? `<span class="ico logo"><img src="../${esc(it.logo)}" alt="" loading="lazy" width="46" height="46"></span>` : `<span class="ico"><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[it.i] || ''}</svg></span>`}
   <h3${en(it.t) && en(it.t) !== it.t.tr ? ` data-en="${esc(en(it.t))}"` : ''}>${esc(it.t.tr)}</h3>
   ${it.d ? `<p${en(it.d) ? ` data-en="${esc(en(it.d))}"` : ''}>${esc(it.d.tr)}</p>` : ''}
@@ -174,6 +187,36 @@ const SUZ = `<script>
 </script>
 `;
 
+const BILIM_JS = `<style>
+.m-suz { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.m-suz button, .m-suz .m-rast { font: 600 13.5px var(--f); color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; text-decoration: none; }
+.m-suz button small { font-weight: 500; opacity: .65; margin-left: 5px; }
+.m-suz button:hover, .m-suz .m-rast:hover { border-color: color-mix(in srgb, var(--ton, var(--violet)) 50%, var(--line)); }
+.m-suz button.on { color: var(--on-accent); background: var(--ton, var(--violet)); border-color: var(--ton, var(--violet)); }
+.m-suz .m-rast { margin-left: auto; border-style: dashed; }
+.m-bol { margin: 0 0 34px; }
+.m-bol[hidden] { display: none; }
+@media (max-width: 640px) { .m-suz { flex-wrap: nowrap; overflow-x: auto; margin-left: -16px; margin-right: -16px; padding: 0 16px 6px; scrollbar-width: none; } .m-suz > * { flex: none; } .m-suz .m-rast { margin-left: 0; order: -1; } .m-suz button:first-child { order: -2; } }
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), B = [...document.querySelectorAll('#msuz button')], S = [...document.querySelectorAll('.m-bol')];
+  const fold = s => String(s).toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c');
+  let secim = '';
+  function uygula() {
+    const qs = fold($('q').value.trim()).split(/\\s+/).filter(Boolean); let n = 0;
+    S.forEach(sec => { let m = 0; sec.querySelectorAll('.kartlar > a').forEach(k => { const ok = qs.every(w => k.dataset.s.includes(w)) && (!secim || secim === sec.dataset.a || (secim === 'yeni' && k.dataset.yeni)); k.hidden = !ok; if (ok) m++; }); sec.hidden = !m; n += m; const sm = sec.querySelector('h2 small'); if (sm) sm.textContent = m; });
+    $('say').textContent = n; $('bos').hidden = !!n;
+    B.forEach(b => { const on = b.dataset.a === secim; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  }
+  function sec(a, kaydir) { secim = a; uygula(); try { history.replaceState(null, '', a ? '#' + a : location.pathname + location.search); } catch (e) {} if (kaydir) { const h = $('msuz'); if (h.getBoundingClientRect().top < 0) h.scrollIntoView({ behavior: 'smooth' }); } }
+  B.forEach(b => b.addEventListener('click', () => sec(b.dataset.a === secim ? '' : b.dataset.a, true)));
+  $('q').addEventListener('input', uygula);
+  $('mrast').addEventListener('click', e => { e.preventDefault(); const L = [...document.querySelectorAll('.m-bol .kartlar > a')].filter(k => !k.hidden); const k = L[Math.floor(Math.random() * L.length)]; if (k) location.href = k.href; });
+  const h = decodeURIComponent(location.hash.slice(1)); if (h && B.some(b => b.dataset.a === h)) sec(h); else uygula();
+})();
+</script>
+`;
 /* ---- kategori sayfası ---- */
 const sayfa = k => {
   const g = grup(k.id);
@@ -187,6 +230,12 @@ const sayfa = k => {
     mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.t.tr, url: SITE + it.f.replace(/(^|\/)index\.html(?=$|#)/, '$1') })) } };
   const kardes = kp && kp.alt.length > 1 ? `<nav class="p-kardes" aria-label="Kategoriler" data-en-aria="Categories">${kp.alt.map(id => { const kk = katOf(id); return `<a href="../${kk.yol}/"${id === k.id ? ' class="on" aria-current="page"' : ''}><span data-en="${esc(kk.kisa[1])}">${esc(kk.kisa[0])}</span><small>${grup(id).items.length}</small></a>`; }).join('')}<a href="../Tools.html" data-en="Full list">Tüm liste</a></nav>` : '';
   const gorselli = oyun ? items.filter(it => ogYol(it.f)) : [], digerleri = oyun ? items.filter(it => !ogYol(it.f)) : items;
+  const bilim = k.id === 'bilim', altlar = bilim ? [...BILIM_ALT, DIGER].map(a => ({ ...a, items: items.filter(it => bilimAlt(it) === a.id) })).filter(a => a.items.length) : [];
+  const yeniSay = bilim ? items.filter(it => tag(it.tag)).length : 0;
+  const suzgec = bilim ? `<div class="m-suz" id="msuz" role="toolbar" aria-label="Konular" data-en-aria="Topics"><button type="button" class="on" data-a="" aria-pressed="true"><span data-en="All">Tümü</span><small>${items.length}</small></button>${altlar.map(a => `<button type="button" data-a="${a.id}" aria-pressed="false"><span data-en="${esc(a.ad[1])}">${esc(a.ad[0])}</span><small>${a.items.length}</small></button>`).join('')}${yeniSay && yeniSay < items.length / 2 ? `<button type="button" data-a="yeni" aria-pressed="false"><span data-en="✨ New">✨ Yeni</span><small>${yeniSay}</small></button>` : ''}<a class="m-rast" href="#" id="mrast" data-en="🎲 Random curiosity">🎲 Rastgele bir merak</a></div>` : '';
+  const bilimGovde = bilim ? altlar.map(a => `<section class="m-bol" id="${a.id}" data-a="${a.id}" style="scroll-margin-top:80px"><div class="p-sh"><h2><span data-en="${esc(a.ad[1])}">${esc(a.ad[0])}</span><small>${a.items.length}</small></h2></div><div class="kartlar">
+${a.items.map(it => kart(it, '', tag(it.tag) ? ' data-yeni="1"' : '')).join('\n')}
+</div></section>`).join('\n') : '';
   const bahce = oyun ? `<section class="p wrap"><div class="genis"><a href="../oyunlar/" style="--ton:var(--violet)"><b data-en="Game Garden">Oyun Bahçesi</b><span data-en="Short mini games and daily puzzles in one place.">Kısa mini oyunlar ve günlük bulmacalar tek yerde.</span><u data-en="Open →">Aç →</u></a><a href="../oyun-kurallari/" style="--ton:var(--green)"><b data-en="Game rules">Oyun kuralları</b><span data-en="How to play Okey, 101, Batak, Pişti, Tavla, draughts and chess, in Turkish.">Okey, 101, Batak, Pişti, Tavla, Dama ve Satranç nasıl oynanır?</span><u data-en="Read →">Oku →</u></a></div></section>` : '';
   return `${kafa({ baslik, aciklama: k.aciklama[0], url, ld })}
 <body data-bolum="${bolum}" style="--ton:${ton}">
@@ -200,18 +249,19 @@ const sayfa = k => {
   </div></div>
   <section class="p wrap">
     <div class="p-suz"><input id="q" type="search" placeholder="Bu kategoride ara…" data-en-ph="Search this category…" autocomplete="off" aria-label="Bu kategoride ara" data-en-aria="Search this category"><span id="say">${items.length}</span></div>
+    ${bilim ? suzgec : ''}
     <div id="liste" style="display:contents">
-    ${gorselli.length ? `<div class="vitrin" style="margin-bottom:18px;--ton:${ton}">\n${gorselli.map(vitrinKart).join('\n')}\n</div>` : ''}
-    <div class="kartlar">
+    ${bilim ? bilimGovde : ''}${!bilim && gorselli.length ? `<div class="vitrin" style="margin-bottom:18px;--ton:${ton}">\n${gorselli.map(vitrinKart).join('\n')}\n</div>` : ''}
+    ${bilim ? '' : `<div class="kartlar">
 ${digerleri.map(it => kart(it)).join('\n')}
-    </div>
+    </div>`}
     </div>
     <p class="p-bos" id="bos" hidden><span data-en="Nothing here matches your search.">Aramana uyan sonuç yok.</span> <a href="../Tools.html" data-en="Search all tools">Tüm araçlarda ara</a></p>
   </section>
   ${bahce}
   ${doc([g.h.tr, g.h.en], k.yazi)}
 </main>
-${kuyruk(SUZ.replace("'#liste > a'", "'#liste .kartlar > a, #liste .vitrin > a'"))}`;
+${kuyruk(bilim ? BILIM_JS : SUZ.replace("'#liste > a'", "'#liste .kartlar > a, #liste .vitrin > a'"))}`;
 };
 
 /* ---- kapı sayfası: alt kategoriler ve her birinden öne çıkanlar ---- */

@@ -48,6 +48,7 @@ function kkSeferMul() {
   let m = HAVA[havaNow()].s || 1;
   if (m > 1 && yetVar('hava')) m = 1 + (m - 1) / 2;
   if (yetVar('yuruyus')) m *= .8;
+  if (typeof komkHiz === 'function') m *= komkHiz();
   return m;
 }
 /* haritada mevsim rengi (dünya koordinatlarında, arazinin hemen üstüne) */
@@ -113,10 +114,10 @@ const YET = {
 };
 const YET_SV = [3, 6, 10, 15]; // yetenek yuvalarının açıldığı komutan seviyeleri
 function yetVar(id) { const k = typeof S !== 'undefined' && S && S.komutan; return !!(k && Array.isArray(k.yet) && k.yet.indexOf(id) >= 0); }
-function kkYetW(u) { return (u === 'cav' && yetVar('suvari') ? 1.2 : 1) * (u === 'arch' && yetVar('ok') ? 1.2 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1) * (u === 'cat' && yetVar('kusatma') ? 1.25 : 1); }
-function kkYetA(u) { return (u === 'inf' && yetVar('kalkan') ? 1.25 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1); }
+function kkYetW(u) { return (typeof komkBirlik === 'function' ? komkBirlik(u, 'w') : 1) * (u === 'cav' && yetVar('suvari') ? 1.2 : 1) * (u === 'arch' && yetVar('ok') ? 1.2 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1) * (u === 'cat' && yetVar('kusatma') ? 1.25 : 1); }
+function kkYetA(u) { return (typeof komkBirlik === 'function' ? komkBirlik(u, 'a') : 1) * (u === 'inf' && yetVar('kalkan') ? 1.25 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1); }
 function kkLootMul() { return (yetVar('yagma') ? 1.1 : 1) * kkIcLoot(); }
-function kkWoundAdd() { return yetVar('hekim') ? .1 : 0; }
+function kkWoundAdd() { return (yetVar('hekim') ? .1 : 0) + (typeof komkYarali === 'function' ? komkYarali() : 0); }
 /* savaş gücüne ek çarpan: müttefik lordlar */
 function kkExtraMul() { return (1 + .06 * kkMuttefikSay()) * kkIcGuc(); }
 function yetHtml(k) {

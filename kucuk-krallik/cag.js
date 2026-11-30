@@ -217,3 +217,15 @@ function binaDetayInit() {
     const k = t.parentNode.id.slice(2); if (D[k]) binaDetayAc(k);
   });
 }
+
+/* Ödüller ekonomiyle büyür: sabit ödüller (günlük çark, giriş serisi, günlük görev, başarım, sezon yolu, arena)
+   ilk günlerde olduğu gibi kalır; krallık büyüyünce "en az şu kadar dakikalık üretim" olarak verilir. */
+function kkOdulHiz(r) {
+  let p; try { p = prod(S.lv); } catch (e) { return 0; }
+  if (r === 'g') { let t = 0; try { t = tb('g'); } catch (e) { } return Math.max(t, (p.w || 0) * .25); } // altın: odun üretiminin dörtte biri değerinde
+  if (r === 'res') return ((p.w || 0) + (p.s || 0) + (p.f || 0)) / 3;
+  return p[r] || 0;
+}
+// Köy ve Kasaba'da ödüller değişmez; Şehir'den itibaren üretime bağlı pay devreye girer, İmparatorluk'ta tamdır
+function kkOdulPay() { const c = kkCag(); return c >= 5 ? 1 : c === 4 ? .6 : c === 3 ? .25 : 0; }
+function kkOdul(r, sabit, dk) { return Math.max(Math.round(sabit || 0), Math.round(kkOdulHiz(r) * (dk || 0) * 60 * kkOdulPay())); }

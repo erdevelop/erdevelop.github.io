@@ -66,7 +66,7 @@
   <div class="layer" id="sonucKutu" hidden><div class="panel">
     <div class="is-sonuc"><span class="muted" data-en="Your hearing age is roughly">İşitme yaşın kabaca</span><b id="sonucYas"></b><p id="sonucNot"></p></div>
     <div class="is-olcek" id="olcek"></div>
-    <div class="is-butonlar"><button class="btn" type="button" id="yeniden" data-en="↺ Try again">↺ Yeniden dene</button><button class="btn pri" type="button" id="paylas" data-en="📋 Copy result">📋 Sonucu kopyala</button></div>
+    <div class="is-butonlar"><button class="btn" type="button" id="yeniden" data-en="↺ Try again">↺ Yeniden dene</button><button class="btn pri" type="button" id="paylas" data-en="📤 Share result">📤 Sonucu paylaş</button></div>
   </div></div>
   <div class="layer"><div class="layer-head"><span class="swatch"></span><h2 data-en="Tone generator">Ses üreteci</h2><span class="meta" data-en="20 Hz – 20 kHz">20 Hz – 20 kHz</span></div>
     <div class="panel is-uretec">
@@ -112,6 +112,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
 
 <script src="tema.js"></script>
+<script src="paylas.js?v=1"></script>
 <script>
 const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
 const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
@@ -172,10 +173,7 @@ $('butonlar').addEventListener('click', e => {
   else if (a === 'hayir') { sonuclar[idx] = false; sonucGoster(); }
 });
 $('yeniden').addEventListener('click', () => { durum = 'giris'; sonuclar = []; $('sonucKutu').hidden = true; ekran(); $('sahne').scrollIntoView({ behavior: 'smooth' }); });
-$('paylas').addEventListener('click', async () => {
-  const m = t(`Kulaklarım ${$('sonucYas').textContent} yaşında 👂 En tiz duyduğum ses ${nf(enYuksek / 1000)} kHz. Seninkiler kaç yaşında?`, `My ears are ${$('sonucYas').textContent} 👂 Highest pitch I can hear: ${nf(enYuksek / 1000)} kHz. How old are yours?`) + '\n' + location.href;
-  try { await navigator.clipboard.writeText(m); TM.toast(t('Kopyalandı', 'Copied')); } catch (e) { prompt(t('Kopyala:', 'Copy:'), m); }
-});
+$('paylas').addEventListener('click', () => erPaylas({ slug: 'isitme', emoji: '👂', renk: '#ab47bc', baslik: t('İşitme yaşı testi', 'Hearing age test'), deger: $('sonucYas').textContent, alt: t(`Duyabildiğim en tiz ses ${nf(enYuksek / 1000)} kHz. Senin kulakların kaç yaşında?`, `The highest pitch I can hear is ${nf(enYuksek / 1000)} kHz. How old are your ears?`), metin: t(`Kulaklarım ${$('sonucYas').textContent} yaşında 👂 Seninkiler kaç yaşında?`, `My ears are ${$('sonucYas').textContent} 👂 How old are yours?`) }));
 /* ses üreteci: logaritmik sürgü 20 Hz – 20 kHz */
 let uTur = 'sine', uKanal = 0;
 const sFrek = v => Math.round(20 * Math.pow(1000, v / 1000)), fSur = f => Math.round(Math.log(f / 20) / Math.log(1000) * 1000);

@@ -53,7 +53,7 @@
     <div class="seg" id="renk"><button type="button" class="on" data-v="duz" data-en="Plain">Sade</button><button type="button" data-v="evre" data-en="Life stages">Hayat evreleri</button><button type="button" data-v="mevsim" data-en="Seasons">Mevsimler</button></div>
   </div></div>
   <div class="layer"><div class="panel">
-    <p class="hh-buyuk" id="ozet"></p>
+    <p class="hh-buyuk" id="ozet"></p><button class="btn erp-dugme" type="button" id="hhPay" style="margin:0 0 12px" data-en="📤 Share">📤 Paylaş</button>
     <div class="hh-tuval-kap"><canvas class="hh-tuval" id="tuval" width="900" height="1200" role="img" aria-label="Haftalık ömür takvimi"></canvas><div class="hh-ipucu" id="ipucu"></div></div>
     <div class="hh-lejant" id="lejant"></div>
   </div></div>
@@ -94,6 +94,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
 
 <script src="tema.js"></script>
+<script src="paylas.js?v=1"></script>
 <script>
 const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
 const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
@@ -151,6 +152,7 @@ function run() {
   const kalan = Math.max(0, top - hafta), yuz = Math.min(100, hafta / top * 100);
   $('ozet').innerHTML = t(`<b>${nf(hafta)}</b> hafta yaşadın. ${omur} yıllık bir ömrün <b>%${nf(yuz, 1)}</b>’i geride, önünde yaklaşık <b>${nf(kalan)}</b> hafta var.`,
     `You have lived <b>${nf(hafta)}</b> weeks. That is <b>${nf(yuz, 1)}%</b> of a ${omur}-year life, with about <b>${nf(kalan)}</b> weeks ahead.`);
+  erPaylas.dugme('hhPay', () => ({ slug: 'hayat-haftalar', emoji: '📅', renk: '#5c6bc0', baslik: t('Hayatım haftalarla', 'My life in weeks'), deger: t(`${nf(hafta)} hafta`, `${nf(hafta)} weeks`), alt: t(`${omur} yıllık bir ömrün %${nf(yuz, 1)}’i. Sen kaç hafta yaşadın?`, `${nf(yuz, 1)}% of a ${omur}-year life. How many weeks have you lived?`), metin: t(`Tam ${nf(hafta)} hafta yaşadım 📅 Sen kaç hafta yaşadın?`, `I have lived ${nf(hafta)} weeks 📅 How many have you?`) }));
   const dk = ms / 6e4, S = [
     [t('Gün', 'Days'), nf(Math.floor(gun))], [t('Saat', 'Hours'), buyukSayi(Math.floor(ms / 36e5))], [t('Kalp atışı', 'Heartbeats'), buyukSayi(dk * 80)], [t('Nefes', 'Breaths'), buyukSayi(dk * 15)],
     [t('Dolunay', 'Full moons'), nf(Math.floor(gun / 29.5306))], [t('Bahar', 'Springs'), nf(Math.floor(yil))], [t('Uykuda geçen', 'Asleep'), t(`${nf(yil / 3, 1)} yıl`, `${nf(yil / 3, 1)} years`)],

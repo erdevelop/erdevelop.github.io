@@ -95,13 +95,14 @@ function hanTick() {
 }
 function hanHtml() {
   const H = hanKur(), h = H.h, now = Date.now(), yas = hanYas(h, now), oz = HAN_OZ[h.oz], yasli = yas >= h.om - 8;
-  let s = '<div class="hanh"><span class="hanc">👑</span><span class="hanm"><b>' + kkEsc(hanTamAd(h)) + '</b><small>' + kkL(Math.floor(yas) + ' yaşında · tahtta ' + Math.floor(yas - h.dy) + ' yıl', Math.floor(yas) + ' years old · ' + Math.floor(yas - h.dy) + ' years on the throne') + '</small><small>' + oz.i + ' ' + kkL(oz.n + ': ' + oz.d, oz.ne + ': ' + oz.de) + '</small></span></div>';
+  let s = '<div class="hanh"><span class="hanc">' + (h.cins === 'k' ? '👸' : '🤴') + '</span><span class="hanm"><b>' + kkEsc(hanTamAd(h)) + ' <button class="mini kkduz" data-hane="h" title="' + kkL('Düzenle', 'Edit') + '" aria-label="' + kkL('Düzenle', 'Edit') + '">✎</button>' + '</b><small>' + kkL(Math.floor(yas) + ' yaşında · tahtta ' + Math.floor(yas - h.dy) + ' yıl', Math.floor(yas) + ' years old · ' + Math.floor(yas - h.dy) + ' years on the throne') + '</small><small>' + oz.i + ' ' + kkL(oz.n + ': ' + oz.d, oz.ne + ': ' + oz.de) + '</small></span></div>';
   s += '<div class="hanbar' + (yasli ? ' yasli' : '') + '"><i style="width:' + Math.min(100, Math.round((yas - h.dy) / Math.max(1, h.om - h.dy) * 100)) + '%"></i></div>';
   s += '<p class="eff" style="margin:4px 0 8px"><small>' + (yasli ? '⏳ ' + kkL('Hükümdar yaşlanıyor; varisini seç.', 'The ruler is growing old; choose an heir.') + ' ' : '') + kkL('1 yıl ≈ 1,5 saat. ', '1 year ≈ 1.5 hours. ') + (H.gecmis.length ? kkL('Hanedan mirası: ' + H.gecmis.length + ' nesil, bütün üretim +%' + hanMiras() + '.', 'Dynasty legacy: ' + H.gecmis.length + ' generations, all output +' + hanMiras() + '%.') : kkL('Her yeni nesil bütün üretime kalıcı +%1 katar.', 'Every new generation adds a permanent +1% to all output.')) + '</small></p>';
+  if (!h.sec) s += '<div class="hansec"><span>' + kkL('Hükümdarın unvanını ve adını sen seç.', 'Choose your ruler’s title and name.') + '</span><button class="sm" data-hane="h">✎ ' + kkL('Seç', 'Choose') + '</button></div>';
   if (!H.cocuk.length) s += '<p class="eff" style="margin:0 0 6px">' + kkL('Henüz çocuk yok. İlk varis hükümdar ' + Math.max(h.dy + 2, 24) + ' yaşına gelince doğar.', 'No children yet. The first heir is born when the ruler turns ' + Math.max(h.dy + 2, 24) + '.') + '</p>';
   H.cocuk.forEach(function (c, i) {
     const cy = Math.floor(hanCocukYas(c, now)), co = HAN_OZ[c.oz], v = H.varis === i;
-    s += '<div class="hanrow' + (v ? ' v' : '') + '"><span class="hanic">' + (c.cins === 'k' ? '👸' : '🤴') + '</span><span class="hanm"><b>' + kkEsc(hanCocukUnvan(c) + ' ' + c.ad) + '</b><small>' + kkL(cy + ' yaşında', cy + ' years old') + ' · ' + co.i + ' ' + kkL(co.n + ': ' + co.d, co.ne + ': ' + co.de) + '</small></span>' +
+    s += '<div class="hanrow' + (v ? ' v' : '') + '"><span class="hanic">' + (c.cins === 'k' ? '👸' : '🤴') + '</span><span class="hanm"><b>' + kkEsc(hanCocukUnvan(c) + ' ' + c.ad) + ' <button class="mini kkduz" data-hane="' + i + '" title="' + kkL('Düzenle', 'Edit') + '" aria-label="' + kkL('Düzenle', 'Edit') + '">✎</button>' + '</b><small>' + kkL(cy + ' yaşında', cy + ' years old') + ' · ' + co.i + ' ' + kkL(co.n + ': ' + co.d, co.ne + ': ' + co.de) + '</small></span>' +
       (v ? '<small class="hanv">✓ ' + kkL('Varis', 'Heir') + '</small>' : '<button class="sm g" data-hanv="' + i + '">' + kkL('Varis yap', 'Make heir') + '</button>') + '</div>';
   });
   const vc = H.cocuk[H.varis];
@@ -118,7 +119,7 @@ function hanedanInit() {
     '.hanrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.hanrow.v .hanm b{color:var(--acc2,var(--acc))}.hanic{font-size:22px;width:28px;text-align:center}.hanv{color:var(--acc2,var(--acc));font-weight:800;white-space:nowrap}' +
     '.hand{margin-top:10px}.hand summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--mute);padding:4px 0}.hang{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:13px}.hang small{color:var(--mute);white-space:nowrap}';
   document.head.appendChild(st);
-  const el = $('hanv'); if (el && !el._bag) { el._bag = 1; el.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.hanv != null) hanVarisSec(+b.dataset.hanv); if (b.dataset.hand) hanDevret(); }); }
+  const el = $('hanv'); if (el && !el._bag) { el._bag = 1; el.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.hanv != null) hanVarisSec(+b.dataset.hanv); if (b.dataset.hand) hanDevret(); if (b.dataset.hane != null && typeof hanDuzenle === 'function') hanDuzenle(b.dataset.hane); }); }
   setInterval(function () { try { hanTick(); } catch (e) { } }, 5000);
   try { hanTick(); } catch (e) { }
 }

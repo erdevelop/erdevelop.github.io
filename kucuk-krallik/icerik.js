@@ -73,30 +73,52 @@ function kkSancakKazan(l) {
   kkOlay(m); try { postaEkle('savas', m, kkL('Her sancak bütün ganimeti kalıcı olarak %1 artırır. Toplam ' + S.sancak + ' sancak, ganimet +%' + S.sancak + '.', 'Each banner permanently raises all loot by 1%. ' + S.sancak + ' banners in total, loot +' + S.sancak + '%.'), { ik: '🚩' }); } catch (e) { }
 }
 
-/* ================= KAHRAMANLAR ================= */
+/* ================= KAHRAMANLAR =================
+   Kahramanlar seferlere katılır. Bir sefere çağa göre en çok 1 (Şehir'e kadar), 2 (Krallık) ya da 3 (İmparatorluk) kahraman katılır.
+   Zaferler deneyim kazandırır, altınla da eğitilebilir (en çok Sv 50). Sv 10/25/40'ta unvan alır ve etkileri güçlenir. */
 const KAHS = {
-  savasci: { i: '⚔️', n: 'Savaşçı', ne: 'Warrior', d: 'Katıldığı seferde savaş gücü +%4 / seviye', de: '+4% battle power per level on its march' },
-  yagmaci: { i: '💰', n: 'Yağmacı', ne: 'Raider', d: 'Katıldığı seferde ganimet +%6 / seviye', de: '+6% loot per level on its march' },
-  kasif: { i: '🧭', n: 'Kâşif', ne: 'Pathfinder', d: 'Yol süresi −%3 / seviye (en çok %50), savaş gücü +%2 / seviye', de: '−3% travel time per level (up to 50%), +2% battle power per level' }
+  savasci: { i: '⚔️', n: 'Savaşçı', ne: 'Warrior', d: 'Savaş gücü +%5 / seviye', de: '+5% battle power per level' },
+  yagmaci: { i: '💰', n: 'Yağmacı', ne: 'Raider', d: 'Ganimet +%6 / seviye, savaş gücü +%1 / seviye', de: '+6% loot and +1% battle power per level' },
+  kasif: { i: '🧭', n: 'Kâşif', ne: 'Pathfinder', d: 'Yol süresi −%3 / seviye (en çok %60), savaş gücü +%2 / seviye; düşmanın taktiğini kesin görür', de: '−3% travel time per level (up to 60%), +2% battle power per level; sees the enemy tactic for certain' },
+  muhafiz: { i: '🛡️', n: 'Muhafız', ne: 'Guardian', d: 'Ölen askerlerin seviye başına +%1,5’i yaralı olarak revire döner (en çok +%40), savaş gücü +%2 / seviye', de: '+1.5% of fallen soldiers per level return wounded to the infirmary (up to +40%), +2% battle power per level' },
+  kusatmaci: { i: '🏰', n: 'Kuşatmacı', ne: 'Siege master', d: 'Lord, ejder ve Dünya Kuşatması’na karşı savaş gücü +%7 / seviye; diğer hedeflerde +%1 / seviye', de: '+7% battle power per level against lords, dragons and the World Siege; +1% per level elsewhere' }
 };
-const KAHAD = ['Aras', 'Defne', 'Tolga', 'Ilgaz', 'Mete', 'Elif', 'Kaya', 'Asena', 'Oğuz', 'Nehir', 'Bora', 'Ece', 'Alp', 'Yağmur'];
-const KAHMAX = 3, KAHCOST = [1500, 15000, 150000], KAHSV = 20;
+const KAHAD = ['Aras', 'Defne', 'Tolga', 'Ilgaz', 'Mete', 'Elif', 'Kaya', 'Asena', 'Oğuz', 'Nehir', 'Bora', 'Ece', 'Alp', 'Yağmur', 'Doruk', 'Tomris', 'Atlas', 'Lara', 'Kartal', 'Su'];
+const KAHMAX = 6, KAHCOST = [1500, 15000, 150000, 2e6, 3e7, 5e8], KAHSV = 50;
+const KAHUN = [[40, 'Efsane', 'Legend', 1.5], [25, 'Usta', 'Master', 1.25], [10, 'Kıdemli', 'Veteran', 1.1]];
+function kahUnvan(h) { for (let i = 0; i < KAHUN.length; i++) if ((h.sv || 1) >= KAHUN[i][0]) return KAHUN[i]; return null; }
+function kahUnvanAd(h) { const u = kahUnvan(h); return u ? kkL(u[1], u[2]) : ''; }
+function kahUC(h) { const u = kahUnvan(h); return u ? u[3] : 1; }
+function kahDizi(x) { if (!x) return []; return (Array.isArray(x) ? x : [x]).filter(Boolean); }
 function kahListe() { if (!Array.isArray(S.kahr)) S.kahr = []; return S.kahr; }
 function kahBul(id) { return kahListe().find(function (h) { return h.id === id; }); }
-function kahMesgul(id) { return (S.sefer || []).some(function (m) { return m.kah === id; }); }
-function kahGuc(h) { return h ? 1 + (h.s === 'savasci' ? .04 : h.s === 'kasif' ? .02 : 0) * (h.sv || 1) : 1; }
-function kahLoot(h) { return h && h.s === 'yagmaci' ? 1 + .06 * (h.sv || 1) : 1; }
-function kahHiz(h) { return h && h.s === 'kasif' ? Math.max(.5, 1 - .03 * (h.sv || 1)) : 1; }
+function kahSeferIds(m) { return m ? (Array.isArray(m.kahs) ? m.kahs : m.kah ? [m.kah] : []) : []; }
+function kahMesgul(id) { return (S.sefer || []).some(function (m) { return kahSeferIds(m).indexOf(id) >= 0; }); }
+function kahHedefAgir() { const t = window._kkHedefTur; return t === 'lord' || t === 'boss' || t === 'ejder'; }
+function kahGucOran(h, agir) { const s = h.s; return s === 'savasci' ? .05 : s === 'kasif' || s === 'muhafiz' ? .02 : s === 'yagmaci' ? .01 : s === 'kusatmaci' ? (agir ? .07 : .01) : 0; }
+function kahGuc1(h, agir) { return 1 + kahGucOran(h, agir == null ? kahHedefAgir() : agir) * (h.sv || 1) * kahUC(h); }
+function kahGuc(x) { return kahDizi(x).reduce(function (a, h) { return a * kahGuc1(h); }, 1); }
+function kahLoot(x) { return kahDizi(x).reduce(function (a, h) { return a * (h.s === 'yagmaci' ? 1 + .06 * (h.sv || 1) * kahUC(h) : 1); }, 1); }
+function kahHiz(x) { return kahDizi(x).reduce(function (a, h) { return Math.min(a, h.s === 'kasif' ? Math.max(.4, 1 - .03 * (h.sv || 1) * kahUC(h)) : 1); }, 1); }
+function kahYarali(x) { return kahDizi(x).reduce(function (a, h) { return a + (h.s === 'muhafiz' ? Math.min(.4, .015 * (h.sv || 1) * kahUC(h)) : 0); }, 0); }
+function kahSlot() { const c = typeof kkCag === 'function' ? kkCag() : 3; return c >= 5 ? 3 : c >= 4 ? 2 : 1; }
 function kahGerek(sv) { return 2 + sv; } // bir sonraki seviye için zafer
-function kahEgitCost(sv) { return Math.round(400 * Math.pow(1.7, sv)); }
+function kahEgitCost(sv) { return Math.round(400 * Math.pow(1.7, Math.min(sv, 20)) * Math.pow(1.45, Math.max(0, sv - 20))); }
 function kahAcik() { return !!S.komutan; }
 function kahAd(h) { return h.ad + ' · ' + kkL(KAHS[h.s].n, KAHS[h.s].ne); }
 function kahEtki(h) {
-  const p = [];
-  if (h.s === 'savasci' || h.s === 'kasif') p.push(kkL('güç', 'power') + ' +%' + Math.round((kahGuc(h) - 1) * 100));
-  if (h.s === 'yagmaci') p.push(kkL('ganimet', 'loot') + ' +%' + Math.round((kahLoot(h) - 1) * 100));
-  if (h.s === 'kasif') p.push(kkL('yol', 'travel') + ' −%' + Math.round((1 - kahHiz(h)) * 100));
+  const p = [], y = function (x) { return Math.round((x - 1) * 100); };
+  if (h.s === 'kusatmaci') p.push(kkL('lord, ejder, kuşatma: güç +%', 'lords, dragons, siege: power +') + y(kahGuc1(h, true)) + kkL('', '%'), kkL('diğer: güç +%', 'elsewhere: power +') + y(kahGuc1(h, false)) + kkL('', '%'));
+  else p.push(kkL('güç +%', 'power +') + y(kahGuc1(h, false)) + kkL('', '%'));
+  if (h.s === 'yagmaci') p.push(kkL('ganimet +%', 'loot +') + y(kahLoot(h)) + kkL('', '%'));
+  if (h.s === 'kasif') p.push(kkL('yol −%', 'travel −') + Math.round((1 - kahHiz(h)) * 100) + kkL('', '%'));
+  if (h.s === 'muhafiz') p.push(kkL('yaralı dönüş +%', 'wounded return +') + Math.round(kahYarali(h) * 100) + kkL('', '%'));
   return p.join(' · ');
+}
+function kahUnvanKontrol(h, sv0) {
+  const u0 = kahUnvan({ sv: sv0 }), u1 = kahUnvan(h); if (!u1 || u0 === u1) return;
+  const m = KAHS[h.s].i + ' ' + kkL(h.ad + ' artık ' + u1[1] + '! Etkileri ×' + String(u1[3]).replace('.', ','), h.ad + ' is now a ' + u1[2] + '! Effects ×' + u1[3]);
+  try { kkOlay(m); postaEkle('krallik', m, kahEtki(h), { ik: KAHS[h.s].i }); } catch (e) { }
 }
 function kahAl(s) {
   if (!KAHS[s] || !kahAcik()) return; const L = kahListe(); if (L.length >= KAHMAX) return;
@@ -108,57 +130,70 @@ function kahAl(s) {
 function kahEgit(id) {
   const h = kahBul(id); if (!h || h.sv >= KAHSV) return; const c = kahEgitCost(h.sv);
   if ((S.g || 0) < c) return toast(kkL(fmt(c) + ' altın gerek', fmt(c) + ' gold needed'));
-  S.g -= c; h.sv++; h.xp = 0; toast(KAHS[h.s].i + ' ' + h.ad + kkL(' Sv ', ' Lv ') + h.sv); sfx('coin'); save(); render();
+  S.g -= c; const sv0 = h.sv; h.sv++; h.xp = 0; toast(KAHS[h.s].i + ' ' + h.ad + kkL(' Sv ', ' Lv ') + h.sv); kahUnvanKontrol(h, sv0); sfx('coin'); save(); render();
 }
 function kahXp(h, n) {
   if (!h || h.sv >= KAHSV) return; h.xp = (h.xp || 0) + n;
-  if (h.xp >= kahGerek(h.sv)) { h.xp = 0; h.sv++; const m = KAHS[h.s].i + ' ' + kkL(h.ad + ' seferlerde pişti: Sv ' + h.sv, h.ad + ' grew from the marches: Lv ' + h.sv); kkOlay(m); try { postaEkle('krallik', m, kahEtki(h), { ik: KAHS[h.s].i }); } catch (e) { } }
+  if (h.xp >= kahGerek(h.sv)) { h.xp = 0; const sv0 = h.sv; h.sv++; const m = KAHS[h.s].i + ' ' + kkL(h.ad + ' seferlerde pişti: Sv ' + h.sv, h.ad + ' grew from the marches: Lv ' + h.sv); kkOlay(m); try { postaEkle('krallik', m, kahEtki(h), { ik: KAHS[h.s].i }); } catch (e) { } kahUnvanKontrol(h, sv0); }
 }
-// sefer kartında kahraman seçimi
-function kahSecili() { const h = window.w2Kah ? kahBul(window.w2Kah) : null; return h && !kahMesgul(h.id) ? h : null; }
+// sefer kartında kahraman seçimi (çağa göre 1–3 kahraman)
+function kahSeciliList() {
+  const ids = Array.isArray(window.w2Kahs) ? window.w2Kahs : window.w2Kah ? [window.w2Kah] : [], out = [], n = kahSlot();
+  ids.forEach(function (id) { const h = kahBul(id); if (h && !kahMesgul(h.id) && out.length < n && out.indexOf(h) < 0) out.push(h); });
+  return out;
+}
+function kahSecili() { return kahSeciliList()[0] || null; }
+function kahSecToggle(id) {
+  if (!id) { window.w2Kahs = []; window.w2Kah = null; return; }
+  const L = kahSeciliList().map(function (h) { return h.id; }), i = L.indexOf(id);
+  if (i >= 0) L.splice(i, 1); else { if (L.length >= kahSlot()) L.shift(); L.push(id); }
+  window.w2Kahs = L; window.w2Kah = L[0] || null;
+}
 function kahSecHtml() {
   const L = kahListe(); if (!L.length) return '';
-  const sec = kahSecili();
-  return '<div class="kahsec"><b>' + kkL('Kahraman', 'Hero') + '</b><span class="btns" style="gap:4px;flex-wrap:wrap"><button class="sm' + (sec ? ' g' : '') + '" data-kahs="">' + kkL('Yok', 'None') + '</button>' + L.map(function (h) {
+  const sec = kahSeciliList(), n = kahSlot(), ids = sec.map(function (h) { return h.id; });
+  return '<div class="kahsec"><b>' + kkL('Kahraman', 'Heroes') + ' <small>' + sec.length + '/' + n + '</small></b><span class="btns" style="gap:4px;flex-wrap:wrap"><button class="sm' + (sec.length ? ' g' : '') + '" data-kahs="">' + kkL('Yok', 'None') + '</button>' + L.map(function (h) {
     const mg = kahMesgul(h.id);
-    return '<button class="sm' + (sec && sec.id === h.id ? '' : ' g') + '" data-kahs="' + h.id + '"' + (mg ? ' disabled title="' + kkL('Seferde', 'On a march') + '"' : ' title="' + kkEsc(kahEtki(h)) + '"') + '>' + KAHS[h.s].i + ' ' + kkEsc(h.ad) + ' <small>' + kkL('Sv', 'Lv') + h.sv + '</small>' + (mg ? ' ⏳' : '') + '</button>';
-  }).join('') + '</span>' + (sec ? '<small class="kahet">' + kkEsc(kahEtki(sec)) + '</small>' : '') + '</div>';
+    return '<button class="sm' + (ids.indexOf(h.id) >= 0 ? '' : ' g') + '" data-kahs="' + h.id + '"' + (mg ? ' disabled title="' + kkL('Seferde', 'On a march') + '"' : ' title="' + kkEsc(kahEtki(h)) + '"') + '>' + KAHS[h.s].i + ' ' + kkEsc(h.ad) + ' <small>' + kkL('Sv', 'Lv') + h.sv + '</small>' + (mg ? ' ⏳' : '') + '</button>';
+  }).join('') + '</span>' + (sec.length ? '<small class="kahet">' + sec.map(function (h) { return KAHS[h.s].i + ' ' + kkEsc(kahEtki(h)); }).join('<br>') + '</small>' : '') +
+    (n < 3 ? '<small class="kahet">' + kkL(n === 1 ? 'Krallık çağında bir sefere 2 kahraman katılabilir.' : 'İmparatorluk çağında bir sefere 3 kahraman katılabilir.', n === 1 ? 'From the Kingdom age 2 heroes can join a march.' : 'From the Empire age 3 heroes can join a march.') + '</small>' : '') + '</div>';
 }
 // Lord sekmesindeki kahraman kartı
 function kahKartHtml() {
   if (!kahAcik()) return '<p class="eff" style="margin:0">' + kkL('Kahramanlar, bir komutan işe alınca açılır.', 'Heroes unlock once you hire a commander.') + '</p>';
-  const L = kahListe();
-  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Kahramanlar seferlere tek tek katılır: hedef kartında bir kahraman seç. Her zafer kahramana deneyim kazandırır.', 'Heroes join marches one at a time: pick a hero on the target card. Every victory gives the hero experience.') + '</p>';
+  const L = kahListe(), n = kahSlot();
+  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Hedef kartında kahraman seç: bir sefere şu an en çok ' + n + ' kahraman katılır (Krallık 2, İmparatorluk 3). Her zafer deneyim kazandırır; Sv 10 Kıdemli, 25 Usta, 40 Efsane olur ve etkileri artar.', 'Pick heroes on the target card: up to ' + n + ' can join a march now (Kingdom 2, Empire 3). Every victory gives experience; at Lv 10, 25 and 40 they become Veteran, Master and Legend and grow stronger.') + '</p>';
   L.forEach(function (x) {
-    const K = KAHS[x.s], mg = kahMesgul(x.id), mx = x.sv >= KAHSV, c = kahEgitCost(x.sv), need = kahGerek(x.sv);
-    h += '<div class="kahrow"><span class="kahic">' + K.i + '</span><span class="kahmid"><b>' + kkEsc(x.ad) + '</b> <small>' + kkL(K.n, K.ne) + kkL(' · Sv ', ' · Lv ') + x.sv + (mg ? ' · ⏳ ' + kkL('seferde', 'on a march') : '') + '</small><small>' + kkEsc(kahEtki(x)) + '</small>' +
+    const K = KAHS[x.s] || KAHS.savasci, mg = kahMesgul(x.id), mx = x.sv >= KAHSV, c = kahEgitCost(x.sv), need = kahGerek(x.sv), un = kahUnvanAd(x);
+    h += '<div class="kahrow"><span class="kahic">' + K.i + '</span><span class="kahmid"><b>' + kkEsc(x.ad) + ' <button class="mini kkduz" data-kahr="' + x.id + '" title="' + kkL('Adını değiştir', 'Rename') + '" aria-label="' + kkL('Adını değiştir', 'Rename') + '">✎</button>' + (un ? ' <span class="kahun">' + un + '</span>' : '') + '</b><small>' + kkL(K.n, K.ne) + kkL(' · Sv ', ' · Lv ') + x.sv + (mg ? ' · ⏳ ' + kkL('seferde', 'on a march') : '') + '</small><small>' + kkEsc(kahEtki(x)) + '</small>' +
       (mx ? '' : '<span class="kahxp"><i style="width:' + Math.round((x.xp || 0) / need * 100) + '%"></i></span><small>' + (x.xp || 0) + ' / ' + need + kkL(' zafer', ' victories') + '</small>') + '</span>' +
       (mx ? '<small>' + kkL('en üst', 'max') + '</small>' : '<button class="sm g" data-kahe="' + x.id + '"' + ((S.g || 0) < c ? ' disabled' : '') + '>' + kkL('Eğit', 'Train') + ' · ' + fmt(c) + '</button>') + '</div>';
   });
   if (L.length < KAHMAX) {
     const c = KAHCOST[L.length];
-    h += '<p class="eff" style="margin:8px 0 4px">' + kkL('Yeni kahraman (' + fmt(c) + ' altın):', 'New hero (' + fmt(c) + ' gold):') + '</p><div class="btns wrapb" style="gap:4px">' + Object.keys(KAHS).map(function (s) { return '<button class="sm g" data-kaha="' + s + '" title="' + kkEsc(kkL(KAHS[s].d, KAHS[s].de)) + '"' + ((S.g || 0) < c ? ' disabled' : '') + '>' + KAHS[s].i + ' ' + kkL(KAHS[s].n, KAHS[s].ne) + '</button>'; }).join('') + '</div>' +
-      '<p class="eff" style="margin:6px 0 0"><small>' + Object.keys(KAHS).map(function (s) { return KAHS[s].i + ' ' + kkL(KAHS[s].d, KAHS[s].de); }).join('<br>') + '</small></p>';
+    h += '<p class="eff" style="margin:8px 0 4px">' + kkL('Yeni kahraman (' + fmt(c) + ' altın) · ' + L.length + '/' + KAHMAX + ':', 'New hero (' + fmt(c) + ' gold) · ' + L.length + '/' + KAHMAX + ':') + '</p><div class="btns wrapb" style="gap:4px">' + Object.keys(KAHS).map(function (s) { return '<button class="sm g" data-kaha="' + s + '" title="' + kkEsc(kkL(KAHS[s].d, KAHS[s].de)) + '"' + ((S.g || 0) < c ? ' disabled' : '') + '>' + KAHS[s].i + ' ' + kkL(KAHS[s].n, KAHS[s].ne) + '</button>'; }).join('') + '</div>' +
+      '<p class="eff" style="margin:6px 0 0"><small>' + Object.keys(KAHS).map(function (s) { return KAHS[s].i + ' <b>' + kkL(KAHS[s].n, KAHS[s].ne) + '</b>: ' + kkL(KAHS[s].d, KAHS[s].de); }).join('<br>') + '</small></p>';
   }
   return h;
 }
 
 /* ================= SEFER ÖNCESİ VE SONRASI ================= */
 function kkIcOnce(m) {
-  const o = { bw: (S.st.bw || 0) + (S.st.lw || 0), kah: m.kah ? kahBul(m.kah) : null };
+  const o = { bw: (S.st.bw || 0) + (S.st.lw || 0), kah: kahSeferIds(m).map(kahBul).filter(Boolean) };
   if (m.kind === 'obj') { const x = (S.mobj || []).find(function (y) { return y.id === m.target; }); if (x && x.k === 'camp') o.kamp = Object.assign({}, x); }
   if (m.kind === 'lord') { const l = (S.lords || []).find(function (y) { return y.id === m.target; }); if (l) o.lord = l; }
-  window._kahAktif = o.kah || null; window._takCarp = typeof takCarpSefer === 'function' && m.tak && m.dtak ? takCarpSefer(m) : null;
+  window._kahAktif = o.kah.length ? o.kah : null; window._kkHedefTur = m.kind === 'lord' || m.kind === 'boss' ? m.kind : o.kamp && o.kamp.ej ? 'ejder' : m.kind; window._takCarp = typeof takCarpSefer === 'function' && m.tak && m.dtak ? takCarpSefer(m) : null;
   window._kkGX = m.kind === 'wave' ? kkGX('wave', S.wave || 1) : o.kamp ? kkGX(o.kamp.ej ? 'ejder' : 'camp', o.kamp.lv) : o.lord ? kkGX('lord', o.lord.tier || 1) : 1;
   _kkPG.t = 0; return o;
 }
 function kkIcSonra(m, o) {
-  window._kahAktif = null; window._takCarp = null; window._kkGX = 1; _kkPG.t = 0;
+  window._kahAktif = null; window._kkHedefTur = null; window._takCarp = null; window._kkGX = 1; _kkPG.t = 0;
   try {
     const win = (S.st.bw || 0) + (S.st.lw || 0) > o.bw;
-    if (o.kah && (win || m.kind === 'boss')) kahXp(o.kah, 1);
+    if (win || m.kind === 'boss') (o.kah || []).forEach(function (h) { kahXp(h, 1); });
     if (typeof lhEkle === 'function' && (win || m.kind === 'boss')) lhEkle(o.kamp && o.kamp.ej ? 3 : o.lord ? 2 : 1);
     if (o.lord && o.lord.beaten) kkSancakKazan(o.lord);
+    try { if (typeof komkSavasSonu === 'function') komkSavasSonu(m, o, win); } catch (e) { console.error('komk', e); }
     if (o.kamp && win && !(S.mobj || []).some(function (y) { return y.id === o.kamp.id; })) {
       if (o.kamp.ej) { const e = etk(); e.ej = (e.ej || 0) + 1; S.st.ejd = (S.st.ejd || 0) + 1; etkIlerle('ejder', 1); etkEjder(); }
       else etkIlerle('haydut', 1);
@@ -306,12 +341,14 @@ function icerikInit() {
   // inşaat ustası çubuğu: bina listesinin üstünde
   const li = $('list'); if (li && !$('kkUsta')) { const d = document.createElement('div'); d.id = 'kkUsta'; d.className = 'hide'; li.parentNode.insertBefore(d, li); d.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.kkhs) kkHepsineSira('list'); if (b.dataset.kkus) { S.usta = !S.usta; toast('🧑‍🔧 ' + (S.usta ? kkL('İnşaat ustası işe başladı', 'Builder started') : kkL('İnşaat ustası durdu', 'Builder stopped'))); save(); render(); } }); }
   // kahramanlar kartı (Lord sekmesi, komutanın altında)
-  const kv = $('kahv'); if (kv && !kv._bag) { kv._bag = 1; kv.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.kaha) kahAl(b.dataset.kaha); if (b.dataset.kahe) kahEgit(b.dataset.kahe); }); }
+  const kv = $('kahv'); if (kv && !kv._bag) { kv._bag = 1; kv.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.kaha) kahAl(b.dataset.kaha); if (b.dataset.kahr && typeof kahAdDuzenle === 'function') return kahAdDuzenle(b.dataset.kahr); if (b.dataset.kahe) kahEgit(b.dataset.kahe); }); }
   // araştırma: Üniversite listesinin üstünde
   const l4 = $('list4'); if (l4 && !$('kkUstaR')) { const d = document.createElement('div'); d.id = 'kkUstaR'; d.className = 'hide'; l4.parentNode.insertBefore(d, l4); d.addEventListener('click', function (e) { const b = e.target.closest('button[data-kkhs]'); if (b) kkHepsineSira('list4'); }); }
   try { if (typeof durumInit === 'function') durumInit(); } catch (e) { console.error('durumInit', e); }
   try { if (typeof cagInit === 'function') cagInit(); } catch (e) { console.error('cagInit', e); }
   try { if (typeof taktikInit === 'function') taktikInit(); } catch (e) { console.error('taktikInit', e); }
+  try { if (typeof kimlikInit === 'function') kimlikInit(); } catch (e) { console.error('kimlikInit', e); }
+  try { if (typeof komkInit === 'function') komkInit(); } catch (e) { console.error('komkInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }

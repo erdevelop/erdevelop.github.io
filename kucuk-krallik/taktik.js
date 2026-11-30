@@ -24,7 +24,7 @@ function takAnahtar(kind, target) {
 }
 function takDusman(kind, target) { const ks = Object.keys(TAK); return ks[takHash(takAnahtar(kind, target)) % 3]; }
 // keşif: 'yok' | 'muhtemel' | 'kesin'
-function takBilgi() { const t = S.lv.tower || 0, kh = typeof kahSecili === 'function' ? kahSecili() : null; return (kh && kh.s === 'kasif') || t >= 25 ? 'kesin' : t >= 10 ? 'muhtemel' : 'yok'; }
+function takBilgi() { const t = S.lv.tower || 0, ks = typeof kahSeciliList === 'function' ? kahSeciliList() : []; return ks.some(function (h) { return h.s === 'kasif'; }) || (typeof komkGor === 'function' && komkGor()) || t >= 25 ? 'kesin' : t >= 10 ? 'muhtemel' : 'yok'; }
 // oyuncunun gördüğü düşman taktiği (muhtemelse %70 doğru; aynı hedefte hep aynı tahmin)
 function takGorunen(kind, target) {
   const b = takBilgi(), d = takDusman(kind, target); if (b === 'yok') return null;
@@ -32,7 +32,7 @@ function takGorunen(kind, target) {
   const ks = Object.keys(TAK).filter(function (x) { return x !== d; }); return { t: ks[takHash(takAnahtar(kind, target) + 'h') % 2], b: b };
 }
 function takSonuc(ben, dus) { if (!TAK[ben] || !TAK[dus]) return 0; return TAK[ben].yener === dus ? 1 : TAK[dus].yener === ben ? -1 : 0; }
-function takCarp(ben, dus) { const s = takSonuc(ben, dus); return s > 0 ? 1 + TAK_ARTI : s < 0 ? 1 - TAK_EKSI : 1; }
+function takCarp(ben, dus) { const s = takSonuc(ben, dus); return s > 0 ? 1 + TAK_ARTI + (typeof komkTaktik === 'function' ? komkTaktik() : 0) : s < 0 ? 1 - TAK_EKSI : 1; }
 function takSecim() { return S.takSon || 'oto'; }
 function takCoz(sec, kind, target) {
   if (sec && sec !== 'oto') return sec;
@@ -57,7 +57,7 @@ function takSecHtml(e) {
     Object.keys(TAK).map(function (k) { return dg(k, TAK[k].i, kkL(TAK[k].n[0], TAK[k].n[1])); }).join('') + '</span>';
   s += '<small class="takd">' + kkL('Düşman: ', 'Enemy: ') + (g ? (g.b === 'muhtemel' ? kkL('muhtemelen ', 'probably ') : '') + takAd(g.t) + (g.b === 'muhtemel' ? kkL(' (Gözcü kulesi Sv 25 ile kesinleşir)', ' (certain from Watchtower Lv 25)') : '') : kkL('bilinmiyor — Gözcü kulesi Sv 10 ya da Kâşif kahraman gerekir', 'unknown — needs Watchtower Lv 10 or a Pathfinder hero')) + '</small>';
   const sn = g ? takSonuc(ben, g.t) : 0;
-  s += '<small class="takr ' + (sn > 0 ? 'iyi' : sn < 0 ? 'kot' : '') + '">' + kkL('Seçimin: ', 'Your pick: ') + takAd(ben) + (g ? ' · ' + (sn > 0 ? kkL('düşmanı yener, güç +%20', 'beats the enemy, power +20%') : sn < 0 ? kkL('düşmana yenilir, güç −%15', 'loses to the enemy, power −15%') : kkL('üstünlük yok', 'no edge')) : '') + '</small>';
+  s += '<small class="takr ' + (sn > 0 ? 'iyi' : sn < 0 ? 'kot' : '') + '">' + kkL('Seçimin: ', 'Your pick: ') + takAd(ben) + (g ? ' · ' + (sn > 0 ? kkL('düşmanı yener, güç +%' + Math.round((takCarp(ben, g.t) - 1) * 100), 'beats the enemy, power +' + Math.round((takCarp(ben, g.t) - 1) * 100) + '%') : sn < 0 ? kkL('düşmana yenilir, güç −%15', 'loses to the enemy, power −15%') : kkL('üstünlük yok', 'no edge')) : '') + '</small>';
   s += '<small class="takk">🛡️ › 🏹 › 🐎 › 🛡️</small></div>';
   return s;
 }
@@ -74,8 +74,11 @@ function taktikInit() {
       let e = null; try { if (window.selKind && window.selKind !== 'none') e = wEnts().find(wSelIs); } catch (x) { }
       const h = takHedef(e); let c = null;
       if (h) { const g = takGorunen(h[0], h[1]), ben = takCoz(takSecim(), h[0], h[1]); if (g) c = takCarp(ben, g.t); }
-      const once = window._takCarp; window._takCarp = c;
-      try { return o.apply(this, arguments); } finally { window._takCarp = once; }
+      // tahmin, seçilen kahramanları ve hedef türünü de hesaba katsın
+      const once = window._takCarp, k0 = window._kahAktif, t0 = window._kkHedefTur;
+      window._takCarp = c;
+      try { const ks = typeof kahSeciliList === 'function' ? kahSeciliList() : []; window._kahAktif = ks.length ? ks : null; window._kkHedefTur = e ? (e.k === 'obj' ? (e.o && e.o.ej ? 'ejder' : 'obj') : e.k) : null; } catch (x) { }
+      try { return o.apply(this, arguments); } finally { window._takCarp = once; window._kahAktif = k0; window._kkHedefTur = t0; }
     };
     w._tak = 1; window.w2Card = w;
   }

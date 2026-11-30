@@ -57,13 +57,13 @@
     <div class="panel" id="tSonuc" hidden style="margin-top:14px">
       <div class="stats"><div class="stat"><span data-en="Average">Ortalama</span><b id="ort">–</b></div><div class="stat"><span data-en="Best">En iyi</span><b id="eniyi">–</b></div><div class="stat"><span data-en="All-time best">Rekorun</span><b id="rekor">–</b></div></div>
       <div class="tp-olcek" id="olcek"></div><div class="tp-olcekY"><span>150 ms</span><span>250</span><span>350</span><span>450+ ms</span></div>
-      <p id="yorum" style="margin:14px 0 0"></p>
+      <p id="yorum" style="margin:14px 0 0"></p><button class="btn erp-dugme" type="button" id="tpPay" data-en="📤 Share result">📤 Sonucu paylaş</button>
     </div>
   </div>
   <div class="layer" id="bRenk" hidden>
     <div class="rk-ust"><div class="stat"><span data-en="Level">Seviye</span><b id="seviye">1</b></div><div class="stat"><span data-en="Time">Süre</span><b id="sure">60</b></div><div class="stat"><span data-en="Lives">Can</span><b id="can">❤️❤️❤️</b></div><button class="btn pri" type="button" id="rkBasla" data-en="▶ Start">▶ Başla</button></div>
     <div class="rk-izgara" id="izgara"></div>
-    <div class="panel rk-sonuc" id="rkSonuc" hidden style="margin-top:14px"><span class="muted" data-en="Your colour eye">Renk gözün</span><b id="rkUnvan"></b><p id="rkNot" style="margin:6px 0 0"></p></div>
+    <div class="panel rk-sonuc" id="rkSonuc" hidden style="margin-top:14px"><span class="muted" data-en="Your colour eye">Renk gözün</span><b id="rkUnvan"></b><p id="rkNot" style="margin:6px 0 0"></p><button class="btn erp-dugme" type="button" id="rkPay" data-en="📤 Share result">📤 Sonucu paylaş</button></div>
     <p class="note" data-en="Find the square that is a slightly different shade. Each level adds squares and shrinks the difference. A wrong tap costs a life; you have 60 seconds.">Tonu biraz farklı olan kareyi bul. Her seviyede kare sayısı artar, fark küçülür. Yanlış dokunuş bir can götürür; 60 saniyen var.</p>
   </div>
   <div class="layer"><div class="ctl"><a class="btn" href="isitme.html" data-en="👂 Hearing age test →">👂 İşitme yaşı testi →</a><a class="btn" href="illuzyon.html" data-en="👁️ Optical illusions →">👁️ Optik illüzyonlar →</a><a class="btn" href="yarisma.html" data-en="🏆 Trivia quiz →">🏆 Bilgi yarışması →</a></div></div>
@@ -98,6 +98,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
 
 <script src="tema.js"></script>
+<script src="paylas.js?v=1"></script>
 <script>
 const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
 const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
@@ -125,6 +126,7 @@ function tSonuc() {
   const o = Math.round(ort(tTurlar)), en = Math.min(...tTurlar), rek = Math.min(+store.get('erdevelop-tepki-rekor', 9999), o);
   store.set('erdevelop-tepki-rekor', rek);
   $('tSonuc').hidden = false; $('ort').textContent = o + ' ms'; $('eniyi').textContent = en + ' ms'; $('rekor').textContent = rek + ' ms';
+  erPaylas.dugme('tpPay', () => ({ slug: 'tepki', emoji: '⚡', renk: '#ffca28', baslik: t('Tepki süresi testi', 'Reaction time test'), deger: `${o} ms`, alt: t(`En iyi denemem ${en} ms. İnsanların çoğu 250–300 ms arasındadır. Sen ne kadar hızlısın?`, `My best try was ${en} ms. Most people score 250–300 ms. How fast are you?`), metin: t(`Tepki sürem ${o} milisaniye ⚡ Sen ne kadar hızlısın?`, `My reaction time is ${o} ms ⚡ How fast are you?`) }));
   const x = v => Math.max(0, Math.min(100, (v - 150) / 300 * 100));
   $('olcek').innerHTML = `<i style="left:${x(o)}%"></i><em style="left:${x(o)}%">${t('sen', 'you')} ${o}</em><i style="left:${x(273)}%;opacity:.35"></i><em style="left:${x(273)}%;top:auto;bottom:-24px;opacity:.6">${t('ortalama ~273', 'average ~273')}</em>`;
   $('yorum').innerHTML = o < 200 ? t('⚡ <b>Şimşek gibi!</b> Profesyonel oyuncu ve sporcu seviyesindesin.', '⚡ <b>Lightning fast!</b> Pro gamer and athlete territory.')
@@ -155,6 +157,7 @@ function rBitir() {
   const sv = rSeviye - 1, U = [[0, 'Başlangıç', 'Beginner'], [5, 'Dikkatli göz', 'Keen eye'], [10, 'Renk avcısı', 'Colour hunter'], [15, 'Kartal gözü', 'Eagle eye'], [20, 'Ressam gözü', 'Painter’s eye'], [26, 'Renk ustası', 'Colour master']];
   const u = U.filter(x => sv >= x[0]).pop(), rek = Math.max(+store.get('erdevelop-renk-rekor', 0), sv); store.set('erdevelop-renk-rekor', rek);
   $('rkSonuc').hidden = false; $('rkUnvan').textContent = t(u[1], u[2]);
+  erPaylas.dugme('rkPay', () => ({ slug: 'tepki', emoji: '🎨', renk: '#ffca28', baslik: t('Renk algısı testi', 'Colour perception test'), deger: t(u[1], u[2]), alt: t(`${sv} seviye geçtim. Çoğu kişi 10–15 arasında takılır. Senin gözün ne kadar keskin?`, `I cleared ${sv} levels. Most people stop around 10–15. How sharp are your eyes?`), metin: t(`Renk algısı testinde ${sv}. seviyeye ulaştım: “${u[1]}” 🎨 Sen kaçıncı seviyeye çıkabilirsin?`, `I reached level ${sv} on the colour test: “${u[2]}” 🎨 How far can you get?`) }));
   $('rkNot').textContent = t(`${sv} seviye geçtin. Rekorun: ${rek}. Çoğu kişi 10–15 arasında takılır.`, `You cleared ${sv} levels. Your best: ${rek}. Most people get stuck around 10–15.`);
 }
 $('izgara').addEventListener('pointerdown', e => {

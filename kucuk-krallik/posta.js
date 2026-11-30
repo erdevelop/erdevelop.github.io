@@ -60,7 +60,7 @@ function postaBekliyor(m) { return postaOdDurum(m) === 'hazir'; }
 function postaOdMetin(m) {
   const o = m.od; if (!o) return '';
   if (o.etk != null) return typeof etkOdulMetin === 'function' ? etkOdulMetin(o.etk) : '';
-  if (o.mil != null) { const r = (ACHMIL[o.mil] || [0, {}])[1]; return [r.g ? '+' + fmt(r.g) + kkL(' altın', ' gold') : '', r.rel ? '+' + r.rel + kkL(' kalıntı', ' relics') : ''].filter(Boolean).join(' · '); }
+  if (o.mil != null) { const r = (ACHMIL[o.mil] || [0, {}])[1]; return [r.g ? '+' + fmt(typeof kkOdul === 'function' ? kkOdul('g', r.g, 10 + o.mil * 5) : r.g) + kkL(' altın', ' gold') : '', r.rel ? '+' + r.rel + kkL(' kalıntı', ' relics') : ''].filter(Boolean).join(' · '); }
   if (o.sy != null) { const r = syReward(o.sy); return '+' + fmt(r.g) + kkL(' altın', ' gold') + ' · +' + fmt(r.res) + kkL(' kaynak', ' resources') + (r.rel ? kkL(' · kalıntı', ' · relic') : ''); }
   const ad = { g: [' altın', ' gold'], rel: [' kalıntı', ' relics'], cr: [' taç', ' crowns'], w: [' odun', ' wood'], s: [' taş', ' stone'], f: [' yemek', ' food'], i: [' demir', ' iron'] };
   return Object.keys(ad).filter(function (k) { return o[k] > 0; }).map(function (k) { return '+' + fmt(o[k]) + kkL(ad[k][0], ad[k][1]); }).join(' · ');

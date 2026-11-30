@@ -59,7 +59,7 @@
       <label><span data-en="Your age">Yaşın</span><input class="inp" type="number" id="yas" min="5" max="100" value="35" style="width:70px"></label></div>
   </div>
   <div class="layer"><div class="panel kr-sonuc">
-    <div><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Your chronotype">Kronotipin</span><div class="kr-tip" id="tip"></div><p style="margin:0" id="tipNot"></p></div>
+    <div><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Your chronotype">Kronotipin</span><div class="kr-tip" id="tip"></div><p style="margin:0" id="tipNot"></p><button class="btn erp-dugme" type="button" id="krPay" data-en="📤 Share my chronotype">📤 Kronotipimi paylaş</button></div>
     <div><div class="kr-olcek" id="olcek"></div></div>
   </div></div>
   <div class="layer"><div class="stats" id="sayilar"></div></div>
@@ -96,6 +96,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
 
 <script src="tema.js"></script>
+<script src="paylas.js?v=1"></script>
 <script>
 const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
 const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
@@ -118,6 +119,7 @@ function run() {
   $('olcek').innerHTML = `<div class="bant"></div><div class="im" style="left:${x(MSFsc)}%"><b>${t('sen', 'you')} · ${saat(MSFsc)}</b></div>${[[120, '02:00'], [240, '04:00'], [360, '06:00'], [480, '08:00']].map(([m, s]) => `<small style="left:calc(${x(m)}% - 18px)">${s}</small>`).join('')}<small style="left:0;top:-20px">${t('erkenci', 'early')}</small><small style="right:0;top:-20px">${t('gececi', 'late')}</small>`;
   $('sayilar').innerHTML = [[t('Serbest gün uyku ortası', 'Mid-sleep, free days'), saat(MSFsc)], [t('Sosyal jet lag', 'Social jet lag'), sure(Math.abs(SJL))], [t('İş günü uykusu', 'Sleep on work days'), sure(SDw)], [t('Haftalık ortalama uyku', 'Average weekly sleep'), sure(SDweek)], [t('Hafta içi uyku borcu (gecelik)', 'Weekday sleep debt (per night)'), sure(borc)]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
   zaman(wU, SDw, fU, SDf, MSW, MSF);
+  erPaylas.dugme('krPay', () => ({ slug: 'kronotip', emoji: tip[2], renk: '#7986cb', baslik: t('Kronotip testi', 'Chronotype test'), deger: tip[1], alt: t(`Uykumun ortası ${saat(MSFsc)} · sosyal jet lag ${sure(Math.abs(SJL))}. Sen sabahçı mısın, gece kuşu mu?`, `Mid-sleep ${saat(MSFsc)} · social jet lag ${sure(Math.abs(SJL))}. Are you an early bird or a night owl?`), metin: t(`Kronotipim: ${tip[1]} ${tip[2]} Sen sabahçı mısın, gece kuşu mu?`, `My chronotype: ${tip[1]} ${tip[2]} Are you an early bird or a night owl?`) }));
   const sj = Math.abs(SJL) / 60;
   $('zNot').innerHTML = sj >= 2 ? t(`<b>${nf(sj, 1)} saatlik sosyal jet lag</b> her hafta sonu iki saat dilimi uçup geri dönmek gibidir. Hafta sonu çok geç kalkmamak, sabah gün ışığına çıkmak ve akşam ekran ışığını azaltmak farkı küçültür.`, `<b>${nf(sj, 1)} hours of social jet lag</b> is like flying across two time zones and back every weekend. Not sleeping in too late, morning daylight and less screen light in the evening help.`)
     : sj >= 1 ? t(`Bir saatin üzerinde sosyal jet lag var. Hafif ama düzenli; sabah gün ışığı vücut saatini öne çekmeye yardım eder.`, `You have over an hour of social jet lag. Mild but regular; morning daylight helps pull your clock earlier.`)

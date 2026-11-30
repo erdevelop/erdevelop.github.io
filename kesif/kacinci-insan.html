@@ -51,7 +51,7 @@
   <div class="layer"><div class="panel"><div class="ki-form">
     <label><span data-en="Birth date">Doğum tarihi</span><input class="inp" type="date" id="dogum"></label>
     <label><span data-en="Time (optional)">Saat (isteğe bağlı)</span><input class="inp" type="time" id="saat"></label>
-    <button class="btn pri" type="button" id="paylas" data-en="📋 Copy results">📋 Sonucu kopyala</button>
+    <button class="btn pri" type="button" id="paylas" data-en="📤 Share result">📤 Sonucu paylaş</button>
   </div></div></div>
   <div class="layer" id="sonuc" hidden>
     <div class="ki-buyuk"><span data-en="Among all humans ever born, you are roughly number">Bugüne kadar doğmuş tüm insanlar arasında yaklaşık</span><b id="sira">–</b><p id="siraNot"></p></div>
@@ -94,6 +94,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
 
 <script src="tema.js"></script>
+<script src="paylas.js?v=1"></script>
 <script>
 const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
 const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
@@ -189,10 +190,9 @@ function cizgi(yb) {
     <circle cx="${X(sy)}" cy="${Y(sv)}" r="5" fill="var(--accent)"/>`;
   $('cizgiNot').textContent = t(`Turuncu nokta doğduğun yıl (${nf(bv, 2)} milyar), mavi nokta bugün (${nf(sv, 2)} milyar). Dikey eksen: milyar kişi.`, `Orange dot: your birth year (${nf(bv, 2)} billion); blue dot: today (${nf(sv, 2)} billion). Vertical axis: billions.`);
 }
-$('paylas').addEventListener('click', async () => {
+$('paylas').addEventListener('click', () => {
   if (!dogumMs) { TM.toast(t('Önce doğum tarihini seç.', 'Pick your birth date first.')); return; }
-  const metin = t(`Bugüne kadar doğmuş insanlar arasında yaklaşık ${$('sira').textContent}. kişiyim 🌍 Sen kaçıncısın?`, `I’m roughly human number ${$('sira').textContent} ever born 🌍 Which number are you?`) + '\n' + location.href;
-  try { await navigator.clipboard.writeText(metin); TM.toast(t('Kopyalandı', 'Copied')); } catch (e) { prompt(t('Kopyala:', 'Copy:'), metin); }
+  erPaylas({ slug: 'kacinci-insan', emoji: '👣', renk: '#ffb74d', baslik: t('Bugüne kadar doğmuş insanlar arasında ben', 'Among all humans ever born, I am'), deger: t(`${$('sira').textContent}.`, `No. ${$('sira').textContent}`), alt: t('Sen dünyaya gelen kaçıncı insansın?', 'Which number human are you?'), metin: t(`Bugüne kadar doğmuş insanlar arasında yaklaşık ${$('sira').textContent}. kişiyim 🌍 Sen kaçıncısın?`, `I’m roughly human number ${$('sira').textContent} ever born 🌍 Which number are you?`) });
 });
 const k = store.json('erdevelop-kacinci', null); if (k) { $('dogum').value = k.d || ''; $('saat').value = k.s || ''; }
 $('dogum').max = new Date().toISOString().slice(0, 10); $('dogum').min = '1900-01-01';

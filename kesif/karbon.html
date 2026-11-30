@@ -71,7 +71,7 @@
         <label><span data-en="Shopping (clothes, electronics, goods)">Alışveriş (giyim, elektronik, eşya)</span><select class="inp" id="alis"><option value="0.7" data-en="Low: I buy little, often second-hand">Az: çok az alırım, ikinci el severim</option><option value="1.3" selected data-en="Average">Ortalama</option><option value="2.2" data-en="High: I often buy new things">Çok: sık sık yeni şeyler alırım</option></select></label></div>
     </div>
     <div class="kb-sonuc">
-      <div class="panel"><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Your yearly footprint">Yıllık ayak izin</span><div class="kb-toplam" id="top"></div><p style="margin:4px 0 0" id="topNot"></p></div>
+      <div class="panel"><span style="font:500 12px var(--f-mono);color:var(--muted)" data-en="Your yearly footprint">Yıllık ayak izin</span><div class="kb-toplam" id="top"></div><p style="margin:4px 0 0" id="topNot"></p><button class="btn erp-dugme" type="button" id="kbPay" data-en="📤 Share my footprint">📤 Ayak izimi paylaş</button></div>
       <div class="panel"><div class="kb-cubuk" id="dagilim"></div></div>
       <div class="panel"><div class="kb-cubuk" id="kiyas"></div></div>
       <div class="panel"><h3 style="margin:0 0 6px;font-size:15px" data-en="Biggest wins for you">Senin için en büyük kazançlar</h3><ul class="kb-ipucu" id="ipucu"></ul></div>
@@ -109,6 +109,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <footer><div class="wrap"><span data-en="Calculated in your browser · for learning and curiosity">Hesaplar tarayıcında yapılır · eğitim ve merak amaçlıdır</span><a href="../meraklilar-kosesi/" data-en="← Curious Corner">← Meraklılar Köşesi</a></div></footer>
 
 <script src="tema.js"></script>
+<script src="paylas.js?v=1"></script>
 <script>
 const t = (tr, en) => (window.erDil ? erDil.t(tr, en) : tr);
 const LOC = () => (window.erDil && erDil.lang === 'en' ? 'en-GB' : 'tr-TR');
@@ -127,6 +128,7 @@ function run() {
   const H = hesap(), top = Object.values(H).reduce((a, b) => a + b, 0);
   $('top').textContent = t(`${nf(top, 1)} ton CO₂e`, `${nf(top, 1)} t CO₂e`);
   $('topNot').innerHTML = t(`Bunu dengelemek için yaklaşık <b>${nf(top / AGAC)}</b> olgun ağacın bir yıl boyunca karbon tutması gerekir.`, `Offsetting this would take about <b>${nf(top / AGAC)}</b> mature trees absorbing carbon for a year.`);
+  erPaylas.dugme('kbPay', () => ({ slug: 'karbon', emoji: '🌱', renk: '#43a047', baslik: t('Yıllık karbon ayak izim', 'My yearly carbon footprint'), deger: t(`${nf(top, 1)} ton CO₂e`, `${nf(top, 1)} t CO₂e`), alt: t('Türkiye ortalaması kişi başı 6,8 ton. Seninki ne kadar?', 'Turkey’s average is 6.8 t per person. What’s yours?'), metin: t(`Yıllık karbon ayak izim ${nf(top, 1)} ton CO₂ 🌱 Seninki ne kadar?`, `My carbon footprint is ${nf(top, 1)} t CO₂ a year 🌱 What’s yours?`) }));
   const K = [['ulasim', t('🚗 Ulaşım', '🚗 Transport'), '#5c6bc0'], ['ucus', t('✈️ Uçuş', '✈️ Flights'), '#ab47bc'], ['ev', t('🏠 Ev enerjisi', '🏠 Home energy'), '#ef6c00'], ['yemek', t('🍽 Beslenme', '🍽 Food'), '#43a047'], ['alis', t('🛍 Alışveriş', '🛍 Shopping'), '#00897b'], ['ortak', t('🏛 Ortak hizmetler', '🏛 Public services'), '#90a4ae']];
   const mx = Math.max(...Object.values(H), .1);
   $('dagilim').innerHTML = K.map(([k, a, r]) => `<div class="s"><span>${a}</span><div class="c"><i style="width:${H[k] / mx * 100}%;background:${r}"></i></div><b>${ton(H[k])}</b></div>`).join('');

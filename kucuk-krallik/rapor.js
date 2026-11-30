@@ -41,7 +41,8 @@ function kkRaporSavas(m, cap, ad, ek) {
     A0: kkRapTam(cap.A0), A1: kkRapTam(cap.A1), E0: kkRapTam(cap.B0), E1: kkRapTam(cap.B1),
     sn: kkRapSn(cap.sn), tur: (cap.sn || []).length, mx: cap.mx ? Object.fromEntries(Object.entries(cap.mx).map(function (e) { return [e[0], Math.round(e[1])]; })) : null,
     loot: r0 ? kkRapFark(r0) : null, yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0,
-    cesur: !!ek.cesur, tak: ek.tak || null, dtak: ek.dtak || null, col: m && m.kind === 'lord' ? kkLordRenk(m) : null, hava: typeof havaNow === 'function' ? havaNow() : ''
+    cesur: !!ek.cesur, tak: ek.tak || null, dtak: ek.dtak || null,
+    kah: (ek.kah || []).map(function (id) { const h = typeof kahBul === 'function' ? kahBul(id) : null; return h ? (KAHS[h.s] || {}).i + ' ' + h.ad + ' (' + kkL('Sv ', 'Lv ') + h.sv + ')' : ''; }).filter(Boolean), col: m && m.kind === 'lord' ? kkLordRenk(m) : null, hava: typeof havaNow === 'function' ? havaNow() : ''
   });
 }
 
@@ -117,6 +118,7 @@ function kkRapDetay(r) {
   }
   if (r.yarali) h += '<p class="eff">⚕️ ' + fmt(r.yarali) + kkL(' asker yaralı olarak revire gitti; iyileşince orduya döner.', ' soldiers went to the infirmary wounded; they rejoin the army once healed.') + '</p>';
   const lt = kkRapLoot(r.loot); if (lt) h += '<p class="eff">' + (r.yer === 'savunma' && !r.win ? kkL('Yağmalanan: ', 'Plundered: ') : kkL('Ganimet: ', 'Loot: ')) + '<b>' + kkEsc(lt) + '</b>' + (r.cesur && r.win ? kkL(' (cesur sefer, +%25)', ' (bold march, +25%)') : '') + '</p>';
+  if (r.kah && r.kah.length) h += '<p class="eff">' + kkL('Kahramanlar: ', 'Heroes: ') + kkEsc(r.kah.join(', ')) + '</p>';
   if (r.tak && r.dtak && typeof takAd === 'function') { const sn = takSonuc(r.tak, r.dtak); h += '<p class="eff">' + kkL('Taktik: ', 'Tactic: ') + '<b>' + kkEsc(takAd(r.tak)) + '</b>' + kkL(' · düşman ', ' · enemy ') + kkEsc(takAd(r.dtak)) + ' → ' + (sn > 0 ? kkL('üstün geldin (güç +%20)', 'you had the edge (power +20%)') : sn < 0 ? kkL('düşman üstün geldi (güç −%15)', 'the enemy had the edge (power −15%)') : kkL('üstünlük yok', 'no edge')) + '</p>'; }
   h += kkRapGrafik(r);
   if (r.mx) {

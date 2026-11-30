@@ -410,25 +410,25 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 </main>
 <div id="toast" role="status"></div>
 
-<script src="kucuk-krallik/harita.js?v=12"></script>
+<script src="kucuk-krallik/harita.js?v=13"></script>
 <script src="kucuk-krallik/sahne.js?v=8"></script>
-<script src="kucuk-krallik/ek.js?v=11"></script>
+<script src="kucuk-krallik/ek.js?v=12"></script>
 <script src="kucuk-krallik/savas.js?v=11"></script>
 <script src="kucuk-krallik/sistem.js?v=8"></script>
-<script src="kucuk-krallik/rapor.js?v=9"></script>
-<script src="kucuk-krallik/posta.js?v=12"></script>
-<script src="kucuk-krallik/icerik.js?v=16"></script>
+<script src="kucuk-krallik/rapor.js?v=10"></script>
+<script src="kucuk-krallik/posta.js?v=13"></script>
+<script src="kucuk-krallik/icerik.js?v=18"></script>
 <script src="kucuk-krallik/olay.js?v=2"></script>
-<script src="kucuk-krallik/hanedan.js?v=1"></script>
+<script src="kucuk-krallik/hanedan.js?v=2"></script>
 <script src="kucuk-krallik/lonca.js?v=1"></script>
 <script src="kucuk-krallik/durum.js?v=2"></script>
-<script src="kucuk-krallik/cag.js?v=3"></script><script src="kucuk-krallik/taktik.js?v=1"></script>
+<script src="kucuk-krallik/cag.js?v=4"></script><script src="kucuk-krallik/taktik.js?v=3"></script><script src="kucuk-krallik/kimlik.js?v=2"></script><script src="kucuk-krallik/komutan.js?v=1"></script>
 <script src="kucuk-krallik/ordu.js?v=10"></script>
-<script src="kucuk-krallik/lord.js?v=10"></script>
-<script src="kucuk-krallik/savunma.js?v=10"></script>
-<script src="kucuk-krallik/profil.js?v=11"></script>
-<script src="kucuk-krallik/cevrimici.js?v=12"></script>
-<script src="kucuk-krallik/tuccar.js?v=10"></script>
+<script src="kucuk-krallik/lord.js?v=12"></script>
+<script src="kucuk-krallik/savunma.js?v=12"></script>
+<script src="kucuk-krallik/profil.js?v=12"></script>
+<script src="kucuk-krallik/cevrimici.js?v=13"></script>
+<script src="kucuk-krallik/tuccar.js?v=11"></script>
 <script src="kucuk-krallik/ses.js?v=12"></script>
 <script>
 const KEY='kucuk-krallik-v1',MAXL=10;
@@ -783,12 +783,12 @@ const dqVal=f=>Math.max(0,(f==='xc'?(S.xc||0):(S.st[f]||0))-(S.dq.b[f]||0));
 function renderDq(){
  dqRoll();const p=S.dq.p||[],sc=dqScale();
  [0,1,2].forEach(j=>{const card=$('dc-'+j);card.classList.toggle('hide',j>=p.length);if(j>=p.length)return;
-  const [nm,f,n,g]=DQ[p[j]],tn=n*sc,tg=g*sc,v=dqVal(f),ok=v>=tn,done=S.dq.c[j];card.dataset.k=f;
+  const [nm,f,n,g]=DQ[p[j]],tn=n*sc,tg=(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)})('g',g*sc,g*.4),v=dqVal(f),ok=v>=tn,done=S.dq.c[j];card.dataset.k=f;
   $('dn-'+j).textContent=nm+' ('+fmt(tn)+')';$('dp-'+j).textContent=fmt(Math.min(v,tn))+' / '+fmt(tn)+' · ödül '+fmt(tg)+' altın';
   const b=$('db-'+j);b.textContent=done?'Alındı':ok?'Al':'Sürüyor';b.disabled=!!done||!ok});
  const d=new Date(),rem=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d;$('dqt').textContent='yenilenmesine '+dur(rem);
 }
-$('dq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;dqRoll();const j=+b.dataset.d,qi=(S.dq.p||[])[j];if(qi==null)return;const [nm,f,n,g]=DQ[qi],sc=dqScale();if(S.dq.c[j]||dqVal(f)<n*sc)return;S.dq.c[j]=1;S.g+=g*sc;S.st.g+=g*sc;syAdd(40);toast('Günlük görev ödülü alındı');save();render()});
+$('dq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;dqRoll();const j=+b.dataset.d,qi=(S.dq.p||[])[j];if(qi==null)return;const [nm,f,n,g]=DQ[qi],sc=dqScale();if(S.dq.c[j]||dqVal(f)<n*sc)return;S.dq.c[j]=1;const tg=(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)})('g',g*sc,g*.4);S.g+=tg;S.st.g+=tg;syAdd(40);toast('Günlük görev ödülü alındı');save();render()});
 
 // mevsimler ve etkinlik haftaları
 const SEA=[{n:'Kış',d:'taş ve demir +%10, askerlerin yemek ve su tüketimi +%20',m:{s:1.1,i:1.1,eat:1.2}},{n:'İlkbahar',d:'yemek ve su üretimi +%15',m:{f:1.15,a:1.15}},{n:'Yaz',d:'odun ve taş +%10',m:{w:1.1,s:1.1}},{n:'Sonbahar',d:'tüm üretim +%5',m:{w:1.05,s:1.05,i:1.05,f:1.05,a:1.05}}];
