@@ -595,14 +595,14 @@
   let secim = '';
   function uygula() {
     const qs = fold($('q').value.trim()).split(/\s+/).filter(Boolean); let n = 0;
-    S.forEach(sec => { let m = 0; sec.querySelectorAll('.kartlar > a').forEach(k => { const ok = qs.every(w => k.dataset.s.includes(w)) && (!secim || secim === sec.dataset.a || (secim === 'yeni' && k.dataset.yeni)); k.hidden = !ok; if (ok) m++; }); sec.hidden = !m; n += m; const sm = sec.querySelector('h2 small'); if (sm) sm.textContent = m; });
+    S.forEach(sec => { let m = 0; sec.querySelectorAll('.kartlar > a, .vitrin > a').forEach(k => { const ok = qs.every(w => k.dataset.s.includes(w)) && (!secim || secim === sec.dataset.a || (secim === 'yeni' && k.dataset.yeni)); k.hidden = !ok; if (ok) m++; }); sec.hidden = !m; n += m; const sm = sec.querySelector('h2 small'); if (sm) sm.textContent = m; });
     $('say').textContent = n; $('bos').hidden = !!n;
     B.forEach(b => { const on = b.dataset.a === secim; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
   function sec(a, kaydir) { secim = a; uygula(); try { history.replaceState(null, '', a ? '#' + a : location.pathname + location.search); } catch (e) {} if (kaydir) { const h = $('msuz'); if (h.getBoundingClientRect().top < 0) h.scrollIntoView({ behavior: 'smooth' }); } }
   B.forEach(b => b.addEventListener('click', () => sec(b.dataset.a === secim ? '' : b.dataset.a, true)));
   $('q').addEventListener('input', uygula);
-  $('mrast').addEventListener('click', e => { e.preventDefault(); const L = [...document.querySelectorAll('.m-bol .kartlar > a')].filter(k => !k.hidden); const k = L[Math.floor(Math.random() * L.length)]; if (k) location.href = k.href; });
+  $('mrast').addEventListener('click', e => { e.preventDefault(); const L = [...document.querySelectorAll('.m-bol .kartlar > a, .m-bol .vitrin > a')].filter(k => !k.hidden); const k = L[Math.floor(Math.random() * L.length)]; if (k) location.href = k.href; });
   const h = decodeURIComponent(location.hash.slice(1)); if (h && B.some(b => b.dataset.a === h)) sec(h); else uygula();
 })();
 </script>
