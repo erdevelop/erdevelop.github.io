@@ -10,6 +10,22 @@
   const norm = s => String(s || '').toLocaleLowerCase('tr').replace(/[ışğüöçâîûéèêàäß]/g, c => TRM[c]).normalize('NFD').replace(/[̀-ͯ]/g, '');
   const en = (D.documentElement.lang || '').startsWith('en');
 
+  /* ---------------- sayı kutuları: virgülü ondalık say ----------------
+     type="number" kutular virgülü sessizce yutar ("1,5" → 15). Klavyeden ya da yapıştırarak gelen virgülü noktaya çevirir;
+     böylece telefonda Türkçe klavyenin "," tuşu da doğru çalışır. Metin kutuları (hesapla/ sayfaları) zaten ikisini de okur. */
+  (function () {
+    const sayiMi = t => t && t.tagName === 'INPUT' && t.type === 'number';
+    const koy = s => { try { D.execCommand('insertText', false, s); } catch (e) { } };
+    D.addEventListener('beforeinput', e => { if (sayiMi(e.target) && e.data === ',') { e.preventDefault(); koy('.'); } }, true);
+    D.addEventListener('keydown', e => { if (sayiMi(e.target) && e.key === ',' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); koy('.'); } }, true);
+    D.addEventListener('paste', e => {
+      if (!sayiMi(e.target)) return; let s = (e.clipboardData && e.clipboardData.getData('text') || '').trim().replace(/\s/g, '');
+      if (!/,/.test(s)) return;
+      s = s.indexOf('.') > -1 ? (s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '')) : s.replace(',', '.');
+      e.preventDefault(); koy(s);
+    }, true);
+  })();
+
   /* ---------------- hata raporu: sayfadaki JavaScript hataları yönetim panelinde görünür ----------------
      Kişisel veri gönderilmez: sayfa yolu, hata metni, tarayıcı türü, ekran boyutu ve dil. Sayfa başına en fazla 3 rapor;
      veritabanı kuralı tüm site için 3 saniyede bir raporla sınırlar. Kozmos kendi raporunu gönderdiği için atlanır. */
