@@ -9,7 +9,7 @@
     const R = k.rekor || {}, o = k.oyun || {}, dev = R.devlet | 0; if (!dev) return;
     const ANAHTAR = 'kucuk-krallik-sehir-miras', verilen = +localStorage.getItem(ANAHTAR) || 0; if (verilen >= dev) return;
     const nuf = Math.floor(o.nuf || R.enKalabalik || 0), pus = (o.puskurt | 0) || (R.puskurt | 0), ad = String(o.ad || '').slice(0, 18);
-    const altin = Math.round(300 + Math.min(nuf, 700) + Math.min(pus, 20) * 25), c = cap(S.lv), ekle = (r, n) => { const once = S[r] || 0; S[r] = Math.min(c, once + n); return Math.round(S[r] - once); };
+    const altin = Math.round(300 + Math.min(nuf, 700) + Math.min(pus, 20) * 25), c = cap(S.lv), ekle = (r, n) => { const once = S[r] || 0; S[r] = kkTas(c, once + n); return Math.round(S[r] - once); };
     S.g = (S.g || 0) + altin; const w = ekle('w', 150), s = ekle('s', 120), f = ekle('f', 120);
     S.sehirMiras = { ad: ad, nuf: nuf, pus: pus, n: dev };
     localStorage.setItem(ANAHTAR, String(dev)); save(); try { render(); } catch (e) { }

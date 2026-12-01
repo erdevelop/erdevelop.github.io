@@ -73,7 +73,7 @@ function postaAlTek(m) {
     if (o.etk != null) etkAl(o.etk);
     else if (o.mil != null) achMilClaim();
     else if (o.sy != null) syClaim();
-    else { const c = cap(S.lv); ['w', 's', 'f', 'i'].forEach(function (r) { if (o[r] > 0) S[r] = Math.min(c, (S[r] || 0) + o[r]); }); if (o.g > 0) { S.g = (S.g || 0) + o.g; S.st.g = (S.st.g || 0) + o.g; } if (o.rel > 0) S.rel = (S.rel || 0) + o.rel; if (o.cr > 0) S.cr = (S.cr || 0) + o.cr; }
+    else { const c = cap(S.lv); ['w', 's', 'f', 'i'].forEach(function (r) { if (o[r] > 0) S[r] = kkTas(c, (S[r] || 0) + o[r]); }); if (o.g > 0) { S.g = (S.g || 0) + o.g; S.st.g = (S.st.g || 0) + o.g; } if (o.rel > 0) S.rel = (S.rel || 0) + o.rel; if (o.cr > 0) S.cr = (S.cr || 0) + o.cr; }
   } finally { window.toast = t0; window.sfx = sf; }
   m.al = 1; m.ok = 1; return true;
 }

@@ -98,7 +98,7 @@ function olayEtkiMetin(e, ic) {
 function olayUygula(e) {
   const c = cap(S.lv), out = [];
   if (e.ode) { const m = olayMiktar(e.ode); for (const k in m) S[k] = Math.max(0, (S[k] || 0) - m[k]); out.push(olayMiktarMetin(m, '−')); }
-  if (e.ver) { const m = olayMiktar(e.ver); for (const k in m) { if (k === 'g') { S.g = (S.g || 0) + m.g; S.st.g = (S.st.g || 0) + m.g; } else S[k] = Math.min(c, (S[k] || 0) + m[k]); } out.push(olayMiktarMetin(m, '+')); }
+  if (e.ver) { const m = olayMiktar(e.ver); for (const k in m) { if (k === 'g') { S.g = (S.g || 0) + m.g; S.st.g = (S.st.g || 0) + m.g; } else S[k] = kkTas(c, (S[k] || 0) + m[k]); } out.push(olayMiktarMetin(m, '+')); }
   if (e.buf) { kkBufEkle(e.buf[0], e.buf[1], e.buf[2]); out.push(kkBufMetin(e.buf[0], e.buf[1]) + ' · ' + e.buf[2] + kkL(' dk', ' min')); }
   if (e.rel) { S.rel = (S.rel || 0) + e.rel; out.push('+' + e.rel + kkL(' kalıntı', ' relic')); }
   if (e.asker) { const n = olayAskerSay(e); S.ar[e.asker[0]] = (S.ar[e.asker[0]] || 0) + n; out.push('+' + fmt(n) + ' ' + kkL('mızrakçı', 'spearmen')); }

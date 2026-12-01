@@ -184,7 +184,7 @@ function dipTick() {
     if (d.e <= now) { bit.push(l.ad); l.dip = null; }
   });
   const c = cap(S.lv); let any = false;
-  ['w', 's', 'f'].forEach(function (r) { const v = Math.floor(top[r]); if (v > 0) { S[r] = Math.min(c, (S[r] || 0) + v); any = true; } });
+  ['w', 's', 'f'].forEach(function (r) { const v = Math.floor(top[r]); if (v > 0) { S[r] = kkTas(c, (S[r] || 0) + v); any = true; } });
   S.dipG = (S.dipG || 0) + top.g; if (S.dipG >= 1) { const g = Math.floor(S.dipG); S.dipG -= g; S.g = (S.g || 0) + g; any = true; }
   if (any && Date.now() < kkBoot) { const o = kkOffSum(); o.tic = o.tic || { w: 0, s: 0, f: 0, g: 0 }; for (const r in top) o.tic[r] += top[r]; }
   bit.forEach(function (n) { const t = '🤝 ' + kkL(n + ' ile anlaşma sona erdi', 'Pact with ' + n + ' has ended'); kkOlay(t); try { postaEkle('krallik', t, kkL('Yeniden anlaşmak için lordun kartından ticaret anlaşması yapabilirsin.', 'You can make a new trade pact from the lord’s card.')); } catch (e) { } });

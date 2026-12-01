@@ -53,8 +53,8 @@ function wheelSpin(){const td=dayNo();if(S.wheel===td)return;const L=S.lv.main||
  let tot2=WHEEL.reduce((a,x)=>a+x[3],0),r=Math.random()*tot2,pick=WHEEL[0];for(const x of WHEEL){r-=x[3];if(r<=0){pick=x;break}}
  let msg;
  if(pick[0]==='cr'){S.cr=(S.cr||0)+1;msg='👑 Günlük çark: 1 TAÇ kazandın!'}
- else if(pick[0]==='bundle'){const ko=(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)}),w=ko('w',base*2,15),st=ko('s',base*1.5,15),g=ko('g',base,8);S.w=Math.min(c,S.w+w);S.s=Math.min(c,S.s+st);S.g+=g;S.st.g+=g;msg='🎡 Günlük çark: +'+fmt(w)+' odun, +'+fmt(st)+' taş, +'+fmt(g)+' altın'}
- else{const amt=(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)})(pick[0],base*pick[1],10*pick[1]);if(pick[0]==='g'){S.g+=amt;S.st.g+=amt}else{S[pick[0]]=Math.min(c,(S[pick[0]]||0)+amt)}msg='🎡 Günlük çark: +'+fmt(amt)+' '+pick[2]}
+ else if(pick[0]==='bundle'){const ko=(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)}),w=ko('w',base*2,15),st=ko('s',base*1.5,15),g=ko('g',base,8);S.w=kkTas(c,S.w+w);S.s=kkTas(c,S.s+st);S.g+=g;S.st.g+=g;msg='🎡 Günlük çark: +'+fmt(w)+' odun, +'+fmt(st)+' taş, +'+fmt(g)+' altın'}
+ else{const amt=(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)})(pick[0],base*pick[1],10*pick[1]);if(pick[0]==='g'){S.g+=amt;S.st.g+=amt}else{S[pick[0]]=kkTas(c,(S[pick[0]]||0)+amt)}msg='🎡 Günlük çark: +'+fmt(amt)+' '+pick[2]}
  S.wheel=td;if(typeof sfx==='function')sfx('coin');pend.push(msg);save();render()}
 function renderWheel(){const b=$('whb'),i=$('whi'),n=$('whn');if(!b)return;const td=dayNo(),done=S.wheel===td;
  b.disabled=done;b.textContent=done?'Yarın tekrar':'Çevir (günde 1)';

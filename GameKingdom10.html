@@ -27,7 +27,7 @@ main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
 .stage{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
 .stage b{font-size:18px;font-weight:800;min-width:64px}
 .bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:8px;transition:width .4s}
+.chip.tasan b>span{color:var(--acc2,#C8902E)}.chip.tasan small::after{content:' · dolu';font-weight:800;color:var(--acc2,#C8902E)}html[lang^=en] .chip.tasan small::after{content:' · full'}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:8px;transition:width .4s}
 .stage small{color:var(--mute);font-size:12px;flex:0 0 100%;order:3;margin-top:-4px}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .chip{background:var(--card);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
@@ -421,25 +421,25 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 </main>
 <div id="toast" role="status"></div>
 
-<script src="kucuk-krallik/harita.js?v=15"></script>
+<script src="kucuk-krallik/harita.js?v=16"></script>
 <script src="kucuk-krallik/sahne.js?v=8"></script>
-<script src="kucuk-krallik/ek.js?v=13"></script>
+<script src="kucuk-krallik/ek.js?v=14"></script>
 <script src="kucuk-krallik/savas.js?v=11"></script>
 <script src="kucuk-krallik/sistem.js?v=9"></script>
 <script src="kucuk-krallik/rapor.js?v=11"></script>
-<script src="kucuk-krallik/posta.js?v=13"></script>
-<script src="kucuk-krallik/icerik.js?v=22"></script>
-<script src="kucuk-krallik/olay.js?v=4"></script>
+<script src="kucuk-krallik/posta.js?v=14"></script>
+<script src="kucuk-krallik/icerik.js?v=25"></script>
+<script src="kucuk-krallik/olay.js?v=5"></script>
 <script src="kucuk-krallik/hanedan.js?v=3"></script>
-<script src="kucuk-krallik/lonca.js?v=1"></script><script src="kucuk-krallik/loncaars.js?v=1"></script><script src="kucuk-krallik/topluluk.js?v=2"></script><script src="kucuk-krallik/canta.js?v=1"></script>
+<script src="kucuk-krallik/lonca.js?v=1"></script><script src="kucuk-krallik/loncaars.js?v=1"></script><script src="kucuk-krallik/topluluk.js?v=2"></script><script src="kucuk-krallik/canta.js?v=2"></script><script src="kucuk-krallik/kod.js?v=1"></script>
 <script src="kucuk-krallik/durum.js?v=2"></script>
 <script src="kucuk-krallik/cag.js?v=4"></script><script src="kucuk-krallik/taktik.js?v=3"></script><script src="kucuk-krallik/kimlik.js?v=3"></script><script src="kucuk-krallik/komutan.js?v=2"></script><script src="kucuk-krallik/bilgi.js?v=4"></script>
-<script src="kucuk-krallik/ordu.js?v=11"></script>
-<script src="kucuk-krallik/lord.js?v=14"></script>
-<script src="kucuk-krallik/savunma.js?v=13"></script>
-<script src="kucuk-krallik/profil.js?v=13"></script>
-<script src="kucuk-krallik/cevrimici.js?v=15"></script>
-<script src="kucuk-krallik/tuccar.js?v=11"></script>
+<script src="kucuk-krallik/ordu.js?v=12"></script>
+<script src="kucuk-krallik/lord.js?v=15"></script>
+<script src="kucuk-krallik/savunma.js?v=14"></script>
+<script src="kucuk-krallik/profil.js?v=14"></script>
+<script src="kucuk-krallik/cevrimici.js?v=16"></script>
+<script src="kucuk-krallik/tuccar.js?v=12"></script>
 <script src="kucuk-krallik/ses.js?v=12"></script>
 <script>
 const KEY='kucuk-krallik-v1',MAXL=10;
@@ -508,6 +508,9 @@ const utime=k=>(U[k]||SC).t*Math.pow(.95,S.lv.rtrain)*Math.pow(.97,S.sk.spd)/(1+
 const need=()=>{const p=prod(S.lv),u=upk();return{f:S.f<=.01&&p.f<u.f,a:S.a<=.01&&p.a<u.a}};
 const cap=L=>Math.round(200*Math.pow(1.6,L.store-1)*(L.main>=8?1.5:L.main>=5?1.25:1)*(1+.2*L.wall)*(1+.1*L.rstore)*(1+(S.won?(S.won.ambar||0)*.2:0))*(1+crB('depo'))*(typeof lncCarp==='function'?lncCarp('cap'):1)*(typeof kahGorevCarp==='function'?kahGorevCarp('cap'):1)*(typeof yldCarp==='function'?yldCarp('cap'):1));
 const stg=L=>L.main>=30?5:L.main>=10?4:L.main>=6?3:L.main>=3?2:1;
+// Depo sınırı yalnız üretimi durdurur: ödül ve ganimet sınırı aşabilir, fazlası korunur (harcayınca azalır).
+function kkUret(v,d,c){v=v||0;if(d<0)return Math.max(0,v+d);return v>=c?v:Math.min(c,v+d)}
+function kkTas(c,v){return Math.max(0,v||0)}
 const cost=(k,l)=>({i:Math.round((D[k].c.i||0)*Math.pow(1.5,l)),g:Math.round((D[k].c.g||0)*Math.pow(1.5,l)),w:Math.round((D[k].c.w||0)*Math.pow(1.5,l)),s:Math.round((D[k].c.s||0)*Math.pow(1.5,l))});
 const T=l=>Math.round(6*Math.pow(1.45,l)*(S.lv.main>=9?.7:S.lv.main>=5?.8:S.lv.main>=2?.9:1)*Math.pow(.96,S.lv.rbuild)*Math.pow(.97,S.sk.spd)*(1-crB('hiz'))*kkSureCarp('insa'));
 const $=id=>document.getElementById(id);
@@ -530,8 +533,8 @@ function advance(to){
   let tk=null;for(const k in S.tr)if(S.tr[k].e<=nt){nt=S.tr[k].e;tk=k;nk=null}
   nt=Math.max(nt,S.t);
   const dt=(nt-S.t)/1000,p=prod(S.lv),c=cap(S.lv),u=upk();S.st.w+=p.w*dt;S.st.s+=p.s*dt;S.st.f+=p.f*dt;S.st.a+=p.a*dt;S.st.i+=p.i*dt;S.st.ef+=u.f*dt;S.st.ea+=u.a*dt;
-  S.w=Math.min(c,S.w+p.w*dt);S.s=Math.min(c,S.s+p.s*dt);S.i=Math.min(c,S.i+p.i*dt);{const gg=(tb('g')+(S.won?(S.won.saray||0)*2:0))*dt;S.g+=gg;S.st.g+=gg}if(S.bank&&S.bank.g>0)S.bank.g+=S.bank.g*((.015+(S.won?(S.won.hazine||0)*.005:0))/3600)*dt;
-  S.f=Math.max(0,Math.min(c,S.f+(p.f-u.f)*dt));S.a=Math.max(0,Math.min(c,S.a+(p.a-u.a)*dt));S.t=nt;
+  S.w=kkUret(S.w,p.w*dt,c);S.s=kkUret(S.s,p.s*dt,c);S.i=kkUret(S.i,p.i*dt,c);{const gg=(tb('g')+(S.won?(S.won.saray||0)*2:0))*dt;S.g+=gg;S.st.g+=gg}if(S.bank&&S.bank.g>0)S.bank.g+=S.bank.g*((.015+(S.won?(S.won.hazine||0)*.005:0))/3600)*dt;
+  S.f=kkUret(S.f,(p.f-u.f)*dt,c);S.a=kkUret(S.a,(p.a-u.a)*dt,c);S.t=nt;
   if(tk){const q=S.tr[tk];S.ar[tk]=(S.ar[tk]||0)+1;S.st.tn++;q.n--;if(q.n>0)q.e+=utime(tk)*1000;else{delete S.tr[tk];bitti.push((U[tk]||SC).n+' eğitimi tamamlandı')}}
   else if(nk){S.lv[nk]++;delete S.up[nk];bitti.push(D[nk].n+' Sv '+S.lv[nk]+' tamamlandı');if(D[nk].req||nk==='tatk'||nk==='tdef')S.st.rc++;else S.st.bu++;if(nk==='main'&&PERK[S.lv.main])pend.push('Ana bina Sv '+S.lv.main+': '+PERK[S.lv.main]);if(S.upq&&S.upq[nk]>0){S.upq[nk]--;S.up[nk]=nt+T(S.lv[nk])*1000*(D[nk].req?Math.pow(.97,S.lv.univ||0)*kkSureCarp('aras'):1)}}
  }
@@ -575,7 +578,7 @@ function render(){
  const L=S.lv,p=prod(L),c=cap(L),st=stg(L),now=Date.now();
  $('m4').classList.toggle('hide',L.main<4);$('m7').classList.toggle('hide',L.main<7);$('m10').classList.toggle('hide',L.main<10);{const _m=$('m30');if(_m)_m.classList.toggle('hide',stg(L)<5);}[renderQ,renderMil,renderTrade,renderScout,renderLord,renderStats,renderWorkers,renderSkills,renderEvt,renderDq,renderAch,renderLb,renderSea,renderPop,renderBank,renderWonders,renderChart,renderRaidAlert,renderDefense,renderTaktik,renderChart2,renderCrTree,renderMail,renderWheel,renderOff,renderBazaar,renderMisilleme,renderRehber,renderDuel,renderKomutan,renderSezonYol,renderAchCol,renderRep,renderKBig,renderUnitPow,renderSefer,renderSeferOv,kkRender,renderHedef,sistemRender,raporRender,postaRender,icerikRender].forEach(function(_f){try{_f()}catch(_e){try{console.error('render:',_f.name,_e&&_e.message)}catch(_x){}}});
  $('rw').textContent=fmt(S.w);$('rs').textContent=fmt(S.s);
- $('rwc').textContent='/ '+fmt(c);$('rsc').textContent='/ '+fmt(c);
+ $('rwc').textContent='/ '+fmt(c);$('rsc').textContent='/ '+fmt(c);{const _t=(id,v)=>{const e=$(id),ch=e&&e.closest('.chip');if(ch){const o=v>c+.5;ch.classList.toggle('tasan',o);ch.title=o?(EN()?'Storage full: the extra is kept, production pauses':'Depo dolu: fazlası korunur, üretim durur'):''}};_t('rw',S.w);_t('rs',S.s);_t('rf',S.f);_t('ra',S.a);_t('ri',S.i)}
  $('rwr').textContent='+'+fmtR(p.w)+' /sn';$('rsr').textContent='+'+fmtR(p.s)+' /sn';
  $('stn').textContent=SN[st-1];
  const tg=st===1?3:st===2?6:st===3?10:st===4?30:L.main;
@@ -604,7 +607,7 @@ function render(){
 // görevler: [bina, seviye, odun, taş]
 const Q=[['wood',3,60,0],['stone',3,0,50],['main',3,120,90],['store',4,100,80],['saw',3,150,60],['mason',3,60,150],['wood',6,200,0],['stone',6,0,200],['main',6,300,250],['farm',3,150,80],['well',3,80,150],['wall',3,200,150],['tower',3,200,200],['trader',1,80,60,5],['inf',1,100,60,5],['spear',1,100,60,5],['arch',1,120,80,6],['cav',1,150,100,8],['iron',1,200,150,10],['army',10,150,100,10],['xc',1,100,100,15],['univ',1,200,150,20],['tatk',2,150,100,10],['tdef',2,150,100,10],['main',8,500,400,25],['univ',3,400,300,35],['wave',3,300,200,30],['army',30,300,200,30],['rwood',3,250,150,25],['rbuild',3,400,300,40],['rgold',2,300,300,40],['tatk',5,500,400,50],['tdef',5,500,400,50],['score',1500,500,500,60],['main',10,1500,1200,100],['wave',8,1000,800,100],['xc',10,800,800,100],['univ',8,1500,1200,150],['army',100,1500,1000,120],['score',5000,2000,2000,200]];
 let lastQ='';
-$('quests').addEventListener('xclick',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.q,[k,n,w,s]=Q[i];if(S.lv[k]<n||S.q.includes(i))return;S.q.push(i);const c=cap(S.lv);S.w=Math.min(c,S.w+w);S.s=Math.min(c,S.s+s);toast('Görev ödülü alındı');save();render()});
+$('quests').addEventListener('xclick',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.q,[k,n,w,s]=Q[i];if(S.lv[k]<n||S.q.includes(i))return;S.q.push(i);const c=cap(S.lv);S.w=kkTas(c,S.w+w);S.s=kkTas(c,S.s+s);toast('Görev ödülü alındı');save();render()});
 
 // ordu
 $('army').innerHTML=Object.keys(U).map(k=>`<article class="card hide" id="u-${k}"><div class="top"><h3>${U[k].n}</h3><span class="lv" id="un-${k}"></span></div><p class="eff ueff">${k==='cat'?'<span>Uzmanlık: Dünya Kuşatması surları</span><span class="usep"> · </span><span>Teçhizat › Kuşatma mühendisliği ile güçlenir</span>':`<span>Güçlü: ${U[k].g.join(', ')||'—'}</span><span class="usep"> · </span><span>Zayıf: ${U[k].z.join(', ')||'—'}</span>`}</p><div class="foot"><span class="cost" id="uc-${k}"></span><span class="btns"><button class="sm g" data-us="${k}" hidden></button><button class="sm" data-u="${k}">Eğit</button></span></div><div class="prog off" id="up-${k}"><i id="ug-${k}"></i></div></article>`).join('');
@@ -667,7 +670,7 @@ function renderQ(){
  const h=av.slice(0,4).map(({q,i})=>{const [k,n,w,s,g]=q,v=qval(k),ok=v>=n,rw=[w&&`<i class="ic w"></i>${w}`,s&&`<i class="ic s"></i>${s}`,g&&`<i class="ic g"></i>${g}`].filter(Boolean).join(' ');return `<article class="card q" data-k="${k}"><p>${qlabel(k,n)}<br><small>${Math.min(v,n)}/${n} · ${rw}</small></p><button data-q="${i}"${ok?'':' disabled'}>${ok?'Al':'Sürüyor'}</button></article>`}).join('')||'<article class="card"><small>Tüm görevler tamamlandı, yenileri yolda.</small></article>';
  if(h!==lastQ){$('quests').innerHTML=h;lastQ=h}
 }
-$('quests').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.q,[k,n,w,s,g]=qget(i);if(qval(k)<n||S.q.includes(i))return;S.q.push(i);const c=cap(S.lv);S.w=Math.min(c,S.w+(w||0));S.s=Math.min(c,S.s+(s||0));S.g+=(g||0);S.st.g+=(g||0);toast('Görev ödülü alındı');save();render()});
+$('quests').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.q,[k,n,w,s,g]=qget(i);if(qval(k)<n||S.q.includes(i))return;S.q.push(i);const c=cap(S.lv);S.w=kkTas(c,S.w+(w||0));S.s=kkTas(c,S.s+(s||0));S.g+=(g||0);S.st.g+=(g||0);toast('Görev ödülü alındı');save();render()});
 
 // lord gücü
 const PW={inf:5,spear:5,arch:6,cav:10,cat:14};
@@ -769,7 +772,7 @@ function evPick(i){
  for(const r in c)if((S[r]||0)<c[r])return toast('Yeterli kaynak yok');
  for(const r in c)S[r]-=c[r];
  const army=Object.keys(U).reduce((s,k)=>s+(S.ar[k]||0),0),ok=o.army!=null?army>=o.army:o.p==null?true:Math.random()<o.p,d=ok?(o.g||{}):(o.l||{}),cp=cap(S.lv),parts=[];
- for(const r in d){const v=d[r];if(v>0){S[r]=(r==='g'||r==='val')?(S[r]||0)+v:Math.min(cp,(S[r]||0)+v);if(r==='g')S.st.g+=v;parts.push('+'+fmt(v)+' '+(RNN[r]||'ruh'))}else if(v<0){const lose=Math.min(S[r]||0,-v);S[r]-=lose;parts.push('-'+fmt(lose)+' '+(RNN[r]||'ruh'))}}
+ for(const r in d){const v=d[r];if(v>0){S[r]=(r==='g'||r==='val')?(S[r]||0)+v:kkTas(cp,(S[r]||0)+v);if(r==='g')S.st.g+=v;parts.push('+'+fmt(v)+' '+(RNN[r]||'ruh'))}else if(v<0){const lose=Math.min(S[r]||0,-v);S[r]-=lose;parts.push('-'+fmt(lose)+' '+(RNN[r]||'ruh'))}}
  S.ev=null;S.evT=Date.now()+(3+Math.random()*5)*6e4;
  toast(E.title+': '+(ok?'Başarılı':'Olmadı')+(parts.length?' ('+parts.join(', ')+')':''));save();render()
 }
@@ -1010,12 +1013,14 @@ let armed=false;
 $('rst').addEventListener('click',e=>{
  if(!armed){armed=true;e.target.textContent='Emin misin? Tekrar dokun';setTimeout(()=>{armed=false;e.target.textContent='Baştan başla'},3000);return}
  try{localStorage.removeItem(KEY)}catch(x){}
- S=fresh();lastStage=1;armed=false;e.target.textContent='Baştan başla';render();save()
+ S=fresh();lastStage=1;armed=false;e.target.textContent='Baştan başla';save();
+ // bellekteki seçimler, tahminler ve önbellekler eski oyundan kalmasın: sayfayı temiz yükle
+ try{window.w2AI=null}catch(x){}setTimeout(()=>location.reload(),60)
 });
 try{if(typeof kkInit==='function')kkInit();}catch(e){console.error('kkInit',e)}
 </script>
 <script src="kucuk-krallik/kart-miras.js?v=1"></script>
-<script src="kucuk-krallik/sehir-miras.js?v=1"></script>
+<script src="kucuk-krallik/sehir-miras.js?v=2"></script>
 <script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="/js/site.js" defer></script>
 </body>

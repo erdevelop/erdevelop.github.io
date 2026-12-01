@@ -41,7 +41,7 @@ function cantaKullan(id, hedef) {
     toast('⏩ ' + kkT(D[hedef].n) + kkL(' hızlandı', ' sped up'));
   } else if (E.snd) {
     let p = {}; try { p = prod(S.lv); } catch (e) { } const c = cap(S.lv), sn = E.snd * 60;
-    ['w', 's', 'f', 'a', 'i'].forEach(function (r) { const v = Math.max(50 * E.snd / 30, Math.round((p[r] || 0) * sn)); S[r] = Math.min(c, (S[r] || 0) + v); });
+    ['w', 's', 'f', 'a', 'i'].forEach(function (r) { const v = Math.max(50 * E.snd / 30, Math.round((p[r] || 0) * sn)); S[r] = kkTas(c, (S[r] || 0) + v); });
     toast(E.i + ' ' + kkL('Sandık açıldı: depolar doldu', 'Crate opened: storehouses filled'));
   } else if (E.kese) {
     const g = typeof kkOdul === 'function' ? kkOdul('g', 400, 30) : 400; S.g = (S.g || 0) + g; if (S.st) S.st.g = (S.st.g || 0) + g;

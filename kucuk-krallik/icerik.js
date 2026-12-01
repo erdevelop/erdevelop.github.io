@@ -273,7 +273,7 @@ function etkAl(i) {
   const e = etk(), T = etkTanim(), es = etkEsik(T); if (e.al[i] || e.p < es[i]) return;
   const p = prod(S.lv), c = cap(S.lv); e.al[i] = 1; let m = '';
   if (i === 0) { const g = Math.max(500, Math.round(p.w * 600)); S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; m = '+' + fmt(g) + kkL(' altın', ' gold'); }
-  if (i === 1) { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = Math.min(c, (S[r] || 0) + p[r] * 900); }); S.rel = (S.rel || 0) + 1; m = kkL('15 dk üretim + 1 kalıntı', '15 min output + 1 relic'); }
+  if (i === 1) { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = kkTas(c, (S[r] || 0) + p[r] * 900); }); S.rel = (S.rel || 0) + 1; m = kkL('15 dk üretim + 1 kalıntı', '15 min output + 1 relic'); }
   if (i === 2) { S.rel = (S.rel || 0) + 2; S.cr = (S.cr || 0) + 1; S.sancak = Math.min(30, (S.sancak || 0) + 1); S.st.etk = (S.st.etk || 0) + 1; m = kkL('2 kalıntı, 1 taç, 1 sancak', '2 relics, 1 crown, 1 banner'); }
   toast(T.i + ' ' + m); sfx('win'); save(); render();
 }
@@ -283,7 +283,10 @@ function etkEjder() {
   const e = etk(), on = etkAcik() && e.t === 'ejder' && e.p < etkTanim().h;
   const id = 'ejder' + e.k, var0 = S.mobj.find(function (o) { return o.ej; });
   if (var0 && (!on || var0.id !== id)) { if (!(S.sefer || []).some(function (m) { return m.target === var0.id; })) S.mobj = S.mobj.filter(function (o) { return o !== var0; }); return; }
-  if (on && !var0) S.mobj.push({ id: id, k: 'camp', ej: 1, lv: Math.max(10, Math.round((S.wave || 1) * .9)) + 6 * (e.ej || 0), e: etkBitis() });
+  // ilk ejder çağa göre: Kasaba 4, Şehir 6, Krallık 8, İmparatorluk 10 (dalga ilerledikçe yükselir)
+  const tab = [0, 0, 4, 6, 8, 10][Math.min(5, stg(S.lv))] || 4, lv = Math.max(tab, Math.round((S.wave || 1) * .9)) + 6 * (e.ej || 0);
+  if (on && !var0) S.mobj.push({ id: id, k: 'camp', ej: 1, lv: lv, e: etkBitis() });
+  else if (on && var0 && var0.lv > lv && !(S.sefer || []).some(function (m) { return m.target === var0.id; })) var0.lv = lv;
 }
 function etkSure(sn) { const d = Math.floor(sn / 86400), h = Math.floor(sn % 86400 / 3600); return d ? kkL(d + ' gün ' + h + ' sa', d + 'd ' + h + 'h') : kkSure(sn * 1000); }
 function etkHtml() {
@@ -400,6 +403,7 @@ function icerikInit() {
   try { if (typeof loncaArsInit === 'function') loncaArsInit(); } catch (e) { console.error('loncaArsInit', e); }
   try { if (typeof toplulukInit === 'function') toplulukInit(); } catch (e) { console.error('toplulukInit', e); }
   try { if (typeof cantaInit === 'function') cantaInit(); } catch (e) { console.error('cantaInit', e); }
+  try { if (typeof kodInit === 'function') kodInit(); } catch (e) { console.error('kodInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
