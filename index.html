@@ -62,9 +62,16 @@
           <circle cx="150" cy="111" r="4.5" fill="#f87171"/><circle cx="165" cy="111" r="4.5" fill="#fbbf24"/><circle cx="180" cy="111" r="4.5" fill="#34d399"/>
           <clipPath id="ekr"><path d="M130 126h250v120a18 18 0 0 1-18 18H148a18 18 0 0 1-18-18z"/></clipPath>
           <g clip-path="url(#ekr)" class="vitrin-g"><rect x="130" y="126" width="250" height="138" fill="#0b1330"/>
-            <image class="v1" x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/evren.webp" data-git="/kesif/evren-3d.html" data-ad="Evren 3D"/>
-            <image class="v2" x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/organizma.webp" data-git="/organizma.html" data-ad="Organizma"/>
-            <image class="v3" x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/maas.webp" data-git="/hesapla/brut-net-maas-hesaplama.html" data-ad="Brüt Net Maaş"/></g>
+            <image x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/evren.webp" data-git="/kesif/evren-3d.html" data-ad="Evren 3D"/>
+            <image x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/organizma.webp" data-git="/organizma.html" data-ad="Organizma"/>
+            <image x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/maas.webp" data-git="/hesapla/brut-net-maas-hesaplama.html" data-ad="Brüt Net Maaş"/>
+            <image x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/krallik.webp" data-git="/GameKingdom10.html" data-ad="Küçük Krallık"/>
+            <image x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/bahce.webp" data-git="/oyunlar/" data-ad="Oyun Bahçesi"/>
+            <image x="130" y="126" width="250" height="138" preserveAspectRatio="xMidYMid slice" data-href="/img/vitrin/ruzgar.webp" data-git="/kesif/ruzgar.html" data-ad="Rüzgâr Yükü"/>
+            <g class="vok" data-yon="-1"><circle cx="150" cy="195" r="12"/><path d="M153 189l-6 6 6 6"/></g>
+            <g class="vok" data-yon="1"><circle cx="360" cy="195" r="12"/><path d="M357 189l6 6-6 6"/></g>
+            <g class="vnok"><circle cx="215" cy="255" r="2.8"/><circle cx="231" cy="255" r="2.8"/><circle cx="247" cy="255" r="2.8"/><circle cx="263" cy="255" r="2.8"/><circle cx="279" cy="255" r="2.8"/><circle cx="295" cy="255" r="2.8"/></g>
+          </g>
           <path d="M98 276h314l-16 16H114z" fill="#c7d2f5"/><path d="M98 276h314v5H98z" fill="#e6ebfb"/>
         </g>
         <g transform="translate(44 66)" data-git="/araclar/" data-ad="Araçlar"><g class="yuz b">
@@ -89,14 +96,19 @@
       </svg>
     </div>
   </div></div>
-  <script>(function(){ if (!matchMedia('(min-width: 881px)').matches) return; var S = document.querySelector('.p-sanat');
-    S.querySelectorAll('image[data-href]').forEach(function (im) { im.setAttribute('href', im.getAttribute('data-href')); });
-    /* vitrin tıklanabilir: pencerede o an görünen sayfaya, simgeler kendi bölümüne gider */
-    var hedef = function (e) { var g = e.target.closest('[data-git]'); if (!g) return null;
-      if (g.tagName.toLowerCase() === 'image') { var en = null, eo = -1; S.querySelectorAll('.vitrin-g image').forEach(function (im) { var o = +getComputedStyle(im).opacity; if (o > eo) { eo = o; en = im; } }); g = en || g; }
-      return g; };
-    S.addEventListener('click', function (e) { var g = hedef(e); if (g) location.href = g.getAttribute('data-git'); });
-    S.addEventListener('mousemove', function (e) { var g = hedef(e); S.style.cursor = g ? 'pointer' : ''; S.title = g ? g.getAttribute('data-ad') + ' →' : ''; });
+  <script>(function(){ if (!matchMedia('(min-width: 881px)').matches) return; var S = document.querySelector('.p-sanat'), I = [].slice.call(S.querySelectorAll('.vitrin-g image')), N = [].slice.call(S.querySelectorAll('.vnok circle')), n = 0, zm = null;
+    var yukle = function (k) { var im = I[k]; if (im && !im.getAttribute('href')) im.setAttribute('href', im.getAttribute('data-href')); };
+    var goster = function (k) { n = (k + I.length) % I.length; yukle(n); yukle((n + 1) % I.length); I.forEach(function (im, x) { im.classList.toggle('on', x === n); }); N.forEach(function (c, x) { c.classList.toggle('on', x === n); }); };
+    var otomatik = function () { clearInterval(zm); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) zm = setInterval(function () { goster(n + 1); }, 5000); };
+    goster(0); otomatik();
+    /* tıklama: oklar kaydırır, noktalar seçer, pencere o an görünen sayfaya, simgeler kendi bölümüne gider */
+    S.addEventListener('click', function (e) {
+      var y = e.target.closest('[data-yon]'); if (y) { goster(n + +y.getAttribute('data-yon')); otomatik(); return; }
+      var c = e.target.closest('.vnok circle'); if (c) { goster(N.indexOf(c)); otomatik(); return; }
+      var g = e.target.closest('[data-git]'); if (g) location.href = (g.tagName.toLowerCase() === 'image' ? I[n] : g).getAttribute('data-git'); });
+    S.addEventListener('mousemove', function (e) { var y = e.target.closest('[data-yon], .vnok circle'), g = !y && e.target.closest('[data-git]');
+      var a = g && (g.tagName.toLowerCase() === 'image' ? I[n] : g); S.style.cursor = y || a ? 'pointer' : ''; S.title = y ? (e.target.closest('[data-yon]') ? (e.target.closest('[data-yon]').getAttribute('data-yon') > 0 ? 'Sonraki' : 'Önceki') : '') : a ? a.getAttribute('data-ad') + ' →' : ''; });
+    S.addEventListener('mouseenter', function () { clearInterval(zm); }); S.addEventListener('mouseleave', otomatik);
   })();</script>
 
   <section class="p wrap" aria-label="Bölümler" data-en-aria="Sections" style="padding-top:8px">
