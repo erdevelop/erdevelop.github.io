@@ -515,9 +515,10 @@ if (process.env.POPULER === '1') {
   for (const h of [...KAPI, ...ekGrup.map(([k, id]) => ({ id: k, alt: [id] }))]) for (const id of h.alt) for (const it of (grup(id) || { items: [] }).items) { if (!it.f.includes('#') && !/^https?:/.test(it.f) && !adaylar.some(a => a.f === it.f)) adaylar.push({ f: it.f, tr: it.t.tr, en: en(it.t) || it.t.tr, i: ICON[it.i] || '', k: h.id }); }
   const bekle = ms => new Promise(r => setTimeout(r, ms));
   let hata = 0;
+  const BAS = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);   /* son 90 gün: veri az olduğu için ay yerine daha uzun dönem */
   for (const a of adaylar) {
     try {
-      const r = await fetch('https://erdevelop.goatcounter.com/counter/' + encodeURIComponent('/' + a.f) + '.json?start=month', { headers: { 'User-Agent': 'erdevelop-populer/1' } });
+      const r = await fetch('https://erdevelop.goatcounter.com/counter/' + encodeURIComponent('/' + a.f) + '.json?start=' + BAS, { headers: { 'User-Agent': 'erdevelop-populer/1' } });
       if (r.status === 403) { console.log('populer: GoatCounter sayaç adresi kapalı (403); dosya değişmedi'); hata = 999; break; }
       a.n = r.ok ? +String((await r.json()).count || '0').replace(/\D/g, '') : 0;
     } catch (e) { a.n = 0; hata++; }
@@ -526,7 +527,8 @@ if (process.env.POPULER === '1') {
   const sirali = adaylar.filter(a => a.n > 0).sort((x, y) => y.n - x.n).slice(0, 60);   /* ana sayfa her seçeneğe kendi grubundan alır */
   /* veri azken sıra rastlantıya döner: 8. sıradaki araç ayda en az ESIK ziyaret almadıkça elle seçilmiş liste kalır */
   const ESIK = 25;
-  if (hata < 20 && sirali.length >= 8 && sirali[7].n < ESIK) console.log(`populer: veri henüz az (8. sıra ${sirali[7].n} ziyaret, eşik ${ESIK}); dosya değişmedi`);
+  console.log('populer sırası (son 90 gün, ilk 15): ' + sirali.slice(0, 15).map(a => a.f).join(', '));
+  if (hata < 20 && sirali.length >= 8 && sirali[7].n < ESIK) console.log(`populer: veri henüz az (8. sıra eşiğin altında, eşik ${ESIK}); dosya değişmedi`);
   else if (hata < 20 && sirali.length >= 8) {
     fs.writeFileSync(path.join(KOK, 'populer.json'), JSON.stringify({ v: new Date().toISOString().slice(0, 10), s: sirali.map(a => [a.f, a.tr, a.en, a.k, a.i]) }));
     console.log('populer.json: ' + sirali.slice(0, 8).map(a => a.f).join(', '));
