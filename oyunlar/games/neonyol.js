@@ -90,9 +90,36 @@ const CSS = `
 .ny-ekran p{margin:0;font-weight:700;font-size:14px;opacity:.9;line-height:1.45}.ny-ekran .puan{font-size:52px;font-weight:900;line-height:1}
 .ny-ekran button{padding:13px;border-radius:14px;font-weight:900;font-size:16px;background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
 .ny-ekran button.ana{background:linear-gradient(90deg,#d77fb4,#8b7fd6);box-shadow:0 6px 20px rgba(215,127,180,.35)}
+.ny-toplar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ny-ekran .ny-tb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;font-size:11px;border-radius:12px;position:relative}.ny-tb i{width:44px;height:44px;border-radius:50%;background-size:200% 100%;box-shadow:inset -7px -9px 14px rgba(0,0,0,.5),inset 5px 5px 8px rgba(255,255,255,.3);display:block}.ny-ekran .ny-tb.sec{background:rgba(255,255,255,.3);box-shadow:inset 0 0 0 2px #fff}.ny-tb.kilit i{filter:brightness(.6) saturate(.8)}.ny-tb.kilit::after{content:'🔒';position:absolute;top:18px;font-size:16px}.ny-tb small{opacity:.8;font-size:10px}.ny-yeni{background:rgba(255,255,255,.14);border-radius:14px;padding:10px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:800;font-size:14px}.ny-yeni i{width:40px;height:40px;border-radius:50%;background-size:200% 100%;flex:none;box-shadow:inset -6px -8px 12px rgba(0,0,0,.5)}
 .ny-mod{display:flex;gap:6px}.ny-mod button{flex:1;padding:10px 4px;font-size:14px}.ny-mod button.ak{background:#fff;color:#7a6bc8}
 `;
 const MOD = [{ ad: 'KOLAY', hiz: 8.5 }, { ad: 'NORMAL', hiz: 10.5 }, { ad: 'ZOR', hiz: 12.5 }];
+/* Top görünümleri: 512×256 dokuya çizilir; top yuvarlanma ekseni boyunca sarıldığı için dikey çizgiler dönerken akar.
+   kilit: herhangi bir zorluktaki en iyi puan bu sayıya ulaşınca açılır. İleride reklam izleyerek açma için
+   D.acik dizisine id eklemek yeterli (acikMi bunu da sayar). */
+const TOPLAR = (() => {
+  const serit = (zemin, renkler, n, gen) => (g, w, h) => { g.fillStyle = zemin; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = renkler[i % renkler.length]; g.fillRect(i * w / n, 0, gen, h); } };
+  const tohumlu = t => () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
+  return [
+    { id: 'neon', ad: 'Neon', kilit: 0, ciz: serit('#e56fa3', ['rgba(255,255,255,.9)'], 8, 18), m: { roughness: .3, metalness: .15 } },
+    { id: 'turkuaz', ad: 'Turkuaz', kilit: 0, ciz: (g, w, h) => { g.fillStyle = '#25a9a2'; g.fillRect(0, 0, w, h); g.fillStyle = '#e9fffb'; for (let i = 0; i < 12; i++) { g.fillRect(i * w / 12, 0, 8, h); } g.fillStyle = '#0f766e'; g.fillRect(0, h * .46, w, h * .08); }, m: { roughness: .35, metalness: .1 } },
+    { id: 'nokta', ad: 'Puantiye', kilit: 20, ciz: (g, w, h) => { g.fillStyle = '#7c5cd6'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) { g.beginPath(); g.arc((x + (y % 2) * .5) * w / 10, (y + .5) * h / 5, 13, 0, 7); g.fill(); } }, m: { roughness: .4, metalness: .05 } },
+    { id: 'dama', ad: 'Dama', kilit: 40, ciz: (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#f4f4f5' : '#18181b'; g.fillRect(x * w / 8, y * h / 4, w / 8, h / 4); } }, m: { roughness: .35, metalness: .1 } },
+    { id: 'gokkusagi', ad: 'Gökkuşağı', kilit: 60, ciz: serit('#fff', ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'], 8, 64), m: { roughness: .35, metalness: .1 } },
+    { id: 'basket', ad: 'Basket', kilit: 90, ciz: (g, w, h) => { g.fillStyle = '#e2702a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 2500; i++) { const r = tohumlu(i + 1)(); g.fillRect((i * 37) % w, (i * 53 + r * 9) % h, 2, 2); }
+        g.strokeStyle = '#1c1917'; g.lineWidth = 7; for (const x of [0, w / 4, w / 2, w * 3 / 4]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); }, m: { roughness: .7, metalness: 0 } },
+    { id: 'gezegen', ad: 'Gezegen', kilit: 120, ciz: (g, w, h) => { const b = ['#c99a6b', '#e8cfa6', '#a8744f', '#efe0c2', '#b98458', '#d9b98c', '#8f5f3e']; for (let i = 0; i < 14; i++) { g.fillStyle = b[i % b.length]; g.fillRect(0, i * h / 14, w, h / 14 + 1); }
+        g.fillStyle = '#c2462b'; g.beginPath(); g.ellipse(w * .3, h * .62, 34, 16, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; for (const [x, y] of [[w * .62, h * .35], [w * .8, h * .7], [w * .1, h * .3]]) { g.beginPath(); g.ellipse(x, y, 16, 6, 0, 0, 7); g.fill(); } }, m: { roughness: .55, metalness: 0 } },
+    { id: 'disko', ad: 'Disko', kilit: 160, ciz: (g, w, h) => { const r = tohumlu(7); g.fillStyle = '#1f1d2e'; g.fillRect(0, 0, w, h); const R = ['#f9a8d4', '#a5f3fc', '#fde68a', '#c4b5fd', '#e5e7eb', '#ffffff']; for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) { g.fillStyle = R[(r() * R.length) | 0]; g.fillRect(x * 16 + 1.5, y * 16 + 1.5, 13, 13); } }, m: { roughness: .18, metalness: .65 } },
+    { id: 'lav', ad: 'Lav', kilit: 200, ciz: (g, w, h) => { const r = tohumlu(11); g.fillStyle = '#1c0f0b'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+        for (const [c, lw] of [['rgba(255,120,30,.35)', 12], ['#ff8a1f', 5], ['#ffd27a', 1.6]]) { const r2 = tohumlu(11); g.strokeStyle = c; g.lineWidth = lw; for (let k = 0; k < 16; k++) { let x = r2() * w, y = r2() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (r2() - .5) * 90; y += (r2() - .5) * 60; g.lineTo(x, y); } g.stroke(); } } void r; }, m: { roughness: .8, metalness: 0, isik: .9 } },
+    { id: 'altin', ad: 'Altın', kilit: 260, ciz: (g, w, h) => { const y = g.createLinearGradient(0, 0, 0, h); y.addColorStop(0, '#fff1b0'); y.addColorStop(.5, '#e0a91f'); y.addColorStop(1, '#a8740a'); g.fillStyle = y; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(110,70,0,.55)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16, 0, 4, h); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16 + 4, 0, 2, h); }, m: { roughness: .25, metalness: .85 } },
+    { id: 'galaksi', ad: 'Galaksi', kilit: 330, ciz: (g, w, h) => { const r = tohumlu(3); g.fillStyle = '#0a0f2c'; g.fillRect(0, 0, w, h);
+        for (const [x, y, c] of [[w * .25, h * .4, 'rgba(168,85,247,.55)'], [w * .7, h * .6, 'rgba(56,189,248,.45)'], [w * .9, h * .25, 'rgba(236,72,153,.4)']]) { const z = g.createRadialGradient(x, y, 2, x, y, 110); z.addColorStop(0, c); z.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = z; g.fillRect(0, 0, w, h); }
+        g.fillStyle = '#fff'; for (let i = 0; i < 180; i++) { const s = r() * 2.2 + .4; g.fillRect(r() * w, r() * h, s, s); } }, m: { roughness: .4, metalness: .1, isik: .85 } },
+  ];
+})();
+
 /* Müzik: dosyasız, Web Audio ile üretilen hafif bir synthwave döngüsü (Am–F–C–G, 4 vuruşlu bas davul, ofbit hi-hat,
    sekizlik bas, onaltılık arpej). Tempo topun hızıyla artar, turkuaz şeritte filtre açılıp parlaklaşır.
    Oyun Bahçesi'nin ses düğmesi kapalıysa çalmaz; oyundaki ♪ düğmesiyle ayrıca kapatılabilir. */
@@ -182,6 +209,11 @@ registerGame({
     function kur(THREE) {
       kok.innerHTML = `<canvas></canvas><div class="ny-hud"><button data-a="muzik" class="ny-mz" aria-label="Müzik">♪</button><div class="k"><small id="ny-m">KOLAY</small><b id="ny-p">0</b></div><div class="k h"><small>BU HAFTA</small><b id="ny-h">0</b></div><button data-a="dur">❚❚</button></div><div class="ny-yazi" id="ny-y">Hızlan!</div><div class="ny-ekran" id="ny-e"></div>`;
       const cv = kok.querySelector('canvas'), q = s => kok.querySelector(s);
+      const enIyi = () => Math.max(0, ...D.en), acikMi = t => t.kilit <= enIyi() || (D.acik || []).includes(t.id);
+      const onIzle = {}; const resim = t => onIzle[t.id] || (onIzle[t.id] = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.scale(.5, .5); t.ciz(g, 512, 256); return c.toDataURL(); })());
+      function toplarEkran() { durum = 'toplar'; const n = TOPLAR.filter(acikMi).length;
+        ekran(`<h2>Toplar</h2><p>${n}/${TOPLAR.length} açık · en iyi puanın ${enIyi()}. Yeni toplar puanın yükseldikçe açılır.</p><div class="ny-toplar">${TOPLAR.map(t => { const ac = acikMi(t);
+          return `<button class="ny-tb${ac ? '' : ' kilit'}${(D.top || 'neon') === t.id ? ' sec' : ''}" data-top="${t.id}"><i style="background-image:url(${resim(t)})"></i>${t.ad}${ac ? '' : `<small>${t.kilit} puan</small>`}</button>`; }).join('')}</div><button class="ana" data-a="basla">▶ Başla</button><button data-a="menu">‹ Geri</button>`); }
       const muz = Muzik(), mzSimge = () => q('.ny-mz').classList.toggle('kapali', D.mz === 0); mzSimge();
       const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -213,7 +245,13 @@ registerGame({
       for (let i = 0; i < 36; i++) { const g = new THREE.BoxGeometry(1, 1, 1), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: binaD.clone() })); m.material.map.wrapS = m.material.map.wrapT = THREE.RepeatWrapping; sahne.add(m); binalar.push({ m, z: 0 }); }
       const binaKur = (b, z, sol) => { const w = 3 + Math.random() * 4, h = 8 + Math.random() * 26, d = 3 + Math.random() * 5; b.m.scale.set(w, h, d); b.m.position.set((sol ? -1 : 1) * (4.2 + w / 2 + Math.random() * 3), h / 2 - 6, -z); b.m.material.map.repeat.set(w / 2, h / 4); b.z = z; b.sol = sol; };
       /* top */
-      const top = new THREE.Mesh(new THREE.SphereGeometry(.4, 36, 20), new THREE.MeshStandardMaterial({ color: 0xe56fa3, roughness: .3, metalness: .15, emissive: 0x4a1533, emissiveIntensity: .3 }));
+      const topGeo = new THREE.SphereGeometry(.4, 40, 24); topGeo.rotateZ(Math.PI / 2);   /* kutuplar yuvarlanma ekseninde: dikey çizgiler dönerken akar */
+      const top = new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      const topGiydir = id => { const t = TOPLAR.find(x => x.id === id) || TOPLAR[0], eski = top.material;
+        const map = doku(512, 256, t.ciz); if (THREE.SRGBColorSpace) map.colorSpace = THREE.SRGBColorSpace;
+        top.material = new THREE.MeshStandardMaterial({ map, roughness: t.m.roughness, metalness: t.m.metalness, emissive: t.m.isik ? 0xffffff : 0x000000, emissiveMap: t.m.isik ? map : null, emissiveIntensity: t.m.isik || 0 });
+        if (eski) { if (eski.map) eski.map.dispose(); eski.dispose(); } };
+      topGiydir(D.top);
       sahne.add(top); const golge = new THREE.Mesh(new THREE.CircleGeometry(.42, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .35 })); golge.rotation.x = -Math.PI / 2; sahne.add(golge);
       const dm = new THREE.Object3D(), gizle = new THREE.Matrix4().makeScale(0, 0, 0);
       /* durum */
@@ -276,20 +314,26 @@ registerGame({
       function yazi(t) { const y = q('#ny-y'); y.textContent = t; y.classList.add('ac'); clearTimeout(yaziT); yaziT = setTimeout(() => y.classList.remove('ac'), 1100); }
       function carp() { ses('bad'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { } O.dus = false; bitti(); }
       function bitti() {
-        durum = 'bitti'; muz.dur(); const p = O.puan, m = D.mod, yeniEn = p > D.en[m], yeniH = p > D.h.s[m];
+        durum = 'bitti'; muz.dur(); const p = O.puan, m = D.mod, yeniEn = p > D.en[m], yeniH = p > D.h.s[m], eskiEn = enIyi();
         if (yeniEn) D.en[m] = p; if (yeniH) D.h.s[m] = p; D.oyn++; kaydet(); q('#ny-h').textContent = D.h.s[m]; if (p > 0) api.submitScore(p);
         try { window.Progress && Progress.olay('ny_' + (p >= 100 ? '100' : 'oyn')); } catch (e) { }
         oyun._paylas = `Neon Yol (${MOD[m].ad.toLowerCase()}): ${p} puan${yeniEn ? ' — yeni rekor! 🏆' : ''}\nerdevelop.com/oyunlar/#o/neonyol`;
         ekran(`<h2>${yeniEn ? 'Yeni rekor!' : 'Oyun bitti'}</h2><div class="puan">${p}</div><p>${MOD[m].ad.toLowerCase()} · en iyi ${D.en[m]} · bu hafta ${D.h.s[m]}</p>
-          <button class="ana" data-a="basla">↻ Yeniden</button><div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === m ? 'ak' : ''}">${x.ad}</button>`).join('')}</div><button data-a="paylas">Paylaş</button>`);
+          ${TOPLAR.filter(t => t.kilit > eskiEn && t.kilit <= enIyi() && !(D.acik || []).includes(t.id)).map(t => `<div class="ny-yeni"><i style="background-image:url(${resim(t)})"></i><span style="flex:1">Yeni top açıldı: ${t.ad}</span><button data-top="${t.id}" data-giy="1" style="padding:8px 12px">Giy</button></div>`).join('')}
+          <button class="ana" data-a="basla">↻ Yeniden</button><div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === m ? 'ak' : ''}">${x.ad}</button>`).join('')}</div><div class="ny-mod"><button data-a="toplar">🎨 Toplar</button><button data-a="paylas">Paylaş</button></div>`);
         if (yeniEn) { ses('win'); try { window.FX && FX.confetti && FX.confetti(); } catch (e) { } }
       }
       function ekran(h) { const e = q('#ny-e'); if (!h) { e.style.display = 'none'; e.innerHTML = ''; return; } e.style.display = ''; e.innerHTML = `<div>${h}</div>`; }
       function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır. Her 40 puanda seviye atlarsın: yol hızlanır, engeller sıklaşır.</p>
-        <div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === D.mod ? 'ak' : ''}">${x.ad}<br><small>en iyi ${D.en[i]}</small></button>`).join('')}</div><button class="ana" data-a="basla">▶ Başla</button>`); }
+        <div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === D.mod ? 'ak' : ''}">${x.ad}<br><small>en iyi ${D.en[i]}</small></button>`).join('')}</div><button class="ana" data-a="basla">▶ Başla</button><button data-a="toplar">🎨 Toplar <small>(${TOPLAR.filter(acikMi).length}/${TOPLAR.length})</small></button>`); }
       function basla() { yeniOyun(); durum = 'oyna'; ekran(''); son = performance.now(); muz.bastan(); if (D.mz !== 0) muz.basla(O.hiz); }
       function duraklat() { if (durum !== 'oyna') return; durum = 'durdu'; muz.dur(); ekran('<h2>Durdu</h2><button class="ana" data-a="devam">▶ Devam</button><button data-a="basla">↻ Baştan</button><button data-a="menu">Menü</button>'); }
       kok.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
+        if (b.dataset.top) { const t = TOPLAR.find(x => x.id === b.dataset.top);
+          if (!acikMi(t)) { api.toast && api.toast(`${t.ad}: herhangi bir zorlukta ${t.kilit} puana ulaşınca açılır.`); return; }
+          D.top = t.id; kaydet(); topGiydir(t.id); ses('click');
+          if (b.dataset.giy) { b.textContent = '✓'; b.disabled = true; } else toplarEkran(); return; }
+        if (a === 'toplar') { toplarEkran(); return; }
         if (b.dataset.mod != null) { D.mod = +b.dataset.mod; kaydet(); if (durum === 'menu') menu(); else basla(); return; }
         if (a === 'basla') basla(); else if (a === 'devam') { durum = 'oyna'; ekran(''); son = performance.now(); if (D.mz !== 0) muz.basla(); }
         else if (a === 'muzik') { D.mz = D.mz === 0 ? 1 : 0; kaydet(); mzSimge(); if (D.mz === 0) muz.dur(); else if (durum === 'oyna') { if (window.FX && FX.muted) api.toast && api.toast('Oyun Bahçesi’nin sesi kapalı; üstteki ses düğmesinden aç.'); muz.basla(); } } else if (a === 'menu') { yeniOyun(); menu(); } else if (a === 'dur') { if (durum === 'oyna') duraklat(); else if (durum === 'durdu') { durum = 'oyna'; ekran(''); son = performance.now(); if (D.mz !== 0) muz.basla(); } }
@@ -307,7 +351,7 @@ registerGame({
       let son = performance.now();
       const dongu = t => { if (!canli) return; raf = requestAnimationFrame(dongu); const dt = Math.min(.05, (t - son) / 1000); son = t;
         if (durum === 'oyna') { const n = Math.ceil(dt / .012); for (let k = 0; k < n && durum === 'oyna'; k++) adim(dt / n); muz.guncelle(O.hiz, O.boost); }
-        else if (durum === 'menu' && O) { O.z += 4 * dt; O.rot += 10 * dt; O.t += dt; }
+        else if ((durum === 'menu' || durum === 'toplar') && O) { O.z += 4 * dt; O.rot += 10 * dt; O.t += dt; }
         if (O) cizDunya(); };
       temizle = () => { muz.kapat(); removeEventListener('keydown', tusBas); removeEventListener('keyup', tusBirak); removeEventListener('resize', yeniBoyut); document.removeEventListener('visibilitychange', gorunur); try { renderer.dispose(); } catch (e) { } };
       yeniOyun(); menu(); raf = requestAnimationFrame(dongu);
