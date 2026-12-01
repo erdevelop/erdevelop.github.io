@@ -89,8 +89,17 @@
       var yer = D.getElementById('p-surum'); if (!yer) return;
       fetch('/surum.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
         if (!j || !j.v) return;
-        yer.innerHTML = '<span data-en="Version">Sürüm</span> ' + e(j.v);
-        yer.title = 'commit ' + (j.c || '');
+        yer.innerHTML = '<a href="#" id="p-surum-a" style="color:inherit;text-decoration:none;border-bottom:1px dotted currentColor"><span data-en="Version">Sürüm</span> ' + e(j.v) + '</a>';
+        yer.title = (D.documentElement.lang === 'en' ? 'Click to load the latest version' : 'Tıkla: sayfanın son hâlini yükle') + ' · commit ' + (j.c || '');
+        /* tıklayınca: önbellekteki sayfa ve ortak dosyalar sunucudan yeniden alınır, service worker güncellenir, sayfa yenilenir */
+        D.getElementById('p-surum-a').onclick = function (ev) {
+          ev.preventDefault(); var a = this; a.textContent = D.documentElement.lang === 'en' ? 'Updating…' : 'Güncelleniyor…';
+          var isler = [location.pathname + location.search, '/js/portal.js', '/js/site.js', '/css/portal.css', '/css/kabuk.css', '/surum.json']
+            .map(function (u) { return fetch(u, { cache: 'reload', credentials: 'same-origin' }).catch(function () { }); });
+          if (window.caches) isler.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return /sayfa/.test(k); }).map(function (k) { return caches.delete(k); })); }).catch(function () { }));
+          if (navigator.serviceWorker) isler.push(navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update(); }).catch(function () { }));
+          Promise.all(isler).then(function () { location.reload(); }, function () { location.reload(); });
+        };
         return fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
           var sv = Date.parse(r.headers.get('last-modified') || ''), bu = Date.parse(D.lastModified);
           if (sv && bu && sv - bu > 5000) {
