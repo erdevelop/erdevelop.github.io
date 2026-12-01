@@ -37,6 +37,7 @@ const DIGER = [
   ['robot-kodlama', 'Robot Kodlama', 'Robot Coding', 'Okları sırala, robotu hedefe götür; döngü ve hata ayıklama.', 'Sequence arrows, loops and debugging.', 'kodlama algoritma robot ok döngü programlama coding loop algorithm', 'cocuk'],
   ['english-garden', 'English Garden', 'English Garden', 'Renkler, sayılar, hayvanlar, meyveler: dinle ve eşleştir.', 'English words: listen, read, match.', 'ingilizce kelime renkler sayılar hayvanlar meyveler english colours numbers animals fruits', 'cocuk'],
   ['trafik-kasabasi', 'Trafik Kasabası', 'Traffic Town', 'Yaya ışığı, geçit, kemer ve okula güvenli yol.', 'Road safety: lights, crossings, seat belts.', 'trafik güvenliği yaya geçidi trafik ışığı emniyet kemeri trafik işaretleri road safety', 'cocuk'],
+  ['saglikli-ben', 'Sağlıklı Ben', 'Healthy Me', 'Diş fırçala, el yıka, sağlıklı tabak, uyku saati.', 'Brush, wash, eat well, sleep well.', 'sağlık diş fırçalama el yıkama sağlıklı beslenme uyku hijyen healthy habits', 'cocuk'],
 ];
 const OZ = {}; SERI.concat(KRALLIK, DIGER).forEach(x => { OZ[x[0]] = x; });
 /* son oynananlar: portal oyunları (id) ve özgün sayfalar ('@' + sayfa) */
