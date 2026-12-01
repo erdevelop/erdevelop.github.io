@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151a18" media="(prefers-color-scheme: dark)">
+<title>Saat Farkı Hesaplama – Saat Dilimi Çevirici ve Toplantı Planlayıcı | erdevelop</title>
+<meta name="description" content="Bir saati başka şehirlerin saatine çevir, şehirler arasındaki saat farkını öğren ve herkesin mesai saatine uyan toplantı saatini 24 saatlik tabloda bul. Yaz saati otomatik.">
+<link rel="canonical" href="https://erdevelop.com/zaman/saat-farki.html">
+<meta property="og:type" content="website"><meta property="og:title" content="Saat Farkı Hesaplama – Saat Dilimi Çevirici ve Toplantı Planlayıcı"><meta property="og:description" content="Bir saati başka şehirlerin saatine çevir, şehirler arasındaki saat farkını öğren ve herkesin mesai saatine uyan toplantı saatini 24 saatlik tabloda bul. Yaz saati otomatik."><meta property="og:url" content="https://erdevelop.com/zaman/saat-farki.html"><meta property="og:image" content="https://erdevelop.com/og/zaman-saat-farki.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
+<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/araclar/ortak.css">
+<style>
+.lead{color:var(--muted);margin:2px 0 12px;font-size:.95rem}
+.about{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-top:18px;line-height:1.65}
+.about h2{font-size:1.1rem;margin:0 0 8px}.about h3{font-size:1rem;margin:16px 0 6px}.about p{margin:0 0 10px}.about ul,.about ol{margin:0 0 10px;padding-left:20px}
+.about table{margin:6px 0 12px}
+.faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rel a{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.rel a:hover{border-color:var(--acc)}.rel a span{font-size:1.2rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.seg button{flex:1 1 120px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 8px;font:inherit;font-size:.88rem;cursor:pointer}
+.seg button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.grp{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 2px;font-weight:700}
+.kv.top{font-weight:700}.kv.top b{color:var(--acc)}.kv.neg b{color:var(--warn)}
+.tw{overflow-x:auto}
+@media print{header .back,.btns,.rel,footer,.about,ins.adsbygoogle{display:none!important}.box{break-inside:avoid}body{background:#fff}}
+</style>
+<style>
+.sayac{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.02em;text-align:center;line-height:1.05;font-size:clamp(3rem,15vw,7.5rem);margin:8px 0 4px;color:var(--ink)}
+.sayac small{font-size:.42em;color:var(--muted);font-weight:600}
+.alt{text-align:center;color:var(--muted);margin:0 0 12px;font-size:.95rem}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px}
+.btns button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 18px;min-width:110px;cursor:pointer}
+.btns button.ana{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btns button.uyar{background:var(--warn,#c0392b);border-color:var(--warn,#c0392b);color:#fff}
+.btns button:disabled{opacity:.45;cursor:default}
+.hiz{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.hiz button{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px;cursor:pointer}
+.hiz button:hover{border-color:var(--acc)}
+.secim{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:.88rem;color:var(--muted);margin-top:8px}
+.secim label{display:flex;gap:6px;align-items:center;cursor:pointer}.secim input{width:auto}
+.kisa{font-size:.8rem;color:var(--muted);text-align:center;margin-top:6px}
+.kisa kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font:inherit;font-size:.78rem}
+.box.tam{position:fixed;inset:0;z-index:50;border-radius:0;display:flex;flex-direction:column;justify-content:center;margin:0}
+.box.tam .sayac{font-size:clamp(4rem,20vw,16rem)}
+.halka{display:block;margin:0 auto;max-width:260px;width:70%}
+.sehirler{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sehir{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.sehir .ad{font-weight:700}.sehir .st{font-variant-numeric:tabular-nums;font-size:2rem;font-weight:700;margin:2px 0}
+.sehir .bil{font-size:.82rem;color:var(--muted)}.sehir .sil{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:1.1rem}
+.sehir.gece{background:color-mix(in srgb,var(--card) 82%,#1e2a4a)}
+.izgara{overflow-x:auto}.izgara table{border-collapse:collapse;font-size:.78rem;font-variant-numeric:tabular-nums}
+.izgara td,.izgara th{padding:4px 5px;text-align:center;border:1px solid var(--line);white-space:nowrap}
+.izgara td.is{background:color-mix(in srgb,var(--acc) 22%,transparent)}.izgara td.gec{background:color-mix(in srgb,#888 18%,transparent);color:var(--muted)}
+.izgara tr td:first-child,.izgara tr th:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+.izgara td.sec{outline:2px solid var(--acc);outline-offset:-2px;font-weight:700}
+.tur tr.en b{color:#1e8e3e}.tur tr.kotu b{color:var(--warn,#c0392b)}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Saat Farkı Hesaplama ve Toplantı Planlayıcı", "url": "https://erdevelop.com/zaman/saat-farki.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Bir saati başka şehirlerin saatine çevir, şehirler arasındaki saat farkını öğren ve herkesin mesai saatine uyan toplantı saatini 24 saatlik tabloda bul. Yaz saati otomatik."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Türkiye ile New York arasında kaç saat fark var?", "acceptedAnswer": {"@type": "Answer", "text": "New York yazın (mart ortası – kasım başı) UTC−4, kışın UTC−5’tir; Türkiye ile fark yazın 7, kışın 8 saattir."}}, {"@type": "Question", "name": "Yaz saati değişimi hesaba katılıyor mu?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Hesap seçtiğin tarihe göre yapılır; saat dilimi kuralları tarayıcının IANA veritabanından alınır."}}, {"@type": "Question", "name": "Toplantı için en uygun saati nasıl bulurum?", "acceptedAnswer": {"@type": "Answer", "text": "Katılımcıların şehirlerini ekle; planlayıcının altında herkesin mesai saatine denk gelen saatler listelenir. Çakışma yoksa en az kişinin mesai dışında kaldığı saati seç."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
+<script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
+<link rel="stylesheet" href="/css/kabuk.css">
+</head>
+<body>
+<header><div class="wrap"><div class="hrow"><a class="back" href="../zaman-araclari/" aria-label="Zaman araçları">‹</a><h1>🕑 Saat Farkı Hesaplama ve Toplantı Planlayıcı</h1></div></div></header>
+<main class="wrap">
+  <p class="lead">Bir şehirde bir saat seç; diğer şehirlerde saatin kaç olacağını ve herkesin mesaisine uyan saatleri gör.</p>
+  <div class="box"><div class="row3"><div><label for="f-tar">Tarih</label><input type="date" id="f-tar"></div><div><label for="f-saat">Saat</label><input type="time" id="f-saat" value="10:00"></div><div><label for="f-kay">Bu saat hangi şehirde?</label><select id="f-kay"></select></div></div>
+  <div class="row"><div><label for="f-ekle">Karşılaştırılacak şehir ekle</label><select id="f-ekle"></select></div><div><label for="f-mesai">Mesai saatleri</label><select id="f-mesai"><option value="9-18">09:00–18:00</option><option value="8-17">08:00–17:00</option><option value="10-19">10:00–19:00</option><option value="9-17">09:00–17:00</option></select></div></div>
+  <div class="btns" style="justify-content:flex-start"><button id="f-simdi">Şimdi</button></div></div>
+  <div class="box"><h3>Sonuç</h3><div class="res" id="o-ana" aria-live="polite"></div></div>
+  <div class="box"><h3>Toplantı planlayıcı</h3><p class="hint">Mavi hücreler mesai saatini, gri hücreler gece saatini gösterir. Bir saate dokunursan tüm şehirler o saate göre hesaplanır.</p><div class="izgara" id="f-izgara"></div></div>
+<section class="er-about er-hesap" id="nasil" aria-labelledby="nasil-b">
+<h2 id="nasil-b">Nasıl kullanılır?</h2>
+<ol><li>Tarihi, saati ve o saatin hangi şehre ait olduğunu seç; eklediğin şehirlerde aynı anın saati ve farkı listelenir.</li><li>Toplantı planlayıcı tablosunda her satır bir şehir, her sütun bir saattir. Mavi hücreler mesai, gri hücreler gece saatleridir; en altta herkesin mesaisine uyan saatler yazar.</li><li>Tablodaki bir saate dokunursan seçili saat o saate taşınır. Yaz saati değişimleri seçtiğin tarihe göre otomatik hesaplanır.</li></ol>
+</section>
+
+<section class="about" id="hakkinda">
+<h2>İki şehir arasındaki saat farkı nasıl bulunur?</h2>
+<p>Her şehrin saati UTC’ye göre bir farkla tanımlanır. İki şehir arasındaki fark, bu iki UTC farkının farkıdır: İstanbul UTC+3, New York kışın UTC−5 olduğundan fark 8 saattir. Ancak yaz saati uygulayan ülkelerde bu fark yılın bir döneminde değişir; ayrıca Avrupa ile Amerika yaz saatine farklı haftalarda geçtiği için mart ve ekim-kasım aylarında birkaç haftalık geçici farklar oluşur.</p>
+<p>Araç seçtiğin tarihi esas aldığı için bu geçişleri doğru hesaplar. Uluslararası toplantı, uçuş varış saati ya da yurt dışındaki bir yakınını arama saati planlarken toplantı planlayıcı tablosu herkesin mesai saatlerinin nerede çakıştığını tek bakışta gösterir.</p>
+<h3>Sık sorulan sorular</h3>
+<div class="faq"><details><summary>Türkiye ile New York arasında kaç saat fark var?</summary><p>New York yazın (mart ortası – kasım başı) UTC−4, kışın UTC−5’tir; Türkiye ile fark yazın 7, kışın 8 saattir.</p></details><details><summary>Yaz saati değişimi hesaba katılıyor mu?</summary><p>Evet. Hesap seçtiğin tarihe göre yapılır; saat dilimi kuralları tarayıcının IANA veritabanından alınır.</p></details><details><summary>Toplantı için en uygun saati nasıl bulurum?</summary><p>Katılımcıların şehirlerini ekle; planlayıcının altında herkesin mesai saatine denk gelen saatler listelenir. Çakışma yoksa en az kişinin mesai dışında kaldığı saati seç.</p></details></div>
+<p class="hint" style="margin-top:12px">Araç tamamen tarayıcında çalışır; girdiğin bilgiler ve ayarların yalnızca bu cihazda saklanır, hiçbir yere gönderilmez. <a href="../kullanim.html">Kullanım şartları</a></p>
+  </section>
+  <h3 style="margin:18px 0 0">Diğer zaman araçları</h3>
+  <div class="rel"><a href="kronometre.html"><span>⏱️</span>Kronometre</a><a href="geri-sayim.html"><span>⏳</span>Geri Sayım Sayacı</a><a href="kac-gun-kaldi.html"><span>📅</span>Kaç Gün Kaldı?</a><a href="dunya-saatleri.html"><span>🌍</span>Dünya Saatleri</a><a href="pomodoro.html"><span>🍅</span>Pomodoro Sayacı</a><a href="saat-hesaplama.html"><span>🧮</span>Saat Hesaplama</a><a href="../hesapla/gun-hesaplama.html"><span>📆</span>İki Tarih Arası Gün</a><a href="../zaman-araclari/"><span>🕰️</span>Tüm zaman araçları</a></div>
+</main>
+<footer>© 2026 erdevelop · <a href="../Tools.html" style="color:inherit">Tüm araçlar</a> · <a href="../gizlilik.html" style="color:inherit">Gizlilik</a></footer>
+<script src="/hesapla/formul.js"></script><script src="/hesapla/hesap.js"></script>
+<script>
+'use strict';
+
+
+const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem('zaman:' + k)); return x == null ? v : x; } catch (e) { return v; } };
+const yaz = (k, v) => { try { localStorage.setItem('zaman:' + k, JSON.stringify(v)); } catch (e) { } };
+function sure(ms, cs) { ms = Math.max(0, ms); const h = Math.floor(ms / 36e5), m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60, c = Math.floor(ms / 10) % 100;
+  return (h ? h + ':' + p2(m) : p2(m)) + ':' + p2(s) + (cs ? '<small>.' + p2(c) + '</small>' : ''); }
+const duz = s => s.replace(/<[^>]+>/g, '');
+let AC = null;
+function bip(n = 3, f = 880) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime;
+  for (let i = 0; i < n; i++) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; o.type = 'sine'; o.connect(g); g.connect(AC.destination);
+    const a = t + i * 0.35; g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(0.35, a + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, a + 0.25); o.start(a); o.stop(a + 0.3); } } catch (e) { } }
+function sesAc() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { } }
+function bildir(b, g) { try { if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification(b, { body: g, icon: '/icon-192.png' }); } catch (e) { } }
+function izinIste() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { } }
+let KILIT = null;
+async function uyanik(ac) { try { if (ac && 'wakeLock' in navigator) { KILIT = await navigator.wakeLock.request('screen'); } else if (KILIT) { await KILIT.release(); KILIT = null; } } catch (e) { } }
+document.addEventListener('visibilitychange', () => { const c = byId('z-uyanik'); if (c && c.checked && document.visibilityState === 'visible') uyanik(true); });
+function tamEkran(kutu) { const b = byId(kutu); if (!b) return; if (document.fullscreenElement) { document.exitFullscreen(); return; }
+  if (b.requestFullscreen) b.requestFullscreen().catch(() => b.classList.toggle('tam')); else b.classList.toggle('tam'); }
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') document.querySelectorAll('.box.tam').forEach(b => b.classList.remove('tam')); });
+const yazmiyor = ev => !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName) && !ev.ctrlKey && !ev.metaKey && !ev.altKey;
+const SEHIR = [['İstanbul', 'Europe/Istanbul'], ['Ankara', 'Europe/Istanbul'], ['Londra', 'Europe/London'], ['Berlin', 'Europe/Berlin'], ['Paris', 'Europe/Paris'], ['Amsterdam', 'Europe/Amsterdam'],
+  ['Roma', 'Europe/Rome'], ['Madrid', 'Europe/Madrid'], ['Atina', 'Europe/Athens'], ['Viyana', 'Europe/Vienna'], ['Zürih', 'Europe/Zurich'], ['Stockholm', 'Europe/Stockholm'], ['Varşova', 'Europe/Warsaw'],
+  ['Kiev', 'Europe/Kyiv'], ['Moskova', 'Europe/Moscow'], ['Lefkoşa', 'Asia/Nicosia'], ['Bakü', 'Asia/Baku'], ['Tiflis', 'Asia/Tbilisi'], ['Erivan', 'Asia/Yerevan'], ['Tahran', 'Asia/Tehran'],
+  ['Bağdat', 'Asia/Baghdad'], ['Riyad', 'Asia/Riyadh'], ['Dubai', 'Asia/Dubai'], ['Doha', 'Asia/Qatar'], ['Kahire', 'Africa/Cairo'], ['Tel Aviv', 'Asia/Jerusalem'], ['Taşkent', 'Asia/Tashkent'],
+  ['Almatı', 'Asia/Almaty'], ['Bişkek', 'Asia/Bishkek'], ['Aşkabat', 'Asia/Ashgabat'], ['Karaçi', 'Asia/Karachi'], ['Yeni Delhi', 'Asia/Kolkata'], ['Dakka', 'Asia/Dhaka'], ['Bangkok', 'Asia/Bangkok'],
+  ['Cakarta', 'Asia/Jakarta'], ['Singapur', 'Asia/Singapore'], ['Kuala Lumpur', 'Asia/Kuala_Lumpur'], ['Hong Kong', 'Asia/Hong_Kong'], ['Pekin', 'Asia/Shanghai'], ['Şanghay', 'Asia/Shanghai'],
+  ['Seul', 'Asia/Seoul'], ['Tokyo', 'Asia/Tokyo'], ['Manila', 'Asia/Manila'], ['Sidney', 'Australia/Sydney'], ['Melbourne', 'Australia/Melbourne'], ['Perth', 'Australia/Perth'], ['Auckland', 'Pacific/Auckland'],
+  ['Honolulu', 'Pacific/Honolulu'], ['Anchorage', 'America/Anchorage'], ['Los Angeles', 'America/Los_Angeles'], ['San Francisco', 'America/Los_Angeles'], ['Vancouver', 'America/Vancouver'],
+  ['Denver', 'America/Denver'], ['Chicago', 'America/Chicago'], ['Houston', 'America/Chicago'], ['Meksiko', 'America/Mexico_City'], ['New York', 'America/New_York'], ['Washington', 'America/New_York'],
+  ['Toronto', 'America/Toronto'], ['Miami', 'America/New_York'], ['Bogota', 'America/Bogota'], ['Lima', 'America/Lima'], ['Santiago', 'America/Santiago'], ['Buenos Aires', 'America/Argentina/Buenos_Aires'],
+  ['São Paulo', 'America/Sao_Paulo'], ['Rio de Janeiro', 'America/Sao_Paulo'], ['Lagos', 'Africa/Lagos'], ['Nairobi', 'Africa/Nairobi'], ['Johannesburg', 'Africa/Johannesburg'], ['Kazablanka', 'Africa/Casablanca'],
+  ['Tunus', 'Africa/Tunis'], ['Cezayir', 'Africa/Algiers'], ['Reykjavik', 'Atlantic/Reykjavik'], ['Lizbon', 'Europe/Lisbon'], ['Dublin', 'Europe/Dublin'], ['Brüksel', 'Europe/Brussels'], ['Kopenhag', 'Europe/Copenhagen'],
+  ['Oslo', 'Europe/Oslo'], ['Helsinki', 'Europe/Helsinki'], ['Prag', 'Europe/Prague'], ['Budapeşte', 'Europe/Budapest'], ['Bükreş', 'Europe/Bucharest'], ['Sofya', 'Europe/Sofia'], ['Belgrad', 'Europe/Belgrade'],
+  ['Saraybosna', 'Europe/Sarajevo'], ['Üsküp', 'Europe/Skopje'], ['Tiran', 'Europe/Tirane'], ['Kişinev', 'Europe/Chisinau'], ['UTC (Eşgüdümlü Evrensel Zaman)', 'UTC']].sort((a, b) => a[0].localeCompare(b[0], 'tr'));
+function ofset(tz, t = new Date()) { const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(t);
+  const g = Object.fromEntries(f.map(x => [x.type, x.value])); return (Date.UTC(+g.year, g.month - 1, +g.day, +g.hour, +g.minute, +g.second) - Math.floor(t.getTime() / 1000) * 1000) / 6e4; }
+const ofsetYaz = m => 'UTC' + (m >= 0 ? '+' : '−') + Math.floor(Math.abs(m) / 60) + (Math.abs(m) % 60 ? ':' + p2(Math.abs(m) % 60) : '');
+const yerel = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul';
+
+let K = oku('fark', ['New York', 'Londra', 'Tokyo']).filter(a => SEHIR.some(s => s[0] === a));
+const tzOf = a => (SEHIR.find(s => s[0] === a) || [])[1];
+const sec = SEHIR.map(s => `<option>${s[0]}</option>`).join('');
+byId('f-kay').innerHTML = sec; byId('f-ekle').innerHTML = '<option value="">Listeden seç…</option>' + sec;
+byId('f-kay').value = oku('fkay', 'İstanbul');
+function simdi() { const t = new Date(), tz = tzOf(byId('f-kay').value), g = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(x => [x.type, x.value]));
+  byId('f-tar').value = g.year + '-' + g.month + '-' + g.day; byId('f-saat').value = g.hour + ':' + g.minute; hesapla(); }
+function an() { const [y, m, d] = byId('f-tar').value.split('-').map(Number), [h, mi] = (byId('f-saat').value || '00:00').split(':').map(Number), tz = tzOf(byId('f-kay').value);
+  if (!y) return null; let u = Date.UTC(y, m - 1, d, h, mi); for (let i = 0; i < 2; i++) u = Date.UTC(y, m - 1, d, h, mi) - ofset(tz, new Date(u)) * 6e4; return new Date(u); }
+const gos = (tz, t, o) => new Intl.DateTimeFormat('tr-TR', Object.assign({ timeZone: tz, hourCycle: 'h23' }, o)).format(t);
+function hesapla() { const t = an(); yaz('fkay', byId('f-kay').value); yaz('fark', K);
+  if (!t) { show('o-ana', '', [], 'Tarih ve saat seç.'); return; }
+  const kay = byId('f-kay').value, ko = ofset(tzOf(kay), t), sehir = [kay].concat(K.filter(a => a !== kay));
+  const rows = sehir.slice(1).map(a => { const tz = tzOf(a), o = ofset(tz, t), f = (o - ko) / 60;
+    return [a + ' <button class="sil" data-a="' + a + '" style="border:0;background:none;color:var(--muted);cursor:pointer" aria-label="kaldır">×</button>', gos(tz, t, { hour: '2-digit', minute: '2-digit', weekday: 'short', day: 'numeric', month: 'short' }) + ' (' + (f === 0 ? 'aynı' : (f > 0 ? '+' : '−') + String(Math.abs(f)).replace('.', ',') + ' sa') + ')']; });
+  show('o-ana', gos(tzOf(kay), t, { hour: '2-digit', minute: '2-digit' }) + ' ' + kay, rows.length ? rows : [['', 'Karşılaştırmak için şehir ekle.']], gos(tzOf(kay), t, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + ofsetYaz(ko));
+  izgara(t, sehir); }
+function izgara(t, sehir) { const [ms, me] = byId('f-mesai').value.split('-').map(Number), tz0 = tzOf(sehir[0]);
+  const bas = new Date(t.getTime() - (+gos(tz0, t, { hour: '2-digit' }) * 60 + +gos(tz0, t, { minute: '2-digit' })) * 6e4);
+  let h = '<table><tr><th></th>' + Array.from({ length: 24 }, (_, i) => '<th></th>').join('') + '</tr>';
+  h = '<table>' + sehir.map((a, r) => { const tz = tzOf(a); return '<tr><td>' + a + '</td>' + Array.from({ length: 24 }, (_, i) => { const x = new Date(bas.getTime() + i * 36e5), s = +gos(tz, x, { hour: '2-digit' }), dk = gos(tz, x, { minute: '2-digit' });
+    const c = s >= ms && s < me ? 'is' : (s < 7 || s >= 22) ? 'gec' : ''; return `<td class="${c}${i === +gos(tz0, t, { hour: '2-digit' }) ? ' sec' : ''}" data-i="${i}">${p2(s)}${dk !== '00' && +dk ? ':' + dk : ''}</td>`; }).join('') + '</tr>'; }).join('') + '</table>';
+  const ortak = Array.from({ length: 24 }, (_, i) => sehir.every(a => { const s = +gos(tzOf(a), new Date(bas.getTime() + i * 36e5), { hour: '2-digit' }); return s >= ms && s < me; }) ? i : -1).filter(i => i >= 0);
+  byId('f-izgara').innerHTML = h + '<p class="hint">' + (ortak.length ? 'Herkesin mesaisine uyan saatler (' + sehir[0] + '): ' + ortak.map(i => p2(i) + ':00').join(', ') : 'Bu şehirlerin mesai saatleri çakışmıyor; birinin mesai dışında katılması gerekir.') + '</p>'; }
+byId('f-izgara').onclick = ev => { const c = ev.target.closest('td[data-i]'); if (!c) return; byId('f-saat').value = p2(+c.dataset.i) + ':' + byId('f-saat').value.slice(3); hesapla(); };
+byId('o-ana').onclick = ev => { const b = ev.target.closest('.sil'); if (!b) return; K = K.filter(a => a !== b.dataset.a); hesapla(); };
+byId('f-ekle').onchange = ev => { const a = ev.target.value; if (a && !K.includes(a)) K.push(a); ev.target.value = ''; hesapla(); };
+['f-tar', 'f-saat', 'f-kay', 'f-mesai'].forEach(id => byId(id).addEventListener('change', hesapla)); byId('f-saat').addEventListener('input', hesapla);
+byId('f-simdi').onclick = simdi;
+simdi();
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

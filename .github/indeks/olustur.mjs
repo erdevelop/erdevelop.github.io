@@ -49,7 +49,7 @@ const grupTur = (() => {
   return m;
 })();
 /* kategori ve kapı sayfaları (bot üretir) */
-const KAPI_SAYFA = /^(para|diller|mimari|muhendislik|araclar|ogren|tarayici-oyunlari|meraklilar-kosesi|maas-hesaplari|vergi-kredi-hesaplari|dil-ogren|hesaplama-araclari|saglik-hesaplama|not-hesaplama|cephe-hesaplari|mimari-hesaplar|belge-araclari|gelistirici-araclari|gunluk-araclar|tasarim-araclari|telefon-araclari|cad-komutlari|muzik|muzik-[a-z]+)\/index\.html$/;
+const KAPI_SAYFA = /^(para|diller|mimari|muhendislik|araclar|ogren|tarayici-oyunlari|meraklilar-kosesi|maas-hesaplari|vergi-kredi-hesaplari|dil-ogren|hesaplama-araclari|saglik-hesaplama|not-hesaplama|zaman-araclari|cephe-hesaplari|mimari-hesaplar|belge-araclari|gelistirici-araclari|gunluk-araclar|tasarim-araclari|telefon-araclari|cad-komutlari|muzik|muzik-[a-z]+)\/index\.html$/;
 
 function tur(p) {
   if (/^yapay-zek[ai]\/|^egitimler\/(yapay-zeka|makine-ogrenmesi)|^ogrenme_labaratuvari\/|^araclar\/(arka-plan-silme|ses-yazi|ocr|belge-ara|kisisel-veri-maskele|token-sayaci|cevirmen|ozetleyici|istem-kutuphanesi)\./.test(p)) return 'Yapay zekâ';
