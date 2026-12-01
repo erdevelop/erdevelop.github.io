@@ -94,19 +94,19 @@ function seritRender() {
 }
 
 /* ================= İLK ADIMLAR: sıradaki adımı parlat ================= */
+function rbSira() { const d = (S.rehber && S.rehber.d) || {}; let i = 0; while (i < REHBER.length && d[i]) i++; return i; }
+// adımın binası: 'kaynak' → Oduncu/Taş ocağından düşük olanı
+function rbBina(i) { const k = REHBER[i] && REHBER[i][4]; if (k === 'kaynak') return (S.lv.wood || 0) <= (S.lv.stone || 0) ? 'wood' : 'stone'; return k || null; }
 function ilkAdimHedef() {
-  if (!S.rehber || S.rehber.fin || S.rehber.hide || S.rehber.v !== 2) return null;
-  const d = S.rehber.d || {}; let i = 0; while (i < REHBER.length && d[i]) i++;
-  if (i >= REHBER.length) return null;
+  if (!S.rehber || S.rehber.fin || S.rehber.hide || S.rehber.v !== 3) return null;
+  const i = rbSira(); if (i >= REHBER.length) return null;
   const tab = REHBER[i][2], akt = (document.querySelector('.tab.on') || {}).dataset; const acik = akt && akt.t === tab;
   if (!acik) return { el: document.querySelector('.tab[data-t="' + tab + '"]'), i: i };
-  let el = null;
-  if (i === 0 || i === 1 || i === 4) { // bir binayı yükselt / piyade kışlası / ana binayı yükselt
-    const k = i === 4 ? 'main' : i === 1 ? 'inf' : (ORDER.find(function (x) { const b = $('bt-' + x); return b && !b.disabled && !S.up[x] && $('c-' + x) && !$('c-' + x).classList.contains('kilit') && $('c-' + x).closest('#p-b'); }) || 'main');
-    el = $('bt-' + k);
-  } else if (i === 2) el = document.querySelector('#p-o #mil button:not([disabled])') || document.querySelector('#p-o button[data-u]:not([disabled])') || document.querySelector('#p-o button[data-k]:not([disabled])');
-  else if (i === 3) el = document.querySelector('#hedefv .hsel .foot button:not(.g):not([disabled])') || document.querySelector('#hedefv .hrow[data-hk="wave"]');
-  else if (i === 5) el = document.querySelector('#p-a input, #p-a button:not([disabled])');
+  let el = null; const k = rbBina(i);
+  if (k) el = $('bt-' + k);
+  else if (tab === 'o') el = document.querySelector('#p-o #mil button:not([disabled])') || document.querySelector('#p-o button[data-u]:not([disabled])') || document.querySelector('#p-o button[data-k]:not([disabled])');
+  else if (tab === 's') el = document.querySelector('#hedefv .hsel .foot button:not(.g):not([disabled])') || document.querySelector('#hedefv .hrow[data-hk="wave"]');
+  else if (tab === 'a') el = document.querySelector('#p-a input, #p-a button:not([disabled])');
   return { el: el, i: i };
 }
 function ilkAdimRender() {
@@ -123,9 +123,9 @@ function kkHedefSec() {
   const L = S.lv, st = stg(L), now = Date.now();
   try { const h = need(); if (h.f) return { ic: '🍞', t: kkL('Yemek bitti, asker eğitilemiyor: Çiftliği yükselt', 'Food ran out, no training: upgrade the Farm'), k: 'farm' }; if (h.a) return { ic: '💧', t: kkL('Su bitti, asker eğitilemiyor: Kuyuyu yükselt', 'Water ran out, no training: upgrade the Well'), k: 'well' }; } catch (e) { }
   const R = S.rehber;
-  if (R && R.v === 2 && !R.fin && !R.hide && typeof REHBER !== 'undefined') {
-    const d = R.d || {}; let i = 0; while (i < REHBER.length && d[i]) i++;
-    if (i < REHBER.length) return { ic: '🎓', t: kkT(REHBER[i][0]) + ' · ' + kkL('rehber ', 'guide ') + (i + 1) + '/' + REHBER.length, k: i === 1 ? 'inf' : i === 4 ? 'main' : null, tab: REHBER[i][2] };
+  if (R && R.v === 3 && !R.fin && !R.hide && typeof REHBER !== 'undefined') {
+    const i = rbSira();
+    if (i < REHBER.length) return { ic: '🎓', t: kkT(REHBER[i][0]) + ' · ' + kkL('rehber ', 'guide ') + (i + 1) + '/' + REHBER.length, k: rbBina(i), tab: REHBER[i][2] };
   }
   const qb = document.querySelector('#quests button[data-q]:not([disabled])');
   if (qb) { const c = qb.closest('.q'), p = c && c.querySelector('p'); const ad = p ? (p.firstChild && p.firstChild.textContent || '').trim() : ''; return { ic: '🎁', t: kkL('Görev ödülün hazır', 'Quest reward ready') + (ad ? ': ' + ad : ''), el: 'quests', tab: 'b' }; }
