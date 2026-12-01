@@ -81,7 +81,7 @@ const CSS = `
 .ny canvas{display:block;width:100%;height:100%}
 .ny-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;gap:10px;pointer-events:none;color:#fff;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .ny-hud .k{flex:1;text-align:center;line-height:1.05}.ny-hud small{display:block;font-size:11px;letter-spacing:.08em;opacity:.95}.ny-hud b{font-size:24px}.ny-hud .h small{color:#ffc2d6}.ny-hud .h b{color:#ffc2d6}
-.ny-hud button{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.85);color:#b45a86;font-size:17px;font-weight:900;flex:none}
+.ny-hud .ny-mz.kapali{opacity:.45;text-decoration:line-through}.ny-hud button{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.85);color:#b45a86;font-size:17px;font-weight:900;flex:none}
 .ny-yazi{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#fff;font-weight:900;font-size:clamp(30px,10vw,54px);text-shadow:0 0 16px #99e6dc,0 3px 0 #4a8f8a;pointer-events:none;opacity:0;transition:opacity .25s}.ny-yazi.ac{opacity:1}
 .ny-ekran{position:absolute;inset:0;display:grid;place-items:center;background:rgba(36,30,70,.55);backdrop-filter:blur(2px)}
 .ny-ekran>div{width:min(330px,86%);display:flex;flex-direction:column;gap:10px;text-align:center;color:#fff}
@@ -92,6 +92,60 @@ const CSS = `
 .ny-mod{display:flex;gap:6px}.ny-mod button{flex:1;padding:10px 4px;font-size:14px}.ny-mod button.ak{background:#fff;color:#7a6bc8}
 `;
 const MOD = [{ ad: 'KOLAY', hiz: 8.5 }, { ad: 'NORMAL', hiz: 10.5 }, { ad: 'ZOR', hiz: 12.5 }];
+/* Müzik: dosyasız, Web Audio ile üretilen hafif bir synthwave döngüsü (Am–F–C–G, 4 vuruşlu bas davul, ofbit hi-hat,
+   sekizlik bas, onaltılık arpej). Tempo topun hızıyla artar, turkuaz şeritte filtre açılıp parlaklaşır.
+   Oyun Bahçesi'nin ses düğmesi kapalıysa çalmaz; oyundaki ♪ düğmesiyle ayrıca kapatılabilir. */
+function Muzik() {
+  let ac = null, ana = null, filt = null, gurultu = null, tmr = 0, zaman = 0, n = 0, bpm = 124, parlak = false, calis = false;
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const AKOR = [[45, [57, 60, 64]], [41, [57, 60, 65]], [48, [55, 60, 64]], [43, [55, 59, 62]]];
+  const ARP = [[0, 1, 2, 1, 0, 2, 1, 2, 0, 1, 2, 1, 2, 1, 0, 1], [2, 1, 0, 1, 2, 0, 2, 1, 0, 2, 1, 0, 1, 2, 1, 2]];
+  function kur() {
+    if (ac) return true;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    ana = ac.createGain(); ana.gain.value = 0; filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 2600; filt.Q.value = .7;
+    filt.connect(ana); ana.connect(ac.destination);
+    gurultu = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = gurultu.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  const zarf = (g, t, v, a, k) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0005, t + k); };
+  function davul(t) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12); zarf(g, t, .5, .003, .2); o.connect(g).connect(ana); o.start(t); o.stop(t + .22); }
+  function vuruntu(t, frek, tip, v, k) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = gurultu; f.type = tip; f.frequency.value = frek; if (tip === 'bandpass') f.Q.value = .8; zarf(g, t, v, .002, k); s.connect(f).connect(g).connect(filt); s.start(t); s.stop(t + k + .02); }
+  function bas(t, m, k) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = mtof(m);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(parlak ? 1500 : 900, t + .02); f.frequency.exponentialRampToValueAtTime(260, t + k);
+    zarf(g, t, .085, .005, k); o.connect(f).connect(g).connect(filt); o.start(t); o.stop(t + k + .02); }
+  function nota(t, m, v, k, tip) { const o = ac.createOscillator(), g = ac.createGain(); o.type = tip; o.frequency.value = mtof(m); zarf(g, t, v, .004, k); o.connect(g).connect(filt); o.start(t); o.stop(t + k + .02); }
+  function cal(i, t) {
+    const adim = i % 16, bar = Math.floor(i / 16) % 4, tur = Math.floor(i / 64), [kok, ak] = AKOR[bar], on6 = 60 / bpm / 4;
+    if (adim % 4 === 0) davul(t);
+    if (adim % 4 === 2) vuruntu(t, 7000, 'highpass', .05, .045); else if (parlak) vuruntu(t, 8000, 'highpass', .02, .025);
+    if (adim === 4 || adim === 12) vuruntu(t, 1600, 'bandpass', .11, .11);
+    if (bar === 3 && adim >= 13 && tur % 2 === 1) vuruntu(t, 1800, 'bandpass', .07, .06);
+    if (adim % 2 === 0) bas(t, kok + (adim % 4 === 2 ? 12 : 0), on6 * 1.8);
+    if (tur > 0 || bar > 0) { const m = ak[ARP[tur % 2][adim]] + (adim >= 8 && tur % 4 === 3 ? 12 : 0); nota(t, m + 12, .03, on6 * 1.6, 'triangle'); nota(t, m, .012, on6 * 1.2, 'square'); }
+    if (adim === 0 && tur > 1) ak.forEach(m => nota(t, m, .014, on6 * 14, 'sawtooth'));
+  }
+  function planla() {
+    if (window.FX && FX.muted) return dur();
+    while (zaman < ac.currentTime + .14) { cal(n, zaman); zaman += 60 / bpm / 4; n++; }
+  }
+  function dur() { if (!calis) return; calis = false; clearInterval(tmr); if (ac) { const t = ac.currentTime; ana.gain.cancelScheduledValues(t); ana.gain.setValueAtTime(ana.gain.value, t); ana.gain.linearRampToValueAtTime(0, t + .35); } }
+  return {
+    basla(hiz0) {
+      if (calis || (window.FX && FX.muted) || !kur()) return; if (ac.state === 'suspended') ac.resume().catch(() => { });
+      calis = true; if (hiz0) this.hiz0 = hiz0; const t = ac.currentTime; ana.gain.cancelScheduledValues(t); ana.gain.setValueAtTime(ana.gain.value, t); ana.gain.linearRampToValueAtTime(.32, t + .5);
+      zaman = t + .06; clearInterval(tmr); tmr = setInterval(planla, 25); planla();
+    },
+    dur, bastan() { n = 0; },
+    guncelle(hiz, boost) {
+      if (!calis) return; bpm = Math.max(120, Math.min(152, 124 + (hiz - (this.hiz0 || hiz)) * 3));
+      const p = boost > 0; if (p !== parlak) { parlak = p; filt.frequency.setTargetAtTime(p ? 6000 : 2600, ac.currentTime, .15); }
+    },
+    kapat() { dur(); clearInterval(tmr); setTimeout(() => { try { ac && ac.close(); } catch (e) { } ac = null; }, 450); },
+    get caliyor() { return calis; }
+  };
+}
+
 const hafta = () => Math.floor((Date.now() / 864e5 + 3) / 7);
 function threeYukle() {
   if (window.THREE) return Promise.resolve(window.THREE);
@@ -121,8 +175,9 @@ registerGame({
     let temizle = null;
     threeYukle().then(T => { if (canli) kur(T); }).catch(() => { kok.innerHTML = '<div class="ny-ekran"><div><h2>Neon Yol</h2><p>3B kitaplığı yüklenemedi. İnternetini kontrol edip oyunu yeniden aç.</p></div></div>'; });
     function kur(THREE) {
-      kok.innerHTML = `<canvas></canvas><div class="ny-hud"><span style="width:42px"></span><div class="k"><small id="ny-m">KOLAY</small><b id="ny-p">0</b></div><div class="k h"><small>BU HAFTA</small><b id="ny-h">0</b></div><button data-a="dur">❚❚</button></div><div class="ny-yazi" id="ny-y">Hızlan!</div><div class="ny-ekran" id="ny-e"></div>`;
+      kok.innerHTML = `<canvas></canvas><div class="ny-hud"><button data-a="muzik" class="ny-mz" aria-label="Müzik">♪</button><div class="k"><small id="ny-m">KOLAY</small><b id="ny-p">0</b></div><div class="k h"><small>BU HAFTA</small><b id="ny-h">0</b></div><button data-a="dur">❚❚</button></div><div class="ny-yazi" id="ny-y">Hızlan!</div><div class="ny-ekran" id="ny-e"></div>`;
       const cv = kok.querySelector('canvas'), q = s => kok.querySelector(s);
+      const muz = Muzik(), mzSimge = () => q('.ny-mz').classList.toggle('kapali', D.mz === 0); mzSimge();
       const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
       const sahne = new THREE.Scene(); sahne.fog = new THREE.Fog(0x5d5085, 20, 72);
@@ -216,7 +271,7 @@ registerGame({
       function yazi(t) { const y = q('#ny-y'); y.textContent = t; y.classList.add('ac'); clearTimeout(yaziT); yaziT = setTimeout(() => y.classList.remove('ac'), 1100); }
       function carp() { ses('bad'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { } O.dus = false; bitti(); }
       function bitti() {
-        durum = 'bitti'; const p = O.puan, m = D.mod, yeniEn = p > D.en[m], yeniH = p > D.h.s[m];
+        durum = 'bitti'; muz.dur(); const p = O.puan, m = D.mod, yeniEn = p > D.en[m], yeniH = p > D.h.s[m];
         if (yeniEn) D.en[m] = p; if (yeniH) D.h.s[m] = p; D.oyn++; kaydet(); q('#ny-h').textContent = D.h.s[m]; if (p > 0) api.submitScore(p);
         try { window.Progress && Progress.olay('ny_' + (p >= 100 ? '100' : 'oyn')); } catch (e) { }
         oyun._paylas = `Neon Yol (${MOD[m].ad.toLowerCase()}): ${p} puan${yeniEn ? ' — yeni rekor! 🏆' : ''}\nerdevelop.com/oyunlar/#o/neonyol`;
@@ -227,11 +282,12 @@ registerGame({
       function ekran(h) { const e = q('#ny-e'); if (!h) { e.style.display = 'none'; e.innerHTML = ''; return; } e.style.display = ''; e.innerHTML = `<div>${h}</div>`; }
       function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır.</p>
         <div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === D.mod ? 'ak' : ''}">${x.ad}<br><small>en iyi ${D.en[i]}</small></button>`).join('')}</div><button class="ana" data-a="basla">▶ Başla</button>`); }
-      function basla() { yeniOyun(); durum = 'oyna'; ekran(''); son = performance.now(); }
-      function duraklat() { if (durum !== 'oyna') return; durum = 'durdu'; ekran('<h2>Durdu</h2><button class="ana" data-a="devam">▶ Devam</button><button data-a="basla">↻ Baştan</button><button data-a="menu">Menü</button>'); }
+      function basla() { yeniOyun(); durum = 'oyna'; ekran(''); son = performance.now(); muz.bastan(); if (D.mz !== 0) muz.basla(O.hiz); }
+      function duraklat() { if (durum !== 'oyna') return; durum = 'durdu'; muz.dur(); ekran('<h2>Durdu</h2><button class="ana" data-a="devam">▶ Devam</button><button data-a="basla">↻ Baştan</button><button data-a="menu">Menü</button>'); }
       kok.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
         if (b.dataset.mod != null) { D.mod = +b.dataset.mod; kaydet(); if (durum === 'menu') menu(); else basla(); return; }
-        if (a === 'basla') basla(); else if (a === 'devam') { durum = 'oyna'; ekran(''); son = performance.now(); } else if (a === 'menu') { yeniOyun(); menu(); } else if (a === 'dur') { if (durum === 'oyna') duraklat(); else if (durum === 'durdu') { durum = 'oyna'; ekran(''); son = performance.now(); } }
+        if (a === 'basla') basla(); else if (a === 'devam') { durum = 'oyna'; ekran(''); son = performance.now(); if (D.mz !== 0) muz.basla(); }
+        else if (a === 'muzik') { D.mz = D.mz === 0 ? 1 : 0; kaydet(); mzSimge(); if (D.mz === 0) muz.dur(); else if (durum === 'oyna') { if (window.FX && FX.muted) api.toast && api.toast('Oyun Bahçesi’nin sesi kapalı; üstteki ses düğmesinden aç.'); muz.basla(); } } else if (a === 'menu') { yeniOyun(); menu(); } else if (a === 'dur') { if (durum === 'oyna') duraklat(); else if (durum === 'durdu') { durum = 'oyna'; ekran(''); son = performance.now(); if (D.mz !== 0) muz.basla(); } }
         else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: oyun._paylas }) : navigator.clipboard.writeText(oyun._paylas); api.toast && api.toast('Sonuç kopyalandı'); } catch (x) { } } });
       /* dokunma ve klavye */
       cv.addEventListener('pointerdown', e => { if (durum !== 'oyna') return; surukle = { id: e.pointerId, x: e.clientX, h: hedefX }; try { cv.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
@@ -245,10 +301,10 @@ registerGame({
       addEventListener('resize', yeniBoyut); yeniBoyut();
       let son = performance.now();
       const dongu = t => { if (!canli) return; raf = requestAnimationFrame(dongu); const dt = Math.min(.05, (t - son) / 1000); son = t;
-        if (durum === 'oyna') { const n = Math.ceil(dt / .012); for (let k = 0; k < n && durum === 'oyna'; k++) adim(dt / n); }
+        if (durum === 'oyna') { const n = Math.ceil(dt / .012); for (let k = 0; k < n && durum === 'oyna'; k++) adim(dt / n); muz.guncelle(O.hiz, O.boost); }
         else if (durum === 'menu' && O) { O.z += 4 * dt; O.rot += 10 * dt; O.t += dt; }
         if (O) cizDunya(); };
-      temizle = () => { removeEventListener('keydown', tusBas); removeEventListener('keyup', tusBirak); removeEventListener('resize', yeniBoyut); document.removeEventListener('visibilitychange', gorunur); try { renderer.dispose(); } catch (e) { } };
+      temizle = () => { muz.kapat(); removeEventListener('keydown', tusBas); removeEventListener('keyup', tusBirak); removeEventListener('resize', yeniBoyut); document.removeEventListener('visibilitychange', gorunur); try { renderer.dispose(); } catch (e) { } };
       yeniOyun(); menu(); raf = requestAnimationFrame(dongu);
       if (/[?&]nytest/.test(location.search)) window.__ny = { O: () => O, durum: () => durum, basla, set: v => { hedefX = v; }, NY };
     }

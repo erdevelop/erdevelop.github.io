@@ -360,3 +360,7 @@
 ## Bilardo
 - 8 toplu amerikan bilardosu: dikey masa, 6 cep, gerçekçi fizik, nişan çizgisi ve hedef top yönü, güç kaydırıcısı
 - Bilgisayara karşı 3 seviye ya da çevrimiçi; faulde elde top; tekrar izleme (fizik her tarayıcıda aynı sonucu verir)
+
+## Neon Yol: müzik
+- Dosyasız, tarayıcıda üretilen hafif synthwave aksiyon müziği; tempo topun hızıyla artar, turkuaz şeritte parlaklaşır
+- Duraklatınca ve oyun bitince susar; ♪ düğmesiyle kapatılabilir, Oyun Bahçesi'nin ses ayarına uyar
