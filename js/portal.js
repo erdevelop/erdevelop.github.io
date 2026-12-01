@@ -6,7 +6,7 @@
   var D = document, H = D.documentElement;
   var MENU = [
     { id: 'araclar', tr: 'Araçlar', en: 'Tools', u: '/araclar/', alt: [
-      ['Günlük hesaplar', 'Everyday calculators', '/hesaplama-araclari/'], ['Sağlık hesapları', 'Health calculators', '/saglik-hesaplama/'], ['Belge ve PDF', 'Files & PDF', '/belge-araclari/'], ['Geliştirici araçları', 'Developer tools', '/gelistirici-araclari/'],
+      ['Günlük hesaplar', 'Everyday calculators', '/hesaplama-araclari/'], ['Sağlık hesapları', 'Health calculators', '/saglik-hesaplama/'], ['Not hesapları', 'Grade calculators', '/not-hesaplama/'], ['Belge ve PDF', 'Files & PDF', '/belge-araclari/'], ['Geliştirici araçları', 'Developer tools', '/gelistirici-araclari/'],
       ['Telefon araçları', 'Phone tools', '/telefon-araclari/'], ['Günlük araçlar', 'Everyday tools', '/gunluk-araclar/'], ['Tüm araçlar listesi', 'Full list of tools', '/Tools.html', 1]] },
     { id: 'para', tr: 'Para', en: 'Money', u: '/para/', alt: [
       ['Maaş ve çalışma', 'Salary & work', '/maas-hesaplari/'], ['Vergi, kredi ve faiz', 'Tax, loans & interest', '/vergi-kredi-hesaplari/'], ['Brüt net maaş', 'Gross to net salary', '/hesapla/brut-net-maas-hesaplama.html'], ['KDV hesaplama', 'VAT calculator', '/hesapla/kdv-hesaplama.html'], ['Kredi taksiti', 'Loan instalments', '/hesapla/kredi-hesaplama.html'],

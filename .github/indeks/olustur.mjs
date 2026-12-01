@@ -28,7 +28,7 @@ const kisa = t => t.replace(/\s*[|·]\s*erdevelop.*$/i, '').replace(/\s+[–—-
 const urlOf = p => '/' + p.replace(/(^|\/)index\.html$/, '$1');
 
 /* Tools.html'deki gruplar: kökteki oyun ve hesap sayfaları yol kuralıyla bulunamaz, hangi grupta listelendiklerine bakılır */
-const GRUP_TUR = { games: 'Oyun', calc: 'Hesaplama', saglik: 'Hesaplama', maas: 'Hesaplama', vergi: 'Hesaplama', arch: 'Hesaplama', facade: 'Cephe', bilim: 'Bilim', lang: 'Dil', ai: 'Yapay zekâ', cad: 'Komutlar', mcal: 'Müzik', mogren: 'Müzik', mturk: 'Müzik', makustik: 'Müzik' };
+const GRUP_TUR = { games: 'Oyun', calc: 'Hesaplama', saglik: 'Hesaplama', okul: 'Hesaplama', maas: 'Hesaplama', vergi: 'Hesaplama', arch: 'Hesaplama', facade: 'Cephe', bilim: 'Bilim', lang: 'Dil', ai: 'Yapay zekâ', cad: 'Komutlar', mcal: 'Müzik', mogren: 'Müzik', mturk: 'Müzik', makustik: 'Müzik' };
 const grupTur = (() => {
   const m = {};
   try {
@@ -49,7 +49,7 @@ const grupTur = (() => {
   return m;
 })();
 /* kategori ve kapı sayfaları (bot üretir) */
-const KAPI_SAYFA = /^(para|diller|mimari|muhendislik|araclar|ogren|tarayici-oyunlari|meraklilar-kosesi|maas-hesaplari|vergi-kredi-hesaplari|dil-ogren|hesaplama-araclari|saglik-hesaplama|cephe-hesaplari|mimari-hesaplar|belge-araclari|gelistirici-araclari|gunluk-araclar|tasarim-araclari|telefon-araclari|cad-komutlari|muzik|muzik-[a-z]+)\/index\.html$/;
+const KAPI_SAYFA = /^(para|diller|mimari|muhendislik|araclar|ogren|tarayici-oyunlari|meraklilar-kosesi|maas-hesaplari|vergi-kredi-hesaplari|dil-ogren|hesaplama-araclari|saglik-hesaplama|not-hesaplama|cephe-hesaplari|mimari-hesaplar|belge-araclari|gelistirici-araclari|gunluk-araclar|tasarim-araclari|telefon-araclari|cad-komutlari|muzik|muzik-[a-z]+)\/index\.html$/;
 
 function tur(p) {
   if (/^yapay-zek[ai]\/|^egitimler\/(yapay-zeka|makine-ogrenmesi)|^ogrenme_labaratuvari\/|^araclar\/(arka-plan-silme|ses-yazi|ocr|belge-ara|kisisel-veri-maskele|token-sayaci|cevirmen|ozetleyici|istem-kutuphanesi)\./.test(p)) return 'Yapay zekâ';
