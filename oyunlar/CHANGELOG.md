@@ -373,3 +373,5 @@
 - 11 top görünümü: puan yükseldikçe açılır (Neon, Turkuaz, Puantiye, Dama, Gökkuşağı, Basket, Gezegen, Disko, Lav, Altın, Galaksi)
 - Top açılış puanları 3 katına çıktı (Puantiye 60 … Galaksi 990); ani sağa sola hareketlerde top spin atar, kayarken yana da yuvarlanır
 - Işıklı iz: topun arkasında topun rengine uyan sarmal ışık; spin ve hızlandırıcıda parlar, Gökkuşağı topta renk renk
+- Boşluklar daha adil: top kenardan biraz taşınca hemen düşmüyor, boşluklu yollar zor modda da 3 şerit genişliğinde başlıyor
+- Ara sıra dik yokuş ve inişler (25–32°); inişte top daha çok hızlanıyor

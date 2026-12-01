@@ -12,11 +12,16 @@ const NY = (() => {
     const R = []; let yol = 2, sonKay = 0, desenSay = 0, h = 0, egim = 0, hedefEgim = 0;
     const satir = (kod, ek) => Object.assign({ l: Array(S).fill(kod) }, ek || {});
     const kay = (i) => { if (i - sonKay < 4 || r() > .45) return; const y = yol + (r() < .5 ? -1 : 1); if (y < 0 || y >= S) return; sonKay = i; return y; };
-    function ekle(row) { row.h = +h.toFixed(3); R.push(row); egim += Math.max(-.035, Math.min(.035, hedefEgim - egim)); h += egim; }
+    let dik = false, dikSay = 0;
+    function ekle(row) { row.h = +h.toFixed(3); R.push(row); if (dik && ++dikSay > 11) { dik = false; hedefEgim *= .3; }
+      if ((h > 13 && hedefEgim > 0) || (h < -13 && hedefEgim < 0)) { dik = false; hedefEgim = -hedefEgim * .4; }
+      const v = dik ? .06 : .035; egim += Math.max(-v, Math.min(v, hedefEgim - egim)); h += egim; }
     function arazi(d) {   /* her desenden önce yeni eğim hedefi: düz, yokuş, iniş ya da tepe */
       const x = r(); if (R.length < 20) return (hedefEgim = 0);
-      hedefEgim = x < .3 ? 0 : x < .55 ? .12 + r() * (.1 + .12 * d) : -(.14 + r() * (.12 + .14 * d));
-      if (h > 9) hedefEgim = -Math.abs(hedefEgim || .18); if (h < -9) hedefEgim = Math.abs(hedefEgim || .18);
+      hedefEgim = x < .3 ? 0 : x < .55 ? .12 + r() * (.1 + .12 * d) : -(.14 + r() * (.12 + .14 * d)); dik = false;
+      /* ara sıra sert eğim: dik bir yokuş ya da heyecanlı bir iniş (yaklaşık 25–32°) */
+      if (R.length > 60 && r() < .08 + .07 * d) { dik = true; dikSay = 0; hedefEgim = (r() < .4 ? 1 : -1) * (.45 + r() * .18); }
+      if (h > 11) hedefEgim = -Math.abs(hedefEgim || .18); if (h < -11) hedefEgim = Math.abs(hedefEgim || .18);
     }
     function acik(n) { for (let k = 0; k < n; k++) ekle(satir(1)); }
     function bloklar(n, d) {
@@ -24,7 +29,7 @@ const NY = (() => {
         if (k % (d > 1.2 ? 2 : 3) === 0) { let n = 0; for (const s of [0, 1, 2, 3, 4].sort(() => r() - .5)) if (s !== yol && s !== eski && n < (d > .6 ? 2 : 1) + (r() < .2 + .2 * d ? 1 : 0) && r() < .3 + .25 * d) { row.l[s] = 2; n++; } }
         ekle(row); if (y != null) ekle(satir(1)); } }
     function bosluk(n, d) {
-      const gen = d > .6 ? 1 : 2;
+      const gen = d > 1.25 ? 1 : 2; if (gen === 1) n = Math.min(n, 8);
       for (let k = 0; k < n; k++) { const i = R.length, eski = yol, y = kay(i); if (y != null) yol = y; const row = satir(0);
         for (let s = 0; s < S; s++) if (Math.abs(s - yol) < gen || s === eski) row.l[s] = 1;
         if (r() < Math.max(.05, .25 - .12 * d)) { const s = (r() * S) | 0; row.l[s] = 1; } ekle(row); } }
@@ -310,6 +315,9 @@ registerGame({
       let kamY = 0, bakY = 0;
       const kod = (i, s) => { if (s < 0 || s >= S || i < 0) return 0; const R = O.u.R[i]; return R ? R.l[s] : 1; };
       const zeminMi = c => c === 1 || c === 2 || c === 4 || c === 5;
+      /* top kenardan biraz taşsa da (yarıçapın yarısı kadar) ya da iki satır arasındaysa altında zemin varsa düşmez */
+      const destek = () => { if (Math.abs(O.x) > 2.7) return false; const i = Math.floor(O.z), f = O.z - i, dzs = f < .25 ? [0, -1] : f > .75 ? [0, 1] : [0];
+        for (const dz of dzs) for (const dx of [0, -.24, .24]) { const ss = Math.round(O.x + 2 + dx); if (ss >= 0 && ss < S && zeminMi(kod(i + dz, ss))) return true; } return false; };
       function cizDunya() {
         const i0 = Math.max(0, Math.floor(O.z) - 6); O.u.doldur(i0 + GOR + 30, O.z);
         let nz = 0, nh = 0, nr = 0, nk = 0, nt = 0, ny = 0, nm = 0;
@@ -325,22 +333,22 @@ registerGame({
         [zemin, hizT, rampaT, kup, kayK, halka, tunelYan].forEach(m => m.instanceMatrix.needsUpdate = true);
         binalar.forEach(b => { if (b.z < O.z - 10) binaKur(b, b.z + 18 * 7 + Math.random() * 3, b.sol); });
         const yb = yolY(O.z); top.position.set(O.x, yb + O.y + .4, -O.z); topDondur(); golge.position.set(O.x, yb + .02, -O.z); golge.rotation.x = -Math.PI / 2 + Math.atan(yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z))); golge.visible = !O.dus && O.y < 3; golge.scale.setScalar(Math.max(.3, 1 - O.y * .25));
-        const hk = Math.max(yolY(O.z - 4.6), yb) , hb = yolY(O.z + 7); kamY += (hk - kamY) * .12; bakY += (hb - bakY) * .1;
+        const hk = Math.max(yolY(O.z - 4.6), yb) , hb = yolY(O.z + 7); kamY += (hk - kamY) * .2; bakY += (hb - bakY) * .16;
         const kx = O.x * .55; kamera.position.set(kx, kamY + 2.5 + Math.min(O.y * .3, 1), -O.z + 4.6); kamera.lookAt(kx * .8, bakY * .6 + yb * .4 + .2, -O.z - 7);
         renderer.render(sahne, kamera);
       }
       function adim(dt) {
         if (durum !== 'oyna') return;
-        const eg = yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z)), hiz = O.hiz * (O.boost > 0 ? 1.45 : 1) * Math.max(.82, Math.min(1.25, 1 - eg * .9)); O.boost = Math.max(0, O.boost - dt);
+        const eg = yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z)), hiz = O.hiz * (O.boost > 0 ? 1.45 : 1) * Math.max(.78, Math.min(1.4, 1 - eg * .9)); O.boost = Math.max(0, O.boost - dt);
         O.z += hiz * dt; O.rot += hiz * dt / .4; O.t += dt;
         if (tus) hedefX += tus * 7.5 * dt; hedefX = Math.max(-3.2, Math.min(3.2, hedefX));
         const x0 = O.x; O.x += (hedefX - O.x) * Math.min(1, dt * 16);
         { const vx = (O.x - x0) / dt, dv = vx - (O.vx || 0); O.vx = vx; O.spin = Math.max(-28, Math.min(28, ((O.spin || 0) - dv * 1.7) * Math.exp(-dt * 1.3))); }
         const i = Math.floor(O.z), s = Math.round(O.x + 2), c = kod(i, s);
-        if (O.y > 0 || O.vy > 0) { O.vy -= 26 * dt; O.y += O.vy * dt; if (O.y <= 0 && !O.dus) { if (zeminMi(c) && Math.abs(O.x) <= 2.55) { O.y = 0; O.vy = 0; ses('tap'); } } }
+        if (O.y > 0 || O.vy > 0) { O.vy -= 26 * dt; O.y += O.vy * dt; if (O.y <= 0 && !O.dus) { if (destek()) { O.y = 0; O.vy = 0; ses('tap'); } } }
         if (O.dus) { O.vy -= 30 * dt; O.y += O.vy * dt; if (O.y < -6) return bitti(); return; }
         if (O.y <= 0) {
-          if (!zeminMi(c) || Math.abs(O.x) > 2.55) { O.dus = true; O.vy = -1; ses('lose'); return; }
+          if (!destek()) { O.kenar = (O.kenar || 0) + dt; if (O.kenar > .09) { O.dus = true; O.vy = -1; ses('lose'); return; } } else O.kenar = 0;
           if (c === 4 && O.boost < 2.6) { O.boost = 3; yazi('Hızlan!'); ses('score'); }
           if (c === 5) { const sure = 6.2 / hiz; O.vy = 26 * sure / 2; O.y = .01; ses('click'); }
         }
