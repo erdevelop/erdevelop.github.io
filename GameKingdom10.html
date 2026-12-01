@@ -433,7 +433,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <script src="kucuk-krallik/hanedan.js?v=3"></script>
 <script src="kucuk-krallik/lonca.js?v=1"></script>
 <script src="kucuk-krallik/durum.js?v=2"></script>
-<script src="kucuk-krallik/cag.js?v=4"></script><script src="kucuk-krallik/taktik.js?v=3"></script><script src="kucuk-krallik/kimlik.js?v=2"></script><script src="kucuk-krallik/komutan.js?v=2"></script><script src="kucuk-krallik/bilgi.js?v=2"></script>
+<script src="kucuk-krallik/cag.js?v=4"></script><script src="kucuk-krallik/taktik.js?v=3"></script><script src="kucuk-krallik/kimlik.js?v=3"></script><script src="kucuk-krallik/komutan.js?v=2"></script><script src="kucuk-krallik/bilgi.js?v=2"></script>
 <script src="kucuk-krallik/ordu.js?v=10"></script>
 <script src="kucuk-krallik/lord.js?v=14"></script>
 <script src="kucuk-krallik/savunma.js?v=12"></script>
@@ -482,7 +482,9 @@ const D={
  wArch:{n:'Okçu silahı',c:{w:60,i:25,g:6},req:'arch'},
  aArch:{n:'Okçu zırhı',c:{w:60,i:30,g:6},req:'arch'},
  wCav:{n:'Süvari silahı',c:{w:80,i:35,g:8},req:'cav'},
- aCav:{n:'Süvari zırhı',c:{w:80,i:40,g:8},req:'cav'}
+ aCav:{n:'Süvari zırhı',c:{w:80,i:40,g:8},req:'cav'},
+ wCat:{n:'Katapult mekanizması',c:{w:90,i:40,g:9},req:'cat'},
+ aCat:{n:'Katapult siperi',c:{w:90,i:45,g:9},req:'cat'}
 };
 const U={
  inf:{n:'Piyade',c:{w:30,f:20,i:4},t:8,f:.02,a:.015,g:['Okçu'],z:['Süvari']},
@@ -492,7 +494,7 @@ const U={
  cat:{n:'Katapult',c:{w:80,i:40,f:10},t:20,f:.05,a:.02,g:[],z:[]},
  
 };
-const ORDER=['main','wood','stone','iron','farm','well','store','saw','mason','wall','tower','revir','trader','univ','inf','spear','arch','cav','cat','tatk','tdef','rwood','rstone','rfarm','rbuild','rstore','rtrade','rtrain','rgold','kSiege','wInf','aInf','wSpear','aSpear','wArch','aArch','wCav','aCav'],SN=['Köy','Kasaba','Şehir','Krallık','İmparatorluk'];
+const ORDER=['main','wood','stone','iron','farm','well','store','saw','mason','wall','tower','revir','trader','univ','inf','spear','arch','cav','cat','tatk','tdef','rwood','rstone','rfarm','rbuild','rstore','rtrade','rtrain','rgold','kSiege','wInf','aInf','wSpear','aSpear','wArch','aArch','wCav','aCav','wCat','aCat'],SN=['Köy','Kasaba','Şehir','Krallık','İmparatorluk'];
 const PERK={2:'İnşaat %10 daha hızlı',3:'Kasaba açıldı: Marangozhane ve Taşçı atölyesi',4:'Tüm üretim +%10',5:'Depo +%25, inşaat %20 daha hızlı',6:'Şehir açıldı: Surlar ve Gözcü kulesi',7:'Tüm üretim +%20 (toplam)',8:'Depo kapasitesi +%50',9:'İnşaat %30 daha hızlı',10:'Krallık ilan edildi, taç takıldı'};
 function armyPop(){let n=0;for(const k in U)n+=S.ar[k]||0;n+=S.ar.sc||0;return n}
 function popCap(){return 40+(S.lv.main||1)*25+(S.lv.farm||0)*20+(S.lv.well||0)*12+(S.won?(S.won.tapinak||0)*40:0)}
@@ -513,8 +515,8 @@ const fmt=n=>{n=Math.floor(n);const an=Math.abs(n);if(an<1e6)return n.toLocaleSt
 const tm=s=>{s=Math.ceil(s);return s>=60?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):s+' sn'};
 
 function ST0(){return{w:0,s:0,i:0,f:0,a:0,ef:0,ea:0,g:0,tn:0,dead:0,kill:0,bw:0,bl:0,bu:0,rc:0,xf:0,tc:0}}
-function fresh(){return{t0:Date.now(),val:0,i:0,st:ST0(),t:Date.now(),cr:0,sk:{eco:0,war:0,mer:0,spd:0},ms:0,rs:0,ter:{},ev:null,evT:Date.now()+120000,rel:0,bk:{},ach:{},dq:{d:'',b:{},c:{}},lb:[],w:30,s:0,f:40,a:40,lv:{wInf:0,aInf:0,wSpear:0,aSpear:0,wArch:0,aArch:0,wCav:0,aCav:0,iron:0,main:1,wood:1,stone:1,store:1,saw:0,mason:0,wall:0,tower:0,farm:0,well:0,inf:0,spear:0,arch:0,cav:0,cat:0,revir:0,trader:0,univ:0,tatk:0,tdef:0,rwood:0,rstone:0,rfarm:0,rbuild:0,rstore:0,rtrade:0,rtrain:0,rgold:0,kSiege:0},up:{},q:[],ar:{},tr:{},wave:1,lr:'',g:0,ex:[],rl:{},xc:0}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.lv){j.lv={main:1,wood:1,stone:1,store:1,saw:0,mason:0,wall:0,tower:0,...j.lv};j.q=j.q||[];j.f=j.f??40;j.a=j.a??40;j.ar=j.ar||{};j.tr=j.tr||{};j.wave=j.wave||1;j.lr=j.lr||'';j.g=j.g||0;j.ex=j.ex||[];j.rl=j.rl||{};j.xc=j.xc||0;j.i=j.i||0;j.val=j.val||0;j.cr=j.cr||0;j.sk=j.sk||{eco:0,war:0,mer:0,spd:0};j.ms=j.ms||0;j.rs=j.rs||0;j.ter=j.ter||{};j.evT=j.evT||Date.now()+120000;j.rel=j.rel||0;j.bk=j.bk||{};j.ach=j.ach||{};j.dq=j.dq||{d:'',b:{},c:{}};j.lb=j.lb||[];j.t0=j.t0||Date.now();j.st={...ST0(),...(j.st||{})};for(const r of ['w','s','i','f','a','g','val'])if(!isFinite(j[r]))j[r]=0;for(const r in j.st)if(!isFinite(j.st[r]))j.st[r]=0;delete j.ar.cat;delete j.tr.cat;if(j.rep&&JSON.stringify(j.rep).includes('cat'))delete j.rep;j.lv={wInf:0,aInf:0,wSpear:0,aSpear:0,wArch:0,aArch:0,wCav:0,aCav:0,iron:0,farm:0,well:0,inf:0,spear:0,arch:0,cav:0,cat:0,revir:0,trader:0,univ:0,tatk:0,tdef:0,rwood:0,rstone:0,rfarm:0,rbuild:0,rstore:0,rtrade:0,rtrain:0,rgold:0,kSiege:0,...j.lv};return j}}catch(e){}
+function fresh(){return{t0:Date.now(),val:0,i:0,st:ST0(),t:Date.now(),cr:0,sk:{eco:0,war:0,mer:0,spd:0},ms:0,rs:0,ter:{},ev:null,evT:Date.now()+120000,rel:0,bk:{},ach:{},dq:{d:'',b:{},c:{}},lb:[],w:30,s:0,f:40,a:40,lv:{wInf:0,aInf:0,wSpear:0,aSpear:0,wArch:0,aArch:0,wCav:0,aCav:0,wCat:0,aCat:0,iron:0,main:1,wood:1,stone:1,store:1,saw:0,mason:0,wall:0,tower:0,farm:0,well:0,inf:0,spear:0,arch:0,cav:0,cat:0,revir:0,trader:0,univ:0,tatk:0,tdef:0,rwood:0,rstone:0,rfarm:0,rbuild:0,rstore:0,rtrade:0,rtrain:0,rgold:0,kSiege:0},up:{},q:[],ar:{},tr:{},wave:1,lr:'',g:0,ex:[],rl:{},xc:0}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.lv){j.lv={main:1,wood:1,stone:1,store:1,saw:0,mason:0,wall:0,tower:0,...j.lv};j.q=j.q||[];j.f=j.f??40;j.a=j.a??40;j.ar=j.ar||{};j.tr=j.tr||{};j.wave=j.wave||1;j.lr=j.lr||'';j.g=j.g||0;j.ex=j.ex||[];j.rl=j.rl||{};j.xc=j.xc||0;j.i=j.i||0;j.val=j.val||0;j.cr=j.cr||0;j.sk=j.sk||{eco:0,war:0,mer:0,spd:0};j.ms=j.ms||0;j.rs=j.rs||0;j.ter=j.ter||{};j.evT=j.evT||Date.now()+120000;j.rel=j.rel||0;j.bk=j.bk||{};j.ach=j.ach||{};j.dq=j.dq||{d:'',b:{},c:{}};j.lb=j.lb||[];j.t0=j.t0||Date.now();j.st={...ST0(),...(j.st||{})};for(const r of ['w','s','i','f','a','g','val'])if(!isFinite(j[r]))j[r]=0;for(const r in j.st)if(!isFinite(j.st[r]))j.st[r]=0;delete j.ar.cat;delete j.tr.cat;if(j.rep&&JSON.stringify(j.rep).includes('cat'))delete j.rep;j.lv={wInf:0,aInf:0,wSpear:0,aSpear:0,wArch:0,aArch:0,wCav:0,aCav:0,wCat:0,aCat:0,iron:0,farm:0,well:0,inf:0,spear:0,arch:0,cav:0,cat:0,revir:0,trader:0,univ:0,tatk:0,tdef:0,rwood:0,rstone:0,rfarm:0,rbuild:0,rstore:0,rtrade:0,rtrain:0,rgold:0,kSiege:0,...j.lv};return j}}catch(e){}
  return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let bitti=[];let S=load(),lastStage=stg(S.lv),tt,pend=[];
@@ -823,11 +825,11 @@ function renderSea(){
 }
 
 // zırh ve silah kademeleri
-const KW={inf:'wInf',spear:'wSpear',arch:'wArch',cav:'wCav'},KA={inf:'aInf',spear:'aSpear',arch:'aArch',cav:'aCav'};
+const KW={inf:'wInf',spear:'wSpear',arch:'wArch',cav:'wCav',cat:'wCat'},KA={inf:'aInf',spear:'aSpear',arch:'aArch',cav:'aCav',cat:'aCat'};
 const tW=k=>(1+.1*(S.lv[KW[k]]||0))*kkYetW(k),tA=k=>(1+.1*(S.lv[KA[k]]||0))*kkYetA(k);
 const WT=['Bronz','Demir','Çelik','Kızıl çelik','Usta işi'],AT2=['Deri','Zincir','Pul','Plaka','Usta işi'];
 Object.keys(KW).forEach(k=>{EFX[KW[k]]=l=>`${U[k].n} vuruşu +%${10*l} → +%${10*l+10} (${WT[l]||'Efsane '+(l-4)})`;EFX[KA[k]]=l=>`${U[k].n} canı +%${10*l} → +%${10*l+10} (${AT2[l]||'Efsane '+(l-4)})`});
-['wInf','aInf','wSpear','aSpear','wArch','aArch','wCav','aCav','kSiege'].forEach(k=>$('list5').appendChild($('c-'+k)));
+['wInf','aInf','wSpear','aSpear','wArch','aArch','wCav','aCav','wCat','aCat','kSiege'].forEach(k=>$('list5').appendChild($('c-'+k)));
 $('list5').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cardAct(b)});
 
 // skor tablosu

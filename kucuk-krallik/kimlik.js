@@ -171,4 +171,61 @@ function kimlikInit() {
   // komutan adı
   const kv = $('komv'); if (kv && !kv._kim) { kv._kim = 1; kv.addEventListener('click', function (e) { const b = e.target.closest('button[data-komad]'); if (b) komAdDuzenle(); }); }
   setInterval(function () { try { orduGenelCiz(); } catch (e) { } }, 1000);
+  try { kkDavetKur(); } catch (e) { console.error('davet', e); }
+}
+
+/* ---------- arkadaş daveti ----------
+   Site genelindeki paylaş düğmesi (js/site.js → erPaylas) bu metni kullanır. Lonca üyesiysen davet bağlantısı lonca kodunu taşır:
+   gelen oyuncu Arena › Lonca'da kodu hazır bulur. */
+function kkDavetUrl(kod) {
+  const kok = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://erdevelop.com/GameKingdom10.html';
+  return kok + (kod ? '?lonca=' + encodeURIComponent(kod) : '');
+}
+function kkDavetVeri(lonca) {
+  const ad = (typeof kAyar !== 'undefined' && kAyar.ad && kAyar.ad.trim()) || '', kod = lonca && typeof kAyar !== 'undefined' ? (kAyar.lonca || '') : '';
+  const metin = kod
+    ? kkL('Küçük Krallık’ta loncama katıl! Krallığını kur, birlikte savaşalım. Lonca kodu: ' + kod, 'Join my guild in Little Kingdom! Build your kingdom and fight with us. Guild code: ' + kod)
+    : kkL('Küçük Krallık’ta kendi krallığını kur — köyden imparatorluğa, ücretsiz ve tarayıcıda.' + (ad ? ' Ben ' + ad + ' olarak oynuyorum, gel savaşalım!' : ''), 'Build your own kingdom in Little Kingdom — from village to empire, free in your browser.' + (ad ? ' I play as ' + ad + ', come fight me!' : ''));
+  return { baslik: kkL('Küçük Krallık', 'Little Kingdom'), metin: metin, url: kkDavetUrl(kod) };
+}
+async function kkDavet(lonca) {
+  const v = kkDavetVeri(lonca);
+  if (typeof window.erPaylas === 'function') return window.erPaylas(v);
+  try { if (navigator.share) return await navigator.share({ title: v.baslik, text: v.metin, url: v.url }); } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(v.metin + ' ' + v.url); toast(kkL('Davet bağlantısı kopyalandı', 'Invite link copied')); } catch (e) { toast(v.url); }
+}
+function kkDavetKur() {
+  window.erPaylasVeri = function () { return kkDavetVeri(true); };
+  // Profil sekmesinin başına davet kartı
+  const pp = $('p-p');
+  if (pp && !$('kkDavetK')) {
+    const k = document.createElement('article'); k.className = 'card'; k.id = 'kkDavetK';
+    k.innerHTML = '<div class="top"><h3>📨 ' + kkL('Arkadaşını davet et', 'Invite a friend') + '</h3></div><p class="eff">' + kkL('Bağlantıyı WhatsApp, mesaj ya da e-postayla gönder. Lonca üyesiysen bağlantı lonca kodunu da taşır; arkadaşın tek dokunuşla loncana katılır.', 'Send the link by WhatsApp, message or email. If you are in a guild the link carries your guild code so your friend can join in one tap.') + '</p><div class="btns" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="sm" data-davet="1">📨 ' + kkL('Davet gönder', 'Send invite') + '</button></div>';
+    k.addEventListener('click', function (e) { if (e.target.closest('[data-davet]')) kkDavet(true); });
+    pp.insertBefore(k, pp.firstChild);
+  }
+  // davetle gelen: ?lonca=KOD
+  let kod = ''; try { kod = (new URLSearchParams(location.search).get('lonca') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); } catch (e) { }
+  if (kod) {
+    try { localStorage.setItem('kk-davet-lonca', kod); } catch (e) { }
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { }
+    setTimeout(function () { toast(kkL('Loncaya davet edildin (kod ' + kod + '). Arena › Lonca’dan katılabilirsin.', 'You were invited to a guild (code ' + kod + '). Join from Arena › Guild.')); }, 1500);
+  }
+  // lonca kartı: davet kodunu hazırla, üyeye "Davet et" düğmesi
+  const ly = window.loncaYenile;
+  if (typeof ly === 'function' && !ly._davet) {
+    const w = async function () {
+      const r = await ly.apply(this, arguments);
+      try {
+        let dk = ''; try { dk = localStorage.getItem('kk-davet-lonca') || ''; } catch (e) { }
+        const inp = $('loncaKodI');
+        if (inp && dk && !inp.value) { inp.value = dk; if (!$('kkDavetNot')) inp.closest('.sl').insertAdjacentHTML('beforebegin', '<p class="eff" id="kkDavetNot" style="margin:10px 0 0">📨 ' + kkL('Davet kodu hazır: ' + dk + ' — "Katıl"a bas.', 'Invite code ready: ' + dk + ' — press "Join".') + '</p>'); }
+        if (typeof kAyar !== 'undefined' && kAyar.lonca) { try { localStorage.removeItem('kk-davet-lonca'); } catch (e) { } }
+        const ab = $('loncaAyrilB');
+        if (ab && !$('loncaDavetB')) { const b = document.createElement('button'); b.className = 'sm'; b.id = 'loncaDavetB'; b.textContent = '📨 ' + kkL('Loncaya davet et', 'Invite to guild'); b.onclick = function () { kkDavet(true); }; ab.parentNode.insertBefore(b, ab); }
+      } catch (e) { }
+      return r;
+    };
+    w._davet = 1; window.loncaYenile = w;
+  }
 }

@@ -346,6 +346,78 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', yukle); else yukle();
   })();
 
+  /* ---------------- paylaş / davet ----------------
+     window.erPaylas(o?) sayfayı paylaşır: telefonda sistemin paylaşım menüsü (WhatsApp, Mesajlar…), yoksa bağlantı panoya kopyalanır.
+     Sayfa kendi paylaşım içeriğini window.erPaylasVeri = () => ({ baslik, metin, url }) ile verebilir (ör. oyun davet metni).
+     Üst çubuğu olan sayfalarda aramanın yanına bir paylaş simgesi, oyun sayfalarında sol alt köşeye küçük bir "Paylaş" düğmesi eklenir.
+     İstemeyen sayfa <html data-er-paylas="yok"> yazar; listede olmayan bir sayfa <html data-er-paylas> ile düğmeyi açar. */
+  (function () {
+    if (window.top !== window) return;
+    const OYUN = /^\/(GameKingdom10|krallik-kartlari|organizma|yaratik|yuva|kabile|sehir|kozmos|derin-mavi|derin-mavi-3d|mutfak|minik-mutfak|simya|deney-lab|harf-firini|sera|bakkal|kopru|seri|3d)\.html$|^\/(tarayici-oyunlari|cocuk-oyunlari)\//i;
+    const tx = (tr, e) => ((D.documentElement.lang || '').startsWith('en') ? e : tr);
+    const ikon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
+    function veri(o) {
+      let v = {}; try { if (typeof window.erPaylasVeri === 'function') v = window.erPaylasVeri() || {}; } catch (e) { }
+      v = Object.assign({}, v, o || {});
+      const ad = (D.querySelector('meta[property="og:title"]') || {}).content || D.title.replace(/\s*[·|–-]\s*erdevelop.*$/i, '') || 'erdevelop';
+      const url = v.url || (location.origin + location.pathname);
+      return { baslik: v.baslik || ad, metin: v.metin || tx(ad + ' — erdevelop’da ücretsiz, hemen tarayıcıda aç:', ad + ' — free on erdevelop, opens right in your browser:'), url: url };
+    }
+    function bilgi(m) { try { if (window.erBilgi) return window.erBilgi.yaz('✓ ' + m, 'tamam'); } catch (e) { } try { if (typeof window.toast === 'function') return window.toast(m); } catch (e) { } }
+    function elle(v) {
+      // pano da yoksa: bağlantıyı seçili gösteren küçük pencere
+      let w = D.getElementById('er-paylas-dlg'); if (w) w.remove();
+      w = D.createElement('div'); w.id = 'er-paylas-dlg';
+      w.innerHTML = '<div><b>' + esc(tx('Bağlantıyı kopyala', 'Copy the link')) + '</b><input readonly value="' + esc(v.metin + ' ' + v.url) + '"><button type="button">' + esc(tx('Kapat', 'Close')) + '</button></div>';
+      w.onclick = e => { if (e.target === w || e.target.tagName === 'BUTTON') w.remove(); };
+      D.body.appendChild(w); const i = w.querySelector('input'); i.focus(); i.select();
+    }
+    async function paylas(o) {
+      const v = veri(o);
+      if (navigator.share) {
+        try { await navigator.share({ title: v.baslik, text: v.metin, url: v.url }); return 'paylasildi'; }
+        catch (e) { if (e && e.name === 'AbortError') return 'iptal'; }
+      }
+      try { await navigator.clipboard.writeText(v.metin + ' ' + v.url); bilgi(tx('Davet bağlantısı kopyalandı — istediğin yere yapıştır.', 'Invite link copied — paste it anywhere.')); return 'kopyalandi'; }
+      catch (e) { elle(v); return 'elle'; }
+    }
+    window.erPaylas = paylas;
+    function stil() {
+      if (D.getElementById('er-paylas-css')) return;
+      const st = D.createElement('style'); st.id = 'er-paylas-css';
+      st.textContent = '#er-paylas{position:fixed;left:12px;bottom:12px;z-index:9000;display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,sans-serif;letter-spacing:.02em;padding:7px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.45);background:rgba(20,24,32,.72);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#er-paylas:hover{background:rgba(20,24,32,.9)}'
+        + 'body.er-durumlu #er-paylas{bottom:30px}body.er-bilgili #er-paylas{bottom:48px}body.er-durumlu.er-bilgili #er-paylas{bottom:66px}#er-paylas{transition:bottom .25s ease}@media print{#er-paylas,.er-paylas-btn{display:none!important}}'
+        + '#er-paylas-dlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}#er-paylas-dlg>div{display:flex;flex-direction:column;gap:10px;width:min(420px,100%);padding:16px;border-radius:12px;background:#fff;color:#111;font:400 14px/1.4 system-ui,sans-serif}#er-paylas-dlg input{font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px}#er-paylas-dlg button{align-self:flex-end;font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #ccc;background:#f4f4f4;cursor:pointer}';
+      D.head.appendChild(st);
+    }
+    function kur() {
+      const h = D.documentElement, kapali = h.getAttribute('data-er-paylas') === 'yok';
+      if (kapali || D.querySelector('.er-paylas-btn,#er-paylas')) return;
+      const bar = D.querySelector('.topbar');
+      if (bar) {
+        const ara = bar.querySelector('.er-ara-btn'), mb = D.getElementById('modeBtn');
+        const b = D.createElement('button'); b.type = 'button';
+        b.className = (ara ? ara.className.replace(/\s*er-ara-btn/, '') : mb ? mb.className : 'tb') + ' er-paylas-btn';
+        b.title = tx('Paylaş', 'Share'); b.setAttribute('aria-label', tx('Paylaş', 'Share')); b.innerHTML = ikon;
+        b.onclick = () => paylas();
+        if (ara && ara.parentNode) ara.parentNode.insertBefore(b, ara); else if (mb && mb.parentNode && bar.contains(mb)) mb.parentNode.insertBefore(b, mb); else (bar.querySelector('.top-actions') || bar.querySelector('.wrap') || bar).appendChild(b);
+        return;
+      }
+      if (!(OYUN.test(location.pathname) || h.hasAttribute('data-er-paylas'))) return;
+      stil();
+      const b = D.createElement('button'); b.type = 'button'; b.id = 'er-paylas';
+      b.title = tx('Arkadaşına gönder', 'Send to a friend'); b.setAttribute('aria-label', tx('Paylaş', 'Share'));
+      b.innerHTML = ikon + '<span>' + esc(tx('Paylaş', 'Share')) + '</span>';
+      b.onclick = () => paylas();
+      D.body.appendChild(b);
+      // dil düğmesi sol altta sabitse yanına geç
+      const yerlestir = () => { const d = D.querySelector('[data-dil-btn]'); if (d && getComputedStyle(d).position === 'fixed') { const r = d.getBoundingClientRect(); if (r.width) { b.style.left = Math.round(r.right + 8) + 'px'; } } };
+      yerlestir(); setTimeout(yerlestir, 600); setTimeout(yerlestir, 2000); addEventListener('resize', yerlestir);
+    }
+    const bas = () => setTimeout(kur, 0);
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', bas); else bas();
+  })();
+
   /* ---------------- durum çubuğu: fare konumu (sadece fareli cihazlarda) ---------------- */
   (function () {
     if (window.top !== window || !matchMedia('(hover:hover) and (pointer:fine)').matches || D.documentElement.hasAttribute('data-portal')) return; /* portal sayfalarında (ana sayfa, kategori sayfaları) durum çubuğu ve artı imleç yok */

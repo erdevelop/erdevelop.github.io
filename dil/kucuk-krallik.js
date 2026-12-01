@@ -575,3 +575,4 @@ erDil.kalip({"{x} sınırı: en çok Sv {n}": "{x} limit: up to Lv {n}"});
 erDil.dict({"Kuşatma mühendisliği": "Siege engineering"});
 erDil.kalip({"Katapultların Dünya Kuşatması'na hasarı ×{n} → ×{n}": "Catapult damage to the World Siege ×{n} → ×{n}"});
 erDil.dict({"Uzmanlık: Dünya Kuşatması surları": "Specialty: World Siege walls", "Teçhizat › Kuşatma mühendisliği ile güçlenir": "Grows stronger with Equipment › Siege engineering"});
+erDil.dict({"Katapult mekanizması": "Catapult mechanism", "Katapult siperi": "Catapult mantlet"});
