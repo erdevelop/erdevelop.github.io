@@ -367,3 +367,8 @@
 
 ## Neon Yol: seviyeler
 - Her 40 puanda seviye atlanır: hız %8 artar (en çok %80), engeller sıklaşır, kayan küpler hızlanır; seviye üstte görünür
+
+## Neon Yol: toplar
+- Top artık desenli; dönerken çizgiler akıyor
+- 11 top görünümü: puan yükseldikçe açılır (Neon, Turkuaz, Puantiye, Dama, Gökkuşağı, Basket, Gezegen, Disko, Lav, Altın, Galaksi)
+- Top açılış puanları 3 katına çıktı (Puantiye 60 … Galaksi 990); ani sağa sola hareketlerde top spin atar, kayarken yana da yuvarlanır
