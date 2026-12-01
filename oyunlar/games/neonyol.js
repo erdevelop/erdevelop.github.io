@@ -101,20 +101,20 @@ const TOPLAR = (() => {
   const serit = (zemin, renkler, n, gen) => (g, w, h) => { g.fillStyle = zemin; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { g.fillStyle = renkler[i % renkler.length]; g.fillRect(i * w / n, 0, gen, h); } };
   const tohumlu = t => () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
   return [
-    { id: 'neon', ad: 'Neon', kilit: 0, ciz: serit('#e56fa3', ['rgba(255,255,255,.9)'], 8, 18), m: { roughness: .3, metalness: .15 } },
-    { id: 'turkuaz', ad: 'Turkuaz', kilit: 0, ciz: (g, w, h) => { g.fillStyle = '#25a9a2'; g.fillRect(0, 0, w, h); g.fillStyle = '#e9fffb'; for (let i = 0; i < 12; i++) { g.fillRect(i * w / 12, 0, 8, h); } g.fillStyle = '#0f766e'; g.fillRect(0, h * .46, w, h * .08); }, m: { roughness: .35, metalness: .1 } },
-    { id: 'nokta', ad: 'Puantiye', kilit: 60, ciz: (g, w, h) => { g.fillStyle = '#7c5cd6'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) { g.beginPath(); g.arc((x + (y % 2) * .5) * w / 10, (y + .5) * h / 5, 13, 0, 7); g.fill(); } }, m: { roughness: .4, metalness: .05 } },
-    { id: 'dama', ad: 'Dama', kilit: 120, ciz: (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#f4f4f5' : '#18181b'; g.fillRect(x * w / 8, y * h / 4, w / 8, h / 4); } }, m: { roughness: .35, metalness: .1 } },
-    { id: 'gokkusagi', ad: 'Gökkuşağı', kilit: 180, ciz: serit('#fff', ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'], 8, 64), m: { roughness: .35, metalness: .1 } },
-    { id: 'basket', ad: 'Basket', kilit: 270, ciz: (g, w, h) => { g.fillStyle = '#e2702a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 2500; i++) { const r = tohumlu(i + 1)(); g.fillRect((i * 37) % w, (i * 53 + r * 9) % h, 2, 2); }
+    { id: 'neon', iz: '#ff6fb5', ad: 'Neon', kilit: 0, ciz: serit('#e56fa3', ['rgba(255,255,255,.9)'], 8, 18), m: { roughness: .3, metalness: .15 } },
+    { id: 'turkuaz', iz: '#5eead4', ad: 'Turkuaz', kilit: 0, ciz: (g, w, h) => { g.fillStyle = '#25a9a2'; g.fillRect(0, 0, w, h); g.fillStyle = '#e9fffb'; for (let i = 0; i < 12; i++) { g.fillRect(i * w / 12, 0, 8, h); } g.fillStyle = '#0f766e'; g.fillRect(0, h * .46, w, h * .08); }, m: { roughness: .35, metalness: .1 } },
+    { id: 'nokta', iz: '#c4b5fd', ad: 'Puantiye', kilit: 60, ciz: (g, w, h) => { g.fillStyle = '#7c5cd6'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) { g.beginPath(); g.arc((x + (y % 2) * .5) * w / 10, (y + .5) * h / 5, 13, 0, 7); g.fill(); } }, m: { roughness: .4, metalness: .05 } },
+    { id: 'dama', iz: '#ffffff', ad: 'Dama', kilit: 120, ciz: (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#f4f4f5' : '#18181b'; g.fillRect(x * w / 8, y * h / 4, w / 8, h / 4); } }, m: { roughness: .35, metalness: .1 } },
+    { id: 'gokkusagi', iz: '*', ad: 'Gökkuşağı', kilit: 180, ciz: serit('#fff', ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'], 8, 64), m: { roughness: .35, metalness: .1 } },
+    { id: 'basket', iz: '#fb923c', ad: 'Basket', kilit: 270, ciz: (g, w, h) => { g.fillStyle = '#e2702a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 2500; i++) { const r = tohumlu(i + 1)(); g.fillRect((i * 37) % w, (i * 53 + r * 9) % h, 2, 2); }
         g.strokeStyle = '#1c1917'; g.lineWidth = 7; for (const x of [0, w / 4, w / 2, w * 3 / 4]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); }, m: { roughness: .7, metalness: 0 } },
-    { id: 'gezegen', ad: 'Gezegen', kilit: 360, ciz: (g, w, h) => { const b = ['#c99a6b', '#e8cfa6', '#a8744f', '#efe0c2', '#b98458', '#d9b98c', '#8f5f3e']; for (let i = 0; i < 14; i++) { g.fillStyle = b[i % b.length]; g.fillRect(0, i * h / 14, w, h / 14 + 1); }
+    { id: 'gezegen', iz: '#fcd9a8', ad: 'Gezegen', kilit: 360, ciz: (g, w, h) => { const b = ['#c99a6b', '#e8cfa6', '#a8744f', '#efe0c2', '#b98458', '#d9b98c', '#8f5f3e']; for (let i = 0; i < 14; i++) { g.fillStyle = b[i % b.length]; g.fillRect(0, i * h / 14, w, h / 14 + 1); }
         g.fillStyle = '#c2462b'; g.beginPath(); g.ellipse(w * .3, h * .62, 34, 16, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; for (const [x, y] of [[w * .62, h * .35], [w * .8, h * .7], [w * .1, h * .3]]) { g.beginPath(); g.ellipse(x, y, 16, 6, 0, 0, 7); g.fill(); } }, m: { roughness: .55, metalness: 0 } },
-    { id: 'disko', ad: 'Disko', kilit: 480, ciz: (g, w, h) => { const r = tohumlu(7); g.fillStyle = '#1f1d2e'; g.fillRect(0, 0, w, h); const R = ['#f9a8d4', '#a5f3fc', '#fde68a', '#c4b5fd', '#e5e7eb', '#ffffff']; for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) { g.fillStyle = R[(r() * R.length) | 0]; g.fillRect(x * 16 + 1.5, y * 16 + 1.5, 13, 13); } }, m: { roughness: .18, metalness: .65 } },
-    { id: 'lav', ad: 'Lav', kilit: 600, ciz: (g, w, h) => { const r = tohumlu(11); g.fillStyle = '#1c0f0b'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    { id: 'disko', iz: '#f9a8d4', ad: 'Disko', kilit: 480, ciz: (g, w, h) => { const r = tohumlu(7); g.fillStyle = '#1f1d2e'; g.fillRect(0, 0, w, h); const R = ['#f9a8d4', '#a5f3fc', '#fde68a', '#c4b5fd', '#e5e7eb', '#ffffff']; for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) { g.fillStyle = R[(r() * R.length) | 0]; g.fillRect(x * 16 + 1.5, y * 16 + 1.5, 13, 13); } }, m: { roughness: .18, metalness: .65 } },
+    { id: 'lav', iz: '#ff7a1a', ad: 'Lav', kilit: 600, ciz: (g, w, h) => { const r = tohumlu(11); g.fillStyle = '#1c0f0b'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
         for (const [c, lw] of [['rgba(255,120,30,.35)', 12], ['#ff8a1f', 5], ['#ffd27a', 1.6]]) { const r2 = tohumlu(11); g.strokeStyle = c; g.lineWidth = lw; for (let k = 0; k < 16; k++) { let x = r2() * w, y = r2() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (r2() - .5) * 90; y += (r2() - .5) * 60; g.lineTo(x, y); } g.stroke(); } } void r; }, m: { roughness: .8, metalness: 0, isik: .9 } },
-    { id: 'altin', ad: 'Altın', kilit: 780, ciz: (g, w, h) => { const y = g.createLinearGradient(0, 0, 0, h); y.addColorStop(0, '#fff1b0'); y.addColorStop(.5, '#e0a91f'); y.addColorStop(1, '#a8740a'); g.fillStyle = y; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(110,70,0,.55)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16, 0, 4, h); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16 + 4, 0, 2, h); }, m: { roughness: .25, metalness: .85 } },
-    { id: 'galaksi', ad: 'Galaksi', kilit: 990, ciz: (g, w, h) => { const r = tohumlu(3); g.fillStyle = '#0a0f2c'; g.fillRect(0, 0, w, h);
+    { id: 'altin', iz: '#ffd54a', ad: 'Altın', kilit: 780, ciz: (g, w, h) => { const y = g.createLinearGradient(0, 0, 0, h); y.addColorStop(0, '#fff1b0'); y.addColorStop(.5, '#e0a91f'); y.addColorStop(1, '#a8740a'); g.fillStyle = y; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(110,70,0,.55)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16, 0, 4, h); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16 + 4, 0, 2, h); }, m: { roughness: .25, metalness: .85 } },
+    { id: 'galaksi', iz: '#a78bfa', ad: 'Galaksi', kilit: 990, ciz: (g, w, h) => { const r = tohumlu(3); g.fillStyle = '#0a0f2c'; g.fillRect(0, 0, w, h);
         for (const [x, y, c] of [[w * .25, h * .4, 'rgba(168,85,247,.55)'], [w * .7, h * .6, 'rgba(56,189,248,.45)'], [w * .9, h * .25, 'rgba(236,72,153,.4)']]) { const z = g.createRadialGradient(x, y, 2, x, y, 110); z.addColorStop(0, c); z.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = z; g.fillRect(0, 0, w, h); }
         g.fillStyle = '#fff'; for (let i = 0; i < 180; i++) { const s = r() * 2.2 + .4; g.fillRect(r() * w, r() * h, s, s); } }, m: { roughness: .4, metalness: .1, isik: .85 } },
   ];
@@ -249,6 +249,35 @@ registerGame({
       const top = new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ color: 0xffffff }));
       const qT = new THREE.Quaternion(), EX = new THREE.Vector3(1, 0, 0), EY = new THREE.Vector3(0, 1, 0), EZ = new THREE.Vector3(0, 0, 1);
       let sonO = null, sonRot = 0, sonX = 0, sonT = performance.now();
+      /* ışıklı iz: topun arkasında iki sarmal ışık şeridi. Spin arttıkça sarmal açılır ve parlar; turkuaz şeritte de parlar. */
+      const IZN = 40, izPos = new Float32Array(IZN * 2 * 3), izRenk = new Float32Array(IZN * 2 * 3), izGeo = new THREE.BufferGeometry();
+      izGeo.setAttribute('position', new THREE.BufferAttribute(izPos, 3)); izGeo.setAttribute('color', new THREE.BufferAttribute(izRenk, 3));
+      const izDoku = doku(64, 64, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+      const iz = new THREE.Points(izGeo, new THREE.PointsMaterial({ size: .42, map: izDoku, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+      iz.frustumCulled = false; sahne.add(iz);
+      const izKayit = []; let izO = null, izFaz = 0, izGuc = 0, izRenkC = new THREE.Color('#ff6fb5'), izGokkusagi = false;
+      const izRenkAyarla = id => { const t = TOPLAR.find(x => x.id === id) || TOPLAR[0]; izGokkusagi = t.iz === '*'; if (!izGokkusagi) izRenkC = new THREE.Color(t.iz); };
+      const renkTmp = new THREE.Color();
+      function izGuncelle(fdt) {
+        if (izO !== O) { izO = O; izKayit.length = 0; }
+        const oyna = durum === 'oyna' && !O.dus, sp = Math.abs(O.spin || 0);
+        const hedef = oyna ? Math.min(1, .16 + sp / 14 + (O.boost > 0 ? .45 : 0)) : 0; izGuc += (hedef - izGuc) * Math.min(1, fdt * 6);
+        izFaz += (O.spin || 0) * fdt * 1.4;
+        if (oyna) { const yeni = [top.position.x, top.position.y, top.position.z, izFaz, Math.min(.32, sp / 40) + (O.boost > 0 ? .08 : 0)], o = izKayit[0];
+          /* kare hızı düşükse aradaki noktaları doldur: iz kesik kesik değil, sürekli görünsün */
+          const n = o ? Math.min(4, Math.ceil(Math.hypot(yeni[0] - o[0], yeni[1] - o[1], yeni[2] - o[2]) / .2)) : 1;
+          for (let j = 1; j <= n; j++) { const t = j / n; izKayit.unshift(o ? yeni.map((v, q) => o[q] + (v - o[q]) * t) : yeni); }
+          if (izKayit.length > IZN) izKayit.length = IZN; }
+        else if (izKayit.length) izKayit.pop();
+        for (let h = 0; h < 2; h++) for (let i = 0; i < IZN; i++) { const k = (h * IZN + i) * 3, e = izKayit[i];
+          if (!e) { izRenk[k] = izRenk[k + 1] = izRenk[k + 2] = 0; continue; }
+          const f = e[3] + h * Math.PI, r = e[4]; izPos[k] = e[0] + Math.cos(f) * r; izPos[k + 1] = e[1] + Math.sin(f) * r; izPos[k + 2] = e[2] + .15;
+          const a = izGuc * Math.pow(1 - i / IZN, 1.6);
+          if (izGokkusagi) renkTmp.setHSL(((i / IZN) + h * .5) % 1, .9, .6); else renkTmp.copy(izRenkC);
+          izRenk[k] = renkTmp.r * a; izRenk[k + 1] = renkTmp.g * a; izRenk[k + 2] = renkTmp.b * a; }
+        izGeo.attributes.position.needsUpdate = true; izGeo.attributes.color.needsUpdate = true;
+        iz.material.size = .34 + izGuc * .22;
+      }
       function topDondur() {   /* ileri yuvarlanma (X), sağa sola kayarken yana yuvarlanma (Z) ve ani hareketlerden gelen spin (Y) */
         const now = performance.now(), fdt = Math.min(.05, (now - sonT) / 1000); sonT = now;
         if (sonO !== O) { sonO = O; sonRot = O.rot; sonX = O.x; }
@@ -256,9 +285,9 @@ registerGame({
         qT.setFromAxisAngle(EX, -dr); top.quaternion.premultiply(qT);
         if (dx) { qT.setFromAxisAngle(EZ, -dx / .4); top.quaternion.premultiply(qT); }
         if (O.spin && durum === 'oyna') { qT.setFromAxisAngle(EY, O.spin * fdt); top.quaternion.premultiply(qT); }
-        top.quaternion.normalize();
+        top.quaternion.normalize(); izGuncelle(fdt);
       }
-      const topGiydir = id => { const t = TOPLAR.find(x => x.id === id) || TOPLAR[0], eski = top.material;
+      const topGiydir = id => { const t = TOPLAR.find(x => x.id === id) || TOPLAR[0], eski = top.material; izRenkAyarla(t.id);
         const map = doku(512, 256, t.ciz); if (THREE.SRGBColorSpace) map.colorSpace = THREE.SRGBColorSpace;
         top.material = new THREE.MeshStandardMaterial({ map, roughness: t.m.roughness, metalness: t.m.metalness, emissive: t.m.isik ? 0xffffff : 0x000000, emissiveMap: t.m.isik ? map : null, emissiveIntensity: t.m.isik || 0 });
         if (eski) { if (eski.map) eski.map.dispose(); eski.dispose(); } };
