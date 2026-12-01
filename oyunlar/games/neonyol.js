@@ -361,6 +361,8 @@ registerGame({
           const bx = kayX(R.m), bz = r + .5, dx = Math.max(Math.abs(O.x - bx) - .47, 0), dz = Math.max(Math.abs(O.z - bz) - .47, 0); if (dx * dx + dz * dz < .37 * .37) return carp(); }
         const p = Math.floor(O.z / 4); if (p !== O.puan) { O.puan = p; q('#ny-p').textContent = p; const sv = 1 + Math.floor(p / 40); if (sv > O.sv) { O.sv = sv; O.hiz = MOD[D.mod].hiz * (1 + Math.min(.8, (sv - 1) * .08)); yazi('Seviye ' + sv + '!'); ses('score'); q('#ny-m').textContent = MOD[D.mod].ad + ' · S' + sv; } }
       }
+      /* zıplama: yalnızca yerdeyken; küplerin (1 birim) üstünden geçer, duvarlardan (2,6) geçmez. Havada ~0,7 sn kalır. */
+      function zipla() { if (durum !== 'oyna' || O.dus || O.y > .02 || O.vy > 0) return; O.vy = 9.5; O.y = .01; O.zip = (O.zip || 0) + 1; ses('click'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } }
       function yazi(t) { const y = q('#ny-y'); y.textContent = t; y.classList.add('ac'); clearTimeout(yaziT); yaziT = setTimeout(() => y.classList.remove('ac'), 1100); }
       function carp() { ses('bad'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { } O.dus = false; bitti(); }
       function bitti() {
@@ -374,7 +376,7 @@ registerGame({
         if (yeniEn) { ses('win'); try { window.FX && FX.confetti && FX.confetti(); } catch (e) { } }
       }
       function ekran(h) { const e = q('#ny-e'); if (!h) { e.style.display = 'none'; e.innerHTML = ''; return; } e.style.display = ''; e.innerHTML = `<div>${h}</div>`; }
-      function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır. Her 40 puanda seviye atlarsın: yol hızlanır, engeller sıklaşır.</p>
+      function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır. <b>Zıplamak için ekrana dokun</b> (ya da yukarı kaydır, klavyede boşluk / ↑): küplerin ve boşlukların üstünden atlarsın, yüksek duvarlardan atlayamazsın. Her 40 puanda seviye atlarsın: yol hızlanır, engeller sıklaşır.</p>
         <div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === D.mod ? 'ak' : ''}">${x.ad}<br><small>en iyi ${D.en[i]}</small></button>`).join('')}</div><button class="ana" data-a="basla">▶ Başla</button><button data-a="toplar">🎨 Toplar <small>(${TOPLAR.filter(acikMi).length}/${TOPLAR.length})</small></button>`); }
       function basla() { yeniOyun(); durum = 'oyna'; ekran(''); son = performance.now(); muz.bastan(); if (D.mz !== 0) muz.basla(O.hiz); }
       function duraklat() { if (durum !== 'oyna') return; durum = 'durdu'; muz.dur(); ekran('<h2>Durdu</h2><button class="ana" data-a="devam">▶ Devam</button><button data-a="basla">↻ Baştan</button><button data-a="menu">Menü</button>'); }
@@ -389,10 +391,12 @@ registerGame({
         else if (a === 'muzik') { D.mz = D.mz === 0 ? 1 : 0; kaydet(); mzSimge(); if (D.mz === 0) muz.dur(); else if (durum === 'oyna') { if (window.FX && FX.muted) api.toast && api.toast('Oyun Bahçesi’nin sesi kapalı; üstteki ses düğmesinden aç.'); muz.basla(); } } else if (a === 'menu') { yeniOyun(); menu(); } else if (a === 'dur') { if (durum === 'oyna') duraklat(); else if (durum === 'durdu') { durum = 'oyna'; ekran(''); son = performance.now(); if (D.mz !== 0) muz.basla(); } }
         else if (a === 'paylas') { try { navigator.share ? navigator.share({ text: oyun._paylas }) : navigator.clipboard.writeText(oyun._paylas); api.toast && api.toast('Sonuç kopyalandı'); } catch (x) { } } });
       /* dokunma ve klavye */
-      cv.addEventListener('pointerdown', e => { if (durum !== 'oyna') return; surukle = { id: e.pointerId, x: e.clientX, h: hedefX }; try { cv.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
-      cv.addEventListener('pointermove', e => { if (!surukle || surukle.id !== e.pointerId) return; const w = cv.clientWidth || 360; hedefX = surukle.h + (e.clientX - surukle.x) / w * 7.5; });
-      const birak = e => { if (surukle && surukle.id === e.pointerId) surukle = null; }; cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
-      const tusBas = e => { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { tus = -1; e.preventDefault(); } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { tus = 1; e.preventDefault(); } else if (e.key === ' ' || e.key === 'Escape' || e.key === 'p') { if (durum === 'oyna') duraklat(); else if (durum !== 'oyna' && e.key === ' ') basla(); e.preventDefault(); } };
+      cv.addEventListener('pointerdown', e => { if (durum !== 'oyna') return; if (surukle && surukle.id !== e.pointerId) { zipla(); e.preventDefault(); return; }   /* ikinci parmakla dokunuş: zıpla */
+        surukle = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), h: hedefX, z: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) { } e.preventDefault(); });
+      cv.addEventListener('pointermove', e => { if (!surukle || surukle.id !== e.pointerId) return; const w = cv.clientWidth || 360; hedefX = surukle.h + (e.clientX - surukle.x) / w * 7.5;
+        if (!surukle.z && surukle.y - e.clientY > 38 && performance.now() - surukle.t < 350) { surukle.z = true; zipla(); } });   /* yukarı hızlı kaydırma: zıpla */
+      const birak = e => { if (surukle && surukle.id === e.pointerId) { if (e.type === 'pointerup' && !surukle.z && Math.hypot(e.clientX - surukle.x, e.clientY - surukle.y) < 12 && performance.now() - surukle.t < 280) zipla(); surukle = null; } };   /* kısa dokunuş: zıpla */ cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
+      const tusBas = e => { if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { tus = -1; e.preventDefault(); } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { tus = 1; e.preventDefault(); } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { if (durum === 'oyna') zipla(); else if (e.key === ' ') basla(); e.preventDefault(); } else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') { if (durum === 'oyna') duraklat(); e.preventDefault(); } };
       const tusBirak = e => { if ((e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') && tus < 0) tus = 0; if ((e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && tus > 0) tus = 0; };
       addEventListener('keydown', tusBas); addEventListener('keyup', tusBirak);
       const gorunur = () => { if (document.hidden) duraklat(); }; document.addEventListener('visibilitychange', gorunur);
@@ -405,7 +409,7 @@ registerGame({
         if (O) cizDunya(); };
       temizle = () => { muz.kapat(); removeEventListener('keydown', tusBas); removeEventListener('keyup', tusBirak); removeEventListener('resize', yeniBoyut); document.removeEventListener('visibilitychange', gorunur); try { renderer.dispose(); } catch (e) { } };
       yeniOyun(); menu(); raf = requestAnimationFrame(dongu);
-      if (/[?&]nytest/.test(location.search)) window.__ny = { O: () => O, durum: () => durum, basla, set: v => { hedefX = v; }, NY };
+      if (/[?&]nytest/.test(location.search)) window.__ny = { O: () => O, durum: () => durum, basla, set: v => { hedefX = v; }, zipla, NY };
     }
   }
 });

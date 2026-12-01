@@ -375,3 +375,4 @@
 - Işıklı iz: topun arkasında topun rengine uyan sarmal ışık; spin ve hızlandırıcıda parlar, Gökkuşağı topta renk renk
 - Boşluklar daha adil: top kenardan biraz taşınca hemen düşmüyor, boşluklu yollar zor modda da 3 şerit genişliğinde başlıyor
 - Ara sıra dik yokuş ve inişler (25–32°); inişte top daha çok hızlanıyor
+- Zıplama: ekrana dokun, yukarı kaydır ya da ikinci parmakla dokun (klavye: boşluk / ↑); küplerin ve boşlukların üstünden atlanır, duvarlardan atlanmaz. Duraklatma Esc / P
