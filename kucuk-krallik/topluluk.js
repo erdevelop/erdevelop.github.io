@@ -60,6 +60,36 @@ function tyMesajGonder(m) {
   T.akis.push({ t: Date.now(), m: m, ad: kkL('Sen', 'You'), ben: 1 }); T.gor = Date.now(); T.yazB = 1;
   save(); tyRender(); tySenk(true);
 }
+/* ---------- sustur ve bildir ---------- */
+// Susturma yalnız bu cihazda tutulur (kAyar.sus). Bildirim, bildirenin kendi üye satırına yazılır (.bld);
+// iki farklı üye aynı mesajı bildirirse mesaj herkes için gizlenir, lonca kurucusu bildirilen mesajları görür.
+const TY_GIZLE = 2;
+function tySus() { try { if (!kAyar.sus || typeof kAyar.sus !== 'object') kAyar.sus = {}; return kAyar.sus; } catch (e) { return {}; } }
+function tySusDegis(uid, ad) { const M = tySus(); if (M[uid]) delete M[uid]; else M[uid] = String(ad || 'Lord').slice(0, 24); try { kSak(); } catch (e) { } const T = ty(); T._h = ''; tyRender(); }
+function tyBildir(x) {
+  const T = ty(); T.bld = T.bld || [];
+  const id = x.u + ':' + x.t; if (T.bld.some(function (b) { return b.u + ':' + b.t === id; })) return toast(kkL('Bu mesajı zaten bildirdin', 'You already reported this message'));
+  T.bld.push({ u: x.u, t: x.t, m: String(x.m).slice(0, 140) }); if (T.bld.length > 10) T.bld.splice(0, T.bld.length - 10);
+  T.yazB = 1; save(); tyRender(); tySenk(true);
+  toast('🚩 ' + kkL('Bildirildi. Mesaj senden gizlendi; lonca kurucusu görecek.', 'Reported. The message is hidden for you; the guild founder will see it.'));
+}
+function tyMesajPencere(i) {
+  const T = ty(), x = (T.akisG || [])[i]; if (!x || x.ben) return;
+  const sus = !!tySus()[x.u];
+  kkMAc('💬 ' + kkEsc(x.ad), '<p class="eff" style="margin:0 0 10px">“' + kkEsc(x.m) + '”</p>' +
+    '<div class="btns wrapb"><button class="sm g" data-tsus="1">' + (sus ? '🔊 ' + kkL('Susturmayı kaldır', 'Unmute') : '🔇 ' + kkL('Sustur', 'Mute')) + '</button><button class="sm g" data-tbil="1">🚩 ' + kkL('Bildir', 'Report') + '</button></div>' +
+    '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Susturduğun kişinin mesajlarını bir daha görmezsin (yalnız bu cihazda). Bildirdiğin mesaj senden gizlenir; iki üye bildirirse herkesten gizlenir.', 'You will no longer see messages from a muted member (on this device only). A reported message is hidden for you; if two members report it, it is hidden for everyone.') + '</small></p>',
+    function (e, b) { if (!b) return; if (b.dataset.tsus) { tySusDegis(x.u, x.ad); kkMKapat(); toast(sus ? kkL('Susturma kaldırıldı', 'Unmuted') : '🔇 ' + kkL(x.ad + ' susturuldu', x.ad + ' muted')); } else if (b.dataset.tbil) { kkMKapat(); tyBildir(x); } });
+}
+function tySusPencere() {
+  const M = tySus(), ids = Object.keys(M);
+  kkMAc('🔇 ' + kkL('Susturulanlar', 'Muted members'), ids.length ? ids.map(function (u) { return '<div class="tyr"><span>' + kkEsc(M[u]) + '</span><button class="sm g" data-tsk="' + kkEsc(u) + '">' + kkL('Kaldır', 'Unmute') + '</button></div>'; }).join('') : '<p class="eff">' + kkL('Susturduğun kimse yok.', 'You have not muted anyone.') + '</p>',
+    function (e, b) { if (b && b.dataset.tsk) { tySusDegis(b.dataset.tsk); tySusPencere(); } });
+}
+function tyRaporPencere() {
+  const T = ty(), R = T.rap || [];
+  kkMAc('🚩 ' + kkL('Bildirilen mesajlar', 'Reported messages'), R.length ? R.map(function (x) { return '<div class="tyr"><span><b>' + kkEsc(x.ad) + '</b>: ' + kkEsc(x.m) + ' <small>' + x.n + ' ' + kkL('bildirim', x.n === 1 ? 'report' : 'reports') + '</small></span></div>'; }).join('') + '<p class="eff" style="margin:10px 0 0"><small>' + kkL('İki bildirim alan mesaj herkesten gizlenir. Kuralları çiğneyen üyeyle konuş; gerekirse yeni bir lonca kurup güvendiklerini davet et.', 'Messages with two reports are hidden for everyone. Talk to the member; if needed start a new guild and invite those you trust.') + '</small></p>' : '<p class="eff">' + kkL('Bildirilen mesaj yok.', 'No reported messages.') + '</p>');
+}
 /* ---------- eşitleme ---------- */
 let _tyMesgul = false;
 async function tySenk(zorla) {
@@ -72,15 +102,16 @@ async function tySenk(zorla) {
     const ref = h.db.collection('guilds').doc(tyKod());
     const ist = tyIsteklerim(), istS = JSON.stringify(ist);
     if (T.yazB || T.istS !== istS) {
-      await ref.set({ uyeler: { [h.uid]: Object.assign(typeof myLoncaInfo === 'function' ? myLoncaInfo() : {}, { yi: ist, yv: T.yv, msj: T.msj }) } }, { merge: true });
+      await ref.set({ uyeler: { [h.uid]: Object.assign(typeof myLoncaInfo === 'function' ? myLoncaInfo() : {}, { yi: ist, yv: T.yv, msj: T.msj, bld: T.bld || [] }) } }, { merge: true });
       T.yazB = 0; T.istS = istS;
     }
     const snap = await ref.get(); if (!snap.exists) return;
-    const uy = (snap.data() || {}).uyeler || {}, gelen = {}, L = [], akis = [];
+    const gd = snap.data() || {}, uy = gd.uyeler || {}, gelen = {}, L = [], akis = [], bl = {};
+    Object.keys(uy).forEach(function (id) { (Array.isArray((uy[id] || {}).bld) ? uy[id].bld : []).forEach(function (b) { if (b && b.u) { const k = b.u + ':' + b.t; (bl[k] = bl[k] || {})[id] = 1; } }); });
     const benimIst = {}; ist.forEach(function (r) { benimIst[r.id] = 1; });
     Object.keys(uy).forEach(function (id) {
       const u = uy[id] || {}, ad = id === h.uid ? kkL('Sen', 'You') : String(u.ad || 'Lord').slice(0, 24);
-      (Array.isArray(u.msj) ? u.msj : []).forEach(function (x) { if (x && x.m) akis.push({ t: +x.t || 0, m: String(x.m).slice(0, 140), ad: ad, ben: id === h.uid ? 1 : 0 }); });
+      (Array.isArray(u.msj) ? u.msj : []).forEach(function (x) { if (x && x.m) { const t = +x.t || 0, br = bl[id + ':' + t] || {}; akis.push({ t: t, u: id, m: String(x.m).slice(0, 140), ad: ad, ben: id === h.uid ? 1 : 0, bn: Object.keys(br).length, bb: br[h.uid] ? 1 : 0 }); } });
       if (id === h.uid) return;
       ((u.yv || {})[h.uid] || []).forEach(function (rid) { if (benimIst[rid]) gelen[rid] = (gelen[rid] || 0) + 1; });
       (Array.isArray(u.yi) ? u.yi : []).forEach(function (r) {
@@ -95,6 +126,9 @@ async function tySenk(zorla) {
     T.ist = L.filter(function (r) { return r.n < TY_MAX; });
     T.benim = ist.map(function (r) { return { k: r.k, lv: r.lv, n: gelen[r.id] || 0 }; });
     akis.sort(function (a, b) { return a.t - b.t; }); T.akis = akis.slice(-30);
+    T.kur = gd.kurucu === h.uid ? 1 : 0;
+    T.rap = T.kur ? akis.filter(function (x) { return x.bn > 0; }).map(function (x) { return { ad: x.ad, m: x.m, n: x.bn }; }) : [];
+    if (T.bld) { const var_ = {}; akis.forEach(function (x) { var_[x.u + ':' + x.t] = 1; }); T.bld = T.bld.filter(function (b) { return var_[b.u + ':' + b.t]; }); }
     tyUygula(gelen);
     T.tR = now; T.hata = 0; save();
   } catch (e) { T.hata = 1; T.tR = now; }
@@ -136,8 +170,13 @@ function tyHtml() {
   s += bek.length ? bek.slice(0, 6).map(function (r) { return '<div class="tyr"><span>' + kkEsc(r.ad) + ' · ' + kkEsc(kkT(D[r.k].n)) + ' Sv ' + r.lv + ' <small>' + (typeof kkSure === 'function' ? kkSure(Math.max(0, r.e - now)) : '') + ' · ' + r.n + '/' + TY_MAX + '</small></span><button class="sm g" data-tyy="' + kkEsc(r.uid) + '" data-tyi="' + kkEsc(r.id) + '">' + kkL('Yardım', 'Help') + '</button></div>'; }).join('') : '<p class="eff" style="margin:2px 0 6px"><small>' + kkL('Şu an yardım bekleyen inşaat yok.', 'No builds waiting for help right now.') + '</small></p>';
   const B = T.benim || [];
   s += '<p class="eff" style="margin:6px 0 8px"><small>' + (B.length ? kkL('Senin isteklerin: ', 'Your requests: ') + B.map(function (r) { return kkT(D[r.k].n) + ' Sv ' + r.lv + ' (' + r.n + '🤝)'; }).join(', ') : kkL('3 dakikadan uzun süren inşaatların loncaya kendiliğinden yardım isteği olarak gider.', 'Builds longer than 3 minutes are posted to your guild automatically.')) + (T.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small></p>';
-  s += '<div class="tys">' + ((T.akis || []).length ? T.akis.slice(-12).map(function (x) { return '<div class="tym' + (x.ben ? ' ben' : '') + '"><b>' + kkEsc(x.ad) + '</b> ' + kkEsc(x.m) + '<small>' + new Date(x.t).toLocaleTimeString(kkL('tr-TR', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) + '</small></div>'; }).join('') : '<p class="eff" style="margin:0"><small>' + kkL('Henüz mesaj yok. İlk selamı sen ver!', 'No messages yet. Say hello first!') + '</small></p>') + '</div>';
+  const M = tySus(), G = (T.akis || []).filter(function (x) { return x.ben || (!M[x.u] && !x.bb && (x.bn || 0) < TY_GIZLE); }).slice(-12), gizli = (T.akis || []).length - (T.akis || []).filter(function (x) { return x.ben || (!M[x.u] && !x.bb && (x.bn || 0) < TY_GIZLE); }).length;
+  T.akisG = G;
+  s += '<div class="tys">' + (G.length ? G.map(function (x, i) { return '<div class="tym' + (x.ben ? ' ben' : '') + '"><b>' + kkEsc(x.ad) + '</b> ' + kkEsc(x.m) + '<small>' + new Date(x.t).toLocaleTimeString(kkL('tr-TR', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) + '</small>' + (x.ben || !x.u ? '' : '<button class="tymm" data-tym="' + i + '" aria-label="' + kkL('Sustur veya bildir', 'Mute or report') + '" title="' + kkL('Sustur veya bildir', 'Mute or report') + '">⋯</button>') + '</div>'; }).join('') : '<p class="eff" style="margin:0"><small>' + kkL('Henüz mesaj yok. İlk selamı sen ver!', 'No messages yet. Say hello first!') + '</small></p>') + '</div>';
+  const nSus = Object.keys(M).length, nRap = (T.rap || []).length;
+  if (gizli > 0 || nSus || nRap) s += '<p class="eff" style="margin:4px 0 0"><small>' + (gizli > 0 ? kkL(gizli + ' mesaj gizlendi', gizli + ' hidden') : '') + (nSus ? (gizli > 0 ? ' · ' : '') + '<a href="#" data-ty="sus">🔇 ' + kkL(nSus + ' susturulan', nSus + ' muted') + '</a>' : '') + (nRap ? ((gizli > 0 || nSus) ? ' · ' : '') + '<a href="#" data-ty="rap">🚩 ' + kkL(nRap + ' bildirim', nRap + (nRap === 1 ? ' report' : ' reports')) + '</a>' : '') + '</small></p>';
   s += '<div class="tyg"><input id="tyIn" maxlength="140" placeholder="' + kkL('Loncana yaz…', 'Message your guild…') + '"><button class="sm" data-ty="gon">' + kkL('Gönder', 'Send') + '</button></div>';
+  s += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Saygılı ol; kişisel bilgi paylaşma. Rahatsız eden mesajda ⋯ ile susturabilir ya da bildirebilirsin. ', 'Be respectful; do not share personal information. Use ⋯ on a message to mute or report. ') + '<a href="/gizlilik.html" target="_blank" rel="noopener">' + kkL('Gizlilik', 'Privacy') + '</a> · <a href="/kullanim.html" target="_blank" rel="noopener">' + kkL('Kurallar', 'Terms') + '</a></small></p>';
   return s;
 }
 function tyRender() {
@@ -152,7 +191,7 @@ function toplulukRender() { try { tyRender(); } catch (e) { } try { olmRender();
 function toplulukInit() {
   const st = document.createElement('style');
   st.textContent = '.tyb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px}.tyb small{color:var(--mute);font-weight:600}.tyr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}.tyr small{color:var(--mute)}' +
-    '.tys{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--line) 35%,transparent)}.tym{font-size:13.5px;line-height:1.4;word-break:break-word}.tym small{margin-left:6px;color:var(--mute);font-size:11px}.tym.ben b{color:var(--acc2,var(--acc))}' +
+    '.tys{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--line) 35%,transparent)}.tym{font-size:13.5px;line-height:1.4;word-break:break-word}.tym small{margin-left:6px;color:var(--mute);font-size:11px}.tym.ben b{color:var(--acc2,var(--acc))}#tyv .tymm{float:right;min-width:0!important;width:auto!important;height:auto!important;padding:0 6px!important;margin:-2px 0 0 4px;background:none!important;border:0!important;color:var(--mute)!important;font-size:16px;line-height:1.2;cursor:pointer;box-shadow:none!important;text-shadow:none!important}#tyv a{color:var(--acc2,var(--acc))}' +
     '.tyg{display:flex;gap:6px;margin-top:8px}.tyg input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}';
   document.head.appendChild(st);
   const lav = $('lav') || $('lhv') || $('loncav');
@@ -160,7 +199,9 @@ function toplulukInit() {
     const a = document.createElement('article'); a.className = 'card'; a.id = 'tyv';
     lav.parentNode.insertBefore(a, lav.nextSibling);
     a.addEventListener('click', function (e) {
+      const l = e.target.closest('a[data-ty]'); if (l) { e.preventDefault(); return l.dataset.ty === 'sus' ? tySusPencere() : tyRaporPencere(); }
       const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.tym != null) return tyMesajPencere(+b.dataset.tym);
       if (b.dataset.ty === 'hep') return tyHepsineYardim();
       if (b.dataset.ty === 'gon') { const i = $('tyIn'); tyMesajGonder(i && i.value); if (i) i.value = ''; return; }
       if (b.dataset.tyy) { if (tyYardimEt(b.dataset.tyy, b.dataset.tyi)) { const r = (ty().ist || []).find(function (x) { return x.uid === b.dataset.tyy && x.id === b.dataset.tyi; }); if (r) r.ettim = 1; try { sfx('coin'); } catch (x) { } save(); tyRender(); tySenk(true); } }

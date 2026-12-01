@@ -51,15 +51,21 @@ function kVeri(email){return{ad:benimAd(email).slice(0,24),skor:Math.round(score
 async function yayinla(sessiz){try{const h=await bulut();if(!h){if(!sessiz)girisYok();return null}await kYaz(h);kAyar.ad=benimAd(h.ad);kSak();
  if(!sessiz){toast('Krallığın yayınlandı');$('aBd').textContent='Yayında: '+benimAd(h.ad)+' · '+fmt(Math.round(score().t))+' puan'}return h}
  catch(e){if(!sessiz)toast('Yayınlanamadı: '+(e&&(e.code||e.message)||'bağlantı'));return null}}
-async function arenaYenile(){const h=await bulut();if(!h){$('albn').innerHTML='Online özellikler için <a href="/hesap.html">Hesabım</a> sayfasından giriş yap.';return}
- $('albn').textContent='Yükleniyor…';
- try{const snap=await h.db.collection('kingdoms').orderBy('skor','desc').limit(25).get();const rows=[];snap.forEach(d=>rows.push(Object.assign({id:d.id},d.data())));
+let _arenaNo=0;
+function arenaHata(e){const z=e&&(e.code==='zaman-asimi'||e.message==='zaman-asimi'),cev=typeof navigator!=='undefined'&&navigator.onLine===false;
+ $('albn').innerHTML=(cev?kkL('İnternet bağlantısı yok.','No internet connection.'):z?kkL('Liste zamanında yüklenemedi (bağlantı yavaş).','The list took too long to load (slow connection).'):kkL('Liste alınamadı: ','Could not load the list: ')+esc(String(e&&(e.code||e.message)||kkL('bağlantı','connection'))))+' <button class="sm" id="aTekrar" style="margin-left:6px">↻ '+kkL('Tekrar dene','Try again')+'</button>';
+ const b=$('aTekrar');if(b)b.onclick=arenaYenile}
+async function arenaYenile(){const no=++_arenaNo;$('albn').textContent=kkL('Yükleniyor…','Loading…');let h;
+ try{h=await kkSureli(bulut(),12000)}catch(e){if(no===_arenaNo)arenaHata(e);return}
+ if(no!==_arenaNo)return;
+ if(!h){$('albn').innerHTML='Online özellikler için <a href="/hesap.html">Hesabım</a> sayfasından giriş yap.';return}
+ try{const snap=await kkSureli(h.db.collection('kingdoms').orderBy('skor','desc').limit(25).get(),12000);if(no!==_arenaNo)return;const rows=[];snap.forEach(d=>rows.push(Object.assign({id:d.id},d.data())));
   rows.sort((a,b)=>((b.kupa||0)-(a.kupa||0))||((b.skor||0)-(a.skor||0)));const me=rows.findIndex(r=>r.id===h.uid);const myL=lig(S.kupa||0);
   $('albo').innerHTML=rows.length?rows.map((r,i)=>{const L=lig(r.kupa||0);return '<tr'+(r.id===h.uid?' style="font-weight:800;color:var(--acc2)"':'')+'><td>'+(i+1)+'.</td><td>'+L[2]+' '+(r.arma?esc(r.arma)+' ':'')+esc(r.ad||'Lord')+'</td><td>Sv '+(r.sv||1)+'</td><td>'+fmt(r.kupa||0)+' 🏆</td></tr>'}).join(''):'<tr><td>Henüz kimse yok</td></tr>';
   $('albn').innerHTML='Ligin: '+myL[2]+' <b>'+myL[1]+'</b> · '+fmt(Math.round(S.kupa||0))+' kupa'+(me>=0?' · Sıra '+(me+1)+'/'+rows.length:' · listeye girmek için yayınla')+(S.sezonSon?'<br><small>Geçen sezon: '+S.sezonSon.lig+' ('+fmt(S.sezonSon.kupa)+' kupa · +'+fmt(S.sezonSon.odul)+' altın)</small>':'');
   arenaRivals=rows.filter(r=>r.id!==h.uid&&r.ordu&&Object.keys(r.ordu).length);
   $('arv').innerHTML=arenaRivals.length?arenaRivals.map((r,i)=>{const L=lig(r.kupa||0);return '<article class="card"><div class="top"><h3>'+L[2]+' '+(r.arma?esc(r.arma)+' ':'')+esc(r.ad||'Lord')+'</h3><span class="lv">Sv '+(r.sv||1)+' · '+fmt(r.kupa||0)+' 🏆</span></div><p class="eff">Ordu: '+esc(ordText(r.ordu))+' \u00b7 \ud83d\udd0d '+esc(sparTahmin(r))+'</p><div class="foot"><span></span><button data-sp="'+i+'">Sparring (ranked)</button></div></article>'}).join(''):'<article class="card"><small>Henüz başka krallık yok. Krallığını yayınla; arkadaşların da oynayınca rakipler burada belirir.</small></article>';
- }catch(e){$('albn').textContent='Liste alınamadı: '+(e&&(e.code||e.message)||'bağlantı')}}
+ }catch(e){if(no===_arenaNo)arenaHata(e)}}
 function zayifIpucu(opp,A){const o=opp.ordu||{};let dom=null,mx=0;for(const k in o)if(U[k]&&o[k]>mx){mx=o[k];dom=k}if(!dom)return '';
  const counter={inf:'cav',spear:'arch',arch:'inf',cav:'spear'}[dom];if(!counter)return '';const have=A[counter]||0;
  return have<mx*0.5?('İpucu: Rakipte çok '+U[dom].n+' var. Buna karşı '+U[counter].n+' üret — üstünlük sağlar.'):('Rakipte en çok '+U[dom].n+' vardı; '+U[counter].n+' dengen iyi görünüyor.')}

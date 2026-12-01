@@ -95,18 +95,18 @@ function seritRender() {
 
 /* ================= İLK ADIMLAR: sıradaki adımı parlat ================= */
 function ilkAdimHedef() {
-  if (!S.rehber || S.rehber.fin || S.rehber.hide) return null;
+  if (!S.rehber || S.rehber.fin || S.rehber.hide || S.rehber.v !== 2) return null;
   const d = S.rehber.d || {}; let i = 0; while (i < REHBER.length && d[i]) i++;
   if (i >= REHBER.length) return null;
   const tab = REHBER[i][2], akt = (document.querySelector('.tab.on') || {}).dataset; const acik = akt && akt.t === tab;
   if (!acik) return { el: document.querySelector('.tab[data-t="' + tab + '"]'), i: i };
   let el = null;
-  if (i === 0 || i === 3) { // bir binayı yükselt / ana binayı yükselt
-    const k = i === 3 ? 'main' : (ORDER.find(function (x) { const b = $('bt-' + x); return b && !b.disabled && !S.up[x] && $('c-' + x) && !$('c-' + x).classList.contains('kilit') && $('c-' + x).closest('#p-b'); }) || 'main');
+  if (i === 0 || i === 1 || i === 4) { // bir binayı yükselt / piyade kışlası / ana binayı yükselt
+    const k = i === 4 ? 'main' : i === 1 ? 'inf' : (ORDER.find(function (x) { const b = $('bt-' + x); return b && !b.disabled && !S.up[x] && $('c-' + x) && !$('c-' + x).classList.contains('kilit') && $('c-' + x).closest('#p-b'); }) || 'main');
     el = $('bt-' + k);
-  } else if (i === 1) el = document.querySelector('#p-o #mil button:not([disabled])') || document.querySelector('#p-o button[data-k]:not([disabled])');
-  else if (i === 2) el = document.querySelector('#hedefv .hsel .foot button:not(.g):not([disabled])') || document.querySelector('#hedefv .hrow[data-hk="wave"]');
-  else if (i === 4) el = document.querySelector('#p-a input, #p-a button:not([disabled])');
+  } else if (i === 2) el = document.querySelector('#p-o #mil button:not([disabled])') || document.querySelector('#p-o button[data-u]:not([disabled])') || document.querySelector('#p-o button[data-k]:not([disabled])');
+  else if (i === 3) el = document.querySelector('#hedefv .hsel .foot button:not(.g):not([disabled])') || document.querySelector('#hedefv .hrow[data-hk="wave"]');
+  else if (i === 5) el = document.querySelector('#p-a input, #p-a button:not([disabled])');
   return { el: el, i: i };
 }
 function ilkAdimRender() {
@@ -116,14 +116,133 @@ function ilkAdimRender() {
   if (yeni && !yeni.classList.contains('kkparla')) yeni.classList.add('kkparla');
 }
 
+/* ================= SIRADAKİ HEDEF: kaynak çubuğunun altında tek satır ================= */
+// Öncelik: aç/susuz ordu → başlangıç rehberi → alınmayı bekleyen görev → boşta inşaatçı → kazanılabilir dalga → sonraki aşama.
+let _hdfT = 0, _hdfDalga = { w: 0, t: 0, ok: false };
+function kkHedefSec() {
+  const L = S.lv, st = stg(L), now = Date.now();
+  try { const h = need(); if (h.f) return { ic: '🍞', t: kkL('Yemek bitti, asker eğitilemiyor: Çiftliği yükselt', 'Food ran out, no training: upgrade the Farm'), k: 'farm' }; if (h.a) return { ic: '💧', t: kkL('Su bitti, asker eğitilemiyor: Kuyuyu yükselt', 'Water ran out, no training: upgrade the Well'), k: 'well' }; } catch (e) { }
+  const R = S.rehber;
+  if (R && R.v === 2 && !R.fin && !R.hide && typeof REHBER !== 'undefined') {
+    const d = R.d || {}; let i = 0; while (i < REHBER.length && d[i]) i++;
+    if (i < REHBER.length) return { ic: '🎓', t: kkT(REHBER[i][0]) + ' · ' + kkL('rehber ', 'guide ') + (i + 1) + '/' + REHBER.length, k: i === 1 ? 'inf' : i === 4 ? 'main' : null, tab: REHBER[i][2] };
+  }
+  const qb = document.querySelector('#quests button[data-q]:not([disabled])');
+  if (qb) { const c = qb.closest('.q'), p = c && c.querySelector('p'); const ad = p ? (p.firstChild && p.firstChild.textContent || '').trim() : ''; return { ic: '🎁', t: kkL('Görev ödülün hazır', 'Quest reward ready') + (ad ? ': ' + ad : ''), el: 'quests', tab: 'b' }; }
+  if (!Object.keys(S.up || {}).length) {
+    let en = null, enC = Infinity;
+    ORDER.forEach(function (k) {
+      const d = D[k]; if (!d || d.req || (d.lock && st < d.lock)) return; if (typeof kkSinirda === 'function' && kkSinirda(k)) return;
+      const c = cost(k, L[k] || 0); if (S.w < c.w || S.s < c.s || (S.g || 0) < c.g || (S.i || 0) < c.i) return;
+      const top = c.w + c.s + c.i * 2 + c.g * 5, puan = k === 'main' ? top * .5 : top; if (puan < enC) { enC = puan; en = k; }
+    });
+    if (en) return { ic: '🔨', t: kkL('İnşaatçılar boşta: ', 'Builders are idle: ') + kkT(D[en].n) + ' Sv ' + ((L[en] || 0) + 1), k: en };
+  }
+  const w = S.wave || 1, A = {}; for (const k in U) if ((S.ar[k] || 0) > 0) A[k] = S.ar[k];
+  if (Object.keys(A).length) {
+    if (_hdfDalga.w !== w || now - _hdfDalga.t > 15000) { let ok = false; try { ok = /kazan/.test(tahminA(A, enemyW(w), 1)); } catch (e) { } _hdfDalga = { w: w, t: now, ok: ok }; }
+    if (_hdfDalga.ok) return { ic: '🔥', t: kkL('Dalga ' + w + ' kazanılabilir: saldır', 'Wave ' + w + ' is winnable: attack'), tab: 's' };
+  }
+  const esik = [3, 6, 10, 30], sn = esik.find(function (x) { return (L.main || 1) < x; });
+  if (sn) return { ic: '🏰', t: kkL('Ana bina Sv ' + sn + ' → ' + SN[st] + ' aşaması', 'Town hall Lv ' + sn + ' → ' + kkT(SN[st]) + ' stage'), k: 'main' };
+  return { ic: '🏰', t: kkL('Ana binayı yükselt: Sv ' + ((L.main || 1) + 1), 'Upgrade the Town hall: Lv ' + ((L.main || 1) + 1)), k: 'main' };
+}
+let _hdfSon = null;
+function kkHedefRender() {
+  const el = $('kkHedef'); if (!el) return; const now = Date.now(); if (now - _hdfT < 1500 && el._h) return; _hdfT = now;
+  let h = null; try { h = kkHedefSec(); } catch (e) { }
+  _hdfSon = h;
+  const ht = h ? '<span class="hdi">' + h.ic + '</span><span class="hdm"><small>' + kkL('Sıradaki hedef', 'Next goal') + '</small>' + kkEsc(h.t) + '</span><span class="hdo">›</span>' : '';
+  if (el._h !== ht) { el._h = ht; el.innerHTML = ht; el.classList.toggle('hide', !h); }
+}
+function kkHedefGit() {
+  const h = _hdfSon; if (!h) return;
+  if (h.k && typeof gitGorev === 'function') return gitGorev(h.k);
+  const tb = document.querySelector('.tab[data-t="' + (h.tab || 'b') + '"]'); if (tb) tb.click();
+  setTimeout(function () { const el = h.el ? $(h.el) : null; if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } else { const ts = $('tabs'); if (ts) ts.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 70);
+}
+
+/* ================= KAYIT DURUMU: üst çubukta simge ================= */
+// 📱 yalnız bu cihazda · ☁️ bulutta güncel · ⏳ kaydediliyor · ⚠️ son bulut kaydı başarısız
+const KKK = { dur: '', hata: '', giris: null, ad: '' };
+function kkKayitGirisOku() { try { if (fbH && fbH.then) fbH.then(function (h) { KKK.giris = !!h; KKK.ad = h && h.ad || ''; kkKayitRender(); }, function () { }); } catch (e) { } }
+function kkKayitDurum() {
+  let son = 0, oto = false; try { son = kAyar.son || 0; oto = !!kAyar.oto; } catch (e) { }
+  if (KKK.dur === 'is') return { ic: '⏳', t: kkL('Buluta kaydediliyor…', 'Saving to the cloud…'), c: '' };
+  if (KKK.dur === 'hata') return { ic: '⚠️', t: kkL('Son bulut kaydı başarısız', 'Last cloud save failed'), c: 'kr' };
+  const yas = Date.now() - son;
+  if (son && yas < (oto ? 10 : 30) * 60000) return { ic: '☁️', t: kkL('Bulutta kayıtlı', 'Saved to the cloud'), c: 'ok' };
+  if (KKK.giris === false || !son) return { ic: '📱', t: kkL('Yalnız bu cihazda kayıtlı', 'Saved on this device only'), c: 'uy' };
+  return { ic: '☁️', t: kkL('Bulut kaydı eski', 'Cloud save is old'), c: 'uy' };
+}
+function kkKayitRender() {
+  const b = $('kayitBtn'); if (!b) return; const d = kkKayitDurum(), h = d.ic + '<i class="kkd ' + d.c + '"></i>';
+  if (b._h !== h) { b._h = h; b.innerHTML = h; b.title = d.t; b.setAttribute('aria-label', d.t); }
+}
+function kkSaatYaz(t) { return new Date(t).toLocaleString(kkL('tr-TR', 'en-GB'), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function kkKayitPencere() {
+  let son = 0, oto = false; try { son = kAyar.son || 0; oto = !!kAyar.oto; } catch (e) { }
+  const d = kkKayitDurum();
+  const g = KKK.giris === null ? kkL('kontrol ediliyor…', 'checking…') : KKK.giris ? kkEsc(KKK.ad || kkL('giriş yapıldı', 'signed in')) : kkL('giriş yapılmadı', 'not signed in');
+  kkMAc(d.ic + ' ' + kkL('Kayıt durumu', 'Save status'),
+    '<div class="kkkr"><span>📱 ' + kkL('Bu cihaz', 'This device') + '</span><b>' + kkL('otomatik, her an', 'automatic, always') + '</b></div>' +
+    '<div class="kkkr"><span>☁️ ' + kkL('Son bulut kaydı', 'Last cloud save') + '</span><b>' + (son ? kkSaatYaz(son) : kkL('hiç', 'never')) + '</b></div>' +
+    '<div class="kkkr"><span>👤 ' + kkL('Hesap', 'Account') + '</span><b>' + g + '</b></div>' +
+    '<div class="kkkr"><span>🔁 ' + kkL('Otomatik bulut kaydı', 'Automatic cloud save') + '</span><b>' + (oto ? kkL('açık (2 dk)', 'on (2 min)') : kkL('kapalı', 'off')) + '</b></div>' +
+    (KKK.dur === 'hata' && KKK.hata ? '<p class="eff" style="margin:8px 0 0;color:var(--lack)"><small>' + kkEsc(KKK.hata) + '</small></p>' : '') +
+    '<p class="eff" style="margin:8px 0 10px"><small>' + (KKK.giris === false ? kkL('Telefon değişirse ya da tarayıcı verisi silinirse ilerlemen kaybolmasın diye hesabına giriş yap.', 'Sign in so your progress survives a new phone or cleared browser data.') : kkL('Buluttaki kayıtla oyuna başka cihazdan devam edebilirsin.', 'With a cloud save you can continue on another device.')) + '</small></p>' +
+    '<div class="btns wrapb">' + (KKK.giris === false ? '<button class="sm" data-kkb="giris">👤 ' + kkL('Giriş yap', 'Sign in') + '</button>' : '<button class="sm" data-kkb="kaydet">☁️ ' + kkL('Şimdi buluta kaydet', 'Save to cloud now') + '</button>') + '<button class="sm g" data-kkb="oto">' + (oto ? kkL('Otomatiği kapat', 'Turn auto off') : kkL('Otomatiği aç', 'Turn auto on')) + '</button><button class="sm g" data-kkb="ayar">⚙️ ' + kkL('Ayarlar', 'Settings') + '</button></div>',
+    function (e, b) {
+      if (!b) return;
+      if (b.dataset.kkb === 'kaydet') { b.disabled = true; b.textContent = '⏳'; Promise.resolve(bulutaKaydet(false)).then(function () { kkKayitPencere(); }); }
+      else if (b.dataset.kkb === 'oto') { const c = $('kOto'); if (c) { c.checked = !c.checked; c.onchange && c.onchange(); } else { kAyar.oto = !kAyar.oto; kSak(); } kkKayitRender(); kkKayitPencere(); }
+      else if (b.dataset.kkb === 'giris') { location.href = '/hesap.html'; }
+      else if (b.dataset.kkb === 'ayar') { kkMKapat(); const a = $('ayarBtn'); if (a) a.click(); }
+    });
+  if (KKK.giris === null) { try { Promise.resolve(bulut()).then(function (h) { KKK.giris = !!h; KKK.ad = h && h.ad || ''; kkKayitRender(); const m = $('kkM'); if (m && !m.classList.contains('hide') && m.querySelector('.kkkr')) kkKayitPencere(); }, function () { }); } catch (e) { } }
+}
+function kkKayitInit() {
+  const ay = $('ayarBtn');
+  if (ay && !$('kayitBtn')) {
+    const b = document.createElement('button'); b.id = 'kayitBtn'; b.className = 'mini'; b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+    ay.parentNode.insertBefore(b, ay); b.onclick = kkKayitPencere;
+  }
+  if (typeof bulutaKaydet === 'function' && !bulutaKaydet._kk) {
+    const eski = bulutaKaydet;
+    const yeni = async function (sessiz) {
+      const once = (kAyar && kAyar.son) || 0; KKK.dur = 'is'; kkKayitRender();
+      let h = null; try { h = await bulut(); } catch (e) { KKK.dur = 'hata'; KKK.hata = kkL('Hesaba bağlanılamadı', 'Could not reach your account'); kkKayitRender(); return eski(sessiz); }
+      KKK.giris = !!h; KKK.ad = h && h.ad || '';
+      try { await eski(sessiz); } finally {
+        if (!h) KKK.dur = ''; else if ((kAyar.son || 0) !== once) { KKK.dur = ''; KKK.hata = ''; } else { KKK.dur = 'hata'; KKK.hata = typeof navigator !== 'undefined' && navigator.onLine === false ? kkL('İnternet bağlantısı yok', 'No internet connection') : kkL('Sunucuya yazılamadı', 'Could not write to the server'); }
+        kkKayitRender();
+      }
+    };
+    yeni._kk = 1; window.bulutaKaydet = yeni;
+  }
+  kkKayitGirisOku(); setTimeout(kkKayitGirisOku, 4000);
+  kkKayitRender(); setInterval(kkKayitRender, 30000);
+}
+
 /* ================= BAĞLANTILAR ================= */
 function sistemRender() {
   try { baskinSerit(); } catch (e) { }
   try { seritRender(); } catch (e) { }
   try { ilkAdimRender(); } catch (e) { }
+  try { kkHedefRender(); } catch (e) { }
   const de = $('kkEmir'); if (de) { const h = raidActive() ? savEmirHtml() : ''; if (de._h !== h) { de._h = h; de.innerHTML = h; } }
 }
 function sistemInit() {
+  const res = document.querySelector('main > .res');
+  if (res && !$('kkHedef')) {
+    const d = document.createElement('button'); d.id = 'kkHedef'; d.type = 'button'; d.className = 'hide'; res.parentNode.insertBefore(d, res.nextSibling);
+    d.addEventListener('click', kkHedefGit);
+    const st = document.createElement('style');
+    st.textContent = '#kkHedef{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer;box-shadow:none}#kkHedef.hide{display:none}#kkHedef .hdi{font-size:18px;flex:none}#kkHedef .hdm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kkHedef .hdm small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--acc2,var(--acc))}#kkHedef .hdo{flex:none;font-size:20px;color:var(--mute)}' +
+      '#kayitBtn{position:relative}#kayitBtn .kkd{position:absolute;right:2px;bottom:2px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--bg)}#kayitBtn .kkd.ok{background:#3BA55C}#kayitBtn .kkd.uy{background:#E8A33D}#kayitBtn .kkd.kr{background:#E2574C}.kkkr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.kkkr b{text-align:right}';
+    document.head.appendChild(st);
+  }
+  try { kkKayitInit(); } catch (e) { console.error('kkKayitInit', e); }
   const nav = $('tabs');
   if (nav && !$('kkBaskin')) {
     const b = document.createElement('div'); b.id = 'kkBaskin'; b.className = 'hide'; b.setAttribute('role', 'alert'); nav.appendChild(b);

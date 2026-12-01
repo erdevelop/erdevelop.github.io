@@ -579,3 +579,5 @@ erDil.dict({"Katapult mekanizması": "Catapult mechanism", "Katapult siperi": "C
 /* Parti Y8: lejyon */
 erDil.dict({"Lejyon": "Legion"});
 erDil.kalip({"Aynı anda sefer {n} → {n} · yol süresi −%{n} → −%{n}": "Marches at once {n} → {n} · travel time −{n}% → −{n}%"});
+/* Parti Y9: köyde kışla, rehber, gizlilik */
+erDil.dict({"Piyade kışlası kur": "Build the Infantry barracks", "Binalar sekmesinde Piyade kışlası inşa et": "Build the Infantry barracks in the Buildings tab", "Ordu sekmesinde piyade eğit (yemek için Çiftlik, su için Kuyu kur)": "Train infantry in the Army tab (build a Farm for food, a Well for water)", "Savaş sekmesinde Dalga 1’e saldır (6 piyade yeter)": "Attack Wave 1 in the War tab (6 infantry are enough)", "Binalar sekmesinden Piyade kışlası kur, sonra asker eğit.": "Build the Infantry barracks in the Buildings tab, then train soldiers.", "Gizlilik politikası": "Privacy policy", "Kullanım koşulları": "Terms of use"});

@@ -12,7 +12,7 @@ function train(k,n){
 }
 function renderMil(){
  const L=S.lv,st=stg(L),p=prod(L),u=upk(),c=cap(L),h=need(),now=Date.now();
- $('chf').classList.toggle('hide',st<2);$('cha').classList.toggle('hide',st<2);$('chg').classList.toggle('hide',st<2);$('rg').textContent=fmt(S.g);$('chi').classList.toggle('hide',st<2);$('ri').textContent=fmt(S.i);$('ric').textContent='/ '+fmt(c);$('rir').textContent='+'+fmtR(p.i)+' /sn';
+ {const yy=st<2&&!(L.inf||L.farm||L.well||Object.keys(U).some(k=>(S.ar[k]||0)>0));$('chf').classList.toggle('hide',yy);$('cha').classList.toggle('hide',yy);}$('chg').classList.toggle('hide',st<2);$('rg').textContent=fmt(S.g);$('chi').classList.toggle('hide',st<2);$('ri').textContent=fmt(S.i);$('ric').textContent='/ '+fmt(c);$('rir').textContent='+'+fmtR(p.i)+' /sn';
  $('rf').textContent=fmt(S.f);$('ra').textContent=fmt(S.a);$('rfc').textContent='/ '+fmt(c);$('rac').textContent='/ '+fmt(c);
  const nf=p.f-u.f,na=p.a-u.a;
  $('rfr').textContent=fmtS(nf)+' /sn';$('rar').textContent=fmtS(na)+' /sn';
@@ -29,7 +29,7 @@ function renderMil(){
   if(q){$('ug-'+k).style.width=Math.max(0,100-(q.e-now)/1000/utime(k)*100)+'%'}
   {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),c2=spCost(rem);sb.textContent='⚡ '+fmt(c2)+' altın';sb.disabled=S.g<c2}}
  }
- $('ast').textContent=!any?'Kasaba aşamasında bir kışla kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn`;
+ $('ast').textContent=!any?'Binalar sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn`;
 }
 function egitMaks(k){const u=U[k];if(!u)return 0;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/u.c[r]));return Math.max(0,m)}
 function egitAdet(k){return Q3.a>0?Q3.a:Math.max(1,egitMaks(k))}
