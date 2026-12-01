@@ -30,6 +30,7 @@ const DIGER = [
   ['sera', 'Sera', 'Greenhouse', 'Tohum ek, sula, ışık ve sıcaklığı ayarla, arıyla tozlaştır, hasat et.', 'Sow, water, set light and warmth, pollinate with bees and harvest.', 'sera bitki bahçe tohum fotosentez plant garden greenhouse', 'cocuk'],
   ['harf-firini', 'Harf Fırını', 'Letter Bakery', 'Harf çiz, kurabiye harf pişir, kelime kur, heceleri dinle.', 'Trace letters, bake cookie letters, build words.', 'harf hece kelime okuma yazma 1. sınıf alfabe letters reading', 'cocuk'],
   ['bakkal', 'Bakkal', 'Corner Shop', 'Alışveriş yap, öde, para üstü al; kasiyer ol.', 'Shop, pay, get change; be the cashier.', 'bakkal para alışveriş toplama çıkarma para üstü money shop math', 'cocuk'],
+  ['sayi-bahcesi', 'Sayı Bahçesi', 'Number Garden', 'Say, on’luk kutu, topla, çıkar, kurbağayla zıpla.', 'Count, ten frame, add, take away, hop the number line.', 'sayı sayma toplama çıkarma matematik 1. sınıf onluk numbers math counting', 'cocuk'],
 ];
 const OZ = {}; SERI.concat(KRALLIK, DIGER).forEach(x => { OZ[x[0]] = x; });
 /* son oynananlar: portal oyunları (id) ve özgün sayfalar ('@' + sayfa) */
