@@ -238,6 +238,7 @@ function kkIcSonra(m, o) {
     if (typeof lhEkle === 'function' && (win || m.kind === 'boss')) lhEkle(o.kamp && o.kamp.ej ? 3 : o.lord ? 2 : 1);
     if (o.lord && o.lord.beaten) kkSancakKazan(o.lord);
     try { if (typeof komkSavasSonu === 'function') komkSavasSonu(m, o, win); } catch (e) { console.error('komk', e); }
+    try { if (typeof cantaSavasSonu === 'function') cantaSavasSonu(m, o, win); } catch (e) { console.error('canta', e); }
     if (o.kamp && win && !(S.mobj || []).some(function (y) { return y.id === o.kamp.id; })) {
       if (o.kamp.ej) { const e = etk(); e.ej = (e.ej || 0) + 1; S.st.ejd = (S.st.ejd || 0) + 1; etkIlerle('ejder', 1); etkEjder(); }
       else etkIlerle('haydut', 1);
@@ -398,6 +399,7 @@ function icerikInit() {
   try { if (typeof bilgiInit === 'function') bilgiInit(); } catch (e) { console.error('bilgiInit', e); }
   try { if (typeof loncaArsInit === 'function') loncaArsInit(); } catch (e) { console.error('loncaArsInit', e); }
   try { if (typeof toplulukInit === 'function') toplulukInit(); } catch (e) { console.error('toplulukInit', e); }
+  try { if (typeof cantaInit === 'function') cantaInit(); } catch (e) { console.error('cantaInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }

@@ -35,6 +35,7 @@ function raidTick(){const now=Date.now();
  if(!raidActive()){S.raidT=now+raidInterval();return}
  if(!S.raidT){S.raidT=now+raidInterval();return}
  if(S.draid){if(now>=S.draid.dl)defend(S.draid.E,false);return}
+ if(S.kalkan&&S.kalkan>now){if(S.raidT<S.kalkan)S.raidT=S.kalkan;return}
  if(now>=S.raidT){S.raidT=now;const warn=60000+(S.lv.tower||0)*15000;S.draid={E:raidForce(),dl:now+warn,id:now}}}
 function renderRaidAlert(){const el=$('draidc');if(!el)return;const R=S.draid;el.classList.toggle('hide',!R);if(!R){lastRaid=0;return}
  const E=R.E,now=Date.now(),rem=Math.max(0,(R.dl-now)/1000);

@@ -1,0 +1,126 @@
+/* Küçük Krallık · Çanta (envanter)
+   Ödüllerin bir kısmı eşya olarak gelir ve oyuncu istediği anda kullanır: hızlandırmalar, kaynak sandıkları,
+   süreli güçlendirmeler, kalkan ve şifa iksiri. Eşyalar S.canta = {id: adet} içinde tutulur.
+   Kaynaklar: günlük çark, giriş serisi, sezon ödül yolu, lord / ejder / kuşatma zaferleri.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. cantaInit, icerikInit içinden çağrılır. */
+
+const ESYA = {
+  hz5: { i: '⏩', n: ['Hızlandırma 5 dk', 'Speed-up 5 min'], d: ['Seçtiğin inşaatı ya da araştırmayı 5 dakika kısaltır.', 'Cuts 5 minutes from a build or research you choose.'], hz: 5, r: 1 },
+  hz60: { i: '⏩', n: ['Hızlandırma 1 saat', 'Speed-up 1 hour'], d: ['Seçtiğin inşaatı ya da araştırmayı 1 saat kısaltır.', 'Cuts 1 hour from a build or research you choose.'], hz: 60, r: 2 },
+  hz480: { i: '⏩', n: ['Hızlandırma 8 saat', 'Speed-up 8 hours'], d: ['Seçtiğin inşaatı ya da araştırmayı 8 saat kısaltır.', 'Cuts 8 hours from a build or research you choose.'], hz: 480, r: 3 },
+  snd30: { i: '📦', n: ['Erzak sandığı', 'Supply crate'], d: ['30 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 30 minutes of your production.'], snd: 30, r: 1 },
+  snd120: { i: '🎁', n: ['Büyük erzak sandığı', 'Large supply crate'], d: ['2 saatlik üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 2 hours of your production.'], snd: 120, r: 2 },
+  kese: { i: '💰', n: ['Altın kesesi', 'Gold pouch'], d: ['Krallığına göre büyüyen bir kese altın.', 'A pouch of gold that grows with your kingdom.'], kese: 1, r: 1 },
+  bereket: { i: '🌾', n: ['Bereket tılsımı', 'Charm of plenty'], d: ['8 saat bütün üretim +%25.', 'All production +25% for 8 hours.'], buf: ['uretim', 1.25, 480], r: 2 },
+  boru: { i: '📯', n: ['Savaş borusu', 'War horn'], d: ['4 saat savaş gücü +%15.', 'Battle power +15% for 4 hours.'], buf: ['guc', 1.15, 240], r: 2 },
+  yagma: { i: '🗺️', n: ['Yağma haritası', 'Plunder map'], d: ['4 saat ganimet +%30.', 'Loot +30% for 4 hours.'], buf: ['loot', 1.3, 240], r: 2 },
+  kalkan: { i: '🛡️', n: ['Barış kalkanı', 'Peace shield'], d: ['8 saat krallığına baskın gelmez. Uzun süre uzak kalacaksan kullan.', 'No raids on your kingdom for 8 hours. Use it before a long break.'], kalkan: 480, r: 2 },
+  sifa: { i: '🧪', n: ['Şifa iksiri', 'Healing potion'], d: ['Revirdeki bütün yaralılar anında iyileşip orduya döner.', 'All wounded in the infirmary heal at once and rejoin the army.'], sifa: 1, r: 2 }
+};
+function canta() { if (!S.canta || typeof S.canta !== 'object') S.canta = {}; return S.canta; }
+function cantaSay() { const C = canta(); let n = 0; for (const k in C) n += C[k] || 0; return n; }
+function esyaAd(id) { const E = ESYA[id]; return E ? E.i + ' ' + kkL(E.n[0], E.n[1]) : id; }
+// eşya ver (sessiz değilse bildir)
+function cantaEkle(id, n, neden) {
+  if (!ESYA[id]) return; n = n || 1; const C = canta(); C[id] = (C[id] || 0) + n;
+  if (neden !== false) { const m = '🎒 ' + esyaAd(id) + (n > 1 ? ' ×' + n : '') + (neden ? ' · ' + neden : ''); try { kkOlay(m); } catch (e) { } try { toast(m); } catch (e) { } }
+  cantaRozet();
+}
+// ağırlıklı rastgele eşya: nadirlik 1 sık, 3 seyrek
+function cantaRastgele(havuz) {
+  const L = havuz || Object.keys(ESYA), w = L.map(function (k) { return [6, 3, 1][(ESYA[k].r || 1) - 1]; }), t = w.reduce(function (a, b) { return a + b; }, 0);
+  let x = Math.random() * t; for (let i = 0; i < L.length; i++) { x -= w[i]; if (x <= 0) return L[i]; } return L[0];
+}
+/* ---------- kullanma ---------- */
+function cantaKullan(id, hedef) {
+  const C = canta(), E = ESYA[id]; if (!E || !(C[id] > 0)) return;
+  if (E.hz) {
+    if (!hedef) return cantaHizSec(id);
+    if (!S.up || !S.up[hedef]) return toast(kkL('Bu iş bitmiş', 'That job is already done'));
+    S.up[hedef] = Math.max(Date.now() - 1, S.up[hedef] - E.hz * 60000);
+    toast('⏩ ' + kkT(D[hedef].n) + kkL(' hızlandı', ' sped up'));
+  } else if (E.snd) {
+    let p = {}; try { p = prod(S.lv); } catch (e) { } const c = cap(S.lv), sn = E.snd * 60;
+    ['w', 's', 'f', 'a', 'i'].forEach(function (r) { const v = Math.max(50 * E.snd / 30, Math.round((p[r] || 0) * sn)); S[r] = Math.min(c, (S[r] || 0) + v); });
+    toast(E.i + ' ' + kkL('Sandık açıldı: depolar doldu', 'Crate opened: storehouses filled'));
+  } else if (E.kese) {
+    const g = typeof kkOdul === 'function' ? kkOdul('g', 400, 30) : 400; S.g = (S.g || 0) + g; if (S.st) S.st.g = (S.st.g || 0) + g;
+    toast('💰 +' + fmt(g) + kkL(' altın', ' gold'));
+  } else if (E.buf) {
+    kkBufEkle(E.buf[0], E.buf[1], E.buf[2]);
+    toast(E.i + ' ' + kkL(E.n[0] + ' etkin', E.n[1] + ' active'));
+  } else if (E.kalkan) {
+    S.kalkan = Math.max(Date.now(), S.kalkan || 0) + E.kalkan * 60000;
+    if (S.draid) { S.draid = null; }
+    S.raidT = Math.max(S.raidT || 0, S.kalkan);
+    toast('🛡️ ' + kkL('Kalkan etkin: ' + (typeof kkSure === 'function' ? kkSure(S.kalkan - Date.now()) : '8 sa') + ' baskın yok', 'Shield active: no raids for ' + (typeof kkSure === 'function' ? kkSure(S.kalkan - Date.now()) : '8 h')));
+  } else if (E.sifa) {
+    const R = S.revir || {}; let n = 0; for (const k in R) { const v = Math.floor(R[k] || 0); if (v > 0) { S.ar[k] = (S.ar[k] || 0) + v; n += v; } }
+    if (!n) return toast(kkL('Revirde yaralı yok', 'No wounded in the infirmary'));
+    S.revir = {}; toast('🧪 ' + fmt(n) + kkL(' yaralı iyileşti', ' wounded healed'));
+  }
+  C[id]--; if (C[id] <= 0) delete C[id];
+  try { sfx('coin'); } catch (e) { }
+  _kkPG.t = 0; save(); render(); cantaRozet();
+  if ($('kkM') && !$('kkM').classList.contains('hide') && $('cantaV')) cantaAc();
+}
+function cantaHizSec(id) {
+  const now = Date.now(), L = Object.keys(S.up || {}).filter(function (k) { return D[k] && S.up[k] > now; }).sort(function (a, b) { return S.up[a] - S.up[b]; });
+  if (!L.length) return toast(kkL('Süren inşaat ya da araştırma yok', 'No build or research in progress'));
+  const E = ESYA[id];
+  kkMAc(esyaAd(id), '<p class="eff" style="margin:0 0 8px">' + kkL('Hangi işi hızlandıracaksın?', 'Which job do you want to speed up?') + '</p><div class="cnth">' + L.map(function (k) {
+    const kal = S.up[k] - now, bit = kal <= E.hz * 60000;
+    return '<button class="sm' + (bit ? '' : ' g') + '" data-cnh="' + k + '"><b>' + kkEsc(kkT(D[k].n)) + ' Sv ' + ((S.lv[k] || 0) + 1) + '</b><small>' + (typeof kkSure === 'function' ? kkSure(kal) : '') + (bit ? kkL(' · hemen biter', ' · finishes now') : '') + '</small></button>';
+  }).join('') + '</div>', function (e, b) { if (b && b.dataset.cnh) { kkMKapat(); cantaKullan(id, b.dataset.cnh); } });
+}
+/* ---------- görünüm ---------- */
+function cantaAc() {
+  const C = canta(), ids = Object.keys(ESYA).filter(function (k) { return C[k] > 0; });
+  const kal = S.kalkan && S.kalkan > Date.now() ? '<p class="eff" style="margin:0 0 8px">🛡️ ' + kkL('Kalkan etkin: ', 'Shield active: ') + (typeof kkSure === 'function' ? kkSure(S.kalkan - Date.now()) : '') + '</p>' : '';
+  const g = ids.length ? '<div id="cantaV" class="cntg">' + ids.map(function (k) {
+    const E = ESYA[k];
+    return '<div class="cnte r' + (E.r || 1) + '"><span class="cnti">' + E.i + '<b>' + C[k] + '</b></span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small></span><button class="sm" data-cnk="' + k + '">' + kkL('Kullan', 'Use') + '</button></div>';
+  }).join('') + '</div>' : '<p id="cantaV" class="eff" style="margin:0">' + kkL('Çantan boş. Eşyalar günlük çarktan, giriş serisinden, sezon ödül yolundan ve lord, ejder, kuşatma zaferlerinden gelir.', 'Your bag is empty. Items come from the daily wheel, login streak, season path and lord, dragon and siege victories.') + '</p>';
+  kkMAc('🎒 ' + kkL('Çanta', 'Bag'), kal + g, function (e, b) { if (b && b.dataset.cnk) cantaKullan(b.dataset.cnk); });
+}
+function cantaRozet() { const b = $('cantaBtn'); if (!b) return; const z = b.querySelector('.prz'), n = cantaSay(); if (z) { z.textContent = n > 99 ? '99+' : n; z.classList.toggle('hide', !n); } }
+/* ---------- kaynaklara bağla ---------- */
+function cantaInit() {
+  const st = document.createElement('style');
+  st.textContent = '#cantaBtn{position:relative}#cantaBtn .prz{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font:800 10.5px/17px Nunito,system-ui,sans-serif;text-shadow:none;box-shadow:0 0 0 2px var(--bg)}#cantaBtn .prz.hide{display:none}.cntg{display:flex;flex-direction:column}.cnte{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.cnte:first-child{border-top:0}' +
+    '.cnti{position:relative;font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--line) 50%,transparent)}.cnte.r2 .cnti{box-shadow:inset 0 0 0 2px #9a5bd6}.cnte.r3 .cnti{box-shadow:inset 0 0 0 2px #d6a33a}' +
+    '.cnti b{position:absolute;right:-6px;bottom:-6px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;text-align:center}.cntm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cntm small{color:var(--mute);font-size:12px}' +
+    '.cnth{display:flex;flex-direction:column;gap:6px}.cnth button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}.cnth small{opacity:.8;font-weight:500}';
+  document.head.appendChild(st);
+  const hdr = document.querySelector('.clk .hdr');
+  if (hdr && !$('cantaBtn')) {
+    const b = document.createElement('button'); b.id = 'cantaBtn'; b.className = 'mini'; b.type = 'button'; b.title = kkL('Çanta', 'Bag'); b.setAttribute('aria-label', kkL('Çanta', 'Bag'));
+    b.innerHTML = '🎒<span class="prz hide"></span>';
+    hdr.insertBefore(b, $('postaBtn') || $('ayarBtn') || null);
+    b.addEventListener('click', cantaAc);
+  }
+  cantaRozet();
+  // günlük çark: %40 ihtimalle ek eşya
+  const ws = window.wheelSpin;
+  if (typeof ws === 'function' && !ws._canta) { const w = function () { const once = S.wheel; const r = ws.apply(this, arguments); if (S.wheel !== once && Math.random() < .4) cantaEkle(cantaRastgele(['hz5', 'hz60', 'snd30', 'kese', 'bereket', 'yagma']), 1, kkL('çarktan', 'from the wheel')); return r; }; w._canta = 1; window.wheelSpin = w; }
+  // giriş serisi: her 3. günde bir eşya, 7. günde büyük sandık
+  const sc = window.streakCheck;
+  if (typeof sc === 'function' && !sc._canta) {
+    const w = function () { const n0 = (kAyar.strk && kAyar.strk.n) || 0, d0 = kAyar.strk && kAyar.strk.d; const r = sc.apply(this, arguments); const k = kAyar.strk || {}; if (k.d !== d0 && k.n > 0) { if (k.n % 7 === 0) cantaEkle('snd120', 1, kkL('giriş serisi', 'login streak')); else if (k.n % 3 === 0) cantaEkle(cantaRastgele(['hz60', 'snd30', 'sifa', 'boru']), 1, kkL('giriş serisi', 'login streak')); } return r; };
+    w._canta = 1; window.streakCheck = w;
+  }
+  // sezon ödül yolu: her basamak bir eşya
+  const sy = window.syClaim;
+  if (typeof sy === 'function' && !sy._canta) {
+    const w = function () { let a0 = 0; try { a0 = sySeason().al; } catch (e) { } const r = sy.apply(this, arguments); let a1 = a0; try { a1 = sySeason().al; } catch (e) { } for (let t = a0 + 1; t <= a1; t++) cantaEkle(t % 5 === 0 ? cantaRastgele(['hz480', 'snd120', 'kalkan', 'bereket']) : cantaRastgele(['hz5', 'hz60', 'snd30', 'kese', 'sifa']), 1, kkL('sezon yolu', 'season path')); return r; };
+    w._canta = 1; window.syClaim = w;
+  }
+  // Dünya Kuşatması kırılınca
+  const br = window.bossReward;
+  if (typeof br === 'function' && !br._canta) { const w = function () { const r = br.apply(this, arguments); try { cantaEkle(cantaRastgele(['hz480', 'snd120', 'boru', 'kalkan']), 1, kkL('kuşatma ganimeti', 'siege spoils')); } catch (e) { } return r; }; w._canta = 1; window.bossReward = w; }
+}
+// lord ve ejder zaferleri (kkIcSonra'dan)
+function cantaSavasSonu(m, o, win) {
+  if (o.lord && o.lord.beaten) { if (Math.random() < .5) cantaEkle(cantaRastgele(['hz60', 'snd30', 'boru', 'yagma', 'sifa', 'kese']), 1, kkL('lord ganimeti', 'lord spoils')); }
+  else if (o.kamp && o.kamp.ej && win) { if (Math.random() < .6) cantaEkle(cantaRastgele(['hz480', 'snd120', 'bereket', 'yagma']), 1, kkL('ejder ganimeti', 'dragon spoils')); }
+}
