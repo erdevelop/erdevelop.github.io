@@ -233,9 +233,9 @@ function sistemRender() {
   const de = $('kkEmir'); if (de) { const h = raidActive() ? savEmirHtml() : ''; if (de._h !== h) { de._h = h; de.innerHTML = h; } }
 }
 function sistemInit() {
-  const res = document.querySelector('main > .res');
+  const res = document.querySelector('main > svg.scene') || document.querySelector('main > .res');
   if (res && !$('kkHedef')) {
-    const d = document.createElement('button'); d.id = 'kkHedef'; d.type = 'button'; d.className = 'hide'; res.parentNode.insertBefore(d, res.nextSibling);
+    const d = document.createElement('button'); d.id = 'kkHedef'; d.type = 'button'; d.className = 'hide'; res.parentNode.insertBefore(d, res.nextSibling); // köy resminin hemen altı
     d.addEventListener('click', kkHedefGit);
     const st = document.createElement('style');
     st.textContent = '#kkHedef{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer;box-shadow:none}#kkHedef.hide{display:none}#kkHedef .hdi{font-size:18px;flex:none}#kkHedef .hdm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kkHedef .hdm small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--acc2,var(--acc))}#kkHedef .hdo{flex:none;font-size:20px;color:var(--mute)}' +
