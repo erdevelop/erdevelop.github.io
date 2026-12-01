@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script src="/js/oyun-kontrol.js" data-yer=".ustbar" data-once="#bBilgi" data-sinif="yuv" data-sesbtn="#bSes"></script>
+<script src="/dil.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#E4F6FF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Sayı Bahçesi – Sayma, Toplama ve Çıkarma Oyunu (1. Sınıf) | erdevelop</title>
+<meta name="description" content="Sayı Bahçesi: çocuklar için matematik oyunu. Dokunarak say, on’luk kutuyu doldur, hangisi çok karşılaştır, sepete ekleyerek topla, uçan kuşlarla çıkar, kurbağayla sayı doğrusunda zıpla. Küçükler için 10’a kadar, büyükler için 20’ye kadar ve sembollerle.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Sayı Bahçesi – Matematik Oyunu"><meta property="og:description" content="Sayma, on’luk kutu, karşılaştırma, toplama, çıkarma ve sayı doğrusu. 10 görev, iki seviye.">
+<meta property="og:image" content="https://erdevelop.com/og/sayi-bahcesi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://erdevelop.com/sayi-bahcesi.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Sayı Bahçesi","url":"https://erdevelop.com/sayi-bahcesi.html","inLanguage":["tr","en"],"genre":["Educational"],"audience":{"@type":"PeopleAudience","suggestedMinAge":4},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"description":"Matematik oyunu: sayma, on’luk kutu, karşılaştırma, toplama, çıkarma, sayı doğrusu."}</script>
+<style>
+:root{--bg:#EEF9FF;--ink:#1F3B57;--acc:#2F9BD6;--acc2:#1F6FA0;--card:#FFFFFF;--line:#BFE0F2}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:800 16px/1.35 "Nunito",ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+[hidden]{display:none!important}
+#ev{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,#FFFFFF 0,#C8EBFF 72%);overflow:hidden}
+#ev::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#C9E6F5 2px,transparent 2.5px);background-size:34px 34px;opacity:.6;pointer-events:none}
+.ustbar{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:2}
+.yuv{width:min(12vmin,58px);height:min(12vmin,58px);border-radius:50%;background:#fff;box-shadow:0 3px 0 #BFE0F2,0 6px 14px rgba(40,90,130,.15);display:inline-flex;align-items:center;justify-content:center;font-size:min(6vmin,28px);text-decoration:none;color:var(--ink);flex:none}
+.yuv:active{transform:translateY(2px);box-shadow:0 1px 0 #BFE0F2}
+.bosluk{flex:1}
+.yildizS{background:#fff;border-radius:999px;padding:6px 16px;font-size:min(6vmin,26px);font-weight:900;box-shadow:0 3px 0 #BFE0F2;white-space:nowrap}
+.baslik{position:relative;text-align:center;margin:0;line-height:1}
+.baslik .e{display:block;font-size:min(14vmin,90px);animation:zipla 2.4s ease-in-out infinite}
+.baslik .ad{display:block;font-size:min(7vmin,40px);font-weight:900;color:#1F6FA0;letter-spacing:.5px;margin-top:1vmin;text-shadow:0 2px 0 #fff}
+@keyframes zipla{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+.oynasat{position:relative;display:flex;align-items:center;gap:min(5vmin,34px)}
+.oyna{position:relative;width:min(24vmin,160px);height:min(24vmin,160px);border-radius:50%;background:linear-gradient(180deg,#5DBBEA,#2F9BD6);box-shadow:0 8px 0 #1F6FA0,0 14px 28px rgba(20,90,150,.35);color:#fff;font-size:min(14vmin,90px);display:flex;align-items:center;justify-content:center;padding-left:3%;animation:nabiz 1.6s ease-in-out infinite}
+.oyna:active{transform:translateY(5px);box-shadow:0 3px 0 #1F6FA0}
+@keyframes nabiz{0%,100%{scale:1}50%{scale:1.06}}
+.yan{position:relative;width:min(17vmin,104px);height:min(17vmin,104px);border-radius:50%;background:#fff;box-shadow:0 5px 0 #BFE0F2,0 10px 20px rgba(40,90,130,.15);font-size:min(8.5vmin,50px);display:flex;align-items:center;justify-content:center}
+.yan:active{transform:translateY(3px);box-shadow:0 2px 0 #BFE0F2}
+.yan small{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#2F9BD6;color:#fff;font-size:min(3.2vmin,14px);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.modsec{position:relative;display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;box-shadow:0 3px 0 #BFE0F2,0 6px 14px rgba(40,90,130,.12)}
+.modsec button{display:flex;align-items:center;gap:4px;border-radius:999px;padding:2px 14px;height:min(10vmin,52px);font-size:min(6.5vmin,34px);opacity:.45;filter:grayscale(.7)}
+.modsec button .k{font-size:.7em}
+.modsec button i{font-style:normal;font-size:.42em;letter-spacing:-2px}
+.modsec button.sec{background:#DDF1FC;opacity:1;filter:none;box-shadow:inset 0 0 0 3px #2F9BD6}
+.gorevler{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:min(1.5vmin,10px);width:min(96vw,720px,calc(100vh - 160px))}
+@media (max-aspect-ratio:1/1){.gorevler{grid-template-columns:repeat(5,1fr);width:min(96vw,520px)}}
+@media (max-height:520px) and (min-aspect-ratio:1/1){.baslik .e{display:none}.gorevler{width:min(96vw,calc(110vh - 80px))}}
+.gorev{position:relative;aspect-ratio:1/1;border-radius:22%;background:#fff;box-shadow:0 4px 0 #BFE0F2,0 8px 16px rgba(40,90,130,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;padding:4px}
+.gorev:active{transform:translateY(3px);box-shadow:0 1px 0 #BFE0F2}
+.gorev .e{font-size:min(6.5vmin,42px);line-height:1}
+.gorev .ad{font-size:min(2.3vmin,11px);line-height:1.05;text-align:center;font-weight:800;color:#3C5468}
+.gorev i{position:absolute;right:-4px;top:-4px;font-style:normal;background:#3AA35B;color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.gorev.tamam{background:#F1FAF3}
+#cv{position:fixed;left:0;top:0;touch-action:none;display:block;background:#E6F7FF}
+.ortu{position:fixed;inset:0;z-index:20;background:rgba(30,60,90,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.ortu .ic{background:#fff;border-radius:24px;max-width:820px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.ortu .kapat{display:block;margin:14px auto 0;background:var(--acc);color:#fff;border-radius:14px;padding:10px 26px;font-weight:900;font-size:22px}
+#defter h2{margin:4px 0 12px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
+#defter h2 span{background:#DDF1FC;border-radius:999px;padding:2px 12px;font-size:18px}
+.kesifler.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(16vmin,76px),1fr));gap:8px}
+.kesifler.k .kart{aspect-ratio:1;border-radius:22%;background:#F3FBFF;border:3px solid #7CC4F0;font-size:min(9vmin,40px);display:flex;align-items:center;justify-content:center}
+.kesifler.k .kart.kilit{background:#F1F4F7;border:3px dashed #C9D5DE;filter:grayscale(1);opacity:.6}
+.kesifler.b{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;font-weight:600;-webkit-user-select:text;user-select:text}
+.kesifler.b .kart{display:flex;gap:10px;background:#F6FCFF;border:2px solid #BFE0F2;border-radius:16px;padding:10px 12px;text-align:left}
+.kesifler.b .kart.kilit{background:#F4F7F9;border:2px dashed #C9D5DE;color:#7A8E9C}
+.kesifler.b .ke{font-size:34px;line-height:1}
+.kesifler.b b{font-weight:900;font-size:16px}
+.kesifler.b p{margin:4px 0 0;font-size:14px;line-height:1.4}
+.guvenlik{margin-top:12px;background:#FFF1EE;border:2px solid #F3B5A8;border-radius:16px;padding:10px 14px;font-weight:600;font-size:14px}
+.guvenlik p{margin:4px 0 0}
+#bitti .ic{text-align:center;max-width:560px}
+#bitti .bE{font-size:min(22vmin,110px);line-height:1.1}
+#bitti .bY{font-size:min(16vmin,80px);animation:zipla 1s infinite}
+#bitti h2{margin:4px 0 8px;font-size:24px}
+#bitti .bA{font-weight:600;font-size:16px;line-height:1.45;text-align:left;background:#F6FCFF;border-radius:14px;padding:10px 14px}
+#bitti .bD{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#bitti .bD button{background:#EEF9FF;border-radius:14px;padding:10px 18px;font-weight:900;font-size:17px;box-shadow:0 3px 0 #BFE0F2}
+#bitti .bD button.ana{background:var(--acc);color:#fff;box-shadow:0 3px 0 var(--acc2)}
+#bitti .bD button.buyukB{font-size:min(12vmin,52px);padding:6px 22px;border-radius:22px}
+#bilgi .ic{max-width:640px;font-weight:600;font-size:15px;line-height:1.5;-webkit-user-select:text;user-select:text}
+#bilgi h2{margin:0 0 8px;font-size:20px;font-weight:900}
+#bilgi h3{margin:14px 0 6px;font-size:16px;font-weight:900}
+#bilgi p,#bilgi li{margin:0 0 8px}
+#bilgi ul{padding-left:20px;margin:0 0 8px}
+#bilgi .sat{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#bilgi .sat label{display:flex;gap:6px;align-items:center;font-weight:800}
+#bilgi .kucuk{font-size:13px;color:#5f7686}
+#seriHesap{margin-top:10px}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}
+.sy{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #9CC7E8;border-radius:16px;padding:6px 2px}
+.sy b{font-size:30px;color:#24405C}.sy small{font-size:12px;color:#5E7386;min-height:14px}
+.sy.kilit{background:#F2F5F7;border:3px dashed #D3DCE3;opacity:.55}
+</style>
+</head>
+<body>
+<section id="ev">
+  <div class="ustbar">
+    <a class="yuv" href="/tarayici-oyunlari/" aria-label="Oyunlar" data-en-aria="Games">🏠</a>
+    <span class="bosluk"></span>
+    <span class="yildizS">⭐ <b id="topY">0</b></span>
+    <button class="yuv" type="button" id="bSes" aria-label="Ses" data-en-aria="Sound">🔊</button>
+    <button class="yuv" type="button" id="bBilgi" aria-label="Ebeveyn ve öğretmenler için" data-en-aria="For parents and teachers">👪</button>
+  </div>
+  <h1 class="baslik"><span class="e" aria-hidden="true">🔢</span><span class="ad" data-en="Number Garden">Sayı Bahçesi</span></h1>
+  <div class="oynasat">
+    <button class="yan" type="button" id="bDefter" aria-label="Sayı koleksiyonu" data-en-aria="Number collection">🔢<small id="kesifSay">0</small></button>
+    <button class="oyna" type="button" id="bOyna" aria-label="Göreve başla" data-en-aria="Start a task">▶</button>
+    <button class="yan" type="button" id="bSerbest" aria-label="Karışık oyna" data-en-aria="Mixed play">🎲</button>
+  </div>
+  <div class="modsec" role="group" aria-label="Seviye" data-en-aria="Level">
+    <button type="button" data-mod="1" aria-label="10’a kadar" data-en-aria="Up to 10"><span class="k">🧒</span><i>⭐</i></button>
+    <button type="button" data-mod="2" aria-label="20’ye kadar" data-en-aria="Up to 20"><span>🧒</span><i>⭐⭐</i></button>
+  </div>
+  <div class="gorevler" id="gorevler"></div>
+</section>
+
+<canvas id="cv" hidden></canvas>
+<div id="defter" class="ortu" hidden><div class="ic" id="defterIc"></div></div>
+<div id="bitti" class="ortu" hidden><div class="ic" id="bittiIc"></div></div>
+
+<div id="bilgi" class="ortu" hidden>
+  <div class="ic">
+    <div data-l="tr">
+      <h2>👪 Ebeveynler ve öğretmenler için</h2>
+      <p><b>Sayı Bahçesi</b>, ilkokul başlangıcındaki sayı kavramlarını somut nesnelerle oynatan bir matematik oyunudur. Her görev beş kısa turdan oluşur, sayılar sesli okunur.</p>
+      <ul>
+        <li><b>Say bakalım / Ona kadar say:</b> nesnelere tek tek dokunarak sayma, sonra sayıyı seçme.</li>
+        <li><b>On’luk kutu:</b> istenen sayı kadar kutuyu doldurma (10 ve 20’lik çerçeve).</li>
+        <li><b>Hangisi çok?</b> iki grubu karşılaştırma; büyük seviyede &lt;, = ve &gt; sembolleri.</li>
+        <li><b>Toplama ve çıkarma:</b> nesneleri sepete ekleyerek, kuşları uçurarak; sonra sonucu seçme.</li>
+        <li><b>Kurbağa:</b> sayı doğrusunda ileri ve geri zıplama.</li>
+      </ul>
+      <p><b>🧒⭐ 10’a kadar</b> seviyesinde önce nesnelerle yapılır, takılınca el gösterir. <b>🧒⭐⭐ 20’ye kadar</b> seviyesinde sonuç doğrudan seçilebilir, eksi işlemler ve semboller eklenir. Rakam yazmayı Harf Fırını’ndaki rakam görevleri, parayla toplama ve çıkarmayı Bakkal tamamlar.</p>
+      <p class="kucuk">Reklam yok, hesap gerekmez. İlerleme bu cihazda saklanır.</p>
+      <div class="sat"><label><input type="checkbox" id="ayKonus"> Sesli okuma</label><label><input type="checkbox" id="aySes"> Efekt sesleri</label></div>
+    </div>
+    <div data-l="en" hidden>
+      <h2>👪 For parents and teachers</h2>
+      <p><b>Number Garden</b> practises early number skills with objects: counting by tapping, filling a ten frame, comparing groups, adding into a basket, taking away by letting birds fly, and hopping along a number line. Each task has five short rounds and numbers are read aloud.</p>
+      <p><b>🧒⭐ Up to 10</b> works with objects first and a hand helps when stuck. <b>🧒⭐⭐ Up to 20</b> lets children answer directly and adds subtraction on the number line and the &lt; = &gt; symbols.</p>
+      <p class="kucuk">No ads, no account. Progress is stored on this device.</p>
+      <div class="sat"><label><input type="checkbox" id="ayKonusE"> Read aloud</label><label><input type="checkbox" id="aySesE"> Sound effects</label></div>
+    </div>
+    <div class="sat"><button type="button" class="yuv" data-dil-btn style="width:auto;padding:0 16px;border-radius:14px;font-size:16px">EN</button></div>
+    <div id="seriHesap" data-anahtar='{"sb":"erdevelop-sayi"}' data-ad='{"sb":["Sayı Bahçesi","Number Garden"]}' data-aciklama="Sayı Bahçesi ilerlemen hesabına yedekleniyor|Number Garden progress is backed up to your account" data-link="0"></div>
+    <button class="kapat" type="button" id="bBilgiKapat">👍</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+/* =====================================================================
+   Minik Mutfak — okuma bilmeyen çocuklar için yazısız yemek oyunu.
+   Her şey resim, ses ve gösteren el ile anlatılır.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const T = (a, b) => window.erDil ? erDil.t(a, b) : a;
+const EN = () => !!(window.erDil && erDil.lang === 'en');
+const AD = a => Array.isArray(a) ? (EN() ? a[1] : a[0]) : a;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const sec = a => a[Math.floor(Math.random() * a.length)];
+const mesafe = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+const SAAT = () => performance.now() / 1000;
+const BUYUK = s => s ? s.charAt(0).toLocaleUpperCase(EN() ? 'en' : 'tr') + s.slice(1) : s;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------------- kayıt ---------------- */
+const ANAHTAR = 'erdevelop-sayi';
+let KAYIT = { mod: 1, ses: 1, konus: 1, kesif: {}, gorev: {}, y: 0, say: 0 };
+function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(KAYIT)); } catch (e) { } }
+const KAYIT0 = () => ({ mod: 1, ses: 1, konus: 1, kesif: {}, gorev: {}, y: 0, say: 0 });
+function kayitYukle() {
+  let v = {};
+  try { v = JSON.parse(localStorage.getItem(ANAHTAR) || '{}') || {}; } catch (e) { v = {}; }
+  const yabanci = typeof v !== 'object' || Array.isArray(v) || (v.kesif != null && typeof v.kesif !== 'object') || 'en' in v || 'gun' in v;
+  KAYIT = Object.assign(KAYIT0(), yabanci ? {} : v);
+  for (const k of ['kesif', 'gorev']) if (!KAYIT[k] || typeof KAYIT[k] !== 'object' || Array.isArray(KAYIT[k])) KAYIT[k] = {};
+  if (typeof KAYIT.y !== 'number' || !isFinite(KAYIT.y) || KAYIT.y < 0) KAYIT.y = 0;
+  KAYIT.mod = KAYIT.mod === 2 ? 2 : 1;
+  if (yabanci) kaydet();
+}
+kayitYukle();
+
+/* ---------------- ses efektleri (WebAudio ile üretilir) ---------------- */
+let AC = null, ANA = null, NOISE = null;
+function sesAc() {
+  if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => { }); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    ANA = AC.createGain(); ANA.gain.value = 0.55; ANA.connect(AC.destination);
+    const n = AC.sampleRate; NOISE = AC.createBuffer(1, n, n);
+    const d = NOISE.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { AC = null; }
+}
+function ton(f1, f2, d, v = 0.15, tip = 'sine', gec = 0) {
+  if (!AC || !KAYIT.ses) return;
+  try {
+    const t = AC.currentTime + gec, o = AC.createOscillator(), g = AC.createGain();
+    o.type = tip; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(ANA); o.start(t); o.stop(t + d + 0.03);
+  } catch (e) { }
+}
+function hisir(d, v, f, q = 1, tip = 'bandpass', gec = 0) {
+  if (!AC || !KAYIT.ses) return;
+  try {
+    const t = AC.currentTime + gec, s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+    s.buffer = NOISE; fl.type = tip; fl.frequency.value = f; fl.Q.value = q;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(fl); fl.connect(g); g.connect(ANA); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02);
+  } catch (e) { }
+}
+const SES = {
+  tak() { hisir(0.05, 0.5, 3000, 1.5); ton(260, 110, 0.08, 0.18, 'triangle'); },
+  pop() { ton(420, 880, 0.09, 0.15); },
+  tut() { ton(620, 720, 0.05, 0.07); },
+  birak() { ton(500, 380, 0.07, 0.08, 'triangle'); },
+  ding() { ton(1320, 1310, 0.6, 0.12); ton(1980, 1970, 0.5, 0.05, 'sine', 0.01); },
+  kir() { hisir(0.04, 0.7, 3800, 3); hisir(0.07, 0.4, 1800, 2, 'bandpass', 0.05); ton(500, 300, 0.06, 0.06, 'triangle', 0.05); },
+  sik() { hisir(0.2, 0.35, 900, 1, 'lowpass'); ton(520, 300, 0.18, 0.06, 'triangle'); },
+  dok() { hisir(0.45, 0.25, 700, 0.8, 'lowpass'); },
+  cop() { hisir(0.2, 0.4, 600, 0.8, 'lowpass'); ton(180, 70, 0.2, 0.12, 'triangle'); },
+  tik() { ton(1100, 1000, 0.04, 0.08, 'square'); ton(300, 200, 0.06, 0.06, 'triangle', 0.03); },
+  hm() { ton(330, 300, 0.22, 0.13, 'triangle'); ton(300, 240, 0.3, 0.13, 'triangle', 0.25); },
+  yay() { [523, 659, 784, 1047].forEach((f, i) => ton(f, f, 0.35, 0.09, 'triangle', i * 0.09)); },
+  nom() { for (let i = 0; i < 3; i++) ton(230, 160, 0.09, 0.12, 'triangle', i * 0.22); },
+  yildiz(i) { const f = 880 * Math.pow(2, i * 4 / 12); ton(f, f * 1.01, 0.35, 0.1); ton(f * 2, f * 2, 0.25, 0.04, 'sine', 0.02); },
+  zil() { ton(988, 980, 0.3, 0.1); ton(784, 780, 0.5, 0.1, 'sine', 0.18); },
+  kapi() { hisir(0.1, 0.3, 400, 1, 'lowpass'); ton(140, 90, 0.12, 0.12, 'triangle'); },
+  tadaa() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, f, 0.55, 0.08, 'triangle', i * 0.08)); },
+  alarm() { ton(880, 880, 0.1, 0.07, 'square'); ton(880, 880, 0.1, 0.07, 'square', 0.18); },
+  vin() { ton(300, 900, 0.25, 0.08, 'sine'); },
+  ates() { hisir(0.35, 0.3, 2500, 0.5, 'highpass'); ton(90, 60, 0.3, 0.08, 'triangle'); },
+  kabarcik() { const f = rnd(300, 700); ton(f, f * 1.6, 0.06, 0.04); },
+  fos() { hisir(0.5, 0.18, 4500, 0.6, 'highpass'); },
+  blup() { const f = rnd(180, 320); ton(f, f * 2.2, 0.09, 0.08); },
+  kesif() { [784, 988, 1175, 1568].forEach((f, i) => ton(f, f, 0.4, 0.07, 'triangle', i * 0.07)); },
+};
+/* sürekli sesler: cızırtı, dökme, çırpma */
+const DONGU = {};
+function dongu(ad, v, f, tip = 'bandpass', q = 0.7) {
+  if (!AC) return;
+  let d = DONGU[ad];
+  if (!d) {
+    if (v <= 0.001) return;
+    try {
+      const s = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain();
+      s.buffer = NOISE; s.loop = true; fl.type = tip; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0;
+      s.connect(fl); fl.connect(g); g.connect(ANA); s.start();
+      d = DONGU[ad] = { s, g };
+    } catch (e) { return; }
+  }
+  d.g.gain.setTargetAtTime(KAYIT.ses ? v : 0, AC.currentTime, 0.06);
+}
+function donguSustur() { if (AC) for (const k in DONGU) DONGU[k].g.gain.setTargetAtTime(0, AC.currentTime, 0.05); }
+
+/* ---------------- sesli yönlendirme (cihazın konuşma motoru) ---------------- */
+let KONUSUYOR_T = 0;
+function konus(soz) {
+  if (!soz || !KAYIT.ses || !KAYIT.konus || !('speechSynthesis' in window)) return;
+  const m = AD(soz);
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m), dil = EN() ? 'en' : 'tr';
+    u.lang = EN() ? 'en-US' : 'tr-TR';
+    const v = speechSynthesis.getVoices().filter(x => (x.lang || '').toLowerCase().replace('_', '-').startsWith(dil));
+    if (v.length) u.voice = v.find(x => /female|kadın|yelda|filiz|seda|emel|samantha|google/i.test(x.name)) || v[0];
+    u.rate = 0.92; u.pitch = 1.18; u.volume = 1;
+    speechSynthesis.speak(u);
+    KONUSUYOR_T = SAAT() + 0.6 + m.length * 0.065;
+  } catch (e) { }
+}
+if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) { } }
+
+/* ---------------- emoji önbelleği (tek tip görünüm, hızlı çizim) ---------------- */
+const EMO = new Map();
+const EMO_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+function emoC(e, tint, n = 160) {
+  const k = e + '|' + (tint || '') + '|' + n;
+  let c = EMO.get(k);
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d');
+  g.font = `${Math.round(n * 0.8)}px ${EMO_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(e, n / 2, n / 2 + n * 0.05);
+  if (tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.fillRect(0, 0, n, n); }
+  if (EMO.size > 600) EMO.clear();
+  EMO.set(k, c);
+  return c;
+}
+/* =====================================================================
+   VERİ: görevler, sayı adları
+   ===================================================================== */
+const ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+const BIRLER = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
+const EN_SAYI = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+function sayiAd(n) {
+  if (EN()) return n <= 20 ? EN_SAYI[n] : String(n);
+  if (n < 10) return BIRLER[n];
+  const o = Math.floor(n / 10), b = n % 10;
+  return ONLAR[o] + (b ? ' ' + BIRLER[b] : '');
+}
+const SAY_E = ['🐞', '🍎', '🌸', '🦋', '🍓', '⭐', '🐟', '🍄', '🐣', '🎈'];
+/* aralık: [küçük, büyük] → [min, max] */
+const GOREV = [
+  { id: 'say5', e: '🐞', ad: ['Say bakalım', 'Let’s count'], tip: 'say', ar: [[1, 5], [5, 12]] },
+  { id: 'say10', e: '🍓', ad: ['Ona kadar say', 'Count to ten'], tip: 'say', ar: [[6, 10], [11, 20]] },
+  { id: 'onluk', e: '🔟', ad: ['On’luk kutu', 'Ten frame'], tip: 'onluk', ar: [[3, 10], [11, 20]] },
+  { id: 'kars', e: '⚖️', ad: ['Hangisi çok?', 'Which is more?'], tip: 'kars', ar: [[1, 10], [1, 20]] },
+  { id: 'topla1', e: '🧺', ad: ['Sepete ekle', 'Add to the basket'], tip: 'topla', ar: [[2, 5], [6, 12]] },
+  { id: 'cikar1', e: '🐦', ad: ['Kuşlar uçtu', 'Birds fly away'], tip: 'cikar', ar: [[2, 5], [6, 12]] },
+  { id: 'kurbaga', e: '🐸', ad: ['Kurbağa zıplıyor', 'Hopping frog'], tip: 'kurbaga', ar: [[2, 10], [2, 20]] },
+  { id: 'topla2', e: '➕', ad: ['Toplama', 'Adding'], tip: 'topla', ar: [[5, 10], [11, 20]] },
+  { id: 'cikar2', e: '➖', ad: ['Çıkarma', 'Taking away'], tip: 'cikar', ar: [[5, 10], [11, 20]] },
+  { id: 'karisik', e: '🎲', ad: ['Karışık', 'Mixed'], tip: 'karisik', ar: [[2, 10], [5, 20]] },
+];
+const GOREV_BUL = id => GOREV.find(g => g.id === id);
+const TUR_SAYISI = 5;
+/* =====================================================================
+   ÇİZİM: tahta, parçalar, kablolar, ipucu eli
+   ===================================================================== */
+const cv = $('cv'); const cx = cv.getContext('2d');
+let LW = 1600, LH = 900, S = 1, OX = 0, OY = 0, DPR = 1, YATAY = true, BH = 160, SC = 1;
+let UI = [], TEPSI = [], COP = null, GX0 = 0, GY0 = 0, D = 100, PIKSEL = 1;
+let OTURUM = null, TUT = null, PARCA = [], SECILI = null, TOAST = [];
+let IPUCU = { i: -2, t0: 0, konustu: false, sonKonus: 0, gT: 0, h: null, goster: false };
+let SON_DOKUNMA = 0;
+const FONT = 'Nunito, ui-rounded, system-ui, sans-serif';
+
+function yuvarlak(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+function daire(x, y, r) { cx.beginPath(); cx.arc(x, y, Math.max(0.1, r), 0, Math.PI * 2); }
+function golge(b = 14, oy = 5, c = 'rgba(40,70,100,.2)') { cx.shadowColor = c; cx.shadowBlur = b * S * DPR; cx.shadowOffsetY = oy * S * DPR; }
+function golgeYok() { cx.shadowColor = 'transparent'; cx.shadowBlur = 0; cx.shadowOffsetY = 0; }
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${(a == null ? (c[3] == null ? 1 : c[3]) : a).toFixed(3)})`;
+function emo(e, x, y, s, tint, rot = 0, alpha = 1) {
+  const n = s * S * DPR > 150 ? 256 : s * S * DPR > 80 ? 160 : 96;
+  const c = emoC(e, tint, n);
+  cx.save(); cx.translate(x, y); if (rot) cx.rotate(rot); if (alpha < 1) cx.globalAlpha *= alpha;
+  cx.drawImage(c, -s / 2, -s / 2, s, s); cx.restore();
+}
+function yazi(t, x, y, px, renk = '#2F4A5E', hiza = 'center', kalin = 800) {
+  cx.font = `${kalin} ${px}px ${FONT}`; cx.fillStyle = renk; cx.textAlign = hiza; cx.textBaseline = 'middle'; cx.fillText(t, x, y);
+}
+function satirla(t, maxW, px, kalin = 700) {
+  cx.font = `${kalin} ${px}px ${FONT}`;
+  const k = String(t).split(' '), s = []; let l = '';
+  for (const w of k) { const d = l ? l + ' ' + w : w; if (cx.measureText(d).width > maxW && l) { s.push(l); l = w; } else l = d; }
+  if (l) s.push(l); return s;
+}
+/* sözde rastgele (çizimde titremesin) */
+const hs = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+
+/* ---------------- ipucu eli ---------------- */
+function hayaletCiz(now) {
+  const h = IPUCU.h;
+  if (!h || !IPUCU.goster) return;
+  const cyc = h.tur === 'dokun' || h.tur === 'bekle' ? 1.4 : 2.8;
+  const t = ((now - IPUCU.gT) % cyc) / cyc;
+  const el = 92 * Math.max(SC, 0.75);
+  const elCiz = (x, y, bas, al = 1) => emo('👆', x + el * 0.12, y + el * 0.42 + (bas ? 6 : 0), el * (bas ? 0.92 : 1), null, -0.15, al);
+  const halka = (x, y, r, al) => { daire(x, y, r); cx.strokeStyle = `rgba(56,150,230,${al.toFixed(2)})`; cx.lineWidth = 7 * Math.max(SC, 0.7); cx.stroke(); };
+  const pul = 0.5 + 0.5 * Math.sin(now * 6);
+  const ez = u => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  const tasinan = (x, y, al) => {
+    cx.save(); cx.globalAlpha = 0.6 * al;
+    if (h.e) emo(h.e, x, y, 64 * Math.max(SC, 0.8));
+    cx.restore();
+  };
+  cx.save();
+  if (h.tur === 'bekle') {
+    const [x, y] = h.a;
+    halka(x, y, 110 * SC + pul * 10 * SC, 0.45 + 0.3 * pul);
+    emo('⏳', x, y - 150 * SC - pul * 10 * SC, 64 * Math.max(SC, 0.8), null, Math.sin(now * 3) * 0.2);
+    cx.restore(); return;
+  }
+  if (h.tur === 'dokun') {
+    const [x, y] = h.a;
+    halka(x, y, (36 + t * 46) * Math.max(SC, 0.8), 1 - t);
+    elCiz(x, y, t < 0.3);
+    cx.restore(); return;
+  }
+  const [ax, ay] = h.a, [bx, by] = h.b;
+  cx.setLineDash([14 * SC, 14 * SC]); cx.lineDashOffset = -now * 40 * SC;
+  cx.strokeStyle = 'rgba(56,150,230,.45)'; cx.lineWidth = 6 * SC;
+  cx.beginPath(); cx.moveTo(ax, ay); cx.quadraticCurveTo((ax + bx) / 2, Math.min(ay, by) - 80 * SC, bx, by); cx.stroke(); cx.setLineDash([]);
+  halka(bx, by, 64 * SC + pul * 10 * SC, 0.35 + 0.35 * pul);
+  const yol = u => { const e = ez(u), mx = (ax + bx) / 2, my = Math.min(ay, by) - 80 * SC; return [(1 - e) * (1 - e) * ax + 2 * (1 - e) * e * mx + e * e * bx, (1 - e) * (1 - e) * ay + 2 * (1 - e) * e * my + e * e * by]; };
+  let x, y, al = 1, bas = true;
+  if (h.tur === 'surukle') {
+    if (t < 0.15) { [x, y] = [ax, ay]; al = t / 0.15; }
+    else if (t < 0.75) [x, y] = yol((t - 0.15) / 0.6);
+    else { [x, y] = [bx, by]; bas = false; al = 1 - (t - 0.75) / 0.25; }
+    if (bas) tasinan(x, y, al);
+  } else {
+    if (t < 0.12) { [x, y] = [ax, ay]; al = t / 0.12; }
+    else if (t < 0.4) [x, y] = yol((t - 0.12) / 0.28);
+    else {
+      const u = (t - 0.4) / 0.6, w = 50 * SC;
+      if (h.tur === 'daire') { [x, y] = [bx + Math.cos(u * Math.PI * 6) * w, by + Math.sin(u * Math.PI * 6) * w * 0.6]; }
+      else { [x, y] = [bx + Math.sin(u * Math.PI * 8) * 10 * SC, by + Math.cos(u * Math.PI * 8) * 6 * SC]; }
+      if (u > 0.85) al = 1 - (u - 0.85) / 0.15;
+    }
+    tasinan(x, y, al);
+  }
+  elCiz(x, y, bas, al);
+  cx.restore();
+}
+
+/* ---------------- parçacıklar ---------------- */
+function parca(x, y, tur, c, hy) {
+  if (PARCA.length > 600) return;
+  const p = { x, y, tur, c, t: 0, ttl: 1, vx: 0, vy: 0, g: 0, s: 1, hy: null };
+  switch (tur) {
+    case 'damla': p.vx = rnd(-120, 120) * SC; p.vy = rnd(-220, -60) * SC; p.g = 900 * SC; p.ttl = 0.7; p.s = rnd(4, 8) * SC; break;
+    case 'akis': p.vy = 650 * SC; p.ttl = 0.7; p.s = rnd(5, 8) * SC; p.hy = hy; break;
+    case 'toz': p.vx = rnd(-30, 30) * SC; p.vy = rnd(180, 320) * SC; p.g = 500 * SC; p.ttl = 0.8; p.s = rnd(2.5, 4.5) * SC; p.hy = hy; break;
+    case 'buhar': p.vx = rnd(-15, 15) * SC; p.vy = rnd(-70, -40) * SC; p.ttl = 1.5; p.s = rnd(12, 22) * SC; break;
+    case 'duman': p.vx = rnd(-20, 20) * SC; p.vy = rnd(-90, -50) * SC; p.ttl = 2; p.s = rnd(16, 28) * SC; break;
+    case 'pirilti': p.vx = rnd(-60, 60) * SC; p.vy = rnd(-90, -20) * SC; p.ttl = 0.9; p.s = rnd(12, 20) * SC; break;
+    case 'konfeti': p.vx = rnd(-420, 420); p.vy = rnd(-650, -250); p.g = 900; p.ttl = 2.2; p.s = rnd(10, 18); p.c = sec(['#5AA8F0', '#5CC27A', '#F7C83A', '#F25C8C', '#A274E8', '#F28C38']); p.r = rnd(0, 6); break;
+  }
+  PARCA.push(p);
+}
+function parcaGuncelle(dt) {
+  for (let i = PARCA.length - 1; i >= 0; i--) {
+    const p = PARCA[i]; p.t += dt;
+    if (p.t >= p.ttl) { PARCA.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; if (p.g) p.vy += p.g * dt;
+    if (p.hy != null && p.y >= p.hy) PARCA.splice(i, 1);
+  }
+}
+function efektCiz() {
+  for (const p of PARCA) {
+    const u = p.t / p.ttl, al = 1 - u;
+    switch (p.tur) {
+      case 'damla': case 'akis': case 'toz': daire(p.x, p.y, p.s); cx.fillStyle = p.c || '#8CCBEA'; cx.globalAlpha = p.tur === 'damla' ? al : 0.92; cx.fill(); cx.globalAlpha = 1; break;
+      case 'buhar': daire(p.x, p.y, p.s * (0.6 + u)); cx.fillStyle = `rgba(255,255,255,${(al * 0.55).toFixed(2)})`; cx.fill(); break;
+      case 'duman': daire(p.x, p.y, p.s * (0.6 + u)); cx.fillStyle = `rgba(80,80,80,${(al * 0.4).toFixed(2)})`; cx.fill(); break;
+      case 'pirilti': emo('✨', p.x, p.y, p.s * 2, null, 0, al); break;
+      case 'konfeti': cx.save(); cx.translate(p.x, p.y); cx.rotate(p.t * p.r); cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, al * 2); cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); break;
+    }
+  }
+}
+/* =====================================================================
+   OYUN AKIŞI: sayma, on'luk kutu, karşılaştırma, toplama, çıkarma, kurbağa
+   ===================================================================== */
+const BUYUKM = () => KAYIT.mod === 2;
+const MI = () => BUYUKM() ? 1 : 0;
+let OYUN_ACIK = false, SON_T = 0, AR = 180, SAH = { x: 0, y: 0, w: 1, h: 1 };
+if (!KAYIT.sayi || typeof KAYIT.sayi !== 'object') KAYIT.sayi = {};
+const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* sayıları her dilde Türkçe sesle (TR) ya da cihaz diliyle (EN) oku */
+function soyle(m) {
+  if (!m || !KAYIT.ses || !KAYIT.konus || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m), dil = EN() ? 'en' : 'tr'; u.lang = EN() ? 'en-US' : 'tr-TR';
+    const v = speechSynthesis.getVoices().filter(x => (x.lang || '').toLowerCase().startsWith(dil));
+    if (v.length) u.voice = v.find(x => /female|kadın|yelda|filiz|seda|emel|google|samantha/i.test(x.name)) || v[0];
+    u.rate = 0.85; u.pitch = 1.12; speechSynthesis.speak(u);
+    KONUSUYOR_T = SAAT() + 0.5 + m.length * 0.06;
+  } catch (e) { }
+}
+
+function boyutla() {
+  DPR = Math.min(2.5, window.devicePixelRatio || 1);
+  const alt = document.body.classList.contains('er-durumlu') ? 22 : 0;
+  const w = Math.max(200, innerWidth), h = Math.max(200, innerHeight - alt);
+  YATAY = w >= h * 1.05;
+  const asp = w / h;
+  if (YATAY) { LH = 900; LW = clamp(900 * asp, 1300, 2100); } else { LW = 900; LH = clamp(900 / asp, 1250, 2000); }
+  S = Math.min(w / LW, h / LH); OX = (w - LW * S) / 2; OY = (h - LH * S) / 2;
+  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  BH = YATAY ? 150 : 230; AR = YATAY ? 190 : 240;
+  SAH = { x: 0, y: BH, w: LW, h: LH - BH - AR };
+  SC = clamp(SAH.h / 560, 0.7, 1.5);
+  TUT = null; uiKur();
+  if (OTURUM && OTURUM.R) turYerlesim(OTURUM.R);
+}
+const mantik = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - OX) / S, (e.clientY - r.top - OY) / S]; };
+
+/* ---------------- tur üretimi ---------------- */
+function turUret(g) {
+  const B = BUYUKM(), [lo, hi] = g.ar[MI()];
+  let tip = g.tip;
+  if (tip === 'karisik') tip = sec(['say', 'onluk', 'kars', 'topla', 'cikar', 'kurbaga']);
+  const R = { tip, bitti: false, yanlis: 0, t0: SAAT() };
+  if (tip === 'say') { R.n = rint(lo, hi); R.e = sec(SAY_E); R.cevap = R.n; }
+  else if (tip === 'onluk') { R.n = rint(lo, hi); R.cevap = R.n; }
+  else if (tip === 'kars') {
+    R.a = rint(lo, hi); do R.b = rint(lo, hi); while (!B && R.b === R.a || Math.abs(R.b - R.a) > (B ? 20 : 6));
+    R.e = sec(SAY_E); R.cevap = B ? (R.a < R.b ? '<' : R.a > R.b ? '>' : '=') : (R.a > R.b ? 'sol' : 'sag');
+  }
+  else if (tip === 'topla') { const top = rint(Math.max(2, lo), hi); R.a = rint(1, top - 1); R.b = top - R.a; R.cevap = top; R.e = sec(['🍎', '🍊', '🍐', '🥚', '🍋']); }
+  else if (tip === 'cikar') { R.a = rint(Math.max(2, lo), hi); R.b = rint(1, R.a - 1); R.cevap = R.a - R.b; R.e = sec(['🐦', '🦜', '🐤', '🦋']); }
+  else if (tip === 'kurbaga') {
+    const max = B ? 20 : 10; R.max = max;
+    R.eksi = B && Math.random() < 0.5;
+    if (R.eksi) { R.a = rint(3, Math.min(hi, max)); R.b = rint(1, Math.min(R.a, 9)); R.cevap = R.a - R.b; }
+    else { R.a = rint(0, Math.max(0, Math.min(hi, max) - 2)); R.b = rint(1, Math.min(9, max - R.a)); R.cevap = R.a + R.b; }
+    R.poz = R.a; R.ziplama = 0; R.zt = 0;
+  }
+  R.acik = B || tip === 'kars' || tip === 'onluk' && false;
+  return R;
+}
+function secenekler(R) {
+  if (R.tip === 'kars') return BUYUKM() ? ['<', '=', '>'] : [];
+  if (R.tip === 'onluk' || (R.tip === 'kurbaga')) return [];
+  const n = BUYUKM() ? 4 : 3, s = new Set([R.cevap]);
+  let k = 0;
+  while (s.size < n && k++ < 50) { const d = rint(1, BUYUKM() ? 3 : 2) * (Math.random() < 0.5 ? -1 : 1), v = R.cevap + d; if (v >= 0) s.add(v); }
+  return [...s].sort((a, b) => a - b);
+}
+
+/* ---------------- yerleşim ---------------- */
+function turYerlesim(R) {
+  const A = SAH, ust = A.y + 120, alt = A.y + A.h - 20;
+  R.secenek = R.secenek || secenekler(R);
+  const n = R.secenek.length, ts = Math.min(150, (LW - 80) / Math.max(1, n) - 20);
+  R.kutular = R.secenek.map((v, i) => ({ v, x: LW / 2 + (i - (n - 1) / 2) * (ts + 24), y: LH - AR / 2 + 6, s: ts }));
+  const izgara = (n, x0, y0, w, h, s0) => {
+    const kol = Math.ceil(Math.sqrt(n * w / h)), sat = Math.ceil(n / kol), s = Math.min(s0, w / kol * 0.8, h / sat * 0.8);
+    return Array.from({ length: n }, (_, i) => ({ x: x0 + w / kol * ((i % kol) + 0.5) + (hs(i + R.t0) - 0.5) * s * 0.25, y: y0 + h / sat * (Math.floor(i / kol) + 0.5) + (hs(i * 3 + R.t0) - 0.5) * s * 0.25, s }));
+  };
+  if (R.tip === 'say') { const P = izgara(R.n, A.x + 60, ust, A.w - 120, alt - ust, 130); R.ogeler = (R.ogeler || P.map(() => ({ sayildi: 0 }))).map((o, i) => Object.assign(o, P[i])); }
+  if (R.tip === 'kars') {
+    const w = (A.w - 140) / 2;
+    R.sol = { x: A.x + 40, y: ust, w, h: alt - ust }; R.sag = { x: A.x + 100 + w, y: ust, w, h: alt - ust };
+    R.solO = izgara(R.a, R.sol.x + 10, R.sol.y + 10, R.sol.w - 20, R.sol.h - 20, 100); R.sagO = izgara(R.b, R.sag.x + 10, R.sag.y + 10, R.sag.w - 20, R.sag.h - 20, 100);
+  }
+  if (R.tip === 'topla') {
+    const w = YATAY ? A.w * 0.42 : A.w - 80;
+    R.sepet = YATAY ? { x: A.x + 50, y: ust, w, h: alt - ust } : { x: A.x + 40, y: ust, w, h: (alt - ust) * 0.55 };
+    const bolge = YATAY ? { x: A.x + w + 120, y: ust, w: A.w - w - 170, h: alt - ust } : { x: A.x + 40, y: ust + (alt - ust) * 0.6, w, h: (alt - ust) * 0.4 };
+    const top = R.a + R.b, sp = izgara(top, R.sepet.x + 20, R.sepet.y + 60, R.sepet.w - 40, R.sepet.h - 80, 100), bp = izgara(R.b, bolge.x, bolge.y, bolge.w, bolge.h, 110);
+    R.sepetPoz = sp; R.bolge = bolge;
+    R.ogeler = (R.ogeler || Array.from({ length: R.b }, () => ({ ici: -1 }))).map((o, i) => { o.ev = [bp[i].x, bp[i].y]; o.s = Math.min(bp[i].s, sp[0].s); if (o.x == null) { o.x = o.ev[0]; o.y = o.ev[1]; } return o; });
+  }
+  if (R.tip === 'cikar') {
+    R.agac = { x: A.x + A.w / 2, y: (ust + alt) / 2 + 30, r: Math.min(A.w * 0.32, (alt - ust) * 0.4) };
+    const P = izgara(R.a, R.agac.x - R.agac.r * 0.9, R.agac.y - R.agac.r * 0.75, R.agac.r * 1.8, R.agac.r * 1.0, 100);
+    R.ogeler = (R.ogeler || P.map(() => ({ uctu: 0 }))).map((o, i) => Object.assign(o, P[i]));
+  }
+  if (R.tip === 'onluk') {
+    const kutu = R.n > 10 ? 2 : 1, cs = Math.min(YATAY ? 110 : 150, (A.w - 80) / (5 * kutu + (kutu - 1)), (alt - ust) / 2.6);
+    const tw = cs * (5 * kutu + (kutu - 1)), x0 = LW / 2 - tw / 2, y0 = (ust + alt) / 2 - cs;
+    R.hucre = R.hucre || Array.from({ length: 10 * kutu }, () => ({ dolu: false }));
+    R.hucre.forEach((h, i) => { const k = Math.floor(i / 10), j = i % 10; h.x = x0 + k * cs * 6 + (j % 5) * cs + cs / 2; h.y = y0 + Math.floor(j / 5) * cs + cs / 2; h.s = cs; });
+  }
+  if (R.tip === 'kurbaga') {
+    const n = R.max + 1, w = A.w - 80, ps = w / n;
+    R.ps = ps; R.pY = alt - Math.min(140, (alt - ust) * 0.35);
+    R.pad = Array.from({ length: n }, (_, i) => ({ v: i, x: A.x + 40 + ps * (i + 0.5), y: R.pY }));
+  }
+}
+
+/* ---------------- oturum ---------------- */
+function oturumAc(gorevId) {
+  const g = gorevId ? GOREV_BUL(gorevId) : null;
+  OTURUM = { gorev: g, tur: 0, bitti: false, puan: 0, R: null };
+  PARCA = []; TOAST = []; TUT = null;
+  yeniTur();
+}
+function yeniTur() {
+  const O = OTURUM, g = O.gorev || { tip: 'karisik', ar: GOREV_BUL('karisik').ar };
+  O.R = turUret(g); turYerlesim(O.R);
+  IPUCU.i = -2; IPUCU.t0 = SAAT() + 1.2; IPUCU.konustu = false;
+  setTimeout(() => { if (OTURUM && OTURUM.R) soyle(turSoz(OTURUM.R)); }, 400);
+}
+function turSoz(R) {
+  const T_ = (a, b) => EN() ? b : a;
+  if (R.tip === 'say') return T_('Kaç tane var? Dokunarak say.', 'How many are there? Tap to count.');
+  if (R.tip === 'onluk') return T_(`Kutuya ${sayiAd(R.n)} tane koy.`, `Put ${sayiAd(R.n)} in the frame.`);
+  if (R.tip === 'kars') return BUYUKM() ? T_(`${sayiAd(R.a)} mi büyük, ${sayiAd(R.b)} mi?`, `Compare ${sayiAd(R.a)} and ${sayiAd(R.b)}.`) : T_('Hangi tarafta daha çok var?', 'Which side has more?');
+  if (R.tip === 'topla') return T_(`${sayiAd(R.a)} artı ${sayiAd(R.b)}. Hepsini sepete koy.`, `${sayiAd(R.a)} plus ${sayiAd(R.b)}. Put them all in the basket.`);
+  if (R.tip === 'cikar') return T_(`${sayiAd(R.a)} kuş var. ${sayiAd(R.b)} tanesi uçsun.`, `There are ${sayiAd(R.a)} birds. Let ${sayiAd(R.b)} fly away.`);
+  if (R.tip === 'kurbaga') return R.eksi ? T_(`${sayiAd(R.a)} eksi ${sayiAd(R.b)}. Kurbağa nereye zıplar?`, `${sayiAd(R.a)} minus ${sayiAd(R.b)}. Where does the frog land?`) : BUYUKM() ? T_(`${sayiAd(R.a)} artı ${sayiAd(R.b)}. Kurbağa nereye zıplar?`, `${sayiAd(R.a)} plus ${sayiAd(R.b)}. Where does the frog land?`) : T_(`Kurbağa ${sayiAd(R.b)} kere zıplasın. Kurbağaya dokun.`, `Make the frog hop ${sayiAd(R.b)} times. Tap the frog.`);
+  return '';
+}
+function sonrakiGorev() { const g = GOREV.find(g => !KAYIT.gorev[g.id]); return (g || GOREV[0]).id; }
+
+/* ---------------- doğru / yanlış ---------------- */
+function dogru(x, y) {
+  const O = OTURUM, R = O.R; if (R.bitti) return;
+  R.bitti = true; R.bitT = SAAT(); O.puan++;
+  SES.ding(); for (let i = 0; i < 16; i++) parca(x, y, 'pirilti');
+  if (typeof R.cevap === 'number') { KAYIT.sayi[R.cevap] = 1; kaydet(); }
+  const T_ = (a, b) => EN() ? b : a;
+  let m = '';
+  if (R.tip === 'topla' || (R.tip === 'kurbaga' && !R.eksi)) m = T_(`${sayiAd(R.a)} artı ${sayiAd(R.b)}, ${sayiAd(R.cevap)}!`, `${sayiAd(R.a)} plus ${sayiAd(R.b)} is ${sayiAd(R.cevap)}!`);
+  else if (R.tip === 'cikar' || R.tip === 'kurbaga') m = T_(`${sayiAd(R.a)} eksi ${sayiAd(R.b)}, ${sayiAd(R.cevap)}!`, `${sayiAd(R.a)} minus ${sayiAd(R.b)} is ${sayiAd(R.cevap)}!`);
+  else if (R.tip === 'kars') m = BUYUKM() ? `${sayiAd(R.a)} ${R.cevap === '<' ? T_('küçüktür', 'is less than') : R.cevap === '>' ? T_('büyüktür', 'is greater than') : T_('eşittir', 'equals')} ${sayiAd(R.b)}!` : T_('Evet, burada daha çok!', 'Yes, this side has more!');
+  else m = T_(`${sayiAd(R.cevap)}! Aferin!`, `${sayiAd(R.cevap)}! Well done!`);
+  soyle(m);
+  setTimeout(() => {
+    if (!OTURUM || OTURUM.R !== R) return;
+    O.tur++;
+    if (O.gorev && O.tur >= TUR_SAYISI) gorevBitti(); else yeniTur();
+  }, 2100);
+}
+function yanlis(o) { const R = OTURUM.R; R.yanlis++; SES.hm(); if (o) o.sal = SAAT(); IPUCU.t0 = SAAT(); }
+function gorevBitti() {
+  const O = OTURUM, g = O.gorev; O.bitti = true;
+  KAYIT.gorev[g.id] = (KAYIT.gorev[g.id] || 0) + 1; KAYIT.y += 1; KAYIT.say++; kaydet();
+  SES.tadaa(); for (let i = 0; i < 70; i++) parca(LW / 2, LH / 2, 'konfeti');
+  setTimeout(() => { if (OTURUM && OTURUM.bitti && OTURUM.gorev === g) bittiGoster(g); }, 1200);
+}
+const sayildiSay = R => R.ogeler.filter(o => o.sayildi).length;
+function hazirMi(R) {
+  if (R.tip === 'say') return BUYUKM() || sayildiSay(R) === R.n;
+  if (R.tip === 'topla') return BUYUKM() || R.ogeler.every(o => o.ici >= 0);
+  if (R.tip === 'cikar') return BUYUKM() || R.ogeler.filter(o => o.uctu).length === R.b;
+  return true;
+}
+
+/* ---------------- ipucu ---------------- */
+function ipucuBul() {
+  const O = OTURUM, R = O && O.R; if (!R || R.bitti || O.bitti) return null;
+  const B = BUYUKM(), cev = () => { const k = (R.kutular || []).find(k => k.v === R.cevap); return k ? { i: 'c', tur: 'dokun', a: [k.x, k.y], cevap: true, soz: EN() ? 'Choose the answer.' : 'Cevabı seç.' } : null; };
+  if (R.tip === 'say') { const o = R.ogeler.find(o => !o.sayildi); if (o && !B) return { i: 's' + sayildiSay(R), tur: 'dokun', a: [o.x, o.y], soz: EN() ? 'Tap each one to count.' : 'Her birine dokunarak say.' }; return cev(); }
+  if (R.tip === 'topla') { const o = R.ogeler.find(o => o.ici < 0); if (o && !B) { const yer = R.sepetPoz[R.a + R.ogeler.filter(q => q.ici >= 0).length]; return { i: 't' + R.ogeler.indexOf(o), tur: 'surukle', a: [o.x, o.y], b: [yer.x, yer.y], e: R.e, soz: EN() ? 'Put it in the basket.' : 'Sepete koy.' }; } return cev(); }
+  if (R.tip === 'cikar') { if (!B && R.ogeler.filter(o => o.uctu).length < R.b) { const o = R.ogeler.filter(o => !o.uctu).pop(); return { i: 'u' + R.ogeler.filter(o => o.uctu).length, tur: 'dokun', a: [o.x, o.y], soz: EN() ? 'Tap a bird to make it fly away.' : 'Kuşa dokun, uçsun.' }; } return cev(); }
+  if (R.tip === 'kars') { if (B) { const k = R.kutular.find(k => k.v === R.cevap); return { i: 'k', tur: 'dokun', a: [k.x, k.y], cevap: true, soz: '' }; } const t = R.cevap === 'sol' ? R.sol : R.sag; return { i: 'k', tur: 'dokun', a: [t.x + t.w / 2, t.y + t.h / 2], cevap: true, soz: EN() ? 'Tap the side with more.' : 'Çok olan tarafa dokun.' }; }
+  if (R.tip === 'onluk') { const dolu = R.hucre.filter(h => h.dolu).length; if (dolu < R.n) { const h = R.hucre.find(h => !h.dolu); return { i: 'o' + dolu, tur: 'dokun', a: [h.x, h.y], soz: EN() ? 'Tap a box to fill it.' : 'Bir kutuya dokun.' }; } const h = R.hucre.filter(h => h.dolu).pop(); return { i: 'x' + dolu, tur: 'dokun', a: [h.x, h.y], soz: EN() ? 'Too many! Take one out.' : 'Fazla oldu, birini çıkar.' }; }
+  if (R.tip === 'kurbaga') { if (!B && !R.eksi) { const p = R.pad[R.poz]; return { i: 'z' + R.ziplama, tur: 'dokun', a: [p.x, p.y - R.ps * 0.3], soz: EN() ? 'Tap the frog.' : 'Kurbağaya dokun.' }; } const p = R.pad[R.cevap]; return { i: 'p', tur: 'dokun', a: [p.x, p.y], cevap: true, soz: '' }; }
+  return null;
+}
+function ipucuGuncelle(now) {
+  IPUCU.goster = false; IPUCU.h = null;
+  const h = ipucuBul(), key = h ? h.i : -1;
+  if (key !== IPUCU.i) { IPUCU.i = key; IPUCU.t0 = Math.max(IPUCU.t0, now + 0.5); IPUCU.gT = now; }
+  if (!h) return;
+  IPUCU.h = h;
+  const R = OTURUM.R, bos = now - Math.max(SON_DOKUNMA, IPUCU.t0);
+  const esik = BUYUKM() ? (R.yanlis > 1 ? 3 : 14) : h.cevap ? (R.yanlis ? 1 : 6) : (R.yanlis ? 0.8 : KAYIT.say < 2 ? 1.2 : 2.5);
+  IPUCU.goster = !TUT && bos > esik;
+  if (IPUCU.goster && !IPUCU.gorundu) IPUCU.gT = now;
+  IPUCU.gorundu = IPUCU.goster;
+}
+
+/* ---------------- dokunma ---------------- */
+let PTR = null;
+cv.addEventListener('pointerdown', e => { if (PTR != null) return; PTR = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (er) { } sesAc(); SON_DOKUNMA = SAAT(); const [x, y] = mantik(e); basla(x, y); });
+cv.addEventListener('pointermove', e => { if (e.pointerId !== PTR || !TUT) return; const [x, y] = mantik(e); SON_DOKUNMA = SAAT(); TUT.yol += Math.hypot(x - TUT.x, y - TUT.y); TUT.x = x; TUT.y = y; if (TUT.o) { TUT.o.x = x; TUT.o.y = y; } });
+const bitir = e => { if (e.pointerId !== PTR) return; PTR = null; const [x, y] = mantik(e); birak(x, y, e.type === 'pointercancel'); };
+cv.addEventListener('pointerup', bitir); cv.addEventListener('pointercancel', bitir);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+const icinde = (x, y, r) => r && x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h;
+function basla(x, y) {
+  TUT = null;
+  if (uiDokun(x, y)) return;
+  const R = OTURUM.R; if (!R || R.bitti) return;
+  /* cevap kutuları */
+  if (hazirMi(R)) for (const k of R.kutular || []) if (Math.abs(x - k.x) < k.s / 2 && Math.abs(y - k.y) < k.s / 2) { if (k.v === R.cevap) dogru(k.x, k.y); else { yanlis(k); soyle(typeof k.v === 'number' ? sayiAd(k.v) : ''); } return; }
+  if (R.tip === 'say') { for (const o of R.ogeler) if (!o.sayildi && mesafe(x, y, o.x, o.y) < o.s * 0.6) { o.sayildi = sayildiSay(R) + 1; SES.pop(); soyle(sayiAd(o.sayildi)); return; } }
+  if (R.tip === 'topla') { for (const o of R.ogeler) if (o.ici < 0 && mesafe(x, y, o.x, o.y) < o.s * 0.6) { TUT = { o, x, y, yol: 0 }; SES.tut(); return; } }
+  if (R.tip === 'cikar') {
+    for (const o of R.ogeler) if (!o.uctu && mesafe(x, y, o.x, o.y) < o.s * 0.6) {
+      const n = R.ogeler.filter(o => o.uctu).length;
+      if (!BUYUKM() && n >= R.b) { yanlis(o); soyle(EN() ? 'That’s enough birds.' : 'Bu kadar yeter.'); return; }
+      o.uctu = SAAT(); SES.yay(); soyle(sayiAd(n + 1)); return;
+    }
+  }
+  if (R.tip === 'kars' && !BUYUKM()) { const t = icinde(x, y, R.sol) ? 'sol' : icinde(x, y, R.sag) ? 'sag' : null; if (t) { if (t === R.cevap) dogru(x, y); else yanlis(); return; } }
+  if (R.tip === 'onluk') {
+    for (const h of R.hucre) if (Math.abs(x - h.x) < h.s / 2 && Math.abs(y - h.y) < h.s / 2) {
+      h.dolu = !h.dolu; SES.pop(); const n = R.hucre.filter(h => h.dolu).length; soyle(sayiAd(n));
+      if (n === R.n) setTimeout(() => { if (OTURUM && OTURUM.R === R && R.hucre.filter(h => h.dolu).length === R.n) dogru(h.x, h.y); }, 700);
+      return;
+    }
+  }
+  if (R.tip === 'kurbaga') {
+    if (!BUYUKM() && !R.eksi) { const p = R.pad[R.poz]; if (mesafe(x, y, p.x, p.y - R.ps * 0.3) < Math.max(R.ps * 0.7, 60)) { if (R.ziplama < R.b) { R.poz++; R.ziplama++; R.zt = SAAT(); SES.pop(); soyle(sayiAd(R.ziplama)); if (R.ziplama === R.b) setTimeout(() => { if (OTURUM && OTURUM.R === R) dogru(R.pad[R.poz].x, R.pad[R.poz].y); }, 700); } return; } }
+    else for (const p of R.pad) if (Math.abs(x - p.x) < R.ps / 2 && Math.abs(y - p.y) < 60) { if (p.v === R.cevap) { R.eskiPoz = R.poz; R.poz = p.v; R.zt = SAAT(); dogru(p.x, p.y); } else { yanlis(); soyle(sayiAd(p.v)); } return; }
+  }
+}
+function birak(x, y, iptal) {
+  const t = TUT; TUT = null; if (!t || !t.o) return;
+  const R = OTURUM.R, o = t.o;
+  if (!iptal && icinde(x, y, { x: R.sepet.x - 20, y: R.sepet.y - 20, w: R.sepet.w + 40, h: R.sepet.h + 40 })) {
+    o.ici = R.ogeler.filter(q => q.ici >= 0).length; const yer = R.sepetPoz[R.a + o.ici]; o.ev = [yer.x, yer.y];
+    SES.tak(); soyle(sayiAd(R.a + o.ici + 1));
+  } else SES.birak();
+}
+
+/* ---------------- güncelleme / çizim ---------------- */
+function guncelle(dt, now) {
+  const R = OTURUM.R;
+  if (R && R.tip === 'topla') for (const o of R.ogeler) if (!TUT || TUT.o !== o) { o.x += (o.ev[0] - o.x) * Math.min(1, dt * 12); o.y += (o.ev[1] - o.y) * Math.min(1, dt * 12); }
+  parcaGuncelle(dt);
+}
+function sahneCiz(now) {
+  const [L, Rr] = [-OX / S - 4, LW + OX / S + 4], top = -OY / S - 4, bot = LH + OY / S + 4;
+  const g = cx.createLinearGradient(0, BH, 0, LH); g.addColorStop(0, '#BFE6FF'); g.addColorStop(0.45, '#E6F7FF'); g.addColorStop(0.46, '#A8DB8A'); g.addColorStop(1, '#7CC36A');
+  cx.fillStyle = g; cx.fillRect(L, top, Rr - L, bot - top);
+  daire(Rr - 120, BH + 70, 44); cx.fillStyle = 'rgba(255,225,110,.95)'; cx.fill();
+  for (let i = 0; i < 14; i++) emo(['🌼', '🌷', '🌱'][i % 3], L + hs(i) * (Rr - L), LH - AR - 10 - hs(i + 7) * 30, 30, null, 0, 0.6);
+}
+function soruCiz(R, now) {
+  const B = BUYUKM(), s = R.tip === 'topla' ? `${R.a} + ${R.b} = ?` : R.tip === 'cikar' ? `${R.a} − ${R.b} = ?` : R.tip === 'kurbaga' ? (R.eksi ? `${R.a} − ${R.b} = ?` : `${R.a} + ${R.b} = ?`) : R.tip === 'kars' && B ? `${R.a}  ?  ${R.b}` : R.tip === 'onluk' ? `${R.n}` : R.tip === 'say' ? '?' : '';
+  if (!s) return;
+  const w = Math.max(200, s.length * 34 + 60);
+  golge(8, 3); yuvarlak(LW / 2 - w / 2, SAH.y + 18, w, 84, 24); cx.fillStyle = '#fff'; cx.fill(); golgeYok();
+  let goster = s;
+  if (R.bitti && typeof R.cevap === 'number') goster = s.replace('?', R.cevap);
+  if (R.bitti && R.tip === 'kars') goster = `${R.a}  ${R.cevap}  ${R.b}`;
+  if (R.tip === 'say' && sayildiSay(R)) goster = String(R.bitti ? R.cevap : sayildiSay(R));
+  yazi(goster, LW / 2, SAH.y + 60, 54, R.bitti ? '#2E8B3E' : '#24405C', 'center', 900);
+}
+function oyunCiz(now) {
+  const R = OTURUM.R; if (!R) return;
+  soruCiz(R, now);
+  const sal = o => o.sal && now - o.sal < 0.5 ? Math.sin((now - o.sal) * 40) * 8 : 0;
+  if (R.tip === 'say') for (const o of R.ogeler) {
+    emo(R.e, o.x, o.y + Math.sin(now * 2 + o.x) * 3, o.s * 0.8, null, 0, o.sayildi ? 1 : 0.95);
+    if (o.sayildi) { daire(o.x + o.s * 0.35, o.y - o.s * 0.35, o.s * 0.22); cx.fillStyle = '#2F80D0'; cx.fill(); yazi(String(o.sayildi), o.x + o.s * 0.35, o.y - o.s * 0.35, o.s * 0.26, '#fff', 'center', 900); }
+  }
+  if (R.tip === 'kars') for (const [kut, ogeler, n] of [[R.sol, R.solO, R.a], [R.sag, R.sagO, R.b]]) {
+    yuvarlak(kut.x, kut.y, kut.w, kut.h, 24); cx.fillStyle = 'rgba(255,255,255,.55)'; cx.fill();
+    for (const o of ogeler) emo(R.e, o.x, o.y, o.s * 0.75);
+    if (BUYUKM() || R.bitti) yazi(String(n), kut.x + kut.w / 2, kut.y + kut.h - 30, 44, '#24405C', 'center', 900);
+  }
+  if (R.tip === 'topla') {
+    const Sp = R.sepet;
+    yuvarlak(Sp.x, Sp.y, Sp.w, Sp.h, 30); cx.fillStyle = '#C98F55'; cx.fill(); cx.fillStyle = '#E0AE72'; yuvarlak(Sp.x + 12, Sp.y + 12, Sp.w - 24, Sp.h - 24, 22); cx.fill();
+    emo('🧺', Sp.x + 40, Sp.y + 34, 54);
+    for (let i = 0; i < R.a; i++) { const p = R.sepetPoz[i]; emo(R.e, p.x, p.y, p.s * 0.75); }
+    for (const o of R.ogeler) if (!TUT || TUT.o !== o) emo(R.e, o.x, o.y, o.s * 0.75);
+    const ic = R.a + R.ogeler.filter(o => o.ici >= 0).length;
+    if (!BUYUKM()) { daire(Sp.x + Sp.w - 40, Sp.y + 40, 30); cx.fillStyle = '#2F80D0'; cx.fill(); yazi(String(ic), Sp.x + Sp.w - 40, Sp.y + 40, 30, '#fff', 'center', 900); }
+    if (TUT && TUT.o) emo(R.e, TUT.o.x, TUT.o.y, TUT.o.s * 0.85);
+  }
+  if (R.tip === 'cikar') {
+    const A = R.agac;
+    cx.fillStyle = '#8A5A2B'; cx.fillRect(A.x - A.r * 0.08, A.y, A.r * 0.16, A.r * 0.9);
+    cx.fillStyle = '#5DAE4A'; daire(A.x, A.y - A.r * 0.2, A.r); cx.fill(); cx.fillStyle = '#6FBF5A'; daire(A.x - A.r * 0.3, A.y - A.r * 0.35, A.r * 0.6); cx.fill();
+    for (const o of R.ogeler) {
+      if (o.uctu) { const u = now - o.uctu; if (u > 2) continue; emo(R.e, o.x + u * 300 * (o.x > A.x ? 1 : -1), o.y - u * 380, o.s * 0.75, null, 0, 1 - u / 2); continue; }
+      emo(R.e, o.x + sal(o), o.y, o.s * 0.75);
+    }
+    if (!BUYUKM()) { const kalan = R.ogeler.filter(o => !o.uctu).length; yazi(`${kalan}`, A.x + A.r + 20, A.y + A.r * 0.6, 48, '#24405C', 'left', 900); }
+  }
+  if (R.tip === 'onluk') {
+    for (const h of R.hucre) { cx.fillStyle = '#fff'; cx.fillRect(h.x - h.s / 2, h.y - h.s / 2, h.s, h.s); cx.strokeStyle = '#2F5E8A'; cx.lineWidth = 4; cx.strokeRect(h.x - h.s / 2, h.y - h.s / 2, h.s, h.s); if (h.dolu) { daire(h.x, h.y, h.s * 0.36); cx.fillStyle = '#E2483C'; cx.fill(); } }
+    const n = R.hucre.filter(h => h.dolu).length, h0 = R.hucre[R.hucre.length - 1];
+    yazi(`${n} / ${R.n}`, LW / 2, h0.y + h0.s * 1.2, 40, n === R.n ? '#2E8B3E' : '#24405C', 'center', 900);
+  }
+  if (R.tip === 'kurbaga') {
+    cx.fillStyle = '#6EC1E8'; cx.fillRect(SAH.x, R.pY - 50, SAH.w, 100);
+    for (const p of R.pad) { cx.fillStyle = '#4FAF4A'; cx.beginPath(); cx.ellipse(p.x, p.y, R.ps * 0.42, R.ps * 0.2, 0, 0, Math.PI * 2); cx.fill(); yazi(String(p.v), p.x, p.y + 4, Math.min(30, R.ps * 0.4), '#fff', 'center', 900); }
+    const u = clamp((now - R.zt) / 0.35, 0, 1), from = R.ziplama ? (R.eskiPoz != null ? R.eskiPoz : R.poz - 1) : (R.eskiPoz != null ? R.eskiPoz : R.poz);
+    const fx = lerp(R.pad[from].x, R.pad[R.poz].x, u), fy = R.pY - R.ps * 0.3 - Math.sin(u * Math.PI) * 80;
+    emo('🐸', fx, fy, Math.min(90, R.ps * 1.1));
+    if (!BUYUKM() && !R.eksi) for (let i = 0; i < R.b; i++) { daire(LW / 2 - (R.b - 1) * 20 + i * 40, R.pY - 120, 12); cx.fillStyle = i < R.ziplama ? '#2E8B3E' : 'rgba(255,255,255,.8)'; cx.fill(); }
+  }
+  /* cevap kutuları */
+  cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-OX / S - 5, LH - AR, LW + 2 * OX / S + 10, AR + OY / S + 5);
+  const hazir = hazirMi(R);
+  for (const k of R.kutular || []) {
+    cx.save(); cx.globalAlpha = hazir ? 1 : 0.35;
+    const sx = sal(k), dg = R.bitti && k.v === R.cevap;
+    golge(8, 4); yuvarlak(k.x - k.s / 2 + sx, k.y - k.s / 2, k.s, k.s, 24); cx.fillStyle = dg ? '#DDF4E3' : '#fff'; cx.fill(); golgeYok();
+    cx.lineWidth = 5; cx.strokeStyle = dg ? '#3AA35B' : '#9CC7E8'; cx.stroke();
+    yazi(String(k.v), k.x + sx, k.y + 4, k.s * 0.52, '#24405C', 'center', 900);
+    cx.restore();
+  }
+}
+/* ---------------- üst bant ---------------- */
+function uiKur() { const ids = ['ev', 'ses', 'defter']; UI = ids.map((id, i) => ({ id, x: LW - 52 - i * 90, y: 52, r: 38 })); }
+const UI_E = { ev: '🏠', defter: '🔢' };
+function uiCiz() { for (const u of UI) { golge(8, 4); daire(u.x, u.y, u.r); cx.fillStyle = '#fff'; cx.fill(); golgeYok(); emo(u.id === 'ses' ? (KAYIT.ses ? '🔊' : '🔇') : UI_E[u.id], u.x, u.y, u.r * 1.1); } }
+function uiDokun(x, y) {
+  for (const u of UI) if (mesafe(x, y, u.x, u.y) < u.r * 1.25) {
+    SES.tik();
+    if (u.id === 'ev') evGoster();
+    else if (u.id === 'ses') { KAYIT.ses = KAYIT.ses ? 0 : 1; kaydet(); if (!KAYIT.ses) try { speechSynthesis.cancel(); } catch (e) { } }
+    else if (u.id === 'defter') defterAc();
+    return true;
+  }
+  return false;
+}
+function bandCiz(now) {
+  const g = cx.createLinearGradient(0, 0, 0, BH); g.addColorStop(0, '#E4F6FF'); g.addColorStop(1, '#F4FBFF');
+  cx.fillStyle = g; cx.fillRect(-OX / S - 5, -OY / S - 5, LW + 2 * OX / S + 10, BH + OY / S + 5);
+  const O = OTURUM, G = O.gorev, B = BUYUKM(), sagBos = UI.length * 90 + 30;
+  const bx = YATAY ? 86 : 76, by = YATAY ? BH * 0.48 : 104 + (BH - 116) / 2;
+  emo('🧒', bx, by + Math.sin(now * 2) * 4, YATAY ? 104 : 96);
+  const x0 = bx + 66, y0 = YATAY ? 14 : 104, w = YATAY ? Math.min(LW - sagBos - x0 - 10, 900) : LW - x0 - 18, h = YATAY ? BH - 44 : BH - 120;
+  golge(10, 4); yuvarlak(x0, y0, w, h, 24); cx.fillStyle = '#fff'; cx.fill(); golgeYok();
+  cx.beginPath(); cx.moveTo(x0 + 2, by - 16); cx.lineTo(x0 - 20, by); cx.lineTo(x0 + 2, by + 12); cx.fill();
+  emo(G ? G.e : '🎲', x0 + 40, y0 + h / 2, h * 0.6);
+  if (G) { const s = Math.min(h * 0.5, 36); for (let i = 0; i < TUR_SAYISI; i++) { daire(x0 + 100 + i * (s + 10) + s / 2, y0 + h / 2, s / 2); cx.fillStyle = i < O.tur ? '#3AA35B' : i === O.tur ? '#FFD23F' : '#E8EEF3'; cx.fill(); } }
+  else yazi(`⭐ ${O.puan}`, x0 + 90, y0 + h / 2, 30, '#C28A00', 'left', 900);
+  if (B && YATAY && O.R) yazi(turSoz(O.R), x0 + (G ? 120 + TUR_SAYISI * 46 : 200), y0 + h / 2, 22, '#24405C', 'left', 800);
+  uiCiz();
+}
+function ciz(now) {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#E6F7FF'; cx.fillRect(0, 0, cv.width, cv.height);
+  cx.setTransform(S * DPR, 0, 0, S * DPR, OX * DPR, OY * DPR);
+  if (!OTURUM) return;
+  sahneCiz(now); oyunCiz(now); efektCiz(); bandCiz(now); hayaletCiz(now);
+}
+function dongu_() {
+  if (!OYUN_ACIK) return;
+  const now = SAAT(), dt = Math.min(0.05, Math.max(0, now - (SON_T || now)));
+  SON_T = now;
+  if (OTURUM) { guncelle(dt, now); ipucuGuncelle(now); }
+  ciz(now);
+  requestAnimationFrame(dongu_);
+}
+/* ---------------- giriş ekranı, defter, bitiş ---------------- */
+function evCiz() {
+  $('topY').textContent = KAYIT.y;
+  $('bSes').textContent = KAYIT.ses ? '🔊' : '🔇';
+  for (const b of document.querySelectorAll('[data-mod]')) b.classList.toggle('sec', +b.dataset.mod === KAYIT.mod);
+  $('kesifSay').textContent = `${Object.keys(KAYIT.sayi).filter(k => +k <= 20).length}/21`;
+  $('gorevler').innerHTML = GOREV.map(g => { const n = KAYIT.gorev[g.id] || 0; return `<button type="button" class="gorev ${n ? 'tamam' : ''}" data-g="${g.id}" aria-label="${AD(g.ad)}"><span class="e">${g.e}</span>${BUYUKM() ? `<span class="ad">${AD(g.ad)}</span>` : ''}${n ? '<i>✓</i>' : ''}</button>`; }).join('');
+}
+function evGoster() {
+  OTURUM = null; OYUN_ACIK = false; TUT = null; PTR = null;
+  try { speechSynthesis.cancel(); } catch (e) { }
+  $('bitti').hidden = true; cv.hidden = true; $('ev').hidden = false; evCiz();
+}
+function oyunBasla(gorevId) {
+  sesAc();
+  $('ev').hidden = true; $('bitti').hidden = true; $('defter').hidden = true; cv.hidden = false;
+  OTURUM = null; boyutla(); oturumAc(gorevId); turYerlesim(OTURUM.R);
+  if (!OYUN_ACIK) { OYUN_ACIK = true; SON_T = 0; requestAnimationFrame(dongu_); }
+}
+function bittiGoster(g) {
+  const B = BUYUKM();
+  $('bittiIc').innerHTML = `<div class="bE">${g.e}</div><div class="bY">⭐</div>${B ? `<h2>${T('Aferin!', 'Well done!')}</h2>` : ''}
+    <div class="bD"><button type="button" class="ana ${B ? '' : 'buyukB'}" data-b="sonraki" aria-label="${T('Sonraki', 'Next')}">▶${B ? ' ' + T('Sonraki', 'Next') : ''}</button><button type="button" class="${B ? '' : 'buyukB'}" data-b="tekrar" aria-label="${T('Tekrar', 'Again')}">🔁</button><button type="button" class="${B ? '' : 'buyukB'}" data-b="ev" aria-label="${T('Ana sayfa', 'Home')}">🏠</button></div>`;
+  $('bitti').hidden = false;
+  konus(['Harika! Bir yıldız kazandın.', 'Great! You earned a star.']);
+}
+$('bitti').addEventListener('click', e => {
+  const b = e.target.closest('[data-b]'); if (!b) return;
+  SES.tik(); $('bitti').hidden = true;
+  if (b.dataset.b === 'sonraki') { const i = GOREV.indexOf(OTURUM.gorev); oturumAc(GOREV[(i + 1) % GOREV.length].id); }
+  else if (b.dataset.b === 'tekrar') oturumAc(OTURUM.gorev.id);
+  else evGoster();
+});
+function defterAc() {
+  const n = Object.keys(KAYIT.sayi).filter(k => +k <= 20).length;
+  $('defterIc').innerHTML = `<h2>🔢 ${T('Sayı koleksiyonu', 'Number collection')} <span>${n}/21</span></h2>
+    <p class="kucuk">${T('Doğru bulduğun her sayı buraya eklenir. Dokununca okunur.', 'Every number you find correctly is added here. Tap to hear it.')}</p>
+    <div class="sayilar">${Array.from({ length: 21 }, (_, i) => `<button type="button" class="sy ${KAYIT.sayi[i] ? '' : 'kilit'}" data-s="${i}"><b>${i}</b><small>${KAYIT.sayi[i] ? sayiAd(i) : ''}</small></button>`).join('')}</div>
+    <button type="button" class="kapat" id="defterKapat">👍</button>`;
+  $('defter').hidden = false;
+  $('defterKapat').onclick = () => { $('defter').hidden = true; };
+}
+$('defter').addEventListener('click', e => { if (e.target === $('defter')) { $('defter').hidden = true; return; } const b = e.target.closest('[data-s]'); if (!b) return; sesAc(); soyle(sayiAd(+b.dataset.s)); });
+$('bOyna').addEventListener('click', () => oyunBasla(sonrakiGorev()));
+$('bSerbest').addEventListener('click', () => oyunBasla(null));
+$('bDefter').addEventListener('click', () => { sesAc(); defterAc(); });
+$('gorevler').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) oyunBasla(b.dataset.g); });
+document.querySelectorAll('[data-mod]').forEach(b => b.addEventListener('click', () => {
+  sesAc(); SES.pop(); KAYIT.mod = +b.dataset.mod === 2 ? 2 : 1; kaydet(); evCiz();
+  konus(KAYIT.mod === 2 ? ['Büyük seviye: yirmiye kadar sayılar ve semboller.', 'Big level: numbers to twenty and symbols.'] : ['Küçük seviye: ona kadar sayalım.', 'Little level: let’s count to ten.']);
+}));
+$('bSes').addEventListener('click', () => { KAYIT.ses = KAYIT.ses ? 0 : 1; kaydet(); evCiz(); sesAc(); if (KAYIT.ses) SES.pop(); });
+function bilgiAc() { $('bilgi').hidden = false; for (const id of ['ayKonus', 'ayKonusE']) $(id).checked = !!KAYIT.konus; for (const id of ['aySes', 'aySesE']) $(id).checked = !!KAYIT.ses; }
+$('bBilgi').addEventListener('click', bilgiAc);
+$('bBilgiKapat').addEventListener('click', () => { $('bilgi').hidden = true; evCiz(); });
+$('bilgi').addEventListener('click', e => { if (e.target === $('bilgi')) { $('bilgi').hidden = true; evCiz(); } });
+$('bilgi').addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'ayKonus' || id === 'ayKonusE') { KAYIT.konus = e.target.checked ? 1 : 0; if (KAYIT.konus) { sesAc(); soyle(EN() ? 'Hello!' : 'Merhaba!'); } }
+  if (id === 'aySes' || id === 'aySesE') KAYIT.ses = e.target.checked ? 1 : 0;
+  kaydet(); bilgiAc();
+});
+addEventListener('resize', () => { if (OYUN_ACIK) boyutla(); });
+addEventListener('orientationchange', () => setTimeout(() => { if (OYUN_ACIK) boyutla(); }, 200));
+document.addEventListener('visibilitychange', () => { if (document.hidden) try { speechSynthesis.cancel(); } catch (e) { } });
+addEventListener('storage', e => { if (e.key === ANAHTAR) { kayitYukle(); if (!KAYIT.sayi || typeof KAYIT.sayi !== 'object') KAYIT.sayi = {}; if (!$('ev').hidden) evCiz(); } });
+if (window.erDil) erDil.on(() => { evCiz(); });
+evCiz();
+
+window.SYB = {
+  K: () => KAYIT, O: () => OTURUM, ipucu: () => { const h = ipucuBul(); return h ? { i: h.i, tur: h.tur, a: h.a, b: h.b } : null; },
+  ekran: (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + OX + x * S, r.top + OY + y * S]; },
+  durum: () => ({ LW, LH, S, SC, BH, YATAY }), oyunBasla, oturumAc, defterAc,
+};
+})();
+</script>
+<script src="/js/seri-kayit.js" defer></script>
+<script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
