@@ -86,6 +86,7 @@ const CSS = `
 .ny{position:relative;width:100%;background:#2a2550;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:14px}
 .ny canvas{display:block;width:100%;height:100%}
 .ny-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;gap:10px;pointer-events:none;color:#fff;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.ny-en{display:flex;justify-content:center;gap:1px;margin-top:2px;font-size:15px}.ny-en i{font-style:normal;opacity:.28;filter:grayscale(1)}.ny-en i.on{opacity:1;filter:drop-shadow(0 0 5px #ffd23f)}.ny-en.titre{animation:nyTitre .35s}@keyframes nyTitre{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .ny-hud .k{flex:1;text-align:center;line-height:1.05}.ny-hud small{display:block;font-size:11px;letter-spacing:.08em;opacity:.95}.ny-hud b{font-size:24px}.ny-hud .h small{color:#ffc2d6}.ny-hud .h b{color:#ffc2d6}
 .ny-hud .ny-mz.kapali{opacity:.45;text-decoration:line-through}.ny-hud button{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.85);color:#b45a86;font-size:17px;font-weight:900;flex:none}
 .ny-yazi{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#fff;font-weight:900;font-size:clamp(30px,10vw,54px);text-shadow:0 0 16px #99e6dc,0 3px 0 #4a8f8a;pointer-events:none;opacity:0;transition:opacity .25s}.ny-yazi.ac{opacity:1}
@@ -212,7 +213,7 @@ registerGame({
     let temizle = null;
     threeYukle().then(T => { if (canli) kur(T); }).catch(() => { kok.innerHTML = '<div class="ny-ekran"><div><h2>Neon Yol</h2><p>3B kitaplığı yüklenemedi. İnternetini kontrol edip oyunu yeniden aç.</p></div></div>'; });
     function kur(THREE) {
-      kok.innerHTML = `<canvas></canvas><div class="ny-hud"><button data-a="muzik" class="ny-mz" aria-label="Müzik">♪</button><div class="k"><small id="ny-m">KOLAY</small><b id="ny-p">0</b></div><div class="k h"><small>BU HAFTA</small><b id="ny-h">0</b></div><button data-a="dur">❚❚</button></div><div class="ny-yazi" id="ny-y">Hızlan!</div><div class="ny-ekran" id="ny-e"></div>`;
+      kok.innerHTML = `<canvas></canvas><div class="ny-hud"><button data-a="muzik" class="ny-mz" aria-label="Müzik">♪</button><div class="k"><small id="ny-m">KOLAY</small><b id="ny-p">0</b><span class="ny-en" id="ny-en"></span></div><div class="k h"><small>BU HAFTA</small><b id="ny-h">0</b></div><button data-a="dur">❚❚</button></div><div class="ny-yazi" id="ny-y">Hızlan!</div><div class="ny-ekran" id="ny-e"></div>`;
       const cv = kok.querySelector('canvas'), q = s => kok.querySelector(s);
       const enIyi = () => Math.max(0, ...D.en), acikMi = t => t.kilit <= enIyi() || (D.acik || []).includes(t.id);
       const onIzle = {}; const resim = t => onIzle[t.id] || (onIzle[t.id] = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.scale(.5, .5); t.ciz(g, 512, 256); return c.toDataURL(); })());
@@ -283,6 +284,29 @@ registerGame({
         izGeo.attributes.position.needsUpdate = true; izGeo.attributes.color.needsUpdate = true;
         iz.material.size = .34 + izGuc * .22;
       }
+      /* enerji: zıplamak 1 enerji harcar, en fazla 3 taşınır. Yolda aynı anda en çok (3 − enerji) kadar sarı enerji topu bulunur:
+         enerji doluyken yeni top çıkmaz, harcadıkça önüne yenileri konur. Kaçırılan top arkada kalınca silinir ve sonra yeniden çıkabilir. */
+      const ENMAX = 3, orbGeo = new THREE.IcosahedronGeometry(.2, 0), orbMat = new THREE.MeshBasicMaterial({ color: 0xffe66d });
+      const orbHavuz = [0, 1, 2].map(() => { const m = new THREE.Mesh(orbGeo, orbMat), p = new THREE.Sprite(new THREE.SpriteMaterial({ map: izDoku, color: 0xffd23f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+        p.scale.setScalar(1.1); m.visible = p.visible = false; sahne.add(m); sahne.add(p); return { m, p }; });
+      function enerjiCiz() { const e = q('#ny-en'); if (e && O) e.innerHTML = Array.from({ length: ENMAX }, (_, i) => `<i class="${i < O.enerji ? 'on' : ''}">⚡</i>`).join(''); }
+      function orbKoy() {
+        const i0 = Math.floor(O.z) + 26;
+        for (let i = i0; i < i0 + 14; i++) { const R = O.u.R[i], A = O.u.R[i - 1], B = O.u.R[i + 1]; if (!R || !A || !B || R.m || R.t) continue;
+          const yer = [0, 1, 2, 3, 4].filter(s => (R.l[s] === 1 || R.l[s] === 4) && [A, B].every(z => z.l[s] === 1 || z.l[s] === 4));
+          if (!yer.length) continue; const s = yer[(Math.random() * yer.length) | 0]; O.orbs.push({ z: i + .5, x: s - 2 }); O.sonOrb = O.z; return; }
+      }
+      function enerjiAdim() {
+        if (O.enerji + O.orbs.length < ENMAX && O.z - O.sonOrb > 16) orbKoy();
+        const by = O.y + .4;
+        for (const ob of O.orbs) if (!ob.al && Math.abs(O.z - ob.z) < .6 && Math.abs(O.x - ob.x) < .7 && Math.abs(by - .75) < 1) {
+          ob.al = true; O.enerji = Math.min(ENMAX, O.enerji + 1); enerjiCiz(); ses('good'); }
+        O.orbs = O.orbs.filter(ob => !ob.al && ob.z > O.z - 2);
+      }
+      function orbCiz() { orbHavuz.forEach((h, k) => { const ob = O && O.orbs[k];
+        if (!ob) { h.m.visible = h.p.visible = false; return; }
+        const y = yolY(ob.z) + .75 + Math.sin(O.t * 3 + k) * .08; h.m.position.set(ob.x, y, -ob.z); h.p.position.copy(h.m.position);
+        h.m.rotation.y = O.t * 2.4 + k; h.m.rotation.x = O.t * 1.3; h.m.visible = h.p.visible = true; h.p.material.opacity = .75 + Math.sin(O.t * 6 + k) * .2; }); }
       function topDondur() {   /* ileri yuvarlanma (X), sağa sola kayarken yana yuvarlanma (Z) ve ani hareketlerden gelen spin (Y) */
         const now = performance.now(), fdt = Math.min(.05, (now - sonT) / 1000); sonT = now;
         if (sonO !== O) { sonO = O; sonRot = O.rot; sonX = O.x; }
@@ -304,10 +328,10 @@ registerGame({
       let O = null, durum = 'menu', hedefX = 0, tus = 0, surukle = null, yaziT = 0;
       function yeniOyun() {
         const u = NY.uretici(D.mod, (Math.random() * 2 ** 31) | 0);
-        O = { u, t: 0, z: 0, x: 0, y: 0, vy: 0, hiz: MOD[D.mod].hiz, sv: 1, boost: 0, puan: 0, dus: false, rot: 0, sonHiz: 0, tunel: false };
+        O = { u, t: 0, z: 0, x: 0, y: 0, vy: 0, hiz: MOD[D.mod].hiz, sv: 1, boost: 0, puan: 0, dus: false, rot: 0, sonHiz: 0, tunel: false, enerji: 3, orbs: [], sonOrb: 0 };
         hedefX = 0; u.doldur(GOR + 40, 0); kamY = 0; bakY = 0;
         binalar.forEach((b, i) => binaKur(b, (i >> 1) * 7 + Math.random() * 4, i % 2 === 0));
-        q('#ny-m').textContent = MOD[D.mod].ad; q('#ny-h').textContent = D.h.s[D.mod]; q('#ny-p').textContent = '0';
+        q('#ny-m').textContent = MOD[D.mod].ad; q('#ny-h').textContent = D.h.s[D.mod]; q('#ny-p').textContent = '0'; enerjiCiz();
       }
       const kayX = m => Math.max(-2, Math.min(2, m.c - 2 + m.a * Math.sin(m.w * O.t + m.p)));
       const yuk = i => { const R = O.u.R[Math.max(0, i)]; return R ? R.h : 0; };
@@ -335,6 +359,7 @@ registerGame({
         const yb = yolY(O.z); top.position.set(O.x, yb + O.y + .4, -O.z); topDondur(); golge.position.set(O.x, yb + .02, -O.z); golge.rotation.x = -Math.PI / 2 + Math.atan(yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z))); golge.visible = !O.dus && O.y < 3; golge.scale.setScalar(Math.max(.3, 1 - O.y * .25));
         const hk = Math.max(yolY(O.z - 4.6), yb) , hb = yolY(O.z + 7); kamY += (hk - kamY) * .2; bakY += (hb - bakY) * .16;
         const kx = O.x * .55; kamera.position.set(kx, kamY + 2.5 + Math.min(O.y * .3, 1), -O.z + 4.6); kamera.lookAt(kx * .8, bakY * .6 + yb * .4 + .2, -O.z - 7);
+        orbCiz();
         renderer.render(sahne, kamera);
       }
       function adim(dt) {
@@ -359,10 +384,13 @@ registerGame({
           if (dx * dx + dz * dz < .37 * .37) return carp(); }
         for (let r = Math.floor(O.z - .45); r <= Math.floor(O.z + .45); r++) { const R = O.u.R[r]; if (!R || !R.m || O.y > .95) continue;
           const bx = kayX(R.m), bz = r + .5, dx = Math.max(Math.abs(O.x - bx) - .47, 0), dz = Math.max(Math.abs(O.z - bz) - .47, 0); if (dx * dx + dz * dz < .37 * .37) return carp(); }
+        enerjiAdim();
         const p = Math.floor(O.z / 4); if (p !== O.puan) { O.puan = p; q('#ny-p').textContent = p; const sv = 1 + Math.floor(p / 40); if (sv > O.sv) { O.sv = sv; O.hiz = MOD[D.mod].hiz * (1 + Math.min(.8, (sv - 1) * .08)); yazi('Seviye ' + sv + '!'); ses('score'); q('#ny-m').textContent = MOD[D.mod].ad + ' · S' + sv; } }
       }
       /* zıplama: yalnızca yerdeyken; küplerin (1 birim) üstünden geçer, duvarlardan (2,6) geçmez. Havada ~0,7 sn kalır. */
-      function zipla() { if (durum !== 'oyna' || O.dus || O.y > .02 || O.vy > 0) return; O.vy = 9.5; O.y = .01; O.zip = (O.zip || 0) + 1; ses('click'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } }
+      function zipla() { if (durum !== 'oyna' || O.dus || O.y > .02 || O.vy > 0) return;
+        if (O.enerji <= 0) { const e = q('#ny-en'); e.classList.remove('titre'); void e.offsetWidth; e.classList.add('titre'); if (performance.now() - (O.yokT || 0) > 1500) { O.yokT = performance.now(); yazi('Enerji yok!'); } return; }
+        O.enerji--; enerjiCiz(); O.vy = 9.5; O.y = .01; O.zip = (O.zip || 0) + 1; ses('click'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { } }
       function yazi(t) { const y = q('#ny-y'); y.textContent = t; y.classList.add('ac'); clearTimeout(yaziT); yaziT = setTimeout(() => y.classList.remove('ac'), 1100); }
       function carp() { ses('bad'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { } O.dus = false; bitti(); }
       function bitti() {
@@ -376,7 +404,7 @@ registerGame({
         if (yeniEn) { ses('win'); try { window.FX && FX.confetti && FX.confetti(); } catch (e) { } }
       }
       function ekran(h) { const e = q('#ny-e'); if (!h) { e.style.display = 'none'; e.innerHTML = ''; return; } e.style.display = ''; e.innerHTML = `<div>${h}</div>`; }
-      function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır. <b>Zıplamak için ekrana dokun</b> (ya da yukarı kaydır, klavyede boşluk / ↑): küplerin ve boşlukların üstünden atlarsın, yüksek duvarlardan atlayamazsın. Her 40 puanda seviye atlarsın: yol hızlanır, engeller sıklaşır.</p>
+      function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır. <b>Zıplamak için ekrana dokun</b> (ya da yukarı kaydır, klavyede boşluk / ↑): küplerin ve boşlukların üstünden atlarsın, yüksek duvarlardan atlayamazsın. Her zıplama 1 <span style="color:#ffe66d">⚡ enerji</span> harcar; en fazla 3 taşırsın, yoldaki sarı enerji toplarını topla. Her 40 puanda seviye atlarsın: yol hızlanır, engeller sıklaşır.</p>
         <div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === D.mod ? 'ak' : ''}">${x.ad}<br><small>en iyi ${D.en[i]}</small></button>`).join('')}</div><button class="ana" data-a="basla">▶ Başla</button><button data-a="toplar">🎨 Toplar <small>(${TOPLAR.filter(acikMi).length}/${TOPLAR.length})</small></button>`); }
       function basla() { yeniOyun(); durum = 'oyna'; ekran(''); son = performance.now(); muz.bastan(); if (D.mz !== 0) muz.basla(O.hiz); }
       function duraklat() { if (durum !== 'oyna') return; durum = 'durdu'; muz.dur(); ekran('<h2>Durdu</h2><button class="ana" data-a="devam">▶ Devam</button><button data-a="basla">↻ Baştan</button><button data-a="menu">Menü</button>'); }
