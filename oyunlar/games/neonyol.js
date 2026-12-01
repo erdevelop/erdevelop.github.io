@@ -103,18 +103,18 @@ const TOPLAR = (() => {
   return [
     { id: 'neon', ad: 'Neon', kilit: 0, ciz: serit('#e56fa3', ['rgba(255,255,255,.9)'], 8, 18), m: { roughness: .3, metalness: .15 } },
     { id: 'turkuaz', ad: 'Turkuaz', kilit: 0, ciz: (g, w, h) => { g.fillStyle = '#25a9a2'; g.fillRect(0, 0, w, h); g.fillStyle = '#e9fffb'; for (let i = 0; i < 12; i++) { g.fillRect(i * w / 12, 0, 8, h); } g.fillStyle = '#0f766e'; g.fillRect(0, h * .46, w, h * .08); }, m: { roughness: .35, metalness: .1 } },
-    { id: 'nokta', ad: 'Puantiye', kilit: 20, ciz: (g, w, h) => { g.fillStyle = '#7c5cd6'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) { g.beginPath(); g.arc((x + (y % 2) * .5) * w / 10, (y + .5) * h / 5, 13, 0, 7); g.fill(); } }, m: { roughness: .4, metalness: .05 } },
-    { id: 'dama', ad: 'Dama', kilit: 40, ciz: (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#f4f4f5' : '#18181b'; g.fillRect(x * w / 8, y * h / 4, w / 8, h / 4); } }, m: { roughness: .35, metalness: .1 } },
-    { id: 'gokkusagi', ad: 'Gökkuşağı', kilit: 60, ciz: serit('#fff', ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'], 8, 64), m: { roughness: .35, metalness: .1 } },
-    { id: 'basket', ad: 'Basket', kilit: 90, ciz: (g, w, h) => { g.fillStyle = '#e2702a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 2500; i++) { const r = tohumlu(i + 1)(); g.fillRect((i * 37) % w, (i * 53 + r * 9) % h, 2, 2); }
+    { id: 'nokta', ad: 'Puantiye', kilit: 60, ciz: (g, w, h) => { g.fillStyle = '#7c5cd6'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let y = 0; y < 5; y++) for (let x = 0; x < 10; x++) { g.beginPath(); g.arc((x + (y % 2) * .5) * w / 10, (y + .5) * h / 5, 13, 0, 7); g.fill(); } }, m: { roughness: .4, metalness: .05 } },
+    { id: 'dama', ad: 'Dama', kilit: 120, ciz: (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { g.fillStyle = (x + y) % 2 ? '#f4f4f5' : '#18181b'; g.fillRect(x * w / 8, y * h / 4, w / 8, h / 4); } }, m: { roughness: .35, metalness: .1 } },
+    { id: 'gokkusagi', ad: 'Gökkuşağı', kilit: 180, ciz: serit('#fff', ['#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899'], 8, 64), m: { roughness: .35, metalness: .1 } },
+    { id: 'basket', ad: 'Basket', kilit: 270, ciz: (g, w, h) => { g.fillStyle = '#e2702a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 2500; i++) { const r = tohumlu(i + 1)(); g.fillRect((i * 37) % w, (i * 53 + r * 9) % h, 2, 2); }
         g.strokeStyle = '#1c1917'; g.lineWidth = 7; for (const x of [0, w / 4, w / 2, w * 3 / 4]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); }, m: { roughness: .7, metalness: 0 } },
-    { id: 'gezegen', ad: 'Gezegen', kilit: 120, ciz: (g, w, h) => { const b = ['#c99a6b', '#e8cfa6', '#a8744f', '#efe0c2', '#b98458', '#d9b98c', '#8f5f3e']; for (let i = 0; i < 14; i++) { g.fillStyle = b[i % b.length]; g.fillRect(0, i * h / 14, w, h / 14 + 1); }
+    { id: 'gezegen', ad: 'Gezegen', kilit: 360, ciz: (g, w, h) => { const b = ['#c99a6b', '#e8cfa6', '#a8744f', '#efe0c2', '#b98458', '#d9b98c', '#8f5f3e']; for (let i = 0; i < 14; i++) { g.fillStyle = b[i % b.length]; g.fillRect(0, i * h / 14, w, h / 14 + 1); }
         g.fillStyle = '#c2462b'; g.beginPath(); g.ellipse(w * .3, h * .62, 34, 16, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; for (const [x, y] of [[w * .62, h * .35], [w * .8, h * .7], [w * .1, h * .3]]) { g.beginPath(); g.ellipse(x, y, 16, 6, 0, 0, 7); g.fill(); } }, m: { roughness: .55, metalness: 0 } },
-    { id: 'disko', ad: 'Disko', kilit: 160, ciz: (g, w, h) => { const r = tohumlu(7); g.fillStyle = '#1f1d2e'; g.fillRect(0, 0, w, h); const R = ['#f9a8d4', '#a5f3fc', '#fde68a', '#c4b5fd', '#e5e7eb', '#ffffff']; for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) { g.fillStyle = R[(r() * R.length) | 0]; g.fillRect(x * 16 + 1.5, y * 16 + 1.5, 13, 13); } }, m: { roughness: .18, metalness: .65 } },
-    { id: 'lav', ad: 'Lav', kilit: 200, ciz: (g, w, h) => { const r = tohumlu(11); g.fillStyle = '#1c0f0b'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    { id: 'disko', ad: 'Disko', kilit: 480, ciz: (g, w, h) => { const r = tohumlu(7); g.fillStyle = '#1f1d2e'; g.fillRect(0, 0, w, h); const R = ['#f9a8d4', '#a5f3fc', '#fde68a', '#c4b5fd', '#e5e7eb', '#ffffff']; for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) { g.fillStyle = R[(r() * R.length) | 0]; g.fillRect(x * 16 + 1.5, y * 16 + 1.5, 13, 13); } }, m: { roughness: .18, metalness: .65 } },
+    { id: 'lav', ad: 'Lav', kilit: 600, ciz: (g, w, h) => { const r = tohumlu(11); g.fillStyle = '#1c0f0b'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
         for (const [c, lw] of [['rgba(255,120,30,.35)', 12], ['#ff8a1f', 5], ['#ffd27a', 1.6]]) { const r2 = tohumlu(11); g.strokeStyle = c; g.lineWidth = lw; for (let k = 0; k < 16; k++) { let x = r2() * w, y = r2() * h; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (r2() - .5) * 90; y += (r2() - .5) * 60; g.lineTo(x, y); } g.stroke(); } } void r; }, m: { roughness: .8, metalness: 0, isik: .9 } },
-    { id: 'altin', ad: 'Altın', kilit: 260, ciz: (g, w, h) => { const y = g.createLinearGradient(0, 0, 0, h); y.addColorStop(0, '#fff1b0'); y.addColorStop(.5, '#e0a91f'); y.addColorStop(1, '#a8740a'); g.fillStyle = y; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(110,70,0,.55)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16, 0, 4, h); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16 + 4, 0, 2, h); }, m: { roughness: .25, metalness: .85 } },
-    { id: 'galaksi', ad: 'Galaksi', kilit: 330, ciz: (g, w, h) => { const r = tohumlu(3); g.fillStyle = '#0a0f2c'; g.fillRect(0, 0, w, h);
+    { id: 'altin', ad: 'Altın', kilit: 780, ciz: (g, w, h) => { const y = g.createLinearGradient(0, 0, 0, h); y.addColorStop(0, '#fff1b0'); y.addColorStop(.5, '#e0a91f'); y.addColorStop(1, '#a8740a'); g.fillStyle = y; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(110,70,0,.55)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16, 0, 4, h); g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 16; i++) g.fillRect(i * w / 16 + 4, 0, 2, h); }, m: { roughness: .25, metalness: .85 } },
+    { id: 'galaksi', ad: 'Galaksi', kilit: 990, ciz: (g, w, h) => { const r = tohumlu(3); g.fillStyle = '#0a0f2c'; g.fillRect(0, 0, w, h);
         for (const [x, y, c] of [[w * .25, h * .4, 'rgba(168,85,247,.55)'], [w * .7, h * .6, 'rgba(56,189,248,.45)'], [w * .9, h * .25, 'rgba(236,72,153,.4)']]) { const z = g.createRadialGradient(x, y, 2, x, y, 110); z.addColorStop(0, c); z.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = z; g.fillRect(0, 0, w, h); }
         g.fillStyle = '#fff'; for (let i = 0; i < 180; i++) { const s = r() * 2.2 + .4; g.fillRect(r() * w, r() * h, s, s); } }, m: { roughness: .4, metalness: .1, isik: .85 } },
   ];
@@ -247,10 +247,22 @@ registerGame({
       /* top */
       const topGeo = new THREE.SphereGeometry(.4, 40, 24); topGeo.rotateZ(Math.PI / 2);   /* kutuplar yuvarlanma ekseninde: dikey çizgiler dönerken akar */
       const top = new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ color: 0xffffff }));
+      const qT = new THREE.Quaternion(), EX = new THREE.Vector3(1, 0, 0), EY = new THREE.Vector3(0, 1, 0), EZ = new THREE.Vector3(0, 0, 1);
+      let sonO = null, sonRot = 0, sonX = 0, sonT = performance.now();
+      function topDondur() {   /* ileri yuvarlanma (X), sağa sola kayarken yana yuvarlanma (Z) ve ani hareketlerden gelen spin (Y) */
+        const now = performance.now(), fdt = Math.min(.05, (now - sonT) / 1000); sonT = now;
+        if (sonO !== O) { sonO = O; sonRot = O.rot; sonX = O.x; }
+        const dr = O.rot - sonRot, dx = O.x - sonX; sonRot = O.rot; sonX = O.x;
+        qT.setFromAxisAngle(EX, -dr); top.quaternion.premultiply(qT);
+        if (dx) { qT.setFromAxisAngle(EZ, -dx / .4); top.quaternion.premultiply(qT); }
+        if (O.spin && durum === 'oyna') { qT.setFromAxisAngle(EY, O.spin * fdt); top.quaternion.premultiply(qT); }
+        top.quaternion.normalize();
+      }
       const topGiydir = id => { const t = TOPLAR.find(x => x.id === id) || TOPLAR[0], eski = top.material;
         const map = doku(512, 256, t.ciz); if (THREE.SRGBColorSpace) map.colorSpace = THREE.SRGBColorSpace;
         top.material = new THREE.MeshStandardMaterial({ map, roughness: t.m.roughness, metalness: t.m.metalness, emissive: t.m.isik ? 0xffffff : 0x000000, emissiveMap: t.m.isik ? map : null, emissiveIntensity: t.m.isik || 0 });
         if (eski) { if (eski.map) eski.map.dispose(); eski.dispose(); } };
+      { const t = TOPLAR.find(x => x.id === D.top); if (t && !(t.kilit <= Math.max(0, ...D.en) || (D.acik || []).includes(t.id))) D.top = 'neon'; }
       topGiydir(D.top);
       sahne.add(top); const golge = new THREE.Mesh(new THREE.CircleGeometry(.42, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .35 })); golge.rotation.x = -Math.PI / 2; sahne.add(golge);
       const dm = new THREE.Object3D(), gizle = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -283,7 +295,7 @@ registerGame({
         zemin.count = nz; hizT.count = nh; rampaT.count = nr; kup.count = nk; kayK.count = nm; halka.count = nt; tunelYan.count = ny;
         [zemin, hizT, rampaT, kup, kayK, halka, tunelYan].forEach(m => m.instanceMatrix.needsUpdate = true);
         binalar.forEach(b => { if (b.z < O.z - 10) binaKur(b, b.z + 18 * 7 + Math.random() * 3, b.sol); });
-        const yb = yolY(O.z); top.position.set(O.x, yb + O.y + .4, -O.z); top.rotation.x = -O.rot; golge.position.set(O.x, yb + .02, -O.z); golge.rotation.x = -Math.PI / 2 + Math.atan(yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z))); golge.visible = !O.dus && O.y < 3; golge.scale.setScalar(Math.max(.3, 1 - O.y * .25));
+        const yb = yolY(O.z); top.position.set(O.x, yb + O.y + .4, -O.z); topDondur(); golge.position.set(O.x, yb + .02, -O.z); golge.rotation.x = -Math.PI / 2 + Math.atan(yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z))); golge.visible = !O.dus && O.y < 3; golge.scale.setScalar(Math.max(.3, 1 - O.y * .25));
         const hk = Math.max(yolY(O.z - 4.6), yb) , hb = yolY(O.z + 7); kamY += (hk - kamY) * .12; bakY += (hb - bakY) * .1;
         const kx = O.x * .55; kamera.position.set(kx, kamY + 2.5 + Math.min(O.y * .3, 1), -O.z + 4.6); kamera.lookAt(kx * .8, bakY * .6 + yb * .4 + .2, -O.z - 7);
         renderer.render(sahne, kamera);
@@ -293,7 +305,8 @@ registerGame({
         const eg = yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z)), hiz = O.hiz * (O.boost > 0 ? 1.45 : 1) * Math.max(.82, Math.min(1.25, 1 - eg * .9)); O.boost = Math.max(0, O.boost - dt);
         O.z += hiz * dt; O.rot += hiz * dt / .4; O.t += dt;
         if (tus) hedefX += tus * 7.5 * dt; hedefX = Math.max(-3.2, Math.min(3.2, hedefX));
-        O.x += (hedefX - O.x) * Math.min(1, dt * 16);
+        const x0 = O.x; O.x += (hedefX - O.x) * Math.min(1, dt * 16);
+        { const vx = (O.x - x0) / dt, dv = vx - (O.vx || 0); O.vx = vx; O.spin = Math.max(-28, Math.min(28, ((O.spin || 0) - dv * 1.7) * Math.exp(-dt * 1.3))); }
         const i = Math.floor(O.z), s = Math.round(O.x + 2), c = kod(i, s);
         if (O.y > 0 || O.vy > 0) { O.vy -= 26 * dt; O.y += O.vy * dt; if (O.y <= 0 && !O.dus) { if (zeminMi(c) && Math.abs(O.x) <= 2.55) { O.y = 0; O.vy = 0; ses('tap'); } } }
         if (O.dus) { O.vy -= 30 * dt; O.y += O.vy * dt; if (O.y < -6) return bitti(); return; }
