@@ -60,7 +60,7 @@ function kkGX(tur, lv) {
 }
 // ek ganimet çarpanı: lord sancakları, sefere katılan kahraman, ganimet tabanı
 function kkIcLoot() { return (1 + .01 * Math.min(30, S.sancak || 0)) * kahLoot(window._kahAktif) * (window._kkGX || 1); }
-function kkIcGuc() { return (window._takCarp && !window._kkGucHesap ? window._takCarp : 1) * kahGuc(window._kahAktif) * (typeof kkBuf === 'function' ? kkBuf('guc') : 1) * (typeof hanCarp === 'function' ? hanCarp('guc') : 1); }
+function kkIcGuc() { return (typeof lncCarp === 'function' ? lncCarp('guc') : 1) * (window._takCarp && !window._kkGucHesap ? window._takCarp : 1) * kahGuc(window._kahAktif) * (typeof kkBuf === 'function' ? kkBuf('guc') : 1) * (typeof hanCarp === 'function' ? hanCarp('guc') : 1); }
 
 /* ================= LORD KADEMELERİ ================= */
 // ordu büyüdükçe yeni lordlar daha üst kademeden gelir
@@ -321,6 +321,7 @@ function icerikRender() {
   try { if (typeof olayRender === 'function') olayRender(); } catch (e) { }
   try { if (typeof hanedanRender === 'function') hanedanRender(); } catch (e) { }
   try { if (typeof lhRender === 'function') lhRender(); } catch (e) { }
+  try { if (typeof laRender === 'function') laRender(); } catch (e) { }
   try { etkEjder(); } catch (e) { }
   const ua = $('kkUstaR'); if (ua) { const h = kkArasHtml(); if (ua._h !== h) { ua._h = h; ua.innerHTML = h; ua.classList.toggle('hide', !h); } }
   const u = $('kkUsta'); if (u) { const h = kkUstaHtml(); if (u._h !== h) { u._h = h; u.innerHTML = h; u.classList.toggle('hide', !h); } }
@@ -350,6 +351,7 @@ function icerikInit() {
   try { if (typeof kimlikInit === 'function') kimlikInit(); } catch (e) { console.error('kimlikInit', e); }
   try { if (typeof komkInit === 'function') komkInit(); } catch (e) { console.error('komkInit', e); }
   try { if (typeof bilgiInit === 'function') bilgiInit(); } catch (e) { console.error('bilgiInit', e); }
+  try { if (typeof loncaArsInit === 'function') loncaArsInit(); } catch (e) { console.error('loncaArsInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
