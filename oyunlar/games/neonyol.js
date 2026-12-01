@@ -105,6 +105,8 @@ function Muzik() {
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
     ana = ac.createGain(); ana.gain.value = 0; filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 2600; filt.Q.value = .7;
     filt.connect(ana); ana.connect(ac.destination);
+    /* iOS: sessiz bir tampon çalarak ses kanalını aç */
+    try { const b = ac.createBuffer(1, 1, 22050), k = ac.createBufferSource(); k.buffer = b; k.connect(ac.destination); k.start(0); } catch (e) { }
     gurultu = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = gurultu.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   }
@@ -129,10 +131,12 @@ function Muzik() {
     if (window.FX && FX.muted) return dur();
     while (zaman < ac.currentTime + .14) { cal(n, zaman); zaman += 60 / bpm / 4; n++; }
   }
-  function dur() { if (!calis) return; calis = false; clearInterval(tmr); if (ac) { const t = ac.currentTime; ana.gain.cancelScheduledValues(t); ana.gain.setValueAtTime(ana.gain.value, t); ana.gain.linearRampToValueAtTime(0, t + .35); } }
+  function dur() { if (!calis) return; calis = false; clearInterval(tmr); try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { } if (ac) { const t = ac.currentTime; ana.gain.cancelScheduledValues(t); ana.gain.setValueAtTime(ana.gain.value, t); ana.gain.linearRampToValueAtTime(0, t + .35); } }
   return {
     basla(hiz0) {
-      if (calis || (window.FX && FX.muted) || !kur()) return; if (ac.state === 'suspended') ac.resume().catch(() => { });
+      if (calis || (window.FX && FX.muted) || !kur()) return; if (ac.state !== 'running') ac.resume().catch(() => { });
+      /* iPhone'da sessiz moddayken de müzik duyulsun (Safari 16.4+) */
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
       calis = true; if (hiz0) this.hiz0 = hiz0; const t = ac.currentTime; ana.gain.cancelScheduledValues(t); ana.gain.setValueAtTime(ana.gain.value, t); ana.gain.linearRampToValueAtTime(.32, t + .5);
       zaman = t + .06; clearInterval(tmr); tmr = setInterval(planla, 25); planla();
     },

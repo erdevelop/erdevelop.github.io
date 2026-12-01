@@ -1,6 +1,6 @@
 /* Oyun Bahçesi — Service Worker (offline oynanabilirlik)
    Sürüm değişince eski önbellek silinir. Uygulama kabuğu + oyunlar + three.js önbelleğe alınır. */
-const VERSION = 'ob-v94';
+const VERSION = 'ob-v95';
 const CORE = [
   './',
   './index.html',
@@ -38,6 +38,15 @@ self.addEventListener('fetch', e=>{
   }
   // Aynı origin → önbellekteki kopya hemen verilir, arkada ağdan tazelenir (güncellemeler bir sonraki açılışta gelir).
   // Yalnızca sağlam (200) yanıtlar saklanır.
+  // Kod ve veri dosyaları (js, css, json, txt) → önce ağ (3 sn sınır), olmazsa önbellek: güncellemeler ilk açılışta gelir, çevrimdışı da çalışır.
+  if(url.origin===location.origin && /\.(js|css|json|txt|webmanifest)$/.test(url.pathname)){
+    e.respondWith(new Promise(coz=>{
+      let bitti=false; const yedek=()=>caches.match(req).then(hit=>{ if(!bitti){ bitti=true; coz(hit||fetch(req)); } });
+      const zm=setTimeout(yedek,3000);
+      fetch(req,{cache:'no-cache'}).then(res=>{ clearTimeout(zm); if(res.ok){ const copy=res.clone(); caches.open(VERSION).then(c=>c.put(req,copy)); } if(!bitti){ bitti=true; coz(res); } }).catch(()=>{ clearTimeout(zm); yedek(); });
+    }));
+    return;
+  }
   if(url.origin===location.origin){
     e.respondWith(caches.match(req).then(hit=>{
       const net=fetch(req).then(res=>{ if(res.ok){ const copy=res.clone(); caches.open(VERSION).then(c=>c.put(req,copy)); } return res; });
