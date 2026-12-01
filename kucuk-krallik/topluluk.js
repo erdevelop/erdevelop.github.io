@@ -1,0 +1,176 @@
+/* Küçük Krallık · Topluluk: lonca yardımı, lonca sohbeti, aylık fatihler
+   · Lonca yardımı: süren inşaatların loncaya "yardım isteği" olarak görünür. Bir üyenin her yardımı kalan süreyi
+     %3 (en az 1 dk) kısaltır; bir isteğe en çok 10 yardım. Yardım eden günde 30 yardıma kadar biraz altın kazanır.
+   · Lonca sohbeti: loncadaki herkesin son mesajları tek akışta.
+   · Aylık fatihler: bu ay yenilen düşman askeri sayısı; yayınlanan krallıklar arasında sıralama.
+   Veriler lonca belgesinde her üyenin kendi satırına yazılır (guilds/{kod}.uyeler.{uid}.yi / .yv / .msj) — lonca hedefi ve
+   araştırmalarıyla aynı yol; yeni koleksiyon ya da kural gerekmez. Aylık sayı krallık kaydına (kingdoms/{uid}.ol, .olAy) eklenir.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. toplulukInit, icerikInit içinden çağrılır. */
+
+const TY_ISTEK_MIN = 3 * 60 * 1000;   // bundan kısa inşaat için yardım istenmez
+const TY_MAX = 10, TY_GUN = 30, TY_MSJ = 6;
+function tyKod() { try { return (kAyar && kAyar.lonca) || ''; } catch (e) { return ''; } }
+function ty() {
+  const g = tyKod();
+  if (!S.ty || S.ty.g !== g) S.ty = { g: g, yv: {}, al: {}, gun: 0, gn: 0, msj: [], ist: [], akis: [], son: 0, gor: 0, tR: 0, yazB: 1 };
+  return S.ty;
+}
+/* ---------- yardım ---------- */
+function tyIsteklerim() {
+  const now = Date.now(), L = [];
+  for (const k in (S.up || {})) { const e = S.up[k]; if (D[k] && e - now > TY_ISTEK_MIN) L.push({ id: k + ':' + ((S.lv[k] || 0) + 1), k: k, lv: (S.lv[k] || 0) + 1, e: Math.round(e) }); }
+  return L.slice(0, 5);
+}
+function tyYardimEt(uid, id) {
+  const T = ty(), gun = Math.floor(Date.now() / 864e5);
+  if (T.gun !== gun) { T.gun = gun; T.gn = 0; }
+  const a = T.yv[uid] || (T.yv[uid] = []); if (a.indexOf(id) >= 0) return false;
+  a.push(id); if (a.length > 12) a.splice(0, a.length - 12);
+  T.gn++;
+  if (T.gn <= TY_GUN) { const g = typeof kkOdul === 'function' ? kkOdul('g', 20, .5) : 20; S.g = (S.g || 0) + g; if (S.st) S.st.g = (S.st.g || 0) + g; }
+  T.yazB = 1; return true;
+}
+function tyHepsineYardim() {
+  const T = ty(); let n = 0;
+  (T.ist || []).forEach(function (r) { if (!r.ben && !r.ettim && tyYardimEt(r.uid, r.id)) { r.ettim = 1; n++; } });
+  if (!n) return toast(kkL('Yardım bekleyen yok', 'Nobody needs help'));
+  try { sfx('coin'); } catch (e) { }
+  toast('🤝 ' + kkL(n + ' yardım yapıldı' + (T.gn <= TY_GUN ? ' · altın kazandın' : ''), n + ' helps sent' + (T.gn <= TY_GUN ? ' · gold earned' : '')));
+  save(); tyRender(); tySenk(true);
+}
+// gelen yardımları süreye uygula
+function tyUygula(gelen) {
+  const T = ty(), now = Date.now(); let top = 0, ad = [];
+  Object.keys(gelen).forEach(function (id) {
+    const n = Math.min(TY_MAX, gelen[id]), eski = T.al[id] || 0; if (n <= eski) return;
+    const k = id.split(':')[0], hedef = +id.split(':')[1];
+    T.al[id] = n;
+    if (!S.up || !S.up[k] || (S.lv[k] || 0) + 1 !== hedef) return;
+    for (let i = eski; i < n; i++) { const kal = S.up[k] - Date.now(); if (kal <= 0) break; S.up[k] -= Math.max(60000, kal * .03); top++; }
+    ad.push(kkT(D[k].n));
+  });
+  Object.keys(T.al).forEach(function (id) { const k = id.split(':')[0]; if (!S.up || !S.up[k]) delete T.al[id]; });
+  if (top) { try { kkOlay('🤝 ' + kkL('Loncadan ' + top + ' yardım geldi: ' + ad.join(', '), top + ' guild helps arrived: ' + ad.join(', '))); } catch (e) { } toast('🤝 ' + kkL('Loncan ' + top + ' kez yardım etti, inşaat hızlandı', 'Your guild helped ' + top + ' times, building sped up')); }
+  return top;
+}
+/* ---------- sohbet ---------- */
+function tyMesajGonder(m) {
+  m = String(m || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140); if (!m) return;
+  const T = ty(); T.msj.push({ t: Date.now(), m: m }); if (T.msj.length > TY_MSJ) T.msj.splice(0, T.msj.length - TY_MSJ);
+  T.akis.push({ t: Date.now(), m: m, ad: kkL('Sen', 'You'), ben: 1 }); T.gor = Date.now(); T.yazB = 1;
+  save(); tyRender(); tySenk(true);
+}
+/* ---------- eşitleme ---------- */
+let _tyMesgul = false;
+async function tySenk(zorla) {
+  if (_tyMesgul || !tyKod() || typeof bulut !== 'function') return;
+  const T = ty(), now = Date.now(), acik = tyAcik();
+  if (!zorla && !T.yazB && now - T.tR < (acik ? 15000 : 120000)) return;
+  _tyMesgul = true;
+  try {
+    const h = await bulut(); if (!h || !tyKod()) return;
+    const ref = h.db.collection('guilds').doc(tyKod());
+    const ist = tyIsteklerim(), istS = JSON.stringify(ist);
+    if (T.yazB || T.istS !== istS) {
+      await ref.set({ uyeler: { [h.uid]: Object.assign(typeof myLoncaInfo === 'function' ? myLoncaInfo() : {}, { yi: ist, yv: T.yv, msj: T.msj }) } }, { merge: true });
+      T.yazB = 0; T.istS = istS;
+    }
+    const snap = await ref.get(); if (!snap.exists) return;
+    const uy = (snap.data() || {}).uyeler || {}, gelen = {}, L = [], akis = [];
+    const benimIst = {}; ist.forEach(function (r) { benimIst[r.id] = 1; });
+    Object.keys(uy).forEach(function (id) {
+      const u = uy[id] || {}, ad = id === h.uid ? kkL('Sen', 'You') : String(u.ad || 'Lord').slice(0, 24);
+      (Array.isArray(u.msj) ? u.msj : []).forEach(function (x) { if (x && x.m) akis.push({ t: +x.t || 0, m: String(x.m).slice(0, 140), ad: ad, ben: id === h.uid ? 1 : 0 }); });
+      if (id === h.uid) return;
+      ((u.yv || {})[h.uid] || []).forEach(function (rid) { if (benimIst[rid]) gelen[rid] = (gelen[rid] || 0) + 1; });
+      (Array.isArray(u.yi) ? u.yi : []).forEach(function (r) {
+        if (!r || !r.id || !D[r.k] || (+r.e || 0) < now) return;
+        const verilen = Object.keys(uy).reduce(function (a, x) { return a + (((uy[x] || {}).yv || {})[id] || []).filter(function (q) { return q === r.id; }).length; }, 0);
+        L.push({ uid: id, ad: ad, id: r.id, k: r.k, lv: r.lv, e: +r.e, n: verilen, ettim: ((T.yv[id] || []).indexOf(r.id) >= 0) ? 1 : 0 });
+      });
+    });
+    // artık istek olmayan yardım kayıtlarını buda
+    Object.keys(T.yv).forEach(function (uid) { const u = uy[uid]; const ids = (u && Array.isArray(u.yi) ? u.yi : []).map(function (r) { return r.id; }); T.yv[uid] = (T.yv[uid] || []).filter(function (q) { return ids.indexOf(q) >= 0; }); if (!T.yv[uid].length) delete T.yv[uid]; });
+    L.sort(function (a, b) { return a.e - b.e; });
+    T.ist = L.filter(function (r) { return r.n < TY_MAX; });
+    T.benim = ist.map(function (r) { return { k: r.k, lv: r.lv, n: gelen[r.id] || 0 }; });
+    akis.sort(function (a, b) { return a.t - b.t; }); T.akis = akis.slice(-30);
+    tyUygula(gelen);
+    T.tR = now; T.hata = 0; save();
+  } catch (e) { T.hata = 1; T.tR = now; }
+  finally { _tyMesgul = false; try { tyRender(); } catch (e) { } }
+}
+function tyAcik() { const el = $('tyv'); return !!(el && el.offsetParent !== null); }
+/* ---------- aylık fatihler ---------- */
+function olmAy() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function olm() { const a = olmAy(); if (!S.olm || S.olm.ay !== a) S.olm = { ay: a, n: 0 }; return S.olm; }
+function olmEkle(n) { n = Math.round(n || 0); if (n > 0) olm().n += n; }
+function olmBuAy() { return olm().n; }
+let _olmL = null, _olmT = 0;
+async function olmOku(zorla) {
+  if (typeof bulut !== 'function') return; const now = Date.now(); if (!zorla && now - _olmT < 5 * 60 * 1000) return; _olmT = now;
+  try {
+    const h = await bulut(); if (!h) { _olmL = 'giris'; return; }
+    const snap = await h.db.collection('kingdoms').orderBy('ol', 'desc').limit(40).get(); const a = olmAy(), L = [];
+    snap.forEach(function (d) { const x = d.data() || {}; if (x.olAy === a && x.ol > 0) L.push({ id: d.id, ad: String(x.ad || 'Lord').slice(0, 24), arma: x.arma || '', ol: x.ol, ben: d.id === h.uid }); });
+    L.sort(function (a, b) { return b.ol - a.ol; }); _olmL = L.slice(0, 10);
+  } catch (e) { _olmL = 'hata'; }
+  try { olmRender(); } catch (e) { }
+}
+function olmHtml() {
+  let s = '<div class="top"><h3>⚔️ ' + kkL('Bu ayın fatihleri', 'This month’s conquerors') + (typeof bilgiDugme === 'function' ? bilgiDugme('fatih') : '') + '</h3><span class="lv">' + kkL('sen: ', 'you: ') + fmt(olmBuAy()) + '</span></div>';
+  if (_olmL === 'giris') return s + '<p class="eff" style="margin:0"><small>' + kkL('Sıralama için giriş yap ve krallığını yayınla.', 'Sign in and publish your kingdom to be ranked.') + '</small></p>';
+  if (_olmL === 'hata') return s + '<p class="eff" style="margin:0"><small>' + kkL('Sıralama alınamadı.', 'Could not load the ranking.') + '</small></p>';
+  if (!_olmL) return s + '<p class="eff" style="margin:0"><small>' + kkL('Yükleniyor…', 'Loading…') + '</small></p>';
+  if (!_olmL.length) return s + '<p class="eff" style="margin:0"><small>' + kkL('Bu ay henüz kimse sıralamada değil. Savaş, krallığın buluta kaydedilince listeye girersin.', 'Nobody is ranked yet this month. Fight — you join the list when your kingdom is saved to the cloud.') + '</small></p>';
+  return s + '<div class="rt"><table>' + _olmL.map(function (r, i) { return '<tr' + (r.ben ? ' style="font-weight:800;color:var(--acc2)"' : '') + '><td>' + (['🥇', '🥈', '🥉'][i] || (i + 1) + '.') + '</td><td>' + (r.arma ? kkEsc(r.arma) + ' ' : '') + kkEsc(r.ad) + '</td><td>' + fmt(r.ol) + ' ⚔️</td></tr>'; }).join('') + '</table></div><p class="eff" style="margin:6px 0 0"><small>' + kkL('Savaşta, savunmada ve kuşatmada yendiğin düşman askerleri sayılır; ay başında sıfırlanır.', 'Enemy soldiers defeated in battle, defence and sieges count; resets each month.') + '</small></p>';
+}
+function olmRender() { const el = $('olmv'); if (!el) return; const h = olmHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; } }
+/* ---------- görünüm ---------- */
+function tyHtml() {
+  let s = '<div class="top"><h3>🤝 ' + kkL('Lonca yardımı ve sohbet', 'Guild help and chat') + (typeof bilgiDugme === 'function' ? bilgiDugme('loncayardim') : '') + '</h3>';
+  if (!tyKod()) return s + '</div><p class="eff" style="margin:0">' + kkL('Loncaya katılınca üyeler birbirinin inşaatına yardım eder ve burada sohbet edersiniz.', 'In a guild, members help each other’s builds and chat here.') + '</p>';
+  const T = ty(), bek = (T.ist || []).filter(function (r) { return !r.ettim; }), now = Date.now();
+  s += '<span class="lv">' + (T.gn || 0) + '/' + TY_GUN + kkL(' yardım bugün', ' helps today') + '</span></div>';
+  s += '<div class="tyb"><b>' + kkL('Yardım bekleyenler', 'Waiting for help') + ' <small>' + bek.length + '</small></b>' + (bek.length ? '<button class="sm" data-ty="hep">🤝 ' + kkL('Hepsine yardım et', 'Help everyone') + '</button>' : '') + '</div>';
+  s += bek.length ? bek.slice(0, 6).map(function (r) { return '<div class="tyr"><span>' + kkEsc(r.ad) + ' · ' + kkEsc(kkT(D[r.k].n)) + ' Sv ' + r.lv + ' <small>' + (typeof kkSure === 'function' ? kkSure(Math.max(0, r.e - now)) : '') + ' · ' + r.n + '/' + TY_MAX + '</small></span><button class="sm g" data-tyy="' + kkEsc(r.uid) + '" data-tyi="' + kkEsc(r.id) + '">' + kkL('Yardım', 'Help') + '</button></div>'; }).join('') : '<p class="eff" style="margin:2px 0 6px"><small>' + kkL('Şu an yardım bekleyen inşaat yok.', 'No builds waiting for help right now.') + '</small></p>';
+  const B = T.benim || [];
+  s += '<p class="eff" style="margin:6px 0 8px"><small>' + (B.length ? kkL('Senin isteklerin: ', 'Your requests: ') + B.map(function (r) { return kkT(D[r.k].n) + ' Sv ' + r.lv + ' (' + r.n + '🤝)'; }).join(', ') : kkL('3 dakikadan uzun süren inşaatların loncaya kendiliğinden yardım isteği olarak gider.', 'Builds longer than 3 minutes are posted to your guild automatically.')) + (T.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small></p>';
+  s += '<div class="tys">' + ((T.akis || []).length ? T.akis.slice(-12).map(function (x) { return '<div class="tym' + (x.ben ? ' ben' : '') + '"><b>' + kkEsc(x.ad) + '</b> ' + kkEsc(x.m) + '<small>' + new Date(x.t).toLocaleTimeString(kkL('tr-TR', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) + '</small></div>'; }).join('') : '<p class="eff" style="margin:0"><small>' + kkL('Henüz mesaj yok. İlk selamı sen ver!', 'No messages yet. Say hello first!') + '</small></p>') + '</div>';
+  s += '<div class="tyg"><input id="tyIn" maxlength="140" placeholder="' + kkL('Loncana yaz…', 'Message your guild…') + '"><button class="sm" data-ty="gon">' + kkL('Gönder', 'Send') + '</button></div>';
+  return s;
+}
+function tyRender() {
+  const el = $('tyv'); if (!el) return; if (el.offsetParent === null && el._h) return;
+  const inp = $('tyIn'), deger = inp ? inp.value : '', odak = inp && document.activeElement === inp;
+  const h = tyHtml(); if (el._h === h) return; el._h = h; el.innerHTML = h;
+  const yeni = $('tyIn'); if (yeni) { yeni.value = deger; if (odak) yeni.focus(); }
+  const sc = el.querySelector('.tys'); if (sc) sc.scrollTop = sc.scrollHeight;
+  if (tyAcik()) { ty().gor = Date.now(); }
+}
+function toplulukRender() { try { tyRender(); } catch (e) { } try { olmRender(); } catch (e) { } }
+function toplulukInit() {
+  const st = document.createElement('style');
+  st.textContent = '.tyb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px}.tyb small{color:var(--mute);font-weight:600}.tyr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}.tyr small{color:var(--mute)}' +
+    '.tys{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--line) 35%,transparent)}.tym{font-size:13.5px;line-height:1.4;word-break:break-word}.tym small{margin-left:6px;color:var(--mute);font-size:11px}.tym.ben b{color:var(--acc2,var(--acc))}' +
+    '.tyg{display:flex;gap:6px;margin-top:8px}.tyg input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}';
+  document.head.appendChild(st);
+  const lav = $('lav') || $('lhv') || $('loncav');
+  if (lav && !$('tyv')) {
+    const a = document.createElement('article'); a.className = 'card'; a.id = 'tyv';
+    lav.parentNode.insertBefore(a, lav.nextSibling);
+    a.addEventListener('click', function (e) {
+      const b = e.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.ty === 'hep') return tyHepsineYardim();
+      if (b.dataset.ty === 'gon') { const i = $('tyIn'); tyMesajGonder(i && i.value); if (i) i.value = ''; return; }
+      if (b.dataset.tyy) { if (tyYardimEt(b.dataset.tyy, b.dataset.tyi)) { const r = (ty().ist || []).find(function (x) { return x.uid === b.dataset.tyy && x.id === b.dataset.tyi; }); if (r) r.ettim = 1; try { sfx('coin'); } catch (x) { } save(); tyRender(); tySenk(true); } }
+    });
+    a.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'tyIn') { e.preventDefault(); tyMesajGonder(e.target.value); e.target.value = ''; } });
+  }
+  // Arena: çevrim içi skor tablosunun altına aylık fatihler
+  const albo = $('albo'), kart = albo && albo.closest('article');
+  if (kart && !$('olmv')) { const a = document.createElement('article'); a.className = 'card'; a.id = 'olmv'; kart.parentNode.insertBefore(a, kart.nextSibling); }
+  setInterval(function () { try { tySenk(false); } catch (e) { } try { if ($('olmv') && $('olmv').offsetParent !== null) olmOku(false); } catch (e) { } }, 15000);
+  setTimeout(function () { try { tySenk(true); } catch (e) { } }, 6000);
+  document.addEventListener('click', function (e) { const t = e.target.closest && e.target.closest('.tab[data-t="a"]'); if (t) setTimeout(function () { try { tySenk(true); olmOku(false); } catch (x) { } }, 200); });
+}

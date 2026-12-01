@@ -35,6 +35,7 @@ function kkRaporKaydet(r) {
 function kkRaporSavas(m, cap, ad, ek) {
   ek = ek || {};
   const r0 = ek.r0, win = kkTot(cap.B1) < .5 && kkTot(cap.A1) >= .5;
+  try { if (typeof olmEkle === 'function') olmEkle(Math.max(0, kkTot(cap.B0) - kkTot(cap.B1))); } catch (e) { }
   if (m && m.kind === 'wave' && r0) ad = 'Dalga ' + r0.dalga + (r0.dalga % 5 === 0 ? ' · Boss' : '');
   return kkRaporKaydet({
     yer: ek.yer || 'saldiri', kind: m ? m.kind : '', hedef: m ? m.target : null, ad: ad, win: win,

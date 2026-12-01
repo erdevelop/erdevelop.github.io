@@ -47,7 +47,7 @@ async function bulutaKaydet(sessiz){try{const h=await bulut();if(!h){if(!sessiz)
 async function kYaz(h){const d=kVeri(h.ad);if(!d.arma)delete d.arma;try{await h.kref.set(d)}catch(e){const d2=Object.assign({},d);delete d2.arma;try{await h.kref.set(d2)}catch(e2){delete d2.kupa;await h.kref.set(d2)}}}
 function benimAd(email){return (kAyar.ad&&kAyar.ad.trim())||(email?String(email).split('@')[0]:'')||'Lord'}
 function benimOrdu(){const o={};for(const k in U){const n=S.ar[k]||0;if(n>0)o[k]=n}return o}
-function kVeri(email){return{ad:benimAd(email).slice(0,24),skor:Math.round(score().t),ordu:benimOrdu(),sv:S.lv.main,t:Date.now(),val:Math.round(S.val||0),kupa:Math.round(S.kupa||0),arma:(kAyar.arma||'')}}
+function kVeri(email){return{ad:benimAd(email).slice(0,24),skor:Math.round(score().t),ordu:benimOrdu(),sv:S.lv.main,t:Date.now(),val:Math.round(S.val||0),kupa:Math.round(S.kupa||0),arma:(kAyar.arma||''),ol:(typeof olmBuAy==='function'?olmBuAy():0),olAy:(typeof olmAy==='function'?olmAy():'')}}
 async function yayinla(sessiz){try{const h=await bulut();if(!h){if(!sessiz)girisYok();return null}await kYaz(h);kAyar.ad=benimAd(h.ad);kSak();
  if(!sessiz){toast('Krallığın yayınlandı');$('aBd').textContent='Yayında: '+benimAd(h.ad)+' · '+fmt(Math.round(score().t))+' puan'}return h}
  catch(e){if(!sessiz)toast('Yayınlanamadı: '+(e&&(e.code||e.message)||'bağlantı'));return null}}

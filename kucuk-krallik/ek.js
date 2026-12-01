@@ -49,6 +49,7 @@ function kkSeferMul() {
   if (m > 1 && yetVar('hava')) m = 1 + (m - 1) / 2;
   if (yetVar('yuruyus')) m *= .8;
   if (typeof komkHiz === 'function') m *= komkHiz();
+  m *= Math.pow(.99, (S.lv && S.lv.rLegion) || 0); // Lejyon: yol süresi −%1 / seviye
   return m;
 }
 /* haritada mevsim rengi (dünya koordinatlarında, arazinin hemen üstüne) */
@@ -215,7 +216,7 @@ function kkSiraEkle(kind, target, A) {
 }
 function kkSiraTick() {
   const Q = S.seferQ; if (!Array.isArray(Q) || !Q.length) return;
-  if ((S.sefer || []).length >= SEFMAX) return;
+  if ((S.sefer || []).length >= sefMax()) return;
   const q = Q[0];
   if (!kkHedefGecerli(q)) { Q.shift(); toast(kkL('Sıradaki hedef artık yok: ', 'Queued target is gone: ') + kkT(q.ad)); save(); render(); return; }
   const old = Object.assign({}, sel), home = wHomeArmy(), busy = (S.sefer || []).length;

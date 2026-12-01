@@ -576,3 +576,6 @@ erDil.dict({"Kuşatma mühendisliği": "Siege engineering"});
 erDil.kalip({"Katapultların Dünya Kuşatması'na hasarı ×{n} → ×{n}": "Catapult damage to the World Siege ×{n} → ×{n}"});
 erDil.dict({"Uzmanlık: Dünya Kuşatması surları": "Specialty: World Siege walls", "Teçhizat › Kuşatma mühendisliği ile güçlenir": "Grows stronger with Equipment › Siege engineering"});
 erDil.dict({"Katapult mekanizması": "Catapult mechanism", "Katapult siperi": "Catapult mantlet"});
+/* Parti Y8: lejyon */
+erDil.dict({"Lejyon": "Legion"});
+erDil.kalip({"Aynı anda sefer {n} → {n} · yol süresi −%{n} → −%{n}": "Marches at once {n} → {n} · travel time −{n}% → −{n}%"});
