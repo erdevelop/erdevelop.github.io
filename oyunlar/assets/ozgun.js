@@ -33,6 +33,7 @@ const DIGER = [
   ['sayi-bahcesi', 'Sayı Bahçesi', 'Number Garden', 'Say, on’luk kutu, topla, çıkar, kurbağayla zıpla.', 'Count, ten frame, add, take away, hop the number line.', 'sayı sayma toplama çıkarma matematik 1. sınıf onluk numbers math counting', 'cocuk'],
   ['saat-atolyesi', 'Saat Atölyesi', 'Clock Workshop', 'Akrep ve yelkovanı çevir, saati oku ve kur.', 'Turn the hands, read and set the clock.', 'saat akrep yelkovan buçuk çeyrek zaman clock time 1. sınıf', 'cocuk'],
   ['carpim-bahcesi', 'Çarpım Bahçesi', 'Times Table Garden', 'Sıra sıra ek, çarpmayı gör, tabloyu doldur.', 'Plant rows, see multiplication, fill the table.', 'çarpım tablosu çarpma ritmik sayma bölme 2. sınıf 3. sınıf multiplication times tables', 'cocuk'],
+  ['olcu-ustasi', 'Ölçü Ustası', 'Measure Master', 'Ataç ve cetvelle ölç, tart, sıvı ölç, şekil ve örüntü.', 'Measure, weigh, pour; shapes and patterns.', 'ölçme cetvel santimetre terazi kilogram litre şekil örüntü measure ruler weight', 'cocuk'],
 ];
 const OZ = {}; SERI.concat(KRALLIK, DIGER).forEach(x => { OZ[x[0]] = x; });
 /* son oynananlar: portal oyunları (id) ve özgün sayfalar ('@' + sayfa) */
