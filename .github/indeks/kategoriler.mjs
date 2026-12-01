@@ -15,9 +15,14 @@ const SITE = 'https://erdevelop.com/';
 export const KATEGORI = [
   { id: 'calc', yol: 'hesaplama-araclari', kisa: ['Hesaplama', 'Calculators'],
     baslik: ['Günlük Hesaplama Araçları: Yüzde, Tarih, Yaş, Birim, Alan', 'Everyday Calculators: Percentages, Dates, Age, Units, Area'],
-    aciklama: ['Yüzde, iki tarih arası gün, iş günü, yaş, birim çevirme, alan ve hacim, ortalama, orantı, VKİ, yakıt ve elektrik tüketimi. Ücretsiz, üyeliksiz; her hesabın nasıl yapıldığı da anlatılıyor.', 'Percentages, days between dates, working days, age, unit conversion, area and volume, averages, ratios, BMI, fuel and electricity use. Free, no sign-up, with each calculation explained.'],
+    aciklama: ['Yüzde, iki tarih arası gün, iş günü, yaş, birim çevirme, alan ve hacim, ortalama, orantı, yakıt ve elektrik tüketimi. Ücretsiz, üyeliksiz; her hesabın nasıl yapıldığı da anlatılıyor.', 'Percentages, days between dates, working days, age, unit conversion, area and volume, averages, ratios, fuel and electricity use. Free, no sign-up, with each calculation explained.'],
     yazi: [['Bu sayfadaki hesaplayıcılar günlük hayatta sık gereken hesapları toplar: yüzde ve orantı, tarih ve yaş, birim çevirme, alan ve hacim, yakıt ve elektrik tüketimi. Her araç sonucu anında gösterir, altında da hesabın hangi formülle yapıldığını anlatır.', 'Maaş, vergi, kredi ve faiz hesapları artık kendi bölümlerinde: Para ve Maaş.'],
       ['These calculators gather everyday sums: percentages and ratios, dates and age, unit conversion, area and volume, fuel and electricity use. Each tool shows the result instantly and explains the formula below it.', 'Salary, tax, loan and interest calculators now have their own section: Money & Salary.']] },
+  { id: 'saglik', yol: 'saglik-hesaplama', kisa: ['Sağlık', 'Health'],
+    baslik: ['Sağlık Hesaplama Araçları: VKİ, İdeal Kilo, Kalori, Yağ Oranı, Gebelik Haftası', 'Health Calculators: BMI, Ideal Weight, Calories, Body Fat, Pregnancy Week'],
+    aciklama: ['Vücut kitle indeksi, ideal kilo, günlük kalori ve bazal metabolizma, vücut yağ oranı, günlük su ihtiyacı, gebelik haftası ve yumurtlama dönemi hesapları. Ücretsiz, üyeliksiz; formüller ve kaynaklar her sayfada.', 'Body mass index, ideal weight, daily calories and BMR, body fat, water intake, pregnancy week and ovulation calculators. Free, no sign-up; formulas and sources on every page.'],
+    yazi: [['Bu bölümdeki hesaplar kilo, beslenme ve gebelikle ilgili en sık sorulan sorulara hızlı bir ilk yanıt verir: boyuma göre kaç kilo olmalıyım, günde kaç kalori almalıyım, kaç litre su içmeliyim, kaç haftalık gebeyim. Her sayfa hesabın hangi bilimsel formülle yapıldığını, bir örneğini ve kaynaklarını gösterir; değerler tarayıcında hesaplanır, hiçbir yere gönderilmez.', 'Sonuçlar ortalama bir yetişkin için tahmindir ve tıbbi tavsiye yerine geçmez. Hastalık, gebelik, emzirme ve 18 yaş altı gibi durumlarda doktorunun ya da diyetisyeninin önerisine uy.'],
+      ['These calculators give a quick first answer to common questions about weight, nutrition and pregnancy: how much should I weigh, how many calories do I need, how much water should I drink, how many weeks pregnant am I. Each page shows the scientific formula, a worked example and its sources; everything is calculated in your browser.', 'Results are estimates for an average adult and are not medical advice. Follow your doctor or dietitian in case of illness, pregnancy, breastfeeding or for under-18s.']] },
   { id: 'maas', yol: 'maas-hesaplari', kisa: ['Maaş ve çalışma', 'Salary & work'],
     baslik: ['Maaş Hesaplama 2026: Brüt Net Maaş, Kıdem Tazminatı, Fazla Mesai, Emeklilik', 'Salary Calculators 2026: Gross to Net, Severance, Overtime, Retirement'],
     aciklama: ['2026 parametreleriyle brüt-net maaş, kıdem ve ihbar tazminatı, fazla mesai, yıllık izin, emeklilik tarihi, saatlik ücret ve serbest meslek makbuzu hesapları. Ücretsiz ve üyeliksiz.', 'Gross-to-net salary, severance and notice pay, overtime, annual leave, retirement date, hourly rate and freelance receipt calculations with 2026 parameters. Free, no sign-up.'],
@@ -153,7 +158,7 @@ const en = (o, k = 'en') => (o && o[k]) || '';
 
 /* hangi kategori hangi kapının altında */
 const KAPI = [
-  { id: 'araclar', yol: 'araclar', ton: 'var(--blue)', ad: ['Araçlar', 'Tools'], alt: ['calc', 'docs', 'dev', 'device', 'daily'],
+  { id: 'araclar', yol: 'araclar', ton: 'var(--blue)', ad: ['Araçlar', 'Tools'], alt: ['calc', 'saglik', 'docs', 'dev', 'device', 'daily'],
     baslik: ['Ücretsiz Online Araçlar: Hesaplama, PDF, Dönüştürme', 'Free Online Tools: Calculators, PDF, Converters'],
     aciklama: ['Hesaplama araçları, PDF ve belge araçları, geliştirici yardımcıları, telefon ve günlük araçlar. Hepsi ücretsiz, üyeliksiz ve tarayıcıda çalışır.', 'Calculators, PDF and document tools, developer helpers, phone and everyday tools. All free, no sign-up, running in your browser.'],
     yazi: [['Araçlar bölümü, gün içinde hızlıca halletmek istediğin işleri tek yerde toplar: bir KDV ya da maaş hesabı, iki PDF’i birleştirmek, bir JSON’u düzenlemek, telefonu su terazisi olarak kullanmak. Her araç tek bir işi yapar, sonucu anında gösterir ve çoğu, hesabın nasıl yapıldığını da anlatır.', 'Araçların hepsi tarayıcında çalışır. Açtığın dosyalar ve girdiğin değerler cihazında kalır, bir sunucuya gönderilmez.'],
@@ -233,7 +238,7 @@ ${TEMA}
 <title>${esc(baslik)}</title>
 <meta name="description" content="${esc(aciklama)}">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="${esc(baslik)}"><meta property="og:description" content="${esc(aciklama)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}og/Tools.jpg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="${esc(baslik)}"><meta property="og:description" content="${esc(aciklama)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}og/${((y) => y && fs.existsSync(path.join(KOK, 'og/' + y + '.jpg')) ? y : 'Tools')(String(url).replace(SITE, '').replace(/\/$/, ''))}.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f5f7fd"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
