@@ -39,6 +39,7 @@ const DIGER = [
   ['trafik-kasabasi', 'Trafik Kasabası', 'Traffic Town', 'Yaya ışığı, geçit, kemer ve okula güvenli yol.', 'Road safety: lights, crossings, seat belts.', 'trafik güvenliği yaya geçidi trafik ışığı emniyet kemeri trafik işaretleri road safety', 'cocuk'],
   ['saglikli-ben', 'Sağlıklı Ben', 'Healthy Me', 'Diş fırçala, el yıka, sağlıklı tabak, uyku saati.', 'Brush, wash, eat well, sleep well.', 'sağlık diş fırçalama el yıkama sağlıklı beslenme uyku hijyen healthy habits', 'cocuk'],
   ['mevsimler', 'Mevsimler ve Hava', 'Seasons and Weather', 'Ağacın dört mevsimi, hava, giysi ve gece-gündüz.', 'Seasons, weather, clothes, day and night.', 'mevsimler hava durumu ilkbahar yaz sonbahar kış aylar gece gündüz seasons weather', 'cocuk'],
+  ['turkiye-haritasi', 'Türkiye Haritası', 'Map of Türkiye', '7 bölge, 81 il, yapboz ve ünlü yerler.', 'Regions, provinces and landmarks of Türkiye.', 'türkiye haritası bölgeler iller yapboz coğrafya sosyal bilgiler map regions provinces', 'cocuk'],
 ];
 const OZ = {}; SERI.concat(KRALLIK, DIGER).forEach(x => { OZ[x[0]] = x; });
 /* son oynananlar: portal oyunları (id) ve özgün sayfalar ('@' + sayfa) */
