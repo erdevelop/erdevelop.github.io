@@ -364,3 +364,6 @@
 ## Neon Yol: müzik
 - Dosyasız, tarayıcıda üretilen hafif synthwave aksiyon müziği; tempo topun hızıyla artar, turkuaz şeritte parlaklaşır
 - Duraklatınca ve oyun bitince susar; ♪ düğmesiyle kapatılabilir, Oyun Bahçesi'nin ses ayarına uyar
+
+## Neon Yol: seviyeler
+- Her 40 puanda seviye atlanır: hız %8 artar (en çok %80), engeller sıklaşır, kayan küpler hızlanır; seviye üstte görünür

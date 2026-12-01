@@ -14,7 +14,7 @@ window.NASIL = {
     n: ['Parmağını (ya da fareyi) sağa sola kaydırarak raketi taşı; ekrana dokununca top fırlar.', 'Topu düşürme: elindeki canlar bitince oyun biter.', 'Renkli tuğlalar 1–3 vuruşta kırılır, gri metal tuğlalar kırılmaz, patlayıcılar çevresini de kırar.', 'Kırılan tuğladan düşen güçlendiricileri raketinle yakala: geniş raket, üç top, lazer, yapışkan raket, ateş topu, yavaş top, can. Dar raket ve hızlı top kötüdür.'],
     ip: 'Topun raketin neresine çarptığı gidiş açısını değiştirir: kenarına çarparsa daha yatık gider.' },
   neonyol: { a: 'Yuvarlanan topunu yolda olabildiğince uzağa götür.',
-    n: ['Parmağını sağa sola kaydırarak topu şeritler arasında yönlendir (klavyede ← → ya da A D).', 'Küplere çarpma, yoldaki boşluklara düşme. Bazı küpler sağa sola kayar.', 'Rampalardan zıplar, tünellerde hızlanırsın; yokuşlarda hız değişir.'],
+    n: ['Parmağını sağa sola kaydırarak topu şeritler arasında yönlendir (klavyede ← → ya da A D).', 'Küplere çarpma, yoldaki boşluklara düşme. Bazı küpler sağa sola kayar.', 'Rampalardan zıplar, tünellerde hızlanırsın; yokuşlarda hız değişir.', 'Her 40 puanda seviye atlarsın: top hızlanır; küpler, duvarlar ve kayan engeller sıklaşır, boşluklardaki fazladan kareler azalır.'],
     ip: 'Bir sonraki boş şeridi erkenden gözle; son anda yapılan dönüşler çoğu zaman yetişmez.' },
   balon: { a: 'Aynı renkten balonları birleştirip patlat, tahtayı temizle.',
     n: ['Parmağınla nişan al, bırakınca balon fırlar. Duvarlardan sekerek de atış yapabilirsin.', 'Aynı renkten 3 ya da daha fazla balon birleşince patlar.', 'Tavana bağlı kalmayan balonlar düşer ve ek puan verir.', 'Iskaladıkça tavan aşağı iner; balonlar alt çizgiye ulaşırsa oyun biter.'] },

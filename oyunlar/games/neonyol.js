@@ -21,24 +21,25 @@ const NY = (() => {
     function acik(n) { for (let k = 0; k < n; k++) ekle(satir(1)); }
     function bloklar(n, d) {
       for (let k = 0; k < n; k++) { const i = R.length, eski = yol, y = kay(i); if (y != null) yol = y; const row = satir(1);
-        if (k % 3 === 0) { let n = 0; for (const s of [0, 1, 2, 3, 4].sort(() => r() - .5)) if (s !== yol && s !== eski && n < (d > .6 ? 2 : 1) + (r() < .3 ? 1 : 0) && r() < .3 + .25 * d) { row.l[s] = 2; n++; } }
+        if (k % (d > 1.2 ? 2 : 3) === 0) { let n = 0; for (const s of [0, 1, 2, 3, 4].sort(() => r() - .5)) if (s !== yol && s !== eski && n < (d > .6 ? 2 : 1) + (r() < .2 + .2 * d ? 1 : 0) && r() < .3 + .25 * d) { row.l[s] = 2; n++; } }
         ekle(row); if (y != null) ekle(satir(1)); } }
     function bosluk(n, d) {
       const gen = d > .6 ? 1 : 2;
       for (let k = 0; k < n; k++) { const i = R.length, eski = yol, y = kay(i); if (y != null) yol = y; const row = satir(0);
         for (let s = 0; s < S; s++) if (Math.abs(s - yol) < gen || s === eski) row.l[s] = 1;
-        if (r() < .25) { const s = (r() * S) | 0; row.l[s] = 1; } ekle(row); } }
+        if (r() < Math.max(.05, .25 - .12 * d)) { const s = (r() * S) | 0; row.l[s] = 1; } ekle(row); } }
     function dar(n, d) {
       let a = Math.max(0, yol - 1), b = Math.min(S - 1, yol + 1);
       for (let k = 0; k < n; k++) { const i = R.length, eski = yol, y = kay(i); if (y != null) { yol = y; a = Math.max(0, Math.min(a, yol - (d > .5 ? 0 : 1))); b = Math.min(S - 1, Math.max(b, yol + (d > .5 ? 0 : 1))); }
         const row = satir(0); for (let s = Math.min(a, eski, yol); s <= Math.max(b, eski, yol); s++) row.l[s] = 1;
         if (k % 4 === 3) { a = Math.max(0, yol - 1); b = Math.min(S - 1, yol + 1); } ekle(row); } }
     function duvar(n, d) {
-      for (let k = 0; k < n; k++) { if (k % 7 !== 3) { ekle(satir(1)); continue; } const row = satir(3), kapi = Math.max(0, Math.min(S - 1, yol + ((r() * 5) | 0) - 2)), gen = d > .5 ? 1 : 2;
+      const ara = d > 1.3 ? 5 : d > .9 ? 6 : 7;
+      for (let k = 0; k < n; k++) { if (k % ara !== 3) { ekle(satir(1)); continue; } const row = satir(3), kapi = Math.max(0, Math.min(S - 1, yol + ((r() * 5) | 0) - 2)), gen = d > .5 ? 1 : 2;
         for (let s = kapi; s < Math.min(S, kapi + gen); s++) row.l[s] = 1; yol = kapi; sonKay = R.length; ekle(row); } }
     function kayan(n, d) {   /* sağa sola kayan küpler: m = { c: orta şerit, a: genlik, w: hız, p: evre } */
       for (let k = 0; k < n; k++) { const row = satir(1);
-        if (k % 6 === 3) { const a = r() < .5 ? 2 : 1 + r(); row.m = { c: 2 + (r() - .5) * (4 - 2 * a), a, w: (1.3 + r() * 1.1) * (1 + d * .6), p: r() * 6.28 }; }
+        if (k % (d > 1.2 ? 4 : d > .8 ? 5 : 6) === 3) { const a = r() < .5 ? 2 : 1 + r(); row.m = { c: 2 + (r() - .5) * (4 - 2 * a), a, w: (1.3 + r() * 1.1) * (1 + d * .6), p: r() * 6.28 }; }
         ekle(row); } yol = 2; sonKay = R.length; }
     function tunel(n) { ekle(satir(4, { y: 'hiz' })); for (let k = 0; k < n; k++) ekle(satir(1, { t: 1 })); }
     function rampa() { hedefEgim = 0; acik(2); ekle(satir(5)); for (let k = 0; k < 4; k++) ekle(satir(0)); acik(3); yol = 2; sonKay = R.length; }
@@ -46,7 +47,7 @@ const NY = (() => {
       R,
       doldur(n, ilerleme) {
         while (R.length < n) {
-          const d = Math.min(1, zorluk * .35 + ilerleme / 900), x = r(); desenSay++;
+          const d = Math.min(1.6, zorluk * .35 + ilerleme / 650), x = r() * (1 - Math.max(0, d - .8) * .12); desenSay++;
           if (R.length < 14) { acik(14); continue; }
           arazi(d); if (R.length % 3 === 0 && r() < .25) { const e = hedefEgim; hedefEgim = -e * .8; }
           if (desenSay % 9 === 0) { hedefEgim = 0; tunel(10 + ((r() * 8) | 0)); continue; }
@@ -219,7 +220,7 @@ registerGame({
       let O = null, durum = 'menu', hedefX = 0, tus = 0, surukle = null, yaziT = 0;
       function yeniOyun() {
         const u = NY.uretici(D.mod, (Math.random() * 2 ** 31) | 0);
-        O = { u, t: 0, z: 0, x: 0, y: 0, vy: 0, hiz: MOD[D.mod].hiz, boost: 0, puan: 0, dus: false, rot: 0, sonHiz: 0, tunel: false };
+        O = { u, t: 0, z: 0, x: 0, y: 0, vy: 0, hiz: MOD[D.mod].hiz, sv: 1, boost: 0, puan: 0, dus: false, rot: 0, sonHiz: 0, tunel: false };
         hedefX = 0; u.doldur(GOR + 40, 0); kamY = 0; bakY = 0;
         binalar.forEach((b, i) => binaKur(b, (i >> 1) * 7 + Math.random() * 4, i % 2 === 0));
         q('#ny-m').textContent = MOD[D.mod].ad; q('#ny-h').textContent = D.h.s[D.mod]; q('#ny-p').textContent = '0';
@@ -270,7 +271,7 @@ registerGame({
           if (dx * dx + dz * dz < .37 * .37) return carp(); }
         for (let r = Math.floor(O.z - .45); r <= Math.floor(O.z + .45); r++) { const R = O.u.R[r]; if (!R || !R.m || O.y > .95) continue;
           const bx = kayX(R.m), bz = r + .5, dx = Math.max(Math.abs(O.x - bx) - .47, 0), dz = Math.max(Math.abs(O.z - bz) - .47, 0); if (dx * dx + dz * dz < .37 * .37) return carp(); }
-        const p = Math.floor(O.z / 4); if (p !== O.puan) { O.puan = p; q('#ny-p').textContent = p; if (p > 0 && p % 50 === 0) { O.hiz += .9; yazi('Hız arttı!'); ses('score'); } }
+        const p = Math.floor(O.z / 4); if (p !== O.puan) { O.puan = p; q('#ny-p').textContent = p; const sv = 1 + Math.floor(p / 40); if (sv > O.sv) { O.sv = sv; O.hiz = MOD[D.mod].hiz * (1 + Math.min(.8, (sv - 1) * .08)); yazi('Seviye ' + sv + '!'); ses('score'); q('#ny-m').textContent = MOD[D.mod].ad + ' · S' + sv; } }
       }
       function yazi(t) { const y = q('#ny-y'); y.textContent = t; y.classList.add('ac'); clearTimeout(yaziT); yaziT = setTimeout(() => y.classList.remove('ac'), 1100); }
       function carp() { ses('bad'); try { navigator.vibrate && navigator.vibrate(120); } catch (e) { } O.dus = false; bitti(); }
@@ -284,7 +285,7 @@ registerGame({
         if (yeniEn) { ses('win'); try { window.FX && FX.confetti && FX.confetti(); } catch (e) { } }
       }
       function ekran(h) { const e = q('#ny-e'); if (!h) { e.style.display = 'none'; e.innerHTML = ''; return; } e.style.display = ''; e.innerHTML = `<div>${h}</div>`; }
-      function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır.</p>
+      function menu() { durum = 'menu'; ekran(`<h2>Neon Yol</h2><p>Parmağını sağa sola kaydırarak topu yönlendir. Pembe bloklardan ve sağa sola kayan <span style="color:#f3c3a3">turuncu</span> küplerden kaç, boşluklara düşme. Yokuşta yavaşlar, inişte hızlanırsın. <span style="color:#9de3d7">Turkuaz</span> şeritler hızlandırır, <span style="color:#f2dc8c">sarı</span> rampa zıplatır. Her 40 puanda seviye atlarsın: yol hızlanır, engeller sıklaşır.</p>
         <div class="ny-mod">${MOD.map((x, i) => `<button data-mod="${i}" class="${i === D.mod ? 'ak' : ''}">${x.ad}<br><small>en iyi ${D.en[i]}</small></button>`).join('')}</div><button class="ana" data-a="basla">▶ Başla</button>`); }
       function basla() { yeniOyun(); durum = 'oyna'; ekran(''); son = performance.now(); muz.bastan(); if (D.mz !== 0) muz.basla(O.hiz); }
       function duraklat() { if (durum !== 'oyna') return; durum = 'durdu'; muz.dur(); ekran('<h2>Durdu</h2><button class="ana" data-a="devam">▶ Devam</button><button data-a="basla">↻ Baştan</button><button data-a="menu">Menü</button>'); }
