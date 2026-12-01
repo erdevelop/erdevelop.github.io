@@ -381,7 +381,7 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
       try { await navigator.clipboard.writeText(v.metin + ' ' + v.url); bilgi(tx('Davet bağlantısı kopyalandı — istediğin yere yapıştır.', 'Invite link copied — paste it anywhere.')); return 'kopyalandi'; }
       catch (e) { elle(v); return 'elle'; }
     }
-    window.erPaylas = paylas;
+    if (typeof window.erPaylas !== "function") window.erPaylas = paylas; /* kesif/paylas.js kendi sürümünü (dugme ile) kurmuşsa ezme */
     function stil() {
       if (D.getElementById('er-paylas-css')) return;
       const st = D.createElement('style'); st.id = 'er-paylas-css';
