@@ -143,6 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
         <li><b>🧑‍🍳⭐ Küçük fırıncı</b>: kelimenin harfleri tepside silik görünür, yanlış harf yerine oturmaz, takılınca el gösterir; çizerken iz geniş tutulur.</li>
         <li><b>🧑‍🍳⭐⭐ Büyük fırıncı</b>: silik harf yoktur, şaşırtmaca harfler artar; okuldaki gibi 1. grupta yalnız kelime, 2. gruptan itibaren her grubun sonunda bir cümle kurulur; çizerken daha dikkatli olmak gerekir.</li>
       </ul>
+      <p>Ayrıca 0–9 rakamlarının yazılışı iki görevde çalışılır; pişen rakamın yanında o kadar kurabiye çıkar.</p>
       <p>Serbest fırında çocuk istediği harfleri dizer, “Pişir” deyince oyun yazdığını hecelerine ayırıp okur. Bildik bir kelimeyse resmi çıkar. Seslendirme cihazın Türkçe sesiyle yapılır; ses yoksa cihazın konuşma ayarlarından Türkçe ses eklenebilir.</p>
       <p class="kucuk">Reklam yok, hesap gerekmez. İlerleme bu cihazda saklanır.</p>
       <div class="sat"><label><input type="checkbox" id="ayKonus"> Sesli okuma</label><label><input type="checkbox" id="aySes"> Efekt sesleri</label></div>
@@ -348,6 +349,21 @@ const HARF = {
   y: [_L(0, 1, .5, 0), _L(1, 1, .25, -0.8)],
   z: [C(_L(0, 1, 1, 1), _L(1, 1, 0, 0), _L(0, 0, 1, 0))],
 };
+/* rakamlar (yükseklik 1.8) */
+Object.assign(HARF, {
+  '0': [_A(.5, .9, .5, .9, 90, 450)],
+  '1': [C(_L(.15, 1.4, .6, 1.8), _L(.6, 1.8, .6, 0))],
+  '2': [C(_A(.5, 1.35, .45, .45, 160, -30), _L(.89, 1.125, 0, 0), _L(0, 0, 1, 0))],
+  '3': [C(_A(.5, 1.38, .42, .42, 150, -90), _A(.5, .48, .48, .48, 90, -150))],
+  '4': [C(_L(.7, 1.8, 0, .5), _L(0, .5, 1, .5)), _L(.7, 1.25, .7, 0)],
+  '5': [C(_L(.15, 1.8, .12, 1.0), _A(.5, .55, .48, .55, 145, -150)), _L(.15, 1.8, .9, 1.8)],
+  '6': [C(_L(.8, 1.8, .12, .62), _A(.5, .5, .42, .5, 165, 525))],
+  '7': [C(_L(0, 1.8, 1, 1.8), _L(1, 1.8, .35, 0))],
+  '8': [_A(.5, 1.36, .36, .42, 90, 450), _A(.5, .47, .46, .47, 90, 450)],
+  '9': [C(_A(.5, 1.3, .44, .48, 0, 360), _L(.94, 1.3, .9, 0))],
+});
+const RAKAM = '0123456789'.split('');
+const SAYI_AD = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 const ALFABE = 'abcçdefgğhıijklmnoöprsştuüvyz'.split('');
 const SESLI = 'aeıioöuü';
 const ORNEK = { a: ['arı', '🐝'], b: ['balık', '🐟'], c: ['civciv', '🐥'], ç: ['çilek', '🍓'], d: ['dondurma', '🍦'], e: ['elma', '🍎'], f: ['fil', '🐘'], g: ['gemi', '🚢'], ğ: ['dağ', '⛰️'], h: ['horoz', '🐓'], ı: ['ırmak', '🏞️'], i: ['inek', '🐄'], j: ['jaguar', '🐆'], k: ['kedi', '🐈'], l: ['limon', '🍋'], m: ['muz', '🍌'], n: ['nane', '🌿'], o: ['otobüs', '🚌'], ö: ['ördek', '🦆'], p: ['pasta', '🍰'], r: ['roket', '🚀'], s: ['saat', '⏰'], ş: ['şemsiye', '☂️'], t: ['top', '⚽'], u: ['uçak', '✈️'], ü: ['üzüm', '🍇'], v: ['vapur', '⛴️'], y: ['yıldız', '⭐'], z: ['zürafa', '🦒'] };
@@ -365,6 +381,9 @@ GRUP.forEach((g, i) => {
   GOREV.push({ id: 'h' + (i + 1), tur: 'iz', grup: i, e: g.h.split('').join(' '), ad: [`${i + 1}. grup harfler`, `Letter group ${i + 1}`], liste: g.h.split('') });
   GOREV.push({ id: 'k' + (i + 1), tur: 'kelime', grup: i, e: g.k[0][1], ad: [`${i + 1}. grup kelimeler`, `Word group ${i + 1}`], liste: g.k, cumle: g.c });
 });
+GOREV.push({ id: 'r1', tur: 'iz', e: '1 2 3', ad: ['Rakamlar 1–5', 'Numbers 1–5'], liste: ['1', '2', '3', '4', '5'] });
+GOREV.push({ id: 'r2', tur: 'iz', e: '6 7 8', ad: ['Rakamlar 6–0', 'Numbers 6–0'], liste: ['6', '7', '8', '9', '0'] });
+RAKAM.forEach(r => { ORNEK[r] = [SAYI_AD[+r], '🍪']; });
 const GOREV_BUL = id => GOREV.find(g => g.id === id);
 const TUM_KELIME = GRUP.flatMap(g => g.k);
 const SOZLUK = Object.fromEntries([...TUM_KELIME, ...Object.values(ORNEK)].map(([k, e]) => [k, e]));
@@ -604,7 +623,7 @@ function izAc(h) {
   OTURUM.iz = { h, cz, cur: 0, t0: SAAT() };
   izYerlesim();
   const o = ORNEK[h];
-  soyle(`${h}. ${o[0]}.`);
+  soyle(RAKAM.includes(h) ? o[0] : `${h}. ${o[0]}.`);
   if (!BUYUKM() && KAYIT.say < 2) setTimeout(() => { if (OTURUM && OTURUM.iz && OTURUM.iz.h === h) konus(['Parmağınla harfi çiz. Yeşil noktadan başla.', 'Trace the letter with your finger. Start at the green dot.']); }, 1400);
 }
 function izYerlesim() {
@@ -726,7 +745,7 @@ function firinGuncelle(now) {
   if (F.faz === 0 && u > 0.8) { F.faz = 1; SES.ates(); }
   if (F.faz === 1 && u > 2.0) {
     F.faz = 2; SES.ding(); for (let i = 0; i < 14; i++) parca(LW / 2, TAHTA.y + TAHTA.h * 0.45, 'pirilti');
-    if (F.tur === 'harf') { const o = ORNEK[F.icerik]; soyle(`${F.icerik}! ${o[0]}!`); KAYIT.harf[F.icerik] = KAYIT.harf[F.icerik] || Date.now(); kaydet(); }
+    if (F.tur === 'harf') { const o = ORNEK[F.icerik]; soyle(RAKAM.includes(F.icerik) ? `${o[0]}!` : `${F.icerik}! ${o[0]}!`); KAYIT.harf[F.icerik] = KAYIT.harf[F.icerik] || Date.now(); kaydet(); }
     else {
       const k = F.icerik;
       if (F.tur === 'kelime' && OTURUM.k && OTURUM.k.cumle) soyle(k);
@@ -861,6 +880,7 @@ function kurabiyeCiz(ch, x, y, s, pis, w) {
   yazi(ch, x, y + s * 0.04, genis ? s * 0.5 : s * 0.62, rgba(mixR([150, 100, 60], [100, 50, 15], pis)), 'center', 900);
   cx.restore();
 }
+function kurabiyeSay(n, x, y, s, kol = 5) { for (let i = 0; i < n; i++) emo('🍪', x + (i % kol) * s * 1.05 + s / 2, y + Math.floor(i / kol) * s * 1.05 + s / 2, s); }
 const mixR = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 function arkaCiz(now) {
   const [L, R] = [-OX / S - 4, LW + OX / S + 4], top = -OY / S - 4, bot = LH + OY / S + 4;
@@ -922,7 +942,8 @@ function izCiz(now) {
   }
   /* örnek resim */
   const o = ORNEK[Z.h];
-  emo(o[1], T0.x + 90, T0.y + 90, 110 * SC);
+  if (RAKAM.includes(Z.h)) kurabiyeSay(+Z.h, T0.x + 30, T0.y + 30, 54 * SC);
+  else emo(o[1], T0.x + 90, T0.y + 90, 110 * SC);
   if (B) yazi(o[0], T0.x + 90, T0.y + 170 * SC, 26 * SC, '#6B3E1A', 'center', 900);
 }
 function kelimeCiz(now) {
@@ -979,7 +1000,7 @@ function firinAnimCiz(now) {
       if (h.length > 1 && !(OTURUM.k && OTURUM.k.cumle)) yazi(h.join(' - '), x, y + ks * 0.75 + 10, 34 * SC, '#8A5528', 'center', 900);
     }
   }
-  if (F.tur === 'harf' && F.faz >= 2) { emo(ORNEK[ic][1], x + s * 0.75, y - s * 0.3, s * 0.4); }
+  if (F.tur === 'harf' && F.faz >= 2) { if (RAKAM.includes(ic)) { if (+ic) kurabiyeSay(+ic, x - s * 0.9, y + s * 0.62, Math.min(60, s * 0.22), 10); else yazi('0 = 🫙', x, y + s * 0.75, s * 0.18, '#6B3E1A', 'center', 900); } else emo(ORNEK[ic][1], x + s * 0.75, y - s * 0.3, s * 0.4); }
 }
 function rafCiz() {
   cx.fillStyle = '#E3B582'; cx.fillRect(-OX / S - 5, RAF.y, LW + 2 * OX / S + 10, RH + OY / S + 5);
@@ -1072,7 +1093,8 @@ function evCiz() {
   for (const b of document.querySelectorAll('[data-mod]')) b.classList.toggle('sec', +b.dataset.mod === KAYIT.mod);
   $('kesifSay').textContent = `${Object.keys(KAYIT.kelime).filter(k => TUM_KELIME.some(([w]) => w === k)).length}/${TUM_KELIME.length}`;
   const b = (gg, ic) => { const n = KAYIT.gorev[gg.id] || 0; return `<button type="button" class="gorev ${n ? 'tamam' : ''}" data-g="${gg.id}" aria-label="${AD(gg.ad)}">${ic}${n ? '<i>✓</i>' : ''}</button>`; };
-  $('gorevler').innerHTML = GRUP.map((g, i) => b(GOREV_BUL('h' + (i + 1)), `<span class="hz">${g.h.split('').join(' ')}</span><span class="ad">✏️</span>`)).join('') + GRUP.map((g, i) => b(GOREV_BUL('k' + (i + 1)), `<span class="e">${g.e}</span><span class="ad">${g.k.slice(0, 2).map(x => x[0]).join(' ')}</span>`)).join('');
+  $('gorevler').innerHTML = GRUP.map((g, i) => b(GOREV_BUL('h' + (i + 1)), `<span class="hz">${g.h.split('').join(' ')}</span><span class="ad">✏️</span>`)).join('') + GRUP.map((g, i) => b(GOREV_BUL('k' + (i + 1)), `<span class="e">${g.e}</span><span class="ad">${g.k.slice(0, 2).map(x => x[0]).join(' ')}</span>`)).join('')
+    + ['r1', 'r2'].map(id => { const g = GOREV_BUL(id); return b(g, `<span class="hz">${g.liste.join(' ')}</span><span class="ad">🔢</span>`); }).join('');
 }
 function evGoster() {
   OTURUM = null; OYUN_ACIK = false; TUT = null; PTR = null;
@@ -1105,6 +1127,8 @@ function defterAc() {
   $('defterIc').innerHTML = `<h2>🫙 ${T('Harf ve kelime kavanozu', 'Letter and word jar')} <span>${hn + kn}/${ALFABE.length + TUM_KELIME.length}</span></h2>
     <h3>${T('Pişirdiğin harfler', 'Letters you baked')}</h3>
     <div class="harfler">${ALFABE.map(h => `<button type="button" class="kh ${KAYIT.harf[h] ? '' : 'kilit'}" data-s="${h}">${h}</button>`).join('')}</div>
+    <h3>${T('Rakamlar', 'Numbers')}</h3>
+    <div class="harfler">${RAKAM.map(h => `<button type="button" class="kh ${KAYIT.harf[h] ? '' : 'kilit'}" data-s="${h}">${h}</button>`).join('')}</div>
     <h3>${T('Kelimeler', 'Words')}</h3>
     <div class="kelimeler">${TUM_KELIME.map(([k, e]) => `<button type="button" class="kk ${KAYIT.kelime[k] ? '' : 'kilit'}" data-s="${k}"><span>${KAYIT.kelime[k] ? e : '❔'}</span>${KAYIT.kelime[k] ? `<b>${k}</b>` : ''}</button>`).join('')}</div>
     ${Object.keys(KAYIT.kelime).filter(k => !TUM_KELIME.some(([w]) => w === k)).length ? `<h3>${T('Serbest fırından', 'From the free bakery')}</h3><div class="kelimeler">${Object.keys(KAYIT.kelime).filter(k => !TUM_KELIME.some(([w]) => w === k)).map(k => `<button type="button" class="kk" data-s="${k}"><span>${SOZLUK[k] || '🥨'}</span><b>${k}</b></button>`).join('')}</div>` : ''}
@@ -1116,7 +1140,7 @@ $('defter').addEventListener('click', e => {
   if (e.target === $('defter')) { $('defter').hidden = true; return; }
   const b = e.target.closest('[data-s]'); if (!b) return;
   sesAc(); const s = b.dataset.s;
-  soyle(s.length === 1 ? `${s}. ${ORNEK[s][0]}` : `${heceler(s).join(', ')}. ${s}`);
+  soyle(RAKAM.includes(s) ? ORNEK[s][0] : s.length === 1 ? `${s}. ${ORNEK[s][0]}` : `${heceler(s).join(', ')}. ${s}`);
   b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 300 });
 });
 $('bOyna').addEventListener('click', () => oyunBasla(sonrakiGorev()));
