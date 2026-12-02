@@ -12,6 +12,7 @@ function hedefPil(e) {
   return '<span class="hpill" style="background:' + wEstCol(r) + '">' + kkEsc(kkT(t)) + '</span>';
 }
 function hedefSatir(e, ic, title, sub, pill) {
+  if (typeof hedefIk === 'function') ic = hedefIk(ic) || ic;
   const id = e.k === 'ter' ? e.id : e.k === 'lord' ? e.l.id : e.k === 'obj' ? e.o.id : e.k === 'npc' ? e.id : '';
   return '<button class="hrow" data-hk="' + e.k + '" data-hid="' + kkEsc(id) + '"><span class="hic">' + ic + '</span><span class="hmid"><b>' + title + '</b><small>' + sub + '</small></span>' + (pill || '') + '<span class="hch" aria-hidden="true">›</span></button>';
 }

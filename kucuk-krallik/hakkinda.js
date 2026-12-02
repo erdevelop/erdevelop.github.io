@@ -36,7 +36,7 @@ function hakkindaAc() {
     return '<li>' + ik + '<span><b>' + kkEsc(ad) + '</b><small>' + kkEsc(kkL(d[0], d[1])) + '</small></span></li>';
   }).join('');
   m.querySelector('.hkb').innerHTML =
-    '<img class="hklogo" src="kucuk-krallik/ikon-192.png" alt="">' +
+    '<img class="hkkapak" src="kucuk-krallik/kapak.webp" alt="">' +
     (tanit ? '<div class="hktan">' + tanit.innerHTML + '</div>' : '') +
     '<h3>' + kkL('Sekmeler', 'Tabs') + '</h3><ul class="hksek">' + sekme + '</ul>' +
     '<h3>' + kkL('Kısayollar', 'Shortcuts') + '</h3><ul><li>' + kkL('Köy resminin altındaki <b>Sıradaki hedef</b> satırı, o an en faydalı işi gösterir; dokununca oraya gider.', 'The <b>Next goal</b> line under the village picture shows the most useful thing to do now; tap it to go there.') + '</li>' +
@@ -54,7 +54,7 @@ function hakkindaInit() {
     '#hkM{position:fixed;inset:0;z-index:265;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}#hkM.hide{display:none}' +
     '#hkM .hkh{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}#hkM .hkh b{flex:1;font-size:17px}' +
     '#hkM .hkb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));max-width:720px;width:100%;margin:0 auto;box-sizing:border-box;line-height:1.55;font-size:14.5px}' +
-    '#hkM .hklogo{display:block;width:84px;height:84px;margin:4px auto 10px;border-radius:20px;box-shadow:0 3px 12px rgba(0,0,0,.3)}' +
+    '#hkM .hkkapak{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;margin:0 0 12px;border-radius:14px;box-shadow:0 3px 12px rgba(0,0,0,.3)}' +
     '#hkM .hktan h2{text-align:center;margin:0 0 8px;font-size:19px}#hkM h3{margin:18px 0 6px;font-size:15.5px}#hkM ul,#hkM ol{margin:0;padding-left:20px}#hkM li{margin:3px 0}' +
     '#hkM .hksek{list-style:none;padding:0;display:grid;gap:6px}#hkM .hksek li{display:flex;gap:10px;align-items:center;margin:0;padding:6px 8px;border-radius:10px;background:var(--card)}#hkM .hksek img,#hkM .hksek li>span:first-child:empty{width:30px;height:30px;flex:none}#hkM .hksek b{display:block;font-size:14px}#hkM .hksek small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}' +
     '#hkM .hkalt{text-align:center;color:var(--mute);font-size:12.5px;margin-top:22px}' +
