@@ -37,6 +37,7 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(d.title || 'erdevelop', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'erdevelop', renotify: true, data: { url: d.url || '/' } }));
 });
 self.addEventListener('notificationclick', e => {
+  if (!(e.notification.data && e.notification.data.url)) return; /* adresi olmayan (Kozmos) bildirimleri aşağıdaki işleyici açar */
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || '/', location.origin).href, page = url.split(/[?#]/)[0];
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
@@ -45,8 +46,9 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(url);
   }));
 });
-/* oyun bildirimine dokununca açık sekmeyi öne getir, yoksa oyunu aç */
+/* Kozmos bildirimine dokununca açık sekmeyi öne getir, yoksa oyunu aç (adresi olan bildirimleri yukarıdaki işleyici açar) */
 self.addEventListener('notificationclick', e => {
+  if (e.notification.data && e.notification.data.url) return;
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const k = cs.find(c => /kozmos/.test(c.url)) || cs[0]; return k ? k.focus() : self.clients.openWindow('/kozmos.html'); }));
 });
