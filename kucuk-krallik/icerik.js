@@ -203,16 +203,58 @@ function kahGorevPencere(id) {
     toast(h.gorev ? (KAHS[h.s] || {}).i + ' ' + kahGorevMetin(h) : kkL(h.ad + ' görevden alındı', h.ad + ' was unassigned'));
   });
 }
+/* ---------- bina kartında kahraman ataması ----------
+   Görev alabilen her bina kartında (kurulmuşsa ve kahraman varsa) bir satır: atanmış kahraman ve etkisi ya da "Kahraman ata".
+   Dokununca o binaya uygun kahraman listesi açılır; başka binadaki kahraman seçilirse oradan buraya geçer. */
+function kahBinaHtml(k) {
+  if (!KAHG[k] || !D[k] || !(S.lv[k] >= 1) || !kahAcik()) return '';
+  const L = kahListe(); if (!L.length) return '';
+  const h = L.find(function (x) { return x.gorev === k; });
+  if (h) return '<button class="kahbn on" data-khb="' + k + '"><span>' + (KAHS[h.s] || {}).i + '</span><span class="kahbm"><b>' + kkEsc(h.ad) + ' <small>' + kkL('Sv ', 'Lv ') + h.sv + '</small></b><small>' + kkEsc(kahGorevMetin(h).replace(/^🏠 [^:]*: /, '')) + '</small></span><em>' + kkL('Değiştir', 'Change') + '</em></button>';
+  const ornek = { gorev: k, sv: 1 }, t = KAHG[k];
+  return '<button class="kahbn" data-khb="' + k + '"><span>🦸</span><span class="kahbm"><b>' + kkL('Kahraman ata', 'Assign a hero') + '</b><small>' + kkL(t[1], KAHG_EN[t[0]] || t[1]) + kkL(' artar (Sv başına +%', ' boosted (+') + String(Math.round(kahGorevOran(ornek) * 1000) / 10).replace('.', kkL(',', '.')) + kkL(')', '% per level)') + '</small></span><em>›</em></button>';
+}
+function kahBinaPencere(k) {
+  if (!KAHG[k] || !D[k] || typeof kkMAc !== 'function') return;
+  const L = kahListe(), simdi = L.find(function (x) { return x.gorev === k; }), t = KAHG[k];
+  const satir = L.slice().sort(function (a, b) { return (b.sv || 1) * kahUC(b) - (a.sv || 1) * kahUC(a); }).map(function (h) {
+    const o = Object.assign({}, h, { gorev: k }), p = Math.round(kahGorevOran(o) * 100), bu = h.gorev === k;
+    const nerede = bu ? kkL('burada çalışıyor', 'works here') : h.gorev && D[h.gorev] ? kkL('şu an ', 'now at ') + kkT(D[h.gorev].n) + kkL(' · buraya alınır', ' · will move here') : kahMesgul(h.id) ? kkL('seferde (dönünce başlar)', 'on a march (starts on return)') : kkL('boşta', 'idle');
+    return '<button class="sm' + (bu ? '' : ' g') + '" data-kbs="' + h.id + '"' + (bu ? ' disabled' : '') + '><b>' + (KAHS[h.s] || {}).i + ' ' + kkEsc(h.ad) + ' <small>' + kkL('Sv ', 'Lv ') + h.sv + (kahUnvanAd(h) ? ' · ' + kahUnvanAd(h) : '') + '</small></b><small>' + kkL(t[1], KAHG_EN[t[0]] || t[1]) + ' +%' + p + ' · ' + nerede + '</small></button>';
+  }).join('');
+  const g = '<p class="eff" style="margin:0 0 8px">' + kkL('Kahraman bu binada çalışırken ' + t[1] + ' artar. Seviyesi ve unvanı yükseldikçe etkisi büyür; sefere çıkarsa görev dönene kadar bekler.', 'While a hero works here, ' + (KAHG_EN[t[0]] || t[1]) + ' increases. The effect grows with level and title; if the hero marches, the post waits.') + '</p><div class="kgg">' + satir + '</div>' +
+    (simdi ? '<div class="btns" style="margin-top:10px;justify-content:flex-end"><button class="sm g" data-kbs="">' + kkL('Görevden al', 'Unassign') + '</button></div>' : '');
+  kkMAc('🏠 ' + kkEsc(kkT(D[k].n)) + ' · ' + kkL('Kahraman', 'Hero'), g, function (e, b) {
+    if (!b || b.disabled || b.dataset.kbs == null) return;
+    const id = b.dataset.kbs;
+    if (simdi) delete simdi.gorev;
+    const h = id ? kahBul(id) : null; if (h) h.gorev = k;
+    kkMKapat(); _kkPG.t = 0; try { sfx('tap'); } catch (x) { } save(); render();
+    toast(h ? (KAHS[h.s] || {}).i + ' ' + kahGorevMetin(h) : kkL((simdi ? simdi.ad : '') + ' görevden alındı', (simdi ? simdi.ad : '') + ' was unassigned'));
+  });
+}
+function kahBinaRender() {
+  Object.keys(KAHG).forEach(function (k) {
+    const c = $('c-' + k); if (!c) return;
+    let d = $('kh-' + k);
+    if (!d) {
+      d = document.createElement('div'); d.id = 'kh-' + k; d.className = 'kahbw hide';
+      const ef = $('ef-' + k); if (ef) ef.after(d); else c.appendChild(d);
+      d.addEventListener('click', function (e) { e.stopPropagation(); const b = e.target.closest('button[data-khb]'); if (b) kahBinaPencere(b.dataset.khb); });
+    }
+    const h = kahBinaHtml(k); if (d._h !== h) { d._h = h; d.innerHTML = h; d.classList.toggle('hide', !h); }
+  });
+}
 // Lord sekmesindeki kahraman kartı
 function kahKartHtml() {
   if (!kahAcik()) return '<p class="eff" style="margin:0">' + kkL('Kahramanlar, bir komutan işe alınca açılır.', 'Heroes unlock once you hire a commander.') + '</p>';
   const L = kahListe(), n = kahSlot();
-  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Hedef kartında kahraman seç: bir sefere şu an en çok ' + n + ' kahraman katılır (Krallık 2, İmparatorluk 3). Her zafer deneyim kazandırır; Sv 10 Kıdemli, 25 Usta, 40 Efsane olur ve etkileri artar.', 'Pick heroes on the target card: up to ' + n + ' can join a march now (Kingdom 2, Empire 3). Every victory gives experience; at Lv 10, 25 and 40 they become Veteran, Master and Legend and grow stronger.') + '</p>';
+  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Hedef kartında kahraman seç: bir sefere şu an en çok ' + n + ' kahraman katılır (Krallık 2, İmparatorluk 3). Her zafer deneyim kazandırır; Sv 10 Kıdemli, 25 Usta, 40 Efsane olur ve etkileri artar. Kahramanı bir binada çalıştırmak için o binanın kartındaki 🦸 satırına dokun.', 'Pick heroes on the target card: up to ' + n + ' can join a march now (Kingdom 2, Empire 3). Every victory gives experience; at Lv 10, 25 and 40 they become Veteran, Master and Legend and grow stronger. To put a hero to work in a building, tap the 🦸 row on that building’s card.') + '</p>';
   L.forEach(function (x) {
     const K = KAHS[x.s] || KAHS.savasci, mg = kahMesgul(x.id), mx = x.sv >= KAHSV, c = kahEgitCost(x.sv), need = kahGerek(x.sv), un = kahUnvanAd(x);
     h += '<div class="kahrow"><span class="kahic">' + K.i + '</span><span class="kahmid"><b>' + kkEsc(x.ad) + ' <button class="mini kkduz" data-kahr="' + x.id + '" title="' + kkL('Adını değiştir', 'Rename') + '" aria-label="' + kkL('Adını değiştir', 'Rename') + '">✎</button>' + (un ? ' <span class="kahun">' + un + '</span>' : '') + '</b><small>' + kkL(K.n, K.ne) + kkL(' · Sv ', ' · Lv ') + x.sv + (mg ? ' · ⏳ ' + kkL('seferde', 'on a march') : '') + '</small><small>' + kkEsc(kahEtki(x)) + '</small>' +
       (x.gorev && KAHG[x.gorev] ? '<small class="kahgr">' + kkEsc(kahGorevMetin(x)) + '</small>' : '') + (mx ? '' : '<span class="kahxp"><i style="width:' + Math.round((x.xp || 0) / need * 100) + '%"></i></span><small>' + (x.xp || 0) + ' / ' + need + kkL(' zafer', ' victories') + '</small>') + '</span>' +
-      '<span class="kahbt"><button class="sm g" data-kahg="' + x.id + '">🏠 ' + (x.gorev ? kkL('Görev', 'Post') : kkL('Görevlendir', 'Assign')) + '</button>' + (mx ? '<small>' + kkL('en üst', 'max') + '</small>' : '<button class="sm g" data-kahe="' + x.id + '"' + ((S.g || 0) < c ? ' disabled' : '') + '>' + kkL('Eğit', 'Train') + ' · ' + fmt(c) + '</button>') + '</span></div>';
+      '<span class="kahbt">' + (x.gorev && KAHG[x.gorev] ? '<button class="sm g" data-kahgit="' + x.gorev + '">🏠 ' + kkL('Binaya git', 'Go to building') + '</button>' : '') + (mx ? '<small>' + kkL('en üst', 'max') + '</small>' : '<button class="sm g" data-kahe="' + x.id + '"' + ((S.g || 0) < c ? ' disabled' : '') + '>' + kkL('Eğit', 'Train') + ' · ' + fmt(c) + '</button>') + '</span></div>';
   });
   if (L.length < KAHMAX) {
     const c = KAHCOST[L.length];
@@ -385,6 +427,7 @@ function icerikRender() {
   const ua = $('kkUstaR'); if (ua) { const h = kkArasHtml(); if (ua._h !== h) { ua._h = h; ua.innerHTML = h; ua.classList.toggle('hide', !h); } }
   const u = $('kkUsta'); if (u) { const h = kkUstaHtml(); if (u._h !== h) { u._h = h; u.innerHTML = h; u.classList.toggle('hide', !h); } }
   const kv = $('kahv'); if (kv) { const h = kahKartHtml(); if (kv._h !== h) { kv._h = h; kv.innerHTML = h; } }
+  try { kahBinaRender(); } catch (e) { }
 }
 function icerikInit() {
   const st = document.createElement('style');
@@ -396,12 +439,13 @@ function icerikInit() {
     '.etkbar{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.etkbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold,#c9a14a))}.etkbar b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(0,0,0,.25)}' +
     '.etkod{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0}.etkod.al{opacity:.6}.etkod.hazir b{color:var(--acc2,var(--acc))}' +
     '.achh{margin:2px 0 4px;font-weight:700;font-size:13px;color:var(--mute)}.achr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}.achr.ok{opacity:.75}.achi{width:22px;text-align:center}.achm{flex:1;min-width:0}.achr small{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.kahbw{margin:6px 0 2px;order:4;flex:0 0 100%;width:100%}.kahbn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border-radius:10px;text-align:left;background:color-mix(in srgb,var(--line) 45%,transparent)!important;color:var(--ink)!important;border:1px dashed var(--line)!important;box-shadow:none!important;text-shadow:none!important;font-weight:600}.kahbn.on{border-style:solid!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important}.kahbn>span:first-child{font-size:18px}.kahbm{flex:1;min-width:0;display:flex;flex-direction:column}.kahbm b{font-size:13.5px}.kahbm small{color:var(--mute);font-size:12px;font-weight:600}.kahbn.on .kahbm small{color:var(--acc2)}.kahbn em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}' +
     '.achd{margin-top:8px}.achd summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--mute);padding:4px 0}';
   document.head.appendChild(st);
   // inşaat ustası çubuğu: bina listesinin üstünde
   const li = $('list'); if (li && !$('kkUsta')) { const d = document.createElement('div'); d.id = 'kkUsta'; d.className = 'hide'; li.parentNode.insertBefore(d, li); d.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.kkhs) kkHepsineSira('list'); if (b.dataset.kkus) { S.usta = !S.usta; toast('🧑‍🔧 ' + (S.usta ? kkL('İnşaat ustası işe başladı', 'Builder started') : kkL('İnşaat ustası durdu', 'Builder stopped'))); save(); render(); } }); }
   // kahramanlar kartı (Lord sekmesi, komutanın altında)
-  const kv = $('kahv'); if (kv && !kv._bag) { kv._bag = 1; kv.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.kaha) kahAl(b.dataset.kaha); if (b.dataset.kahr && typeof kahAdDuzenle === 'function') return kahAdDuzenle(b.dataset.kahr); if (b.dataset.kahg) return kahGorevPencere(b.dataset.kahg); if (b.dataset.kahe) kahEgit(b.dataset.kahe); }); }
+  const kv = $('kahv'); if (kv && !kv._bag) { kv._bag = 1; kv.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.kaha) kahAl(b.dataset.kaha); if (b.dataset.kahr && typeof kahAdDuzenle === 'function') return kahAdDuzenle(b.dataset.kahr); if (b.dataset.kahg) return kahGorevPencere(b.dataset.kahg); if (b.dataset.kahgit && typeof gitGorev === 'function') return gitGorev(b.dataset.kahgit); if (b.dataset.kahe) kahEgit(b.dataset.kahe); }); }
   // araştırma: Üniversite listesinin üstünde
   const l4 = $('list4'); if (l4 && !$('kkUstaR')) { const d = document.createElement('div'); d.id = 'kkUstaR'; d.className = 'hide'; l4.parentNode.insertBefore(d, l4); d.addEventListener('click', function (e) { const b = e.target.closest('button[data-kkhs]'); if (b) kkHepsineSira('list4'); }); }
   try { if (typeof durumInit === 'function') durumInit(); } catch (e) { console.error('durumInit', e); }
