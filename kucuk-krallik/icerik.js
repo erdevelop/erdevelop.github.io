@@ -344,9 +344,17 @@ function kkUstaTick() {
   if (!L.length) return; upgrade(L[0].k);
 }
 function kkArasHtml() {
-  const K = kkListeKeys('list4').filter(kkBinaAcik); if (!K.length) return '';
+  // açık araştırmalar (bağlı binası kurulmuş olanlar); hiç yoksa çubuk gizli
+  const Tum = kkListeKeys('list4').filter(function (k) { return D[k] && !(D[k].lock && stg(S.lv) < D[k].lock) && (!D[k].req || S.lv[D[k].req]); }); if (!Tum.length) return '';
+  const K = Tum.filter(kkBinaAcik), sur = Tum.filter(function (k) { return S.up[k]; }).length;
+  if (!K.length) {
+    // hepsi sınırda: araştırma, bağlı olduğu binanın seviyesini geçemez
+    const bag = {}; Tum.forEach(function (k) { const r = D[k].req; if (r) bag[r] = 1; });
+    const ad = Object.keys(bag).slice(0, 3).map(function (r) { return kkT(D[r].n) + ' Sv ' + (S.lv[r] || 0); }).join(', ');
+    return '<button class="sm" disabled>📚 ' + kkL('Hepsine +1', 'All +1') + '</button><small>' + kkL('Hepsi sınırda' + (sur ? ' (' + sur + ' sürüyor)' : '') + ': araştırma, bağlı olduğu binanın seviyesini geçemez (' + ad + '). Daha fazlası için o binaları yükselt.', 'All at their limit' + (sur ? ' (' + sur + ' running)' : '') + ': research can’t exceed the level of its building (' + ad + '). Upgrade those buildings for more.') + '</small>';
+  }
   const bos = K.filter(function (k) { return !S.up[k]; }).length;
-  return '<button class="sm" data-kkhs="list4" title="' + kkL('Her araştırmaya bir seviye: boştakileri başlatır, sürenleri sıraya ekler', 'One level for every research: starts idle ones, queues running ones') + '">📚 ' + kkL('Hepsine +1', 'All +1') + '</button><small>' + kkL(bos + ' araştırma boşta', bos + ' idle') + '</small>';
+  return '<button class="sm" data-kkhs="list4" title="' + kkL('Her araştırmaya bir seviye: boştakileri başlatır, sürenleri sıraya ekler', 'One level for every research: starts idle ones, queues running ones') + '">📚 ' + kkL('Hepsine +1', 'All +1') + '</button><small>' + kkL(bos + ' araştırma boşta', bos + ' idle') + (sur ? kkL(' · ' + sur + ' sürüyor', ' · ' + sur + ' running') : '') + '</small>';
 }
 function kkUstaHtml() {
   if ((S.lv.main || 1) < 2) return '';
