@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Özgün oyunlar vitrini — yalnız erdevelop'ta olan, sitede kendi sayfasında duran oyunlar. Ana sayfada en üstte:
    "🕘 Son oynadıkların" (portal + özgün oyunlar, localStorage 'ob-son'), "Tek Hücreden Krallığa" serisi (oyunların kendi kayıtlarından
    ilerleme: ✓ bitti / ▶ devam / sıradaki / 🔒), diğer özgün oyunlar; altında "🎲 Klasikler". Aramada özgün oyunlar da çıkar.

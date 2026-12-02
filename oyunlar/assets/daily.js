@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Günün Oyunu / meydan okuma + seri (streak).
    Her gün 12 oyundan biri seçilir ve bir hedef skor verilir.
    Hedefi geçersen gün tamamlanır, seri artar. Veri localStorage'da. */

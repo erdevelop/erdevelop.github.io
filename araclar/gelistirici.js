@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · Geliştirici Araçları — JSON, Base64, Hash, Regex, Renk, UUID, Unix zaman
    Hepsi tarayıcıda çalışır; girilen veri hiçbir yere gönderilmez. */
 'use strict';

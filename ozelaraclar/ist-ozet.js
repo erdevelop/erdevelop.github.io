@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Site istatistiği · günlük özet ve saklama süresi
    Ham sayfa kayıtları (ist_olay) her gün için tek bir özete (ist_gun/YYYY-AA-GG, İstanbul günü) çevrilir;
    özetlenmiş günlerin 90 günden eski ham kayıtları silinir. Sunucu gerekmez: özetleme ve temizlik,

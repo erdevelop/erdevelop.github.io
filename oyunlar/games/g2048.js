@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* 2048 — kaydır, aynı sayılar birleşsin. Akıcı kayma/birleşme animasyonu, 3 geri alma hakkı, kaldığın yerden devam. */
 (function () {
 const RENK = { 2: ['#a9dcff', '#1d3557'], 4: ['#74b3ff', '#fff'], 8: ['#ffcf8a', '#5a3a00'], 16: ['#ffab57', '#fff'], 32: ['#ff8a65', '#fff'], 64: ['#ee5a4a', '#fff'], 128: ['#f4d35e', '#5a4500'], 256: ['#e8b62c', '#fff'], 512: ['#3bb27a', '#fff'], 1024: ['#1f9aa8', '#fff'], 2048: ['#8b5cf6', '#fff'], 4096: ['#e0509b', '#fff'], 8192: ['#2b2f38', '#fff'] };

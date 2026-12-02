@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Derin Mavi — 3D görünüm katmanı.
    Oyunun bütün kuralları, kayıt ve arayüz 2D oyunda (derin-mavi.html) kalır; bu modül yalnızca
    ortamı ve balıkları 3D çizer. 2D tuval şeffaf olarak üstte durur: plankton, yem, kabarcık, canlılar,

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Balon Patlatma — nişan al, aynı renkten üç ve fazlasını birleştir. Tavana bağlı kalmayan balonlar düşer.
    Iskaladıkça tavan iner; balonlar alt çizgiye ulaşırsa oyun biter. Bölümler tohumla üretilir. */
 (function () {

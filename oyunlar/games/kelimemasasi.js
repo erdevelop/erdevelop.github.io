@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kelime Masası — 15×15 tahtada Türkçe kelime oyunu (100 taş: Türkçe dağılım, 2 boş taş). Kelimeler tek sıra/sütunda, bitişik; ilk kelime ortadan geçer.
    H²/H³ harf, K²/K³ kelime katlar; 7 taşın hepsi +50. Torba bitip biri rafını boşaltınca ya da art arda dört pas olunca biter.
    Sözlük: oyunlar/veri/sozluk-tr.txt (dictionary-tr'den türetildi, MIT; bkz. veri/SOZLUK-LISANS.txt). Bilgisayar Appel–Jacobson hamle üretimiyle oynar. */

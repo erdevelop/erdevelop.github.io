@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Taş Eşleme — mahjong solitaire. Üst üste dizilmiş taşlardan serbest olan iki aynı taşı eşleştirip kaldır.
    Serbest taş: üstünde taş yok ve sağı ya da solu boş. Her dağıtım çözülebilir: dizilim, tam masadan geriye doğru
    serbest çiftler seçilerek kurulur. Karıştır, ipucu, geri al; üç dizilim; günün dağıtımı. Telefona göre dikey dizilimler. */

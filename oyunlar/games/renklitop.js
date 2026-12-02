@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Renkli Toplar — 9×9 tahtada topu seç, yolu açık boş bir kareye götür. Aynı renkten 5 ya da daha fazla topu yatay, dikey ya da çapraz
    dizince patlarlar. Patlatmadığın her hamleden sonra tahtaya 3 yeni top düşer (renkleri önceden görünür). Tahta dolunca oyun biter.
    Eski Windows'taki Lines oyununun tadında. Günün oyunu: herkes aynı top sırasıyla oynar. */

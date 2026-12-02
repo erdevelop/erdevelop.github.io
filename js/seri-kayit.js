@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Organizma – Yaratık – Yuva – Kabile – Şehir: ortak hesap kaydı (bulut yedeği).
    Serideki oyunların yerel kayıtlarını (zincir ilerlemesi dahil) hesabın users/{uid} belgesindeki
    "seri" alanına yedekler. Firebase yalnızca giriş yapılmışsa ya da oyuncu giriş istediğinde yüklenir. */

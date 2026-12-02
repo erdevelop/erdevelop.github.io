@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yılan — yemleri ye, uza, kendine ve duvara çarpma. Klasik tek kişilik (duvarlı ya da duvarsız), bilgisayar yılanlarına karşı arena
    ve çevrimiçi 2–4 kişi. Arenada çarpan yılanın gövdesi yeme dönüşür; son kalan kazanır (eşitlikte uzun olan).
    Çevrimiçi düzen Bombacı'daki gibidir: masayı yöneten cihaz oyunu adım adım yürütür ve yazar; diğerleri yalnızca yönünü (m kanalı, 20+yön) gönderir.

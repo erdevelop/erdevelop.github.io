@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Dokuz Taş — 24 noktalı tahta, herkesin 9 taşı. Önce sırayla taşlar yerleştirilir, sonra çizgiler boyunca komşu boş noktaya sürülür.
    Üç taşı bir çizgide dizen (dokuz/üçlü) rakibin bir taşını alır (üçlüdeki taşlar, rakibin bütün taşları üçlüde değilse alınamaz).
    Taşı üçe inen oyuncu istediği boş noktaya uçabilir. Taşı ikiye inen ya da hamle yapamayan kaybeder. Taş alınmadan 50 sürüş: berabere. */

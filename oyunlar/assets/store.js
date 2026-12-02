@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Store — kullanıcıya bağlı skor ve oyun durumu saklama.
    İki mod: 'cloud' (Firestore, cihazlar arası) veya 'local' (localStorage).
    Aktif kullanıcıyı Auth belirler; Store onun verisini saklar. */

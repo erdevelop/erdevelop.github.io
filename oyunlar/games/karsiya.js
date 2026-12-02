@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Karşıya Geç — kurbağayı yoldan ve nehirden geçirip karşı kıyıdaki dört yuvaya yerleştir. Yolda arabalara çarpma,
    nehirde kütüklere ve nilüfer yapraklarına bas (bazı yapraklar suya batar). Her kurbağanın 30 saniyesi var.
    Dört yuva dolunca bölüm atlarsın, trafik ve akıntı hızlanır. Dokunmatik: kaydır = zıpla, dokun = ileri. */

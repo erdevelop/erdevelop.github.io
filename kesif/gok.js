@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · Meraklılar Köşesi gökyüzü sayfalarının ortak yardımcıları (ay, gökyüzü, ISS, burç).
    Konum seçici, saat dilimi dönüşümleri, yön adları ve Ay çizimi. Hesaplar /js/lib/astronomy.min.js ile yapılır. */
 'use strict';

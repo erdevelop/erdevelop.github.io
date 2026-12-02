@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* King — dört kişilik, 20 el. Her oyuncu 5 kez oyun seçer: 3 ceza + 2 koz. Her ceza türü toplam en çok 2 kez oynanır.
    Cezalar: El almaz (el başı −50), Kupa almaz (kupa başı −30), Erkek almaz (K ve J başı −60), Kız almaz (Q başı −100), Rıfkı (kupa papazı −320), Son iki (son iki elin her biri −180).
    Koz: seçen kozu belirler, alınan her el +50. Renk izlemek zorunlu; koz oyununda rengin yoksa koz atmak zorunlu; cezada rengin yoksa ceza kartı (varsa) atmak zorunlu.

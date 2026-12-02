@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* CODE sayfası · Defter (Jupyter benzeri hücreler)
    Projedeki .ipynb dosyası açıkken editör yerine hücre görünümü gösterilir.
    Hücreler dilin komut satırı (REPL) ortamında çalışır: değişkenler hücreler ve ana kod arasında ortaktır.

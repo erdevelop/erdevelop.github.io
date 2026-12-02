@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Revit komutları — [komut, kısayol (varsayılan klavye kısayolu), kategori, açıklama] */
 (window.KMT = window.KMT || {}).revit = { ad: 'Revit', sayfa: 'revit.html', not: 'Revit’te iki harfli kısayolları komut satırı olmadan doğrudan klavyeden yazarsın. Kısayollar varsayılan ayarlardır; KS ile kendin değiştirebilirsin.', k: [
 ['Wall', 'WA', 'Mimari', 'Duvar çizer; tip, yükseklik ve konum çizgisi Özellikler’den seçilir.'],

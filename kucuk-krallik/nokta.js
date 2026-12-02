@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Kırmızı noktalar: bakılması gereken yerler
    · Sekmeler: o sekmede alınabilir ödül (görev, günlük görev, çark, sezon yolu, etkinlik kademesi), gelen baskın,
      yeni açılan bina / birlik / araştırma ya da dükkanın görülmemiş günlük fırsatı varsa sekmede kırmızı nokta çıkar.

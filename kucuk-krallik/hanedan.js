@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Hanedan
    Hükümdar yaşlanır (1 yıl ≈ 1,5 saat), çocukları doğar; oyuncu varisini seçer. Hükümdar ölünce ya da
    tahtı devredince varis tahta çıkar. Her hükümdarın bir özelliği vardır; geçmiş her nesil bütün üretime +%1 katar.

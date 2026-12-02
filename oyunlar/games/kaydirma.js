@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kaydırmalı Bulmaca — 3×3, 4×4, 5×5 parçalı klasik kaydırma bulmacası. Sayılarla, hazır resimlerle ya da kendi fotoğrafınla.
    Karıştırma, çözülmüş durumdan rastgele geçerli kaydırmalarla yapılır: her zaman çözülebilir. Bir parçaya dokununca (aynı satır/sütundaysa)
    boşluğa doğru kayar; birden çok parça birlikte kayabilir. Fotoğraf yalnız cihazda kalır (localStorage), sunucuya gitmez. */

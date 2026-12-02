@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Hediye kodu kutusu (Ayarlar)
    · Hediye kodları: sosyal medyada paylaşılacak kodlar. Kodun kendisi değil, özeti (kodOzet) saklanır; her kod bir cihazda bir kez kullanılır.
      Yeni kod eklemek için geliştirici modunda "özet KODADI" yaz, çıkan sayıyı KOD_HEDIYE'ye ekle.

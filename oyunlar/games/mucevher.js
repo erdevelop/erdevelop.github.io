@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Mücevher — üçlü eşleştirme. Yan yana iki taşı yer değiştir; aynı renkten 3 ya da daha fazlası sıralanınca patlar.
    Özel taşlar: 4'lü → çizgili (sırasını/sütununu temizler), L/T → bomba (3×3), 5'li → renk küresi (değiştiği rengin hepsini alır).
    İki özel taş birleşince daha büyük patlama. Kipler: Bölümler (puan ya da renk toplama hedefi, hamle sınırı, yıldız), Zamanlı (90 sn), Günün oyunu. */

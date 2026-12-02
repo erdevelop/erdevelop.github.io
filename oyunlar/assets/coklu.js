@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Çoklu — 2–4 kişilik (istenirse tek kişilik) sıra tabanlı oyunlar için ortak kabuk. İkili'nin çok oyunculu karşılığı:
    menü (rakip sayısı, zorluk), bilgisayara karşı, çevrimiçi (Masa; boş koltuklara bilgisayar oturur), izleyici, kayıt, bitiş penceresi,
    maç sayacı, rövanş ve yeniden izleme. Oyun yalnızca motor + çizim verir:

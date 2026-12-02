@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Auth — iki mod:
    CLOUD  : Firebase Authentication (e-posta + şifre, her cihazdan)
    LOCAL  : tarayıcıda profiller (şifre SHA-256 ile saklanır, yalnız bu cihaz)

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Çiz Bil — sırası gelen üç kelimeden birini seçip çizer, diğerleri tahmin eder. Erken bilen çok puan alır; çizen her bilen için puan kazanır.
    Çevrimiçi 2–4 kişi (masa.js). Çizim, durumdaki tek bir dizgede saklanır: her çizgi 'renk boy noktalar' (nokta = 2 karakterlik 0–4095 koordinat)
    ve çizen kişi bunu ~3 kez/sn yazar; tahminler durumu okuyup birleştirerek yazılır. Ayrıca aynı telefonda iki takımlı parti kipi var. */

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · iş becerileri
    - Şartnameyle konuşma: PDF / Word / TXT yükle, sorunu sor; anlamca en yakın maddeler (multilingual-e5) bulunur,
      gelişmiş beyin açıksa cevap o maddelerden yazılır. Belge tarayıcıda (IndexedDB) saklanır.

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* CODE sayfası · Python çalıştırıcı (Web Worker)
    Pyodide burada çalışır: sayfa donmaz, "Durdur" worker'ı sonlandırır.
    input(): sayfaya soru gönderilir, cevap code/sw.js servis çalışanı üzerinden eşzamanlı (sync XHR) alınır. */

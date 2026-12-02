@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Satranç — iki kişilik; bilgisayara karşı ya da çevrimiçi (assets/masa.js). Tam kurallar: rok, geçerken alma, terfi, şah, mat, pat,
    50 hamle, üç kez tekrar, yetersiz taş. Bilgisayar: alfa-beta + sükûnet araması, zaman sınırlı derinleştirme.
    Tahta: 64 kare, 0 = a8 … 63 = h1. Taşlar: 'PNBRQK' beyaz, 'pnbrqk' siyah, '' boş. */

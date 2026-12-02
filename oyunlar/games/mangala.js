@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Mangala — iki sıra altışar kuyu, her kuyuda 4 taş; herkesin sağında bir hazine. Bir kuyudaki taşları al, ilkini aynı kuyuya bırakıp
    saat yönünün tersine birer birer dağıt (rakibin hazinesi atlanır; kuyuda tek taş varsa yandaki kuyuya geçer).
    Son taş kendi hazinene düşerse bir daha oynarsın. Son taş rakip kuyusundaki taşları çift yaparsa hepsini alırsın.

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · seçilebilir görünümler
    Her görünüm Yuz.kur ile aynı arayüzü sunar: kur(canvas) → { ciz(S, SES, dt) → { cx, cy } }
    bulut: nokta bulutundan insan büstü · kure: enerji küresi · hud: halkalı gösterge arayüzü · dalgaYuz: çizgilerden yüz · galaksi: sarmal parçacıklar */

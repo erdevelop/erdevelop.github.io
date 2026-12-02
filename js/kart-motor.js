@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · Krallık Kartları oyun motoru (arayüzden bağımsız; tarayıcıda window.KK, Node'da module.exports)
    Kurallar: her oyuncunun kalesi (can), destesi, eli (en çok 8) ve sahası (en çok 5 birlik) var.
    Her tur altın bir artar (en çok 10), bir kart çekilir. Deste biterse her çekişte artan yorgunluk hasarı alınır.

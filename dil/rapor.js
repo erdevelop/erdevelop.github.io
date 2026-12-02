@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · İngilizce sözlük (kesif/rapor.html) — dil.js ile çalışır. Türkçe metin → İngilizce; {n} sayı, {x} herhangi bir parça.
    Kaynak: _yerel çeviri listesi. Yeni metin eklersen buraya da ekle. */
 erDil.dict({

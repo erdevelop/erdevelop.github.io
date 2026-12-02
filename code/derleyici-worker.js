@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* CODE sayfası · C / C++ / Go çalıştırıcı (modül Web Worker)
    C   : xcc (küçük C derleyicisi, wasm)            · @basthon/xcc-wasm
    C++ : Clang 22 + LLD (WASI hedefi)               · @yowasp/clang

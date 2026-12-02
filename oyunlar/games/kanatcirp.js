@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kanat Çırp — dokununca kanat çırpan küçük kuşu sütunların arasındaki boşluklardan geçir. Her geçiş 1 puan.
    Puan arttıkça boşluklar biraz daralır ve sütunlar aşağı yukarı oynamaya başlar. 10/25/50 puanda bronz/gümüş/altın madalya. */
 (function () {

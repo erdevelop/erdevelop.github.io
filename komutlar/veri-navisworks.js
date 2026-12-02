@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Navisworks kısayolları — [komut, kısayol, kategori, açıklama]
    Autodesk’in “Reference for the Default Keyboard Shortcuts” listesine göre (Manage / Simulate / Freedom). */
 (window.KMT = window.KMT || {}).navisworks = { ad: 'Navisworks', sayfa: 'navisworks.html', not: 'Kısayollar Navisworks’ün varsayılan atamalarıdır (Manage, Simulate ve Freedom’da büyük ölçüde aynı). Bazı pencereler (Clash Detective, Quantification) yalnızca Manage’de vardır. Kısayollar sahne görünümü odaklıyken çalışır.', k: [

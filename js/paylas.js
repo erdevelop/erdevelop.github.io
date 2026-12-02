@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · hesap sayfaları: bağlantıyla paylaş, yazdır/PDF ve "sonraki hesap" akışı.
    - Adresteki ?id=değer parametreleri sayfadaki aynı id'li girişlere yazılır (kesif/ sayfaları bunu kendi yapar).
    - Kişisel/mali veri içeren sayfalarda bağlantı üretilmez, yalnızca yazdırma düğmesi çıkar.

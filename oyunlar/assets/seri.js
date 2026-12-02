@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Günlük bulmacalar için seri (streak) ve istatistik. Veri yalnızca bu cihazda (localStorage).
    Seri.kaydet(id, gun, { ok, b, max })  -> günün sonucunu yazar (b: dağılım sütunu; max: aynı gün birden çok sonuç birleşir, büyük b tutulur; min: küçük b)
    Seri.ozet(id)                         -> { oyn, coz, seri, enUzun, dag:{b:adet}, bugun }

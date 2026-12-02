@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Derin Mavi — canlı rehberi vitrini: albümdeki bir canlının 3D modelini küçük bir tuvalde döndürerek gösterir.
    Balıklar balik/<tür>.glb dosyalarından, diğer canlılar uretec.js'teki yordamsal modellerden gelir. */
 import * as THREE from './three.module.min.js';

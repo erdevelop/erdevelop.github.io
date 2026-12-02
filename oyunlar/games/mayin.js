@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Mayın Tarlası — ilk dokunuş hep güvenli ve geniş açılır; tahtalar tahmin gerektirmeden, yalnızca mantıkla çözülür
    (üretimde bir çözücüyle sınanır). Telefonda Aç/Bayrak düğmesi ve uzun basma; ipucu çözücüden gelir. */
 (function () {

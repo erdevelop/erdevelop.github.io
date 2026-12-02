@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · tarayıcıda yapay zekâ işçisi (Transformers.js)
    Sayfalar bunu  new Worker('yz-worker.js', { type: 'module' })  ile açar.
    Mesajlar: { id, tip: 'yukle'|'asr'|'gom'|'tok'|'cevir', ... }  →  { id, tip: 'ilerleme'|'bitti'|'hata', ... }

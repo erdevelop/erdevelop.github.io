@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Uygulama kabuğu: ızgara, arama, kategoriler, oyun yönlendirme, hesap. */
 (function(){
   const $ = s => document.querySelector(s);

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Blender komutları ve kısayolları — [komut, kısayol, kategori, açıklama]
    Varsayılan klavye düzeni (Blender 5.x); “Numpad” sayısal tuş takımıdır. */
 (window.KMT = window.KMT || {}).blender = { ad: 'Blender', sayfa: 'blender.html', not: 'Kısayollar Blender’ın varsayılan klavye düzenine göredir (Blender 5.x). Kısayolu, fare 3B görünümün üstündeyken bas; aynı tuş farklı editörlerde farklı iş yapabilir. Kısayolu olmayan komutlar F3 (menü arama) ile adı yazılarak çalıştırılır.', k: [

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Dükkan: her eşya satılır, alınan eşya çantaya girer
    · Altın fiyatları krallığın büyüklüğüne göre artar (kkOdul: sabit taban ya da birkaç dakikalık altın geliri, hangisi büyükse).
    · Nadir tılsımlar ve altın kesesi kalıntıyla alınır. Her eşyanın günlük alım sınırı vardır.

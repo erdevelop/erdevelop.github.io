@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* CODE sayfası · "Claude'a sor" paneli
    Kodu açıklatma, hata düzeltme, iyileştirme, test yazma ve serbest soru.
    İstek doğrudan tarayıcıdan Anthropic API'ye gider; kullanıcının kendi API anahtarı kullanılır

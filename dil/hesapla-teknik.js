@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · İngilizce sözlük (hesapla teknik sayfaları) — dil.js ile çalışır. */
 erDil.dict({
 "'yi artırır.": ".",

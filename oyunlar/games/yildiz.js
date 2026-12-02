@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yıldız Savaşı — star battle. Her satırda, her sütunda ve her renkli bölgede tam 1 yıldız (10×10'da 2) olmalı; yıldızlar
    çaprazlar dahil birbirine değemez. Üretici: geçerli yıldız dizilimi + bölgeler yıldızlardan rastgele büyür; çözücü tek çözüm
    bulana kadar bölgeleri değiştirir. Dokun: boş → • (yıldız olamaz işareti) → ★ → boş. Günlük bulmaca: herkese aynı. */

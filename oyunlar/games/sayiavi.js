@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Sayı Avı — rakamları birbirinden farklı, 0 ile başlamayan 4 haneli gizli sayıyı bul. Her tahminde: doğru rakam doğru yerdeyse +, doğru rakam yanlış yerdeyse −.
    Tek başına ya da 2–4 kişi yarış: herkesin kendi gizli sayısı vardır, sırayla tahmin yapılır; turu tamamlayınca en az tahminle bulan kazanır.
    Bilgisayara karşı ya da çevrimiçi (coklu.js). Bilgisayar, şimdiye kadarki ipuçlarına uyan sayılar arasından seçer. */

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Lonca araştırmaları
    Üyeler kaynak bağışlar; bağışlar dallara (Bereket, Savaş sanatı …) puan olarak toplanır ve dalın seviyesini yükseltir.
    Dalların etkisi loncadaki herkese uygulanır. Bütün bağışların toplamı Lonca seviyesini belirler:

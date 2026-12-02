@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · Meraklılar Köşesi sonuç kartı paylaşımı
    erPaylas({ slug, emoji, baslik, deger, alt, metin, renk })
    - 1080×1080 bir sonuç kartı çizer

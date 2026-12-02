@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Günlük Kelime — 5 harfli kelimeyi 6 denemede bul. Her gün herkese aynı kelime.
    Her tahminden sonra renklerin anlamı sözle de yazılır; ilk açılışta örnekli anlatım.
    İki mod: Türkçe ve İngilizce (İngilizce kelimeler İngilizce Kulübü'nün kelime listelerinden; bitince anlamı, örnek cümlesi ve kulübe bağlantı).

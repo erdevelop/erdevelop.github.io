@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Sahte masa sunucusu (yalnızca test: ?masasahte). Veriyi localStorage'da tutar; aynı tarayıcıdaki sekmeler 'storage' olayıyla eşleşir. */
 window.__MASA_SAHTE = function () {
   const A = 'masa-sahte-db', uid = sessionStorage.getItem('masa-sahte-uid') || ('u' + Math.random().toString(36).slice(2, 9)); sessionStorage.setItem('masa-sahte-uid', uid);

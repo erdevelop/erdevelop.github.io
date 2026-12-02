@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · savaş sahnesi
    Bir sefer hedefe varıp savaş çözüldüğünde, savaş motorunun tur tur kayıtlarından kısa bir animasyon oynatır.
    Sol taraf senin ordun, sağ taraf düşman. Asker sayıları gerçek savaştaki gibi azalır. */

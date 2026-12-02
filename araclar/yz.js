@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · yapay zekâ araçları için ortak istemci (yz-worker.js ile konuşur)
    YZ.cagir({ tip, ... }, { ilerleme(mb, toplamMb), adim(yapilan, toplam) }) → Promise(sonuc)
    YZ.kayitli(model) → önbellekte var mı;  YZ.sil(model) → önbellekten siler

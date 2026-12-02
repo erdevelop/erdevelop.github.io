@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kelime Oyunu — televizyondaki biçim: 4'ten 10 harfe ikişer, toplam 14 soru, 4 dakika. Her harf 100 puan.
    "Harf al" rastgele bir harfi açar (soru 100 puan değer kaybeder). "Cevapla" ana saati durdurur, 20 saniyede yazarsın:
    doğruysa sorunun kalan değeri eklenir, yanlışsa ya da süre biterse o kadar düşer. Günün yarışması herkese aynı sorular. */

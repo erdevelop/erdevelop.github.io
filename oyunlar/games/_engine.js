@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Oyun motoru yardımcıları. Her oyun registerGame(...) ile kendini kaydeder.
    render(root, api) imzası:
      root  : oyunun içine çizileceği DOM düğümü (temizlenmiş gelir)

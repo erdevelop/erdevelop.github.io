@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · Fransızca Kulübü örnek cümleleri: kelime → [Fransızca cümle, Türkçesi]
    Temel kelimeler (A1–B1) için. Kartın arkasında ve kelime bildirimlerinde kullanılır.
    JSON biçimi bozulmasın. */

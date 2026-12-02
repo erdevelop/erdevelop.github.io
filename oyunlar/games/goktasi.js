@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Göktaşı — uzayda süzülen gemiyle göktaşlarını parçala. Büyük taş ikiye bölünür, orta taş da ikiye, küçük taş yok olur.
    Ekranın bir kenarından çıkan karşıdan girer. Gemi döner, itki verir, ateş eder. Her dalgada taşlar çoğalır.
    Dokunmatik: solda ↺ ↻, sağda itki ve ateş düğmeleri. Klavye: ← → döner, ↑ itki, boşluk ateş. */

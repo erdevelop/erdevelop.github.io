@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop – sayfa kilidi (sürüm 2)
    - Şifre hiçbir yerde düz yazıyla ya da tek adımlık özetle durmaz.
    - Doğru şifre girilince şifreden yavaşça türetilen bir "açılış anahtarı" bu tarayıcıya kaydedilir.

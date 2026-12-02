@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* VS Code kısayolları (Windows) — [komut, kısayol, kategori, açıklama]
    macOS’ta Ctrl yerine çoğunlukla Cmd kullanılır. “Ctrl+K, Ctrl+S”: önce Ctrl+K, sonra Ctrl+S. */
 (window.KMT = window.KMT || {}).vscode = { ad: 'VS Code', sayfa: 'vscode.html', not: 'Kısayollar Visual Studio Code’un Windows varsayılanlarıdır; macOS’ta Ctrl yerine çoğunlukla Cmd kullanılır. Virgülle ayrılanlar art arda basılır (Ctrl+K, Ctrl+S). Tüm kısayolları File › Preferences › Keyboard Shortcuts’ta görüp değiştirebilirsin.', k: [

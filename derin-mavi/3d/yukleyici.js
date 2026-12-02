@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Derin Mavi — model yükleyici.
    balik/<tür>.glb ve resif.glb meshopt ile sıkıştırılmış ve nicemlenmiş (KHR_mesh_quantization) gelir: dosyalar
    yaklaşık 4 kat küçüktür, çözme çok hızlıdır. Nicemleme her parçaya bir ölçek/öteleme ekler; oyun parçaların

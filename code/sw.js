@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* CODE sayfası · servis çalışanı (kapsam: /code/)
    Tek işi: Python worker'ının input() için yaptığı eşzamanlı isteği, kullanıcı konsolda cevap yazana kadar bekletmek.
    Başka hiçbir isteğe dokunmaz. */

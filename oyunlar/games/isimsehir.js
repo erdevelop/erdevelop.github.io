@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* İsim Şehir — her turda bir harf çekilir; herkes isim, şehir, hayvan, bitki, eşya ve ülke yazar. İlk bitiren "DUR!" derse herkese 10 saniye kalır.
    Puan: o kategoride geçerli cevabı yalnız sen verdiysen 20, cevabın başkalarından farklıysa 10, aynıysa 5. Çevrimiçinde cevaplar oylanır:
    diğer oyuncuların yarısı ya da fazlası itiraz ederse cevap geçersiz sayılır. Bilgisayara karşı oyunda cevaplar listeler ve sözlükle denetlenir.

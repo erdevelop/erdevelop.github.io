@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Seçimler ve ordu görünümü
    · Hükümdarın unvanı (Kral / Kraliçe) ve adı, çocukların unvanı (Prens / Prenses) ve adı, komutanın ve kahramanların adı oyuncu tarafından seçilir.
    · "Ordunun tamamı" penceresi: her birlik evde, seferde, eğitimde ve revirde kaç kişi, birlik başına vuruş ve can,

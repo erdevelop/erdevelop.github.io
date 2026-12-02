@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · Fransızca Kulübü ek içerikleri (js/kulup-ek.js bu veriyi kullanır)
    OKUMA: seviyeli kısa metinler + anlama soruları · GRAMER: mini dersler · SEVIYE: seviye testi gramer soruları
    PAKET: yeni kelime paketleri [fransızca, türkçe, örnek, seviye, konu] */

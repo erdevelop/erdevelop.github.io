@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Tabu — iki takım, aynı telefon. Anlatan, kartın üstündeki kelimeyi altındaki 5 yasaklı kelimeyi söylemeden takımına anlatır.
    Süre içinde bilinen her kart +1, yasaklı kelime söylenirse (karşı takım "Tabu!" der) −1. Turda en çok 3 pas. Kartlar oyunlar/veri/tabu-tr.txt'te. */
 (function () {

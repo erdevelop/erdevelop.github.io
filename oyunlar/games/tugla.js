@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Tuğla Kırıcı — raketle topu sektirip tuğlaları kır (DX-Ball tarzı). Parmağını/fareyi sağa sola kaydır, dokununca top fırlar.
    Tuğlalar: 1–3 vuruşluk renkli, kırılmaz metal (gri), patlayıcı (çevresini de kırar). Kırılan tuğladan güçlendirici düşebilir:
    ⇔ geniş raket, ⋯ dar raket (kötü), ●●● üç top, ⌇ lazer, ◎ yapışkan raket, ✹ ateş topu, ⏬ yavaş top, ⏫ hızlı top (kötü), ♥ can.

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · YIL PARAMETRELERİ — Türkiye'ye özgü yıllık oran ve tutarlar tek dosyada.
    Hesaplar (brüt-net maaş, fazla mesai, kıdem tazminatı, proje/hizmet vergisi, iş günü, enflasyon) değerleri buradan okur.
 

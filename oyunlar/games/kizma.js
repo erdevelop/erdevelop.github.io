@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kızma Birader — 2–4 kişi. Herkesin 4 piyonu var; 6 atınca piyon başlangıç karesine çıkar, 6 atan bir daha atar.
    Piyonlar 40 karelik yolu saat yönünde dolaşıp kendi evine (4 kare) girer. Rakibin durduğu kareye gelen onu ağılına geri yollar.
    Kendi piyonunun üstüne gelinmez; evde piyonların üstünden atlanmaz; eve tam sayıyla girilir. Yolda hiç piyonu olmayan 6 için 3 kez atar.

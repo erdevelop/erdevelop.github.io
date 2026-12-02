@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Günün merak kartı: her gün (İstanbul günü) bir ilginç bilgi.
    window.MERAK = [[kategori, tr, en], …]; kesif/merak-karti.html bu listeyi kullanır.
    <a data-merak-karti> → ana sayfa kartının metnini bugünün bilgisiyle doldurur. */

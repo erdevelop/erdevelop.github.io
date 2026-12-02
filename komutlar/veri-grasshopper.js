@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Grasshopper standart bileşenleri — [bileşen, takma ad (nickname) ya da tuş, sekme › panel, açıklama] */
 (window.KMT = window.KMT || {}).grasshopper = { ad: 'Grasshopper', sayfa: 'grasshopper.html', kisayol: 'Takma ad', not: 'Bileşeni eklemek için tuvale çift tıkla ve adını ya da takma adını yaz. Listedeki adlar Rhino 8 / Grasshopper 1 standart bileşenleridir; kategori, şeritteki sekme › panel yerini gösterir. Takma adlar sürüme göre küçük farklılık gösterebilir.', k: [
 ['Number Slider', '', 'Params › Input', 'Sürüklenebilir sayı girişi; aralık, adım ve ondalık ayarlanır. Tuvale 5..10..20 yazarak da oluşturulur.'],

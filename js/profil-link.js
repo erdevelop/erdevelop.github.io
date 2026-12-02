@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Paylaşılabilir oyuncu profili bağlantısı: Organizma rekorları + bütün serinin (Organizma → Küçük Krallık) ilerlemesi.
    Bütün veriler bağlantının içinde (#p1.<base64url JSON>); sunucuda bir şey tutulmaz. organizma.html ve seri.html kullanır. */
 (function () {

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Dynamo düğümleri — [düğüm, kısayol, kütüphane, açıklama] */
 (window.KMT = window.KMT || {}).dynamo = { ad: 'Dynamo', sayfa: 'dynamo.html', not: 'Dynamo’da düğüm eklemek için tuvalde sağ tıklayıp adını yaz ya da soldaki kütüphanede ara. Adlar Dynamo for Revit 2.x / 3.x standart kütüphanesindendir; kategori kütüphanedeki yerini gösterir.', k: [
 ['Number', '', 'Input', 'Sabit sayı girer.'],

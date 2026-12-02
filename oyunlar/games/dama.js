@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Dama (Türk daması) — iki kişilik; bilgisayara karşı ya da çevrimiçi (assets/masa.js).
    8×8, her taraf 16 taş (ikinci ve üçüncü sıralar). Taşlar ileri ya da yana bir kare gider; geri gitmez. Alma: ileri ya da yandaki rakip taşın üstünden atlamak.
    Almak zorunludur ve en çok taş alan yol seçilmelidir; alınan taş hemen kalkar. Son sıraya varan taş dama olur: dört yöne istediği kadar gider,

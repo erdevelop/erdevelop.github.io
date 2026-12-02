@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Batak — dört kişilik, ihaleli; bilgisayara karşı ya da çevrimiçi (assets/masa.js).
    52 kart, herkese 13. İhale 5'ten başlar; en yüksek teklifi veren kozu seçer ve ilk kartı atar. Koz kırılmadan kozla el açılmaz (elde yalnız koz yoksa).
    Atılan rengi izlemek, o renkte masadakini geçebiliyorsan geçmek zorunlu; renk yoksa koz atmak (geçebiliyorsan geçmek) zorunlu.

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Hava Hokeyi — dikey masa. Alttaki raket senin; diski rakibin kalesine sok. 7 gole ulaşan kazanır.
    Kipler: bilgisayara karşı (3 seviye) ve aynı telefonda iki kişi (çoklu dokunuş: herkes kendi yarısında). Fizik: sabit adımlı
    simülasyon, raket hızı diske aktarılır, kenarlardan sekme, kale ağzı. Koordinatlar: masa eni 1, boyu 1.6. */

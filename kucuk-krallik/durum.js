@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Alttan bilgilendirme çubuğu ve bağlantı yardımcıları
    Bağlantı işlemleri (giriş, bulut, lonca, arena) sürerken altta ne yapıldığını gösterir, bitince sonucu yazar.
    Çubuğa dokununca son işlemlerin listesi açılır; ekranda kaçırılan bildirimler de burada durur.

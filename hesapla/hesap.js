@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · hesaplama sayfaları ortak yardımcıları ve formülleri
    Formüller hesapla/formul.js içinde (Araç Kutusu da aynı dosyayı kullanır); burada yalnızca ekrana yazma var. */
 'use strict';

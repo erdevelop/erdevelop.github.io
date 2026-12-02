@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Okey — dört kişilik; bilgisayara karşı ya da çevrimiçi (assets/masa.js; boş koltuklara bilgisayar oturur).
    106 taş: 4 renk × 1–13 × 2 ve 2 sahte okey. Gösterge taşının bir üstü okeydir (13'ün üstü 1); o iki taş her taşın yerine geçer,
    sahte okeyler okey taşının kendi değerini taşır. Sıra gelince ortadan ya da solundakinin attığından bir taş çekilir, bir taş atılır.

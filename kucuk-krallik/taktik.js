@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Savaş taktiği
    Saldırmadan önce üç taktikten biri seçilir; düşmanın da bir taktiği vardır ve taş-kâğıt-makas gibi birbirini yener:
      🛡️ Kalkan duvarı → 🏹 Ok yağmurunu yener · 🏹 Ok yağmuru → 🐎 Kanat saldırısını yener · 🐎 Kanat saldırısı → 🛡️ Kalkan duvarını yener

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · dil kulüpleri için telefonda uygulama gibi alt menü
    Sayfanın #tabs2 sekmelerinden kurulur; ana betikten SONRA yüklenir:
      <script src="js/altmenu.js"></script>

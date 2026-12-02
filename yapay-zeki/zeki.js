@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · ana denetim: ses algısı, davranışlar, dinleme, konuşma, arayüz */
 (function () {
   'use strict';

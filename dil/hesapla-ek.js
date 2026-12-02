@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · İngilizce sözlük (ek hesaplar) — dil.js ile çalışır. */
 erDil.dict({
 "'Yazdır / PDF' düğmesine bas, yazıcı olarak 'PDF olarak kaydet' seç.": "Press 'Print / PDF' and choose 'Save as PDF' as the printer.",

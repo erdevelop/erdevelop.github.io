@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · cihazda çalışan dil modeli işçisi (Transformers.js, WebGPU)
    { id, tip: 'yukle', model }            → ilerleme… → bitti { cihaz }
    { id, tip: 'uret', mesajlar, enCok }   → parca… → bitti (tam metin) */

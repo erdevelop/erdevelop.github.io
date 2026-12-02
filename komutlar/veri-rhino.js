@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Rhino komutları — [komut, kısayol, kategori, açıklama] */
 (window.KMT = window.KMT || {}).rhino = { ad: 'Rhino', sayfa: 'rhino.html', not: 'Rhino’da komutun adını komut satırına yazıp Enter ya da Boşluk’a basarsın (ilk harfler yetince öneri çıkar). Çoğu komutun varsayılan kısayolu yoktur; Seçenekler › Aliases ve Keyboard bölümünden kendin atayabilirsin.', k: [
 ['Line', '', 'Eğri', 'İki noktalı tek çizgi çizer.'],

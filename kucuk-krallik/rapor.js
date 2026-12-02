@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · savaş raporları
    Her savaşın (sefer, kuşatma, baskın savunması, sığınma, misilleme) kaydını tutar; son 25 rapor saklanır.
    Savaş sekmesinde liste olarak görünür; bir rapora dokununca ayrıntısı açılır ve savaş sahnesi yeniden izlenebilir.

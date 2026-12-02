@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Neon Yol — neon şehrin içinden geçen ızgaralı yolda yuvarlanan top. Parmağını sağa sola kaydır (ya da ← → / A D):
    bloklardan kaç, boşluklara düşme, dar köprülerden geç, tünellerde hızlan, rampadan zıpla. Yol hep rastgele üretilir ama
    her zaman geçilebilir bir şerit bırakılır. Three.js sitenin kökündeki three.min.js'den, oyun açılınca yüklenir. */

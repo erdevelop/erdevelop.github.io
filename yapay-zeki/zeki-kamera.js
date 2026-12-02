@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · kamera ile görme (MediaPipe, cihazda çalışır; görüntü hiçbir yere gönderilmez)
    - yüzün yerine bakar, gelince selam verir, gidince "nereye gittin?" der
    - gülümseyince mutlu olur, şaşırınca şaşırır

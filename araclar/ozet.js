@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · metin özetleme yardımcısı (model gerektirmez)
    Ozet.cumleler(metin)            → cümle listesi
    Ozet.ozetle(metin, { n, oran, vek }) → { cumleler: [...seçilen, metindeki sırasıyla], skor }

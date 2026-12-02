@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Uzay İstilacıları — sıra sıra yürüyerek inen uzaylıları gemiyle vur. Kenara varan sıra bir basamak iner; azaldıkça hızlanırlar.
    Kalkanlar mermiyle aşınır, arada bir üstten gizemli gemi geçer. Uzaylılar yere inerse ya da canın biterse oyun biter.
    Dokunmatik: parmağını ekranda sürükle, gemi takip eder; dokunduğun sürece ateş eder. Klavye: ← → ve boşluk. */

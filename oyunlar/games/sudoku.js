@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Sudoku — günün bulmacası, 60 bölümlük yolculuk, beş zorlukta serbest oyun.
    Üretici her bulmacayı tek çözümlü ve mantıkla çözülebilir kurar; ipuçları aynı çözücüden gelir.
    Kayıt: api.saveState (hesaba göre yerel ya da bulut) + hızlı yerel kopya. */

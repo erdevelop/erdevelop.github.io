@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · Geliştirici araçları (2): şifre, URL, JWT, CSV↔JSON, biçimlendirici, cron, Markdown, favicon. ortak.js + gelistirici.js sonrası yüklenir. */
 'use strict';
 (() => {

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* AutoCAD komutları — [komut, kısayol (varsayılan acad.pgp takma adı / tuş), kategori, açıklama] */
 (window.KMT = window.KMT || {}).autocad = { ad: 'AutoCAD', sayfa: 'autocad.html', not: 'Komutu yazıp Enter’a bas. Kısayollar AutoCAD’in varsayılan takma adlarıdır (acad.pgp); kendi ayarlarında farklı olabilir.', k: [
 ['LINE', 'L', 'Çizim', 'Çizgi çizer; her parça ayrı nesnedir.'],

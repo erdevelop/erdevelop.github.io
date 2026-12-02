@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · cihazlar arası senkron
    Bu tarayıcıdaki site verilerini (dil kulübü ilerlemesi, Konsol dosyaları, oyun rekorları, araç ayarları…)
    hesabın Firestore belgesine (users/{uid}.senkron) yazar ve diğer cihazlardaki değişiklikleri geri getirir.

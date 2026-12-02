@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Topluluk: lonca yardımı, lonca sohbeti, aylık fatihler
    · Lonca yardımı: süren inşaatların loncaya "yardım isteği" olarak görünür. Bir üyenin her yardımı kalan süreyi
      %3 (en az 1 dk) kısaltır; bir isteğe en çok 10 yardım. Yardım eden günde 30 yardıma kadar biraz altın kazanır.

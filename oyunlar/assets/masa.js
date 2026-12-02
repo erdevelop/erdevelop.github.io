@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Masa — sıra tabanlı oyunlar için çevrimiçi oda katmanı (Tavla, Okey).
    Firebase Realtime Database (mesaj1 projesi, anonim oturum; kurallar firebase-kurallari-oyunlar.json → "masa").
    Yol: masa/<oyun>/oda/<kod> = { h: kuran, t, d: 0 bekliyor | 1 oyunda | 2 bitti, k: koltuk sayısı, a: açık mı,

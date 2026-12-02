@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Retro — eski arcade oyunları için ortak kabuk: tuval boyutlama, sabit adımlı döngü, başlangıç/duraklat/bitiş ekranları,
    puan/can/rekor şeridi, dokunmatik denetimler (kaydırma, sürükleme, ekran düğmeleri) ve klavye.
    o = { id, baslik, emoji, W, H, arka, giris (html), denetim: 'kaydir' | 'surukle' | 'dugme', dugmeler: [{ k, e, sag }],

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* FreeCell ve Örümcek — iki solitaire çeşidi, ortak kart masası.
    FreeCell: 52 kart 8 sütuna açık dağıtılır; 4 boş hücre ve 4 temel. Sütunlarda renkleri değişen azalan sıra kurulur; aynı anda taşınabilen
    kart sayısı (boş hücre + 1) × 2^(boş sütun). Örümcek: 104 kart (1, 2 ya da 4 renk), 10 sütun; aynı renkten A'dan K'ye tam dizi tamamlanınca

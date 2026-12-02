@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Bombacı — 13×11 labirentte bomba bırak, kutuları kır, güçlendiricileri topla, rakiplerini alevin içinde bırak.
    Bilgisayara karşı (1–3 rakip, üç zorluk) ya da çevrimiçi 2–4 kişi (boş koltuklara bilgisayar oturur).
    Çevrimiçi düzen: masayı yöneten cihaz oyunu yürütür ve durumu saniyede ~10 kez yazar; diğerleri yalnızca yön/bomba girdisini

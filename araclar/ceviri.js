@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · araçlar için İngilizce sözlük (dil.js ile çalışır).
    Türkçe metin → İngilizce. Sayfadaki tam eşleşen metinler, düğmeler, ipuçları ve bildirimler otomatik çevrilir.
    Yeni bir Türkçe metin eklersen karşılığını buraya yazman yeterli. */

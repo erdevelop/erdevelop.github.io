@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Meydan okuma ve haftanın bulmacası — tohumla üretilen bulmacalar için ortak yardımcı.
    Meydan okuma bağlantısı: /oyunlar/?m=<oyun>~<seviye>~<tohum>~<süre sn>~<ad>#o/<oyun> → arkadaşın aynı bulmacayı açar, bitince süreler karşılaştırılır.
    Haftanın bulmacası: herkese aynı tohum (yıl-hafta); en iyi süre Masa.bulmacaGonder ile 'bulmaca_hafta' altına yazılır, Masa.bulmacaSira ile okunur. */

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Bilardo — 8 top (amerikan). Dikey masa (en 1, boy 2), 6 cep. Önce düz (1–7) ya da çizgili (9–15) grubunu bitir, sonra 8'i sok.
    Fizik: sabit adımlı, yalnız + − × ÷ ve karekök kullanır (her tarayıcıda aynı sonucu verir: çevrimiçi ve tekrar izleme güvenli).
    Hamle: "ex,ey;dx,dy,g" — elde top varsa beyazın yeri, vuruş yönü ve gücü. Kurallar sadeleştirilmiş: faulde rakibe elde top. */

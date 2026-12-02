@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Blok Bulmaca — 8×8 tahtaya parçaları sürükle; dolan satır ve sütunlar silinir. Yer kalmayınca oyun biter.
    Klasik (rastgele) ve Günün oyunu (herkese aynı parça sırası). Kayıt: api.saveState (dizgi olarak). */
 (function () {

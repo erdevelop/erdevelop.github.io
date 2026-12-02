@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · beyin
    Kural tabanlı beceriler (saat, hesap, hava, döviz, sözlük, Vikipedi, site içinde gezinme, zamanlayıcı, not, oyunlar…)
    ve isteğe bağlı cihazda çalışan dil modeli (sohbet) için ortak giriş: Beyin.yanitla(metin) → { metin, duygu, eylem }

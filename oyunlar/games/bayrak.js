@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Bayrak Bil — 195 ülkenin (BM üyeleri ve iki gözlemci devlet) bayrakları ve başkentleri. Kipler: Bayrak (bayraktan ülkeyi bul),
    Ters (ülke adına göre bayrağı seç), Başkent, Seri (ilk yanlışa kadar), kıta seçimi ve herkese aynı 10 sorulu günün testi.
    Veri: oyunlar/veri/ulkeler.json + veri/bayrak/*.svg (flag-icons, i18n-iso-countries, countries-list; MIT). */

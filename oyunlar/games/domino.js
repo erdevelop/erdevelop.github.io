@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Domino — 28 taşlık çift-altı takımı, çekmeli oyun. 2 kişide 7, 3–4 kişide 5 taş. Sıra gelen, zincirin iki ucundan birine
    uyan bir taş koyar; koyamazsa pazardan çeker (pazar bitince pas). Elini ilk bitiren eli kazanır; kimse oynayamazsa elinde en az
    sayı kalan kazanır. Kazanan, rakiplerin elindeki noktaların toplamını puan alır. Zincir kaydırmasız, yılan gibi satır satır dizilir. */

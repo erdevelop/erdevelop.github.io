@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Bilgi (ⓘ) düğmeleri
    Her bölümün başlığına bir ⓘ düğmesi eklenir; dokununca "Ne işe yarar · Nasıl çalışır · Sonucu" penceresi açılır.
    Başlıklar data-bk="anahtar" ile işaretlenir (dilden bağımsız). Bazı bilgiler oyunun o anki durumuna göre hesaplanır.

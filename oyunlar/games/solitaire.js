@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Solitaire (Klondike, tek kart çekmeli). Her dağıtım çözülebilir: tohumlar basit bir çözücüyle sınanır.
    Dokun: kart en uygun yere gider. Sürükle: istediğin yere. Geri al sınırsız, ipucu, otomatik bitirme. */
 (function () {

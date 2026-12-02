@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Tek Taş — peg solitaire. Bir taş, yanındaki taşın üstünden boş deliğe atlar; atlanan taş kalkar. Tek taş kalana kadar devam.
    Tahtalar: Üçgen (15), Küçük artı (20), İngiliz (33 delik, klasik artı); üçü de tek taşla çözülebilir. Ortada tek taş: "Deha". İpucu: süreli derin arama
    (çözülebilir bir hamle bulursa onu gösterir), sınırsız geri alma. */

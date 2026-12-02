@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Pişti — iki kişilik; bilgisayara karşı ya da çevrimiçi (assets/masa.js).
    Yere dört kart (üstteki açık, üçü kapalı), oyunculara dörder kart. Yerdeki üst kartla aynı sayıdaki kart ya da vale yerdekilerin hepsini alır.
    Yerde tek kart varken aynı sayıyla alış pişti (10), valeyle vale almak vale piştisi (20). Eller bitince yeniden dörder dağıtılır; deste bitince yerde kalanlar son alana gider.

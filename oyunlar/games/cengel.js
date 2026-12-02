@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Çengel Bulmaca — her gün yeni, küçük bir kare bulmaca: kelimeler birbirini çaprazlar, ipuçları soldan sağa ve yukarıdan aşağı.
    Bulmacalar oyunlar/veri/bulmaca-tr.txt'teki kelime|ipucu listesinden tohumla kurulur: günün bulmacası herkese aynıdır, serbest oyunda sınırsız.
    Hücreye dokun (yeniden dokunursan yön değişir), Türkçe klavyeyle yaz. Harf aç, kontrol et, kaldığın yerden devam. */

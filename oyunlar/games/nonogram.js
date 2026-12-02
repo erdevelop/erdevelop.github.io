@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Nonogram (kare karalamaca) — sayılara bakarak gizli deseni boya. Her bulmaca yalnızca mantıkla, tek biçimde çözülür
    (üretimde satır çözücüyle sınanır). Boylar 5/8/10/12, her boyda sırayla ilerleyen bulmacalar ve günün bulmacası. */
 (function () {

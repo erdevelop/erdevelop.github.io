@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* SolidWorks komutları — [komut, kısayol (varsayılan), kategori, açıklama] */
 (window.KMT = window.KMT || {}).solidworks = { ad: 'SolidWorks', sayfa: 'solidworks.html', not: 'SolidWorks’te komutlar araç çubuğundan seçilir; S tuşu çalışma alanında kısayol çubuğunu açar. Çoğu komutun varsayılan tuşu yoktur; Araçlar › Özelleştir › Klavye bölümünden atanabilir. Komut adları Türkçe arayüzde farklı görünebilir.', k: [
 ['Sketch', '', 'Çizim (sketch)', 'Seçilen düzlemde ya da yüzde yeni çizim açar.'],

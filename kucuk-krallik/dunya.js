@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Canlı dünya: NPC krallıklar, seviyeli hayvanlar ve haritada hareket
    · NPC krallıklar: haritada kendi kaleleri var, oyuncunun seviyesini geriden izler (çoğu birkaç seviye aşağıda, biri yakın).
      Arena sıralamasında ve sparring listesinde de yer alırlar. Haritada saldırılabilirler; yenilince bir süre toparlanırlar.

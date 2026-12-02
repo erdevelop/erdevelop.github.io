@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* İl Bulmaca — Türkiye haritasında illeri tanı. Kipler: Haritada bul (adı verilen ili haritada göster), Hangi il? (vurgulanan ilin adını
    seç), Plaka (plakası verilen ili bul), Keşfet (serbestçe dokun, bilgisini gör) ve herkese aynı 10 sorulu günün turu.
    Harita iki parmakla yakınlaşır, sürüklenir; + − düğmeleri de var. Veri: oyunlar/veri/iller.json (turkey-map-react, MIT). */

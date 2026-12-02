@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · arayüz yardımcıları: bilgi kartları, ses efektleri, renk teması, ekran kipi */
 (function () {
   'use strict';

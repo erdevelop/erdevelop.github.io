@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Araç Kutusu ortak yardımcılar — her sayfada önce bu yüklenir */
 'use strict';
 const $ = s => document.querySelector(s);

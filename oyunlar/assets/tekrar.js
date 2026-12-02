@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Tekrar — biten bir oyunu hamle hamle yeniden izletmek için küçük yardımcı. Oyun her durum değişiminde kaydet(S) çağırır;
    bitişte baslat({ kok, koy(S), bitince() }) ile alt çubukta ⏮ ◀ ▶ ⏯ ✕ düğmeleri çıkar. Durumlar yalnız bellekte tutulur. */
 (function () {

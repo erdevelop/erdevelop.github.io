@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Uygulama olarak kurulum (PWA)
    · Site geneli /sw.js kaydedilir: sayfa ve kodlar her açılışta ağdan tazelenir, ağ yoksa son kopya açılır.
    · Oyunun tüm dosyaları (betikler, komutan portreleri, ikonlar) bir kez ısıtılır ki internet zayıfken de açılsın.

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Şehir oyunundan miras (Organizma serisinin son adımı).
    Şehir'de şehir devleti kuran oyuncuya her yeni zaferde bir kez: hazineye altın, ambara odun/taş/yiyecek (ambar sınırına kadar).
    Kaç zaferin verildiği ayrı tutulur ('kucuk-krallik-sehir-miras'): yeniden doğuşta tekrar verilmez.

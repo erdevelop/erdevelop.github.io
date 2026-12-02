@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Krallık Kartları bağlantısı.
    Krallık Kartları'nın seferini (15 durak) bitiren oyuncuya bir kez hazine hediyesi verir.
    Ana oyun betiğinden SONRA yüklenir (S, save, render, toast hazır olmalı). Ters yön: Krallık Kartları,

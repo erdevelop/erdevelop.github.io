@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Çağa bağlı bina sınırı ve ustalık yıldızları
    · Binalar en çok "10 × çağ" seviyesine çıkar: Köy 10, Kasaba 20, Şehir 30, Krallık 40, İmparatorluk 50.
      İmparatorluk, Ana bina 30. seviyeye gelince ilan edilir.

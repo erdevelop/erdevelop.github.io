@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Butonlu komut paneli: oyunlar konsolda panel() yazınca açılan sekmeli, butonlu, girişli bir pencere kurar.
    Kullanım: const P = KomutPanel({ baslik, renk, sekmeler: [['id', 'Ad'], ...], ciz: sek => html, tik: (k, v, el, olay) => {}, canli: ['bilgi'] });
    P.ac('sekme'), P.kapat(), P.ciz(), P.not('mesaj', hata) */

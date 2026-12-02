@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Derin Mavi 3D — keşif bölgeleri: batık gemi ve kelp ormanı.
    Yan görünümde uzak arka planda silüet olarak görünürler; asıl olarak serbest dalışta yanlarına gidilir.
    Geometriler kodla (yordamsal) üretilir, köşe renkleri taşır; sahne bunları kendi malzeme yamasıyla

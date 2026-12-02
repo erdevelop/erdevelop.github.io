@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Milyon Merdiveni — bilgi yarışması: 12 soru (3 kolay, 3 orta, 3 zor, 3 çok zor), 500 ₺'den 1.000.000 ₺'ye. 2.000 ve 15.000 barajdır.
    Jokerler: yarı yarıya, seyirci, telefon. İstediğin an çekilebilirsin. Günün yarışması her gün herkese aynı 12 soru; serbest yarışmada son sorulanlar tekrar edilmez.
    Sorular SORULAR dizgesinde: 'kademe|soru|doğru|yanlış|yanlış|yanlış'. */

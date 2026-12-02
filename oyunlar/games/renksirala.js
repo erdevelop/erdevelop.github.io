@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Renk Sıralama — tüplerdeki renkli sıvıları, her tüpte tek renk kalacak şekilde ayır.
    Bölümler tohumla üretilir ve bir çözücüyle sınanır (her bölüm çözülebilir); ipucu da aynı çözücüden gelir. */
 (function () {

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Nasıl oynanır — oyun başlığındaki "?" düğmesinin açtığı kısa anlatımlar.
    a: amaç, n: adımlar, ip: küçük bir ipucu, k: ayrıntılı kural sayfası (varsa). Oyun registerGame içinde `nasil` verirse o kullanılır. */
 window.NASIL = {

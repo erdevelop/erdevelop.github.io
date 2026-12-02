@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Dört Taş — 7 sütun × 6 sıralık dik tahtaya sırayla taş bırakılır; taş sütunun en altındaki boş yere düşer.
    Yatay, dikey ya da çapraz dört taşını yan yana getiren kazanır. Tahta dolarsa berabere. Bilgisayar: alfa-beta arama. */
 (function () {

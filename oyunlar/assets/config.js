@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* ============================================================
    FIREBASE AYARI  —  gerçek hesaplar (her cihazdan şifreli giriş)
    Doldurulu: bu anahtarlar herkese açık olacak şekilde tasarlanmıştır;

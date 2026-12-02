@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kelime Türet — çemberdeki harflerden kelime kur: parmağını harflerin üstünde kaydır. Her bölümde bulunacak kelimeler kutucuklarla gösterilir;
    sözlükte olup listede olmayan kelimeler bonus sayılır (her 5 bonus = 1 ipucu). 247 bölüm ve günün bölümü. */
 (function () {

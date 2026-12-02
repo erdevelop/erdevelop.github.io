@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · tüm sayfalarda ortak: site geneli arama (Ctrl+K ya da /) ve cihazlar arası senkron
    Sayfaya eklemek için: <script src="/js/site.js" defer></script> */
 (function () {
@@ -652,6 +653,58 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
     }
     let dene = 0; const iv = setInterval(() => { if (sar() || ++dene > 2400) clearInterval(iv); }, 500);
     sar();
+  })();
+
+  /* ---------------- telif: altbilgi notu, kopya ve gömme uyarısı ----------------
+     · Altbilgisinde © yazmayan sayfalara kısa bir telif satırı eklenir (kullanım şartlarına bağlanır).
+     · Sayfa erdevelop.com dışında bir alan adında açılırsa ya da başka bir sitenin içine (iframe) gömülürse,
+       orijinal adrese götüren ve kapatılamayan bir şerit gösterilir.
+     · Yerel geliştirme, ileride uygulama paketi (localhost), Google Çeviri / önbellek ve Web Arşivi dokunulmaz. */
+  (function () {
+    try {
+      if (window.erDil && erDil.dict) erDil.dict({
+        'Tüm hakları saklıdır': 'All rights reserved',
+        '⚠️ Bu sayfa izinsiz bir kopya. Orijinali ücretsiz olarak erdevelop.com’da: buradan aç ›': '⚠️ This page is an unauthorised copy. The original is free on erdevelop.com: open it here ›',
+        '⚠️ Bu içerik erdevelop.com’a aittir ve izinsiz gömülmüştür. Orijinalinde aç ›': '⚠️ This content belongs to erdevelop.com and is embedded without permission. Open the original ›'
+      });
+    } catch (e) { }
+    const BIZ = /^(www\.)?erdevelop\.com$|^erdevelop\.github\.io$/;
+    const SERBEST = /^(localhost|127\.|\[::1\]|10\.|192\.168\.)|\.translate\.goog$|^web\.archive\.org$|googleusercontent\.com$|^webcache\./;
+    const izinli = h => !h || BIZ.test(h) || SERBEST.test(h);
+    const altbilgi = () => {
+      const f = [...D.querySelectorAll('footer')].pop();
+      if (!f || f.querySelector('.er-telif') || /©|\(c\)\s*20\d\d/i.test(f.textContent)) return;
+      const s = D.createElement('small'); s.className = 'er-telif';
+      s.style.cssText = 'display:block;flex-basis:100%;width:100%;margin-top:6px;font-size:12px;opacity:.7';
+      s.innerHTML = '<a href="/kullanim.html" style="color:inherit;text-decoration:none">© 2022–' + new Date().getFullYear() + ' erdevelop · <span>Tüm hakları saklıdır</span></a>';
+      f.appendChild(s);
+    };
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', altbilgi); else altbilgi();
+
+    const p = location.protocol, kopya = (p === 'http:' || p === 'https:') && !izinli(location.hostname);
+    let gomulu = false;
+    try {
+      if (window.top !== window.self) {
+        let ust = '';
+        try { ust = window.top.location.hostname; }
+        catch (e) { const ao = location.ancestorOrigins; ust = ao && ao.length ? new URL(ao[ao.length - 1]).hostname : (D.referrer ? new URL(D.referrer).hostname : ''); }
+        gomulu = !!ust && !izinli(ust);
+      }
+    } catch (e) { }
+    if (!kopya && !gomulu) {
+      if (BIZ.test(location.hostname) && window.top === window.self) console.info('%c© erdevelop · Tüm hakları saklıdır', 'font-weight:700', '\nBu sitenin kodu öğrenmek için okunabilir; kopyalanıp başka yerde yayımlanması, uygulama olarak paketlenmesi ya da gömülmesi yasaktır. https://erdevelop.com/kullanim.html');
+      return;
+    }
+    const serit = () => {
+      if (D.getElementById('er-orijinal') || !D.body) return;
+      const a = D.createElement('a'); a.id = 'er-orijinal'; a.target = '_top'; a.rel = 'noopener';
+      a.href = 'https://erdevelop.com' + location.pathname + location.search + location.hash;
+      a.textContent = kopya ? '⚠️ Bu sayfa izinsiz bir kopya. Orijinali ücretsiz olarak erdevelop.com’da: buradan aç ›' : '⚠️ Bu içerik erdevelop.com’a aittir ve izinsiz gömülmüştür. Orijinalinde aç ›';
+      a.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;display:block;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#B0472F;color:#fff;font:700 14px/1.35 system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:0 -2px 12px rgba(0,0,0,.25)';
+      D.body.appendChild(a);
+    };
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', serit); else serit();
+    setInterval(serit, 3000);
   })();
 
   /* ---------------- cihazlar arası senkron (hesapta açıldıysa) ---------------- */

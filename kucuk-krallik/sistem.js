@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · oyun sistemleri (2)
    Beklenen kayıp ve cesur sefer, baskın şeridi ve sığınma, üst bilgi şeridi, ilk adımlar vurgusu.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. Oyun hazır olunca sistemInit() çağrılır. */

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Reversi — 8×8 tahta. Taşını öyle koy ki rakibin taşlarını kendi taşların arasına (yatay, dikey ya da çapraz) hapsetsin;
    arada kalanlar senin rengine döner. Hamlen yoksa sıra geçer. İki taraf da oynayamayınca çok taşı olan kazanır.
    Siyah başlar. Bilgisayar: konum ağırlıklı alfa-beta arama. */

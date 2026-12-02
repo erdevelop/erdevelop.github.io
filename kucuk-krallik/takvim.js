@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Etkinlik takvimi: Gün → Hafta → Ay → Yıl zinciri
    · Gün: günlük işlerden ve saat pencerelerinden ⭐ kazanılır; 20/40/60/80/100 ⭐'de günlük sandıklar.
    · Hafta: günlerin ⭐'i haftalık sayaca akar; 300/500/700 ⭐'de haftalık sandıklar. Her haftalık kademe 1 mühür + sezon puanı verir.

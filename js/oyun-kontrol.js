@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · oyun kontrolleri: tam ekran düğmesi ve ayarlanabilir ses düzeyi
    Oyun sayfasının <head> bölümüne, oyunun kendi betiklerinden ÖNCE eklenir:
      <script src="/js/oyun-kontrol.js" data-yer=".ust" data-once="[data-dil-btn]" data-sinif="dug"></script>

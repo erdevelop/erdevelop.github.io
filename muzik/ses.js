@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop müzik · ortak ses motoru (Web Audio, dış ses dosyası yok)
    window.Muzik: ses bağlamı, nota ↔ frekans, Do-Re-Mi adları, piyano, tel (Karplus-Strong), davul sesleri,
    metronom tıkı, perde algılama (NSDF) ve porte çizimi. */

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · İçerik ve geç oyun dengesi
    Sayı biçimi, düşman gücünün oyuncuyla büyümesi, ganimet tabanı, lord kademeleri ve sancaklar,
    kahramanlar, haftalık etkinlik, başarım listesi, inşaat ustası ve kısa bildirimler.

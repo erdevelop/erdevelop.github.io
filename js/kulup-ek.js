@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · dil kulüpleri ek bölümleri
    Yükleme sırası (kulüp sayfasında, ana betikten sonra):
      <script src="js/ek-en.js"></script>      ← dile özel içerik (window.KULUP_EK)

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Tavla — bilgisayara karşı ya da çevrimiçi (assets/masa.js). Kurallar: iki zar, çift atınca dört hamle, kırık pul önce girer,
    oynanabilen en çok zar oynanır (tek zar oynanabiliyorsa büyüğü), toplama ancak bütün pullar evdeyken. Mars iki sayı.
    Oyuncu 0 dizin 23→0 yönünde oynar (evi 0–5), oyuncu 1 0→23 yönünde (evi 18–23). n[i] > 0: oyuncu 0'ın pulları, < 0: oyuncu 1'in. */

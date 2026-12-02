@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Sade görünüm (göz dostu mod) — Organizma serisi ve diğer oyunlar için ortak.
    Açıkken: tuvaldeki parlamalar (shadowBlur) kapanır, toplamalı "lighter" ışıltıları yumuşatılır,
    CSS animasyonları tek sefere iner, oyunlar SADE.acik ile ağır efektlerini (sis, sarsıntı, parçacık) azaltır.

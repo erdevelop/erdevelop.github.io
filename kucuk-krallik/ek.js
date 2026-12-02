@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · ek sistemler
    Hava durumu, komutan yetenekleri, lordlarla diplomasi, sefer tekrarı ve sırası,
    köy sahnesine dokunma ve iskele, iş sırası kartı, "sen yokken" olayları.

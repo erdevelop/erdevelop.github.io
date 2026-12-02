@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Bir İşlem — altı sayı (beşi 1–9 arası, biri 25/50/75/100) ve üç basamaklı bir hedef. Dört işlemle hedefe ulaş ya da en çok yaklaş.
    Her sayı bir kez kullanılır; çıkarmada büyükten küçük çıkar, bölmede yalnız tam bölünme. Günün sorusu her gün herkese aynı ve kesin çözümü var. */
 (function () {

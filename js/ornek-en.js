@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · İngilizce Kulübü örnek cümleleri: kelime → [İngilizce cümle, Türkçesi]
    Temel kelimeler (A1–B1) ve hazır listedeki kelimeler için. Kartın arkasında ve kelime bildirimlerinde kullanılır.
    Bildirim göndericisi (.github/push/send.mjs) de bu dosyayı okur; JSON biçimi bozulmasın. */

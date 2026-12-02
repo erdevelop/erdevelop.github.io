@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Karar olayları ve geçici etkiler
    Oyun açıkken 10–18 dakikada bir (geri dönünce de bir tane) krallığa bir olay gelir; oyuncu iki seçenekten birini seçer.
    Bedeller ve ödüller üretime göre ölçeklenir. Geçici etkiler (üretim, süre, güç, ganimet) burada tutulur.

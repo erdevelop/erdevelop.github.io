@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · CAD komutları ve kısayolları — ortak arama ve liste motoru
    Veri: veri-<program>.js dosyaları window.KMT.<program> = { ad, sayfa, not, k: [[komut, kısayol, kategori, açıklama], …] } */
 (function () {

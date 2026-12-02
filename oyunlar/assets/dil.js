@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Dil — Oyun Bahçesi kabuğunun İngilizce görünümü. Site genelindeki dil tercihini (localStorage 'erdevelop-lang', ?lang=en) izler.
    İngilizcede: oyun adları/açıklamaları İngilizceye çevrilir, kabuktaki (menü, kartlar, görevler, rozetler, hesap, yardım çerçevesi) metin
    düğümleri sözlükle çevrilir. Oyunların kendi içi (#gameMount) dokunulmaz; İngilizce seçeneği olan oyunlar Dil.en'e bakıp İngilizce açılır.

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Günün canlısı: Mikro Dünya Ansiklopedisi'nden her gün (İstanbul günü) bir canlı.
    Veri: /mikro-dunya/gunun-canlisi.json (scratchpad/ansik/gunun.py üretir). 50 canlının hepsi 50 günde bir kez gelir.
    <a data-gunun-canlisi> → ana sayfa kartı (portal .genis içinde); <div data-gunun-canlisi> → ansiklopedi sayfalarındaki geniş kart. */

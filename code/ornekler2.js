@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* CODE sayfası · ek örnekler (çok dosyalı projeler, veri dosyaları, defterler, yeni diller).
    Her örnek: { n: ad, d: açıklama, c: ana dosya, files?: { 'ad.uzanti': içerik } }
    Not: bu dosyadaki kodlar JS şablon dizgileri içinde; \ ve ${ kaçışlıdır. */

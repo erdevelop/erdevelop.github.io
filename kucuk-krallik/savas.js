@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Savaş sekmesi
    Tek bir hedef listesi: dalga, sıradaki bölge, haydut kampları, kaynak noktaları, lordlar ve kuşatma.
    Bir hedefe dokununca kartı açılır; ordu düşmana göre kendiliğinden ayarlanır ve oradan sefer gönderilir.

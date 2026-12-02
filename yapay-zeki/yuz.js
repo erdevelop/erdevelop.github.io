@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · yüz ve gövde çizimi (Canvas 2D)
    Yuz.kur(canvas) → nesne; her karede yuz.ciz(durum, ses, dt) çağrılır.
    Bütün hareketler hedef değerlere yaylı geçişle yaklaşır; böylece yüz hep canlı ve yumuşak görünür. */

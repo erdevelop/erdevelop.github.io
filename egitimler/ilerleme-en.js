@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* OTOMATİK: mk_ilerleme_en.py ile ilerleme.js'den üretilir; elle değiştirme. */
 /* erdevelop · eğitimler ortak ilerleme katmanı
    - kaldığın yerden devam et kartı, genel ilerleme, rozetler

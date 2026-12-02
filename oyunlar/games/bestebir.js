@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Beşte Bir — 15×15 tahtada sırayla taş koyulur; yatay, dikey ya da çapraz beş (ya da daha fazla) taşını yan yana getiren kazanır (gomoku).
    Bilgisayar: 5'lik pencere değerlendirmesi (saldırı + savunma), zor seviyede rakibin en iyi cevabına bakar.
    Aynı dosyada XOX (3×3, üçlü): mükemmel oynayan minimax; kolayda ara sıra hata yapar. İkisi de bilgisayara karşı ya da çevrimiçi. */

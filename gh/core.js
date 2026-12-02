@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Mini Grasshopper 3D · çekirdek: geometri, ağaçlar, ifade, yardımcılar */
 'use strict';
 const $ = id => document.getElementById(id);

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Düşen Bloklar — 10×20 kuyuda düşen dörtlü blokları döndürüp yerleştir, dolan satırlar silinir. Her 10 satırda seviye ve hız artar.
    Dokunmatik: sağa/sola kaydır = kaydır, dokun = döndür, aşağı hızlı kaydır = hemen bırak, aşağı yavaş sürükle = hızlı indir; ↺ sakla.
    Klavye: ← → ↓, ↑/X döndür, Z ters döndür, boşluk bırak, C sakla. Günün oyunu: herkes aynı parça sırasıyla oynar. */

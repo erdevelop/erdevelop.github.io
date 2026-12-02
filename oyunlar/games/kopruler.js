@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Köprüler — hashi. Adalardaki sayı, o adaya bağlanan köprü sayısıdır. Köprüler yatay ya da dikeydir, birbirini kesemez,
    iki ada arasında en çok 2 köprü olur ve sonunda bütün adalar tek bir ağ olmalıdır.
    Üretici: tohumla adalar ve köprüler büyütülür; çözücü (yayılım + geri izleme) tek çözüm yoksa bulmaca atılır. Günlük bulmaca: herkese aynı. */

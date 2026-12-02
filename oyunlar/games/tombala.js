@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Tombala — 90 sayı, her oyuncuya 3 satır × 9 sütunluk (satır başına 5 sayı) bir kart. Sayılar torbadan tek tek çekilir.
    İlk satırını tamamlayan "Çinko!" der (1. çinko, 10 puan), iki satırını tamamlayan 2. çinkoyu alır (20 puan), bütün kartını kapatan "Tombala!" der (50 puan) ve el biter.
    Bilgisayarlarla ya da çevrimiçi (2–10 kişi, masayı kuran seçer; boş koltuklara bilgisayar oturur). Çekişi masadaki ilk bağlı oyuncu yürütür. */

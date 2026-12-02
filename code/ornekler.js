@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop CODE – dillere göre hazır örnekler. İlk örnek, dilin varsayılan kodudur. */
 window.CODE_EXAMPLES = {
 html: [

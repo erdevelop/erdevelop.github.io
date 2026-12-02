@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Zar Oyunu — 5 zar, 13 tur. Her turda en çok 3 kez atarsın; istediğin zarları tutup kalanları yeniden atarsın.
    Sonra puan tablosunda boş bir satıra yazarsın (sıfır da yazılabilir). Üst bölüm (birler…altılar) 63'e ulaşırsa +35.
    Alt bölüm: üçlü ve dörtlü (zarların toplamı), full (25), küçük kent (30), büyük kent (40), beşli (50), şans (toplam).

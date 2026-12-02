@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kakuro — beyaz karelere 1–9 yaz: her yatay ve dikey dizi, solundaki ya da üstündeki ipucu toplamını versin; bir dizide rakam tekrar etmez.
    Bulmacalar tohumla üretilir ve tek çözümlü olması sağlanır (gerekirse birkaç kare baştan verilir). */
 (function () {

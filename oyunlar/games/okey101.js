@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* 101 Okey — dört kişilik; bilgisayara karşı ya da çevrimiçi (assets/masa.js). Taşlar, gösterge ve okey Okey ile aynıdır (games/okey.js → OK).
    Başlayan 22, diğerleri 21 taş alır. Açmak için perlerin toplamı en az 101 olmalı (seri: aynı renk ardışık; küt: aynı sayı farklı renk; okey yerine geçtiği taşın değerini alır)
    ya da en az 5 çift. Açan, sonraki turlarından itibaren yeni per indirebilir ve masadaki perlere taş işleyebilir; çiftle açan yalnızca çift indirir.

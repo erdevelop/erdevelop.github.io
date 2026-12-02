@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Derin Mavi 3D — yordamsal (kodla üretilen) mercanlar ve kum canlıları.
    Mercanlar: geyik boynuzu (Acropora), gorgon çalısı, parmak/sütun mercan, deniz kırbacı, karanfil
    yumuşak mercan (Dendronephthya). Her tür birkaç renk ve biçim çeşidiyle üretilir; köşe renkleri

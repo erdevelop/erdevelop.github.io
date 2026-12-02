@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Profil sayfası — seviye ve XP, sayılarla özet, son 3 haftanın grafiği, favoriler ve en çok oynananlar, rekorlar, rozetler,
    arkadaşlarla haftalık yarış (bu haftanın çevrimiçi galibiyetleri, Masa.arkadasSira). Oyun kabuğunda açılır: #o/profil.
    Favoriler: localStorage 'ob-fav' (oyun kimlikleri dizisi); oyun ekranındaki ☆ düğmesiyle eklenir. */

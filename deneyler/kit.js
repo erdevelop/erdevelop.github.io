@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · deneyler ortak arayüzü: üst çubuk, ayar paneli, döngü, ekran görüntüsü */
 'use strict';
 /* İngilizce karşılıklar (Türkçe metin → İngilizce). Yeni bir deneyde Türkçe etiket eklersen buraya karşılığını yaz. */

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* İkili — iki kişilik sıra tabanlı oyunlar için ortak kabuk: menü, bilgisayara karşı, çevrimiçi (Masa), izleyici, kayıt, bitiş penceresi,
    maç sayacı, teslim, rövanş ve maçı yeniden izleme. Oyun yalnızca motor + çizim verir:
    motor = { yeni({ilk}), sira(S) -> 0|1, bitti(S) -> null | { k: 0|1|-1, neden }, uygula(S, p, h) -> bool, bot(S, p, sev) -> h }

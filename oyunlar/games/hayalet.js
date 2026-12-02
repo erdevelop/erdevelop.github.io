@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Hayalet Kaçışı — labirentteki bütün noktaları topla, dört hayaletten kaç. Köşelerdeki büyük noktalar hayaletleri bir süre korkutur:
    o sırada onları yakalayabilirsin (200, 400, 800, 1600). Her bölümde labirent yeniden üretilir (sol-sağ simetrik, çıkmaz sokaksız).
    Hayaletler: Pembiş seni kovalar, Mavi önüne geçer, Mor ikisinin arasını keser, Nane uzaktayken kovalar, yakınken köşesine kaçar.

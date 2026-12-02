@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Kutu İtme — Sokoban. Bütün kutuları hedeflere it. Kutular yalnız itilir, çekilemez; aynı anda tek kutu.
    70 bölüm (Kolay/Orta/Zor), bilgisayarla üretildi: her biri çözülebilir ve en az itme sayısı bilinir (yıldız buna göre).
    Denetim: kaydır, ok tuşları, ekran okları ya da boş bir kareye dokun (oraya yürür); yanındaki kutuya dokununca iter. Geri al sınırsız. */

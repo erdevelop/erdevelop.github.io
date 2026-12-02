@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Renk Kartları — 2–4 kişi, herkese 7 kart. Yerdeki kartla aynı renkte ya da aynı sayı/simgede bir kart at.
    Atla: sıradaki oyuncu atlanır. Ters: yön değişir (iki kişide atla gibi). +2: sıradaki 2 kart çeker ve sırasını kaybeder.
    Renk: istediğin rengi seç. +4 Renk: renk seçersin, sıradaki 4 kart çeker ve sırasını kaybeder. Atacak kartın yoksa bir kart çekersin;

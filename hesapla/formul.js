@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · ortak hesap formülleri (tek kaynak)
    Hem Araç Kutusu (arac_kutusu.html) hem de hesapla/ sayfaları bu dosyayı kullanır.
    Burada yalnızca saf hesaplar ve veri tabloları vardır; ekrana yazma işi sayfalardadır.

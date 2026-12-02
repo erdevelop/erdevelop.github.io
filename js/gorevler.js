@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · dil kulüpleri için günlük / haftalık görevler, gün serisi ve ortak oda hedefi
    İngilizce, Fransızca ve Almanca kulübü sayfalarında ana betikten SONRA yüklenir:
      <script src="js/gorevler.js"></script>

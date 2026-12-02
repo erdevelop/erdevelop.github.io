@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · ortak dil (TR/EN) yardımcısı
    Kullanım (sayfanın <head> kısmında, diğer betiklerden önce):
      <script src="/dil.js"></script>

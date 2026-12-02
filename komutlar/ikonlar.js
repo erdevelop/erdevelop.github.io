@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · CAD komutları için özgün sade simgeler (24×24, çizgi) ve komut → simge eşleştirmesi.
    Simgeler programların resmi simgeleri değildir; komutun yaptığı işi anlatan genel çizimlerdir. */
 (function () {

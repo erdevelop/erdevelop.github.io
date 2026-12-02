@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Yapay Zeki · ek beceriler
    Birim dönüştürme, sesle cephe hesabı, Projelerim sorgusu, sabah özeti, pomodoro, kalıcı hatırlatma,
    sesli oyunlar, dil konuşma partneri, çocuk kipi (hikâye, hayvan sesleri) ve kişilik.

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Ortak lonca hedefi
    Her hafta loncadaki herkesin zaferleri ve getirdiği yükler ortak bir çubukta toplanır.
    Katkı, Firestore'daki lonca belgesinde oyuncunun kendi üye satırına yazılır (guilds/{kod}.uyeler.{uid}.hk / .hp),

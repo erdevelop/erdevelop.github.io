@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Hafıza Kartları — kapalı kartları ikişer aç, eşlerini bul. Konular, dört boy, tek kişilik ya da aynı cihazda iki kişi.
    Günün oyunu herkeste aynı dizilişle gelir. */
 (function () {

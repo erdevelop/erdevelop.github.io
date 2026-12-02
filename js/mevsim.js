@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Seri oyunlarının ortak mevsim saati: oyunda bir yıl 60 dakika, her mevsim 15 dakika.
    Saat herkes için aynıdır (UTC'ye bağlı): her saatin :00'ında ilkbahar, :15'inde yaz, :30'unda sonbahar, :45'inde kış başlar.
    Organizma, Yaratık ve Yuva kullanır. erMevsim(t) → { i, ad, ik, tr, en, faz, ic, gn, kalanDk, bol } */

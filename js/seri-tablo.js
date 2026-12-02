@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Organizma serisi · haftalık "en hızlılar" tablosu ve sonuç paylaşma (Yaratık, Yuva, Kabile, Şehir).
    Kayıt: Firebase RTDB organizma/r/<oyun><yılHafta>/<uid> = { n: ad, s: 86400 - süre(sn), m: ek sayı }.
    Bu yol Organizma'nın rekor kuralını kullanır (s ≤ 86400, m ≤ 4000, yalnızca daha iyi puan yazılabilir); yeni kural gerekmez.

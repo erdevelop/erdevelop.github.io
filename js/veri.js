@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · VERİ NOTU — hesap sayfalarının altına "hangi veriyle, hangi tarihe göre hesaplandı" notu ve sayı yazma ipucu.
    Kullanım:  <script src="/js/veri.js" data-veri="asgari sgk gv damga"></script>
               data-veri boşsa yalnızca sayı yazma ipucu görünür.

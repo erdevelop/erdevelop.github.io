@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · eğitim sayfalarında geçen program komutlarının yanına simge ekler.
    Kullanım: <script src="../komut-ikon.js" data-prog="rhino,grasshopper" data-atla="Curve,Point" defer></script>
    data-atla: o sayfada komut sayılmayacak adlar (isteğe bağlı).

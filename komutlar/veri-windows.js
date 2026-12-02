@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Windows 11 kısayolları — [komut, kısayol, kategori, açıklama]
    “Win” Windows logolu tuştur. */
 (window.KMT = window.KMT || {}).windows = { ad: 'Windows', sayfa: 'windows.html', not: 'Kısayollar Windows 11 içindir; çoğu Windows 10’da da çalışır. “Win” klavyedeki Windows logolu tuştur. Bazı kısayollar Windows sürümüne ve bölge ayarlarına göre değişebilir.', k: [

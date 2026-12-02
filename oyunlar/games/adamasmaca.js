@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Adam Asmaca — konusu verilen gizli kelimeyi harf harf tahmin et. 6 yanlışta adam asılır. Konular: hayvanlar, meyve ve sebzeler,
    meslekler, ülkeler, iller, ev eşyaları, spor, yiyecekler, doğa, müzik aletleri. Serbest oyunda seri tutulur; günün kelimesi herkese aynı.
    Her kelimede bir ipucu hakkı (bir harfi açar). Türkçe klavye ve fiziksel klavye desteği. */

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Amiral Battı — 10×10 deniz, 5 gemi (5, 4, 3, 3, 2), gemiler birbirine (çaprazdan da) değmez. Önce iki taraf filosunu dizer, sonra sırayla atış yapılır.
    İsabet eden bir daha atar. Bütün gemileri ilk batıran kazanır. Çevrimiçi oyunda gemilerin yeri yalnızca sahibinin cihazında durur:
    atışın sonucunu (karavana / isabet / battı) hedefin sahibi bildirir, böylece rakip tahtayı göremez. */

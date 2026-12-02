@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · İngilizce sözlük (genel hesaplar) — dil.js ile çalışır. */
 erDil.dict({
 "\"İş günü ekle\" alanıyla teslim tarihi ya da yasal süre sonu gibi bir tarihi bulabilirsin. Yasal sürelerde son günün tatile denk gelmesi gibi özel kurallar ayrıca değerlendirilmelidir.": "Use \"Or add working days to the start\" to find a date such as a delivery date or a legal deadline. Special rules, such as a deadline falling on a holiday, must be checked separately.",

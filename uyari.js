@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* erdevelop · sorumluluk notu ve kullanım onayı
    Kullanım:
      <script src="/uyari.js" data-tur="muhendislik"></script>   → not + ilk kullanımda onay penceresi

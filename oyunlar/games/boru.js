@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Boru Bağla — borulara dokunup döndür, ortadaki pompadan çıkan suyu bütün evlere ulaştır. Ağ tek parça olmalı, açıkta boru ucu kalmamalı.
    Bulmacalar rastgele kapsayan ağaçtan üretilir (her zaman çözülebilir); uzun basınca boru kilitlenir. */
 (function () {
