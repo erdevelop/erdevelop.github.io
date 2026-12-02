@@ -139,7 +139,14 @@ function komkCagir(tur) {
 function komkGoster(L) {
   const K = komk();
   const kartlar = L.map(function (s) { return '<div class="kmkc">' + komkKartHtml(s.def, K.k[s.def.id], { tik: 1 }) + '<small class="kmkr' + (s.yeni ? ' yeni' : '') + '">' + kkEsc(s.yeni ? kkL('YENİ!', 'NEW!') : s.parca ? kkL('parça ', 'shard ') + s.parca + '/' + s.gerek : s.iade ? '+' + fmt(s.iade) + kkL(' altın', ' gold') : '★' + s.y + '!') + '</small></div>'; }).join('');
-  kkMAc('🎴 ' + kkL('Komutan çağrısı', 'Commander call'), '<div class="kmkg' + (L.length === 1 ? ' tek' : '') + '">' + kartlar + '</div><p class="eff" style="margin:8px 0 0"><small>' + kkL('Karta dokun: ayrıntılar ve baş komutan yap.', 'Tap a card: details and make commander.') + '</small></p>', function (e) { const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk); });
+  // tekrar çağır: aynı pencereden devam
+  const f1 = komkFiyat(), f10 = f1 * 9, g = S.g || 0, cr = S.cr || 0;
+  const dev = '<div class="kmkdv"><button class="sm" data-kmkc="bir"' + (g < f1 ? ' disabled' : '') + '>🎴 ×1 · 💰 ' + fmt(f1) + '</button><button class="sm" data-kmkc="on"' + (g < f10 ? ' disabled' : '') + '>🎴 ×10 · 💰 ' + fmt(f10) + '</button>' + (cr >= 1 ? '<button class="sm g" data-kmkc="tac">👑 ' + kkL('Taçla çağır (Destansı+)', 'Crown call (Epic+)') + ' · ' + cr + kkL(' taç', ' crowns') + '</button>' : '') + '</div>';
+  kkMAc('🎴 ' + kkL('Komutan çağrısı', 'Commander call'), '<div class="kmkg' + (L.length === 1 ? ' tek' : '') + '">' + kartlar + '</div><p class="eff" style="margin:8px 0 0"><small>' + kkL('Karta dokun: ayrıntılar ve baş komutan yap.', 'Tap a card: details and make commander.') + '</small></p>' + dev, function (e, b) {
+    if (b && b.dataset.kmkc) { if (!b.disabled) komkCagir(b.dataset.kmkc); return; }
+    const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
+  });
+  if (!document.getElementById('kmkdvSt')) { const st = document.createElement('style'); st.id = 'kmkdvSt'; st.textContent = '.kmkdv{position:sticky;bottom:-16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px -16px -16px;padding:10px 16px 14px;background:var(--paper,var(--card));border-top:1px solid var(--line)}.kmkdv button{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}.kmkdv button:nth-child(3){grid-column:1/-1}'; document.head.appendChild(st); }
 }
 function komkDetay(id) {
   const K = komk(), def = komkDef(id), c = K.k[id]; if (!def || !c) return;
