@@ -32,6 +32,9 @@ const KOMK = [
   { id: 'baybars', ad: 'Baybars', ne: 'Baibars', d: 'Memlük · 1260', de: 'Mamluk · 1260', i: '🐆', r: 1, g: .035, o: [['birlik', .03, 'cav', 'w']] }
 ];
 const KOMK_YMAX = 5;
+// portre görseli olan komutanlar: kucuk-krallik/komutan/<id>.webp (olmayanlarda emoji kalır)
+const KOMK_RESIM = { fatih: 1 };
+function komkSimge(def, var_) { if (!var_) return '<span class="kmki">❔</span>'; if (KOMK_RESIM[def.id]) return '<img class="kmkp" src="kucuk-krallik/komutan/' + def.id + '.webp" alt="" loading="lazy" decoding="async">'; return '<span class="kmki">' + def.i + '</span>'; }
 
 function komk() {
   if (S.komk && S.komk.k) return S.komk;
@@ -97,7 +100,7 @@ function komkKartHtml(def, c, o) {
   o = o || {}; const var_ = !!c, nad = KOMK_NAD[def.r] || KOMK_NAD[1];
   const yl = var_ ? '★'.repeat(c.y || 1) + '<i>' + '★'.repeat(KOMK_YMAX - (c.y || 1)) + '</i>' : '';
   let h = '<div class="kmk r' + def.r + (var_ ? '' : ' yok') + (o.buyuk ? ' buyuk' : '') + (o.ak ? ' ak' : '') + '"' + (o.tik && var_ ? ' data-kmk="' + def.id + '" role="button" tabindex="0"' : '') + '>' +
-    '<span class="kmkn">' + kkL(nad[0], nad[1]) + '</span><span class="kmki">' + (var_ ? def.i : '❔') + '</span><b class="kmka">' + kkEsc(komkAd(def)) + '</b><small class="kmkd">' + kkEsc(kkL(def.d, def.de)) + '</small>' +
+    '<span class="kmkn">' + kkL(nad[0], nad[1]) + '</span>' + komkSimge(def, var_) + '<b class="kmka">' + kkEsc(komkAd(def)) + '</b><small class="kmkd">' + kkEsc(kkL(def.d, def.de)) + '</small>' +
     (var_ ? '<span class="kmky">' + yl + (c && c.u ? '<em class="kmku">✦' + c.u + '</em>' : '') + '</span><small class="kmks">' + kkL('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + ((c.y || 1) < KOMK_YMAX && c.p ? ' · ' + kkL('parça ', 'shard ') + c.p + '/' + (c.y || 1) : '') + ((c.y || 1) >= KOMK_YMAX && c.up ? ' · ✦' + c.up : '') + '</small>' : '');
   if (o.buyuk) h += '<div class="kmke">' + [kkL('Savaş gücü +%', 'Battle power +') + Math.round(def.g * (c ? c.sv * komkYC(c) : 1) * 100) + kkL('', '%')].concat(komkOzelMetin(def, c)).map(function (x) { return '<span>' + kkEsc(x) + '</span>'; }).join('') + '</div>';
   if (o.ak) h += '<span class="kmkb">' + kkL('Baş komutan', 'Commander') + '</span>';
@@ -230,7 +233,7 @@ function komkInit() {
     '.kmk{--kc:#5b8fd6;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:16px 6px 8px;border-radius:12px;border:2px solid var(--kc);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 18%,var(--card,#fff)) 0%,var(--card,#fff) 70%);box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer;min-height:132px}' +
     '.kmk.r2{--kc:#9a5bd6}.kmk.r3{--kc:#d6a33a;box-shadow:0 0 0 1px #f3d58a inset,0 3px 10px rgba(214,163,58,.35)}.kmk.yok{filter:grayscale(1);opacity:.45;cursor:default;border-style:dashed}.kmk.ak{outline:3px solid var(--acc);outline-offset:2px}' +
     '.kmkn{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:8px;background:var(--kc);color:#fff;white-space:nowrap}' +
-    '.kmki{font-size:30px;line-height:1.15}.kmka{font-size:12.5px;line-height:1.2}.kmkd{font-size:10.5px;color:var(--mute)}.kmky{color:#d6a33a;font-size:12px;letter-spacing:1px}.kmky i{font-style:normal;color:var(--line)}.kmku{font-style:normal;color:#b04ad6;font-weight:800;margin-left:4px;letter-spacing:0}.kmks{font-size:11px;color:var(--mute)}' +
+    '.kmki{font-size:30px;line-height:1.15}.kmkp{display:block;width:78%;aspect-ratio:1;margin:2px auto 4px;border-radius:10px;object-fit:cover;object-position:50% 30%;box-shadow:0 1px 4px rgba(0,0,0,.3);background:var(--line)}.kmk.buyuk .kmkp{width:72%;border-radius:14px;margin-bottom:8px}.kmka{font-size:12.5px;line-height:1.2}.kmkd{font-size:10.5px;color:var(--mute)}.kmky{color:#d6a33a;font-size:12px;letter-spacing:1px}.kmky i{font-style:normal;color:var(--line)}.kmku{font-style:normal;color:#b04ad6;font-weight:800;margin-left:4px;letter-spacing:0}.kmks{font-size:11px;color:var(--mute)}' +
     '.kmkb{margin-top:3px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--acc);color:#fff}' +
     '.kmk.buyuk{min-height:0;padding:20px 14px 12px;cursor:default}.kmk.buyuk .kmki{font-size:54px}.kmk.buyuk .kmka{font-size:18px}.kmk.buyuk .kmkd{font-size:12.5px}.kmk.buyuk .kmky{font-size:16px}.kmke{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;font-weight:600}' +
     '.kmkdt{max-width:300px;margin:6px auto 0}.kmkc{display:flex;flex-direction:column;gap:4px;align-items:stretch}.kmkr{text-align:center;font-weight:800;color:var(--mute)}.kmkr.yeni{color:var(--acc2,var(--acc))}' +
