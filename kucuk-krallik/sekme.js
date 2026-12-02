@@ -11,7 +11,7 @@
 
 const SEKME = [
   ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['o', 'Ordu', 'Army'], ['s', 'Savaş', 'War'],
-  ['h', 'Komutan', 'Commander'], ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'],
+  ['h', 'Komutan', 'Heroes'], ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'],
   ['g', 'Görevler', 'Quests'], ['c', 'Çanta', 'Bag'], ['a', 'Arena', 'Arena'], ['p', 'Profil', 'Profile']
 ];
 const SEKME_SAVUNMA = ['wall', 'tower', 'revir'];
