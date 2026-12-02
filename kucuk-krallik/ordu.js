@@ -62,7 +62,7 @@ function repHTML(R){
   if(mine){adv+=gain;dis+=loss}else{eAdv+=gain;eDis+=loss}
   mv.push([x,(mine?'Sen':'Düşman')+': '+U[a].n+' → '+U[d].n+' · '+f(x)+' hasar · '+(m>1?'üstünlük ×'+m:m<1?'dezavantaj ×'+m:'eşit')]);
  }
- const rows=ks.map(k=>{const a0=R.A0[k]||0,a1=R.A1[k]||0,e0=R.E0[k]||0,e1=R.E1[k]||0;return a0||e0?`<tr><td>${U[k].n}</td><td>${a0} → ${a1}</td><td>-${a0-a1}</td><td>${e0} → ${e1}</td><td>-${e0-e1}</td></tr>`:''}).join('');
+ const rows=ks.map(k=>{const a0=R.A0[k]||0,a1=R.A1[k]||0,e0=R.E0[k]||0,e1=R.E1[k]||0;return a0||e0?`<tr><td>${typeof birimIk==='function'?birimIk(k):''}${U[k].n}</td><td>${a0} → ${a1}</td><td>-${a0-a1}</td><td>${e0} → ${e1}</td><td>-${e0-e1}</td></tr>`:''}).join('');
  mv.sort((p,q)=>q[0]-p[0]);
  return `<h3>${R.nm||'Dalga '+R.w}: ${R.win?'Zafer':'Yenilgi'} · ${R.rounds.length} tur</h3><p class="eff">Gönderilen ${tot(R.A0)} asker, düşman ${tot(R.E0)} asker. ${R.loot?`Ganimet: ${R.loot[0]} odun, ${R.loot[1]} taş, ${R.loot[2]} yemek, ${R.loot[3]||0} altın.`:'Ganimet yok.'}</p><div class="rt"><table><tr><th>Birlik</th><th>Ordun</th><th>Kayıp</th><th>Düşman</th><th>Kayıp</th></tr>${rows}</table></div><h3>En çok hasar veren eşleşmeler</h3><ul class="rl">${mv.slice(0,6).map(v=>`<li>${v[1]}</li>`).join('')}</ul><h3>Üstünlük etkisi</h3><p class="eff">Senin üstünlüğünün kazandırdığı ek hasar: ${f(adv)}. Dezavantajlı eşleşmelerde kaçırdığın hasar: ${f(dis)}.<br>Düşmanın üstünlükle verdiği ek hasar: ${f(eAdv)}.</p><h3>Tur tur (ordun – düşman)</h3><div class="rc">${R.rounds.map((r,i)=>`<span>T${i+1}: ${r[0]}–${r[1]}</span>`).join('')}</div>`
 }

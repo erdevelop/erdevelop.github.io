@@ -43,7 +43,7 @@ function asmUstunluk(k, B) {
   if (s < -.15) return ['kotu', kkL('zayıf', 'weak')];
   return ['orta', kkL('dengeli', 'even')];
 }
-function asmBirimAd(k) { return (ASM_IK[k] || '') + ' ' + kkT(U[k].n); }
+function asmBirimAd(k) { return (typeof birimIk === 'function' && birimIk(k) || (ASM_IK[k] || '') + ' ') + kkT(U[k].n); }
 
 function asmTahminYaz() {
   const el = $('asmT'); if (!el || !_asm) return;
