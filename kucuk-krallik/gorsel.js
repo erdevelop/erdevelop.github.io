@@ -12,7 +12,7 @@ const ESYA_RESIM = { hz5: 1, hz60: 1, hz480: 1, snd30: 1, snd120: 1, kese: 1, be
 // eşya simgesi: resmi varsa resim, yoksa emoji
 function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id]; return ESYA_RESIM[id] ? '<img class="eik" src="kucuk-krallik/esya/' + id + '.webp" alt="" loading="lazy" decoding="async">' : (E ? E.i : ''); }
 // kahraman portreleri: tür + cinsiyet (cinsiyet ilk adından bir kez belirlenir, ad değişse de portre değişmez)
-const KAH_RESIM = { 'savasci-e': 1, 'savasci-k': 1, 'yagmaci-e': 1, 'yagmaci-k': 1, 'kasif-e': 1 };
+const KAH_RESIM = { 'savasci-e': 1, 'savasci-k': 1, 'yagmaci-e': 1, 'yagmaci-k': 1, 'kasif-e': 1, 'kasif-k': 1, 'muhafiz-e': 1, 'muhafiz-k': 1, 'kusatmaci-e': 1, 'kusatmaci-k': 1 };
 const KAH_KADIN = ['Defne', 'Elif', 'Asena', 'Nehir', 'Ece', 'Yağmur', 'Tomris', 'Lara', 'Su'];
 function kahCins(h) { if (h.cin !== 'e' && h.cin !== 'k') h.cin = KAH_KADIN.indexOf(h.ad) >= 0 ? 'k' : 'e'; return h.cin; }
 function kahIk(h, cls) {
