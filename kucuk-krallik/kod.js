@@ -65,6 +65,8 @@ function kodKomut(ham) {
   if (t === 'doldur' || t === 'depo doldur') { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = Math.max(S[r] || 0, C); }); return '📦 ' + kkL('Depo dolduruldu', 'Storage filled'); }
   if (t === 'iyilestir' || t === 'revir') { let n = 0; for (const k in (S.revir || {})) { const v = S.revir[k] | 0; if (v > 0) { S.ar[k] = (S.ar[k] || 0) + v; n += v; } } S.revir = {}; return '🧪 ' + fmt(n) + kkL(' yaralı iyileşti', ' wounded healed'); }
   if (t === 'baskin' || t === 'baskin gelsin') { S.raidT = 0; return '⚔️ ' + kkL('Baskın zamanlayıcısı sıfırlandı', 'Raid timer reset'); }
+  if (/^etkinlik /.test(t)) { const a = t.slice(9).trim(), e = TK_OZEL.find(function (x) { return x.id === a || kodNorm(x.n[0]).indexOf(a) === 0; }); if (!e) return kkL('Etkinlik bulunamadı: ', 'Event not found: ') + TK_OZEL.map(function (x) { return x.id; }).join(', '); tk().zorla = { id: e.id, e: Date.now() + 3 * 864e5 }; return e.i + ' ' + e.n[0] + kkL(' 3 gün açık', ' open for 3 days'); }
+  if (t === 'etkinlik kapat') { tk().zorla = null; return kkL('Zorlanan etkinlik kapandı', 'Forced event closed'); }
   const sy = kodSayi(t); if (!sy) return null;
   const n = Math.max(0, Math.round(sy.n)), ad = sy.kalan;
   if (/^(uretim|zaman)/.test(ad)) { // "üretim 2 saat" → o kadar sürelik üretim
@@ -72,6 +74,9 @@ function kodKomut(ham) {
     ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = (S[r] || 0) + (p[r] || 0) * sn; }); S.g = (S.g || 0) + (typeof tb === 'function' ? tb('g') : 0) * sn;
     return '⏳ ' + fmt(sn / 3600) + kkL(' saatlik üretim eklendi', ' hours of production added');
   }
+  if (ad === 'yildiz') { tkYildiz(n, kkL('geliştirici', 'developer')); return '⭐ +' + n; }
+  if (ad === 'muhur') { const T = tk(); T.a.m += n; if (T.a.m >= TK_AY_MADALYA) T.y.m[new Date().getMonth()] = 1; return '📜 ' + T.a.m; }
+  if (ad === 'madalya') { const T = tk(); T.y.m = {}; for (let i = 0; i < Math.min(12, n); i++) T.y.m[i] = 1; return '🏅 ' + tkMadalya(); }
   if (ad === 'dalga') { S.wave = Math.max(1, n); return '🔥 ' + kkL('Dalga ', 'Wave ') + S.wave; }
   if (ad === 'kaynak' || ad === 'hepsi' || ad === 'her sey') { ['w', 's', 'f', 'a', 'i', 'g'].forEach(function (r) { S[r] = (S[r] || 0) + n; }); return '+' + fmt(n) + kkL(' her kaynaktan', ' of every resource'); }
   if (KOD_KAYNAK[ad]) { const r = KOD_KAYNAK[ad]; S[r] = (S[r] || 0) + n; if (r === 'g' && S.st) S.st.g = (S.st.g || 0) + n; return '+' + fmt(n) + ' ' + ham.replace(/[\d.,]+\s*(trilyon|milyar|milyon|bin|[tbmk])?\b/i, '').trim(); }
@@ -98,6 +103,8 @@ function kodYardim() {
     ['bitir', kkL('süren inşaat ve eğitimleri bitirir', 'finishes builds and training')],
     ['doldur · iyileştir · baskın', kkL('depoyu doldur, yaralıları iyileştir, baskını yakınlaştır', 'fill storage, heal wounded, bring a raid closer')],
     ['5 hızlandırma 1 saat · 3 kalkan', kkL('çantaya eşya ekler', 'adds bag items')],
+    ['100 yıldız · 3 mühür · 6 madalya', kkL('etkinlik takvimini dener', 'tests the event calendar')],
+    ['etkinlik yılbaşı · etkinlik kapat', kkL('özel etkinliği 3 gün açar (nisan23, hidirellez, hasat, cumhuriyet)', 'opens a special event for 3 days')],
     ['özet KODADI', kkL('yeni hediye kodu için özet üretir', 'hash for a new gift code')],
     ['geliştirici kapat', kkL('modu kapatır', 'turns the mode off')]
   ];

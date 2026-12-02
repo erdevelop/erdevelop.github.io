@@ -129,6 +129,7 @@ function kkHedefSec() {
   }
   const qb = document.querySelector('#quests button[data-q]:not([disabled])');
   if (qb) { const c = qb.closest('.q'), p = c && c.querySelector('p'); const ad = p ? (p.firstChild && p.firstChild.textContent || '').trim() : ''; return { ic: '🎁', t: kkL('Görev ödülün hazır', 'Quest reward ready') + (ad ? ': ' + ad : ''), el: 'quests', tab: 'b' }; }
+  try { const n = tkHazir(); if (n) return { ic: '🎁', t: kkL('Etkinlik ödülün hazır', 'Event reward ready') + (n > 1 ? ' (' + n + ')' : ''), fn: function () { tkAc(); } }; const p = tkAcikPencere(); if (p) return { ic: p.i, t: kkL(p.n[0] + ' açık: katıl, +' + TK_PENCERE_Y + '⭐', p.n[1] + ' is open: join, +' + TK_PENCERE_Y + '⭐'), fn: function () { tkAc('g'); } }; } catch (e) { }
   if (!Object.keys(S.up || {}).length) {
     let en = null, enC = Infinity;
     ORDER.forEach(function (k) {
@@ -157,6 +158,7 @@ function kkHedefRender() {
 }
 function kkHedefGit() {
   const h = _hdfSon; if (!h) return;
+  if (h.fn) return h.fn();
   if (h.k && typeof gitGorev === 'function') return gitGorev(h.k);
   const tb = document.querySelector('.tab[data-t="' + (h.tab || 'b') + '"]'); if (tb) tb.click();
   setTimeout(function () { const el = h.el ? $(h.el) : null; if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } else { const ts = $('tabs'); if (ts) ts.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 70);

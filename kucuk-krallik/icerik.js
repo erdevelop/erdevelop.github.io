@@ -372,6 +372,7 @@ function icerikRender() {
   try { if (typeof laRender === 'function') laRender(); } catch (e) { }
   try { if (typeof toplulukRender === 'function') toplulukRender(); } catch (e) { }
   try { etkEjder(); } catch (e) { }
+  try { if (typeof tkRender === 'function') tkRender(); } catch (e) { }
   const ua = $('kkUstaR'); if (ua) { const h = kkArasHtml(); if (ua._h !== h) { ua._h = h; ua.innerHTML = h; ua.classList.toggle('hide', !h); } }
   const u = $('kkUsta'); if (u) { const h = kkUstaHtml(); if (u._h !== h) { u._h = h; u.innerHTML = h; u.classList.toggle('hide', !h); } }
   const kv = $('kahv'); if (kv) { const h = kahKartHtml(); if (kv._h !== h) { kv._h = h; kv.innerHTML = h; } }
@@ -404,6 +405,7 @@ function icerikInit() {
   try { if (typeof toplulukInit === 'function') toplulukInit(); } catch (e) { console.error('toplulukInit', e); }
   try { if (typeof cantaInit === 'function') cantaInit(); } catch (e) { console.error('cantaInit', e); }
   try { if (typeof kodInit === 'function') kodInit(); } catch (e) { console.error('kodInit', e); }
+  try { if (typeof tkInit === 'function') tkInit(); } catch (e) { console.error('tkInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
