@@ -39,8 +39,8 @@ const NY = (() => {
         const row = satir(0); for (let s = Math.min(a, eski, yol); s <= Math.max(b, eski, yol); s++) row.l[s] = 1;
         if (k % 4 === 3) { a = Math.max(0, yol - 1); b = Math.min(S - 1, yol + 1); } ekle(row); } }
     function duvar(n, d) {
-      const ara = d > 1.3 ? 5 : d > .9 ? 6 : 7;
-      for (let k = 0; k < n; k++) { if (k % ara !== 3) { ekle(satir(1)); continue; } const row = satir(3), kapi = Math.max(0, Math.min(S - 1, yol + ((r() * 5) | 0) - 2)), gen = d > .5 ? 1 : 2;
+      const ara = d > 1.3 ? 8 : d > .9 ? 9 : 10;   /* duvarlar arası en az 8 satır: arka arkaya sıkışmasın */
+      for (let k = 0; k < n; k++) { if (k % ara !== 3) { ekle(satir(1)); continue; } const row = satir(3), kapi = Math.max(0, Math.min(S - 1, yol + ((r() * 5) | 0) - 2)), gen = d > 1.1 ? 1 : 2;
         for (let s = kapi; s < Math.min(S, kapi + gen); s++) row.l[s] = 1; yol = kapi; sonKay = R.length; ekle(row); } }
     function kayan(n, d) {   /* sağa sola kayan küpler: m = { c: orta şerit, a: genlik, w: hız, p: evre } */
       for (let k = 0; k < n; k++) { const row = satir(1);
@@ -73,7 +73,7 @@ const NY = (() => {
           else if (x < .38) kayan(13 + ((r() * 12) | 0), d);
           else if (x < .54) bosluk(8 + ((r() * 8) | 0), d);
           else if (x < .68) dar(10 + ((r() * 8) | 0), d);
-          else if (x < .77) duvar(14 + ((r() * 8) | 0), d);
+          else if (x < .77) duvar(16 + ((r() * 12) | 0), d);
           else if (x < .83) rampa();
           else if (x < .91 && d > .3) adalar(d);
           else acik(4 + ((r() * 5) | 0));
@@ -257,7 +257,7 @@ registerGame({
       const kupG = new THREE.BoxGeometry(.94, 1, .94), mK = new THREE.MeshStandardMaterial({ map: kupD, emissive: 0xffffff, emissiveMap: kupD, emissiveIntensity: .12, roughness: .7 });
       const kup = new THREE.InstancedMesh(kupG, mK, 260);
       /* arka arkaya duvarlar görüşü kapatmasın: yalnızca öndeki ilk duvar sırası katı, arkadakiler ve kamerayla top arasında kalanlar yarı saydam */
-      const duvarS = new THREE.InstancedMesh(kupG, new THREE.MeshStandardMaterial({ map: kupD, emissive: 0xffffff, emissiveMap: kupD, emissiveIntensity: .25, roughness: .7, transparent: true, opacity: .26, depthWrite: false }), 120);
+      const duvarK = [.72, .45, .2].map(o => { const m = new THREE.InstancedMesh(kupG, new THREE.MeshStandardMaterial({ map: kupD, emissive: 0xffffff, emissiveMap: kupD, emissiveIntensity: .12 + (1 - o) * .2, roughness: .7, transparent: true, opacity: o, depthWrite: false }), 80); m.frustumCulled = false; sahne.add(m); return m; });
       const kayD = doku(128, 128, (g, w, h) => { g.fillStyle = '#e9a77f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fde3cf'; g.lineWidth = 7; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#fde3cf'; g.beginPath(); g.moveTo(22, 64); g.lineTo(44, 46); g.lineTo(44, 82); g.fill(); g.beginPath(); g.moveTo(106, 64); g.lineTo(84, 46); g.lineTo(84, 82); g.fill(); });
       const kayK = new THREE.InstancedMesh(kupG, new THREE.MeshStandardMaterial({ map: kayD, emissive: 0xffffff, emissiveMap: kayD, emissiveIntensity: .12, roughness: .7 }), 40);
       const halkaG = new THREE.TorusGeometry(3.3, .14, 8, 28, Math.PI), mT = new THREE.MeshBasicMaterial({ color: 0xe8a9d6 }), halka = new THREE.InstancedMesh(halkaG, mT, 40);
@@ -366,18 +366,20 @@ registerGame({
         for (const dz of dzs) for (const dx of [0, -.24, .24]) { const ss = Math.round(O.x + 2 + dx); if (ss >= 0 && ss < S && zeminMi(kod(i + dz, ss))) return true; } return false; };
       function cizDunya() {
         const i0 = Math.max(0, Math.floor(O.z) - 6); O.u.doldur(i0 + GOR + 30, O.z);
-        let nz = 0, nh = 0, nr = 0, nk = 0, nt = 0, ny = 0, nm = 0, ns = 0, ilkDuvar = -1;
+        let nz = 0, nh = 0, nr = 0, nk = 0, nt = 0, ny = 0, nm = 0, ilkDuvar = -1; const ns = [0, 0, 0];
         for (let i = Math.ceil(O.z - .3); i < i0 + GOR; i++) { const R = O.u.R[i]; if (!R) break; if (R.l.includes(3)) { ilkDuvar = i; break; } }
         for (let k = 0; k < GOR; k++) { const i = i0 + k, R = O.u.R[i]; if (!R) break;
           const h0 = R.h, h1 = yuk(i + 1), dh = h1 - h0, yo = (h0 + h1) / 2, ac = Math.atan(dh), boy = Math.sqrt(1 + dh * dh);
           for (let s = 0; s < S; s++) { const c = R.l[s]; if (!c) continue; dm.position.set(s - 2, yo - .15, -(i + .5)); dm.scale.set(1, 1, boy); dm.rotation.set(ac, 0, 0); dm.updateMatrix();
             if (c === 4 && nh < 60) hizT.setMatrixAt(nh++, dm.matrix); else if (c === 5 && nr < 60) rampaT.setMatrixAt(nr++, dm.matrix); else zemin.setMatrixAt(nz++, dm.matrix);
             if ((c === 2 || c === 3) && nk < 260) { const h = c === 3 ? 2.6 : 1; dm.position.set(s - 2, yo + h / 2 - .02, -(i + .5)); dm.scale.set(1, h, 1); dm.rotation.set(0, 0, 0); dm.updateMatrix();
-              if (c === 3 && i !== ilkDuvar && i > O.z - 6 && ns < 120) duvarS.setMatrixAt(ns++, dm.matrix); else kup.setMatrixAt(nk++, dm.matrix); } }
+              /* duvar saydamlığı uzaklığa göre kademeli: uzakta silik, yaklaştıkça katılaşır; öndeki ilkinin arkasındakiler silik kalır; topun arkasında kalan (kamerayla top arasındaki) silik */
+              let sv = -1; if (c === 3) { const u = i + .5 - O.z; sv = u < -.2 ? 3 : u < 9 ? 0 : u < 14 ? 1 : u < 20 ? 2 : 3; if (i !== ilkDuvar && u >= -.2) sv = Math.max(sv, 2); sv -= 1; }
+              if (sv >= 0 && ns[sv] < 80) duvarK[sv].setMatrixAt(ns[sv]++, dm.matrix); else kup.setMatrixAt(nk++, dm.matrix); } }
           if (R.m && nm < 40) { dm.position.set(kayX(R.m), yo + .48, -(i + .5)); dm.scale.set(1, 1, 1); dm.rotation.set(0, 0, 0); dm.updateMatrix(); kayK.setMatrixAt(nm++, dm.matrix); }
           if (R.t && nt < 40 && k % 2 === 0) { dm.position.set(0, yo, -(i + .5)); dm.scale.set(1, 1, 1); dm.rotation.set(0, 0, 0); dm.updateMatrix(); halka.setMatrixAt(nt++, dm.matrix);
             for (const sx of [-1, 1]) if (ny < 80) { dm.position.set(sx * 2.9, yo + 1.1, -(i + .5)); dm.rotation.set(0, Math.PI / 2, sx * .35); dm.scale.set(2, 1, 1); dm.updateMatrix(); tunelYan.setMatrixAt(ny++, dm.matrix); } } }
-        zemin.count = nz; hizT.count = nh; rampaT.count = nr; kup.count = nk; duvarS.count = ns; duvarS.instanceMatrix.needsUpdate = true; kayK.count = nm; halka.count = nt; tunelYan.count = ny;
+        zemin.count = nz; hizT.count = nh; rampaT.count = nr; kup.count = nk; duvarK.forEach((m, k) => { m.count = ns[k]; m.instanceMatrix.needsUpdate = true; }); kayK.count = nm; halka.count = nt; tunelYan.count = ny;
         [zemin, hizT, rampaT, kup, kayK, halka, tunelYan].forEach(m => m.instanceMatrix.needsUpdate = true);
         binalar.forEach(b => { if (b.z < O.z - 10) binaKur(b, b.z + 18 * 7 + Math.random() * 3, b.sol); });
         const yb = yolY(O.z); top.position.set(O.x, yb + O.y + .4, -O.z); topDondur(); golge.position.set(O.x, yb + .02, -O.z); golge.rotation.x = -Math.PI / 2 + Math.atan(yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z))); golge.visible = !O.dus && O.y < 3; golge.scale.setScalar(Math.max(.3, 1 - O.y * .25));

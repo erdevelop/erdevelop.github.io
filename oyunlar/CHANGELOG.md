@@ -380,3 +380,4 @@
 - Arka arkaya duvarlarda yalnızca öndeki katı, arkadakiler (ve kamerayla top arasında kalan) yarı saydam
 - Hız göstergesi (sol alt, km/s)
 - Kopuk platformlar: 3–5 dar ve eğik ada, aralarında boşluk; her adanın sonundaki rampa bir sonrakine atar
+- Büyük duvarlar: arkadaki duvarlar görünmüyordu (aniden beliriyordu) düzeltildi; uzaktan silik görünüp yaklaştıkça katılaşıyor; duvarlar arası en az 8 satır, kapılar ileri seviyeye kadar 2 şerit
