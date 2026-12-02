@@ -469,6 +469,7 @@ function icerikInit() {
   try { if (typeof gorselInit === 'function') gorselInit(); } catch (e) { console.error('gorselInit', e); }
   try { if (typeof efektInit === 'function') efektInit(); } catch (e) { console.error('efektInit', e); }
   try { if (typeof hakkindaInit === 'function') hakkindaInit(); } catch (e) { console.error('hakkindaInit', e); }
+  try { if (typeof kdInit === 'function') kdInit(); } catch (e) { console.error('kdInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
