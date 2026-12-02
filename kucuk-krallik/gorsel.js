@@ -4,7 +4,7 @@
    Resimler kucuk-krallik/bina/<anahtar>.webp (384×384). Yeni resim gelince BINA_RESIM'e anahtarı eklemek yeter.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. gorselInit icerikInit içinden çağrılır. */
 
-const BINA_RESIM = { main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, store: 1, saw: 1, mason: 1, wall: 1, tower: 1, revir: 1, trader: 1, univ: 1, inf: 1 };
+const BINA_RESIM = { main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, store: 1, saw: 1, mason: 1, wall: 1, tower: 1, revir: 1, trader: 1, univ: 1, inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
 function binaResimYol(k) { return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp' : ''; }
 function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img class="' + (cls || 'bimg') + '" src="' + y + '" alt="" decoding="async">' : ''; }
 function gorselInit() {
