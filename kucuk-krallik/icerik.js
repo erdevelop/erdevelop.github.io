@@ -467,6 +467,7 @@ function icerikInit() {
   try { if (typeof arenaSimInit === 'function') arenaSimInit(); } catch (e) { console.error('arenaSimInit', e); }
   try { if (typeof sekmeInit === 'function') sekmeInit(); } catch (e) { console.error('sekmeInit', e); }
   try { if (typeof gorselInit === 'function') gorselInit(); } catch (e) { console.error('gorselInit', e); }
+  try { if (typeof efektInit === 'function') efektInit(); } catch (e) { console.error('efektInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
