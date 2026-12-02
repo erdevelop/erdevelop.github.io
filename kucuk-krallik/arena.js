@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Arena simülasyonu
    · Her rakip kartında "Ordu seç · dene": hangi birlikten kaç asker gideceğini seçersin, savaş simüle edilir.
      Simülasyonda asker kaybedilmez, ordu yorulmaz; sonuç, kayıpların ve hangi birliğin kime üstün olduğu gösterilir.

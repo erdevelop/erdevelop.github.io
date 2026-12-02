@@ -140,7 +140,7 @@ function bdHtml(k) {
   const locked = (D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]);
   const sinir = kkSinir(k), sinirli = isFinite(sinir), dg = kkDoygun(k), n = kkYildiz(k), Y = YLD[k];
   const ets = String(effText(k, l)).split(' → ');
-  let h = '<div class="bdh"><b>' + kkEsc(kkT(D[k].n)) + '</b><span class="lv">' + (l ? kkL('Sv ', 'Lv ') + l : kkL('Yeni', 'New')) + (sinirli ? ' / ' + sinir : '') + '</span>' + (Y && n ? '<span class="bdy">' + yldMetin(n) + '</span>' : '') + '<button class="mini" data-bdx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>';
+  let h = (typeof binaResim === 'function' ? binaResim(k, 'bdimg') : '') + '<div class="bdh"><b>' + kkEsc(kkT(D[k].n)) + '</b><span class="lv">' + (l ? kkL('Sv ', 'Lv ') + l : kkL('Yeni', 'New')) + (sinirli ? ' / ' + sinir : '') + '</span>' + (Y && n ? '<span class="bdy">' + yldMetin(n) + '</span>' : '') + '<button class="mini" data-bdx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>';
   if (sinirli) h += '<div class="bdbar"><i style="width:' + Math.min(100, Math.round(l / sinir * 100)) + '%"></i></div>';
   h += '<div class="bdt">';
   if (locked) h += bdSatir(kkL('Durum', 'Status'), kkEsc((($('ef-' + k) || {}).textContent) || kkL('Kilitli', 'Locked')));

@@ -1,3 +1,4 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · 12 sekme
    Sıra (4'lü üç satır):  Binalar · Kışla · Ordu · Savaş  /  Komutan · Lord · Araştırma · Tüccar  /  Görevler · Çanta · Arena · Profil
    · Kışla: asker kışlaları (Ordu'dan) ve savunma yapıları (Surlar, Gözcü kulesi, Revir; Binalar'dan).
