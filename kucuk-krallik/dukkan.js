@@ -1,0 +1,76 @@
+/* Küçük Krallık · Dükkan: her eşya satılır, alınan eşya çantaya girer
+   · Altın fiyatları krallığın büyüklüğüne göre artar (kkOdul: sabit taban ya da birkaç dakikalık altın geliri, hangisi büyükse).
+   · Nadir tılsımlar ve altın kesesi kalıntıyla alınır. Her eşyanın günlük alım sınırı vardır.
+   · Günün fırsatı: her gün bir eşya %30 indirimli ve +1 ek hak.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. dkInit icerikInit içinden çağrılır. */
+
+// p: altın [sabit, dk] · rel: kalıntı · lim: günlük sınır
+const DUKKAN = [
+  { id: 'hz5', p: [40, 4], lim: 10 },
+  { id: 'hz60', p: [300, 40], lim: 5 },
+  { id: 'hz480', p: [1800, 240], lim: 2 },
+  { id: 'snd30', p: [150, 20], lim: 5 },
+  { id: 'snd120', p: [500, 70], lim: 2 },
+  { id: 'sifa', p: [250, 30], lim: 3 },
+  { id: 'kalkan', p: [800, 120], lim: 1 },
+  { id: 'bereket', rel: 2, lim: 1 },
+  { id: 'boru', rel: 2, lim: 1 },
+  { id: 'yagma', rel: 2, lim: 1 },
+  { id: 'kese', rel: 1, lim: 3 }
+];
+const DK_INDIRIM = .7;
+function dk() { const g = dayNo(); if (!S.dk || S.dk.g !== g) S.dk = { g: g, al: {}, gor: 0 }; return S.dk; }
+function dkFirsat() { const g = dayNo(), L = DUKKAN.filter(function (x) { return x.p; }); return L[((g * 7919) % L.length + L.length) % L.length].id; }
+function dkFiyat(x) {
+  const f = x.id === dkFirsat() ? DK_INDIRIM : 1;
+  if (x.p) { const v = typeof kkOdul === 'function' ? kkOdul('g', x.p[0], x.p[1]) : x.p[0]; return { g: Math.max(1, Math.round(v * f)) }; }
+  return { rel: Math.max(1, Math.round(x.rel * f)) };
+}
+function dkLim(x) { return x.lim + (x.id === dkFirsat() ? 1 : 0); }
+function dkKalan(x) { return Math.max(0, dkLim(x) - (dk().al[x.id] || 0)); }
+function dkFiyatYaz(f) { return f.g ? '💰 ' + fmt(f.g) : '🏺 ' + f.rel + kkL(' kalıntı', ' relic'); }
+function dkYeter(f) { return f.g ? (S.g || 0) >= f.g : (S.rel || 0) >= f.rel; }
+function dkAl(id) {
+  const x = DUKKAN.find(function (d) { return d.id === id; }); if (!x) return;
+  if (!dkKalan(x)) return toast(kkL('Bugünlük sınıra ulaştın', 'Daily limit reached'));
+  const f = dkFiyat(x); if (!dkYeter(f)) return toast(f.g ? kkL('Altın yetmiyor', 'Not enough gold') : kkL('Kalıntı yetmiyor', 'Not enough relics'));
+  if (f.g) S.g -= f.g; else S.rel -= f.rel;
+  const D = dk(); D.al[id] = (D.al[id] || 0) + 1;
+  cantaEkle(id, 1, false, true);
+  try { sfx('coin'); } catch (e) { try { sfx('tap'); } catch (x2) { } }
+  toast('🛒 ' + esyaAd(id) + kkL(' çantaya eklendi', ' added to your bag'));
+  save(); render();
+}
+function dkHtml() {
+  const fr = dkFirsat();
+  const ust = '<div class="dkust"><span>💰 ' + fmt(Math.floor(S.g || 0)) + ' · 🏺 ' + fmt(S.rel || 0) + '</span><small>' + kkL('Sınırlar her gün yenilenir', 'Limits reset daily') + '</small></div>';
+  const L = DUKKAN.slice().sort(function (a, b) { return (b.id === fr) - (a.id === fr); });
+  return ust + '<div class="cntg">' + L.map(function (x) {
+    const E = ESYA[x.id]; if (!E) return '';
+    const f = dkFiyat(x), k = dkKalan(x), ok = k > 0 && dkYeter(f), fir = x.id === fr;
+    return '<div class="cnte r' + (E.r || 1) + (fir ? ' dkfir' : '') + '"><span class="cnti">' + E.i + '</span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (fir ? ' <em class="cnty dkf">' + kkL('FIRSAT −%30', 'DEAL −30%') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small><small class="dkk">' + kkL('Bugün kalan: ', 'Left today: ') + k + '/' + dkLim(x) + ((S.canta && S.canta[x.id]) ? ' · ' + kkL('çantada ', 'in bag ') + S.canta[x.id] : '') + '</small></span>' +
+      '<button class="sm dkb" data-dka="' + x.id + '"' + (ok ? '' : ' disabled') + '>' + dkFiyatYaz(f) + '</button></div>';
+  }).join('') + '</div>';
+}
+// bugünün fırsatı görülmediyse kırmızı nokta
+function dkNokta() { return stg(S.lv) >= 1 && dk().gor !== dayNo(); }
+function dkGor() { dk().gor = dayNo(); save(); }
+function dkInit() {
+  const st = document.createElement('style');
+  st.textContent = '.dkust{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;font-weight:800}.dkust small{font-weight:600;color:var(--mute);font-size:12px}.dkb{white-space:nowrap;min-width:84px}.dkk{color:var(--mute)!important;font-size:11.5px!important}.dkfir{outline:2px solid #e9be46;border-radius:10px}.dkf{background:#C8902E!important}' +
+    '#dkKart{display:flex;align-items:center;gap:12px;cursor:pointer}#dkKart .i{font-size:30px}#dkKart div{flex:1;min-width:0}#dkKart b{display:block}#dkKart small{color:var(--mute)}';
+  document.head.appendChild(st);
+  // Tüccar sekmesinin başında dükkan kartı
+  const tr = $('trade');
+  if (tr && !$('dkKart')) {
+    const a = document.createElement('article'); a.className = 'card'; a.id = 'dkKart';
+    tr.parentNode.insertBefore(a, tr);
+    a.addEventListener('click', function () { cantaAc('d'); });
+  }
+  dkRender();
+}
+function dkRender() {
+  const a = $('dkKart'); if (!a) return; const fr = ESYA[dkFirsat()];
+  const h = '<span class="i">🛒</span><div><b>' + kkL('Dükkan', 'Shop') + (dkNokta() ? ' <em class="cnty">' + kkL('YENİ FIRSAT', 'NEW DEAL') + '</em>' : '') + '</b><small>' + kkL('Hızlandırma, sandık, tılsım, kalkan, iksir. Günün fırsatı: ', 'Speed-ups, crates, charms, shields, potions. Deal of the day: ') + (fr ? fr.i + ' ' + kkEsc(kkL(fr.n[0], fr.n[1])) : '') + '</small></div><span class="sm">›</span>';
+  if (a._h !== h) { a._h = h; a.innerHTML = h; }
+}
