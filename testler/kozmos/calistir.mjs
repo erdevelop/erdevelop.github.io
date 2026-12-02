@@ -316,6 +316,9 @@ test('istasyon: kur, modüller, enerji, üretim, büyütme, hangar yanaşma, iki
     document.getElementById('isnKapat').click(); KOZ.SH.x += 4 * 14000; await S(100); KOZ.istnKur(KOZ.SH.x + 600, KOZ.SH.y); o.ikinci = KOZ.istListe().length === 2;
     KOZ.SH.x = I.x + 400; KOZ.SH.y = I.y; KOZ.istYanas(I); await S(1700); o.hangarYanasma = !document.getElementById('istnP').hidden;
     tik('[data-iss="ag"]'); await S(20); tik('[data-imm="metal"]'); I.depo.metal = 40; I.son = Date.now() - 3.6e6; KOZ.istnIsle(I); o.mekik = (KOZ.istListe()[1].depo.metal || 0) > 0;
+    for (const k of ['rafineri', 'maden', 'sera', 'fabrika', 'lab', 'gunes', 'savunma', 'iskele']) I.mod[k] = Math.max(1, I.mod[k]); I.mod.yasam = 0; KOZ.istnAc(I); await S(30);
+    o.yasamYuvaDoluykenKurulur = !!document.querySelector('[data-isnm="yasam"]') && !document.querySelector('[data-isnm="yasam"]').disabled;
+    const k1 = KOZ.kredi; tik('[data-isok="sera"]'); await S(60); tik('[data-dys="0"]'); await S(60); o.sokIade = I.mod.sera === 0 && KOZ.kredi > k1;
     document.getElementById('isnKapat').click(); return o;
   });
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'istasyon: ' + k + ' = ' + v);
