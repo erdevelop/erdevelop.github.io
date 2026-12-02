@@ -20,19 +20,30 @@ function kahIk(h, cls) {
   const key = h.s + '-' + kahCins(h);
   return KAH_RESIM[key] ? '<img class="' + (cls || 'kahp') + '" src="kucuk-krallik/kahraman/' + key + '.webp" alt="" loading="lazy" decoding="async">' : ((KAHS[h.s] || {}).i || '') + ' ';
 }
+// sekme simgeleri: kucuk-krallik/ikon/t-<sekme>.webp (şeffaf, 96px)
+const SEKME_IKON = { b: 1, k: 1 };
+function sekmeIkonKoy() {
+  document.querySelectorAll('#tabs .tab').forEach(function (b) {
+    const t = b.dataset.t; if (!SEKME_IKON[t] || b.querySelector('.tik')) return;
+    let yz = b.querySelector('.tyz');
+    if (!yz) { yz = document.createElement('span'); yz.className = 'tyz'; Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n.nodeType === 3) yz.appendChild(n); }); b.appendChild(yz); }
+    b.insertAdjacentHTML('afterbegin', '<img class="tik" src="kucuk-krallik/ikon/t-' + t + '.webp" alt="" decoding="async">'); b.classList.add('tikli');
+  });
+}
 function binaResimYol(k) { return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp' : ''; }
 function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img class="' + (cls || 'bimg') + '" src="' + y + '" alt="" decoding="async">' : ''; }
 function gorselInit() {
   const st = document.createElement('style');
   st.textContent = 'article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{position:relative;padding-left:90px;min-height:88px}.card.bres>.bimg{position:absolute;left:10px;top:10px;width:68px;height:68px;border-radius:12px;object-fit:cover;box-shadow:0 1px 5px rgba(0,0,0,.28);pointer-events:none}.card.bres.kilit>.bimg{display:none}' +
     '@media (max-width:360px){article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{padding-left:78px}.card.bres>.bimg{width:58px;height:58px}}' +
-    '.cnti{width:46px!important;height:46px!important}.cnti .eik{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.kahp{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 1px 4px rgba(0,0,0,.3)}.kahbn .kahp{width:36px;height:36px}.uik{width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:-7px;margin-right:5px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}.bdimg{display:block;width:170px;height:170px;margin:0 auto 10px;border-radius:16px;object-fit:cover;box-shadow:0 2px 10px rgba(0,0,0,.3)}';
+    '.cnti{width:46px!important;height:46px!important}.cnti .eik{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.kahp{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 1px 4px rgba(0,0,0,.3)}.kahbn .kahp{width:36px;height:36px}.uik{width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:-7px;margin-right:5px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}#tabs .tab.tikli{display:flex;align-items:center;justify-content:center;gap:2px;padding-left:2px;padding-right:2px}#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:12px}#tabs .tab .tik{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}@media (max-width:375px){#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:11px}#tabs .tab .tik{width:16px;height:16px}}#tabs .tab .tyz{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bdimg{display:block;width:170px;height:170px;margin:0 auto 10px;border-radius:16px;object-fit:cover;box-shadow:0 2px 10px rgba(0,0,0,.3)}';
   document.head.appendChild(st);
   // Ordu sekmesindeki birlik kartları
   Object.keys(BIRIM_RESIM).forEach(function (k) {
     const c = $('u-' + k); if (!c || c.querySelector('.bimg')) return;
     c.insertAdjacentHTML('afterbegin', birimIk(k, 'bimg')); c.classList.add('bres');
   });
+  try { sekmeIkonKoy(); } catch (e) { }
   Object.keys(BINA_RESIM).forEach(function (k) {
     const c = $('c-' + k); if (!c || c.querySelector('.bimg')) return;
     c.insertAdjacentHTML('afterbegin', binaResim(k, 'bimg')); c.classList.add('bres');
