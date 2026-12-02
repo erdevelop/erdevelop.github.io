@@ -53,8 +53,12 @@ function komkDef(id) {
   return KOMK.find(function (k) { return k.id === id; }) || null;
 }
 function komkAd(def) { return def.eski ? def.ad : kkL(def.ad, def.ne); }
-function komkCap(c) { return Math.min(60, 10 + 10 * (c.y || 1)); }
-function komkYC(c) { return 1 + .1 * ((c.y || 1) - 1); } // yıldız çarpanı
+// 5★ ve Sv 60'tan sonra gelişme Uyanış ile sürer: her uyanış sınırı +10 seviye ve etkileri +%8 artırır (en çok 10)
+const KOMK_UMAX = 10;
+function komkCap(c) { return Math.min(60, 10 + 10 * (c.y || 1)) + 10 * (c.u || 0); }
+function komkYC(c) { return (1 + .1 * ((c.y || 1) - 1)) * (1 + .08 * (c.u || 0)); } // yıldız ve uyanış çarpanı
+function komkUyanGerek(c) { const u = c.u || 0; return { p: u + 1, cr: 3 * (u + 1), g: typeof komCost === 'function' ? komCost(c.sv || 1) * 3 : 0 }; }
+function komkUyanabilir(c) { return (c.y || 1) >= KOMK_YMAX && (c.sv || 1) >= komkCap(c) && (c.u || 0) < KOMK_UMAX; }
 function komkAktif() { const K = komk(), id = K.ak, c = id && K.k[id], def = c && komkDef(id); return def ? { id: id, c: c, def: def } : null; }
 function komkSenk() {
   const K = S.komk, id = K && K.ak, c = id && K.k[id], def = c && komkDef(id); if (!def) return;
@@ -66,7 +70,7 @@ function komkYap(id) { const K = komk(); if (!K.k[id]) return; K.ak = id; komkSe
 function komkOz(tur) { const A = komkAktif(); if (!A) return []; return A.def.o.filter(function (x) { return x[0] === tur; }).map(function (x) { return { x: x[1] * (A.c.sv || 1) * komkYC(A.c), b: x[2], w: x[3] }; }); }
 function komkGucOran(k) { const A = komkAktif(); if (!A) return k && k.tip === 'hazine' ? .015 : .04; return A.def.g * komkYC(A.c) + komkOz('guc').reduce(function (a, o) { return a + o.x / (A.c.sv || 1); }, 0); }
 function komkLootOran() { return komkOz('loot').reduce(function (a, o) { return a + o.x; }, 0); }
-function komkKoleksiyon() { const K = komk(); let n = 0, y = 0; for (const id in K.k) { n++; y += Math.max(0, (K.k[id].y || 1) - 1); } return 1 + .01 * n + .005 * y; }
+function komkKoleksiyon() { const K = komk(); let n = 0, y = 0; for (const id in K.k) { n++; y += Math.max(0, (K.k[id].y || 1) - 1) + (K.k[id].u || 0); } return 1 + .01 * n + .005 * y; }
 function komkOzelGuc() { const t = window._kkHedefTur, agir = t === 'lord' || t === 'boss' || t === 'ejder'; let m = komkKoleksiyon(); if (agir) komkOz('agir').forEach(function (o) { m *= 1 + o.x; }); return m; }
 function komkBirlik(u, t) { let m = 1; komkOz('birlik').forEach(function (o) { if (o.b === u && o.w.indexOf(t) >= 0) m *= 1 + o.x; }); return m; }
 function komkHiz() { let m = 1; komkOz('hiz').forEach(function (o) { m *= Math.max(.5, 1 - o.x); }); return Math.max(.5, m); }
@@ -94,7 +98,7 @@ function komkKartHtml(def, c, o) {
   const yl = var_ ? '★'.repeat(c.y || 1) + '<i>' + '★'.repeat(KOMK_YMAX - (c.y || 1)) + '</i>' : '';
   let h = '<div class="kmk r' + def.r + (var_ ? '' : ' yok') + (o.buyuk ? ' buyuk' : '') + (o.ak ? ' ak' : '') + '"' + (o.tik && var_ ? ' data-kmk="' + def.id + '" role="button" tabindex="0"' : '') + '>' +
     '<span class="kmkn">' + kkL(nad[0], nad[1]) + '</span><span class="kmki">' + (var_ ? def.i : '❔') + '</span><b class="kmka">' + kkEsc(komkAd(def)) + '</b><small class="kmkd">' + kkEsc(kkL(def.d, def.de)) + '</small>' +
-    (var_ ? '<span class="kmky">' + yl + '</span><small class="kmks">' + kkL('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + ((c.y || 1) < KOMK_YMAX && c.p ? ' · ' + kkL('parça ', 'shard ') + c.p + '/' + (c.y || 1) : '') + '</small>' : '');
+    (var_ ? '<span class="kmky">' + yl + (c && c.u ? '<em class="kmku">✦' + c.u + '</em>' : '') + '</span><small class="kmks">' + kkL('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + ((c.y || 1) < KOMK_YMAX && c.p ? ' · ' + kkL('parça ', 'shard ') + c.p + '/' + (c.y || 1) : '') + ((c.y || 1) >= KOMK_YMAX && c.up ? ' · ✦' + c.up : '') + '</small>' : '');
   if (o.buyuk) h += '<div class="kmke">' + [kkL('Savaş gücü +%', 'Battle power +') + Math.round(def.g * (c ? c.sv * komkYC(c) : 1) * 100) + kkL('', '%')].concat(komkOzelMetin(def, c)).map(function (x) { return '<span>' + kkEsc(x) + '</span>'; }).join('') + '</div>';
   if (o.ak) h += '<span class="kmkb">' + kkL('Baş komutan', 'Commander') + '</span>';
   return h + '</div>';
@@ -118,14 +122,14 @@ function komkCek(kaynak) {
   const c = K.k[def.id]; let sonuc;
   if (!c) { K.k[def.id] = { sv: 1, y: 1, t: Date.now() }; sonuc = { def: def, yeni: 1, y: 1 }; }
   else if ((c.y || 1) < KOMK_YMAX) { c.p = (c.p || 0) + 1; if (c.p >= (c.y || 1)) { c.y = (c.y || 1) + 1; c.p = 0; sonuc = { def: def, y: c.y }; } else sonuc = { def: def, parca: c.p, gerek: c.y || 1 }; }
-  else { const g = typeof kkOdul === 'function' ? kkOdul('g', 5000 * def.r, 20 * def.r) : 5000 * def.r; S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; sonuc = { def: def, y: c.y, iade: g }; }
+  else { const g = Math.round((typeof kkOdul === 'function' ? kkOdul('g', 5000 * def.r, 20 * def.r) : 5000 * def.r) / 2); S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; if ((c.u || 0) < KOMK_UMAX) c.up = (c.up || 0) + 1; sonuc = { def: def, y: c.y, iade: g, up: (c.u || 0) < KOMK_UMAX ? c.up : 0 }; }
   if (!K.ak) { K.ak = def.id; komkSenk(); sonuc.ak = 1; }
   try { if (S.komutan && !S.komutan.kart) komkSenk(); } catch (e) { }
   return sonuc;
 }
 function komkSonucMetin(s) {
   const ad = komkAd(s.def);
-  return s.yeni ? kkL('Yeni komutan kartı: ' + ad, 'New commander card: ' + ad) : s.parca ? kkL(ad + ': yıldız parçası ' + s.parca + '/' + s.gerek, ad + ': star shard ' + s.parca + '/' + s.gerek) : s.iade ? kkL(ad + ' zaten 5 yıldız: +' + fmt(s.iade) + ' altın', ad + ' is already 5 stars: +' + fmt(s.iade) + ' gold') : kkL(ad + ' ★' + s.y + ' oldu', ad + ' reached ★' + s.y);
+  return s.yeni ? kkL('Yeni komutan kartı: ' + ad, 'New commander card: ' + ad) : s.parca ? kkL(ad + ': yıldız parçası ' + s.parca + '/' + s.gerek, ad + ': star shard ' + s.parca + '/' + s.gerek) : s.iade ? (s.up ? kkL(ad + ': uyanış parçası ' + s.up + ' · +' + fmt(s.iade) + ' altın', ad + ': awakening shard ' + s.up + ' · +' + fmt(s.iade) + ' gold') : kkL(ad + ' zaten 5 yıldız: +' + fmt(s.iade) + ' altın', ad + ' is already 5 stars: +' + fmt(s.iade) + ' gold')) : kkL(ad + ' ★' + s.y + ' oldu', ad + ' reached ★' + s.y);
 }
 function komkCagir(tur) {
   const K = komk(), bugun = komkBugun(); let kaynak = 'altin', adet = 1;
@@ -138,7 +142,7 @@ function komkCagir(tur) {
 }
 function komkGoster(L) {
   const K = komk();
-  const kartlar = L.map(function (s) { return '<div class="kmkc">' + komkKartHtml(s.def, K.k[s.def.id], { tik: 1 }) + '<small class="kmkr' + (s.yeni ? ' yeni' : '') + '">' + kkEsc(s.yeni ? kkL('YENİ!', 'NEW!') : s.parca ? kkL('parça ', 'shard ') + s.parca + '/' + s.gerek : s.iade ? '+' + fmt(s.iade) + kkL(' altın', ' gold') : '★' + s.y + '!') + '</small></div>'; }).join('');
+  const kartlar = L.map(function (s) { return '<div class="kmkc">' + komkKartHtml(s.def, K.k[s.def.id], { tik: 1 }) + '<small class="kmkr' + (s.yeni ? ' yeni' : '') + '">' + kkEsc(s.yeni ? kkL('YENİ!', 'NEW!') : s.parca ? kkL('parça ', 'shard ') + s.parca + '/' + s.gerek : s.iade ? (s.up ? '✦' + kkL(' parça ', ' shard ') + s.up + ' · ' : '') + '+' + fmt(s.iade) + kkL(' altın', ' gold') : '★' + s.y + '!') + '</small></div>'; }).join('');
   // tekrar çağır: aynı pencereden devam
   const f1 = komkFiyat(), f10 = f1 * 9, g = S.g || 0, cr = S.cr || 0;
   const dev = '<div class="kmkdv"><button class="sm" data-kmkc="bir"' + (g < f1 ? ' disabled' : '') + '>🎴 ×1 · 💰 ' + fmt(f1) + '</button><button class="sm" data-kmkc="on"' + (g < f10 ? ' disabled' : '') + '>🎴 ×10 · 💰 ' + fmt(f10) + '</button>' + (cr >= 1 ? '<button class="sm g" data-kmkc="tac">👑 ' + kkL('Taçla çağır (Destansı+)', 'Crown call (Epic+)') + ' · ' + cr + kkL(' taç', ' crowns') + '</button>' : '') + '</div>';
@@ -152,18 +156,32 @@ function komkDetay(id) {
   const K = komk(), def = komkDef(id), c = K.k[id]; if (!def || !c) return;
   const ak = K.ak === id, mx = (c.sv || 1) >= komkCap(c), cost = typeof komCost === 'function' ? komCost((c.sv || 1) + 1) : 0;
   const h = '<div class="kmkdt">' + komkKartHtml(def, c, { buyuk: 1, ak: ak }) + '</div>' +
+    ((c.y || 1) >= KOMK_YMAX ? '<p class="eff" style="margin:8px 0 0"><small><b>✦ ' + kkL('Uyanış ' + (c.u || 0) + '/' + KOMK_UMAX, 'Awakening ' + (c.u || 0) + '/' + KOMK_UMAX) + '.</b> ' + kkL('5 yıldızdan sonra gelişme uyanışla sürer: her uyanış en yüksek seviyeyi 10 artırır ve bütün etkileri %8 güçlendirir. Aynı kart yeniden gelince uyanış parçası verir; parça yerine taç da kullanabilirsin.', 'After 5 stars, growth continues with awakening: each raises the level cap by 10 and strengthens every effect by 8%. Duplicates give awakening shards; you can use crowns instead.') + '</small></p>' : '') +
     '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Yıldız en yüksek seviyeyi 10 artırır ve bütün etkileri %10 güçlendirir. Aynı kart yeniden gelince yıldız parçası verir: 2★ için 1, 3★ için 2, 4★ için 3, 5★ için 4 parça.', 'Each star raises the level cap by 10 and strengthens every effect by 10%. Duplicates give star shards: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★.') + '</small></p>' +
     '<div class="btns" style="margin-top:10px;justify-content:flex-end;flex-wrap:wrap;gap:6px">' + (ak ? '' : '<button class="sm" data-kmkak="' + id + '">🎖️ ' + kkL('Baş komutan yap', 'Make commander') + '</button>') +
-    (mx ? '<button class="sm g" disabled>' + kkL('Sv sınırı · yıldız gerek', 'Level cap · needs a star') + '</button>' : '<button class="sm g" data-kmkup="' + id + '"' + ((S.g || 0) < cost ? ' disabled' : '') + '>' + kkL('Yükselt · ', 'Upgrade · ') + fmt(cost) + '</button>') + '</div>';
+    (!mx ? '<button class="sm g" data-kmkup="' + id + '"' + ((S.g || 0) < cost ? ' disabled' : '') + '>' + kkL('Yükselt · ', 'Upgrade · ') + fmt(cost) + '</button>'
+      : (c.y || 1) < KOMK_YMAX ? '<button class="sm g" disabled>' + kkL('Sv sınırı · yıldız gerek', 'Level cap · needs a star') + '</button>'
+      : (c.u || 0) >= KOMK_UMAX ? '<button class="sm g" disabled>✦ ' + kkL('Tam ustalaştı', 'Fully mastered') + '</button>'
+      : (function () { const G = komkUyanGerek(c), pOk = (c.up || 0) >= G.p && (S.g || 0) >= G.g, cOk = (S.cr || 0) >= G.cr && (S.g || 0) >= G.g; return '<button class="sm" data-kmkuy="p"' + (pOk ? '' : ' disabled') + '>✦ ' + kkL('Uyandır', 'Awaken') + ' · ' + (c.up || 0) + '/' + G.p + kkL(' parça', ' shards') + ' · 💰 ' + fmt(G.g) + '</button><button class="sm g" data-kmkuy="cr"' + (cOk ? '' : ' disabled') + '>👑 ' + G.cr + kkL(' taçla uyandır', ' crowns') + '</button>'; })()) + '</div>';
   kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function (e, b) {
     if (!b) return;
     if (b.dataset.kmkak) { komkYap(b.dataset.kmkak); komkDetay(id); }
     if (b.dataset.kmkup) { komkYukselt(b.dataset.kmkup); komkDetay(id); }
+    if (b.dataset.kmkuy) { komkUyandir(id, b.dataset.kmkuy); komkDetay(id); }
   });
+}
+function komkUyandir(id, yol) {
+  const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def || !komkUyanabilir(c)) return;
+  const G = komkUyanGerek(c);
+  if ((S.g || 0) < G.g) return toast(kkL(fmt(G.g) + ' altın gerek', fmt(G.g) + ' gold needed'));
+  if (yol === 'cr') { if ((S.cr || 0) < G.cr) return toast(kkL(G.cr + ' taç gerek', G.cr + ' crowns needed')); S.cr -= G.cr; }
+  else { if ((c.up || 0) < G.p) return toast(kkL(G.p + ' uyanış parçası gerek', G.p + ' awakening shards needed')); c.up -= G.p; }
+  S.g -= G.g; c.u = (c.u || 0) + 1; if (K.ak === id) komkSenk();
+  toast('✦ ' + def.i + ' ' + komkAd(def) + kkL(' uyandı: Uyanış ' + c.u + ' · Sv sınırı ' + komkCap(c), ' awakened: Awakening ' + c.u + ' · level cap ' + komkCap(c))); try { sfx('win'); } catch (e) { } save(); render();
 }
 function komkYukselt(id) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def) return;
-  if ((c.sv || 1) >= komkCap(c)) return toast(kkL('Sv sınırı: yeni yıldız gerek', 'Level cap: needs another star'));
+  if ((c.sv || 1) >= komkCap(c)) return toast((c.y || 1) >= KOMK_YMAX ? kkL('Sv sınırı: uyandırman gerek', 'Level cap: awaken it') : kkL('Sv sınırı: yeni yıldız gerek', 'Level cap: needs another star'));
   const cost = komCost((c.sv || 1) + 1); if ((S.g || 0) < cost) return toast(kkL(fmt(cost) + ' altın gerek', fmt(cost) + ' gold needed'));
   S.g -= cost; c.sv = (c.sv || 1) + 1; if (K.ak === id) komkSenk(); toast(def.i + ' ' + komkAd(def) + kkL(' Sv ', ' Lv ') + c.sv); try { sfx('coin'); } catch (e) { } save(); render();
 }
@@ -212,7 +230,7 @@ function komkInit() {
     '.kmk{--kc:#5b8fd6;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:16px 6px 8px;border-radius:12px;border:2px solid var(--kc);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 18%,var(--card,#fff)) 0%,var(--card,#fff) 70%);box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer;min-height:132px}' +
     '.kmk.r2{--kc:#9a5bd6}.kmk.r3{--kc:#d6a33a;box-shadow:0 0 0 1px #f3d58a inset,0 3px 10px rgba(214,163,58,.35)}.kmk.yok{filter:grayscale(1);opacity:.45;cursor:default;border-style:dashed}.kmk.ak{outline:3px solid var(--acc);outline-offset:2px}' +
     '.kmkn{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:8px;background:var(--kc);color:#fff;white-space:nowrap}' +
-    '.kmki{font-size:30px;line-height:1.15}.kmka{font-size:12.5px;line-height:1.2}.kmkd{font-size:10.5px;color:var(--mute)}.kmky{color:#d6a33a;font-size:12px;letter-spacing:1px}.kmky i{font-style:normal;color:var(--line)}.kmks{font-size:11px;color:var(--mute)}' +
+    '.kmki{font-size:30px;line-height:1.15}.kmka{font-size:12.5px;line-height:1.2}.kmkd{font-size:10.5px;color:var(--mute)}.kmky{color:#d6a33a;font-size:12px;letter-spacing:1px}.kmky i{font-style:normal;color:var(--line)}.kmku{font-style:normal;color:#b04ad6;font-weight:800;margin-left:4px;letter-spacing:0}.kmks{font-size:11px;color:var(--mute)}' +
     '.kmkb{margin-top:3px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--acc);color:#fff}' +
     '.kmk.buyuk{min-height:0;padding:20px 14px 12px;cursor:default}.kmk.buyuk .kmki{font-size:54px}.kmk.buyuk .kmka{font-size:18px}.kmk.buyuk .kmkd{font-size:12.5px}.kmk.buyuk .kmky{font-size:16px}.kmke{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;font-weight:600}' +
     '.kmkdt{max-width:300px;margin:6px auto 0}.kmkc{display:flex;flex-direction:column;gap:4px;align-items:stretch}.kmkr{text-align:center;font-weight:800;color:var(--mute)}.kmkr.yeni{color:var(--acc2,var(--acc))}' +
