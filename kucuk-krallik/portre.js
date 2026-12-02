@@ -6,9 +6,9 @@
    · Komşu krallıklar (NPC) da aynı havuzdan portre kullanır.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. portreInit icerikInit içinden çağrılır. */
 
-const PORTRE = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+const PORTRE = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12'];
 // NPC adı → portre (yeni portreler gelince diğerleri de eklenir)
-const NPC_PORTRE = { 'Ayaz Bey': 'p1', 'Demirtaş': 'p2', 'Toprak Bey': 'p3', 'Yıldız Hatun': 'p4', 'Gökçe Hatun': 'p5' };
+const NPC_PORTRE = { 'Ayaz Bey': 'p1', 'Demirtaş': 'p2', 'Toprak Bey': 'p3', 'Yıldız Hatun': 'p4', 'Gökçe Hatun': 'p5', 'Kaya Han': 'p8', 'Akın Bey': 'p10', 'Bora Han': 'p7' };
 function porVar(id) { return PORTRE.indexOf(id) >= 0; }
 function porYol(id) { return 'kucuk-krallik/portre/' + id + '.webp'; }
 // buluttaki arma değeri → HTML (portre resmi ya da emoji), sonda boşlukla
