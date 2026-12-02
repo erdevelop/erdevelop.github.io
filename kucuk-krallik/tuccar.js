@@ -7,6 +7,7 @@ function renderTrade(){
  $('tl').textContent=ok?`Takas oranı %${Math.round(c.rate*100)} (Tüccar Sv ${S.lv.trader})`:'Önce Binalar sekmesinden Tüccar inşa et (Kasaba aşaması).';
  [['tgv',tG],['trv',tR]].forEach(([id,cur])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('g',b.dataset.r!==cur)));
  $('tpv').querySelectorAll('button').forEach(b=>b.classList.toggle('g',+b.dataset.p!==tP));
+ {const r=$('tps'),v=Math.round(tP*100);if(r&&+r.value!==v&&document.activeElement!==r)r.value=v;const l=$('tpsv');if(l)l.textContent='%'+v;}
  $('tpr').textContent=tG===tR?'Aynı kaynağı seçtin.':`${c.give} ${RN[tG]} → ${c.get} ${RN[tR]}`;
  $('tbt').disabled=!ok||tG===tR||c.give<1||c.get<1
 }

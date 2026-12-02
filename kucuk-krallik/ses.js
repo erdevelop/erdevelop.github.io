@@ -16,18 +16,18 @@ const MUS=[
 ];
 function musHz(m){return 440*Math.pow(2,(m-69)/12)}
 function musRng(x){return function(){x=(x*1664525+1013904223)>>>0;return x/4294967296}}
-function musInit(){const a=ac();if(!a)return null;if(!musGain){musFilt=a.createBiquadFilter();musFilt.type='lowpass';musFilt.frequency.value=2400;musFilt.Q.value=.3;musGain=a.createGain();musGain.gain.value=.0001;musGain.connect(musFilt);musFilt.connect(a.destination);
- try{musRev=a.createConvolver();const n=Math.floor(a.sampleRate*2.4),bf=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=bf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}musRev.buffer=bf;const w=a.createGain();w.gain.value=.28;musFilt.connect(musRev);musRev.connect(w);w.connect(a.destination)}catch(e){}}return a}
+function musInit(){const a=ac();if(!a)return null;if(!musGain){musFilt=a.createBiquadFilter();musFilt.type='lowpass';musFilt.frequency.value=1500;musFilt.Q.value=.2;musGain=a.createGain();musGain.gain.value=.0001;musGain.connect(musFilt);musFilt.connect(a.destination);
+ try{musRev=a.createConvolver();const n=Math.floor(a.sampleRate*2.4),bf=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=bf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}musRev.buffer=bf;const w=a.createGain();w.gain.value=.36;musFilt.connect(musRev);musRev.connect(w);w.connect(a.destination)}catch(e){}}return a}
 // telli çalgı (arp/lavta): hızlı vuruş, yumuşak sönüm, parlaklığı azalan filtre
 function musPluck(t,m,v,len){const a=AC,f=musHz(m),o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain(),g2=a.createGain();
- o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.22;lp.type='lowpass';lp.Q.value=.5;
- lp.frequency.setValueAtTime(Math.min(4200,f*7),t);lp.frequency.exponentialRampToValueAtTime(Math.max(260,f*1.4),t+len*.7);
- g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+ o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.1;lp.type='lowpass';lp.Q.value=.3;
+ lp.frequency.setValueAtTime(Math.min(2400,f*4),t);lp.frequency.exponentialRampToValueAtTime(Math.max(220,f*1.2),t+len*.6);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.028);g.gain.exponentialRampToValueAtTime(.0001,t+len);
  o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(musGain);o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05)}
 // flüt: yumuşak giriş, hafif titreşim
 function musFlute(t,m,dur,v){const a=AC,f=musHz(m),o=a.createOscillator(),o2=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),g2=a.createGain();
- o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.12;lfo.frequency.value=4.8;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.005,t+Math.min(.5,dur*.5));lfo.connect(lg);lg.connect(o.frequency);
- g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.09);g.gain.setValueAtTime(v,t+Math.max(.1,dur*.75));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.3);
+ o.type='sine';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.06;lfo.frequency.value=4.4;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*.003,t+Math.min(.6,dur*.5));lfo.connect(lg);lg.connect(o.frequency);
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.2);g.gain.setValueAtTime(v,t+Math.max(.22,dur*.7));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.45);
  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(musGain);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+dur+.35)})}
 // fon: akorun yumuşak, hafif ayrık iki sinüsü
 function musPad(t,ms,dur,v){ms.forEach(m=>{[-5,5].forEach(dt=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=musHz(m);o.detune.value=dt;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+dur*.4);g.gain.linearRampToValueAtTime(.0001,t+dur*1.1);o.connect(g);g.connect(musGain);o.start(t);o.stop(t+dur*1.15)})})}
@@ -39,19 +39,19 @@ function musMelodi(S,bar,b2,e,t){const ch=S.ch[bar%S.ch.length],pcs=ch.map(x=>x%
  const ry=son?[[0,S.v]]:S.ry[(r()*S.ry.length)|0];
  ry.forEach(([st,ln],k)=>{if(k===0||son){let best=i,bd=99;for(let d=-3;d<=3;d++){const j=i+d;if(j<0||j>=SC.length)continue;if(pcs.indexOf(SC[j]%12)>=0&&Math.abs(d)<bd){bd=Math.abs(d);best=j}}i=best}
   else{const d=[-2,-1,-1,1,1,2][(r()*6)|0];i=Math.max(0,Math.min(SC.length-1,i+d))}
-  const m=SC[i];musPrev=m;musFlute(t+st*e,m,Math.max(.2,ln*e*.95),son?.06:.07)})}
+  const m=SC[i];musPrev=m;musFlute(t+st*e,m,Math.max(.25,ln*e*.95),son?.04:.045)})}
 // bir ölçü yaz: 0-3 giriş, 4-11 ezgi, 12-19 ezgi + fon, 20-23 kapanış
-function musOlcu(t){const S=MUS[musSong],e=60/S.bpm/2,bar=musBar,ch=S.ch[bar%S.ch.length],T=[ch[0],ch[1],ch[2],ch[0]+12,ch[1]+12];
- if(bar===23){musPluck(t,ch[0]-12,.1,4);ch.forEach((m,k)=>musPluck(t+k*.06,m,.07,4));return S.v*e*2}
- musPluck(t,ch[0]-12,.095,S.v*e*1.6);
- S.arp.forEach((ix,k)=>musPluck(t+k*e,T[ix],k===0?.085:.06,Math.min(2.2,e*4)));
- if(bar>=12&&bar<20)musPad(t,ch.map(m=>m+12),S.v*e,.012);
+function musOlcu(t){const S=MUS[musSong],e=60/(S.bpm*.88)/2,bar=musBar,ch=S.ch[bar%S.ch.length],T=[ch[0],ch[1],ch[2],ch[0]+12,ch[1]+12];
+ if(bar===23){musPluck(t,ch[0]-12,.065,4);ch.forEach((m,k)=>musPluck(t+k*.09,m,.045,4));return S.v*e*2}
+ musPluck(t,ch[0]-12,.06,S.v*e*1.6);
+ S.arp.forEach((ix,k)=>musPluck(t+k*e,T[ix],k===0?.055:.038,Math.min(2.4,e*4)));
+ if(bar>=4&&bar<22)musPad(t,ch.map(m=>m+12),S.v*e,bar>=12&&bar<20?.014:.009);
  if(bar>=4&&bar<20)musMelodi(S,bar,bar>=12,e,t);
  return S.v*e}
 function musStep(){const a=AC;if(!a||!musTimer||!musGain)return;let g=0;
  while(musNext<a.currentTime+.7&&g++<4){if(musBar>=24){musBar=0;musSong=(musSong+1)%MUS.length;musNext+=2.5;continue}const d=musOlcu(musNext);musBar++;musNext+=d}}
 function musStart(){const a=musInit();if(!a)return;if(a.state==='suspended')a.resume();if(musTimer)return;
- musGain.gain.cancelScheduledValues(a.currentTime);musGain.gain.setTargetAtTime(.42*(kAyar.muzikVol==null?1:kAyar.muzikVol),a.currentTime,1.5);
+ musGain.gain.cancelScheduledValues(a.currentTime);musGain.gain.setTargetAtTime(.3*(kAyar.muzikVol==null?1:kAyar.muzikVol),a.currentTime,2);
  if(musNext<a.currentTime){musNext=a.currentTime+.15;if(!musBar)musSong=(Math.random()*MUS.length)|0}musTimer=setInterval(musStep,120);musStep()}
 function musStop(){if(musTimer){clearInterval(musTimer);musTimer=null}if(musGain){const a=ac();if(a)musGain.gain.setTargetAtTime(.0001,a.currentTime,.7)}}
 function muIcon(){sfxIcon();sesPopCiz()}
@@ -83,7 +83,7 @@ function sesPopAc() {
     p.addEventListener('input', function (e) {
       const r = e.target.closest('input[data-spv]'); if (!r) return; const k = r.dataset.spv, v = r.value / 100;
       kAyar[k] = v; kSak(); const n = r.parentNode.querySelector('b'); if (n) n.textContent = r.value + '%';
-      if (k === 'muzikVol' && musGain) { const a = ac(); if (a) musGain.gain.setTargetAtTime(.42 * v, a.currentTime, .3); }
+      if (k === 'muzikVol' && musGain) { const a = ac(); if (a) musGain.gain.setTargetAtTime(.3 * v, a.currentTime, .3); }
       const s = $('sfxBtn'); if (s) s.textContent = sesIkon();
       try { if (typeof ayYansit === 'function') ayYansit(); } catch (x) { }
     });
