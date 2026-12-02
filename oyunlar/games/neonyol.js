@@ -47,6 +47,19 @@ const NY = (() => {
         if (k % (d > 1.2 ? 4 : d > .8 ? 5 : 6) === 3) { const a = r() < .5 ? 2 : 1 + r(); row.m = { c: 2 + (r() - .5) * (4 - 2 * a), a, w: (1.3 + r() * 1.1) * (1 + d * .6), p: r() * 6.28 }; }
         ekle(row); } yol = 2; sonKay = R.length; }
     function tunel(n) { ekle(satir(4, { y: 'hiz' })); for (let k = 0; k < n; k++) ekle(satir(1, { t: 1 })); }
+    /* kopuk platformlar: 3–5 dar ada, her biri kendi eğiminde ve yana kaymış; her adanın sonundaki rampa topu bir sonrakine atar */
+    function adalar(d) {
+      const adet = 3 + ((r() * 3) | 0), gen = d > 1 ? 2 : 3; let a = Math.max(0, Math.min(S - gen, yol - 1));
+      hedefEgim = 0; dik = false; acik(2);
+      for (let p = 0; p < adet; p++) {
+        const e = (r() < .5 ? 1 : -1) * (.1 + r() * .22), L = 4 + ((r() * 3) | 0); egim = e; hedefEgim = e;
+        for (let k = 0; k < L; k++) { const row = satir(0); for (let s = a; s < a + gen; s++) row.l[s] = k === L - 1 && p < adet - 1 ? 5 : 1; egim = e; hedefEgim = e; ekle(row); }
+        if (p === adet - 1) break;
+        const ge = (r() - .5) * .5; for (let k = 0; k < 4; k++) { egim = ge; hedefEgim = ge; ekle(satir(0)); }
+        a = Math.max(0, Math.min(S - gen, a + ((r() * (2 * gen - 1)) | 0) - (gen - 1)));
+      }
+      yol = a + (gen >> 1); hedefEgim = 0; acik(3); sonKay = R.length;
+    }
     function rampa() { hedefEgim = 0; acik(2); ekle(satir(5)); for (let k = 0; k < 4; k++) ekle(satir(0)); acik(3); yol = 2; sonKay = R.length; }
     return {
       R,
@@ -61,7 +74,8 @@ const NY = (() => {
           else if (x < .54) bosluk(8 + ((r() * 8) | 0), d);
           else if (x < .68) dar(10 + ((r() * 8) | 0), d);
           else if (x < .77) duvar(14 + ((r() * 8) | 0), d);
-          else if (x < .87) rampa();
+          else if (x < .83) rampa();
+          else if (x < .91 && d > .3) adalar(d);
           else acik(4 + ((r() * 5) | 0));
           acik(d > .7 ? 1 : 2);
         }
@@ -87,6 +101,7 @@ const CSS = `
 .ny canvas{display:block;width:100%;height:100%}
 .ny-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;align-items:flex-start;gap:10px;pointer-events:none;color:#fff;font-weight:900;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .ny-en{display:flex;justify-content:center;gap:1px;margin-top:2px;font-size:15px}.ny-en i{font-style:normal;opacity:.28;filter:grayscale(1)}.ny-en i.on{opacity:1;filter:drop-shadow(0 0 5px #ffd23f)}.ny-en.titre{animation:nyTitre .35s}@keyframes nyTitre{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ny-hiz{position:absolute;left:10px;bottom:12px;width:84px;text-align:center;color:#fff;pointer-events:none;text-shadow:0 2px 4px rgba(0,0,0,.6);display:none}.ny-hiz.ac{display:block}.ny-hiz svg{width:84px;height:50px;display:block}.ny-hiz path{fill:none;stroke-width:9;stroke-linecap:round}.ny-hiz .z{stroke:rgba(255,255,255,.22)}.ny-hiz .d{stroke:url(#nyHzG);stroke:#99e6dc;transition:stroke .3s}.ny-hiz b{display:block;margin-top:-30px;font-size:22px;font-weight:900}.ny-hiz small{font-size:10px;font-weight:800;opacity:.85;letter-spacing:.05em}
 .ny-hud .k{flex:1;text-align:center;line-height:1.05}.ny-hud small{display:block;font-size:11px;letter-spacing:.08em;opacity:.95}.ny-hud b{font-size:24px}.ny-hud .h small{color:#ffc2d6}.ny-hud .h b{color:#ffc2d6}
 .ny-hud .ny-mz.kapali{opacity:.45;text-decoration:line-through}.ny-hud button{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.85);color:#b45a86;font-size:17px;font-weight:900;flex:none}
 .ny-yazi{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#fff;font-weight:900;font-size:clamp(30px,10vw,54px);text-shadow:0 0 16px #99e6dc,0 3px 0 #4a8f8a;pointer-events:none;opacity:0;transition:opacity .25s}.ny-yazi.ac{opacity:1}
@@ -213,7 +228,7 @@ registerGame({
     let temizle = null;
     threeYukle().then(T => { if (canli) kur(T); }).catch(() => { kok.innerHTML = '<div class="ny-ekran"><div><h2>Neon Yol</h2><p>3B kitaplığı yüklenemedi. İnternetini kontrol edip oyunu yeniden aç.</p></div></div>'; });
     function kur(THREE) {
-      kok.innerHTML = `<canvas></canvas><div class="ny-hud"><button data-a="muzik" class="ny-mz" aria-label="Müzik">♪</button><div class="k"><small id="ny-m">KOLAY</small><b id="ny-p">0</b><span class="ny-en" id="ny-en"></span></div><div class="k h"><small>BU HAFTA</small><b id="ny-h">0</b></div><button data-a="dur">❚❚</button></div><div class="ny-yazi" id="ny-y">Hızlan!</div><div class="ny-ekran" id="ny-e"></div>`;
+      kok.innerHTML = `<canvas></canvas><div class="ny-hud"><button data-a="muzik" class="ny-mz" aria-label="Müzik">♪</button><div class="k"><small id="ny-m">KOLAY</small><b id="ny-p">0</b><span class="ny-en" id="ny-en"></span></div><div class="k h"><small>BU HAFTA</small><b id="ny-h">0</b></div><button data-a="dur">❚❚</button></div><div class="ny-hiz" id="ny-hz"><svg viewBox="0 0 100 60"><path d="M10 55 A40 40 0 0 1 90 55" class="z"/><path d="M10 55 A40 40 0 0 1 90 55" class="d" id="ny-hzd"/></svg><b id="ny-hzs">0</b><small>km/s</small></div><div class="ny-yazi" id="ny-y">Hızlan!</div><div class="ny-ekran" id="ny-e"></div>`;
       const cv = kok.querySelector('canvas'), q = s => kok.querySelector(s);
       const enIyi = () => Math.max(0, ...D.en), acikMi = t => t.kilit <= enIyi() || (D.acik || []).includes(t.id);
       const onIzle = {}; const resim = t => onIzle[t.id] || (onIzle[t.id] = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.scale(.5, .5); t.ciz(g, 512, 256); return c.toDataURL(); })());
@@ -241,6 +256,8 @@ registerGame({
       const kupD = doku(128, 128, (g, w, h) => { g.fillStyle = '#cf7fb1'; g.fillRect(0, 0, w, h); g.strokeStyle = '#f8d3e8'; g.lineWidth = 7; g.strokeRect(4, 4, w - 8, h - 8); });
       const kupG = new THREE.BoxGeometry(.94, 1, .94), mK = new THREE.MeshStandardMaterial({ map: kupD, emissive: 0xffffff, emissiveMap: kupD, emissiveIntensity: .12, roughness: .7 });
       const kup = new THREE.InstancedMesh(kupG, mK, 260);
+      /* arka arkaya duvarlar görüşü kapatmasın: yalnızca öndeki ilk duvar sırası katı, arkadakiler ve kamerayla top arasında kalanlar yarı saydam */
+      const duvarS = new THREE.InstancedMesh(kupG, new THREE.MeshStandardMaterial({ map: kupD, emissive: 0xffffff, emissiveMap: kupD, emissiveIntensity: .25, roughness: .7, transparent: true, opacity: .26, depthWrite: false }), 120);
       const kayD = doku(128, 128, (g, w, h) => { g.fillStyle = '#e9a77f'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fde3cf'; g.lineWidth = 7; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#fde3cf'; g.beginPath(); g.moveTo(22, 64); g.lineTo(44, 46); g.lineTo(44, 82); g.fill(); g.beginPath(); g.moveTo(106, 64); g.lineTo(84, 46); g.lineTo(84, 82); g.fill(); });
       const kayK = new THREE.InstancedMesh(kupG, new THREE.MeshStandardMaterial({ map: kayD, emissive: 0xffffff, emissiveMap: kayD, emissiveIntensity: .12, roughness: .7 }), 40);
       const halkaG = new THREE.TorusGeometry(3.3, .14, 8, 28, Math.PI), mT = new THREE.MeshBasicMaterial({ color: 0xe8a9d6 }), halka = new THREE.InstancedMesh(halkaG, mT, 40);
@@ -289,6 +306,11 @@ registerGame({
       const ENMAX = 3, orbGeo = new THREE.IcosahedronGeometry(.2, 0), orbMat = new THREE.MeshBasicMaterial({ color: 0xffe66d });
       const orbHavuz = [0, 1, 2].map(() => { const m = new THREE.Mesh(orbGeo, orbMat), p = new THREE.Sprite(new THREE.SpriteMaterial({ map: izDoku, color: 0xffd23f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
         p.scale.setScalar(1.1); m.visible = p.visible = false; sahne.add(m); sahne.add(p); return { m, p }; });
+      /* hız göstergesi: satır/sn × 7,2 = km/s (oyun ölçeği; 1 satır ≈ 2 m). Kadran 0–220; turkuaz → sarı → pembe */
+      const HZMAX = 220, hzL = 125.7; let hzGos = 0;
+      function hizCiz() { const g = q('#ny-hz'); if (!g) return; const ac = durum === 'oyna' || durum === 'durdu'; g.classList.toggle('ac', ac); if (!ac || !O) return;
+        hzGos += ((O.anlik || 0) * 7.2 - hzGos) * .15; const f = Math.min(1, hzGos / HZMAX), d = q('#ny-hzd');
+        d.style.strokeDasharray = `${f * hzL} ${hzL}`; d.style.stroke = f > .72 ? '#f472b6' : f > .5 ? '#fde047' : '#99e6dc'; q('#ny-hzs').textContent = Math.round(hzGos); }
       function enerjiCiz() { const e = q('#ny-en'); if (e && O) e.innerHTML = Array.from({ length: ENMAX }, (_, i) => `<i class="${i < O.enerji ? 'on' : ''}">⚡</i>`).join(''); }
       function orbKoy() {
         const i0 = Math.floor(O.z) + 26;
@@ -344,28 +366,30 @@ registerGame({
         for (const dz of dzs) for (const dx of [0, -.24, .24]) { const ss = Math.round(O.x + 2 + dx); if (ss >= 0 && ss < S && zeminMi(kod(i + dz, ss))) return true; } return false; };
       function cizDunya() {
         const i0 = Math.max(0, Math.floor(O.z) - 6); O.u.doldur(i0 + GOR + 30, O.z);
-        let nz = 0, nh = 0, nr = 0, nk = 0, nt = 0, ny = 0, nm = 0;
+        let nz = 0, nh = 0, nr = 0, nk = 0, nt = 0, ny = 0, nm = 0, ns = 0, ilkDuvar = -1;
+        for (let i = Math.ceil(O.z - .3); i < i0 + GOR; i++) { const R = O.u.R[i]; if (!R) break; if (R.l.includes(3)) { ilkDuvar = i; break; } }
         for (let k = 0; k < GOR; k++) { const i = i0 + k, R = O.u.R[i]; if (!R) break;
           const h0 = R.h, h1 = yuk(i + 1), dh = h1 - h0, yo = (h0 + h1) / 2, ac = Math.atan(dh), boy = Math.sqrt(1 + dh * dh);
           for (let s = 0; s < S; s++) { const c = R.l[s]; if (!c) continue; dm.position.set(s - 2, yo - .15, -(i + .5)); dm.scale.set(1, 1, boy); dm.rotation.set(ac, 0, 0); dm.updateMatrix();
             if (c === 4 && nh < 60) hizT.setMatrixAt(nh++, dm.matrix); else if (c === 5 && nr < 60) rampaT.setMatrixAt(nr++, dm.matrix); else zemin.setMatrixAt(nz++, dm.matrix);
-            if ((c === 2 || c === 3) && nk < 260) { const h = c === 3 ? 2.6 : 1; dm.position.set(s - 2, yo + h / 2 - .02, -(i + .5)); dm.scale.set(1, h, 1); dm.rotation.set(0, 0, 0); dm.updateMatrix(); kup.setMatrixAt(nk++, dm.matrix); } }
+            if ((c === 2 || c === 3) && nk < 260) { const h = c === 3 ? 2.6 : 1; dm.position.set(s - 2, yo + h / 2 - .02, -(i + .5)); dm.scale.set(1, h, 1); dm.rotation.set(0, 0, 0); dm.updateMatrix();
+              if (c === 3 && i !== ilkDuvar && i > O.z - 6 && ns < 120) duvarS.setMatrixAt(ns++, dm.matrix); else kup.setMatrixAt(nk++, dm.matrix); } }
           if (R.m && nm < 40) { dm.position.set(kayX(R.m), yo + .48, -(i + .5)); dm.scale.set(1, 1, 1); dm.rotation.set(0, 0, 0); dm.updateMatrix(); kayK.setMatrixAt(nm++, dm.matrix); }
           if (R.t && nt < 40 && k % 2 === 0) { dm.position.set(0, yo, -(i + .5)); dm.scale.set(1, 1, 1); dm.rotation.set(0, 0, 0); dm.updateMatrix(); halka.setMatrixAt(nt++, dm.matrix);
             for (const sx of [-1, 1]) if (ny < 80) { dm.position.set(sx * 2.9, yo + 1.1, -(i + .5)); dm.rotation.set(0, Math.PI / 2, sx * .35); dm.scale.set(2, 1, 1); dm.updateMatrix(); tunelYan.setMatrixAt(ny++, dm.matrix); } } }
-        zemin.count = nz; hizT.count = nh; rampaT.count = nr; kup.count = nk; kayK.count = nm; halka.count = nt; tunelYan.count = ny;
+        zemin.count = nz; hizT.count = nh; rampaT.count = nr; kup.count = nk; duvarS.count = ns; duvarS.instanceMatrix.needsUpdate = true; kayK.count = nm; halka.count = nt; tunelYan.count = ny;
         [zemin, hizT, rampaT, kup, kayK, halka, tunelYan].forEach(m => m.instanceMatrix.needsUpdate = true);
         binalar.forEach(b => { if (b.z < O.z - 10) binaKur(b, b.z + 18 * 7 + Math.random() * 3, b.sol); });
         const yb = yolY(O.z); top.position.set(O.x, yb + O.y + .4, -O.z); topDondur(); golge.position.set(O.x, yb + .02, -O.z); golge.rotation.x = -Math.PI / 2 + Math.atan(yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z))); golge.visible = !O.dus && O.y < 3; golge.scale.setScalar(Math.max(.3, 1 - O.y * .25));
         const hk = Math.max(yolY(O.z - 4.6), yb) , hb = yolY(O.z + 7); kamY += (hk - kamY) * .2; bakY += (hb - bakY) * .16;
         const kx = O.x * .55; kamera.position.set(kx, kamY + 2.5 + Math.min(O.y * .3, 1), -O.z + 4.6); kamera.lookAt(kx * .8, bakY * .6 + yb * .4 + .2, -O.z - 7);
-        orbCiz();
+        orbCiz(); hizCiz();
         renderer.render(sahne, kamera);
       }
       function adim(dt) {
         if (durum !== 'oyna') return;
         const eg = yuk(Math.floor(O.z) + 1) - yuk(Math.floor(O.z)), hiz = O.hiz * (O.boost > 0 ? 1.45 : 1) * Math.max(.78, Math.min(1.4, 1 - eg * .9)); O.boost = Math.max(0, O.boost - dt);
-        O.z += hiz * dt; O.rot += hiz * dt / .4; O.t += dt;
+        O.z += hiz * dt; O.rot += hiz * dt / .4; O.t += dt; O.anlik = hiz;
         if (tus) hedefX += tus * 7.5 * dt; hedefX = Math.max(-3.2, Math.min(3.2, hedefX));
         const x0 = O.x; O.x += (hedefX - O.x) * Math.min(1, dt * 16);
         { const vx = (O.x - x0) / dt, dv = vx - (O.vx || 0); O.vx = vx; O.spin = Math.max(-28, Math.min(28, ((O.spin || 0) - dv * 1.7) * Math.exp(-dt * 1.3))); }

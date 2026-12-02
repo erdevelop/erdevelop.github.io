@@ -377,3 +377,6 @@
 - Ara sıra dik yokuş ve inişler (25–32°); inişte top daha çok hızlanıyor
 - Zıplama: ekrana dokun, yukarı kaydır ya da ikinci parmakla dokun (klavye: boşluk / ↑); küplerin ve boşlukların üstünden atlanır, duvarlardan atlanmaz. Duraklatma Esc / P
 - Enerji: zıplama 1 ⚡ harcar, en fazla 3; enerji eksildikçe yolda sarı enerji topları çıkar (dolunca çıkmaz)
+- Arka arkaya duvarlarda yalnızca öndeki katı, arkadakiler (ve kamerayla top arasında kalan) yarı saydam
+- Hız göstergesi (sol alt, km/s)
+- Kopuk platformlar: 3–5 dar ve eğik ada, aralarında boşluk; her adanın sonundaki rampa bir sonrakine atar
