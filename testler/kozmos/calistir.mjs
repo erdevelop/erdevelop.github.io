@@ -324,6 +324,29 @@ test('istasyon: kur, modüller, enerji, üretim, büyütme, hangar yanaşma, iki
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'istasyon: ' + k + ' = ' + v);
 });
 
+test('takvim: giriş ödülü, ayın meydan okuması, aylık rozet, yıl karnesi, takvim penceresi', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const o = {}, S = ms => new Promise(r => setTimeout(r, ms)), ST = KOZ.ST;
+    document.querySelectorAll('.perde').forEach(p => p.hidden = true);
+    delete ST.giris; const k0 = KOZ.kredi, g1 = KOZ.girisAl(); o.girisVerdi = !!g1 && g1.n === 1 && KOZ.kredi > k0; o.ayniGunTekrarYok = KOZ.girisAl() === null;
+    ST.giris.son = '2000-01-01'; const g2 = KOZ.girisAl(); o.ertesiGun = !!g2 && g2.n === 2;
+    ST.giris.n = 6; ST.giris.son = '2000-01-01'; const g7 = KOZ.girisAl(); o.yedinciGun = !!g7 && g7.n === 7 && g7.od >= 6000; ST.giris.son = '2000-01-01'; o.haftaDolu = KOZ.girisAl() === null;
+    delete ST.am; const A = KOZ.ayYenile(); o.besHedef = A.L.length === 5 && new Set(A.L.map(x => x.k)).size === 5;
+    const k1 = KOZ.kredi; for (const x of A.L) x.b -= x.n; KOZ.ayKontrol(); o.ayTamam = A.tam === 1 && A.L.every(x => x.ok) && KOZ.kredi > k1 && KOZ.KOZM.unvan.includes('ayin');
+    ST.roz = []; KOZ.rozKontrol(); o.rozet = ST.roz.length === 1;
+    const id = ST.roz[0], y = id.slice(0, 4); ST.roz = Array.from({ length: 12 }, (_, i) => y + '-' + String(i + 1).padStart(2, '0')).filter(x => x !== id); ST.rozY = {};
+    KOZ.rozKontrol(); o.yilinPilotu = ST.roz.length === 12 && KOZ.KOZM.unvan.includes('yilin') && KOZ.KOZM.iz.includes('yil');
+    KOZ.yilYenile(); const O = KOZ.yilOzet(); o.karneSayilar = ['s', 'kz', 'go', 'seri', 'roz'].every(k => Number.isFinite(O[k]));
+    const c = KOZ.karneCiz(); o.karneTuval = c.width === 1200 && c.toDataURL().length > 5000;
+    document.getElementById('takBtn').click(); await S(80); const P = document.getElementById('takvimP'); o.takvimAcik = !!P && !P.hidden;
+    const t = P ? P.textContent : ''; o.dortBolum = ['Bugün', 'Bu hafta', 'bu ay', 'bu yıl', 'Ayın meydan okuması', 'Giriş takvimi', 'Yıl karnem'].every(w => t.includes(w));
+    document.querySelector('[data-tk="karne"]').click(); await S(80); o.karnePencere = !document.getElementById('karneP').hidden && document.getElementById('karneImg').src.startsWith('data:image');
+    document.getElementById('karneKapat').click(); return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'takvim: ' + k + ' = ' + v);
+});
+
 test('günlük görev: tamamlanınca ödül veriyor', async () => {
   const pg = await sayfa(TEL); await basla(pg);
   await pg.waitForFunction(() => KOZ.GUN.L.length === 3 && KOZ.GUN.H, null, { timeout: 8000 });
