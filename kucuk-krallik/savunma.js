@@ -49,8 +49,33 @@ function renderDefense(){const el=$('defi');if(!el)return;const P=Object.keys(U)
  {const _h=kkL('Garnizon: <b>'+fmt(P)+'</b> asker. Surlar savunanların canını <b>%'+wallB+'</b> artırır; kaybedersen kaynaklarının <b>%'+plun+'</b> kadarı yağmalanır. Gözcü kulesi gelen düşmanı <b>%'+towerB+'</b> azaltır ve daha erken uyarır.','Garrison: <b>'+fmt(P)+'</b> soldiers. Walls raise defenders\' HP by <b>'+wallB+'%</b>; if you lose, <b>'+plun+'%</b> of your resources are plundered. The watchtower cuts the incoming enemy by <b>'+towerB+'%</b> and warns you earlier.')+(nx!=null?'<br>'+kkL('Sonraki baskın: ','Next raid: ')+(nx>0?'~'+tm(nx):kkL('yakında','soon')):'<br>'+kkL('Bir kışla kurup asker eğitince baskınlar başlar.','Raids begin once you build a barracks and train soldiers.'))+(S.lr2?'<br>'+kkL('Son: ','Last: ')+kkEsc(kkT(S.lr2)):'');if(el._h!==_h){el._h=_h;el.innerHTML=_h;}}
  const dr=$('drep');if(dr){if(S.draidRep){dr.classList.remove('hide');if(dr.dataset.k!==String(S.draidRep.id)){dr.dataset.k=String(S.draidRep.id);dr.innerHTML=(S.draidRep.plunder&&S.draidRep.plunder.length?'<p class="eff" style="color:var(--lack);font-weight:700;margin:0 0 6px">Yağma: '+S.draidRep.plunder.join(', ')+'</p>':'')+repHTML(S.draidRep)}}else dr.classList.add('hide')}}
 function woundFrac(){return Math.min(.9,Math.min(.5,.12+(S.lv.revir||0)*.06)+kkWoundAdd()+(typeof kahYarali==='function'?kahYarali(window._kahAktif):0))}
-function healTick(){if(!S.revir)return;let any=false;for(const k in S.revir){const w=S.revir[k]||0;if(w>=1){const h=Math.max(1,Math.floor(w*(.12+(S.lv.revir||0)*.04))),mv=Math.min(h,w);S.revir[k]=w-mv;S.ar[k]=(S.ar[k]||0)+mv;if(mv>0&&typeof bitti!=='undefined'&&bitti)bitti.push(mv+' '+U[k].n+' iyileşti');any=true}if((S.revir[k]||0)<1)delete S.revir[k]}if(any)save()}
-function renderTaktik(){const el=$('taktv');if(!el)return;if(typeof TAKT==='undefined')return;
+// iyileşme: her 20 sn'de yaralıların %12'si (+%4/Revir Sv), en az 1; oyun kapalıyken geçen süre de sayılır (en çok 500 tur)
+function healTick(){if(!S.revir)return;const now=Date.now(),tur=S.healT?Math.max(1,Math.min(500,Math.round((now-S.healT)/20000))):1;S.healT=now;let any=false,top=0;const say={};
+ for(let t=0;t<tur;t++){let kalan=false;for(const k in S.revir){const w=S.revir[k]||0;if(w>=1){const h=Math.max(1,Math.floor(w*(.12+(S.lv.revir||0)*.04))),mv=Math.min(h,w);S.revir[k]=w-mv;S.ar[k]=(S.ar[k]||0)+mv;say[k]=(say[k]||0)+mv;top+=mv;any=true}if((S.revir[k]||0)<1)delete S.revir[k];else kalan=true}if(!kalan)break}
+ if(any){for(const k in say)if(typeof bitti!=='undefined'&&bitti)bitti.push(say[k]+' '+U[k].n+' iyileşti');revirSay(top);save()}}
+function revirSay(n){const d=new Date().toDateString();if(!S.revG||S.revG.d!==d)S.revG={d:d,n:0};S.revG.n+=n}
+(function(){const st=document.createElement('style');st.textContent='#revv .revl{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 6px;font-size:14px}#revv .revl b{color:var(--acc2,var(--acc))}';document.head.appendChild(st)})();
+function revirToplam(){let n=0;for(const k in (S.revir||{}))n+=Math.floor(S.revir[k]||0);return n}
+// hemen iyileştir: eğitim maliyetinin %25'i
+function revirBedel(){const c={w:0,s:0,f:0,i:0};for(const k in (S.revir||{})){const u=U[k];if(!u)continue;const n=Math.floor(S.revir[k]||0);for(const r in c)c[r]+=Math.ceil((u.c[r]||0)*n*.25)}return c}
+function revirHemen(){const n=revirToplam();if(!n)return;const c=revirBedel();for(const r in c)if((S[r]||0)<c[r])return toast(kkL('Kaynak yetmiyor','Not enough resources'));for(const r in c)S[r]-=c[r];
+ for(const k in S.revir){const v=Math.floor(S.revir[k]||0);if(v>0)S.ar[k]=(S.ar[k]||0)+v}S.revir={};revirSay(n);if(typeof sfx==='function')sfx('win');toast('🩹 '+fmt(n)+kkL(' asker iyileşip orduya döndü',' soldiers healed and rejoined the army'));save();render()}
+function revirRender(){
+ let el=$('revv');const n=revirToplam(),L=S.lv,kart=$('c-revir'),acik=kart&&!kart.classList.contains('kilit')&&(L.revir||0)>0;
+ if(!n&&!acik){if(el)el.classList.add('hide');return}
+ if(!el){el=document.createElement('article');el.className='card';el.id='revv';el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.rv==='hemen')revirHemen();else if(b.dataset.rv==='sifa'&&typeof cantaKullan==='function')cantaKullan('sifa')})}
+ // yer: Revir kartının altı; Revir yoksa Ordu sekmesinin başı
+ if(acik){if(el.previousElementSibling!==kart)kart.after(el)}else{const a=$('army');if(a&&el.nextElementSibling!==a)a.before(el)}
+ el.classList.remove('hide');
+ const kur=Math.round(Math.min(.9,Math.min(.5,.12+(L.revir||0)*.06)+(typeof kkWoundAdd==='function'?kkWoundAdd():0))*100),hz=Math.round((.12+(L.revir||0)*.04)*100),bug=S.revG&&S.revG.d===new Date().toDateString()?S.revG.n:0;
+ let h='<div class="top"><h3>🩹 '+kkL('Revir','Infirmary')+'</h3><span class="lv">'+(n?fmt(n)+kkL(' yaralı',' wounded'):kkL('boş','empty'))+'</span></div>';
+ if(n){h+='<div class="revl">'+Object.keys(S.revir).filter(k=>U[k]&&S.revir[k]>=1).map(k=>'<span>'+kkT(U[k].n)+' <b>'+fmt(Math.floor(S.revir[k]))+'</b></span>').join('')+'</div>';
+  const c=revirBedel(),yet=Object.keys(c).every(r=>(S[r]||0)>=c[r]),cs=Object.keys(c).filter(r=>c[r]>0).map(r=>kkT({w:'Odun',s:'Taş',f:'Yemek',i:'Demir'}[r])+' '+fmt(c[r])).join(' · '),sf=(S.canta&&S.canta.sifa)||0;
+  h+='<p class="eff">'+kkL('Kendiliğinden iyileşir: her 20 saniyede %'+hz+' (en az 1 asker). Oyun kapalıyken de iyileşmeye devam eder.','Heals on its own: '+hz+'% every 20 seconds (at least 1). Healing continues while the game is closed.')+'</p>';
+  h+='<div class="foot"><span class="cost">'+cs+'</span><span class="btns">'+(sf?'<button class="sm g" data-rv="sifa">🧪 '+kkL('İksir','Potion')+' ('+sf+')</button>':'')+'<button class="sm" data-rv="hemen"'+(yet?'':' disabled')+'>'+kkL('Hemen iyileştir','Heal now')+'</button></span></div>'}
+ else h+='<p class="eff">'+kkL('Revir boş. Savaşta düşen askerlerin %'+kur+'’i ölmez, yaralı olarak buraya gelir ve kendiliğinden iyileşip orduya döner. Revir’i yükselttikçe hem daha çok asker kurtulur hem iyileşme hızlanır.','The infirmary is empty. '+kur+'% of soldiers who fall in battle come here wounded instead of dying and rejoin the army as they heal. Upgrading the Infirmary saves more and heals faster.')+(bug?' <b>'+kkL('Bugün iyileşen: ','Healed today: ')+fmt(bug)+'</b>':'')+'</p>';
+ if(el._h!==h){el._h=h;el.innerHTML=h}}
+function renderTaktik(){try{revirRender()}catch(e){console.error('revir',e)}const el=$('taktv');if(!el)return;if(typeof TAKT==='undefined')return;
  if(!el.dataset.b){el.dataset.b='1';el.innerHTML=TAKT.map(t=>'<button class="sm g" data-tk="'+t[0]+'">'+t[1]+'</button>').join('');el.addEventListener('click',e=>{const b=e.target.closest('button[data-tk]');if(!b)return;S.taktik=b.dataset.tk;if(typeof sfx==='function')sfx('tap');save();renderTaktik()})}
  [...el.children].forEach(b=>b.classList.toggle('g',b.dataset.tk!==(S.taktik||'dengeli')));
  const cur=TAKT.find(t=>t[0]===(S.taktik||'dengeli'))||TAKT[0],woundN=S.revir?Object.values(S.revir).reduce((a,v)=>a+v,0):0;
