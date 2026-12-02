@@ -69,8 +69,8 @@ function sagHedefler(px, py) {
   if (KOL) { const q = zGez(KOL.z); if (q) { const [x, y] = gezPos(q, t); ekle('yer', '🏠', KOL.ad, x, y, { p: q, ad: KOL.ad }); } }
   for (const P of prkListe()) ekle('yer', '🏁', P.ad, P.x0, P.y0, { x: P.x0, y: P.y0, dur: 250, ad: P.ad });
   if (!KOLOS.yenildi) { const [x, y] = kolosPos(); ekle('yer', '👹', T('Kolos (haftalık boss)', 'Colossus (weekly boss)'), x, y, { x, y, dur: 2500, ad: T('Kolos', 'Colossus') }); }
-  if (istnObj) ekle('yer', '🏗', istnObj.ad, istnObj.x, istnObj.y, { x: istnObj.x, y: istnObj.y, dur: 400, ad: istnObj.ad });
-  else if (!kapsul) { const wx = cam.x + (px - W / 2) / cam.z, wy = cam.y + (py - H / 2) / cam.z; L2.push({ bolum: 'yer', e: '🏗', ad: T('İstasyon kur (buraya)', 'Build a station (here)') + ` · ${SAYI(ISTN_F)} 💰`, d: mz(wx, wy), x: wx, y: wy, kur: true }); }
+  for (const I of istListe()) ekle('yer', '🏗', I.ad, I.x, I.y, { x: I.x, y: I.y, dur: 400, ad: I.ad });
+  if (!kapsul && istKurIzin()) { const wx = cam.x + (px - W / 2) / cam.z, wy = cam.y + (py - H / 2) / cam.z; L2.push({ bolum: 'yer', e: '🏗', ad: T('İstasyon kur (buraya)', 'Build a station (here)') + ` · ${SAYI(ISTN_F)} 💰`, d: mz(wx, wy), x: wx, y: wy, kur: true }); }
   // karakollar
   KARAKOL.map(k => { const s2 = sistem(k.hs[0], k.hs[1]), q = s2 && s2.gez[k.hs[2]]; if (!q) return null; const [x, y] = gezPos(q, t); return { k, q, x, y, d: mz(x, y) }; }).filter(Boolean).sort((a, b) => a.d - b.d).slice(0, 3).forEach(o => ekle('kara', o.k.koloni ? '🏙' : '⚑', (o.k.koloni ? o.k.koloni.ad : q2Ad(o.q)) + ' · ' + T('Sv ', 'Lv ') + o.k.sv, o.x, o.y, { p: o.q, ad: q2Ad(o.q) }));
   // keşif

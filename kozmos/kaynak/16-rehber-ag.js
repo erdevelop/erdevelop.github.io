@@ -136,7 +136,9 @@ const BASARIM = [
   ['elci', '🕊', ['Elçi', 'Envoy'], ['Bir uzaylı ırkla dost ol', 'Befriend an alien race'], () => Object.values(DIP).some(v => v >= 30)],
   ['muttefik', '🤝', ['Galaktik müttefik', 'Galactic ally'], ['Bir uzaylı ırkla ittifak kur', 'Form an alliance with an alien race'], () => Object.values(DIP).some(v => v >= 70)],
   ['istn', '🏗', ['İstasyon sahibi', 'Station owner'], ['Kendi uzay istasyonunu kur', 'Build your own space station'], () => !!istnObj],
-  ['istnTam', '🏙', ['Uzay baronu', 'Space baron'], ['İstasyonunun bütün modüllerini 3. seviyeye çıkar', 'Max out every module of your station'], () => !!istnObj && Object.values(istnObj.mod).every(v => v >= 3)],
+  ['istnTam', '🏙', ['Uzay baronu', 'Space baron'], ['Bir istasyonu 5. seviyeye çıkar', 'Raise a station to level 5'], () => istListe().some(I => I.sv >= 5)],
+  ['istAg', '🔁', ['İstasyon ağı', 'Station network'], ['İkinci bir istasyon kur', 'Build a second station'], () => istListe().length >= 2],
+  ['istUret', '⚙', ['Sanayici', 'Industrialist'], ['İstasyonunda fabrika kur', 'Build a factory at your station'], () => istListe().some(I => I.mod.fabrika > 0)],
   ['moral', '😄', ['Sevilen kaptan', 'Beloved captain'], ['Mürettebat moralini 100’e çıkar', 'Raise crew morale to 100'], () => MORAL >= 99.5],
   ['bilim', '🔬', ['Bilim insanı', 'Scientist'], ['5 araştırma tamamla', 'Complete 5 research projects'], () => TEKNO.size >= 5],
   ['bilimTam', '🧪', ['Teknoloji ustası', 'Tech master'], ['Bütün araştırma ağacını aç', 'Unlock the whole research tree'], () => TEKNO.size >= 15],
@@ -309,7 +311,11 @@ const AG = (() => {
   async function evOku(hk) { if (!db) return null; try { const [a, b] = await Promise.all([db.ref('kozmos/ev/' + hk + '/t').once('value'), db.ref('kozmos/ev/' + hk + '/k').orderByChild('d').limitToLast(5).once('value')]); const L2 = []; b.forEach(c => { const v = c.val(); if (v && typeof v.d === 'number') L2.push(Object.assign({ id: c.key }, v)); }); return { t: +a.val() || 0, top: L2.reverse() }; } catch (e) { return null; } }
   async function evEkle(hk, n) { if (!db || !uid || durum !== 'acik' || n <= 0) return false; const m = Math.min(40, n), y = 'ev/' + hk + '/k/' + uid + '/'; try { await db.ref('kozmos').update({ ['ev/' + hk + '/t']: ART(m), [y + 'd']: ART(m), [y + 'n']: pilotAd(), [y + 'z']: ZD() }); return true; } catch (e) { return false; } }
   function sil() { if (benRef) benRef.remove().catch(() => { }); }
-  return { pkOku, ortakYaz, ortakOku, ortakKabul, ortakSil, benimId, frOku, frEkle: frEkleU, say, evOku, evEkle, baslat, gonder, tur, UZAK, ilkKesif, ilkAd, siraGonder, sira, sil, simdi, balon, mesaj, kkOku, hafta, odulKontrol, sohBaslat, sohGonder, bulutYaz, bulutOku, yrGonder, yrSira, fotoGonder, fotoOku, fotoBegen, izOku, izYaz, izAl, izBegen, bossBaslat, bossVur, bossSira, lOku, lKur, lKatil, lAyril, lBagis, pOku, pKoy, pAl, pSil, durum: () => durum, uid: () => uid };
+  async function istYaz(v) { if (!db || !uid) return false; try { await db.ref('kozmos/ist/' + uid).set(Object.assign({}, v, { t: firebase.database.ServerValue.TIMESTAMP })); return true; } catch (e) { return false; } }
+  async function istOku() { if (!db) return null; try { const sn = await db.ref('kozmos/ist').orderByChild('t').limitToLast(80).once('value'); const L2 = []; sn.forEach(c => { const v = c.val(); if (v) L2.push(Object.assign({ id: c.key }, v)); }); return L2; } catch (e) { return null; } }
+  async function istTYaz(sahip, r) { if (!db || !uid || !sahip) return false; try { await db.ref('kozmos/istT/' + sahip).push(Object.assign({ u: uid, n: pilotAd() }, r, { t: firebase.database.ServerValue.TIMESTAMP })); return true; } catch (e) { return false; } }
+  async function istTOku() { if (!db || !uid) return null; try { const ref = db.ref('kozmos/istT/' + uid), sn = await ref.limitToFirst(100).once('value'); const L2 = []; sn.forEach(c => { L2.push(c.val()); }); if (L2.length) { const sil = {}; sn.forEach(c => { sil[c.key] = null; }); await ref.update(sil); } return L2; } catch (e) { return null; } }
+  return { istYaz, istOku, istTYaz, istTOku, pkOku, ortakYaz, ortakOku, ortakKabul, ortakSil, benimId, frOku, frEkle: frEkleU, say, evOku, evEkle, baslat, gonder, tur, UZAK, ilkKesif, ilkAd, siraGonder, sira, sil, simdi, balon, mesaj, kkOku, hafta, odulKontrol, sohBaslat, sohGonder, bulutYaz, bulutOku, yrGonder, yrSira, fotoGonder, fotoOku, fotoBegen, izOku, izYaz, izAl, izBegen, bossBaslat, bossVur, bossSira, lOku, lKur, lKatil, lAyril, lBagis, pOku, pKoy, pAl, pSil, durum: () => durum, uid: () => uid };
 })();
 let siraAlan = 's';
 async function siraYaz() {

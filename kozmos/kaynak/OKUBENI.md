@@ -31,7 +31,7 @@ kendisinden sonra **çalışan** kod tarafından kullanılabilir. Açılışta �
 | 07-yuzey-kodeks | yüzey keşfi, kodeks, pilot izleri, canlı piyasa, modüler gemi |
 | 08-savas | silahlar, eskortlar, uzay tehlikeleri, Kolos |
 | 09-evren-olaylari | pilot kartı, radyo, takvim, diplomasi, kara kutu, fiyat grafiği |
-| 10-istasyon-koloni | kendi istasyonun ve kolonin, mürettebat, araştırma, tamir, arşiv, hurdalar |
+| 10-istasyon-koloni | kendi istasyonların (modüller, enerji, üretim, hangar, seviye, mekik hattı), kolonin, mürettebat, araştırma, tamir, arşiv, hurdalar |
 | 11-pencereler-topluluk | ambar, sağ tık menüsü, topluluk, seyir defteri, foto, kokpit, iniş |
 | 12-dunya | dinamik olaylar, istasyonlar, fraksiyonlar ve bölge savaşı, kervanlar, kara borsa, banka |
 | 13-ek-cizim-kokpit | kuyruklu yıldızlar, ek çizimler, kokpit göstergeleri, karakollar |
@@ -40,6 +40,7 @@ kendisinden sonra **çalışan** kod tarafından kullanılabilir. Açılışta �
 | 16-rehber-ag | kaptan rehberi, başarımlar, çevrimiçi katman (Firebase) |
 | 16b-derinlik | zorluk, kontratlar, acil/kırılgan/VIP/seçkin işler, tür albümü, ticaret defteri, koloni istekleri, kervan yükseltme, gazete, haftalık senaryo, erişilebilirlik, taşıma bağlantısı |
 | 16c-genisleme | şirket hisseleri, bar (kart masası, barmen), gözlemevi, pulsar/nötron yıldızı/kozmik fırtına, korsan üssü baskını, refakat, salgın, pilot portresi, telefon bildirimleri |
+| 16d-istasyon-ag | istasyon kurma düğmesi, istasyon ağı haritası, çevrimiçi istasyon pazarları (kozmos/ist, kozmos/istT) |
 | 17-harita-menu-dongu | liman sahnesi, mini harita, harita, menü, ana döngü |
 
 Yeni bir parça eklenecekse `kozmos/derle.py` içindeki `PARCALAR` listesine, o parçanın ilk satırındaki

@@ -1,68 +1,191 @@
 /* ================= kendi istasyonun ================= */
 const ISTN_F = 25000, ISTN_MAL = { metal: 15, elek: 5 };
+/* her modül: e, ad, ne(sv) açıklama, f[sv] maliyet, g güç tüketimi/seviye (eksi = üretir), m en çok seviye */
 const ISTM = {
-  depo: { e: '📦', ad: ['Depo', 'Storage'], ne: L0 => T(`${[0, 60, 150, 300][L0]} birim mal saklar`, `Stores ${[0, 60, 150, 300][L0]} units`), f: [0, 0, 8000, 20000] },
-  rafineri: { e: '🏭', ad: ['Rafineri', 'Refinery'], ne: L0 => L0 ? T(`Saatte ${10 * L0} işlem: 2 cevher → 1 metal, 1 gaz → 4 yakıt`, `${10 * L0} jobs per hour: 2 ore → 1 metal, 1 gas → 4 fuel`) : T('Ham maddeyi işler', 'Processes raw materials'), f: [0, 6000, 14000, 30000] },
-  savunma: { e: '🎯', ad: ['Savunma tareti', 'Defence turret'], ne: L0 => L0 ? T(`Yakındaki korsanları vurur (güç ${L0})`, `Shoots nearby pirates (power ${L0})`) : T('İstasyon çevresini korur', 'Guards the station'), f: [0, 5000, 12000, 26000] },
-  iskele: { e: '⚓', ad: ['Ticaret iskelesi', 'Trade pier'], ne: L0 => L0 ? T(`Uğrayan tüccarlardan saatte ${SAYI(120 * L0)} 💰`, `${SAYI(120 * L0)} 💰 per hour from visiting traders`) : T('Tüccarlar uğrar, kira öder', 'Traders visit and pay fees'), f: [0, 7000, 16000, 34000] },
+  depo: { e: '📦', ad: ['Depo', 'Storage'], m: 5, g: 0, f: [0, 0, 8000, 20000, 40000, 80000], ne: L0 => T(`${DEPO_K[L0]} birim mal saklar`, `Stores ${DEPO_K[L0]} units`) },
+  hangar: { e: '🛸', ad: ['Hangar', 'Hangar'], m: 3, g: 1, f: [0, 9000, 20000, 42000], ne: L0 => [T('Gemin hangara süzülerek yanaşır', 'Your ship glides into a hangar bay'), T('Gemi değiştir, boya; gemilerin hangarda park eder', 'Swap ships and paint; your ships park in the hangar'), T('+ Gemi tasarımı istasyonda', '+ Ship design at the station'), T('+ Onarım dronları: 1 sektör çevrede gövde kendini onarır', '+ Repair drones: your hull mends itself within 1 sector')][L0] },
+  rafineri: { e: '🏭', ad: ['Rafineri', 'Refinery'], m: 3, g: 2, f: [0, 6000, 14000, 30000], ne: L0 => L0 ? T(`Saatte ${10 * L0} iş: 2 cevher → 1 metal, 1 gaz → 4 yakıt`, `${10 * L0} jobs/h: 2 ore → 1 metal, 1 gas → 4 fuel`) : T('Ham maddeyi işler', 'Processes raw materials') },
+  maden: { e: '🛰', ad: ['Maden dronları', 'Mining drones'], m: 3, g: 2, f: [0, 7000, 16000, 34000], ne: L0 => L0 ? T(`Saatte ${4 * L0} cevher ve ${2 * L0} gaz toplar`, `Collects ${4 * L0} ore and ${2 * L0} gas per hour`) : T('Çevreden ham madde toplar', 'Gathers raw materials nearby') },
+  sera: { e: '🌱', ad: ['Sera', 'Greenhouse'], m: 3, g: 1, f: [0, 5000, 12000, 26000], ne: L0 => L0 ? T(`Saatte ${8 * L0} iş: 1 su → 2 gıda`, `${8 * L0} jobs/h: 1 water → 2 food`) : T('Sudan gıda yetiştirir', 'Grows food from water') },
+  fabrika: { e: '⚙', ad: ['Fabrika', 'Factory'], m: 3, g: 3, f: [0, 10000, 24000, 50000], ne: L0 => L0 ? T(`Saatte ${2 * L0} ürün (seçtiğin tarif)`, `${2 * L0} products/h (your chosen recipe)`) : T('Alaşım, yakıt hücresi, gemi parçası, kuantum işlemci', 'Alloy, fuel cells, ship parts, quantum chips') },
+  lab: { e: '🧪', ad: ['Laboratuvar', 'Laboratory'], m: 3, g: 2, f: [0, 8000, 18000, 38000], ne: L0 => L0 ? T(`Saatte 🔬 ${2 * L0} bilim ve ${3 * L0} iş: 1 gıda + 1 su → 1 ilaç`, `🔬 ${2 * L0} science/h and ${3 * L0} jobs: 1 food + 1 water → 1 medicine`) : T('Bilim ve ilaç üretir', 'Makes science and medicine') },
+  gunes: { e: '☀', ad: ['Güneş panelleri', 'Solar panels'], m: 3, g: -5, f: [0, 4000, 9000, 20000], ne: L0 => L0 ? T(`+${5 * L0} ⚡ güç`, `+${5 * L0} ⚡ power`) : T('Bedava enerji', 'Free power') },
+  reaktor: { e: '⚛', ad: ['Füzyon reaktörü', 'Fusion reactor'], m: 3, g: -12, f: [0, 12000, 26000, 52000], ne: L0 => L0 ? T(`+${12 * L0} ⚡ güç · saatte ${L0} gaz yakar`, `+${12 * L0} ⚡ power · burns ${L0} gas/h`) : T('Çok güç, gaz yakar', 'Lots of power, burns gas') },
+  savunma: { e: '🎯', ad: ['Savunma tareti', 'Defence turret'], m: 3, g: 1, f: [0, 5000, 12000, 26000], ne: L0 => L0 ? T(`Yakındaki korsanları vurur (güç ${L0})`, `Shoots nearby pirates (power ${L0})`) : T('İstasyon çevresini korur', 'Guards the station') },
+  iskele: { e: '⚓', ad: ['Ticaret iskelesi', 'Trade pier'], m: 3, g: 1, f: [0, 7000, 16000, 34000], ne: L0 => L0 ? T(`Uğrayan tüccarlardan saatte ${SAYI(120 * L0)} 💰`, `${SAYI(120 * L0)} 💰 per hour from visiting traders`) : T('Tüccarlar uğrar, kira öder', 'Traders visit and pay fees') },
+  yasam: { e: '🛏', ad: ['Yaşam alanı', 'Habitat'], m: 3, g: 1, f: [0, 6000, 14000, 30000], ne: L0 => L0 ? T(`Yanaşınca mürettebat dinlenir (moral en az ${55 + 10 * L0})`, `Crew rests when you dock (morale at least ${55 + 10 * L0})`) : T('Mürettebat dinlenir; 4. istasyon seviyesi için gerekli', 'Crew rests; needed for station level 4') },
+  pazar: { e: '🏪', ad: ['İstasyon pazarı', 'Station market'], m: 1, g: 1, f: [0, 15000], ne: L0 => L0 ? T('Diğer pilotlar istasyonuna yanaşıp senin fiyatlarınla alıp satar', 'Other pilots dock and trade at your prices') : T('Çevrimiçi pilotlara açık pazar', 'A market open to online pilots') },
 };
-let istnAcik = false, istnAtT = 0, istnLaz = null;
+const DEPO_K = [0, 60, 150, 300, 500, 800];
+const IST_SV = [null, { yuva: 5 }, { yuva: 7, f: 30000, mal: { metal: 30, elek: 10 } }, { yuva: 9, f: 65000, mal: { metal: 50, elek: 20, parca: 6 } }, { yuva: 11, f: 130000, mal: { metal: 80, elek: 35, parca: 14, islemci: 4 }, sart: 'yasam' }, { yuva: 13, f: 260000, mal: { alasim: 40, parca: 25, islemci: 10 } }];
+const IST_MOD_K = ['depo', 'hangar', 'rafineri', 'maden', 'sera', 'fabrika', 'lab', 'gunes', 'reaktor', 'savunma', 'iskele', 'yasam', 'pazar'];
+/* kayıttan gelen istasyonu onarır (yüklenirken çağrılır: burada ISTM'e dokunulmaz) */
+function istSan(I) {
+  if (!I || typeof I !== 'object' || !Number.isFinite(I.x) || !Number.isFinite(I.y)) return null;
+  const ob = o => o && typeof o === 'object' && !Array.isArray(o), mod = ob(I.mod) ? I.mod : {};
+  I.mod = {}; for (const k of IST_MOD_K) { const v = mod[k] | 0; I.mod[k] = Math.max(k === 'depo' ? 1 : 0, Math.min(k === 'depo' ? 5 : k === 'pazar' ? 1 : 3, v)); }
+  if (!ob(I.depo)) I.depo = {}; for (const m in I.depo) if (!(I.depo[m] > 0) || typeof MAL === 'undefined' || !MAL[m]) delete I.depo[m];
+  for (const k of ['yakit', 'kasa', 'butce']) if (!Number.isFinite(I[k]) || I[k] < 0) I[k] = 0; if (!Number.isFinite(I.son)) I.son = Date.now();
+  if (typeof I.ad !== 'string' || !I.ad) I.ad = 'İstasyon'; I.ad = I.ad.slice(0, 24);
+  if (!Number.isFinite(I.sv)) I.sv = Math.max(1, ...Object.entries(I.mod).filter(([k]) => k !== 'depo').map(([, v]) => v)); I.sv = Math.max(1, Math.min(5, I.sv | 0));
+  if (typeof I.id !== 'string') I.id = 'i' + Math.abs(Math.round(I.x) ^ Math.round(I.y)).toString(36);
+  if (typeof I.tarif !== 'string') I.tarif = 'alasim'; if (!ob(I.mek) || typeof I.mek.m !== 'string' || typeof I.mek.to !== 'string') I.mek = null;
+  if (!ob(I.pz)) I.pz = {}; for (const m in I.pz) { const o = I.pz[m]; if (!ob(o) || !(o.s >= 0 || o.a >= 0)) delete I.pz[m]; }
+  return I;
+}
+const istListe = () => [istnObj, ...ISTE].filter(Boolean);
+const istBul = id => istListe().find(I => I.id === id) || null;
+let istnAcik = false, istnAtT = 0, istnLaz = null, istC = null, istYan = null, isnSek = 'genel';
+const istYuva = I => IST_SV[I.sv].yuva;
+const istModSay = I => Object.entries(I.mod).filter(([k, v]) => v > 0 && k !== 'depo').length + 1;
+function istGuc(I) { let ur = 4 + 4 * I.sv, tu = 0; for (const k in I.mod) { const v = I.mod[k], g = ISTM[k].g; if (!v) continue; if (g < 0) { if (k === 'reaktor' && !(I._rk > 0) && !((I.depo.gaz || 0) > 0)) continue; ur += -g * v; } else tu += g * v; } return { ur, tu, k: tu > 0 ? Math.min(1, ur / tu) : 1 }; }
+const istDepoDolu = I => Object.values(I.depo).reduce((a, b) => a + b, 0), istDepoKap = I => DEPO_K[I.mod.depo];
+const depoDolu = () => istC ? istDepoDolu(istC) : 0, depoKap = () => istC ? istDepoKap(istC) : 0;
+function istEkle(I, m, n) { const y = Math.max(0, Math.min(n, istDepoKap(I) - istDepoDolu(I))); if (y > 0) I.depo[m] = (I.depo[m] || 0) + y; return y; }
+function istAl(I, m, n) { if ((I.depo[m] || 0) < n) return false; I.depo[m] -= n; if (!I.depo[m]) delete I.depo[m]; return true; }
+function istIsYap(I, adet, fn) { let n = 0; for (let i = 0; i < adet; i++) { if (!fn()) break; n++; } return n; }
 function istnKur(x, y) {
-  if (istnObj || kapsul) return; const eksik = Object.entries(ISTN_MAL).filter(([m, n]) => (KARGO[m] || 0) < n);
+  if (kapsul) return; const L0 = istListe();
+  if (L0.length) { const izin = L0.some(I => I.sv >= 5) ? 3 : L0.some(I => I.sv >= 3) ? 2 : 1; if (L0.length >= izin) { duyur('🏗 ' + T('Yeni istasyon için', 'For another station'), 'uyari', L0.length >= 3 ? T('En çok 3 istasyonun olabilir', 'You can own at most 3 stations') : T(`Bir istasyonunu ${L0.length === 1 ? 3 : 5}. seviyeye çıkar`, `Raise a station to level ${L0.length === 1 ? 3 : 5}`)); return; } if (L0.some(I => Math.hypot(I.x - x, I.y - y) < 3 * SEK)) { duyur('🏗 ' + T('Diğer istasyonuna çok yakın (en az 3 sektör)', 'Too close to your other station (at least 3 sectors)'), 'uyari'); return; } }
+  const eksik = Object.entries(ISTN_MAL).filter(([m, n]) => (KARGO[m] || 0) < n);
   if (kredi < ISTN_F || eksik.length) { duyur('🏗 ' + T('İstasyon için gerekenler', 'A station needs'), 'uyari', `${SAYI(ISTN_F)} 💰 · ${Object.entries(ISTN_MAL).map(([m, n]) => `${MAL[m].e} ${KARGO[m] || 0}/${n}`).join(' · ')}`); return; }
   const sx = Math.floor(x / SEK), sy = Math.floor(y / SEK); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const tm = temel(sx + i, sy + j); if (tm && Math.hypot(tm.x - x, tm.y - y) < tm.yr * 4) { duyur('🏗 ' + T('Yıldıza çok yakın: biraz daha uzağa kur', 'Too close to a star: build further away'), 'uyari'); return; } }
   kredi -= ISTN_F; for (const [m, n] of Object.entries(ISTN_MAL)) { KARGO[m] -= n; if (!KARGO[m]) delete KARGO[m]; }
-  istnObj = { x: Math.round(x), y: Math.round(y), ad: pilotAd() + T(' İstasyonu', ' Station'), mod: { depo: 1, rafineri: 0, savunma: 0, iskele: 0 }, depo: {}, yakit: 0, kasa: 0, son: Date.now() };
-  defter('🏗 Kendi uzay istasyonumu kurdum.', '🏗 I built my own space station.'); patlamaEkle(x, y, 200, '255,227,166'); SES.galaksi(); duyur('🏗 ' + T('İstasyonun kuruldu!', 'Your station is built!'), 'galaksi', T('Yanına uçup yanaş ve modüllerini büyüt', 'Fly over, dock and grow its modules')); basarimKontrol(); kaydet();
+  const I = istSan({ x: Math.round(x), y: Math.round(y), ad: pilotAd() + (L0.length ? ' ' + ['', 'II', 'III'][L0.length] : '') + T(' İstasyonu', ' Station'), mod: { depo: 1 }, depo: {}, sv: 1, id: 'i' + Date.now().toString(36), son: Date.now() });
+  if (!istnObj) istnObj = I; else ISTE.push(I);
+  defter(L0.length ? '🏗 Yeni bir istasyon kurdum: ağım büyüyor.' : '🏗 Kendi uzay istasyonumu kurdum.', L0.length ? '🏗 I built another station: my network grows.' : '🏗 I built my own space station.'); patlamaEkle(x, y, 200, '255,227,166'); SES.galaksi();
+  duyur('🏗 ' + T('İstasyonun kuruldu!', 'Your station is built!'), 'galaksi', T('Yanına uçup yanaş; modül kur, üret, büyüt', 'Fly over and dock; build modules, produce, grow')); basarimKontrol(); kaydet(); istYayin(true);
 }
-function istnIsle() {
-  const I = istnObj; if (!I) return; const sa = Math.min(24, (Date.now() - I.son) / 3.6e6); if (sa < 0.01) return; I.son = Date.now();
-  I.kasa = Math.min(12000, I.kasa + Math.round(120 * I.mod.iskele * sa));
-  let is = Math.floor(10 * I.mod.rafineri * sa + (I._kir || 0)); I._kir = (10 * I.mod.rafineri * sa + (I._kir || 0)) % 1;
-  while (is > 0 && (I.depo.cevher || 0) >= 2) { I.depo.cevher -= 2; I.depo.metal = (I.depo.metal || 0) + 1; is--; }
-  while (is > 0 && (I.depo.gaz || 0) >= 1) { I.depo.gaz -= 1; I.yakit += 4; is--; }
+/* zamanla işleyen üretim: en çok 24 saat birikir */
+function istnIsle(I) {
+  I = I || istC || istnObj; if (!I) return null; const sa = Math.min(24, (Date.now() - I.son) / 3.6e6); if (sa < 0.005) return null; I.son = Date.now();
+  const G = istGuc(I), k = G.k, oz = {}, say = (m, n) => { if (n) oz[m] = (oz[m] || 0) + n; };
+  if (I.mod.reaktor) { I._rk = (I._rk || 0) + I.mod.reaktor * sa; const yak = Math.floor(I._rk); if (yak > 0) { const n = Math.min(yak, I.depo.gaz || 0); if (n) istAl(I, 'gaz', n); say('gaz', -n); I._rk -= yak; if (n < yak) I._rk = 0; } }
+  const isSay = (key, hiz) => { const f = hiz * I.mod[key] * sa * k + (I['_' + key] || 0), n = Math.floor(f); I['_' + key] = f - n; return n; };
+  I.kasa = Math.min(20000 * I.sv, I.kasa + Math.round(120 * I.mod.iskele * sa * k));
+  if (I.mod.maden) { const n = isSay('maden', 1); say('cevher', istEkle(I, 'cevher', n * 4)); say('gaz', istEkle(I, 'gaz', n * 2)); }
+  if (I.mod.rafineri) { const n = isSay('rafineri', 10); istIsYap(I, n, () => { if ((I.depo.cevher || 0) >= 2) { istAl(I, 'cevher', 2); say('metal', istEkle(I, 'metal', 1)); return true; } if ((I.depo.gaz || 0) >= 1) { istAl(I, 'gaz', 1); I.yakit = Math.min(400, I.yakit + 4); say('yakit', 4); return true; } return false; }); }
+  if (I.mod.sera) { const n = isSay('sera', 8); istIsYap(I, n, () => { if ((I.depo.su || 0) < 1 || istDepoDolu(I) + 1 > istDepoKap(I)) return false; istAl(I, 'su', 1); say('gida', istEkle(I, 'gida', 2)); return true; }); }
+  if (I.mod.lab) { const b = isSay('lab', 2); if (b) { bilimEkle(b); say('bilim', b); } const n = Math.floor(3 * I.mod.lab * sa * k); istIsYap(I, n, () => { if ((I.depo.gida || 0) < 1 || (I.depo.su || 0) < 1) return false; istAl(I, 'gida', 1); istAl(I, 'su', 1); say('ilac', istEkle(I, 'ilac', 1)); return true; }); }
+  if (I.mod.fabrika && ISL[I.tarif]) { const R = ISL[I.tarif].g, n = isSay('fabrika', 2); istIsYap(I, n, () => { for (const m in R) if ((I.depo[m] || 0) < R[m]) return false; for (const m in R) istAl(I, m, R[m]); say(I.tarif, istEkle(I, I.tarif, 1)); return true; }); }
+  if (I.mek && I.mod.hangar) { const H = istBul(I.mek.to); if (H && H !== I) { const n = Math.min(I.depo[I.mek.m] || 0, Math.floor(30 * I.mod.hangar * sa), istDepoKap(H) - istDepoDolu(H)); if (n > 0) { istAl(I, I.mek.m, n); istEkle(H, I.mek.m, n); say('mek', n); } } }
   for (const m in I.depo) if (!I.depo[m]) delete I.depo[m];
+  return Object.keys(oz).length ? oz : null;
 }
-const depoDolu = () => istnObj ? Object.values(istnObj.depo).reduce((a, b) => a + b, 0) : 0, depoKap = () => istnObj ? [0, 60, 150, 300][istnObj.mod.depo] : 0;
 function istnAdim(dt) {
-  const I = istnObj; if (!I || !oyunda) return; istnAtT -= dt; if (istnLaz) { istnLaz.o += dt; if (istnLaz.o > 0.25) istnLaz = null; }
-  if (I.mod.savunma && istnAtT <= 0) { let en = null, ed = 3200; for (const k of KORS) { const d = Math.hypot(k.x - I.x, k.y - I.y); if (d < ed && !k.ana) { ed = d; en = k; } } if (en) { istnAtT = 0.9; en.can -= 35 * I.mod.savunma; en._hf = 1; istnLaz = { x2: en.x, y2: en.y, o: 0 }; if (en.can <= 0) korsanOldu(en, KORS.indexOf(en)); } }
+  if (!oyunda) return; istnAtT -= dt; if (istnLaz) { istnLaz.o += dt; if (istnLaz.o > 0.25) istnLaz = null; }
+  for (const I of istListe()) {
+    if (I.mod.savunma && istnAtT <= 0) { let en = null, ed = 3200; for (const k of KORS) { const d = Math.hypot(k.x - I.x, k.y - I.y); if (d < ed && !k.ana && !k.kus) { ed = d; en = k; } } if (en) { istnAtT = 0.9; en.can -= 35 * I.mod.savunma; en._hf = 1; istnLaz = { x1: I.x, y1: I.y, x2: en.x, y2: en.y, o: 0 }; if (en.can <= 0) korsanOldu(en, KORS.indexOf(en)); } }
+    if (I.mod.hangar >= 3 && !kapsul && can < maxCan() && Math.hypot(I.x - SH.x, I.y - SH.y) < SEK) can = Math.min(maxCan(), can + maxCan() * 0.02 * dt);
+  }
+  if (istYan) { const Y = istYan, k = Math.min(1, (performance.now() - Y.t0) / 1400), e = k * k * (3 - 2 * k), [hx, hy] = istHangarNokta(Y.I); SH.x = Y.x0 + (hx - Y.x0) * e; SH.y = Y.y0 + (hy - Y.y0) * e; SH.vx = SH.vy = 0; SH.a = Y.a0 + (Math.atan2(Y.I.y - hy, Y.I.x - hx) - Y.a0) * e; if (k >= 1) { istYan = null; istnAc(Y.I); } }
 }
+const istR = I => 150 + I.sv * 20;
+function istHangarNokta(I) { const a = (performance.now() / 1000) * 0.025 + Math.PI / 2, r = istR(I) * 0.62; return [I.x + Math.cos(a) * r, I.y + Math.sin(a) * r]; }
+function istYanas(I) { if (!I) return; if (!I.mod.hangar) { istnAc(I); return; } istYan = { I, t0: performance.now(), x0: SH.x, y0: SH.y, a0: SH.a }; oto = null; SES.tik(); duyur('🛸 ' + T('Hangara giriliyor…', 'Entering the hangar…'), 'kesif'); }
 function istnCiz(t) {
-  const I = istnObj; if (!I) return; const [X, Y] = W2S(I.x, I.y), R = Math.max(12, 190 * cam.z); if (X < -R * 3 || X > W + R * 3 || Y < -R * 3 || Y > H + R * 3) return;
-  ctx.save(); ctx.translate(X, Y); ctx.rotate(t * 0.025);
-  ctx.strokeStyle = '#C8D2EC'; ctx.lineWidth = Math.max(2, R * 0.09); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = Math.max(1, R * 0.03); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
-  const mods = Object.entries(I.mod).filter(([, v]) => v > 0), renk = { depo: '#C26A2A', rafineri: '#8A8F9A', savunma: '#FF7B8A', iskele: '#FFC857' };
-  ctx.strokeStyle = '#9AA6BC'; ctx.lineWidth = Math.max(1, R * 0.04); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.3, Math.sin(a) * R * 0.3); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke(); }
-  mods.forEach(([k, v], i) => { const a = i * TAU / Math.max(4, mods.length) + Math.PI / 4; ctx.save(); ctx.translate(Math.cos(a) * R, Math.sin(a) * R); ctx.rotate(a); ctx.fillStyle = renk[k]; const s2 = R * (0.16 + v * 0.05); ctx.fillRect(-s2, -s2 * 0.7, s2 * 2, s2 * 1.4); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.strokeRect(-s2, -s2 * 0.7, s2 * 2, s2 * 1.4); ctx.restore(); });
-  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.34); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#5A6A8A'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 0.3, 0, TAU); ctx.fill();
-  for (let i = 0; i < 12; i++) { const a = i * TAU / 12; ctx.fillStyle = Math.sin(t * 3 + i) > 0 ? '#FFE3A6' : '#7FE3FF'; ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, Math.max(1.2, R * 0.025), 0, TAU); ctx.fill(); }
-  ctx.restore();
-  if (istnLaz) { const [x2, y2] = W2S(istnLaz.x2, istnLaz.y2); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,123,138,${(1 - istnLaz.o * 4).toFixed(2)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(x2, y2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
-  ctx.font = '900 13px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE3A6'; ctx.fillText('🏗 ' + I.ad, X, Y - R - 12);
+  for (const I of istListe()) {
+    const [X, Y] = W2S(I.x, I.y), R = Math.max(12, istR(I) * cam.z); if (X < -R * 3 || X > W + R * 3 || Y < -R * 3 || Y > H + R * 3) continue;
+    const don = t * 0.025; ctx.save(); ctx.translate(X, Y); ctx.rotate(don);
+    if (I.mod.gunes) { ctx.fillStyle = 'rgba(80,140,255,.85)'; for (let i = 0; i < 2 * I.mod.gunes; i++) { const a = i * TAU / (2 * I.mod.gunes) + 0.3; ctx.save(); ctx.rotate(a); ctx.fillRect(R * 1.08, -R * 0.07, R * 0.5, R * 0.14); ctx.strokeStyle = 'rgba(200,220,255,.6)'; ctx.lineWidth = 1; ctx.strokeRect(R * 1.08, -R * 0.07, R * 0.5, R * 0.14); ctx.restore(); } }
+    for (let h = 0; h < (I.sv >= 3 ? 2 : 1); h++) { const r = R * (1 - h * 0.28); ctx.strokeStyle = '#C8D2EC'; ctx.lineWidth = Math.max(2, R * 0.09 * (1 - h * 0.3)); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = Math.max(1, R * 0.03); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); }
+    ctx.strokeStyle = '#9AA6BC'; ctx.lineWidth = Math.max(1, R * 0.04); const kol = 4 + (I.sv >= 4 ? 4 : 0); for (let i = 0; i < kol; i++) { const a = i * TAU / kol; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.3, Math.sin(a) * R * 0.3); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke(); }
+    const mods = Object.entries(I.mod).filter(([k, v]) => v > 0 && k !== 'hangar' && k !== 'gunes'), renk = { depo: '#C26A2A', rafineri: '#8A8F9A', savunma: '#FF7B8A', iskele: '#FFC857', maden: '#9BE07A', sera: '#5CCB7A', fabrika: '#B0B6C4', lab: '#7FE3FF', reaktor: '#B48CFF', yasam: '#FFD9A6', pazar: '#FF9F5A' };
+    mods.forEach(([k, v], i) => { const a = i * TAU / Math.max(4, mods.length) + Math.PI / 4; ctx.save(); ctx.translate(Math.cos(a) * R, Math.sin(a) * R); ctx.rotate(a); ctx.fillStyle = renk[k] || '#AAB'; const s2 = R * (0.13 + v * 0.04); ctx.fillRect(-s2, -s2 * 0.7, s2 * 2, s2 * 1.4); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.strokeRect(-s2, -s2 * 0.7, s2 * 2, s2 * 1.4); if (k === 'reaktor') { ctx.fillStyle = `rgba(220,180,255,${(0.5 + 0.4 * Math.sin(t * 5)).toFixed(2)})`; ctx.beginPath(); ctx.arc(0, 0, s2 * 0.45, 0, TAU); ctx.fill(); } ctx.restore(); });
+    if (I.mod.hangar) { ctx.save(); ctx.rotate(Math.PI / 2); const hw = R * (0.22 + 0.05 * I.mod.hangar); ctx.fillStyle = '#2B3245'; ctx.fillRect(R * 0.45, -hw, R * 0.42, hw * 2); ctx.strokeStyle = '#7FE3FF'; ctx.lineWidth = Math.max(1, R * 0.02); ctx.strokeRect(R * 0.45, -hw, R * 0.42, hw * 2); for (let i = 0; i < 4; i++) { ctx.fillStyle = Math.sin(t * 4 - i) > 0 ? '#7FE3FF' : '#2E5A70'; ctx.beginPath(); ctx.arc(R * (0.48 + i * 0.12), -hw - R * 0.03, Math.max(1, R * 0.018), 0, TAU); ctx.fill(); }
+      const park = [...GEMILER].filter(g => g !== gemiTip && GEMI[g]).slice(0, I.mod.hangar + 1); park.forEach((g, i) => { if (R < 40) return; gemiCizGenel(R * 0.66, -hw + (i + 0.5) * (hw * 2 / Math.max(1, park.length)), 0, Math.max(0.3, R / 330), g, gemiRenk, 'oyuncu', { itki: 0, warp: 0, t, nav: false }); }); ctx.restore(); }
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.34); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#5A6A8A'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 0.3, 0, TAU); ctx.fill();
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12; ctx.fillStyle = Math.sin(t * 3 + i) > 0 ? '#FFE3A6' : '#7FE3FF'; ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, Math.max(1.2, R * 0.025), 0, TAU); ctx.fill(); }
+    ctx.restore();
+    if (I.mod.maden) { ctx.fillStyle = '#9BE07A'; for (let i = 0; i < I.mod.maden * 2; i++) { const a = t * (0.4 + i * 0.07) + i * 2.1, r = R * (1.7 + (i % 3) * 0.25); ctx.beginPath(); ctx.arc(X + Math.cos(a) * r, Y + Math.sin(a) * r, Math.max(1.5, R * 0.03), 0, TAU); ctx.fill(); } }
+    ctx.font = '900 13px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE3A6'; ctx.fillText('🏗 ' + I.ad + ' · ' + T('Sv ', 'Lv ') + I.sv, X, Y - R * 1.15 - 12);
+  }
+  if (istnLaz) { const [x1, y1] = W2S(istnLaz.x1, istnLaz.y1), [x2, y2] = W2S(istnLaz.x2, istnLaz.y2); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,123,138,${(1 - istnLaz.o * 4).toFixed(2)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
+  istMekCiz(t);
 }
-function istnAc() { if (!istnObj) return; istnIsle(); istnAcik = true; SH.vx = SH.vy = 0; oto = null; KORS.length = 0; MERMI.length = 0; istnYaz(); $('istnP').hidden = false; SES.koloni(); gpImza = ''; }
-function istnKapat() { istnAcik = false; $('istnP').hidden = true; SES.tik(); kaydet(); }
+function istMekCiz(t) { for (const I of istListe()) { if (!I.mek || !I.mod.hangar) continue; const H = istBul(I.mek.to); if (!H) continue; const k = (t * 0.03 + I.x * 1e-5) % 1, x = I.x + (H.x - I.x) * k, y = I.y + (H.y - I.y) * k, [X, Y] = W2S(x, y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; gemiCizGenel(X, Y, Math.atan2(H.y - I.y, H.x - I.x), Math.max(0.35, cam.z * 0.8), 'yuk', 0, 'kervan', { itki: 0.6, t, nav: true }); } }
+const istIzin = () => { const L0 = istListe(); return L0.some(I => I.sv >= 5) ? 3 : L0.some(I => I.sv >= 3) ? 2 : 1; }, istKurIzin = () => istListe().length < istIzin();
+const benIstYakin = () => istListe().find(I => Math.hypot(I.x - SH.x, I.y - SH.y) < istR(I) + 800) || null;
+function istnAc(I) {
+  I = I || benIstYakin() || istnObj; if (!I) return; istC = I; const oz = istnIsle(I); istnAcik = true; SH.vx = SH.vy = 0; oto = null; KORS.length = 0; MERMI.length = 0;
+  if (I.mod.yasam) MORAL = Math.max(MORAL, 55 + 10 * I.mod.yasam); I._oz = oz; isnSek = 'genel'; istnYaz(); $('istnP').hidden = false; SES.koloni(); gpImza = ''; ST.istnZ = (ST.istnZ || 0) + 1; istPazarTahsil();
+}
+function istnKapat() { istnAcik = false; $('istnP').hidden = true; SES.tik(); kaydet(); istYayin(); }
+const ozYaz = oz => Object.entries(oz).map(([m, n]) => m === 'bilim' ? `🔬 +${n}` : m === 'yakit' ? `⛽ +${n}` : m === 'mek' ? `🔁 ${n}` : MAL[m] ? `${MAL[m].e} ${n > 0 ? '+' : ''}${n}` : '').filter(Boolean).join(' · ');
 function istnYaz() {
-  const I = istnObj, dd = depoDolu(), dk = depoKap(), eks = Math.ceil(tank() - yakit), onr = Math.ceil(maxCan() - can);
-  let h = `<h2 style="margin:0 0 2px;font-size:21px;font-weight:900">🏗 ${esc(I.ad)}</h2><div class="alt" style="margin:0 0 6px">${T('Senin istasyonun: yakıt ve onarım burada her zaman ücretsiz.', 'Your own station: fuel and repairs are always free here.')}</div>`;
-  h += `<div class="dg" style="margin:4px 0 8px">${onr > 0 || Object.values(MODUL).some(v => v < 100) ? `<button class="kb al" type="button" data-isn="onar">🔧 ${T('Onar', 'Repair')}</button>` : ''}${eks > 0 && !kapsul ? `<button class="kb al" type="button" data-isn="yakit" ${I.yakit < 1 ? 'disabled' : ''}>⛽ ${T('Yakıt al', 'Refuel')} (${T('depoda', 'stored')} ${Math.floor(I.yakit)})</button>` : ''}${I.kasa > 0 ? `<button class="kb al" type="button" data-isn="kasa">💰 ${T('Kasayı topla', 'Collect')} ${SAYI(I.kasa)}</button>` : ''}</div>`;
-  h += `<div class="alt" style="margin:8px 0 0;font-weight:900;color:var(--ink)">🧩 ${T('Modüller', 'Modules')}</div>`;
-  for (const k in ISTM) { const M = ISTM[k], L0 = I.mod[k], f = M.f[L0 + 1]; h += `<div class="satir"><div>${M.e} <b>${L(M.ad)}</b> <span class="lv">${L0 ? T('Sv ', 'Lv ') + L0 : T('yok', 'none')}</span><small>${M.ne(L0)}${L0 < 3 ? ' → ' + M.ne(L0 + 1) : ''}</small></div><div class="dg">${L0 >= 3 ? `<button class="kb" type="button" disabled>✓ ${T('En üst', 'Max')}</button>` : `<button class="kb al" type="button" data-isnm="${k}" ${kredi < f ? 'disabled' : ''}>${L0 ? T('Yükselt', 'Upgrade') : T('Kur', 'Build')} · ${SAYI(f)} 💰</button>`}</div></div>`; }
-  h += `<div class="alt" style="margin:12px 0 0;font-weight:900;color:var(--ink)">📦 ${T('Depo', 'Storage')} ${dd}/${dk}</div><div class="alt" style="font-size:12px;margin:2px 0 4px">${T('Rafineri depodaki cevheri metale, gazı yakıta çevirir.', 'The refinery turns stored ore into metal and gas into fuel.')}</div>`;
-  const tum = [...new Set([...Object.keys(KARGO), ...Object.keys(I.depo)])].filter(m => (KARGO[m] || 0) + (I.depo[m] || 0) > 0);
-  h += tum.length ? tum.map(m => `<div class="satir"><div>${MAL[m].e} <b>${L(MAL[m].ad)}</b><small>${T('Ambar', 'Hold')}: ${KARGO[m] || 0} · ${T('Depo', 'Storage')}: ${I.depo[m] || 0}</small></div><div class="dg"><button class="kb" type="button" data-dep="${m}" ${!(KARGO[m] > 0) || dd >= dk ? 'disabled' : ''}>⬇ ${T('Depoya', 'Store')}</button><button class="kb" type="button" data-cek="${m}" ${!(I.depo[m] > 0) || kargoDolu() >= kapasite() ? 'disabled' : ''}>⬆ ${T('Ambara', 'Take')}</button></div></div>`).join('') : `<div class="alt">${T('Ambar ve depo boş.', 'Hold and storage are empty.')}</div>`;
+  const I = istC; if (!I) return; const G = istGuc(I), dd = istDepoDolu(I), dk = istDepoKap(I), eks = Math.ceil(tank() - yakit), onr = Math.ceil(maxCan() - can);
+  let h = `<h2 style="margin:0 0 2px;font-size:21px;font-weight:900">🏗 ${esc(I.ad)} <span class="lv">${T('Sv ', 'Lv ')}${I.sv}</span></h2><div class="alt" style="margin:0 0 6px">⚡ ${G.ur}/${G.tu} ${G.k < 1 ? `<b style="color:#FF9AA6">· ${T('enerji yetersiz: üretim', 'not enough power: output')} %${Math.round(G.k * 100)}</b>` : `· ${T('enerji yeterli', 'power OK')}`} · 🧩 ${istModSay(I)}/${istYuva(I)} ${T('yuva', 'slots')} · 📦 ${dd}/${dk}</div>`;
+  if (I._oz) h += `<div class="alt" style="margin:0 0 6px;padding:6px 8px;border-radius:10px;background:rgba(155,224,122,.1);font-size:12.5px">⏱ ${T('Yokken üretilen', 'Produced while away')}: ${ozYaz(I._oz)}</div>`;
+  h += `<div class="dg" style="margin:4px 0 8px;flex-wrap:wrap;gap:6px">${onr > 0 || Object.values(MODUL).some(v => v < 100) ? `<button class="kb al" type="button" data-isn="onar">🔧 ${T('Onar (ücretsiz)', 'Repair (free)')}</button>` : ''}${eks > 0 && !kapsul ? `<button class="kb al" type="button" data-isn="yakit" ${I.yakit < 1 ? 'disabled' : ''}>⛽ ${T('Yakıt al', 'Refuel')} (${Math.floor(I.yakit)})</button>` : ''}${I.kasa > 0 ? `<button class="kb al" type="button" data-isn="kasa">💰 ${T('Kasayı topla', 'Collect')} ${SAYI(I.kasa)}</button>` : ''}</div>`;
+  const sek = [['genel', T('🧩 Modüller', '🧩 Modules')], ['depo', T('📦 Depo', '📦 Storage')], ['hangar', T('🛸 Hangar', '🛸 Hangar')], ['ag', T('🔁 Ağ', '🔁 Network')], ['pazar', T('🏪 Pazar', '🏪 Market')]];
+  h += `<div class="dg" style="gap:4px;margin:0 0 8px;flex-wrap:wrap">${sek.map(([k, ad]) => `<button class="kb ${isnSek === k ? 'al' : ''}" type="button" data-iss="${k}">${ad}</button>`).join('')}</div>`;
+  if (isnSek === 'genel') h += istModHtml(I);
+  else if (isnSek === 'depo') h += istDepoHtml(I, dd, dk);
+  else if (isnSek === 'hangar') h += istHangarHtml(I);
+  else if (isnSek === 'ag') h += istAgHtml(I);
+  else h += istPazarHtml(I);
   $('isnIc').innerHTML = h;
 }
+function istModHtml(I) {
+  const S = IST_SV[I.sv + 1]; let h = '';
+  if (S) { const eks = Object.entries(S.mal).filter(([m, n]) => (KARGO[m] || 0) + (I.depo[m] || 0) < n), sart = S.sart && !I.mod[S.sart]; h += `<div class="satir" style="border-color:rgba(255,200,87,.5)"><div>🏗 <b>${T('İstasyon seviyesi', 'Station level')} ${I.sv} → ${I.sv + 1}</b><small>${T('Yuva', 'Slots')} ${istYuva(I)} → ${S.yuva} · ${T('modüller en çok Sv ', 'modules up to Lv ')}${Math.min(3, I.sv + 1)} · ⚡ +4${I.sv + 1 === 3 ? ' · ' + T('2. istasyonu açar', 'unlocks a 2nd station') : I.sv + 1 === 5 ? ' · ' + T('3. istasyonu açar', 'unlocks a 3rd station') : ''}<br>${SAYI(S.f)} 💰 · ${Object.entries(S.mal).map(([m, n]) => `${MAL[m].e} ${(KARGO[m] || 0) + (I.depo[m] || 0)}/${n}`).join(' · ')}${sart ? ' · ' + ISTM[S.sart].e + ' ' + T('gerekli', 'required') : ''}</small></div><div class="dg"><button class="kb al" type="button" data-isv ${kredi < S.f || eks.length || sart ? 'disabled' : ''}>⬆ ${T('Büyüt', 'Expand')}</button></div></div>`; }
+  else h += `<div class="alt" style="margin:0 0 6px">🏙 ${T('İstasyonun en üst seviyede.', 'Your station is at the top level.')}</div>`;
+  const dolu = istModSay(I) >= istYuva(I);
+  for (const k in ISTM) {
+    const M = ISTM[k], L0 = I.mod[k], ust = k === 'depo' ? Math.min(5, I.sv) : Math.min(M.m, I.sv), f = M.f[L0 + 1], yeni = !L0 && k !== 'depo', gk = M.g ? (M.g < 0 ? ` · ⚡ +${-M.g}/${T('sv', 'lv')}` : ` · ⚡ −${M.g}/${T('sv', 'lv')}`) : '';
+    let dg; if (L0 >= M.m) dg = `<button class="kb" type="button" disabled>✓ ${T('En üst', 'Max')}</button>`; else if (L0 >= ust) dg = `<button class="kb" type="button" disabled>${T('İstasyonu büyüt', 'Expand station')}</button>`; else if (yeni && dolu) dg = `<button class="kb" type="button" disabled>${T('Yuva yok', 'No slot')}</button>`; else dg = `<button class="kb al" type="button" data-isnm="${k}" ${kredi < f ? 'disabled' : ''}>${L0 ? T('Yükselt', 'Upgrade') : T('Kur', 'Build')} · ${SAYI(f)} 💰</button>`;
+    h += `<div class="satir"><div>${M.e} <b>${L(M.ad)}</b> <span class="lv">${L0 ? T('Sv ', 'Lv ') + L0 : T('yok', 'none')}</span><small>${M.ne(L0)}${L0 < M.m ? ' → ' + M.ne(L0 + 1) : ''}${gk}</small>${k === 'fabrika' && L0 ? `<div class="dg" style="gap:4px;margin:4px 0 0;flex-wrap:wrap;justify-content:flex-start">${ISL_K.map(r => `<button class="kb ${I.tarif === r ? 'al' : ''}" type="button" data-itr="${r}" style="padding:3px 8px;font-size:12px">${ISL[r].e} ${L(ISL[r].ad)}</button>`).join('')}</div><small>${T('Tarif', 'Recipe')}: ${Object.entries(ISL[I.tarif].g).map(([m, n]) => `${n} ${MAL[m].e}`).join(' + ')} → 1 ${ISL[I.tarif].e}</small>` : ''}</div><div class="dg">${dg}</div></div>`;
+  }
+  return h;
+}
+function istDepoHtml(I, dd, dk) {
+  let h = `<div class="alt" style="font-size:12px;margin:0 0 4px">${T('Üretim modülleri girdilerini depodan alır, ürünlerini depoya koyar. Ambarındaki malları depoya indir, ürünleri ambarına yükle.', 'Production modules take inputs from storage and put products back. Unload goods from your hold, load products into it.')}</div>`;
+  h += `<div class="dg" style="gap:6px;margin:0 0 6px;flex-wrap:wrap"><button class="kb" type="button" data-isn="hepsiIn" ${!Object.keys(KARGO).length || dd >= dk ? 'disabled' : ''}>⬇ ${T('Ambarı boşalt', 'Unload hold')}</button></div>`;
+  const tum = [...new Set([...Object.keys(KARGO), ...Object.keys(I.depo)])].filter(m => MAL[m] && (KARGO[m] || 0) + (I.depo[m] || 0) > 0);
+  h += tum.length ? tum.map(m => `<div class="satir"><div>${MAL[m].e} <b>${L(MAL[m].ad)}</b><small>${T('Ambar', 'Hold')}: ${KARGO[m] || 0} · ${T('Depo', 'Storage')}: ${I.depo[m] || 0}</small></div><div class="dg"><button class="kb" type="button" data-dep="${m}" ${!(KARGO[m] > 0) || dd >= dk ? 'disabled' : ''}>⬇ ${T('Depoya', 'Store')}</button><button class="kb" type="button" data-cek="${m}" ${!(I.depo[m] > 0) || kargoDolu() >= kapasite() ? 'disabled' : ''}>⬆ ${T('Ambara', 'Take')}</button></div></div>`).join('') : `<div class="alt">${T('Ambar ve depo boş.', 'Hold and storage are empty.')}</div>`;
+  return h;
+}
+function istHangarHtml(I) {
+  if (!I.mod.hangar) return `<div class="alt">${T('Önce 🧩 Modüller sekmesinden bir 🛸 hangar kur.', 'First build a 🛸 hangar in the 🧩 Modules tab.')}</div>`;
+  let h = `<div class="alt" style="margin:0 0 6px">${T('Gemilerin hangarda park eder. Buradan geçebilir, boyayabilir', 'Your ships park in the hangar. Swap and paint them here')}${I.mod.hangar >= 2 ? T(', tasarımını değiştirebilirsin.', ' and change their design.') : '.'}</div>`;
+  if (I.mod.hangar >= 2 && !kapsul) h += `<div class="dg" style="margin:0 0 8px"><button class="kb al" type="button" data-isn="tasarim">🧩 ${T('Gemi tasarımı', 'Ship design')}</button></div>`;
+  for (const k of GEMILER) { if (!GEMI[k]) continue; const G = GEMI[k], simdi = gemiTip === k && !kapsul; h += `<div class="satir"><div>🚀 <b>${L(G.ad)}</b>${simdi ? ' ✓' : ''}<small>${T('Hız', 'Speed')} %${Math.round(G.hiz * 100)} · 📦 ${Math.round(KAP[YUK.kargo] * G.kargo)} · 🔫 ×${G.silah}</small></div><div class="dg">${simdi ? `<button class="kb" type="button" disabled>${T('Kullanılıyor', 'In use')}</button>` : `<button class="kb al" type="button" data-igs="${k}">${T('Bin', 'Board')}</button>`}</div></div>`; }
+  h += `<div class="satir"><div>🎨 <b>${T('Boya', 'Paint')}</b></div><div class="dg">${RENK.map((c, i) => `<button class="kb" type="button" data-irenk="${i}" aria-label="${c}" style="width:26px;height:26px;padding:0;border-radius:50%;background:${c};${gemiRenk === i ? 'outline:2px solid #fff' : ''}"></button>`).join('')}</div></div>`;
+  return h;
+}
+function istAgHtml(I) {
+  const L0 = istListe(); let h = `<div class="alt" style="margin:0 0 6px">${T('İstasyonlarını bir ağa bağla: hangarı olan istasyon seçtiğin malı mekiklerle diğerine taşır (saatte hangar seviyesi × 30).', 'Link your stations: a station with a hangar ferries your chosen good to another (30 × hangar level per hour).')}</div>`;
+  h += L0.map(S => `<div class="satir"><div>🏗 <b>${esc(S.ad)}</b> <span class="lv">${T('Sv ', 'Lv ')}${S.sv}</span>${S === I ? ' · ' + T('buradasın', 'you are here') : ''}<small>📍 ${mesafeYaz(Math.hypot(S.x - SH.x, S.y - SH.y))} · 📦 ${istDepoDolu(S)}/${istDepoKap(S)}${S.mek && istBul(S.mek.to) ? ` · 🔁 ${MAL[S.mek.m] ? MAL[S.mek.m].e : ''} → ${esc(istBul(S.mek.to).ad)}` : ''}</small></div></div>`).join('');
+  const izin = L0.some(S => S.sv >= 5) ? 3 : L0.some(S => S.sv >= 3) ? 2 : 1;
+  h += `<div class="alt" style="font-size:12px;margin:6px 0">${L0.length < izin ? '🏗 ' + T('Yeni bir istasyon kurabilirsin: uygun bir boş yerde gemi yanındaki 🏗 düğmesini kullan.', 'You can build another station: use the 🏗 button beside your ship in an empty spot.') : L0.length >= 3 ? T('En çok 3 istasyon.', 'At most 3 stations.') : T(`Yeni istasyon için bir istasyonu ${L0.length === 1 ? 3 : 5}. seviyeye çıkar.`, `Raise a station to level ${L0.length === 1 ? 3 : 5} to build another.`)}</div>`;
+  if (L0.length > 1) {
+    if (!I.mod.hangar) return h + `<div class="alt">${T('Mekik hattı için bu istasyonda hangar gerekli.', 'A hangar is needed here for a shuttle line.')}</div>`;
+    const mal = [...new Set([...Object.keys(I.depo), 'cevher', 'metal', 'gaz', 'su', 'gida', 'alasim'])].filter(m => MAL[m]);
+    h += `<div class="satir" style="display:block"><b>🔁 ${T('Mekik hattı', 'Shuttle line')}</b><div class="dg" style="gap:4px;margin:6px 0;flex-wrap:wrap;justify-content:flex-start">${mal.map(m => `<button class="kb ${I.mek && I.mek.m === m ? 'al' : ''}" type="button" data-imm="${m}" style="padding:3px 8px">${MAL[m].e} ${L(MAL[m].ad)}</button>`).join('')}</div><div class="dg" style="gap:4px;flex-wrap:wrap;justify-content:flex-start">${L0.filter(S => S !== I).map(S => `<button class="kb ${I.mek && I.mek.to === S.id ? 'al' : ''}" type="button" data-imt="${S.id}">→ ${esc(S.ad)}</button>`).join('')}${I.mek ? `<button class="kb" type="button" data-isn="mekKapa">✕ ${T('Hattı kapat', 'Close line')}</button>` : ''}</div></div>`;
+  }
+  return h;
+}
 $('istnP').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return; const I = istnObj;
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const I = istC; if (!I) return;
   if (b.id === 'isnKapat') { istnKapat(); return; }
-  if (b.dataset.isn === 'onar') { can = maxCan(); for (const k in MODUL) MODUL[k] = 100; SES.koloni(); }
-  else if (b.dataset.isn === 'yakit') { const n = Math.min(I.yakit, tank() - yakit); yakit += n; I.yakit -= n; SES.tik(); }
-  else if (b.dataset.isn === 'kasa') { kazan(I.kasa, 'ticaret'); duyur('💰 ' + T('İstasyon kasası toplandı', 'Station takings collected'), 'koloni', `+${SAYI(I.kasa)} 💰`); I.kasa = 0; SES.koloni(); }
-  else if (b.dataset.isnm) { const k = b.dataset.isnm, L0 = I.mod[k], f = ISTM[k].f[L0 + 1]; if (L0 < 3 && kredi >= f) { kredi -= f; istnIsle(); I.mod[k] = L0 + 1; SES.galaksi(); duyur('🏗 ' + ISTM[k].e + ' ' + L(ISTM[k].ad) + ' · ' + T('Sv ', 'Lv ') + I.mod[k], 'koloni', ISTM[k].ne(I.mod[k])); basarimKontrol(); } }
-  else if (b.dataset.dep) { const m = b.dataset.dep, n = Math.min(KARGO[m] || 0, depoKap() - depoDolu()); if (n > 0) { KARGO[m] -= n; if (!KARGO[m]) delete KARGO[m]; I.depo[m] = (I.depo[m] || 0) + n; SES.tik(); } }
-  else if (b.dataset.cek) { const m = b.dataset.cek, n = Math.min(I.depo[m] || 0, kapasite() - kargoDolu()); if (n > 0) { I.depo[m] -= n; if (!I.depo[m]) delete I.depo[m]; KARGO[m] = (KARGO[m] || 0) + n; SES.tik(); } }
+  if (b.dataset.iss) { isnSek = b.dataset.iss; SES.tik(); istnYaz(); return; }
+  if (istPazarTik(b, I)) { istnYaz(); kaydet(); return; }
+  const v = b.dataset.isn;
+  if (v === 'onar') { can = maxCan(); for (const k in MODUL) MODUL[k] = 100; SES.koloni(); }
+  else if (v === 'yakit') { const n = Math.min(I.yakit, tank() - yakit); yakit += n; I.yakit -= n; SES.tik(); }
+  else if (v === 'kasa') { kazan(I.kasa, 'ticaret'); duyur('💰 ' + T('İstasyon kasası toplandı', 'Station takings collected'), 'koloni', `+${SAYI(I.kasa)} 💰`); I.kasa = 0; SES.koloni(); }
+  else if (v === 'tasarim') { if (!kilitli('tasarim')) { istnKapat(); tasarimAc(); } return; }
+  else if (v === 'mekKapa') { I.mek = null; SES.tik(); }
+  else if (v === 'hepsiIn') { for (const m of Object.keys(KARGO)) { const n = istEkle(I, m, KARGO[m] || 0); KARGO[m] -= n; if (!KARGO[m]) delete KARGO[m]; } SES.tik(); }
+  else if (b.hasAttribute('data-isv')) { const S = IST_SV[I.sv + 1]; if (S && kredi >= S.f && !(S.sart && !I.mod[S.sart]) && Object.entries(S.mal).every(([m, n]) => (KARGO[m] || 0) + (I.depo[m] || 0) >= n)) { istnIsle(I); kredi -= S.f; for (const [m, n] of Object.entries(S.mal)) { let k = Math.min(n, I.depo[m] || 0); if (k) istAl(I, m, k); k = n - k; if (k) { KARGO[m] -= k; if (!KARGO[m]) delete KARGO[m]; } } I.sv++; patlamaEkle(I.x, I.y, 260, '255,227,166'); SES.galaksi(); duyur('🏗 ' + esc(I.ad) + ' · ' + T('Seviye ', 'Level ') + I.sv, 'galaksi', T(`${IST_SV[I.sv].yuva} modül yuvası`, `${IST_SV[I.sv].yuva} module slots`)); defter(`🏗 İstasyonumu ${I.sv}. seviyeye büyüttüm.`, `🏗 I expanded my station to level ${I.sv}.`); basarimKontrol(); istYayin(true); } }
+  else if (b.dataset.isnm) { const k = b.dataset.isnm, M = ISTM[k], L0 = I.mod[k], f = M.f[L0 + 1]; if (L0 < M.m && kredi >= f) { kredi -= f; istnIsle(I); I.mod[k] = L0 + 1; SES.galaksi(); duyur('🏗 ' + M.e + ' ' + L(M.ad) + ' · ' + T('Sv ', 'Lv ') + I.mod[k], 'koloni', M.ne(I.mod[k])); basarimKontrol(); if (k === 'pazar') istYayin(true); } }
+  else if (b.dataset.itr) { istnIsle(I); I.tarif = b.dataset.itr; SES.tik(); }
+  else if (b.dataset.igs) { if (gemiSec(b.dataset.igs)) { SES.koloni(); duyur('🚀 ' + L(GEMI[gemiTip].ad), 'koloni'); } }
+  else if (b.dataset.irenk != null) { gemiRenk = +b.dataset.irenk; SES.tik(); }
+  else if (b.dataset.imm) { I.mek = { m: b.dataset.imm, to: I.mek ? I.mek.to : (istListe().find(S => S !== I) || {}).id }; SES.tik(); }
+  else if (b.dataset.imt) { I.mek = { m: I.mek ? I.mek.m : 'cevher', to: b.dataset.imt }; SES.tik(); }
+  else if (b.dataset.dep) { const m = b.dataset.dep, n = istEkle(I, m, KARGO[m] || 0); if (n > 0) { KARGO[m] -= n; if (!KARGO[m]) delete KARGO[m]; SES.tik(); } }
+  else if (b.dataset.cek) { const m = b.dataset.cek, n = Math.min(I.depo[m] || 0, kapasite() - kargoDolu()); if (n > 0) { istAl(I, m, n); KARGO[m] = (KARGO[m] || 0) + n; SES.tik(); } }
   istnYaz(); kaydet();
 });
 /* ================= mürettebat olayları ================= */

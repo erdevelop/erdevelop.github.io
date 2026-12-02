@@ -43,7 +43,8 @@ function gpYaz() {
     const dk = Math.max(0, Math.ceil(oks)); h += `<button class="gpb ${oks < 60 ? 'y' : ''}" type="button" disabled style="opacity:1">🫁 ${T('Oksijen', 'Oxygen')} ${Math.floor(dk / 60)}:${String(dk % 60).padStart(2, '0')}</button>`;
     if (!yanasP) h += `<button class="gpb w" type="button" data-g="kgit">🏙 ${T('En yakın koloniye git', 'Go to the nearest colony')}</button>`;
   }
-  if (oyunda && !limanP && !HM.acik && istnObj && Math.hypot(istnObj.x - SH.x, istnObj.y - SH.y) < 650) h += `<button class="gpb y" type="button" data-g="istn">🏗 ${T('İstasyonuna yanaş', 'Dock at your station')}</button>`;
+  h += istKurBtn() + oistBtn();
+  { const IY = oyunda && !limanP && !HM.acik && !istYan ? benIstYakin() : null; if (IY) h += `<button class="gpb y" type="button" data-g="istn">${IY.mod.hangar ? '🛸' : '🏗'} ${T('İstasyonuna yanaş', 'Dock at your station')}</button>`; };
   if (oyunda && !limanP && !HM.acik) h += sarfGp();
   if (oyunda && !limanP && !HM.acik && !kapsul && !KORS.length) { const mk = Object.keys(MODUL).filter(k => MODUL[k] < 95).sort((a, b) => MODUL[a] - MODUL[b])[0]; if (can < maxCan() * 0.6 && !((ST.gyT || 0) > Date.now())) h += `<button class="gpb y" type="button" data-g="tamir" data-k="govde">🩹 ${T('Gövde yaması', 'Hull patch')} · ${Math.round(can / maxCan() * 100)}%</button>`; if (mk) h += `<button class="gpb ${MODUL[mk] < 40 ? 'y' : ''}" type="button" data-g="tamir" data-k="${mk}">🔧 ${T('Onar', 'Repair')}: ${MODAD[mk].e} ${L(MODAD[mk].ad)} ${Math.round(MODUL[mk])}%</button>`; }
   if (oyunda && !limanP && !HM.acik && gazToplama > 0) h += `<button class="gpb" type="button" disabled style="opacity:1">⛽ ${T('Atmosferden yakıt toplanıyor', 'Scooping fuel from the atmosphere')} · ${Math.floor(yakit)}/${tank()}</button>`;
@@ -107,7 +108,9 @@ $('gp').addEventListener('click', e => {
   else if (g === 'kgit') kapsulGit();
   else if (g === 'sarf') sarfKullan(b.dataset.k);
   else if (g === 'tamir') tamirAc(b.dataset.k);
-  else if (g === 'istn') istnAc();
+  else if (g === 'istn') istYanas(benIstYakin());
+  else if (g === 'istkur') istKurSor();
+  else if (g === 'isto') istoAc();
   else if (g === 'banka') bankaAc();
   else if (g === 'lonca') tpAc('lon');
   else if (g === 'inis' && kaynP) inisAc(kaynP);

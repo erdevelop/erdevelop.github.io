@@ -341,7 +341,7 @@ $('avDuz') && $('avDuz').addEventListener('click', e => {
 $('profBtn').addEventListener('click', () => setTimeout(avDuzYaz, 0));
 
 /* ---- telefon bildirimleri ---- */
-const bilIzin = () => typeof Notification !== 'undefined' && Notification.permission === 'granted' && !!ls.get('kozmos-bil', false);
+const bilIzin = () => typeof Notification !== 'undefined' && Notification.permission === 'granted' && !!ls.get('kozmos-bildirim', false);
 async function bildir(bas, govde, tag) {
   if (!bilIzin() || !document.hidden) return;
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg && reg.showNotification) { await reg.showNotification(bas, { body: govde, tag, icon: '/kozmos/ikon-192.png', badge: '/kozmos/ikon-192.png' }); return; } } catch (e) { }
@@ -361,11 +361,11 @@ setInterval(arkaPlanKontrol, 30000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { ST._bilKv = 0; setTimeout(arkaPlanKontrol, 5000); } });
 function bilSecKur() { const c = $('bilSec'); if (!c) return; c.checked = bilIzin(); c.disabled = typeof Notification === 'undefined'; }
 $('bilSec').addEventListener('change', async e => {
-  if (!e.target.checked) { ls.set('kozmos-bil', false); return; }
+  if (!e.target.checked) { ls.set('kozmos-bildirim', false); return; }
   if (typeof Notification === 'undefined') { e.target.checked = false; duyur('🔔 ' + T('Bu tarayıcı bildirim desteklemiyor', 'This browser does not support notifications'), 'uyari', T('iPhone’da önce oyunu ana ekrana ekle (Paylaş → Ana Ekrana Ekle)', 'On iPhone, add the game to your home screen first (Share → Add to Home Screen)')); return; }
   let iz = Notification.permission; if (iz !== 'granted') { try { iz = await Notification.requestPermission(); } catch (er) { } }
-  if (iz === 'granted') { ls.set('kozmos-bil', true); duyur('🔔 ' + T('Bildirimler açık', 'Notifications on'), 'koloni', T('Oyun arka plandayken kervan, koloni ve vergi haberlerini gönderirim', 'While the game is in the background I’ll send convoy, colony and tax news')); }
-  else { e.target.checked = false; ls.set('kozmos-bil', false); duyur('🔔 ' + T('Bildirim izni verilmedi', 'Notification permission denied'), 'uyari'); }
+  if (iz === 'granted') { ls.set('kozmos-bildirim', true); duyur('🔔 ' + T('Bildirimler açık', 'Notifications on'), 'koloni', T('Oyun arka plandayken kervan, koloni ve vergi haberlerini gönderirim', 'While the game is in the background I’ll send convoy, colony and tax news')); }
+  else { e.target.checked = false; ls.set('kozmos-bildirim', false); duyur('🔔 ' + T('Bildirim izni verilmedi', 'Notification permission denied'), 'uyari'); }
 });
 bilSecKur();
 

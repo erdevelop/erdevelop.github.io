@@ -301,6 +301,26 @@ test('genişleme: hisse, kart masası, gözlemevi, korsan üssü, nötron yıld�
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'genişleme: ' + k + ' = ' + v);
 });
 
+test('istasyon: kur, modüller, enerji, üretim, büyütme, hangar yanaşma, ikinci istasyon, mekik hattı', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const o = {}, S = ms => new Promise(r => setTimeout(r, ms)), tik = sel => { const b = document.querySelector(sel); if (b && !b.disabled) { b.click(); return true; } return false; };
+    document.querySelectorAll('.perde').forEach(p => p.hidden = true); KOZ.ACL.add('istn'); KOZ.kredi = 2000000; Object.assign(KOZ.KARGO, { metal: 200, elek: 80, parca: 40, islemci: 20 });
+    KOZ.SH.x += 9000; KOZ.SH.y += 9000; KOZ.SH.vx = KOZ.SH.vy = 0; await S(300);
+    o.kurDugmesi = [...document.querySelectorAll('#gp button')].some(b => b.dataset.g === 'istkur');
+    KOZ.istnKur(KOZ.SH.x + 600, KOZ.SH.y); const I = KOZ.istnObj; o.kuruldu = !!I; await S(300);
+    o.yanasDugmesi = [...document.querySelectorAll('#gp button')].some(b => b.dataset.g === 'istn');
+    KOZ.istnAc(I); for (const k of ['hangar', 'maden', 'rafineri', 'gunes']) tik(`[data-isnm="${k}"]`); o.yuvaSiniri = !tik('[data-isnm="sera"]');
+    o.buyut = tik('[data-isv]') && tik('[data-isv]') && I.sv === 3; tik('[data-isnm="sera"]'); tik('[data-isnm="fabrika"]');
+    I.depo = { cevher: 20, su: 10 }; I.son = Date.now() - 3 * 3.6e6; const oz = KOZ.istnIsle(I); o.uretim = !!oz && (I.depo.metal || 0) > 0 && (I.depo.gida || 0) > 0;
+    document.getElementById('isnKapat').click(); KOZ.SH.x += 4 * 14000; await S(100); KOZ.istnKur(KOZ.SH.x + 600, KOZ.SH.y); o.ikinci = KOZ.istListe().length === 2;
+    KOZ.SH.x = I.x + 400; KOZ.SH.y = I.y; KOZ.istYanas(I); await S(1700); o.hangarYanasma = !document.getElementById('istnP').hidden;
+    tik('[data-iss="ag"]'); await S(20); tik('[data-imm="metal"]'); I.depo.metal = 40; I.son = Date.now() - 3.6e6; KOZ.istnIsle(I); o.mekik = (KOZ.istListe()[1].depo.metal || 0) > 0;
+    document.getElementById('isnKapat').click(); return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'istasyon: ' + k + ' = ' + v);
+});
+
 test('günlük görev: tamamlanınca ödül veriyor', async () => {
   const pg = await sayfa(TEL); await basla(pg);
   await pg.waitForFunction(() => KOZ.GUN.L.length === 3 && KOZ.GUN.H, null, { timeout: 8000 });

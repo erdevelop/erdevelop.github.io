@@ -148,10 +148,7 @@ function kayitOnar() {
       if (!(Array.isArray(KOL.z) && KOL.z.length === 3 && KOL.z.every(Number.isFinite))) KOL = null;
       else { if (!ob(KOL.bina)) KOL.bina = {}; if (!ob(KOL.depo)) KOL.depo = {}; num(KOL, 'nuf', 120); num(KOL, 'kasa', 0); num(KOL, 'bilim', 0); num(KOL, 'asama', 0); num(KOL, 'son', Date.now()); num(KOL, 'kur', Date.now()); if (typeof KOL.ad !== 'string') KOL.ad = T('Kolonim', 'My colony'); }
     }
-    if (istnObj) {
-      if (!Number.isFinite(istnObj.x) || !Number.isFinite(istnObj.y)) istnObj = null;
-      else { istnObj.mod = Object.assign({ depo: 1, rafineri: 0, savunma: 0, iskele: 0 }, ob(istnObj.mod) ? istnObj.mod : {}); if (!ob(istnObj.depo)) istnObj.depo = {}; num(istnObj, 'yakit', 0); num(istnObj, 'kasa', 0); num(istnObj, 'son', Date.now()); if (typeof istnObj.ad !== 'string') istnObj.ad = T('İstasyonum', 'My station'); }
-    }
+    istnObj = istSan(istnObj); ISTE = ISTE.map(istSan).filter(Boolean).slice(0, 2); if (!istnObj && ISTE.length) istnObj = ISTE.shift();
   } catch (e) { console.warn('kayitOnar', e); if (window.kozHataGonder) kozHataGonder('kayitOnar: ' + e.message, e.stack); }
 }
 let kapsul = !!K.kap, oks = Number.isFinite(K.oks) ? K.oks : 0, sigorta = !!K.sig, olumBekle = false, bankaAcik = false;
@@ -170,7 +167,7 @@ const ARS_ID = { eski: ['kask', 'plak', 'sonda', 'rozet', 'kupa', 'harita'], kar
 const arsivTam = k => ARS_ID[k].every(i => ARSIV.has(i));
 const TEKNO = new Set(Array.isArray(K.tekno) ? K.tekno : []), tek = k => TEKNO.has(k);
 const MODUL = Object.assign({ motor: 100, sensor: 100, warp: 100, silah: 100 }, K.modul || {});
-const ISTN = K.istn && typeof K.istn.x === 'number' ? K.istn : null; let istnObj = ISTN, MORAL = Number.isFinite(K.moral) ? K.moral : 70;
+const ISTN = K.istn && typeof K.istn.x === 'number' ? K.istn : null; let istnObj = ISTN, ISTE = Array.isArray(K.iste) ? K.iste.slice(0, 2) : [], MORAL = Number.isFinite(K.moral) ? K.moral : 70;
 const DIP = Object.assign({ vel: 0, krai: 0, oru: 0 }, K.dip || {});
 const gunOlay = () => { const g = Math.floor(Date.now() / 864e5 + 3 / 24), hf = Math.floor((g + 3) / 7), L2 = ['fuar', 'korsan', 'kesif', 'meteor', 'gunes', 'hasat', 'sakin'], r = rng(h32(hf, 7, 2026)); for (let i = L2.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [L2[i], L2[j]] = [L2[j], L2[i]]; } return L2[((g + 3) % 7 + 7) % 7]; };
 const gOl = k => gunOlay() === k;

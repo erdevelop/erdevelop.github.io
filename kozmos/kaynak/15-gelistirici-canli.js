@@ -126,7 +126,7 @@ const KILIT = {
   tasarim: { e: '🧩', ad: ['Modüler gemi tasarımı', 'Modular ship design'], yer: ['Limanda 🚀 Gemiler → 🧩 Tasarım', 'Ports: 🚀 Ships → 🧩 Design'], s: 8 },
   hack: { e: '💻', ad: ['Hack ve veri kasaları', 'Hacking and data vaults'], yer: ['Uzayda 🔒 veri kasalarına yaklaş', 'Fly up to 🔒 data vaults in space'], s: 9 },
   kol: { e: '👹', ad: ['Kolos: haftalık dev', 'The Colossus: weekly giant'], yer: ['💬 Topluluk → 👹 Kolos', '💬 Community → 👹 Colossus'], s: 10 },
-  istn: { e: '🛰', ad: ['Kendi istasyonun', 'Your own station'], yer: ['Haritada boş bir yere sağ tık → İstasyon kur', 'Right-click an empty spot on the map → Build station'], s: 12 },
+  istn: { e: '🛰', ad: ['Kendi istasyonun', 'Your own station'], yer: ['Gemi yanındaki 🏗 İstasyon kur düğmesi (ya da haritada sağ tık)', 'The 🏗 Build a station button beside your ship (or right-click the map)'], s: 12 },
   kolkur: { e: '🌍', ad: ['Kendi kolonin', 'Your own colony'], yer: ['Boş bir gezegende ⛏ menüsü → Koloni kur', 'On an empty planet: ⛏ menu → Found colony'], s: 15 }
 };
 const ACL = new Set(Array.isArray(K.acl) ? K.acl.filter(x => typeof x === 'string') : []);
