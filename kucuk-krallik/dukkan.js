@@ -49,7 +49,7 @@ function dkHtml() {
   return ust + '<div class="cntg">' + L.map(function (x) {
     const E = ESYA[x.id]; if (!E) return '';
     const f = dkFiyat(x), k = dkKalan(x), ok = k > 0 && dkYeter(f), fir = x.id === fr;
-    return '<div class="cnte r' + (E.r || 1) + (fir ? ' dkfir' : '') + '"><span class="cnti">' + E.i + '</span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (fir ? ' <em class="cnty dkf">' + kkL('FIRSAT −%30', 'DEAL −30%') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small><small class="dkk">' + kkL('Bugün kalan: ', 'Left today: ') + k + '/' + dkLim(x) + ((S.canta && S.canta[x.id]) ? ' · ' + kkL('çantada ', 'in bag ') + S.canta[x.id] : '') + '</small></span>' +
+    return '<div class="cnte r' + (E.r || 1) + (fir ? ' dkfir' : '') + '"><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(x.id) : E.i) + '</span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (fir ? ' <em class="cnty dkf">' + kkL('FIRSAT −%30', 'DEAL −30%') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small><small class="dkk">' + kkL('Bugün kalan: ', 'Left today: ') + k + '/' + dkLim(x) + ((S.canta && S.canta[x.id]) ? ' · ' + kkL('çantada ', 'in bag ') + S.canta[x.id] : '') + '</small></span>' +
       '<button class="sm dkb" data-dka="' + x.id + '"' + (ok ? '' : ' disabled') + '>' + dkFiyatYaz(f) + '</button></div>';
   }).join('') + '</div>';
 }
