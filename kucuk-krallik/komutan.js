@@ -33,7 +33,7 @@ const KOMK = [
 ];
 const KOMK_YMAX = 5;
 // portre görseli olan komutanlar: kucuk-krallik/komutan/<id>.webp (olmayanlarda emoji kalır)
-const KOMK_RESIM = { fatih: 1, alparslan: 1, iskender: 1, cengiz: 1, napolyon: 1, kanuni: 1, hannibal: 1, suntzu: 1, mete: 1 };
+const KOMK_RESIM = { fatih: 1, alparslan: 1, iskender: 1, cengiz: 1, napolyon: 1, kanuni: 1, hannibal: 1, suntzu: 1, mete: 1, sezar: 1, selahaddin: 1, barbaros: 1, timur: 1 };
 function komkSimge(def, var_) { if (!var_) return '<span class="kmki">❔</span>'; if (KOMK_RESIM[def.id]) return '<img class="kmkp" src="kucuk-krallik/komutan/' + def.id + '.webp" alt="" loading="lazy" decoding="async">'; return '<span class="kmki">' + def.i + '</span>'; }
 
 function komk() {
