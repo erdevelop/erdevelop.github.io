@@ -21,7 +21,7 @@ function kahIk(h, cls) {
   return KAH_RESIM[key] ? '<img class="' + (cls || 'kahp') + '" src="kucuk-krallik/kahraman/' + key + '.webp" alt="" loading="lazy" decoding="async">' : ((KAHS[h.s] || {}).i || '') + ' ';
 }
 // sekme simgeleri: kucuk-krallik/ikon/t-<sekme>.webp (şeffaf, 96px)
-const SEKME_IKON = { b: 1, k: 1 };
+const SEKME_IKON = { b: 1, k: 1, o: 1, s: 1, h: 1, l: 1, r: 1 };
 function sekmeIkonKoy() {
   document.querySelectorAll('#tabs .tab').forEach(function (b) {
     const t = b.dataset.t; if (!SEKME_IKON[t] || b.querySelector('.tik')) return;
