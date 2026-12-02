@@ -219,7 +219,7 @@ function w2SearchClick(e){const b=e.target.closest('button');if(!b)return;if(b.d
 function w2Find(){if(w2S.k==='i'&&stg(S.lv)<2)return toast('Demir madeni 2. aşamada açılır');ensureMapObj();const isCamp=w2S.k==='camp',busy={};(S.sefer||[]).forEach(function(m){if(m.kind==='obj')busy[m.target]=1});
  let o=(S.mobj||[]).filter(function(x){return (isCamp?x.k==='camp':(x.k==='res'&&x.r===w2S.k))&&x.lv===w2S.lv}).sort(function(a,b){const pa=wObjPos(a),pb=wObjPos(b);return Math.hypot(pa[0]-WC,pa[1]-WC)-Math.hypot(pb[0]-WC,pb[1]-WC)})[0];
  if(!o){const now=Date.now(),same=S.mobj.filter(function(x){return (isCamp?x.k==='camp':x.k==='res')&&!busy[x.id]});if(S.mobj.length>=14&&same.length){same.sort(function(a,b){return a.e-b.e});S.mobj.splice(S.mobj.indexOf(same[0]),1);}
-  o={id:'o'+now.toString(36)+((Math.random()*999)|0),k:isCamp?'camp':'res',lv:w2S.lv,e:now+18e5};if(!isCamp){o.r=w2S.k;o.amt=Math.round(({w:320,s:260,i:140,g:45})[o.r]*o.lv);o.max=o.amt;}S.mobj.push(o);save();}
+  o={id:'o'+now.toString(36)+((Math.random()*999)|0),k:isCamp?'camp':'res',lv:w2S.lv,e:now+18e5};if(!isCamp){o.r=w2S.k;o.amt=resMiktar(o.r,o.lv);o.v=2;o.max=o.amt;}S.mobj.push(o);save();}
  const p=wObjPos(o);$('w2search').classList.add('hide');wSelect({k:'obj',id:o.id,i:p[0],j:p[1],o:o});toast((isCamp?'Haydut kampı':RESAD[o.r])+' Sv '+o.lv+' bulundu');}
 // ---- alt panel: seçili hedef kartı + haritadan asker seçimi ----
 function w2Travel(i,j){return Math.round(Math.max(12,Math.hypot(i-WC,j-WC)*7));}
@@ -258,16 +258,19 @@ const KMSLOT=[[50,292],[158,345],[232,292],[300,338],[365,292],[125,402],[215,39
 /* aynı anda sefer: 3; Lejyon araştırmasının her 5 seviyesi +1 (en çok 6) */
 function sefMax(){return 3+Math.min(3,Math.floor(((typeof S!=='undefined'&&S.lv&&S.lv.rLegion)||0)/5));}
 function ensureMapObj(){const now=Date.now();if(!Array.isArray(S.mobj))S.mobj=[];const busy={};(S.sefer||[]).forEach(function(m){if(m.kind==='obj')busy[m.target]=1});
+S.mobj.forEach(function(o){if(o.k==='res'&&o.v!==2){const n=resMiktar(o.r,o.lv),f=o.max?Math.min(1,o.amt/o.max):1;o.max=n;o.amt=Math.round(n*f);o.v=2}});
 const kmin=kkKampMin();S.mobj=S.mobj.filter(function(o){return busy[o.id]||(o.e>now&&(o.k!=='res'||(o.amt>0&&o.r!=='f'))&&!(o.k==='camp'&&!o.ej&&o.lv<kmin))});if(now<(S.mobjT||0))return;
 const camps=S.mobj.filter(function(o){return o.k==='camp'}).length,ress=S.mobj.length-camps;if(camps>=3&&ress>=6)return;
 const k=(camps<3&&camps*2<=ress)?'camp':(ress<6?'res':'camp'),lv=Math.max(k==='camp'?kmin:1,Math.round((S.wave||1)*(0.5+Math.random()*0.6)));
 const o={id:'o'+now.toString(36)+((Math.random()*999)|0),k:k,lv:lv,e:now+18e5};
-if(k==='res'){const types=stg(S.lv)>=2?['w','s','i','g']:['w','s','g'],cnt={};S.mobj.forEach(function(x){if(x.k==='res')cnt[x.r]=(cnt[x.r]||0)+1});types.sort(function(a,b){return (cnt[a]||0)-(cnt[b]||0)+(Math.random()-.5)*.5});o.r=types[0];o.amt=Math.round(({w:320,s:260,i:140,g:45})[o.r]*lv);o.max=o.amt;}
+if(k==='res'){const types=stg(S.lv)>=2?['w','s','i','g']:['w','s','g'],cnt={};S.mobj.forEach(function(x){if(x.k==='res')cnt[x.r]=(cnt[x.r]||0)+1});types.sort(function(a,b){return (cnt[a]||0)-(cnt[b]||0)+(Math.random()-.5)*.5});o.r=types[0];o.amt=resMiktar(o.r,lv);o.v=2;o.max=o.amt;}
 S.mobj.push(o);S.mobjT=now+(S.mobj.length<5?3e3:8e4);}
 function seferMine(){return Object.keys(U).reduce(function(a,k){return a+Math.min(sel[k]||0,S.ar[k]||0)},0);}
 const RESAD={w:'Kereste alanı',s:'Taş ocağı',i:'Demir madeni',g:'Altın madeni',f:'Tarla'},RESCARRY=12,RESRATE={w:.5,s:.4,i:.3,g:.2};
 // kaynak alanı seviyesi: en az asker sayısı seviyeyle artar; yüksek seviyede asker başına taşınan da artar (+%5/seviye)
-function resMin(lv){lv=Math.max(1,lv||1);return Math.max(5,Math.round(6*lv+.6*lv*lv))}
+function resMin(lv){lv=Math.max(1,lv||1);return Math.round(10*lv+5*lv*lv)}
+// alandaki kaynak: en az askerin ~1,5 katının taşıyacağı kadar (altın ve demir daha az)
+const RESKAT={w:1,s:.8,i:.45,g:.14};function resMiktar(r,lv){return Math.round(resMin(lv)*resTasi(lv)*1.5*(RESKAT[r]||1))}
 function resTasi(lv){return RESCARRY*(1+.05*(Math.max(1,lv||1)-1))}
 function seferPos(kind,target){wEnsure();if(kind==='wave')return WFIX.wave;if(kind==='ter')return WTERP[target]||WFIX.me;if(kind==='boss')return WFIX.boss;if(kind==='lord'){const i=(S.lords||[]).findIndex(function(l){return l.id===target});return WFIX.lords[i<0?0:i%3];}const o=(S.mobj||[]).find(function(x){return x.id===target});return o?wObjPos(o):WFIX.me;}
 function seferAd(m){if(m.kind==='wave')return 'Dalga';if(m.kind==='ter')return TR[m.target]?TR[m.target].n:'Bölge';if(m.kind==='boss')return 'Kuşatma';if(m.kind==='lord'){const l=(S.lords||[]).find(function(x){return x.id===m.target});return l?l.ad:'Lord';}if(m.res){const o=(S.mobj||[]).find(function(x){return x.id===m.target});return o?(RESAD[o.r]||'Kaynak'):(m.loot?RESAD[m.loot.r]||'Kaynak':'Kaynak');}{const o=(S.mobj||[]).find(function(x){return x.id===m.target});if(o&&o.ej)return 'Ejder İni';}return 'Haydut kampı';}
