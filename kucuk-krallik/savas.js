@@ -81,7 +81,7 @@ function hedefHtml() {
     const g4 = [];
     E.filter(function (e) { return e.k === 'npc'; }).sort(function (a, b) { return b.n.lv - a.n.lv; }).forEach(function (e) {
       const n = e.n, d = npcDef(n);
-      g4.push(koy(e, hedefSatir(e, d.arma, kkEsc(d.ad), (n.yenik ? kkL('Toparlanıyor · ', 'Recovering · ') + tm(Math.max(0, (n.yenik - now) / 1000)) : 'Sv ' + n.lv + ' · ' + say(n.ordu || {}) + kkL(' asker · ', ' soldiers · ') + fmt(Math.round(n.kupa || 0)) + ' 🏆' + yol('npc', n.id)), n.yenik ? '<span class="hpill hpn">⏳</span>' : hedefPil(e))));
+      g4.push(koy(e, hedefSatir(e, (typeof npcArma === 'function' && /^p:/.test(npcArma(d)) ? kkArma(npcArma(d), 'hik2') : d.arma), kkEsc(d.ad), (n.yenik ? kkL('Toparlanıyor · ', 'Recovering · ') + tm(Math.max(0, (n.yenik - now) / 1000)) : 'Sv ' + n.lv + ' · ' + say(n.ordu || {}) + kkL(' asker · ', ' soldiers · ') + fmt(Math.round(n.kupa || 0)) + ' 🏆' + yol('npc', n.id)), n.yenik ? '<span class="hpill hpn">⏳</span>' : hedefPil(e))));
     });
     if (g4.length) h += grup(kkL('Komşu krallıklar', 'Neighbouring kingdoms'), g4);
     if (g3.length && S.sancak) h += '<p class="eff" style="margin:2px 2px 6px"><small>🚩 ' + kkL(S.sancak + ' lord sancağı · bütün ganimet +%' + S.sancak, S.sancak + ' lord banners · all loot +' + S.sancak + '%') + kkL(' · 3. kademe ve üstü lordlar sancak düşürebilir', ' · lords of tier 3 and above can drop banners') + '</small></p>';

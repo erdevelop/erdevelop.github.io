@@ -93,7 +93,7 @@ function arenaDene(opp) {
   if (!opp) return;
   _asm = { opp: opp, A: benimOrdu(), son: null };
   const L = lig(opp.kupa || 0);
-  const m = kkMAc(L[2] + ' ' + (opp.arma ? kkEsc(opp.arma) + ' ' : '') + kkEsc(opp.ad || 'Lord') + ' <small style="font-weight:600;color:var(--mute)">' + kkL('Sv ', 'Lv ') + (opp.sv || 1) + '</small>', asmGovde(), function (e, b) {
+  const m = kkMAc(L[2] + ' ' + kkArma(opp.arma) + kkEsc(opp.ad || 'Lord') + ' <small style="font-weight:600;color:var(--mute)">' + kkL('Sv ', 'Lv ') + (opp.sv || 1) + '</small>', asmGovde(), function (e, b) {
     if (!b || b.disabled || !_asm) return;
     const a = b.dataset.as; if (!a) return;
     if (a === 'hep') { _asm.A = benimOrdu(); asmCiz(); }

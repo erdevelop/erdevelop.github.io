@@ -1,0 +1,56 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* Küçük Krallık · Oyuncu portreleri
+   · Oyuncu Arena'daki "Portre" satırından bir portre seçer; arma yerine portresi görünür (arena listeleri, rakip kartı,
+     lonca üyeleri, olimpiyat sıralaması). Portre seçmeyen oyuncu emoji armasıyla görünür.
+   · Portre, buluttaki 'arma' alanında "p:<id>" olarak saklanır (veritabanı kurallarına yeni alan eklemek gerekmez).
+   · Komşu krallıklar (NPC) da aynı havuzdan portre kullanır.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. portreInit icerikInit içinden çağrılır. */
+
+const PORTRE = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+// NPC adı → portre (yeni portreler gelince diğerleri de eklenir)
+const NPC_PORTRE = { 'Ayaz Bey': 'p1', 'Demirtaş': 'p2', 'Toprak Bey': 'p3', 'Yıldız Hatun': 'p4', 'Gökçe Hatun': 'p5' };
+function porVar(id) { return PORTRE.indexOf(id) >= 0; }
+function porYol(id) { return 'kucuk-krallik/portre/' + id + '.webp'; }
+// buluttaki arma değeri → HTML (portre resmi ya da emoji), sonda boşlukla
+function kkArma(a, cls) {
+  if (!a) return '';
+  const m = /^p:(p\d+)$/.exec(String(a));
+  if (m) return porVar(m[1]) ? '<img class="' + (cls || 'armp') + '" src="' + porYol(m[1]) + '" alt="" loading="lazy" decoding="async"> ' : '';
+  return kkEsc(String(a)) + ' ';
+}
+// düz metin yerleri için (paylaşım yazısı, rapor başlığı): portre ise boş
+function kkArmaMetin(a) { return a && !/^p:/.test(String(a)) ? String(a) + ' ' : ''; }
+// bu oyuncunun buluta yazılacak arması
+function kkArmaBen() { return (typeof kAyar !== 'undefined' && kAyar.por && porVar(kAyar.por)) ? 'p:' + kAyar.por : ((typeof kAyar !== 'undefined' && kAyar.arma) || ''); }
+function npcArma(d) { const p = d && NPC_PORTRE[d.ad]; return p && porVar(p) ? 'p:' + p : (d && d.arma) || ''; }
+
+function portreCiz() {
+  const el = $('aPor'); if (!el) return;
+  const sec = (kAyar && kAyar.por) || '';
+  const h = '<button class="porb' + (sec ? '' : ' on') + '" data-por="" title="' + kkL('Portre yok, arma kullan', 'No portrait, use crest') + '">—</button>' +
+    PORTRE.map(function (id) { return '<button class="porb' + (sec === id ? ' on' : '') + '" data-por="' + id + '"><img src="' + porYol(id) + '" alt="" loading="lazy"></button>'; }).join('');
+  if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+function portreInit() {
+  const st = document.createElement('style');
+  st.textContent = '.armp{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:-8px;box-shadow:0 0 0 1.5px var(--gold,#C9A145),0 1px 3px rgba(0,0,0,.35)}' +
+    'h3 .armp{width:30px;height:30px;vertical-align:-9px}.kkmh .armp{width:34px;height:34px;vertical-align:-11px}#albo .armp{width:22px;height:22px;vertical-align:-6px}' +
+    '#aPor{display:flex;flex-wrap:wrap;gap:6px;flex:1}.porb{min-width:0!important;width:46px;height:46px;padding:0!important;border-radius:50%!important;overflow:hidden;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--line)!important;font-size:18px}.porb img{width:100%;height:100%;object-fit:cover;display:block}.porb.on{box-shadow:0 0 0 3px var(--gold,#C9A145),0 0 8px rgba(233,190,70,.6)!important}';
+  document.head.appendChild(st);
+  // Arena kartında "Arma" satırının üstüne "Portre" satırı
+  const ar = $('aArma'), sat = ar && ar.closest('.sl');
+  if (sat && !$('aPor')) {
+    const d = document.createElement('div'); d.className = 'sl'; d.style.marginTop = '8px'; d.style.alignItems = 'flex-start';
+    d.innerHTML = '<span class="sn">' + kkL('Portre', 'Portrait') + '</span><span id="aPor"></span>';
+    sat.parentNode.insertBefore(d, sat);
+    d.addEventListener('click', function (e) {
+      const b = e.target.closest('button[data-por]'); if (!b) return;
+      kAyar.por = b.dataset.por; try { kSak(); } catch (x) { } portreCiz(); try { sfx('tap'); } catch (x) { }
+      try { if (typeof fbH !== 'undefined' && fbH && typeof yayinla === 'function') yayinla(true); } catch (x) { }
+      toast(kAyar.por ? kkL('Portren seçildi: arenada ve lonca listelerinde görünür', 'Portrait chosen: shown in the arena and guild lists') : kkL('Portre kaldırıldı, arman görünecek', 'Portrait removed, your crest will be shown'));
+    });
+    // emoji arma seçilirse portre bırakılır
+    ar.addEventListener('click', function (e) { if (e.target.closest('button[data-ar]') && kAyar.por) { kAyar.por = ''; try { kSak(); } catch (x) { } portreCiz(); } });
+  }
+  portreCiz();
+}
