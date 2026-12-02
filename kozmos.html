@@ -129,7 +129,7 @@ body.er-durumlu #gosterge,body.er-durumlu #mini{bottom:32px}body.er-durumlu #yak
 #joy{position:fixed;z-index:7;width:var(--js,120px);height:var(--js,120px);border-radius:50%;border:1.5px solid rgba(127,227,255,.35);background:radial-gradient(circle,rgba(127,227,255,.1),rgba(6,10,26,.5) 70%);touch-action:none;-webkit-user-select:none;user-select:none}#joyTop{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:rgba(127,227,255,.3);border:1.5px solid var(--acc);box-shadow:0 0 14px rgba(127,227,255,.35);transform:translate(var(--jx,0px),var(--jy,0px));pointer-events:none}#joy.basili{border-color:var(--acc)}
 html body #kont button{width:var(--kb,56px);height:var(--kb,56px)}html body.solak #kont{right:auto;left:10px}
 body.dokun #yakin{pointer-events:auto;cursor:pointer}#yakin.kisa{padding:7px 12px;border-radius:999px;width:auto;max-width:min(240px,calc(100vw - 20px))}#yakin.kisa>*:not(b){display:none}#yakin.kisa>b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#yakin.kisa>b::after{content:'  ▸';color:var(--acc)}body.dokun #yakin:not(.kisa)>b::after{content:'  ▾';color:var(--acc)}
-#digerBtn{display:none}@media (max-width:480px){#digerBtn{display:inline-flex}#ust:not(.acik) #tamBtn,#ust:not(.acik) #sesBtn,#ust:not(.acik) [data-dil-btn]{display:none}#ust.acik #digerBtn{border-color:var(--acc)}}@media (max-width:380px){#ust{gap:4px;padding-left:6px;padding-right:6px}html body #ust .cip{padding:0 7px}}
+#fpBtn.on{border-color:var(--acc);background:rgba(127,227,255,.18)}#digerBtn{display:none}@media (max-width:480px){#digerBtn{display:inline-flex}#ust:not(.acik) #tamBtn,#ust:not(.acik) #sesBtn,#ust:not(.acik) [data-dil-btn]{display:none}#ust.acik #digerBtn{border-color:var(--acc)}}@media (max-width:380px){#ust{gap:4px;padding-left:6px;padding-right:6px}html body #ust .cip{padding:0 7px}}
 .kilitB{opacity:.5}.kilitB::after{content:' 🔒'}.dyS{color:var(--altin);font-weight:900}.dy.dyNab{animation:dyNab .3s ease}@keyframes dyNab{50%{transform:scale(1.06)}}#bilBtn{position:relative}#bilBtn[data-n]:not([data-n=''])::after{content:attr(data-n);position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#FF6B6B;color:#fff;font-size:11px;font-weight:900;line-height:20px}
 .dy{padding:8px 15px;border-radius:14px;background:rgba(8,14,34,.92);border:1px solid var(--line);font-weight:800;font-size:14px;animation:dyGir .35s ease;transition:opacity .6s,transform .6s;text-align:center;max-width:min(94vw,540px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .dy small{display:block;color:var(--mute);font-size:12px;font-weight:700}
@@ -190,6 +190,7 @@ html[data-yazi="b"] #gp { zoom: 1.08; } html[data-yazi="cb"] #gp { zoom: 1.16; }
   <div class="bos"></div>
   <button class="cip" id="modBtn" type="button" title="Sürüş modu (O)" data-en-title="Flight mode (O)"></button>
   <button class="yuv" id="ayarBtn" type="button" title="Menü: hesap, sıralama, başarımlar" data-en-title="Menu: account, leaderboard, achievements" aria-label="Menü" data-en-aria="Menu">⚙</button>
+  <button class="yuv" id="fpBtn" type="button" title="Kokpit görünümü: camdan bak (V)" data-en-title="Cockpit view: look out of the window (V)" aria-label="Kokpit görünümü" data-en-aria="Cockpit view">🪟</button>
   <button class="yuv" id="haritaBtn" type="button" title="Yıldız haritası (M)" data-en-title="Star map (M)" aria-label="Harita" data-en-aria="Map">🗺</button>
   <button class="yuv" id="digerBtn" type="button" title="Diğer: tam ekran, ses, dil" data-en-title="More: full screen, sound, language" aria-label="Diğer" data-en-aria="More">⋯</button>
   <button class="yuv" id="tamBtn" type="button" title="Tam ekran (F)" data-en-title="Full screen (F)" aria-label="Tam ekran" data-en-aria="Full screen"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path id="tamYol" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></button>
@@ -4097,8 +4098,10 @@ $('fotoBtn').onclick = () => { $('menu').hidden = true; if (!oyunda) basla(); se
 $('fotoCik').onclick = () => fotoAc(false);
 $('fotoKaydet').onclick = () => { try { const a = document.createElement('a'); a.download = 'kozmos-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); ST.foto = (ST.foto || 0) + 1; SES.koloni(); basarimKontrol(); } catch (e) { } };
 /* ================= kokpit görünümü ================= */
-function fpAc(v) { kokGor = !!v; ls.set('kozmos-fp', kokGor); document.body.classList.toggle('fp', kokGor && oyunda); $('fpSec').checked = kokGor; if (kokGor) { ST.fp = (ST.fp || 0) + 1; basarimKontrol(); } SES.tik(); }
+function fpAc(v) { kokGor = !!v; ls.set('kozmos-fp', kokGor); document.body.classList.toggle('fp', kokGor && oyunda); $('fpSec').checked = kokGor; $('fpBtn').classList.toggle('on', kokGor); if (kokGor) { ST.fp = (ST.fp || 0) + 1; basarimKontrol(); } SES.tik(); }
 $('fpSec').addEventListener('change', e => fpAc(e.target.checked));
+$('fpBtn').onclick = () => { if (oyunda && !HM.acik) fpAc(!kokGor); };
+$('fpBtn').classList.toggle('on', !!kokGor);
 $('defKopya').onclick = () => { const t = DEFTER.map(d => `${T('Gün', 'Day')} ${d.g}: ${L(d.m)}`).join('\n'); try { navigator.clipboard.writeText(t); duyur('📋 ' + T('Defter kopyalandı', 'Log copied'), 'koloni'); } catch (e) { } };
 const FPY = []; for (let i = 0; i < 320; i++) FPY.push([Math.random() * TAU, (Math.random() - 0.5) * 1.3, 0.3 + Math.random() * 0.7]);
 const FPT = []; let fpSonT = 0, fpSonA = 0;

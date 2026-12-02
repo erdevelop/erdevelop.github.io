@@ -225,8 +225,10 @@ $('fotoBtn').onclick = () => { $('menu').hidden = true; if (!oyunda) basla(); se
 $('fotoCik').onclick = () => fotoAc(false);
 $('fotoKaydet').onclick = () => { try { const a = document.createElement('a'); a.download = 'kozmos-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); ST.foto = (ST.foto || 0) + 1; SES.koloni(); basarimKontrol(); } catch (e) { } };
 /* ================= kokpit görünümü ================= */
-function fpAc(v) { kokGor = !!v; ls.set('kozmos-fp', kokGor); document.body.classList.toggle('fp', kokGor && oyunda); $('fpSec').checked = kokGor; if (kokGor) { ST.fp = (ST.fp || 0) + 1; basarimKontrol(); } SES.tik(); }
+function fpAc(v) { kokGor = !!v; ls.set('kozmos-fp', kokGor); document.body.classList.toggle('fp', kokGor && oyunda); $('fpSec').checked = kokGor; $('fpBtn').classList.toggle('on', kokGor); if (kokGor) { ST.fp = (ST.fp || 0) + 1; basarimKontrol(); } SES.tik(); }
 $('fpSec').addEventListener('change', e => fpAc(e.target.checked));
+$('fpBtn').onclick = () => { if (oyunda && !HM.acik) fpAc(!kokGor); };
+$('fpBtn').classList.toggle('on', !!kokGor);
 $('defKopya').onclick = () => { const t = DEFTER.map(d => `${T('Gün', 'Day')} ${d.g}: ${L(d.m)}`).join('\n'); try { navigator.clipboard.writeText(t); duyur('📋 ' + T('Defter kopyalandı', 'Log copied'), 'koloni'); } catch (e) { } };
 const FPY = []; for (let i = 0; i < 320; i++) FPY.push([Math.random() * TAU, (Math.random() - 0.5) * 1.3, 0.3 + Math.random() * 0.7]);
 const FPT = []; let fpSonT = 0, fpSonA = 0;
