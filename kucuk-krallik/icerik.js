@@ -463,6 +463,7 @@ function icerikInit() {
   try { if (typeof noktaInit === 'function') noktaInit(); } catch (e) { console.error('noktaInit', e); }
   try { if (typeof dunyaInit === 'function') dunyaInit(); } catch (e) { console.error('dunyaInit', e); }
   try { if (typeof uygInit === 'function') uygInit(); } catch (e) { console.error('uygInit', e); }
+  try { if (typeof arenaSimInit === 'function') arenaSimInit(); } catch (e) { console.error('arenaSimInit', e); }
   try { if (typeof sekmeInit === 'function') sekmeInit(); } catch (e) { console.error('sekmeInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
