@@ -162,3 +162,48 @@ function devEkleTik(e) {
   else { const E = DEV_EK().find(x => x[0] === id); if (E) r = E[3](n); }
   duyur('➕ ' + T('Eklendi', 'Added'), 'koloni', esc(String(r || '').slice(0, 80))); SES.koloni(); gpImza = ''; kaydet(); devEkleYaz();
 }
+
+/* ---- ipucu balonu: bir simgenin ya da düğmenin üstüne gelince (telefonda basılı tutunca) ne olduğu yazar ---- */
+const IPS = [
+  ['💰', 'Kredi (para)', 'Credits (money)'], ['🔬', 'Bilim puanı', 'Science points'], ['⚡', 'Enerji (güç)', 'Power'], ['🧩', 'Modül yuvası / modül', 'Module slot / module'],
+  ['⛽', 'Yakıt', 'Fuel'], ['🛡', 'Gövde dayanıklılığı', 'Hull strength'], ['📦', 'Kargo / depo yeri', 'Cargo / storage space'], ['📍', 'Uzaklık', 'Distance'],
+  ['⏳', 'Kalan süre', 'Time left'], ['⏱', 'Süreli (acil) iş', 'Timed (rush) job'], ['🥚', 'Kırılgan kargo: sağlamlık', 'Fragile cargo: condition'], ['💎', 'Seçkin iş', 'Elite job'],
+  ['🕴', 'VIP yolcu', 'VIP passenger'], ['📜', 'Şirket kontratı', 'Company contract'], ['🚚', 'Kervan / yük gemisi', 'Convoy / freighter'], ['🔭', 'Keşif', 'Exploration'],
+  ['⭐', 'Özel iş', 'Special job'], ['🔫', 'Silah gücü', 'Weapon power'], ['👥', 'Nüfus', 'Population'], ['😊', 'Mutlu', 'Happy'], ['😐', 'İdare eder', 'So-so'], ['😟', 'Huzursuz', 'Restless'],
+  ['☣', 'Salgın / karantina', 'Outbreak / quarantine'], ['☠', 'Korsan', 'Pirate'], ['🏗', 'İstasyon', 'Station'], ['🔁', 'Mekik hattı', 'Shuttle line'], ['🏪', 'İstasyon pazarı', 'Station market'],
+  ['🛸', 'Hangar', 'Hangar'], ['🛏', 'Yaşam alanı modülü', 'Habitat module'], ['✅', 'Tamamlandı', 'Done'], ['▲', 'Yükseliş', 'Rise'], ['▼', 'Düşüş', 'Fall'], ['🎁', 'Ödül', 'Reward'],
+  ['🔰', 'Rütbe: Çaylak', 'Rank: Rookie'], ['🎖', 'Rütbe: Tecrübeli', 'Rank: Seasoned'], ['🏅', 'Rütbe: Usta', 'Rank: Veteran'], ['🎗', 'Rütbe: Kıdemli', 'Rank: Elite'], ['👑', 'Rütbe: Efsane / efsane içerik', 'Rank: Legend / legendary'],
+  ['📡', 'Pulsar / sensör', 'Pulsar / sensors'], ['🌀', 'Warp', 'Warp'], ['🎯', 'Taret / hedef', 'Turret / target'], ['🧑‍🚀', 'Yolcu / pilot', 'Passenger / pilot'], ['📈', 'Hisse / borsa', 'Shares'],
+];
+let IPM = null;
+function ipSozluk() {
+  if (IPM) return IPM; IPM = new Map(); const ekle = (e, a) => { if (!e) return; const k = e.replace(/️/g, ''), o = IPM.get(k); if (!o) IPM.set(k, [a]); else if (!o.includes(a) && o.length < 3) o.push(a); };
+  for (const m in MAL) ekle(MAL[m].e, L(MAL[m].ad)); for (const k in ISTM) ekle(ISTM[k].e, L(ISTM[k].ad) + T(' (istasyon modülü)', ' (station module)')); for (const [e, tr, en] of IPS) ekle(e, T(tr, en));
+  return IPM;
+}
+const ipBalon = (() => { const el = document.createElement('div'); el.id = 'ipBalon'; el.setAttribute('role', 'tooltip'); el.style.cssText = 'position:fixed;z-index:120;pointer-events:none;max-width:260px;padding:6px 10px;border-radius:10px;background:rgba(10,14,30,.96);border:1px solid rgba(127,227,255,.5);color:#EAF2FF;font:800 13px/1.35 Nunito,system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);display:none'; document.body.appendChild(el); return el; })();
+function ipGoster(m, x, y) { ipBalon.textContent = m; ipBalon.style.display = 'block'; const w = ipBalon.offsetWidth, h = ipBalon.offsetHeight; ipBalon.style.left = Math.max(6, Math.min(innerWidth - w - 6, x - w / 2)) + 'px'; ipBalon.style.top = (y - h - 14 < 6 ? y + 22 : y - h - 14) + 'px'; }
+function ipGizle() { ipBalon.style.display = 'none'; }
+/* imlecin altındaki simgeyi bul: önce öğenin kendi açıklaması (title / data-ip), sonra yazının içindeki emoji */
+function ipBul(x, y) {
+  const el = document.elementFromPoint(x, y); if (!el || el.closest('#ipBalon,#kont,#joy,[data-ipyok]') || el.tagName === 'CANVAS' || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return null;
+  const t = el.closest('[data-ip],[title],[data-ipb]'); if (t) { if (t.hasAttribute('title')) { const v = t.getAttribute('title'); if (v) { t.dataset.ipb = v; t.removeAttribute('title'); } } const v = t.dataset.ip || t.dataset.ipb; if (v) return v; }
+  let n = null, o = 0; try { if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { n = r.startContainer; o = r.startOffset; } } else if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) { n = p.offsetNode; o = p.offset; } } } catch (e) { }
+  if (!n || n.nodeType !== 3) return null; const s = n.textContent, D = ipSozluk();
+  for (const bas of [o - 1, o, o - 2, o - 3, o + 1]) { if (bas < 0 || bas >= s.length) continue; for (const uz of [5, 4, 3, 2, 1]) { const parca = s.substr(bas, uz).replace(/️/g, ''); if (D.has(parca)) { const r = document.createRange(); try { r.setStart(n, bas); r.setEnd(n, Math.min(s.length, bas + uz)); const b = r.getBoundingClientRect(); if (x < b.left - 3 || x > b.right + 3 || y < b.top - 3 || y > b.bottom + 3) continue; } catch (e) { } return parca + ' ' + D.get(parca).join(' · '); } } }
+  return null;
+}
+let ipT = 0, ipSon = '', ipBas = null, ipBasT = 0, ipYut = false;
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return; clearTimeout(ipT); ipGizle(); const x = e.clientX, y = e.clientY;
+  ipT = setTimeout(() => { const m = ipBul(x, y); if (m) ipGoster(m, x, y); }, 320);
+}, { passive: true });
+document.addEventListener('pointerdown', e => {
+  ipGizle(); if (e.pointerType === 'mouse') return; ipBas = { x: e.clientX, y: e.clientY }; clearTimeout(ipBasT);
+  ipBasT = setTimeout(() => { if (!ipBas) return; const m = ipBul(ipBas.x, ipBas.y); if (m) { ipGoster(m, ipBas.x, ipBas.y); ipYut = true; titre && titre(8); } }, 480);
+}, { passive: true, capture: true });
+document.addEventListener('pointermove', e => { if (ipBas && e.pointerType !== 'mouse' && Math.hypot(e.clientX - ipBas.x, e.clientY - ipBas.y) > 12) { ipBas = null; clearTimeout(ipBasT); } }, { passive: true, capture: true });
+document.addEventListener('pointerup', () => { ipBas = null; clearTimeout(ipBasT); if (ipYut) setTimeout(ipGizle, 1600); }, { passive: true, capture: true });
+document.addEventListener('click', e => { if (ipYut) { ipYut = false; e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('contextmenu', e => { if (ipYut || (e.target.closest && e.target.closest('.perde,#gp,#ust,#gorevPanel'))) e.preventDefault(); });
+addEventListener('scroll', ipGizle, true); addEventListener('keydown', ipGizle);
