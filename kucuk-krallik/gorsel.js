@@ -33,7 +33,7 @@ function sekmeIkonKoy() {
 // üst çubuk düğmeleri: düğme yazısı (emoji) gizlenir, simge arka plan olarak çizilir; rozetler (.prz, .kkd) yerinde kalır
 const UST_IKON = { thBtn: 'tema', sfxBtn: 'ses', fsBtn: 'tam', mapBtn: 'harita', kayitBtn: 'kayit', tkBtn: 'etkinlik', postaBtn: 'posta', ayarBtn: 'ayar' };
 // kaynak simgeleri (.ic.w, .ic.s …): resmi gelenler eski çizimin yerine geçer
-const KAYNAK_IKON = ['w', 's'];
+const KAYNAK_IKON = ['w', 's', 'f', 'a', 'g', 'i'];
 function ustIkonKoy() {
   Object.keys(UST_IKON).forEach(function (id) {
     const b = $(id); if (!b) return;
