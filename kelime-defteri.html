@@ -13,7 +13,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Kelime Defterim – Günlük Kelime Takibi ve Ezber Kartları"><meta property="og:description" content="Her dil için ayrı kelime listesi, günlük hedef, öğrendim / tekrar göster kartları."><meta property="og:url" content="https://erdevelop.com/kelime-defteri.html"><meta property="og:image" content="https://erdevelop.com/og/kelime-defteri.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="stylesheet" href="/araclar/ortak.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Kelime Defterim", "url": "https://erdevelop.com/kelime-defteri.html", "applicationCategory": "EducationalApplication", "operatingSystem": "Tarayıcı", "inLanguage": "tr", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "description": "Her dil için ayrı kelime listesi, günlük kelime hedefi ve öğrendim / tekrar göster ezber kartları."}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kelimelerim nerede saklanıyor?", "acceptedAnswer": {"@type": "Answer", "text": "Kelimelerin yalnızca bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez. Başka bir cihaza taşımak ya da yedeklemek için Yedekle düğmesiyle dosya indirip diğer cihazda Yedeği yükle ile açabilirsin."}}, {"@type": "Question", "name": "Öğrendim dediğim kelime ne olur?", "acceptedAnswer": {"@type": "Answer", "text": "Artık günün kartlarında gösterilmez ama listende öğrenildi olarak durur. İstersen listeden yeniden öğreniliyor durumuna alabilir ya da silebilirsin."}}, {"@type": "Question", "name": "Günde kaç kelime eklemeliyim?", "acceptedAnswer": {"@type": "Answer", "text": "Günde 2-3 kelime ekleyip her gün kartları tekrar etmek, bir günde çok kelime ezberlemekten daha kalıcıdır. Günlük hedefi ayarlardan değiştirebilirsin."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Kelimelerim nerede saklanıyor?", "acceptedAnswer": {"@type": "Answer", "text": "Hesabınla giriş yaptıysan kelimelerin hesabında saklanır ve giriş yaptığın her cihazda aynı liste görünür. Giriş yapmadan kullanırsan yalnızca bu tarayıcıda kalır; Yedekle düğmesiyle dosya olarak başka bir cihaza taşıyabilirsin."}}, {"@type": "Question", "name": "Öğrendim dediğim kelime ne olur?", "acceptedAnswer": {"@type": "Answer", "text": "Artık günün kartlarında gösterilmez ama listende öğrenildi olarak durur. İstersen listeden yeniden öğreniliyor durumuna alabilir ya da silebilirsin."}}, {"@type": "Question", "name": "Günde kaç kelime eklemeliyim?", "acceptedAnswer": {"@type": "Answer", "text": "Günde 2-3 kelime ekleyip her gün kartları tekrar etmek, bir günde çok kelime ezberlemekten daha kalıcıdır. Günlük hedefi ayarlardan değiştirebilirsin."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4775308844679394" crossorigin="anonymous"></script>
 <script>(function(){var k=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';try{var m=localStorage.getItem('erdevelop-mode'),g=localStorage.getItem('erdevelop-mode-gun');if(m&&g===new Date().toDateString())k=m}catch(e){}document.documentElement.setAttribute('data-mode',k)})()</script>
 <link rel="stylesheet" href="/css/kabuk.css">
@@ -58,14 +58,21 @@
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 54px);transform:translateX(-50%);background:#111827;color:#fff;padding:10px 14px;border-radius:12px;font-size:.92rem;z-index:99;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast button{border:0;background:none;color:#93c5fd;font:inherit;font-weight:700;cursor:pointer}
 .faq details{border-top:1px dashed var(--line);padding:8px 0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:6px 0 0;color:var(--muted)}
+#dilListe .btn{display:inline-flex;flex-direction:row;align-items:center;gap:6px;width:auto;padding:8px 12px;font-size:.92rem}
+.hesap{font-size:.88rem;color:var(--muted);margin:-4px 0 10px}.hesap[data-d="ok"]{color:#15803d}.hesap a{font-weight:600}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:16px;max-width:420px;width:calc(100% - 32px)}dialog::backdrop{background:rgba(0,0,0,.35)}
 .yon{display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
 @media (max-width:560px){.ozet{grid-template-columns:repeat(2,1fr)}.ekle{grid-template-columns:1fr}.ekle .tam{grid-column:1}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="hrow"><a class="back" href="/diller/" aria-label="Diller">‹</a><h1>📒 <span data-en="My Word Notebook">Kelime Defterim</span></h1></div></div></header>
+<dialog id="dDil"><h3 style="margin:0 0 10px" data-en="Add a language">Dil ekle</h3><div id="dilListe" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  <label for="yeniDil" style="margin-top:12px" data-en="Another language">Listede yoksa</label><div style="display:flex;gap:6px"><input id="yeniDil" placeholder="ör. Yunanca"><button class="btn ana" id="ozelEkle" type="button" data-en="Add">Ekle</button></div>
+  <form method="dialog" style="text-align:right;margin-top:12px"><button class="btn" data-en="Close">Kapat</button></form></dialog>
 <main class="wrap">
   <p class="lead" data-en="Keep a separate word list for every language you learn. Add 2–3 words a day, study them as cards and mark the ones you have learned.">Öğrendiğin her dil için ayrı bir kelime listesi tut. Her gün 2–3 kelime ekle, günün kartlarıyla çalış, öğrendiklerini işaretle.</p>
+  <p class="hesap" id="hesapDurum"></p>
   <div class="diller" id="diller" role="tablist" aria-label="Diller"></div>
 
   <div class="ozet" id="ozet"></div>
@@ -80,7 +87,7 @@
     <form class="ekle" id="form" autocomplete="off" style="margin-top:10px">
       <div><label for="fW" id="lW">Kelime</label><input id="fW" required placeholder="ör. apple"></div>
       <div><label for="fM" data-en="Meaning">Anlamı</label><input id="fM" required placeholder="ör. elma"></div>
-      <div class="tam"><label for="fO"><span data-en="Example sentence">Örnek cümle</span> <span class="ornek" data-en="optional">isteğe bağlı</span></label><input id="fO" placeholder="ör. I eat an apple every day."></div>
+      <div class="tam"><label for="fO"><span data-en="Example sentence">Örnek cümle</span> <span class="ornek" id="fOrnekNot">isteğe bağlı</span></label><input id="fO" placeholder="ör. I eat an apple every day."></div>
       <div class="tam btns" style="margin-top:0"><button class="btn ana" type="submit" data-en="Add">Ekle</button><span class="hint" id="fBilgi" style="align-self:center"></span></div>
     </form>
   </div>
@@ -91,21 +98,20 @@
   </div>
 
   <div class="box"><h3 style="margin-top:0" data-en="Settings and backup">Ayarlar ve yedek</h3>
-    <div class="row"><div><label for="hedef" data-en="Daily goal (new words)">Günlük hedef (yeni kelime)</label><select id="hedef"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>10</option></select></div>
-      <div><label for="yeniDil" data-en="Add another language">Başka bir dil ekle</label><div style="display:flex;gap:6px"><input id="yeniDil" placeholder="ör. Korece"><button class="btn" id="dilEkle" type="button">+</button></div></div></div>
+    <div class="row"><div><label for="hedef" data-en="Daily goal (new words)">Günlük hedef (yeni kelime)</label><select id="hedef"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>10</option></select></div><div></div></div>
     <div class="btns"><button class="btn" id="yedekAl" type="button">⬇️ <span data-en="Back up">Yedekle</span></button><button class="btn" id="yedekYukle" type="button">⬆️ <span data-en="Restore backup">Yedeği yükle</span></button><button class="btn" id="csv" type="button">📄 CSV</button><button class="btn" id="notAl" type="button" hidden>📥 <span data-en="Import from Word Notes">Kelime Notu’ndan al</span></button><button class="btn" id="dilSil" type="button">🗑️ <span data-en="Delete this language">Bu dili sil</span></button></div>
     <input type="file" id="dosya" accept=".json,application/json" hidden>
-    <p class="hint" data-en="Your words are stored only in this browser. Use Back up to move them to another device.">Kelimelerin yalnızca bu tarayıcıda saklanır. Başka bir cihaza taşımak için Yedekle ile dosya indir, diğer cihazda Yedeği yükle ile aç.</p>
+    <p class="hint" data-en="Signed in, your words are kept in your account. Without an account they stay in this browser; Back up lets you move them as a file.">Giriş yaptıysan kelimelerin hesabında saklanır ve bütün cihazlarında görünür. Hesapsız kullanımda bu tarayıcıda kalır; Yedekle ile dosya olarak da taşıyabilirsin.</p>
   </div>
 
   <section class="er-about er-hesap" id="nasil">
     <h2 data-en="How it works">Nasıl çalışır?</h2>
     <ol>
-      <li>Üstten çalıştığın dili seç (İngilizce, Almanca, Fransızca…); listede olmayan bir dili ayarlardan ekleyebilirsin. Her dilin listesi ayrı tutulur.</li>
-      <li>Her gün öğrendiğin 2–3 kelimeyi anlamı ve istersen bir örnek cümleyle ekle. İlerleme çubuğu günlük hedefe ne kadar kaldığını, kutucuklar kaç gündür üst üste hedefi tuttuğunu gösterir.</li>
+      <li>Başlangıçta İngilizce ve Fransızca açıktır; <b>＋</b> ile Almanca, İspanyolca, İtalyanca, Japonca gibi başka diller ya da listede olmayan bir dili ekleyebilirsin. Her dilin listesi ayrı tutulur.</li>
+      <li>Her gün öğrendiğin 2–3 kelimeyi ekle. İngilizce, Fransızca ve Almancada kelimeyi yazınca anlamı ve örnek cümlesi dil kulüplerimizin yaklaşık 2.500 kelimelik sözlüğünden kendiliğinden gelir; istersen değiştirebilirsin. İlerleme çubuğu günlük hedefe ne kadar kaldığını, kutucuklar kaç gündür üst üste hedefi tuttuğunu gösterir.</li>
       <li><b>Bugünün kartları</b> bölümünde kartın üstüne dokununca anlamı açılır; 🔊 ile kelimenin okunuşunu dinleyebilirsin.</li>
       <li>Kelimeyi biliyorsan <b>Öğrendim</b>’e bas: kart bir daha gösterilmez ama listende “öğrenildi” olarak kalır. Emin değilsen <b>Tekrar göster</b>’e bas: kart bu turun sonunda bir kez daha gelir ve yarın yine karşına çıkar.</li>
-      <li>Listede kelimeleri arayabilir, düzenleyebilir, öğrenildi işaretini geri alabilir ya da silebilirsin.</li>
+      <li>Listede kelimeleri arayabilir, düzenleyebilir, öğrenildi işaretini geri alabilir ya da silebilirsin. Hesabınla giriş yaptıysan defterin hesabında saklanır; telefonda eklediğin kelime bilgisayarda da görünür.</li>
     </ol>
   </section>
   <section class="about" id="hakkinda">
@@ -114,7 +120,7 @@
     <p>Günde birkaç kelime eklemek ve her gün kısa bir kart turu yapmak, bir günde onlarca kelimeyi ezberlemeye çalışmaktan çok daha kalıcıdır. Defter, öğrenmediğin kelimeleri her gün yeniden önüne getirir; “Öğrendim” dediğin kelimeler karttan çıkar, listende kalır. Böylece hem neyi bildiğini hem de neye çalışman gerektiğini tek yerde görürsün.</p>
     <p>Okunuş, tarayıcının kendi sesli okuma özelliğiyle yapılır; seçtiğin dilin sesi cihazında yüklü değilse ses ya hiç çıkmaz ya da başka bir aksanla okunur. Hazır kelime ve dilbilgisi içeriği için <a href="/ingilizce.html">İngilizce</a>, <a href="/almanca.html">Almanca</a> ve <a href="/fransizca.html">Fransızca</a> kulüplerine de göz atabilirsin.</p>
     <h3>Sık sorulan sorular</h3>
-    <div class="faq"><details><summary>Kelimelerim nerede saklanıyor?</summary><p>Kelimelerin yalnızca bu tarayıcıda saklanır, hiçbir sunucuya gönderilmez. Başka bir cihaza taşımak ya da yedeklemek için Yedekle düğmesiyle dosya indirip diğer cihazda Yedeği yükle ile açabilirsin.</p></details><details><summary>Öğrendim dediğim kelime ne olur?</summary><p>Artık günün kartlarında gösterilmez ama listende öğrenildi olarak durur. İstersen listeden yeniden öğreniliyor durumuna alabilir ya da silebilirsin.</p></details><details><summary>Günde kaç kelime eklemeliyim?</summary><p>Günde 2-3 kelime ekleyip her gün kartları tekrar etmek, bir günde çok kelime ezberlemekten daha kalıcıdır. Günlük hedefi ayarlardan değiştirebilirsin.</p></details></div>
+    <div class="faq"><details><summary>Kelimelerim nerede saklanıyor?</summary><p>Hesabınla giriş yaptıysan kelimelerin hesabında saklanır ve giriş yaptığın her cihazda aynı liste görünür. Giriş yapmadan kullanırsan yalnızca bu tarayıcıda kalır; Yedekle düğmesiyle dosya olarak başka bir cihaza taşıyabilirsin.</p></details><details><summary>Öğrendim dediğim kelime ne olur?</summary><p>Artık günün kartlarında gösterilmez ama listende öğrenildi olarak durur. İstersen listeden yeniden öğreniliyor durumuna alabilir ya da silebilirsin.</p></details><details><summary>Günde kaç kelime eklemeliyim?</summary><p>Günde 2-3 kelime ekleyip her gün kartları tekrar etmek, bir günde çok kelime ezberlemekten daha kalıcıdır. Günlük hedefi ayarlardan değiştirebilirsin.</p></details></div>
     <p class="hint" style="margin-top:12px">Defterin yalnızca bu cihazda saklanır. <a href="/kullanim.html">Kullanım şartları</a></p>
   </section>
 </main>
@@ -125,30 +131,120 @@ const EN = () => (document.documentElement.lang || '').slice(0, 2) === 'en';
 const T = (tr, en) => EN() ? en : tr;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'kelime-defteri-v1';
-const HAZIR = [['en', 'İngilizce', 'English', 'en-GB', '🇬🇧', 'apple', 'elma'], ['de', 'Almanca', 'German', 'de-DE', '🇩🇪', 'der Apfel', 'elma'], ['fr', 'Fransızca', 'French', 'fr-FR', '🇫🇷', 'la pomme', 'elma'],
-  ['es', 'İspanyolca', 'Spanish', 'es-ES', '🇪🇸', 'la manzana', 'elma'], ['it', 'İtalyanca', 'Italian', 'it-IT', '🇮🇹', 'la mela', 'elma'], ['ru', 'Rusça', 'Russian', 'ru-RU', '🇷🇺', 'яблоко', 'elma'],
-  ['ar', 'Arapça', 'Arabic', 'ar-SA', '🇸🇦', 'تفاحة', 'elma'], ['ja', 'Japonca', 'Japanese', 'ja-JP', '🇯🇵', 'りんご', 'elma']];
+/* [kod, Türkçe ad, İngilizce ad, ses kodu, bayrak, örnek kelime] — ilk ikisi başlangıçta açık, diğerleri “+” ile eklenir */
+const HAZIR = [['en', 'İngilizce', 'English', 'en-GB', '🇬🇧', 'apple'], ['fr', 'Fransızca', 'French', 'fr-FR', '🇫🇷', 'la pomme'], ['de', 'Almanca', 'German', 'de-DE', '🇩🇪', 'der Apfel'],
+  ['es', 'İspanyolca', 'Spanish', 'es-ES', '🇪🇸', 'la manzana'], ['it', 'İtalyanca', 'Italian', 'it-IT', '🇮🇹', 'la mela'], ['pt', 'Portekizce', 'Portuguese', 'pt-PT', '🇵🇹', 'a maçã'],
+  ['nl', 'Felemenkçe', 'Dutch', 'nl-NL', '🇳🇱', 'de appel'], ['ru', 'Rusça', 'Russian', 'ru-RU', '🇷🇺', 'яблоко'], ['ar', 'Arapça', 'Arabic', 'ar-SA', '🇸🇦', 'تفاحة'],
+  ['ja', 'Japonca', 'Japanese', 'ja-JP', '🇯🇵', 'りんご'], ['ko', 'Korece', 'Korean', 'ko-KR', '🇰🇷', '사과'], ['zh', 'Çince', 'Chinese', 'zh-CN', '🇨🇳', '苹果']];
+const SOZLUKLU = ['en', 'fr', 'de'];
 const gun = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const gunEkle = (s, n) => { const [y, m, d] = s.split('-').map(Number); return gun(new Date(y, m - 1, d + n)); };
+const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 let V;
-function yukle() { try { V = JSON.parse(localStorage.getItem(KEY)); } catch (e) { V = null; }
-  if (!V || !V.diller) V = { secili: 'en', hedef: 3, ters: false, diller: {} };
-  HAZIR.forEach(([k, tr, en, kod, bay]) => { if (!V.diller[k]) V.diller[k] = { ad: tr, adEn: en, kod, bay, kelimeler: [], gunler: {} }; });
-  if (!V.diller[V.secili]) V.secili = 'en'; }
-function kaydet() { try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) { toast(T('Kaydedilemedi: tarayıcı deposu dolu olabilir.', 'Could not save: browser storage may be full.')); } }
+function bosDil(k) { const h = HAZIR.find(x => x[0] === k); return { ad: h ? h[1] : k, adEn: h ? h[2] : k, kod: h ? h[3] : '', bay: h ? h[4] : '🌐', aktif: k === 'en' || k === 'fr', d: 0, kelimeler: [], gunler: {} }; }
+function duzenle(v) {
+  if (!v || !v.diller) v = { secili: 'en', hedef: 3, ters: false, diller: {} };
+  v.silinen = v.silinen || {};
+  for (const [k] of HAZIR) if (!v.diller[k]) v.diller[k] = bosDil(k);
+  for (const [k, d] of Object.entries(v.diller)) {
+    d.kelimeler = d.kelimeler || []; d.gunler = d.gunler || {};
+    if (d.aktif === undefined) d.aktif = k === 'en' || k === 'fr' || d.kelimeler.length > 0 || k[0] === 'x';
+    /* aynı kelimenin iki kopyası (cihazlar arası birleşmeden) kalmasın: en son değişeni tut */
+    const m = new Map(); for (const w of d.kelimeler) { if (v.silinen[w.id]) continue; const o = m.get(w.id); if (!o || (w.d || w.t) >= (o.d || o.t)) m.set(w.id, w); }
+    d.kelimeler = [...m.values()];
+  }
+  if (!v.diller[v.secili] || !v.diller[v.secili].aktif) v.secili = Object.keys(v.diller).find(k => v.diller[k].aktif) || 'en';
+  return v;
+}
+function yukle() { let v = null; try { v = JSON.parse(localStorage.getItem(KEY)); } catch (e) { } V = duzenle(v); }
+function kaydet(buluta = true) { try { localStorage.setItem(KEY, JSON.stringify(V)); } catch (e) { toast(T('Kaydedilemedi: tarayıcı deposu dolu olabilir.', 'Could not save: browser storage may be full.')); } if (buluta) Bulut.gonder(); }
 const D = () => V.diller[V.secili];
 const dilAd = d => EN() && d.adEn ? d.adEn : d.ad;
+const dokun = x => { x.d = Date.now(); };
+
+/* ---- iki kopyayı birleştir (bu cihaz + hesap) ---- */
+function birlestir(a, b) {
+  a = duzenle(JSON.parse(JSON.stringify(a))); b = duzenle(JSON.parse(JSON.stringify(b)));
+  const o = { secili: a.secili, hedef: (a.hd || 0) >= (b.hd || 0) ? a.hedef : b.hedef, hd: Math.max(a.hd || 0, b.hd || 0), ters: a.ters, silinen: Object.assign({}, b.silinen, a.silinen), diller: {} };
+  for (const k of new Set([...Object.keys(a.diller), ...Object.keys(b.diller)])) {
+    const x = a.diller[k], y = b.diller[k], ust = !y ? x : !x ? y : (x.d || 0) >= (y.d || 0) ? x : y;
+    const d = Object.assign({}, ust, { kelimeler: [], gunler: {} }), m = new Map();
+    for (const w of [...((y && y.kelimeler) || []), ...((x && x.kelimeler) || [])]) { if (o.silinen[w.id]) continue; const e = m.get(w.id); if (!e || (w.d || w.t) >= (e.d || e.t)) m.set(w.id, w); }
+    d.kelimeler = [...m.values()];
+    for (const g of [x, y]) if (g) for (const [t, c] of Object.entries(g.gunler || {})) d.gunler[t] = Math.max(d.gunler[t] || 0, c);
+    o.diller[k] = d;
+  }
+  return duzenle(o);
+}
+
+/* ---- hesap: giriş yapmış kullanıcının defteri hesabında da saklanır ---- */
+const Bulut = (function () {
+  const FB = { apiKey: 'AIzaSyBtNow8j7AZQO2sWCiXb1WbOT261wJUGRU', authDomain: 'oyun-bahcesi-62633.firebaseapp.com', projectId: 'oyun-bahcesi-62633', storageBucket: 'oyun-bahcesi-62633.firebasestorage.app', messagingSenderId: '591926138614', appId: '1:591926138614:web:24101e1be195ebc04c3ed7' };
+  const SRC = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  let ref = null, ad = '', zm = null, durum = 'yok';
+  const js = src => new Promise((r, h) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = h; document.head.appendChild(s); });
+  function yaz(t, cls) { const e = $('hesapDurum'); if (e) { e.innerHTML = t; e.dataset.d = cls || ''; } }
+  function ciz() {
+    if (durum === 'acik') yaz(`☁️ ${T('Kelimelerin hesabında saklanıyor', 'Your words are saved to your account')}${ad ? ' (' + esc(ad) + ')' : ''} · ${T('tüm cihazlarında aynı liste', 'same list on all your devices')}`, 'ok');
+    else if (durum === 'bekle') yaz('☁️ ' + T('Hesabınla eşitleniyor…', 'Syncing with your account…'));
+    else if (durum === 'hata') yaz('⚠️ ' + T('Hesaba bağlanılamadı; kelimelerin bu cihazda duruyor, sonra yeniden denenecek.', 'Could not reach your account; your words are kept on this device.'), 'uyari');
+    else yaz(`💾 ${T('Kelimelerin şu an yalnızca bu cihazda.', 'Your words are only on this device.')} <a href="/hesap.html">${T('Giriş yap', 'Sign in')}</a> ${T('— hesabında saklansın, telefonda ve bilgisayarda aynı liste olsun.', 'to keep them in your account on every device.')}`);
+  }
+  async function girisVarMi() {
+    try { if (localStorage.getItem('erdevelop-sync') === '1') return true; } catch (e) { }
+    try { if (indexedDB.databases) { const l = await indexedDB.databases(); return l.some(x => x && x.name === 'firebaseLocalStorageDb'); } } catch (e) { }
+    return false;
+  }
+  async function basla() {
+    ciz();
+    if (location.protocol !== 'https:' || !(await girisVarMi())) return;
+    try {
+      durum = 'bekle'; ciz();
+      if (!window.firebase) await js(SRC + 'firebase-app-compat.js');
+      for (const n of ['auth', 'firestore']) if (!firebase[n]) await js(SRC + `firebase-${n}-compat.js`);
+      if (!firebase.apps.some(a => a.name === '[DEFAULT]')) firebase.initializeApp(FB);
+      const u = await new Promise(r => { const off = firebase.auth().onAuthStateChanged(x => { off(); r(x); }); });
+      if (!u) { durum = 'yok'; ciz(); return; }
+      ad = u.displayName || (u.email || '').split('@')[0];
+      ref = firebase.firestore().collection('users').doc(u.uid);
+      await cek(); durum = 'acik'; ciz();
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cek().catch(() => { }); else if (zm) { clearTimeout(zm); gonderSimdi(); } });
+    } catch (e) { console.warn('[kelime-defteri]', e && (e.code || e.message)); durum = 'hata'; ciz(); }
+  }
+  async function cek() { const s = await ref.get(), x = s.exists && s.data().kelimeDefteri;
+    let uzak = null; try { uzak = x ? JSON.parse(x) : null; } catch (e) { }
+    const once = JSON.stringify(V);
+    if (uzak) { const sec = V.secili; V = birlestir(V, uzak); V.secili = sec && V.diller[sec] && V.diller[sec].aktif ? sec : V.secili; }
+    kaydet(false);
+    if (!uzak || JSON.stringify(V) !== JSON.stringify(duzenle(uzak))) await gonderSimdi();
+    if (JSON.stringify(V) !== once) { oturumKur(); hepsi(); } }
+  async function gonderSimdi() { zm = null; if (!ref) return; try { await ref.set({ kelimeDefteri: JSON.stringify(V), kelimeDefteriT: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); if (durum === 'hata') { durum = 'acik'; ciz(); } } catch (e) { durum = 'hata'; ciz(); } }
+  function gonder() { if (!ref) return; clearTimeout(zm); zm = setTimeout(gonderSimdi, 1500); }
+  return { basla, gonder, ciz };
+})();
 
 /* ---- dil sekmeleri ---- */
 function sekmeler() {
-  $('diller').innerHTML = Object.entries(V.diller).map(([k, d]) => { const n = d.kelimeler.length;
-    return `<button role="tab" data-k="${k}" class="${k === V.secili ? 'on' : ''}" aria-selected="${k === V.secili}">${d.bay || '🌐'} ${esc(dilAd(d))}${n ? '<small>' + n + '</small>' : ''}</button>`; }).join('');
+  const ak = Object.entries(V.diller).filter(([, d]) => d.aktif);
+  $('diller').innerHTML = ak.map(([k, d]) => { const n = d.kelimeler.length;
+    return `<button role="tab" data-k="${k}" class="${k === V.secili ? 'on' : ''}" aria-selected="${k === V.secili}">${d.bay || '🌐'} ${esc(dilAd(d))}${n ? '<small>' + n + '</small>' : ''}</button>`; }).join('')
+    + `<button type="button" id="dilArti" title="${T('Dil ekle', 'Add a language')}" aria-label="${T('Dil ekle', 'Add a language')}">＋ ${ak.length < 3 ? T('Dil ekle', 'Add language') : ''}</button>`;
+  $('dilSil').querySelector('span').textContent = T('Bu dili kaldır', 'Remove this language');
 }
-$('diller').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; V.secili = b.dataset.k; kaydet(); oturumKur(); hepsi(); };
+$('diller').onclick = e => { if (e.target.closest('#dilArti')) { dilMenu(); return; } const b = e.target.closest('[data-k]'); if (!b) return; V.secili = b.dataset.k; kaydet(false); oturumKur(); hepsi(); };
+function dilMenu() {
+  const kapali = Object.entries(V.diller).filter(([, d]) => !d.aktif);
+  $('dilListe').innerHTML = kapali.map(([k, d]) => `<button type="button" class="btn" data-ek="${k}">${d.bay || '🌐'} ${esc(dilAd(d))}${d.kelimeler.length ? ' <small>(' + d.kelimeler.length + ')</small>' : ''}</button>`).join('') || `<p class="hint">${T('Hazır dillerin hepsi açık.', 'All built-in languages are already on.')}</p>`;
+  $('dDil').showModal(); }
+$('dDil').addEventListener('click', e => { const b = e.target.closest('[data-ek]'); if (!b) return; const d = V.diller[b.dataset.ek]; d.aktif = true; dokun(d); V.secili = b.dataset.ek; kaydet(); $('dDil').close(); oturumKur(); hepsi(); });
+$('ozelEkle').onclick = () => { const ad = $('yeniDil').value.trim(); if (!ad) { $('yeniDil').focus(); return; }
+  const var_ = Object.entries(V.diller).find(([, d]) => d.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'));
+  let k = var_ && var_[0]; if (!k) { k = 'x' + Date.now().toString(36); V.diller[k] = { ad, adEn: ad, kod: '', bay: '🌐', kelimeler: [], gunler: {} }; }
+  V.diller[k].aktif = true; dokun(V.diller[k]); V.secili = k; $('yeniDil').value = ''; kaydet(); $('dDil').close(); oturumKur(); hepsi(); };
 
 /* ---- özet ve seri ---- */
 function seri(d) { let s = 0, g = gun(); const h = V.hedef;
-  if ((d.gunler[g] || 0) < h) g = gunEkle(g, -1);           // bugün henüz tamamlanmadıysa dünden say
+  if ((d.gunler[g] || 0) < h) g = gunEkle(g, -1);
   while ((d.gunler[g] || 0) >= h) { s++; g = gunEkle(g, -1); } return s; }
 function ozet() { const d = D(), K = d.kelimeler, ok = K.filter(k => k.ok).length, bugun = d.gunler[gun()] || 0, h = V.hedef;
   const hafta = K.filter(k => Date.now() - k.t < 7 * 864e5).length;
@@ -157,6 +253,7 @@ function ozet() { const d = D(), K = d.kelimeler, ok = K.filter(k => k.ok).lengt
   $('hedefCubuk').style.width = Math.min(100, bugun / h * 100) + '%';
   const ornek = HAZIR.find(x => x[0] === V.secili); $('fW').placeholder = T('ör. ', 'e.g. ') + (ornek ? ornek[5] : '…'); $('fM').placeholder = T('ör. elma', 'e.g. apple');
   $('lW').textContent = T('Kelime', 'Word') + ' (' + dilAd(d) + ')';
+  $('fOrnekNot').textContent = SOZLUKLU.includes(V.secili) ? T('boş bırakırsan sözlükten bulunur', 'filled from the dictionary if left empty') : T('isteğe bağlı', 'optional');
 }
 
 /* ---- günün kartları ---- */
@@ -174,7 +271,7 @@ function kartCiz() { const d = D(), toplam = kuyruk.length + gosterilen;
   const k = d.kelimeler.find(x => x.id === kuyruk[0].id); if (!k) { kuyruk.shift(); kartCiz(); return; }
   const on = V.ters ? esc(k.m) : esc(k.w), arka = V.ters ? esc(k.w) : esc(k.m);
   $('kartAlan').innerHTML = `<div class="kart" id="kart" tabindex="0" role="button" aria-label="${T('Kartı çevir', 'Flip card')}"><span class="sira">${gosterilen + 1} / ${toplam}</span><button class="ses" id="kSes" type="button" title="${T('Dinle', 'Listen')}">🔊</button>
-    <div class="k1">${on}</div>${acik ? `<div class="k2">${arka}</div>${k.o ? `<div class="k3">${esc(k.o)}</div>` : ''}` : `<span class="ipucu">${T('Anlamını görmek için dokun', 'Tap to see the meaning')}</span>`}</div>
+    <div class="k1">${on}</div>${acik ? `<div class="k2">${arka}</div>${k.o ? `<div class="k3">${esc(k.o)}${k.oT ? `<br><span style="font-style:normal">${esc(k.oT)}</span>` : ''}</div>` : ''}` : `<span class="ipucu">${T('Anlamını görmek için dokun', 'Tap to see the meaning')}</span>`}</div>
     <div class="kartbtn"><button class="btn turuncu" id="kTekrar" type="button">↺ ${T('Tekrar göster', 'Show again')}</button><button class="btn yesil" id="kOk" type="button">✓ ${T('Öğrendim', 'I know it')}</button></div>`;
   $('kart').onclick = e => { if (e.target.closest('#kSes')) return; acik = !acik; kartCiz(); };
   $('kart').onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); acik = !acik; kartCiz(); } };
@@ -182,11 +279,11 @@ function kartCiz() { const d = D(), toplam = kuyruk.length + gosterilen;
   $('kTekrar').onclick = () => cevap(false); $('kOk').onclick = () => cevap(true);
 }
 function cevap(ok) { const d = D(), q = kuyruk.shift(), k = d.kelimeler.find(x => x.id === q.id); if (!k) { kartCiz(); return; }
-  k.g = (k.g || 0) + 1;
-  if (ok) { k.ok = true; k.okT = Date.now(); toast(T(`“${k.w}” öğrenildi olarak işaretlendi.`, `“${k.w}” marked as learned.`), () => { k.ok = false; delete k.okT; kuyruk.unshift(q); gosterilen = Math.max(0, gosterilen - 1); kaydet(); hepsi(); }); }
+  k.g = (k.g || 0) + 1; dokun(k);
+  if (ok) { k.ok = true; k.okT = Date.now(); toast(T(`“${k.w}” öğrenildi olarak işaretlendi.`, `“${k.w}” marked as learned.`), () => { k.ok = false; delete k.okT; dokun(k); kuyruk.unshift(q); gosterilen = Math.max(0, gosterilen - 1); kaydet(); hepsi(); }); }
   else { k.n = gunEkle(gun(), 1); if (q.tekrar < 1) kuyruk.push({ id: k.id, tekrar: q.tekrar + 1 }); }
   gosterilen++; acik = false; kaydet(); ozet(); kartCiz(); listeCiz(); sekmeler(); }
-document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || !kuyruk.length) return;
+document.addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector('dialog[open]') || !kuyruk.length) return;
   if (e.key === 'ArrowRight') cevap(true); else if (e.key === 'ArrowLeft') cevap(false); });
 
 /* ---- sesli okuma ---- */
@@ -194,15 +291,37 @@ function oku(s) { try { if (!('speechSynthesis' in window)) { toast(T('Bu taray�
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = D().kod || 'en-GB'; u.rate = 0.9;
   const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(u.lang.slice(0, 2).toLowerCase())); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { } }
 
+/* ---- sözlük: dil kulüplerinin kelime listeleri ve örnek cümleleri ---- */
+const sozYuk = {};
+function sozluk(l) { if (!SOZLUKLU.includes(l)) return Promise.resolve(null); if (window.SOZLUK && SOZLUK[l]) return Promise.resolve(SOZLUK[l]);
+  return sozYuk[l] || (sozYuk[l] = new Promise(r => { const s = document.createElement('script'); s.src = '/js/sozluk-' + l + '.js'; s.onload = () => r((window.SOZLUK || {})[l] || null); s.onerror = () => r(null); document.head.appendChild(s); })); }
+const ARTIKEL = { fr: /^(?:(?:le|la|les|un|une|des|du)\s+|l['’]\s*)/i, de: /^(?:der|die|das|ein|eine)\s+/i, en: /^(?:to|a|an|the)\s+/i };
+async function bul(l, w) { const S = await sozluk(l); if (!S) return null; const k = w.trim().toLowerCase(); if (!k) return null;
+  if (S[k]) return S[k]; const a = ARTIKEL[l], c = a ? k.replace(a, '') : k; if (S[c]) return S[c];
+  if (!bul.ix || bul.ix.l !== l) { bul.ix = { l, m: new Map() }; for (const x of Object.keys(S)) { const y = a ? x.replace(a, '') : x; if (!bul.ix.m.has(y)) bul.ix.m.set(y, S[x]); } }
+  return bul.ix.m.get(c) || null; }
+async function ingilizceOrnek(w) { try { const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w.trim().toLowerCase().replace(/^to\s+/, ''))); if (!r.ok) return null;
+  const j = await r.json(); for (const e of j) for (const m of e.meanings || []) for (const d of m.definitions || []) if (d.example) return d.example; } catch (e) { } return null; }
+let sozZm = null, otoM = '', otoO = '', otoOT = '';
+function sozOner() { clearTimeout(sozZm); const l = V.secili, w = $('fW').value;
+  sozZm = setTimeout(async () => { const x = w.trim() ? await bul(l, w) : null; if ($('fW').value !== w) return;
+    if (!$('fM').value || $('fM').value === otoM) { otoM = x && x[1] ? x[1] : ''; $('fM').value = otoM; }
+    if (!$('fO').value || $('fO').value === otoO) { otoO = x && x[2] ? x[2] : ''; otoOT = x && x[3] || ''; $('fO').value = otoO; }
+    $('fBilgi').textContent = x ? T('📖 Anlam ve örnek cümle dil kulübü sözlüğünden geldi; istersen değiştir.', '📖 Meaning and example filled from the dictionary; edit if you like.') : ''; }, 220); }
+$('fW').addEventListener('input', sozOner);
+$('fW').addEventListener('focus', () => sozluk(V.secili));
+
 /* ---- ekleme ---- */
-$('form').onsubmit = e => { e.preventDefault(); const w = $('fW').value.trim(), m = $('fM').value.trim(), o = $('fO').value.trim(); if (!w || !m) return;
-  const d = D(); if (d.kelimeler.some(k => k.w.toLowerCase() === w.toLowerCase())) { $('fBilgi').textContent = T('Bu kelime listende zaten var.', 'This word is already in your list.'); return; }
-  const k = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), w, m, o, t: Date.now(), n: gun(), ok: false, g: 0 };
+$('form').onsubmit = async e => { e.preventDefault(); const w = $('fW').value.trim(), m = $('fM').value.trim(); let o = $('fO').value.trim(), oT = o && o === otoO ? otoOT : ''; if (!w || !m) return;
+  const d = D(), l = V.secili; if (d.kelimeler.some(k => k.w.toLowerCase() === w.toLowerCase())) { $('fBilgi').textContent = T('Bu kelime listende zaten var.', 'This word is already in your list.'); return; }
+  if (!o) { const x = await bul(l, w); if (x && x[2]) { o = x[2]; oT = x[3] || ''; } }
+  const k = { id: yeniId(), w, m, o, oT, t: Date.now(), d: Date.now(), n: gun(), ok: false, g: 0 };
   d.kelimeler.push(k); const g = gun(); d.gunler[g] = (d.gunler[g] || 0) + 1; kaydet();
   kuyruk.push({ id: k.id, tekrar: 0 });
-  $('fW').value = $('fM').value = $('fO').value = ''; $('fW').focus();
+  $('fW').value = $('fM').value = $('fO').value = ''; otoM = otoO = otoOT = ''; $('fW').focus();
   const bug = d.gunler[g]; $('fBilgi').textContent = bug === V.hedef ? T('Günlük hedef tamam! 🎉', 'Daily goal reached! 🎉') : T(`Eklendi. Bugün ${bug} kelime.`, `Added. ${bug} words today.`);
-  hepsi(); };
+  hepsi();
+  if (!o && l === 'en') { const ex = await ingilizceOrnek(w); if (ex && !k.o) { k.o = ex; dokun(k); kaydet(); listeCiz(); kartCiz(); } } };
 
 /* ---- liste ---- */
 function listeCiz() { const d = D(), q = $('ara').value.trim().toLowerCase(), s = $('suz').value, sr = $('sirala').value;
@@ -216,31 +335,32 @@ function listeCiz() { const d = D(), q = $('ara').value.trim().toLowerCase(), s 
 $('liste').onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; const id = b.closest('li').dataset.id, d = D(), i = d.kelimeler.findIndex(k => k.id === id), k = d.kelimeler[i]; if (!k) return;
   const ne = b.dataset.i;
   if (ne === 'ses') oku(k.w);
-  else if (ne === 'durum') { k.ok = !k.ok; if (!k.ok) { k.n = gun(); kuyruk.push({ id: k.id, tekrar: 0 }); } else kuyruk = kuyruk.filter(q => q.id !== k.id); kaydet(); hepsi(); }
-  else if (ne === 'sil') { d.kelimeler.splice(i, 1); kuyruk = kuyruk.filter(q => q.id !== k.id); kaydet(); hepsi(); toast(T(`“${k.w}” silindi.`, `“${k.w}” deleted.`), () => { d.kelimeler.splice(i, 0, k); if (!k.ok) kuyruk.push({ id: k.id, tekrar: 0 }); kaydet(); hepsi(); }); }
+  else if (ne === 'durum') { k.ok = !k.ok; dokun(k); if (!k.ok) { k.n = gun(); kuyruk.push({ id: k.id, tekrar: 0 }); } else kuyruk = kuyruk.filter(q => q.id !== k.id); kaydet(); hepsi(); }
+  else if (ne === 'sil') { d.kelimeler.splice(i, 1); V.silinen[k.id] = Date.now(); kuyruk = kuyruk.filter(q => q.id !== k.id); kaydet(); hepsi();
+    toast(T(`“${k.w}” silindi.`, `“${k.w}” deleted.`), () => { delete V.silinen[k.id]; dokun(k); d.kelimeler.splice(i, 0, k); if (!k.ok) kuyruk.push({ id: k.id, tekrar: 0 }); kaydet(); hepsi(); }); }
   else if (ne === 'duz') { const li = b.closest('li');
     li.innerHTML = `<div class="ekle" style="grid-column:1/3"><input value="${esc(k.w)}" data-a="w" aria-label="${T('Kelime', 'Word')}"><input value="${esc(k.m)}" data-a="m" aria-label="${T('Anlamı', 'Meaning')}"><input class="tam" value="${esc(k.o || '')}" data-a="o" placeholder="${T('Örnek cümle', 'Example sentence')}"><div class="tam btns" style="margin:0"><button class="btn ana" data-k="kay">${T('Kaydet', 'Save')}</button><button class="btn" data-k="vaz">${T('Vazgeç', 'Cancel')}</button></div></div>`;
     li.querySelector('[data-a="w"]').focus();
     li.onclick = ev => { const x = ev.target.closest('[data-k]'); if (!x) return; ev.stopPropagation();
-      if (x.dataset.k === 'kay') { const w = li.querySelector('[data-a="w"]').value.trim(), m = li.querySelector('[data-a="m"]').value.trim(); if (w && m) { k.w = w; k.m = m; k.o = li.querySelector('[data-a="o"]').value.trim(); kaydet(); } }
+      if (x.dataset.k === 'kay') { const w = li.querySelector('[data-a="w"]').value.trim(), m = li.querySelector('[data-a="m"]').value.trim(), o = li.querySelector('[data-a="o"]').value.trim();
+        if (w && m) { if (o !== k.o) k.oT = ''; k.w = w; k.m = m; k.o = o; dokun(k); kaydet(); } }
       li.onclick = null; hepsi(); }; } };
 ['ara', 'suz', 'sirala'].forEach(id => $(id).addEventListener('input', listeCiz));
 
 /* ---- ayarlar ---- */
-$('hedef').onchange = () => { V.hedef = +$('hedef').value; kaydet(); ozet(); };
-$('ters').onchange = () => { V.ters = $('ters').checked; kaydet(); acik = false; kartCiz(); };
-$('dilEkle').onclick = () => { const ad = $('yeniDil').value.trim(); if (!ad) return; const k = 'x' + Date.now().toString(36);
-  V.diller[k] = { ad, adEn: ad, kod: '', bay: '🌐', kelimeler: [], gunler: {} }; V.secili = k; $('yeniDil').value = ''; kaydet(); oturumKur(); hepsi(); };
-$('dilSil').onclick = () => { const d = D(); if (!confirm(T(`${dilAd(d)} listesindeki ${d.kelimeler.length} kelime silinecek. Emin misin?`, `Delete all ${d.kelimeler.length} words in ${dilAd(d)}?`))) return;
-  if (HAZIR.some(x => x[0] === V.secili)) { d.kelimeler = []; d.gunler = {}; } else { delete V.diller[V.secili]; V.secili = 'en'; } kaydet(); oturumKur(); hepsi(); };
+$('hedef').onchange = () => { V.hedef = +$('hedef').value; V.hd = Date.now(); kaydet(); ozet(); };
+$('ters').onchange = () => { V.ters = $('ters').checked; kaydet(false); acik = false; kartCiz(); };
+$('dilSil').onclick = () => { const d = D(), n = d.kelimeler.length;
+  if (Object.values(V.diller).filter(x => x.aktif).length < 2) { toast(T('En az bir dil açık kalmalı.', 'At least one language must stay on.')); return; }
+  if (n && !confirm(T(`${dilAd(d)} kaldırılacak ve listesindeki ${n} kelime silinecek. Emin misin?`, `Remove ${dilAd(d)} and delete its ${n} words?`))) return;
+  d.kelimeler.forEach(k => { V.silinen[k.id] = Date.now(); }); d.kelimeler = []; d.gunler = {}; d.aktif = false; dokun(d);
+  V.secili = Object.keys(V.diller).find(k => V.diller[k].aktif); kaydet(); oturumKur(); hepsi(); };
 $('yedekAl').onclick = () => { const b = new Blob([JSON.stringify(V, null, 1)], { type: 'application/json' }), a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = 'kelime-defterim-' + gun() + '.json'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
 $('yedekYukle').onclick = () => $('dosya').click();
 $('dosya').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const y = JSON.parse(r.result); if (!y.diller) throw 0;
-  let n = 0; Object.entries(y.diller).forEach(([k, d]) => { if (!V.diller[k]) V.diller[k] = Object.assign({ kelimeler: [], gunler: {} }, d, { kelimeler: [] });
-    const H = V.diller[k]; (d.kelimeler || []).forEach(x => { if (!H.kelimeler.some(z => z.id === x.id || z.w.toLowerCase() === String(x.w).toLowerCase())) { H.kelimeler.push(x); n++; } });
-    Object.entries(d.gunler || {}).forEach(([g, c]) => { H.gunler[g] = Math.max(H.gunler[g] || 0, c); }); });
-  kaydet(); oturumKur(); hepsi(); toast(T(`${n} kelime eklendi.`, `${n} words imported.`)); } catch (x) { toast(T('Bu dosya okunamadı.', 'Could not read this file.')); } }; r.readAsText(f); e.target.value = ''; };
+  const once = Object.values(V.diller).reduce((t, d) => t + d.kelimeler.length, 0); V = birlestir(V, y); const sonra = Object.values(V.diller).reduce((t, d) => t + d.kelimeler.length, 0);
+  kaydet(); oturumKur(); hepsi(); toast(T(`${sonra - once} kelime eklendi.`, `${sonra - once} words imported.`)); } catch (x) { toast(T('Bu dosya okunamadı.', 'Could not read this file.')); } }; r.readAsText(f); e.target.value = ''; };
 $('csv').onclick = () => { const d = D(), q = s => '"' + String(s || '').replace(/"/g, '""') + '"';
   const t = '﻿' + [T('Kelime', 'Word'), T('Anlamı', 'Meaning'), T('Örnek', 'Example'), T('Eklenme', 'Added'), T('Durum', 'Status')].map(q).join(';') + '\n' + d.kelimeler.map(k => [k.w, k.m, k.o, gun(new Date(k.t)), k.ok ? T('öğrenildi', 'learned') : T('öğreniliyor', 'learning')].map(q).join(';')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'kelimeler-' + V.secili + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); };
@@ -248,9 +368,10 @@ $('csv').onclick = () => { const d = D(), q = s => '"' + String(s || '').replace
 let NOT = null; try { NOT = JSON.parse(localStorage.getItem('kelime-notu-v1')); } catch (e) { }
 const notListe = () => Array.isArray(NOT) ? NOT : NOT && Array.isArray(NOT.words) ? NOT.words : NOT && Array.isArray(NOT.list) ? NOT.list : [];
 if (notListe().length) $('notAl').hidden = false;
-$('notAl').onclick = () => { const d = V.diller.en; let n = 0; notListe().forEach(x => { if (x && x.w && !d.kelimeler.some(k => k.w.toLowerCase() === String(x.w).toLowerCase())) {
-  d.kelimeler.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), w: String(x.w), m: String(x.m || ''), o: '', t: Date.now(), n: gun(), ok: false, g: 0 }); n++; } });
-  V.secili = 'en'; kaydet(); oturumKur(); hepsi(); toast(T(`Kelime Notu’ndan ${n} kelime İngilizce listene eklendi.`, `${n} words imported into English.`)); };
+$('notAl').onclick = async () => { const d = V.diller.en; let n = 0;
+  for (const x of notListe()) { if (x && x.w && !d.kelimeler.some(k => k.w.toLowerCase() === String(x.w).toLowerCase())) { const s = await bul('en', String(x.w));
+    d.kelimeler.push({ id: yeniId(), w: String(x.w), m: String(x.m || (s && s[1]) || ''), o: (s && s[2]) || '', oT: (s && s[3]) || '', t: Date.now(), d: Date.now(), n: gun(), ok: false, g: 0 }); n++; } }
+  d.aktif = true; V.secili = 'en'; kaydet(); oturumKur(); hepsi(); toast(T(`Kelime Notu’ndan ${n} kelime İngilizce listene eklendi.`, `${n} words imported into English.`)); };
 
 /* ---- bildirim ---- */
 let tz = null;
@@ -258,10 +379,11 @@ function toast(msg, geri) { const o = document.querySelector('.toast'); if (o) o
   const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = '<span>' + esc(msg) + '</span>' + (geri ? `<button type="button">${T('Geri al', 'Undo')}</button>` : '');
   if (geri) t.querySelector('button').onclick = () => { t.remove(); geri(); }; document.body.appendChild(t); tz = setTimeout(() => t.remove(), 4500); }
 
-function hepsi() { sekmeler(); ozet(); kartCiz(); listeCiz(); }
-yukle(); $('hedef').value = String(V.hedef); $('ters').checked = !!V.ters; oturumKur(); hepsi();
+function hepsi() { sekmeler(); ozet(); kartCiz(); listeCiz(); Bulut.ciz(); }
+yukle(); kaydet(false); $('hedef').value = String(V.hedef); $('ters').checked = !!V.ters; oturumKur(); hepsi();
 if (window.Dil && Dil.on) Dil.on(hepsi);
 addEventListener('storage', e => { if (e.key === KEY) { yukle(); oturumKur(); hepsi(); } });
+Bulut.basla();
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));</script>
 <script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
