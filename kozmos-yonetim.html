@@ -60,6 +60,19 @@ details summary{cursor:pointer;color:var(--acc);font-size:12.5px;margin-top:6px}
   <section class="kart"><h2>🎉 Topluluk <small id="evOz"></small></h2><div id="ev"></div></section>
   <section class="kart"><h2>⚔ Fraksiyon etkisi <small>bu hafta</small></h2><div id="fr"></div></section>
   <section class="kart"><h2>🏆 Sıralama <small>keşfedilen sistem</small></h2><div class="tablo" id="sira"></div></section>
+  <section class="kart"><h2>🎁 Hediye kodları <small>oyuncular Ayarlar → Oyun → Hediye kodu'na yazar; her oyuncu bir kodu bir kez kullanır</small></h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px">
+      <label>Kod<br><input id="hkKod" placeholder="ör. YILBASI2027" style="width:100%;text-transform:uppercase"></label>
+      <label>Kredi 💰<br><input id="hkKr" type="number" min="0" placeholder="0" style="width:100%"></label>
+      <label>Bilim 🔬<br><input id="hkBl" type="number" min="0" placeholder="0" style="width:100%"></label>
+      <label>Mallar<br><input id="hkMl" placeholder="metal:10, elek:5" style="width:100%"></label>
+      <label>Gemi (isteğe bağlı)<br><input id="hkGm" placeholder="ör. avci" style="width:100%"></label>
+      <label>Son gün (isteğe bağlı)<br><input id="hkSn" type="date" style="width:100%"></label>
+      <label style="grid-column:1/-1">Oyuncuya görünecek not<br><input id="hkNt" maxlength="120" placeholder="Yeni yılın kutlu olsun!" style="width:100%"></label>
+    </div>
+    <button class="ana" id="hkOlustur">Kodu oluştur</button> <span class="alt" id="hkDurum"></span>
+    <div id="hkListe" style="margin-top:10px"></div>
+  </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -86,6 +99,22 @@ $('girBtn').onclick = async () => {
 auth.getRedirectResult().catch(e => { $('girMsj').textContent = 'Giriş olmadı: ' + (e.code || e.message); });
 $('cikis').onclick = () => auth.signOut();
 $('yenile').onclick = () => yukle();
+/* hediye kodları: oyun kodu “kozmos|KOD” biçiminin SHA-256 özetiyle arar; kayıt kozmos/hk/<özet> altında durur */
+const hkNorm = k => String(k || '').toUpperCase().replace(/\s+/g, '').slice(0, 32);
+async function hkOzet(k) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kozmos|' + k)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+$('hkOlustur').onclick = async () => {
+  const kod = hkNorm($('hkKod').value); if (kod.length < 4) { $('hkDurum').textContent = 'Kod en az 4 karakter olmalı.'; return; }
+  const m = {}; for (const p of $('hkMl').value.split(',')) { const [a, n] = p.split(':').map(x => (x || '').trim()); if (a && +n > 0) m[a] = Math.round(+n); }
+  const v = { kod, t: firebase.database.ServerValue.TIMESTAMP }; if (+$('hkKr').value > 0) v.k = Math.round(+$('hkKr').value); if (+$('hkBl').value > 0) v.b = Math.round(+$('hkBl').value); if (Object.keys(m).length) v.m = m;
+  if ($('hkGm').value.trim()) v.g = $('hkGm').value.trim(); if ($('hkNt').value.trim()) v.not = $('hkNt').value.trim().slice(0, 120); if ($('hkSn').value) v.son = new Date($('hkSn').value + 'T23:59:59').getTime();
+  try { await db.ref('kozmos/hk/' + await hkOzet(kod)).set(v); $('hkDurum').textContent = '✓ ' + kod + ' oluşturuldu.'; ['hkKod', 'hkKr', 'hkBl', 'hkMl', 'hkGm', 'hkNt', 'hkSn'].forEach(i => $(i).value = ''); hkListele(); } catch (e) { $('hkDurum').textContent = 'Yazılamadı: ' + (e.code || e.message) + ' (Firebase kurallarını yayınladın mı?)'; }
+};
+async function hkListele() {
+  const v = await oku('kozmos/hk'); if (v && v.__hata) { $('hkListe').innerHTML = `<div class="bos">Okunamadı (${esc(v.__hata)}).</div>`; return; }
+  const L = Object.entries(v || {}).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+  $('hkListe').innerHTML = L.length ? L.map(([h, o]) => `<div class="hata"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b>${esc(o.kod || '?')}</b> <span class="alt">${[o.k ? SAYI(o.k) + ' 💰' : '', o.b ? o.b + ' 🔬' : '', o.m ? Object.entries(o.m).map(([a, n]) => a + ' ' + n).join(', ') : '', o.g ? '🚀 ' + esc(o.g) : '', o.son ? 'son: ' + new Date(o.son).toLocaleDateString('tr-TR') + (Date.now() > o.son ? ' (bitti)' : '') : ''].filter(Boolean).join(' · ')}</span>${o.not ? `<div class="alt">“${esc(o.not)}”</div>` : ''}</div><button class="tehlike" data-hksil="${h}">Sil</button></div></div>`).join('') : '<div class="bos">Henüz hediye kodu yok.</div>';
+  $('hkListe').onclick = async e => { const b = e.target.closest('[data-hksil]'); if (!b || !confirm('Bu kod silinsin mi?')) return; try { await db.ref('kozmos/hk/' + b.dataset.hksil).remove(); hkListele(); } catch (x) { alert('Silinemedi: ' + (x.code || x.message)); } };
+}
 // Yönetici, veritabanındaki yoneticiler/<uid> = true kaydıyla tanınır (kurallar da aynı kaydı denetler).
 async function yoneticiMi(u) { if (!u || u.isAnonymous) return false; try { return (await db.ref('yoneticiler/' + u.uid).once('value')).val() === true; } catch (e) { return false; } }
 auth.onAuthStateChanged(async u => {
@@ -93,7 +122,7 @@ auth.onAuthStateChanged(async u => {
   $('giris').hidden = !!ok; $('pano').hidden = !ok; $('cikis').hidden = !u || u.isAnonymous; $('yenile').hidden = !ok;
   $('kim').textContent = u && !u.isAnonymous ? u.email : '';
   if (u && !u.isAnonymous && !ok) $('girMsj').textContent = 'Bu hesap yönetici olarak tanımlı değil. Kullanıcı kimliği (UID): ' + u.uid + ' — Firebase konsolunda Realtime Database › Data bölümüne yoneticiler › ' + u.uid + ' = true kaydını ekle.';
-  if (ok) yukle();
+  if (ok) { yukle(); hkListele(); }
 });
 
 async function oku(yol, f) { try { const s = await (f ? f(db.ref(yol)) : db.ref(yol)).once('value'); return s.val(); } catch (e) { return { __hata: e.code || e.message }; } }

@@ -99,3 +99,66 @@ function istoTik(e) {
 }
 /* dönemsel: yayın, tahsilat, diğer istasyonları yükleme */
 setInterval(() => { if (!oyunda || AG.durum() !== 'acik') return; if (Date.now() - oistT > 120000) oistYukle(); if (istPazarI()) { istYayin(); if (Date.now() - istTahT > 180000) istPazarTahsil(); } }, 15000);
+
+/* ---- hediye kodu ve geliştirici modu ---- */
+/* kodun kendisi kaynakta yok: yalnızca özeti (SHA-256) var. Hediye kodları Firebase’de kozmos/hk/<özet> altında durur; liste okunamaz, yalnızca kodu bilen kendi kaydını okur. */
+const DEV_H = 'a0e1b614df870c17af2a8a1c0249135788beb58e25a0829c79b22851a87e5522';
+const hkNorm = s => String(s || '').toUpperCase().replace(/\s+/g, '').slice(0, 32);
+async function hkOzet(k) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kozmos|' + k)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+const hkMsj = (m, renk) => { const el = $('hkMsj'); if (el) { el.textContent = m; el.style.color = renk || 'var(--mute)'; } };
+const devModu = () => ls.get('kozmos-dev', false) === true;
+function devAlanYaz() { const a = $('devAlan'); if (a) a.style.display = devModu() ? 'flex' : 'none'; }
+async function hkKullan() {
+  const k = hkNorm($('hkGir').value); if (k.length < 4) { hkMsj(T('Kodu yaz', 'Enter a code')); return; }
+  let h; try { h = await hkOzet(k); } catch (e) { hkMsj(T('Bu tarayıcı kodu denetleyemiyor (güvenli bağlantı gerekli)', 'This browser cannot check codes (secure connection needed)'), '#FF9AA6'); return; }
+  if (h === DEV_H) { ls.set('kozmos-dev', true); devAlanYaz(); $('hkGir').value = ''; hkMsj('🛠 ' + T('Geliştirici modu açık: ➕ Ekle ile istediğini ekleyebilirsin', 'Developer mode on: add anything with ➕ Add'), '#9BE07A'); SES.galaksi(); return; }
+  const K = ST.hkK = Array.isArray(ST.hkK) ? ST.hkK : []; if (K.includes(h)) { hkMsj(T('Bu kodu zaten kullandın', 'You already used this code'), '#FFC857'); return; }
+  if (AG.durum() !== 'acik') { hkMsj(T('Hediye kodları için çevrimiçi olmalısın', 'You need to be online for gift codes'), '#FFC857'); return; }
+  hkMsj(T('Denetleniyor…', 'Checking…')); const o = await AG.hkOku(h);
+  if (!o || typeof o !== 'object') { hkMsj(T('Geçersiz kod', 'Invalid code'), '#FF9AA6'); SES.uyari(); return; }
+  if (o.son && Date.now() > o.son) { hkMsj(T('Bu kodun süresi dolmuş', 'This code has expired'), '#FF9AA6'); return; }
+  const P = []; if (o.k > 0) { kredi += Math.round(o.k); P.push(`+${SAYI(Math.round(o.k))} 💰`); } if (o.b > 0) { bilimEkle(Math.round(o.b)); P.push(`🔬 +${Math.round(o.b)}`); }
+  if (o.m && typeof o.m === 'object') for (const m in o.m) { if (!MAL[m]) continue; const n = Math.min(Math.round(o.m[m]) || 0, kapasite() - kargoDolu()); if (n > 0) { KARGO[m] = (KARGO[m] || 0) + n; P.push(`${MAL[m].e} +${n}`); } }
+  if (typeof o.g === 'string' && GEMI[o.g] && !GEMILER.has(o.g)) { GEMILER.add(o.g); P.push('🚀 ' + L(GEMI[o.g].ad)); }
+  K.push(h); kaydet(); $('hkGir').value = ''; const not = typeof o.not === 'string' ? o.not.slice(0, 120) : '';
+  hkMsj('🎁 ' + (not || T('Hediye alındı!', 'Gift received!')) + (P.length ? ' · ' + P.join(' · ') : ''), '#9BE07A'); duyur('🎁 ' + T('Hediye kodu', 'Gift code'), 'galaksi', P.join(' · ') || esc(not)); SES.galaksi();
+}
+$('hkBtn').addEventListener('click', hkKullan);
+$('hkGir').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') hkKullan(); });
+$('hkGir').addEventListener('keyup', e => e.stopPropagation());
+$('devKonBtn').addEventListener('click', () => { menuKapat0(); devAc(true); });
+$('devEkleBtn').addEventListener('click', () => { menuKapat0(); setTimeout(devEkleAc, 60); });
+$('devKapaBtn').addEventListener('click', () => { ls.set('kozmos-dev', false); devAc(false); devAlanYaz(); hkMsj(T('Geliştirici modu kapandı', 'Developer mode off')); });
+function menuKapat0() { $('menu').hidden = true; if (!oyunda) basla(); }
+devAlanYaz();
+/* ➕ ekleme penceresi: adet gir, Ekle’ye bas */
+const DEV_EK = () => [
+  ['kredi', '💰', T('Kredi', 'Credits'), n => devKomut('kredi ' + n), 10000],
+  ['bilim', '🔬', T('Bilim', 'Science'), n => devKomut('bilim ' + n), 100],
+  ['yakit', '⛽', T('Yakıt (doldur)', 'Fuel (fill)'), () => devKomut('yakit dolu'), 0],
+  ['can', '🛡', T('Gövdeyi onar', 'Repair hull'), () => devKomut('can dolu'), 0],
+  ['moral', '😊', T('Moral (0-100)', 'Morale (0-100)'), n => devKomut('moral ' + n), 100],
+];
+function devEklePerde() { let el = $('devEkleP'); if (el) return el; el = document.createElement('div'); el.className = 'perde'; el.id = 'devEkleP'; el.hidden = true; el.innerHTML = '<div class="kart genis"><div id="devEkleIc"></div><button class="ana" id="devEkleKapat" type="button">✓ ' + T('Kapat', 'Close') + '</button></div>'; document.body.appendChild(el); el.addEventListener('click', devEkleTik); el.addEventListener('keydown', e => e.stopPropagation()); el.addEventListener('keyup', e => e.stopPropagation()); return el; }
+let devEkSek = 'kay';
+function devEkleAc() { if (!devModu()) return; devEklePerde().hidden = false; devEkleYaz(); }
+function devEkleYaz() {
+  const inp = (id, v) => `<input type="number" min="0" inputmode="numeric" data-dea="${id}" value="${v}" style="width:84px;font:inherit;font-weight:800;padding:5px 8px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)">`;
+  let h = `<h2 style="margin:0 0 2px;font-size:20px;font-weight:900">➕ ${T('Geliştirici: ekle', 'Developer: add')}</h2><div class="alt" style="margin:0 0 6px;font-size:12.5px">💰 ${SAYI(kredi)} · 📦 ${kargoDolu()}/${kapasite()} · ${T('Bu cihazda geliştirici araçları kullanıldı; sıralamaya gönderim kapalı (konsoldan “cevrimici” ile açılır).', 'Developer tools used on this device; leaderboard submissions are off (turn on with “cevrimici” in the console).')}</div>`;
+  h += `<div class="dg" style="gap:4px;margin:0 0 8px;flex-wrap:wrap;justify-content:flex-start">${[['kay', T('💰 Kaynaklar', '💰 Resources')], ['mal', T('📦 Mallar', '📦 Goods')], ['gemi', T('🚀 Gemiler', '🚀 Ships')]].map(([k, a]) => `<button class="kb ${devEkSek === k ? 'al' : ''}" type="button" data-des="${k}">${a}</button>`).join('')}</div>`;
+  if (devEkSek === 'kay') h += DEV_EK().map(([id, e, ad, , v]) => `<div class="satir"><div>${e} <b>${ad}</b></div><div class="dg" style="gap:6px">${v ? inp(id, v) : ''}<button class="kb al" type="button" data-dek="${id}">${T('Ekle', 'Add')}</button></div></div>`).join('');
+  else if (devEkSek === 'mal') h += Object.keys(MAL).sort((a, b) => L(MAL[a].ad).localeCompare(L(MAL[b].ad))).map(m => `<div class="satir"><div>${MAL[m].e} <b>${L(MAL[m].ad)}</b><small>${T('ambarda', 'in hold')} ${KARGO[m] || 0}</small></div><div class="dg" style="gap:6px">${inp('m:' + m, 10)}<button class="kb al" type="button" data-dek="m:${m}">${T('Ekle', 'Add')}</button></div></div>`).join('');
+  else h += Object.keys(GEMI).map(k => `<div class="satir"><div>🚀 <b>${L(GEMI[k].ad)}</b>${GEMILER.has(k) ? ' ✓' : ''}</div><div class="dg">${GEMILER.has(k) ? `<button class="kb al" type="button" data-dek="b:${k}" ${gemiTip === k ? 'disabled' : ''}>${T('Bin', 'Board')}</button>` : `<button class="kb al" type="button" data-dek="g:${k}">${T('Ekle', 'Add')}</button>`}</div></div>`).join('');
+  $('devEkleIc').innerHTML = h;
+}
+function devEkleTik(e) {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.id === 'devEkleKapat') { $('devEkleP').hidden = true; kaydet(); SES.tik(); return; }
+  if (b.dataset.des) { devEkSek = b.dataset.des; devEkleYaz(); SES.tik(); return; }
+  const id = b.dataset.dek; if (!id) return; const kut = $('devEkleIc').querySelector(`[data-dea="${id}"]`), n = Math.max(0, Math.round(+(kut ? kut.value : 0) || 0)); let r = '';
+  if (id.startsWith('m:')) { const m = id.slice(2); r = devKomut(`mal ${m} ${n}`); }
+  else if (id.startsWith('g:')) { GEMILER.add(id.slice(2)); devKullan(); r = '🚀 ' + L(GEMI[id.slice(2)].ad); }
+  else if (id.startsWith('b:')) { if (gemiSec(id.slice(2))) r = '🚀 ' + L(GEMI[gemiTip].ad); }
+  else { const E = DEV_EK().find(x => x[0] === id); if (E) r = E[3](n); }
+  duyur('➕ ' + T('Eklendi', 'Added'), 'koloni', esc(String(r || '').slice(0, 80))); SES.koloni(); gpImza = ''; kaydet(); devEkleYaz();
+}
