@@ -317,7 +317,7 @@ function achHtml() {
 
 /* ================= İNŞAAT USTASI ================= */
 function kkListeKeys(id) { return ORDER.filter(function (k) { const c = $('c-' + k); return c && c.parentNode && c.parentNode.id === id; }); }
-function kkBinaKeys() { return kkListeKeys('list'); }
+function kkBinaKeys() { return kkListeKeys('list').concat(kkListeKeys('listA')); } // savunma yapıları Kışla sekmesinde ama bina sayılır
 function kkBinaAcik(k) { return !((D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req])) && !(typeof kkSinirdaSira === 'function' && kkSinirdaSira(k)); }
 function kkVar(c) { return S.w >= c.w && S.s >= c.s && S.g >= c.g && S.i >= c.i; }
 function kkCostTop(c) { return (c.w || 0) + (c.s || 0) + (c.g || 0) * 5 + (c.i || 0) * 2; }
@@ -326,7 +326,7 @@ function kkCostTop(c) { return (c.w || 0) + (c.s || 0) + (c.g || 0) * 5 + (c.i |
 function kkHepsineSira(liste) {
   liste = liste || 'list'; const ar = liste === 'list4';
   S.upq = S.upq || {}; let n = 0, yok = 0;
-  const L = kkListeKeys(liste).filter(kkBinaAcik).map(function (k) { const q = S.up[k] ? (S.upq[k] || 0) : 0; return { k: k, q: q, c: cost(k, (S.lv[k] || 0) + q) }; })
+  const L = (liste === 'list' ? kkBinaKeys() : kkListeKeys(liste)).filter(kkBinaAcik).map(function (k) { const q = S.up[k] ? (S.upq[k] || 0) : 0; return { k: k, q: q, c: cost(k, (S.lv[k] || 0) + q) }; })
     .filter(function (x) { return !(S.up[x.k] && x.q >= 5); }).sort(function (a, b) { return kkCostTop(a.c) - kkCostTop(b.c); });
   L.forEach(function (x) {
     const c = cost(x.k, (S.lv[x.k] || 0) + (S.up[x.k] ? (S.upq[x.k] || 0) : 0)); if (!kkVar(c)) { yok++; return; }
@@ -419,6 +419,7 @@ function icerikInit() {
   try { if (typeof noktaInit === 'function') noktaInit(); } catch (e) { console.error('noktaInit', e); }
   try { if (typeof dunyaInit === 'function') dunyaInit(); } catch (e) { console.error('dunyaInit', e); }
   try { if (typeof uygInit === 'function') uygInit(); } catch (e) { console.error('uygInit', e); }
+  try { if (typeof sekmeInit === 'function') sekmeInit(); } catch (e) { console.error('sekmeInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }

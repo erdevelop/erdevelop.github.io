@@ -26,7 +26,8 @@ function nkTick() {
     let nok = yeni > 0 && t !== ak;
     if (!nok && pane.querySelector(NOKTA_ODUL)) nok = true;
     if (!nok && t === 's' && S.draid) nok = true;
-    if (!nok && t === 't' && typeof dkNokta === 'function' && dkNokta()) nok = true;
+    if (!nok && t === (document.querySelector('.tab[data-t="c"]') ? 'c' : 't') && typeof dkNokta === 'function' && dkNokta()) nok = true;
+    if (!nok && t === 'c' && t !== ak && typeof skCantaYeni === 'function' && skCantaYeni()) nok = true;
     tab.classList.toggle('kknok', nok);
   });
   try { if (typeof dkRender === 'function') dkRender(); } catch (e) { }

@@ -101,7 +101,7 @@ function rbBina(i) { const k = REHBER[i] && REHBER[i][4]; if (k === 'kaynak') re
 function ilkAdimHedef() {
   if (!S.rehber || S.rehber.fin || S.rehber.hide || S.rehber.v !== 3) return null;
   const i = rbSira(); if (i >= REHBER.length) return null;
-  const tab = REHBER[i][2], akt = (document.querySelector('.tab.on') || {}).dataset; const acik = akt && akt.t === tab;
+  let tab = REHBER[i][2]; { const kb = rbBina(i), kc = kb && $('c-' + kb), pn = kc && kc.closest('.pane'); if (pn) tab = pn.id.slice(2); } const akt = (document.querySelector('.tab.on') || {}).dataset; const acik = akt && akt.t === tab;
   if (!acik) return { el: document.querySelector('.tab[data-t="' + tab + '"]'), i: i };
   let el = null; const k = rbBina(i);
   if (k) el = $('bt-' + k);
@@ -161,7 +161,8 @@ function kkHedefGit() {
   const h = _hdfSon; if (!h) return;
   if (h.fn) return h.fn();
   if (h.k && typeof gitGorev === 'function') return gitGorev(h.k);
-  const tb = document.querySelector('.tab[data-t="' + (h.tab || 'b') + '"]'); if (tb) tb.click();
+  const he = h.el ? $(h.el) : null, hp = he && he.closest('.pane'); // öğe hangi sekmedeyse oraya
+  const tb = document.querySelector('.tab[data-t="' + (hp ? hp.id.slice(2) : (h.tab || 'b')) + '"]'); if (tb) tb.click();
   setTimeout(function () { const el = h.el ? $(h.el) : null; if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } else { const ts = $('tabs'); if (ts) ts.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 70);
 }
 

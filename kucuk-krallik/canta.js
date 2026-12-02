@@ -78,7 +78,7 @@ function cantaHizSec(id) {
 /* ---------- görünüm ---------- */
 let cantaSek = 'c';
 function cantaIc() {
-  const C = canta(), Y = S.cantaY || {}, ids = Object.keys(ESYA).filter(function (k) { return C[k] > 0; });
+  const C = canta(), Y = (typeof _skCantaY !== 'undefined' && _skCantaY) || S.cantaY || {}, ids = Object.keys(ESYA).filter(function (k) { return C[k] > 0; });
   const kal = S.kalkan && S.kalkan > Date.now() ? '<p class="eff" style="margin:0 0 8px">🛡️ ' + kkL('Kalkan etkin: ', 'Shield active: ') + (typeof kkSure === 'function' ? kkSure(S.kalkan - Date.now()) : '') + '</p>' : '';
   const g = ids.length ? '<div id="cantaV" class="cntg">' + ids.map(function (k) {
     const E = ESYA[k];
@@ -90,6 +90,9 @@ function cantaIc() {
 }
 function cantaAc(sek) {
   if (sek === 'c' || sek === 'd') cantaSek = sek;
+  // 12 sekmeli düzende çanta kendi sekmesinde açılır
+  const tb = document.querySelector('.tab[data-t="c"]');
+  if (tb && $('cantaP')) { if (tb.classList.contains('on')) skCantaAcildi(); else tb.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (cantaSek === 'd' && typeof dkGor === 'function') dkGor();
   kkMAc('🎒 ' + kkL('Çanta', 'Bag'), '<div id="cantaP">' + cantaIc() + '</div>', function (e, b) {
     if (!b) return;
@@ -111,7 +114,7 @@ function cantaInit() {
     '.cnth{display:flex;flex-direction:column;gap:6px}.cnth button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}.cnth small{opacity:.8;font-weight:500}';
   document.head.appendChild(st);
   const hdr = document.querySelector('.clk .hdr');
-  if (hdr && !$('cantaBtn')) {
+  if (hdr && !$('cantaBtn') && typeof sekmeInit !== 'function') { // 12 sekmeli düzende Çanta sekmesi var, üst düğmeye gerek yok
     const b = document.createElement('button'); b.id = 'cantaBtn'; b.className = 'mini'; b.type = 'button'; b.title = kkL('Çanta', 'Bag'); b.setAttribute('aria-label', kkL('Çanta', 'Bag'));
     b.innerHTML = '🎒<span class="prz hide"></span>';
     hdr.insertBefore(b, $('postaBtn') || $('ayarBtn') || null);

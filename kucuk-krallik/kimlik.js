@@ -132,7 +132,7 @@ function ogHtml() {
   const L = typeof kahListe === 'function' ? kahListe() : [];
   h += '<h4 class="ogh">' + kkL('Komuta', 'Command') + '</h4>';
   if (S.komutan) { let km = 0; try { km = Math.round((komMul() - 1) * 100); } catch (e) { } h += '<div class="ogsf"><span>' + kkEsc((S.komutan.cr || '') + ' ' + S.komutan.ad) + ' · ' + kkL('Sv ', 'Lv ') + (S.komutan.sv || 1) + '</span><small>' + kkL('savaş gücü +%', 'battle power +') + km + kkL('', '%') + '</small></div>'; }
-  else h += '<p class="eff" style="margin:0"><small>' + kkL('Komutan yok — Lord sekmesinden işe al.', 'No commander — hire one in the Lord tab.') + '</small></p>';
+  else h += '<p class="eff" style="margin:0"><small>' + kkL('Komutan yok — Komutan sekmesinden işe al.', 'No commander — hire one in the Commander tab.') + '</small></p>';
   L.forEach(function (x) {
     const K = KAHS[x.s] || {}, un = typeof kahUnvanAd === 'function' ? kahUnvanAd(x) : '';
     h += '<div class="ogsf"><span>' + (K.i || '') + ' <b>' + kkEsc(x.ad) + '</b> · ' + kkL(K.n, K.ne) + ' ' + kkL('Sv ', 'Lv ') + x.sv + (un ? ' · ' + un : '') + '</span><small>' + (kahMesgul(x.id) ? '⏳ ' + kkL('seferde', 'on a march') : '🏠 ' + kkL('hazır', 'ready')) + '</small></div>';
