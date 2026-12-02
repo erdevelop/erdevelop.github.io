@@ -112,6 +112,7 @@ function bdInit2() {
       return;
     }
     if (t.closest('button,a,input')) return;
+    const og = t.closest('.ogrow[data-ogu]'); if (og) { try { _ogAcik = false; } catch (x) { } birimDetayAc(og.dataset.ogu); return; }
     const c = t.closest('#army>article.card[id^="u-"]');
     if (c && (t.closest('.top') || t.classList.contains('bimg'))) { birimDetayAc(c.id.slice(2)); return; }
     if (t.classList.contains('bimg')) { const bc = t.closest('article.card[id^="c-"]'); if (bc && D[bc.id.slice(2)]) binaDetayAc(bc.id.slice(2)); }

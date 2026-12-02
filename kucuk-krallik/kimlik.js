@@ -109,7 +109,7 @@ function ogHtml() {
     const tot = N.ev[k] + N.sef[k], ac = k === 'sc' || (S.lv[k] || 0) >= 1;
     if (!ac && !tot && !N.egt[k]) return;
     const ad = kkT(u.n);
-    let s = '<div class="ogrow"><span class="ogic">' + (OG_IC[k] || '•') + '</span><span class="ogmid"><b>' + kkEsc(ad) + '</b><span class="ogch">' +
+    let s = '<div class="ogrow"' + (U[k] ? ' data-ogu="' + k + '" role="button" tabindex="0"' : '') + '><span class="ogic">' + (U[k] && typeof BIRIM_RESIM !== 'undefined' && BIRIM_RESIM[k] ? '<img class="ogimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt="">' : (OG_IC[k] || '•')) + '</span><span class="ogmid"><b>' + kkEsc(ad) + '</b><span class="ogch">' +
       '<span>🏠 ' + fmt(N.ev[k]) + '</span>' + (N.sef[k] ? '<span>⚔️ ' + fmt(N.sef[k]) + '</span>' : '') + (N.egt[k] ? '<span>🏋️ ' + fmt(N.egt[k]) + '</span>' : '') + (N.rev[k] ? '<span>🩹 ' + fmt(N.rev[k]) + '</span>' : '') + '</span>';
     if (k !== 'sc' && AT[k]) {
       const g = ogBirlikGuc(k), kw = typeof KW !== 'undefined' && KW[k], ka = typeof KA !== 'undefined' && KA[k];
@@ -125,24 +125,24 @@ function ogHtml() {
   SF.forEach(function (m) {
     let ad = ''; try { ad = seferAd(m); } catch (e) { ad = m.kind; }
     const n = Object.keys(m.A || {}).reduce(function (a, k) { return a + Math.round(m.A[k] || 0); }, 0);
-    const ks = (typeof kahSeferIds === 'function' ? kahSeferIds(m) : []).map(function (id) { const x = kahBul(id); return x ? (KAHS[x.s] || {}).i + ' ' + kkEsc(x.ad) : ''; }).filter(Boolean);
+    const ks = (typeof kahSeferIds === 'function' ? kahSeferIds(m) : []).map(function (id) { const x = kahBul(id); return x ? (typeof kahIk === 'function' ? kahIk(x, 'uik') : (KAHS[x.s] || {}).i + ' ') + kkEsc(x.ad) : ''; }).filter(Boolean);
     const kal = Math.max(0, (m.t1 || now) - now), don = m.ph === 'back';
     h += '<div class="ogsf"><span>' + (m.res ? '⛏️' : '⚔️') + ' <b>' + kkEsc(kkT(ad)) + '</b> · ' + fmt(n) + ' ' + kkL('asker', 'soldiers') + (ks.length ? ' · ' + ks.join(', ') : '') + '</span><small>' + (don ? kkL('dönüş ', 'return ') : m.ph === 'work' ? kkL('iş biter ', 'work ends ') : kkL('varış ', 'arrival ')) + ogSure(kal) + '</small></div>';
   });
   const L = typeof kahListe === 'function' ? kahListe() : [];
   h += '<h4 class="ogh">' + kkL('Komuta', 'Command') + '</h4>';
-  if (S.komutan) { let km = 0; try { km = Math.round((komMul() - 1) * 100); } catch (e) { } h += '<div class="ogsf"><span>' + kkEsc((S.komutan.cr || '') + ' ' + S.komutan.ad) + ' · ' + kkL('Sv ', 'Lv ') + (S.komutan.sv || 1) + '</span><small>' + kkL('savaş gücü +%', 'battle power +') + km + kkL('', '%') + '</small></div>'; }
+  if (S.komutan) { let km = 0; try { km = Math.round((komMul() - 1) * 100); } catch (e) { } const KA_ = typeof komkAktif === 'function' ? komkAktif() : null; h += '<div class="ogsf"><span>' + (KA_ && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[KA_.id] ? '<img class="ogpor" src="kucuk-krallik/komutan/' + KA_.id + '.webp" alt="">' : kkEsc(S.komutan.cr || '') + ' ') + kkEsc(S.komutan.ad) + ' · ' + kkL('Sv ', 'Lv ') + (S.komutan.sv || 1) + '</span><small>' + kkL('savaş gücü +%', 'battle power +') + km + kkL('', '%') + '</small></div>'; }
   else h += '<p class="eff" style="margin:0"><small>' + kkL('Komutan yok — Komutan sekmesinden işe al.', 'No commander — hire one in the Commander tab.') + '</small></p>';
   L.forEach(function (x) {
     const K = KAHS[x.s] || {}, un = typeof kahUnvanAd === 'function' ? kahUnvanAd(x) : '';
-    h += '<div class="ogsf"><span>' + (K.i || '') + ' <b>' + kkEsc(x.ad) + '</b> · ' + kkL(K.n, K.ne) + ' ' + kkL('Sv ', 'Lv ') + x.sv + (un ? ' · ' + un : '') + '</span><small>' + (kahMesgul(x.id) ? '⏳ ' + kkL('seferde', 'on a march') : '🏠 ' + kkL('hazır', 'ready')) + '</small></div>';
+    h += '<div class="ogsf"><span>' + (typeof kahIk === 'function' ? kahIk(x, 'ogpor') : (K.i || '') + ' ') + '<b>' + kkEsc(x.ad) + '</b> · ' + kkL(K.n, K.ne) + ' ' + kkL('Sv ', 'Lv ') + x.sv + (un ? ' · ' + un : '') + '</span><small>' + (kahMesgul(x.id) ? '⏳ ' + kkL('seferde', 'on a march') : '🏠 ' + kkL('hazır', 'ready')) + '</small></div>';
   });
   h += '<div class="btns" style="margin-top:12px;justify-content:flex-end"><button class="sm g" data-oga="o">' + kkL('Ordu sekmesi', 'Army tab') + '</button><button class="sm g" data-oga="s">' + kkL('Savaş sekmesi', 'War tab') + '</button></div>';
   return h;
 }
 function orduGenelAc() {
   _ogAcik = true; _ogH = ogHtml();
-  kkMAc('🛡️ ' + kkL('Ordunun tamamı', 'Whole army'), '<div id="ogv">' + _ogH + '</div>', function (e, b) {
+  kkMAc('<img class="ogti" src="kucuk-krallik/ikon/t-o.webp" alt=""> ' + kkL('Ordunun tamamı', 'Whole army'), '<div id="ogv">' + _ogH + '</div>', function (e, b) {
     if (b && b.dataset.oga) { kkMKapat(); const t = document.querySelector('.tab[data-t="' + b.dataset.oga + '"]'); if (t) t.click(); }
   });
   _ogAcik = true;
@@ -160,7 +160,7 @@ function kimlikInit() {
     '.kahun{font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--gold,#E3C16F);color:#3a2a08;vertical-align:middle}' +
     '.ogust{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ogust div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;background:color-mix(in srgb,var(--line) 45%,transparent)}.ogust b{font-size:16px}.ogust small{color:var(--mute);font-size:11.5px}' +
     '.ogbak{margin:8px 0 0}.ogh{margin:14px 0 4px;font-size:14px}.ogh small{color:var(--mute);font-weight:400}' +
-    '.ogrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.ogic{font-size:22px;width:28px;text-align:center}.ogmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ogmid small{color:var(--mute);font-size:12px}.ogch{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.ogtop{font-weight:800;font-size:16px;white-space:nowrap}' +
+    '.ogrow[data-ogu]{cursor:pointer}.ogrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.ogic{font-size:22px;width:52px;text-align:center;flex:none}.ogimg{width:52px;height:52px;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.ogsf .ogpor,.ogsf img.ogpor{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 25%;vertical-align:-8px;margin-right:6px;box-shadow:0 0 0 1.5px var(--gold,#C9A145)}.ogti{width:26px;height:26px;vertical-align:-6px}.ogmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ogmid small{color:var(--mute);font-size:12px}.ogch{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.ogtop{font-weight:800;font-size:16px;white-space:nowrap}' +
     '.ogsf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.ogsf small{color:var(--mute);white-space:nowrap}' +
     '.ogbtn{margin:0 0 10px}';
   document.head.appendChild(st);
