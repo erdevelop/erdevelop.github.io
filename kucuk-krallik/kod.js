@@ -58,7 +58,7 @@ function kodBitir() {
 }
 function kodKomut(ham) {
   const t = kodNorm(ham), C = cap(S.lv);
-  if (t === 'yardim' || t === '?') { kodYardim(); return ''; }
+  if (t === 'yardim' || t === '?' || t === 'menu') { kodPanel(); return ''; }
   if (t === 'gelistirici kapat') { kAyar.gel = false; kSak(); return '🔒 ' + kkL('Geliştirici modu kapandı', 'Developer mode off'); }
   if (/^ozet /.test(t)) { const k = kodTemiz(ham.replace(/^\s*\S+\s+/, '')); return kkL('Özet', 'Hash') + ' ' + k + ' → ' + kodOzet(k); }
   if (t === 'bitir' || t === 'hepsini bitir') return '⏩ ' + kodBitir() + kkL(' iş bitirildi', ' jobs finished');
@@ -88,6 +88,70 @@ function kodKomut(ham) {
   const bk = kodBina(ad.replace(/ (sv|seviye|seviyesi)$/, '').replace(/^(sv|seviye) /, ''));
   if (bk) { S.lv[bk] = Math.max(bk === 'main' ? 1 : 0, n); delete S.up[bk]; if (S.upq) delete S.upq[bk]; return '🏗️ ' + kkT(D[bk].n) + ' Sv ' + S.lv[bk]; }
   return null;
+}
+/* ---------- geliştirici menüsü: listeden seç, miktar yaz, ekle ---------- */
+const KOD_ON = { // hazır miktar düğmeleri [etiket, değer]
+  res: [['1B', '1 bin'], ['1Mn', '1 milyon'], ['1Mr', '1 milyar'], ['100Mr', '100 milyar']],
+  ask: [['100', '100'], ['1B', '1 bin'], ['10B', '10 bin'], ['100B', '100 bin']],
+  oz: [['10', '10'], ['100', '100'], ['1B', '1 bin']],
+  es: [['1', '1'], ['5', '5'], ['10', '10'], ['50', '50']],
+  sv: [['10', '10'], ['20', '20'], ['30', '30'], ['60', '60']],
+  dal: [['10', '10'], ['50', '50'], ['100', '100']],
+  saat: [['1 sa', '1'], ['8 sa', '8'], ['24 sa', '24']],
+  yil: [['20', '20'], ['100', '100'], ['700', '700']],
+  muh: [['3', '3'], ['9', '9'], ['12', '12']],
+  mad: [['4', '4'], ['12', '12']]
+};
+function kodListe() {
+  const L = [];
+  // [grup, simge, ad, komut şablonu ({n} = miktar), hazır miktar türü]
+  [['🪵', 'Odun', 'odun'], ['🪨', 'Taş', 'tas'], ['🍞', 'Yemek', 'yemek'], ['💧', 'Su', 'su'], ['⛓️', 'Demir', 'demir'], ['💰', 'Altın', 'altin'], ['📦', 'Hepsinden', 'kaynak']].forEach(function (x) { L.push({ g: 'kay', i: x[0], n: x[1], k: '{n} ' + x[2], on: 'res' }); });
+  [['🏺', 'Kalıntı', 'kalinti'], ['👑', 'Taç', 'tac'], ['🚩', 'Sancak', 'sancak'], ['🏆', 'Kupa', 'kupa']].forEach(function (x) { L.push({ g: 'kay', i: x[0], n: x[1], k: '{n} ' + x[2], on: x[2] === 'kupa' ? 'ask' : 'oz' }); });
+  Object.keys(KOD_ASKER).filter(function (a) { return a !== 'kasif'; }).forEach(function (a) { const k = KOD_ASKER[a], u = U[k] || (typeof SC !== 'undefined' ? SC : null); L.push({ g: 'ask', i: { inf: '🛡️', spear: '🔱', arch: '🏹', cav: '🐎', cat: '🪨', sc: '🔭' }[k] || '⚔️', n: u ? kkT(u.n) : a, k: '{n} ' + a, on: 'ask' }); });
+  L.push({ g: 'ask', i: '⚔️', n: kkL('Karışık asker', 'Mixed army'), k: '{n} asker', on: 'ask' });
+  if (typeof ESYA !== 'undefined') Object.keys(ESYA).forEach(function (id) { L.push({ g: 'es', i: ESYA[id].i, n: kkL(ESYA[id].n[0], ESYA[id].n[1]), k: '{n} ' + id, on: 'es' }); });
+  L.push({ g: 'sv', i: '🏗️', n: kkL('Tüm binalar', 'All buildings'), k: 'tum binalar {n}', on: 'sv' });
+  L.push({ g: 'sv', i: '📜', n: kkL('Tüm araştırmalar', 'All research'), k: 'tum arastirmalar {n}', on: 'sv' });
+  Object.keys(D).filter(function (k) { return !D[k].req; }).forEach(function (k) { L.push({ g: 'sv', i: '🏠', n: kkT(D[k].n), k: '{n} ' + k, on: 'sv' }); });
+  L.push({ g: 'dig', i: '🔥', n: kkL('Dalga', 'Wave'), k: 'dalga {n}', on: 'dal' });
+  L.push({ g: 'dig', i: '⏳', n: kkL('Üretim (saat)', 'Production (hours)'), k: 'uretim {n} saat', on: 'saat' });
+  if (typeof tkYildiz === 'function') { L.push({ g: 'dig', i: '⭐', n: kkL('Etkinlik yıldızı', 'Event stars'), k: '{n} yildiz', on: 'yil' }); L.push({ g: 'dig', i: '📜', n: kkL('Mühür', 'Seals'), k: '{n} muhur', on: 'muh' }); L.push({ g: 'dig', i: '🏅', n: kkL('Madalya', 'Medals'), k: '{n} madalya', on: 'mad' }); }
+  [['⏩', kkL('Hepsini bitir', 'Finish all'), 'bitir'], ['📦', kkL('Depoyu doldur', 'Fill storage'), 'doldur'], ['🩹', kkL('Yaralıları iyileştir', 'Heal wounded'), 'iyilestir'], ['⚔️', kkL('Baskın getir', 'Bring a raid'), 'baskin']].forEach(function (x) { L.push({ g: 'an', i: x[0], n: x[1], k: x[2] }); });
+  if (typeof TK_OZEL !== 'undefined') { TK_OZEL.forEach(function (e) { L.push({ g: 'an', i: e.i, n: kkL(e.n[0], e.n[1]) + kkL(' aç', ' on'), k: 'etkinlik ' + e.id }); }); L.push({ g: 'an', i: '✖️', n: kkL('Özel etkinliği kapat', 'Close special event'), k: 'etkinlik kapat' }); }
+  return L;
+}
+let kodSec = null, kodListeC = null;
+function kodPanel() {
+  kodListeC = kodListe();
+  const G = [['kay', kkL('Kaynaklar', 'Resources')], ['ask', kkL('Asker', 'Soldiers')], ['es', kkL('Eşyalar', 'Items')], ['sv', kkL('Bina seviyesi', 'Building level')], ['dig', kkL('Diğer', 'Other')], ['an', kkL('Anında', 'Instant')]];
+  const h = G.map(function (g) { const its = kodListeC.map(function (x, i) { return x.g === g[0] ? '<button class="kdc" data-kdi="' + i + '"><span>' + x.i + '</span>' + kkEsc(x.n) + '</button>' : ''; }).join(''); return '<h4 class="kdh">' + g[1] + '</h4><div class="kdg">' + its + '</div>'; }).join('') +
+    '<div class="kdbar" id="kdBar"></div><p class="eff" style="margin:8px 0 0"><small>' + kkL('Ayarlar’daki kutuya yazılı komut da yazabilirsin. Komut kullanılan oyun arenaya yayınlanmaz.', 'You can also type commands in the box in Settings. A game where commands were used is not published to the arena.') + ' <a href="#" id="kdYazili">' + kkL('Yazılı komutlar', 'Text commands') + '</a></small></p>';
+  kkMAc('🛠️ ' + kkL('Geliştirici menüsü', 'Developer menu'), h, function (e, b) {
+    if (e.target.closest('#kdYazili')) { e.preventDefault(); kodYardim(); return; }
+    if (!b) return;
+    if (b.dataset.kdi != null) { kodSec = kodListeC[+b.dataset.kdi]; document.querySelectorAll('#kkM .kdc.on').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); if (kodSec.on) kodBar(); else kodCalistir(''); return; }
+    if (b.dataset.kdon != null) { const i = $('kdN'); if (i) { i.value = b.dataset.kdon; i.focus(); } return; }
+    if (b.dataset.kdek) kodCalistir(($('kdN') || {}).value || '');
+  });
+  const k = document.querySelector('#kkM .kkmk'); if (k) k.classList.add('tkgen');
+  kodSec = null; kodBar();
+}
+function kodBar() {
+  const bar = $('kdBar'); if (!bar) return;
+  if (!kodSec || !kodSec.on) { bar.innerHTML = '<span class="kdbos">' + kkL('Listeden bir şey seç', 'Pick something from the list') + '</span>'; return; }
+  const on = KOD_ON[kodSec.on] || [];
+  bar.innerHTML = '<div class="kdsec"><span>' + kodSec.i + '</span><b>' + kkEsc(kodSec.n) + '</b></div><div class="kdin"><input id="kdN" inputmode="decimal" autocomplete="off" placeholder="' + kkL('miktar (ör. 100 milyar)', 'amount (e.g. 100 milyar)') + '"><button class="sm" data-kdek="1">' + (kodSec.on === 'sv' || kodSec.on === 'dal' ? kkL('Ayarla', 'Set') : kkL('Ekle', 'Add')) + '</button></div><div class="kdon">' + on.map(function (x) { return '<button class="sm g" data-kdon="' + kkEsc(x[1]) + '">' + kkEsc(x[0]) + '</button>'; }).join('') + '</div>';
+  const i = $('kdN'); if (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); kodCalistir(i.value); } }); setTimeout(function () { try { i.focus(); } catch (x) { } }, 50); }
+}
+function kodCalistir(miktar) {
+  if (!kodSec) return;
+  let m = String(miktar || '').trim();
+  if (kodSec.on && !m) { toast(kkL('Önce miktar yaz', 'Enter an amount first')); return; }
+  if (kodSec.on && !kodSayi(kodNorm(m))) { toast(kkL('Miktar anlaşılmadı', 'Amount not understood')); return; }
+  const kom = kodSec.k.replace('{n}', m);
+  let r = null; try { r = kodKomut(kom); } catch (e) { r = '⚠️ ' + (e && e.message || e); }
+  if (r) { S.hile = 1; save(); render(); toast('🛠️ ' + r); try { sfx('coin'); } catch (e) { } }
+  else toast(kkL('Uygulanamadı', 'Could not apply'));
 }
 function kodYardim() {
   const L = [
@@ -151,15 +215,17 @@ function kodInit() {
   const ref = Array.prototype.find.call(body.querySelectorAll('h2'), function (h) { return /Kayıt|Save/.test(h.textContent); });
   const h = document.createElement('h2'); h.textContent = 'Hediye kodu';
   const a = document.createElement('article'); a.className = 'card'; a.id = 'kodv';
-  a.innerHTML = '<div class="kodg"><input id="kodIn" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="sm" id="kodBtn">' + kkL('Kullan', 'Redeem') + '</button><button class="sm g hide" id="kodYard" title="' + kkL('Komutlar', 'Commands') + '">?</button></div><p class="eff kods" id="kodSonuc"><small>' + kkL('Sosyal medyada paylaştığımız kodları buraya yaz.', 'Enter codes we share on social media.') + '</small></p>';
+  a.innerHTML = '<div class="kodg"><input id="kodIn" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="sm" id="kodBtn">' + kkL('Kullan', 'Redeem') + '</button><button class="sm g hide" id="kodYard" title="' + kkL('Geliştirici menüsü', 'Developer menu') + '">🛠️</button></div><p class="eff kods" id="kodSonuc"><small>' + kkL('Sosyal medyada paylaştığımız kodları buraya yaz.', 'Enter codes we share on social media.') + '</small></p>';
   if (ref) { body.insertBefore(h, ref); body.insertBefore(a, ref); } else { body.appendChild(h); body.appendChild(a); }
   const st = document.createElement('style');
-  st.textContent = '#kkM{z-index:260!important}.kodg{display:flex;gap:6px}.kodg input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.kods{margin:8px 0 0}.kods.ok{color:var(--acc2,var(--acc));font-weight:700}.kods.hata{color:var(--lack)}.kodl>div{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid var(--line)}.kodl code{font-weight:800;font-size:14px}.kodl small{color:var(--mute)}';
+  st.textContent = '#kkM{z-index:260!important}.kdh{margin:12px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.kdg{display:flex;flex-wrap:wrap;gap:6px}.kdc{display:inline-flex;align-items:center;gap:5px;padding:6px 10px!important;min-width:0!important;font-size:13.5px!important;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important;border-radius:999px!important}.kdc span{font-size:15px}.kdc.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}' +
+    '.kdbar{position:sticky;bottom:-16px;margin:12px -16px -16px;padding:10px 16px 14px;background:var(--paper,var(--card));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.kdbos{color:var(--mute);font-size:13.5px}.kdsec{display:flex;align-items:center;gap:8px;font-size:15px}.kdsec span{font-size:20px}.kdin{display:flex;gap:6px}.kdin input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.kdon{display:flex;gap:6px;flex-wrap:wrap}.kdon button{flex:1;min-width:0}' +
+    '.kodg{display:flex;gap:6px}.kodg input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.kods{margin:8px 0 0}.kods.ok{color:var(--acc2,var(--acc));font-weight:700}.kods.hata{color:var(--lack)}.kodl>div{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid var(--line)}.kodl code{font-weight:800;font-size:14px}.kodl small{color:var(--mute)}';
   document.head.appendChild(st);
   const go = function () { const i = $('kodIn'); if (kodKullan(i.value)) i.value = ''; i.focus(); };
   $('kodBtn').onclick = go;
   $('kodIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-  $('kodYard').onclick = kodYardim;
+  $('kodYard').onclick = kodPanel;
   kodRender();
   // geliştirici komutu kullanılan oyun yayınlanmaz
   if (typeof kYaz === 'function' && !kYaz._kod) { const eski = kYaz; const y = async function (hh) { if (S.hile) return; return eski(hh); }; y._kod = 1; window.kYaz = y; }
