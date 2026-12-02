@@ -73,9 +73,6 @@ function sekmeInit() {
     SEKME_SAVUNMA.forEach(function (k) { const c = $('c-' + k); if (c) la.appendChild(c); });
     la.addEventListener('click', function (e) { const b = e.target.closest('button'); if (b && typeof cardAct === 'function') cardAct(b); });
   }
-  const not = document.createElement('p'); not.className = 'eff'; not.style.margin = '10px 2px 0';
-  not.textContent = kkL('Revirdeki yaralılar ve iyileşme Savaş sekmesindeki Savunma bölümünde.', 'Wounded soldiers and healing are in the Defense section of the War tab.');
-  pk.appendChild(not);
 
   // Komutan: baş komutan (+ komutan kartları) ve kahramanlar
   skTasi('komutan', ph);
