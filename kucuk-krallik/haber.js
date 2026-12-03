@@ -8,26 +8,30 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. haberInit icerikInit içinden çağrılır. */
 
 /* ---------- çağ töreni ---------- */
-const CAG_AD = [['Köy', 'Village'], ['Kasaba', 'Town'], ['Şehir', 'City'], ['Krallık', 'Kingdom'], ['İmparatorluk', 'Empire']];
+const CAG_AD = [['Köy', 'Village'], ['Kasaba', 'Town'], ['Şehir', 'City'], ['Krallık', 'Kingdom'], ['İmparatorluk', 'Empire'], ['Hanedanlık', 'Dynasty'], ['Cihan Devleti', 'World Empire'], ['Altın Çağ', 'Golden Age']];
 function cagTorenAc(st) {
   let m = $('cagM');
   if (!m) { m = document.createElement('div'); m.id = 'cagM'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); m.addEventListener('click', function (e) { if (e.target.closest('[data-cagx]')) m.classList.add('hide'); }); }
   const yeni = Object.keys(D).filter(function (k) { return D[k].lock === st; }).map(function (k) { return kkT(D[k].n); });
   const tac = typeof TY_CAG !== 'undefined' ? (TY_CAG.find(function (c) { return c[0] === st; }) || [])[3] : 0;
-  const L = [kkL('Binalar artık Sv ' + (10 * st) + '’e kadar yükselebilir', 'Buildings can now reach Lv ' + (10 * st))];
+  const L = [kkL('Binalar artık Sv ' + (10 * st) + ['’a', '’ye', '’a', '’a', '’ye', '’a', '’e', '’e'][st - 1] + ' kadar yükselebilir', 'Buildings can now reach Lv ' + (10 * st))];
   if (yeni.length) L.push(kkL('Yeni binalar: ', 'New buildings: ') + yeni.join(', '));
   if (tac) L.push(kkL('Taç yolu: +' + tac + ' taç', 'Crown path: +' + tac + ' crowns'));
-  if (st >= 4) L.push(kkL('Hükümdarına taç takıldı', 'Your ruler is crowned'));
+  if (st === 4) L.push(kkL('Hükümdarına taç takıldı', 'Your ruler is crowned'));
+  if (st === 6) L.push(kkL('Bir sefere 4 kahraman katılabilir', '4 heroes can join a march'));
+  if (st === 7) L.push(kkL('Bütün savaş gücü kalıcı olarak +%10', 'All battle power permanently +10%'));
+  if (st === 8) L.push(kkL('Bütün üretim kalıcı olarak +%15', 'All production permanently +15%'));
   const ad = CAG_AD[st - 1] || CAG_AD[0];
   let konf = ''; for (let i = 0; i < 26; i++) konf += '<i style="left:' + ((i * 37) % 100) + '%;animation-delay:' + ((i * .13) % 1.6).toFixed(2) + 's;background:' + ['#e9be46', '#f3e3b0', '#c9604f', '#7fb35a'][i % 4] + '"></i>';
-  m.innerHTML = '<div class="cagk">' + konf + '<img src="kucuk-krallik/kapak.webp" alt=""><div class="cagi"><small>' + kkL('Yeni çağ', 'A new age') + '</small><h2>' + kkEsc(kkL(ad[0] + ' çağı', ad[1] + ' age')) + '</h2><ul>' + L.map(function (x) { return '<li>' + kkEsc(x) + '</li>'; }).join('') + '</ul><button type="button" data-cagx="1">' + kkL('Devam', 'Continue') + '</button></div></div>';
+  m.innerHTML = '<div class="cagk">' + konf + '<img src="kucuk-krallik/kapak.webp" alt=""><div class="cagi"><small>' + kkL('Yeni çağ', 'A new age') + '</small><h2>' + kkEsc(kkL(/Çağ$/.test(ad[0]) ? ad[0] : ad[0] + ' çağı', /Age$/.test(ad[1]) ? ad[1] : ad[1] + ' age')) + '</h2><ul>' + L.map(function (x) { return '<li>' + kkEsc(x) + '</li>'; }).join('') + '</ul><button type="button" data-cagx="1">' + kkL('Devam', 'Continue') + '</button></div></div>';
   m.classList.remove('hide');
   try { sfx('win'); } catch (e) { }
 }
 function cagKontrol() {
   if (typeof S === 'undefined' || !S || !S.lv) return; const st = stg(S.lv);
   if (S.cagGor == null) { S.cagGor = st; return; }
-  if (st > S.cagGor) { S.cagGor = st; try { save(); } catch (e) { } cagTorenAc(st); }
+  // birden çok çağ birden geçildiyse törenler sırayla: önceki kapanınca sıradaki
+  if (st > S.cagGor) { const m = $('cagM'); if (m && !m.classList.contains('hide')) return; S.cagGor++; try { save(); } catch (e) { } cagTorenAc(S.cagGor); }
 }
 
 /* ---------- haber şeridi ---------- */
@@ -89,6 +93,8 @@ function haberKur() {
 }
 function haberGorunum() { const el = $('haberv'); if (el) el.classList.toggle('hide', !!(typeof kAyar !== 'undefined' && kAyar.haberYok)); const b = $('hbAyar'); if (b) { const ac = !(kAyar && kAyar.haberYok); b.textContent = ac ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); b.classList.toggle('g', !ac); } }
 function haberInit() {
+  // yeni çağların kalıcı bonusları (cag.js cagCarp) lonca çarpanı kancasına eklenir: üretim (kkCarp) ve savaş gücü (kkIcGuc) buradan geçer
+  if (typeof cagCarp === 'function' && typeof lncCarp === 'function' && !lncCarp._cag) { const o = lncCarp; lncCarp = function (r) { return o.apply(this, arguments) * cagCarp(r); }; lncCarp._cag = 1; }
   const st = document.createElement('style');
   st.textContent =
     '#cagM{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,7,3,.78);animation:cagG .4s ease-out}#cagM.hide{display:none}' +

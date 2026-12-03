@@ -51,7 +51,7 @@ const KVZ = [
       kvSen('Kaynak simgelerine dokununca hangi binadan ne kadar geldiğini ve ordunun ne kadar yediğini canlı görürsün.', 'Tap a resource icon to see live where it comes from and how much the army eats.');
   }, k: ['tuccar', 'hazine', 'kervan'] },
   { id: 'bina', t: 'k', b: ['Binalar, çağlar ve inşaat', 'Buildings, ages and building'], h: function () {
-    const c = stg(S.lv), N = [kkL('Köy', 'Village'), kkL('Kasaba', 'Town'), kkL('Şehir', 'City'), kkL('Krallık', 'Kingdom'), kkL('İmparatorluk', 'Empire')], E = [1, 3, 6, 10, 30];
+    const c = stg(S.lv), N = [kkL('Köy', 'Village'), kkL('Kasaba', 'Town'), kkL('Şehir', 'City'), kkL('Krallık', 'Kingdom'), kkL('İmparatorluk', 'Empire'), kkL('Hanedanlık', 'Dynasty'), kkL('Cihan Devleti', 'World Empire'), kkL('Altın Çağ', 'Golden Age')], E = [1, 3, 6, 10, 20, 30, 40, 50];
     return kvP('Bir seviyenin bedeli her seviyede ×1,5, süresi ×1,45 artar (ilk seviye 6 sn). Süreyi kısaltanlar: Ana bina (Sv 2 −%10, Sv 5 −%20, Sv 9 −%30), İnşaat araştırması (−%4/sv), Çalışkan eller yeteneği (−%3/sv), Hız tacı (−%2/sv) ve kahramanlar. Araştırmalar ayrıca Üniversite seviyesi başına %3 hızlanır.',
       'Each level costs ×1.5 more and takes ×1.45 longer (first level 6 s). Faster with: Town hall (Lv 2 −10%, Lv 5 −20%, Lv 9 −30%), Construction research (−4%/lv), the Hard workers skill (−3%/lv), the Speed crown (−2%/lv) and heroes. Research is also 3% faster per University level.') +
       kvTablo([kkL('Çağ', 'Age'), kkL('Ana bina', 'Town hall'), kkL('Bina sınırı', 'Building limit')], N.map(function (n, i) { return [(i + 1 === c ? '<b>➤ ' + n + '</b>' : n), kkL('Sv ', 'Lv ') + E[i] + '+', kkL('Sv ', 'Lv ') + (10 * (i + 1))]; })) +

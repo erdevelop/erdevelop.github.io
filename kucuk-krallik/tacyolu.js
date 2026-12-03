@@ -1,7 +1,7 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Taç yolu (yeniden doğuşun yerine)
    Yeniden doğuş kaldırıldı: hiçbir şey sıfırlanmaz. Taçlar artık kilometre taşlarından gelir:
-   · Çağ atlama: Kasaba +2, Şehir +3, Krallık +5, İmparatorluk +10 (toplam 20)
+   · Çağ atlama: Kasaba +2, Şehir +3, Krallık +5, İmparatorluk +10, Hanedanlık +15, Cihan Devleti +20, Altın Çağ +25 (toplam 80)
    · Lord gücü rekoru: 1 bin, 2,5 bin, 5 bin, 10 bin … (1 – 2,5 – 5 dizisi, sınırsız).
      1 milyona kadar her eşik +2, sonrası +3. Böylece ~1 Mn lord gücünde 40 taç (üretim etkisi dolar),
      ~250 Mn'de 60+ taç (asker etkisi dolar).
@@ -10,13 +10,13 @@
    Durum S.ty = { a: {id: 1} alınanlar, o: {id: 1} önceden geçilenler }.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. tyInit icerikInit içinden çağrılır. */
 
-const TY_CAG = [[2, 'Kasaba', 'Town', 2], [3, 'Şehir', 'City', 3], [4, 'Krallık', 'Kingdom', 5], [5, 'İmparatorluk', 'Empire', 10]];
+const TY_CAG = [[2, 'Kasaba', 'Town', 2], [3, 'Şehir', 'City', 3], [4, 'Krallık', 'Kingdom', 5], [5, 'İmparatorluk', 'Empire', 10], [6, 'Hanedanlık', 'Dynasty', 15], [7, 'Cihan Devleti', 'World Empire', 20], [8, 'Altın Çağ', 'Golden Age', 25]];
 function tyEsik(i) { return [1, 2.5, 5][i % 3] * 1000 * Math.pow(10, Math.floor(i / 3)); } // 1k, 2.5k, 5k, 10k, 25k …
 function tyEsikTac(i) { return tyEsik(i) > 1e6 ? 3 : 2; }
 function tyLord() { let t = S.ms || 0; try { t = Math.max(t, score().t); } catch (e) { } return t; }
 /* Bütün kilometre taşları (lord gücü eşikleri, rekorun biraz ötesine kadar) */
 function tyListe() {
-  const L = TY_CAG.map(function (c) { return { id: 'c' + c[0], tur: 'c', ad: [c[1] + ' çağı', c[2] + ' age'], tac: c[3], tamam: stg(S.lv) >= c[0], ilerle: Math.min(1, (S.lv.main || 1) / [0, 0, 3, 6, 10, 30][c[0]]), hedef: [0, 0, 3, 6, 10, 30][c[0]] }; });
+  const L = TY_CAG.map(function (c) { return { id: 'c' + c[0], tur: 'c', ad: [/Çağ$/.test(c[1]) ? c[1] : c[1] + ' çağı', /Age$/.test(c[2]) ? c[2] : c[2] + ' age'], tac: c[3], tamam: stg(S.lv) >= c[0], ilerle: Math.min(1, (S.lv.main || 1) / CAG_ESIK[c[0]]), hedef: CAG_ESIK[c[0]] }; });
   const P = tyLord();
   for (let i = 0; ; i++) {
     const e = tyEsik(i);

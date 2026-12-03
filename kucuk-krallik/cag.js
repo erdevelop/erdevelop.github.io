@@ -1,7 +1,7 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Çağa bağlı bina sınırı ve ustalık yıldızları
-   · Binalar en çok "10 × çağ" seviyesine çıkar: Köy 10, Kasaba 20, Şehir 30, Krallık 40, İmparatorluk 50.
-     İmparatorluk, Ana bina 30. seviyeye gelince ilan edilir.
+   · Binalar en çok "10 × çağ" seviyesine çıkar: Köy 10, Kasaba 20, Şehir 30, Krallık 40, İmparatorluk 50,
+     Hanedanlık 60, Cihan Devleti 70, Altın Çağ 80. Çağ eşikleri (Ana bina): 3, 6, 10, 20, 30, 40, 50.
    · Etkisi bir tavana dayanan bina (ör. Tüccar %99, Gözcü kulesi 72 saat) tavana ulaştığı seviyede "Tamamlandı" olur.
    · Sınırdaki bina 5 ustalık yıldızı alabilir (kalıntı + altın). Her yıldız binaya özgü kalıcı bir etki verir;
      5 yıldızlı bina altın çerçeve alır.
@@ -11,6 +11,9 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. */
 
 const CAG_ADIM = 10, CAG_IMP = 30, YLD_MAX = 5;
+const CAG_MAX = 8, CAG_ESIK = [0, 1, 3, 6, 10, 20, 30, 40, 50]; // çağ n için gereken ana bina seviyesi
+/* yeni çağların kalıcı bonusları: Cihan Devleti savaş gücü +%10, Altın Çağ üretim +%15 (lonca çarpanı kancasına eklenir) */
+function cagCarp(r) { const c = kkCag(); if (r === 'guc') return c >= 7 ? 1.1 : 1; if (r && r.length === 1 && 'wsfai'.indexOf(r) >= 0) return c >= 8 ? 1.15 : 1; return 1; }
 function kkCag() { return stg(S.lv); }
 function kkSinir(k) { return !D[k] ? Infinity : D[k].req ? (S.lv[D[k].req] || 0) : CAG_ADIM * kkCag(); }
 // seviye + sürmekte olan yükseltme + sıradakiler
@@ -96,7 +99,7 @@ function cagKart(k, l, b) {
   const ef = $('ef-' + k);
   const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[\d.,%\s]+/, '') : '') : '';
   const rq = D[k].req ? D[D[k].req] : null;
-  let t = dg ? '✓ ' + kkL('Tamamlandı', 'Complete') + ' · ' + son : rq ? kkL(kkT(rq.n) + ' Sv ' + sinir + ' sınırı. ' + kkT(rq.n) + ' yükselince yeni seviye açılır.', 'Limited by ' + kkT(rq.n) + ' Lv ' + sinir + '. Upgrade ' + kkT(rq.n) + ' to unlock the next level.') : (kkCag() < 5 ? kkL('Çağ sınırı Sv ' + sinir + '. ' + SN[kkCag()] + ' çağında sınır Sv ' + (sinir + CAG_ADIM) + ' olur.', 'Age limit Lv ' + sinir + '. In the ' + SN[kkCag()] + ' age the limit becomes Lv ' + (sinir + CAG_ADIM) + '.') : kkL('En üst seviye', 'Highest level'));
+  let t = dg ? '✓ ' + kkL('Tamamlandı', 'Complete') + ' · ' + son : rq ? kkL(kkT(rq.n) + ' Sv ' + sinir + ' sınırı. ' + kkT(rq.n) + ' yükselince yeni seviye açılır.', 'Limited by ' + kkT(rq.n) + ' Lv ' + sinir + '. Upgrade ' + kkT(rq.n) + ' to unlock the next level.') : (kkCag() < CAG_MAX ? kkL('Çağ sınırı Sv ' + sinir + '. ' + SN[kkCag()] + ' çağında sınır Sv ' + (sinir + CAG_ADIM) + ' olur.', 'Age limit Lv ' + sinir + '. In the ' + SN[kkCag()] + ' age the limit becomes Lv ' + (sinir + CAG_ADIM) + '.') : kkL('En üst seviye', 'Highest level'));
   if (Y) t += ' · ★ ' + kkL(Y.d[0], Y.d[1]) + (n ? kkL(' (şu an ×' + n + ')', ' (now ×' + n + ')') : '');
   if (ef) ef.textContent = t;
   const co = $('co-' + k);
@@ -152,7 +155,7 @@ function bdHtml(k) {
     if (sinirli) {
       const kal = Math.max(0, sinir - l);
       if (rq) h += bdSatir(kkL('Bağlı bina', 'Depends on'), kkEsc(kkT(rq.n)) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + kkL(' (bina yükseldikçe artar)', ' (rises with the building)'));
-      else h += bdSatir(kkL('Çağ', 'Age'), kkEsc(kkT(SN[stg(S.lv) - 1])) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + (stg(S.lv) < 5 ? kkL(' (sonraki çağda ' + (sinir + CAG_ADIM) + ')', ' (next age ' + (sinir + CAG_ADIM) + ')') : ''));
+      else h += bdSatir(kkL('Çağ', 'Age'), kkEsc(kkT(SN[stg(S.lv) - 1])) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + (stg(S.lv) < CAG_MAX ? kkL(' (sonraki çağda ' + (sinir + CAG_ADIM) + ')', ' (next age ' + (sinir + CAG_ADIM) + ')') : ''));
       h += bdSatir(kkL('Kalan seviye', 'Levels left'), dg ? '✓ ' + kkL('Tamamlandı (etkisi tavanda)', 'Complete (effect maxed)') : kal ? String(kal) : kkL('Sınırda', 'At the limit'));
     }
     if (busy) h += bdSatir('🔨 ' + kkL('İnşaat', 'Building'), kkL('Sv ', 'Lv ') + (l + 1) + ' · ' + bdSureYaz((S.up[k] - now) / 1000) + (q ? kkL(' · sırada +' + q, ' · +' + q + ' queued') : '') + (typeof hzcBtnHtml === 'function' ? ' ' + hzcBtnHtml('b:' + k) : ''));

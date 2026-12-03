@@ -31,7 +31,9 @@ function rgAl(A, B) {
     ekle('mut', 1 + .06 * rgDene(kkMuttefikSay, 0), 'b', rgDene(kkMuttefikSay, 0));
     const ars = rgDene(function () { return arsCarp('guc'); }, 1), lnc = rgDene(function () { return lncCarp('guc'); }, 1);
     ekle('ars', ars, 'b', '');
-    ekle('lnc', lnc / ars, 'b', '');
+    const cgc = rgDene(function () { return cagCarp('guc'); }, 1);
+    ekle('lnc', lnc / ars / cgc, 'b', '');
+    ekle('cag', cgc, 'b', typeof SN !== 'undefined' ? SN[stg(S.lv) - 1] : '');
     ekle('tak', window._takCarp && !window._kkGucHesap ? window._takCarp : 1, 'b', '');
     ekle('kah', rgDene(function () { return kahGuc(window._kahAktif); }, 1), 'b', Array.isArray(window._kahAktif) ? window._kahAktif.length : 0);
     ekle('buf', rgDene(function () { return kkBuf('guc'); }, 1), 'b', '');
@@ -59,12 +61,13 @@ const RG_AD = {
   tac: ['Taçlar', 'Crowns'], war: ['Lord yeteneği: Savaş', 'Lord skill: War'], rel: ['Kalıntılar', 'Relics'], zafer: ['Zafer anıtı', 'Victory monument'],
   crT: ['Taç ağacı: Savaş', 'Crown tree: War'], kom: ['Komutan', 'Commander'], kart: ['Komutan kartları', 'Commander cards'], mut: ['Müttefikler', 'Allies'],
   ars: ['Araştırma', 'Research'], lnc: ['Lonca', 'Guild'], tak: ['Taktik eşleşmesi', 'Tactic match-up'], kah: ['Kahramanlar', 'Heroes'],
-  buf: ['Olay / iksir etkisi', 'Event / potion effect'], han: ['Hanedan', 'Dynasty'], sur: ['Sur ve kale', 'Walls and keep'], dig: ['Diğer', 'Other']
+  buf: ['Olay / iksir etkisi', 'Event / potion effect'], han: ['Hanedan', 'Dynasty'], sur: ['Sur ve kale', 'Walls and keep'], cag: ['Çağ bonusu', 'Age bonus'], dig: ['Diğer', 'Other']
 };
 function rgYuzde(x) { const p = Math.round((x - 1) * 1000) / 10; return (p >= 0 ? '+' : '−') + '%' + String(Math.abs(p)).replace('.', kkL(',', '.')); }
 function rgSvMetin(k, sv) {
   if (sv === '' || sv == null) return '';
   if (k === 'kom') { const p = String(sv).split('|'); return kkL('Sv ', 'Lv ') + p[0] + ' · ' + kkL('kılıç ', 'sword ') + p[1] + ' · ' + kkL('zırh ', 'armour ') + p[2]; }
+  if (k === 'cag') return String(sv);
   if (k === 'val') return kkL('değer ', 'value ') + sv;
   if (k === 'tac') return sv + kkL(' taç', ' crowns');
   if (k === 'kart') return sv + kkL(' kart', ' cards');

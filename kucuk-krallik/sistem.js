@@ -145,7 +145,7 @@ function kkHedefSec() {
     if (_hdfDalga.w !== w || now - _hdfDalga.t > 15000) { let ok = false; try { ok = /kazan/.test(tahminA(A, enemyW(w), 1)); } catch (e) { } _hdfDalga = { w: w, t: now, ok: ok }; }
     if (_hdfDalga.ok) return { ic: '🔥', t: kkL('Dalga ' + w + ' kazanılabilir: saldır', 'Wave ' + w + ' is winnable: attack'), tab: 's' };
   }
-  const esik = [3, 6, 10, 30], sn = esik.find(function (x) { return (L.main || 1) < x; });
+  const esik = typeof CAG_ESIK !== 'undefined' ? CAG_ESIK.slice(2) : [3, 6, 10, 20, 30, 40, 50], sn = esik.find(function (x) { return (L.main || 1) < x; });
   if (sn) return { ic: '🏰', t: kkL('Ana bina Sv ' + sn + ' → ' + SN[st] + ' aşaması', 'Town hall Lv ' + sn + ' → ' + kkT(SN[st]) + ' stage'), k: 'main' };
   return { ic: '🏰', t: kkL('Ana binayı yükselt: Sv ' + ((L.main || 1) + 1), 'Upgrade the Town hall: Lv ' + ((L.main || 1) + 1)), k: 'main' };
 }

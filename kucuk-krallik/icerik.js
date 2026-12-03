@@ -103,7 +103,7 @@ function kahGuc(x) { return kahDizi(x).reduce(function (a, h) { return a * kahGu
 function kahLoot(x) { return kahDizi(x).reduce(function (a, h) { return a * (h.s === 'yagmaci' ? 1 + .06 * (h.sv || 1) * kahUC(h) : 1); }, 1); }
 function kahHiz(x) { return kahDizi(x).reduce(function (a, h) { return Math.min(a, h.s === 'kasif' ? Math.max(.4, 1 - .03 * (h.sv || 1) * kahUC(h)) : 1); }, 1); }
 function kahYarali(x) { return kahDizi(x).reduce(function (a, h) { return a + (h.s === 'muhafiz' ? Math.min(.4, .015 * (h.sv || 1) * kahUC(h)) : 0); }, 0); }
-function kahSlot() { const c = typeof kkCag === 'function' ? kkCag() : 3; return c >= 5 ? 3 : c >= 4 ? 2 : 1; }
+function kahSlot() { const c = typeof kkCag === 'function' ? kkCag() : 3; return c >= 6 ? 4 : c >= 5 ? 3 : c >= 4 ? 2 : 1; }
 function kahGerek(sv) { return 2 + sv; } // bir sonraki seviye için zafer
 function kahEgitCost(sv) { return Math.round(400 * Math.pow(1.7, Math.min(sv, 20)) * Math.pow(1.45, Math.max(0, sv - 20))); }
 function kahAcik() { return !!S.komutan; }
@@ -158,7 +158,7 @@ function kahSecHtml() {
     const mg = kahMesgul(h.id);
     return '<button class="sm' + (ids.indexOf(h.id) >= 0 ? '' : ' g') + '" data-kahs="' + h.id + '"' + (mg ? ' disabled title="' + kkL('Seferde', 'On a march') + '"' : ' title="' + kkEsc(kahEtki(h)) + '"') + '>' + kahIkon(h, 'uik') + kkEsc(h.ad) + ' <small>' + kkL('Sv', 'Lv') + h.sv + '</small>' + (mg ? ' ⏳' : '') + '</button>';
   }).join('') + '</span>' + (sec.length ? '<small class="kahet">' + sec.map(function (h) { return KAHS[h.s].i + ' ' + kkEsc(kahEtki(h)); }).join('<br>') + '</small>' : '') +
-    (n < 3 ? '<small class="kahet">' + kkL(n === 1 ? 'Krallık çağında bir sefere 2 kahraman katılabilir.' : 'İmparatorluk çağında bir sefere 3 kahraman katılabilir.', n === 1 ? 'From the Kingdom age 2 heroes can join a march.' : 'From the Empire age 3 heroes can join a march.') + '</small>' : '') + '</div>';
+    (n < 4 ? '<small class="kahet">' + kkL(n === 1 ? 'Krallık çağında bir sefere 2 kahraman katılabilir.' : n === 2 ? 'İmparatorluk çağında bir sefere 3 kahraman katılabilir.' : 'Hanedanlık çağında bir sefere 4 kahraman katılabilir.', n === 1 ? 'From the Kingdom age 2 heroes can join a march.' : n === 2 ? 'From the Empire age 3 heroes can join a march.' : 'From the Dynasty age 4 heroes can join a march.') + '</small>' : '') + '</div>';
 }
 /* ---------- kahramanı binada görevlendirme ----------
    Seferde olmayan bir kahraman bir binaya atanır: üretim binasında o kaynağın üretimi, Ana binada inşaat,
@@ -250,7 +250,7 @@ function kahBinaRender() {
 function kahKartHtml() {
   if (!kahAcik()) return '<p class="eff" style="margin:0">' + kkL('Kahramanlar, bir komutan işe alınca açılır.', 'Heroes unlock once you hire a commander.') + '</p>';
   const L = kahListe(), n = kahSlot();
-  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Hedef kartında kahraman seç: bir sefere şu an en çok ' + n + ' kahraman katılır (Krallık 2, İmparatorluk 3). Her zafer deneyim kazandırır; Sv 10 Kıdemli, 25 Usta, 40 Efsane olur ve etkileri artar. Kahramanı bir binada çalıştırmak için o binanın kartındaki 🦸 satırına dokun.', 'Pick heroes on the target card: up to ' + n + ' can join a march now (Kingdom 2, Empire 3). Every victory gives experience; at Lv 10, 25 and 40 they become Veteran, Master and Legend and grow stronger. To put a hero to work in a building, tap the 🦸 row on that building’s card.') + '</p>';
+  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Hedef kartında kahraman seç: bir sefere şu an en çok ' + n + ' kahraman katılır (Krallık 2, İmparatorluk 3, Hanedanlık 4). Her zafer deneyim kazandırır; Sv 10 Kıdemli, 25 Usta, 40 Efsane olur ve etkileri artar. Kahramanı bir binada çalıştırmak için o binanın kartındaki 🦸 satırına dokun.', 'Pick heroes on the target card: up to ' + n + ' can join a march now (Kingdom 2, Empire 3). Every victory gives experience; at Lv 10, 25 and 40 they become Veteran, Master and Legend and grow stronger. To put a hero to work in a building, tap the 🦸 row on that building’s card.') + '</p>';
   L.forEach(function (x) {
     const K = KAHS[x.s] || KAHS.savasci, mg = kahMesgul(x.id), mx = x.sv >= KAHSV, c = kahEgitCost(x.sv), need = kahGerek(x.sv), un = kahUnvanAd(x);
     h += '<div class="kahrow"><span class="kahic">' + kahIkon(x, 'kahp') + '</span><span class="kahmid"><b>' + kkEsc(x.ad) + ' <button class="mini kkduz" data-kahr="' + x.id + '" title="' + kkL('Adını değiştir', 'Rename') + '" aria-label="' + kkL('Adını değiştir', 'Rename') + '">✎</button>' + (un ? ' <span class="kahun">' + un + '</span>' : '') + '</b><small>' + kkL(K.n, K.ne) + kkL(' · Sv ', ' · Lv ') + x.sv + (mg ? ' · ⏳ ' + kkL('seferde', 'on a march') : '') + '</small><small>' + kkEsc(kahEtki(x)) + '</small>' +
