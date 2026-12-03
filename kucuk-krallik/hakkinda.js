@@ -25,7 +25,7 @@ function hakkindaAc() {
     m = document.createElement('div'); m.id = 'hkM'; m.className = 'hide'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
     m.innerHTML = '<div class="hkh"><b>ℹ️ ' + kkL('Oyun hakkında', 'About the game') + '</b><button class="mini" data-hkx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div><div class="hkb"></div>';
     document.body.appendChild(m);
-    m.addEventListener('click', function (e) { if (e.target.closest('[data-hkx]')) hakkindaKapat(); });
+    m.addEventListener('click', function (e) { if (e.target.closest('[data-hkx]')) hakkindaKapat(); else if (e.target.closest('[data-kvac]') && typeof kvzAc === 'function') kvzAc(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.classList.contains('hide')) hakkindaKapat(); });
   }
   const tanit = $('hakkinda');
@@ -37,6 +37,7 @@ function hakkindaAc() {
   }).join('');
   m.querySelector('.hkb').innerHTML =
     '<img class="hkkapak" src="kucuk-krallik/kapak.webp" alt="">' +
+    (typeof kvzAc === 'function' ? '<p style="text-align:center;margin:0 0 12px"><button class="sm" type="button" data-kvac="1">📖 ' + kkL('Oyun kılavuzu: kurallar, formüller, strateji', 'Game guide: rules, formulas, strategy') + '</button></p>' : '') +
     (tanit ? '<div class="hktan">' + tanit.innerHTML + '</div>' : '') +
     '<h3>' + kkL('Sekmeler', 'Tabs') + '</h3><ul class="hksek">' + sekme + '</ul>' +
     '<h3>' + kkL('Kısayollar', 'Shortcuts') + '</h3><ul><li>' + kkL('Köy resminin altındaki <b>Sıradaki hedef</b> satırı, o an en faydalı işi gösterir; dokununca oraya gider.', 'The <b>Next goal</b> line under the village picture shows the most useful thing to do now; tap it to go there.') + '</li>' +
