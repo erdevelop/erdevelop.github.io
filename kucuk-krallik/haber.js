@@ -1,0 +1,120 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* Küçük Krallık · Çağ töreni ve haber şeridi
+   · Çağ atlanınca tam ekran tören: yeni çağın adı, kapak manzarası, açtıkları (bina sınırı, yeni binalar, taç).
+   · Haber şeridi: köy resminin hemen üstünde (Mutluluk satırının altında) ince bir şerit; dakikada bir haber akar.
+     Kaynaklar: krallığın gerçek olayları (posta kutusuna düşen her bildirim: savaş, rapor, olay…), haritadaki
+     hayvanlar, komşu lordların yürüyüşleri ve birbirleriyle çarpışmaları (güçlerine göre), haftanın etkinliği ve mevsim.
+     Habere dokununca ilgili yere gidilir (posta ya da harita). Ayarlar'dan kapatılabilir.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. haberInit icerikInit içinden çağrılır. */
+
+/* ---------- çağ töreni ---------- */
+const CAG_AD = [['Köy', 'Village'], ['Kasaba', 'Town'], ['Şehir', 'City'], ['Krallık', 'Kingdom'], ['İmparatorluk', 'Empire']];
+function cagTorenAc(st) {
+  let m = $('cagM');
+  if (!m) { m = document.createElement('div'); m.id = 'cagM'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m); m.addEventListener('click', function (e) { if (e.target.closest('[data-cagx]')) m.classList.add('hide'); }); }
+  const yeni = Object.keys(D).filter(function (k) { return D[k].lock === st; }).map(function (k) { return kkT(D[k].n); });
+  const tac = typeof TY_CAG !== 'undefined' ? (TY_CAG.find(function (c) { return c[0] === st; }) || [])[3] : 0;
+  const L = [kkL('Binalar artık Sv ' + (10 * st) + '’e kadar yükselebilir', 'Buildings can now reach Lv ' + (10 * st))];
+  if (yeni.length) L.push(kkL('Yeni binalar: ', 'New buildings: ') + yeni.join(', '));
+  if (tac) L.push(kkL('Taç yolu: +' + tac + ' taç', 'Crown path: +' + tac + ' crowns'));
+  if (st >= 4) L.push(kkL('Hükümdarına taç takıldı', 'Your ruler is crowned'));
+  const ad = CAG_AD[st - 1] || CAG_AD[0];
+  let konf = ''; for (let i = 0; i < 26; i++) konf += '<i style="left:' + ((i * 37) % 100) + '%;animation-delay:' + ((i * .13) % 1.6).toFixed(2) + 's;background:' + ['#e9be46', '#f3e3b0', '#c9604f', '#7fb35a'][i % 4] + '"></i>';
+  m.innerHTML = '<div class="cagk">' + konf + '<img src="kucuk-krallik/kapak.webp" alt=""><div class="cagi"><small>' + kkL('Yeni çağ', 'A new age') + '</small><h2>' + kkEsc(kkL(ad[0] + ' çağı', ad[1] + ' age')) + '</h2><ul>' + L.map(function (x) { return '<li>' + kkEsc(x) + '</li>'; }).join('') + '</ul><button type="button" data-cagx="1">' + kkL('Devam', 'Continue') + '</button></div></div>';
+  m.classList.remove('hide');
+  try { sfx('win'); } catch (e) { }
+}
+function cagKontrol() {
+  if (typeof S === 'undefined' || !S || !S.lv) return; const st = stg(S.lv);
+  if (S.cagGor == null) { S.cagGor = st; return; }
+  if (st > S.cagGor) { S.cagGor = st; try { save(); } catch (e) { } cagTorenAc(st); }
+}
+
+/* ---------- haber şeridi ---------- */
+let _hbKuyruk = [], _hbSon = 0, _hbGen = 0;
+function haberEkle(ik, t, git, oncelik) { const h = { ik: ik || '📰', t: String(t || ''), git: git || null }; if (oncelik) _hbKuyruk.unshift(h); else _hbKuyruk.push(h); if (_hbKuyruk.length > 12) _hbKuyruk.length = 12; }
+// Türkçe ilgi eki: Bey’in, Hatun’un, Demirtaş’ın, Han’ın
+function haberIn(ad) {
+  const sesli = 'aıoueiöü', k = ad.toLocaleLowerCase('tr'); let v = 'e';
+  for (let i = k.length - 1; i >= 0; i--) if (sesli.indexOf(k[i]) >= 0) { v = k[i]; break; }
+  const e = { a: 'ın', ı: 'ın', o: 'un', u: 'un', e: 'in', i: 'in', ö: 'ün', ü: 'ün' }[v];
+  return ad + '’' + (sesli.indexOf(k[k.length - 1]) >= 0 ? 'n' : '') + e;
+}
+function haberNpcAd(id) { const i = +String(id || '').replace('n', ''); return NPC_LISTE && NPC_LISTE[i] ? NPC_LISTE[i] : null; }
+function haberUret() {
+  const G = [];
+  // komşu lordlar birbiriyle çarpışır: güçleri oranında kazanır
+  try {
+    const L = npcLer().filter(function (n) { return !n.yenik; });
+    if (L.length >= 2) G.push(function () {
+      const a = L[(Math.random() * L.length) | 0]; let b = a; while (b === a) b = L[(Math.random() * L.length) | 0];
+      const A = haberNpcAd(a.id), B = haberNpcAd(b.id); if (!A || !B) return null;
+      const ga = Math.max(1, npcGuc(a)), gb = Math.max(1, npcGuc(b)), kaz = Math.random() < ga / (ga + gb);
+      const K = kaz ? A : B, Y = kaz ? B : A;
+      const fiil = [['sınır köyünü yağmaladı', 'raided the border village of'], ['ordusunu vadide bozguna uğrattı', 'routed the army of'], ['kervanını ele geçirdi', 'seized the caravan of']][(Math.random() * 3) | 0];
+      return { ik: K.arma, t: kkL(K.ad + ', ' + haberIn(Y.ad) + ' ' + fiil[0], K.ad + ' ' + fiil[1] + ' ' + Y.ad), git: 'harita' };
+    });
+  } catch (e) { }
+  // yoldaki komşu orduları
+  if ((S.npcY || []).length) G.push(function () { const y = S.npcY[(Math.random() * S.npcY.length) | 0], A = haberNpcAd(y.n); if (!A) return null; return { ik: A.arma, t: kkL(haberIn(A.ad) + ' ordusu yola çıktı; gözcüler hareketi izliyor', A.ad + '’s army is on the march; scouts are watching'), git: 'harita' }; });
+  // haritadaki hayvanlar
+  const H = (S.mobj || []).filter(function (o) { return o.k === 'hay' && o.e > Date.now() && HAYV[o.t]; });
+  if (H.length) G.push(function () { const o = H[(Math.random() * H.length) | 0], d = HAYV[o.t]; return { ik: d.i, t: kkL('Yakınlarda Sv ' + o.lv + ' ' + d.n[0].toLocaleLowerCase('tr') + ' görüldü; avlanırsa ganimet bırakır', 'A Lv ' + o.lv + ' ' + d.n[1].toLowerCase() + ' was seen nearby; hunting it drops loot'), git: 'harita' }; });
+  // haftanın etkinliği ve mevsim
+  try { const w = WKS[wkIdx() % 5]; G.push(function () { return { ik: '🎪', t: kkL(w.n + ' sürüyor: ' + w.d, w.n + ' is on: ' + w.d), git: null }; }); } catch (e) { }
+  try { const s = SEA[seaIdx()]; G.push(function () { return { ik: '🍂', t: kkL(s.n + ' mevsimi: ' + s.d, 'Season ' + s.n + ': ' + s.d), git: null }; }); } catch (e) { }
+  if (!G.length) return null;
+  for (let i = 0; i < 4; i++) { const h = G[(_hbGen++ + ((Math.random() * G.length) | 0)) % G.length](); if (h) return h; }
+  return null;
+}
+function haberGoster() {
+  const el = $('haberv'); if (!el || (typeof kAyar !== 'undefined' && kAyar.haberYok)) return;
+  const h = _hbKuyruk.shift() || haberUret(); if (!h) return;
+  const s = el.querySelector('.hbs'); s.dataset.git = h.git || ''; s.classList.toggle('git', !!h.git);
+  s.innerHTML = '<span class="hbi">' + h.ik + '</span>' + kkEsc(h.t);
+  s.classList.remove('ak'); void s.offsetWidth;
+  const dur = Math.max(9, (s.scrollWidth + el.clientWidth) / 60); s.style.animationDuration = dur.toFixed(1) + 's'; s.classList.add('ak');
+  _hbSon = Date.now();
+}
+function haberKur() {
+  const pop = $('pop'); if (!pop || $('haberv')) return;
+  const el = document.createElement('div'); el.id = 'haberv'; el.setAttribute('aria-live', 'polite');
+  el.innerHTML = '<span class="hbe">' + kkL('HABER', 'NEWS') + '</span><div class="hbk"><button type="button" class="hbs"></button></div>';
+  pop.after(el);
+  el.addEventListener('click', function (e) {
+    const b = e.target.closest('.hbs'); if (!b || !b.dataset.git) return;
+    if (b.dataset.git === 'posta' && typeof postaAc === 'function') postaAc(); else if (b.dataset.git === 'harita' && typeof mapAc === 'function') mapAc();
+  });
+  haberGorunum();
+}
+function haberGorunum() { const el = $('haberv'); if (el) el.classList.toggle('hide', !!(typeof kAyar !== 'undefined' && kAyar.haberYok)); const b = $('hbAyar'); if (b) { const ac = !(kAyar && kAyar.haberYok); b.textContent = ac ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); b.classList.toggle('g', !ac); } }
+function haberInit() {
+  const st = document.createElement('style');
+  st.textContent =
+    '#cagM{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,7,3,.78);animation:cagG .4s ease-out}#cagM.hide{display:none}' +
+    '@keyframes cagG{from{opacity:0}to{opacity:1}}.cagk{position:relative;width:min(420px,100%);border-radius:20px;overflow:hidden;background:#241c14;color:#f6ead0;box-shadow:0 0 0 2px #c9a145,0 0 60px rgba(233,190,70,.45);animation:cagB .6s cubic-bezier(.2,1.4,.4,1)}@keyframes cagB{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}' +
+    '.cagk>img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;filter:brightness(.8)}.cagi{padding:14px 18px 18px;text-align:center}.cagi small{letter-spacing:3px;text-transform:uppercase;color:#e3c46f;font-weight:800;font-size:12px}' +
+    '#cagM .cagi h2{all:unset;display:block;margin:4px 0 12px;filter:none;opacity:1;font-family:Cinzel,Georgia,serif;font-size:30px;letter-spacing:2px;color:#f3d58a;text-shadow:0 2px 12px rgba(233,190,70,.5)}.cagi ul{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;font-size:14.5px}.cagi li{background:rgba(255,255,255,.07);border-radius:10px;padding:7px 10px}' +
+    '#cagM .cagi button{box-shadow:0 3px 0 #7a5a18;text-shadow:none;min-height:46px;padding:0 34px;border-radius:12px;border:0;background:linear-gradient(#e3c46f,#b98a2a);color:#2a1a06;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}' +
+    '.cagk>i{position:absolute;top:-10px;width:7px;height:12px;border-radius:2px;opacity:0;animation:cagK 2.6s ease-in forwards;z-index:2}@keyframes cagK{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(420px) rotate(540deg)}}' +
+    '@media (prefers-reduced-motion:reduce){.cagk,#cagM,.cagk>i{animation:none}.cagk>i{display:none}}' +
+    '#haberv{display:flex;align-items:center;gap:8px;margin:-4px 2px 8px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);overflow:hidden}#haberv.hide{display:none}' +
+    '#haberv .hbe{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 8px;background:#a8332a;color:#fff;font:800 10.5px Nunito,system-ui,sans-serif;letter-spacing:1px}' +
+    '#haberv .hbk{flex:1;min-width:0;overflow:hidden;position:relative;height:100%}#haberv .hbs{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:none;padding:0;margin:0;min-height:0;box-shadow:none;color:var(--ink);font:600 13px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;transform:translateX(100vw);cursor:default}' +
+    '#haberv .hbs.git{cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}#haberv .hbs.ak{animation:hbAk linear forwards}@keyframes hbAk{from{transform:translateX(min(100vw,720px))}to{transform:translateX(-100%)}}#haberv .hbi{font-size:14px}' +
+    '@media (prefers-reduced-motion:reduce){#haberv .hbs.ak{animation:none;transform:none}}';
+  document.head.appendChild(st);
+  // krallığın gerçek olayları: posta kutusuna düşen her bildirim şeritte de görünür
+  if (typeof postaEkle === 'function' && !postaEkle._hb) { const e = postaEkle; postaEkle = function (tur, baslik) { const r = e.apply(this, arguments); try { haberEkle(r && r.ik, String(baslik || '').replace(/^[^\wÇĞİÖŞÜçğıöşü]+\s*/, ''), 'posta', true); } catch (er) { } return r; }; postaEkle._hb = 1; }
+  // Ayarlar: aç / kapat
+  const body = document.querySelector('#ayarModal .amodal-body');
+  if (body && !$('hbKart')) {
+    const a = document.createElement('article'); a.className = 'card'; a.id = 'hbKart';
+    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>📰 ' + kkL('Haber şeridi', 'News ticker') + ' <small style="color:var(--mute)">' + kkL('köy resminin üstünde', 'above the village picture') + '</small></span><span class="btns"><button class="sm" type="button" id="hbAyar"></button></span></div>';
+    const dp = $('dpKart'); if (dp) dp.after(a); else body.appendChild(a);
+    $('hbAyar').addEventListener('click', function () { kAyar.haberYok = !kAyar.haberYok; try { kSak(); } catch (e) { } haberGorunum(); if (!kAyar.haberYok) haberGoster(); });
+  }
+  haberKur();
+  setTimeout(function () { try { haberGoster(); } catch (e) { } }, 3000);
+  setInterval(function () { try { cagKontrol(); if (Date.now() - _hbSon > 60000 || (_hbKuyruk.length && Date.now() - _hbSon > 15000)) haberGoster(); } catch (e) { } }, 2000);
+}
