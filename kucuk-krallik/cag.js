@@ -181,7 +181,7 @@ function bdHtml(k) {
   h += '<div class="btns wrapb bdb"><button data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-bda="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-bda="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
   return h;
 }
-function binaDetayCiz() { const m = $('bdM'); if (!m || m.classList.contains('hide') || !_bdK) return; const k = m.querySelector('.bdk'), h = bdHtml(_bdK); if (k._h !== h) { k._h = h; k.innerHTML = h; } }
+function binaDetayCiz() { const m = $('bdM'); if (!m || m.classList.contains('hide') || !_bdK) return; const k = m.querySelector('.bdk'), h = bdHtml(_bdK); if (k._h !== h) { if (typeof kkYaz === 'function') kkYaz(k, h); else { k._h = h; k.innerHTML = h; } } }
 function binaDetayAc(k) {
   if (!D[k]) return; _bdK = k; let m = $('bdM');
   if (!m) {

@@ -147,7 +147,7 @@ function orduGenelAc() {
   });
   _ogAcik = true;
 }
-function orduGenelCiz() { if (!_ogAcik) return; const el = $('ogv'); if (!el) return; const h = ogHtml(); if (h !== _ogH) { _ogH = h; el.innerHTML = h; } }
+function orduGenelCiz() { if (!_ogAcik) return; const el = $('ogv'); if (!el) return; const h = ogHtml(); if (h !== _ogH) { _ogH = h; if (typeof kkYama === 'function') kkYama(el, h); else el.innerHTML = h; } }
 
 function kimlikInit() {
   const st = document.createElement('style');

@@ -24,7 +24,7 @@ function komCost(sv){return Math.round(80*Math.pow(1.7,Math.min(sv,20)-1)*Math.p
 function komKur(tip){if(S.komutan)return;const cost=120;if((S.g||0)<cost)return toast(kkL('Komutan için '+fmt(cost)+' altın gerek','You need '+fmt(cost)+' gold for a commander'));S.g-=cost;const s=komkCek('ilk');sfx('win');save();render();komkGoster([s]);}
 function komYukselt(){const A=typeof komkAktif==='function'?komkAktif():null;if(A)return komkYukselt(A.id);}
 function renderKomutan(){const el=$('komv');if(!el)return;try{void esc;}catch(e){return;}const k=S.komutan;
- const yaz=h=>{if(el._h!==h){el._h=h;el.innerHTML=h;}}; // aynıysa dokunma: portre her karede yeniden yüklenip titremesin
+ const yaz=h=>{if(el._h!==h){if(typeof kkYaz==='function')kkYaz(el,h);else{el._h=h;el.innerHTML=h;}}}; // aynıysa dokunma: portre her karede yeniden yüklenip titremesin
  if(!k){yaz('<p class="eff">'+kkL('Tarihin ünlü komutanlarından birini çağır — ordunu güçlendirir. Her komutanın kendine özgü bir yeteneği vardır; aşağıdaki kartlardan topladıkça hepsi güçlenir.','Call one of history’s famous commanders — it strengthens your army. Each has a unique ability; collect more cards below.')+'</p><div class="btns wrapb" style="margin-top:8px"><button class="sm" data-kom="komuta">🎴 '+kkL('İlk komutanını çağır (120 altın)','Call your first commander (120 gold)')+'</button></div>');return;}
  const A=komkAktif();if(!A){yaz('');return;}
  const combat=Math.round((komMul()-1)*100),loot=Math.round((komLoot()-1)*100),c=komCost((A.c.sv||1)+1),max=(A.c.sv||1)>=komkCap(A.c);

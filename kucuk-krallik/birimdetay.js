@@ -93,7 +93,7 @@ function birimDetayAc(k) {
 }
 function birimDetayCiz() {
   const p = $('buP'), m = $('kkM'); if (!p || !_buK || !m || m.classList.contains('hide')) { _buK = null; clearInterval(_buT); return; }
-  const h = buHtml(_buK); if (p._h !== h) { const st = p.parentNode.scrollTop; p._h = h; p.innerHTML = h; p.parentNode.scrollTop = st; }
+  const h = buHtml(_buK); if (p._h !== h) { kkYaz(p, h); }
 }
 function bdInit2() {
   const st = document.createElement('style');

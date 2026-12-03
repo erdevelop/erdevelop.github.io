@@ -91,7 +91,7 @@ function kdAc(r) {
   const m = kkMAc(kkL(KD[r].ad[0], KD[r].ad[1]), '<div id="kdP">' + kdHtml(r) + '</div>');
   if (m) m.querySelector('.kkmk').classList.add('kdmk');
 }
-function kdCiz() { const p = $('kdP'); if (!p || !_kdR) return; const m = $('kkM'); if (!m || m.classList.contains('hide')) { _kdR = null; return; } const h = kdHtml(_kdR); if (p._h !== h) { p._h = h; p.innerHTML = h; } }
+function kdCiz() { const p = $('kdP'); if (!p || !_kdR) return; const m = $('kkM'); if (!m || m.classList.contains('hide')) { _kdR = null; return; } const h = kdHtml(_kdR); if (p._h !== h) { kkYaz(p, h); } }
 function kdInit() {
   const st = document.createElement('style');
   st.textContent = '.res .chip{cursor:pointer}.res .chip:active{transform:scale(.97)}' +

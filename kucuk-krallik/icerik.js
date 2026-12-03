@@ -243,7 +243,7 @@ function kahBinaRender() {
       const ef = $('ef-' + k); if (ef) ef.after(d); else c.appendChild(d);
       d.addEventListener('click', function (e) { e.stopPropagation(); const b = e.target.closest('button[data-khb]'); if (b) kahBinaPencere(b.dataset.khb); });
     }
-    const h = kahBinaHtml(k); if (d._h !== h) { d._h = h; d.innerHTML = h; d.classList.toggle('hide', !h); }
+    const h = kahBinaHtml(k); if (d._h !== h) { if (typeof kkYaz === 'function') kkYaz(d, h); else { d._h = h; d.innerHTML = h; } d.classList.toggle('hide', !h); }
   });
 }
 // Lord sekmesindeki kahraman kartı
@@ -427,7 +427,7 @@ function icerikRender() {
   try { if (typeof tkRender === 'function') tkRender(); } catch (e) { }
   const ua = $('kkUstaR'); if (ua) { const h = kkArasHtml(); if (ua._h !== h) { ua._h = h; ua.innerHTML = h; ua.classList.toggle('hide', !h); } }
   const u = $('kkUsta'); if (u) { const h = kkUstaHtml(); if (u._h !== h) { u._h = h; u.innerHTML = h; u.classList.toggle('hide', !h); } }
-  const kv = $('kahv'); if (kv) { const h = kahKartHtml(); if (kv._h !== h) { kv._h = h; kv.innerHTML = h; } }
+  const kv = $('kahv'); if (kv) { const h = kahKartHtml(); if (kv._h !== h) { if (typeof kkYaz === 'function') kkYaz(kv, h); else { kv._h = h; kv.innerHTML = h; } } }
   try { kahBinaRender(); } catch (e) { }
 }
 function icerikInit() {

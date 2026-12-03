@@ -93,7 +93,7 @@ function renderHedef() {
   if (window.mapOpen) { if (el._h !== '') { el.innerHTML = ''; el._h = ''; } return; } // harita açıkken aynı kart orada gösterilir
   const ae = document.activeElement; if (ae && el.contains(ae) && (ae.type === 'range' || ae.type === 'number')) return;
   let h = ''; try { h = hedefHtml(); } catch (e) { console.error('hedef', e); return; }
-  if (el._h !== h) { el.innerHTML = h; el._h = h; }
+  if (el._h !== h) { if (typeof kkYaz === 'function') kkYaz(el, h); else { el.innerHTML = h; el._h = h; } }
   const ss = $('sonSavas');
   if (ss) {
     const s = S.lr ? '<div class="foot" style="align-items:center"><span class="eff" style="margin:0"><b>' + kkL('Son savaş:', 'Last battle:') + '</b> ' + kkEsc(kkT(S.lr)) + '</span>' + (S.rep ? '<button class="sm g" data-hrep="1">' + (repOpen ? kkL('Raporu kapat', 'Close report') : kkL('Rapor', 'Report')) + '</button>' : '') + '</div>' : '';

@@ -20,6 +20,59 @@ function kahIk(h, cls) {
   const key = h.s + '-' + kahCins(h);
   return KAH_RESIM[key] ? '<img class="' + (cls || 'kahp') + '" src="kucuk-krallik/kahraman/' + key + '.webp" alt="" loading="lazy" decoding="async">' : ((KAHS[h.s] || {}).i || '') + ' ';
 }
+/* ---------- titremesiz güncelleme ----------
+   innerHTML her değiştiğinde içindeki resimler yeniden yüklenir ve telefonda bir an boş görünür (titreme).
+   kkYama yeni HTML'i eskisiyle karşılaştırıp yalnızca değişen yazıyı/özelliği günceller; aynı adresli resimlere dokunmaz.
+   Kullanıcının çevirdiği kart (.dn) gibi geçici sınıflar korunur. */
+const YAMA_KORU = ['dn'];
+function kkYama(el, html) {
+  if (!el) return;
+  const t = document.createElement('template'); t.innerHTML = html;
+  yamaCocuk(el, t.content);
+}
+function yamaAyni(x, y) {
+  if (x.nodeType !== y.nodeType) return false;
+  if (x.nodeType !== 1) return true;
+  if (x.tagName !== y.tagName) return false;
+  if (x.tagName === 'IMG' && x.getAttribute('src') !== y.getAttribute('src')) return false;
+  if (x.tagName === 'INPUT' && x.type !== y.getAttribute('type') && y.getAttribute('type')) return false;
+  return true;
+}
+function yamaDugum(x, y) {
+  if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+  const ya = y.attributes;
+  for (let i = x.attributes.length - 1; i >= 0; i--) { const n = x.attributes[i].name; if (!y.hasAttribute(n)) x.removeAttribute(n); }
+  for (let i = 0; i < ya.length; i++) {
+    const n = ya[i].name; let v = ya[i].value;
+    if (n === 'class') { const kor = YAMA_KORU.filter(function (c) { return x.classList.contains(c); }); if (kor.length) v = (v + ' ' + kor.join(' ')).trim(); }
+    if (x.getAttribute(n) !== v) x.setAttribute(n, v);
+  }
+  if (x.tagName === 'INPUT' || x.tagName === 'TEXTAREA' || x.tagName === 'SELECT') {
+    if (document.activeElement !== x && y.hasAttribute('value') && x.value !== y.getAttribute('value')) x.value = y.getAttribute('value');
+    if ('checked' in x) x.checked = y.hasAttribute('checked');
+    if (x.tagName !== 'SELECT') return;
+  }
+  if (x.tagName === 'IMG') return;
+  yamaCocuk(x, y);
+}
+function yamaAnahtar(n) { if (n.nodeType !== 1) return null; if (n.id) return '#' + n.id; const hk = n.getAttribute('data-hk'); if (hk != null) return hk + ':' + (n.getAttribute('data-hid') || ''); const k = n.getAttribute('data-key'); return k != null ? '@' + k : null; }
+function yamaCocuk(a, b) {
+  const bn = Array.prototype.slice.call(b.childNodes);
+  // anahtarlı eski düğümler (satır sırası değişse de aynı satır korunur)
+  const harita = {}; Array.prototype.forEach.call(a.childNodes, function (n) { const k = yamaAnahtar(n); if (k) harita[k] = n; });
+  for (let i = 0; i < bn.length; i++) {
+    const y = bn[i], ky = yamaAnahtar(y);
+    let x = a.childNodes[i];
+    if (ky && harita[ky] && harita[ky] !== x && yamaAyni(harita[ky], y)) { a.insertBefore(harita[ky], x || null); x = harita[ky]; }
+    if (!x) a.appendChild(y);
+    else if (yamaAyni(x, y) && (!ky || yamaAnahtar(x) === ky)) yamaDugum(x, y);
+    else a.replaceChild(y, x);
+  }
+  while (a.childNodes.length > bn.length) a.removeChild(a.lastChild);
+}
+// innerHTML yerine: yama varsa yama, yoksa düz yaz
+function kkYaz(el, html) { if (!el) return; if (el._h === html) return; el._h = html; if (el.firstChild) kkYama(el, html); else el.innerHTML = html; }
+
 // sekme simgeleri: kucuk-krallik/ikon/t-<sekme>.webp (şeffaf, 96px)
 const SEKME_IKON = { b: 1, k: 1, o: 1, s: 1, h: 1, l: 1, r: 1, t: 1, g: 1, c: 1, a: 1, p: 1 };
 function sekmeIkonKoy() {
