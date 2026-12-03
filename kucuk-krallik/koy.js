@@ -64,6 +64,10 @@ function koyKur() {
     gol.setAttribute('cx', (w * .05).toFixed(1)); gol.setAttribute('cy', (-w * .07).toFixed(1)); gol.setAttribute('rx', (w * .44).toFixed(1)); gol.setAttribute('ry', (w * .13).toFixed(1));
     gol.setAttribute('filter', 'url(#kkGolF)');
     const ic = document.createElementNS(NS, 'g'); ic.setAttribute('class', 'kkic'); g.insertBefore(ic, im); ic.appendChild(gol); ic.appendChild(im);
+    // seviye rozeti (sağ alt köşe): yükseltilirken etrafında ilerleme halkası, sınırdaysa altın
+    const rz = document.createElementNS(NS, 'g'); rz.setAttribute('class', 'kkrz'); rz.setAttribute('pointer-events', 'none');
+    rz.innerHTML = '<circle class="kkrzz" r="7.4"/><circle class="kkrzh" r="7.4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><text class="kkrzt" y=".35" text-anchor="middle" dominant-baseline="middle"></text>';
+    g.appendChild(rz);
   });
   // duman: kale avlusu ve demir madeni
   [['main', -.18, -.62], ['iron', .12, -.42], ['saw', -.2, -.55]].forEach(function (d) {
@@ -93,7 +97,25 @@ function koyYerles() {
     const dis = 1 + ((U[k] || k === 'farm' || k === 'well') ? .03 : .06) * l;
     const t = 'scale(' + (koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10)) / dis).toFixed(4) + ')';
     if (ic.getAttribute('transform') !== t) ic.setAttribute('transform', t);
+    koyRozet(g, k, l, dis);
   }
+}
+/* Rozet her zaman aynı boyda görünsün diye dış ölçeğin tersiyle ölçeklenir; konumu binanın sağ alt köşesi */
+function koyRozet(g, k, l, dis) {
+  const rz = g.querySelector('.kkrz'); if (!rz) return;
+  const lv = (S.lv && S.lv[k]) || 0, gizli = lv < 1 && !(S.up && S.up[k]);
+  if (rz.style.display !== (gizli ? 'none' : '')) rz.style.display = gizli ? 'none' : '';
+  if (gizli) return;
+  const w = KOY_EN[k] || 60, si = koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10)) / dis;
+  const t = 'translate(' + (w * .36 * si).toFixed(1) + ' ' + (-w * .1 * si).toFixed(1) + ') scale(' + (1 / dis).toFixed(3) + ')';
+  if (rz.getAttribute('transform') !== t) rz.setAttribute('transform', t);
+  const tx = rz.querySelector('text'), yz = String(lv); if (tx.textContent !== yz) tx.textContent = yz;
+  let sin = Infinity; try { sin = kkSinir(k); } catch (e) { }
+  rz.classList.toggle('max', lv >= sin);
+  const h = rz.querySelector('.kkrzh'); let p = 0;
+  if (S.up && S.up[k]) { let top = 0; try { top = T(lv) * 1000; } catch (e) { } p = top > 0 ? Math.max(.03, Math.min(1, 1 - (S.up[k] - Date.now()) / top)) : .5; }
+  rz.classList.toggle('yap', !!p);
+  const da = (p * 100).toFixed(1) + ' 100'; if (h.getAttribute('stroke-dasharray') !== da) h.setAttribute('stroke-dasharray', da);
 }
 /* Köylüler: kurulu bina sayısına göre yollarda yürür; ordu varsa kışla önünde nöbetçiler */
 let _koyHalkN = -1;
@@ -131,6 +153,10 @@ function koyInit() {
     ':root[data-theme=dark] svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}}' +
     ':root[data-theme=dark] svg.scene #kkyol{opacity:.7}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene #kkyol{opacity:.7}}' +
     'svg.scene .kkgol{fill:rgba(38,22,8,.42)}' +
+    'svg.scene .kkrzz{fill:rgba(36,24,14,.88);stroke:#c9a145;stroke-width:1.2}svg.scene .kkrzh{fill:none;stroke:#7fd36b;stroke-width:2.2;stroke-linecap:round;opacity:0}svg.scene .kkrz.yap .kkrzh{opacity:1}' +
+    'svg.scene .kkrzt{fill:#f6ead0;font:800 8.4px Nunito,system-ui,sans-serif;letter-spacing:-.2px}' +
+    'svg.scene .kkrz.max .kkrzz{fill:#c9a145;stroke:#fff3c4}svg.scene .kkrz.max .kkrzt{fill:#3a2508}' +
+    'svg.scene g.ghost .kkrz{display:none}' +
     'svg.scene .kkdum circle{fill:rgba(225,218,205,.55);transform-box:fill-box;transform-origin:center;animation:kkDum 4.2s ease-out infinite}' +
     '@keyframes kkDum{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(5px,-22px) scale(2.6);opacity:0}}' +
     'svg.scene g.kkky .kkf{animation:kkAdim .5s ease-in-out infinite alternate}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
