@@ -1,6 +1,6 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Dükkan: her eşya satılır, alınan eşya çantaya girer
-   · Altın fiyatları krallığın büyüklüğüne göre artar (kkOdul: sabit taban ya da birkaç dakikalık altın geliri, hangisi büyükse).
+   · Altın fiyatları eşyanın karşılığına bağlıdır (aşağıda dkTaban).
    · Nadir tılsımlar ve altın kesesi kalıntıyla alınır. Her eşyanın günlük alım sınırı vardır.
    · Günün fırsatı: her gün bir eşya %30 indirimli ve +1 ek hak.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. dkInit icerikInit içinden çağrılır. */
@@ -22,9 +22,24 @@ const DUKKAN = [
 const DK_INDIRIM = .7;
 function dk() { const g = dayNo(); if (!S.dk || S.dk.g !== g) S.dk = { g: g, al: {}, gor: 0 }; return S.dk; }
 function dkFirsat() { const g = dayNo(), L = DUKKAN.filter(function (x) { return x.p; }); return L[((g * 7919) % L.length + L.length) % L.length].id; }
+/* Fiyatlar eşyanın karşılığına bağlı:
+   · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın), çantada saklanabildiği için %10 indirimli.
+   · Erzak sandığı: içindeki kaynağın Tüccar'daki altın karşılığının %70'i (1 altın = 15 odun; taş 1,4, demir 2, yemek ve su 0,6).
+   · Şifa iksiri ve kalkan: eski ölçeğin yarısı. */
+const DK_DEGER = { w: 1, s: 1.4, i: 2, f: .6, a: .6 };
+function dkTaban(x) {
+  const E = typeof ESYA !== 'undefined' && ESYA[x.id];
+  if (E && E.hz) return (typeof spCost === 'function' ? spCost(E.hz * 60) : Math.ceil(E.hz * 2)) * .9;
+  if (E && E.snd) {
+    let p = {}; try { p = prod(S.lv); } catch (e) { } const sn = E.snd * 60; let v = 0;
+    for (const r in DK_DEGER) v += Math.max(50 * E.snd / 30, (p[r] || 0) * sn) * DK_DEGER[r]; // canta.js ile aynı miktar
+    return v / 15 * .7;
+  }
+  return (typeof kkOdul === 'function' ? kkOdul('g', x.p[0], x.p[1]) : x.p[0]) * .5;
+}
 function dkFiyat(x) {
   const f = x.id === dkFirsat() ? DK_INDIRIM : 1;
-  if (x.p) { const v = typeof kkOdul === 'function' ? kkOdul('g', x.p[0], x.p[1]) : x.p[0]; return { g: Math.max(1, Math.round(v * f)) }; }
+  if (x.p) return { g: Math.max(1, Math.round(dkTaban(x) * f)) };
   return { rel: Math.max(1, Math.round(x.rel * f)) };
 }
 function dkLim(x) { return x.lim + (x.id === dkFirsat() ? 1 : 0); }
