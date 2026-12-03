@@ -131,7 +131,11 @@ function komkKartHtml(def, c, o) {
   return h + '</div>';
 }
 /* ---------- çağrı ---------- */
-function komkFiyat() { const g = typeof kkOdulHiz === 'function' ? kkOdulHiz('g') * 900 * (typeof kkOdulPay === 'function' ? kkOdulPay() : 0) : 0; return Math.max(2000, Math.round(g)); }
+// kart çağrısı: koleksiyona göre sabit basamaklar (altın düzenli üretilmediği için gelire bağlanmaz)
+const KOMK_FIYAT = [[5, 2000], [10, 6000], [15, 15000], [Infinity, 30000]];
+function komkSahip() { const K = S.komk && S.komk.k ? S.komk.k : {}; return Object.keys(K).filter(function (id) { return id !== 'eski'; }).length; }
+function komkFiyat() { const n = komkSahip(); for (let i = 0; i < KOMK_FIYAT.length; i++) if (n <= KOMK_FIYAT[i][0]) return KOMK_FIYAT[i][1]; return 30000; }
+function komkFiyatNot() { const n = komkSahip(); for (let i = 0; i < KOMK_FIYAT.length - 1; i++) if (n <= KOMK_FIYAT[i][0]) return kkL((KOMK_FIYAT[i][0] + 1) + '. karttan sonra çağrı ' + fmt(KOMK_FIYAT[i + 1][1]) + ' altın', 'From card ' + (KOMK_FIYAT[i][0] + 1) + ' a call costs ' + fmt(KOMK_FIYAT[i + 1][1]) + ' gold'); return ''; }
 function komkBugun() { try { return dayNo(); } catch (e) { return Math.floor(Date.now() / 864e5); } }
 function komkNadirlik(kaynak) {
   const K = komk(); let r;
@@ -245,7 +249,7 @@ function komkPosta(s, neden) { const m = '🎴 ' + komkSonucMetin(s); try { kkOl
 function komkHtml() {
   const K = komk(), bugun = komkBugun(), f = komkFiyat(), sahip = Object.keys(K.k).filter(function (id) { return id !== 'eski'; }).length;
   let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Tarihin ünlü komutanlarını topla. Her kart tüm savaş gücüne +%1, her ek yıldız +%0,5 katar; bir kartı baş komutan yaparsan kendi yeteneği de devreye girer.', 'Collect history’s famous commanders. Every card adds +1% to all battle power and every extra star +0.5%; make one your commander to use its own ability.') + '</p>';
-  h += '<div class="kmkust"><span>' + kkL('Koleksiyon ', 'Collection ') + '<b>' + sahip + '/' + KOMK.length + '</b> · ' + kkL('savaş gücü +%', 'battle power +') + Math.round((komkKoleksiyon() - 1) * 1000) / 10 + kkL('', '%') + ' · 🎓 ' + fmt(K.ep || 0) + kkL(' eğitim puanı', ' training points') + '</span></div>';
+  h += '<div class="kmkust"><span>' + kkL('Koleksiyon ', 'Collection ') + '<b>' + sahip + '/' + KOMK.length + '</b> · ' + kkL('savaş gücü +%', 'battle power +') + Math.round((komkKoleksiyon() - 1) * 1000) / 10 + kkL('', '%') + ' · 🎓 ' + fmt(K.ep || 0) + kkL(' eğitim puanı', ' training points') + (komkFiyatNot() ? '<br><small style="color:var(--mute)">' + kkL('Çağrı fiyatı koleksiyonla artar: ', 'Call price grows with your collection: ') + komkFiyatNot() + '</small>' : '') + '</span></div>';
   h += '<div class="btns wrapb" style="gap:6px;margin:8px 0 10px">' +
     '<button class="sm" data-kmkc="bedava"' + (K.gun === bugun ? ' disabled' : '') + '>🎴 ' + (K.gun === bugun ? kkL('Ücretsiz çağrı yarın', 'Free call tomorrow') : kkL('Ücretsiz çağrı', 'Free call')) + '</button>' +
     '<button class="sm g" data-kmkc="altin"' + ((S.g || 0) < f ? ' disabled' : '') + '>🎴 ' + kkL('Çağır · ', 'Call · ') + fmt(f) + '</button>' +

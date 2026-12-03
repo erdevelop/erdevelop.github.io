@@ -25,7 +25,7 @@ function dkFirsat() { const g = dayNo(), L = DUKKAN.filter(function (x) { return
 /* Fiyatlar eşyanın karşılığına bağlı:
    · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın), çantada saklanabildiği için %10 indirimli.
    · Erzak sandığı: içindeki kaynağın Tüccar'daki altın karşılığının %70'i (1 altın = 15 odun; taş 1,4, demir 2, yemek ve su 0,6).
-   · Şifa iksiri ve kalkan: eski ölçeğin yarısı. */
+   · Şifa iksiri ve kalkan: çağa göre sabit (Köy ×1, Kasaba ×2, Şehir ×4, Krallık ×7, İmparatorluk ×12; taban fiyatın yarısı). */
 const DK_DEGER = { w: 1, s: 1.4, i: 2, f: .6, a: .6 };
 function dkTaban(x) {
   const E = typeof ESYA !== 'undefined' && ESYA[x.id];
@@ -35,7 +35,8 @@ function dkTaban(x) {
     for (const r in DK_DEGER) v += Math.max(50 * E.snd / 30, (p[r] || 0) * sn) * DK_DEGER[r]; // canta.js ile aynı miktar
     return v / 15 * .7;
   }
-  return (typeof kkOdul === 'function' ? kkOdul('g', x.p[0], x.p[1]) : x.p[0]) * .5;
+  // şifa iksiri ve kalkan: çağa göre sabit fiyat (altın gelire bağlanmaz)
+  const cg = typeof kkCag === 'function' ? kkCag() : 1; return x.p[0] * .5 * ([1, 1, 2, 4, 7, 12][cg] || 12);
 }
 function dkFiyat(x) {
   const f = x.id === dkFirsat() ? DK_INDIRIM : 1;
