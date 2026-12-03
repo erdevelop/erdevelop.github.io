@@ -130,7 +130,7 @@ const KVZ = [
       kvSen('<b>' + cr + '</b> taçın var: ' + etki(cr) + '.' + (sonraki ? ' Sıradaki taç: lord gücü ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (şu an ' + fmt(tyLord()) + ').' : ''),
         'You have <b>' + cr + '</b> crowns: ' + etki(cr) + '.' + (sonraki ? ' Next crown: lord power ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (now ' + fmt(tyLord()) + ').' : ''));
   }, k: ['tacyolu', 'tacagaci'] },
-  { id: 'gorev', t: 'g', b: ['Görevler ve ödüller', 'Quests and rewards'], k: ['gorev', 'cark', 'gorevler', 'sezon', 'basarim'] },
+  { id: 'gorev', t: 'g', b: ['Görevler ve ödüller', 'Quests and rewards'], k: ['gorev', 'cark', 'gorevler', 'zincir', 'sezon', 'basarim'] },
   { id: 'canta', t: 'c', b: ['Çanta ve eşyalar', 'Bag and items'], h: function () {
     return kvLi([
       ['⏳ <b>Hızlandırmalar</b> (5 dk, 1 sa, 8 sa): işin yanındaki mor düğme işi bitirecek kadarını kullanır; artan süre yukarı yuvarlanıp 5 dk olarak geri döner. Çanta sekmesinde otomatik kullanım açılabilir.', '⏳ <b>Speed-ups</b> (5 min, 1 h, 8 h): the purple button next to a job uses just enough; leftover time is rounded up and returned as 5 min items. Auto use can be turned on in the Bag tab.'],

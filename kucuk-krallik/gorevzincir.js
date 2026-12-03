@@ -1,0 +1,146 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* Küçük Krallık · Görev zincirleri (Binalar sekmesi › Görevler'in altında)
+   Her konu tek kart: hedefe ulaşıp ödülü alınca bir sonraki kademe açılır (Sv 10 → 20 → 30 …).
+   Konular: Kahraman · Komutan kartları · Araştırma ve teçhizat · Savaş · Krallık.
+   Ödül türe göre: kahraman → eğitim altını, komutan → bedava kart çekimi, araştırma → hızlandırma,
+   savaş → altın kesesi + hızlandırma (+ savaş borusu), krallık → erzak sandığı + altın kesesi; her 5. kademede +1 taç.
+   Durum: S.gz = { zincirId: alınan kademe sayısı }. Yalnızca tanımlar içerir; gzInit icerikInit içinden çağrılır. */
+
+const GZ_KAT = {
+  kah: { i: '🦸', ad: ['Kahraman', 'Hero'], renk: '#c98a3a' },
+  kom: { i: '🎴', ad: ['Komutan', 'Commander'], renk: '#8a6ac0' },
+  ars: { i: '📜', ad: ['Araştırma', 'Research'], renk: '#4f8fc0' },
+  sav: { i: '⚔️', ad: ['Savaş', 'Battle'], renk: '#c0504a' },
+  kra: { i: '🏰', ad: ['Krallık', 'Kingdom'], renk: '#4f9a5a' }
+};
+function gzKahL() { return typeof kahListe === 'function' ? kahListe() : []; }
+function gzKomk() { return typeof komk === 'function' && S.komutan ? komk() : null; }
+function gzKartlar() { const K = gzKomk(); return K ? Object.keys(K.k || {}).map(function (id) { return { id: id, c: K.k[id], d: (typeof KOMK !== 'undefined' ? KOMK : []).find(function (x) { return x.id === id; }) }; }) : []; }
+function gzSum(keys) { let n = 0; keys.forEach(function (k) { n += (S.lv && S.lv[k]) || 0; }); return n; }
+// id: [kat, hedefler, devam ('x2' ya da artış), sınır, değer(), açık(), metin(n)]
+const GZ = [
+  { id: 'kSv', k: 'kah', t: [10, 20, 30, 40, 50], m: 50, v: function () { return gzKahL().reduce(function (a, h) { return Math.max(a, h.sv || 1); }, 0); }, a: function () { return typeof kahAcik === 'function' && kahAcik(); }, y: function (n) { return kkL('Bir kahramanı Sv ' + n + ' yap', 'Get a hero to Lv ' + n); } },
+  { id: 'kSay', k: 'kah', t: [1, 2, 3, 4, 5, 6], m: 6, v: function () { return gzKahL().length; }, a: function () { return typeof kahAcik === 'function' && kahAcik(); }, y: function (n) { return kkL(n + ' kahramanın olsun', 'Have ' + n + ' heroes'); } },
+  { id: 'kTop', k: 'kah', t: [20, 50, 100, 150, 200, 250, 300], m: 300, v: function () { return gzKahL().reduce(function (a, h) { return a + (h.sv || 1); }, 0); }, a: function () { return typeof kahAcik === 'function' && kahAcik() && gzKahL().length > 0; }, y: function (n) { return kkL('Kahramanlarının toplam seviyesi ' + n, 'Heroes’ total level ' + n); } },
+  { id: 'cSay', k: 'kom', t: [3, 6, 10, 15, 20, 25, 30], m: function () { return typeof KOMK !== 'undefined' ? KOMK.length : 99; }, v: function () { return gzKartlar().length; }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL(n + ' farklı komutan kartı topla', 'Collect ' + n + ' different commander cards'); } },
+  { id: 'cYil', k: 'kom', t: [2, 3, 4, 5], m: 5, v: function () { return gzKartlar().reduce(function (a, x) { return Math.max(a, x.c.y || 1); }, 0); }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL('Bir komutan kartını ' + n + ' yıldıza çıkar', 'Raise a commander card to ' + n + ' stars'); }, yil: 1 },
+  { id: 'cY3', k: 'kom', t: [1, 3, 5, 8, 12, 16, 20], m: function () { return typeof KOMK !== 'undefined' ? KOMK.length : 99; }, v: function () { return gzKartlar().filter(function (x) { return (x.c.y || 1) >= 3; }).length; }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL(n + ' kart 3 yıldız ya da üstü', n + ' cards at 3 stars or more'); } },
+  { id: 'cEfs', k: 'kom', t: [1, 2, 3, 5, 8], m: function () { return typeof KOMK !== 'undefined' ? KOMK.filter(function (x) { return x.r === 3; }).length : 99; }, v: function () { return gzKartlar().filter(function (x) { return x.d && x.d.r === 3; }).length; }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL(n + ' efsanevi komutan kartı edin', 'Get ' + n + ' legendary commander cards'); } },
+  { id: 'cRut', k: 'kom', t: [10, 25, 50, 100, 200], d: 'x2', v: function () { const K = gzKomk(); return K && Array.isArray(K.rt) ? K.rt.reduce(function (a, b) { return a + (b || 0); }, 0) : 0; }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL(n + ' rütbe kartı topla (Er, Onbaşı…)', 'Collect ' + n + ' rank cards'); } },
+  { id: 'cCek', k: 'kom', t: [10, 30, 60, 100, 200, 350, 500], d: 'x2', v: function () { const K = gzKomk(); return K ? K.n || 0 : 0; }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL(n + ' kez kart çek', 'Draw cards ' + n + ' times'); } },
+  { id: 'aTop', k: 'ars', t: [10, 25, 50, 80, 120, 160, 200], d: 50, v: function () { return typeof ARS !== 'undefined' ? gzSum(Object.keys(ARS)) : 0; }, a: function () { return (S.lv.univ || 0) > 0; }, y: function (n) { return kkL('Toplam araştırma seviyesi ' + n, 'Total research level ' + n); } },
+  { id: 'aKad', k: 'ars', t: [2, 3, 4, 5], m: 5, v: function () { if (typeof ARS === 'undefined') return 0; let e = 0; for (let t = 1; t <= 5; t++) { const ks = Object.keys(ARS).filter(function (k) { return ARS[k][1] === t; }); if (ks.length && ks.every(function (k) { return (S.lv[k] || 0) > 0; })) e = t; else break; } return e; }, a: function () { return (S.lv.univ || 0) > 0; }, y: function (n) { return kkL('Araştırma Kademe ' + ['I', 'II', 'III', 'IV', 'V'][n - 1] + '’e kadar her şeyi başlat', 'Start every research up to Tier ' + ['I', 'II', 'III', 'IV', 'V'][n - 1]); } },
+  { id: 'tTop', k: 'ars', t: [10, 25, 50, 80, 120, 160, 200], d: 50, v: function () { return typeof TCZ !== 'undefined' ? gzSum(Object.keys(TCZ)) : 0; }, a: function () { return (S.lv.inf || 0) > 0; }, y: function (n) { return kkL('Toplam teçhizat seviyesi ' + n, 'Total equipment level ' + n); } },
+  { id: 't2', k: 'ars', t: [1, 2, 3, 4, 5], m: 5, v: function () { return typeof TCZ !== 'undefined' ? Object.keys(TCZ).filter(function (k) { return TCZ[k][1] === 2 && (S.lv[k] || 0) > 0; }).length : 0; }, a: function () { return (S.lv.inf || 0) >= 10 || (S.lv.spear || 0) >= 10 || (S.lv.arch || 0) >= 10 || (S.lv.cav || 0) >= 10 || (S.lv.cat || 0) >= 10; }, y: function (n) { return kkL(n + ' birlikte Kademe II uzmanlığı aç', 'Unlock Tier II speciality for ' + n + ' units'); } },
+  { id: 't3', k: 'ars', t: [1, 2, 3, 4, 5], m: 5, v: function () { return typeof TCZ !== 'undefined' ? Object.keys(TCZ).filter(function (k) { return TCZ[k][1] === 3 && (S.lv[k] || 0) > 0; }).length : 0; }, a: function () { return (S.lv.inf || 0) >= 20 || (S.lv.spear || 0) >= 20 || (S.lv.arch || 0) >= 20 || (S.lv.cav || 0) >= 20 || (S.lv.cat || 0) >= 20; }, y: function (n) { return kkL(n + ' birlikte Kademe III seçkinleri aç', 'Unlock Tier III elites for ' + n + ' units'); } },
+  { id: 'sDal', k: 'sav', t: [10, 20, 30, 40, 50], d: 10, v: function () { return Math.max(0, (S.wave || 1) - 1); }, a: function () { return true; }, y: function (n) { return kkL(n + '. dalgayı yen', 'Beat wave ' + n); } },
+  { id: 'sBos', k: 'sav', t: [1, 3, 5, 10, 15, 20], d: 5, v: function () { return S.st.bs || 0; }, a: function () { return true; }, y: function (n) { return kkL(n + ' boss dalgası kes', 'Defeat ' + n + ' boss waves'); } },
+  { id: 'sLor', k: 'sav', t: [1, 3, 5, 8, 12], d: 4, v: function () { return (S.lords || []).filter(function (l) { return l && l.beaten; }).length; }, a: function () { return Array.isArray(S.lords) && S.lords.length > 0; }, y: function (n) { return kkL(n + ' lordu yen', 'Defeat ' + n + ' lords'); } },
+  { id: 'sOld', k: 'sav', t: [100, 500, 1000, 2500, 5000, 10000], d: 'x2', v: function () { return S.st.kill || 0; }, a: function () { return true; }, y: function (n) { return kkL(fmt(n) + ' düşman askeri yok et', 'Defeat ' + fmt(n) + ' enemy soldiers'); } },
+  { id: 'sEj', k: 'sav', t: [1, 3, 5, 10], d: 5, v: function () { return S.st.ejd || 0; }, a: function () { return (S.st.ejd || 0) > 0 || stg(S.lv) >= 4; }, y: function (n) { return kkL(n + ' ejderha yen', 'Slay ' + n + ' dragons'); } },
+  { id: 'kAlt', k: 'kra', t: [10000, 50000, 100000, 250000, 500000, 1000000], d: 'x2', v: function () { return S.st.g || 0; }, a: function () { return true; }, y: function (n) { return kkL('Toplam ' + fmt(n) + ' altın kazan', 'Earn ' + fmt(n) + ' gold in total'); } },
+  { id: 'kTop2', k: 'kra', t: [1, 3, 5, 8, 12, 16, 20], d: 5, v: function () { return Object.keys(S.ter || {}).filter(function (k) { return S.ter[k]; }).length; }, a: function () { return true; }, y: function (n) { return kkL(n + ' toprak fethet', 'Conquer ' + n + ' lands'); } },
+  { id: 'kTac', k: 'kra', t: [3, 6, 10, 15, 20, 25, 30], d: 5, v: function () { return S.ty && S.ty.a ? Object.keys(S.ty.a).length : 0; }, a: function () { return !!S.ty; }, y: function (n) { return kkL('Taç yolunda ' + n + ' ödül al', 'Claim ' + n + ' Crown road rewards'); } }
+];
+function gzDurum() { if (!S.gz || typeof S.gz !== 'object') S.gz = {}; return S.gz; }
+function gzSinir(z) { return typeof z.m === 'function' ? z.m() : z.m; }
+function gzHedef(z, i) {
+  let n;
+  if (i < z.t.length) n = z.t[i];
+  else if (z.d == null) return null;
+  else { const son = z.t[z.t.length - 1], ek = i - z.t.length + 1; n = z.d === 'x2' ? son * Math.pow(2, ek) : son + z.d * ek; }
+  const m = gzSinir(z); return m != null && n > m ? null : n;
+}
+function gzDeger(z) { try { return z.v() || 0; } catch (e) { return 0; } }
+function gzAcik(z) { try { return !!z.a(); } catch (e) { return false; } }
+/* ödül: [{t:'g'|'esya'|'cek'|'tac', id, n}] */
+function gzOdul(z, i) {
+  const o = [], t = i + 1;
+  if (z.k === 'kah') {
+    const L = gzKahL(), sv = L.reduce(function (a, h) { return Math.max(a, h.sv || 1); }, 1);
+    o.push({ t: 'g', n: Math.max(500, Math.round(kahEgitCost(Math.min(sv, 49)) * .25 / 100) * 100) });
+  } else if (z.k === 'kom') o.push({ t: 'cek', n: 1 + Math.floor(i / 3) });
+  else if (z.k === 'ars') o.push({ t: 'esya', id: 'hz60', n: 1 + Math.floor(i / 2) });
+  else if (z.k === 'sav') { o.push({ t: 'esya', id: 'kese', n: 1 + Math.floor(i / 3) }, { t: 'esya', id: 'hz60', n: 1 }); if (i >= 2) o.push({ t: 'esya', id: 'boru', n: 1 }); }
+  else o.push({ t: 'esya', id: 'snd120', n: 1 + Math.floor(i / 3) }, { t: 'esya', id: 'kese', n: 1 });
+  if (t % 5 === 0) o.push({ t: 'tac', n: 1 });
+  return o;
+}
+function gzOdulMetin(L) {
+  return L.map(function (x) {
+    if (x.t === 'g') return '🪙 ' + fmt(x.n);
+    if (x.t === 'tac') return '👑 ' + x.n + kkL(' taç', ' crown');
+    if (x.t === 'cek') return '🎴 ' + x.n + kkL(' kart çekimi', ' card draw' + (x.n > 1 ? 's' : ''));
+    const E = typeof ESYA !== 'undefined' ? ESYA[x.id] : null; return E ? E.i + ' ' + kkL(E.n[0], E.n[1]) + (x.n > 1 ? ' ×' + x.n : '') : x.id;
+  }).join(' · ');
+}
+function gzAl(id) {
+  const z = GZ.find(function (x) { return x.id === id; }); if (!z || !gzAcik(z)) return;
+  const D0 = gzDurum(), i = D0[id] || 0, n = gzHedef(z, i); if (n == null || gzDeger(z) < n) return;
+  const od = gzOdul(z, i); D0[id] = i + 1; const cek = [];
+  od.forEach(function (x) {
+    if (x.t === 'g') { S.g = (S.g || 0) + x.n; S.st.g = (S.st.g || 0) + x.n; }
+    else if (x.t === 'tac') S.cr = (S.cr || 0) + x.n;
+    else if (x.t === 'cek' && typeof komkCek === 'function') { for (let k = 0; k < x.n; k++) cek.push(komkCek('bedava')); }
+    else if (x.t === 'esya' && typeof cantaEkle === 'function') cantaEkle(x.id, x.n, false);
+  });
+  toast(GZ_KAT[z.k].i + ' ' + kkL('Görev ödülü: ', 'Quest reward: ') + gzOdulMetin(od));
+  try { sfx('win'); } catch (e) { }
+  save(); render(); if (cek.length && typeof komkGoster === 'function') komkGoster(cek);
+  _gzH = '';
+}
+let _gzH = '';
+function gzCiz() {
+  const el = $('gzq'); if (!el) return;
+  const D0 = gzDurum(), L = [];
+  GZ.forEach(function (z) {
+    if (!gzAcik(z)) return; const i = D0[z.id] || 0, n = gzHedef(z, i), v = gzDeger(z);
+    L.push({ z: z, i: i, n: n, v: v, ok: n != null && v >= n, p: n == null ? 2 : Math.min(1, v / n) });
+  });
+  L.sort(function (a, b) { return (b.ok - a.ok) || (a.n == null) - (b.n == null) || b.p - a.p; });
+  const hazir = L.filter(function (x) { return x.ok; }).length, tum = el.dataset.tum === '1', gos = tum ? L : L.slice(0, Math.max(6, hazir));
+  const R = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  let h = gos.map(function (x) {
+    const z = x.z, kt = GZ_KAT[z.k], kad = R[x.i] || (x.i + 1);
+    if (x.n == null) return '<article class="card gzc bitti" style="--gz:' + kt.renk + '"><div class="gzu"><span class="gzk">' + kt.i + ' ' + kkEsc(kkL(kt.ad[0], kt.ad[1])) + '</span><span class="gzr">✓</span></div><p>' + kkEsc(z.y(gzHedef(z, x.i - 1) || z.t[z.t.length - 1])) + '</p><small>' + kkL('Zincir tamamlandı', 'Chain complete') + '</small></article>';
+    const vs = z.yil ? x.v + '★' : fmt(Math.min(x.v, x.n)), ns = z.yil ? x.n + '★' : fmt(x.n);
+    return '<article class="card gzc' + (x.ok ? ' hazir' : '') + '" style="--gz:' + kt.renk + '"><div class="gzu"><span class="gzk">' + kt.i + ' ' + kkEsc(kkL(kt.ad[0], kt.ad[1])) + '</span><span class="gzr">' + kkL('Kademe ', 'Tier ') + kad + '</span></div>' +
+      '<p>' + kkEsc(z.y(x.n)) + '</p><div class="gzb"><i style="width:' + Math.round(x.p * 100) + '%"></i></div>' +
+      '<div class="gza"><small>' + vs + ' / ' + ns + '</small><button type="button" data-gz="' + z.id + '"' + (x.ok ? '' : ' disabled') + '>' + (x.ok ? kkL('Al', 'Claim') : kkL('Sürüyor', 'In progress')) + '</button></div>' +
+      '<small class="gzo">' + kkL('Ödül: ', 'Reward: ') + gzOdulMetin(gzOdul(z, x.i)) + '</small></article>';
+  }).join('');
+  if (L.length > gos.length || tum) h += '<button type="button" class="gzt" data-gztum="1">' + (tum ? kkL('Daha az göster', 'Show less') : kkL('Tüm zincirleri göster (' + L.length + ')', 'Show all chains (' + L.length + ')')) + '</button>';
+  if (h !== _gzH) { el.innerHTML = h; _gzH = h; }
+  const bs = $('gzSay'); if (bs) { const t = hazir ? '· ' + hazir + kkL(' ödül hazır', ' ready') : ''; if (bs.textContent !== t) bs.textContent = t; }
+}
+function gzInit() {
+  const q = $('quests'); if (!q || $('gzq')) return;
+  try {
+    if (typeof BILGI !== 'undefined' && !BILGI.zincir) BILGI.zincir = function () {
+      return [['Görev zincirleri', 'Quest chains'], [
+        [['Nasıl işler?', 'How does it work?'], ['Her konu tek kart: hedefe ulaşıp ödülü alınca kart bir sonraki kademeye geçer (ör. kahraman Sv 10 → 20 → 30). Zincirlerin bir kısmı sınırsız sürer; kahraman seviyesi, kahraman sayısı, yıldız gibi tavanı olanlar tamamlanınca biter.', 'Each topic is one card: reach the goal, claim it and the card moves to the next tier (e.g. hero Lv 10 → 20 → 30). Some chains never end; capped ones such as hero level or stars finish at the cap.']],
+        [['Ödüller', 'Rewards'], ['Kahraman: eğitim altını (en güçlü kahramanının bir sonraki eğitiminin dörtte biri). Komutan: bedava kart çekimi (3 kademede bir +1). Araştırma ve teçhizat: 1 saatlik hızlandırma. Savaş: altın kesesi, hızlandırma, 3. kademeden sonra savaş borusu. Krallık: büyük erzak sandığı ve altın kesesi. Her 5. kademede ayrıca 1 taç.', 'Hero: training gold (a quarter of your strongest hero’s next training). Commander: free card draws (+1 every 3 tiers). Research and equipment: 1-hour speed-ups. Battle: gold pouch, speed-up, war horn from tier 3. Kingdom: large supply crate and gold pouch. Every 5th tier also gives 1 crown.']]]];
+    };
+  } catch (e) { }
+  const h2 = document.createElement('h2'); h2.dataset.bk = 'zincir'; h2.innerHTML = kkEsc(kkL('Görev zincirleri', 'Quest chains')) + ' <small id="gzSay" style="font-weight:500;color:var(--mute);font-size:12px"></small>';
+  const s = document.createElement('section'); s.id = 'gzq';
+  q.parentNode.insertBefore(h2, q.nextSibling); h2.parentNode.insertBefore(s, h2.nextSibling);
+  try { if (typeof bilgiTak === 'function') bilgiTak(); } catch (e) { }
+  s.addEventListener('click', function (e) {
+    const t = e.target.closest('[data-gztum]'); if (t) { s.dataset.tum = s.dataset.tum === '1' ? '0' : '1'; _gzH = ''; gzCiz(); return; }
+    const b = e.target.closest('[data-gz]'); if (b && !b.disabled) gzAl(b.dataset.gz);
+  });
+  const st = document.createElement('style');
+  st.textContent = '#gzq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}' +
+    '#gzq .gzc{margin:0;padding:9px 10px;display:flex;flex-direction:column;gap:5px;border-left:4px solid var(--gz);min-width:0}' +
+    '#gzq .gzc.hazir{box-shadow:0 0 0 2px var(--gz)}#gzq .gzc.bitti{opacity:.65}' +
+    '#gzq .gzu{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:800}#gzq .gzk{color:var(--gz);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gzq .gzr{color:var(--mute);white-space:nowrap}' +
+    '#gzq .gzc p{margin:0;font-size:13px;font-weight:700;line-height:1.25}' +
+    '#gzq .gzb{height:6px;border-radius:3px;background:color-mix(in srgb,var(--gz) 18%,transparent);overflow:hidden}#gzq .gzb i{display:block;height:100%;background:var(--gz)}' +
+    '#gzq .gza{display:flex;align-items:center;justify-content:space-between;gap:6px}#gzq .gza small{font-size:11.5px;color:var(--mute);font-weight:700;white-space:nowrap}' +
+    '#gzq .gza button{padding:5px 12px;min-height:32px;font-size:12.5px}#gzq .gzo{font-size:11px;color:var(--mute);line-height:1.3}' +
+    '#gzq .gzt{grid-column:1/-1}';
+  document.head.appendChild(st);
+  if (typeof renderQ === 'function' && !renderQ._gz) { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { gzCiz(); } catch (e) { console.error('gz', e); } return r; }; renderQ._gz = 1; }
+  gzCiz();
+}
