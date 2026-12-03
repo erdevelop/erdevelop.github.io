@@ -30,7 +30,7 @@ function gzSum(keys) { let n = 0; keys.forEach(function (k) { n += (S.lv && S.lv
 // id: [kat, hedefler, devam ('x2' ya da artış), sınır, değer(), açık(), metin(n)]
 const GZ = [
   { id: 'kSv', k: 'kah', t: [10, 20, 30, 40, 50], m: 50, v: function () { return gzKahL().reduce(function (a, h) { return Math.max(a, h.sv || 1); }, 0); }, a: function () { return typeof kahAcik === 'function' && kahAcik(); }, y: function (n) { return kkL('Bir kahramanı Sv ' + n + ' yap', 'Get a hero to Lv ' + n); } },
-  { id: 'kSay', k: 'kah', t: [1, 2, 3, 4, 5, 6], m: 6, v: function () { return gzKahL().length; }, a: function () { return typeof kahAcik === 'function' && kahAcik(); }, y: function (n) { return kkL(n + ' kahramanın olsun', 'Have ' + n + ' heroes'); } },
+  { id: 'kSay', k: 'kah', t: [1, 2, 3, 4, 5, 6], m: 6, gizli: 1, v: function () { return gzKahL().length; }, a: function () { return typeof kahAcik === 'function' && kahAcik(); }, y: function (n) { return kkL(n + ' kahramanın olsun', 'Have ' + n + ' heroes'); } },
   { id: 'kTop', k: 'kah', t: [20, 50, 100, 150, 200, 250, 300], m: 300, v: function () { return gzKahL().reduce(function (a, h) { return a + (h.sv || 1); }, 0); }, a: function () { return typeof kahAcik === 'function' && kahAcik() && gzKahL().length > 0; }, y: function (n) { return kkL('Kahramanlarının toplam seviyesi ' + n, 'Heroes’ total level ' + n); } },
   { id: 'cSay', k: 'kom', t: [3, 6, 10, 15, 20, 25, 30], m: function () { return typeof KOMK !== 'undefined' ? KOMK.length : 99; }, v: function () { return gzKartlar().length; }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL(n + ' farklı komutan kartı topla', 'Collect ' + n + ' different commander cards'); } },
   { id: 'cYil', k: 'kom', t: [2, 3, 4, 5], m: 5, v: function () { return gzKartlar().reduce(function (a, x) { return Math.max(a, x.c.y || 1); }, 0); }, a: function () { return !!gzKomk(); }, y: function (n) { return kkL('Bir komutan kartını ' + n + ' yıldıza çıkar', 'Raise a commander card to ' + n + ' stars'); }, yil: 1 },
@@ -109,7 +109,7 @@ function gzCiz() {
   const el = $('gzq'); if (!el) return;
   const D0 = gzDurum(), L = [];
   GZ.forEach(function (z) {
-    if (!gzAcik(z)) return; const i = D0[z.id] || 0, n = gzHedef(z, i), v = gzDeger(z);
+    if (z.gizli || !gzAcik(z)) return; const i = D0[z.id] || 0, n = gzHedef(z, i), v = gzDeger(z);
     L.push({ z: z, i: i, n: n, v: v, ok: n != null && v >= n, p: n == null ? 2 : Math.min(1, v / n) });
   });
   L.sort(function (a, b) { return (b.ok - a.ok) || (a.n == null) - (b.n == null) || b.p - a.p; });
