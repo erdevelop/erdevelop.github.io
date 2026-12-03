@@ -959,9 +959,9 @@ function gitGorev(k){if(!k)return;
  const tb=document.querySelector('.tab[data-t="'+tab+'"]');if(tb)tb.click();
  setTimeout(()=>{const el=elid?$(elid):null;if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}else{window.scrollTo({top:0,behavior:'smooth'})}},70)}
 // görev tamamlandıysa karta dokunmak ödülü alır; yalnızca bitmemiş görevde ilgili yere gidilir
-function gorevKart(e){const b=e.target.closest('button');if(b&&!b.disabled)return;const c=e.target.closest('article[data-k]');if(!c||!c.isConnected)return;const cb=c.querySelector('button:not([disabled])');if(cb){cb.click();return;}gitGorev(c.dataset.k)}
-$('quests').addEventListener('click',gorevKart);
-$('dq').addEventListener('click',gorevKart);
+function gorevKart(e){const b=e.target.closest('button');if(b&&(!b.disabled||e._kkBtnAcik))return; // Al'a basıldıysa (ödül alınıp düğme kapansa da) hiçbir yere gitme
+ const c=e.target.closest('article[data-k]');if(!c||!c.isConnected)return;const cb=c.querySelector('button:not([disabled])');if(cb){cb.click();return;}gitGorev(c.dataset.k)}
+['quests','dq'].forEach(id=>{$(id).addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');e._kkBtnAcik=!!(b&&!b.disabled)},true);$(id).addEventListener('click',gorevKart)});
 // ---- Parti B: inşa kuyruğu, ayarlar/ses, çoklu grafik ----
 S.upq=S.upq||{};
 function queueUp(k){if(!S.up[k])return;S.upq=S.upq||{};const q=S.upq[k]||0;if(q>=5)return toast('Sıra dolu (en çok 5)');if(typeof kkSinirdaSira==='function'&&kkSinirdaSira(k))return toast(kkDoygun(k)?'Bu bina tamamlandı':D[k].req?D[D[k].req].n+' sınırı: en çok Sv '+kkSinir(k):'Çağ sınırı: en çok Sv '+kkSinir(k));const lv=(S.lv[k]||0)+q,c=cost(k,lv);if(S.w<c.w||S.s<c.s||S.g<c.g||S.i<c.i)return toast('Yeterli kaynak yok');S.w-=c.w;S.s-=c.s;S.g-=c.g;S.i-=c.i;S.upq[k]=q+1;if(typeof sfx==='function')sfx('tap');toast(D[k].n+' sıraya eklendi (+'+(q+1)+')');save();render()}
