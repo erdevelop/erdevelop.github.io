@@ -8,7 +8,30 @@
    Kılıç, zırh, sancak ve komutan ustalıkları karargâhındır; baş komutan değişince aynen kalır.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. komkInit, icerikInit içinden çağrılır. */
 
-const KOMK_NAD = { 1: ['Nadir', 'Rare'], 2: ['Destansı', 'Epic'], 3: ['Efsanevi', 'Legendary'] };
+const KOMK_NAD = { 0: ['Sıradan', 'Common'], 1: ['Nadir', 'Rare'], 2: ['Destansı', 'Epic'], 3: ['Efsanevi', 'Legendary'] };
+/* Sıradan kademe: rütbe kartları. Komutan değildir; eğitim puanı (🎓) verir. Komutan kartının seviyesini
+   yükseltmek altının yanında eğitim puanı da ister: Sv n'ye çıkmak ⌈1,5·n⌉ puan. */
+const KOMK_RUTBE = [
+  { ad: ['Er', 'Private'], ep: 10, w: .40, c: 1 },
+  { ad: ['Onbaşı', 'Corporal'], ep: 25, w: .28, c: 2 },
+  { ad: ['Çavuş', 'Sergeant'], ep: 60, w: .18, c: 3 },
+  { ad: ['Başçavuş', 'Sergeant major'], ep: 150, w: .10, c: 4 },
+  { ad: ['Teğmen', 'Lieutenant'], ep: 400, w: .04, c: 5 }
+];
+// çağrı olasılıkları (normal çağrı)
+const KOMK_OLAS = { 3: .04, 2: .16, 1: .35, 0: .45 }, KOMK_PITY2 = 10, KOMK_PITY3 = 60, KOMK_TAC3 = .15, KOMK_BOSS3 = .2;
+function komkEpGerek(sv) { return Math.ceil(1.5 * sv); }
+function komkRutbeSvg(c) {
+  // rütbe işareti: 1–4 şerit (er → başçavuş), teğmen için yıldız
+  if (c >= 5) return '<svg class="kmkrs" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l5.3 11.6 12.7 1.4-9.5 8.6 2.7 12.4L24 33.6 12.8 40l2.7-12.4L6 19l12.7-1.4z" fill="#d6a33a" stroke="#6b4d12" stroke-width="2" stroke-linejoin="round"/></svg>';
+  let p = ''; for (let i = 0; i < Math.min(3, c); i++) p += '<path d="M8 ' + (14 + i * 9) + 'l16 9 16-9" fill="none" stroke="#c9a145" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+  if (c >= 4) p += '<rect x="9" y="40" width="30" height="4" rx="2" fill="#c9a145"/>';
+  return '<svg class="kmkrs" viewBox="0 0 48 48" aria-hidden="true">' + p + '</svg>';
+}
+function komkRutbeHtml(rt, n) {
+  const R = KOMK_RUTBE[rt];
+  return '<div class="kmk r0"><span class="kmkn">' + kkL('Sıradan', 'Common') + '</span>' + komkRutbeSvg(R.c) + '<b class="kmka">' + kkEsc(kkL(R.ad[0], R.ad[1])) + (n > 1 ? ' ×' + n : '') + '</b><small class="kmkd">' + kkL('Eğitim kartı', 'Training card') + '</small><small class="kmks">+' + fmt(R.ep * (n || 1)) + ' 🎓</small></div>';
+}
 // o: özel yetenekler [tür, seviye başına oran, birlik, w|a|wa]
 const KOMK = [
   { id: 'fatih', ad: 'Fatih Sultan Mehmet', ne: 'Mehmed the Conqueror', d: 'Osmanlı · 1453', de: 'Ottoman · 1453', i: '🏰', r: 3, g: .045, o: [['agir', .05]] },
@@ -100,7 +123,7 @@ function komkOzelMetin(def, c) {
 function komkKartHtml(def, c, o) {
   o = o || {}; const var_ = !!c, nad = KOMK_NAD[def.r] || KOMK_NAD[1];
   const yl = var_ ? '★'.repeat(c.y || 1) + '<i>' + '★'.repeat(KOMK_YMAX - (c.y || 1)) + '</i>' : '';
-  let h = '<div class="kmk r' + def.r + (var_ ? '' : ' yok') + (o.buyuk ? ' buyuk' : '') + (o.ak ? ' ak' : '') + '"' + (o.tik && var_ ? ' data-kmk="' + def.id + '" role="button" tabindex="0"' : '') + '>' +
+  let h = '<div class="kmk r' + def.r + (var_ ? '' : ' yok') + (o.buyuk ? ' buyuk' : '') + (o.ak ? ' ak' : '') + '"' + (o.tik ? ' data-kmk="' + def.id + '" role="button" tabindex="0"' : '') + '>' +
     '<span class="kmkn">' + kkL(nad[0], nad[1]) + '</span>' + komkSimge(def, var_) + '<b class="kmka">' + kkEsc(komkAd(def)) + '</b><small class="kmkd">' + kkEsc(kkL(def.d, def.de)) + '</small>' +
     (var_ ? '<span class="kmky">' + yl + (c && c.u ? '<em class="kmku">✦' + c.u + '</em>' : '') + '</span><small class="kmks">' + kkL('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + ((c.y || 1) < KOMK_YMAX && c.p ? ' · ' + kkL('parça ', 'shard ') + c.p + '/' + (c.y || 1) : '') + ((c.y || 1) >= KOMK_YMAX && c.up ? ' · ✦' + c.up : '') + '</small>' : '');
   if (o.buyuk && !o.sade) h += '<div class="kmke">' + [kkL('Savaş gücü +%', 'Battle power +') + Math.round(def.g * (typeof komkLidCarp === 'function' ? komkLidCarp(def) : 1) * (c ? c.sv * komkYC(c) : 1) * 100) + kkL('', '%')].concat(komkOzelMetin(def, c)).map(function (x) { return '<span>' + kkEsc(x) + '</span>'; }).join('') + '</div>';
@@ -112,17 +135,19 @@ function komkFiyat() { const g = typeof kkOdulHiz === 'function' ? kkOdulHiz('g'
 function komkBugun() { try { return dayNo(); } catch (e) { return Math.floor(Date.now() / 864e5); } }
 function komkNadirlik(kaynak) {
   const K = komk(); let r;
-  if (kaynak === 'tac') r = Math.random() < .25 ? 3 : 2;
-  else if (kaynak === 'boss') r = Math.random() < .2 ? 3 : 2;
-  else { const x = Math.random(); r = x < .07 ? 3 : x < .35 ? 2 : 1; }
-  if (kaynak !== 'tac' && kaynak !== 'boss') { if (K.p >= 9 && r < 2) r = 2; if (K.p3 >= 39) r = 3; }
+  if (kaynak === 'tac') r = Math.random() < KOMK_TAC3 ? 3 : 2;
+  else if (kaynak === 'boss') r = Math.random() < KOMK_BOSS3 ? 3 : 2;
+  else { const x = Math.random(), O = KOMK_OLAS; r = x < O[3] ? 3 : x < O[3] + O[2] ? 2 : x < O[3] + O[2] + O[1] ? 1 : 0; if (r === 0 && kaynak !== 'altin' && kaynak !== 'bedava') r = 1; } // lord ve ejder ganimeti rütbe kartı vermez
+  if (kaynak !== 'tac' && kaynak !== 'boss') { if (K.p >= KOMK_PITY2 - 1 && r < 2) r = 2; if (K.p3 >= KOMK_PITY3 - 1) r = 3; }
   K.p = r >= 2 ? 0 : (K.p || 0) + 1; K.p3 = r >= 3 ? 0 : (K.p3 || 0) + 1;
   return r;
 }
 // kart çek; sonucu döndürür {def, yeni, y, iade}
 function komkCek(kaynak) {
-  const K = komk(), r = komkNadirlik(kaynak), L = KOMK.filter(function (k) { return k.r === r; }), def = L[(Math.random() * L.length) | 0];
+  const K = komk(), r = komkNadirlik(kaynak);
   K.n = (K.n || 0) + 1;
+  if (r === 0) { let x = Math.random(), i = 0; for (; i < KOMK_RUTBE.length - 1; i++) { if (x < KOMK_RUTBE[i].w) break; x -= KOMK_RUTBE[i].w; } K.ep = (K.ep || 0) + KOMK_RUTBE[i].ep; return { rutbe: i, ep: KOMK_RUTBE[i].ep }; }
+  const L = KOMK.filter(function (k) { return k.r === r; }), def = L[(Math.random() * L.length) | 0];
   const c = K.k[def.id]; let sonuc;
   if (!c) { K.k[def.id] = { sv: 1, y: 1, t: Date.now() }; sonuc = { def: def, yeni: 1, y: 1 }; }
   else if ((c.y || 1) < KOMK_YMAX) { c.p = (c.p || 0) + 1; if (c.p >= (c.y || 1)) { c.y = (c.y || 1) + 1; c.p = 0; sonuc = { def: def, y: c.y }; } else sonuc = { def: def, parca: c.p, gerek: c.y || 1 }; }
@@ -132,6 +157,7 @@ function komkCek(kaynak) {
   return sonuc;
 }
 function komkSonucMetin(s) {
+  if (s.rutbe != null) return kkL(KOMK_RUTBE[s.rutbe].ad[0] + ' kartı: +' + s.ep + ' eğitim puanı', KOMK_RUTBE[s.rutbe].ad[1] + ' card: +' + s.ep + ' training points');
   const ad = komkAd(s.def);
   return s.yeni ? kkL('Yeni komutan kartı: ' + ad, 'New commander card: ' + ad) : s.parca ? kkL(ad + ': yıldız parçası ' + s.parca + '/' + s.gerek, ad + ': star shard ' + s.parca + '/' + s.gerek) : s.iade ? (s.up ? kkL(ad + ': uyanış parçası ' + s.up + ' · +' + fmt(s.iade) + ' altın', ad + ': awakening shard ' + s.up + ' · +' + fmt(s.iade) + ' gold') : kkL(ad + ' zaten 5 yıldız: +' + fmt(s.iade) + ' altın', ad + ' is already 5 stars: +' + fmt(s.iade) + ' gold')) : kkL(ad + ' ★' + s.y + ' oldu', ad + ' reached ★' + s.y);
 }
@@ -146,24 +172,39 @@ function komkCagir(tur) {
 }
 function komkGoster(L) {
   const K = komk();
-  const kartlar = L.map(function (s) { return '<div class="kmkc">' + komkKartHtml(s.def, K.k[s.def.id], { tik: 1 }) + '<small class="kmkr' + (s.yeni ? ' yeni' : '') + '">' + kkEsc(s.yeni ? kkL('YENİ!', 'NEW!') : s.parca ? kkL('parça ', 'shard ') + s.parca + '/' + s.gerek : s.iade ? (s.up ? '✦' + kkL(' parça ', ' shard ') + s.up + ' · ' : '') + '+' + fmt(s.iade) + kkL(' altın', ' gold') : '★' + s.y + '!') + '</small></div>'; }).join('');
+  const rt = {}; L.forEach(function (s) { if (s.rutbe != null) rt[s.rutbe] = (rt[s.rutbe] || 0) + 1; });
+  const rutbeler = Object.keys(rt).sort(function (a, b) { return b - a; }).map(function (i, j) { return '<div class="kmkc">' + komkRutbeHtml(+i, rt[i]) + '<small class="kmkr">' + (j ? '' : kkL('toplam 🎓 ', 'total 🎓 ') + fmt(K.ep || 0)) + '</small></div>'; }).join('');
+  L = L.filter(function (s) { return s.rutbe == null; });
+  const kartlar = rutbeler + L.map(function (s) { return '<div class="kmkc">' + komkKartHtml(s.def, K.k[s.def.id], { tik: 1 }) + '<small class="kmkr' + (s.yeni ? ' yeni' : '') + '">' + kkEsc(s.yeni ? kkL('YENİ!', 'NEW!') : s.parca ? kkL('parça ', 'shard ') + s.parca + '/' + s.gerek : s.iade ? (s.up ? '✦' + kkL(' parça ', ' shard ') + s.up + ' · ' : '') + '+' + fmt(s.iade) + kkL(' altın', ' gold') : '★' + s.y + '!') + '</small></div>'; }).join('');
   // tekrar çağır: aynı pencereden devam
   const f1 = komkFiyat(), f10 = f1 * 9, g = S.g || 0, cr = S.cr || 0;
   const dev = '<div class="kmkdv"><button class="sm" data-kmkc="bir"' + (g < f1 ? ' disabled' : '') + '>🎴 ×1 · 💰 ' + fmt(f1) + '</button><button class="sm" data-kmkc="on"' + (g < f10 ? ' disabled' : '') + '>🎴 ×10 · 💰 ' + fmt(f10) + '</button>' + (cr >= 1 ? '<button class="sm g" data-kmkc="tac">👑 ' + kkL('Taçla çağır (Destansı+)', 'Crown call (Epic+)') + ' · ' + cr + kkL(' taç', ' crowns') + '</button>' : '') + '</div>';
-  kkMAc('🎴 ' + kkL('Komutan çağrısı', 'Commander call'), '<div class="kmkg' + (L.length === 1 ? ' tek' : '') + '">' + kartlar + '</div><p class="eff" style="margin:8px 0 0"><small>' + kkL('Karta dokun: ayrıntılar ve baş komutan yap.', 'Tap a card: details and make commander.') + '</small></p>' + dev, function (e, b) {
+  kkMAc('🎴 ' + kkL('Komutan çağrısı', 'Commander call'), '<div class="kmkg' + (L.length + Object.keys(rt).length === 1 ? ' tek' : '') + '">' + kartlar + '</div><p class="eff" style="margin:8px 0 0"><small>' + kkL('Karta dokun: ayrıntılar ve baş komutan yap.', 'Tap a card: details and make commander.') + '</small></p>' + dev, function (e, b) {
     if (b && b.dataset.kmkc) { if (!b.disabled) komkCagir(b.dataset.kmkc); return; }
     const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
   });
   if (!document.getElementById('kmkdvSt')) { const st = document.createElement('style'); st.id = 'kmkdvSt'; st.textContent = '.kmkdv{position:sticky;bottom:-16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px -16px -16px;padding:10px 16px 14px;background:var(--paper,var(--card));border-top:1px solid var(--line)}.kmkdv button{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}.kmkdv button:nth-child(3){grid-column:1/-1}'; document.head.appendChild(st); }
 }
+// henüz sahip olunmayan kart: arka yüzü (biyografi, değerler, yetenek) ve nasıl elde edileceği
+function komkOnizle(id) {
+  const def = komkDef(id); if (!def) return; const O = KOMK_OLAS, n = KOMK.filter(function (k) { return k.r === def.r; }).length;
+  const yuz = function (x) { return String(Math.round(x * 1000) / 10).replace('.', kkL(',', '.')); };
+  const yol = def.r === 3 ? kkL('Normal çağrıda %' + yuz(O[3] / n) + ' (Efsanevi %' + yuz(O[3]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz(KOMK_TAC3 / n) + ' · Dünya Kuşatması’nı kırınca %' + yuz(KOMK_BOSS3 / n) + ' · en geç 60 çağrıda bir Efsanevi kesin', 'Normal call ' + yuz(O[3] / n) + '% (Legendary ' + yuz(O[3]) + '%, among ' + n + ') · Crown call ' + yuz(KOMK_TAC3 / n) + '% · World Siege ' + yuz(KOMK_BOSS3 / n) + '% · a Legendary at least every 60 calls')
+    : def.r === 2 ? kkL('Normal çağrıda %' + yuz(O[2] / n) + ' (Destansı %' + yuz(O[2]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz((1 - KOMK_TAC3) / n) + ' · lord ve ejder zaferlerinden de gelebilir · en geç 10 çağrıda bir Destansı kesin', 'Normal call ' + yuz(O[2] / n) + '% (Epic ' + yuz(O[2]) + '%, among ' + n + ') · Crown call ' + yuz((1 - KOMK_TAC3) / n) + '% · also from lord and dragon victories · an Epic at least every 10 calls')
+    : kkL('Normal çağrıda %' + yuz(O[1] / n) + ' (Nadir %' + yuz(O[1]) + ', ' + n + ' kart arasından) · lord ve ejder zaferlerinden de gelebilir', 'Normal call ' + yuz(O[1] / n) + '% (Rare ' + yuz(O[1]) + '%, among ' + n + ') · also from lord and dragon victories');
+  const h = '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, null, { arka: 1 }) : komkKartHtml(def, null, { buyuk: 1 })) + '</div>' +
+    '<p class="eff" style="margin:10px 0 0"><b>🔒 ' + kkL('Henüz sende yok', 'Not in your collection yet') + '</b><br><small>' + kkEsc(yol) + '</small></p>';
+  kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function () { });
+}
 function komkDetay(id) {
-  const K = komk(), def = komkDef(id), c = K.k[id]; if (!def || !c) return;
+  const K = komk(), def = komkDef(id), c = K.k[id]; if (!def) return; if (!c) return komkOnizle(id);
   const ak = K.ak === id, mx = (c.sv || 1) >= komkCap(c), cost = typeof komCost === 'function' ? komCost((c.sv || 1) + 1) : 0;
+  const epSat = '<p class="eff" style="margin:8px 0 0"><small>🎓 ' + kkL('Eğitim puanın: <b>' + fmt(K.ep || 0) + '</b>. Seviye yükseltmek altın ve eğitim puanı ister; puan, çağrılardan çıkan rütbe kartlarından (Er, Onbaşı, Çavuş, Başçavuş, Teğmen) gelir.', 'Training points: <b>' + fmt(K.ep || 0) + '</b>. Levelling up needs gold and training points; points come from rank cards in calls (Private to Lieutenant).') + '</small></p>';
   const h = '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, c, { ak: ak }) : komkKartHtml(def, c, { buyuk: 1, ak: ak })) + '</div>' +
     ((c.y || 1) >= KOMK_YMAX ? '<p class="eff" style="margin:8px 0 0"><small><b>✦ ' + kkL('Uyanış ' + (c.u || 0) + '/' + KOMK_UMAX, 'Awakening ' + (c.u || 0) + '/' + KOMK_UMAX) + '.</b> ' + kkL('5 yıldızdan sonra gelişme uyanışla sürer: her uyanış en yüksek seviyeyi 10 artırır ve bütün etkileri %8 güçlendirir. Aynı kart yeniden gelince uyanış parçası verir; parça yerine taç da kullanabilirsin.', 'After 5 stars, growth continues with awakening: each raises the level cap by 10 and strengthens every effect by 8%. Duplicates give awakening shards; you can use crowns instead.') + '</small></p>' : '') +
     '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Yıldız en yüksek seviyeyi 10 artırır ve bütün etkileri %10 güçlendirir. Aynı kart yeniden gelince yıldız parçası verir: 2★ için 1, 3★ için 2, 4★ için 3, 5★ için 4 parça.', 'Each star raises the level cap by 10 and strengthens every effect by 10%. Duplicates give star shards: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★.') + '</small></p>' +
-    '<div class="btns" style="margin-top:10px;justify-content:flex-end;flex-wrap:wrap;gap:6px">' + (ak ? '' : '<button class="sm" data-kmkak="' + id + '">🎖️ ' + kkL('Baş komutan yap', 'Make commander') + '</button>') +
-    (!mx ? '<button class="sm g" data-kmkup="' + id + '"' + ((S.g || 0) < cost ? ' disabled' : '') + '>' + kkL('Yükselt · ', 'Upgrade · ') + fmt(cost) + '</button>'
+    epSat + '<div class="btns" style="margin-top:10px;justify-content:flex-end;flex-wrap:wrap;gap:6px">' + (ak ? '' : '<button class="sm" data-kmkak="' + id + '">🎖️ ' + kkL('Baş komutan yap', 'Make commander') + '</button>') +
+    (!mx ? (function () { const ep = komkEpGerek((c.sv || 1) + 1); return '<button class="sm g" data-kmkup="' + id + '"' + ((S.g || 0) < cost || (K.ep || 0) < ep ? ' disabled' : '') + '>' + kkL('Yükselt · ', 'Upgrade · ') + '💰 ' + fmt(cost) + ' · 🎓 ' + fmt(ep) + '</button>'; })()
       : (c.y || 1) < KOMK_YMAX ? '<button class="sm g" disabled>' + kkL('Sv sınırı · yıldız gerek', 'Level cap · needs a star') + '</button>'
       : (c.u || 0) >= KOMK_UMAX ? '<button class="sm g" disabled>✦ ' + kkL('Tam ustalaştı', 'Fully mastered') + '</button>'
       : (function () { const G = komkUyanGerek(c), pOk = (c.up || 0) >= G.p && (S.g || 0) >= G.g, cOk = (S.cr || 0) >= G.cr && (S.g || 0) >= G.g; return '<button class="sm" data-kmkuy="p"' + (pOk ? '' : ' disabled') + '>✦ ' + kkL('Uyandır', 'Awaken') + ' · ' + (c.up || 0) + '/' + G.p + kkL(' parça', ' shards') + ' · 💰 ' + fmt(G.g) + '</button><button class="sm g" data-kmkuy="cr"' + (cOk ? '' : ' disabled') + '>👑 ' + G.cr + kkL(' taçla uyandır', ' crowns') + '</button>'; })()) + '</div>';
@@ -188,7 +229,8 @@ function komkYukselt(id) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def) return;
   if ((c.sv || 1) >= komkCap(c)) return toast((c.y || 1) >= KOMK_YMAX ? kkL('Sv sınırı: uyandırman gerek', 'Level cap: awaken it') : kkL('Sv sınırı: yeni yıldız gerek', 'Level cap: needs another star'));
   const cost = komCost((c.sv || 1) + 1); if ((S.g || 0) < cost) return toast(kkL(fmt(cost) + ' altın gerek', fmt(cost) + ' gold needed'));
-  S.g -= cost; c.sv = (c.sv || 1) + 1; if (K.ak === id) komkSenk(); toast(def.i + ' ' + komkAd(def) + kkL(' Sv ', ' Lv ') + c.sv); try { sfx('coin'); } catch (e) { } save(); render();
+  const ep = komkEpGerek((c.sv || 1) + 1); if ((K.ep || 0) < ep) return toast(kkL(ep + ' eğitim puanı gerek (çağrılardaki rütbe kartlarından gelir)', ep + ' training points needed (from rank cards in calls)'));
+  S.g -= cost; K.ep -= ep; c.sv = (c.sv || 1) + 1; if (K.ak === id) komkSenk(); toast(def.i + ' ' + komkAd(def) + kkL(' Sv ', ' Lv ') + c.sv); try { sfx('coin'); } catch (e) { } save(); render();
 }
 // savaş sonrası kart düşmesi (kkIcSonra'dan)
 function komkSavasSonu(m, o, win) {
@@ -203,13 +245,13 @@ function komkPosta(s, neden) { const m = '🎴 ' + komkSonucMetin(s); try { kkOl
 function komkHtml() {
   const K = komk(), bugun = komkBugun(), f = komkFiyat(), sahip = Object.keys(K.k).filter(function (id) { return id !== 'eski'; }).length;
   let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Tarihin ünlü komutanlarını topla. Her kart tüm savaş gücüne +%1, her ek yıldız +%0,5 katar; bir kartı baş komutan yaparsan kendi yeteneği de devreye girer.', 'Collect history’s famous commanders. Every card adds +1% to all battle power and every extra star +0.5%; make one your commander to use its own ability.') + '</p>';
-  h += '<div class="kmkust"><span>' + kkL('Koleksiyon ', 'Collection ') + '<b>' + sahip + '/' + KOMK.length + '</b> · ' + kkL('savaş gücü +%', 'battle power +') + Math.round((komkKoleksiyon() - 1) * 1000) / 10 + kkL('', '%') + '</span></div>';
+  h += '<div class="kmkust"><span>' + kkL('Koleksiyon ', 'Collection ') + '<b>' + sahip + '/' + KOMK.length + '</b> · ' + kkL('savaş gücü +%', 'battle power +') + Math.round((komkKoleksiyon() - 1) * 1000) / 10 + kkL('', '%') + ' · 🎓 ' + fmt(K.ep || 0) + kkL(' eğitim puanı', ' training points') + '</span></div>';
   h += '<div class="btns wrapb" style="gap:6px;margin:8px 0 10px">' +
     '<button class="sm" data-kmkc="bedava"' + (K.gun === bugun ? ' disabled' : '') + '>🎴 ' + (K.gun === bugun ? kkL('Ücretsiz çağrı yarın', 'Free call tomorrow') : kkL('Ücretsiz çağrı', 'Free call')) + '</button>' +
     '<button class="sm g" data-kmkc="altin"' + ((S.g || 0) < f ? ' disabled' : '') + '>🎴 ' + kkL('Çağır · ', 'Call · ') + fmt(f) + '</button>' +
     '<button class="sm g" data-kmkc="on"' + ((S.g || 0) < f * 9 ? ' disabled' : '') + '>🎴×10 · ' + fmt(f * 9) + '</button>' +
     '<button class="sm g" data-kmkc="tac"' + ((S.cr || 0) < 1 ? ' disabled' : '') + '>👑 ' + kkL('Taçla (Destansı+)', 'Crown (Epic+)') + '</button></div>';
-  h += '<p class="eff" style="margin:-4px 0 8px"><small>' + kkL('Olasılık: Nadir %65 · Destansı %28 · Efsanevi %7. En geç 10 çağrıda bir Destansı, 40 çağrıda bir Efsanevi gelir. Lord ve ejder zaferleri ile Dünya Kuşatması da kart getirir.', 'Odds: Rare 65% · Epic 28% · Legendary 7%. An Epic at least every 10 calls, a Legendary every 40. Lord and dragon victories and the World Siege also drop cards.') + '</small></p>';
+  h += '<p class="eff" style="margin:-4px 0 8px"><small>' + kkL('Olasılık: Sıradan %45 · Nadir %35 · Destansı %16 · Efsanevi %4. En geç 10 çağrıda bir Destansı, 60 çağrıda bir Efsanevi gelir. Taçla çağrıda Efsanevi %15. Sıradan kartlar (Er → Teğmen) eğitim puanı verir. Henüz sende olmayan karta dokunarak bilgisini görebilirsin.', 'Odds: Common 45% · Rare 35% · Epic 16% · Legendary 4%. An Epic at least every 10 calls, a Legendary every 60. Crown calls: 15% Legendary. Common cards (Private to Lieutenant) give training points. Tap a card you don’t own to see its details.') + '</small></p>';
   const ids = (K.k.eski ? ['eski'] : []).concat(KOMK.slice().sort(function (a, b) { return b.r - a.r; }).map(function (k) { return k.id; }));
   h += '<div class="kmkg">' + ids.map(function (id) { const d = komkDef(id); return komkKartHtml(d, K.k[id], { tik: 1, ak: K.ak === id }); }).join('') + '</div>';
   return h;
@@ -233,7 +275,7 @@ function komkInit() {
   const st = document.createElement('style');
   st.textContent = '.kmkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kmkg.tek{grid-template-columns:minmax(0,180px);justify-content:center}' +
     '.kmk{--kc:#5b8fd6;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:16px 6px 8px;border-radius:12px;border:2px solid var(--kc);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 18%,var(--card,#fff)) 0%,var(--card,#fff) 70%);box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer;min-height:132px}' +
-    '.kmk.r2{--kc:#9a5bd6}.kmk.r3{--kc:#d6a33a;box-shadow:0 0 0 1px #f3d58a inset,0 3px 10px rgba(214,163,58,.35)}.kmk.yok{filter:grayscale(1);opacity:.45;cursor:default;border-style:dashed}.kmk.ak{outline:3px solid var(--acc);outline-offset:2px}' +
+    '.kmk.r2{--kc:#9a5bd6}.kmk.r3{--kc:#d6a33a;box-shadow:0 0 0 1px #f3d58a inset,0 3px 10px rgba(214,163,58,.35)}.kmk.yok{filter:grayscale(1);opacity:.45;cursor:pointer;border-style:dashed}.kmk.r0{--kc:#7d8a6a}.kmkrs{width:56%;aspect-ratio:1;margin:4px auto 6px;display:block}.kmkf .kmk.yok{filter:none;opacity:1}.kmk.ak{outline:3px solid var(--acc);outline-offset:2px}' +
     '.kmkn{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:8px;background:var(--kc);color:#fff;white-space:nowrap}' +
     '.kmki{font-size:30px;line-height:1.15}.kmkp{display:block;width:78%;aspect-ratio:1;margin:2px auto 4px;border-radius:10px;object-fit:cover;object-position:50% 30%;box-shadow:0 1px 4px rgba(0,0,0,.3);background:var(--line)}.kmk.buyuk .kmkp{width:72%;border-radius:14px;margin-bottom:8px}.kmka{font-size:12.5px;line-height:1.2}.kmkd{font-size:10.5px;color:var(--mute)}.kmky{color:#d6a33a;font-size:12px;letter-spacing:1px}.kmky i{font-style:normal;color:var(--line)}.kmku{font-style:normal;color:#b04ad6;font-weight:800;margin-left:4px;letter-spacing:0}.kmks{font-size:11px;color:var(--mute)}' +
     '.kmkb{margin-top:3px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--acc);color:#fff}' +
