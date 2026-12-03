@@ -44,7 +44,7 @@ function kkRaporSavas(m, cap, ad, ek) {
     sn: kkRapSn(cap.sn), tur: (cap.sn || []).length, mx: cap.mx ? Object.fromEntries(Object.entries(cap.mx).map(function (e) { return [e[0], Math.round(e[1])]; })) : null,
     loot: r0 ? kkRapFark(r0) : null, yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0,
     cesur: !!ek.cesur, tak: ek.tak || null, dtak: ek.dtak || null,
-    kah: (ek.kah || []).map(function (id) { const h = typeof kahBul === 'function' ? kahBul(id) : null; return h ? (KAHS[h.s] || {}).i + ' ' + h.ad + ' (' + kkL('Sv ', 'Lv ') + h.sv + ')' : ''; }).filter(Boolean), col: m && m.kind === 'lord' ? kkLordRenk(m) : null, hava: typeof havaNow === 'function' ? havaNow() : ''
+    kah: (ek.kah || []).map(function (id) { const h = typeof kahBul === 'function' ? kahBul(id) : null; return h ? (KAHS[h.s] || {}).i + ' ' + h.ad + ' (' + kkL('Sv ', 'Lv ') + h.sv + ')' : ''; }).filter(Boolean), guc: cap.guc || null, col: m && m.kind === 'lord' ? kkLordRenk(m) : null, hava: typeof havaNow === 'function' ? havaNow() : ''
   });
 }
 
@@ -127,7 +127,7 @@ function kkRapDetay(r) {
     const mv = Object.keys(r.mx).map(function (key) { const ben = key[0] === 'A', p = key.slice(2).split('>'), a = p[0], d = p[1]; return { x: r.mx[key], ben: ben, a: a, d: d, m: U[a] && U[d] ? mul(a, d) : 1 }; }).filter(function (v) { return v.x > 0 && U[v.a] && U[v.d]; }).sort(function (p, q) { return q.x - p.x; }).slice(0, 4);
     if (mv.length) h += '<p class="rbas">' + kkL('En çok hasar verenler', 'Biggest hitters') + '</p><ul class="rl">' + mv.map(function (v) { return '<li>' + (v.ben ? '🔵 ' : '🔴 ') + kkEsc(kkT(U[v.a].n)) + ' → ' + kkEsc(kkT(U[v.d].n)) + ': ' + fmt(v.x) + kkL(' hasar', ' dmg') + (v.m > 1 ? ' <small class="rust">' + kkL('üstün ×2', 'strong ×2') + '</small>' : v.m < 1 ? ' <small class="rk">' + kkL('zayıf ×½', 'weak ×½') + '</small>' : '') + '</li>'; }).join('') + '</ul>';
   }
-  h += kkRapOneri(r);
+  h += r.guc && typeof rgHtml === 'function' ? rgHtml(r) : kkRapOneri(r);
   if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + HAVA[r.hava].i + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>';
   h += '<div class="btns wrapb" style="gap:6px;margin-top:8px">' + (r.sn && r.sn.length ? '<button class="sm g" data-rsah="' + r.id + '">▶ ' + kkL('Sahneyi izle', 'Watch the battle') + '</button>' : '') + (kkRapHedefVar(r) ? '<button class="sm g" data-rhed="' + r.id + '">🎯 ' + kkL('Hedefi aç', 'Open target') + '</button>' : '') + '</div>';
   return h + '</div>';
