@@ -10,9 +10,9 @@
 
 const KOY_YER = {
   main: [250, 166], tower: [428, 158], saw: [118, 186], mason: [372, 186],
-  wood: [46, 222], univ: [172, 228], store: [346, 234], stone: [424, 228],
-  farm: [70, 282], well: [168, 272], trader: [334, 278], iron: [420, 286],
-  inf: [48, 318], spear: [130, 320], wall: [246, 318], arch: [358, 320], cav: [430, 316]
+  wood: [46, 222], univ: [172, 228], store: [346, 234], stone: [418, 212],
+  farm: [70, 282], well: [168, 272], trader: [326, 278], iron: [404, 268],
+  inf: [48, 318], spear: [130, 320], wall: [246, 318], arch: [346, 322], cav: [416, 320]
 };
 const KOY_EN = { main: 98, wall: 84, tower: 60, store: 66, saw: 66, mason: 66, wood: 62, stone: 70, farm: 74, well: 42, iron: 68, trader: 68, univ: 72, inf: 74, spear: 74, arch: 74, cav: 62 };
 function koyDerin(y) { return .74 + .26 * Math.max(0, Math.min(1, (y - 150) / 180)); }
@@ -20,18 +20,18 @@ function koyDerin(y) { return .74 + .26 * Math.max(0, Math.min(1, (y - 150) / 18
 const KOY_YOL = [
   [8, 'M252,342 C268,302 296,268 290,246 C284,222 236,206 216,190 C206,180 226,170 250,168'],
   [5, 'M286,254 C238,262 200,268 168,272 C128,276 96,280 70,288'],
-  [5, 'M290,252 C314,262 336,270 360,276 C384,282 402,286 420,290'],
+  [5, 'M290,252 C314,262 336,272 360,274 C380,274 394,270 404,268'],
   [4.5, 'M214,190 C190,194 162,194 140,192 C128,190 122,189 118,190'],
   [4.5, 'M236,180 C280,192 330,192 372,190'],
   [4, 'M262,212 C236,222 205,228 172,232'],
   [4, 'M288,236 C306,238 326,238 346,238'],
   [4, 'M120,192 C96,200 72,210 50,224'],
-  [4, 'M374,192 C394,204 410,216 424,230'],
+  [4, 'M374,192 C390,198 404,204 418,212'],
   [3.5, 'M374,190 C392,178 410,168 428,160'],
   [4, 'M150,274 C142,290 136,304 130,320'],
   [4, 'M96,280 C80,294 62,306 50,318'],
-  [4, 'M352,276 C356,292 358,306 358,320'],
-  [4, 'M412,288 C420,298 426,308 430,316']
+  [4, 'M336,278 C340,292 344,306 346,322'],
+  [4, 'M400,272 C406,288 412,304 416,320']
 ];
 function koyKur() {
   const sv = document.querySelector('svg.scene'); if (!sv || !sv._res || sv._koy) return; sv._koy = 1;
@@ -64,6 +64,14 @@ function koyKur() {
     gol.setAttribute('cx', (w * .05).toFixed(1)); gol.setAttribute('cy', (-w * .07).toFixed(1)); gol.setAttribute('rx', (w * .44).toFixed(1)); gol.setAttribute('ry', (w * .13).toFixed(1));
     gol.setAttribute('filter', 'url(#kkGolF)');
     const ic = document.createElementNS(NS, 'g'); ic.setAttribute('class', 'kkic'); g.insertBefore(ic, im); ic.appendChild(gol); ic.appendChild(im);
+    // inşaat göstergesi: binanın önüne oturan ahşap iskele ve toz (yalnız inşaat sürerken görünür)
+    const isk = document.createElementNS(NS, 'g'); isk.setAttribute('class', 'kkisk'); isk.setAttribute('pointer-events', 'none');
+    const x0 = -w * .34, x1 = w * .34, y0 = -w * .6, y1 = -w * .1, sw = (w / 60).toFixed(2); let ih = '';
+    for (let i = 0; i <= 3; i++) { const x = (x0 + (x1 - x0) * i / 3).toFixed(1); ih += '<line x1="' + x + '" y1="' + y0.toFixed(1) + '" x2="' + x + '" y2="' + y1.toFixed(1) + '" stroke="#6e4524" stroke-width="' + sw + '" stroke-linecap="round"/>'; }
+    [.3, .68].forEach(function (f) { const y = (y0 + (y1 - y0) * f).toFixed(1); ih += '<rect x="' + (x0 - 1).toFixed(1) + '" y="' + y + '" width="' + (x1 - x0 + 2).toFixed(1) + '" height="' + (w / 28).toFixed(1) + '" rx=".6" fill="#b88a55" stroke="#6e4524" stroke-width="' + (sw * .5).toFixed(2) + '"/>'; });
+    ih += '<line x1="' + x0.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + ((x0 + x1) / 2).toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="#6e4524" stroke-width="' + (sw * .7).toFixed(2) + '" opacity=".8"/>';
+    ih += '<g class="kktoz"><circle cx="' + (x0 * .6).toFixed(1) + '" cy="' + (y1 - 1).toFixed(1) + '" r="' + (w / 16).toFixed(1) + '"/><circle cx="' + (x1 * .5).toFixed(1) + '" cy="' + (y1 - 2).toFixed(1) + '" r="' + (w / 18).toFixed(1) + '" style="animation-delay:-1.1s"/></g>';
+    isk.innerHTML = ih; ic.appendChild(isk);
     // seviye rozeti (sağ alt köşe): yükseltilirken etrafında ilerleme halkası, sınırdaysa altın
     const rz = document.createElementNS(NS, 'g'); rz.setAttribute('class', 'kkrz'); rz.setAttribute('pointer-events', 'none');
     rz.innerHTML = '<circle class="kkrzz" r="7.4"/><circle class="kkrzh" r="7.4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><text class="kkrzt" y=".35" text-anchor="middle" dominant-baseline="middle"></text>';
@@ -107,7 +115,9 @@ function koyRozet(g, k, l, dis) {
   if (rz.style.display !== (gizli ? 'none' : '')) rz.style.display = gizli ? 'none' : '';
   if (gizli) return;
   const w = KOY_EN[k] || 60, si = koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10)) / dis;
-  const t = 'translate(' + (w * .36 * si).toFixed(1) + ' ' + (-w * .1 * si).toFixed(1) + ') scale(' + (1 / dis).toFixed(3) + ')';
+  let bx = w * .36 * si, by = -w * .1 * si; const P = KOY_YER[k];
+  const sinX = (452 - P[0]) / dis, sinY = (322 - P[1]) / dis; if (bx > sinX) bx = sinX; if (by > sinY) by = sinY; // rozet sahnenin kenarından taşmasın
+  const t = 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') scale(' + (1 / dis).toFixed(3) + ')';
   if (rz.getAttribute('transform') !== t) rz.setAttribute('transform', t);
   const tx = rz.querySelector('text'), yz = String(lv); if (tx.textContent !== yz) tx.textContent = yz;
   let sin = Infinity; try { sin = kkSinir(k); } catch (e) { }
@@ -157,6 +167,8 @@ function koyInit() {
     'svg.scene .kkrzt{fill:#f6ead0;font:800 8.4px Nunito,system-ui,sans-serif;letter-spacing:-.2px}' +
     'svg.scene .kkrz.max .kkrzz{fill:#c9a145;stroke:#fff3c4}svg.scene .kkrz.max .kkrzt{fill:#3a2508}' +
     'svg.scene g.ghost .kkrz{display:none}' +
+    'svg.scene.kkkoy .kkscaf{display:none}svg.scene .kkisk{display:none}svg.scene g.busy .kkisk{display:inline}' +
+    'svg.scene .kktoz circle{fill:rgba(214,190,150,.6);transform-box:fill-box;transform-origin:center;animation:kkToz 2.2s ease-out infinite}@keyframes kkToz{0%{transform:scale(.4);opacity:0}30%{opacity:.8}100%{transform:translate(0,-6px) scale(1.8);opacity:0}}' +
     'svg.scene .kkdum circle{fill:rgba(225,218,205,.55);transform-box:fill-box;transform-origin:center;animation:kkDum 4.2s ease-out infinite}' +
     '@keyframes kkDum{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(5px,-22px) scale(2.6);opacity:0}}' +
     'svg.scene g.kkky .kkf{animation:kkAdim .5s ease-in-out infinite alternate}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
