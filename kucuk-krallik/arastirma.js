@@ -1,0 +1,129 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* Küçük Krallık · Araştırma ağacı (Araştırma sekmesi)
+   4 dal (Ekonomi, Yapı, Ordu, Ticaret) × 5 kademe. Kademeler Üniversite seviyesiyle açılır (1, 5, 10, 15, 20);
+   bir araştırma, bağlı olduğu önceki araştırma Sv 5 olunca açılır. Seviyeler eskisi gibi Üniversite seviyesini geçemez.
+   Daha önce başlanmış (Sv ≥ 1) bir araştırma hiçbir zaman yeniden kilitlenmez; eski kayıtlar ilerlemesini kaybetmez.
+   Kartlar oyunun kendi araştırma kartlarıdır (Araştır, ⚡, çanta, sıra hepsi aynı); bu dosya onları dal ve kademeye dizer,
+   kilit kuralını (arsKilit) ve yeni araştırmaların etkilerini (arsCarp: lonca çarpanı kancasına eklenir) sağlar.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. arsInit icerikInit içinden çağrılır. */
+
+const ARS_DAL = {
+  e: { ad: ['Ekonomi', 'Economy'], renk: '#7fb35a' },
+  y: { ad: ['Yapı', 'Building'], renk: '#c9a145' },
+  o: { ad: ['Ordu', 'Military'], renk: '#c9604f' },
+  t: { ad: ['Ticaret', 'Trade'], renk: '#5b93c9' }
+};
+const ARS_KADEME = [
+  { ad: ['Temeller', 'Foundations'], uni: 1 },
+  { ad: ['Gelişme', 'Growth'], uni: 5 },
+  { ad: ['Ustalık', 'Mastery'], uni: 10 },
+  { ad: ['Krallık', 'Kingdom'], uni: 15 },
+  { ad: ['İmparatorluk', 'Empire'], uni: 20 }
+];
+const ARS_ONK = 5; // önceki araştırmanın gereken seviyesi
+// k: [dal, kademe (1–5), önceki]
+const ARS = {
+  rwood: ['e', 1], rstone: ['e', 1], rfarm: ['e', 1], rSul: ['e', 2, 'rfarm'], rDem: ['e', 2, 'rstone'], rDeg: ['e', 3, 'rSul'], rOcak: ['e', 3, 'rDem'], rLonca: ['e', 4, 'rDeg'], rAltin: ['e', 5, 'rLonca'],
+  rbuild: ['y', 1], rstore: ['y', 2, 'rbuild'], rKemer: ['y', 3, 'rstore'], rPlan: ['y', 4, 'rKemer'], rHarUs: ['y', 5, 'rPlan'],
+  rtrain: ['o', 1], rLegion: ['o', 2, 'rtrain'], rDuzen: ['o', 3, 'rLegion'], rAkad: ['o', 4, 'rDuzen'], rEfs: ['o', 5, 'rAkad'],
+  rtrade: ['t', 1], rgold: ['t', 2, 'rtrade'], rKervan: ['t', 3, 'rgold'], rBanka: ['t', 4, 'rKervan'], rDeniz: ['t', 5, 'rBanka']
+};
+const ARS_ROMA = ['I', 'II', 'III', 'IV', 'V'];
+const ARS_EN = { rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill', rOcak: 'Deep quarries', rLonca: 'Guild system', rAltin: 'Golden age', rKemer: 'Arch and dome', rPlan: 'City planning', rHarUs: 'Wonder craft', rDuzen: 'Battle order', rAkad: 'War academy', rEfs: 'Legendary army', rKervan: 'Caravan roads', rBanka: 'Banking', rDeniz: 'Sea trade' };
+
+/* kilit nedeni ('' = açık) */
+function arsKilit(k) {
+  const a = ARS[k]; if (!a || typeof S === 'undefined' || !S || !S.lv) return '';
+  if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return ''; // başlanmış araştırma kilitlenmez
+  const kd = ARS_KADEME[a[1] - 1], uni = S.lv.univ || 0;
+  if (uni < kd.uni) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': Üniversite Sv ' + kd.uni + ' gerekli', 'Tier ' + ARS_ROMA[a[1] - 1] + ': University Lv ' + kd.uni + ' needed');
+  if (a[2] && (S.lv[a[2]] || 0) < ARS_ONK) return kkL('Önce ' + arsAd(a[2]) + ' Sv ' + ARS_ONK, 'First ' + arsAd(a[2]) + ' Lv ' + ARS_ONK) + ' (' + (S.lv[a[2]] || 0) + '/' + ARS_ONK + ')';
+  return '';
+}
+function arsAd(k) { return kkL(D[k].n, ARS_EN[k] || D[k].n); }
+/* yeni araştırmaların etkileri: lonca çarpanı kancasına (lncCarp) eklenir; r: w,s,f,a,i,loot,cap,guc,insa,aras,egit ya da g (altın) */
+function arsCarp(r) {
+  if (typeof S === 'undefined' || !S || !S.lv) return 1; const L = S.lv, v = function (k) { return L[k] || 0; };
+  let x = 1;
+  if (r === 'w' || r === 's' || r === 'f' || r === 'a' || r === 'i') {
+    x *= 1 + .03 * v('rLonca') + .04 * v('rAltin');
+    if (r === 'a') x *= 1 + .08 * v('rSul');
+    if (r === 'i') x *= (1 + .08 * v('rDem')) * (1 + .05 * v('rOcak'));
+    if (r === 's') x *= 1 + .05 * v('rOcak');
+    if (r === 'f') x *= 1 + .08 * v('rDeg');
+  }
+  else if (r === 'g') x *= (1 + .04 * v('rAltin')) * (1 + .05 * v('rBanka')) * (1 + .08 * v('rDeniz'));
+  else if (r === 'cap') x *= 1 + .08 * v('rPlan');
+  else if (r === 'guc') x *= (1 + .02 * v('rDuzen')) * (1 + .03 * v('rEfs'));
+  else if (r === 'loot') x *= 1 + .05 * v('rKervan');
+  else if (r === 'insa') x *= Math.pow(.97, v('rKemer'));
+  else if (r === 'aras') x *= Math.pow(.97, v('rHarUs'));
+  else if (r === 'egit') x *= Math.pow(.97, v('rAkad'));
+  return x;
+}
+/* ---------- görünüm: dal düğmeleri + kademeler ---------- */
+function arsDal() { const d = (typeof kAyar !== 'undefined' && kAyar.arsDal) || 'e'; return ARS_DAL[d] ? d : 'e'; }
+function arsKur() {
+  const L4 = $('list4'); if (!L4 || L4._ars) return; L4._ars = 1; L4.classList.add('arsv');
+  const nav = document.createElement('nav'); nav.className = 'arsn'; nav.setAttribute('aria-label', kkL('Araştırma dalları', 'Research branches'));
+  nav.innerHTML = Object.keys(ARS_DAL).map(function (d) { return '<button type="button" data-arsd="' + d + '" style="--ars:' + ARS_DAL[d].renk + '"><b>' + kkEsc(kkL(ARS_DAL[d].ad[0], ARS_DAL[d].ad[1])) + '</b><small data-arsp="' + d + '"></small></button>'; }).join('');
+  L4.parentNode.insertBefore(nav, L4);
+  Object.keys(ARS_DAL).forEach(function (d) {
+    const agac = document.createElement('div'); agac.className = 'arsa'; agac.dataset.dal = d; agac.style.setProperty('--ars', ARS_DAL[d].renk);
+    for (let t = 1; t <= 5; t++) {
+      const ks = Object.keys(ARS).filter(function (k) { return ARS[k][0] === d && ARS[k][1] === t && $('c-' + k); }); if (!ks.length) continue;
+      const kd = document.createElement('section'); kd.className = 'arsk'; kd.dataset.t = t;
+      kd.innerHTML = '<div class="arskb"><span class="arsr">' + ARS_ROMA[t - 1] + '</span><b>' + kkL('Kademe ' + ARS_ROMA[t - 1], 'Tier ' + ARS_ROMA[t - 1]) + ' · ' + kkEsc(kkL(ARS_KADEME[t - 1].ad[0], ARS_KADEME[t - 1].ad[1])) + '</b><small class="arsku"></small></div><div class="arski"></div>';
+      const ic = kd.querySelector('.arski'); ks.forEach(function (k) { ic.appendChild($('c-' + k)); });
+      agac.appendChild(kd);
+    }
+    L4.appendChild(agac);
+  });
+  nav.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-arsd]'); if (!b) return;
+    try { kAyar.arsDal = b.dataset.arsd; if (typeof kSak === 'function') kSak(); else if (typeof KAY !== 'undefined') localStorage.setItem(KAY, JSON.stringify(kAyar)); } catch (er) { }
+    arsCiz(); try { sfx('tap'); } catch (er) { }
+  });
+  arsCiz();
+}
+function arsCiz() {
+  const L4 = $('list4'); if (!L4 || !L4._ars) return; const d = arsDal(), uni = (S.lv && S.lv.univ) || 0;
+  if (L4.dataset.dal !== d) L4.dataset.dal = d;
+  document.querySelectorAll('.arsn [data-arsd]').forEach(function (b) { const on = b.dataset.arsd === d; if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); } });
+  // dal başına toplam seviye ve açılabilir/başlanabilir araştırma işareti
+  Object.keys(ARS_DAL).forEach(function (dd) {
+    const ks = Object.keys(ARS).filter(function (k) { return ARS[k][0] === dd && D[k]; });
+    let top = 0, yeni = 0; ks.forEach(function (k) { top += S.lv[k] || 0; if (!(S.lv[k] || 0) && !S.up[k] && !arsKilit(k) && uni > 0) yeni++; });
+    const el = document.querySelector('[data-arsp="' + dd + '"]'); if (!el) return;
+    const t = kkL('Sv ', 'Lv ') + top + (yeni ? ' · ' + yeni + kkL(' yeni', ' new') : ''); if (el.textContent !== t) el.textContent = t;
+  });
+  L4.querySelectorAll('.arsk').forEach(function (kd) {
+    const t = +kd.dataset.t, gerek = ARS_KADEME[t - 1].uni, acik = uni >= gerek, u = kd.querySelector('.arsku');
+    const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + kkL('Üniversite Sv ' + gerek + '’te açılır', 'Opens at University Lv ' + gerek);
+    if (u.textContent !== tx) u.textContent = tx; kd.classList.toggle('kapali', !acik);
+  });
+}
+function arsInit() {
+  // yeni araştırmaların etkisi oyunun ortak çarpan kancasına (lonca araştırmaları da burada) eklenir
+  if (typeof lncCarp === 'function' && !lncCarp._ars) { const eski = lncCarp; lncCarp = function (r) { return eski.apply(this, arguments) * arsCarp(r); }; lncCarp._ars = 1; }
+  else if (typeof lncCarp !== 'function') { lncCarp = function (r) { return arsCarp(r); }; lncCarp._ars = 1; }
+  // İngilizce adlar
+  try { if (window.erDil && erDil.lang === 'en') for (const k in ARS_EN) { const h = document.querySelector('#c-' + k + ' h3'); if (h) h.textContent = ARS_EN[k]; } } catch (e) { }
+  const st = document.createElement('style');
+  st.textContent =
+    '.arsn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}' +
+    '#p-r .arsn button,:root #p-r .arsn button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none;background-image:none;text-shadow:none;transform:none}' +
+    '#p-r .arsn button b{font-size:13.5px}#p-r .arsn button small{font-size:11px;color:var(--mute);font-weight:700;text-transform:none}' +
+    ':root #p-r .arsn button.on{border:2px solid var(--ars);background:color-mix(in srgb,var(--ars) 26%,var(--card));box-shadow:0 0 0 1px var(--ars)}#p-r .arsn button.on small{color:var(--ink)}' +
+    '#list4.arsv{display:block}#list4.arsv .arsa{display:none}#list4[data-dal=e] .arsa[data-dal=e],#list4[data-dal=y] .arsa[data-dal=y],#list4[data-dal=o] .arsa[data-dal=o],#list4[data-dal=t] .arsa[data-dal=t]{display:block}' +
+    '.arsk{position:relative;padding-left:22px;margin:0}.arsk::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--ars) 55%,transparent)}.arsk:first-child::before{top:16px}.arsk:last-child::before{bottom:auto;height:16px}' +
+    '.arskb{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 8px -22px;padding:4px 0}' +
+    '.arsr{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:700 11px Cinzel,Georgia,serif;color:var(--ink);background:var(--card);border:2px solid var(--ars);position:relative;z-index:1}' +
+    '.arskb b{font-size:14px}.arskb small{margin-left:auto;font-size:12px;color:var(--mute);font-weight:700;text-align:right}' +
+    '.arsk.kapali .arsr{border-color:var(--line);color:var(--mute)}.arsk.kapali .arskb b{color:var(--mute)}' +
+    '.arski{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));padding-bottom:14px}' +
+    ':root #list4 .arski>article.card{border-left:4px solid var(--ars)}:root #list4 .arski>article.card.kilit{border-left-color:var(--line)}';
+  document.head.appendChild(st);
+  arsKur();
+  setInterval(function () { try { arsCiz(); } catch (e) { } }, 1500);
+}

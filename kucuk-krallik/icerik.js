@@ -359,9 +359,9 @@ function achHtml() {
 }
 
 /* ================= İNŞAAT USTASI ================= */
-function kkListeKeys(id) { return ORDER.filter(function (k) { const c = $('c-' + k); return c && c.parentNode && c.parentNode.id === id; }); }
+function kkListeKeys(id) { return ORDER.filter(function (k) { const c = $('c-' + k); return c && c.parentNode && (c.parentNode.id === id || (id === 'list4' && c.closest && !!c.closest('#list4'))); }); } // araştırma kartları ağaç kademelerinin içinde durur
 function kkBinaKeys() { return kkListeKeys('list').concat(kkListeKeys('listA')); } // savunma yapıları Kışla sekmesinde ama bina sayılır
-function kkBinaAcik(k) { return !((D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req])) && !(typeof kkSinirdaSira === 'function' && kkSinirdaSira(k)); }
+function kkBinaAcik(k) { return !((D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]) || (typeof arsKilit === 'function' && arsKilit(k))) && !(typeof kkSinirdaSira === 'function' && kkSinirdaSira(k)); }
 function kkVar(c) { return S.w >= c.w && S.s >= c.s && S.g >= c.g && S.i >= c.i; }
 function kkCostTop(c) { return (c.w || 0) + (c.s || 0) + (c.g || 0) * 5 + (c.i || 0) * 2; }
 // her binaya bir seviye: boştaysa başlat, çalışıyorsa sıraya ekle; ucuzdan pahalıya
@@ -389,7 +389,7 @@ function kkUstaTick() {
 }
 function kkArasHtml() {
   // açık araştırmalar (bağlı binası kurulmuş olanlar); hiç yoksa çubuk gizli
-  const Tum = kkListeKeys('list4').filter(function (k) { return D[k] && !(D[k].lock && stg(S.lv) < D[k].lock) && (!D[k].req || S.lv[D[k].req]); }); if (!Tum.length) return '';
+  const Tum = kkListeKeys('list4').filter(function (k) { return D[k] && !(D[k].lock && stg(S.lv) < D[k].lock) && (!D[k].req || S.lv[D[k].req]) && !(typeof arsKilit === 'function' && arsKilit(k)); }); if (!Tum.length) return '';
   const K = Tum.filter(kkBinaAcik), sur = Tum.filter(function (k) { return S.up[k]; }).length;
   if (!K.length) {
     // hepsi sınırda: araştırma, bağlı olduğu binanın seviyesini geçemez
@@ -478,6 +478,7 @@ function icerikInit() {
   try { if (typeof tyInit === 'function') tyInit(); } catch (e) { console.error('tyInit', e); }
   try { if (typeof koyInit === 'function') koyInit(); } catch (e) { console.error('koyInit', e); }
   try { if (typeof hbInit === 'function') hbInit(); } catch (e) { console.error('hbInit', e); }
+  try { if (typeof arsInit === 'function') arsInit(); } catch (e) { console.error('arsInit', e); }
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }

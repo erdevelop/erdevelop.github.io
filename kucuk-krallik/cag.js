@@ -24,7 +24,7 @@ function kkDoygun(k) {
   try { const m = String(effText(k, l)).split(' → '); if (m.length === 2) { const a = m[0].match(/\d[\d.,]*/g) || [], b = m[1].match(/\d[\d.,]*/g) || []; v = !!(a.length && b.length && a[a.length - 1] === b[0]); } } catch (e) { }
   _kkDyg[key] = { v: v, t: now }; return v;
 }
-function kkSinirda(k) { if (!D[k] || (D[k].req && !S.lv[D[k].req])) return false; return kkHedefSv(k) >= kkSinir(k) || kkDoygun(k); }
+function kkSinirda(k) { if (!D[k] || (D[k].req && !S.lv[D[k].req]) || (typeof arsKilit === 'function' && arsKilit(k))) return false; return kkHedefSv(k) >= kkSinir(k) || kkDoygun(k); }
 function kkSinirdaSira(k) { return kkSinirda(k) || kkHedefSv(k) + 1 > kkSinir(k); }
 
 /* ---------------- ustalık yıldızları ---------------- */
@@ -137,7 +137,7 @@ function bdIkiTaraf(t) {
 function bdSatir(a, b) { return '<div class="bdr"><span>' + a + '</span><b>' + b + '</b></div>'; }
 function bdHtml(k) {
   const l = S.lv[k] || 0, busy = !!S.up[k], q = (S.upq && S.upq[k]) || 0, now = Date.now();
-  const locked = (D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]);
+  const locked = (D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]) || !!(typeof arsKilit === 'function' && arsKilit(k));
   const sinir = kkSinir(k), sinirli = isFinite(sinir), dg = kkDoygun(k), n = kkYildiz(k), Y = YLD[k];
   const ets = String(effText(k, l)).split(' → ');
   let h = (typeof binaResim === 'function' ? binaResim(k, 'bdimg') : '') + '<div class="bdh"><b>' + kkEsc(kkT(D[k].n)) + '</b><span class="lv">' + (l ? kkL('Sv ', 'Lv ') + l : kkL('Yeni', 'New')) + (sinirli ? ' / ' + sinir : '') + '</span>' + (Y && n ? '<span class="bdy">' + yldMetin(n) + '</span>' : '') + '<button class="mini" data-bdx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>';
