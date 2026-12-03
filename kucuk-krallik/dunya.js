@@ -178,8 +178,9 @@ function hayCiz(c, e, x, y, z, now) {
 function npcCizYuruyus(c, now) {
   (S.npcY || []).forEach(function (y) {
     const n = npcBul(y.n); if (!n) return; const d = npcDef(n), A = wIso(y.ax, y.ay), B = wIso(y.bx, y.by), f = Math.max(0, Math.min(1, (now - y.t0) / Math.max(1, y.t1 - y.t0))), a = y.ph === 'back' ? B : A, b = y.ph === 'back' ? A : B;
-    c.save(); c.setLineDash([4, 6]); c.lineWidth = 1.6; c.strokeStyle = d.col + '99'; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.restore();
+    c.save(); c.setLineDash([4, 6]); c.lineDashOffset = -(now / 60) % 10; c.lineWidth = 1.6; c.strokeStyle = d.col + '99'; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.restore();
     const x = a[0] + (b[0] - a[0]) * f, yy = a[1] + (b[1] - a[1]) * f - 6;
+    if (typeof hbYuruyus === 'function' && hbYuruyus(c, x, yy, a, b, d.col, now, y.ph, y.yuk)) return; // resimli yürüyüş (haritaboya.js)
     c.beginPath(); c.arc(x, yy, 9, 0, 6.3); c.fillStyle = '#FAFCF8'; c.fill(); c.lineWidth = 2; c.strokeStyle = d.col; c.stroke();
     c.font = '10px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(y.ph === 'back' ? (y.yuk ? '📦' : '🚩') : d.arma, x, yy + 1);
   });

@@ -1,0 +1,150 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* Küçük Krallık · Köy sahnesi düzeni (yağlı boya sahnenin "yapıştırılmış" görünmemesi için)
+   · Binalar arka plandaki toprak yolun çevresine, yollarla bağlı bir köy düzenine dizilir.
+   · Derinlik: arkadaki (yukarıdaki) binalar biraz küçük, öndekiler büyük; seviye büyütmesi hafif (en çok +%20).
+   · Her binanın altında yumuşak bir temas gölgesi; resimler uzak manzara kırıntılarından temizlenmiş
+     sahne sürümleri (kucuk-krallik/sahne/<bina>.webp; kartlardaki resimler aynı kalır).
+   · Yollar: boyalı toprak yollar (kenarları düzensiz), ana yol arka plandaki yolun üstünden kaleye çıkar.
+   · Köylüler yollarda yürür, askerler kışlaların önünde nöbet tutar; kale ve madenden duman tüter.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. koyInit icerikInit içinden çağrılır. */
+
+const KOY_YER = {
+  main: [250, 166], tower: [428, 158], saw: [118, 186], mason: [372, 186],
+  wood: [46, 222], univ: [172, 228], store: [346, 234], stone: [424, 228],
+  farm: [70, 282], well: [168, 272], trader: [334, 278], iron: [420, 286],
+  inf: [48, 318], spear: [130, 320], wall: [246, 318], arch: [358, 320], cav: [430, 316]
+};
+const KOY_EN = { main: 98, wall: 84, tower: 60, store: 66, saw: 66, mason: 66, wood: 62, stone: 70, farm: 74, well: 42, iron: 68, trader: 68, univ: 72, inf: 74, spear: 74, arch: 74, cav: 62 };
+function koyDerin(y) { return .74 + .26 * Math.max(0, Math.min(1, (y - 150) / 180)); }
+/* Yollar: [kalınlık, yol] — ana yol arka plandaki boyalı yolu izler */
+const KOY_YOL = [
+  [8, 'M252,342 C268,302 296,268 290,246 C284,222 236,206 216,190 C206,180 226,170 250,168'],
+  [5, 'M286,254 C238,262 200,268 168,272 C128,276 96,280 70,288'],
+  [5, 'M290,252 C314,262 336,270 360,276 C384,282 402,286 420,290'],
+  [4.5, 'M214,190 C190,194 162,194 140,192 C128,190 122,189 118,190'],
+  [4.5, 'M236,180 C280,192 330,192 372,190'],
+  [4, 'M262,212 C236,222 205,228 172,232'],
+  [4, 'M288,236 C306,238 326,238 346,238'],
+  [4, 'M120,192 C96,200 72,210 50,224'],
+  [4, 'M374,192 C394,204 410,216 424,230'],
+  [3.5, 'M374,190 C392,178 410,168 428,160'],
+  [4, 'M150,274 C142,290 136,304 130,320'],
+  [4, 'M96,280 C80,294 62,306 50,318'],
+  [4, 'M352,276 C356,292 358,306 358,320'],
+  [4, 'M412,288 C420,298 426,308 430,316']
+];
+function koyKur() {
+  const sv = document.querySelector('svg.scene'); if (!sv || !sv._res || sv._koy) return; sv._koy = 1;
+  const NS = 'http://www.w3.org/2000/svg', df = sv.querySelector('defs') || sv.insertBefore(document.createElementNS(NS, 'defs'), sv.firstChild);
+  // yol kenarı için düzensizlik ve gölge bulanıklığı
+  df.insertAdjacentHTML('beforeend',
+    '<filter id="kkYolF" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2"/><feGaussianBlur stdDeviation=".35"/></filter>' +
+    '<filter id="kkGolF" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
+    '<filter id="kkDumF" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>');
+  for (const k in KOY_YER) if (POS[k]) { POS[k][0] = KOY_YER[k][0]; POS[k][1] = KOY_YER[k][1]; }
+  for (const k in KOY_YER) { const g = $('g-' + k); if (g) g.setAttribute('transform', (g.getAttribute('transform') || '').replace(/translate\([^)]*\)/, 'translate(' + KOY_YER[k][0] + ' ' + KOY_YER[k][1] + ')')); }
+  // yollar: arka planın hemen üstünde
+  const arka = sv.querySelector('rect.kkgece') || sv.querySelector('image.kkarka');
+  const yol = document.createElementNS(NS, 'g'); yol.id = 'kkyol'; yol.setAttribute('pointer-events', 'none'); yol.setAttribute('filter', 'url(#kkYolF)');
+  yol.innerHTML = KOY_YOL.map(function (r, i) {
+    const w = r[0];
+    return '<path id="kky' + i + '" d="' + r[1] + '" fill="none" stroke="rgba(78,48,22,.32)" stroke-width="' + (w + 2.4) + '" stroke-linecap="round"/>' +
+      '<path d="' + r[1] + '" fill="none" stroke="#9c7144" stroke-opacity=".72" stroke-width="' + w + '" stroke-linecap="round"/>' +
+      '<path d="' + r[1] + '" fill="none" stroke="#c39a66" stroke-opacity=".38" stroke-width="' + (w * .42).toFixed(1) + '" stroke-linecap="round" stroke-dasharray="7 4 2 5"/>' +
+      '<path d="' + r[1] + '" fill="none" stroke="rgba(70,42,18,.25)" stroke-width=".5" stroke-dasharray="3 6" transform="translate(0 ' + (w * .22).toFixed(1) + ')"/>';
+  }).join('');
+  if (arka) arka.after(yol); else sv.insertBefore(yol, sv.firstChild);
+  // binalar: temiz sahne resmi + temas gölgesi
+  Object.keys(KOY_YER).forEach(function (k) {
+    const g = $('g-' + k); if (!g) return; const im = g.querySelector('image.kkres'); if (!im) return;
+    const w = KOY_EN[k] || 60;
+    im.setAttribute('href', 'kucuk-krallik/sahne/' + k + '.webp?v=2');
+    im.setAttribute('x', -w / 2); im.setAttribute('y', -w * .86); im.setAttribute('width', w); im.setAttribute('height', w);
+    const gol = document.createElementNS(NS, 'ellipse'); gol.setAttribute('class', 'kkgol');
+    gol.setAttribute('cx', (w * .05).toFixed(1)); gol.setAttribute('cy', (-w * .07).toFixed(1)); gol.setAttribute('rx', (w * .44).toFixed(1)); gol.setAttribute('ry', (w * .13).toFixed(1));
+    gol.setAttribute('filter', 'url(#kkGolF)');
+    const ic = document.createElementNS(NS, 'g'); ic.setAttribute('class', 'kkic'); g.insertBefore(ic, im); ic.appendChild(gol); ic.appendChild(im);
+  });
+  // duman: kale avlusu ve demir madeni
+  [['main', -.18, -.62], ['iron', .12, -.42], ['saw', -.2, -.55]].forEach(function (d) {
+    const g = $('g-' + d[0]) && $('g-' + d[0]).querySelector('.kkic'); if (!g) return; const w = KOY_EN[d[0]];
+    const s = document.createElementNS(NS, 'g'); s.setAttribute('class', 'kkdum'); s.setAttribute('transform', 'translate(' + (w * d[1]).toFixed(1) + ' ' + (w * d[2]).toFixed(1) + ')'); s.setAttribute('filter', 'url(#kkDumF)'); s.setAttribute('pointer-events', 'none');
+    s.innerHTML = '<circle r="2.4" style="animation-delay:0s"/><circle r="2.4" style="animation-delay:-1.4s"/><circle r="2.4" style="animation-delay:-2.8s"/>';
+    g.appendChild(s);
+  });
+  // eski çizgi film işçiler yerine köylüler
+  const wk = $('workers'); if (wk) wk.classList.add('kkesk');
+  const halk = document.createElementNS(NS, 'g'); halk.id = 'kkhalk'; halk.setAttribute('pointer-events', 'none');
+  sv.insertBefore(halk, $('fx') || null);
+  koyDerinSirala(); koyHalk();
+}
+function koyDerinSirala() {
+  const sv = document.querySelector('svg.scene'); if (!sv) return; const ref = $('kkhalk') || $('workers') || null;
+  Object.keys(KOY_YER).map(function (k) { return $('g-' + k); }).filter(Boolean)
+    .sort(function (a, b) { return POS[a.id.slice(2)][1] - POS[b.id.slice(2)][1]; })
+    .forEach(function (g) { sv.insertBefore(g, ref); });
+}
+/* Binaların ölçeği: oyun dış gruba seviyeyle büyüyen bir ölçek verir (Sv 10'da ×1,6); iç grup bunu dengeleyip
+   derinliğe göre ölçek ve en çok +%20 seviye büyümesi bırakır. Dış grubun konumu POS'tan (yukarıda değiştirildi) gelir. */
+function koyYerles() {
+  for (const k in KOY_YER) {
+    const g = $('g-' + k); if (!g) continue; const ic = g.querySelector('.kkic'); if (!ic) continue;
+    const l = Math.min((S.lv && S.lv[k]) || 0, typeof MAXL !== 'undefined' ? MAXL : 10);
+    const dis = 1 + ((U[k] || k === 'farm' || k === 'well') ? .03 : .06) * l;
+    const t = 'scale(' + (koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10)) / dis).toFixed(4) + ')';
+    if (ic.getAttribute('transform') !== t) ic.setAttribute('transform', t);
+  }
+}
+/* Köylüler: kurulu bina sayısına göre yollarda yürür; ordu varsa kışla önünde nöbetçiler */
+let _koyHalkN = -1;
+function koyHalk() {
+  const h = $('kkhalk'); if (!h || typeof S === 'undefined' || !S.lv) return;
+  let n = 0; for (const k in KOY_YER) if ((S.lv[k] || 0) > 0 || k === 'main') n++;
+  const asker = Object.keys(U || {}).some(function (k) { return (S.ar[k] || 0) > 0; });
+  const say = Math.min(14, 2 + Math.round(n * .7)), anah = say * 2 + (asker ? 1 : 0);
+  if (anah === _koyHalkN) return; _koyHalkN = anah;
+  const R = ['#7a4a2e', '#55603c', '#8a3a2c', '#46536a', '#6e5a3a', '#5d3f5a', '#9a7442'];
+  let s = '';
+  for (let i = 0; i < say; i++) {
+    const yol = i % KOY_YOL.length === 0 ? 0 : i % KOY_YOL.length, sure = 26 + ((i * 37) % 23), ger = i % 2;
+    s += '<g class="kkky">' + koyKoylu(R[i % R.length], i % 5 === 0 ? 'yuk' : i % 7 === 3 ? 'sepet' : '') +
+      '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="-' + ((i * 13) % sure) + 's" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
+  }
+  if (asker) [[104, 330], [156, 331], [334, 331], [384, 330]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's">' + koyKoylu('#5b2f2a', 'mizrak') + '</g></g>'; });
+  h.innerHTML = s;
+}
+function koyKoylu(renk, esya) {
+  return '<g class="kkf"><ellipse cy=".3" rx="2.3" ry=".75" fill="rgba(30,18,8,.35)"/>' +
+    '<path d="M-1.1,0 L-.7,-2.6 M1.1,0 L.7,-2.6" stroke="#3a2a1c" stroke-width=".8" stroke-linecap="round"/>' +
+    '<path d="M-1.9,-2.2 Q-2.1,-5.8 -1.1,-6.6 L1.1,-6.6 Q2.1,-5.8 1.9,-2.2 Z" fill="' + renk + '" stroke="rgba(30,18,8,.55)" stroke-width=".35"/>' +
+    '<circle cy="-7.9" r="1.35" fill="#d6ad83" stroke="rgba(30,18,8,.45)" stroke-width=".3"/>' +
+    (esya === 'mizrak' ? '<path d="M-1.4,-8.6 a1.45,1.45 0 0 1 2.8,0 Z" fill="#8c8f94"/><path d="M2.4,.2 L2.4,-11.5" stroke="#5a4028" stroke-width=".5"/><path d="M1.9,-11.3 L2.4,-12.8 L2.9,-11.3 Z" fill="#b9bcc2"/>' :
+      esya === 'yuk' ? '<rect x="-2.2" y="-10.6" width="4.4" height="1.8" rx=".6" fill="#8b6a40" stroke="rgba(30,18,8,.5)" stroke-width=".3"/>' :
+      esya === 'sepet' ? '<path d="M1.6,-4.4 h2.2 l-.3,1.8 h-1.6 z" fill="#a8844e" stroke="rgba(30,18,8,.5)" stroke-width=".3"/>' : '<path d="M-1.3,-8.6 a1.35,1.2 0 0 1 2.6,0 Z" fill="#4a3020"/>') + '</g>';
+}
+function koyInit() {
+  const st = document.createElement('style');
+  st.textContent =
+    'svg.scene.kkkoy image.kkres{filter:saturate(.9) sepia(.08) contrast(1.02)}' +
+    'svg.scene.kkkoy g.t3 image.kkres{filter:saturate(.95) sepia(.06) drop-shadow(0 0 3px rgba(233,200,74,.6))}' +
+    'svg.scene.kkkoy g.ghost image.kkres{opacity:.4;filter:grayscale(.7) sepia(.2)}svg.scene.kkkoy g.ghost .kkgol{opacity:.4}' +
+    ':root[data-theme=dark] svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}}' +
+    ':root[data-theme=dark] svg.scene #kkyol{opacity:.7}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene #kkyol{opacity:.7}}' +
+    'svg.scene .kkgol{fill:rgba(38,22,8,.42)}' +
+    'svg.scene .kkdum circle{fill:rgba(225,218,205,.55);transform-box:fill-box;transform-origin:center;animation:kkDum 4.2s ease-out infinite}' +
+    '@keyframes kkDum{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(5px,-22px) scale(2.6);opacity:0}}' +
+    'svg.scene g.kkky .kkf{animation:kkAdim .5s ease-in-out infinite alternate}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
+    'svg.scene .kknob{animation:kkNob 5s ease-in-out infinite}@keyframes kkNob{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}' +
+    '@media (prefers-reduced-motion:reduce){svg.scene .kkdum,svg.scene .kkky{display:none}svg.scene .kknob,svg.scene g.kkky .kkf{animation:none}}';
+  document.head.appendChild(st);
+  try { koyKur(); } catch (e) { console.error('koyKur', e); return; }
+  const sv = document.querySelector('svg.scene'); if (sv) sv.classList.add('kkkoy');
+  if (typeof render === 'function' && !render._koy) {
+    const eski = render;
+    render = function () { const r = eski.apply(this, arguments); try { koyYerles(); } catch (e) { } return r; };
+    render._koy = 1;
+  }
+  koyYerles();
+  setInterval(function () { try { koyYerles(); } catch (e) { } }, 1000);
+  setInterval(function () { try { koyHalk(); } catch (e) { } }, 5000);
+}
