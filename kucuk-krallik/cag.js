@@ -155,7 +155,7 @@ function bdHtml(k) {
       else h += bdSatir(kkL('Çağ', 'Age'), kkEsc(kkT(SN[stg(S.lv) - 1])) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + (stg(S.lv) < 5 ? kkL(' (sonraki çağda ' + (sinir + CAG_ADIM) + ')', ' (next age ' + (sinir + CAG_ADIM) + ')') : ''));
       h += bdSatir(kkL('Kalan seviye', 'Levels left'), dg ? '✓ ' + kkL('Tamamlandı (etkisi tavanda)', 'Complete (effect maxed)') : kal ? String(kal) : kkL('Sınırda', 'At the limit'));
     }
-    if (busy) h += bdSatir('🔨 ' + kkL('İnşaat', 'Building'), kkL('Sv ', 'Lv ') + (l + 1) + ' · ' + bdSureYaz((S.up[k] - now) / 1000) + (q ? kkL(' · sırada +' + q, ' · +' + q + ' queued') : ''));
+    if (busy) h += bdSatir('🔨 ' + kkL('İnşaat', 'Building'), kkL('Sv ', 'Lv ') + (l + 1) + ' · ' + bdSureYaz((S.up[k] - now) / 1000) + (q ? kkL(' · sırada +' + q, ' · +' + q + ' queued') : '') + (typeof hzcBtnHtml === 'function' ? ' ' + hzcBtnHtml('b:' + k) : ''));
     if (!kkSinirda(k) || (busy && !kkSinirdaSira(k))) {
       const nl = l + (busy ? 1 + q : 0);
       h += bdSatir(kkL('Sonraki seviyenin bedeli', 'Next level costs'), bdMaliyetHtml(cost(k, nl)) + ' · ⏱ ' + bdSureYaz(bdSure(k, nl)));

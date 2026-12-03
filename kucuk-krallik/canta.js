@@ -6,9 +6,9 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. cantaInit, icerikInit içinden çağrılır. */
 
 const ESYA = {
-  hz5: { i: '⏩', n: ['Hızlandırma 5 dk', 'Speed-up 5 min'], d: ['Seçtiğin inşaatı ya da araştırmayı 5 dakika kısaltır.', 'Cuts 5 minutes from a build or research you choose.'], hz: 5, r: 1 },
-  hz60: { i: '⏩', n: ['Hızlandırma 1 saat', 'Speed-up 1 hour'], d: ['Seçtiğin inşaatı ya da araştırmayı 1 saat kısaltır.', 'Cuts 1 hour from a build or research you choose.'], hz: 60, r: 2 },
-  hz480: { i: '⏩', n: ['Hızlandırma 8 saat', 'Speed-up 8 hours'], d: ['Seçtiğin inşaatı ya da araştırmayı 8 saat kısaltır.', 'Cuts 8 hours from a build or research you choose.'], hz: 480, r: 3 },
+  hz5: { i: '⏩', n: ['Hızlandırma 5 dk', 'Speed-up 5 min'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 5 dakika kısaltır. İşin yanındaki ⏩ düğmesi gerektiği kadarını kullanır.', 'Cuts 5 minutes from a build, research or training you choose. The ⏩ button next to a job uses just enough.'], hz: 5, r: 1 },
+  hz60: { i: '⏩', n: ['Hızlandırma 1 saat', 'Speed-up 1 hour'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 1 saat kısaltır. Artan süre 5 dk olarak çantaya döner.', 'Cuts 1 hour from a build, research or training you choose. Leftover time returns as 5 min items.'], hz: 60, r: 2 },
+  hz480: { i: '⏩', n: ['Hızlandırma 8 saat', 'Speed-up 8 hours'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 8 saat kısaltır. Artan süre 5 dk olarak çantaya döner.', 'Cuts 8 hours from a build, research or training you choose. Leftover time returns as 5 min items.'], hz: 480, r: 3 },
   snd30: { i: '📦', n: ['Erzak sandığı', 'Supply crate'], d: ['30 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 30 minutes of your production.'], snd: 30, r: 1 },
   snd120: { i: '🎁', n: ['Büyük erzak sandığı', 'Large supply crate'], d: ['2 saatlik üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 2 hours of your production.'], snd: 120, r: 2 },
   kese: { i: '💰', n: ['Altın kesesi', 'Gold pouch'], d: ['Krallığına göre büyüyen bir kese altın.', 'A pouch of gold that grows with your kingdom.'], kese: 1, r: 1 },
@@ -38,9 +38,17 @@ function cantaKullan(id, hedef) {
   const C = canta(), E = ESYA[id]; if (!E || !(C[id] > 0)) return;
   if (E.hz) {
     if (!hedef) return cantaHizSec(id);
-    if (!S.up || !S.up[hedef]) return toast(kkL('Bu iş bitmiş', 'That job is already done'));
-    S.up[hedef] = Math.max(Date.now() - 1, S.up[hedef] - E.hz * 60000);
-    toast('⏩ ' + kkT(D[hedef].n) + kkL(' hızlandı', ' sped up'));
+    const key = hedef.indexOf(':') < 0 ? 'b:' + hedef : hedef;
+    if (typeof hzcIs === 'function') {
+      const is = hzcIs(key); if (!is) return toast(kkL('Bu iş bitmiş', 'That job is already done'));
+      const geri = Math.min(E.hz / 5 - 1, Math.max(0, Math.ceil((E.hz * 60 - is.R) / 300))); // artan süre yukarı yuvarlanıp 5 dk olarak döner
+      hzcKisalt(key, E.hz * 60000); if (geri > 0) cantaEkle('hz5', geri, false, true);
+      toast('⏩ ' + is.ad + kkL(' hızlandı', ' sped up') + (geri > 0 ? kkL(' · ↩ ' + geri + '× 5 dk çantaya', ' · ↩ ' + geri + '× 5 min back to bag') : ''));
+    } else {
+      if (!S.up || !S.up[hedef]) return toast(kkL('Bu iş bitmiş', 'That job is already done'));
+      S.up[hedef] = Math.max(Date.now() - 1, S.up[hedef] - E.hz * 60000);
+      toast('⏩ ' + kkT(D[hedef].n) + kkL(' hızlandı', ' sped up'));
+    }
   } else if (E.snd) {
     let p = {}; try { p = prod(S.lv); } catch (e) { } const c = cap(S.lv), sn = E.snd * 60;
     ['w', 's', 'f', 'a', 'i'].forEach(function (r) { const v = Math.max(50 * E.snd / 30, Math.round((p[r] || 0) * sn)); S[r] = kkTas(c, (S[r] || 0) + v); });
@@ -67,12 +75,17 @@ function cantaKullan(id, hedef) {
   if ($('kkM') && !$('kkM').classList.contains('hide') && $('cantaV')) cantaAc();
 }
 function cantaHizSec(id) {
-  const now = Date.now(), L = Object.keys(S.up || {}).filter(function (k) { return D[k] && S.up[k] > now; }).sort(function (a, b) { return S.up[a] - S.up[b]; });
-  if (!L.length) return toast(kkL('Süren inşaat ya da araştırma yok', 'No build or research in progress'));
+  const now = Date.now(), L = Object.keys(S.up || {}).filter(function (k) { return D[k] && S.up[k] > now; }).sort(function (a, b) { return S.up[a] - S.up[b]; })
+    .map(function (k) { return { key: k, ad: kkT(D[k].n) + ' Sv ' + ((S.lv[k] || 0) + 1), kal: S.up[k] - now }; });
+  if (typeof hzcIs === 'function') {
+    Object.keys(S.tr || {}).forEach(function (k) { const is = hzcIs('t:' + k); if (is) L.push({ key: 't:' + k, ad: '🏋️ ' + is.ad, kal: is.R * 1000 }); });
+    (S.ex || []).forEach(function (x) { const is = hzcIs('x:' + x.r); if (is) L.push({ key: 'x:' + x.r, ad: '🧭 ' + is.ad, kal: is.R * 1000 }); });
+  }
+  if (!L.length) return toast(kkL('Süren inşaat, araştırma ya da eğitim yok', 'No build, research or training in progress'));
   const E = ESYA[id];
-  kkMAc(esyaAd(id), '<p class="eff" style="margin:0 0 8px">' + kkL('Hangi işi hızlandıracaksın?', 'Which job do you want to speed up?') + '</p><div class="cnth">' + L.map(function (k) {
-    const kal = S.up[k] - now, bit = kal <= E.hz * 60000;
-    return '<button class="sm' + (bit ? '' : ' g') + '" data-cnh="' + k + '"><b>' + kkEsc(kkT(D[k].n)) + ' Sv ' + ((S.lv[k] || 0) + 1) + '</b><small>' + (typeof kkSure === 'function' ? kkSure(kal) : '') + (bit ? kkL(' · hemen biter', ' · finishes now') : '') + '</small></button>';
+  kkMAc(esyaAd(id), '<p class="eff" style="margin:0 0 8px">' + kkL('Hangi işi hızlandıracaksın?', 'Which job do you want to speed up?') + '</p><div class="cnth">' + L.map(function (x) {
+    const bit = x.kal <= E.hz * 60000;
+    return '<button class="sm' + (bit ? '' : ' g') + '" data-cnh="' + x.key + '"><b>' + kkEsc(x.ad) + '</b><small>' + (typeof kkSure === 'function' ? kkSure(x.kal) : '') + (bit ? kkL(' · hemen biter', ' · finishes now') : '') + '</small></button>';
   }).join('') + '</div>', function (e, b) { if (b && b.dataset.cnh) { kkMKapat(); cantaKullan(id, b.dataset.cnh); } });
 }
 /* ---------- görünüm ---------- */
