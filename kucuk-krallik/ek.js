@@ -258,7 +258,7 @@ function kkSavasBitti(m, cap, ad, ek) {
   const win = kkTot(cap.B1) < .5 && kkTot(cap.A1) >= .5, lost = Math.max(0, Math.round(kkTot(cap.A0) - kkTot(cap.A1)));
   const msg = (win ? '🏆 ' : '💀 ') + kkT(ad) + ': ' + (win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')) + kkL(' · kayıp ', ' · losses ') + fmt(lost);
   const w = kkOlay(msg);
-  const data = { ad: ad, kind: m ? m.kind : '', cap: cap, win: win, rep: !!rap, rid: rap && rap.id, col: kkLordRenk(m) };
+  const data = { ad: ad, kind: m ? m.kind : '', yer: ek && ek.yer, cap: cap, win: win, rep: !!rap, rid: rap && rap.id, col: kkLordRenk(m) };
   if (w === 'hidden') kkSahneBekleyen = data;
   else if (w === 'live' && kAyar.sahne !== false && typeof kkSahneOyna === 'function') kkSahneOyna(data);
 }
