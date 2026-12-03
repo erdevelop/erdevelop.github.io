@@ -33,7 +33,8 @@ const ARS_EN = { rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill
 
 /* kilit nedeni ('' = açık) */
 function arsKilit(k) {
-  const a = ARS[k]; if (!a || typeof S === 'undefined' || !S || !S.lv) return '';
+  const a = ARS[k]; if (!a) return typeof tczKilit === 'function' ? tczKilit(k) : ''; // teçhizat kademeleri: techizat.js
+  if (typeof S === 'undefined' || !S || !S.lv) return '';
   if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return ''; // başlanmış araştırma kilitlenmez
   const kd = ARS_KADEME[a[1] - 1], uni = S.lv.univ || 0;
   if (uni < kd.uni) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': Üniversite Sv ' + kd.uni + ' gerekli', 'Tier ' + ARS_ROMA[a[1] - 1] + ': University Lv ' + kd.uni + ' needed');
