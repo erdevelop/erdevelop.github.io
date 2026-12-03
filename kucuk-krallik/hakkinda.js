@@ -68,6 +68,15 @@ function hakkindaInit() {
     body.insertBefore(a, body.firstChild);
     a.addEventListener('click', hakkindaAc); a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hakkindaAc(); } });
   }
+  // Dil ve paylaş: eskiden ekranın sol altında sabit duran ve oyunun üstünü kapatan iki düğme artık burada
+  if (body && !$('dpKart')) {
+    const L = (window.erDil && erDil.lang) || 'tr';
+    const a = document.createElement('article'); a.className = 'card'; a.id = 'dpKart';
+    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>🌐 ' + kkL('Dil', 'Language') + ' <small style="color:var(--mute)">' + kkL('Türkçe', 'English') + '</small></span><span class="btns"><button class="sm g" type="button" data-dil-btn>' + (L === 'tr' ? 'EN' : 'TR') + '</button></span></div>' +
+      '<div class="kch" style="justify-content:space-between"><span>📤 ' + kkL('Arkadaşına gönder', 'Send to a friend') + '</span><span class="btns"><button class="sm g" type="button" id="dpPay">' + kkL('Paylaş', 'Share') + '</button></span></div>';
+    const hk = $('hkKart'); if (hk) hk.after(a); else body.insertBefore(a, body.firstChild);
+    $('dpPay').addEventListener('click', function () { try { if (typeof window.erPaylas === 'function') window.erPaylas(); } catch (e) { } });
+  }
   // başlıktaki ayar çubuğuna da küçük bir ℹ️ (ayarlar penceresinin başlığında)
   const hd = document.querySelector('#ayarModal .amodal-head');
   if (hd && !$('hkBtn')) { const b = document.createElement('button'); b.id = 'hkBtn'; b.className = 'mini'; b.type = 'button'; b.textContent = 'ℹ️'; b.title = kkL('Oyun hakkında', 'About the game'); b.setAttribute('aria-label', b.title); b.style.marginLeft = 'auto'; b.style.marginRight = '6px'; b.addEventListener('click', hakkindaAc); hd.insertBefore(b, $('ayarClose')); }
