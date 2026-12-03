@@ -129,6 +129,7 @@ function genAdim(dt) {
     }
   }
   if (kozmikVar()) { kifVeriT += dt; if (kifVeriT >= 6) { kifVeriT = 0; bilimEkle(1); ST.kifVeri = (ST.kifVeri || 0) + 1; } if (!limanP && !kapsul) can = Math.max(1, can - 0.35 * dt); }
+  kesAdim(dt);
   refAdim(dt);
 }
 function ozKesif(o) {
@@ -270,7 +271,7 @@ function gozlemHtml(p) {
 
 /* ---- haritada ek işaretler ---- */
 function genHarita(c, M2S) {
-  c.textAlign = 'center'; c.font = '900 13px Nunito, system-ui, sans-serif';
+  kesHarita(c, M2S); c.textAlign = 'center'; c.font = '900 13px Nunito, system-ui, sans-serif';
   for (const id of gzlL()) { const o = gzlNesne(id); if (!o) continue; const [X, Y] = M2S(o.x, o.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; const yik = o.tip === 'us' && kusYikik(o); c.fillStyle = o.tip === 'us' ? (yik ? 'rgba(255,140,140,.45)' : '#FF7A86') : o.tip === 'pulsar' ? '#9FD8FF' : '#D6B8FF'; c.fillText(o.tip === 'us' ? (yik ? '🏳' : '☠') : o.tip === 'pulsar' ? '📡' : '🧿', X, Y + 4); if (HM.z * SEK > 30) { c.font = '800 11px Nunito, system-ui, sans-serif'; c.fillText(o.tip === 'us' ? T('Korsan üssü', 'Pirate base') : o.tip === 'pulsar' ? 'Pulsar' : T('Nötron yıldızı', 'Neutron star'), X, Y + 18); c.font = '900 13px Nunito, system-ui, sans-serif'; } }
   for (const [sx, sy] of Array.isArray(ST.gor) ? ST.gor : []) { const tm = temel(sx, sy); if (!tm || KESIF.has('s:' + tm.k)) continue; const [X, Y] = M2S(tm.x, tm.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; c.strokeStyle = 'rgba(191,215,255,.6)'; c.setLineDash([3, 3]); c.beginPath(); c.arc(X, Y, 7, 0, TAU); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(191,215,255,.8)'; c.fillText('?', X, Y + 4); }
   const BS = 8 * SEK * HM.z; if (BS > 24) { const bx0 = Math.floor((HM.x - W / 2 / HM.z) / (8 * SEK)), bx1 = Math.floor((HM.x + W / 2 / HM.z) / (8 * SEK)), by0 = Math.floor((HM.y - H / 2 / HM.z) / (8 * SEK)), by1 = Math.floor((HM.y + H / 2 / HM.z) / (8 * SEK)); if ((bx1 - bx0 + 1) * (by1 - by0 + 1) < 200) for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) if (salginBolge(bx, by)) { const [X, Y] = M2S(bx * 8 * SEK, by * 8 * SEK); c.fillStyle = 'rgba(255,80,80,.08)'; c.fillRect(X, Y, BS, BS); c.strokeStyle = 'rgba(255,100,100,.35)'; c.setLineDash([6, 4]); c.strokeRect(X, Y, BS, BS); c.setLineDash([]); c.fillStyle = 'rgba(255,150,150,.8)'; c.fillText('☣ ' + T('karantina', 'quarantine'), X + BS / 2, Y + 16); } }
@@ -278,7 +279,7 @@ function genHarita(c, M2S) {
 
 /* ---- çizim: pulsar, nötron yıldızı, kozmik ışın, refakat ---- */
 function genCiz(t) {
-  const s = Math.max(cam.z, 0.6), z = cam.z;
+  const s = Math.max(cam.z, 0.6), z = cam.z; kesCiz(t);
   for (const o of YAKIN) {
     if (o.tip === 'us') continue; const [X, Y] = W2S(o.x, o.y); if (X < -9000 * z - 50 || X > W + 9000 * z + 50 || Y < -9000 * z - 50 || Y > H + 9000 * z + 50) continue;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';

@@ -310,7 +310,7 @@ function karaDelik(tm) {
 
 const KODUL = { g: 800, s: 40, p: 15, k: 40 };
 const odYaz = o => o > 1 ? ` · <span style="color:var(--altin)">+${SAYI(o)} 💰</span>` : '';
-function kesifEkle(k) { if (KESIF.has(k)) return 0; KESIF.add(k); kesifSayYaz(); bilimEkle({ g: 12, s: 2, p: 1, k: 2 }[k[0]] || 0); const o = KODUL[k[0]] || 0; kazan(o); gorevKesif(k); return o || 1; }
+function kesifEkle(k) { if (KESIF.has(k)) return 0; KESIF.add(k); kesifSayYaz(); bilimEkle({ g: 12, s: 2, p: 1, k: 2 }[k[0]] || 0); const o = KODUL[k[0]] || 0; kazan(o); gorevKesif(k); try { kesifKanca(k); } catch (e) { } return o || 1; }
 function galKesif(g, gk) { if (!KESIF.has('g:' + gk)) defter('🌌 ' + g.ad[0] + '’na ilk kez girdim.', '🌌 Entered ' + g.ad[1] + ' for the first time.'); const o = kesifEkle('g:' + gk); duyur('🌌 ' + esc(L(g.ad)), 'galaksi', (o ? T('Yeni galaksi keşfedildi', 'New galaxy discovered') : T('Galaksiye girdin', 'You entered the galaxy')) + (IRK[g.irk] ? ` · ${IRK[g.irk].e} ${T('Burada ' + IRK[g.irk].ad[0] + ' uygarlığı yaşıyor', 'Home of the ' + IRK[g.irk].ad[1] + ' civilisation')} (${L(IRK[g.irk].ne)})` : '') + odYaz(o)); if (o) SES.galaksi();  }
 /* yalnızca gidilen yer keşfedilir: warp sırasında ya da hızla geçip giderken keşif sayılmaz */
 const KESIF_V = 900; let kesifIpT = -1e9;

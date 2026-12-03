@@ -262,6 +262,7 @@ function desenCiz(c, X, Y, a, sc, t) {
   const d = KOZM.sec.desen; if (!d || kapsul) return; c.save(); c.translate(X, Y); c.rotate(a); c.scale(sc, sc);
   if (d === 'serit') { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 0.9; for (const y of [-1.6, 1.6]) { c.beginPath(); c.moveTo(-11, y); c.lineTo(9, y * 0.4); c.stroke(); } c.strokeStyle = 'rgba(255,200,87,.9)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(-11, 0); c.lineTo(10, 0); c.stroke(); }
   else if (d === 'simsek') { c.strokeStyle = `rgba(255,240,120,${(0.75 + 0.25 * Math.sin(t * 8)).toFixed(2)})`; c.lineWidth = 0.9; c.beginPath(); c.moveTo(-10, -3); c.lineTo(-4, 1); c.lineTo(-1, -2); c.lineTo(4, 2); c.lineTo(8, -0.5); c.stroke(); }
+  else if (d === 'kadim') { c.fillStyle = `rgba(235,205,140,${(0.6 + 0.3 * Math.sin(t * 2)).toFixed(2)})`; for (let i = 0; i < 5; i++) { const x = -9 + i * 3.8, y = (i % 2 ? 1.4 : -1.4); c.fillRect(x, y - 0.9, 0.6, 1.8); c.fillRect(x - 0.6, y - 0.2, 1.8, 0.4); } }
   else if (d === 'toz') { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const k = Math.sin(t * 3 + i * 1.7); c.fillStyle = `rgba(200,220,255,${(0.4 + 0.4 * k).toFixed(2)})`; c.beginPath(); c.arc(-10 + i * 3, ((i * 37) % 9) - 4, 0.6 + 0.3 * k, 0, TAU); c.fill(); } }
   c.restore();
 }

@@ -347,6 +347,27 @@ test('takvim: giriş ödülü, ayın meydan okuması, aylık rozet, yıl karnesi
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'takvim: ' + k + ' = ' + v);
 });
 
+test('keşif: gezegen özellikleri, derin uzay, uygarlık, türler, efsaneviler, garip olaylar, tarama', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const o = {}, S = ms => new Promise(r => setTimeout(r, ms)), ST = KOZ.ST, kapat = () => { document.querySelectorAll('.perde').forEach(p => p.hidden = true); const d = document.getElementById('diyalog'); if (d) d.hidden = true; };
+    kapat(); o.sayilar = Object.keys(KOZ.OZL).length === 25 && Object.keys(KOZ.DCT).length === 20 && Object.keys(KOZ.ARK).length === 6 && Object.keys(KOZ.EFS).length === 12 && Object.keys(KOZ.GAR).length === 30 && Object.keys(KOZ.GTUR).length === 7;
+    let p = null; for (let j = -30; j < 30 && !p; j++) for (let i = -30; i < 30 && !p; i++) { const s = KOZ.sistem(i, j); if (s) p = s.gez.find(q => KOZ.gezOzl(q).length); }
+    o.ozellikliGezegen = !!p; const L1 = KOZ.gezOzl(p); p._oz = null; o.belirlenimci = JSON.stringify(KOZ.gezOzl(p)) === JSON.stringify(L1);
+    const k0 = KOZ.kredi; KOZ.ozlBul(p); o.ozellikKodeks = L1.every(k => KOZ.KOD.has('o:' + k)) && KOZ.kredi > k0;
+    let d = null; for (let j = -80; j < 80 && !d; j++) for (let i = -80; i < 80 && !d; i++) d = KOZ.dcBul(i, j); o.derinUzayVar = !!d; KOZ.dcKesif(d); o.derinUzayKodeks = KOZ.KOD.has('d:' + d.tip) && ST.dcK.includes(d.id);
+    kapat(); const civ = KOZ.arkBolge(3, 3); for (let i = 0; i < 8; i++) { KOZ.arkParca(3, 3, 't'); await S(450); kapat(); } o.uygarlikTamam = ST.ark[civ] === 8 && KOZ.KOD.has('u:' + civ);
+    const B = KOZ.turUret(p, 1); o.yeniTur = !!B && ST.turN >= 1 && KOZ.turUret(p, 1) === null;
+    p._oz = ['kalp']; const mr = Math.random; Math.random = () => 0.01; const ef = KOZ.efsDene(p, 'test'); Math.random = mr; p._oz = null; o.efsanevi = ef === 'cicek' && ST.efs.includes('cicek'); kapat();
+    o.garip = KOZ.garipBaslat('meteor'); await S(50); const bt = [...document.querySelectorAll('#diyalog button')].find(b => /Peşine|Chase/.test(b.textContent)); if (bt) bt.click(); await S(50);
+    const A = KOZ.garipHedef(); o.garipHedef = !!A; if (A) { const k1 = KOZ.kredi; KOZ.SH.x = A.x; KOZ.SH.y = A.y; KOZ.SH.vx = KOZ.SH.vy = 0; await S(600); o.garipVaris = !KOZ.garipHedef() && KOZ.kredi > k1; } kapat();
+    const k2 = KOZ.kredi; KOZ.taraBitti(p, 2); KOZ.taraBitti(p, 3); o.tarama = KOZ.kredi > k2 && ST.taraN >= 2;
+    const h = KOZ.kodeksYaz(); o.kodeksHtml = h.includes('Keşif koleksiyonu') || h.includes('Discovery collection'); o.kesBtn = !!document.getElementById('kesBtn');
+    kapat(); return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'keşif: ' + k + ' = ' + v);
+});
+
 test('günlük görev: tamamlanınca ödül veriyor', async () => {
   const pg = await sayfa(TEL); await basla(pg);
   await pg.waitForFunction(() => KOZ.GUN.L.length === 3 && KOZ.GUN.H, null, { timeout: 8000 });

@@ -304,7 +304,7 @@ function inisKapat() {
   if (!INS) return; const p = INS.p; inisAcik = false; $('inis').hidden = true; ST.inis = ST.inis || {}; ST.inis[p.id] = Date.now(); const ids = Object.keys(ST.inis); if (ids.length > 60) delete ST.inis[ids[0]];
   const m = KAYN[p.tip] || 'cevher', yer = kapasite() - kargoDolu(), n = Math.min(yer, INS.top), nr = Math.min(yer - n, INS.rare), yaz = [];
   if (n > 0) { KARGO[m] = (KARGO[m] || 0) + n; yaz.push(`${MAL[m].e} +${n}`); } if (nr > 0) { KARGO.kris = (KARGO.kris || 0) + nr; yaz.push(`${MAL.kris.e} +${nr}`); }
-  if (INS.art) { KESIF.add('r:' + p.id); const od = 800 + ((Math.random() * 1200) | 0); kazan(od, 'kesif'); yaz.push(`🏺 +${SAYI(od)} 💰`); if (Math.random() < 0.5) planVer('inis'); }
+  if (INS.art) { KESIF.add('r:' + p.id); setTimeout(() => arkParca(p.s.t.sx, p.s.t.sy, '🏺 ' + T('Kalıntı', 'Ruins')), 2500); const od = 800 + ((Math.random() * 1200) | 0); kazan(od, 'kesif'); yaz.push(`🏺 +${SAYI(od)} 💰`); if (Math.random() < 0.5) planVer('inis'); }
   ST.inisN = (ST.inisN || 0) + 1; bilimEkle(2 + INS.top + INS.rare * 2); if (INS.top + INS.rare > 0 || INS.art) defter('🛬 ' + p.ad + ' yüzeyine indim ve ' + (INS.top + INS.rare) + ' kristal topladım.', '🛬 I landed on ' + p.ad + ' and gathered ' + (INS.top + INS.rare) + ' crystals.');
   duyur('🛬 ' + T('Yörüngeye döndün', 'Back in orbit'), 'kesif', yaz.join(' · ') || T('Bu sefer eli boş', 'Empty-handed this time')); SES.tik(); INS = null; basarimKontrol(); kaydet(); gpImza = '';
 }

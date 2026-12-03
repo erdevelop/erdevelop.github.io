@@ -565,7 +565,7 @@ $('bulmaca').addEventListener('click', e => {
     return;
   }
   if (BLM.gir.length === BLM.sira.length) {
-    const p = BLM.p; KESIF.add('r:' + p.id); ST.kalinti = (ST.kalinti || 0) + 1; const od = Math.round((400 + ((Math.random() * 800) | 0)) * (giyili('tarakask') ? 1.5 : 1)); kazan(od, 'kesif');
+    const p = BLM.p; KESIF.add('r:' + p.id); ST.kalinti = (ST.kalinti || 0) + 1; setTimeout(() => arkParca(p.s.t.sx, p.s.t.sy, '🏺 ' + T('Kalıntı', 'Ruins')), 2500); const od = Math.round((400 + ((Math.random() * 800) | 0)) * (giyili('tarakask') ? 1.5 : 1)); kazan(od, 'kesif');
     let ek = '';
     if (Math.random() < 0.4) arsivBul('kadim', 'kalinti'); bilimEkle(8);
     if (HIK.a === 13) { HIK.parca = (HIK.parca || 0) + 1; ek = ' · ' + T('Kadim parça', 'Ancient shard') + ` ${HIK.parca}/3`; }

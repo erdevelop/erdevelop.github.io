@@ -296,6 +296,7 @@ html[data-yazi="b"] #gp { zoom: 1.08; } html[data-yazi="cb"] #gp { zoom: 1.16; }
     <button class="ana" id="mBasla" type="button">⏳</button>
     <div id="ilkAlt"><button type="button" id="ilkDil">🌐 English</button><button type="button" id="ilkDiger" data-en="⚙ Settings and more">⚙ Ayarlar ve diğerleri</button></div>
     <div id="seriHesap" data-anahtar='{"z":"kozmos-kayit"}' data-ad='{"z":["Kozmos","Kozmos"]}' data-aciklama="Kozmos ilerlemen (keşifler, kredi, gemi, görevler) hesabına yedekleniyor|Your Kozmos progress (discoveries, credits, ship, missions) is backed up" data-link="0"></div>
+    <button class="ikincil" id="kesBtn" type="button" style="border-color:rgba(255,200,87,.5)" data-en="🌟 Discovery collection (codex)">🌟 Keşif koleksiyonu (kodeks)</button>
     <button class="ikincil" id="takBtn" type="button" style="border-color:rgba(127,227,255,.55)" data-en="📅 Event calendar: today · week · month · year">📅 Etkinlik takvimi: bugün · hafta · ay · yıl</button>
     <details id="mevDet" open><summary id="mevOz">📅 Mevsimlik etkinlik</summary><div id="mevIc"></div></details>
     <details id="gunDet" open><summary id="gunOz">📅 Günlük görevler</summary><div id="gunIc"></div></details>
@@ -1391,7 +1392,7 @@ function karaDelik(tm) {
 
 const KODUL = { g: 800, s: 40, p: 15, k: 40 };
 const odYaz = o => o > 1 ? ` · <span style="color:var(--altin)">+${SAYI(o)} 💰</span>` : '';
-function kesifEkle(k) { if (KESIF.has(k)) return 0; KESIF.add(k); kesifSayYaz(); bilimEkle({ g: 12, s: 2, p: 1, k: 2 }[k[0]] || 0); const o = KODUL[k[0]] || 0; kazan(o); gorevKesif(k); return o || 1; }
+function kesifEkle(k) { if (KESIF.has(k)) return 0; KESIF.add(k); kesifSayYaz(); bilimEkle({ g: 12, s: 2, p: 1, k: 2 }[k[0]] || 0); const o = KODUL[k[0]] || 0; kazan(o); gorevKesif(k); try { kesifKanca(k); } catch (e) { } return o || 1; }
 function galKesif(g, gk) { if (!KESIF.has('g:' + gk)) defter('🌌 ' + g.ad[0] + '’na ilk kez girdim.', '🌌 Entered ' + g.ad[1] + ' for the first time.'); const o = kesifEkle('g:' + gk); duyur('🌌 ' + esc(L(g.ad)), 'galaksi', (o ? T('Yeni galaksi keşfedildi', 'New galaxy discovered') : T('Galaksiye girdin', 'You entered the galaxy')) + (IRK[g.irk] ? ` · ${IRK[g.irk].e} ${T('Burada ' + IRK[g.irk].ad[0] + ' uygarlığı yaşıyor', 'Home of the ' + IRK[g.irk].ad[1] + ' civilisation')} (${L(IRK[g.irk].ne)})` : '') + odYaz(o)); if (o) SES.galaksi();  }
 /* yalnızca gidilen yer keşfedilir: warp sırasında ya da hızla geçip giderken keşif sayılmaz */
 const KESIF_V = 900; let kesifIpT = -1e9;
@@ -1552,7 +1553,7 @@ function sistemCiz(s, t, X, Y, etiket) {
     const [px, py] = gezPos(p, t), [GX, GY] = W2S(px, py), sr = p.r * z, ext = Math.max(sr * 2.6, (p.ay.length ? p.ay[p.ay.length - 1].R * z : 0) + 10, p.kol && p.kol.ist ? p.r * 3 * z + 20 : 0);
     if (GX + ext < -20 || GX - ext > W + 20 || GY + ext < -20 || GY - ext > H + 20) continue;
     let lx = px - s.x, ly = py - s.y; const ld = Math.hypot(lx, ly) || 1; lx /= ld; ly /= ld;
-    gezegenCiz(p, t, GX, GY, sr, lx, ly);
+    gezegenCiz(p, t, GX, GY, sr, lx, ly); if (sr > 3.5) ozlCiz(p, t, GX, GY, sr, lx, ly);
     if (KOL && p.id === KOL.id) kolOrtu(p, t, GX, GY, sr, lx, ly);
     if (sr > 2.5 && z > 0.035) {
       const pb = KESIF.has('p:' + p.id);
@@ -2757,7 +2758,7 @@ function inisPoiAdim(I, dt, now) {
   for (const q of I.poi) { const d = Math.abs(q.x - I.x);
     if (q.t === 'damar' && !q.bitti && d < 32 && dur) { q.p += dt; I.matkap = q; if (q.p >= 1.6) { q.bitti = true; I.top += 3; I.dmr++; ST.damar = (ST.damar || 0) + 1; SES.koloni(); } }
     else if (q.t === 'kapsul' && !q.bitti && d < 28 && I.y < 40) { q.bitti = true; I.kps++; const r = Math.random(); if (r < 0.45) { const k = 200 + ((Math.random() * 400) | 0); kazan(k, 'kesif'); q.yaz = '+' + SAYI(k) + ' 💰'; } else if (r < 0.75 && kargoDolu() < kapasite()) { KARGO.hucre = (KARGO.hucre || 0) + 2; q.yaz = '🔋 +2'; } else { I.kal = Math.min(I.sure, I.kal + 15); q.yaz = '🔋 +15 s'; if (Math.random() < 0.4) planVer('inis'); } duyur('📦 ' + T('Terk edilmiş kapsül', 'Abandoned pod'), 'kesif', q.yaz); SES.koloni(); }
-    else if (q.t === 'yasam' && !q.bitti && d < 70) { q.p += dt; I.tara = q; if (q.p >= 1.3) { q.bitti = true; I.yas++; bilimEkle(5); ST.yasam = (ST.yasam || 0) + 1; kodAc('f:yasam'); albumEkle(I.p.tip, q.tur); duyur('🦠 ' + T('Yaşam formu tarandı', 'Life form scanned'), 'kesif', '🔬 +5'); SES.galaksi(); } }
+    else if (q.t === 'yasam' && !q.bitti && d < 70) { q.p += dt; I.tara = q; if (q.p >= 1.3) { q.bitti = true; I.yas++; bilimEkle(5); ST.yasam = (ST.yasam || 0) + 1; kodAc('f:yasam'); albumEkle(I.p.tip, q.tur); turBul(I.p, q.tur); duyur('🦠 ' + T('Yaşam formu tarandı', 'Life form scanned'), 'kesif', '🔬 +5'); SES.galaksi(); } }
     else if (q.t === 'magara' && !q.bitti && d < 34 && dur) { q.p += dt; I.tara = q; if (q.p >= 1.5) { q.bitti = true; ST.magara = (ST.magara || 0) + 1; const r = Math.random(); if (r < 0.35) { const k = 300 + ((Math.random() * 500) | 0); kazan(k, 'kesif'); q.yaz = '+' + SAYI(k) + ' 💰'; } else if (r < 0.65) { bilimEkle(8); q.yaz = '🔬 +8'; } else if (r < 0.85 && kargoDolu() + 2 <= kapasite()) { KARGO.parca = (KARGO.parca || 0) + 2; q.yaz = '⚙ +2'; } else { I.kal = Math.min(I.sure, I.kal + 12); q.yaz = '🔋 +12 s'; } SES.galaksi(); duyur('🕳 ' + T('Mağara keşfedildi', 'Cave explored'), 'kesif', q.yaz + ' · ' + L(MAGARA_S[(Math.random() * MAGARA_S.length) | 0])); } }
     else if (q.t === 'us' && !q.bitti && !q.ac && d < 40 && dur) { q.p += dt; I.tara = q; if (q.p >= 1.2) { q.ac = true; yuzBulmaca(I, q); } }
     else if (q.t === 'gayzer') { const fz = (now / 1000 + q.faz) % 4; q.aktif = fz > 2.8; if (q.aktif && d < 34 && I.y < 80 && !I.bitti && (!q.vurT || now - q.vurT > 900)) { q.vurT = now; I.kal = Math.max(0, I.kal - 4); I.vy = 430; I.yer = false; SES.vur(); duyur('♨ ' + T('Gayzer! −4 sn batarya', 'Geyser! −4 s battery'), 'uyari'); } } }
@@ -2852,8 +2853,8 @@ function kodeksYaz() {
   const N = Object.keys(KODX).length; let h = `<div class="alt">${T('Keşfettikçe evrenin ansiklopedisi dolar. Her yeni kayıt 🔬 +1 bilim verir.', 'The encyclopedia of the universe fills as you explore. Each new entry gives 🔬 +1 science.')} <b>${KOD.size}/${N}</b></div>`;
   for (const kat in KOD_KAT) { const L2 = Object.keys(KODX).filter(k => KODX[k][0] === kat), n = L2.filter(k => KOD.has(k)).length;
     h += `<div class="alt" style="margin:12px 0 2px;font-weight:900;color:var(--ink)">${L(KOD_KAT[kat])} <small style="color:var(--mute)">${n}/${L2.length}${n === L2.length ? ' ✅' : ' · 🎁 ' + SAYI(2500) + ' 💰'}</small></div>`;
-    for (const k of L2) { const E = KODX[k]; h += KOD.has(k) ? `<div class="satir"><div>${E[1]} <b>${L(E[2])}</b><small>${L(E[3])}</small></div></div>` : `<div class="satir" style="opacity:.55"><div>❔ <b>???</b><small>🔒 ${L(E[4])}</small></div></div>`; } }
-  return albumHtml() + h;
+    for (const k of L2) { const E = KODX[k]; h += KOD.has(k) ? `<div class="satir"><div>${E[1]} <b>${L(E[2])}</b><small>${L(E[3])}</small>${kodEk(k)}</div></div>` : `<div class="satir" style="opacity:.55"><div>❔ <b>???</b><small>🔒 ${L(E[4])}</small></div></div>`; } }
+  return kesOzetHtml() + albumHtml() + turHtml() + h;
 }
 /* ================= pilot izleri (çevrimiçi) ================= */
 const IZ = new Map(); let izSk = null, izT = 0, izYakin = null, izSonT = 0;
@@ -4186,7 +4187,7 @@ function inisKapat() {
   if (!INS) return; const p = INS.p; inisAcik = false; $('inis').hidden = true; ST.inis = ST.inis || {}; ST.inis[p.id] = Date.now(); const ids = Object.keys(ST.inis); if (ids.length > 60) delete ST.inis[ids[0]];
   const m = KAYN[p.tip] || 'cevher', yer = kapasite() - kargoDolu(), n = Math.min(yer, INS.top), nr = Math.min(yer - n, INS.rare), yaz = [];
   if (n > 0) { KARGO[m] = (KARGO[m] || 0) + n; yaz.push(`${MAL[m].e} +${n}`); } if (nr > 0) { KARGO.kris = (KARGO.kris || 0) + nr; yaz.push(`${MAL.kris.e} +${nr}`); }
-  if (INS.art) { KESIF.add('r:' + p.id); const od = 800 + ((Math.random() * 1200) | 0); kazan(od, 'kesif'); yaz.push(`🏺 +${SAYI(od)} 💰`); if (Math.random() < 0.5) planVer('inis'); }
+  if (INS.art) { KESIF.add('r:' + p.id); setTimeout(() => arkParca(p.s.t.sx, p.s.t.sy, '🏺 ' + T('Kalıntı', 'Ruins')), 2500); const od = 800 + ((Math.random() * 1200) | 0); kazan(od, 'kesif'); yaz.push(`🏺 +${SAYI(od)} 💰`); if (Math.random() < 0.5) planVer('inis'); }
   ST.inisN = (ST.inisN || 0) + 1; bilimEkle(2 + INS.top + INS.rare * 2); if (INS.top + INS.rare > 0 || INS.art) defter('🛬 ' + p.ad + ' yüzeyine indim ve ' + (INS.top + INS.rare) + ' kristal topladım.', '🛬 I landed on ' + p.ad + ' and gathered ' + (INS.top + INS.rare) + ' crystals.');
   duyur('🛬 ' + T('Yörüngeye döndün', 'Back in orbit'), 'kesif', yaz.join(' · ') || T('Bu sefer eli boş', 'Empty-handed this time')); SES.tik(); INS = null; basarimKontrol(); kaydet(); gpImza = '';
 }
@@ -4798,7 +4799,7 @@ $('bulmaca').addEventListener('click', e => {
     return;
   }
   if (BLM.gir.length === BLM.sira.length) {
-    const p = BLM.p; KESIF.add('r:' + p.id); ST.kalinti = (ST.kalinti || 0) + 1; const od = Math.round((400 + ((Math.random() * 800) | 0)) * (giyili('tarakask') ? 1.5 : 1)); kazan(od, 'kesif');
+    const p = BLM.p; KESIF.add('r:' + p.id); ST.kalinti = (ST.kalinti || 0) + 1; setTimeout(() => arkParca(p.s.t.sx, p.s.t.sy, '🏺 ' + T('Kalıntı', 'Ruins')), 2500); const od = Math.round((400 + ((Math.random() * 800) | 0)) * (giyili('tarakask') ? 1.5 : 1)); kazan(od, 'kesif');
     let ek = '';
     if (Math.random() < 0.4) arsivBul('kadim', 'kalinti'); bilimEkle(8);
     if (HIK.a === 13) { HIK.parca = (HIK.parca || 0) + 1; ek = ' · ' + T('Kadim parça', 'Ancient shard') + ` ${HIK.parca}/3`; }
@@ -5531,6 +5532,7 @@ function desenCiz(c, X, Y, a, sc, t) {
   const d = KOZM.sec.desen; if (!d || kapsul) return; c.save(); c.translate(X, Y); c.rotate(a); c.scale(sc, sc);
   if (d === 'serit') { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 0.9; for (const y of [-1.6, 1.6]) { c.beginPath(); c.moveTo(-11, y); c.lineTo(9, y * 0.4); c.stroke(); } c.strokeStyle = 'rgba(255,200,87,.9)'; c.lineWidth = 0.5; c.beginPath(); c.moveTo(-11, 0); c.lineTo(10, 0); c.stroke(); }
   else if (d === 'simsek') { c.strokeStyle = `rgba(255,240,120,${(0.75 + 0.25 * Math.sin(t * 8)).toFixed(2)})`; c.lineWidth = 0.9; c.beginPath(); c.moveTo(-10, -3); c.lineTo(-4, 1); c.lineTo(-1, -2); c.lineTo(4, 2); c.lineTo(8, -0.5); c.stroke(); }
+  else if (d === 'kadim') { c.fillStyle = `rgba(235,205,140,${(0.6 + 0.3 * Math.sin(t * 2)).toFixed(2)})`; for (let i = 0; i < 5; i++) { const x = -9 + i * 3.8, y = (i % 2 ? 1.4 : -1.4); c.fillRect(x, y - 0.9, 0.6, 1.8); c.fillRect(x - 0.6, y - 0.2, 1.8, 0.4); } }
   else if (d === 'toz') { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const k = Math.sin(t * 3 + i * 1.7); c.fillStyle = `rgba(200,220,255,${(0.4 + 0.4 * k).toFixed(2)})`; c.beginPath(); c.arc(-10 + i * 3, ((i * 37) % 9) - 4, 0.6 + 0.3 * k, 0, TAU); c.fill(); } }
   c.restore();
 }
@@ -6855,6 +6857,7 @@ function genAdim(dt) {
     }
   }
   if (kozmikVar()) { kifVeriT += dt; if (kifVeriT >= 6) { kifVeriT = 0; bilimEkle(1); ST.kifVeri = (ST.kifVeri || 0) + 1; } if (!limanP && !kapsul) can = Math.max(1, can - 0.35 * dt); }
+  kesAdim(dt);
   refAdim(dt);
 }
 function ozKesif(o) {
@@ -6996,7 +6999,7 @@ function gozlemHtml(p) {
 
 /* ---- haritada ek işaretler ---- */
 function genHarita(c, M2S) {
-  c.textAlign = 'center'; c.font = '900 13px Nunito, system-ui, sans-serif';
+  kesHarita(c, M2S); c.textAlign = 'center'; c.font = '900 13px Nunito, system-ui, sans-serif';
   for (const id of gzlL()) { const o = gzlNesne(id); if (!o) continue; const [X, Y] = M2S(o.x, o.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; const yik = o.tip === 'us' && kusYikik(o); c.fillStyle = o.tip === 'us' ? (yik ? 'rgba(255,140,140,.45)' : '#FF7A86') : o.tip === 'pulsar' ? '#9FD8FF' : '#D6B8FF'; c.fillText(o.tip === 'us' ? (yik ? '🏳' : '☠') : o.tip === 'pulsar' ? '📡' : '🧿', X, Y + 4); if (HM.z * SEK > 30) { c.font = '800 11px Nunito, system-ui, sans-serif'; c.fillText(o.tip === 'us' ? T('Korsan üssü', 'Pirate base') : o.tip === 'pulsar' ? 'Pulsar' : T('Nötron yıldızı', 'Neutron star'), X, Y + 18); c.font = '900 13px Nunito, system-ui, sans-serif'; } }
   for (const [sx, sy] of Array.isArray(ST.gor) ? ST.gor : []) { const tm = temel(sx, sy); if (!tm || KESIF.has('s:' + tm.k)) continue; const [X, Y] = M2S(tm.x, tm.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; c.strokeStyle = 'rgba(191,215,255,.6)'; c.setLineDash([3, 3]); c.beginPath(); c.arc(X, Y, 7, 0, TAU); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(191,215,255,.8)'; c.fillText('?', X, Y + 4); }
   const BS = 8 * SEK * HM.z; if (BS > 24) { const bx0 = Math.floor((HM.x - W / 2 / HM.z) / (8 * SEK)), bx1 = Math.floor((HM.x + W / 2 / HM.z) / (8 * SEK)), by0 = Math.floor((HM.y - H / 2 / HM.z) / (8 * SEK)), by1 = Math.floor((HM.y + H / 2 / HM.z) / (8 * SEK)); if ((bx1 - bx0 + 1) * (by1 - by0 + 1) < 200) for (let by = by0; by <= by1; by++) for (let bx = bx0; bx <= bx1; bx++) if (salginBolge(bx, by)) { const [X, Y] = M2S(bx * 8 * SEK, by * 8 * SEK); c.fillStyle = 'rgba(255,80,80,.08)'; c.fillRect(X, Y, BS, BS); c.strokeStyle = 'rgba(255,100,100,.35)'; c.setLineDash([6, 4]); c.strokeRect(X, Y, BS, BS); c.setLineDash([]); c.fillStyle = 'rgba(255,150,150,.8)'; c.fillText('☣ ' + T('karantina', 'quarantine'), X + BS / 2, Y + 16); } }
@@ -7004,7 +7007,7 @@ function genHarita(c, M2S) {
 
 /* ---- çizim: pulsar, nötron yıldızı, kozmik ışın, refakat ---- */
 function genCiz(t) {
-  const s = Math.max(cam.z, 0.6), z = cam.z;
+  const s = Math.max(cam.z, 0.6), z = cam.z; kesCiz(t);
   for (const o of YAKIN) {
     if (o.tip === 'us') continue; const [X, Y] = W2S(o.x, o.y); if (X < -9000 * z - 50 || X > W + 9000 * z + 50 || Y < -9000 * z - 50 || Y > H + 9000 * z + 50) continue;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -7318,6 +7321,481 @@ document.addEventListener('pointerup', () => { ipBas = null; clearTimeout(ipBasT
 document.addEventListener('click', e => { if (ipYut) { ipYut = false; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('contextmenu', e => { if (ipYut || (e.target.closest && e.target.closest('.perde,#gp,#ust,#gorevPanel'))) e.preventDefault(); });
 addEventListener('scroll', ipGizle, true); addEventListener('keydown', ipGizle);
+/* ================= keşif: gezegen özellikleri, galaksi tipleri, derin tarama, derin uzay nesneleri ================= */
+Object.assign(KOD_KAT, { ozl: ['🌟 Gezegen özellikleri', '🌟 Planet features'], gok: ['🌌 Derin uzay', '🌌 Deep space'], gal: ['🌀 Galaksi tipleri', '🌀 Galaxy types'] });
+const NDR = [null, { ad: ['Yaygın', 'Common'], c: '#BFD7FF', od: 300, b: 2 }, { ad: ['Nadir', 'Rare'], c: '#7FE3FF', od: 1500, b: 8 }, { ad: ['Çok nadir', 'Very rare'], c: '#C39BFF', od: 5000, b: 20 }, { ad: ['Efsanevi', 'Legendary'], c: '#FFC857', od: 20000, b: 60 }];
+const KAYA_T = ['kaya', 'col', 'buz', 'lav', 'okyanus', 'orman', 'zehir'];
+const OZL = {
+  firtina: { n: 1, e: '⚡', tip: ['gaz', 'buzdevi', 'zehir', 'okyanus'], ad: ['Şimşek fırtınaları', 'Lightning storms'], ne: ['Atmosferi durmadan şimşekle yanıp sönen dünyalar. Uzaktan bakınca gezegen göz kırpıyor gibi görünür.', 'Worlds whose skies never stop flashing. From afar the planet seems to wink.'] },
+  aurora: { n: 1, e: '🌈', tip: ['buz', 'buzdevi', 'okyanus', 'orman'], ad: ['Kutup ışıkları', 'Auroras'], ne: ['Güçlü manyetik alan, yıldız rüzgârını kutuplarda yeşil ve mor perdelere çeviriyor.', 'A strong magnetic field turns the stellar wind into green and violet curtains at the poles.'] },
+  krater: { n: 1, e: '🕳', tip: ['kaya', 'col', 'buz', 'lav'], ad: ['Dev krater', 'Giant crater'], ne: ['Gezegenin yüzünde, bir zamanlar onu neredeyse ikiye bölen çarpışmanın izi duruyor.', 'The scar of an impact that nearly split the planet in two.'] },
+  kanyon: { n: 1, e: '🏞', tip: ['kaya', 'col', 'lav'], ad: ['Dev kanyon', 'Great canyon'], ne: ['Binlerce kilometre uzanan bir yarık; dibinde eski bir nehrin izleri var.', 'A rift thousands of kilometres long, with traces of an ancient river at the bottom.'] },
+  sis: { n: 1, e: '🌫', tip: ['okyanus', 'orman', 'zehir'], ad: ['Sonsuz sis', 'Endless fog'], ne: ['Yüzeyi hiç görünmeyen, sisle örtülü dünyalar. İnen pilotlar burnunun ucunu göremez.', 'Fog-wrapped worlds whose surface is never seen. Landing pilots cannot see their own nose.'] },
+  gayzer: { n: 1, e: '♨', tip: ['buz', 'lav', 'col'], ad: ['Gayzer tarlaları', 'Geyser fields'], ne: ['Yüzeyden uzaya kadar fışkıran buhar sütunları. Bazıları yörüngedeki gemilere kadar ulaşır.', 'Steam columns shooting from the surface into space. Some reach ships in orbit.'] },
+  toz: { n: 1, e: '🌪', tip: ['col', 'kaya'], ad: ['Gezegen boyu toz fırtınası', 'Planet-wide dust storm'], ne: ['Aylarca dinmeyen bir fırtına bütün gezegeni turuncu bir örtüyle sarıyor.', 'A storm that rages for months wraps the whole planet in an orange shroud.'] },
+  goz: { n: 1, e: '👁', tip: ['gaz', 'buzdevi'], ad: ['Dev fırtına gözü', 'Great storm eye'], ne: ['Yüzyıllardır dönen, birkaç gezegen sığacak büyüklükte bir kasırga.', 'A hurricane spinning for centuries, big enough to swallow several planets.'] },
+  kristal: { n: 2, e: '💎', tip: ['kaya', 'buz', 'col'], ad: ['Kristal yüzey', 'Crystal surface'], ne: ['Yüzey dev kristallerle kaplı; yıldız ışığını bin renge bölerek parıldıyor.', 'The surface is covered with giant crystals that split starlight into a thousand colours.'] },
+  adalar: { n: 2, e: '🏝', tip: ['okyanus'], ad: ['Yüzen adalar', 'Floating islands'], ne: ['Hafif bir gaz sayesinde havada süzülen ormanlık adalar.', 'Forested islands drifting in the air, lifted by a light gas.'] },
+  ikiz: { n: 2, e: '🪐', tip: KAYA_T, ad: ['İkiz gezegen', 'Twin planet'], ne: ['Birbirinin etrafında dönen iki eş gezegen. Gelgitleri her iki dünyayı da şekillendiriyor.', 'Two sibling planets circling each other; their tides shape both worlds.'] },
+  biyolum: { n: 2, e: '✨', tip: ['okyanus', 'orman', 'zehir'], ad: ['Işıldayan geceler', 'Glowing nights'], ne: ['Gece tarafında milyarlarca canlı mavi ışık saçıyor; gezegen karanlıkta parlıyor.', 'On the night side billions of creatures glow blue; the planet shines in the dark.'] },
+  volkan: { n: 2, e: '🌋', tip: ['lav', 'kaya'], ad: ['Süper volkan', 'Supervolcano'], ne: ['Uzaydan görülebilen dev bir volkan; dumanı atmosferin üstüne taşıyor.', 'A giant volcano visible from space; its plume rises above the atmosphere.'] },
+  halka2: { n: 2, e: '💍', tip: ['kaya', 'buz', 'col', 'orman', 'okyanus'], ad: ['Taş gezegende halka', 'Ring on a rocky world'], ne: ['Halkalar genelde gaz devlerine aittir; bu gezegen parçalanmış bir uydusunu halka olarak taşıyor.', 'Rings usually belong to giants; this world wears a shattered moon as a ring.'] },
+  tuz: { n: 2, e: '🧂', tip: ['col'], ad: ['Tuz ovaları', 'Salt flats'], ne: ['Kurumuş bir denizin bıraktığı, ufka kadar uzanan beyaz ovalar.', 'Blinding white plains left by a dried-up sea, stretching to the horizon.'] },
+  yanki: { n: 2, e: '📻', tip: null, ad: ['Şarkı söyleyen gezegen', 'Singing planet'], ne: ['Yüzeydeki kristaller yıldız ışığıyla titreşip radyo dalgaları yayıyor; telsizden bir melodi duyuluyor.', 'Surface crystals vibrate in starlight and broadcast radio waves; a melody plays on your radio.'] },
+  mercan: { n: 3, e: '🪸', tip: ['okyanus'], ad: ['Gezegen boyu mercan resifi', 'Planet-wide coral reef'], ne: ['Okyanusun tamamı tek bir canlı resif; uzaydan pembe damarlar halinde görünüyor.', 'The whole ocean is a single living reef, visible from space as pink veins.'] },
+  yarik: { n: 3, e: '💔', tip: ['kaya', 'lav'], ad: ['Yarılmış gezegen', 'Cracked world'], ne: ['Bir çarpışma gezegeni ortasından yarmış; çatlaktan erimiş çekirdek parlıyor.', 'An impact split the planet; molten core glows through the crack.'] },
+  metal: { n: 3, e: '🔩', tip: ['kaya'], ad: ['Çıplak metal çekirdek', 'Bare metal core'], ne: ['Kabuğunu kaybetmiş bir gezegenin demir-nikel çekirdeği; ayna gibi parlıyor.', 'The iron-nickel core of a planet that lost its crust; it shines like a mirror.'] },
+  agac: { n: 3, e: '🌲', tip: ['orman'], ad: ['Gökdelen ağaçlar', 'Skyscraper trees'], ne: ['Ağaçları atmosferin dışına kadar uzanıyor; tepeleri uzaydan görülebiliyor.', 'Its trees reach beyond the atmosphere; their crowns can be seen from space.'] },
+  cam: { n: 3, e: '🪞', tip: ['col'], ad: ['Cam çöl', 'Glass desert'], ne: ['Sayısız yıldırım kumu cama çevirmiş; gezegen yıldız ışığını ayna gibi yansıtıyor.', 'Countless lightning strikes turned the sand to glass; the planet mirrors the starlight.'] },
+  kalp: { n: 4, e: '💗', tip: ['orman', 'okyanus'], ad: ['Atan kalp', 'Beating heart'], ne: ['Bütün gezegen yavaşça, düzenli bir ritimle parlayıp sönüyor. Bilim insanları bunun tek bir dev canlı olduğunu düşünüyor.', 'The whole planet glows and fades in a slow, steady rhythm. Scientists think it is a single giant organism.'] },
+  yapay: { n: 4, e: '🛸', tip: null, ad: ['Yapay gezegen', 'Artificial planet'], ne: ['Yüzeyinin altında altıgen plakalar var. Bu gezegen doğmamış, inşa edilmiş.', 'Hexagonal plates lie beneath the surface. This planet was not born; it was built.'] },
+  golge: { n: 4, e: '🌑', tip: null, ad: ['Gölge gezegen', 'Shadow planet'], ne: ['Üstüne düşen ışığın neredeyse tamamını yutuyor. Etrafında yıldızlar hafifçe bükülüyor.', 'It swallows almost all the light that falls on it. Stars bend slightly around it.'] },
+  donmus: { n: 3, e: '⏸', tip: ['okyanus', 'buz'], ad: ['Donmuş dalga', 'Frozen wave'], ne: ['Okyanus bir anda donmuş; kilometrelerce yükseklikteki dalgalar havada asılı kalmış.', 'The ocean froze in an instant; waves kilometres high hang in the air.'] },
+};
+for (const k in OZL) { const o = OZL[k]; KODX['o:' + k] = ['ozl', o.e, o.ad, o.ne, [`${NDR[o.n].ad[0]} · ` + (o.tip ? o.tip.map(x => PT[x].ad[0]).join(', ') : 'her tür gezegen'), `${NDR[o.n].ad[1]} · ` + (o.tip ? o.tip.map(x => PT[x].ad[1]).join(', ') : 'any planet')]]; }
+
+/* ---- galaksi tipleri ---- */
+const GTUR = {
+  sarmal: { e: '🌀', ad: ['Sarmal galaksi', 'Spiral galaxy'], ne: ['Kolları boyunca yeni yıldızların doğduğu, dengeli galaksiler. Samanyolu da bunlardan biri.', 'Balanced galaxies where new stars are born along the arms. The Milky Way is one of them.'], et: ['dengeli', 'balanced'], m: {} },
+  eliptik: { e: '🥚', ad: ['Eliptik galaksi', 'Elliptical galaxy'], ne: ['Yaşlı yıldızlarla dolu, sakin bir yumurta biçimi. Burada sıradan şeyler azdır ama efsaneviler daha sık görülür.', 'A calm egg of old stars. Ordinary things are rarer here, but legends turn up more often.'], et: ['efsanevi özellik ×2', 'legendary features ×2'], m: { oz: 0.8, ef: 2 } },
+  carpisan: { e: '💥', ad: ['Çarpışan galaksiler', 'Colliding galaxies'], ne: ['İki galaksi birbirinin içinden geçiyor. Kaos garip olayları ve tuhaf dünyaları besliyor.', 'Two galaxies pass through each other. The chaos feeds strange events and odd worlds.'], et: ['garip olay ×2, derin uzay ×1.5', 'strange events ×2, deep space ×1.5'], m: { oz: 1.3, dc: 1.5, gar: 2 } },
+  cuce: { e: '🔹', ad: ['Cüce galaksi', 'Dwarf galaxy'], ne: ['Küçük ve sessiz. Kayıp uygarlıkların izleri burada iyi korunmuş.', 'Small and quiet. Traces of lost civilisations are well preserved here.'], et: ['kalıntı parçası ×2', 'relic fragments ×2'], m: { dc: 0.8, ark: 2 } },
+  halkali: { e: '⭕', ad: ['Halkalı galaksi', 'Ring galaxy'], ne: ['Bir çarpışmanın dalgası yıldızları dev bir halkaya dizmiş. Halka boyunca derin uzay nesneleri toplanıyor.', 'A collision wave lined the stars up in a giant ring. Deep-space objects gather along it.'], et: ['derin uzay ×1.8', 'deep space ×1.8'], m: { dc: 1.8 } },
+  duzensiz: { e: '☁', ad: ['Düzensiz galaksi', 'Irregular galaxy'], ne: ['Belli bir biçimi yok; kurallar da yok. Gezegenleri her yerden daha tuhaf.', 'It has no clear shape and no rules. Its planets are stranger than anywhere else.'], et: ['gezegen özelliği ×1.6', 'planet features ×1.6'], m: { oz: 1.6 } },
+  patlama: { e: '🎆', ad: ['Yıldız patlaması galaksisi', 'Starburst galaxy'], ne: ['Normalin yüz katı hızla yıldız doğuruyor. Fidanlıklar, kuasarlar ve ışık her yerde.', 'Forming stars a hundred times faster than normal. Nurseries, quasars and light everywhere.'], et: ['derin uzay ×2.2', 'deep space ×2.2'], m: { oz: 1.2, dc: 2.2 } },
+};
+for (const k in GTUR) { const o = GTUR[k]; KODX['gt:' + k] = ['gal', o.e, o.ad, [o.ne[0] + ' (' + o.et[0] + ')', o.ne[1] + ' (' + o.et[1] + ')'], ['Bu tipte bir galaksiye gir', 'Enter a galaxy of this type']]; }
+function gTur(g) {
+  if (!g) return 'sarmal'; if (g.gTur) return g.gTur; if (g.gx === 0 && g.gy === 0) return (g.gTur = 'sarmal'); if (g.tip === 'eliptik') return (g.gTur = 'eliptik');
+  const r = rng(g.seed ^ 0x5151)(); return (g.gTur = r < 0.13 ? 'carpisan' : r < 0.25 ? 'cuce' : r < 0.36 ? 'halkali' : r < 0.49 ? 'duzensiz' : r < 0.58 ? 'patlama' : 'sarmal');
+}
+const gTurS = (sx, sy) => gTur(galaksi(Math.round(sx / GH), Math.round(sy / GH)));
+const gMod = (sx, sy, k) => { const m = GTUR[gTurS(sx, sy)].m[k]; return m == null ? 1 : m; };
+
+/* ---- gezegen özellikleri ---- */
+const OZ_SANS = [0, 0.07, 0.014, 0.0035, 0.0009];
+function gezOzl(p) {
+  if (p._oz) return p._oz; const r = rng(p.seed ^ 0x0221), sx = p.s.t.sx, sy = p.s.t.sy, mo = gMod(sx, sy, 'oz'), me = gMod(sx, sy, 'ef'), L2 = [];
+  for (const k in OZL) { const o = OZL[k], q = r(); if (o.tip && !o.tip.includes(p.tip)) continue; if (L2.length < 3 && q < OZ_SANS[o.n] * mo * (o.n === 4 ? me : 1)) L2.push(k); }
+  if (p.halka) { const i = L2.indexOf('halka2'); if (i >= 0) L2.splice(i, 1); }
+  return (p._oz = L2);
+}
+const ozlS = () => ST.ozlS && typeof ST.ozlS === 'object' && !Array.isArray(ST.ozlS) ? ST.ozlS : (ST.ozlS = {});
+const ilkL = () => Array.isArray(ST.ilkB) ? ST.ilkB : (ST.ilkB = []);
+function ilkDene(anah, ad) {   // evrende bu türü ilk bulan sen misin?
+  try { AG.ilkKesif(anah).then(f => { if (!f) return; const I = ilkL(); if (!I.includes(anah)) I.push(anah); setTimeout(() => { duyur('🥇 ' + T('Evrende bunu ilk bulan sensin!', 'You are the first in the universe to find this!'), 'galaksi', ad + T(' · adın kodekste kalacak', ' · your name stays in the codex')); SES.galaksi(); }, 2600); kaydet(); }).catch(() => { }); } catch (e) { }
+}
+function ozlBul(p) {
+  const L2 = gezOzl(p); if (!L2.length) return; const S = ozlS(); let en = 0;
+  for (const k of L2) { const o = OZL[k], N = NDR[o.n], ilk = !S[k]; S[k] = (S[k] || 0) + 1; en = Math.max(en, o.n);
+    const od = ilk ? N.od : Math.round(N.od * 0.15), b = ilk ? N.b : Math.ceil(N.b / 5); kazan(od, 'kesif'); bilimEkle(b);
+    setTimeout(() => { duyur((o.n >= 2 ? '🌟 ' + L(N.ad) + T(' keşif: ', ' find: ') : o.e + ' ') + '<b>' + L(o.ad) + '</b>', o.n >= 3 ? 'galaksi' : 'kesif', esc(p.ad) + ` · +${SAYI(od)} 💰 · 🔬 +${b}` + (ilk ? T(' · ilk kez!', ' · first time!') : '')); if (o.n >= 2) SES.galaksi(); }, 1300 + L2.indexOf(k) * 1600);
+    if (ilk) { kodAc('o:' + k); if (o.n >= 2) defter(`${o.e} ${o.ad[0]} buldum: ${p.ad}.`, `${o.e} I found a ${o.ad[1].toLowerCase()}: ${p.ad}.`); if (o.n >= 2) ilkDene('o_' + k, o.e + ' ' + L(o.ad)); }
+  }
+}
+
+/* ---- gezegen özelliklerinin çizimi ---- */
+function ozlCiz(p, t, X, Y, sr, lx, ly) {
+  const L2 = gezOzl(p); if (sr < 3.5) return; const tr = TARA && TARA.p === p;
+  if (!L2.length && !tr) return; const c = ctx, sd = p.seed, tt = performance.now() / 1000;
+  c.save();
+  for (const k of L2) {
+    const r = rng(sd ^ h32(k.length, k.charCodeAt(0), 7));
+    if (k === 'ikiz') { const a = tt * 0.25 + r() * TAU, d = sr * 2.3, x = X + Math.cos(a) * d, y = Y + Math.sin(a) * d * 0.45; c.fillStyle = p.P.c; c.beginPath(); c.arc(x, y, sr * 0.42, 0, TAU); c.fill(); c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(x - lx * sr * 0.12, y - ly * sr * 0.12, sr * 0.42, 0, TAU); c.fill(); continue; }
+    if (k === 'halka2') { c.strokeStyle = 'rgba(210,200,185,.55)'; c.lineWidth = Math.max(1, sr * 0.08); c.beginPath(); c.ellipse(X, Y, sr * 1.75, sr * 0.42, 0.35, 0, TAU); c.stroke(); continue; }
+    if (k === 'yanki') { for (let i = 0; i < 3; i++) { const f = (tt * 0.4 + i / 3) % 1; c.strokeStyle = `rgba(160,220,255,${(0.35 * (1 - f)).toFixed(2)})`; c.lineWidth = 1.2; c.beginPath(); c.arc(X, Y, sr * (1.1 + f * 1.6), 0, TAU); c.stroke(); } continue; }
+    if (k === 'golge') { const g = c.createRadialGradient(X, Y, sr * 0.9, X, Y, sr * 2.2); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, sr * 2.2, 0, TAU); c.fill(); c.fillStyle = 'rgba(5,5,12,.82)'; c.beginPath(); c.arc(X, Y, sr, 0, TAU); c.fill(); continue; }
+    if (k === 'kalp') { const v = 0.5 + 0.5 * Math.sin(tt * 2.4); const g = c.createRadialGradient(X, Y, sr * 0.6, X, Y, sr * 1.9); g.addColorStop(0, `rgba(255,110,170,${(0.15 + 0.35 * v).toFixed(2)})`); g.addColorStop(1, 'rgba(255,110,170,0)'); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(X, Y, sr * 1.9, 0, TAU); c.fill(); c.globalCompositeOperation = 'source-over'; continue; }
+    if (k === 'agac') { c.strokeStyle = 'rgba(40,110,60,.9)'; c.lineWidth = Math.max(1, sr * 0.04); for (let i = 0; i < 14; i++) { const a = r() * TAU, h = sr * (0.08 + r() * 0.14); c.beginPath(); c.moveTo(X + Math.cos(a) * sr, Y + Math.sin(a) * sr); c.lineTo(X + Math.cos(a) * (sr + h), Y + Math.sin(a) * (sr + h)); c.stroke(); } continue; }
+    if (k === 'gayzer') { c.strokeStyle = 'rgba(235,245,255,.6)'; c.lineWidth = Math.max(1, sr * 0.035); for (let i = 0; i < 4; i++) { const a = r() * TAU, f = (tt * 0.7 + r()) % 1, h = sr * (0.1 + f * 0.35); c.globalAlpha = 1 - f; c.beginPath(); c.moveTo(X + Math.cos(a) * sr, Y + Math.sin(a) * sr); c.lineTo(X + Math.cos(a) * (sr + h), Y + Math.sin(a) * (sr + h)); c.stroke(); } c.globalAlpha = 1; continue; }
+    if (k === 'volkan') { const a = r() * TAU, x = X + Math.cos(a) * sr * 0.98, y = Y + Math.sin(a) * sr * 0.98; c.fillStyle = 'rgba(120,110,105,.5)'; for (let i = 0; i < 5; i++) { const f = (tt * 0.25 + i / 5) % 1; c.globalAlpha = 0.6 * (1 - f); c.beginPath(); c.arc(x + Math.cos(a) * sr * f * 0.7, y + Math.sin(a) * sr * f * 0.7, sr * (0.08 + f * 0.2), 0, TAU); c.fill(); } c.globalAlpha = 1; }
+    // yüzey katmanları: gezegen dairesine kırp
+    c.save(); c.beginPath(); c.arc(X, Y, sr, 0, TAU); c.clip();
+    if (k === 'firtina') { if (Math.sin(tt * 5.3 + sd % 97) > 0.86) { c.strokeStyle = 'rgba(220,235,255,.9)'; c.lineWidth = Math.max(1, sr * 0.03); c.beginPath(); let x = X + (r() - 0.5) * sr, y = Y - sr * 0.4; c.moveTo(x, y); for (let i = 0; i < 5; i++) { x += (Math.random() - 0.5) * sr * 0.3; y += sr * 0.16; c.lineTo(x, y); } c.stroke(); } }
+    else if (k === 'aurora') { c.strokeStyle = `rgba(120,255,170,${(0.25 + 0.15 * Math.sin(tt * 1.7)).toFixed(2)})`; c.lineWidth = sr * 0.1; c.beginPath(); c.ellipse(X, Y - sr * 0.82, sr * 0.55, sr * 0.16, 0, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(200,130,255,.18)'; c.beginPath(); c.ellipse(X, Y + sr * 0.84, sr * 0.5, sr * 0.14, 0, 0, TAU); c.stroke(); }
+    else if (k === 'krater') { const x = X + (r() - 0.5) * sr, y = Y + (r() - 0.5) * sr, R0 = sr * 0.32; c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.arc(x, y, R0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = Math.max(1, sr * 0.03); c.beginPath(); c.arc(x, y, R0, 0, TAU); c.stroke(); }
+    else if (k === 'kanyon') { c.strokeStyle = 'rgba(40,20,10,.45)'; c.lineWidth = Math.max(1, sr * 0.06); c.beginPath(); c.moveTo(X - sr, Y + (r() - 0.5) * sr); c.bezierCurveTo(X - sr * 0.3, Y + (r() - 0.5) * sr * 1.5, X + sr * 0.3, Y + (r() - 0.5) * sr * 1.5, X + sr, Y + (r() - 0.5) * sr); c.stroke(); }
+    else if (k === 'sis') { c.fillStyle = 'rgba(235,240,245,.32)'; c.fillRect(X - sr, Y - sr, sr * 2, sr * 2); }
+    else if (k === 'toz') { c.strokeStyle = 'rgba(230,150,80,.3)'; c.lineWidth = sr * 0.18; c.beginPath(); c.arc(X, Y, sr * 0.6, tt * 0.3, tt * 0.3 + 4); c.stroke(); }
+    else if (k === 'goz') { c.save(); c.translate(X + sr * 0.2, Y + sr * 0.25); c.rotate(0.2); c.fillStyle = 'rgba(160,70,40,.45)'; c.beginPath(); c.ellipse(0, 0, sr * 0.28, sr * 0.14, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgba(255,220,190,.35)'; c.lineWidth = Math.max(1, sr * 0.03); c.beginPath(); c.ellipse(0, 0, sr * 0.36, sr * 0.19, 0, tt, tt + 4); c.stroke(); c.restore(); }
+    else if (k === 'kristal' || k === 'cam' || k === 'metal') { c.globalCompositeOperation = 'lighter'; const n = k === 'metal' ? 3 : 9; for (let i = 0; i < n; i++) { const x = X + (r() - 0.5) * sr * 1.6, y = Y + (r() - 0.5) * sr * 1.6, v = 0.5 + 0.5 * Math.sin(tt * 3 + i * 1.7); c.fillStyle = k === 'kristal' ? `rgba(170,230,255,${(0.7 * v).toFixed(2)})` : `rgba(255,255,255,${(0.6 * v).toFixed(2)})`; c.beginPath(); c.arc(x, y, Math.max(0.8, sr * (k === 'metal' ? 0.18 : 0.04)), 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over'; if (k === 'metal') { c.fillStyle = 'rgba(200,210,225,.28)'; c.fillRect(X - sr, Y - sr, sr * 2, sr * 2); } }
+    else if (k === 'adalar' || k === 'tuz' || k === 'mercan') { c.fillStyle = k === 'adalar' ? 'rgba(80,170,90,.8)' : k === 'tuz' ? 'rgba(250,250,245,.55)' : 'rgba(255,120,170,.5)'; const n = k === 'mercan' ? 14 : 7; for (let i = 0; i < n; i++) { const x = X + (r() - 0.5) * sr * 1.7, y = Y + (r() - 0.5) * sr * 1.7; c.beginPath(); c.ellipse(x, y, sr * (0.05 + r() * 0.12), sr * (0.03 + r() * 0.07), r() * 3, 0, TAU); c.fill(); } }
+    else if (k === 'biyolum') { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const a = Math.atan2(-ly, -lx) + (r() - 0.5) * 2.4, d = Math.sqrt(r()) * sr * 0.95; c.fillStyle = `rgba(90,220,255,${(0.35 + 0.3 * Math.sin(tt * 2 + i)).toFixed(2)})`; c.beginPath(); c.arc(X + Math.cos(a) * d, Y + Math.sin(a) * d, Math.max(0.7, sr * 0.03), 0, TAU); c.fill(); } c.globalCompositeOperation = 'source-over'; }
+    else if (k === 'yarik') { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,140,50,.85)'; c.lineWidth = Math.max(1.2, sr * 0.06); c.beginPath(); let x = X - sr, y = Y + (r() - 0.5) * sr * 0.4; c.moveTo(x, y); for (let i = 0; i < 8; i++) { x += sr * 0.25; y += (r() - 0.5) * sr * 0.3; c.lineTo(x, y); } c.stroke(); c.globalCompositeOperation = 'source-over'; }
+    else if (k === 'donmus') { c.strokeStyle = 'rgba(230,250,255,.6)'; c.lineWidth = Math.max(1, sr * 0.05); for (let i = 0; i < 4; i++) { const y = Y + (i - 1.5) * sr * 0.4; c.beginPath(); c.moveTo(X - sr, y); for (let x = -1; x <= 1; x += 0.25) c.lineTo(X + x * sr, y + Math.sin(x * 6 + i) * sr * 0.08); c.stroke(); } }
+    else if (k === 'yapay') { c.strokeStyle = 'rgba(150,230,255,.3)'; c.lineWidth = 1; const s = Math.max(5, sr * 0.22); for (let y = -sr; y <= sr; y += s * 0.87) for (let x = -sr; x <= sr; x += s * 1.5) { const ox = X + x + ((Math.round(y / (s * 0.87)) & 1) ? s * 0.75 : 0), oy = Y + y; c.beginPath(); for (let i = 0; i <= 6; i++) { const a = i * Math.PI / 3; c.lineTo(ox + Math.cos(a) * s * 0.5, oy + Math.sin(a) * s * 0.5); } c.stroke(); } }
+    c.restore();
+  }
+  if (tr) { const f = Math.min(1, TARA.ilr); c.strokeStyle = 'rgba(127,227,255,.85)'; c.lineWidth = 2.5; c.beginPath(); c.arc(X, Y, sr + 10, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); c.fillStyle = '#BFF3FF'; c.font = '800 12px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText((TARA.lv === 2 ? '🔍 ' + T('Yüzey taraması', 'Surface scan') : '🧭 ' + T('Çekirdek taraması', 'Core scan')) + ' ' + Math.round(f * 100) + '%', X, Y + sr + 26); }
+  c.restore();
+}
+
+/* ---- derin tarama: keşfedilen gezegenin yanında yavaş uçunca yüzey ve çekirdek taraması ---- */
+const tarL = () => ST.tar && typeof ST.tar === 'object' && !Array.isArray(ST.tar) ? ST.tar : (ST.tar = {});
+let TARA = null, taraIp = 0;
+const CEK_MAL = { kaya: 'cevher', col: 'cevher', lav: 'cevher', buz: 'su', okyanus: 'su', orman: 'gida', zehir: 'neb', gaz: 'gaz', buzdevi: 'gaz' };
+function taraAdim(dt) {
+  if (limanP || kapsul || SH.warp > 0.2 || diyalogAcik) { TARA = null; return; }
+  const s = sistem(Math.floor(SH.x / SEK), Math.floor(SH.y / SEK)); if (!s) { TARA = null; return; }
+  const v = Math.hypot(SH.vx, SH.vy), tm = simT(); let en = null, ed = Infinity;
+  for (const p of s.gez) { if (!KESIF.has('p:' + p.id)) continue; const [px, py] = gezPos(p, tm), d = Math.hypot(px - SH.x, py - SH.y) - p.r; if (d < 900 && d < ed) { ed = d; en = p; } }
+  if (!en || v > 260) { TARA = null; return; }
+  const T0 = tarL(), lv = T0[en.id] || 1; if (lv >= 3) { TARA = null; return; }
+  if (lv === 2 && YUK.tara < 1) { TARA = null; if (!taraIp && Date.now() > (ST.taraIpT || 0)) { taraIp = 1; ST.taraIpT = Date.now() + 36e5; duyur('🧭 ' + T('Çekirdek taraması için tarayıcı yükseltmesi gerekir', 'Core scans need a scanner upgrade'), 'kesif', T('Tersane → Tarayıcı', 'Shipyard → Scanner')); } return; }
+  if (!TARA || TARA.p !== en) TARA = { p: en, lv: lv + 1, il: 0, ilr: 0 };
+  const sure = TARA.lv === 2 ? 5 : 10 / (1 + YUK.tara * 0.25); TARA.il += dt; TARA.ilr = TARA.il / sure;
+  if (TARA.il >= sure) { T0[en.id] = TARA.lv; taraBitti(en, TARA.lv); TARA = null; const ks = Object.keys(T0); if (ks.length > 4000) for (const k of ks.slice(0, ks.length - 3500)) delete T0[k]; kaydet(); }
+}
+function taraBitti(p, lv) {
+  ST.taraN = (ST.taraN || 0) + 1;
+  if (lv === 2) {
+    const L2 = gezOzl(p), yas = ['okyanus', 'orman', 'zehir', 'buz'].includes(p.tip); bilimEkle(3); kazan(200, 'kesif');
+    duyur('🔍 ' + T('Yüzey taraması tamam: ', 'Surface scan complete: ') + '<b>' + esc(p.ad) + '</b>', 'kesif', (L2.length ? L2.map(k => OZL[k].e + ' ' + L(OZL[k].ad)).join(' · ') : T('Özel bir şey yok', 'Nothing unusual')) + (yas ? ' · 🦠 ' + T('yaşam izi', 'signs of life') : '') + ' · 🔬 +3');
+    if (yas && Math.random() < 0.5) setTimeout(() => turUret(p, 9), 1800);
+  } else {
+    const m = CEK_MAL[p.tip], n = 2 + ((rng(p.seed ^ 0xC0E)() * 4) | 0), yer = Math.max(0, kapasite() - kargoDolu()), al = Math.min(n, yer); if (m && MAL[m] && al > 0) KARGO[m] = (KARGO[m] || 0) + al;
+    const ay = p.ay.length, od = 400 + ay * 250; kazan(od, 'kesif'); bilimEkle(6);
+    duyur('🧭 ' + T('Çekirdek taraması tamam: ', 'Core scan complete: ') + '<b>' + esc(p.ad) + '</b>', 'kesif', (m && MAL[m] && al ? `+${al} ${L(MAL[m].ad)} · ` : '') + (ay ? ay + T(' uydu haritalandı · ', ay > 1 ? ' moons mapped · ' : ' moon mapped · ') : '') + `+${SAYI(od)} 💰 · 🔬 +6`);
+    setTimeout(() => efsDene(p, 'cekirdek'), 2000);
+  }
+}
+
+/* ---- derin uzay nesneleri ---- */
+const DCT = {
+  magnetar: { n: 2, e: '🧲', st: 'kure', c: '200,140,255', R: 900, et: 'radar', ad: ['Magnetar', 'Magnetar'], ne: ['Evrenin en güçlü mıknatısı. Yakınında radar ve aletler çıldırır.', 'The strongest magnet in the universe. Radar and instruments go mad nearby.'] },
+  beyazcuce: { n: 1, e: '⚪', st: 'kure', c: '235,245,255', R: 260, et: 'bilim', ad: ['Yalnız beyaz cüce', 'Lone white dwarf'], ne: ['Ölmüş bir yıldızın sıcak kalbi; gezegenleri çoktan dağılmış. Etrafında yavaş uçmak bilim verir.', 'The hot heart of a dead star whose planets scattered long ago. Flying slowly nearby yields science.'] },
+  gezgin: { n: 1, e: '🌑', st: 'kure', c: '70,80,110', R: 320, et: 'hazine', ad: ['Gezgin gezegen', 'Rogue planet'], ne: ['Yıldızından kopmuş, karanlıkta yalnız sürüklenen bir dünya. Yüzeyinde kayıp gemilerin enkazı birikir.', 'A world torn from its star, drifting alone in the dark. Lost ships’ wrecks pile up on its surface.'] },
+  dyson: { n: 3, e: '🔆', st: 'halka', c: '255,200,110', R: 1100, et: 'parca', ad: ['Dyson küresi kalıntısı', 'Dyson sphere remnant'], ne: ['Bir yıldızın bütün ışığını toplamak için yapılmış dev kabuğun parçaları. Kimin yaptığı bilinmiyor.', 'Fragments of a giant shell built to harvest a star’s entire light. No one knows who built it.'] },
+  karanlik: { n: 2, e: '⬛', st: 'bulut', c: '40,30,70', R: 2400, et: 'yavas', ad: ['Karanlık madde bulutu', 'Dark matter cloud'], ne: ['Görünmeyen ama hissedilen bir bulut. İçinde gemi ağırlaşır, ama sensörler eşsiz veri toplar.', 'An invisible cloud you can feel. Ships grow heavy inside, but sensors gather unique data.'] },
+  ip: { n: 3, e: '〰', st: 'ip', c: '255,240,180', R: 5000, et: 'hiz', ad: ['Kozmik ip', 'Cosmic string'], ne: ['Evrenin doğuşundan kalma, atomdan ince ama bir galaksi kadar uzun bir çatlak. Boyunca uçanlar savrulur.', 'A crack thinner than an atom but as long as a galaxy, left over from the birth of the universe. It flings ships along it.'] },
+  zaman: { n: 3, e: '⏳', st: 'girdap', c: '255,215,140', R: 1300, et: 'yakit', ad: ['Zaman anomalisi', 'Time anomaly'], ne: ['Burada zaman geriye akıyor: harcanan yakıt yavaşça depoya geri dönüyor.', 'Time flows backwards here: spent fuel slowly returns to the tank.'] },
+  yasneb: { n: 2, e: '🫧', st: 'bulut', c: '255,140,200', R: 1800, et: 'can', ad: ['Yaşayan nebula', 'Living nebula'], ne: ['Nefes alıp veren pembe bir bulut. İçine girenlerin yaralarını sarıyor.', 'A pink cloud that breathes in and out. It mends the wounds of those who enter.'] },
+  fidanlik: { n: 1, e: '🌟', st: 'bulut', c: '255,230,160', R: 2000, et: 'bilim', ad: ['Yıldız fidanlığı', 'Stellar nursery'], ne: ['Gaz ve tozun içinde yeni yıldızlar doğuyor. Her doğum sensörlere yeni veri yazıyor.', 'New stars are born in the gas and dust. Every birth writes fresh data to your sensors.'] },
+  gama: { n: 2, e: '💥', st: 'kure', c: '255,120,90', R: 700, et: 'hasar', ad: ['Gama patlaması kalıntısı', 'Gamma-ray burst remnant'], ne: ['Evrenin en güçlü patlamalarından birinin kalıntısı. Çekirdeğe yaklaşmak gövdeyi yakar.', 'The remnant of one of the universe’s mightiest blasts. Getting close to the core burns the hull.'] },
+  plazma: { n: 1, e: '🌀', st: 'girdap', c: '120,220,255', R: 1600, et: 'girdap', ad: ['Plazma girdabı', 'Plasma vortex'], ne: ['Dönen sıcak bir gaz kasırgası; içine giren gemiyi döndürerek fırlatır.', 'A spinning storm of hot gas that whirls ships around and flings them out.'] },
+  mercek: { n: 2, e: '🔍', st: 'halka', c: '190,220,255', R: 900, et: 'mercek', ad: ['Kütleçekim merceği', 'Gravitational lens'], ne: ['Görünmez bir kütle ışığı büküyor; arkasındaki uzak sistemleri sana gösteriyor.', 'An unseen mass bends the light and reveals distant systems behind it.'] },
+  halkadunya: { n: 4, e: '⭕', st: 'halka', c: '170,255,200', R: 1500, et: 'parca', ad: ['Halka dünya', 'Ring world'], ne: ['Bir yıldızın etrafını saran, içinde denizler ve ormanlar olan devasa bir halka. Son Yolcuların limanı.', 'A colossal ring around a star, with seas and forests on its inner face. A harbour of the Last Voyagers.'] },
+  antimadde: { n: 3, e: '⚛', st: 'kure', c: '120,255,200', R: 300, et: 'yakit', ad: ['Antimadde cebi', 'Antimatter pocket'], ne: ['Madde ile antimadde arasında ince bir denge. Yakınında yavaş uçmak yakıt deposunu doldurur.', 'A thin balance between matter and antimatter. Flying slowly nearby fills the fuel tank.'] },
+  kristalbulut: { n: 1, e: '💠', st: 'bulut', c: '150,230,255', R: 1500, et: 'bilim', ad: ['Kristal bulutu', 'Crystal cloud'], ne: ['Uzayda asılı milyarlarca küçük kristal; ışığı gökkuşağına çeviriyor.', 'Billions of tiny crystals hanging in space, turning light into rainbows.'] },
+  hayalet: { n: 2, e: '👻', st: 'yapi', c: '200,230,255', R: 900, et: 'hazine', ad: ['Hayalet filo', 'Ghost fleet'], ne: ['Yüzyıllar önce kaybolmuş bir filo, hâlâ düzen içinde süzülüyor. Mürettebattan iz yok.', 'A fleet lost centuries ago, still gliding in formation. No trace of the crews.'] },
+  cift: { n: 3, e: '♊', st: 'cift', c: '255,170,90', R: 1400, et: 'cekim', ad: ['Çift kara delik', 'Binary black hole'], ne: ['Birbirinin etrafında dans eden iki kara delik. Uzay burada dalgalanıyor.', 'Two black holes dancing around each other. Space itself ripples here.'] },
+  oort: { n: 1, e: '☄', st: 'bulut', c: '210,240,255', R: 2200, et: 'bilim', ad: ['Kuyruklu yıldız yuvası', 'Comet nest'], ne: ['Binlerce buzlu kuyruklu yıldızın yuvası; arada bir biri yola çıkıyor.', 'Home to thousands of icy comets; every now and then one sets off.'] },
+  kuasar: { n: 4, e: '🌠', st: 'kuasar', c: '210,190,255', R: 1200, et: 'hasar', ad: ['Kuasar', 'Quasar'], ne: ['Bir kara deliğin beslenirken yaydığı, bütün galaksiden parlak ışık. Yakınında radyasyon yakıcıdır.', 'The light of a feeding black hole, brighter than its whole galaxy. Radiation near it burns.'] },
+  anit: { n: 2, e: '🗿', st: 'yapi', c: '230,210,170', R: 400, et: 'parca', ad: ['Kadim anıt', 'Ancient monument'], ne: ['Boşlukta tek başına duran, kimin diktiği bilinmeyen dev bir taş. Üstünde kayıp bir uygarlığın yazısı var.', 'A giant stone standing alone in the void, raised by no one knows whom. It bears a lost civilisation’s writing.'] },
+};
+for (const k in DCT) { const o = DCT[k]; KODX['d:' + k] = ['gok', o.e, o.ad, o.ne, [NDR[o.n].ad[0] + ' · derin uzayda, sistemlerin arasında', NDR[o.n].ad[1] + ' · in deep space, between systems']]; }
+const DC = new Map(), DCW = [0, 10, 4, 1.6, 0.6];
+function dcBul(sx, sy) {
+  const k = sx + ',' + sy; if (DC.has(k)) return DC.get(k); if (DC.size > 4000) DC.clear(); let o = null;
+  if (Math.abs(sx) + Math.abs(sy) >= 4 && !temel(sx, sy) && !ozelCisim(sx, sy) && !kusBul(sx, sy)) {
+    const gt = gTurS(sx, sy), q = (h32(sx, sy, 9090) % 100000) / 100000;
+    if (q < 0.016 * gMod(sx, sy, 'dc')) {
+      const r = rng(h32(sx, sy, 9091)), L2 = Object.keys(DCT).filter(t => t !== 'kuasar' || gt === 'patlama' || gt === 'carpisan'), top = L2.reduce((a, t) => a + DCW[DCT[t].n], 0); let z = r() * top, tip = L2[0];
+      for (const t of L2) { z -= DCW[DCT[t].n]; if (z <= 0) { tip = t; break; } }
+      o = { id: 'd' + k, tip, D: DCT[tip], x: (sx + 0.3 + r() * 0.4) * SEK, y: (sy + 0.3 + r() * 0.4) * SEK, a: r() * TAU, ph: r() * TAU, sx, sy };
+    }
+  }
+  DC.set(k, o); return o;
+}
+const dcK = () => Array.isArray(ST.dcK) ? ST.dcK : (ST.dcK = []);
+const dcTur = () => ST.dcT && typeof ST.dcT === 'object' && !Array.isArray(ST.dcT) ? ST.dcT : (ST.dcT = {});
+let KYAKIN = [], kyT = 0, dcVeriT = 0, dcUyari = 0;
+function dcMesafe(o) { if (o.tip !== 'ip') return Math.hypot(o.x - SH.x, o.y - SH.y); const ux = Math.cos(o.a), uy = Math.sin(o.a), dx = SH.x - o.x, dy = SH.y - o.y, u = Math.max(-o.D.R, Math.min(o.D.R, dx * ux + dy * uy)); return Math.hypot(dx - ux * u, dy - uy * u); }
+function dcKesif(o) {
+  const K = dcK(); K.push(o.id); if (K.length > 400) K.shift(); const Tt = dcTur(), ilk = !Tt[o.tip]; Tt[o.tip] = (Tt[o.tip] || 0) + 1;
+  const N = NDR[o.D.n], od = Math.round(N.od * (ilk ? 0.8 : 0.25)) + 300, b = ilk ? Math.ceil(N.b * 0.8) : 3; kazan(od, 'kesif'); bilimEkle(b);
+  const ek = []; if (o.D.et === 'hazine') { const h = 1500 + ((Math.random() * 2500) | 0); kazan(h, 'kesif'); ek.push(T('enkazdan', 'salvage') + ' +' + SAYI(h) + ' 💰'); }
+  if (o.D.et === 'mercek') { const S = Array.isArray(ST.gor) ? ST.gor : (ST.gor = []); let y = 0; for (let i = 0; i < 60 && y < 6; i++) { const a = Math.random() * TAU, d = 4 + Math.random() * 14, sx = o.sx + Math.round(Math.cos(a) * d), sy = o.sy + Math.round(Math.sin(a) * d), tm = temel(sx, sy); if (tm && !KESIF.has('s:' + tm.k) && !S.some(z => z[0] === sx && z[1] === sy)) { S.push([sx, sy]); y++; } } if (S.length > 60) S.splice(0, S.length - 60); ek.push(y + T(' uzak sistem haritada (?)', ' distant systems on the map (?)')); }
+  if (o.D.et === 'parca') setTimeout(() => arkParca(o.sx, o.sy, o.D.e + ' ' + L(o.D.ad)), 2200);
+  duyur(o.D.e + ' ' + (o.D.n >= 2 ? L(N.ad) + T(' keşif: ', ' find: ') : '') + '<b>' + L(o.D.ad) + '</b>', o.D.n >= 2 ? 'galaksi' : 'kesif', `+${SAYI(od)} 💰 · 🔬 +${b}` + (ek.length ? ' · ' + ek.join(' · ') : '') + (ilk ? T(' · ilk kez!', ' · first time!') : '')); SES.galaksi();
+  if (ilk) { kodAc('d:' + o.tip); defter(`${o.D.e} ${o.D.ad[0]} buldum.`, `${o.D.e} I found a ${o.D.ad[1].toLowerCase()}.`); if (o.D.n >= 2) ilkDene('d_' + o.tip, o.D.e + ' ' + L(o.D.ad)); }
+  kaydet();
+}
+function dcGun(o) { const g = Math.floor(Date.now() / 864e5), M = ST.dcG = ST.dcG && ST.dcG.g === g ? ST.dcG : { g, n: {} }; return M; }
+function dcEtki(o, d, dt) {
+  const D = o.D, ic = d < D.R, v = Math.hypot(SH.vx, SH.vy); if (SH.warp > 0.3 || limanP || kapsul) return;
+  if (D.et === 'radar' && d < D.R * 5) pulBoz = Math.max(pulBoz, 0.6);
+  if (!ic) return;
+  if (D.et === 'bilim' || D.et === 'yavas') { if (D.et === 'yavas') { const f = Math.max(0, 1 - 1.1 * dt); SH.vx *= f; SH.vy *= f; } dcVeriT += dt; if (dcVeriT >= 6 && v < 600) { dcVeriT = 0; const M = dcGun(o), n = M.n[o.id] || 0; if (n < 10) { M.n[o.id] = n + 1; bilimEkle(1); if (n === 0) duyur('🔬 ' + T('Sensörler veri topluyor', 'Sensors are gathering data'), 'kesif', T('Burada yavaş uçtukça bilim kazanırsın (günde 10)', 'Fly slowly here to earn science (10 a day)')); } } }
+  else if (D.et === 'can') can = Math.min(maxCan(), can + 5 * dt);
+  else if (D.et === 'yakit') { const M = dcGun(o), n = M.n[o.id] || 0; if (n < 40 && yakit < tank() && v < 500) { yakit = Math.min(tank(), yakit + 0.8 * dt); dcVeriT += dt; if (dcVeriT > 1.25) { dcVeriT = 0; M.n[o.id] = n + 1; } } }
+  else if (D.et === 'hiz') { const ux = Math.cos(o.a), uy = Math.sin(o.a), y = SH.vx * ux + SH.vy * uy >= 0 ? 1 : -1; SH.vx += ux * y * 1600 * dt; SH.vy += uy * y * 1600 * dt; }
+  else if (D.et === 'girdap') { const dx = SH.x - o.x, dy = SH.y - o.y, dd = Math.hypot(dx, dy) || 1, g = 700 * (1 - dd / D.R); SH.vx += (-dy / dd) * g * dt; SH.vy += (dx / dd) * g * dt; }
+  else if (D.et === 'cekim') { const dx = o.x - SH.x, dy = o.y - SH.y, dd = Math.hypot(dx, dy) || 1, g = 520 * Math.pow(1 - dd / D.R, 2); SH.vx += dx / dd * g * dt; SH.vy += dy / dd * g * dt; if (dd < D.R * 0.18) hasar(16 * dt, true, true); }
+  else if (D.et === 'hasar') { if (d < D.R * 0.5) { hasar(10 * dt, true, true); if (Date.now() > dcUyari) { dcUyari = Date.now() + 8000; duyur('☢ ' + T('Radyasyon! Çekirdekten uzaklaş', 'Radiation! Move away from the core'), 'uyari'); } } else { dcVeriT += dt; if (dcVeriT >= 5) { dcVeriT = 0; const M = dcGun(o), n = M.n[o.id] || 0; if (n < 10) { M.n[o.id] = n + 1; bilimEkle(2); } } } }
+}
+function kesAdim(dt) {
+  if (!oyunda) return;
+  kyT -= dt; if (kyT <= 0) { kyT = 0.5; KYAKIN = []; const sx = Math.floor(SH.x / SEK), sy = Math.floor(SH.y / SEK); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const o = dcBul(sx + i, sy + j); if (o) KYAKIN.push(o); } galKontrol(sx, sy); }
+  for (const o of KYAKIN) { const d = dcMesafe(o); if (d < o.D.R + 1800 && !dcK().includes(o.id)) dcKesif(o); dcEtki(o, d, dt); }
+  taraAdim(dt); garipAdim(dt);
+}
+function galKontrol(sx, sy) { const g = galaksi(Math.round(sx / GH), Math.round(sy / GH)), d = Math.hypot(g.x - SH.x, g.y - SH.y); if (d < g.R * 0.95) { const k = gTur(g); if (!KOD.has('gt:' + k)) { kodAc('gt:' + k); const o = GTUR[k]; if (k !== 'sarmal') setTimeout(() => duyur(o.e + ' ' + L(o.ad), 'galaksi', L(o.et)), 1800); } } }
+
+/* ---- çizim ---- */
+function kesCiz(t) {
+  const z = cam.z, tt = performance.now() / 1000;
+  for (const o of KYAKIN) {
+    const D = o.D, [X, Y] = W2S(o.x, o.y), R = D.R * z, m = (D.st === 'ip' ? D.R : D.R * 1.6) * z + 40; if (X < -m || X > W + m || Y < -m || Y > H + m) continue;
+    const c = ctx; c.save(); c.globalCompositeOperation = D.tip === 'karanlik' ? 'source-over' : 'lighter';
+    if (D.st === 'kure' || D.st === 'kuasar') {
+      const r0 = Math.max(3, R * (D.st === 'kuasar' ? 0.12 : 0.35)); const g = c.createRadialGradient(X, Y, 0, X, Y, Math.max(r0 * 4, R)); g.addColorStop(0, `rgba(${D.c},.95)`); g.addColorStop(0.18, `rgba(${D.c},.45)`); g.addColorStop(1, `rgba(${D.c},0)`); c.fillStyle = g; c.beginPath(); c.arc(X, Y, Math.max(r0 * 4, R), 0, TAU); c.fill();
+      if (o.tip === 'gezgin') { c.globalCompositeOperation = 'source-over'; c.fillStyle = '#1A1F33'; c.beginPath(); c.arc(X, Y, r0 * 1.6, 0, TAU); c.fill(); }
+      if (o.tip === 'magnetar') { c.strokeStyle = `rgba(${D.c},.35)`; c.lineWidth = 1.2; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(X, Y, R * (0.6 + i * 0.35), R * (0.25 + i * 0.12), o.a + tt * 0.2, 0, TAU); c.stroke(); } }
+      if (D.st === 'kuasar') for (const s of [1, -1]) { const L0 = R * 6; c.strokeStyle = `rgba(${D.c},.5)`; c.lineWidth = Math.max(2, r0); c.beginPath(); c.moveTo(X, Y); c.lineTo(X + Math.cos(o.a) * L0 * s, Y + Math.sin(o.a) * L0 * s); c.stroke(); }
+    } else if (D.st === 'bulut') {
+      const r = rng(h32(o.sx, o.sy, 3)), nef = o.tip === 'yasneb' ? 0.85 + 0.15 * Math.sin(tt * 1.3) : 1;
+      for (let i = 0; i < 9; i++) { const a = r() * TAU, d = r() * R * 0.6, rr = R * (0.35 + r() * 0.4) * nef, x = X + Math.cos(a) * d, y = Y + Math.sin(a) * d, g = c.createRadialGradient(x, y, 0, x, y, rr); g.addColorStop(0, `rgba(${D.c},${o.tip === 'karanlik' ? '.35' : '.16'})`); g.addColorStop(1, `rgba(${D.c},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill(); }
+      if (o.tip !== 'karanlik') for (let i = 0; i < 24; i++) { const a = r() * TAU, d = Math.sqrt(r()) * R * 0.8, v = 0.5 + 0.5 * Math.sin(tt * 2 + i); c.fillStyle = `rgba(255,255,255,${(0.5 * v).toFixed(2)})`; c.beginPath(); c.arc(X + Math.cos(a) * d, Y + Math.sin(a) * d, Math.max(0.8, (o.tip === 'fidanlik' ? 10 : 4) * z), 0, TAU); c.fill(); }
+    } else if (D.st === 'ip') {
+      const ux = Math.cos(o.a), uy = Math.sin(o.a); for (const [w, a] of [[Math.max(6, 60 * z), 0.08], [Math.max(1.5, 8 * z), 0.6]]) { c.strokeStyle = `rgba(${D.c},${a})`; c.lineWidth = w; c.beginPath(); c.moveTo(X - ux * R, Y - uy * R); for (let i = -10; i <= 10; i++) { const f = i / 10, s = Math.sin(f * 12 + tt * 2) * 30 * z; c.lineTo(X + ux * R * f - uy * s, Y + uy * R * f + ux * s); } c.stroke(); }
+    } else if (D.st === 'girdap') {
+      for (let k = 0; k < 3; k++) { c.strokeStyle = `rgba(${D.c},${0.35 - k * 0.08})`; c.lineWidth = Math.max(1.5, 22 * z); c.beginPath(); for (let i = 0; i < 60; i++) { const f = i / 60, a = o.a + k * TAU / 3 + f * 5 + tt * (o.tip === 'zaman' ? -0.6 : 0.9), d = f * R; c.lineTo(X + Math.cos(a) * d, Y + Math.sin(a) * d); } c.stroke(); }
+    } else if (D.st === 'halka' || D.st === 'cift') {
+      if (D.st === 'cift') { for (const s of [0, Math.PI]) { const a = tt * 0.8 + s, x = X + Math.cos(a) * R * 0.2, y = Y + Math.sin(a) * R * 0.2, g = c.createRadialGradient(x, y, 0, x, y, R * 0.25); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.35, `rgba(${D.c},.7)`); g.addColorStop(1, `rgba(${D.c},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, R * 0.25, 0, TAU); c.fill(); } c.strokeStyle = `rgba(${D.c},.15)`; for (let i = 1; i < 4; i++) { const f = (tt * 0.3 + i / 4) % 1; c.beginPath(); c.arc(X, Y, R * f, 0, TAU); c.stroke(); } }
+      else { const yay = o.tip === 'dyson' ? 0.55 : 1; c.strokeStyle = `rgba(${D.c},.55)`; c.lineWidth = Math.max(2, (o.tip === 'halkadunya' ? 90 : 40) * z); for (let i = 0; i < (o.tip === 'dyson' ? 6 : 1); i++) { const a0 = o.a + i * 1.05; c.beginPath(); c.ellipse(X, Y, R, R * (o.tip === 'halkadunya' ? 0.35 : 1), o.a, a0, a0 + TAU * (o.tip === 'dyson' ? 0.11 : yay)); c.stroke(); }
+        if (o.tip !== 'mercek') { const g = c.createRadialGradient(X, Y, 0, X, Y, R * 0.25); g.addColorStop(0, 'rgba(255,240,200,.9)'); g.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = g; c.beginPath(); c.arc(X, Y, R * 0.25, 0, TAU); c.fill(); } }
+    } else if (D.st === 'yapi') {
+      c.globalCompositeOperation = 'source-over';
+      if (o.tip === 'anit') { const h = Math.max(10, R * 0.6), w = h * 0.28; c.fillStyle = '#5A5248'; c.fillRect(X - w / 2, Y - h / 2, w, h); c.fillStyle = `rgba(${D.c},${(0.4 + 0.3 * Math.sin(tt * 1.5)).toFixed(2)})`; for (let i = 0; i < 5; i++) c.fillRect(X - w * 0.3, Y - h * 0.4 + i * h * 0.16, w * 0.6, Math.max(1, h * 0.03)); }
+      else { const r = rng(h32(o.sx, o.sy, 5)); c.fillStyle = `rgba(${D.c},.4)`; for (let i = 0; i < 7; i++) { const x = X + (r() - 0.5) * R, y = Y + (r() - 0.5) * R * 0.6 + Math.sin(tt + i) * 4 * z, s = Math.max(3, 60 * z); c.beginPath(); c.moveTo(x + s, y); c.lineTo(x - s * 0.7, y - s * 0.4); c.lineTo(x - s * 0.4, y); c.lineTo(x - s * 0.7, y + s * 0.4); c.closePath(); c.fill(); } }
+    }
+    c.restore();
+    if (z > 0.02 && dcK().includes(o.id)) { ctx.fillStyle = 'rgba(220,235,255,.75)'; ctx.font = '800 12px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(D.e + ' ' + L(D.ad), X, Y + (D.st === 'ip' ? 30 : Math.max(16, R * 0.6 + 16))); }
+  }
+  garipCiz(t);
+}
+function kesHarita(c, M2S) {
+  c.textAlign = 'center'; c.font = '900 13px Nunito, system-ui, sans-serif';
+  for (const id of dcK()) { const m = /^d(-?\d+),(-?\d+)$/.exec(id); if (!m) continue; const o = dcBul(+m[1], +m[2]); if (!o) continue; const [X, Y] = M2S(o.x, o.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; c.fillText(o.D.e, X, Y + 4); }
+  const A = garipHedef(); if (A) { const [X, Y] = M2S(A.x, A.y); c.fillStyle = '#FFC857'; c.fillText('❓', X, Y + 4); }
+}
+
+/* ---- keşif kancası: kesifEkle her yeni keşifte çağırır ---- */
+function kesifKanca(k) {
+  if (k.startsWith('p:')) { const m = /^p:(-?\d+),(-?\d+):(\d+)$/.exec(k); if (!m) return; const s = sistem(+m[1], +m[2]), p = s && s.gez[+m[3]]; if (p) { ozlBul(p); const T0 = tarL(); if (!T0[p.id]) T0[p.id] = 1; } }
+}
+/* ================= keşif hikâyeleri: kayıp uygarlıklar, yeni türler, efsanevi canlılar, garip olaylar, koleksiyon ================= */
+Object.assign(KOD_KAT, { uyg: ['🏺 Kayıp uygarlıklar', '🏺 Lost civilisations'], efs: ['🐉 Efsanevi canlılar', '🐉 Legendary creatures'], gar: ['❓ Garip olaylar', '❓ Strange events'] });
+DESEN.kadim = ['Kadim yazıt', 'Ancient script']; IZR.kadim = '235,205,140'; IZAD.kadim = ['🏺 Kadim iz', '🏺 Ancient trail'];
+Object.assign(UNVAN, { arkeolog: ['Arkeolog', 'Archaeologist'], zoolog: ['Zoolog', 'Zoologist'], efsAvci: ['Efsane avcısı', 'Legend hunter'], oncu: ['Öncü', 'Pioneer'] });
+
+/* ---- kayıp uygarlıklar ---- */
+const ARK = {
+  saat: { e: '⚙', ad: ['Saatçiler', 'The Clockmakers'], ne: ['Zamanı ölçen değil, üreten mühendisler. Galaksiye dağılmış saat kuleleri onların makinesinin parçaları.', 'Engineers who did not measure time but made it. The clock towers across the galaxy are parts of their machine.'], P: [
+    ['Her şeyi ölçtüler: yıldızların nefesini, gezegenlerin kalp atışını.', 'They measured everything: the breath of stars, the heartbeat of planets.'],
+    ['Galaksiye dağılmış dev saat kuleleri aslında birbirine bağlı tek bir makineydi.', 'The giant clock towers scattered across the galaxy were one connected machine.'],
+    ['Makine zamanı saymıyordu; zamanı üretiyordu.', 'The machine did not count time; it made it.'],
+    ['Bir gün dişlilerden biri durdu ve bir sistemde yüzyıl bir anda geçti.', 'One day a gear stopped, and a century passed in an instant in one system.'],
+    ['Saatçiler hatayı onarmak için kendi zamanlarını makineye bağladı.', 'To fix the fault the Clockmakers bound their own time to the machine.'],
+    ['Her onarım onları biraz daha yaşlandırdı.', 'Every repair aged them a little more.'],
+    ['Son Saatçi son dişliyi yerine taktığında artık bir saniyesi bile kalmamıştı.', 'When the last Clockmaker set the final gear, they had not a second left.'],
+    ['Makine hâlâ çalışıyor. Duyduğun o hafif tıkırtı evrenin kalbi.', 'The machine still runs. That faint ticking you hear is the heart of the universe.']] },
+  sarki: { e: '🎶', ad: ['Şarkıcılar', 'The Singers'], ne: ['Taşı sesle yontan, şehirlerini tek bir notanın üstünde taşıyan bir halk.', 'A people who carved stone with sound and held their cities up on a single note.'], P: [
+    ['Taşı keskiyle değil, sesle yontarlardı.', 'They carved stone not with chisels but with sound.'],
+    ['Şehirleri tek bir notanın titreşimiyle havada dururdu.', 'Their cities floated on the vibration of a single note.'],
+    ['Her çocuk doğduğunda yeni bir nota icat edilirdi.', 'Each child born brought a new note into the world.'],
+    ['Bin yıl boyunca hiçbir şarkı iki kez söylenmedi.', 'For a thousand years no song was sung twice.'],
+    ['Sonra bir gün susmayı keşfettiler ve sessizlik onları büyüledi.', 'Then one day they discovered silence, and it enchanted them.'],
+    ['Şehirler birer birer yere indi; kimse onları tutan notayı söylemiyordu.', 'One by one the cities came down; no one sang the note that held them.'],
+    ['Son Şarkıcı şarkısını kristallere sakladı ki bir gün biri bulsun.', 'The last Singer hid their song in crystals so that someone would one day find it.'],
+    ['Şarkı söyleyen gezegenler onların sesi. Dinlersen nakaratı sen de bilirsin.', 'The singing planets are their voice. Listen, and you will know the chorus too.']] },
+  tohum: { e: '🌱', ad: ['Tohumcular', 'The Sowers'], ne: ['Çorak dünyalara yaşam ekerek galaksiyi dolaşan bahçıvanlar.', 'Gardeners who roamed the galaxy sowing life on barren worlds.'], P: [
+    ['Çorak dünyalara yaşam tohumu ekerek galaksiyi gezdiler.', 'They roamed the galaxy sowing the seeds of life on barren worlds.'],
+    ['Her tohum bir milyon yıl sonra filizlenecek şekilde ayarlanmıştı.', 'Each seed was set to sprout a million years later.'],
+    ['Hasadı hiçbir zaman göremeyeceklerini biliyorlardı.', 'They knew they would never see the harvest.'],
+    ['Okyanus dünyalarının ilk balıkları onların bahçelerinden kaçmıştı.', 'The first fish of the ocean worlds escaped from their gardens.'],
+    ['Bazı tohumlar yanlış yere düştü; zehirli dünyalar o kazaların mirası.', 'Some seeds fell in the wrong place; the toxic worlds are the legacy of those accidents.'],
+    ['Tohumcular son tohumu nereye ekeceklerini uzun süre tartıştı.', 'The Sowers argued long over where to plant the last seed.'],
+    ['Sonunda onu küçük, mavi, sıradan bir gezegene bıraktılar.', 'In the end they left it on a small, blue, ordinary planet.'],
+    ['O gezegenin adı Dünya’ydı. Sen onların hasadısın.', 'That planet was called Earth. You are their harvest.']] },
+  ayna: { e: '🪞', ad: ['Aynacılar', 'The Mirror-makers'], ne: ['Işığı büküp saklayan, geceyi unutup rüya görmeyi yeniden öğrenen bir uygarlık.', 'A civilisation that bent and stored light, forgot night, and had to learn to dream again.'], P: [
+    ['Işığı bükmeyi, katlamayı ve saklamayı öğrendiler.', 'They learned to bend, fold and store light.'],
+    ['Yıldız ışığını aynalarla toplayıp gezegenlerini sonsuz gündüze boğdular.', 'Gathering starlight with mirrors, they drowned their worlds in endless day.'],
+    ['Gece olmayınca uyumayı unuttular.', 'Without night they forgot how to sleep.'],
+    ['Rüya göremeyen bir uygarlık yavaş yavaş hayal kurmayı da unuttu.', 'A civilisation that could not dream slowly forgot how to imagine.'],
+    ['Genç bir Aynacı tek bir aynayı ters çevirdi ve ilk gölgeyi yarattı.', 'A young Mirror-maker turned one mirror around and made the first shadow.'],
+    ['Gölgenin içinde herkes ilk kez uyudu ve aynı rüyayı gördü.', 'In that shadow everyone slept for the first time and dreamed the same dream.'],
+    ['Rüyalarında bir yolculuk vardı; uyandıklarında aynalarını bırakıp yola çıktılar.', 'Their dream was of a journey; when they woke they left their mirrors and set off.'],
+    ['Gölge gezegenler onların yatak odası. Hâlâ orada uyuyan biri var.', 'The shadow planets were their bedrooms. Someone is still sleeping there.']] },
+  derin: { e: '🕳', ad: ['Derinlerdekiler', 'The Deep Ones'], ne: ['Kara deliklerin kıyısında, zamanın neredeyse durduğu yerde yaşayan yalnız bir halk.', 'A lonely people who lived at the edge of black holes, where time almost stops.'], P: [
+    ['Kara deliklerin olay ufkunun hemen kıyısında yaşadılar.', 'They lived right at the edge of black-hole event horizons.'],
+    ['Orada zaman öyle yavaş akardı ki bir sohbet dışarıda bin yıl sürerdi.', 'Time ran so slowly there that one conversation lasted a thousand years outside.'],
+    ['Bir galaksinin doğuşunu ve ölümünü bir öğle yemeğinde izleyebilirlerdi.', 'They could watch a galaxy be born and die over lunch.'],
+    ['Dışarıya mesaj gönderdiler; cevaplar ancak yıldızlar söndüğünde geldi.', 'They sent messages out; the answers came only when the stars went dark.'],
+    ['Yalnızlıklarını kimse anlamadı, çünkü kimse yeterince uzun yaşamadı.', 'No one understood their loneliness, because no one lived long enough.'],
+    ['Bir gün dışarı çıkmaya karar verdiler.', 'One day they decided to come out.'],
+    ['Ufkun ötesine geçtiklerinde evren onlara tamamen yabancıydı.', 'When they crossed the horizon, the universe was a stranger to them.'],
+    ['Hâlâ aramızdalar; bizi çok hızlı konuşan kuşlar gibi izliyorlar.', 'They are still among us, watching us like birds that talk too fast.']] },
+  yolcu: { e: '⛵', ad: ['Son Yolcular', 'The Last Voyagers'], ne: ['Galaksiden galaksiye göç eden, yol boyunca fenerler ve halka dünyalar bırakan gezginler.', 'Wanderers who migrated from galaxy to galaxy, leaving beacons and ring worlds along the way.'], P: [
+    ['Bir galaksiden ötekine yürüyen tek uygarlık onlardı.', 'They were the only civilisation to walk from one galaxy to another.'],
+    ['Gemileri içinde ormanlar ve denizler taşıyan koca dünyalardı.', 'Their ships were whole worlds carrying forests and seas within.'],
+    ['Yolculuk o kadar uzundu ki hedefi kimse hatırlamıyordu.', 'The voyage was so long that no one remembered the destination.'],
+    ['Kuşaklar boyunca yol, yolculuğun kendisi oldu.', 'Over generations, the road became the journey itself.'],
+    ['Uğradıkları her galaksiye bir fener bıraktılar.', 'They left a beacon in every galaxy they passed.'],
+    ['Fenerlerin ışığı bir harita çiziyor; sonu bilinmeyen bir harita.', 'The beacons’ light draws a map, one whose end is unknown.'],
+    ['Son kayıtta yalnızca şu yazıyor: “Kıyıyı gördük.”', 'The last record says only: “We have seen the shore.”'],
+    ['Kıyının ne olduğunu bilmiyoruz. Ama halka dünyalar onların bıraktığı limanlar.', 'We do not know what the shore is. But the ring worlds are the harbours they left.']] },
+};
+for (const k in ARK) { const o = ARK[k]; KODX['u:' + k] = ['uyg', o.e, o.ad, o.ne, ['Kalıntılarda ve kadim anıtlarda bu uygarlığın bir parçasını bul', 'Find a fragment of this civilisation in ruins or ancient monuments']]; }
+const ARK_K = Object.keys(ARK);
+const arkL = () => ST.ark && typeof ST.ark === 'object' && !Array.isArray(ST.ark) ? ST.ark : (ST.ark = {});
+const arkBolge = (sx, sy) => ARK_K[h32(Math.floor(sx / 16), Math.floor(sy / 16), 6464) % ARK_K.length];
+function arkParca(sx, sy, kaynak) {
+  if (sx == null) { sx = Math.floor(SH.x / SEK); sy = Math.floor(SH.y / SEK); }
+  const A = arkL(), civ = arkBolge(sx, sy), C = ARK[civ], n0 = Math.min(8, A[civ] | 0);
+  if (n0 >= 8) { const od = 1200; kazan(od, 'kesif'); duyur('🏺 ' + T(`${L(C.ad)} hikâyesi tamam`, `The ${L(C.ad)} story is complete`), 'kesif', `+${SAYI(od)} 💰 · ` + T('Başka bölgelerde başka uygarlıkların izleri var', 'Other regions hold traces of other civilisations')); return; }
+  const kat = gMod(sx, sy, 'ark') > 1 && n0 < 7 && Math.random() < 0.5 ? 2 : 1, n = Math.min(8, n0 + kat); A[civ] = n; ST.arkN = (ST.arkN || 0) + kat; kodAc('u:' + civ); bilimEkle(4 * kat); kazan(600 * kat, 'kesif');
+  const metin = C.P.slice(n0, n).map(x => '“' + L(x) + '”').join('<br><br>'), bas = `${C.e} ${L(C.ad)} · ${T('parça', 'fragment')} ${n}/8`;
+  const goster = () => { if (diyalogAcik) { duyur('🏺 ' + bas, 'galaksi', L(C.P[n - 1]).slice(0, 90)); return; } diyalogSec([[bas, bas], [(kaynak ? `<small class="alt">${kaynak}</small><br>` : '') + metin, (kaynak ? `<small class="alt">${kaynak}</small><br>` : '') + metin]], [[T('📖 Kodekste oku', '📖 Read in the codex'), T('Bütün parçalar Ambar → Kodeks’te', 'All fragments in Hold → Codex'), () => ambarAc('kod')], [T('👍 Devam', '👍 Continue'), '', () => { }]]); };
+  SES.galaksi(); setTimeout(goster, 400); defter(`🏺 ${C.ad[0]}: ${n}. parçayı buldum.`, `🏺 ${C.ad[1]}: I found fragment ${n}.`);
+  if (n >= 8) {
+    kazan(15000, 'kesif'); bilimEkle(40); ilkDene('u_' + civ, C.e + ' ' + L(C.ad)); const tam = ARK_K.filter(k => (A[k] | 0) >= 8).length;
+    setTimeout(() => { duyur('🏆 ' + T('Kayıp uygarlık çözüldü: ', 'Lost civilisation solved: ') + L(C.ad), 'galaksi', `+${SAYI(15000)} 💰 · 🔬 +40 · ${tam}/6`); SES.galaksi(); }, 3500);
+    if (tam >= 3 && !KOZM.desen.includes('kadim')) { KOZM.desen.push('kadim'); setTimeout(() => duyur('🎨 ' + T('Yeni gemi deseni: Kadim yazıt', 'New ship pattern: Ancient script'), 'galaksi', T('Sezon yolu → Görünüm', 'Season pass → Looks')), 6000); }
+    if (tam >= 6) { if (!KOZM.unvan.includes('arkeolog')) KOZM.unvan.push('arkeolog'); if (!KOZM.iz.includes('kadim')) KOZM.iz.push('kadim'); kazan(60000, 'kesif'); setTimeout(() => duyur('👑 ' + T('Altı uygarlığın hepsi çözüldü!', 'All six civilisations solved!'), 'galaksi', `+${SAYI(60000)} 💰 · 🏷 ${L(UNVAN.arkeolog)} · 🔥 ${L(IZAD.kadim)}`), 8000); }
+  }
+  kaydet();
+}
+
+/* ---- yeni türler: parçalardan üretilen canlılar ---- */
+const TGOV = [['🐙', 'mürekkepçi', 'inkling'], ['🦎', 'sürüngen', 'crawler'], ['🦋', 'kanatlı', 'flutterer'], ['🐛', 'tırtıl', 'wriggler'], ['🦀', 'kabuklu', 'shellback'], ['🪼', 'medüz', 'jelly'], ['🐟', 'yüzgeçli', 'finner'], ['🦔', 'dikenli top', 'spineball']];
+const TDES = [['benekli', 'spotted'], ['çizgili', 'striped'], ['saydam', 'glassy'], ['pullu', 'scaled'], ['tüylü', 'furry'], ['ışıltılı', 'glowing'], ['halkalı', 'ringed'], ['taş derili', 'stone-skinned']];
+const TREN = [['mavi', 'blue'], ['mor', 'violet'], ['altın', 'golden'], ['zümrüt', 'emerald'], ['kızıl', 'crimson'], ['gümüş', 'silver'], ['turkuaz', 'turquoise'], ['gece karası', 'jet-black']];
+const TDAV = [['sürü halinde dolaşır', 'roams in herds'], ['yalnızca gece çıkar', 'only comes out at night'], ['şarkı söyler', 'sings'], ['ışıkla beslenir', 'feeds on light'], ['her şeyi taklit eder', 'mimics everything'], ['rüzgârla uçar', 'rides the wind'], ['toprağı kazar', 'burrows'], ['uyurken yürür', 'sleepwalks']];
+const turL = () => Array.isArray(ST.turP) ? ST.turP : (ST.turP = []);
+function turBilgi(id) { const r = rng(h32(id.length, [...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7), 4747)), g = (r() * 8) | 0, d = (r() * 8) | 0, rn = (r() * 8) | 0, v = (r() * 8) | 0; return { g, d, rn, v, ad: isim(r, 2), e: TGOV[g][0] }; }
+const turAd = B => `${B.ad} · ${T(`${TREN[B.rn][0]} ${TDES[B.d][0]} ${TGOV[B.g][1]}`, `${TDES[B.d][1]} ${TREN[B.rn][1]} ${TGOV[B.g][2]}`)}`;
+function turUret(p, idx) {
+  const id = p.id + '#' + idx, Lt = turL(); if (Lt.includes(id)) return null; Lt.push(id); if (Lt.length > 300) Lt.shift(); ST.turN = (ST.turN || 0) + 1;
+  const B = turBilgi(id), G = ST.turG = Array.isArray(ST.turG) ? ST.turG : [], V = ST.turV = Array.isArray(ST.turV) ? ST.turV : [];
+  if (!G.includes(B.g)) G.push(B.g); if (!V.includes(B.v)) V.push(B.v); kazan(250, 'kesif'); bilimEkle(2);
+  duyur(B.e + ' ' + T('Yeni tür: ', 'New species: ') + '<b>' + esc(turAd(B)) + '</b>', 'kesif', T(`${L(TDAV[B.v])} · ${ST.turN}. tür`, `${L(TDAV[B.v])} · species #${ST.turN}`));
+  if (G.length >= 8 && !ST.turGT) { ST.turGT = 1; kazan(8000, 'kesif'); bilimEkle(20); setTimeout(() => duyur('📗 ' + T('Bütün gövde aileleri bulundu!', 'Every body family found!'), 'galaksi', `+${SAYI(8000)} 💰 · 🔬 +20`), 2500); }
+  if (V.length >= 8 && !ST.turVT) { ST.turVT = 1; kazan(8000, 'kesif'); bilimEkle(20); setTimeout(() => duyur('📗 ' + T('Bütün davranışlar gözlendi!', 'Every behaviour observed!'), 'galaksi', `+${SAYI(8000)} 💰 · 🔬 +20`), 3000); }
+  if (ST.turN >= 100 && !KOZM.unvan.includes('zoolog')) { KOZM.unvan.push('zoolog'); setTimeout(() => duyur('🏷 ' + T('Unvan: Zoolog', 'Title: Zoologist'), 'galaksi', T('100 tür keşfettin', 'You discovered 100 species')), 3500); }
+  return B;
+}
+function turBul(p, tur) { try { turUret(p, tur); setTimeout(() => efsDene(p, 'yuzey'), 1500); } catch (e) { } }
+function turHtml() {
+  const Lt = turL(), G = ST.turG || [], V = ST.turV || []; let h = `<div class="alt" style="margin:14px 0 2px;font-weight:900;color:var(--ink)">🧬 ${T('Keşfedilen türler', 'Discovered species')} <small style="color:var(--mute)">${SAYI(ST.turN || 0)}</small></div>`;
+  h += `<div class="alt" style="font-size:12px">${T('Her gezegenin canlıları kendine özgü. Yüzey taramalarında ve inişlerde yenilerini bulursun. 8 gövde ailesi ve 8 davranışın hepsi ödüllü; 100 tür 🏷 Zoolog.', 'Every planet’s life is unique. Find more in surface scans and landings. All 8 body families and all 8 behaviours give rewards; 100 species earns 🏷 Zoologist.')}</div>`;
+  h += `<div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${TGOV.map((g, i) => `<span title="${L([g[1], g[2]])}" style="font-size:20px;opacity:${G.includes(i) ? 1 : 0.2}">${g[0]}</span>`).join('')}<span class="alt" style="margin-left:auto;font-size:12px">${G.length}/8 · ${T('davranış', 'behaviours')} ${V.length}/8</span></div>`;
+  for (const id of Lt.slice(-6).reverse()) { const B = turBilgi(id); h += `<div class="satir"><div>${B.e} <b>${esc(turAd(B))}</b><small>${L(TDAV[B.v])}</small></div></div>`; }
+  return h;
+}
+
+/* ---- efsanevi canlılar: yalnızca belirli özellikteki gezegenlerde ---- */
+const EFS = {
+  ejder: { e: '🐉', oz: 'kristal', s: 0.35, ad: ['Kristal ejderi', 'Crystal dragon'], ne: ['Kristal yüzeylerde yaşayan, pulları ışığı kıran dev bir sürüngen.', 'A giant reptile of crystal worlds whose scales split the light.'] },
+  simsek: { e: '🦅', oz: 'firtina', s: 0.1, ad: ['Şimşek kuşu', 'Thunderbird'], ne: ['Fırtına bulutlarının içinde yuva yapan, kanatlarından kıvılcım saçan bir kuş.', 'A bird nesting inside storm clouds, sparks trailing from its wings.'] },
+  ada: { e: '🐢', oz: 'adalar', s: 0.35, ad: ['Ada kaplumbağası', 'Island turtle'], ne: ['Sırtında bir orman taşıyan, havada süzülen kaplumbağa. Yüzen adaların bazıları aslında onlar.', 'A turtle gliding through the air with a forest on its back. Some floating islands are really them.'] },
+  balina: { e: '🐋', oz: 'biyolum', s: 0.3, ad: ['Işık balinası', 'Light whale'], ne: ['Işıldayan denizlerin en büyük canlısı; şarkısı gece tarafını aydınlatır.', 'The largest creature of the glowing seas; its song lights up the night side.'] },
+  semender: { e: '🦎', oz: 'volkan', s: 0.35, ad: ['Ateş semenderi', 'Fire salamander'], ne: ['Lav içinde yüzen, volkanların ağzında güneşlenen bir semender.', 'A salamander that swims in lava and basks in volcano mouths.'] },
+  kralice: { e: '🦑', oz: 'mercan', s: 0.5, ad: ['Mercan kraliçesi', 'Coral queen'], ne: ['Bütün resifi yöneten dev bir mürekkepçi; resif onun bedeni olabilir.', 'A giant inkling ruling the whole reef; the reef may be her body.'] },
+  ruh: { e: '🦌', oz: 'aurora', s: 0.12, ad: ['Kutup ruhu', 'Aurora spirit'], ne: ['Kutup ışıklarının altında görünüp kaybolan, boynuzları ışıktan bir geyik.', 'A stag with antlers of light that appears and vanishes under the auroras.'] },
+  bekci: { e: '🦉', oz: 'agac', s: 0.5, ad: ['Gök ağacı bekçisi', 'Sky-tree warden'], ne: ['Atmosferin dışına uzanan ağaçların tepesinde yaşayan bilge bir baykuş.', 'A wise owl living atop trees that reach beyond the atmosphere.'] },
+  kelebek: { e: '🦋', oz: 'cam', s: 0.5, ad: ['Cam kelebek', 'Glass butterfly'], ne: ['Kanatları cam çölün kumundan; uçarken tınlıyor.', 'Its wings are made of glass-desert sand; it chimes as it flies.'] },
+  cicek: { e: '🌺', oz: 'kalp', s: 0.8, ad: ['Kalp çiçeği', 'Heart flower'], ne: ['Atan kalp gezegeninin ritmiyle açılıp kapanan çiçek. Belki de gezegenin kalbi o.', 'A flower that opens and closes to the beating planet’s rhythm. Perhaps it is the planet’s heart.'] },
+  kedi: { e: '🐈‍⬛', oz: 'golge', s: 0.8, ad: ['Gölge kedisi', 'Shadow cat'], ne: ['Işığı yutan gezegenin tek sakini; yalnızca göz kırptığında görünür.', 'The only resident of the light-eating planet; seen only when it blinks.'] },
+  kurt: { e: '🐺', oz: 'yanki', s: 0.35, ad: ['Yankı kurdu', 'Echo wolf'], ne: ['Şarkı söyleyen gezegenlerde, kristallerle birlikte uluyan kurtlar.', 'Wolves on singing planets that howl along with the crystals.'] },
+};
+for (const k in EFS) { const o = EFS[k]; KODX['e:' + k] = ['efs', o.e, o.ad, o.ne, [`Yalnızca ${OZL[o.oz].e} ${OZL[o.oz].ad[0]} olan gezegenlerde; yüzey ya da çekirdek taraması yap`, `Only on planets with ${OZL[o.oz].e} ${OZL[o.oz].ad[1]}; do a surface or core scan`]]; }
+const efsL = () => Array.isArray(ST.efs) ? ST.efs : (ST.efs = []);
+function efsDene(p, kaynak) {
+  const L2 = gezOzl(p), E = efsL(); for (const k in EFS) { const o = EFS[k]; if (E.includes(k) || !L2.includes(o.oz) || Math.random() > o.s) continue;
+    E.push(k); kodAc('e:' + k); kazan(5000, 'kesif'); bilimEkle(25); SES.galaksi(); ilkDene('t_' + k, o.e + ' ' + L(o.ad)); defter(`${o.e} Efsanevi bir canlı gördüm: ${o.ad[0]}.`, `${o.e} I saw a legendary creature: ${o.ad[1]}.`);
+    const bas = o.e + ' ' + T('Efsanevi canlı!', 'Legendary creature!'), m = `<b>${L(o.ad)}</b><br>${L(o.ne)}<br><small class="alt">${esc(p.ad)} · +${SAYI(5000)} 💰 · 🔬 +25 · ${E.length}/12</small>`;
+    if (!diyalogAcik) diyalogSec([[bas, bas], [m, m]], [[T('🤩 İnanılmaz', '🤩 Incredible'), '', () => { }]]); else duyur(bas, 'galaksi', L(o.ad));
+    if (E.length >= 12 && !KOZM.unvan.includes('efsAvci')) { KOZM.unvan.push('efsAvci'); kazan(50000, 'kesif'); setTimeout(() => duyur('👑 ' + T('Bütün efsanevi canlıları gördün!', 'You have seen every legendary creature!'), 'galaksi', `+${SAYI(50000)} 💰 · 🏷 ${L(UNVAN.efsAvci)}`), 4000); }
+    kaydet(); return k; }
+  return null;
+}
+
+/* ---- garip olaylar: çok nadir, tek seferlik küçük hikâyeler ---- */
+const GAR = {
+  sinyal: { e: '📡', ad: ['Hayalet sinyal', 'Ghost signal'], m: ['Yakında bir yardım çağrısı var. Kayıtlara göre bu gemi 300 yıl önce kaybolmuş.', 'A distress call nearby. According to the records this ship vanished 300 years ago.'], s: [{ l: ['Sinyali izle', 'Follow the signal'], git: ['Gemi bomboş, ama seyir defterinde eski bir harita parçası var.', 'The ship is empty, but its log holds a piece of an old map.'], od: { k: 3000, p: 1 } }, { l: ['Görmezden gel', 'Ignore it'], o: ['Sinyal birkaç saniye sonra susuyor.', 'The signal falls silent a few seconds later.'], od: {} }] },
+  dongu: { e: '🔁', ad: ['Tekrarlayan an', 'The repeating moment'], m: ['Aynı kuyruklu yıldız üçüncü kez önünden geçiyor. Saatin aynı dört saniyeyi tekrar ediyor.', 'The same comet passes you for the third time. Your clock keeps repeating the same four seconds.'], s: [{ l: ['Motorlara tam güç ver', 'Full power to the engines'], o: ['Döngü kırıldı; sensörlerde açıklanamayan veriler kaldı.', 'The loop breaks; unexplained data remains on your sensors.'], od: { b: 25 } }, { l: ['İzlemeye devam et', 'Keep watching'], o: ['Dördüncü geçişte kuyruklu yıldızın yüzeyinde kendi geminin yansımasını görüyorsun.', 'On the fourth pass you see your own ship reflected on the comet.'], od: { b: 10, k: 1500 } }] },
+  koloni: { e: '🏚', ad: ['Haritada olmayan koloni', 'The colony not on any map'], m: ['Hiçbir kayıtta olmayan bir koloniden yayın: “Bize ulaşan ilk gemi sensin.”', 'A broadcast from a colony that appears in no record: “You are the first ship to reach us.”'], s: [{ l: ['Koloniye git', 'Go to the colony'], git: ['Koloni yok; yalnızca bin yıllık bir verici ve senin için bırakılmış bir kutu.', 'There is no colony; only a thousand-year-old transmitter and a box left for you.'], od: { k: 5000 } }, { l: ['Yayını kaydet', 'Record the broadcast'], o: ['Kayıt arşive eklendi.', 'The recording is added to the archive.'], od: { b: 8 } }] },
+  gelecek: { e: '✉', ad: ['Gelecekten mesaj', 'A message from the future'], m: ['Mesaj senin adınla imzalı ve yarının tarihini taşıyor: “Sola dönme.”', 'The message is signed with your name and dated tomorrow: “Don’t turn left.”'], s: [{ l: ['Sağa dön', 'Turn right'], o: ['Sağda küçük, kârlı bir hurda bulutu var.', 'To the right drifts a small, profitable cloud of scrap.'], od: { k: 2500 } }, { l: ['Sola dön', 'Turn left'], o: ['Bir asteroide sürttün; ama sensörler mesajın kaynağını kaydetti.', 'You scrape an asteroid, but your sensors record where the message came from.'], od: { h: 15, b: 25 } }] },
+  sarki: { e: '🎵', ad: ['Şarkı söyleyen asteroit', 'The singing asteroid'], m: ['Bir asteroit telsizine bir ninni söylüyor.', 'An asteroid is singing a lullaby into your radio.'], s: [{ l: ['Dinle', 'Listen'], o: ['Şarkı bitince kendini dinlenmiş hissediyorsun.', 'When the song ends you feel rested.'], od: { b: 15, c: 40 } }, { l: ['Kaydet ve sat', 'Record and sell it'], o: ['Kayıt limanlarda çok tutuldu.', 'The recording is a hit at the ports.'], od: { k: 2500 } }] },
+  goz: { e: '👁', ad: ['Dev göz', 'The giant eye'], m: ['Bir nebulanın içinde gezegen büyüklüğünde bir göz sana bakıp kırpıyor.', 'Inside a nebula, a planet-sized eye looks at you and blinks.'], s: [{ l: ['Selam ver', 'Wave hello'], o: ['Göz yavaşça kapanıyor. Yakıt göstergen bir anda doluyor.', 'The eye slowly closes. Your fuel gauge fills in an instant.'], od: { f: 1, b: 15 } }, { l: ['Hızla uzaklaş', 'Get away fast'], o: ['Kaçarken fazladan yakıt yaktın.', 'You burn extra fuel fleeing.'], od: { y: -5 } }] },
+  pilot: { e: '🧑‍🚀', ad: ['Uyuyan pilot', 'The sleeping pilot'], m: ['Bir kaçış kapsülünde 80 yıldır uyuyan bir pilot. Uykusunda senin adını sayıklıyor.', 'A pilot asleep in an escape pod for 80 years, murmuring your name in their sleep.'], s: [{ l: ['Kapsülü kurtar', 'Rescue the pod'], git: ['Pilot uyanıyor, teşekkür ediyor ve sana eski bir yıldız haritası veriyor.', 'The pilot wakes, thanks you and hands you an old star chart.'], od: { k: 4000, b: 10, m: 1 } }, { l: ['Yoluna bırak', 'Let it drift'], o: ['Kapsül karanlıkta kayboluyor.', 'The pod drifts into the dark.'], od: {} }] },
+  ayna: { e: '🪞', ad: ['Ayna gemi', 'The mirror ship'], m: ['Tam karşında senin gemin var: aynı renk, aynı çizik.', 'Right in front of you is your own ship: the same colour, the same scratch.'], s: [{ l: ['El salla', 'Wave'], o: ['O da el sallıyor, ama bir saniye geç.', 'It waves back, one second late.'], od: { b: 20 } }, { l: ['Yaklaş', 'Move closer'], o: ['Bir yansımaymış; uzay burada ışığı katlıyor.', 'It was a reflection; space folds light here.'], od: { b: 10, k: 1000 } }] },
+  cicek: { e: '🌸', ad: ['Boşlukta çiçek', 'A flower in the void'], m: ['Hiçbir gezegenin olmadığı yerde, boşlukta açmış bir çiçek.', 'Far from any planet, a flower has bloomed in empty space.'], s: [{ l: ['Örnek al', 'Take a sample'], o: ['Örnek laboratuvarda yeni bir tür olarak kaydedildi.', 'The lab logs the sample as a new species.'], od: { t: 1, b: 10 } }, { l: ['Fotoğrafla', 'Photograph it'], o: ['Fotoğraf galaksi gazetesinin kapağında.', 'Your photo makes the galaxy newspaper’s front page.'], od: { k: 1200 } }] },
+  tuccar: { e: '🧳', ad: ['Zaman tüccarı', 'The time merchant'], m: ['“Sana bir saat satarım; karşılığında bir anını alırım.”', '“I’ll sell you an hour, in exchange for one of your memories.”'], s: [{ l: ['Kabul et', 'Accept'], o: ['Neyi unuttuğunu hatırlamıyorsun, ama cüzdanın dolu.', 'You don’t remember what you forgot, but your wallet is full.'], od: { k: 6000 } }, { l: ['Reddet', 'Refuse'], o: ['Tüccar gülümseyip kayboluyor.', 'The merchant smiles and vanishes.'], od: { b: 6 } }] },
+  yavru: { e: '🐋', ad: ['Kayıp balina yavrusu', 'The lost whale calf'], m: ['Küçük bir uzay balinası annesini arıyor ve gemini takip ediyor.', 'A small space whale is looking for its mother and follows your ship.'], s: [{ l: ['Annesine götür', 'Take it to its mother'], git: ['Anne balina sevinçle şarkı söylüyor; şarkısı gövdeni onarıyor.', 'The mother whale sings with joy; the song mends your hull.'], od: { cf: 1, b: 20 } }, { l: ['Uzaktan izle', 'Watch from afar'], o: ['Yavru sonunda kendi yolunu buluyor.', 'The calf finally finds its own way.'], od: { b: 5 } }] },
+  kapi: { e: '🚪', ad: ['Boşlukta kapı', 'A door in space'], m: ['Uzayın ortasında, tek başına duran ahşap bir kapı.', 'A wooden door standing alone in the middle of space.'], s: [{ l: ['Kapıyı çal', 'Knock'], o: ['Kapı aralanıyor; içeride bir kütüphane ve senin için ayrılmış bir sayfa var.', 'The door creaks open: a library inside, and a page set aside for you.'], od: { p: 1, b: 15 } }, { l: ['Geçip git', 'Pass by'], o: ['Arkana baktığında kapı yok.', 'When you look back, the door is gone.'], od: {} }] },
+  saat: { e: '⏰', ad: ['Duran saatler', 'The stopped clocks'], m: ['Gemideki bütün saatler aynı anda 12:00’de durdu.', 'Every clock on board stopped at 12:00 at the same moment.'], s: [{ l: ['Bekle', 'Wait'], o: ['Saatler yeniden çalıştığında yakıt deposu dolu.', 'When the clocks start again, the fuel tank is full.'], od: { f: 1 } }, { l: ['Saatleri tamir et', 'Fix the clocks'], o: ['İçlerinde tanımadığın bir dişli buldun.', 'Inside you find a gear you do not recognise.'], od: { b: 12, k: 600 } }] },
+  isik: { e: '⭐', ad: ['Yıldız çocuğu', 'The star child'], m: ['Küçük bir ışık topu gemini takip ediyor ve kokpitin camına dokunuyor.', 'A small ball of light follows your ship and taps on the cockpit glass.'], s: [{ l: ['İçeri al', 'Let it in'], git: ['Işık seni bir yıldız fidanlığına götürüyor ve kardeşlerine katılıyor.', 'The light leads you to a stellar nursery and joins its siblings.'], od: { b: 40 } }, { l: ['Kovala', 'Chase it'], o: ['Işık kaçarken arkasında parlayan bir iz bırakıyor.', 'The light flees, leaving a glittering trail.'], od: { k: 1500 } }] },
+  mars: { e: '🎺', ad: ['Enkazdaki marş', 'The anthem in the wreck'], m: ['Eski bir savaş gemisinin enkazından hâlâ bir marş çalıyor.', 'An anthem still plays from the wreck of an old warship.'], s: [{ l: ['Sonuna kadar dinle', 'Listen to the end'], o: ['Marşın son notaları bir kasa şifresiymiş.', 'The final notes turn out to be a safe’s combination.'], od: { k: 3500, b: 5 } }, { l: ['Hoparlörü kapat', 'Switch it off'], o: ['Sessizlik. Enkazdan biraz hurda topluyorsun.', 'Silence. You salvage a little scrap.'], od: { k: 1500 } }] },
+  dans: { e: '👯', ad: ['Dans eden yıldızlar', 'The dancing stars'], m: ['İki küçük yıldız birbirinin etrafında vals yapar gibi dönüyor.', 'Two little stars circle each other as if waltzing.'], s: [{ l: ['İzle', 'Watch'], o: ['Dansın ritmini kaydettin.', 'You recorded the rhythm of the dance.'], od: { b: 15 } }, { l: ['Arasından geç', 'Fly between them'], o: ['Gövde ısındı, ama kuyruklarından değerli gaz topladın.', 'The hull heats up, but you scoop valuable gas from their tails.'], od: { h: 12, k: 3500 } }] },
+  yagmur: { e: '🌧', ad: ['Uzayda yağmur', 'Rain in space'], m: ['Gemiye damlalar vuruyor. Uzayda yağmur yağması imkânsız.', 'Drops patter on the hull. Rain in space is impossible.'], s: [{ l: ['Örnek al', 'Take a sample'], o: ['Damlalar saf su değil; içlerinde minik canlılar var.', 'The drops are not plain water; tiny creatures live inside.'], od: { t: 1, b: 15 } }, { l: ['Depoya doldur', 'Fill the tank'], o: ['Yağmur yakıta karışıp depoyu doldurdu.', 'The rain mixes with the fuel and tops up the tank.'], od: { y: 25 } }] },
+  harita: { e: '🗺', ad: ['Yaşayan harita', 'The living map'], m: ['Ekrandaki harita kendi kendine yeni sistemler çizmeye başladı.', 'The map on your screen starts drawing new systems by itself.'], s: [{ l: ['Çizimi takip et', 'Follow the drawing'], o: ['Haritada uzak sistemler belirdi (?).', 'Distant systems appear on the map (?).'], od: { m: 1, b: 10 } }, { l: ['Haritayı sıfırla', 'Reset the map'], o: ['Çizimler siliniyor, ama bir an tanıdık bir yüz görüyorsun.', 'The drawings fade, but for a moment you see a familiar face.'], od: { b: 5 } }] },
+  klon: { e: '🧬', ad: ['Kopya gezegen', 'The copy planet'], m: ['Yörüngede Yeni Umut’un birebir kopyası duruyor, ama bütünüyle boş.', 'An exact copy of New Hope hangs in orbit, completely empty.'], s: [{ l: ['İn ve incele', 'Land and investigate'], git: ['Boş sokaklarda yalnızca kadim bir yazıt buldun.', 'In the empty streets you find only an ancient inscription.'], od: { p: 1, k: 2500 } }, { l: ['Uzaklaş', 'Leave'], o: ['Arkana baktığında gezegen yok.', 'When you look back, the planet is gone.'], od: { b: 5 } }] },
+  paket: { e: '🎁', ad: ['Kuyruklu yıldızdaki paket', 'The parcel on the comet'], m: ['Bir kuyruklu yıldıza bağlı, üstünde “Açma!” yazan bir paket.', 'A parcel tied to a comet, labelled “Do not open!”'], s: [{ l: ['Aç', 'Open it'], o: ['İçinden bir avuç eski kredi çipi çıktı.', 'Inside: a handful of old credit chips.'], od: { k: 4000 } }, { l: ['Kuyruklu yıldıza geri bağla', 'Tie it back on'], o: ['Paket “teşekkürler” diye yanıp sönüyor ve sana bir veri dosyası gönderiyor.', 'The parcel blinks “thank you” and sends you a data file.'], od: { b: 18 } }] },
+  fisilti: { e: '🌑', ad: ['Kara delikten fısıltı', 'Whisper from the dark'], m: ['Telsizden, bir kara deliğin içinden geldiği söylenen bir fısıltı duyuluyor.', 'A whisper on the radio, said to come from inside a black hole.'], s: [{ l: ['Cevap ver', 'Answer'], o: ['Cevabın geri döndü, ama yüz yıl yaşlanmış olarak.', 'Your reply comes back, a hundred years older.'], od: { b: 30, h: 8 } }, { l: ['Telsizi kapat', 'Switch off the radio'], o: ['Fısıltı bir süre daha kafanda yankılanıyor.', 'The whisper echoes in your head a little longer.'], od: {} }] },
+  goc: { e: '🐦', ad: ['Kozmik göç', 'The cosmic migration'], m: ['Binlerce ışık kuşu bir galaksiden ötekine göç ediyor.', 'Thousands of light-birds are migrating from one galaxy to another.'], s: [{ l: ['Onlara eşlik et', 'Fly with them'], o: ['Sürüyle uçmak yakıt yaktı ama eşsiz kayıtlar topladın.', 'Flying with the flock cost fuel, but you gathered unique records.'], od: { y: -10, b: 30 } }, { l: ['Yol ver', 'Make way'], o: ['Sürü teşekkür eder gibi bir tur atıp geçiyor.', 'The flock circles once, as if in thanks, and passes on.'], od: { b: 6 } }] },
+  meteor: { e: '☄', ad: ['Altın meteor', 'The golden meteor'], m: ['Saf altından bir meteor yakınından geçti ve yavaşlıyor.', 'A meteor of pure gold flies past and is slowing down.'], s: [{ l: ['Peşine düş', 'Chase it'], git: ['Meteor bir asteroide çarpıp parçalandı; parçaları topladın.', 'The meteor hits an asteroid and shatters; you collect the pieces.'], od: { k: 6000 } }, { l: ['Bırak gitsin', 'Let it go'], o: ['Altın parıltı ufukta kayboluyor.', 'The golden glint disappears over the horizon.'], od: {} }] },
+  sonda: { e: '🤖', ad: ['Satranççı sonda', 'The chess probe'], m: ['Bin yıldır kendini onaran bir sonda seninle satranç oynamak istiyor.', 'A probe that has repaired itself for a thousand years wants to play chess with you.'], s: [{ l: ['Oyna', 'Play'], o: ['Uzun bir oyun oldu. Sonda kaybetmeyi çok sevdi ve sana hediyeler verdi.', 'A long game. The probe loved losing and gave you gifts.'], od: { k: 3000, b: 10 } }, { l: ['Reddet', 'Decline'], o: ['Sonda üzgün bir bip sesiyle uzaklaşıyor.', 'The probe drifts away with a sad beep.'], od: {} }] },
+  yazi: { e: '✍', ad: ['Yıldızlarla yazı', 'Writing in the stars'], m: ['Yıldızlar bir anlığına harflere dizilip senin adını yazıyor.', 'For a moment the stars line up into letters spelling your name.'], s: [{ l: ['Fotoğrafla', 'Photograph it'], o: ['Fotoğraf pilotlar arasında elden ele dolaşıyor.', 'The photo is passed around among pilots.'], od: { k: 1200, b: 10 } }, { l: ['Cevap yaz', 'Write back'], o: ['Yıldızlar kısa bir “merhaba” ile karşılık veriyor.', 'The stars reply with a short “hello”.'], od: { b: 20 } }] },
+  balon: { e: '🎈', ad: ['Uzayda balon', 'A balloon in space'], m: ['Bir çocuğun balonu süzülüyor; ipine bağlı not: “Kim bulursa arkadaşım olsun.”', 'A child’s balloon drifts by; the note tied to it reads: “Whoever finds this, be my friend.”'], s: [{ l: ['Cevap yaz ve bırak', 'Write back and let go'], o: ['Balon yoluna devam ediyor. Belki bir gün cevap gelir.', 'The balloon floats on. Maybe one day a reply will come.'], od: { b: 10 } }, { l: ['Notu sakla', 'Keep the note'], o: ['Notu kokpitin camına yapıştırdın.', 'You stick the note to the cockpit glass.'], od: { k: 500, b: 5 } }] },
+  okyanus: { e: '🌊', ad: ['Uzay okyanusu', 'The space ocean'], m: ['Su buharından dev bir küre; içinde balıklar yüzüyor.', 'A giant sphere of water vapour, fish swimming inside.'], s: [{ l: ['Örnek al', 'Take a sample'], o: ['Balıklar yeni bir tür olarak kaydedildi.', 'The fish are logged as a new species.'], od: { t: 1, b: 15 } }, { l: ['İçinden geç', 'Fly through it'], o: ['Serin su gövdeyi soğuttu ve çiziklerini kapattı.', 'The cool water chills the hull and seals its scratches.'], od: { c: 60 } }] },
+  bekci: { e: '🗿', ad: ['Kadim bekçi', 'The ancient guardian'], m: ['Bir anıt gözlerini açıyor: “Bilgi mi, servet mi?”', 'A monument opens its eyes: “Knowledge, or wealth?”'], s: [{ l: ['Bilgi', 'Knowledge'], o: ['Bekçi sana kayıp bir uygarlığın sırrını fısıldıyor.', 'The guardian whispers a lost civilisation’s secret.'], od: { b: 35, p: 1 } }, { l: ['Servet', 'Wealth'], o: ['Anıtın dibinden kredi çipleri dökülüyor.', 'Credit chips pour from the base of the monument.'], od: { k: 8000 } }] },
+  ses: { e: '📻', ad: ['Kendi sesin', 'Your own voice'], m: ['Telsizden kendi sesin geliyor; söylediklerin on saniye sonra gerçekleşiyor.', 'Your own voice comes over the radio; what you say comes true ten seconds later.'], s: [{ l: ['“Bir yıldız kaysın”', '“Let a star fall”'], o: ['Bir yıldız kayıyor. Dileğini tuttun.', 'A star falls. You make a wish.'], od: { b: 15 } }, { l: ['“Kredi yağsın”', '“Let it rain credits”'], o: ['Hurda yağmuru başladı; içinden kredi çipleri çıkıyor.', 'A shower of scrap begins, full of credit chips.'], od: { k: 2500 } }] },
+  kiyi: { e: '♾', ad: ['Evrenin kıyısı', 'The edge of the universe'], m: ['Ötesinde hiçbir şey olmayan bir sınır. Sensörler yalnızca “son” yazıyor.', 'A boundary with nothing beyond. Your sensors display only “end”.'], s: [{ l: ['Dokun', 'Touch it'], o: ['Sınır geri çekiliyor. Evren az önce biraz daha büyüdü.', 'The boundary recedes. The universe just grew a little bigger.'], od: { b: 50, k: 5000 } }, { l: ['Geri dön', 'Turn back'], o: ['Bazı kapılar kapalı kalsa daha iyi.', 'Some doors are better left closed.'], od: { b: 10 } }], sart: () => sayK('s') >= 150 },
+};
+for (const k in GAR) { const o = GAR[k]; KODX['z:' + k] = ['gar', o.e, o.ad, o.m, ['Çok nadir; uzayda dolaşırken bir gün karşına çıkar', 'Very rare; one day it finds you while you roam']]; }
+const garL = () => Array.isArray(ST.garip) ? ST.garip : (ST.garip = []);
+let garT = 0;
+function odUygula(od) {
+  const y = []; if (!od) return '';
+  if (od.k) { kazan(od.k, 'kesif'); y.push('+' + SAYI(od.k) + ' 💰'); } if (od.b) { bilimEkle(od.b); y.push('🔬 +' + od.b); }
+  if (od.y) { yakit = Math.max(0, Math.min(tank(), yakit + od.y)); y.push('⛽ ' + (od.y > 0 ? '+' : '') + od.y); } if (od.f) { yakit = tank(); y.push('⛽ ' + T('dolu', 'full')); }
+  if (od.c) { can = Math.min(maxCan(), can + od.c); y.push('🛡 +' + od.c); } if (od.cf) { can = maxCan(); y.push('🛡 ' + T('onarıldı', 'repaired')); } if (od.h) { hasar(od.h, true); y.push('💥 -' + od.h); }
+  if (od.t) { const s = sistem(Math.floor(SH.x / SEK), Math.floor(SH.y / SEK)), p = s && s.gez[0]; if (p) setTimeout(() => turUret(p, 50 + ((Math.random() * 900) | 0)), 1500); else { const id = 'g' + Date.now(); setTimeout(() => turUret({ id }, 1), 1500); } }
+  if (od.m) { const S = Array.isArray(ST.gor) ? ST.gor : (ST.gor = []), sx0 = Math.floor(SH.x / SEK), sy0 = Math.floor(SH.y / SEK); let n = 0; for (let i = 0; i < 60 && n < 5; i++) { const a = Math.random() * TAU, d = 4 + Math.random() * 12, sx = sx0 + Math.round(Math.cos(a) * d), sy = sy0 + Math.round(Math.sin(a) * d), tm = temel(sx, sy); if (tm && !KESIF.has('s:' + tm.k) && !S.some(z => z[0] === sx && z[1] === sy)) { S.push([sx, sy]); n++; } } if (S.length > 60) S.splice(0, S.length - 60); y.push('🗺 +' + n); }
+  if (od.p) setTimeout(() => arkParca(null, null, '❓'), 2500);
+  kaydet(); return y.join(' · ');
+}
+const garipHedef = () => { const A = ST.garipA; return A && typeof A === 'object' && GAR[A.k] && Number.isFinite(A.x) && Number.isFinite(A.y) && Date.now() - (A.t || 0) < 2 * 36e5 ? A : null; };
+function garipBaslat(k) {
+  const G = GAR[k]; if (!G) return false; const S = garL(); if (!S.includes(k)) S.push(k); kodAc('z:' + k); ilkDene('z_' + k, G.e + ' ' + L(G.ad)); SES.galaksi();
+  const bas = G.e + ' ' + L(G.ad);
+  diyalogSec([[bas, bas], [L(G.m), L(G.m)]], G.s.map(s => [L(s.l), s.git ? T('📍 Haritada işaretlenir', '📍 Marked on the map') : '', () => {
+    if (s.git) { const a = Math.random() * TAU, d = SEK * (1.6 + Math.random() * 1.2); ST.garipA = { k, i: G.s.indexOf(s), x: SH.x + Math.cos(a) * d, y: SH.y + Math.sin(a) * d, t: Date.now() }; wp = { x: ST.garipA.x, y: ST.garipA.y, k: '', ad: G.e + ' ' + L(G.ad) }; if (mod === 'oto') oto = { x: ST.garipA.x, y: ST.garipA.y, dur: 300, ad: wp.ad }; duyur('📍 ' + T('Rota kuruldu', 'Route set'), 'kesif', mesafeYaz(d)); kaydet(); return; }
+    const sn = odUygula(s.od); setTimeout(() => { const m = L(s.o) + (sn ? `<br><small class="alt">${sn}</small>` : ''); diyalogSec([[bas, bas], [m, m]], [[T('👍 Tamam', '👍 OK'), '', () => { }]]); }, 250);
+  }]));
+  defter(`${G.e} ${G.ad[0]}: tuhaf bir şey yaşadım.`, `${G.e} ${G.ad[1]}: something strange happened.`); kaydet(); return true;
+}
+function garipAdim(dt) {
+  const A = garipHedef(); if (!A && ST.garipA) ST.garipA = null;
+  if (A && !diyalogAcik && !limanP && Math.hypot(A.x - SH.x, A.y - SH.y) < 1400) { const G = GAR[A.k], s = G.s[A.i] || G.s[0]; ST.garipA = null; if (wp && wp.x === A.x) wp = null; const sn = odUygula(s.od), bas = G.e + ' ' + L(G.ad), m = L(s.git || s.o) + (sn ? `<br><small class="alt">${sn}</small>` : ''); SES.galaksi(); diyalogSec([[bas, bas], [m, m]], [[T('👍 Tamam', '👍 OK'), '', () => { }]]); return; }
+  garT += dt; if (garT < 15) return; garT = 0;
+  if (A || diyalogAcik || limanP || kapsul || SH.warp > 0.3 || sayK('s') < 10 || HM.acik) return;
+  const sx = Math.floor(SH.x / SEK), sy = Math.floor(SH.y / SEK); if (Math.random() > (1 / 240) * gMod(sx, sy, 'gar') * (DEV.garip ? 200 : 1)) return;
+  const S = garL(), L2 = Object.keys(GAR).filter(k => !S.includes(k) && (!GAR[k].sart || GAR[k].sart())); if (!L2.length) return; garipBaslat(L2[(Math.random() * L2.length) | 0]);
+}
+function garipCiz() { const A = garipHedef(); if (!A) return; const [X, Y] = W2S(A.x, A.y); if (X < -60 || X > W + 60 || Y < -60 || Y > H + 60) return; const v = 0.5 + 0.5 * Math.sin(performance.now() / 300); ctx.save(); ctx.strokeStyle = `rgba(255,200,87,${(0.4 + 0.5 * v).toFixed(2)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 18 + v * 8, 0, TAU); ctx.stroke(); ctx.font = '20px system-ui'; ctx.textAlign = 'center'; ctx.fillText(GAR[A.k].e, X, Y + 7); ctx.restore(); }
+
+/* ---- kodeks eki: ilk bulanlar, uygarlık parçaları, özet ---- */
+const ILK_K = { o: 'o_', d: 'd_', e: 't_', u: 'u_', z: 'z_' };
+function kodEk(k) {
+  const [p, ad] = k.split(':'); let h = '';
+  if (p === 'u' && ARK[ad]) { const n = Math.min(8, arkL()[ad] | 0); h += `<small style="color:var(--altin)">📜 ${n}/8 ${T('parça', 'fragments')}</small>` + ARK[ad].P.slice(0, n).map((x, i) => `<small style="opacity:.9">${i + 1}. ${L(x)}</small>`).join(''); }
+  if (p === 'o' && OZL[ad]) h += `<small style="color:${NDR[OZL[ad].n].c}">${L(NDR[OZL[ad].n].ad)} · ${T('bulundu', 'found')} ×${ozlS()[ad] || 0}</small>`;
+  if (p === 'd' && DCT[ad]) h += `<small style="color:${NDR[DCT[ad].n].c}">${L(NDR[DCT[ad].n].ad)} · ${T('bulundu', 'found')} ×${dcTur()[ad] || 0}</small>`;
+  const ik = ILK_K[p] && ILK_K[p] + ad; if (ik && !(p === 'o' && OZL[ad] && OZL[ad].n < 2) && !(p === 'd' && DCT[ad] && DCT[ad].n < 2)) { const ben = ilkL().includes(ik), n = ben ? pilotAd() : AG.ilkAd(ik); if (n) h += `<small style="color:#FFC857">🥇 ${T('Evrende ilk bulan', 'First in the universe')}: ${esc(n)}${ben ? ' ⭐' : ''}</small>`; }
+  return h;
+}
+function kesOzetHtml() {
+  const say = (o, f) => Object.keys(o).filter(f).length, oz = say(OZL, k => ozlS()[k]), dc = say(DCT, k => dcTur()[k]), ar = ARK_K.reduce((a, k) => a + Math.min(8, arkL()[k] | 0), 0), ef = efsL().length, ga = garL().length, gt = say(GTUR, k => KOD.has('gt:' + k)), il = ilkL().length;
+  const kut = (e, ad, n, N) => `<div style="padding:7px 4px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:center;font-weight:800;font-size:11.5px"><div style="font-size:19px">${e}</div>${ad}<div style="color:var(--altin);font-size:13px">${N ? SAYI(n) + '/' + N : SAYI(n)}</div></div>`;
+  if (il >= 5 && !KOZM.unvan.includes('oncu')) KOZM.unvan.push('oncu');
+  return `<div class="alt" style="margin:0 0 4px;font-weight:900;color:var(--ink)">🌟 ${T('Keşif koleksiyonu', 'Discovery collection')}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:4px 0 10px">${kut('🌟', T('Özellik', 'Features'), oz, 25)}${kut('🌌', T('Derin uzay', 'Deep space'), dc, 20)}${kut('🏺', T('Parça', 'Fragments'), ar, 48)}${kut('🐉', T('Efsane', 'Legends'), ef, 12)}${kut('❓', T('Garip', 'Strange'), ga, Object.keys(GAR).length)}${kut('🌀', T('Galaksi', 'Galaxies'), gt, 7)}${kut('🧬', T('Tür', 'Species'), ST.turN || 0, 0)}${kut('🥇', T('İlk buluş', 'Firsts'), il, 0)}</div>`;
+}
+function kesAc() { $('menu').hidden = true; ambarAc('kod'); }
+$('kesBtn').addEventListener('click', kesAc);
 /* ================= takvim: etkinlik takvimi, ayın meydan okuması, yıllık rozetler, yıl karnesi, giriş takvimi ================= */
 IZR.yil = '255,236,200'; IZAD.yil = ['✨ Yıl ışığı', '✨ Year light']; UNVAN.yilin = ['Yılın pilotu', 'Pilot of the year']; UNVAN.ayin = ['Ayın pilotu', 'Pilot of the month'];
 const AY_AD = [['Ocak', 'January'], ['Şubat', 'February'], ['Mart', 'March'], ['Nisan', 'April'], ['Mayıs', 'May'], ['Haziran', 'June'], ['Temmuz', 'July'], ['Ağustos', 'August'], ['Eylül', 'September'], ['Ekim', 'October'], ['Kasım', 'November'], ['Aralık', 'December']];
@@ -7725,7 +8203,7 @@ const MSEK = [['oyun', '🎮', ['Oyun', 'Game']], ['gor', '🎨', ['Görüntü',
 function menuSekmeKur() {
   const kart = $('menu').querySelector('.kart'), sec = id => $(id) && ($(id).closest('label.secim, div.secim') || $(id));
   const nasil = [...kart.querySelectorAll('details')].find(d => d.querySelector('summary[data-en="How to fly"]'));
-  const yer = { oyun: ['takBtn', 'mevDet', 'gunDet', 'prsBtn', 'rehBtn', 'bilBtn', 'profBtn', 'fotoBtn', 'kurBtn', 'zorSat', 'hkSat', 'mSifirla'].map($), gor: ['kontSec', 'otoHizSec', 'kboySec', 'renkSec', 'yaziSec', 'azSec', 'bilSec', 'titSec', 'solakSec', 'dinKamSec', 'grafSec', 'pilSec', 'fpsSec', 'kokSec', 'fpSec'].map(sec), kayit: ['seriHesap', 'bulDet'].map($), top: ['evDet', 'pilotDet', 'siraDet'].map($), def: ['basDet', 'defDet', 'radDet', 'takDet', 'frDet'].map($).concat([nasil]) };
+  const yer = { oyun: ['takBtn', 'kesBtn', 'mevDet', 'gunDet', 'prsBtn', 'rehBtn', 'bilBtn', 'profBtn', 'fotoBtn', 'kurBtn', 'zorSat', 'hkSat', 'mSifirla'].map($), gor: ['kontSec', 'otoHizSec', 'kboySec', 'renkSec', 'yaziSec', 'azSec', 'bilSec', 'titSec', 'solakSec', 'dinKamSec', 'grafSec', 'pilSec', 'fpsSec', 'kokSec', 'fpSec'].map(sec), kayit: ['seriHesap', 'bulDet'].map($), top: ['evDet', 'pilotDet', 'siraDet'].map($), def: ['basDet', 'defDet', 'radDet', 'takDet', 'frDet'].map($).concat([nasil]) };
   const bar = document.createElement('div'); bar.className = 'sekme'; bar.id = 'mSek';
   bar.innerHTML = MSEK.map(([k, e, a]) => `<button type="button" data-ms="${k}"><span>${e}</span><b data-en="${a[1]}">${a[0]}</b></button>`).join('');
   $('mBasla').after(bar); let son = bar;
@@ -7802,7 +8280,7 @@ function kare(now) {
 }
 kayitOnar(); try { if (ST.devKul) devAgKoru(); } catch (e) { } try { yedekAl('gun'); } catch (e) { } try { kilitIlk(); } catch (e) { } try { menuSekmeKur(); } catch (e) { console.warn(e); } boyutla(); kesifSayYaz(); menuKur(); radarKur(); gorevYaz();
 requestAnimationFrame(kare);
-window.KOZ = { GRAF, ST, takvimAc, karneAc, karneCiz, girisAl, girisDurum, ayYenile, ayKontrol, rozKontrol, yilYenile, yilOzet, devEkleAc, hkKullan, korsanOldu, istnKur, istListe, istnIsle, istYanas, istnAc, istSan, istKurSor, get istC() { return istC; }, get ISTE() { return ISTE; }, get istnObj() { return istnObj; }, OIST, istoAc, koloniBul, hisIslem, hisFiyat, kmBasla, kmIslem, gzBasla, gzDokun, ozelCisim, kusBul, gizliBul, salginBolge, refBaslat, avImg, avDuzYaz, kozmikVar, get KM() { return KM; }, get GZ() { return GZ; }, get YAKIN() { return YAKIN; }, kontratTeklif, kontratKabul, kontratLiman, kontratKesif, albumEkle, albumHtml, ticKay, ticDefterHtml, gazeteHtml, haftaParkur, prkListe, kolIstekAdim, kolIstekVer, kvYukselt, zorSecKur, ekGorevler, gorevZaman, gorevMetin, kirilganHasar, demirSon, govdeCatlak, ortamAdim, limanYaz, pilotUn, gorevTeklif, unSatir, evGezegen, otoSec, hasar, HM, PAD, MEVP, KOZM, YBL: () => YBL, oyGelen, ORT: () => ORT, KORS, haftaK, bolgeFr, frEkle, get BOLGE() { return BOLGE; }, DUMAN, KIV, get GUN() { return GUN; }, gunKontrol, PRS, prsBasla, HIK, BIL, bilAc, duyur, ACL, KILIT, acikMi, kilitKontrol, get oto() { return oto; }, parkur, yarisBasla, get YR() { return YR; }, get SEZ() { return SEZ; }, sezXp, KOZM, kayitPaket, kayitUygula, bulutKaydet, galeriYukle, fotoGoster,  get yol() { return yol; }, REH, rehKontrol, rehYaz, hikAdim, hik4Son, diyalogSec,  get KOL() { return KOL; }, set KOL(v) { KOL = v; }, kolKur, kolAc, kolIsle, EKIP, huyOf, ekipYarala, HUY, get kaynP() { return kaynP; },  GUC, gucVer, ASTD, ROTA, devAst, astPos, astCan, kasaAc, hackAc, rotaBaslat, rotaPanel, get HK() { return HK; }, get astYakin() { return astYakin; }, get madenLazer() { return madenLazer; }, set madenLazer(v) { madenLazer = v; }, PARCA, get rotaAktif() { return rotaAktif; },  KOD, kodAc, kodKontrol, IZ, izPen, izEnkaz, get INS() { return INS; }, get izYakin() { return izYakin; },  PZ, BES, MODS, YER, besLv, pzKat, isle, tasarimAc, mSay,  get kdIc() { return kdIc; }, get iyonIc() { return iyonIc; }, SILAHLAR, ESK, iyonAc, meteorAc, skListe, skEs, skGec, penrose, get silahS() { return silahS; }, set silahS(v) { silahS = v; }, get kredi2() { return kredi; }, set kredi2(v) { kredi = v; }, get skYakin() { return skYakin; },  KOLOS, kolosPos, kolosBagla, profilCiz, haberUret,  DIP, dipEkle, yanBasla, gunOlay,  get istn() { return istnObj; }, istnKur, istnAc, istnIsle, get moral() { return MORAL; }, set ekOlayT(v) { ekOlayT = v; }, fiyat,  get sapanDbg() { return [sapanEn, sapanHedef && sapanHedef.ad, sapanHedef && sapanHedef.v]; }, TEKNO, MODUL, bilimEkle, tamirAc, get sapanBoost() { return sapanBoost; },  HURDA, ARSIV, hurdaCikar, arsivBul, ambarAc,  sagAc, sagHedefler,  gezPos, simT, patlamaEkle, SOH, LON, PAZ, tpAc, sohGeldi,  fotoAc, fpAc, inisAc, inisKapat, get INS() { return INS; }, DEFTER, defter,  zulaYakin, snBasla, solucanAc, istilaBasla, istPos, istAc, mezarPos, mezar, OLAY2: () => OLAY,  EKIP, FR, KERVAN, ZIY, DOST, kervanAdim, kvPos, borsaAc, korsanLimanPos, frEkle, adaylar,  SARF, TLV, sarfKullan,  get kapsul() { return kapsul; }, get oks() { return oks; }, set oks(v) { oks = v; }, PLANLAR, KIY, KIYS, bankaAc, bankaPos, planVer, get sigorta() { return sigorta; },  OKK, oyuncuYakin, oyGelen, haftaK,  devCikar, kalintiBul,  TEKS, get TAK() { return TAK; }, set TAK(v) { TAK = v; }, arananlar, patlamaKullan,  IRK, piyasaOlay, balinaSuru, yakinBalinalar, bulmacaAc, get BLM() { return BLM; },  kapiPos, golgeCikar,  get nabiz() { return nabiz; }, get isi() { return isi; },  AG, bolgeBul,  KORS, OLAY, HIK, ST, BAS, get can() { return can; }, set can(v) { can = v; }, korsanCikar, hikAdim, hikBasla, kuyruk, kuyrukPos, nebulaB, nebulaIc, get gemiTip() { return gemiTip; }, KARAKOL: () => KARAKOL, olayZorla: () => { olayT = 0; },  get kaynP() { return kaynP; }, get kazP() { return kazP; }, KARGO, get kredi() { return kredi; }, set kredi(v) { kredi = v; }, get yakit() { return yakit; }, set yakit(v) { yakit = v; }, GOREV: () => GOREV, YUK, limanAc, get limanP() { return limanP; }, get yanasP() { return yanasP; }, SH, cam, temel, sistem, galaksi, KESIF, basla, haritaAc, haritaKapat, set zoom(v) { zKul = v; }, DOKU };
+window.KOZ = { GRAF, ST, gezOzl, ozlBul, OZL, DCT, dcBul, dcKesif, GTUR, gTur, ARK, arkParca, arkBolge, turUret, turBilgi, EFS, efsDene, GAR, garipBaslat, garipHedef, odUygula, taraBitti, get TARA() { return TARA; }, KODX, KOD, kodeksYaz, takvimAc, karneAc, karneCiz, girisAl, girisDurum, ayYenile, ayKontrol, rozKontrol, yilYenile, yilOzet, devEkleAc, hkKullan, korsanOldu, istnKur, istListe, istnIsle, istYanas, istnAc, istSan, istKurSor, get istC() { return istC; }, get ISTE() { return ISTE; }, get istnObj() { return istnObj; }, OIST, istoAc, koloniBul, hisIslem, hisFiyat, kmBasla, kmIslem, gzBasla, gzDokun, ozelCisim, kusBul, gizliBul, salginBolge, refBaslat, avImg, avDuzYaz, kozmikVar, get KM() { return KM; }, get GZ() { return GZ; }, get YAKIN() { return YAKIN; }, kontratTeklif, kontratKabul, kontratLiman, kontratKesif, albumEkle, albumHtml, ticKay, ticDefterHtml, gazeteHtml, haftaParkur, prkListe, kolIstekAdim, kolIstekVer, kvYukselt, zorSecKur, ekGorevler, gorevZaman, gorevMetin, kirilganHasar, demirSon, govdeCatlak, ortamAdim, limanYaz, pilotUn, gorevTeklif, unSatir, evGezegen, otoSec, hasar, HM, PAD, MEVP, KOZM, YBL: () => YBL, oyGelen, ORT: () => ORT, KORS, haftaK, bolgeFr, frEkle, get BOLGE() { return BOLGE; }, DUMAN, KIV, get GUN() { return GUN; }, gunKontrol, PRS, prsBasla, HIK, BIL, bilAc, duyur, ACL, KILIT, acikMi, kilitKontrol, get oto() { return oto; }, parkur, yarisBasla, get YR() { return YR; }, get SEZ() { return SEZ; }, sezXp, KOZM, kayitPaket, kayitUygula, bulutKaydet, galeriYukle, fotoGoster,  get yol() { return yol; }, REH, rehKontrol, rehYaz, hikAdim, hik4Son, diyalogSec,  get KOL() { return KOL; }, set KOL(v) { KOL = v; }, kolKur, kolAc, kolIsle, EKIP, huyOf, ekipYarala, HUY, get kaynP() { return kaynP; },  GUC, gucVer, ASTD, ROTA, devAst, astPos, astCan, kasaAc, hackAc, rotaBaslat, rotaPanel, get HK() { return HK; }, get astYakin() { return astYakin; }, get madenLazer() { return madenLazer; }, set madenLazer(v) { madenLazer = v; }, PARCA, get rotaAktif() { return rotaAktif; },  KOD, kodAc, kodKontrol, IZ, izPen, izEnkaz, get INS() { return INS; }, get izYakin() { return izYakin; },  PZ, BES, MODS, YER, besLv, pzKat, isle, tasarimAc, mSay,  get kdIc() { return kdIc; }, get iyonIc() { return iyonIc; }, SILAHLAR, ESK, iyonAc, meteorAc, skListe, skEs, skGec, penrose, get silahS() { return silahS; }, set silahS(v) { silahS = v; }, get kredi2() { return kredi; }, set kredi2(v) { kredi = v; }, get skYakin() { return skYakin; },  KOLOS, kolosPos, kolosBagla, profilCiz, haberUret,  DIP, dipEkle, yanBasla, gunOlay,  get istn() { return istnObj; }, istnKur, istnAc, istnIsle, get moral() { return MORAL; }, set ekOlayT(v) { ekOlayT = v; }, fiyat,  get sapanDbg() { return [sapanEn, sapanHedef && sapanHedef.ad, sapanHedef && sapanHedef.v]; }, TEKNO, MODUL, bilimEkle, tamirAc, get sapanBoost() { return sapanBoost; },  HURDA, ARSIV, hurdaCikar, arsivBul, ambarAc,  sagAc, sagHedefler,  gezPos, simT, patlamaEkle, SOH, LON, PAZ, tpAc, sohGeldi,  fotoAc, fpAc, inisAc, inisKapat, get INS() { return INS; }, DEFTER, defter,  zulaYakin, snBasla, solucanAc, istilaBasla, istPos, istAc, mezarPos, mezar, OLAY2: () => OLAY,  EKIP, FR, KERVAN, ZIY, DOST, kervanAdim, kvPos, borsaAc, korsanLimanPos, frEkle, adaylar,  SARF, TLV, sarfKullan,  get kapsul() { return kapsul; }, get oks() { return oks; }, set oks(v) { oks = v; }, PLANLAR, KIY, KIYS, bankaAc, bankaPos, planVer, get sigorta() { return sigorta; },  OKK, oyuncuYakin, oyGelen, haftaK,  devCikar, kalintiBul,  TEKS, get TAK() { return TAK; }, set TAK(v) { TAK = v; }, arananlar, patlamaKullan,  IRK, piyasaOlay, balinaSuru, yakinBalinalar, bulmacaAc, get BLM() { return BLM; },  kapiPos, golgeCikar,  get nabiz() { return nabiz; }, get isi() { return isi; },  AG, bolgeBul,  KORS, OLAY, HIK, ST, BAS, get can() { return can; }, set can(v) { can = v; }, korsanCikar, hikAdim, hikBasla, kuyruk, kuyrukPos, nebulaB, nebulaIc, get gemiTip() { return gemiTip; }, KARAKOL: () => KARAKOL, olayZorla: () => { olayT = 0; },  get kaynP() { return kaynP; }, get kazP() { return kazP; }, KARGO, get kredi() { return kredi; }, set kredi(v) { kredi = v; }, get yakit() { return yakit; }, set yakit(v) { yakit = v; }, GOREV: () => GOREV, YUK, limanAc, get limanP() { return limanP; }, get yanasP() { return yanasP; }, SH, cam, temel, sistem, galaksi, KESIF, basla, haritaAc, haritaKapat, set zoom(v) { zKul = v; }, DOKU };
 })();
 </script>
 <script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

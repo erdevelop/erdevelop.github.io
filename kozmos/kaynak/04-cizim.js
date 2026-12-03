@@ -49,7 +49,7 @@ function sistemCiz(s, t, X, Y, etiket) {
     const [px, py] = gezPos(p, t), [GX, GY] = W2S(px, py), sr = p.r * z, ext = Math.max(sr * 2.6, (p.ay.length ? p.ay[p.ay.length - 1].R * z : 0) + 10, p.kol && p.kol.ist ? p.r * 3 * z + 20 : 0);
     if (GX + ext < -20 || GX - ext > W + 20 || GY + ext < -20 || GY - ext > H + 20) continue;
     let lx = px - s.x, ly = py - s.y; const ld = Math.hypot(lx, ly) || 1; lx /= ld; ly /= ld;
-    gezegenCiz(p, t, GX, GY, sr, lx, ly);
+    gezegenCiz(p, t, GX, GY, sr, lx, ly); if (sr > 3.5) ozlCiz(p, t, GX, GY, sr, lx, ly);
     if (KOL && p.id === KOL.id) kolOrtu(p, t, GX, GY, sr, lx, ly);
     if (sr > 2.5 && z > 0.035) {
       const pb = KESIF.has('p:' + p.id);
