@@ -258,7 +258,7 @@ const MSEK = [['oyun', '🎮', ['Oyun', 'Game']], ['gor', '🎨', ['Görüntü',
 function menuSekmeKur() {
   const kart = $('menu').querySelector('.kart'), sec = id => $(id) && ($(id).closest('label.secim, div.secim') || $(id));
   const nasil = [...kart.querySelectorAll('details')].find(d => d.querySelector('summary[data-en="How to fly"]'));
-  const yer = { oyun: ['takBtn', 'kesBtn', 'mevDet', 'gunDet', 'prsBtn', 'rehBtn', 'bilBtn', 'profBtn', 'fotoBtn', 'kurBtn', 'zorSat', 'hkSat', 'mSifirla'].map($), gor: ['kontSec', 'otoHizSec', 'kboySec', 'renkSec', 'yaziSec', 'azSec', 'bilSec', 'titSec', 'solakSec', 'dinKamSec', 'grafSec', 'pilSec', 'fpsSec', 'kokSec', 'fpSec'].map(sec), kayit: ['seriHesap', 'bulDet'].map($), top: ['evDet', 'pilotDet', 'siraDet'].map($), def: ['basDet', 'defDet', 'radDet', 'takDet', 'frDet'].map($).concat([nasil]) };
+  const yer = { oyun: ['kurBtn', 'takBtn', 'kesBtn', 'mevDet', 'gunDet', 'prsBtn', 'rehBtn', 'bilBtn', 'profBtn', 'fotoBtn', 'zorSat', 'hkSat', 'mSifirla'].map($), gor: ['kontSec', 'otoHizSec', 'kboySec', 'renkSec', 'yaziSec', 'azSec', 'bilSec', 'titSec', 'solakSec', 'dinKamSec', 'grafSec', 'pilSec', 'fpsSec', 'kokSec', 'fpSec'].map(sec), kayit: ['seriHesap', 'bulDet'].map($), top: ['evDet', 'pilotDet', 'siraDet'].map($), def: ['basDet', 'defDet', 'radDet', 'takDet', 'frDet'].map($).concat([nasil]) };
   const bar = document.createElement('div'); bar.className = 'sekme'; bar.id = 'mSek';
   bar.innerHTML = MSEK.map(([k, e, a]) => `<button type="button" data-ms="${k}"><span>${e}</span><b data-en="${a[1]}">${a[0]}</b></button>`).join('');
   $('mBasla').after(bar); let son = bar;

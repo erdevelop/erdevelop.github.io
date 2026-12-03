@@ -6039,12 +6039,27 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') addEventList
     caches.open('erdevelop-v3-sayfa').then(c => Promise.allSettled(['/kozmos.html', '/dil.js', '/js/seri-kayit.js', '/js/site.js', '/favicon.svg', '/kozmos/ikon-192.png', '/kozmos.webmanifest'].map(u => c.match(u).then(m => m || c.add(u)))));
   }).catch(() => { });
 });
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA.olay = e; if (!PWA.kurulu) $('kurBtn').hidden = false; });
-addEventListener('appinstalled', () => { PWA.kurulu = true; $('kurBtn').hidden = true; duyur('📲 ' + T('Kozmos ana ekranına eklendi', 'Kozmos was added to your home screen'), 'koloni'); });
-if (!PWA.kurulu && iosMu && !/CriOS|FxiOS/.test(navigator.userAgent)) $('kurBtn').hidden = false;
+function kurBtnYaz() {
+  const b = $('kurBtn'); b.hidden = PWA.kurulu; b.style.borderColor = 'rgba(155,224,122,.55)';
+  b.textContent = PWA.kurulu ? T('✅ Uygulama olarak kurulu', '✅ Installed as an app') : T('📲 Uygulama olarak yükle (çevrimdışı da oynanır)', '📲 Install as an app (plays offline)');
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); PWA.olay = e; kurBtnYaz(); });
+addEventListener('appinstalled', () => { PWA.kurulu = true; PWA.olay = null; kurBtnYaz(); duyur('📲 ' + T('Kozmos ana ekranına eklendi', 'Kozmos was added to your home screen'), 'koloni'); });
+kurBtnYaz();
+function kurYol() {
+  const ua = navigator.userAgent, and = /Android/i.test(ua), sam = /SamsungBrowser/i.test(ua), edge = /Edg\//.test(ua), ff = /Firefox|FxiOS/i.test(ua), crios = /CriOS/.test(ua);
+  if (iosMu) return crios || ff ? T('iPhone/iPad’de tarayıcının <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>’yi seç. Görmüyorsan sayfayı <b>Safari</b>’de aç ve aynısını yap.', 'On iPhone/iPad tap the browser’s <b>Share</b> button (square with an arrow), then <b>Add to Home Screen</b>. If you don’t see it, open the page in <b>Safari</b> and do the same.')
+    : T('Safari’nin altındaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, listeyi kaydırıp <b>Ana Ekrana Ekle</b>’yi seç, sonra <b>Ekle</b>’ye bas.', 'Tap the <b>Share</b> button at the bottom of Safari (square with an arrow), scroll down to <b>Add to Home Screen</b>, then tap <b>Add</b>.');
+  if (sam) return T('Samsung Internet’te alttaki <b>☰ menü</b> → <b>Sayfayı ekle</b> → <b>Ana ekran</b>’ı seç.', 'In Samsung Internet open the <b>☰ menu</b> → <b>Add page to</b> → <b>Home screen</b>.');
+  if (and) return ff ? T('Firefox’ta sağ üstteki <b>⋮</b> menüsünden <b>Yükle</b> ya da <b>Ana ekrana ekle</b>’yi seç.', 'In Firefox open the <b>⋮</b> menu and choose <b>Install</b> or <b>Add to Home screen</b>.') : T('Chrome’da sağ üstteki <b>⋮</b> menüsüne dokun ve <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>’yi seç.', 'In Chrome tap the <b>⋮</b> menu at the top right and choose <b>Install app</b> or <b>Add to Home screen</b>.');
+  if (ff) return T('Masaüstü Firefox uygulama kurmayı desteklemiyor. Sayfayı <b>Chrome</b> ya da <b>Edge</b>’de açıp oradan yükleyebilirsin.', 'Desktop Firefox can’t install web apps. Open the page in <b>Chrome</b> or <b>Edge</b> and install it from there.');
+  return edge ? T('Adres çubuğunun sağındaki <b>Uygulama kullanılabilir</b> simgesine tıkla ya da <b>…</b> menüsü → <b>Uygulamalar</b> → <b>Bu siteyi uygulama olarak yükle</b>’yi seç.', 'Click the <b>App available</b> icon at the right of the address bar, or <b>…</b> menu → <b>Apps</b> → <b>Install this site as an app</b>.')
+    : T('Adres çubuğunun sağındaki <b>yükle</b> simgesine (⊕ ekran) tıkla ya da <b>⋮</b> menüsü → <b>Yayınla, kaydet ve paylaş</b> → <b>Sayfayı uygulama olarak yükle</b>’yi seç.', 'Click the <b>install</b> icon (⊕ screen) at the right of the address bar, or <b>⋮</b> menu → <b>Cast, save and share</b> → <b>Install page as app</b>.');
+}
 $('kurBtn').onclick = async () => {
-  if (PWA.olay) { PWA.olay.prompt(); const r = await PWA.olay.userChoice.catch(() => null); PWA.olay = null; if (r && r.outcome === 'accepted') $('kurBtn').hidden = true; return; }
-  $('menu').hidden = true; diyalog([T('📲 Ana ekrana ekle', '📲 Add to home screen'), T('iPhone/iPad’de Safari’nin altındaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokun, sonra <b>Ana Ekrana Ekle</b>’yi seç. Kozmos tam ekran bir uygulama gibi açılır ve internet yokken de oynanır.', 'In Safari on iPhone/iPad, tap the <b>Share</b> button (square with an arrow), then choose <b>Add to Home Screen</b>. Kozmos opens full screen like an app and plays offline too.')].map(x => [x, x]), () => { });
+  if (PWA.kurulu) return;
+  if (PWA.olay) { const o = PWA.olay; o.prompt(); const r = await o.userChoice.catch(() => null); PWA.olay = null; if (r && r.outcome === 'accepted') { PWA.kurulu = true; kurBtnYaz(); } return; }
+  $('menu').hidden = true; const bas = T('📲 Uygulama olarak yükle', '📲 Install as an app'), m = kurYol() + T('<br><br>Kozmos tam ekran bir uygulama gibi açılır ve internet yokken de oynanır. Kayıtların aynı kalır.', '<br><br>Kozmos then opens full screen like an app and also plays offline. Your saves stay the same.'); diyalog([[bas, bas], [m, m]]);
 };
 function cevrimDurum() { if (!navigator.onLine) duyur('📴 ' + T('İnternet yok: oyun çevrimdışı devam ediyor', 'No internet: the game carries on offline'), 'kesif', T('Sohbet, sıralama, Kolos ve galeri bağlantı gelince açılır', 'Chat, leaderboards, the Colossus and the gallery return when you are back online')); }
 addEventListener('offline', cevrimDurum); addEventListener('online', () => duyur('🌐 ' + T('İnternet geri geldi', 'Back online'), 'kesif', T('Çevrimiçi özellikler için sayfayı yenileyebilirsin', 'Reload the page for the online features'))); setTimeout(cevrimDurum, 2500);
@@ -8203,7 +8218,7 @@ const MSEK = [['oyun', '🎮', ['Oyun', 'Game']], ['gor', '🎨', ['Görüntü',
 function menuSekmeKur() {
   const kart = $('menu').querySelector('.kart'), sec = id => $(id) && ($(id).closest('label.secim, div.secim') || $(id));
   const nasil = [...kart.querySelectorAll('details')].find(d => d.querySelector('summary[data-en="How to fly"]'));
-  const yer = { oyun: ['takBtn', 'kesBtn', 'mevDet', 'gunDet', 'prsBtn', 'rehBtn', 'bilBtn', 'profBtn', 'fotoBtn', 'kurBtn', 'zorSat', 'hkSat', 'mSifirla'].map($), gor: ['kontSec', 'otoHizSec', 'kboySec', 'renkSec', 'yaziSec', 'azSec', 'bilSec', 'titSec', 'solakSec', 'dinKamSec', 'grafSec', 'pilSec', 'fpsSec', 'kokSec', 'fpSec'].map(sec), kayit: ['seriHesap', 'bulDet'].map($), top: ['evDet', 'pilotDet', 'siraDet'].map($), def: ['basDet', 'defDet', 'radDet', 'takDet', 'frDet'].map($).concat([nasil]) };
+  const yer = { oyun: ['kurBtn', 'takBtn', 'kesBtn', 'mevDet', 'gunDet', 'prsBtn', 'rehBtn', 'bilBtn', 'profBtn', 'fotoBtn', 'zorSat', 'hkSat', 'mSifirla'].map($), gor: ['kontSec', 'otoHizSec', 'kboySec', 'renkSec', 'yaziSec', 'azSec', 'bilSec', 'titSec', 'solakSec', 'dinKamSec', 'grafSec', 'pilSec', 'fpsSec', 'kokSec', 'fpSec'].map(sec), kayit: ['seriHesap', 'bulDet'].map($), top: ['evDet', 'pilotDet', 'siraDet'].map($), def: ['basDet', 'defDet', 'radDet', 'takDet', 'frDet'].map($).concat([nasil]) };
   const bar = document.createElement('div'); bar.className = 'sekme'; bar.id = 'mSek';
   bar.innerHTML = MSEK.map(([k, e, a]) => `<button type="button" data-ms="${k}"><span>${e}</span><b data-en="${a[1]}">${a[0]}</b></button>`).join('');
   $('mBasla').after(bar); let son = bar;
