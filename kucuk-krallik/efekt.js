@@ -23,6 +23,9 @@ function efektTick() {
 function efektInit() {
   const st = document.createElement('style');
   st.textContent =
+    // seçim kapalı: uzun basınca ya da sürükleyince yazılar/resimler mavi seçilmesin, resimler sürüklenmesin, iOS'ta uzun basma menüsü çıkmasın
+    'body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img,svg image{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}' +
+    'input,textarea,select,[contenteditable],[contenteditable] *,#hkM .hkb,#hkM .hkb *{-webkit-user-select:text;user-select:text}' +
     // basma hissi
     'button{transition:transform .14s cubic-bezier(.3,1.6,.5,1),filter .12s,box-shadow .12s}' +
     'button:active:not(:disabled){transform:translateY(1px) scale(.96);filter:brightness(.9) saturate(1.05);transition-duration:.05s}' +
@@ -44,6 +47,7 @@ function efektInit() {
     '@media (hover:hover){article.card[id^="c-"]:not(.kilit),#army>article.card{transition:transform .15s,box-shadow .15s}article.card[id^="c-"]:not(.kilit):hover,#army>article.card:hover{transform:translateY(-1px)}}' +
     '@media (prefers-reduced-motion:reduce){button,#tabs .tab .tik{transition:none!important}.pane.kkgir,article.card.kkbitti,article.card.kkbitti>.bimg,#tabs .tab.kknok::after,.prz,.cnty{animation:none!important}}';
   document.head.appendChild(st);
+  document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
   const nav = $('tabs');
   if (nav) nav.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('button.tab'); if (!b) return;
