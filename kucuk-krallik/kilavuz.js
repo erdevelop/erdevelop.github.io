@@ -1,9 +1,9 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Oyun kılavuzu (kurallar, formüller, strateji)
    Tam ekran, aranabilir bir kılavuz. Her bölüm oyunun gerçek formüllerini anlatır ve oyuncunun o anki
-   değerleriyle hesaplanmış örnekler gösterir (ör. "şimdi yeniden doğarsan ne kazanırsın"); altında o konunun
+   değerleriyle hesaplanmış örnekler gösterir (ör. "sıradaki taç için ne kadar lord gücü lazım"); altında o konunun
    ⓘ bilgi kartları (bilgi.js) toplu durur. Açılış yerleri: Ayarlar kartı, Oyun hakkında ekranı, her ⓘ penceresinin
-   altındaki "Kılavuzda oku" bağlantısı ve Yeniden doğuş kartı.
+   altındaki "Kılavuzda oku" bağlantısı ve Taç yolu kartı.
    Not: "Rehber" adı oyundaki adım adım başlangıç görevlerine ait; bu yüzden bu ekranın adı "Kılavuz".
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. kvzInit icerikInit içinden çağrılır. */
 
@@ -14,20 +14,18 @@ function kvSen(tr, en) { return '<p class="kvsen">👤 ' + kkL(tr, en) + '</p>';
 function kvYuz(x) { return '%' + (Math.round(x * 10) / 10).toString().replace('.', kkL(',', '.')); }
 function kvYuzEn(x) { return (Math.round(x * 10) / 10) + '%'; }
 function kvY(x) { return kkL(kvYuz(x), kvYuzEn(x)); }
-function kvTacKazan(P) { return P < 2000 ? 0 : 1 + Math.floor(Math.sqrt((P - 2000) / 1000)); }
-function kvTacIcin(n) { return n <= 1 ? 2000 : 2000 + 1000 * Math.pow(n - 1, 2); } // n taç için gereken en düşük lord gücü
 function kvYetMaks(p, l0) { let l = l0 || 0; while (p >= l + 1) { l++; p -= l; } return l; } // p puanla l0'dan çıkılabilecek seviye
 
 /* Bölümler: id, sekme simgesi, başlık, özel içerik, sonuna eklenecek ⓘ kartları */
 const KVZ = [
   { id: 'dongu', t: 'b', b: ['Oyunun döngüsü', 'The game loop'], h: function () {
-    return kvP('Küçük Krallık bir büyütme oyunu: kaynak üret → bina yükselt → çağ atla → ordu kur → savaş ve fethet → lord gücün artsın → yetenek al → bir noktada yeniden doğ ve her şeye daha güçlü başla.',
-      'Küçük Krallık is a growth game: produce resources → upgrade buildings → advance ages → raise an army → fight and conquer → your lord power grows → buy skills → at some point rebirth and start everything stronger.') +
+    return kvP('Küçük Krallık bir büyütme oyunu: kaynak üret → bina yükselt → çağ atla → ordu kur → savaş ve fethet → lord gücün artsın → yetenek al, taç kazan → daha da büyü. Hiçbir şey sıfırlanmaz.',
+      'Küçük Krallık is a growth game: produce resources → upgrade buildings → advance ages → raise an army → fight and conquer → your lord power grows → buy skills, earn crowns → grow even bigger. Nothing is ever reset.') +
       kvLi([
         ['<b>Kaynaklar</b> saniye saniye gelir; oyun kapalıyken de birikir (depo dolana kadar).', '<b>Resources</b> arrive every second and keep piling up while the game is closed (until storage is full).'],
         ['<b>Ana bina</b> çağı belirler; çağ da diğer binaların ne kadar yükselebileceğini.', 'The <b>Town hall</b> sets the age; the age sets how high other buildings can go.'],
-        ['<b>Lord gücü</b> her şeyin özetidir: yetenek puanı, unvan ve yeniden doğuşta alınacak taç ondan çıkar.', '<b>Lord power</b> sums up everything: skill points, title and Rebirth crowns come from it.'],
-        ['<b>Kalıcı</b> olanlar (yetenek, taç, Valhalla, kalıntı, kahraman, komutan kartı, başarım) yeniden doğuşta kaybolmaz; uzun vadeli güç onlardan gelir.', 'What is <b>permanent</b> (skills, crowns, Valhalla, relics, heroes, commander cards, achievements) survives Rebirth; long-term power comes from them.']
+        ['<b>Lord gücü</b> her şeyin özetidir: yetenek puanı, unvan ve Taç yolundaki taçlar ondan çıkar.', '<b>Lord power</b> sums up everything: skill points, title and Crown path crowns come from it.'],
+        ['<b>Taçlar</b> çağ atladıkça ve lord gücü rekorun büyüdükçe gelir; üretimi, asker gücünü ve yetenek puanını kalıcı artırır.', '<b>Crowns</b> come as you advance ages and your lord power record grows; they permanently raise production, army power and skill points.']
       ]);
   } },
   { id: 'kaynak', t: 'b', b: ['Kaynaklar ve üretim', 'Resources and production'], h: function () {
@@ -99,8 +97,8 @@ const KVZ = [
     return kvP('Lord gücü = binalar (Ana bina seviye × 25, diğerleri × 10) + araştırma ve teçhizat (seviye × 20, taktik × 15) + ordu (piyade ve mızrakçı 5, okçu 6, süvari 10, katapult 14, keşifçi 3) + her geçilen dalga 50 + her bölge 100 + her başarılı keşif 10.',
       'Lord power = buildings (Town hall level × 25, others × 10) + research and equipment (level × 20, tactics × 15) + army (infantry and spearmen 5, archers 6, cavalry 10, catapults 14, scouts 3) + 50 per wave cleared + 100 per region + 10 per successful scouting.') +
       kvTablo([kkL('Bölüm', 'Part'), kkL('Sende', 'Yours')], [[kkL('Binalar', 'Buildings'), fmt(s.b)], [kkL('Araştırma', 'Research'), fmt(s.r)], [kkL('Ordu', 'Army'), fmt(s.a)], [kkL('Savaş ve bölgeler', 'War and regions'), fmt(s.w)], [kkL('Keşif', 'Scouting'), fmt(s.x)], ['<b>' + kkL('Toplam', 'Total') + '</b>', '<b>' + fmt(s.t) + '</b>']]) +
-      kvP('<b>Yetenek puanı</b> = tüm zamanların en yüksek lord gücü ÷ 400 + taç × 2. Bu rekor yeniden doğuşta silinmez, yani puanlar da kalır. Bir yeteneğin n. seviyesi n puan tutar (Sv 10’a toplam 55, Sv 50’ye 1.275, Sv 100’e 5.050). Yeteneklerin üst sınırı yok.',
-        '<b>Skill points</b> = all-time best lord power ÷ 400 + crowns × 2. That record is not wiped by Rebirth, so the points stay. Level n of a skill costs n points (55 in total to Lv 10, 1,275 to Lv 50, 5,050 to Lv 100). Skills have no cap.') +
+      kvP('<b>Yetenek puanı</b> = tüm zamanların en yüksek lord gücü ÷ 400 + taç × 2. Rekor hiç düşmez, puanlar da kaybolmaz. Bir yeteneğin n. seviyesi n puan tutar (Sv 10’a toplam 55, Sv 50’ye 1.275, Sv 100’e 5.050). Yeteneklerin üst sınırı yok.',
+        '<b>Skill points</b> = all-time best lord power ÷ 400 + crowns × 2. The record never drops and points are never lost. Level n of a skill costs n points (55 in total to Lv 10, 1,275 to Lv 50, 5,050 to Lv 100). Skills have no cap.') +
       (p > 0 ? kvSen('Harcanmamış <b>' + fmt(p) + '</b> puanın var. Hepsini tek yeteneğe verirsen: ' + (Math.min.apply(null, yap) === Math.max.apply(null, yap) ? 'Sv ' + yap[0] : Object.keys(SKD).map(function (k, i) { return kkEsc(SKD[k][0]) + ' Sv ' + yap[i]; }).join(' · ')) + '. Dördüne eşit dağıtırsan her biri yaklaşık Sv ' + Math.min.apply(null, Object.values(es)) + ' olur.',
         'You have <b>' + fmt(p) + '</b> unspent points. All into one skill: ' + (Math.min.apply(null, yap) === Math.max.apply(null, yap) ? 'Lv ' + yap[0] : Object.keys(SKD).map(function (k, i) { return kkEsc(SKD[k][0]) + ' Lv ' + yap[i]; }).join(' · ')) + '. Spread evenly, each reaches about Lv ' + Math.min.apply(null, Object.values(es)) + '.') : '') +
       kvLi([
@@ -110,33 +108,33 @@ const KVZ = [
         ['<b>Tüccar ruhu</b>: takas oranı +%1/sv.', '<b>Merchant spirit</b>: exchange rate +1%/lv.']
       ]) + kvP('Unvanlar: 0 Köy ağası · 400 Kasaba beyi · 1.500 Şehir lordu · 5.000 Büyük lord · 15.000 Kral.', 'Titles: 0 Village headman · 400 Town lord · 1,500 City lord · 5,000 Great lord · 15,000 King.');
   }, k: ['lordguc', 'yetenek', 'harika', 'hanedan', 'devret'] },
-  { id: 'dogus', t: 'l', b: ['Yeniden doğuş ve taçlar', 'Rebirth and crowns'], h: function () {
-    const P = S.rs || 0, cr = S.cr || 0, g = kvTacKazan(P), y = cr + g;
-    const tab = [2000, 5000, 20000, 100000, 1e6, 3.5e6, 1e7, 1e8].map(function (x) { return [fmt(x), '+' + kvTacKazan(x)]; });
-    const etki = function (n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker +%' + 2 * Math.min(n, 60) + ', +' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army +' + 2 * Math.min(n, 60) + '%, +' + 2 * n + ' skill points'); };
-    return kvP('Alacağın taç yalnızca <b>bu turdaki en yüksek lord gücüne</b> bağlıdır: taç = 1 + ⌊√((lord gücü − 2.000) ÷ 1.000)⌋. Kare kök olduğu için lord gücünü 4 katına çıkarmak taçları ancak 2 katına çıkarır.',
-      'Crowns depend only on <b>this run’s best lord power</b>: crowns = 1 + ⌊√((lord power − 2,000) ÷ 1,000)⌋. Because of the square root, 4× the lord power gives only 2× the crowns.') +
-      kvTablo([kkL('En yüksek lord gücü', 'Best lord power'), kkL('Kazanılan taç', 'Crowns gained')], tab) +
+  { id: 'tac', t: 'l', b: ['Taçlar ve taç yolu', 'Crowns and the crown path'], h: function () {
+    const cr = S.cr || 0, L = typeof tyListe === 'function' ? tyListe() : [], T = typeof tyDurum === 'function' ? tyDurum() : { a: {}, o: {} };
+    const etki = function (n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker +%' + 2 * Math.min(n, 60) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army +' + 2 * Math.min(n, 60) + '%, ' + 2 * n + ' skill points'); };
+    const dur = function (m) { return T.a[m.id] ? '✓' : T.o[m.id] ? kkL('önceden', 'before') : m.tamam ? '✓' : '—'; };
+    const cag = L.filter(function (m) { return m.tur === 'c'; }).map(function (m) { return [kkEsc(kkL(m.ad[0], m.ad[1])), kkL('Ana bina Sv ', 'Town hall Lv ') + m.hedef, '+' + m.tac, dur(m)]; });
+    const lrd = []; let top = 20; for (let i = 0; i < 18; i++) { const e = tyEsik(i); top += tyEsikTac(i); if ([2, 5, 8, 9, 11, 14, 17].indexOf(i) >= 0) lrd.push([fmt(e), '+' + tyEsikTac(i), String(top)]); }
+    const sonraki = L.filter(function (m) { return !m.tamam && m.tur === 'l'; })[0];
+    return kvP('Yeniden doğuş yok; hiçbir şey sıfırlanmaz. Taçlar kilometre taşlarından gelir ve bir kez verilir:', 'There is no rebirth; nothing is ever reset. Crowns come from milestones, each given once:') +
+      kvTablo([kkL('Çağ', 'Age'), kkL('Koşul', 'Needs'), kkL('Taç', 'Crowns'), kkL('Sende', 'Yours')], cag) +
+      kvP('<b>Lord gücü rekoru</b> 1 bin, 2,5 bin, 5 bin, 10 bin, 25 bin… eşiklerini geçtikçe her biri +2 taç (1 milyondan sonra +3), sınırsız:', 'Each <b>lord power record</b> threshold of 1k, 2.5k, 5k, 10k, 25k… gives +2 crowns (+3 after 1 million), without end:') +
+      kvTablo([kkL('Eşik', 'Threshold'), kkL('Taç', 'Crowns'), kkL('Bütün çağlarla toplam', 'Total with all ages')], lrd) +
       kvP('<b>Bir taç ne verir?</b>', '<b>What does a crown give?</b>') +
       kvLi([
         ['Üretim +%5 — <b>ilk 40 taç için</b> (en çok +%200).', 'Production +5% — <b>for the first 40 crowns</b> (up to +200%).'],
         ['Asker gücü +%2 — <b>ilk 60 taç için</b> (en çok +%120).', 'Army power +2% — <b>for the first 60 crowns</b> (up to +120%).'],
-        ['Taç ağacına 1 puan: 4 dal × 5 seviye = <b>20 taçta dolar</b>. Dallar yeniden doğuşta boşalır, yeniden dağıtırsın.', '1 crown tree point: 4 branches × 5 levels = <b>full at 20 crowns</b>. Branches empty on Rebirth and you spend again.'],
-        ['2 yetenek puanı — sınırsız.', '2 skill points — no limit.']
+        ['Taç ağacına 1 puan: 4 dal × 5 seviye = <b>20 taçta dolar</b>. Sıfırla ile istediğin zaman yeniden dağıtırsın.', '1 crown tree point: 4 branches × 5 levels = <b>full at 20 crowns</b>. Reset redistributes them any time.'],
+        ['2 yetenek puanı — sınırsız.', '2 skill points — no limit.'],
+        ['Günlük çarktan da nadiren taç çıkar.', 'The daily wheel rarely gives a crown too.']
       ]) +
-      kvP('Yani 60 taçtan sonra her yeni taç yalnızca 2 yetenek puanı demek. 60 taç tek seferde yaklaşık 3,5 milyon lord gücüyle gelir.',
-        'So after 60 crowns each new crown is only 2 skill points. 60 crowns in one go needs about 3.5 million lord power.') +
-      kvSen('Şu an <b>' + cr + '</b> taçın var (' + etki(cr) + '). Bu turdaki en yüksek lord gücün <b>' + fmt(P) + '</b>. ' + (g > 0 ? 'Şimdi doğarsan <b>+' + g + '</b> taç alırsın; toplam ' + y + ' taçla: ' + etki(y) + '.' + (g < 60 && cr + g < 60 ? ' Sonraki taç için ' + fmt(kvTacIcin(g + 1)) + ' lord gücü gerekir.' : '') : 'Taç için bu turda en az 2.000 lord gücü gerekir.'),
-        'You have <b>' + cr + '</b> crowns (' + etki(cr) + '). This run’s best lord power is <b>' + fmt(P) + '</b>. ' + (g > 0 ? 'Rebirth now gives <b>+' + g + '</b> crowns; with ' + y + ' in total: ' + etki(y) + '.' + (g < 60 && cr + g < 60 ? ' The next crown needs ' + fmt(kvTacIcin(g + 1)) + ' lord power.' : '') : 'You need at least 2,000 lord power this run for a crown.')) +
-      kvP('<b>Sıfırlanır:</b> binalar, ordu, kaynaklar, hazine, harikalar, çanta, görevler, fetihler, dalga. <b>Kalır:</b> taçlar, yetenekler, yetenek puanı rekoru, Valhalla ruhları, kalıntılar, kahramanlar, komutan kartları, hanedan, başarımlar, istatistikler.',
-        '<b>Resets:</b> buildings, army, resources, treasury, wonders, bag, quests, conquests, wave. <b>Stays:</b> crowns, skills, the skill-point record, Valhalla souls, relics, heroes, commander cards, dynasty, achievements, statistics.');
-  }, k: ['yeniden', 'tacagaci'] },
+      kvSen('<b>' + cr + '</b> taçın var: ' + etki(cr) + '.' + (sonraki ? ' Sıradaki taç: lord gücü ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (şu an ' + fmt(tyLord()) + ').' : ''),
+        'You have <b>' + cr + '</b> crowns: ' + etki(cr) + '.' + (sonraki ? ' Next crown: lord power ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (now ' + fmt(tyLord()) + ').' : ''));
+  }, k: ['tacyolu', 'tacagaci'] },
   { id: 'gorev', t: 'g', b: ['Görevler ve ödüller', 'Quests and rewards'], k: ['gorev', 'cark', 'gorevler', 'sezon', 'basarim'] },
   { id: 'canta', t: 'c', b: ['Çanta ve eşyalar', 'Bag and items'], h: function () {
     return kvLi([
       ['⏳ <b>Hızlandırmalar</b> (5 dk, 1 sa, 8 sa): işin yanındaki mor düğme işi bitirecek kadarını kullanır; artan süre yukarı yuvarlanıp 5 dk olarak geri döner. Çanta sekmesinde otomatik kullanım açılabilir.', '⏳ <b>Speed-ups</b> (5 min, 1 h, 8 h): the purple button next to a job uses just enough; leftover time is rounded up and returned as 5 min items. Auto use can be turned on in the Bag tab.'],
-      ['Eşyalar Dükkan’dan, günlük çarktan, giriş serisinden, sezon yolundan, lord, ejder ve kuşatma zaferlerinden gelir.', 'Items come from the Shop, daily wheel, login streak, season path and lord, dragon and siege victories.'],
-      ['<b>Çanta yeniden doğuşta boşalır.</b> Doğmadan önce hızlandırmaları ve öbür eşyaları kullan.', '<b>The bag is emptied by Rebirth.</b> Use speed-ups and other items before you are reborn.']
+      ['Eşyalar Dükkan’dan, günlük çarktan, giriş serisinden, sezon yolundan, lord, ejder ve kuşatma zaferlerinden gelir.', 'Items come from the Shop, daily wheel, login streak, season path and lord, dragon and siege victories.']
     ]);
   } },
   { id: 'arena', t: 'a', b: ['Arena ve lonca', 'Arena and guild'], k: ['arena', 'rakip', 'lonca', 'loncaars', 'loncayardim'] },
@@ -146,8 +144,8 @@ const KVZ = [
       ['<b>Önce Ana bina.</b> Çağ sınırını o açar, inşaatı %30’a kadar hızlandırır ve üretimi çarpar.', '<b>Town hall first.</b> It opens the age limit, speeds building by up to 30% and multiplies production.'],
       ['<b>Depoyu boş bırakma, taşırma da.</b> Dolu depo bedava üretimi çöpe atar; uzun ara vermeden önce Depo’yu yükselt.', '<b>Don’t let storage overflow.</b> A full store wastes free output; upgrade the Storehouse before a long break.'],
       ['<b>Yemek ve suyu ordudan önde tut.</b> Biri biterse eğitim durur ve mutluluk 20 düşer.', '<b>Keep food and water ahead of the army.</b> If either runs out training stops and happiness drops 20.'],
-      ['<b>Yetenek puanlarını bekletme.</b> Hiçbir şey kaybetmezsin ve yeniden doğuşta kalırlar: Bereket ve Çalışkan eller en hızlı geri dönenler.', '<b>Don’t sit on skill points.</b> Nothing is lost and they survive Rebirth: Bounty and Hard workers pay back fastest.'],
-      ['<b>İlk yeniden doğuş:</b> 40–60 taç alabileceğin an (≈1,5–3,5 milyon lord gücü) taçların doğrudan etkisinin çoğunu tek seferde alırsın. Ondan sonrası daha çok yetenek puanı için.', '<b>First Rebirth:</b> once you can get 40–60 crowns (≈1.5–3.5 million lord power) you take most of the crowns’ direct effect in one go. After that it is mostly for skill points.'],
+      ['<b>Yetenek puanlarını bekletme.</b> Puanlar hiç kaybolmaz: Bereket ve Çalışkan eller en hızlı geri dönenler.', '<b>Don’t sit on skill points.</b> Points are never lost: Bounty and Hard workers pay back fastest.'],
+      ['<b>Taçları ağaçta boş bırakma.</b> İlk 20 taçla taç ağacı dolar; çağ atlamak tek seferde en çok taç veren adım (İmparatorluk +10).', '<b>Don’t leave crowns unspent in the tree.</b> The first 20 crowns fill the crown tree; advancing an age is the biggest single crown step (Empire +10).'],
       ['<b>Savaştan önce Arena’da dene.</b> Eşleşme 4 kata kadar fark yaratır; rakibin ezdiği birliği götürme.', '<b>Try in the Arena before fighting.</b> Match-ups make up to a 4× difference; don’t bring what the enemy beats.'],
       ['<b>Altını Hazine’de büyüt.</b> Saatte %1,5 bileşik faiz; baskınlarda da kaybolmaz.', '<b>Grow gold in the Treasury.</b> 1.5% compound interest per hour, and it is safe from raids.'],
       ['<b>Kayıplar boşa gitmez.</b> Valhalla ilk 20.000 ruhta +%60’a yaklaşır; erken savaşlar sonraki her savaşı güçlendirir.', '<b>Losses are not wasted.</b> Valhalla nears +60% within the first 20,000 souls; early battles strengthen every later one.']
@@ -201,19 +199,6 @@ function kvzAc(bolum) {
   try { sfx('tap'); } catch (e) { }
 }
 function kvzKapat() { const m = $('kvM'); if (m) m.classList.add('hide'); }
-/* Yeniden doğuş kartındaki yazı: taç etkilerinin tavanlarını doğru gösterir */
-function kvzRbYaz() {
-  const p = $('rbp'); if (!p) return;
-  const g = rbGain(), cr = S.cr || 0, y = cr + g;
-  const t = kkL('Taç: ' + cr + ' (üretim +%' + 5 * Math.min(cr, 40) + ', asker gücü +%' + 2 * Math.min(cr, 60) + '). Bu turdaki en yüksek lord gücün: ' + fmt(S.rs || 0) + '. ' +
-      (g > 0 ? 'Şimdi yeniden doğarsan +' + g + ' taç kazanırsın → toplam ' + y + ' taç: üretim +%' + 5 * Math.min(y, 40) + ', asker gücü +%' + 2 * Math.min(y, 60) + ', +' + 2 * g + ' yetenek puanı. (Taçların üretim etkisi 40, asker etkisi 60 taçta dolar.)' : 'En az 2.000 lord gücü gerekir.') +
-      ' Sıfırlanır: binalar, ordu, kaynaklar, hazine, harikalar, çanta, görevler, fetihler. Kalır: taçlar, yetenekler, Valhalla ruhları, kalıntılar, kahramanlar, komutan kartları, istatistikler.',
-    'Crowns: ' + cr + ' (production +' + 5 * Math.min(cr, 40) + '%, army power +' + 2 * Math.min(cr, 60) + '%). Your best lord power this run: ' + fmt(S.rs || 0) + '. ' +
-      (g > 0 ? 'Rebirth now gives +' + g + ' crowns → ' + y + ' in total: production +' + 5 * Math.min(y, 40) + '%, army power +' + 2 * Math.min(y, 60) + '%, +' + 2 * g + ' skill points. (The production effect fills at 40 crowns, the army effect at 60.)' : 'Needs at least 2,000 lord power.') +
-      ' Resets: buildings, army, resources, treasury, wonders, bag, quests, conquests. Stays: crowns, skills, Valhalla souls, relics, heroes, commander cards, statistics.');
-  if (p.textContent !== t) p.textContent = t;
-  if (!$('kvRb')) { const b = document.createElement('button'); b.id = 'kvRb'; b.type = 'button'; b.className = 'sm g'; b.style.marginLeft = '8px'; b.textContent = '📖 ' + kkL('Taç hesabı', 'Crown maths'); b.addEventListener('click', function () { kvzAc('dogus'); }); const rb = $('rbb'); if (rb) rb.after(b); }
-}
 function kvzInit() {
   const st = document.createElement('style');
   st.textContent = '#kvM{position:fixed;inset:0;z-index:266;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}#kvM.hide,#kvM .hide{display:none!important}' +
@@ -234,7 +219,7 @@ function kvzInit() {
   const body = document.querySelector('#ayarModal .amodal-body');
   if (body && !$('kvKart')) {
     const a = document.createElement('article'); a.className = 'card'; a.id = 'kvKart'; a.setAttribute('role', 'button'); a.tabIndex = 0;
-    a.innerHTML = '<span class="i">📖</span><div><b>' + kkL('Oyun kılavuzu', 'Game guide') + '</b><small>' + kkL('Kurallar, formüller, yeniden doğuş hesabı, strateji', 'Rules, formulas, rebirth maths, strategy') + '</small></div><span>›</span>';
+    a.innerHTML = '<span class="i">📖</span><div><b>' + kkL('Oyun kılavuzu', 'Game guide') + '</b><small>' + kkL('Kurallar, formüller, taç yolu, strateji', 'Rules, formulas, crown path, strategy') + '</small></div><span>›</span>';
     const hk = $('hkKart'); if (hk) hk.after(a); else body.insertBefore(a, body.firstChild);
     a.addEventListener('click', function () { kvzAc(); }); a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kvzAc(); } });
   }
@@ -248,11 +233,5 @@ function kvzInit() {
       b.addEventListener('click', function () { try { kkMKapat(); } catch (e) { } kvzAc(bol); }); g.appendChild(b);
     };
     bilgiAc._kv = 1;
-  }
-  // yeniden doğuş kartı
-  if (typeof renderSkills === 'function' && !renderSkills._kv) {
-    const eski = renderSkills;
-    renderSkills = function () { const r = eski.apply(this, arguments); try { kvzRbYaz(); } catch (e) { } return r; };
-    renderSkills._kv = 1;
   }
 }

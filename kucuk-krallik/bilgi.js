@@ -66,7 +66,7 @@ const BILGI = {
     [bS('Nasıl çalışır?', 'How does it work?'), bS('Bir araştırma bağlı olduğu binanın seviyesini geçemez (çoğu için Üniversite). Her Üniversite seviyesi araştırmaları %3 hızlandırır.', 'A research cannot exceed the level of the building it depends on (mostly the University). Each University level speeds research by 3%.')]]],
   lordguc: () => [bS('Lord gücü', 'Lord power'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Krallığının genel puanı: binalar, ordu, araştırma, savaş ve keşiften gelir.', 'Your kingdom’s overall score from buildings, army, research, war and scouting.')],
-    [bS('Sonucu', 'Result'), bS('Unvanını belirler, her 400 puan yetenek puanı getirir, Yeniden doğuşta kazanacağın taçları belirler ve sıralamalarda görünür.', 'It sets your title, every 400 points gives skill points, it decides crowns on Rebirth and it shows on leaderboards.')]]],
+    [bS('Sonucu', 'Result'), bS('Unvanını belirler, her 400 puan yetenek puanı getirir, rekorun büyüdükçe Taç yolunda taç kazandırır ve sıralamalarda görünür.', 'It sets your title, every 400 points gives skill points, a growing record earns crowns on the Crown path and it shows on leaderboards.')]]],
   hanedan: () => {
     const H = typeof hanKur === 'function' ? hanKur() : null; let durum = bS('', '');
     if (H) { const oz = HAN_OZ[H.h.oz] || {}, c = H.cocuk[H.varis]; durum = bS('Şu an: ' + hanTamAd(H.h) + ' · ' + (oz.n || '') + ' (' + (oz.d || '') + '). Hanedan mirası +%' + hanMiras() + (c ? '. Varis: ' + hanCocukUnvan(c) + ' ' + c.ad : '') + '.', 'Now: ' + hanTamAd(H.h) + ' · ' + (oz.ne || '') + '. Dynasty legacy +' + hanMiras() + '%' + (c ? '. Heir: ' + c.ad : '') + '.'); }
@@ -102,24 +102,23 @@ const BILGI = {
     [bS('Sonucu', 'Result'), bS('Her zafer deneyim verir; altınla da eğitilir (en çok Sv 50). Sv 10 Kıdemli (×1,1), 25 Usta (×1,25), 40 Efsane (×1,5).', 'Each victory gives experience; you can also train with gold (up to Lv 50). Lv 10 Veteran (×1.1), 25 Master (×1.25), 40 Legend (×1.5).')]]],
   yetenek: () => [bS('Yetenekler', 'Skills'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Puanlarla kalıcı bonuslar: üretim, vuruş ve can, takas, inşaat ve eğitim hızı.', 'Permanent bonuses bought with points: production, attack and health, trade, build and training speed.')],
-    [bS('Nasıl gelir?', 'How do I get points?'), bS('Her 400 lord gücü ve her taç 2 puan verir. Yeniden doğuşta yetenekler kalır.', 'Every 400 lord power and every crown give 2 points. Skills survive Rebirth.')]]],
+    [bS('Nasıl gelir?', 'How do I get points?'), bS('Her 400 lord gücü 1 puan, her taç 2 puan verir. Seviye n, n puan tutar.', 'Every 400 lord power gives 1 point and every crown 2 points. Level n costs n points.')]]],
   harika: () => [bS('Harikalar', 'Wonders'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Şehir çağında açılan, pahalı ama güçlü yapılar: mutluluk ve nüfus, üretim, depo, altın, saldırı ve savunma gücü, hazine faizi.', 'Expensive but powerful structures from the City age: happiness and population, production, storage, gold, attack and defence, treasury interest.')]]],
   tacagaci: () => [bS('Taç ağacı', 'Crown tree'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Taçlarını kalıcı dallara yatırırsın: üretim +%3, asker gücü +%3, hız %2, depo +%10 (seviye başına).', 'Invest crowns in permanent branches: production +3%, army power +3%, speed 2%, storage +10% per level.')],
-    [bS('Sonucu', 'Result'), bS('Taçlar hiç kaybolmaz. Yeniden doğuşta dallar boşalır ve taçlarını (yenileriyle birlikte) yeniden dağıtırsın.', 'Crowns are never lost. On Rebirth the branches empty and you spend your crowns (plus the new ones) again.')]]],
-  yeniden: () => [bS('Yeniden doğuş', 'Rebirth'), [
-    [bS('Ne işe yarar?', 'What is it for?'), bS('Krallığı sıfırdan, daha güçlü başlatıp taç kazanırsın.', 'Restart your kingdom stronger and earn crowns.')],
-    [bS('Sıfırlanır', 'Resets'), bS('Binalar, ordu, kaynaklar, görevler, fetihler.', 'Buildings, army, resources, quests, conquests.')],
-    [bS('Kalır', 'Stays'), bS('Taçlar, yetenekler, Valhalla ruhları, istatistikler, başarımlar, kalıntılar, kahramanlar, komutan kartları ve hanedan (hükümdar yeni çağ için tahttan iner, varisi çıkar).', 'Crowns, skills, Valhalla souls, statistics, achievements, relics, heroes, commander cards and the dynasty (the ruler steps down, the heir takes over).')],
-    [bS('Sonucu', 'Result'), bS('Her taç üretimi %5, asker gücünü %2 artırır. Bu turdaki en yüksek lord gücün ne kadar yüksekse o kadar taç alırsın (en az 2.000).', 'Each crown adds 5% production and 2% army power. The higher this run’s best lord power, the more crowns (minimum 2,000).')]]],
+    [bS('Sonucu', 'Result'), bS('Her dal en çok 5 seviye (20 taçta dolar). Taçlar hiç kaybolmaz; Sıfırla ile dalları istediğin zaman yeniden dağıtırsın.', 'Each branch goes up to level 5 (full at 20 crowns). Crowns are never lost; Reset lets you redistribute the branches any time.')]]],
+  tacyolu: () => [bS('Taç yolu', 'Crown path'), [
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Taç kazandığın kilometre taşları. Taçlar üretimi, asker gücünü ve yetenek puanını kalıcı artırır; taç ağacına da harcanır.', 'The milestones that earn crowns. Crowns permanently raise production, army power and skill points, and are spent on the crown tree.')],
+    [bS('Nasıl çalışır?', 'How does it work?'), bS('Çağ atlayınca: Kasaba +2, Şehir +3, Krallık +5, İmparatorluk +10. Lord gücü rekorun 1 bin, 2,5 bin, 5 bin, 10 bin… eşiklerini geçtikçe +2 (1 milyondan sonra +3), sınırsız. Günlük çarktan da nadiren taç çıkar.', 'Advancing an age: Town +2, City +3, Kingdom +5, Empire +10. Each lord power record threshold of 1k, 2.5k, 5k, 10k… gives +2 (+3 after 1 million), without end. The daily wheel rarely gives a crown too.')],
+    [bS('Sonucu', 'Result'), bS('Taç başına üretim +%5 (40 taça kadar) ve asker gücü +%2 (60 taça kadar), her taç 2 yetenek puanı. Hiçbir şey sıfırlanmaz.', '+5% production per crown (up to 40) and +2% army power (up to 60), 2 skill points per crown. Nothing is ever reset.')]]],
   valhalla: () => {
     const v = S.val || 0, b = typeof vb === 'function' ? vb() : 0, sn = typeof vbSonraki === 'function' ? vbSonraki() : 0;
     return [bS('Valhalla', 'Valhalla'), [
       [bS('Ne işe yarar?', 'What is it for?'), bS('Savaşta ve keşifte ölen her asker bir ruh olur; ruhlar bütün askerlerine vuruş ve can verir.', 'Every soldier who dies in battle or scouting becomes a soul; souls give all soldiers attack and health.')],
       [bS('Nasıl çalışır?', 'How does it work?'), bS('İlk 20.000 ruha kadar bonus hızla +%60’a yaklaşır. Sonrasında sınır yok: ruh sayısı her ikiye katlandığında +%12 daha eklenir (40.000’de ≈ +%72, 80.000’de ≈ +%84 …).', 'Up to 20,000 souls the bonus quickly approaches +60%. After that there is no cap: every doubling of souls adds another +12% (≈ +72% at 40,000, ≈ +84% at 80,000 …).')],
       [bS('Durum', 'Status'), bS('Ruhlar: ' + fmt(v) + ' · bonus +%' + (b * 100).toFixed(1) + (sn ? ' · sonraki +%12 için ' + fmt(sn) + ' ruh' : ''), 'Souls: ' + fmt(v) + ' · bonus +' + (b * 100).toFixed(1) + '%' + (sn ? ' · next +12% at ' + fmt(sn) + ' souls' : ''))],
-      [bS('Sonucu', 'Result'), bS('Savaştıkça kaybettiğin askerler seni güçlendirir; Yeniden doğuşta ruhlar kalır.', 'The soldiers you lose make you stronger; souls survive Rebirth.')]]];
+      [bS('Sonucu', 'Result'), bS('Savaştıkça kaybettiğin askerler seni kalıcı olarak güçlendirir.', 'The soldiers you lose make you permanently stronger.')]]];
   },
   sezon: () => [bS('Sezon ödül yolu', 'Season reward path'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Oynadıkça dolan basamaklı ödül yolu: altın, kaynak ve her 5 basamakta bir kalıntı.', 'A tiered path that fills as you play: gold, resources and a relic every 5 tiers.')],
