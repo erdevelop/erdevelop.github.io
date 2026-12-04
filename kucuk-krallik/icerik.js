@@ -16,7 +16,7 @@ function fmtS(x) { return (x >= 0 ? '+' : '−') + fmtR(Math.abs(x)); }
 
 /* ================= DÜŞMAN GÜCÜ ================= */
 // oyuncunun savaş çarpanı (taç, kalıntı, harikalar, taç ağacı, komutan)
-function kkSavasCm() { return (1 + .02 * Math.min(S.cr || 0, 60)) * (1 + .04 * S.sk.war) * (1 + .02 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .07 : 0)) * (1 + crB('savas')) * komMul(); }
+function kkSavasCm() { return (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .03 : 0)) * (1 + crB('savas')) * komMul(); }
 // bir ordunun kaba gücü: toplam vuruş × toplam can (karekök). Savaş motoru da bu ikisiyle çalışır.
 function kkOrduGuc(A) { let a = 0, h = 0; for (const k in A) { const n = +A[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h); }
 let _kkPG = { t: 0, v: 0 };
@@ -39,12 +39,12 @@ function kkTaban(E, mult, f) {
 }
 function kkDalgaTaban(w) { return w % 5 === 0 ? .5 : .3; }
 function kkKampMin() { return Math.max(1, Math.round((S.wave || 1) * .4)); }
-function enemyT(lv) { return kkTaban(enemy(lv), 1 + .04 * (lv - 1), .25); }
-function enemyC(lv) { return kkTaban(enemy(lv), 1 + .04 * (lv - 1), .2); }
+function enemyT(lv) { return kkTaban(enemy(lv), 1 + .02 * (lv - 1), .25); }
+function enemyC(lv) { return kkTaban(enemy(lv), 1 + .02 * (lv - 1), .2); }
 // kamp ya da ejder ini: [düşman, çarpan]
 function kkKampDusman(o) {
-  if (o && o.ej) { const kz = (S.etk && S.etk.ej) || 0, E = enemy(o.lv), m = (1 + .04 * (o.lv - 1)) * 1.2; for (const k in E) E[k] = E[k] * 2; return [kkTaban(E, m, Math.min(.95, .55 + .07 * kz)), m]; }
-  return [enemyC(o.lv), 1 + .04 * (o.lv - 1)];
+  if (o && o.ej) { const kz = (S.etk && S.etk.ej) || 0, E = enemy(o.lv), m = (1 + .02 * (o.lv - 1)) * 1.2; for (const k in E) E[k] = E[k] * 2; return [kkTaban(E, m, Math.min(.95, .55 + .07 * kz)), m]; }
+  return [enemyC(o.lv), 1 + .02 * (o.lv - 1)];
 }
 
 /* ================= GANİMET TABANI ================= */

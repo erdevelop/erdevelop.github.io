@@ -194,9 +194,9 @@ function dipTick() {
 
 /* ================= SEFER TEKRARI VE SIRASI ================= */
 function kkHedefDusman(kind, target) {
-  if (kind === 'ter') { const lv = TR[target].lv; return [enemyT(lv), 1 + .04 * (lv - 1)]; }
+  if (kind === 'ter') { const lv = TR[target].lv; return [enemyT(lv), 1 + .02 * (lv - 1)]; }
   if (kind === 'lord') { const l = (S.lords || []).find(function (x) { return x.id === target; }); return l ? [l.ordu, 1 + .05 * ((l.tier || 1) - 1)] : null; }
-  if (kind === 'wave') { const w = S.wave || 1; return [enemyW(w), (1 + .04 * (w - 1)) * (w % 5 === 0 ? 1.3 : 1)]; }
+  if (kind === 'wave') { const w = S.wave || 1; return [enemyW(w), (1 + .02 * (w - 1)) * (w % 5 === 0 ? 1.3 : 1)]; }
   if (kind === 'obj') { const o = (S.mobj || []).find(function (x) { return x.id === target; }); return o && o.k === 'camp' ? kkKampDusman(o) : null; }
   return null;
 }

@@ -28,7 +28,7 @@ function w2EkHtml(A, T) {
 }
 
 /* ================= BASKIN: ŞERİT, SIĞINMA, SAVUNMA EMRİ ================= */
-function savCarpan() { return (1 + .02 * Math.min(S.cr || 0, 60)) * (1 + .04 * S.sk.war) * (1 + .02 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .07 : 0)) * (1 + crB('savas')) * komMul(); }
+function savCarpan() { return (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .03 : 0)) * (1 + crB('savas')) * komMul(); }
 /* savunma tahmini: defend() ile aynı çarpanlar (sur, gözcü kulesi) */
 function savTahmin(E) {
   const A = {}; for (const k in U) { const n = S.ar[k] || 0; if (n > 0) A[k] = n; }
@@ -36,7 +36,7 @@ function savTahmin(E) {
   const tv = Math.min(.4, (S.lv.tower || 0) * .05), E2 = {}; for (const k in E) E2[k] = E[k] * (1 - tv);
   const oA = mA, oB = mB, oHA = hA, oHB = hB, cm = savCarpan(), w = raidThreat(); let a, b;
   const eski = window.kkCap; window.kkCap = null;
-  try { mA = (1 + .08 * S.lv.tatk) * (1 + vb()) * cm; hA = (1 + .08 * S.lv.tdef) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * .12) * (1 + (S.won ? (S.won.kale || 0) * .1 : 0)); mB = hB = 1 + .04 * (w - 1); const fr = fight(Object.assign({}, A), E2, {}); a = fr[0]; b = fr[1]; }
+  try { mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * .12) * (1 + (S.won ? (S.won.kale || 0) * .1 : 0)); mB = hB = 1 + .02 * (w - 1); const fr = fight(Object.assign({}, A), E2, {}); a = fr[0]; b = fr[1]; }
   finally { mA = oA; mB = oB; hA = oHA; hB = oHB; window.kkCap = eski; }
   return { win: kkTot(b) < .5, lost: Math.round(Math.max(0, kkTot(A) - kkTot(a))), sent: kkTot(A) };
 }

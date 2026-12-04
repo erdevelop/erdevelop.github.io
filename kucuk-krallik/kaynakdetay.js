@@ -28,7 +28,7 @@ function kdCarpanlar(r) {
   ek(kkL('Ana bina Sv ', 'Town hall Lv ') + m, (m >= 7 ? 1.2 : m >= 4 ? 1.1 : 1) + .03 * Math.max(0, m - 10));
   ek(kkL('Taçlar (' + Math.min(S.cr || 0, 40) + ')', 'Crowns (' + Math.min(S.cr || 0, 40) + ')'), 1 + .05 * Math.min(S.cr || 0, 40));
   ek(kkL('Ekonomi yeteneği', 'Economy skill'), 1 + .05 * ((S.sk && S.sk.eco) || 0));
-  ek(kkL('Kalıntılar (' + (S.rel || 0) + ')', 'Relics (' + (S.rel || 0) + ')'), 1 + .02 * (S.rel || 0));
+  ek(kkL('Kalıntılar (' + (S.rel || 0) + ')', 'Relics (' + (S.rel || 0) + ')'), 1 + .01 * (S.rel || 0));
   try { ek(kkL('Mutluluk %', 'Happiness ') + happy() + kkL('', '%'), mutMul()); } catch (e) { }
   ek(kkL('Çeşme harikası', 'Fountain wonder'), 1 + (S.won ? (S.won.cesme || 0) * .08 : 0));
   try { ek(kkL('Taç ağacı: Bereket', 'Crown tree: Plenty'), 1 + crB('uretim')); } catch (e) { }

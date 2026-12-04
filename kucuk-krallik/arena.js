@@ -13,7 +13,7 @@ let _asm = null; // { opp, A, son }
 function asmNpcId(opp) { return opp && opp.npc && String(opp.id).indexOf('npc_') === 0 ? String(opp.id).slice(4) : null; }
 // rakibin savaş çarpanı: komşu krallıkta haritadaki gerçek savaşla aynı, oyuncuda sparring formülü
 function asmRakipCarp(opp) { return asmNpcId(opp) ? 1 + .04 * ((opp.sv || 1) - 1) : 1 + .03 * Math.max(0, (opp.sv || 1) - 1); }
-function asmBenimCarp() { return (1 + .02 * Math.min(S.cr || 0, 60)) * (1 + .04 * S.sk.war) * (1 + .02 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .07 : 0)) * (1 + crB('savas')) * komMul(); }
+function asmBenimCarp() { return (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .03 : 0)) * (1 + crB('savas')) * komMul(); }
 function asmRakipOrdu(opp) { const B = {}; for (const k in (opp.ordu || {})) if (U[k] && opp.ordu[k] > 0) B[k] = opp.ordu[k]; return B; }
 function asmTemiz(A) { const R = {}; for (const k in U) { const n = Math.max(0, Math.min(Math.floor(A[k] || 0), S.ar[k] || 0)); if (n > 0) R[k] = n; } return R; }
 
@@ -24,7 +24,7 @@ function asmSimule(opp, A) {
   const oA = mA, oB = mB, oHA = hA, oHB = hB, cm = asmBenimCarp();
   let r = null;
   try {
-    mA = (1 + .08 * S.lv.tatk) * (1 + vb()) * cm; hA = (1 + .08 * S.lv.tdef) * (1 + vb()) * cm; mB = hB = asmRakipCarp(opp);
+    mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; mB = hB = asmRakipCarp(opp);
     const lg = {}, fr = fight(Object.assign({}, A), Object.assign({}, B), lg), a = fr[0], b = fr[1];
     const A1 = {}, E1 = {}; for (const k in U) { A1[k] = a[k] >= .5 ? Math.round(a[k]) : 0; E1[k] = b[k] >= .5 ? Math.round(b[k]) : 0; }
     const win = tot(b) < .5 && tot(a) >= .5;

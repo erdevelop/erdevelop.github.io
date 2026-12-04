@@ -73,7 +73,7 @@ function hayDusman(o) {
   const H = HAYV[o.t] || HAYV.kurt, E = enemyC(o.lv); let N = 0; for (const k in E) N += E[k] || 0; N = Math.max(3, Math.round(N * H.m));
   const R = {}, ws = Object.keys(H.u).reduce(function (a, k) { return a + H.u[k]; }, 0);
   for (const k in H.u) { const v = Math.max(1, Math.round(N * H.u[k] / ws)); R[k] = v; }
-  return [R, 1 + .04 * (o.lv - 1)];
+  return [R, 1 + .02 * (o.lv - 1)];
 }
 function hayAd(o) { const H = HAYV[o.t] || HAYV.kurt; return H.i + ' ' + kkL(H.n[0], H.n[1]); }
 function hayOdul(o) {
@@ -140,8 +140,8 @@ function npcTick() {
 function npcSavas(m) {
   const n = npcBul(m.target); if (!n || n.yenik) { toast(kkL('Bu krallık şu an toparlanıyor', 'This kingdom is recovering')); return; }
   const d = npcDef(n), A = Object.assign({}, m.A), E = Object.assign({}, n.ordu), oA = mA, oB = mB, oHA = hA, oHB = hB;
-  const cm = (1 + .02 * Math.min(S.cr || 0, 60)) * (1 + .04 * S.sk.war) * (1 + .02 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .07 : 0)) * (1 + crB('savas')) * komMul();
-  mA = (1 + .08 * S.lv.tatk) * (1 + vb()) * cm; hA = (1 + .08 * S.lv.tdef) * (1 + vb()) * cm; mB = hB = 1 + .04 * (n.lv - 1);
+  const cm = (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .03 : 0)) * (1 + crB('savas')) * komMul();
+  mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; mB = hB = 1 + .02 * (n.lv - 1);
   const lg = {}, fr = fight(Object.assign({}, A), Object.assign({}, E), lg), a = fr[0], b = fr[1], win = tot(b) < .5 && tot(a) >= .5; mA = oA; mB = oB; hA = oHA; hB = oHB;
   let dd = 0; const surv = {};
   for (const k in U) { const c = A[k] || 0; if (!c) continue; const r = a[k] >= .5 ? Math.round(a[k]) : 0; if (c > r) { const ls = c - r, wd = Math.floor(ls * woundFrac()); dd += ls - wd; if (wd > 0) { S.revir = S.revir || {}; S.revir[k] = (S.revir[k] || 0) + wd; } } if (r > 0) surv[k] = r; }

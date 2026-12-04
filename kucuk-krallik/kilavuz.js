@@ -35,7 +35,7 @@ const KVZ = [
       [kkL('Ana bina', 'Town hall'), kkL('Sv 4: ×1,1 · Sv 7: ×1,2 · Sv 10’dan sonra her seviye +0,03', 'Lv 4: ×1.1 · Lv 7: ×1.2 · +0.03 per level after 10'), '×' + ab.toFixed(2)],
       [kkL('Taç', 'Crowns'), kkL('Taç başına +%5, <b>en çok 40 taç</b> (+%200)', '+5% per crown, <b>up to 40 crowns</b> (+200%)'), '×' + (1 + .05 * Math.min(cr, 40)).toFixed(2)],
       [kkL('Bereket yeteneği', 'Bounty skill'), kkL('Seviye başına +%5, sınırsız', '+5% per level, no limit'), '×' + (1 + .05 * S.sk.eco).toFixed(2)],
-      [kkL('Kalıntılar', 'Relics'), kkL('Kalıntı başına +%2', '+2% per relic'), '×' + (1 + .02 * (S.rel || 0)).toFixed(2)],
+      [kkL('Kalıntılar', 'Relics'), kkL('Kalıntı başına +%1', '+1% per relic'), '×' + (1 + .01 * (S.rel || 0)).toFixed(2)],
       [kkL('Mutluluk', 'Happiness'), kkL('0 mutlulukta ×0,85, 100’de ×1,15', '×0.85 at 0, ×1.15 at 100'), '×' + mutMul().toFixed(2)],
       [kkL('Çeşme harikası', 'Fountain wonder'), kkL('Seviye başına +%8', '+8% per level'), '×' + (1 + (S.won ? (S.won.cesme || 0) * .08 : 0)).toFixed(2)],
       [kkL('Bereket Tacı', 'Crown of Bounty'), kkL('Seviye başına +%3 (en çok 5)', '+3% per level (max 5)'), '×' + (1 + crB('uretim')).toFixed(2)]
