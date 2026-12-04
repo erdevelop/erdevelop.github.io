@@ -2,7 +2,7 @@
 /* Küçük Krallık · Komutan kartları = kahramanlar
    Rastgele kahramanlar kalktı; sahip olunan her komutan kartı sefere katılabilen bir kahramandır.
    · Sınıf karttan gelir (KKH_SINIF): Kuşatmacı, Savaşçı, Kâşif, Yağmacı, Muhafız — sınıf etkisi kahramandaki gibi.
-   · Seviye kartın seviyesidir (tavan yıldız ve uyanışa bağlı, komkCap). Zaferler deneyim verir; eğitim puanı ve rütbe kartları da yükseltir.
+   · Seviye kartın seviyesidir (tavan yıldız ve uyanışa bağlı, komkCap). Zaferler deneyim verir; bilgi kitabı ve rütbe kartları da yükseltir.
    · Seferde kartın kendi özel yeteneği de çalışır (baş komutan değilse; baş komutanınki zaten her savaşta etkin).
    · Binaya görevlendirme kartla yapılır; seferdeki kart binada çalışmayı sürdürür.
    · Eski kahramanlar bir kez kaldırılır, alış ve eğitim bedelleri altın olarak iade edilir (S.kahTas).
@@ -123,7 +123,7 @@ function kkhInit() {
       return [['Sefer komutanları', 'March commanders'], [
         [['Nasıl çalışır?', 'How does it work?'], ['Sahip olduğun her komutan kartı sefere katılabilir. Hedef kartında seçilir; bir sefere Krallık’a kadar 1, Krallık’ta 2, İmparatorluk’ta 3, Hanedanlık’ta 4 komutan katılır. Seferdeki komutan başka sefere katılamaz ama binadaki görevini sürdürür.', 'Every commander card you own can join a march. Pick them on the target card: 1 per march before the Kingdom, 2 in the Kingdom, 3 in the Empire, 4 in the Dynasty. A commander on a march cannot join another, but keeps working its building.']],
         [['Sınıf ve yetenek', 'Class and skill'], ['Her kartın tarihine uygun bir sınıfı vardır (Savaşçı, Yağmacı, Kâşif, Muhafız, Kuşatmacı) ve sınıf etkisi kartın seviyesiyle büyür. Kartın kendi özel yeteneği de o seferde çalışır. Baş komutanın yeteneği ise zaten bütün savaşlarda etkindir.', 'Each card has a class that fits its history (Warrior, Raider, Pathfinder, Guardian, Siege master); the class effect grows with the card level. The card’s own special skill also works on that march. The commander-in-chief’s skill is active in every battle anyway.']],
-        [['Seviye', 'Level'], ['Zaferler deneyim kazandırır (bir sonraki seviye için seviye + 2 zafer); eğitim puanı ve rütbe kartlarıyla da yükselir. Tavanı kartın yıldızı ve uyanışı belirler. Sv 10 Kıdemli, 25 Usta, 40 Efsane unvanı etkileri artırır.', 'Victories give experience (level + 2 victories for the next level); training points and rank cards also raise it. The cap depends on the card’s stars and awakening. Lv 10 Veteran, 25 Master and 40 Legend boost the effects.']]]];
+        [['Seviye', 'Level'], ['Zaferler deneyim kazandırır (bir sonraki seviye için seviye + 2 zafer); bilgi kitabı ve rütbe kartlarıyla da yükselir. Tavanı kartın yıldızı ve uyanışı belirler. Sv 10 Kıdemli, 25 Usta, 40 Efsane unvanı etkileri artırır.', 'Victories give experience (level + 2 victories for the next level); training points and rank cards also raise it. The cap depends on the card’s stars and awakening. Lv 10 Veteran, 25 Master and 40 Legend boost the effects.']]]];
     };
   } catch (e) { }
   // Komutan sekmesindeki başlık
