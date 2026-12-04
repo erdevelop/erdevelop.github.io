@@ -92,6 +92,9 @@ function haberKur() {
     if (b.dataset.git === 'posta' && typeof postaAc === 'function') postaAc(); else if (b.dataset.git === 'harita' && typeof mapAc === 'function') mapAc();
   });
   haberGorunum(); window.addEventListener('resize', haberGorunum);
+  // yalnızca gerçekten üste yapıştığında arka plan ve dolgu verilir (yoksa üstteki hafta/hava satırını örtüyordu)
+  const yap = function () { const y = document.documentElement.classList.contains('hbSabit') && el.getBoundingClientRect().top <= 1 && window.scrollY > 0; if (el.classList.contains('yap') !== y) el.classList.toggle('yap', y); };
+  window.addEventListener('scroll', yap, { passive: true }); yap();
 }
 function haberGorunum() {
   const yok = !!(typeof kAyar !== 'undefined' && kAyar.haberYok), sabit = !yok && !(typeof kAyar !== 'undefined' && kAyar.haberSabitYok);
@@ -107,7 +110,7 @@ function haberInit() {
   const st = document.createElement('style');
   st.textContent =
     // sabit haber şeridi: kaydırınca en üstte, sekmeler hemen altında
-    'html.hbSabit #haberv{position:sticky;top:0;z-index:61;background:color-mix(in srgb,var(--card) 88%,var(--bg));box-shadow:0 -10px 0 14px var(--bg)}html.hbSabit #tabs{top:var(--hbH,38px)}' +
+    'html.hbSabit #haberv{position:sticky;top:0;z-index:61}html.hbSabit #haberv.yap{background:color-mix(in srgb,var(--card) 88%,var(--bg));box-shadow:0 -10px 0 14px var(--bg)}html.hbSabit #tabs{top:var(--hbH,38px)}' +
     '#cagM{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,7,3,.78);animation:cagG .4s ease-out}#cagM.hide{display:none}' +
     '@keyframes cagG{from{opacity:0}to{opacity:1}}.cagk{position:relative;width:min(420px,100%);border-radius:20px;overflow:hidden;background:#241c14;color:#f6ead0;box-shadow:0 0 0 2px #c9a145,0 0 60px rgba(233,190,70,.45);animation:cagB .6s cubic-bezier(.2,1.4,.4,1)}@keyframes cagB{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}' +
     '.cagk>img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;filter:brightness(.8)}.cagi{padding:14px 18px 18px;text-align:center}.cagi small{letter-spacing:3px;text-transform:uppercase;color:#e3c46f;font-weight:800;font-size:12px}' +
