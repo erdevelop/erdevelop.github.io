@@ -112,7 +112,7 @@ function ilkAdimHedef() {
 }
 function ilkAdimRender() {
   const h = ilkAdimHedef(), eski = document.querySelector('.kkparla');
-  const yeni = h && h.el && h.el.offsetParent !== null ? h.el : null;
+  const yeni = h && h.el && kkGorunur(h.el) ? h.el : null;
   if (eski && eski !== yeni) eski.classList.remove('kkparla');
   if (yeni && !yeni.classList.contains('kkparla')) yeni.classList.add('kkparla');
 }

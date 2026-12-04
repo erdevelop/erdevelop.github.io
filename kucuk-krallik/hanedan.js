@@ -111,7 +111,7 @@ function hanHtml() {
   if (H.gecmis.length) s += '<details class="hand"><summary>' + kkL('Soy ağacı', 'Family tree') + ' <small>' + H.gecmis.length + '</small></summary>' + H.gecmis.slice().reverse().map(function (g) { const o = HAN_OZ[g.oz] || {}; return '<div class="hang"><span>' + (o.i || '') + ' <b>' + kkEsc(hanTamAd(g)) + '</b></span><small>' + kkL(g.yil + ' yıl tahtta · dalga ' + g.dalga, g.yil + ' years · wave ' + g.dalga) + '</small></div>'; }).join('') + '</details>';
   return s;
 }
-function hanedanRender() { const el = $('hanv'); if (!el) return; if (el.offsetParent === null && el._h) return; const d = el.querySelector('details'), op = d && d.open, h = hanHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; if (op) { const d2 = el.querySelector('details'); if (d2) d2.open = true; } } }
+function hanedanRender() { const el = $('hanv'); if (!el) return; if (!kkGorunur(el) && el._h) return; const d = el.querySelector('details'), op = d && d.open, h = hanHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; if (op) { const d2 = el.querySelector('details'); if (d2) d2.open = true; } } }
 function hanedanInit() {
   hanKur();
   const st = document.createElement('style');

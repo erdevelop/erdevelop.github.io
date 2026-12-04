@@ -128,8 +128,8 @@ function szCiz(zorla) {
       if (b.dataset.szt) { szSekme = b.dataset.szt; szCiz(1); } else if (b.dataset.szy) { szYukle(1); }
     });
   }
-  if (el.offsetParent === null && el._h && !zorla) return;
-  if (el.offsetParent !== null && !szListe) szYukle();
+  const gor = kkGorunur(el); if (!gor && el._h && !zorla) return;
+  if (gor && !szListe) szYukle();
   const h = szHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function szInit() {

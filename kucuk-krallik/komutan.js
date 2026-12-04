@@ -283,7 +283,7 @@ function komkRender() {
       const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
     });
   }
-  if (el.offsetParent === null && el._h) return;
+  if (!kkGorunur(el) && el._h) return;
   const h = komkHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function komkInit() {

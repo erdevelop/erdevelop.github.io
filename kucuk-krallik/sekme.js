@@ -38,7 +38,7 @@ function skBaslik(p, tr, en, bk) { const h = document.createElement('h2'); h.tex
 let _skCantaY = null;
 function skCantaCiz(zorla) {
   const p = $('cantaP'); if (!p) return;
-  if (!zorla && p.offsetParent === null) return;
+  if (!zorla && !kkGorunur(p)) return;
   const h = cantaIc(); if (zorla || p._h !== h) { p._h = h; p.innerHTML = h; }
 }
 function skCantaAcildi() {

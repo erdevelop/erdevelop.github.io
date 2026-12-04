@@ -127,7 +127,7 @@ function laHtml() {
   return s;
 }
 function laRender() {
-  const el = $('lav'); if (!el) return; if (el.offsetParent === null && el._h) return;
+  const el = $('lav'); if (!el) return; if (!kkGorunur(el) && el._h) return;
   const h = laHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function loncaArsInit() {

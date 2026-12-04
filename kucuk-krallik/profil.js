@@ -6,7 +6,7 @@ function renderAch(){
  ACH.forEach(([nm,k,n,g0],i)=>{const v=av(k);if(!S.ach[i]&&v>=n){const g=(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)})('g',g0,Math.max(5,g0*.1));S.ach[i]=1;pend.push({m:'Başarım: '+nm+' (+'+fmt(g)+' altın)',b:'🏅 Başarım: '+nm,o:'Ödül: +'+fmt(g)+' altın',od:{g:g}})}});
  // koleksiyon ödülü açılınca mektup gelsin
  {const cnt=achCount();S.achMilP=Math.max(S.achMilP||0,S.achMil||0);while(S.achMilP<ACHMIL.length&&cnt>=ACHMIL[S.achMilP][0]){try{postaEkle('krallik','🏅 Koleksiyon ödülü: '+ACHMIL[S.achMilP][0]+' başarım','',{od:{mil:S.achMilP}})}catch(e){}S.achMilP++}}
- const el=$('ach');if(!el||el.offsetParent===null&&lastA)return;const h=achHtml();if(h!==lastA){const d=el.querySelector('details'),op=d&&d.open;el.innerHTML=h;lastA=h;if(op){const d2=el.querySelector('details');if(d2)d2.open=true}}
+ const el=$('ach');if(!el||!kkGorunur(el)&&lastA)return;const h=achHtml();if(h!==lastA){const d=el.querySelector('details'),op=d&&d.open;el.innerHTML=h;lastA=h;if(op){const d2=el.querySelector('details');if(d2)d2.open=true}}
 }
 function achCount(){let c=0;for(let i=0;i<ACH.length;i++)if(S.ach&&S.ach[i])c++;return c;}
 function achMilClaim(){const cnt=achCount();S.achMil=S.achMil||0;let g=0,rel=0,newc=S.achMil;for(let i=S.achMil;i<ACHMIL.length;i++){if(cnt>=ACHMIL[i][0]){g+=ACHMIL[i][1].g?(typeof kkOdul==='function'?kkOdul:function(r,s){return Math.round(s)})('g',ACHMIL[i][1].g,10+i*5):0;rel+=ACHMIL[i][1].rel||0;newc=i+1;}else break;}if(newc<=S.achMil)return;S.achMil=newc;if(g){S.g=(S.g||0)+g;S.st.g=(S.st.g||0)+g;}if(rel)S.rel=(S.rel||0)+rel;toast('Koleksiyon \u00f6d\u00fcl\u00fc: '+((g?'+'+fmt(g)+' alt\u0131n ':'')+(rel?'+'+rel+' kal\u0131nt\u0131':'')||'al\u0131nd\u0131'));sfx('win');save();render();}

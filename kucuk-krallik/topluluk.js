@@ -135,7 +135,7 @@ async function tySenk(zorla) {
   } catch (e) { T.hata = 1; T.tR = now; }
   finally { _tyMesgul = false; try { tyRender(); } catch (e) { } }
 }
-function tyAcik() { const el = $('tyv'); return !!(el && el.offsetParent !== null); }
+function tyAcik() { const el = $('tyv'); return kkGorunur(el); }
 /* ---------- aylık fatihler ---------- */
 function olmAy() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 function olm() { const a = olmAy(); if (!S.olm || S.olm.ay !== a) S.olm = { ay: a, n: 0 }; return S.olm; }
@@ -181,7 +181,7 @@ function tyHtml() {
   return s;
 }
 function tyRender() {
-  const el = $('tyv'); if (!el) return; if (el.offsetParent === null && el._h) return;
+  const el = $('tyv'); if (!el) return; if (!kkGorunur(el) && el._h) return;
   const inp = $('tyIn'), deger = inp ? inp.value : '', odak = inp && document.activeElement === inp;
   const h = tyHtml(); if (el._h === h) return; el._h = h; el.innerHTML = h;
   const yeni = $('tyIn'); if (yeni) { yeni.value = deger; if (odak) yeni.focus(); }
@@ -212,7 +212,7 @@ function toplulukInit() {
   // Arena: çevrim içi skor tablosunun altına aylık fatihler
   const albo = $('albo'), kart = albo && albo.closest('article');
   if (kart && !$('olmv')) { const a = document.createElement('article'); a.className = 'card'; a.id = 'olmv'; kart.parentNode.insertBefore(a, kart.nextSibling); }
-  setInterval(function () { try { tySenk(false); } catch (e) { } try { if ($('olmv') && $('olmv').offsetParent !== null) olmOku(false); } catch (e) { } }, 15000);
+  setInterval(function () { try { tySenk(false); } catch (e) { } try { if ($('olmv') && kkGorunur($('olmv'))) olmOku(false); } catch (e) { } }, 15000);
   setTimeout(function () { try { tySenk(true); } catch (e) { } }, 6000);
   document.addEventListener('click', function (e) { const t = e.target.closest && e.target.closest('.tab[data-t="a"]'); if (t) setTimeout(function () { try { tySenk(true); olmOku(false); } catch (x) { } }, 200); });
 }

@@ -280,3 +280,11 @@ function kkSlotCiz() {
   const ak = kkAcemiKalan(), t = '🔨 ' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + kkL(' inşaatçı', ' builders') + (ak ? ' · 🌱 ' + kkL('acemi desteği: süreler yarı · ', 'beginner boost: half times · ') + tm(Math.round(ak / 1000)) : '');
   if (s.textContent !== t) s.textContent = t;
 }
+
+/* Görünür mü? Yerleşim hesaplatmadan bakar (offsetParent sayfayı baştan hesaplatır ve yavaş telefonda oyunu kilitler):
+   kendisi ya da bir atası .hide, hidden ya da display:none (kapalı akordeon) ise görünmez sayılır. */
+function kkGorunur(el) {
+  if (!el || !el.isConnected) return false;
+  for (let x = el; x && x !== document.body; x = x.parentElement) { if (x.hidden || (x.classList && x.classList.contains('hide')) || (x.style && x.style.display === 'none')) return false; }
+  return true;
+}

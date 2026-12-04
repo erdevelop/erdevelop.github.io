@@ -134,7 +134,7 @@ function rtCiz() {
       if (b.dataset.rt === 'giris') rtGirisAl(); else if (b.dataset.rt === 'gun') rtGunAl(); else if (b.dataset.rt === 'sandik') rtSandikAl(); else if (b.dataset.rth) rtHaftaAl(b.dataset.rth);
     });
   }
-  if (el.offsetParent === null && el._h) return;
+  if (!kkGorunur(el) && el._h) return;
   const h = rtHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function rtInit() {
