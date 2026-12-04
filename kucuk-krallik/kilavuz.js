@@ -18,6 +18,39 @@ function kvYetMaks(p, l0) { let l = l0 || 0; while (p >= l + 1) { l++; p -= l; }
 
 /* Bölümler: id, sekme simgesi, başlık, özel içerik, sonuna eklenecek ⓘ kartları */
 const KVZ = [
+  { id: 'yeni', t: 'b', b: ['Yeni sistemler', 'New systems'], h: function () {
+    const B = function (tr, en) { return '<h4 style="margin:16px 0 4px;font-size:15px;color:var(--acc)">' + kkL(tr, en) + '</h4>'; };
+    const cg = (typeof stg === 'function' && S && S.lv) ? stg(S.lv) : 1;
+    return kvP('Oyun uzun soluklu oynansın diye temposu yeniden kuruldu. Hedef: günde 3–5 yükseltme, her girişte alınacak bir ödül ve haftalar, aylar boyunca süren hedefler. Bu bölüm yeni sistemleri tek yerde anlatır.',
+      'The game’s pace was rebuilt for long-term play. The aim: 3–5 upgrades a day, a reward on every visit and goals that last weeks and months. This chapter explains the new systems in one place.') +
+      B('⏳ Tempo ve çağlar', '⏳ Pace and ages') +
+      kvTablo([kkL('Çağ', 'Age'), kkL('Yaklaşık ulaşma', 'Roughly reached')], [
+        [kkL('Kasaba', 'Town'), kkL('20–30 dk', '20–30 min')], [kkL('Şehir', 'City'), kkL('2 saat', '2 hours')], [kkL('Krallık', 'Kingdom'), kkL('2. gün', 'day 2')],
+        [kkL('İmparatorluk', 'Empire'), kkL('~9. gün', '~day 9')], [kkL('Hanedanlık', 'Dynasty'), kkL('~3. hafta', '~week 3')], [kkL('Cihan Devleti', 'World Empire'), kkL('~7. hafta', '~week 7')], [kkL('Altın Çağ', 'Golden Age'), kkL('~13. hafta', '~week 13')]]) +
+      kvP('İlk seviyeler dakikalar, Sv 10 civarı bir gün, Sv 30 dört gün, Sv 50 on iki gün kadar sürer. Yükseltme yüzdeleri küçüktür (çoğu seviye başına %1 civarı) ama her 10 seviyede ek kilometre taşı bonusu gelir. Araştırma ve teçhizat kademeleri çağla açılır.',
+        'Early levels take minutes, Lv 10 about a day, Lv 30 four days, Lv 50 twelve days. Upgrade percentages are small (most about 1% per level) but every 10 levels adds a milestone bonus. Research and equipment tiers open with the ages.') +
+      B('⚔️ Asker bedeli', '⚔️ Soldier cost') +
+      kvP('Asker sayısında sınır yok, ama bedel ve eğitim süresi çağla artar: Köy ×1,5 → Altın Çağ ×8 bedel, ×1,5 → ×10 süre. Büyük ordu uzun vadeli bir birikimdir. Bu çağda: bedel ×' + String(KK_ASK_BEDEL[cg]).replace('.', ',') + ', süre ×' + String(KK_ASK_SURE[cg]).replace('.', ',') + '.',
+        'There is no army cap, but cost and training time grow with the age: Village ×1.5 → Golden Age ×8 cost, ×1.5 → ×10 time. A big army is a long-term build-up. This age: cost ×' + KK_ASK_BEDEL[cg] + ', time ×' + KK_ASK_SURE[cg] + '.') +
+      B('💎 Mücevher', '💎 Gems') +
+      kvP('Komutan kartı çağrısının parası: tek çağrı 100 💎, 10’lu çağrı 900 💎 (fiyat sabittir). Kart çağrısı eşyaları önce kullanılır. Kaynaklar: günlük görev +5, lord zaferi +10, Dünya Kuşatması +30 × kademe, yeni çağ +100 × çağ, giriş ödülü, günün hedefi, haftalık görevler ve sezon ödülleri. Altınla da alınır: günde en çok 5 paket (20 💎), her alımda fiyat %50 artar. Altın kutucuğuna dokununca mücevher penceresi açılır.',
+        'The currency of commander card calls: one call 100 💎, a 10-call 900 💎 (fixed price). Card call items are used first. Sources: daily task +5, lord victory +10, World Siege +30 × tier, new age +100 × age, login reward, daily goal, weekly tasks and season rewards. Also bought with gold: up to 5 packs (20 💎) a day, each 50% dearer. Tap the gold box to open the gems window.') +
+      B('⚡ Enerji', '⚡ Energy') +
+      kvP('Her sefer enerji harcar: dalga ve canavar 5, bölge ve krallık 8, lord ve kuşatma 10; kaynak toplama ücretsiz. En çok 100, 6 dakikada 1 dolar. Günde 3 kez mücevherle (50 / 100 / 200 💎) ya da ⚡ Enerji iksiriyle (+50) doldurulur; altınla dolmaz.',
+        'Every march costs energy: waves and monsters 5, regions and kingdoms 8, lords and the siege 10; gathering is free. Up to 100, refills 1 every 6 minutes. Refill 3 times a day with gems (50 / 100 / 200 💎) or an ⚡ Energy potion (+50); gold cannot refill it.') +
+      B('📜 Bilgi kitabı ve ⭐ Seçmeli parça', '📜 Knowledge books and ⭐ Selectable shards') +
+      kvP('Komutan kartları yalnızca bilgi kitabıyla yükselir (Sv n için ⌈1,5·n⌉ kitap); uyandırma da kitap ister (150 × uyanış). Kitaplar çağrılardaki rütbe kartlarından, lord (+20), ejder (+15) ve kuşatma (+50 × kademe) zaferlerinden, 5 yıldızlı kartın tekrarından gelir. ⭐ Seçmeli parça istediğin karta yıldız parçası (5★ sonrası uyanış parçası) olur; günde 1 tane 250 💎, ayrıca kuşatma ve sezon ödüllerinden gelir.',
+        'Commander cards level up only with knowledge books (⌈1.5·n⌉ books for Lv n); awakening also takes books (150 × awakening). Books come from rank cards in calls, lord (+20), dragon (+15) and siege (+50 × tier) victories and 5★ duplicates. A ⭐ selectable shard becomes a star shard (an awakening shard after 5★) for any card; 1 a day for 250 💎, also from sieges and season rewards.') +
+      B('🎁 Günlük ritim', '🎁 Daily rhythm') +
+      kvP('Görevler sekmesindeki kart: 7 günlük giriş ödülü (gün kaçırmak sıfırlamaz, 7. gün büyük ödül), günün hedefi (1 / 3 / 5 yükseltmede ödül) ve pazartesi yenilenen haftalık görevler (her biri 💎30 📜20, hepsi bitince sandık). 2 gün ve daha uzun aradan sonra gelince dönüş hediyesi verilir.',
+        'The card on the Quests tab: a 7-day login reward (missing a day does not reset it, day 7 is big), a daily goal (rewards at 1 / 3 / 5 upgrades) and weekly tasks renewed on Monday (each 💎30 📜20, a chest when all are done). Coming back after 2 days or more gives a welcome-back gift.') +
+      B('🏅 Sezon sıralaması', '🏅 Season ranking') +
+      kvP('Arena sekmesinde günlük, haftalık, aylık ve yıllık sezonlar aynı anda sürer. Puan: biten her yükseltme yeni seviyesi kadar, sefer zaferi 5, ejder 20, lord 30, kuşatma 100 × kademe, günlük görev 10. Hesabınla giriş yaparsan arkadaşlarınla aynı listedesin; 🏰 işaretliler komşu krallıklardır (bot). Sezon sonunda sırana göre 🥇 ×5, 🥈 ×3, 🥉 ×2, 🎖️ ×1 ödül (gün ×1, hafta ×4, ay ×12, yıl ×60).',
+        'On the Arena tab daily, weekly, monthly and yearly seasons run at once. Points: each finished upgrade gives its new level, march win 5, dragon 20, lord 30, siege 100 × tier, daily task 10. Signed in, you share a list with your friends; 🏰 marks neighbouring kingdoms (bots). At season end you get 🥇 ×5, 🥈 ×3, 🥉 ×2, 🎖️ ×1 by rank (day ×1, week ×4, month ×12, year ×60).') +
+      B('🏛️ Harikalar', '🏛️ Wonders') +
+      kvP('Her harika bir çağda açılır (Tapınak Şehir, Çeşme ve Ambar Krallık, Saray ve Kale İmparatorluk, Zafer Hanedanlık, Banka Cihan, Dünya Harikası Altın Çağ), en çok Sv 10. Aynı anda tek harika inşa edilir: Sv 1 bir gün, her seviye ×1,35 (Sv 10 ~15 gün). Her 5 seviyede kilometre taşı bonusu gelir.',
+        'Each wonder opens in an age (Temple City, Fountain and Granary Kingdom, Palace and Fortress Empire, Victory Dynasty, Bank World Empire, World Wonder Golden Age), up to Lv 10. One wonder is built at a time: Lv 1 one day, each level ×1.35 (Lv 10 ~15 days). Every 5 levels adds a milestone bonus.');
+  }, k: [] },
   { id: 'dongu', t: 'b', b: ['Oyunun döngüsü', 'The game loop'], h: function () {
     return kvP('Küçük Krallık bir büyütme oyunu: kaynak üret → bina yükselt → çağ atla → ordu kur → savaş ve fethet → lord gücün artsın → yetenek al, taç kazan → daha da büyü. Hiçbir şey sıfırlanmaz.',
       'Küçük Krallık is a growth game: produce resources → upgrade buildings → advance ages → raise an army → fight and conquer → your lord power grows → buy skills, earn crowns → grow even bigger. Nothing is ever reset.') +

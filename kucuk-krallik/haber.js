@@ -105,12 +105,42 @@ function haberGorunum() {
   const c = $('hbSabit'); if (c) { c.textContent = sabit ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); c.classList.toggle('g', !sabit); c.disabled = yok; }
 }
 /* geliştirme sürecinde kayıt sürümü değişince (KK_SURUM) kayıt sıfırlanır; açılış ekranından sonra tam ekran bilgi */
+/* Kayıt sıfırlama ekranında gösterilen yenilikler (kayıt sürümüne göre) */
+const KK_YENI = {
+  2: [['⏳ Yeni tempo: Kasaba ~30 dk, Şehir ~2 saat, Krallık 2. gün, Altın Çağ ~13. hafta', '⏳ New pace: Town ~30 min, City ~2 hours, Kingdom day 2, Golden Age ~week 13'],
+    ['📉 Yükseltme yüzdeleri küçüldü (seviye başına ~%1), her 10 seviyede kilometre taşı bonusu', '📉 Smaller upgrade percentages (~1% per level), a milestone bonus every 10 levels'],
+    ['🔓 Araştırma ve teçhizat kademeleri çağla açılıyor', '🔓 Research and equipment tiers open with the ages'],
+    ['⚔️ Asker bedeli ve eğitim süresi çağla artıyor (sınır yok)', '⚔️ Soldier cost and training time grow with the age (no cap)']],
+  3: [['💎 Mücevher: kart çağrısı sabit 100 💎, günde 5 paket altınla alınır', '💎 Gems: a card call is a fixed 100 💎, 5 packs a day can be bought with gold'],
+    ['📜 Komutan kartları bilgi kitabıyla yükselir', '📜 Commander cards level up with knowledge books'],
+    ['⚡ Seferler enerji harcar; zamanla, mücevherle ya da iksirle dolar', '⚡ Marches cost energy; it refills over time, with gems or potions'],
+    ['⭐ Seçmeli parça: istediğin karta yıldız parçası', '⭐ Selectable shard: a star shard for any card you like'],
+    ['🎁 Günlük ritim: 7 günlük giriş ödülü, günün hedefi, haftalık görevler, dönüş hediyesi', '🎁 Daily rhythm: 7-day login reward, daily goal, weekly tasks, welcome-back gift'],
+    ['🏅 Çevrim içi sezon sıralaması: gün, hafta, ay, yıl', '🏅 Online season ranking: day, week, month, year']],
+  4: [['🏛️ Harikalar çağlara yayıldı: en çok Sv 10, süreli inşa, yeni Dünya Harikası', '🏛️ Wonders spread across the ages: up to Lv 10, timed builds, a new World Wonder'],
+    ['📖 Kılavuzda yeni "Yeni sistemler" bölümü', '📖 A new "New systems" chapter in the guide']]
+};
 function kkSifirUyari() {
   if ($('kkSifM')) return;
+  const eski = (window._kkSifir && window._kkSifir.eski) || 0, L = [];
+  Object.keys(KK_YENI).map(Number).sort(function (a, b) { return a - b; }).forEach(function (v) { if (v > eski) KK_YENI[v].forEach(function (x) { L.push(x); }); });
+  let yedek = null; try { yedek = localStorage.getItem(KEY + '-yedek'); } catch (e) { }
   const m = document.createElement('div'); m.id = 'kkSifM';
-  m.innerHTML = '<div class="kksk"><img src="kucuk-krallik/cag/cag1.webp" alt=""><div class="kksi"><small>' + kkL('Güncelleme', 'Update') + '</small><h2>' + kkL('Oyun geliştirildi', 'The game has been improved') + '</h2><p>' + kkL('Her şey sıfırlandı. Yeni yolculuğun başladı!', 'Everything has been reset. Your new journey begins!') + '</p><p class="kksn">' + kkL('Geliştirme sürecindeyiz: dengeyi değiştiren güncellemelerde ilerleme sıfırlanır. Ayarların korundu.', 'We are still in development: progress resets with balance-changing updates. Your settings were kept.') + '</p><button type="button" class="kksb">' + kkL('Başla', 'Start') + '</button></div></div>';
+  m.innerHTML = '<div class="kksk"><img src="kucuk-krallik/cag/cag1.webp" alt=""><div class="kksi"><small>' + kkL('Güncelleme', 'Update') + '</small><h2>' + kkL('Oyun geliştirildi', 'The game has been improved') + '</h2>' +
+    (L.length ? '<ul class="kksl">' + L.map(function (x) { return '<li>' + kkEsc(kkL(x[0], x[1])) + '</li>'; }).join('') + '</ul>' : '') +
+    '<p>' + kkL('Yeni dengeyle sıfırdan başlamanı öneririz. İstersen eski kaydınla da devam edebilirsin; ilerlemen korunur ama bazı değerler yeni dengeye göre fazla güçlü kalabilir.', 'We suggest starting fresh with the new balance. You can also continue with your old save; your progress is kept but some values may stay too strong for the new balance.') + '</p>' +
+    '<div class="kksbs"><button type="button" class="kksb" data-s="yeni">' + kkL('Sıfırdan başla', 'Start fresh') + '</button>' + (yedek ? '<button type="button" class="kksb ikinci" data-s="devam">' + kkL('Mevcut kayıtla devam', 'Continue my save') + '</button>' : '') + '</div>' +
+    '<p class="kksn"><a href="#" data-s="kvz">📖 ' + kkL('Yeni sistemleri kılavuzda oku', 'Read about the new systems in the guide') + '</a> · ' + kkL('Ayarların korundu.', 'Your settings were kept.') + '</p></div></div>';
   document.body.appendChild(m);
-  m.querySelector('.kksb').addEventListener('click', function () { m.remove(); });
+  m.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-s]'); if (!b) return; e.preventDefault();
+    if (b.dataset.s === 'yeni') { m.remove(); }
+    else if (b.dataset.s === 'kvz') { m.remove(); try { kvzAc('yeni'); } catch (x) { } }
+    else if (b.dataset.s === 'devam') {
+      try { const j = JSON.parse(localStorage.getItem(KEY + '-yedek')); j.surum = KK_SURUM; window._kkSaveDur = 1; localStorage.setItem(KEY, JSON.stringify(j)); sessionStorage.setItem('kkAcilis', '1'); } catch (x) { window._kkSaveDur = 0; toast(kkL('Eski kayıt açılamadı', 'Could not open the old save')); return; }
+      location.reload();
+    }
+  });
 }
 function haberInit() {
   if (window._kkSifir) { const bekle = function () { if ($('acilis')) return setTimeout(bekle, 300); kkSifirUyari(); }; setTimeout(bekle, 300); }
@@ -118,7 +148,7 @@ function haberInit() {
   if (typeof cagCarp === 'function' && typeof lncCarp === 'function' && !lncCarp._cag) { const o = lncCarp; lncCarp = function (r) { return o.apply(this, arguments) * cagCarp(r); }; lncCarp._cag = 1; }
   const st = document.createElement('style');
   st.textContent =
-    '#kkSifM{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,7,3,.85)}#kkSifM .kksk{width:min(440px,100%);border-radius:20px;overflow:hidden;background:#241c14;color:#f6ead0;box-shadow:0 0 0 2px #c9a145,0 0 60px rgba(233,190,70,.4)}#kkSifM img{display:block;width:100%;aspect-ratio:1.9/1;object-fit:cover}#kkSifM .kksi{padding:16px 20px 20px;text-align:center}#kkSifM small{letter-spacing:3px;text-transform:uppercase;color:#e3c46f;font-weight:800;font-size:12px}#kkSifM h2{all:unset;display:block;font-family:Cinzel,serif;font-size:24px;font-weight:700;color:#f3dc95;margin:6px 0}#kkSifM p{margin:6px 0;font-size:15px;line-height:1.45}#kkSifM .kksn{font-size:12.5px;color:#c4b396}#kkSifM .kksb{all:unset;cursor:pointer;margin-top:12px;display:inline-block;padding:10px 34px;border-radius:12px;background:linear-gradient(180deg,#f0d78a,#c9a145);color:#2a2016;font-weight:800;font-size:16px}' +
+    '#kkSifM{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,7,3,.85)}#kkSifM .kksk{width:min(440px,100%);border-radius:20px;overflow:hidden;background:#241c14;color:#f6ead0;box-shadow:0 0 0 2px #c9a145,0 0 60px rgba(233,190,70,.4)}#kkSifM img{display:block;width:100%;aspect-ratio:1.9/1;object-fit:cover}#kkSifM .kksi{padding:16px 20px 20px;text-align:center}#kkSifM small{letter-spacing:3px;text-transform:uppercase;color:#e3c46f;font-weight:800;font-size:12px}#kkSifM h2{all:unset;display:block;font-family:Cinzel,serif;font-size:24px;font-weight:700;color:#f3dc95;margin:6px 0}#kkSifM p{margin:6px 0;font-size:15px;line-height:1.45}#kkSifM .kksn{font-size:12.5px;color:#c4b396}#kkSifM .kksb{all:unset;cursor:pointer;margin-top:12px;display:inline-block;padding:10px 34px;border-radius:12px;background:linear-gradient(180deg,#f0d78a,#c9a145);color:#2a2016;font-weight:800;font-size:16px}#kkSifM .kksk{max-height:calc(100vh - 36px);overflow:auto}#kkSifM .kksl{text-align:left;margin:8px 0;padding:10px 12px 10px 14px;list-style:none;display:grid;gap:6px;font-size:13.5px;line-height:1.35;background:rgba(255,255,255,.05);border-radius:12px}#kkSifM .kksbs{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:4px}#kkSifM .kksbs .kksb{margin-top:0}#kkSifM .kksb.ikinci{background:none;box-shadow:inset 0 0 0 2px #c9a145;color:#f3dc95;font-size:14.5px;padding:8px 22px}#kkSifM .kksn a{color:#e3c46f}' +
     // sabit haber şeridi: kaydırınca en üstte, sekmeler hemen altında
     'html.hbSabit #haberv{position:sticky;top:0;z-index:61}html.hbSabit #haberv.yap{background:color-mix(in srgb,var(--card) 88%,var(--bg));box-shadow:0 -10px 0 14px var(--bg)}html.hbSabit #tabs{top:var(--hbH,38px)}' +
     '#cagM{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,7,3,.78);animation:cagG .4s ease-out}#cagM.hide{display:none}' +
