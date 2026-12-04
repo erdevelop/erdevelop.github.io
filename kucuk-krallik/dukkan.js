@@ -29,7 +29,7 @@ function dkFirsat() { if (stg(S.lv) < 2) return null; /* fırsatlar Kasaba çağ
 const DK_DEGER = { w: 1, s: 1.4, i: 2, f: .6, a: .6 };
 function dkTaban(x) {
   const E = typeof ESYA !== 'undefined' && ESYA[x.id];
-  if (E && E.hz) return (typeof spCost === 'function' ? spCostHam(E.hz * 60) : Math.ceil(E.hz * 2)) * .9;
+  if (E && E.hz) return (typeof spCost === 'function' ? spCost(E.hz * 60) : Math.ceil(E.hz * 2)) * .9;
   if (E && E.snd) {
     let p = {}; try { p = prod(S.lv); } catch (e) { } const sn = E.snd * 60; let v = 0;
     for (const r in DK_DEGER) v += Math.max(50 * E.snd / 30, (p[r] || 0) * sn) * DK_DEGER[r]; // canta.js ile aynı miktar

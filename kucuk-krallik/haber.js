@@ -121,7 +121,7 @@ const KK_YENI = {
     ['📖 Kılavuzda yeni "Yeni sistemler" bölümü', '📖 A new "New systems" chapter in the guide'],
     ['📜 Giriş hikâyesi: hükümdarına ve krallığına ad ver', '📜 An opening story: name your ruler and your kingdom']],
   5: [['🔨 İnşaatçılar: aynı anda yapılan bina sayısı çağla artar (Köy 1 … Altın Çağ 8); araştırma ve teçhizat kendi sırasında', '🔨 Builders: how many buildings rise at once grows with the age (Village 1 … Golden Age 8); research and equipment have their own slot'],
-    ['✅ 5 dakikanın altındaki işler ücretsiz bitirilir', '✅ Jobs under 5 minutes finish for free'],
+    ['✅ Binada son 5 dakika kalınca Yükselt düğmesi ücretsiz Bitir olur', '✅ In a building’s last 5 minutes the Upgrade button becomes a free Finish'],
     ['🌱 Acemi desteği: ilk 24 saat inşaat süreleri yarı; başlangıçta çantada hızlandırma hediyesi', '🌱 Beginner boost: half build times for the first 24 hours; a speed-up gift in your bag at the start'],
     ['🏘️ Kasaba için Ana bina Sv 5 gerekir', '🏘️ Town now needs Town hall Lv 5'],
     ['💎 ⚡ Mücevher ve enerji kaynak kutucuklarında', '💎 ⚡ Gems and energy in the resource boxes']]

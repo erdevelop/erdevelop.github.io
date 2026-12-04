@@ -61,7 +61,7 @@ function buEgitHtml(k) {
   if (h.f || h.a) s += '<p class="kdnot kdu">' + (h.f ? kkL('Yemek bitti', 'Food ran out') : kkL('Su bitti', 'Water ran out')) + kkL(', eğitim durdu.', ', training is paused.') + '</p>';
   s += '<div class="btns wrapb bueg">' + BU_ADET.map(function (n) { return '<button class="sm' + (n === 1 ? '' : ' g') + '" data-bue="' + k + '" data-n="' + n + '"' + (mx < n || h.f || h.a ? ' disabled' : '') + '>' + kkL('Eğit ×', 'Train ×') + fmt(n) + '</button>'; }).join('') +
     '<button class="sm" data-bue="' + k + '" data-n="' + mx + '"' + (mx < 1 || h.f || h.a ? ' disabled' : '') + '>' + kkL('Maks ', 'Max ') + fmt(mx) + '</button>';
-  if (q) { const c = spCost((q.e - now) / 1000 + (q.n - 1) * utime(k)); s += '<button class="sm g" data-bus="' + k + '"' + ((S.g || 0) < c ? ' disabled' : '') + '>' + (c ? '⚡ ' + fmt(c) + kkL(' altın', ' gold') : '✅ ' + kkL('Bitir', 'Finish')) + '</button>'; if (typeof hzcBtnHtml === 'function') s += hzcBtnHtml('t:' + k); }
+  if (q) { const c = spCost((q.e - now) / 1000 + (q.n - 1) * utime(k)); s += '<button class="sm g" data-bus="' + k + '"' + ((S.g || 0) < c ? ' disabled' : '') + '>⚡ ' + fmt(c) + kkL(' altın', ' gold') + '</button>'; if (typeof hzcBtnHtml === 'function') s += hzcBtnHtml('t:' + k); }
   return s + '</div>';
 }
 function buHtml(k) {
