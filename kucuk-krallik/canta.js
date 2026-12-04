@@ -16,6 +16,7 @@ const ESYA = {
   boru: { i: '📯', n: ['Savaş borusu', 'War horn'], d: ['4 saat savaş gücü +%15.', 'Battle power +15% for 4 hours.'], buf: ['guc', 1.15, 240], r: 2 },
   yagma: { i: '🗺️', n: ['Yağma haritası', 'Plunder map'], d: ['4 saat ganimet +%30.', 'Loot +30% for 4 hours.'], buf: ['loot', 1.3, 240], r: 2 },
   kalkan: { i: '🛡️', n: ['Barış kalkanı', 'Peace shield'], d: ['8 saat krallığına baskın gelmez. Uzun süre uzak kalacaksan kullan.', 'No raids on your kingdom for 8 hours. Use it before a long break.'], kalkan: 480, r: 2 },
+  kartc: { i: '🎴', n: ['Kart çağrısı', 'Card call'], d: ['Komutan kartı çağrısında altın yerine kullanılır: tek çağrıda 1 tane, 10’lu çağrıda en çok 9 tane (eksiği altınla). Kullan’a basınca Komutan kartlarına gidersin.', 'Used instead of gold when calling commander cards: 1 for a single call, up to 9 for a 10-call (the rest in gold). Tap Use to go to Commander cards.'], kart: 1, r: 3, havuzDisi: 1 },
   sifa: { i: '🧪', n: ['Şifa iksiri', 'Healing potion'], d: ['Revirdeki bütün yaralılar anında iyileşip orduya döner.', 'All wounded in the infirmary heal at once and rejoin the army.'], sifa: 1, r: 2 }
 };
 function canta() { if (!S.canta || typeof S.canta !== 'object') S.canta = {}; return S.canta; }
@@ -30,12 +31,16 @@ function cantaEkle(id, n, neden, eskiSay) {
 }
 // ağırlıklı rastgele eşya: nadirlik 1 sık, 3 seyrek
 function cantaRastgele(havuz) {
-  const L = havuz || Object.keys(ESYA), w = L.map(function (k) { return [6, 3, 1][(ESYA[k].r || 1) - 1]; }), t = w.reduce(function (a, b) { return a + b; }, 0);
+  const L = havuz || Object.keys(ESYA).filter(function (k) { return !ESYA[k].havuzDisi; }), w = L.map(function (k) { return [6, 3, 1][(ESYA[k].r || 1) - 1]; }), t = w.reduce(function (a, b) { return a + b; }, 0);
   let x = Math.random() * t; for (let i = 0; i < L.length; i++) { x -= w[i]; if (x <= 0) return L[i]; } return L[0];
 }
 /* ---------- kullanma ---------- */
 function cantaKullan(id, hedef) {
   const C = canta(), E = ESYA[id]; if (!E || !(C[id] > 0)) return;
+  if (E.kart) { // harcanmaz: Komutan kartları bölümüne götürür
+    try { const h = $('komkh'), pn = h && h.closest('.pane'), t = pn && pn.id.replace(/^p-/, ''), tb = t && document.querySelector('.tab[data-t="' + t + '"]'); if (typeof kkMKapa === 'function') kkMKapa(); if (tb) tb.click(); setTimeout(function () { if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } catch (e) { }
+    return;
+  }
   if (E.hz) {
     if (!hedef) return cantaHizSec(id);
     const key = hedef.indexOf(':') < 0 ? 'b:' + hedef : hedef;

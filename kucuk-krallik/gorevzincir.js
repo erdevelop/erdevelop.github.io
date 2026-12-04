@@ -85,7 +85,7 @@ function gzOdulMetin(L) {
   return L.map(function (x) {
     if (x.t === 'g') return '🪙 ' + fmt(x.n);
     if (x.t === 'tac') return '👑 ' + x.n + kkL(' taç', ' crown');
-    if (x.t === 'cek') return '🎴 ' + x.n + kkL(' kart çekimi', ' card draw' + (x.n > 1 ? 's' : ''));
+    if (x.t === 'cek') return '🎴 ' + x.n + kkL(' kart çağrısı', ' card call' + (x.n > 1 ? 's' : ''));
     const E = typeof ESYA !== 'undefined' ? ESYA[x.id] : null; return E ? E.i + ' ' + kkL(E.n[0], E.n[1]) + (x.n > 1 ? ' ×' + x.n : '') : x.id;
   }).join(' · ');
 }
@@ -96,7 +96,7 @@ function gzAl(id) {
   od.forEach(function (x) {
     if (x.t === 'g') { S.g = (S.g || 0) + x.n; S.st.g = (S.st.g || 0) + x.n; }
     else if (x.t === 'tac') S.cr = (S.cr || 0) + x.n;
-    else if (x.t === 'cek' && typeof komkCek === 'function') { for (let k = 0; k < x.n; k++) cek.push(komkCek('bedava')); }
+    else if (x.t === 'cek' && typeof cantaEkle === 'function') cantaEkle('kartc', x.n, false);
     else if (x.t === 'esya' && typeof cantaEkle === 'function') cantaEkle(x.id, x.n, false);
   });
   toast(GZ_KAT[z.k].i + ' ' + kkL('Görev ödülü: ', 'Quest reward: ') + gzOdulMetin(od));
