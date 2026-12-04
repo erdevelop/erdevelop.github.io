@@ -13,7 +13,7 @@ function train(k,n){
 }
 function renderMil(){
  const L=S.lv,st=stg(L),p=prod(L),u=upk(),c=cap(L),h=need(),now=Date.now();
- {const yy=st<2&&!(L.inf||L.farm||L.well||Object.keys(U).some(k=>(S.ar[k]||0)>0));$('chf').classList.toggle('hide',yy);$('cha').classList.toggle('hide',yy);}$('chg').classList.toggle('hide',st<2);$('rg').textContent=fmt(S.g);$('chi').classList.toggle('hide',st<2);$('ri').textContent=fmt(S.i);$('ric').textContent='/ '+fmt(c);$('rir').textContent='+'+fmtR(p.i)+' /sn';
+ {const yy=st<2&&!(L.inf||L.farm||L.well||Object.keys(U).some(k=>(S.ar[k]||0)>0));$('chf').classList.toggle('hide',yy);$('cha').classList.toggle('hide',yy);}$('chg').classList.toggle('hide',st<2&&!((S.g||0)>=1||(S.mc||0)>0));$('rg').textContent=fmt(S.g);$('chi').classList.toggle('hide',st<2);$('ri').textContent=fmt(S.i);$('ric').textContent='/ '+fmt(c);$('rir').textContent='+'+fmtR(p.i)+' /sn';
  $('rf').textContent=fmt(S.f);$('ra').textContent=fmt(S.a);$('rfc').textContent='/ '+fmt(c);$('rac').textContent='/ '+fmt(c);
  const nf=p.f-u.f,na=p.a-u.a;
  $('rfr').textContent=fmtS(nf)+' /sn';$('rar').textContent=fmtS(na)+' /sn';

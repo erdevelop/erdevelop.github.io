@@ -135,7 +135,10 @@ function kkSifirUyari() {
   m.addEventListener('click', function (e) {
     const b = e.target.closest('[data-s]'); if (!b) return; e.preventDefault();
     if (b.dataset.s === 'yeni') { m.remove(); }
-    else if (b.dataset.s === 'kvz') { m.remove(); try { kvzAc('yeni'); } catch (x) { } }
+    else if (b.dataset.s === 'kvz') { // kılavuz kapanınca seçim ekranı geri gelsin
+      m.style.display = 'none'; try { kvzAc('yeni'); } catch (x) { }
+      const bekle = function () { const k = $('kvM'); if (k && !k.classList.contains('hide')) return setTimeout(bekle, 300); m.style.display = ''; }; setTimeout(bekle, 400);
+    }
     else if (b.dataset.s === 'devam') {
       try { const j = JSON.parse(localStorage.getItem(KEY + '-yedek')); j.surum = KK_SURUM; window._kkSaveDur = 1; localStorage.setItem(KEY, JSON.stringify(j)); sessionStorage.setItem('kkAcilis', '1'); } catch (x) { window._kkSaveDur = 0; toast(kkL('Eski kayıt açılamadı', 'Could not open the old save')); return; }
       location.reload();
