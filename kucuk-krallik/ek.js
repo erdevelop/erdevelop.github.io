@@ -327,16 +327,45 @@ function kkIskele() {
 }
 
 /* ================= İŞ SIRASI KARTI ================= */
+/* iş sırası: başlıklara göre gruplu; her başlıkta en erken bitecek iş görünür, ▾ ile diğerleri açılır (kAyar.isAc) */
+const KK_IS_KAT = [['insa', '🔨', ['İnşaat', 'Building']], ['aras', '📜', ['Araştırma', 'Research']], ['tecz', '🛡️', ['Teçhizat', 'Equipment']], ['egit', '⚔️', ['Eğitim', 'Training']], ['sefer', '🗺️', ['Seferler', 'Marches']]];
+function kkIsKat(k) {
+  if (D[k] && D[k].req === 'univ') return 'aras';
+  if ((typeof TCZ !== 'undefined' && TCZ[k]) || (typeof KW !== 'undefined' && (Object.values(KW).indexOf(k) >= 0 || Object.values(KA).indexOf(k) >= 0))) return 'tecz';
+  return 'insa';
+}
 function kkIsHtml() {
-  const now = Date.now(), rows = [];
+  const now = Date.now(), G = { insa: [], aras: [], tecz: [], egit: [], sefer: [] };
   if (typeof ORDER !== 'undefined') for (const k of ORDER) {
-    if (!S.up[k]) continue; const l = S.lv[k] || 0, q = (S.upq && S.upq[k]) || 0, res = D[k].req === 'univ';
-    rows.push({ t: S.up[k], h: (res ? '📜 ' : '🔨 ') + kkEsc(kkT(D[k].n)) + kkL(' → Sv ', ' → Lv ') + (l + 1) + (q ? ' <small>(+' + q + kkL(' sırada)', ' queued)') + '</small>' : ''), k: k });
+    if (!S.up[k]) continue; const l = S.lv[k] || 0, q = (S.upq && S.upq[k]) || 0;
+    G[kkIsKat(k)].push({ t: S.up[k], h: kkEsc(kkT(D[k].n)) + kkL(' → Sv ', ' → Lv ') + (l + 1) + (q ? ' <small>(+' + q + kkL(' sırada)', ' queued)') + '</small>' : '') });
   }
-  for (const k in (S.tr || {})) { const t = S.tr[k]; if (!t || !t.n) continue; const u = U[k] || (typeof SC !== 'undefined' ? SC : { n: k }); rows.push({ t: t.e, h: '⚔️ ' + fmt(t.n) + ' ' + kkEsc(kkT(u.n)) + kkL(' eğitimde', ' in training'), k: null }); }
-  if (!rows.length) return '';
-  rows.sort(function (a, b) { return a.t - b.t; });
-  return '<div class="top"><h3>⏳ ' + kkL('İş sırası', 'Work queue') + '</h3><span class="lv">' + rows.length + kkL(' iş', ' jobs') + '</span></div><div class="kkisl' + (rows.length > 5 ? ' kay' : '') + '">' + rows.map(function (r) { return '<div class="foot" style="margin:4px 0 0"><span class="eff" style="margin:0">' + r.h + '</span><small style="color:var(--mute);font-variant-numeric:tabular-nums">' + tm(Math.max(0, (r.t - now) / 1000)) + '</small></div>'; }).join('') + '</div>' + (rows.length > 5 ? '<p class="eff kkisa"><small>' + kkL('Diğer ' + (rows.length - 5) + ' iş için listeyi kaydır', 'Scroll the list for ' + (rows.length - 5) + ' more jobs') + '</small></p>' : '') + '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Binalarda "+sıra" ile 5 seviyeye kadar sıraya koyabilirsin; "Hepsine +1 seviye" her binayı bir kez sıraya alır.', 'Use "+queue" on buildings to queue up to 5 levels; "All +1 level" queues every building once.') + '</small></p>';
+  for (const k in (S.tr || {})) { const t = S.tr[k]; if (!t || !t.n) continue; const u = U[k] || (typeof SC !== 'undefined' ? SC : { n: k }); G.egit.push({ t: t.e, h: fmt(t.n) + ' ' + kkEsc(kkT(u.n)) }); }
+  (S.sefer || []).forEach(function (m) { if (!m || !m.t1) return; let ad = ''; try { ad = typeof seferAd === 'function' ? seferAd(m) : ''; } catch (e) { } G.sefer.push({ t: m.t1, h: kkEsc(ad || kkL('Sefer', 'March')) + ' <small>' + (m.ph === 'go' ? kkL('· varış', '· arrival') : kkL('· dönüş', '· return')) + '</small>' }); });
+  let n = 0; for (const c in G) { G[c].sort(function (a, b) { return a.t - b.t; }); n += G[c].length; }
+  if (!n) return '';
+  const ac = (typeof kAyar !== 'undefined' && kAyar.isAc) || {};
+  const sat = function (r) { return '<div class="kkisr"><span class="eff">' + r.h + '</span><small>' + tm(Math.max(0, (r.t - now) / 1000)) + '</small></div>'; };
+  let h = '<div class="top"><h3>⏳ ' + kkL('İş sırası', 'Work queue') + '</h3><span class="lv">' + n + kkL(' iş', ' jobs') + '</span></div>';
+  KK_IS_KAT.forEach(function (c) {
+    const L = G[c[0]]; if (!L.length) return; const acik = !!ac[c[0]] && L.length > 1;
+    h += '<div class="kkisg' + (acik ? ' ac' : '') + '"><button type="button" class="kkish" data-isk="' + c[0] + '"' + (L.length > 1 ? ' aria-expanded="' + acik + '"' : ' disabled') + '><b>' + c[1] + ' ' + kkL(c[2][0], c[2][1]) + '</b>' +
+      '<span class="kkis1"><span class="eff">' + L[0].h + '</span><small>' + tm(Math.max(0, (L[0].t - now) / 1000)) + '</small></span>' +
+      (L.length > 1 ? '<span class="kkisn">' + L.length + ' ' + (acik ? '▴' : '▾') + '</span>' : '') + '</button>' +
+      (acik ? '<div class="kkisd">' + L.slice(1).map(sat).join('') + '</div>' : '') + '</div>';
+  });
+  return h + '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Binalarda "+sıra" ile 5 seviyeye kadar sıraya koyabilirsin; "Hepsine +1 seviye" her binayı bir kez sıraya alır.', 'Use "+queue" on buildings to queue up to 5 levels; "All +1 level" queues every building once.') + '</small></p>';
+}
+function kkIsKur() {
+  const is = $('kkIs'); if (!is || is._isk) return; is._isk = 1;
+  is.addEventListener('click', function (e) { const b = e.target.closest('[data-isk]'); if (!b || b.disabled) return; try { if (!kAyar.isAc) kAyar.isAc = {}; kAyar.isAc[b.dataset.isk] = !kAyar.isAc[b.dataset.isk]; if (typeof kSak === 'function') kSak(); } catch (er) { } is._h = ''; kkRender(); });
+  const st = document.createElement('style');
+  st.textContent = '#kkIs .kkisg{border-top:1px solid var(--line);padding:2px 0}#kkIs .kkisg:first-of-type{border-top:0}' +
+    ':root #kkIs .kkish{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:40px;padding:4px 2px;cursor:pointer;color:var(--ink)}:root #kkIs .kkish:disabled{cursor:default}' +
+    '#kkIs .kkish b{font-size:13px;white-space:nowrap}#kkIs .kkis1{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}#kkIs .kkis1 .eff,#kkIs .kkisr .eff{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}' +
+    '#kkIs small{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}#kkIs .kkisn{font-size:12px;font-weight:800;color:var(--mute);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--line) 60%,transparent)}' +
+    '#kkIs p small{white-space:normal}#kkIs .kkisd{padding:0 2px 6px 26px}#kkIs .kkisr{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}';
+  document.head.appendChild(st);
 }
 
 /* ================= ÇİZİM VE BAĞLANTILAR ================= */
@@ -344,6 +373,7 @@ function kkRender() {
   try { kkIskele(); } catch (e) { }
   try { kkDuzenRender(); } catch (e) { }
   const hv = $('kkHava'); if (hv) { const t = kkHavaSatir(); if (hv.textContent !== t) hv.textContent = t; }
+  try { kkIsKur(); } catch (e) { }
   const is = $('kkIs'); if (is) { const h = kkIsHtml(); if (is._h !== h) { const l0 = is.querySelector('.kkisl'), st = l0 ? l0.scrollTop : 0; is._h = h; is.innerHTML = h; is.classList.toggle('hide', !h); const l1 = is.querySelector('.kkisl'); if (l1 && st) l1.scrollTop = st; } } // her saniye yenilenir; kaydırma yeri korunur
   if (kkPopK) kkPopYaz();
   const ko = $('komv'); if (ko && S.komutan) { const h = yetHtml(S.komutan); let y = $('kkYet'); if (!y) { y = document.createElement('div'); y.id = 'kkYet'; } if (y.parentNode !== ko) ko.appendChild(y); if (y._h !== h) { y._h = h; y.innerHTML = h; } }
