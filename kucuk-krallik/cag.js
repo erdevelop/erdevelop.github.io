@@ -17,6 +17,20 @@ const CAG_ADIM = 10, CAG_IMP = 30, YLD_MAX = 5;
 const KK_YUM = 20;
 function kkUs(b, l) { l = l || 0; return l <= KK_YUM ? Math.pow(b, l) : Math.pow(b, KK_YUM) * Math.pow(1 + (b - 1) / 2, l - KK_YUM); }
 function kkLin(l) { l = l || 0; return l <= KK_YUM ? l : KK_YUM + (l - KK_YUM) / 2; }
+/* inşaat süresi tablosu (Sv l → l+1, saat): oyunun temposunu belirler.
+   Hedef (orta aktif oyuncu): Kasaba ~30 dk, Şehir ~2 sa, Krallık ~2. gün, İmparatorluk ~9. gün, Hanedanlık ~3. hafta,
+   Cihan Devleti ~7. hafta, Altın Çağ ~13. hafta; sonrası Sv 60–80 uzun hedefler. Ara değerler logaritmik doğrusal. */
+const KK_SURE_TAB = [[0, .04], [2, .24], [5, 1], [9, 27], [19, 48], [29, 100], [39, 200], [49, 280], [59, 390], [79, 780]];
+function kkSureSaat(l) {
+  const T = KK_SURE_TAB; l = Math.max(0, l || 0);
+  if (l >= T[T.length - 1][0]) { const a = T[T.length - 2], b = T[T.length - 1]; return b[1] * Math.pow(b[1] / a[1], (l - b[0]) / (b[0] - a[0])); }
+  for (let i = 1; i < T.length; i++) if (l <= T[i][0]) { const a = T[i - 1], b = T[i], f = (l - a[0]) / (b[0] - a[0]); return a[1] * Math.pow(b[1] / a[1], f); }
+  return T[0][1];
+}
+/* savaş bonusları küçük ve düzenli artar; her 10 seviyede bir kilometre taşı (küçük farklar taktiği öldürmesin) */
+function kkEgitBon(l) { l = l || 0; return .01 * l + .03 * Math.floor(l / 10); }   // vuruş / savunma eğitimi: %1/sv, her 10 sv +%3
+function kkTczBon(l) { l = l || 0; return .015 * l + .05 * Math.floor(l / 10); }  // silah / zırh: %1,5/sv, her 10 sv +%5
+function kkYzd(x) { const p = Math.round(x * 1000) / 10; return String(p).replace('.', ','); }
 const CAG_MAX = 8, CAG_ESIK = [0, 1, 3, 6, 10, 20, 30, 40, 50]; // çağ n için gereken ana bina seviyesi
 /* yeni çağların kalıcı bonusları: Cihan Devleti savaş gücü +%10, Altın Çağ üretim +%15 (lonca çarpanı kancasına eklenir) */
 function cagCarp(r) { const c = kkCag(); if (r === 'guc') return c >= 7 ? 1.1 : 1; if (r && r.length === 1 && 'wsfai'.indexOf(r) >= 0) return c >= 8 ? 1.15 : 1; return 1; }

@@ -56,6 +56,7 @@ const KOMK = [
   { id: 'baybars', ad: 'Baybars', ne: 'Baibars', d: 'Memlük · 1260', de: 'Mamluk · 1260', i: '🐆', r: 1, g: .035, o: [['birlik', .03, 'cav', 'w']] }
 ];
 const KOMK_YMAX = 5;
+const KOMK_OZK = .25; // kart etkileri ölçeği: yetenek ve komutan gücü seviye başına küçük artar
 // portre görseli olan komutanlar: kucuk-krallik/komutan/<id>.webp (olmayanlarda emoji kalır)
 const KOMK_RESIM = { fatih: 1, alparslan: 1, iskender: 1, cengiz: 1, napolyon: 1, kanuni: 1, hannibal: 1, suntzu: 1, mete: 1, sezar: 1, selahaddin: 1, barbaros: 1, timur: 1, yavuz: 1, tomris: 1, attila: 1, bilge: 1, jeanne: 1, richard: 1, baybars: 1 };
 function komkSimge(def, var_) { if (!var_) return '<span class="kmki">❔</span>'; if (KOMK_RESIM[def.id]) return '<img class="kmkp" src="kucuk-krallik/komutan/' + def.id + '.webp" alt="" loading="lazy" decoding="async">'; return '<span class="kmki">' + def.i + '</span>'; }
@@ -94,8 +95,8 @@ function komkSenk() {
 }
 function komkYap(id) { const K = komk(); if (!K.k[id]) return; K.ak = id; komkSenk(); try { sfx('win'); } catch (e) { } toast(komkDef(id).i + ' ' + kkL(komkAd(komkDef(id)) + ' baş komutan oldu', komkAd(komkDef(id)) + ' is now your commander')); save(); render(); }
 // aktif kartın değerleri
-function komkOz(tur) { const A = komkAktif(); if (!A) return []; return A.def.o.filter(function (x) { return x[0] === tur; }).map(function (x) { return { x: x[1] * (A.c.sv || 1) * komkYC(A.c), b: x[2], w: x[3] }; }); }
-function komkGucOran(k) { const A = komkAktif(); if (!A) return k && k.tip === 'hazine' ? .015 : .04; return A.def.g * (typeof komkLidCarp === 'function' ? komkLidCarp(A.def) : 1) * komkYC(A.c) + komkOz('guc').reduce(function (a, o) { return a + o.x / (A.c.sv || 1); }, 0); }
+function komkOz(tur) { const A = komkAktif(); if (!A) return []; return A.def.o.filter(function (x) { return x[0] === tur; }).map(function (x) { return { x: KOMK_OZK * x[1] * (A.c.sv || 1) * komkYC(A.c), b: x[2], w: x[3] }; }); }
+function komkGucOran(k) { const A = komkAktif(); if (!A) return k && k.tip === 'hazine' ? .004 : .01; return KOMK_OZK * A.def.g * (typeof komkLidCarp === 'function' ? komkLidCarp(A.def) : 1) * komkYC(A.c) + komkOz('guc').reduce(function (a, o) { return a + o.x / (A.c.sv || 1); }, 0); }
 function komkLootOran() { return komkOz('loot').reduce(function (a, o) { return a + o.x; }, 0); }
 function komkKoleksiyon() { const K = komk(); let n = 0, y = 0; for (const id in K.k) { n++; y += Math.max(0, (K.k[id].y || 1) - 1) + (K.k[id].u || 0); } return 1 + .01 * n + .005 * y; }
 function komkOzelGuc() { const t = window._kkHedefTur, agir = t === 'lord' || t === 'boss' || t === 'ejder'; let m = komkKoleksiyon(); if (agir) komkOz('agir').forEach(function (o) { m *= 1 + o.x; }); return m; }
@@ -105,7 +106,7 @@ function komkTaktik() { return Math.min(.2, komkOz('taktik').reduce(function (a,
 function komkGor() { return komkOz('gor').length > 0; }
 function komkYarali() { return Math.min(.4, komkOz('yarali').reduce(function (a, o) { return a + o.x; }, 0)); }
 function komkOzelMetin(def, c) {
-  const sv = (c && c.sv) || 1, yc = c ? komkYC(c) : 1, y = function (x) { return Math.round(x * sv * yc * 100); };
+  const sv = (c && c.sv) || 1, yc = c ? komkYC(c) : 1, y = function (x) { return Math.round(KOMK_OZK * x * sv * yc * 1000) / 10; };
   const BN = { cav: ['süvari', 'cavalry'], arch: ['okçu', 'archer'], inf: ['piyade', 'infantry'], spear: ['mızrakçı', 'spearman'], cat: ['katapult', 'catapult'] };
   return def.o.map(function (o) {
     const t = o[0];

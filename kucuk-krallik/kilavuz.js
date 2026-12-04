@@ -52,7 +52,7 @@ const KVZ = [
   }, k: ['tuccar', 'hazine', 'kervan'] },
   { id: 'bina', t: 'k', b: ['Binalar, çağlar ve inşaat', 'Buildings, ages and building'], h: function () {
     const c = stg(S.lv), N = [kkL('Köy', 'Village'), kkL('Kasaba', 'Town'), kkL('Şehir', 'City'), kkL('Krallık', 'Kingdom'), kkL('İmparatorluk', 'Empire'), kkL('Hanedanlık', 'Dynasty'), kkL('Cihan Devleti', 'World Empire'), kkL('Altın Çağ', 'Golden Age')], E = [1, 3, 6, 10, 20, 30, 40, 50];
-    return kvP('Bir seviyenin bedeli her seviyede ×1,5, süresi ×1,45 artar (ilk seviye 6 sn). Süreyi kısaltanlar: Ana bina (Sv 2 −%10, Sv 5 −%20, Sv 9 −%30), İnşaat araştırması (−%4/sv), Çalışkan eller yeteneği (−%3/sv), Hız tacı (−%2/sv) ve kahramanlar. Araştırmalar ayrıca Üniversite seviyesi başına %3 hızlanır.',
+    return kvP('Bir seviyenin bedeli her seviyede ×1,5 artar (Sv 20’den sonra ×1,25). Süreler oyunun temposuna göre ayarlıdır: ilk seviyeler dakikalar, Sv 10 civarı bir gün, Sv 30 dört gün, Sv 50 on iki gün kadar sürer. Süreyi kısaltanlar: Ana bina (Sv 2 −%10, Sv 5 −%20, Sv 9 −%30), İnşaat araştırması (−%4/sv), Çalışkan eller yeteneği (−%3/sv), Hız tacı (−%2/sv) ve kahramanlar. Araştırmalar ayrıca Üniversite seviyesi başına %3 hızlanır.',
       'Each level costs ×1.5 more and takes ×1.45 longer (first level 6 s). Faster with: Town hall (Lv 2 −10%, Lv 5 −20%, Lv 9 −30%), Construction research (−4%/lv), the Hard workers skill (−3%/lv), the Speed crown (−2%/lv) and heroes. Research is also 3% faster per University level.') +
       kvTablo([kkL('Çağ', 'Age'), kkL('Ana bina', 'Town hall'), kkL('Bina sınırı', 'Building limit')], N.map(function (n, i) { return [(i + 1 === c ? '<b>➤ ' + n + '</b>' : n), kkL('Sv ', 'Lv ') + E[i] + '+', kkL('Sv ', 'Lv ') + (10 * (i + 1))]; })) +
       kvLi([
@@ -80,7 +80,7 @@ const KVZ = [
     return kvP('Savaş en çok 60 tur sürer. Her turda iki taraf aynı anda vurur: bir birliğin hasarı = asker sayısı × vuruş × çarpanlar × eşleşme (×2 / ×½). Hasar karşı tarafın birliklerine sayılarıyla orantılı paylaşılır; seçtiğin taktiğin hedefi 2,5 kat pay alır. Ölen asker = hasar ÷ (can × can çarpanları). Bir taraf bitince savaş biter.',
       'A battle lasts up to 60 rounds. Each round both sides hit at once: a unit’s damage = soldiers × attack × multipliers × match-up (×2 / ×½). Damage is shared over the enemy units in proportion to their numbers; your tactic’s target gets a 2.5× share. Deaths = damage ÷ (health × health multipliers). The battle ends when one side is gone.') +
       kvLi([
-        ['<b>Ordu çarpanı:</b> taç +%2 (en çok 60 taç), Komutan yeteneği +%4/sv, kalıntı +%2, Savaş tacı +%3/sv, Valhalla, harikalar, komutan ve kahramanlar, hava.', '<b>Army multiplier:</b> crowns +2% (up to 60), Commander skill +4%/lv, relics +2%, War crown +3%/lv, Valhalla, wonders, commander and heroes, weather.'],
+        ['<b>Ordu çarpanı:</b> taç +%0,5 (en çok 60 taç), Komutan yeteneği +%1/sv, kalıntı +%1, vuruş ve savunma eğitimi +%1/sv (her 10 sv +%3), silah ve zırh +%1,5/sv (her 10 sv +%5), Savaş tacı +%3/sv, Valhalla, harikalar, komutan ve kahramanlar, hava.', '<b>Army multiplier:</b> crowns +0.5% (up to 60), Commander skill +1%/lv, relics +1%, attack and defence training +1%/lv (+3% every 10 lv), weapons and armour +1.5%/lv (+5% every 10 lv), War crown +3%/lv, Valhalla, wonders, commander and heroes, weather.'],
         ['<b>Zırh:</b> her birliğin zırhı gelen hasarı azaltır (piyade 4, mızrakçı ve süvari 3, okçu ve katapult 1). Saldıranın delme gücü bunu aşar: ok zırha az işler (3), piyade ve mızrakçı 6, süvari 8, katapult 14. Zırh teçhizatın senin zırhını da artırır.', '<b>Armour:</b> each unit’s armour reduces damage taken (infantry 4, spearmen and cavalry 3, archers and catapults 1). The attacker’s piercing beats it: arrows barely pierce (3), infantry and spearmen 6, cavalry 8, catapults 14. Your armour gear also raises your armour.'],
         ['<b>Cephe düzeni:</b> piyade, mızrakçı ve süvari önde; okçu ve katapult arkada. Ön saf ayaktayken piyade ve mızrakçı arka safa vuramaz. Süvari 3. turdan sonra kanattan dolaşıp arkaya dalar. İlk turda okçular önce vurur (×1,5), piyade ve mızrakçı henüz temas kurmamıştır (×½). Düşman da aynı kurallarla savaşır.', '<b>Formation:</b> infantry, spearmen and cavalry in front; archers and catapults behind. While the front stands, infantry and spearmen cannot reach the back. Cavalry flanks to the back from round 3. In round 1 archers strike first (×1.5) while infantry and spearmen have not yet closed in (×½). The enemy follows the same rules.'],
         ['Karşı birliği ezen birlikleri götürmek, sayıca üstünlükten çoğu zaman daha değerlidir: ×2 ile ×½ arasında 4 kat fark var.', 'Bringing the units that beat the enemy is often worth more than numbers: ×2 versus ×½ is a 4× difference.'],
@@ -105,7 +105,7 @@ const KVZ = [
         'You have <b>' + fmt(p) + '</b> unspent points. All into one skill: ' + (Math.min.apply(null, yap) === Math.max.apply(null, yap) ? 'Lv ' + yap[0] : Object.keys(SKD).map(function (k, i) { return kkEsc(SKD[k][0]) + ' Lv ' + yap[i]; }).join(' · ')) + '. Spread evenly, each reaches about Lv ' + Math.min.apply(null, Object.values(es)) + '.') : '') +
       kvLi([
         ['<b>Bereket</b>: bütün üretim +%5/sv — en geniş etkili yetenek.', '<b>Bounty</b>: all production +5%/lv — the broadest skill.'],
-        ['<b>Komutan</b>: bütün askerlerin vuruş ve canı +%4/sv.', '<b>Commander</b>: attack and health of every soldier +4%/lv.'],
+        ['<b>Komutan</b>: bütün askerlerin vuruş ve canı +%1/sv.', '<b>Commander</b>: attack and health of every soldier +1%/lv.'],
         ['<b>Çalışkan eller</b>: inşaat ve eğitim süresi seviye başına ×0,97 (bileşik: Sv 23’te süre yarıya iner, Sv 46’da dörtte bire).', '<b>Hard workers</b>: build and training time ×0.97 per level (compounding: half at Lv 23, a quarter at Lv 46).'],
         ['<b>Tüccar ruhu</b>: takas oranı +%1/sv.', '<b>Merchant spirit</b>: exchange rate +1%/lv.']
       ]) + kvP('Unvanlar: 0 Köy ağası · 400 Kasaba beyi · 1.500 Şehir lordu · 5.000 Büyük lord · 15.000 Kral.', 'Titles: 0 Village headman · 400 Town lord · 1,500 City lord · 5,000 Great lord · 15,000 King.');
@@ -124,7 +124,7 @@ const KVZ = [
       kvP('<b>Bir taç ne verir?</b>', '<b>What does a crown give?</b>') +
       kvLi([
         ['Üretim +%5 — <b>ilk 40 taç için</b> (en çok +%200).', 'Production +5% — <b>for the first 40 crowns</b> (up to +200%).'],
-        ['Asker gücü +%2 — <b>ilk 60 taç için</b> (en çok +%120).', 'Army power +2% — <b>for the first 60 crowns</b> (up to +120%).'],
+        ['Asker gücü +%0,5 — <b>ilk 60 taç için</b> (en çok +%30).', 'Army power +0.5% — <b>for the first 60 crowns</b> (up to +30%).'],
         ['Taç ağacına 1 puan: 4 dal × 5 seviye = <b>20 taçta dolar</b>. Sıfırla ile istediğin zaman yeniden dağıtırsın.', '1 crown tree point: 4 branches × 5 levels = <b>full at 20 crowns</b>. Reset redistributes them any time.'],
         ['2 yetenek puanı — sınırsız.', '2 skill points — no limit.'],
         ['Günlük çarktan da nadiren taç çıkar.', 'The daily wheel rarely gives a crown too.']

@@ -78,11 +78,11 @@ function kkSancakKazan(l) {
    Kahramanlar seferlere katılır. Bir sefere çağa göre en çok 1 (Şehir'e kadar), 2 (Krallık) ya da 3 (İmparatorluk) kahraman katılır.
    Zaferler deneyim kazandırır, altınla da eğitilebilir (en çok Sv 50). Sv 10/25/40'ta unvan alır ve etkileri güçlenir. */
 const KAHS = {
-  savasci: { i: '⚔️', n: 'Savaşçı', ne: 'Warrior', d: 'Savaş gücü +%5 / seviye', de: '+5% battle power per level' },
-  yagmaci: { i: '💰', n: 'Yağmacı', ne: 'Raider', d: 'Ganimet +%6 / seviye, savaş gücü +%1 / seviye', de: '+6% loot and +1% battle power per level' },
-  kasif: { i: '🧭', n: 'Kâşif', ne: 'Pathfinder', d: 'Yol süresi −%3 / seviye (en çok %60), savaş gücü +%2 / seviye; düşmanın taktiğini kesin görür', de: '−3% travel time per level (up to 60%), +2% battle power per level; sees the enemy tactic for certain' },
-  muhafiz: { i: '🛡️', n: 'Muhafız', ne: 'Guardian', d: 'Ölen askerlerin seviye başına +%1,5’i yaralı olarak revire döner (en çok +%40), savaş gücü +%2 / seviye', de: '+1.5% of fallen soldiers per level return wounded to the infirmary (up to +40%), +2% battle power per level' },
-  kusatmaci: { i: '🏰', n: 'Kuşatmacı', ne: 'Siege master', d: 'Lord, ejder ve Dünya Kuşatması’na karşı savaş gücü +%7 / seviye; diğer hedeflerde +%1 / seviye', de: '+7% battle power per level against lords, dragons and the World Siege; +1% per level elsewhere' }
+  savasci: { i: '⚔️', n: 'Savaşçı', ne: 'Warrior', d: 'Savaş gücü +%1 / seviye', de: '+1% battle power per level' },
+  yagmaci: { i: '💰', n: 'Yağmacı', ne: 'Raider', d: 'Ganimet +%1,5 / seviye, savaş gücü +%0,2 / seviye', de: '+1.5% loot and +0.2% battle power per level' },
+  kasif: { i: '🧭', n: 'Kâşif', ne: 'Pathfinder', d: 'Yol süresi −%1 / seviye (en çok %60), savaş gücü +%0,4 / seviye; düşmanın taktiğini kesin görür', de: '−1% travel time per level (up to 60%), +0.4% battle power per level; sees the enemy tactic for certain' },
+  muhafiz: { i: '🛡️', n: 'Muhafız', ne: 'Guardian', d: 'Ölen askerlerin seviye başına +%0,6’sı yaralı olarak revire döner (en çok +%40), savaş gücü +%0,4 / seviye', de: '+0.6% of fallen soldiers per level return wounded to the infirmary (up to +40%), +0.4% battle power per level' },
+  kusatmaci: { i: '🏰', n: 'Kuşatmacı', ne: 'Siege master', d: 'Lord, ejder ve Dünya Kuşatması’na karşı savaş gücü +%1,4 / seviye; diğer hedeflerde +%0,2 / seviye', de: '+1.4% battle power per level against lords, dragons and the World Siege; +0.2% per level elsewhere' }
 };
 const KAHAD = ['Aras', 'Defne', 'Tolga', 'Ilgaz', 'Mete', 'Elif', 'Kaya', 'Asena', 'Oğuz', 'Nehir', 'Bora', 'Ece', 'Alp', 'Yağmur', 'Doruk', 'Tomris', 'Atlas', 'Lara', 'Kartal', 'Su'];
 const KAHMAX = 6, KAHCOST = [1500, 15000, 150000, 2e6, 3e7, 5e8], KAHSV = 50;
@@ -97,12 +97,12 @@ function kahBul(id) { return kahListe().find(function (h) { return h.id === id; 
 function kahSeferIds(m) { return m ? (Array.isArray(m.kahs) ? m.kahs : m.kah ? [m.kah] : []) : []; }
 function kahMesgul(id) { return (S.sefer || []).some(function (m) { return kahSeferIds(m).indexOf(id) >= 0; }); }
 function kahHedefAgir() { const t = window._kkHedefTur; return t === 'lord' || t === 'boss' || t === 'ejder'; }
-function kahGucOran(h, agir) { const s = h.s; return s === 'savasci' ? .05 : s === 'kasif' || s === 'muhafiz' ? .02 : s === 'yagmaci' ? .01 : s === 'kusatmaci' ? (agir ? .07 : .01) : 0; }
+function kahGucOran(h, agir) { const s = h.s; return s === 'savasci' ? .01 : s === 'kasif' || s === 'muhafiz' ? .004 : s === 'yagmaci' ? .002 : s === 'kusatmaci' ? (agir ? .014 : .002) : 0; }
 function kahGuc1(h, agir) { return 1 + kahGucOran(h, agir == null ? kahHedefAgir() : agir) * kkLin(h.sv || 1) * kahUC(h); }
 function kahGuc(x) { return kahDizi(x).reduce(function (a, h) { return a * kahGuc1(h); }, 1); }
-function kahLoot(x) { return kahDizi(x).reduce(function (a, h) { return a * (h.s === 'yagmaci' ? 1 + .06 * kkLin(h.sv || 1) * kahUC(h) : 1); }, 1); }
-function kahHiz(x) { return kahDizi(x).reduce(function (a, h) { return Math.min(a, h.s === 'kasif' ? Math.max(.4, 1 - .03 * kkLin(h.sv || 1) * kahUC(h)) : 1); }, 1); }
-function kahYarali(x) { return kahDizi(x).reduce(function (a, h) { return a + (h.s === 'muhafiz' ? Math.min(.4, .015 * kkLin(h.sv || 1) * kahUC(h)) : 0); }, 0); }
+function kahLoot(x) { return kahDizi(x).reduce(function (a, h) { return a * (h.s === 'yagmaci' ? 1 + .015 * kkLin(h.sv || 1) * kahUC(h) : 1); }, 1); }
+function kahHiz(x) { return kahDizi(x).reduce(function (a, h) { return Math.min(a, h.s === 'kasif' ? Math.max(.4, 1 - .01 * kkLin(h.sv || 1) * kahUC(h)) : 1); }, 1); }
+function kahYarali(x) { return kahDizi(x).reduce(function (a, h) { return a + (h.s === 'muhafiz' ? Math.min(.4, .006 * kkLin(h.sv || 1) * kahUC(h)) : 0); }, 0); }
 function kahSlot() { const c = typeof kkCag === 'function' ? kkCag() : 3; return c >= 6 ? 4 : c >= 5 ? 3 : c >= 4 ? 2 : 1; }
 function kahGerek(sv) { return 2 + sv; } // bir sonraki seviye için zafer
 function kahEgitCost(sv) { return Math.round(400 * Math.pow(1.7, Math.min(sv, 20)) * Math.pow(1.45, Math.max(0, sv - 20))); }

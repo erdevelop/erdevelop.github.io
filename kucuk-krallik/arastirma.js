@@ -14,11 +14,11 @@ const ARS_DAL = {
   t: { ad: ['Ticaret', 'Trade'], renk: '#5b93c9' }
 };
 const ARS_KADEME = [
-  { ad: ['Temeller', 'Foundations'], uni: 1 },
-  { ad: ['Gelişme', 'Growth'], uni: 5 },
-  { ad: ['Ustalık', 'Mastery'], uni: 10 },
-  { ad: ['Krallık', 'Kingdom'], uni: 15 },
-  { ad: ['İmparatorluk', 'Empire'], uni: 20 }
+  { ad: ['Temeller', 'Foundations'], uni: 1, cag: 2 },
+  { ad: ['Gelişme', 'Growth'], uni: 8, cag: 3 },
+  { ad: ['Ustalık', 'Mastery'], uni: 16, cag: 4 },
+  { ad: ['Krallık', 'Kingdom'], uni: 24, cag: 5 },
+  { ad: ['İmparatorluk', 'Empire'], uni: 32, cag: 6 }
 ];
 const ARS_ONK = 5; // önceki araştırmanın gereken seviyesi
 // k: [dal, kademe (1–5), önceki]
@@ -37,6 +37,7 @@ function arsKilit(k) {
   if (typeof S === 'undefined' || !S || !S.lv) return '';
   if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return ''; // başlanmış araştırma kilitlenmez
   const kd = ARS_KADEME[a[1] - 1], uni = S.lv.univ || 0;
+  if (kd.cag && stg(S.lv) < kd.cag) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': ' + SN[kd.cag - 1] + ' çağında açılır', 'Tier ' + ARS_ROMA[a[1] - 1] + ': opens in the ' + SN[kd.cag - 1] + ' age');
   if (uni < kd.uni) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': Üniversite Sv ' + kd.uni + ' gerekli', 'Tier ' + ARS_ROMA[a[1] - 1] + ': University Lv ' + kd.uni + ' needed');
   if (a[2] && (S.lv[a[2]] || 0) < ARS_ONK) return kkL('Önce ' + arsAd(a[2]) + ' Sv ' + ARS_ONK, 'First ' + arsAd(a[2]) + ' Lv ' + ARS_ONK) + ' (' + (S.lv[a[2]] || 0) + '/' + ARS_ONK + ')';
   return '';
@@ -55,8 +56,8 @@ function arsCarp(r) {
   }
   else if (r === 'g') x *= (1 + .04 * v('rAltin')) * (1 + .05 * v('rBanka')) * (1 + .08 * v('rDeniz'));
   else if (r === 'cap') x *= 1 + .08 * v('rPlan');
-  else if (r === 'guc') x *= (1 + .02 * v('rDuzen')) * (1 + .03 * v('rEfs'));
-  else if (r === 'loot') x *= 1 + .05 * v('rKervan');
+  else if (r === 'guc') x *= (1 + .008 * v('rDuzen')) * (1 + .012 * v('rEfs'));
+  else if (r === 'loot') x *= 1 + .02 * v('rKervan');
   else if (r === 'insa') x *= Math.pow(.97, v('rKemer'));
   else if (r === 'aras') x *= Math.pow(.97, v('rHarUs'));
   else if (r === 'egit') x *= Math.pow(.97, v('rAkad'));
@@ -99,8 +100,8 @@ function arsCiz() {
     const t = kkL('Sv ', 'Lv ') + top + (yeni ? ' · ' + yeni + kkL(' yeni', ' new') : ''); if (el.textContent !== t) el.textContent = t;
   });
   L4.querySelectorAll('.arsk').forEach(function (kd) {
-    const t = +kd.dataset.t, gerek = ARS_KADEME[t - 1].uni, acik = uni >= gerek, u = kd.querySelector('.arsku');
-    const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + kkL('Üniversite Sv ' + gerek + '’te açılır', 'Opens at University Lv ' + gerek);
+    const t = +kd.dataset.t, gerek = ARS_KADEME[t - 1].uni, cg = ARS_KADEME[t - 1].cag || 1, cagOk = stg(S.lv) >= cg, acik = uni >= gerek && cagOk, u = kd.querySelector('.arsku');
+    const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Üniversite Sv ' + gerek, SN[cg - 1] + ' age · University Lv ' + gerek) : kkL('Üniversite Sv ' + gerek + '’te açılır', 'Opens at University Lv ' + gerek));
     if (u.textContent !== tx) u.textContent = tx; kd.classList.toggle('kapali', !acik);
   });
 }

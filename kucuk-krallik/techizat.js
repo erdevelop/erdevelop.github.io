@@ -12,9 +12,9 @@
 
 const TCZ_BIR = ['inf', 'spear', 'arch', 'cav', 'cat'];
 const TCZ_KADEME = [
-  { ad: ['Silah ve zırh', 'Weapons and armour'], kisla: 1 },
-  { ad: ['Uzmanlık', 'Speciality'], kisla: 10 },
-  { ad: ['Seçkinler', 'Elite'], kisla: 20 }
+  { ad: ['Silah ve zırh', 'Weapons and armour'], kisla: 1, cag: 2 },
+  { ad: ['Uzmanlık', 'Speciality'], kisla: 10, cag: 4 },
+  { ad: ['Seçkinler', 'Elite'], kisla: 20, cag: 6 }
 ];
 // k: [birlik, kademe, önceki]
 const TCZ = {
@@ -31,6 +31,7 @@ function tczKilit(k) {
   const a = TCZ[k]; if (!a || typeof S === 'undefined' || !S || !S.lv) return '';
   if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return '';
   const kd = TCZ_KADEME[a[1] - 1], kl = S.lv[a[0]] || 0, R = ['I', 'II', 'III'][a[1] - 1];
+  if (kd.cag && stg(S.lv) < kd.cag) return kkL('Kademe ' + R + ': ' + SN[kd.cag - 1] + ' çağında açılır', 'Tier ' + R + ': opens in the ' + SN[kd.cag - 1] + ' age');
   if (kl < kd.kisla) return kkL('Kademe ' + R + ': ' + D[a[0]].n + ' Sv ' + kd.kisla + ' gerekli', 'Tier ' + R + ': barracks Lv ' + kd.kisla + ' needed');
   if (a[2] && (S.lv[a[2]] || 0) < 5) return kkL('Önce ' + D[a[2]].n + ' Sv 5', 'First ' + D[a[2]].n + ' Lv 5') + ' (' + (S.lv[a[2]] || 0) + '/5)';
   return '';
@@ -38,13 +39,13 @@ function tczKilit(k) {
 /* savaşta birliğe özel ek vuruş (yalnız oyuncunun tarafı) */
 function tczOzel(a, d) {
   const L = (typeof S !== 'undefined' && S && S.lv) || {};
-  if (a === 'spear' && d === 'cav') return 1 + .08 * kkLin(L.oSpear || 0);
-  if (a === 'arch' && (d === 'cat' || d === 'inf')) return 1 + .06 * kkLin(L.oArch || 0);
-  if (a === 'cav' && (window._kkTur || 0) < 3) return 1 + .1 * kkLin(L.oCav || 0);
+  if (a === 'spear' && d === 'cav') return 1 + .02 * (L.oSpear || 0);
+  if (a === 'arch' && (d === 'cat' || d === 'inf')) return 1 + .015 * (L.oArch || 0);
+  if (a === 'cav' && (window._kkTur || 0) < 3) return 1 + .025 * (L.oCav || 0);
   return 1;
 }
 const TCZ_SEC = { inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat' };
-function tczSec(u) { return 1 + .04 * kkLin((S.lv && S.lv[TCZ_SEC[u]]) || 0); }
+function tczSec(u) { return 1 + .012 * ((S.lv && S.lv[TCZ_SEC[u]]) || 0); }
 
 function tczBirlik() { const b = (typeof kAyar !== 'undefined' && kAyar.tczB) || 'inf'; return TCZ_BIR.indexOf(b) >= 0 ? b : 'inf'; }
 function tczKur() {
@@ -80,15 +81,15 @@ function tczCiz() {
     const t = (S.lv[u] || 0) < 1 ? kkL('kışla yok', 'no barracks') : kkL('Sv ', 'Lv ') + top + (yeni ? ' · +' + yeni : ''); if (el.textContent !== t) el.textContent = t;
   });
   L5.querySelectorAll('.arsk').forEach(function (kd) {
-    const t = +kd.dataset.t, u = kd.dataset.b, gerek = TCZ_KADEME[t - 1].kisla, kl = S.lv[u] || 0, acik = kl >= gerek, s = kd.querySelector('.arsku');
-    const tx = acik ? kkL('Kışla Sv ' + gerek + ' ✓', 'Barracks Lv ' + gerek + ' ✓') : '🔒 ' + kkL('Kışla Sv ' + gerek + '’da açılır', 'Opens at barracks Lv ' + gerek);
+    const t = +kd.dataset.t, u = kd.dataset.b, gerek = TCZ_KADEME[t - 1].kisla, cg = TCZ_KADEME[t - 1].cag || 1, cagOk = stg(S.lv) >= cg, kl = S.lv[u] || 0, acik = kl >= gerek && cagOk, s = kd.querySelector('.arsku');
+    const tx = acik ? kkL('Kışla Sv ' + gerek + ' ✓', 'Barracks Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Kışla Sv ' + gerek, SN[cg - 1] + ' age · Barracks Lv ' + gerek) : kkL('Kışla Sv ' + gerek + '’da açılır', 'Opens at barracks Lv ' + gerek));
     if (s.textContent !== tx) s.textContent = tx; kd.classList.toggle('kapali', !acik);
   });
 }
 function tczInit() {
   // savaş çarpanları: seçkinler vuruş ve can, Kalkan duvarı can
   if (typeof kkYetW === 'function' && !kkYetW._tcz) { const w = kkYetW; kkYetW = function (u) { return w.apply(this, arguments) * tczSec(u); }; kkYetW._tcz = 1; }
-  if (typeof kkYetA === 'function' && !kkYetA._tcz) { const a = kkYetA; kkYetA = function (u) { return a.apply(this, arguments) * tczSec(u) * (u === 'inf' ? 1 + .05 * kkLin((S.lv && S.lv.oInf) || 0) : 1); }; kkYetA._tcz = 1; }
+  if (typeof kkYetA === 'function' && !kkYetA._tcz) { const a = kkYetA; kkYetA = function (u) { return a.apply(this, arguments) * tczSec(u) * (u === 'inf' ? 1 + .015 * ((S.lv && S.lv.oInf) || 0) : 1); }; kkYetA._tcz = 1; }
   try { if (window.erDil && erDil.lang === 'en') for (const k in TCZ_EN) { const h = document.querySelector('#c-' + k + ' h3'); if (h) h.textContent = TCZ_EN[k]; } } catch (e) { }
   const st = document.createElement('style');
   st.textContent =

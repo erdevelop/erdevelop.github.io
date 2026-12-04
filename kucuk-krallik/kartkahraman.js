@@ -110,7 +110,7 @@ function kkhInit() {
         const A = window._kahAktif, ak = komk().ak;
         (Array.isArray(A) ? A : A ? [A] : []).forEach(function (h) {
           if (!h || !h.kart || h.kart === ak) return; const def = komkDef(h.kart), c = kkhKart(h.kart); if (!def || !c) return;
-          def.o.forEach(function (x) { if (x[0] === tur) L.push({ x: x[1] * (c.sv || 1) * komkYC(c), b: x[2], w: x[3] }); });
+          def.o.forEach(function (x) { if (x[0] === tur) L.push({ x: KOMK_OZK * x[1] * (c.sv || 1) * komkYC(c), b: x[2], w: x[3] }); });
         });
       } catch (e) { }
       return L;

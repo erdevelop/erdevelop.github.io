@@ -14,18 +14,18 @@ function rgAl(A, B) {
     const f = []; // [anahtar, değer, etki: 'b' ikisi, 'w' vuruş, 'a' can, düzey metni]
     const ekle = function (k, x, t, sv) { f.push([k, rgYuv(x), t, sv == null ? '' : String(sv)]); };
     const L = S.lv || {};
-    ekle('tatk', 1 + .08 * (L.tatk || 0), 'w', L.tatk || 0);
-    ekle('tdef', 1 + .08 * (L.tdef || 0), 'a', L.tdef || 0);
+    ekle('tatk', 1 + kkEgitBon(L.tatk), 'w', L.tatk || 0);
+    ekle('tdef', 1 + kkEgitBon(L.tdef), 'a', L.tdef || 0);
     ekle('val', 1 + rgDene(vb, 0), 'b', fmt(S.val || 0));
-    ekle('tac', 1 + .02 * Math.min(S.cr || 0, 60), 'b', S.cr || 0);
-    ekle('war', 1 + .04 * ((S.sk && S.sk.war) || 0), 'b', (S.sk && S.sk.war) || 0);
-    ekle('rel', 1 + .02 * (S.rel || 0), 'b', S.rel || 0);
-    ekle('zafer', 1 + (S.won ? (S.won.zafer || 0) * .07 : 0), 'b', S.won ? (S.won.zafer || 0) : 0);
+    ekle('tac', 1 + .005 * Math.min(S.cr || 0, 60), 'b', S.cr || 0);
+    ekle('war', 1 + .01 * ((S.sk && S.sk.war) || 0), 'b', (S.sk && S.sk.war) || 0);
+    ekle('rel', 1 + .01 * (S.rel || 0), 'b', S.rel || 0);
+    ekle('zafer', 1 + (S.won ? (S.won.zafer || 0) * .03 : 0), 'b', S.won ? (S.won.zafer || 0) : 0);
     ekle('crT', 1 + rgDene(function () { return crB('savas'); }, 0), 'b', S.crTree ? (S.crTree.savas || 0) : 0);
     const k = S.komutan;
     if (k) {
-      const e = k.eq || {}, g = typeof komkGucOran === 'function' ? komkGucOran(k) : (k.tip === 'hazine' ? .015 : .04);
-      ekle('kom', 1 + g * (k.sv || 1) + .02 * ((e.kilic || 0) + (e.zirh || 0)), 'b', (k.sv || 1) + '|' + (e.kilic || 0) + '|' + (e.zirh || 0));
+      const e = k.eq || {}, g = typeof komkGucOran === 'function' ? komkGucOran(k) : (k.tip === 'hazine' ? .004 : .01);
+      ekle('kom', 1 + g * (k.sv || 1) + .005 * ((e.kilic || 0) + (e.zirh || 0)), 'b', (k.sv || 1) + '|' + (e.kilic || 0) + '|' + (e.zirh || 0));
       ekle('kart', rgDene(function () { return komkOzelGuc(); }, 1), 'b', typeof komk === 'function' ? Object.keys(komk().k || {}).length : '');
     }
     ekle('mut', 1 + .06 * rgDene(kkMuttefikSay, 0), 'b', rgDene(kkMuttefikSay, 0));
@@ -89,8 +89,8 @@ function rgDusmanKaynak(r) {
   const g = r.guc, sat = [], ad = String(r.ad || '');
   const olc = g.mB;
   let kay = kkL('Hedefin seviyesi', 'Target level');
-  if (r.kind === 'wave') kay = kkL('Dalga seviyesi (dalga başına +%4)', 'Wave level (+4% per wave)') + (/Boss/.test(ad) ? kkL(' · Boss ×1,3', ' · Boss ×1.3') : '');
-  else if (r.kind === 'lord') kay = kkL('Lord kademesi (kademe başına +%5)', 'Lord tier (+5% per tier)');
+  if (r.kind === 'wave') kay = kkL('Dalga seviyesi (dalga başına +%2)', 'Wave level (+2% per wave)') + (/Boss/.test(ad) ? kkL(' · Boss ×1,3', ' · Boss ×1.3') : '');
+  else if (r.kind === 'lord') kay = kkL('Lord kademesi (kademe başına +%2,5)', 'Lord tier (+2.5% per tier)');
   else if (r.yer === 'savunma') kay = kkL('Baskıncıların tehdit düzeyi', 'Raider threat level');
   sat.push([kay, olc, 'b']);
   if (Math.abs(g.hB - g.mB) > .01) sat.push([kkL('Düşman can çarpanı', 'Enemy HP multiplier'), g.hB, 'a']);
@@ -166,8 +166,8 @@ function rgAnaliz(r, G) {
     const L = S.lv || {};
     if (r.tak && r.dtak && typeof takSonuc === 'function' && takSonuc(r.tak, r.dtak) < 0 && typeof TAK !== 'undefined') { let iy = null; for (const t in TAK) if (TAK[t].yener === r.dtak) iy = t; if (iy) oneri.push(kkL('Düşman ', 'The enemy used ') + kkEsc(takAd(r.dtak)) + kkL(' kullandı; ', '; ') + '<b>' + kkEsc(takAd(iy)) + '</b>' + kkL(' onu yener.', ' beats it.')); }
     if (oneri.length < 3 && G.oran < .75) { const k = Math.ceil((1 / (G.oran * G.oran) - 1) * 10) * 10; oneri.push(kkL('Ordun yaklaşık ', 'Your army needs roughly ') + '<b>%' + Math.min(k, 900) + '</b>' + kkL(' daha güçlü olmalıydı: daha çok asker ya da daha yüksek çarpan.', ' more strength: more soldiers or higher multipliers.')); }
-    if (oneri.length < 3 && (L.tatk || 0) <= (L.tdef || 0) && D.tatk) oneri.push(kkEsc(kkT(D.tatk.n)) + kkL(' Sv ' + (L.tatk || 0) + ': her seviye tüm ordunun vuruşunu +%8 artırır.', ' Lv ' + (L.tatk || 0) + ': each level adds +8% attack to the whole army.'));
-    else if (oneri.length < 3 && D.tdef) oneri.push(kkEsc(kkT(D.tdef.n)) + kkL(' Sv ' + (L.tdef || 0) + ': her seviye tüm ordunun canını +%8 artırır.', ' Lv ' + (L.tdef || 0) + ': each level adds +8% HP to the whole army.'));
+    if (oneri.length < 3 && (L.tatk || 0) <= (L.tdef || 0) && D.tatk) oneri.push(kkEsc(kkT(D.tatk.n)) + kkL(' Sv ' + (L.tatk || 0) + ': her seviye tüm ordunun vuruşunu +%1, her 10 seviye ayrıca +%3 artırır.', ' Lv ' + (L.tatk || 0) + ': each level adds +1% attack to the whole army, +3% more every 10 levels.'));
+    else if (oneri.length < 3 && D.tdef) oneri.push(kkEsc(kkT(D.tdef.n)) + kkL(' Sv ' + (L.tdef || 0) + ': her seviye tüm ordunun canını +%1, her 10 seviye ayrıca +%3 artırır.', ' Lv ' + (L.tdef || 0) + ': each level adds +1% HP to the whole army, +3% more every 10 levels.'));
   }
   let h = '<p class="rbas">' + (r.win ? '🏆 ' + kkL('Neden kazandın', 'Why you won') : '🔎 ' + kkL('Neden kaybettin', 'Why you lost')) + '</p>';
   h += '<ul class="rl">' + (neden.length ? neden : [kkL('İki taraf yakın güçteydi; sonucu birlik karşıtlıkları belirledi.', 'Both sides were close; counters decided it.')]).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';

@@ -111,7 +111,7 @@ const BILGI = {
   tacyolu: () => [bS('Taç yolu', 'Crown path'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Taç kazandığın kilometre taşları. Taçlar üretimi, asker gücünü ve yetenek puanını kalıcı artırır; taç ağacına da harcanır.', 'The milestones that earn crowns. Crowns permanently raise production, army power and skill points, and are spent on the crown tree.')],
     [bS('Nasıl çalışır?', 'How does it work?'), bS('Çağ atlayınca: Kasaba +2, Şehir +3, Krallık +5, İmparatorluk +10, Hanedanlık +15, Cihan Devleti +20, Altın Çağ +25. Lord gücü rekorun 1 bin, 2,5 bin, 5 bin, 10 bin… eşiklerini geçtikçe +2 (1 milyondan sonra +3), sınırsız. Günlük çarktan da nadiren taç çıkar.', 'Advancing an age: Town +2, City +3, Kingdom +5, Empire +10, Dynasty +15, World Empire +20, Golden Age +25. Each lord power record threshold of 1k, 2.5k, 5k, 10k… gives +2 (+3 after 1 million), without end. The daily wheel rarely gives a crown too.')],
-    [bS('Sonucu', 'Result'), bS('Taç başına üretim +%5 (40 taça kadar) ve asker gücü +%2 (60 taça kadar), her taç 2 yetenek puanı. Hiçbir şey sıfırlanmaz.', '+5% production per crown (up to 40) and +2% army power (up to 60), 2 skill points per crown. Nothing is ever reset.')]]],
+    [bS('Sonucu', 'Result'), bS('Taç başına üretim +%5 (40 taça kadar) ve asker gücü +%0,5 (60 taça kadar), her taç 2 yetenek puanı. Hiçbir şey sıfırlanmaz.', '+5% production per crown (up to 40) and +2% army power (up to 60), 2 skill points per crown. Nothing is ever reset.')]]],
   valhalla: () => {
     const v = S.val || 0, b = typeof vb === 'function' ? vb() : 0, sn = typeof vbSonraki === 'function' ? vbSonraki() : 0;
     return [bS('Valhalla', 'Valhalla'), [
