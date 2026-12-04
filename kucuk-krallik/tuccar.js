@@ -76,4 +76,5 @@ function renderWheel(){const b=$('whb'),i=$('whi'),n=$('whn');if(!b)return;const
  if(n){const d=new Date(),rem=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d;n.textContent=done?('yenilenme '+dur(rem)):''}}
 function renderPop(){const el=$('pop');if(!el)return;const hp=happy(),pop=armyPop(),cp=popCap();
  const face=hp>=75?'😄':hp>=55?'🙂':hp>=35?'😐':'☹️';
+ {const h=$('chh'),n=$('chp');if(h&&n){el.classList.add('hide');h.querySelector('.emo').textContent=face;$('rhp').textContent='%'+hp;h.classList.toggle('az',hp<35);$('rpp').textContent=fmt(pop);const a=$('rppA'),t='/ '+fmt(cp)+(pop>cp?kkL(' · kalabalık',' · crowded'):kkL(' nüfus',' people'));if(a.textContent!==t)a.textContent=t;n.classList.toggle('az',pop>cp);return;}}
  el.innerHTML=face+' Mutluluk: <b>%'+hp+'</b> · 👥 Nüfus: <b>'+pop+'/'+cp+'</b>'+(pop>cp?' <span style="color:var(--lack)">(kalabalık → mutluluk düşer)</span>':'');}

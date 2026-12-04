@@ -106,6 +106,14 @@ function mcCiz() {
     n.classList.toggle('az', e.v < 10);
   }
 }
+// kaynak kutucukları her zaman simetrik: 3'lü satırlar; son satırda 2 kalırsa yarım yarım, 4 kalırsa dörtlü
+function kkResDuzen() {
+  const res = document.querySelector('.res'); if (!res) return;
+  const L = Array.prototype.filter.call(res.children, function (c) { return c.classList.contains('chip') && !c.classList.contains('hide'); }), n = L.length;
+  res.classList.add('kk12');
+  const son = n % 3 === 1 && n >= 4 ? 4 : n % 3; // son satırdaki kutu sayısı
+  L.forEach(function (c, i) { const sp = son && i >= n - son ? 12 / son : 4, v = 'span ' + sp; if (c.style.gridColumn !== v) c.style.gridColumn = v; });
+}
 // çağ atlayınca mücevher
 function mcCagKontrol() {
   let st = 1; try { st = stg(S.lv); } catch (e) { return; }
@@ -116,13 +124,15 @@ function mcInit() {
   const st = document.createElement('style');
   st.textContent = '.mcu{display:flex;justify-content:space-around;gap:6px;padding:10px;margin:0 0 8px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card,#fff));font-size:15px}' +
     '.mcs{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.mcs>div{display:flex;flex-direction:column;min-width:0}.mcs small{color:var(--mute);font-size:11.5px}.mcs button{white-space:nowrap;flex:none}' +
-    '#chm,#chen{cursor:pointer}#chm .emo,#chen .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chen.az b{color:var(--lack)}';
+    'div.res.kk12{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}#chh.az b,#chp.az b{color:var(--lack)}#chh .emo,#chp .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chm,#chen{cursor:pointer}#chm .emo,#chen .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chen.az b{color:var(--lack)}';
   document.head.appendChild(st);
   const ch = document.getElementById('chg');
   if (ch && !document.getElementById('chm')) {
-    ch.insertAdjacentHTML('afterend', '<div class="chip hide" id="chm" data-emo="💎"><b><span class="emo">💎</span><span id="rmc">0</span></b><small>' + kkL('mücevher', 'gems') + '</small></div><div class="chip hide" id="chen" data-emo="⚡"><b><span class="emo">⚡</span><span id="ren">0</span></b><small id="renA"></small></div>');
+    (document.getElementById('chi') || ch).insertAdjacentHTML('afterend', '<div class="chip hide" id="chm" data-emo="💎"><b><span class="emo">💎</span><span id="rmc">0</span></b><small>' + kkL('mücevher', 'gems') + '</small></div><div class="chip hide" id="chen" data-emo="⚡"><b><span class="emo">⚡</span><span id="ren">0</span></b><small id="renA"></small></div>');
     ['chm', 'chen'].forEach(function (id) { document.getElementById(id).addEventListener('click', mcPanel); });
   }
+  const res = document.querySelector('.res');
+  if (res && !document.getElementById('chh')) res.insertAdjacentHTML('beforeend', '<div class="chip" id="chh" data-mini="0"><b><span class="emo">🙂</span><span id="rhp">%0</span></b><small>' + kkL('mutluluk', 'happiness') + '</small></div><div class="chip" id="chp" data-mini="0"><b><span class="emo">👥</span><span id="rpp">0</span></b><small id="rppA"></small></div>');
   enDurum(); mcCagKontrol();
-  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); } catch (e) { } try { kkSlotCiz(); } catch (e) { } return r; }; }
+  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); kkResDuzen(); } catch (e) { } try { kkSlotCiz(); } catch (e) { } return r; }; }
 }
