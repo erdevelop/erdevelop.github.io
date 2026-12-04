@@ -49,8 +49,8 @@ function rgAl(A, B) {
     Object.keys(U).forEach(function (b) {
       if (!(A[b] || 0) && !(B[b] || 0)) return;
       const hv = rgDene(function () { return hvU(b); }, 1);
-      if (A[b]) u[b] = { w: L[KW[b]] || 0, a: L[KA[b]] || 0, o: L[{ inf: 'oInf', spear: 'oSpear', arch: 'oArch', cav: 'oCav', cat: 'kSiege' }[b]] || 0, e: L[{ inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat' }[b]] || 0, k: L[b] || 0, at: rgYuv(mA * tW(b) * (b === 'cat' ? 1.5 : 1) * hv), hp: rgYuv(hA * tA(b)), hv: rgYuv(hv) };
-      if (B[b]) e2[b] = { at: rgYuv(mB * hv), hp: rgYuv(hB), hv: rgYuv(hv) };
+      if (A[b]) u[b] = { w: L[KW[b]] || 0, a: L[KA[b]] || 0, o: L[{ inf: 'oInf', spear: 'oSpear', arch: 'oArch', cav: 'oCav', cat: 'kSiege' }[b]] || 0, e: L[{ inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat' }[b]] || 0, k: L[b] || 0, z: typeof szZirh === 'function' ? rgYuv(szZirh(b, true)) : 0, at: rgYuv(mA * tW(b) * (b === 'cat' ? 1.5 : 1) * hv), hp: rgYuv(hA * tA(b)), hv: rgYuv(hv) };
+      if (B[b]) e2[b] = { at: rgYuv(mB * hv), hp: rgYuv(hB), hv: rgYuv(hv), z: typeof szZirh === 'function' ? szZirh(b, false) : 0 };
     });
     return { mA: rgYuv(mA), hA: rgYuv(hA), mB: rgYuv(mB), hB: rgYuv(hB), f: f, u: u, e: e2, foc: S.taktik && S.taktik !== 'dengeli' ? S.taktik : null };
   } catch (er) { return null; }
@@ -124,10 +124,10 @@ function rgHtml(r) {
     h += '<p class="rbas">🛡️ ' + kkL('Birlik çarpanları', 'Unit multipliers') + '</p><div class="rt"><table class="rtab rgt"><tr><th>' + kkL('Birlik', 'Unit') + '</th><th>' + kkL('Teçhizat', 'Gear') + '</th><th>' + sw + ' 🔵/🔴</th><th>' + sa + ' 🔵/🔴</th></tr>';
     h += bs.map(function (b) {
       const u = g.u[b], e = g.e[b];
-      const tc = u ? '<small>' + kkL('S', 'W') + u.w + ' · ' + kkL('Z', 'A') + u.a + (u.o ? ' · ' + kkL('U', 'S') + u.o : '') + (u.e ? ' · ' + kkL('Ş', 'E') + u.e : '') + '</small>' : '–';
+      const tc = u ? '<small>' + kkL('S', 'W') + u.w + ' · ' + kkL('Z', 'A') + u.a + (u.o ? ' · ' + kkL('U', 'S') + u.o : '') + (u.e ? ' · ' + kkL('Ş', 'E') + u.e : '') + (u.z ? '<br>🛡 ' + kkL('zırh ', 'armour ') + String(Math.round(u.z * 10) / 10).replace('.', kkL(',', '.')) + (e && e.z ? ' / ' + e.z : '') : '') + '</small>' : (e && e.z ? '<small>🛡 ' + kkL('zırh ', 'armour ') + e.z + '</small>' : '–');
       const hv = (u || e).hv !== 1 ? ' <small class="' + ((u || e).hv > 1 ? 'rgi' : 'rgk') + '">' + (typeof HAVA !== 'undefined' && r.hava && HAVA[r.hava] ? HAVA[r.hava].i : '☁') + rgX((u || e).hv) + '</small>' : '';
       return '<tr><td>' + kkEsc(kkT(U[b].n)) + hv + '</td><td>' + tc + '</td><td>' + (u ? '<span' + (e ? ust(u.at, e.at) : '') + '>' + rgX(u.at) + '</span>' : '–') + ' / ' + (e ? rgX(e.at) : '–') + '</td><td>' + (u ? '<span' + (e ? ust(u.hp, e.hp) : '') + '>' + rgX(u.hp) + '</span>' : '–') + ' / ' + (e ? rgX(e.hp) : '–') + '</td></tr>';
-    }).join('') + '</table></div><p class="rgnot">' + kkL('S silah · Z zırh · U uzmanlık · Ş seçkinler (Sv). Katapult vuruşu ×1,5 dahil.', 'W weapon · A armour · S speciality · E elite (Lv). Catapult ×1.5 included.') + '</p>';
+    }).join('') + '</table></div><p class="rgnot">' + kkL('S silah · Z zırh · U uzmanlık · Ş seçkinler (Sv). Katapult vuruşu ×1,5 dahil. 🛡 zırh (sen / düşman): gelen hasarı azaltır; ok zırha az işler, katapult deler. Cephe: piyade, mızrakçı ve süvari önde; okçu ve katapult arkada. Ön saf düşmeden piyade ve mızrakçı arkaya vuramaz, süvari 3. turdan sonra kanattan dalar; ilk turda okçular önce vurur.', 'W weapon · A armour · S speciality · E elite (Lv). Catapult ×1.5 included. 🛡 armour (you / enemy): reduces damage taken; arrows barely pierce, catapults pierce well. Formation: infantry, spearmen and cavalry in front; archers and catapults behind. Until the front falls infantry and spearmen cannot reach the back; cavalry flanks from round 3; archers strike first in round 1.') + '</p>';
   }
   h += rgAnaliz(r, G);
   return h + '</section>';
