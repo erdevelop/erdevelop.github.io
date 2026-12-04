@@ -372,6 +372,7 @@ function kkHepsineSira(liste) {
   const L = (liste === 'list' ? kkBinaKeys() : kkListeKeys(liste)).filter(kkBinaAcik).map(function (k) { const q = S.up[k] ? (S.upq[k] || 0) : 0; return { k: k, q: q, c: cost(k, (S.lv[k] || 0) + q) }; })
     .filter(function (x) { return !(S.up[x.k] && x.q >= 5); }).sort(function (a, b) { return kkCostTop(a.c) - kkCostTop(b.c); });
   L.forEach(function (x) {
+    if (!S.up[x.k] && typeof kkSlotDolu === 'function' && kkSlotDolu(x.k)) return; // boş inşaatçı yoksa yalnız süren binaların sırasına eklenir
     const c = cost(x.k, (S.lv[x.k] || 0) + (S.up[x.k] ? (S.upq[x.k] || 0) : 0)); if (!kkVar(c)) { yok++; return; }
     S.w -= c.w; S.s -= c.s; S.g -= c.g; S.i -= c.i;
     if (S.up[x.k]) S.upq[x.k] = (S.upq[x.k] || 0) + 1; else S.up[x.k] = Date.now() + T(S.lv[x.k] || 0) * 1000 * (D[x.k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1);

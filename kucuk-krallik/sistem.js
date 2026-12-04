@@ -83,10 +83,10 @@ function savEmirHtml() {
 var kkSeritAcik = '';
 function seritRender() {
   const el = $('kkSerit'); if (!el) return;
-  const si = seaIdx(), w = WKS[wkIdx() % 5], hk = havaNow(), H = HAVA[hk], n = (kAyar.strk && kAyar.strk.n) || 0;
+  const si = seaIdx(), w = WKS[wkIdx() % 5], hk = havaNow(), H = HAVA[hk], n = typeof rtDonguGun === 'function' ? rtDonguGun() : 0;
   const ik = ['❄️', '🌱', '☀️', '🍂'][kkSeason()] || '🍃';
   const c = function (id, ic, yazi) { return '<button class="schip' + (kkSeritAcik === id ? ' on' : '') + '" data-sc="' + id + '" aria-expanded="' + (kkSeritAcik === id) + '">' + ic + ' ' + yazi + '</button>'; };
-  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n))) + c('hava', H.i, kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', n + kkL(' gün', n === 1 ? ' day' : ' days')) : '');
+  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n))) + c('hava', H.i, kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', kkL(n + '. gün', 'Day ' + n) + (typeof rtGirisAlabilir === 'function' && rtGirisAlabilir() ? ' 🎁' : '')) : '');
   if (el._h !== h) { el._h = h; el.innerHTML = h; }
   const sea = $('sea'), hv = $('kkHava'), sk = $('strk');
   if (sea) sea.classList.toggle('hide', kkSeritAcik !== 'sea');

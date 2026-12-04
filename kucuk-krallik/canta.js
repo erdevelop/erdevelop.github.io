@@ -146,12 +146,7 @@ function cantaInit() {
   // günlük çark: %40 ihtimalle ek eşya
   const ws = window.wheelSpin;
   if (typeof ws === 'function' && !ws._canta) { const w = function () { const once = S.wheel; const r = ws.apply(this, arguments); if (S.wheel !== once && Math.random() < .4) cantaEkle(cantaRastgele(['hz5', 'hz60', 'snd30', 'kese', 'bereket', 'yagma']), 1, kkL('çarktan', 'from the wheel')); return r; }; w._canta = 1; window.wheelSpin = w; }
-  // giriş serisi: her 3. günde bir eşya, 7. günde büyük sandık
-  const sc = window.streakCheck;
-  if (typeof sc === 'function' && !sc._canta) {
-    const w = function () { const n0 = (kAyar.strk && kAyar.strk.n) || 0, d0 = kAyar.strk && kAyar.strk.d; const r = sc.apply(this, arguments); const k = kAyar.strk || {}; if (k.d !== d0 && k.n > 0) { if (k.n % 7 === 0) cantaEkle('snd120', 1, kkL('giriş serisi', 'login streak')); else if (k.n % 3 === 0) cantaEkle(cantaRastgele(['hz60', 'snd30', 'sifa', 'boru']), 1, kkL('giriş serisi', 'login streak')); } return r; };
-    w._canta = 1; window.streakCheck = w;
-  }
+  // giriş serisi ödülleri kaldırıldı: 7 günlük giriş ödülü Günlük ritimde (ritim.js)
   // sezon ödül yolu: her basamak bir eşya
   const sy = window.syClaim;
   if (typeof sy === 'function' && !sy._canta) {

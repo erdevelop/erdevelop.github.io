@@ -93,10 +93,18 @@ function mcPanel() {
     if (!b || b.disabled) return; const t = b.dataset.mc; if (t === 'al') mcAl(); else if (t === 'en') enDoldur(); else if (t === 'sp') secpAl();
   });
 }
-// altın kutucuğunun altına mücevher ve enerji
+// kaynak kutucukları: 💎 mücevher ve ⚡ enerji (dokununca mücevher penceresi)
 function mcCiz() {
-  const el = document.getElementById('rgx'); if (!el) return; const e = enDurum();
-  const t = '💎 ' + fmt(S.mc || 0) + ' · ⚡ ' + e.v; if (el.textContent !== t) el.textContent = t;
+  const e = enDurum(); let st = 1; try { st = stg(S.lv); } catch (x) { }
+  const m = document.getElementById('chm'), n = document.getElementById('chen');
+  if (m) { m.classList.remove('hide'); const v = fmt(S.mc || 0); if (m._v !== v) { m._v = v; document.getElementById('rmc').textContent = v; } }
+  if (n) {
+    n.classList.remove('hide');
+    const v = String(e.v), sn = enSonraki(), alt = '/ ' + EN_MAX + (sn ? ' · +1 ' + tm(sn) : kkL(' · dolu', ' · full'));
+    if (n._v !== v) { n._v = v; document.getElementById('ren').textContent = v; }
+    const a = document.getElementById('renA'); if (a.textContent !== alt) a.textContent = alt;
+    n.classList.toggle('az', e.v < 10);
+  }
 }
 // çağ atlayınca mücevher
 function mcCagKontrol() {
@@ -108,9 +116,13 @@ function mcInit() {
   const st = document.createElement('style');
   st.textContent = '.mcu{display:flex;justify-content:space-around;gap:6px;padding:10px;margin:0 0 8px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card,#fff));font-size:15px}' +
     '.mcs{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.mcs>div{display:flex;flex-direction:column;min-width:0}.mcs small{color:var(--mute);font-size:11.5px}.mcs button{white-space:nowrap;flex:none}' +
-    '#chg{cursor:pointer}#rgx{white-space:nowrap}';
+    '#chm,#chen{cursor:pointer}#chm .emo,#chen .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chen.az b{color:var(--lack)}';
   document.head.appendChild(st);
-  const ch = document.getElementById('chg'); if (ch) ch.addEventListener('click', mcPanel);
+  const ch = document.getElementById('chg');
+  if (ch && !document.getElementById('chm')) {
+    ch.insertAdjacentHTML('afterend', '<div class="chip hide" id="chm" data-emo="💎"><b><span class="emo">💎</span><span id="rmc">0</span></b><small>' + kkL('mücevher', 'gems') + '</small></div><div class="chip hide" id="chen" data-emo="⚡"><b><span class="emo">⚡</span><span id="ren">0</span></b><small id="renA"></small></div>');
+    ['chm', 'chen'].forEach(function (id) { document.getElementById(id).addEventListener('click', mcPanel); });
+  }
   enDurum(); mcCagKontrol();
-  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); } catch (e) { } return r; }; }
+  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); } catch (e) { } try { kkSlotCiz(); } catch (e) { } return r; }; }
 }

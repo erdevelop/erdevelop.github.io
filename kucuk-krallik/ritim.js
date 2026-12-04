@@ -60,6 +60,15 @@ function rtGirisHtml() {
     return '<div class="rtgk' + (ok ? ' ok' : bu ? ' bu' : '') + (i === 6 ? ' b7' : '') + '"><b>' + kkL((i + 1) + '. gün', 'Day ' + (i + 1)) + '</b><small>' + rtOdulMetin(o) + '</small>' + (ok ? '<i>✓</i>' : '') + '</div>';
   }).join('') + '</div>';
 }
+// 7 günlük döngüde bugün kaçıncı gün (alınacaksa bugünkü, alındıysa alınan)
+function rtDonguGun() { const R = rtDurum(), cur = R.gn % 7; return rtGirisAlabilir() ? cur + 1 : (cur === 0 ? 7 : cur); }
+// üst şeritteki 🔥 açılınca: yeni giriş ödülü satırı ve Al düğmesi
+function rtSeritCiz() {
+  const el = document.getElementById('strk'); if (!el) return;
+  const al = rtGirisAlabilir();
+  el.innerHTML = rtGirisHtml() + '<div class="btns" style="justify-content:flex-end;margin-top:-4px">' + (al ? '<button class="sm g" data-rtsc="1">🎁 ' + kkL('Bugünkü ödülü al', 'Claim today’s reward') + '</button>' : '<small style="color:var(--mute);font-weight:600">' + kkL('Yarın yeni ödül', 'New reward tomorrow') + '</small>') + '</div>';
+  if (!el._rt) { el._rt = 1; el.addEventListener('click', function (e) { if (e.target.closest('[data-rtsc]')) { rtGirisAl(); rtSeritCiz(); } }); }
+}
 /* ---------- geri dönüş ---------- */
 function rtDonusKontrol() {
   const R = rtDurum(), d = rtGun();
@@ -136,6 +145,9 @@ function rtInit() {
     '.rtnot{display:block;color:var(--mute);font-size:11px;margin:-4px 0 4px}.rth{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.rthk{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;font-size:13px}.rthk em{font-style:normal;font-weight:700}.rthk small{color:var(--mute);font-size:11px}.rthk i{font-style:normal;color:var(--acc);font-weight:800}.rthk.al{opacity:.55}';
   document.head.appendChild(st);
   rtDurum(); rtDonusKontrol(); rtYukselisIzle();
+  window.renderStreak = rtSeritCiz;
+  // yeni oyuna başlangıç hediyesi: hızlandırmalar
+  if (!S.rtHediye) { S.rtHediye = 1; if ((S.lv.main || 1) <= 1) { cantaEkle('hz5', 5, false); cantaEkle('hz60', 3, false); setTimeout(function () { try { toast('🎁 ' + kkL('Başlangıç hediyesi çantanda: 5 × 5 dk ve 3 × 1 saat hızlandırma', 'A starter gift is in your bag: 5 × 5 min and 3 × 1 hour speed-ups')); } catch (e) { } }, 4000); } }
   // sayaçlar: sefer, kart çağrısı, enerji, günlük görev
   if (typeof seferGonder === 'function') { const o = seferGonder; window.seferGonder = function () { const n0 = (S.sefer || []).length; const r = o.apply(this, arguments); if ((S.sefer || []).length > n0) rtSay('sef'); return r; }; }
   if (typeof komkCagir === 'function') { const o = komkCagir; window.komkCagir = function () { const n0 = (S.komk && S.komk.n) || 0; const r = o.apply(this, arguments); const n1 = (S.komk && S.komk.n) || 0; if (n1 > n0) rtSay('kart', n1 - n0); return r; }; }

@@ -439,7 +439,7 @@ function kkDuzenRender() {
   const m = $('kkMini');
   if (m) {
     m.classList.toggle('hide', !kkMiniAcik);
-    if (kkMiniAcik) { let h = ''; document.querySelectorAll('.res .chip:not(.hide)').forEach(function (c) { const i = c.querySelector('i.ic'), v = c.querySelector('b span'); if (i && v) h += '<span><i class="' + i.className + '"></i>' + v.textContent + '</span>'; }); if (m._h !== h) { m._h = h; m.innerHTML = h; } }
+    if (kkMiniAcik) { let h = ''; document.querySelectorAll('.res .chip:not(.hide)').forEach(function (c) { const i = c.querySelector('i.ic'), v = c.querySelector('b span:last-child'), e = c.dataset.emo; if (e && v) h += '<span>' + e + ' ' + v.textContent + '</span>'; else if (i && v) h += '<span><i class="' + i.className + '"></i>' + v.textContent + '</span>'; }); if (m._h !== h) { m._h = h; m.innerHTML = h; } }
   }
   const rs = document.querySelector('.res'); if (rs) rs.classList.toggle('uc', rs.querySelectorAll('.chip:not(.hide)').length >= 5);
   const ac = kkAcemi(), lv = $('lordv'), not = $('kkAcemiNot');

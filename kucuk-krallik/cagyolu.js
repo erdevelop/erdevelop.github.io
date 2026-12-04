@@ -7,7 +7,7 @@
 
 const CY_AD = [['Köy', 'Village'], ['Kasaba', 'Town'], ['Şehir', 'City'], ['Krallık', 'Kingdom'], ['İmparatorluk', 'Empire'], ['Hanedanlık', 'Dynasty'], ['Cihan Devleti', 'World Empire'], ['Altın Çağ', 'Golden Age']];
 const CY_TAC = [0, 2, 3, 5, 10, 15, 20, 25];
-function cyEsik(n) { return typeof CAG_ESIK !== 'undefined' ? CAG_ESIK[n] : [0, 1, 3, 6, 10, 20, 30, 40, 50][n]; }
+function cyEsik(n) { return typeof CAG_ESIK !== 'undefined' ? CAG_ESIK[n] : [0, 1, 5, 6, 10, 20, 30, 40, 50][n]; }
 function cyAcilan(n) {
   // bu çağla açılan binalar (D[k].lock === n)
   const L = []; try { for (const k in D) if (D[k].lock === n) L.push(D[k].n); } catch (e) { }
