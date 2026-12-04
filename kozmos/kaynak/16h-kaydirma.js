@@ -1,28 +1,25 @@
-/* ================= mobil: paneller yana kaydırılarak gizlenir, duyurular kaydırılarak kapanır ================= */
-const KAY = { rehber: 'sol', gorevPanel: 'sol', gosterge: 'sol', mini: 'sag' };
-function kayDurum(el, gizli, anim) {
-  const yon = KAY[el.id]; el.classList.toggle('kayGizli', gizli); el.style.transition = anim ? 'translate .28s cubic-bezier(.2,.8,.2,1)' : '';
-  el.style.translate = gizli ? (yon === 'sol' ? 'calc(-100% + 18px) 0' : 'calc(100% - 18px) 0') : ''; ls.set('kozmos-kay-' + el.id, gizli ? 1 : 0);
+/* ================= çekmeceler: her panelin kenarında bir ok; basınca panel kenara girer, tekrar basınca çıkar ================= */
+const CEK = { rehber: 'sol', gorevPanel: 'sol', gosterge: 'sol', kokpit: 'sag', mini: 'sag' }, CEK_B = {};
+function cekDurum(id, kapali, anim) {
+  const el = $(id), yon = CEK[id]; if (!el) return; el.classList.toggle('cekKapali', kapali); el.style.transition = anim ? 'translate .3s cubic-bezier(.2,.8,.2,1), opacity .3s' : '';
+  el.style.translate = kapali ? (yon === 'sol' ? 'calc(-100% - 16px) 0' : 'calc(100% + 16px) 0') : ''; ls.set('kozmos-cek-' + id, kapali ? 1 : 0); cekYerles();
 }
-function kayKur(el) {
-  if (!el || el._kay) return; el._kay = 1; const yon = KAY[el.id], isaret = yon === 'sol' ? -1 : 1; let p = null, yut = false;
-  el.dataset.kay = yon;
-  el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !el.classList.contains('kayGizli')) return; p = { x: e.clientX, y: e.clientY, id: e.pointerId, gz: el.classList.contains('kayGizli'), w: el.offsetWidth, s: false }; });
-  el.addEventListener('pointermove', e => {
-    if (!p || e.pointerId !== p.id) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
-    if (!p.s) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; p.s = true; try { el.setPointerCapture(e.pointerId); } catch (_) { } el.style.transition = ''; }
-    const kap = p.w - 18, o = Math.max(0, Math.min(kap, (p.gz ? kap : 0) + dx * isaret)); el.style.translate = (isaret * o) + 'px 0'; e.preventDefault();
-  });
-  const bit = e => {
-    if (!p || (e && e.pointerId !== p.id)) return; const dx = e ? e.clientX - p.x : 0, s = p.s, gz = p.gz; p = null;
-    if (!s) { if (gz) { kayDurum(el, false, true); yut = true; SES.tik(); } return; }
-    yut = true; const ileri = dx * isaret; kayDurum(el, gz ? ileri > -40 : ileri > 50, true); SES.tik();
-  };
-  el.addEventListener('pointerup', bit); el.addEventListener('pointercancel', () => { if (p && p.s) kayDurum(el, p.gz, true); p = null; });
-  el.addEventListener('click', e => { if (yut) { yut = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  if (ls.get('kozmos-kay-' + el.id, 0) === 1) kayDurum(el, true, false);
+function cekYerles() {
+  for (const id in CEK) {
+    const el = $(id), b = CEK_B[id]; if (!el || !b) continue; const cs = getComputedStyle(el), gor = oyunda && !el.hidden && cs.display !== 'none' && cs.visibility !== 'hidden' && !(HM && HM.acik);
+    if (!gor) { b.hidden = true; continue; } const r = el.getBoundingClientRect(); if (r.height < 10) { b.hidden = true; continue; }
+    const kap = el.classList.contains('cekKapali'), sol = CEK[id] === 'sol', y = Math.max(4, Math.min(innerHeight - 48, id === 'kokpit' ? r.bottom - 56 : r.top + Math.min(r.height, 220) / 2 - 22));
+    b.hidden = false; b.textContent = sol ? (kap ? '›' : '‹') : (kap ? '‹' : '›'); b.style.top = y + 'px';
+    if (sol) { b.style.left = (kap ? 0 : Math.min(innerWidth - 28, r.right + 2)) + 'px'; b.style.right = ''; } else { b.style.right = (kap ? 0 : Math.min(innerWidth - 28, innerWidth - r.left + 2)) + 'px'; b.style.left = ''; }
+    b.classList.toggle('kap', kap); b.title = kap ? T('Paneli aç', 'Open panel') : T('Paneli gizle', 'Hide panel');
+  }
 }
-for (const id in KAY) kayKur($(id));
+for (const id in CEK) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'cekTut ' + CEK[id]; b.hidden = true; b.dataset.cek = id; b.setAttribute('data-ipyok', ''); document.body.appendChild(b); CEK_B[id] = b;
+  b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); const el = $(id); if (!el) return; cekDurum(id, !el.classList.contains('cekKapali'), true); SES.tik(); });
+  if (ls.get('kozmos-cek-' + id, 0) === 1) cekDurum(id, true, false);
+}
+setInterval(cekYerles, 300); addEventListener('resize', cekYerles);
 /* duyuruları yana kaydırıp kapat */
 $('duyuru').addEventListener('pointerdown', e => {
   const d = e.target.closest('.dy'); if (!d) return; const x0 = e.clientX, y0 = e.clientY; let s = false;
