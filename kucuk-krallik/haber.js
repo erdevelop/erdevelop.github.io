@@ -91,14 +91,23 @@ function haberKur() {
     const b = e.target.closest('.hbs'); if (!b || !b.dataset.git) return;
     if (b.dataset.git === 'posta' && typeof postaAc === 'function') postaAc(); else if (b.dataset.git === 'harita' && typeof mapAc === 'function') mapAc();
   });
-  haberGorunum();
+  haberGorunum(); window.addEventListener('resize', haberGorunum);
 }
-function haberGorunum() { const el = $('haberv'); if (el) el.classList.toggle('hide', !!(typeof kAyar !== 'undefined' && kAyar.haberYok)); const b = $('hbAyar'); if (b) { const ac = !(kAyar && kAyar.haberYok); b.textContent = ac ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); b.classList.toggle('g', !ac); } }
+function haberGorunum() {
+  const yok = !!(typeof kAyar !== 'undefined' && kAyar.haberYok), sabit = !yok && !(typeof kAyar !== 'undefined' && kAyar.haberSabitYok);
+  const el = $('haberv'); if (el) el.classList.toggle('hide', yok);
+  document.documentElement.classList.toggle('hbSabit', sabit && !!el);
+  if (sabit && el) document.documentElement.style.setProperty('--hbH', (el.offsetHeight + 8) + 'px');
+  const b = $('hbAyar'); if (b) { b.textContent = !yok ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); b.classList.toggle('g', yok); }
+  const c = $('hbSabit'); if (c) { c.textContent = sabit ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); c.classList.toggle('g', !sabit); c.disabled = yok; }
+}
 function haberInit() {
   // yeni çağların kalıcı bonusları (cag.js cagCarp) lonca çarpanı kancasına eklenir: üretim (kkCarp) ve savaş gücü (kkIcGuc) buradan geçer
   if (typeof cagCarp === 'function' && typeof lncCarp === 'function' && !lncCarp._cag) { const o = lncCarp; lncCarp = function (r) { return o.apply(this, arguments) * cagCarp(r); }; lncCarp._cag = 1; }
   const st = document.createElement('style');
   st.textContent =
+    // sabit haber şeridi: kaydırınca en üstte, sekmeler hemen altında
+    'html.hbSabit #haberv{position:sticky;top:0;z-index:61;background:color-mix(in srgb,var(--card) 88%,var(--bg));box-shadow:0 -10px 0 14px var(--bg)}html.hbSabit #tabs{top:var(--hbH,38px)}' +
     '#cagM{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,7,3,.78);animation:cagG .4s ease-out}#cagM.hide{display:none}' +
     '@keyframes cagG{from{opacity:0}to{opacity:1}}.cagk{position:relative;width:min(420px,100%);border-radius:20px;overflow:hidden;background:#241c14;color:#f6ead0;box-shadow:0 0 0 2px #c9a145,0 0 60px rgba(233,190,70,.45);animation:cagB .6s cubic-bezier(.2,1.4,.4,1)}@keyframes cagB{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}' +
     '.cagk>img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;filter:brightness(.8)}.cagi{padding:14px 18px 18px;text-align:center}.cagi small{letter-spacing:3px;text-transform:uppercase;color:#e3c46f;font-weight:800;font-size:12px}' +
@@ -118,8 +127,10 @@ function haberInit() {
   const body = document.querySelector('#ayarModal .amodal-body');
   if (body && !$('hbKart')) {
     const a = document.createElement('article'); a.className = 'card'; a.id = 'hbKart';
-    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>📰 ' + kkL('Haber şeridi', 'News ticker') + ' <small style="color:var(--mute)">' + kkL('köy resminin üstünde', 'above the village picture') + '</small></span><span class="btns"><button class="sm" type="button" id="hbAyar"></button></span></div>';
+    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>📰 ' + kkL('Haber şeridi', 'News ticker') + ' <small style="color:var(--mute)">' + kkL('köy resminin üstünde', 'above the village picture') + '</small></span><span class="btns"><button class="sm" type="button" id="hbAyar"></button></span></div>' +
+      '<div class="kch" style="justify-content:space-between;margin-top:6px"><span>📌 ' + kkL('Kaydırınca üstte sabit kalsın', 'Stay pinned on top while scrolling') + '</span><span class="btns"><button class="sm" type="button" id="hbSabit"></button></span></div>';
     const dp = $('dpKart'); if (dp) dp.after(a); else body.appendChild(a);
+    $('hbSabit').addEventListener('click', function () { kAyar.haberSabitYok = !kAyar.haberSabitYok; try { kSak(); } catch (e) { } haberGorunum(); });
     $('hbAyar').addEventListener('click', function () { kAyar.haberYok = !kAyar.haberYok; try { kSak(); } catch (e) { } haberGorunum(); if (!kAyar.haberYok) haberGoster(); });
   }
   haberKur();
