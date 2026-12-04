@@ -21,7 +21,7 @@ const DUKKAN = [
 ];
 const DK_INDIRIM = .7;
 function dk() { const g = dayNo(); if (!S.dk || S.dk.g !== g) S.dk = { g: g, al: {}, gor: 0 }; return S.dk; }
-function dkFirsat() { const g = dayNo(), L = DUKKAN.filter(function (x) { return x.p; }); return L[((g * 7919) % L.length + L.length) % L.length].id; }
+function dkFirsat() { if (stg(S.lv) < 2) return null; /* fırsatlar Kasaba çağında başlar */ const g = dayNo(), L = DUKKAN.filter(function (x) { return x.p; }); return L[((g * 7919) % L.length + L.length) % L.length].id; }
 /* Fiyatlar eşyanın karşılığına bağlı:
    · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın), çantada saklanabildiği için %10 indirimli.
    · Erzak sandığı: içindeki kaynağın Tüccar'daki altın karşılığının %70'i (1 altın = 15 odun; taş 1,4, demir 2, yemek ve su 0,6).
@@ -70,7 +70,7 @@ function dkHtml() {
   }).join('') + '</div>';
 }
 // bugünün fırsatı görülmediyse kırmızı nokta
-function dkNokta() { return stg(S.lv) >= 1 && dk().gor !== dayNo(); }
+function dkNokta() { return stg(S.lv) >= 2 && dk().gor !== dayNo(); }
 function dkGor() { dk().gor = dayNo(); save(); }
 function dkInit() {
   const st = document.createElement('style');

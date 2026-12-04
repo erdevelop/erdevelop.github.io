@@ -156,6 +156,12 @@ function kkHedefRender() {
   _hdfSon = h;
   const ht = h ? '<span class="hdi">' + h.ic + '</span><span class="hdm"><small>' + kkL('Sıradaki hedef', 'Next goal') + '</small>' + kkEsc(h.t) + '</span><span class="hdo">›</span>' : '';
   if (el._h !== ht) { el._h = ht; el.innerHTML = ht; el.classList.toggle('hide', !h); }
+  // başlangıç rehberi sürerken: hedef kartı nabız gibi atar, gidilecek binanın düğmesini parmak gösterir
+  const R = S.rehber, rb = !!(R && R.v === 3 && !R.fin && !R.hide);
+  el.classList.toggle('kkIsaret', rb && !!h);
+  const hedefB = rb && h && h.k ? $('bt-' + h.k) : null;
+  document.querySelectorAll('.kkParmak').forEach(function (b) { if (b !== hedefB) b.classList.remove('kkParmak'); });
+  if (hedefB) hedefB.classList.add('kkParmak');
 }
 function kkHedefGit() {
   const h = _hdfSon; if (!h) return;
@@ -242,7 +248,7 @@ function sistemInit() {
     const d = document.createElement('button'); d.id = 'kkHedef'; d.type = 'button'; d.className = 'hide'; res.parentNode.insertBefore(d, res.nextSibling); // köy resminin hemen altı
     d.addEventListener('click', kkHedefGit);
     const st = document.createElement('style');
-    st.textContent = '#kkHedef{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer;box-shadow:none}#kkHedef.hide{display:none}#kkHedef .hdi{font-size:18px;flex:none}#kkHedef .hdm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kkHedef .hdm small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--acc2,var(--acc))}#kkHedef .hdo{flex:none;font-size:20px;color:var(--mute)}' +
+    st.textContent = '#kkHedef{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer;box-shadow:none}#kkHedef.kkIsaret{position:relative;border-color:var(--acc);animation:kkHdN 1.6s ease-in-out infinite}@keyframes kkHdN{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 0%,transparent)}}#kkHedef.kkIsaret::after{content:"👆";position:absolute;right:30px;bottom:-14px;font-size:24px;pointer-events:none;animation:kkPm 1.1s ease-in-out infinite}.kkParmak{position:relative;overflow:visible!important;animation:kkHdN 1.6s ease-in-out infinite}.kkParmak::after{content:"👆";position:absolute;right:-14px;bottom:-20px;font-size:24px;pointer-events:none;animation:kkPm 1.1s ease-in-out infinite;z-index:3}@keyframes kkPm{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.bsure{display:block;font-size:10.5px;font-weight:600;opacity:.8;line-height:1.15;margin-top:1px;white-space:nowrap}#kkHedef.hide{display:none}#kkHedef .hdi{font-size:18px;flex:none}#kkHedef .hdm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kkHedef .hdm small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--acc2,var(--acc))}#kkHedef .hdo{flex:none;font-size:20px;color:var(--mute)}' +
       '#kayitBtn{position:relative}#kayitBtn .kkd{position:absolute;right:2px;bottom:2px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--bg)}#kayitBtn .kkd.ok{background:#3BA55C}#kayitBtn .kkd.uy{background:#E8A33D}#kayitBtn .kkd.kr{background:#E2574C}.kkkr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.kkkr b{text-align:right}';
     document.head.appendChild(st);
   }

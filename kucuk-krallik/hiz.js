@@ -21,7 +21,7 @@ function hzInit() {
     '.pane section>article.card{content-visibility:auto;contain-intrinsic-size:auto 120px}' +
     // düşük güç
     'html.kkDusuk *,html.kkDusuk *::before,html.kkDusuk *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
-    (function () { const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *)'; return 'html.kkDusuk body *' + n + ',html.kkDusuk body *' + n + '::before,html.kkDusuk body *' + n + '::after{animation-iteration-count:1!important}'; })();
+    (function () { const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(.kkParmak):not(.kkIsaret)'; return 'html.kkDusuk body *' + n + ',html.kkDusuk body *' + n + '::before,html.kkDusuk body *' + n + '::after{animation-iteration-count:1!important}'; })();
   document.head.appendChild(st);
   [['renderStats', 'vh'], ['renderLb', 'lbn'], ['renderAchCol', 'achcol'], ['renderSezonYol', 'syol'], ['renderCrTree', 'crtree']].forEach(function (x) { hzSar(x[0], x[1]); });
   // Ayarlar: düşük güç modu
