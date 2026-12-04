@@ -92,7 +92,7 @@ function kkHavaCiz(c, cw, ch, now, k, yog) {
     c.fillStyle = 'rgba(255,196,110,.10)'; c.fillRect(0, 0, cw, ch);
   }
 }
-function kkSure(ms) { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60), r = m % 60; return kkL((h ? h + ' sa ' : '') + (r || !h ? r + ' dk' : ''), (h ? h + ' h ' : '') + (r || !h ? r + ' min' : '')).trim(); }
+function kkSure(ms) { const m = Math.max(1, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24, r = m % 60; return kkL((d ? d + 'g ' : '') + (d || h ? h + 'sa ' : '') + r + 'dk', (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + r + 'min').trim(); }
 function kkHavaSatir() {
   const k = havaNow(), H = HAVA[k], now = Date.now();
   let nx = k, n = 0; for (n = 1; n <= 8; n++) { nx = havaAt(now + n * HAVA_SURE); if (nx !== k) break; }

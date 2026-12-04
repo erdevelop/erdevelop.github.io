@@ -38,13 +38,13 @@ function tczKilit(k) {
 /* savaşta birliğe özel ek vuruş (yalnız oyuncunun tarafı) */
 function tczOzel(a, d) {
   const L = (typeof S !== 'undefined' && S && S.lv) || {};
-  if (a === 'spear' && d === 'cav') return 1 + .08 * (L.oSpear || 0);
-  if (a === 'arch' && (d === 'cat' || d === 'inf')) return 1 + .06 * (L.oArch || 0);
-  if (a === 'cav' && (window._kkTur || 0) < 3) return 1 + .1 * (L.oCav || 0);
+  if (a === 'spear' && d === 'cav') return 1 + .08 * kkLin(L.oSpear || 0);
+  if (a === 'arch' && (d === 'cat' || d === 'inf')) return 1 + .06 * kkLin(L.oArch || 0);
+  if (a === 'cav' && (window._kkTur || 0) < 3) return 1 + .1 * kkLin(L.oCav || 0);
   return 1;
 }
 const TCZ_SEC = { inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat' };
-function tczSec(u) { return 1 + .04 * ((S.lv && S.lv[TCZ_SEC[u]]) || 0); }
+function tczSec(u) { return 1 + .04 * kkLin((S.lv && S.lv[TCZ_SEC[u]]) || 0); }
 
 function tczBirlik() { const b = (typeof kAyar !== 'undefined' && kAyar.tczB) || 'inf'; return TCZ_BIR.indexOf(b) >= 0 ? b : 'inf'; }
 function tczKur() {
@@ -88,7 +88,7 @@ function tczCiz() {
 function tczInit() {
   // savaş çarpanları: seçkinler vuruş ve can, Kalkan duvarı can
   if (typeof kkYetW === 'function' && !kkYetW._tcz) { const w = kkYetW; kkYetW = function (u) { return w.apply(this, arguments) * tczSec(u); }; kkYetW._tcz = 1; }
-  if (typeof kkYetA === 'function' && !kkYetA._tcz) { const a = kkYetA; kkYetA = function (u) { return a.apply(this, arguments) * tczSec(u) * (u === 'inf' ? 1 + .05 * ((S.lv && S.lv.oInf) || 0) : 1); }; kkYetA._tcz = 1; }
+  if (typeof kkYetA === 'function' && !kkYetA._tcz) { const a = kkYetA; kkYetA = function (u) { return a.apply(this, arguments) * tczSec(u) * (u === 'inf' ? 1 + .05 * kkLin((S.lv && S.lv.oInf) || 0) : 1); }; kkYetA._tcz = 1; }
   try { if (window.erDil && erDil.lang === 'en') for (const k in TCZ_EN) { const h = document.querySelector('#c-' + k + ' h3'); if (h) h.textContent = TCZ_EN[k]; } } catch (e) { }
   const st = document.createElement('style');
   st.textContent =

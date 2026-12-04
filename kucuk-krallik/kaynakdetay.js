@@ -55,7 +55,7 @@ function kdHtml(r) {
     h += '<h4>' + kkL('Diğer altın kaynakları', 'Other gold sources') + '</h4><p class="kdnot">' + kkL('Savaş ganimeti, görev ve günlük görev ödülleri, günlük çark, kervanlar, tüccarda satış, arena zaferleri, etkinlikler ve sandıklar.', 'Battle loot, quest and daily quest rewards, the daily wheel, caravans, selling at the merchant, arena wins, events and crates.') + '</p>';
     return h;
   }
-  const bL = L[d.bina] || 0, temel = bL ? d.k * bL * Math.pow(1.12, Math.max(bL - 1, 0)) : 0;
+  const bL = L[d.bina] || 0, temel = bL ? d.k * bL * kkUs(1.12, Math.max(bL - 1, 0)) : 0;
   const C = kdCarpanlar(r); let carp = 1; C.forEach(function (x) { carp *= x[1]; });
   const terr = tb(r), brut = p[r];
   h += '<h4>' + kkL('Üretim', 'Production') + '</h4>';

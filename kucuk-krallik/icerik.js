@@ -98,11 +98,11 @@ function kahSeferIds(m) { return m ? (Array.isArray(m.kahs) ? m.kahs : m.kah ? [
 function kahMesgul(id) { return (S.sefer || []).some(function (m) { return kahSeferIds(m).indexOf(id) >= 0; }); }
 function kahHedefAgir() { const t = window._kkHedefTur; return t === 'lord' || t === 'boss' || t === 'ejder'; }
 function kahGucOran(h, agir) { const s = h.s; return s === 'savasci' ? .05 : s === 'kasif' || s === 'muhafiz' ? .02 : s === 'yagmaci' ? .01 : s === 'kusatmaci' ? (agir ? .07 : .01) : 0; }
-function kahGuc1(h, agir) { return 1 + kahGucOran(h, agir == null ? kahHedefAgir() : agir) * (h.sv || 1) * kahUC(h); }
+function kahGuc1(h, agir) { return 1 + kahGucOran(h, agir == null ? kahHedefAgir() : agir) * kkLin(h.sv || 1) * kahUC(h); }
 function kahGuc(x) { return kahDizi(x).reduce(function (a, h) { return a * kahGuc1(h); }, 1); }
-function kahLoot(x) { return kahDizi(x).reduce(function (a, h) { return a * (h.s === 'yagmaci' ? 1 + .06 * (h.sv || 1) * kahUC(h) : 1); }, 1); }
-function kahHiz(x) { return kahDizi(x).reduce(function (a, h) { return Math.min(a, h.s === 'kasif' ? Math.max(.4, 1 - .03 * (h.sv || 1) * kahUC(h)) : 1); }, 1); }
-function kahYarali(x) { return kahDizi(x).reduce(function (a, h) { return a + (h.s === 'muhafiz' ? Math.min(.4, .015 * (h.sv || 1) * kahUC(h)) : 0); }, 0); }
+function kahLoot(x) { return kahDizi(x).reduce(function (a, h) { return a * (h.s === 'yagmaci' ? 1 + .06 * kkLin(h.sv || 1) * kahUC(h) : 1); }, 1); }
+function kahHiz(x) { return kahDizi(x).reduce(function (a, h) { return Math.min(a, h.s === 'kasif' ? Math.max(.4, 1 - .03 * kkLin(h.sv || 1) * kahUC(h)) : 1); }, 1); }
+function kahYarali(x) { return kahDizi(x).reduce(function (a, h) { return a + (h.s === 'muhafiz' ? Math.min(.4, .015 * kkLin(h.sv || 1) * kahUC(h)) : 0); }, 0); }
 function kahSlot() { const c = typeof kkCag === 'function' ? kkCag() : 3; return c >= 6 ? 4 : c >= 5 ? 3 : c >= 4 ? 2 : 1; }
 function kahGerek(sv) { return 2 + sv; } // bir sonraki seviye için zafer
 function kahEgitCost(sv) { return Math.round(400 * Math.pow(1.7, Math.min(sv, 20)) * Math.pow(1.45, Math.max(0, sv - 20))); }
@@ -169,7 +169,7 @@ const KAHG = {
   inf: ['egit', 'eğitim hızı'], spear: ['egit', 'eğitim hızı'], arch: ['egit', 'eğitim hızı'], cav: ['egit', 'eğitim hızı'], cat: ['egit', 'eğitim hızı']
 };
 const KAHG_EN = { w: 'wood output', s: 'stone output', i: 'iron output', f: 'food output', a: 'water output', cap: 'storage', insa: 'build speed', aras: 'research speed', egit: 'training speed' };
-function kahGorevOran(h) { const t = (KAHG[h.gorev] || [])[0]; return (t === 'cap' ? .02 : t === 'insa' || t === 'aras' || t === 'egit' ? .01 : .015) * (h.sv || 1) * kahUC(h); }
+function kahGorevOran(h) { const t = (KAHG[h.gorev] || [])[0]; return (t === 'cap' ? .02 : t === 'insa' || t === 'aras' || t === 'egit' ? .01 : .015) * kkLin(h.sv || 1) * kahUC(h); }
 function kahGorevMetin(h) {
   const g = KAHG[h.gorev]; if (!g || !D[h.gorev]) return '';
   const p = Math.round(kahGorevOran(h) * 100);

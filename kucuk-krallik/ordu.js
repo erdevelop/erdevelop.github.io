@@ -44,11 +44,11 @@ function fight(A,B,lg){A={...A};B={...B};const mx={};lg.mx=mx;lg.rounds=[];const
  return[A,B]}
 function attack(T){
  const A={};for(const k in U)if(sel[k]>0)A[k]=Math.min(sel[k],S.ar[k]||0);
- if(tot(A)<1)return;const w0=T!=null?TR[T].lv:(S.wave||1);const cm=(1+.02*Math.min(S.cr||0,60))*(1+.04*S.sk.war)*(1+.02*(S.rel||0))*(1+(S.won?(S.won.zafer||0)*.07:0))*(1+crB('savas'))*komMul();mA=(1+.08*S.lv.tatk)*(1+vb())*cm;hA=(1+.08*S.lv.tdef)*(1+vb())*cm;mB=hB=(1+.04*(w0-1))*(T==null&&w0%5===0?1.3:1);
+ if(tot(A)<1)return;const w0=T!=null?TR[T].lv:(S.wave||1);const cm=(1+.02*Math.min(S.cr||0,60))*(1+.04*S.sk.war)*(1+.02*(S.rel||0))*(1+(S.won?(S.won.zafer||0)*.07:0))*(1+crB('savas'))*komMul();mA=(1+.08*kkLin(S.lv.tatk))*(1+vb())*cm;hA=(1+.08*kkLin(S.lv.tdef))*(1+vb())*cm;mB=hB=(1+.04*(w0-1))*(T==null&&w0%5===0?1.3:1);
  const w=w0,boss=T==null&&w0%5===0,E=T==null?enemyW(w):enemyT(w),lg={},[a,b]=fight(A,E,lg),win=tot(b)<.5&&tot(a)>=.5,lost=[],A1={};let dd=0;
  for(const k in U){const n=A[k]||0,m=n?(a[k]>=.5?Math.round(a[k]):0):0;if(n>m){const ls=n-m,wd=Math.floor(ls*woundFrac());dd+=ls-wd;if(wd>0){if(!S.revir)S.revir={};S.revir[k]=(S.revir[k]||0)+wd}lost.push(ls+' '+U[k].n+(wd>0?' ('+wd+' yaralı)':''))}S.ar[k]=(S.ar[k]||0)-n+m;if(n)A1[k]=m}
  let gg=0,bm=(boss?3:1)*sm('loot')*komLoot(),relMsg='',t='Kayıp: '+(lost.join(', ')||'yok');
- if(win){const c=cap(S.lv);S.w=kkTas(c,S.w+60*w*bm);S.s=kkTas(c,S.s+40*w*bm);S.f=kkTas(c,S.f+30*w*bm);gg=Math.round((8+4*w)*bm*(1+.1*S.lv.rgold));S.g+=gg;S.st.g+=gg;if(boss&&!S.bk[w]){S.bk[w]=1;S.rel=(S.rel||0)+1;S.st.bs=(S.st.bs||0)+1;relMsg='. Kalıntı kazandın!'}if(T==null)S.wave=w+1;else S.ter[T]=1;t=(T==null?'Zafer! ':'Fethedildi: '+TR[T].n+'. ')+t+`. Ganimet: ${60*w*bm} odun, ${40*w*bm} taş, ${30*w*bm} yemek, ${gg} altın${relMsg}`}
+ if(win){const c=cap(S.lv);S.w=kkTas(c,S.w+60*w*bm);S.s=kkTas(c,S.s+40*w*bm);S.f=kkTas(c,S.f+30*w*bm);gg=Math.round((8+4*w)*bm*(1+.1*kkLin(S.lv.rgold)));S.g+=gg;S.st.g+=gg;if(boss&&!S.bk[w]){S.bk[w]=1;S.rel=(S.rel||0)+1;S.st.bs=(S.st.bs||0)+1;relMsg='. Kalıntı kazandın!'}if(T==null)S.wave=w+1;else S.ter[T]=1;t=(T==null?'Zafer! ':'Fethedildi: '+TR[T].n+'. ')+t+`. Ganimet: ${60*w*bm} odun, ${40*w*bm} taş, ${30*w*bm} yemek, ${gg} altın${relMsg}`}
  else t='Yenilgi. '+t+'. Düşman kadrosuna karşı üstün birimler eğitmeyi dene.';
  const E1={};for(const k in E)E1[k]=b[k]>=.5?Math.round(b[k]):0;S.st.dead+=dd;S.val+=dd;S.st.kill+=tot(E)-tot(E1);win?S.st.bw++:S.st.bl++;if(win)syAdd(15);
  S.rep={id:Date.now(),w,nm:T!=null?TR[T].n:boss?'Boss: '+BN[(w/5-1)%BN.length]:null,win,A0:A,E0:E,A1,E1,rounds:lg.rounds,mx:lg.mx,loot:win?[60*w*bm,40*w*bm,30*w*bm,gg]:null};repOpen=true;

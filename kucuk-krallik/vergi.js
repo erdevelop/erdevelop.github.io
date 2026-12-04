@@ -2,13 +2,13 @@
 /* Küçük Krallık · Vergi dairesi
    Kasaba çağında açılan bina. Krallığın üretiminden vergi toplar: altın binanın kasasında birikir,
    kartındaki "Topla" düğmesiyle alınır. Kasa 8 saatlik geliri alır; dolunca birikim durur.
-   · Gelir = üretimin altın değeri (Tüccar oranıyla) × seviye başına %1,5 (en çok %60)
+   · Gelir = üretimin altın değeri (Tüccar oranıyla) × seviye başına %0,5 (en çok %20)
             × mutluluk çarpanı × ustalık yıldızları (+%5/yıldız) × Altın Çağ +%15 × olaylardaki üretim etkileri
    · Durum: S.hzn = { g: kasadaki altın, t: son hesap zamanı }.
    Ana betikte D.vergi, ORDER ve fresh/load kayıtları vardır; bu dosya yalnızca tanımlar içerir, hznInit icerikInit içinden çağrılır. */
 
 const HZN_SAAT = 8;
-function hznOran(l) { return Math.min(.6, .015 * (l || 0)); }
+function hznOran(l) { return Math.min(.2, .005 * (l || 0)); }
 function hznSn(l) {
   l = l == null ? (S.lv.vergi || 0) : l; if (l < 1) return 0;
   let p = 0; try { p = olayAltinSn(prod(S.lv)); } catch (e) { p = 0; }
@@ -47,7 +47,7 @@ function hznCiz() {
 function hznInit() {
   if (typeof EFX !== 'undefined') EFX.vergi = function (l) { return 'Vergi: üretim değerinin %' + (hznOran(l) * 100).toFixed(1).replace('.', ',').replace(',0', '') + ' → %' + (hznOran(l + 1) * 100).toFixed(1).replace('.', ',').replace(',0', '') + ' kadarı altın · kasa ' + HZN_SAAT + ' saat'; };
   if (typeof YLD !== 'undefined' && !YLD.vergi) YLD.vergi = { e: { hzn: .05 }, d: ['vergi geliri +%5', 'tax income +5%'] };
-  try { if (typeof BILGI !== 'undefined' && !BILGI.vergi) BILGI.vergi = function () { return [['Vergi dairesi', 'Tax office'], [[['Nasıl çalışır?', 'How does it work?'], ['Krallığının üretiminden vergi toplar. Altın binanın kasasında birikir; kartındaki “Topla” ile alırsın. Kasa ' + HZN_SAAT + ' saatlik geliri alır, dolunca birikim durur.', 'Taxes your kingdom’s production. Gold piles up in the vault; take it with “Collect” on its card. The vault holds ' + HZN_SAAT + ' hours of income and stops when full.']], [['Gelir', 'Income'], ['Üretiminin altın değeri (Tüccar oranıyla) × seviye başına %1,5 (en çok %60). Mutluluk, ustalık yıldızları (+%5/yıldız), Altın Çağ (+%15) ve olaylardaki üretim etkileri artırır.', 'Your production’s gold value (at the Trader’s rate) × 1.5% per level (up to 60%). Raised by happiness, mastery stars (+5% each), the Golden Age (+15%) and production events.']]]]; }; } catch (e) { }
+  try { if (typeof BILGI !== 'undefined' && !BILGI.vergi) BILGI.vergi = function () { return [['Vergi dairesi', 'Tax office'], [[['Nasıl çalışır?', 'How does it work?'], ['Krallığının üretiminden vergi toplar. Altın binanın kasasında birikir; kartındaki “Topla” ile alırsın. Kasa ' + HZN_SAAT + ' saatlik geliri alır, dolunca birikim durur.', 'Taxes your kingdom’s production. Gold piles up in the vault; take it with “Collect” on its card. The vault holds ' + HZN_SAAT + ' hours of income and stops when full.']], [['Gelir', 'Income'], ['Üretiminin altın değeri (Tüccar oranıyla) × seviye başına %0,5 (en çok %20). Mutluluk, ustalık yıldızları (+%5/yıldız), Altın Çağ (+%15) ve olaylardaki üretim etkileri artırır.', 'Your production’s gold value (at the Trader’s rate) × 0.5% per level (up to 20%). Raised by happiness, mastery stars (+5% each), the Golden Age (+15%) and production events.']]]]; }; } catch (e) { }
   if (!S.hzn) S.hzn = { g: 0, t: Date.now() };
   const st = document.createElement('style');
   st.textContent = ':root #c-vergi>.hznd{order:3;flex:1 0 100%;margin:4px 0 2px}#c-vergi .hznd small{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-top:3px}' +

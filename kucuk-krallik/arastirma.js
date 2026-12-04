@@ -44,7 +44,7 @@ function arsKilit(k) {
 function arsAd(k) { return kkL(D[k].n, ARS_EN[k] || D[k].n); }
 /* yeni araştırmaların etkileri: lonca çarpanı kancasına (lncCarp) eklenir; r: w,s,f,a,i,loot,cap,guc,insa,aras,egit ya da g (altın) */
 function arsCarp(r) {
-  if (typeof S === 'undefined' || !S || !S.lv) return 1; const L = S.lv, v = function (k) { return L[k] || 0; };
+  if (typeof S === 'undefined' || !S || !S.lv) return 1; const L = S.lv, v = function (k) { return kkLin(L[k] || 0); }; // Sv 20'den sonra yarım artış
   let x = 1;
   if (r === 'w' || r === 's' || r === 'f' || r === 'a' || r === 'i') {
     x *= 1 + .03 * v('rLonca') + .04 * v('rAltin');

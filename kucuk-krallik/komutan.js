@@ -155,7 +155,7 @@ function komkCek(kaynak) {
   const c = K.k[def.id]; let sonuc;
   if (!c) { K.k[def.id] = { sv: 1, y: 1, t: Date.now() }; sonuc = { def: def, yeni: 1, y: 1 }; }
   else if ((c.y || 1) < KOMK_YMAX) { c.p = (c.p || 0) + 1; if (c.p >= (c.y || 1)) { c.y = (c.y || 1) + 1; c.p = 0; sonuc = { def: def, y: c.y }; } else sonuc = { def: def, parca: c.p, gerek: c.y || 1 }; }
-  else { const g = Math.round((typeof kkOdul === 'function' ? kkOdul('g', 5000 * def.r, 20 * def.r) : 5000 * def.r) / 2); S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; if ((c.u || 0) < KOMK_UMAX) c.up = (c.up || 0) + 1; sonuc = { def: def, y: c.y, iade: g, up: (c.u || 0) < KOMK_UMAX ? c.up : 0 }; }
+  else { const g = Math.round(komkFiyat() / 2); /* tekrar çıkan kart: çağrı fiyatının yarısı */ S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; if ((c.u || 0) < KOMK_UMAX) c.up = (c.up || 0) + 1; sonuc = { def: def, y: c.y, iade: g, up: (c.u || 0) < KOMK_UMAX ? c.up : 0 }; }
   if (!K.ak) { K.ak = def.id; komkSenk(); sonuc.ak = 1; }
   try { if (S.komutan && !S.komutan.kart) komkSenk(); } catch (e) { }
   return sonuc;

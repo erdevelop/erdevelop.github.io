@@ -78,7 +78,7 @@ function olayP() { try { return prod(S.lv); } catch (e) { return { w: 1, s: 1, f
 // saniyelik birimden gerçek miktara
 function olayMiktar(o) {
   const p = olayP(), m = {}; if (!o) return m;
-  const taban = { w: Math.max(1, p.w), s: Math.max(.8, p.s), f: Math.max(1, p.f), a: Math.max(1, p.a), i: Math.max(.5, p.i), g: olayAltinSn(p) };
+  const taban = { w: Math.max(1, p.w), s: Math.max(.8, p.s), f: Math.max(1, p.f), a: Math.max(1, p.a), i: Math.max(.5, p.i), g: typeof kkAltinSn === 'function' ? kkAltinSn() : olayAltinSn(p) };
   for (const k in o) if (taban[k]) m[k] = Math.max(k === 'g' ? 20 : 5, Math.round(o[k] * taban[k]));
   return m;
 }

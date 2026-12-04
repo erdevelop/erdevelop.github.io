@@ -11,6 +11,12 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. */
 
 const CAG_ADIM = 10, CAG_IMP = 30, YLD_MAX = 5;
+/* Sv 20'den sonra artışlar yarıya iner (sayılar milyarlara kaçmasın):
+   kkUs(b, l): katlanan artış — 20 seviyeye kadar b^l, sonrası her seviye (1 + (b−1)/2) katı
+   kkLin(l): doğrusal artış için etkin seviye — 20'ye kadar aynı, sonrası her seviye yarım sayılır */
+const KK_YUM = 20;
+function kkUs(b, l) { l = l || 0; return l <= KK_YUM ? Math.pow(b, l) : Math.pow(b, KK_YUM) * Math.pow(1 + (b - 1) / 2, l - KK_YUM); }
+function kkLin(l) { l = l || 0; return l <= KK_YUM ? l : KK_YUM + (l - KK_YUM) / 2; }
 const CAG_MAX = 8, CAG_ESIK = [0, 1, 3, 6, 10, 20, 30, 40, 50]; // çağ n için gereken ana bina seviyesi
 /* yeni çağların kalıcı bonusları: Cihan Devleti savaş gücü +%10, Altın Çağ üretim +%15 (lonca çarpanı kancasına eklenir) */
 function cagCarp(r) { const c = kkCag(); if (r === 'guc') return c >= 7 ? 1.1 : 1; if (r && r.length === 1 && 'wsfai'.indexOf(r) >= 0) return c >= 8 ? 1.15 : 1; return 1; }
@@ -224,9 +230,12 @@ function binaDetayInit() {
 
 /* Ödüller ekonomiyle büyür: sabit ödüller (günlük çark, giriş serisi, günlük görev, başarım, sezon yolu, arena)
    ilk günlerde olduğu gibi kalır; krallık büyüyünce "en az şu kadar dakikalık üretim" olarak verilir. */
+/* altın düzenli üretilmediği için ödül ve olaylardaki altın, çağa bağlı sabit bir 'saniyede altın' değerinden hesaplanır */
+const KK_ALTIN_SN = [0, .5, 1, 2, 4, 7, 10, 14, 20];
+function kkAltinSn() { const c = typeof kkCag === 'function' ? kkCag() : 1; return KK_ALTIN_SN[c] || 20; }
 function kkOdulHiz(r) {
   let p; try { p = prod(S.lv); } catch (e) { return 0; }
-  if (r === 'g') { let t = 0; try { t = tb('g'); } catch (e) { } return Math.max(t, (p.w || 0) * .25); } // altın: odun üretiminin dörtte biri değerinde
+  if (r === 'g') { let t = 0; try { t = tb('g'); } catch (e) { } return Math.max(t, kkAltinSn()); } // altın: çağa göre sabit
   if (r === 'res') return ((p.w || 0) + (p.s || 0) + (p.f || 0)) / 3;
   return p[r] || 0;
 }
