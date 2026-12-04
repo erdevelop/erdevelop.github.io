@@ -124,7 +124,7 @@ svg.scene g[id^="g-"]{filter:drop-shadow(0 1.5px 1px rgba(40,60,50,.22));transit
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Küçük Krallık", "description": "Küçük Krallık: tarayıcıda oynanan sade bir köy ve strateji oyunu. Bina kur, ordu topla, bölgeleri fethet, günlük görevleri tamamla.", "url": "https://erdevelop.com/GameKingdom10.html", "applicationCategory": "GameApplication", "operatingSystem": "Any (web browser)", "inLanguage": "tr", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}</script>
 </head>
 <body>
-<!-- açılış ekranı: oyun hazır olunca en az 3, en çok 5 sn; dokununca geçer; aynı oturumda yenilemede gösterilmez -->
+<!-- açılış ekranı: oyun yüklenince "Başlamak için dokun" çıkar, yalnızca dokununca kapanır; aynı oturumda yenilemede gösterilmez -->
 <style>
 #acilis{position:fixed;inset:0;z-index:9999;background:#1c150e;overflow:hidden;cursor:pointer;transition:opacity .7s ease;font-family:Cinzel,Georgia,serif}
 #acilis.kapan{opacity:0;pointer-events:none}
@@ -137,8 +137,9 @@ html.acAcik body>*:not(#acilis):not(style):not(script){visibility:hidden!importa
 #acilis .act small{display:block;margin-top:4px;font:600 clamp(13px,3.4vw,18px) Nunito,system-ui,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#fff3d6}
 @keyframes acBel{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 #acilis .acy{position:absolute;left:12%;right:12%;bottom:calc(9vh + env(safe-area-inset-bottom,0px));height:5px;border-radius:3px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:0 0 0 1px rgba(227,196,111,.35)}
-#acilis .acy i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a145,#f3dc95);animation:acDol 4.5s linear forwards}
-@keyframes acDol{to{width:100%}}
+#acilis .acy i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c9a145,#f3dc95);animation:acDol 6s cubic-bezier(.2,.7,.4,1) forwards}#acilis.hazir .acy i{animation:none;width:100%;transition:width .3s}#acilis.hazir .acy{opacity:0;transition:opacity .6s .3s}
+#acilis.hazir .acg{animation:acNb 1.6s ease-in-out infinite;opacity:1;font-size:16px;color:#fff3d6;text-shadow:0 1px 6px rgba(0,0,0,.6)}@keyframes acNb{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes acDol{to{width:90%}}
 #acilis .acg{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom,0px));text-align:center;color:rgba(255,243,214,.85);font:600 13px Nunito,system-ui,sans-serif;letter-spacing:1px;opacity:0;animation:acBel 1s 1.6s forwards}
 #acilis .ack{position:absolute;width:14px;height:6px;border-top:2px solid rgba(60,40,20,.7);border-radius:50% 50% 0 0;animation:acKus linear infinite}
 @keyframes acKus{from{transform:translateX(-10vw)}to{transform:translateX(110vw)}}
@@ -146,15 +147,14 @@ html.acAcik body>*:not(#acilis):not(style):not(script){visibility:hidden!importa
 </style>
 <div id="acilis" role="img" aria-label="Küçük Krallık"><div class="acr"></div>
 <span class="ack" style="top:30vh;animation-duration:14s;animation-delay:-3s"></span><span class="ack" style="top:33vh;animation-duration:17s;animation-delay:-8s;transform:scale(.8)"></span><span class="ack" style="top:27vh;animation-duration:20s;animation-delay:-12s"></span>
-<div class="act"><b>Küçük Krallık</b><small id="acAlt">köy ve strateji oyunu</small></div><div class="acy"><i></i></div><div class="acg" id="acGec">dokun ve geç</div></div>
+<div class="act"><b>Küçük Krallık</b><small id="acAlt">köy ve strateji oyunu</small></div><div class="acy"><i></i></div><div class="acg" id="acGec">yükleniyor…</div></div>
 <script>
 (function(){var el=document.getElementById('acilis');if(!el)return;var t0=Date.now(),hazir=false,bitti=false;document.documentElement.classList.add('acAcik');
 try{if(sessionStorage.getItem('kkAcilis')){el.remove();document.documentElement.classList.remove('acAcik');return}sessionStorage.setItem('kkAcilis','1')}catch(e){}
 function kapat(){if(bitti)return;bitti=true;document.documentElement.classList.remove('acAcik');el.classList.add('kapan');setTimeout(function(){el.remove()},800)}
 function dene(){if(hazir&&Date.now()-t0>=3000)kapat()}
 var istek=false;el.addEventListener('click',function(){if(hazir)kapat();else istek=true});
-window.addEventListener('load',function(){hazir=true;try{if(typeof kkL==='function'){document.getElementById('acAlt').textContent=kkL('köy ve strateji oyunu','village & strategy game');document.getElementById('acGec').textContent=kkL('dokun ve geç','tap to skip')}}catch(e){}if(istek)return kapat();dene();setTimeout(dene,Math.max(0,3000-(Date.now()-t0))+20)});
-setTimeout(kapat,5000);
+window.addEventListener('load',function(){hazir=true;el.classList.add('hazir');document.getElementById('acGec').textContent=(typeof kkL==='function'?kkL('Başlamak için dokun','Tap to start'):'Başlamak için dokun');try{if(typeof kkL==='function'){document.getElementById('acAlt').textContent=kkL('köy ve strateji oyunu','village & strategy game');0}}catch(e){}if(istek)return kapat()});
 })();
 </script>
 <main>
