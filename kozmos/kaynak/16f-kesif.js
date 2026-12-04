@@ -192,10 +192,11 @@ function dcGun(o) { const g = Math.floor(Date.now() / 864e5), M = ST.dcG = ST.dc
 function dcEtki(o, d, dt) {
   const D = o.D, ic = d < D.R, v = Math.hypot(SH.vx, SH.vy); if (SH.warp > 0.3 || limanP || kapsul) return;
   if (D.et === 'radar' && d < D.R * 5) pulBoz = Math.max(pulBoz, 0.6);
-  if (!ic) return;
-  if (D.et === 'bilim' || D.et === 'yavas') { if (D.et === 'yavas') { const f = Math.max(0, 1 - 1.1 * dt); SH.vx *= f; SH.vy *= f; } dcVeriT += dt; if (dcVeriT >= 6 && v < 600) { dcVeriT = 0; const M = dcGun(o), n = M.n[o.id] || 0; if (n < 10) { M.n[o.id] = n + 1; bilimEkle(1); if (n === 0) duyur('🔬 ' + T('Sensörler veri topluyor', 'Sensors are gathering data'), 'kesif', T('Burada yavaş uçtukça bilim kazanırsın (günde 10)', 'Fly slowly here to earn science (10 a day)')); } } }
+  if (!ic) return; const otoK = mod === 'oto' && oto;   // otopilot rotasını bozmasın
+  if (D.et === 'bilim' || D.et === 'yavas') { if (D.et === 'yavas' && !otoK) { const f = Math.max(0, 1 - 1.1 * dt); SH.vx *= f; SH.vy *= f; } dcVeriT += dt; if (dcVeriT >= 6 && v < 600) { dcVeriT = 0; const M = dcGun(o), n = M.n[o.id] || 0; if (n < 10) { M.n[o.id] = n + 1; bilimEkle(1); if (n === 0) duyur('🔬 ' + T('Sensörler veri topluyor', 'Sensors are gathering data'), 'kesif', T('Burada yavaş uçtukça bilim kazanırsın (günde 10)', 'Fly slowly here to earn science (10 a day)')); } } }
   else if (D.et === 'can') can = Math.min(maxCan(), can + 5 * dt);
   else if (D.et === 'yakit') { const M = dcGun(o), n = M.n[o.id] || 0; if (n < 40 && yakit < tank() && v < 500) { yakit = Math.min(tank(), yakit + 0.8 * dt); dcVeriT += dt; if (dcVeriT > 1.25) { dcVeriT = 0; M.n[o.id] = n + 1; } } }
+  else if (otoK && (D.et === 'hiz' || D.et === 'girdap' || D.et === 'cekim')) { }
   else if (D.et === 'hiz') { const ux = Math.cos(o.a), uy = Math.sin(o.a), y = SH.vx * ux + SH.vy * uy >= 0 ? 1 : -1; SH.vx += ux * y * 1600 * dt; SH.vy += uy * y * 1600 * dt; }
   else if (D.et === 'girdap') { const dx = SH.x - o.x, dy = SH.y - o.y, dd = Math.hypot(dx, dy) || 1, g = 700 * (1 - dd / D.R); SH.vx += (-dy / dd) * g * dt; SH.vy += (dx / dd) * g * dt; }
   else if (D.et === 'cekim') { const dx = o.x - SH.x, dy = o.y - SH.y, dd = Math.hypot(dx, dy) || 1, g = 520 * Math.pow(1 - dd / D.R, 2); SH.vx += dx / dd * g * dt; SH.vy += dy / dd * g * dt; if (dd < D.R * 0.18) hasar(16 * dt, true, true); }
