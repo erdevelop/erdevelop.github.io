@@ -368,6 +368,15 @@ test('keşif: gezegen özellikleri, derin uzay, uygarlık, türler, efsaneviler,
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'keşif: ' + k + ' = ' + v);
 });
 
+test('mobil: paneller yana kaydırılıp gizlenir ve geri gelir', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const kay = async (id, dx) => { const el = document.getElementById(id), b = el.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, o = { pointerId: 7, pointerType: 'touch', bubbles: true }; el.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x, clientY: y })); for (let i = 1; i <= 5; i++) el.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x + dx * i / 5, clientY: y })); el.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + dx, clientY: y })); return el.classList.contains('kayGizli'); };
+    const a = await kay('gosterge', -120), b = await kay('mini', 100), c = !(await kay('gosterge', 120)); await kay('mini', -100); return { a, b, c, d: !document.getElementById('mini').classList.contains('kayGizli') };
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'kaydırma: ' + k);
+});
+
 test('günlük görev: tamamlanınca ödül veriyor', async () => {
   const pg = await sayfa(TEL); await basla(pg);
   await pg.waitForFunction(() => KOZ.GUN.L.length === 3 && KOZ.GUN.H, null, { timeout: 8000 });

@@ -36,6 +36,7 @@ PARCALAR = [
     ('16d-istasyon-ag.js', 'istasyon ağı: kurma düğmesi, harita, çevrimiçi istasyon pazarları'),
     ('16f-kesif.js', 'keşif: gezegen özellikleri, galaksi tipleri, derin tarama, derin uzay nesneleri'),
     ('16g-kesif-hikaye.js', 'keşif hikâyeleri: kayıp uygarlıklar, türler, efsaneviler, garip olaylar'),
+    ('16h-kaydirma.js', 'mobil: panelleri yana kaydırıp gizleme, duyuruları kaydırıp kapatma'),
     ('16e-takvim.js', 'takvim: etkinlik takvimi, ayın meydan okuması, yıllık rozetler, yıl karnesi, giriş takvimi'),
     ('17-harita-menu-dongu.js', 'liman sahnesi (iniş)'),
 ]
