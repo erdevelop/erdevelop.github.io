@@ -30,7 +30,7 @@ function kdCarpanlar(r) {
   ek(kkL('Ekonomi yeteneği', 'Economy skill'), 1 + .05 * ((S.sk && S.sk.eco) || 0));
   ek(kkL('Kalıntılar (' + (S.rel || 0) + ')', 'Relics (' + (S.rel || 0) + ')'), 1 + .01 * (S.rel || 0));
   try { ek(kkL('Mutluluk %', 'Happiness ') + happy() + kkL('', '%'), mutMul()); } catch (e) { }
-  ek(kkL('Çeşme harikası', 'Fountain wonder'), 1 + (S.won ? (S.won.cesme || 0) * .08 : 0));
+  ek(kkL('Çeşme harikası', 'Fountain wonder'), 1 + wonV('cesme'));
   try { ek(kkL('Taç ağacı: Bereket', 'Crown tree: Plenty'), 1 + crB('uretim')); } catch (e) { }
   try { const se = SEA[seaIdx()]; ek(kkL('Mevsim: ', 'Season: ') + kkT(se.n), se.m[r] || 1); } catch (e) { }
   try { const wk = WKS[wkIdx() % 5]; ek(kkL('Hafta: ', 'Week: ') + kkT(wk.n), wk.m[r] || 1); } catch (e) { }
@@ -46,10 +46,10 @@ function kdHtml(r) {
   const ad = kkL(d.ad[0], d.ad[1]), mik = r === 'g' ? S.g : S[r];
   let h = '<div class="kdust"><i class="ic ' + r + '"></i><b>' + fmt(Math.floor(mik || 0)) + '</b>' + (r !== 'g' ? '<small>/ ' + fmt(c) + '</small>' : '') + '</div>';
   if (r === 'g') {
-    const tr = tb('g'), sr = S.won ? (S.won.saray || 0) * 2 : 0, bank = S.bank && S.bank.g > 0 ? S.bank.g * (.015 + (S.won ? (S.won.hazine || 0) * .005 : 0)) : 0;
+    const tr = tb('g'), sr = tb('g') * (wonV('saray') + wonV('dunya')), bank = S.bank && S.bank.g > 0 ? S.bank.g * (.015 + wonV('hazine')) : 0;
     h += '<h4>' + kkL('Saniyelik gelir', 'Income per second') + '</h4>';
     h += tr ? kdSatir('🗺️ ' + kkL('Fethedilen bölgeler', 'Conquered regions'), '+' + fmtR(tr) + ' /' + kkL('sn', 's')) : kdSatir('🗺️ ' + kkL('Fethedilen bölgeler', 'Conquered regions'), kkL('altın bölgesi yok', 'no gold region'), 'sol');
-    if (sr) h += kdSatir('🏛️ ' + kkL('Saray harikası', 'Palace wonder'), '+' + fmtR(sr) + ' /' + kkL('sn', 's'));
+    if (sr) h += kdSatir('🏛️ ' + kkL('Saray ve Dünya harikası', 'Palace and World wonder'), '+' + fmtR(sr) + ' /' + kkL('sn', 's'));
     h += kdSatir(kkL('Toplam', 'Total'), '+' + fmtR(tr + sr) + ' /' + kkL('sn', 's'), 'top');
     if (bank) h += kdSatir('🏦 ' + kkL('Hazine faizi (hazinede ' + fmt(Math.floor(S.bank.g)) + ')', 'Treasury interest (' + fmt(Math.floor(S.bank.g)) + ' deposited)'), '+' + fmt(Math.round(bank)) + ' /' + kkL('saat', 'h'));
     h += '<h4>' + kkL('Diğer altın kaynakları', 'Other gold sources') + '</h4><p class="kdnot">' + kkL('Savaş ganimeti, görev ve günlük görev ödülleri, günlük çark, kervanlar, tüccarda satış, arena zaferleri, etkinlikler ve sandıklar.', 'Battle loot, quest and daily quest rewards, the daily wheel, caravans, selling at the merchant, arena wins, events and crates.') + '</p>';

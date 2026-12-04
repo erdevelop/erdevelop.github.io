@@ -140,7 +140,7 @@ function npcTick() {
 function npcSavas(m) {
   const n = npcBul(m.target); if (!n || n.yenik) { toast(kkL('Bu krallık şu an toparlanıyor', 'This kingdom is recovering')); return; }
   const d = npcDef(n), A = Object.assign({}, m.A), E = Object.assign({}, n.ordu), oA = mA, oB = mB, oHA = hA, oHB = hB;
-  const cm = (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .03 : 0)) * (1 + crB('savas')) * komMul();
+  const cm = (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul();
   mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; mB = hB = 1 + .02 * (n.lv - 1);
   const lg = {}, fr = fight(Object.assign({}, A), Object.assign({}, E), lg), a = fr[0], b = fr[1], win = tot(b) < .5 && tot(a) >= .5; mA = oA; mB = oB; hA = oHA; hB = oHB;
   let dd = 0; const surv = {};

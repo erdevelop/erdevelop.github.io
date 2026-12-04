@@ -16,7 +16,7 @@ function fmtS(x) { return (x >= 0 ? '+' : '−') + fmtR(Math.abs(x)); }
 
 /* ================= DÜŞMAN GÜCÜ ================= */
 // oyuncunun savaş çarpanı (taç, kalıntı, harikalar, taç ağacı, komutan)
-function kkSavasCm() { return (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + (S.won ? (S.won.zafer || 0) * .03 : 0)) * (1 + crB('savas')) * komMul(); }
+function kkSavasCm() { return (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul(); }
 // bir ordunun kaba gücü: toplam vuruş × toplam can (karekök). Savaş motoru da bu ikisiyle çalışır.
 function kkOrduGuc(A) { let a = 0, h = 0; for (const k in A) { const n = +A[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h); }
 let _kkPG = { t: 0, v: 0 };

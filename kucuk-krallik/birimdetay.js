@@ -19,7 +19,7 @@ function buOrtak() {
   ek(kkL('Taçlar', 'Crowns'), 1 + .005 * Math.min(S.cr || 0, 60));
   ek(kkL('Savaş yeteneği', 'War skill'), 1 + .01 * ((S.sk && S.sk.war) || 0));
   ek(kkL('Kalıntılar', 'Relics'), 1 + .01 * (S.rel || 0));
-  ek(kkL('Zafer harikası', 'Victory wonder'), 1 + (S.won ? (S.won.zafer || 0) * .03 : 0));
+  ek(kkL('Zafer harikası', 'Victory wonder'), 1 + wonV('zafer'));
   try { ek(kkL('Taç ağacı: Savaş', 'Crown tree: War'), 1 + crB('savas')); } catch (e) { }
   try { ek(kkL('Komutan ve donanım', 'Commander and gear'), komMul()); } catch (e) { }
   try { ek(kkL('Savaş tecrübesi (şehitler)', 'Battle experience (fallen)'), 1 + vb()); } catch (e) { }

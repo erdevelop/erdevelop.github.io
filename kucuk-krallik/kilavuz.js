@@ -37,7 +37,7 @@ const KVZ = [
       [kkL('Bereket yeteneği', 'Bounty skill'), kkL('Seviye başına +%5, sınırsız', '+5% per level, no limit'), '×' + (1 + .05 * S.sk.eco).toFixed(2)],
       [kkL('Kalıntılar', 'Relics'), kkL('Kalıntı başına +%1', '+1% per relic'), '×' + (1 + .01 * (S.rel || 0)).toFixed(2)],
       [kkL('Mutluluk', 'Happiness'), kkL('0 mutlulukta ×0,85, 100’de ×1,15', '×0.85 at 0, ×1.15 at 100'), '×' + mutMul().toFixed(2)],
-      [kkL('Çeşme harikası', 'Fountain wonder'), kkL('Seviye başına +%8', '+8% per level'), '×' + (1 + (S.won ? (S.won.cesme || 0) * .08 : 0)).toFixed(2)],
+      [kkL('Çeşme harikası', 'Fountain wonder'), kkL('Seviye başına +%1,5, her 5 sv +%5', '+1.5% per level, +5% every 5 lv'), '×' + (1 + wonV('cesme')).toFixed(2)],
       [kkL('Bereket Tacı', 'Crown of Bounty'), kkL('Seviye başına +%3 (en çok 5)', '+3% per level (max 5)'), '×' + (1 + crB('uretim')).toFixed(2)]
     ];
     return kvP('Her üretim binası seviyesiyle birlikte üstel büyür: üretim ≈ seviye × 1,12<sup>seviye−1</sup>. Marangozhane odunu, Taşçı atölyesi taşı seviye başına %20 artırır; Üniversitedeki üretim araştırmaları seviye başına %10 ekler. Fethedilen bölgeler sabit üretim katar.',
@@ -67,14 +67,14 @@ const KVZ = [
       const u = U[k], g = (u.g || []).map(kkT).join(', ') || '—', z = (u.z || []).map(kkT).join(', ') || '—';
       return ['<b>' + kkEsc(kkT(u.n)) + '</b>', String(AT[k]).replace('.', kkL(',', '.')), HP[k], PW[k], tm(utime(k)), kkEsc(g), kkEsc(z)];
     });
-    const pc = 40 + 25 * (S.lv.main || 1) + 20 * (S.lv.farm || 0) + 12 * (S.lv.well || 0) + 40 * (S.won ? (S.won.tapinak || 0) : 0);
+    const pc = 40 + 25 * (S.lv.main || 1) + 20 * (S.lv.farm || 0) + 12 * (S.lv.well || 0) + wonV('tapinak');
     return kvTablo([kkL('Birlik', 'Unit'), kkL('Vuruş', 'Att'), kkL('Can', 'HP'), kkL('Güç', 'Pow'), kkL('Süre (sende)', 'Time (yours)'), kkL('Ezer ×2', 'Beats ×2'), kkL('Ezilir ×½', 'Weak ×½')], R) +
       kvP('Bir birlik üstün olduğu birliğe <b>2 kat</b>, zayıf olduğuna <b>yarım</b> vurur. Katapult saldırıda 1,5 kat vurur ve sur kırmada uzmandır. "Güç" lord gücüne katkısıdır.',
         'A unit hits the one it beats <b>2×</b> and the one it is weak to <b>½×</b>. Catapults hit 1.5× when attacking and specialise in walls. "Pow" is its lord power value.') +
       kvP('Eğitim süresi = temel süre × eğitim araştırması (−%5/sv) × Çalışkan eller (−%3/sv) ÷ (1 + 0,12 × (kışla seviyesi − 1)) × Hız tacı. Yani kışlayı yükseltmek eğitimi en çok hızlandıran şeydir.',
         'Training time = base × training research (−5%/lv) × Hard workers (−3%/lv) ÷ (1 + 0.12 × (barracks level − 1)) × Speed crown. Upgrading the barracks is the biggest training speed-up.') +
-      kvP('<b>Nüfus</b> = 40 + 25 × Ana bina + 20 × Çiftlik + 12 × Kuyu + 40 × Tapınak. Senin nüfusun: <b>' + fmt(pc) + '</b>, ordun: <b>' + fmt(armyPop()) + '</b>. Aşarsan mutluluk, mutluluk düşerse üretim düşer. Her asker saniye başına yemek ve su yer; biri biterse eğitim durur.',
-        '<b>Population</b> = 40 + 25 × Town hall + 20 × Farm + 12 × Well + 40 × Temple. Yours: <b>' + fmt(pc) + '</b>, army: <b>' + fmt(armyPop()) + '</b>. Going over lowers happiness, and lower happiness lowers production. Every soldier eats food and water each second; if either runs out training stops.');
+      kvP('<b>Nüfus</b> = 40 + 25 × Ana bina + 20 × Çiftlik + 12 × Kuyu + Tapınak (20/sv, her 5 sv +50). Senin nüfusun: <b>' + fmt(pc) + '</b>, ordun: <b>' + fmt(armyPop()) + '</b>. Aşarsan mutluluk, mutluluk düşerse üretim düşer. Her asker saniye başına yemek ve su yer; biri biterse eğitim durur.',
+        '<b>Population</b> = 40 + 25 × Town hall + 20 × Farm + 12 × Well + Temple (20/lv, +50 every 5 lv). Yours: <b>' + fmt(pc) + '</b>, army: <b>' + fmt(armyPop()) + '</b>. Going over lowers happiness, and lower happiness lowers production. Every soldier eats food and water each second; if either runs out training stops.');
   }, k: ['ordu', 'kislalar', 'egitim', 'techizat', 'kesif', 'askerguc'] },
   { id: 'savas', t: 's', b: ['Savaş nasıl hesaplanır', 'How battles work'], h: function () {
     return kvP('Savaş en çok 60 tur sürer. Her turda iki taraf aynı anda vurur: bir birliğin hasarı = asker sayısı × vuruş × çarpanlar × eşleşme (×2 / ×½). Hasar karşı tarafın birliklerine sayılarıyla orantılı paylaşılır; seçtiğin taktiğin hedefi 2,5 kat pay alır. Ölen asker = hasar ÷ (can × can çarpanları). Bir taraf bitince savaş biter.',

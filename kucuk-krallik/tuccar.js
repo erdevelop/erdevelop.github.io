@@ -40,12 +40,24 @@ function resolveEx(){
 }
 function renderBank(){const el=$('bnk');if(!el)return;S.bank=S.bank||{g:0};
  el.innerHTML='Hazinedeki altın: <b>'+fmt(S.bank.g)+'</b> · faiz %1,5/saat (bileşik). Cebindeki: '+fmt(S.g)+' altın. Hazinedeki altın savaş/olaylarda güvende ve kendiliğinden büyür.';}
-function wcost(c,L){const o={};['w','s','g','i'].forEach(r=>{if(c[r])o[r]=Math.round(c[r]*Math.pow(1.6,L))});return o}
-function renderWonders(){const el=$('won');if(!el||typeof WON==='undefined'||!WON)return;S.won=S.won||{};const st=stg(S.lv);
- if(!el.dataset.b){el.dataset.b='1';el.addEventListener('click',e=>{const b=e.target.closest('button[data-won]');if(!b||b.disabled)return;const k=b.dataset.won,W=WON.find(x=>x[0]===k);if(!W||stg(S.lv)<3)return;const L=S.won[k]||0;if(L>=WMAX)return;const c=wcost(W[3],L);if(!((S.w>=(c.w||0))&&(S.s>=(c.s||0))&&(S.g>=(c.g||0))&&(S.i>=(c.i||0))))return;S.w-=c.w||0;S.s-=c.s||0;S.g-=c.g||0;S.i-=c.i||0;S.won[k]=L+1;sfx('win');toast(W[1]+' Sv '+(L+1)+'! '+W[2]);save();render()})}
- el.innerHTML=WON.map(function(W){const k=W[0],nm=W[1],ef=W[2],L=S.won[k]||0,lock=st<3,mx=L>=WMAX,c=wcost(W[3],L),yeter=(S.w>=(c.w||0))&&(S.s>=(c.s||0))&&(S.g>=(c.g||0))&&(S.i>=(c.i||0));
+/* Harikalar: her biri bir çağda açılır, en çok Sv 10. Aynı anda tek harika inşa edilir; süre Sv 1 için 1 gün, her seviye ×1,35. */
+function wonCag(W){return W[4]||3}
+function wcost(c,L,W){const m=Math.pow(1.5,L)*Math.pow(2,Math.max(0,wonCag(W||[])-3)),o={};['w','s','g','i'].forEach(r=>{if(c[r])o[r]=Math.round(c[r]*m)});return o}
+function wonSure(L){return Math.round(86400*Math.pow(1.35,L))}
+function wonAd(W){return kkL(W[1],W[6]||W[1])}
+function wonTick(){const q=S.wonQ;if(!q||!q.k)return;if(Date.now()<q.e)return;S.won=S.won||{};S.won[q.k]=Math.max(S.won[q.k]||0,q.L);const W=WON.find(x=>x[0]===q.k);S.wonQ=null;const m='🏛️ '+(W?wonAd(W):q.k)+kkL(' tamamlandı: Sv ',' completed: Lv ')+q.L;try{kkOlay(m)}catch(e){}try{toast(m);sfx('win')}catch(e){}save();}
+function wonBasla(k){const W=WON.find(x=>x[0]===k);if(!W)return;if(stg(S.lv)<wonCag(W))return;if(S.wonQ&&S.wonQ.k)return toast(kkL('Aynı anda tek harika inşa edilir','Only one wonder can be built at a time'));
+ const L=S.won[k]||0;if(L>=WMAX)return;const c=wcost(W[3],L,W);if(!((S.w>=(c.w||0))&&(S.s>=(c.s||0))&&(S.g>=(c.g||0))&&(S.i>=(c.i||0))))return toast(kkL('Kaynak yetmiyor','Not enough resources'));
+ S.w-=c.w||0;S.s-=c.s||0;S.g-=c.g||0;S.i-=c.i||0;const t=wonSure(L);S.wonQ={k:k,L:L+1,t0:Date.now(),e:Date.now()+t*1000};sfx('tap');toast('🏗️ '+wonAd(W)+kkL(' Sv '+(L+1)+' inşaatı başladı · ',' Lv '+(L+1)+' construction started · ')+tm(t));save();render();}
+function renderWonders(){const el=$('won');if(!el||typeof WON==='undefined'||!WON)return;S.won=S.won||{};wonTick();const st=stg(S.lv),q=S.wonQ&&S.wonQ.k?S.wonQ:null,now=Date.now();
+ if(!el.dataset.b){el.dataset.b='1';el.addEventListener('click',e=>{const b=e.target.closest('button[data-won]');if(!b||b.disabled)return;wonBasla(b.dataset.won);})}
+ const h=WON.map(function(W){const k=W[0],nm=wonAd(W),ef=kkL(W[2],W[5]||W[2]),L=S.won[k]||0,cg=wonCag(W),lock=st<cg,mx=L>=WMAX,c=wcost(W[3],L,W),yeter=(S.w>=(c.w||0))&&(S.s>=(c.s||0))&&(S.g>=(c.g||0))&&(S.i>=(c.i||0)),bu=q&&q.k===k;
   const cost=['w','s','g','i'].filter(r=>c[r]).map(r=>'<span class="'+((S[r]||0)>=c[r]?'':'lack')+'"><i class="ic '+r+'"></i>'+fmt(c[r])+'</span>').join('');
-  return '<article class="card"><div class="top"><h3>'+nm+'</h3><span class="lv">'+(L>0?'Sv '+L+(mx?' (maks)':''):lock?'Şehirde açılır':'')+'</span></div><p class="eff">'+ef+'</p><div class="foot"><span class="cost">'+(mx?'':cost)+'</span><button data-won="'+k+'"'+((lock||mx||!yeter)?' disabled':'')+'>'+(mx?'Maks':L>0?'Yükselt':'İnşa et')+'</button></div></article>';}).join('');}
+  const cagAd=typeof SN!=='undefined'?SN[cg-1]:'';
+  const ilerle=bu?'<div class="bar" style="margin:6px 0 2px"><i style="width:'+Math.min(100,(now-q.t0)/(q.e-q.t0)*100)+'%"></i></div><small style="color:var(--mute)">'+kkL('Sv '+q.L+' inşa ediliyor · kalan ','Building Lv '+q.L+' · left ')+tm(Math.max(0,Math.round((q.e-now)/1000)))+'</small>':'';
+  const btn=mx?kkL('Maks','Max'):bu?kkL('İnşa ediliyor','Building'):(L>0?kkL('Yükselt','Upgrade'):kkL('İnşa et','Build'))+' · '+tm(wonSure(L));
+  return '<article class="card'+(lock?' kapali':'')+'"><div class="top"><h3>'+nm+'</h3><span class="lv">'+(L>0?kkL('Sv ','Lv ')+L+'/'+WMAX:lock?'🔒 '+kkL(cagAd+(/Çağ$/.test(cagAd)?'’da':' çağında')+' açılır','Opens in the '+cagAd+(/Age$|Çağ$/.test(cagAd)?'':' age')):'')+'</span></div><p class="eff">'+ef+(L>0?' · <b>'+kkL('şu an ','now ')+(k==='tapinak'?'+'+fmt(wonV('tapinak'))+kkL(' nüfus',' pop'):'+%'+String(Math.round(wonV(k)*(k==='hazine'?10000:1000))/(k==='hazine'?100:10)).replace('.',kkL(',','.')))+'</b>':'')+'</p>'+ilerle+'<div class="foot"><span class="cost">'+(mx||bu||lock?'':cost)+'</span><button data-won="'+k+'"'+((lock||mx||!yeter||!!q)?' disabled':'')+'>'+btn+'</button></div></article>';}).join('');
+ if(el._h!==h){el._h=h;el.innerHTML=h;}}
 function mkt(r){const t=Math.floor(Date.now()/216e5),seed=t*13+({w:3,s:7,i:11,g:5,f:2,a:9}[r]||1),x=Math.sin(seed*1.3)*0.5+Math.sin(seed*0.7)*0.3;return 1+Math.max(-.3,Math.min(.3,x*.6))}
 function renderCaravan(){const i=$('krvi');if(!i)return;const c=S.caravan,now=Date.now(),krvv=$('krvv');if(!krvv)return;
  if(!c){i.innerHTML='Seçili “Ver” kaynağını ('+(typeof RN!=='undefined'?RN[tG]:tG)+') kervanla gönder; ~8 dk sonra %25 kârla altın döner. Piyasa yüksekken daha kârlı.';[...krvv.children].forEach(b=>{b.hidden=!b.dataset.kv})}

@@ -44,7 +44,7 @@ function fight(A,B,lg){A={...A};B={...B};const mx={};lg.mx=mx;lg.rounds=[];const
  return[A,B]}
 function attack(T){
  const A={};for(const k in U)if(sel[k]>0)A[k]=Math.min(sel[k],S.ar[k]||0);
- if(tot(A)<1)return;const w0=T!=null?TR[T].lv:(S.wave||1);const cm=(1+.005*Math.min(S.cr||0,60))*(1+.01*S.sk.war)*(1+.01*(S.rel||0))*(1+(S.won?(S.won.zafer||0)*.03:0))*(1+crB('savas'))*komMul();mA=(1+kkEgitBon(S.lv.tatk))*(1+vb())*cm;hA=(1+kkEgitBon(S.lv.tdef))*(1+vb())*cm;mB=hB=(1+.02*(w0-1))*(T==null&&w0%5===0?1.3:1);
+ if(tot(A)<1)return;const w0=T!=null?TR[T].lv:(S.wave||1);const cm=(1+.005*Math.min(S.cr||0,60))*(1+.01*S.sk.war)*(1+.01*(S.rel||0))*(1+wonV('zafer'))*(1+crB('savas'))*komMul();mA=(1+kkEgitBon(S.lv.tatk))*(1+vb())*cm;hA=(1+kkEgitBon(S.lv.tdef))*(1+vb())*cm;mB=hB=(1+.02*(w0-1))*(T==null&&w0%5===0?1.3:1);
  const w=w0,boss=T==null&&w0%5===0,E=T==null?enemyW(w):enemyT(w),lg={},[a,b]=fight(A,E,lg),win=tot(b)<.5&&tot(a)>=.5,lost=[],A1={};let dd=0;
  for(const k in U){const n=A[k]||0,m=n?(a[k]>=.5?Math.round(a[k]):0):0;if(n>m){const ls=n-m,wd=Math.floor(ls*woundFrac());dd+=ls-wd;if(wd>0){if(!S.revir)S.revir={};S.revir[k]=(S.revir[k]||0)+wd}lost.push(ls+' '+U[k].n+(wd>0?' ('+wd+' yaralı)':''))}S.ar[k]=(S.ar[k]||0)-n+m;if(n)A1[k]=m}
  let gg=0,bm=(boss?3:1)*sm('loot')*komLoot(),relMsg='',t='Kayıp: '+(lost.join(', ')||'yok');

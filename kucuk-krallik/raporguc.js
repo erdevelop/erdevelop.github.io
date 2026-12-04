@@ -20,7 +20,7 @@ function rgAl(A, B) {
     ekle('tac', 1 + .005 * Math.min(S.cr || 0, 60), 'b', S.cr || 0);
     ekle('war', 1 + .01 * ((S.sk && S.sk.war) || 0), 'b', (S.sk && S.sk.war) || 0);
     ekle('rel', 1 + .01 * (S.rel || 0), 'b', S.rel || 0);
-    ekle('zafer', 1 + (S.won ? (S.won.zafer || 0) * .03 : 0), 'b', S.won ? (S.won.zafer || 0) : 0);
+    ekle('zafer', 1 + wonV('zafer'), 'b', S.won ? (S.won.zafer || 0) : 0);
     ekle('crT', 1 + rgDene(function () { return crB('savas'); }, 0), 'b', S.crTree ? (S.crTree.savas || 0) : 0);
     const k = S.komutan;
     if (k) {
@@ -42,7 +42,7 @@ function rgAl(A, B) {
     const rw = mA / pw, ra = hA / pa;
     if (Math.abs(rw - 1) > .015) ekle('dig', rw, 'w', '');
     if (Math.abs(ra - 1) > .015) {
-      const sur = (1 + (L.wall || 0) * .12) * (1 + (S.won ? (S.won.kale || 0) * .1 : 0));
+      const sur = (1 + (L.wall || 0) * .12) * (1 + wonV('kale'));
       if (Math.abs(ra - sur) < .03 && sur > 1) ekle('sur', ra, 'a', L.wall || 0); else ekle('dig', ra, 'a', '');
     }
     const u = {}, e2 = {};

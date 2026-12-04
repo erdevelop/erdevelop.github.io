@@ -256,3 +256,7 @@ function kkOdulHiz(r) {
 // Köy ve Kasaba'da ödüller değişmez; Şehir'den itibaren üretime bağlı pay devreye girer, İmparatorluk'ta tamdır
 function kkOdulPay() { const c = kkCag(); return c >= 5 ? 1 : c === 4 ? .6 : c === 3 ? .25 : 0; }
 function kkOdul(r, sabit, dk) { return Math.max(Math.round(sabit || 0), Math.round(kkOdulHiz(r) * (dk || 0) * 60 * kkOdulPay())); }
+
+/* Harikalar: seviye başına etki ve her 5 seviyede kilometre taşı. wonV('tapinak_m') gibi ekli anahtarlar aynı harikanın ikinci etkisidir. */
+const WON_ETK = { tapinak: [20, 50], tapinak_m: [3, 5], cesme: [.015, .05], ambar: [.04, .1], saray: [.02, .05], kale: [.02, .05], zafer: [.01, .03], hazine: [.0005, .001], dunya: [.01, .05] };
+function wonV(k) { const e = WON_ETK[k]; if (!e || typeof S === 'undefined' || !S || !S.won) return 0; const L = S.won[k.split('_')[0]] || 0; return e[0] * L + e[1] * Math.floor(L / 5); }
