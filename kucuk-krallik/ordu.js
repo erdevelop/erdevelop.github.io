@@ -30,7 +30,7 @@ function renderMil(){
   if(q){$('ug-'+k).style.width=Math.max(0,100-(q.e-now)/1000/utime(k)*100)+'%'}
   {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),c2=spCost(rem);sb.textContent='⚡ '+fmt(c2)+' altın';sb.disabled=S.g<c2}}
  }
- $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn`;
+ $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn · Bu çağda asker bedeli ×${String(kkAskBedel()).replace('.',',')}, eğitim süresi ×${String(kkAskSure()).replace('.',',')}`;
 }
 function egitMaks(k){const u=U[k];if(!u)return 0;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/u.c[r]));return Math.max(0,m)}
 function egitAdet(k){return Q3.a>0?Q3.a:Math.max(1,egitMaks(k))}
