@@ -169,13 +169,28 @@
     return threeLoading;
   }
 
+  /* Ana ekrana ekle: açık oyunun kendi simgesi ve adı (manifest + apple-touch-icon); ana sayfada Oyun Bahçesi'ninki.
+     Liste .github/ikon/ikonlar.py ile güncellenir. */
+  const IKONLU=['adamasmaca','amiral','balon','batak','bayrak','bestebir','bilardo','birislem','blok','bombaci','boru','cengel','cizbil','dama','dokuztas','domino','dorttas','dusen','freecell','g2048','goktasi','gunlukkelime','hafiza','hayalet','hokey','ilbulmaca','isimsehir','istila','kakuro','kanatcirp','karsiya','kaydirma','kelimeavi','kelimemasasi','kelimeoyunu','kelimeturet','king','kizma','kopruler','kutuitme','mangala','mayin','milyoner','mucevher','neonyol','nonogram','okey','okey101','orumcek','pisti','renkkart','renklitop','renksirala','reversi','satranc','sayiavi','solitaire','sudoku','tabu','tasesleme','tavla','tektas','tombala','tugla','xox','yilan','yildiz','zar'];
+  function ikonAyarla(g){
+    try{
+      const h=document.head, var_=g&&IKONLU.indexOf(g.id)>=0;
+      const el=(sec,yap)=>{ let e=h.querySelector(sec); if(!e){ e=yap(); h.appendChild(e); } return e; };
+      const m=el('link[rel="manifest"]',()=>Object.assign(document.createElement('link'),{rel:'manifest'}));
+      const a=el('link[rel="apple-touch-icon"]',()=>Object.assign(document.createElement('link'),{rel:'apple-touch-icon'}));
+      const t=el('meta[name="apple-mobile-web-app-title"]',()=>Object.assign(document.createElement('meta'),{name:'apple-mobile-web-app-title'}));
+      m.setAttribute('href', var_?'ikon/'+g.id+'.webmanifest':'manifest.webmanifest');
+      a.setAttribute('href', var_?'ikon/'+g.id+'-180.png':'assets/icon-192.png');
+      t.setAttribute('content', var_?g.title:'Oyun Bahçesi');
+    }catch(e){}
+  }
   let currentGame=null;
   async function openGame(g){
     runCleanup();
     currentGame=g; oneriGosterildi=''; if(typeof oneriKapat==='function') oneriKapat();
     try{ if(!g.sayfa) window.Progress && Progress.onOpen(g.id); }catch(e){}
     try{ if(!g.sayfa && window.Son) Son.ekle(g.id); }catch(e){}
-    favHazirla(g);
+    favHazirla(g); ikonAyarla(g.sayfa?null:g);
     $('#home').hidden=true; $('#player').hidden=false; window.scrollTo(0,0);
     document.body.classList.toggle('ob-odak', !!g.odak); $('#restartBtn').hidden=!!g.noRestart;
     $('#playerTitle').textContent=g.title;
@@ -229,6 +244,7 @@
 
   function goHome(){
     runCleanup(); currentGame=null; document.body.classList.remove('ob-odak');
+    ikonAyarla(null);
     $('#player').hidden=true; $('#home').hidden=false;
     renderGrid(); renderDaily(); renderHafta(); oneriKapat();
     try{ if(location.hash) location.hash=''; }catch(e){}
