@@ -118,7 +118,8 @@ const KK_YENI = {
     ['🎁 Günlük ritim: 7 günlük giriş ödülü, günün hedefi, haftalık görevler, dönüş hediyesi', '🎁 Daily rhythm: 7-day login reward, daily goal, weekly tasks, welcome-back gift'],
     ['🏅 Çevrim içi sezon sıralaması: gün, hafta, ay, yıl', '🏅 Online season ranking: day, week, month, year']],
   4: [['🏛️ Harikalar çağlara yayıldı: en çok Sv 10, süreli inşa, yeni Dünya Harikası', '🏛️ Wonders spread across the ages: up to Lv 10, timed builds, a new World Wonder'],
-    ['📖 Kılavuzda yeni "Yeni sistemler" bölümü', '📖 A new "New systems" chapter in the guide']]
+    ['📖 Kılavuzda yeni "Yeni sistemler" bölümü', '📖 A new "New systems" chapter in the guide'],
+    ['📜 Giriş hikâyesi: hükümdarına ve krallığına ad ver', '📜 An opening story: name your ruler and your kingdom']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;
