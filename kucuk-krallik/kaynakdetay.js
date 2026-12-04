@@ -13,7 +13,9 @@ const KD = {
   f: { ad: ['Yemek', 'Food'], bina: 'farm', ar: 'rfarm', k: 1.2 },
   a: { ad: ['Su', 'Water'], bina: 'well', ar: 'rfarm', k: 1 },
   i: { ad: ['Demir', 'Iron'], bina: 'iron', ar: 'rstone', k: .5 },
-  g: { ad: ['Altın', 'Gold'] }
+  g: { ad: ['Altın', 'Gold'] },
+  mut: { ad: ['Mutluluk', 'Happiness'] },
+  nuf: { ad: ['Nüfus', 'Population'] }
 };
 let _kdR = null, _kdT = 0;
 function kdYuzde(x) { const p = (x - 1) * 100, a = Math.abs(p); return (p >= 0 ? '+' : '−') + '%' + (a < 10 && a % 1 ? a.toFixed(1).replace('.', kkL(',', '.')) : Math.round(a)); }
@@ -41,7 +43,46 @@ function kdCarpanlar(r) {
   try { if (typeof yldCarp === 'function') ek(kkL('Bina yıldızları', 'Building stars'), yldCarp(r)); } catch (e) { }
   return C;
 }
+function kdMutHtml() {
+  const L = S.lv, hp = happy(), pop = armyPop(), cp = popCap(), sat = function (ad, v, cls) { return kdSatir(ad, '<span class="' + (v >= 0 ? 'art' : 'eks') + '">' + (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)) + '</span>', cls); };
+  const kuyu = Math.min(14, (L.well || 0) * 2), ciftlik = Math.min(14, (L.farm || 0) * 2), bolge = Math.min(14, Object.keys(S.ter || {}).length * 2), ana = Math.min(8, L.main || 1), tap = wonV('tapinak_m');
+  let h = '<div class="kdust"><span style="font-size:26px">' + (hp >= 75 ? '😄' : hp >= 55 ? '🙂' : hp >= 35 ? '😐' : '☹️') + '</span><b>%' + hp + '</b><small>/ %100</small></div>';
+  h += '<h4>' + kkL('Mutluluğu oluşturanlar', 'What makes up happiness') + '</h4>';
+  h += kdSatir(kkL('Temel', 'Base'), '55');
+  h += sat('💧 ' + kkL('Kuyu Sv ' + (L.well || 0) + ' (sv başına +2, en çok +14)', 'Well Lv ' + (L.well || 0) + ' (+2 per lv, max +14)'), kuyu, 'alt');
+  h += sat('🌾 ' + kkL('Çiftlik Sv ' + (L.farm || 0) + ' (sv başına +2, en çok +14)', 'Farm Lv ' + (L.farm || 0) + ' (+2 per lv, max +14)'), ciftlik, 'alt');
+  h += sat('🗺️ ' + kkL('Fethedilen bölgeler (bölge başına +2, en çok +14)', 'Conquered regions (+2 each, max +14)'), bolge, 'alt');
+  h += sat('🏰 ' + kkL('Ana bina (sv başına +1, en çok +8)', 'Town hall (+1 per lv, max +8)'), ana, 'alt');
+  if (tap) h += sat('🛕 ' + kkL('Ulu Tapınak', 'Grand Temple'), tap, 'alt');
+  if ((S.f || 0) <= .5) h += sat('🍞 ' + kkL('Yemek bitti', 'Out of food'), -20, 'alt');
+  if ((S.a || 0) <= .5) h += sat('💧 ' + kkL('Su bitti', 'Out of water'), -20, 'alt');
+  if (pop > cp) h += sat('👥 ' + kkL('Kalabalık', 'Overcrowded'), -Math.min(25, (pop - cp) / Math.max(1, cp) * 40), 'alt');
+  h += kdSatir(kkL('Toplam', 'Total'), '%' + hp, 'top');
+  h += '<h4>' + kkL('Etkisi', 'Effect') + '</h4>';
+  h += kdSatir(kkL('Bütün üretim', 'All production'), '<span class="' + (mutMul() >= 1 ? 'art' : 'eks') + '">' + kdYuzde(mutMul()) + '</span>');
+  h += '<p class="kdnot">' + kkL('Mutluluk %50’de üretim değişmez; %100’de +%15, %0’da −%15. Yemek ve suyu tükenmeyecek düzeyde tut, ordunu nüfus sınırının altında tut.', 'At 50% happiness production is unchanged; at 100% +15%, at 0% −15%. Keep food and water from running out and your army under the population cap.') + '</p>';
+  return h;
+}
+function kdNufHtml() {
+  const L = S.lv, pop = armyPop(), cp = popCap(), tap = wonV('tapinak');
+  let h = '<div class="kdust"><span style="font-size:26px">👥</span><b>' + fmt(pop) + '</b><small>/ ' + fmt(cp) + '</small></div>';
+  h += '<h4>' + kkL('Nüfus sınırı', 'Population cap') + '</h4>';
+  h += kdSatir(kkL('Temel', 'Base'), '40');
+  h += kdSatir('🏰 ' + kkL('Ana bina Sv ' + (L.main || 1) + ' × 25', 'Town hall Lv ' + (L.main || 1) + ' × 25'), '+' + fmt((L.main || 1) * 25), 'alt');
+  h += kdSatir('🌾 ' + kkL('Çiftlik Sv ' + (L.farm || 0) + ' × 20', 'Farm Lv ' + (L.farm || 0) + ' × 20'), '+' + fmt((L.farm || 0) * 20), 'alt');
+  h += kdSatir('💧 ' + kkL('Kuyu Sv ' + (L.well || 0) + ' × 12', 'Well Lv ' + (L.well || 0) + ' × 12'), '+' + fmt((L.well || 0) * 12), 'alt');
+  if (tap) h += kdSatir('🛕 ' + kkL('Ulu Tapınak', 'Grand Temple'), '+' + fmt(tap), 'alt');
+  h += kdSatir(kkL('Sınır', 'Cap'), fmt(cp), 'top');
+  h += '<h4>' + kkL('Nüfusun (köydeki ordu)', 'Your population (army at home)') + '</h4>';
+  Object.keys(U).forEach(function (k) { const n = S.ar[k] || 0; if (n) h += kdSatir((typeof birimIk === 'function' ? birimIk(k) : '') + kkT(U[k].n), fmt(n), 'alt'); });
+  if (S.ar.sc) h += kdSatir('🔭 ' + kkL('Kâşif', 'Scouts'), fmt(S.ar.sc), 'alt');
+  h += kdSatir(kkL('Toplam', 'Total'), '<span class="' + (pop > cp ? 'eks' : 'art') + '">' + fmt(pop) + '</span>', 'top');
+  h += '<p class="kdnot">' + (pop > cp ? kkL('Kalabalık: sınırı aşan her asker mutluluğu düşürür (en çok −25). Ana binayı, Çiftliği ya da Kuyuyu yükselt.', 'Overcrowded: soldiers over the cap lower happiness (up to −25). Upgrade the Town hall, Farm or Well.') : kkL('Sınırı aşmadıkça sorun yok. Seferdeki ve revirdeki askerler sayılmaz. Sınırı Ana bina, Çiftlik, Kuyu ve Ulu Tapınak büyütür.', 'No problem while under the cap. Soldiers on a march or in the infirmary do not count. The Town hall, Farm, Well and Grand Temple raise the cap.')) + '</p>';
+  return h;
+}
 function kdHtml(r) {
+  if (r === 'mut') return kdMutHtml();
+  if (r === 'nuf') return kdNufHtml();
   const d = KD[r], L = S.lv, c = cap(L), p = prod(L), u = upk();
   const ad = kkL(d.ad[0], d.ad[1]), mik = r === 'g' ? S.g : S[r];
   let h = '<div class="kdust"><i class="ic ' + r + '"></i><b>' + fmt(Math.floor(mik || 0)) + '</b>' + (r !== 'g' ? '<small>/ ' + fmt(c) + '</small>' : '') + '</div>';
@@ -103,7 +144,7 @@ function kdInit() {
   const res = document.querySelector('.res');
   if (res && !res._kd) {
     res._kd = 1;
-    res.addEventListener('click', function (e) { const ch = e.target.closest('.chip'); if (!ch) return; const i = ch.querySelector('i.ic'); if (!i) return; const r = ['w', 's', 'f', 'a', 'g', 'i'].find(function (k) { return i.classList.contains(k); }); if (r) kdAc(r); });
+    res.addEventListener('click', function (e) { const ch = e.target.closest('.chip'); if (!ch) return; if (ch.id === 'chh') return kdAc('mut'); if (ch.id === 'chp') return kdAc('nuf'); const i = ch.querySelector('i.ic'); if (!i) return; const r = ['w', 's', 'f', 'a', 'g', 'i'].find(function (k) { return i.classList.contains(k); }); if (r) kdAc(r); });
   }
   setInterval(function () { try { kdCiz(); } catch (e) { } }, 1000);
 }
