@@ -15,7 +15,7 @@ const HK_KARE = [
 ];
 let hkI = 0, hkYaz = null, hkTam = false;
 
-function hkAc() {
+function hkAc(bekle) {
   if (document.getElementById('hkM')) return;
   hkI = 0;
   const m = document.createElement('div'); m.id = 'hkM';
@@ -29,7 +29,10 @@ function hkAc() {
     if (!hkTam) { hkYazBitir(); return; }
     if (hkI < HK_KARE.length - 1) { hkI++; hkGoster(); }
   });
-  hkGoster();
+  if (!bekle) return hkGoster();
+  { const u = 'url(kucuk-krallik/hikaye/h1.webp)', i0 = document.createElement('i'); i0.className = 'on'; i0.style.backgroundImage = u; m.querySelector('.hkg').appendChild(i0); m.querySelector('.hkarka').style.backgroundImage = u; }
+  // açılış/güncelleme ekranının altında hazır bekler (oyun arada görünmesin); üstteki ekranlar kapanınca başlar
+  const bas = function () { if (document.getElementById('acilis') || document.getElementById('kkSifM')) return setTimeout(bas, 150); hkGoster(); }; bas();
 }
 function hkGoster() {
   const m = document.getElementById('hkM'); if (!m) return;
@@ -78,12 +81,11 @@ function hkBitir(atla) {
   if (m) { m.classList.add('kapan'); setTimeout(function () { m.remove(); }, 700); }
   if (!atla && S.krAd) try { toast('👑 ' + kkL(S.krAd + ' yükselmeye hazır!', S.krAd + ' is ready to rise!')); } catch (e) { }
 }
-// açılış ve güncelleme ekranları kapanınca, yalnız yeni oyunda bir kez
-function hkBekle() {
-  if (S.hikaye) return;
-  if ((S.lv && S.lv.main > 1) || (S.st && S.st.dead)) { S.hikaye = 1; return; } // süren eski oyunda gösterme
-  if (document.getElementById('acilis') || document.getElementById('kkSifM') || document.getElementById('kvM') && !document.getElementById('kvM').classList.contains('hide')) return setTimeout(hkBekle, 400);
-  hkAc();
+// yalnız yeni oyunda bir kez; perde açılış ekranının altında hemen kurulur
+function hkGerekli() {
+  if (S.hikaye) return false;
+  if ((S.lv && S.lv.main > 1) || (S.st && S.st.dead)) { S.hikaye = 1; return false; } // süren eski oyunda gösterme
+  return true;
 }
 function hkInit() {
   const st = document.createElement('style');
@@ -104,5 +106,5 @@ function hkInit() {
   document.head.appendChild(st);
   const rst = document.getElementById('rst');
   if (rst && !document.getElementById('hkTekrar')) { const b = document.createElement('button'); b.id = 'hkTekrar'; b.type = 'button'; b.className = 'reset'; b.style.marginBottom = '8px'; b.textContent = '📜 ' + kkL('Hikâyeyi yeniden izle', 'Watch the story again'); b.addEventListener('click', hkAc); rst.parentNode.insertBefore(b, rst); }
-  setTimeout(hkBekle, 500);
+  if (hkGerekli()) hkAc(true);
 }
