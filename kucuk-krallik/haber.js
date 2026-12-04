@@ -104,11 +104,21 @@ function haberGorunum() {
   const b = $('hbAyar'); if (b) { b.textContent = !yok ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); b.classList.toggle('g', yok); }
   const c = $('hbSabit'); if (c) { c.textContent = sabit ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); c.classList.toggle('g', !sabit); c.disabled = yok; }
 }
+/* geliştirme sürecinde kayıt sürümü değişince (KK_SURUM) kayıt sıfırlanır; açılış ekranından sonra tam ekran bilgi */
+function kkSifirUyari() {
+  if ($('kkSifM')) return;
+  const m = document.createElement('div'); m.id = 'kkSifM';
+  m.innerHTML = '<div class="kksk"><img src="kucuk-krallik/cag/cag1.webp" alt=""><div class="kksi"><small>' + kkL('Güncelleme', 'Update') + '</small><h2>' + kkL('Oyun geliştirildi', 'The game has been improved') + '</h2><p>' + kkL('Her şey sıfırlandı. Yeni yolculuğun başladı!', 'Everything has been reset. Your new journey begins!') + '</p><p class="kksn">' + kkL('Geliştirme sürecindeyiz: dengeyi değiştiren güncellemelerde ilerleme sıfırlanır. Ayarların korundu.', 'We are still in development: progress resets with balance-changing updates. Your settings were kept.') + '</p><button type="button" class="kksb">' + kkL('Başla', 'Start') + '</button></div></div>';
+  document.body.appendChild(m);
+  m.querySelector('.kksb').addEventListener('click', function () { m.remove(); });
+}
 function haberInit() {
+  if (window._kkSifir) { const bekle = function () { if ($('acilis')) return setTimeout(bekle, 300); kkSifirUyari(); }; setTimeout(bekle, 300); }
   // yeni çağların kalıcı bonusları (cag.js cagCarp) lonca çarpanı kancasına eklenir: üretim (kkCarp) ve savaş gücü (kkIcGuc) buradan geçer
   if (typeof cagCarp === 'function' && typeof lncCarp === 'function' && !lncCarp._cag) { const o = lncCarp; lncCarp = function (r) { return o.apply(this, arguments) * cagCarp(r); }; lncCarp._cag = 1; }
   const st = document.createElement('style');
   st.textContent =
+    '#kkSifM{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,7,3,.85)}#kkSifM .kksk{width:min(440px,100%);border-radius:20px;overflow:hidden;background:#241c14;color:#f6ead0;box-shadow:0 0 0 2px #c9a145,0 0 60px rgba(233,190,70,.4)}#kkSifM img{display:block;width:100%;aspect-ratio:1.9/1;object-fit:cover}#kkSifM .kksi{padding:16px 20px 20px;text-align:center}#kkSifM small{letter-spacing:3px;text-transform:uppercase;color:#e3c46f;font-weight:800;font-size:12px}#kkSifM h2{all:unset;display:block;font-family:Cinzel,serif;font-size:24px;font-weight:700;color:#f3dc95;margin:6px 0}#kkSifM p{margin:6px 0;font-size:15px;line-height:1.45}#kkSifM .kksn{font-size:12.5px;color:#c4b396}#kkSifM .kksb{all:unset;cursor:pointer;margin-top:12px;display:inline-block;padding:10px 34px;border-radius:12px;background:linear-gradient(180deg,#f0d78a,#c9a145);color:#2a2016;font-weight:800;font-size:16px}' +
     // sabit haber şeridi: kaydırınca en üstte, sekmeler hemen altında
     'html.hbSabit #haberv{position:sticky;top:0;z-index:61}html.hbSabit #haberv.yap{background:color-mix(in srgb,var(--card) 88%,var(--bg));box-shadow:0 -10px 0 14px var(--bg)}html.hbSabit #tabs{top:var(--hbH,38px)}' +
     '#cagM{position:fixed;inset:0;z-index:280;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,7,3,.78);animation:cagG .4s ease-out}#cagM.hide{display:none}' +
