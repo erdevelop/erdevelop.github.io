@@ -77,7 +77,8 @@ const kayitlar = [];
 for (const p of dosyalar.sort()) {
   let h; try { h = readFileSync(join(ROOT, p), 'utf8'); } catch (e) { continue; }
   if (/http-equiv=["']refresh/i.test(h) && h.length < 3000) continue;
-  if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(h)) continue;
+  /* data-sitede="ara": arama motorlarına kapalı (AdSense incelemesi, Aralık 2026) ama sitenin kendi aramasında kalsın */
+  if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(h) && !/<meta[^>]+robots[^>]+data-sitede=["']ara["']/i.test(h)) continue;
   const t = kisa(tagsiz((h.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]));
   if (!t) continue;
   const h1 = tagsiz((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]);

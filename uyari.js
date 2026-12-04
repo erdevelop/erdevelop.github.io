@@ -123,7 +123,10 @@
 
   const start = () => {
     place();
-    if (!TR.onay) return;
+    /* Aralık 2026: AdSense incelemesinde ekranı kapatan pencere "rahatsız edici pop-up" sayılmasın diye onay penceresi kapalı;
+       sorumluluk notu sayfada sabit olarak görünmeye devam eder. Yeniden açmak için PENCERE = true yap. */
+    const PENCERE = false;
+    if (!PENCERE || !TR.onay) return;
     /* Pencere sayfa açılınca çıkmaz (içeriği kapatmasın): aracın giriş alanlarıyla ilk etkileşimde sorulur.
        kapsam verilmişse yalnızca o bölümler; verilmemişse başlık, menü ve alt bilgi dışındaki tüm form öğeleri. */
     const SEC = kapsam || 'input,select,textarea,button,canvas,[contenteditable="true"]';
