@@ -84,7 +84,9 @@ function haberKur() {
   const pop = $('pop'); if (!pop || $('haberv')) return;
   const el = document.createElement('div'); el.id = 'haberv'; el.setAttribute('aria-live', 'polite');
   el.innerHTML = '<span class="hbe">' + kkL('HABER', 'NEWS') + '</span><div class="hbk"><button type="button" class="hbs"></button></div>';
-  pop.after(el);
+  // yerleşim: hafta/hava satırının hemen altında köy görseli, onun altında haber şeridi
+  const sr = $('kkSerit'), gt = $('g-tower'), koy = gt && gt.closest('svg');
+  if (sr && koy && koy.parentNode === sr.parentNode) { sr.after(koy); koy.after(el); koy.style.marginTop = '2px'; el.style.marginTop = '8px'; } else pop.after(el);
   el.addEventListener('click', function (e) {
     const b = e.target.closest('.hbs'); if (!b || !b.dataset.git) return;
     if (b.dataset.git === 'posta' && typeof postaAc === 'function') postaAc(); else if (b.dataset.git === 'harita' && typeof mapAc === 'function') mapAc();
