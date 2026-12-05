@@ -6,7 +6,7 @@
    Yalnızca tanımlar içerir; hkInit icerikInit içinden çağrılır. */
 
 const HK_KARE = [
-  ['Bir zamanlar, vadinin üstünde altın kubbeli bir krallık vardı. Halkı tok, yolları güvenliydi.', 'Once upon a time, a kingdom of golden domes stood above the valley. Its people were fed, its roads were safe.'],
+  ['Bir zamanlar, dağın yamacındaki büyük kalenin eteğinde güçlü bir krallık vardı. Halkı tok, yolları güvenliydi.', 'Once upon a time, a mighty kingdom lay at the foot of a great fortress on the mountainside. Its people were fed, its roads were safe.'],
   ['Bir gece kuzeyden karanlık bir ordu geldi. Surlar düştü, şehir alevler içinde kaldı.', 'One night a dark army came from the north. The walls fell and the city was lost to the flames.'],
   ['Son kral, vârisini birkaç sadık adamla gizli geçitten kaçırdı.', 'The last king sent his heir away through a secret pass with a few loyal men.'],
   ['Günler sonra uzak bir vadiye ulaştılar. Birkaç kulübe, bir kamp ateşi… ve yeni bir başlangıç.', 'Days later they reached a distant valley. A few huts, a campfire… and a new beginning.'],
