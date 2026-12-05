@@ -25,9 +25,46 @@ function komkRutbeSvg(c) {
   // rütbe görseli: kademeye göre (Er → Teğmen); yüzler miğferle gizli
   return '<img class="kmkrs kmkri" src="kucuk-krallik/rutbe/r' + Math.max(0, Math.min(4, (c || 1) - 1)) + '.webp" alt="" loading="lazy" decoding="async">';
 }
-function komkRutbeHtml(rt, n) {
+/* ---------- rütbe kartı ayrıntısı: dokununca kart açılır, çevirince arka yüzde özellikleri ---------- */
+const KOMK_RUTBE_BIO = [
+  ['Surlarda nöbet tutan, mızrağını yeni kuşanmış genç asker. Komutanlarının izinden yürür, gördüğünü anlatır; anlattıkları ilk derslerdir.', 'A young soldier on the walls, new to the spear. He follows his commanders and tells what he saw; his tales are the first lessons.'],
+  ['Bir avuç askerin başında, kamp ateşinin yanında acemilere düzeni öğreten tecrübeli nefer.', 'A seasoned soldier leading a handful of men, teaching order to recruits by the campfire.'],
+  ['Talimgâhın sert sesi. Savaş düzenini, kalkan duvarını ve sabrı askerlere o öğretir.', 'The hard voice of the drill yard. He teaches battle order, the shield wall and patience.'],
+  ['Pek çok seferden sağ dönmüş, kışlanın yaşayan hafızası. Bildikleri kitaplara geçer.', 'Back from many campaigns, the living memory of the barracks. What he knows goes into the books.'],
+  ['Komutanların yanında savaş planlarını çizen genç subay. Notları en değerli bilgi kitaplarıdır.', 'A young officer drawing battle plans beside the commanders. His notes are the most valuable books.']
+];
+function komkRutbeSvSay(ep) { let sv = 1, t = 0; while (sv < 200) { const g = komkEpGerek(sv + 1); if (t + g > ep) break; t += g; sv++; } return sv; }
+function komkEkE(n) { const s = n % 10, o = Math.floor(n / 10) % 10; const k = s ? ['', '’e', '’ye', '’e', '’e', '’e', '’ya', '’ye', '’e', '’a'][s] : ['', '’a', '’ye', '’a', '’a', '’ye', '’a', '’e', '’e', '’a'][o]; return n + (n % 100 === 0 ? '’e' : k); }
+function komkRutbeArka(i) {
+  const R = KOMK_RUTBE[i], K = komk(), n = (Array.isArray(K.rt) ? K.rt[i] : 0) || 0;
+  const ol = String(Math.round(KOMK_OLAS[0] * R.w * 1000) / 10).replace('.', kkL(',', '.'));
+  const sv = komkRutbeSvSay(R.ep), kat = R.ep / KOMK_RUTBE[0].ep;
+  const sat = function (ic, a, b) { return '<div class="kbrs"><span>' + ic + ' ' + a + '</span><b>' + b + '</b></div>'; };
+  return '<div class="kmk r0 kbark">' +
+    '<div class="kbbas">' + '<img src="kucuk-krallik/rutbe/r' + i + '.webp" alt="">' + '<div><b>' + kkEsc(kkL(R.ad[0], R.ad[1])) + '</b><small>' + kkL('Sıradan · Bilgi kartı', 'Common · Knowledge card') + '</small><small>' + kkL('Rütbe ' + (i + 1) + '/5', 'Rank ' + (i + 1) + '/5') + '</small></div></div>' +
+    '<p class="kbbio">' + kkEsc(kkL(KOMK_RUTBE_BIO[i][0], KOMK_RUTBE_BIO[i][1])) + '</p>' +
+    '<div class="kbrl">' +
+    sat('📜', kkL('Kart başına', 'Per card'), '+' + R.ep + kkL(' bilgi kitabı', ' books')) +
+    sat('🎲', kkL('Çağrıda gelme', 'Call chance'), '%' + ol) +
+    sat('📦', kkL('Şimdiye kadar', 'So far'), fmt(n) + kkL(' kart · +', ' cards · +') + fmt(n * R.ep) + ' 📜') +
+    (i ? sat('⚖️', kkL('Değeri', 'Worth'), kkL(String(kat).replace('.', ',') + ' Er kartı', kat + ' Private cards')) : '') +
+    '</div>' +
+    '<div class="kbyet"><b>' + kkL('Ne işe yarar?', 'What is it for?') + '</b>' +
+    '<span>✦ ' + kkL('Gelir gelmez bilgi kitabına dönüşür; kart olarak saklanmaz.', 'Turns into knowledge books at once; it is not kept as a card.') + '</span>' +
+    '<span>✦ ' + kkL('Bilgi kitabı komutan kartlarının seviyesini yükseltir: bu kart tek başına bir komutanı Sv 1’den Sv ' + komkEkE(sv) + ' çıkarmaya yeter.', 'Books level up commander cards: this card alone takes a commander from Lv 1 to Lv ' + sv + '.') + '</span>' +
+    '<span>✦ ' + kkL('5 yıldızlı komutanlar uyanırken de kitap harcar (ilk uyanış ' + fmt(komkUyanGerek({}).g) + ' kitap).', '5-star commanders also spend books to awaken (first awakening ' + fmt(komkUyanGerek({}).g) + ' books).') + '</span></div>' +
+    '<small class="kbalt">' + kkL('Karta dokun: çevir', 'Tap card to flip') + '</small></div>';
+}
+function komkRutbeDetay(i) {
+  const R = KOMK_RUTBE[i]; if (!R || typeof kkMAc !== 'function') return;
+  const n = (Array.isArray(komk().rt) ? komk().rt[i] : 0) || 0;
+  const h = '<div class="kmkdt"><div class="kmkf dn" role="button" tabindex="0" aria-label="' + kkL('Kartı çevir', 'Flip the card') + '"><div class="kmkfi"><div class="kmkon">' + komkRutbeHtml(i, n, 1) + '</div><div class="kmkar">' + komkRutbeArka(i) + '</div></div></div></div>' +
+    '<p class="eff" style="margin:8px 0 0"><small>📜 ' + kkL('Bilgi kitapların: <b>' + fmt(komk().ep || 0) + '</b>', 'Your knowledge books: <b>' + fmt(komk().ep || 0) + '</b>') + '</small></p>';
+  kkMAc('🪖 ' + kkEsc(kkL(R.ad[0], R.ad[1])) + ' · ' + kkL('Rütbe kartı', 'Rank card'), h, function () { });
+}
+function komkRutbeHtml(rt, n, buyuk) {
   const R = KOMK_RUTBE[rt];
-  return '<div class="kmk r0"><span class="kmkn">' + kkL('Sıradan', 'Common') + '</span>' + komkRutbeSvg(R.c) + '<b class="kmka">' + kkEsc(kkL(R.ad[0], R.ad[1])) + (n > 1 ? ' ×' + n : '') + '</b><small class="kmkd">' + kkL('Bilgi kartı', 'Knowledge card') + '</small><small class="kmks">+' + fmt(R.ep * (n || 1)) + ' 📜</small></div>';
+  return '<div class="kmk r0' + (buyuk ? ' buyuk' : '') + '"' + (buyuk ? '' : ' data-kmkrt="' + rt + '" role="button" tabindex="0"') + '><span class="kmkn">' + kkL('Sıradan', 'Common') + '</span>' + komkRutbeSvg(R.c) + '<b class="kmka">' + kkEsc(kkL(R.ad[0], R.ad[1])) + (n > 1 ? ' ×' + n : '') + '</b><small class="kmkd">' + kkL('Bilgi kartı', 'Knowledge card') + '</small><small class="kmks">+' + fmt(R.ep * (n || 1)) + ' 📜</small></div>';
 }
 // o: özel yetenekler [tür, seviye başına oran, birlik, w|a|wa]
 const KOMK = [
@@ -259,14 +296,22 @@ function komkKov(id) {
   save(); render();
 }
 /* Kışla kurulunca ilk komutan hediye (bir kez): rastgele nadir kart, yoksa baş komutan olur */
-function komkHediyeKontrol() {
-  if (S.komkHediye || !((S.lv && S.lv.inf) > 0)) return;
+// ilk komutan Kasaba çağında gelir: çağ töreni verir ve adını yazar, tören kapanınca kart gösterilir
+let komkHediyeBekle = null;
+function komkHediyeVer() {
+  if (S.komkHediye) return null;
   S.komkHediye = 1;
-  const K = komk(), L = KOMK.filter(function (k) { return k.r === 1 && !K.k[k.id]; }); if (!L.length) return;
+  const K = komk(), L = KOMK.filter(function (k) { return k.r === 1 && !K.k[k.id]; }); if (!L.length) return null;
   const def = L[(Math.random() * L.length) | 0];
   K.k[def.id] = { sv: 1, y: 1, t: Date.now() }; let ak = 0;
   if (!K.ak) { K.ak = def.id; komkSenk(); ak = 1; }
   save();
+  return komkHediyeBekle = { def: def, ak: ak };
+}
+function komkHediyeKontrol() {
+  const tm = document.getElementById('cagM'); if (tm && !tm.classList.contains('hide')) return;
+  if (!komkHediyeBekle) { if (S.komkHediye || stg(S.lv) < 2 || (S.cagGor || 1) < 2) return; if (!komkHediyeVer()) return; }
+  const def = komkHediyeBekle.def, ak = komkHediyeBekle.ak; komkHediyeBekle = null;
   setTimeout(function () {
     try { komkGoster([{ def: def, yeni: 1, y: 1, ak: ak }]); } catch (e) { }
     toast('🎖️ ' + kkL('İlk komutanın geldi: ' + komkAd(def) + '! Komutan sekmesinden yönet; savaşlarda ordunu güçlendirir.', 'Your first commander has arrived: ' + komkAd(def) + '! Manage it on the Commander tab; it strengthens your army in battle.'));
@@ -311,8 +356,8 @@ function komkHtml() {
   // rütbe kartları: bugüne kadar gelenler ve toplam bilgi kitabı
   const rtN = Array.isArray(K.rt) ? K.rt : [];
   h += '<div class="kmkrt"><div class="kmkrth"><b>' + kkL('Rütbe kartları', 'Rank cards') + '</b><span>📜 ' + fmt(K.ep || 0) + kkL(' bilgi kitabı', ' knowledge books') + '</span></div><div class="kmkrtg">' +
-    KOMK_RUTBE.map(function (R, i) { const n = rtN[i] || 0; return '<div class="kmkrtk' + (n ? '' : ' yok') + '" title="' + kkEsc(kkL(R.ad[0] + ': kart başına ' + R.ep + ' bilgi kitabı', R.ad[1] + ': ' + R.ep + ' knowledge books per card')) + '">' + komkRutbeSvg(R.c) + '<b>' + kkEsc(kkL(R.ad[0], R.ad[1])) + '</b><small>×' + fmt(n) + '</small><em>+' + R.ep + ' 📜</em></div>'; }).join('') +
-    '</div><small class="kmkrta">' + kkL('Rütbe kartları çağrılardan gelir ve hemen bilgi kitabına dönüşür; komutan kartlarını yükseltmek ve uyandırmak için harcanır.', 'Rank cards come from calls and turn into knowledge books at once; they are spent to level up and awaken commander cards.') + '</small></div>';
+    KOMK_RUTBE.map(function (R, i) { const n = rtN[i] || 0; return '<div class="kmkrtk' + (n ? '' : ' yok') + '" data-kmkrt="' + i + '" role="button" tabindex="0" title="' + kkEsc(kkL(R.ad[0] + ': kart başına ' + R.ep + ' bilgi kitabı', R.ad[1] + ': ' + R.ep + ' knowledge books per card')) + '">' + komkRutbeSvg(R.c) + '<b>' + kkEsc(kkL(R.ad[0], R.ad[1])) + '</b><small>×' + fmt(n) + '</small><em>+' + R.ep + ' 📜</em></div>'; }).join('') +
+    '</div><small class="kmkrta">' + kkL('Rütbe kartları çağrılardan gelir ve hemen bilgi kitabına dönüşür; komutan kartlarını yükseltmek ve uyandırmak için harcanır. Karta dokun: ayrıntılar.', 'Rank cards come from calls and turn into knowledge books at once; they are spent to level up and awaken commander cards. Tap a card for details.') + '</small></div>';
   const ids = (K.k.eski ? ['eski'] : []).concat(KOMK.slice().sort(function (a, b) { return b.r - a.r; }).map(function (k) { return k.id; }));
   h += '<div class="kmkg">' + ids.map(function (id) { const d = komkDef(id); return komkKartHtml(d, K.k[id], { tik: 1, ak: K.ak === id }); }).join('') + '</div>';
   return h;
@@ -333,9 +378,13 @@ function komkRender() {
   const h = komkHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function komkInit() {
+  // rütbe kartına dokununca ayrıntı (kart içindeki ön yüz hariç)
+  document.addEventListener('click', function (e) { const r = e.target.closest && e.target.closest('[data-kmkrt]'); if (!r || r.closest('.kmkf')) return; e.stopPropagation(); try { sfx('tap'); } catch (x) { } komkRutbeDetay(+r.dataset.kmkrt); }, true);
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.kmkrt != null && !e.target.closest('.kmkf')) { e.preventDefault(); komkRutbeDetay(+e.target.dataset.kmkrt); } });
   const st = document.createElement('style');
   st.textContent = '.kmkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kmkg.tek{grid-template-columns:minmax(0,180px);justify-content:center}' +
     '.kmk{--kc:#5b8fd6;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:16px 6px 8px;border-radius:12px;border:2px solid var(--kc);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 18%,var(--card,#fff)) 0%,var(--card,#fff) 70%);box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer;min-height:132px}' +
+    '[data-kmkrt]{cursor:pointer}.kbrl{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.kbrs{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding:2px 0}.kbrs span{color:var(--mute);font-weight:600}.kbrs b{text-align:right}.kmk.r0.buyuk .kmkri{width:70%}' +
     '.kmk.r2{--kc:#9a5bd6}.kmk.r3{--kc:#d6a33a;box-shadow:0 0 0 1px #f3d58a inset,0 3px 10px rgba(214,163,58,.35)}.kmk.yok{filter:grayscale(1);opacity:.45;cursor:pointer;border-style:dashed}.kmk.r0{--kc:#7d8a6a}.kmkrt{margin:0 0 12px;padding:10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,#7d8a6a 10%,var(--card,#fff))}.kmkrth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13.5px}.kmkrth span{font-weight:800}.kmkrtg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.kmkrtk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:10px;border:1.5px solid #7d8a6a;background:var(--card,#fff);text-align:center;min-width:0}.kmkrtk .kmkrs{width:30px;margin:0 0 2px}.kmkrtk b{font-size:10.5px;line-height:1.15;max-width:100%;overflow-wrap:anywhere;letter-spacing:-.2px}.kmkrtk small{font-size:13px;font-weight:800}.kmkrtk em{font-style:normal;font-size:10px;color:var(--mute)}.kmkrtk.yok{opacity:.45;border-style:dashed}.kmkrta{display:block;margin-top:6px;color:var(--mute);font-size:11.5px;line-height:1.35}.kmkrs{width:56%;aspect-ratio:1;margin:4px auto 6px;display:block}.kmkf .kmk.yok{filter:none;opacity:1}.kmk.ak{outline:3px solid var(--acc);outline-offset:2px}' +
     '.kmkn{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:8px;background:var(--kc);color:#fff;white-space:nowrap}' +
     '.kmki{font-size:30px;line-height:1.15}.kmkp{display:block;width:78%;aspect-ratio:1;margin:2px auto 4px;border-radius:10px;object-fit:cover;object-position:50% 30%;box-shadow:0 1px 4px rgba(0,0,0,.3);background:var(--line)}.kmkri{aspect-ratio:1;object-fit:cover;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.3);background:var(--line)}.kmk .kmkri{width:78%;border-radius:10px;margin:2px auto 4px}.kmk.buyuk .kmkp{width:72%;border-radius:14px;margin-bottom:8px}.kmka{font-size:12.5px;line-height:1.2}.kmkd{font-size:10.5px;color:var(--mute)}.kmky{color:#d6a33a;font-size:12px;letter-spacing:1px}.kmky i{font-style:normal;color:var(--line)}.kmku{font-style:normal;color:#b04ad6;font-weight:800;margin-left:4px;letter-spacing:0}.kmks{font-size:11px;color:var(--mute)}' +

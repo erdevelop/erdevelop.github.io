@@ -17,6 +17,7 @@ function cagTorenAc(st) {
   const L = [kkL('Binalar artık Sv ' + (10 * st) + ['’a', '’ye', '’a', '’a', '’ye', '’a', '’e', '’e'][st - 1] + ' kadar yükselebilir', 'Buildings can now reach Lv ' + (10 * st))];
   if (yeni.length) L.push(kkL('Yeni binalar: ', 'New buildings: ') + yeni.join(', '));
   if (tac) L.push(kkL('Taç yolu: +' + tac + ' taç', 'Crown path: +' + tac + ' crowns'));
+  if (st === 2 && typeof komkHediyeVer === 'function') { const hd = komkHediyeVer(); if (hd) L.push(kkL('🎖️ İlk komutanın geldi: ' + komkAd(hd.def), '🎖️ Your first commander has arrived: ' + komkAd(hd.def))); }
   if (st === 4) { L.push(kkL('Hükümdarına taç takıldı', 'Your ruler is crowned')); L.push(kkL('Komutanlarını binalara görevlendirebilirsin: bina kartında “Kahraman ata”', 'You can post commanders to buildings: “Assign a hero” on a building card')); }
   if (st === 6) L.push(kkL('Bir sefere 4 komutan katılabilir', '4 commanders can join a march'));
   if (st === 7) L.push(kkL('Bütün savaş gücü kalıcı olarak +%10', 'All battle power permanently +10%'));
@@ -137,7 +138,11 @@ const KK_YENI = {
   8: [['🪖 Rütbe kartlarına görsel (Er → Teğmen)', '🪖 Pictures for the rank cards (Private → Lieutenant)'],
     ['🔘 Kullanılamayan düğmeler artık açıkça soluk görünür', '🔘 Buttons you can’t use now look clearly faded']],
   9: [['🏠 Komutanları binalara görevlendirme Krallık çağında (Ana bina Sv 10) açılır', '🏠 Posting commanders to buildings opens in the Kingdom age (Town hall Lv 10)'],
-    ['⚡ Ayarlarda güç modu: Otomatik, İyi, Orta, Düşük. Otomatik cihaza göre seçer, telefon zorlanınca ya da pil azalınca kendiliğinden düşürür', '⚡ Power mode in Settings: Automatic, High, Medium, Low. Automatic picks by device and steps down when the phone struggles or the battery is low']]
+    ['⚡ Ayarlarda güç modu: Otomatik, İyi, Orta, Düşük. Otomatik cihaza göre seçer, telefon zorlanınca ya da pil azalınca kendiliğinden düşürür', '⚡ Power mode in Settings: Automatic, High, Medium, Low. Automatic picks by device and steps down when the phone struggles or the battery is low']],
+  10: [['🎓 Başlangıç rehberi önce Kasaba çağına götürür; kışla, asker ve ilk dalga Kasaba’da', '🎓 The starter guide leads to the Town age first; barracks, troops and the first wave come in Town'],
+    ['🎖️ İlk komutan Kasaba çağına geçince gelir', '🎖️ Your first commander arrives when you reach the Town age'],
+    ['🛡️ Baskınlar ilk dalgayı kazandıktan sonra başlar', '🛡️ Raids start after you win the first wave'],
+    ['🪖 Rütbe kartlarına dokun: arka yüzünde özellikleri ve ne işe yaradığı', '🪖 Tap a rank card: its back shows its details and what it is for']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;

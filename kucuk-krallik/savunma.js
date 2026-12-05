@@ -3,7 +3,7 @@
    Ana oyun betiğinden ayrıldı; ana betikten ÖNCE yüklenir ve yalnızca tanımlar içerir. */
 
 function raidName(){return RAIDN[S.draid&&S.draid.id?S.draid.id%RAIDN.length:(Math.random()*RAIDN.length)|0]}
-function raidActive(){return stg(S.lv)>=2&&((S.lv.inf||0)||(S.lv.spear||0)||(S.lv.arch||0)||(S.lv.cav||0))}
+function raidActive(){return stg(S.lv)>=2&&(S.wave||1)>1&&((S.lv.inf||0)||(S.lv.spear||0)||(S.lv.arch||0)||(S.lv.cav||0))}
 function raidInterval(){return (7+Math.random()*6)*60000}
 function raidThreat(){return Math.max(1,Math.round((S.wave||1)*0.6+(S.lv.main||1)*0.5+Object.keys(S.ter||{}).length))}
 function raidForce(){const P=Object.keys(U).reduce((a,k)=>a+(S.ar[k]||0),0),w=raidThreat(),base=enemy(w),bt=tot(base)||1;

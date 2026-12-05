@@ -99,7 +99,7 @@ function rbSira() { const d = (S.rehber && S.rehber.d) || {}; let i = 0; while (
 // adımın binası: 'kaynak' → Oduncu/Taş ocağından düşük olanı
 function rbBina(i) { const k = REHBER[i] && REHBER[i][4]; if (k === 'kaynak') return (S.lv.wood || 0) <= (S.lv.stone || 0) ? 'wood' : 'stone'; return k || null; }
 function ilkAdimHedef() {
-  if (!S.rehber || S.rehber.fin || S.rehber.hide || S.rehber.v !== 3) return null;
+  if (!S.rehber || S.rehber.fin || S.rehber.hide || S.rehber.v !== 4) return null;
   const i = rbSira(); if (i >= REHBER.length) return null;
   let tab = REHBER[i][2]; { const kb = rbBina(i), kc = kb && $('c-' + kb), pn = kc && kc.closest('.pane'); if (pn) tab = pn.id.slice(2); } const akt = (document.querySelector('.tab.on') || {}).dataset; const acik = akt && akt.t === tab;
   if (!acik) return { el: document.querySelector('.tab[data-t="' + tab + '"]'), i: i };
@@ -124,7 +124,7 @@ function kkHedefSec() {
   const L = S.lv, st = stg(L), now = Date.now();
   try { const h = need(); if (h.f) return { ic: '🍞', t: kkL('Yemek bitti, asker eğitilemiyor: Çiftliği yükselt', 'Food ran out, no training: upgrade the Farm'), k: 'farm' }; if (h.a) return { ic: '💧', t: kkL('Su bitti, asker eğitilemiyor: Kuyuyu yükselt', 'Water ran out, no training: upgrade the Well'), k: 'well' }; } catch (e) { }
   const R = S.rehber;
-  if (R && R.v === 3 && !R.fin && !R.hide && typeof REHBER !== 'undefined') {
+  if (R && R.v === 4 && !R.fin && !R.hide && typeof REHBER !== 'undefined') {
     const i = rbSira();
     if (i < REHBER.length) return { ic: '🎓', t: kkT(REHBER[i][0]) + ' · ' + kkL('rehber ', 'guide ') + (i + 1) + '/' + REHBER.length, k: rbBina(i), tab: REHBER[i][2] };
   }
@@ -157,7 +157,7 @@ function kkHedefRender() {
   const ht = h ? '<span class="hdi">' + h.ic + '</span><span class="hdm"><small>' + kkL('Sıradaki hedef', 'Next goal') + '</small>' + kkEsc(h.t) + '</span><span class="hdo">›</span>' : '';
   if (el._h !== ht) { el._h = ht; el.innerHTML = ht; el.classList.toggle('hide', !h); }
   // başlangıç rehberi sürerken: hedef kartı nabız gibi atar, gidilecek binanın düğmesini parmak gösterir
-  const R = S.rehber, rb = !!(R && R.v === 3 && !R.fin && !R.hide);
+  const R = S.rehber, rb = !!(R && R.v === 4 && !R.fin && !R.hide);
   el.classList.toggle('kkIsaret', rb && !!h);
   const hedefB = rb && h && h.k ? $('bt-' + h.k) : null;
   document.querySelectorAll('.kkParmak').forEach(function (b) { if (b !== hedefB) b.classList.remove('kkParmak'); });
