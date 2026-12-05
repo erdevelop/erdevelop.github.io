@@ -10,7 +10,7 @@ const HK_SEKME = {
   k: ['Asker kışlaları ve savunma yapıları: Surlar, Gözcü kulesi, Revir.', 'Barracks and defensive buildings: Walls, Watchtower, Infirmary.'],
   o: ['Asker eğit, keşif ekibi gönder, askeri eğitim ve teçhizat araştır.', 'Train soldiers, send scouts, research training and equipment.'],
   s: ['Dalgalar, haydut kampları, lordlar ve dünya kuşatması. Taktik ve savunma ayarları.', 'Waves, bandit camps, lords and the world siege. Tactics and defense.'],
-  h: ['Baş komutan, komutan kartları ve kahramanlar. Kahramanları bina kartlarından görevlendirirsin.', 'Commander, commander cards and heroes. Assign heroes from building cards.'],
+  h: ['Baş komutan, komutan kartları ve kahramanlar. Krallık çağından itibaren kahramanları bina kartlarından görevlendirirsin.', 'Commander, commander cards and heroes. From the Kingdom age, assign heroes from building cards.'],
   l: ['Lord gücün, hanedan, yetenekler, harikalar, taç yolu ve taç ağacı.', 'Your lord power, dynasty, skills, wonders, crown path and crown tree.'],
   r: ['Üniversitede araştırmalar: üretim, depo, ticaret ve eğitim hızı.', 'University research: production, storage, trade and training speed.'],
   t: ['Kaynak takası, hazine ve ticaret seferleri.', 'Resource exchange, treasury and trade caravans.'],

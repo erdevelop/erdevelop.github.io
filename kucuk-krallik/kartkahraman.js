@@ -63,6 +63,7 @@ function kahXp(h, n) {
 // seferdeki kart da binadaki görevini sürdürür
 function kahGorevCarp(r, u) {
   try {
+    if (typeof kahGorevAcik === 'function' && !kahGorevAcik()) return 1;
     let m = 1;
     kahListe().forEach(function (h) {
       const g = KAHG[h.gorev]; if (!g || g[0] !== r) return;

@@ -122,8 +122,8 @@ const KVZ = [
       ]);
   }, k: ['savas', 'hedefsec', 'savunma', 'misilleme', 'fatih', 'valhalla'] },
   { id: 'kahraman', t: 'h', b: ['Komutan ve kahramanlar', 'Commander and heroes'], h: function () {
-    return kvP('Komutan kartlarındaki tarihî komutanların saldırı, savunma ve liderlik değerleri gerçek başarılarına göre biraz farklıdır; liderlik bütün gücü, saldırı ve savunma birliklerin vuruş ve canını etkiler. Karta dokununca arkası döner. Kahramanlar bina kartlarından görevlendirilir ya da sefere katılır.',
-      'Historic commanders on commander cards have slightly different attack, defence and leadership based on their real achievements; leadership affects total power, attack and defence affect units’ attack and health. Tap a card to flip it. Heroes are assigned from building cards or join marches.');
+    return kvP('Komutan kartlarındaki tarihî komutanların saldırı, savunma ve liderlik değerleri gerçek başarılarına göre biraz farklıdır; liderlik bütün gücü, saldırı ve savunma birliklerin vuruş ve canını etkiler. Karta dokununca arkası döner. Kahramanlar sefere katılır; Krallık çağından (Ana bina Sv 10) itibaren bina kartlarından görevlendirilebilir.',
+      'Historic commanders on commander cards have slightly different attack, defence and leadership based on their real achievements; leadership affects total power, attack and defence affect units’ attack and health. Tap a card to flip it. Heroes join marches; from the Kingdom age (Town hall Lv 10) they can also be posted from building cards.');
   }, k: ['komutan', 'komutankart', 'kahraman'] },
   { id: 'lord', t: 'l', b: ['Lord gücü ve yetenekler', 'Lord power and skills'], h: function () {
     const s = score(), ms = S.ms || 0, p = spAvail();

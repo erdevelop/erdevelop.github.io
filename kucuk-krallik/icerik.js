@@ -169,16 +169,19 @@ const KAHG = {
   inf: ['egit', 'eğitim hızı'], spear: ['egit', 'eğitim hızı'], arch: ['egit', 'eğitim hızı'], cav: ['egit', 'eğitim hızı'], cat: ['egit', 'eğitim hızı']
 };
 const KAHG_EN = { w: 'wood output', s: 'stone output', i: 'iron output', f: 'food output', a: 'water output', cap: 'storage', insa: 'build speed', aras: 'research speed', egit: 'training speed' };
+// binalara görevlendirme Krallık çağında (Ana bina Sv 10) açılır
+const KAHG_CAG = 4;
+function kahGorevAcik() { try { return stg(S.lv) >= KAHG_CAG; } catch (e) { return false; } }
 function kahGorevOran(h) { const t = (KAHG[h.gorev] || [])[0]; return (t === 'cap' ? .02 : t === 'insa' || t === 'aras' || t === 'egit' ? .01 : .015) * kkLin(h.sv || 1) * kahUC(h); }
 function kahGorevMetin(h) {
   const g = KAHG[h.gorev]; if (!g || !D[h.gorev]) return '';
   const p = Math.round(kahGorevOran(h) * 100);
-  return '🏠 ' + kkT(D[h.gorev].n) + ': ' + kkL(g[1], KAHG_EN[g[0]] || g[1]) + ' +%' + p + (kahMesgul(h.id) ? kkL(' (seferde, bekliyor)', ' (on a march, paused)') : '');
+  return '🏠 ' + kkT(D[h.gorev].n) + ': ' + kkL(g[1], KAHG_EN[g[0]] || g[1]) + ' +%' + p + (!kahGorevAcik() ? kkL(' (Krallık çağında başlar)', ' (starts in the Kingdom age)') : kahMesgul(h.id) ? kkL(' (seferde, bekliyor)', ' (on a march, paused)') : '');
 }
 // oyunun çarpanlarına bağlanan giriş: üretim/depo için çarpan, süreler için bölen
 function kahGorevCarp(r, u) {
   try {
-    if (!S || !Array.isArray(S.kahr) || !S.kahr.length) return 1;
+    if (!S || !Array.isArray(S.kahr) || !S.kahr.length || !kahGorevAcik()) return 1;
     let m = 1;
     S.kahr.forEach(function (h) {
       const g = KAHG[h.gorev]; if (!g || g[0] !== r || kahMesgul(h.id)) return;
@@ -191,6 +194,7 @@ function kahGorevCarp(r, u) {
 }
 function kahGorevPencere(id) {
   const h = kahBul(id); if (!h || typeof kkMAc !== 'function') return;
+  if (!kahGorevAcik()) return toast(kkL('Binalara görevlendirme Krallık çağında açılır', 'Building posts open in the Kingdom age'));
   const dolu = {}; kahListe().forEach(function (x) { if (x.gorev && x.id !== id) dolu[x.gorev] = x; });
   const ks = Object.keys(KAHG).filter(function (k) { return D[k] && (S.lv[k] || 0) >= 1; });
   const ornek = Object.assign({}, h);
@@ -208,7 +212,7 @@ function kahGorevPencere(id) {
    Görev alabilen her bina kartında (kurulmuşsa ve kahraman varsa) bir satır: atanmış kahraman ve etkisi ya da "Kahraman ata".
    Dokununca o binaya uygun kahraman listesi açılır; başka binadaki kahraman seçilirse oradan buraya geçer. */
 function kahBinaHtml(k) {
-  if (!KAHG[k] || !D[k] || !(S.lv[k] >= 1) || !kahAcik()) return '';
+  if (!KAHG[k] || !D[k] || !(S.lv[k] >= 1) || !kahAcik() || !kahGorevAcik()) return '';
   const L = kahListe(); if (!L.length) return '';
   const h = L.find(function (x) { return x.gorev === k; });
   if (h) return '<button class="kahbn on" data-khb="' + k + '"><span>' + kahIkon(h, 'kahp') + '</span><span class="kahbm"><b>' + kkEsc(h.ad) + ' <small>' + kkL('Sv ', 'Lv ') + h.sv + '</small></b><small>' + kkEsc(kahGorevMetin(h).replace(/^🏠 [^:]*: /, '')) + '</small></span><em>' + kkL('Değiştir', 'Change') + '</em></button>';
@@ -216,7 +220,7 @@ function kahBinaHtml(k) {
   return '<button class="kahbn" data-khb="' + k + '"><span>🦸</span><span class="kahbm"><b>' + kkL('Kahraman ata', 'Assign a hero') + '</b><small>' + kkL(t[1], KAHG_EN[t[0]] || t[1]) + kkL(' artar (Sv başına +%', ' boosted (+') + String(Math.round(kahGorevOran(ornek) * 1000) / 10).replace('.', kkL(',', '.')) + kkL(')', '% per level)') + '</small></span><em>›</em></button>';
 }
 function kahBinaPencere(k) {
-  if (!KAHG[k] || !D[k] || typeof kkMAc !== 'function') return;
+  if (!KAHG[k] || !D[k] || typeof kkMAc !== 'function' || !kahGorevAcik()) return;
   const L = kahListe(), simdi = L.find(function (x) { return x.gorev === k; }), t = KAHG[k];
   const satir = L.slice().sort(function (a, b) { return (b.sv || 1) * kahUC(b) - (a.sv || 1) * kahUC(a); }).map(function (h) {
     const o = Object.assign({}, h, { gorev: k }), p = Math.round(kahGorevOran(o) * 100), bu = h.gorev === k;

@@ -17,7 +17,7 @@ function cagTorenAc(st) {
   const L = [kkL('Binalar artık Sv ' + (10 * st) + ['’a', '’ye', '’a', '’a', '’ye', '’a', '’e', '’e'][st - 1] + ' kadar yükselebilir', 'Buildings can now reach Lv ' + (10 * st))];
   if (yeni.length) L.push(kkL('Yeni binalar: ', 'New buildings: ') + yeni.join(', '));
   if (tac) L.push(kkL('Taç yolu: +' + tac + ' taç', 'Crown path: +' + tac + ' crowns'));
-  if (st === 4) L.push(kkL('Hükümdarına taç takıldı', 'Your ruler is crowned'));
+  if (st === 4) { L.push(kkL('Hükümdarına taç takıldı', 'Your ruler is crowned')); L.push(kkL('Komutanlarını binalara görevlendirebilirsin: bina kartında “Kahraman ata”', 'You can post commanders to buildings: “Assign a hero” on a building card')); }
   if (st === 6) L.push(kkL('Bir sefere 4 komutan katılabilir', '4 commanders can join a march'));
   if (st === 7) L.push(kkL('Bütün savaş gücü kalıcı olarak +%10', 'All battle power permanently +10%'));
   if (st === 8) L.push(kkL('Bütün üretim kalıcı olarak +%15', 'All production permanently +15%'));
@@ -135,7 +135,9 @@ const KK_YENI = {
     ['🎖️ Piyade kışlasını kurunca ilk komutan hediye; rehber ve giriş ödüllerinde kart çağrısı', '🎖️ Your first commander is a gift when you build the infantry barracks; card calls in the guide and login rewards'],
     ['🚪 Beğenmediğin komutanı kov: üçte biri kaybolur, kalanı mücevher ve kitap olarak döner', '🚪 Dismiss a commander you don’t like: a third is lost, the rest returns as gems and books']],
   8: [['🪖 Rütbe kartlarına görsel (Er → Teğmen)', '🪖 Pictures for the rank cards (Private → Lieutenant)'],
-    ['🔘 Kullanılamayan düğmeler artık açıkça soluk görünür', '🔘 Buttons you can’t use now look clearly faded']]
+    ['🔘 Kullanılamayan düğmeler artık açıkça soluk görünür', '🔘 Buttons you can’t use now look clearly faded']],
+  9: [['🏠 Komutanları binalara görevlendirme Krallık çağında (Ana bina Sv 10) açılır', '🏠 Posting commanders to buildings opens in the Kingdom age (Town hall Lv 10)'],
+    ['⚡ Ayarlarda güç modu: Otomatik, İyi, Orta, Düşük. Otomatik cihaza göre seçer, telefon zorlanınca ya da pil azalınca kendiliğinden düşürür', '⚡ Power mode in Settings: Automatic, High, Medium, Low. Automatic picks by device and steps down when the phone struggles or the battery is low']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;
