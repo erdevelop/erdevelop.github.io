@@ -470,7 +470,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <script src="kucuk-krallik/rapor.js?v=13"></script>
 <script src="kucuk-krallik/posta.js?v=15"></script>
 <script src="kucuk-krallik/icerik.js?v=69"></script>
-<script src="kucuk-krallik/olay.js?v=8"></script>
+<script src="kucuk-krallik/olay.js?v=9"></script>
 <script src="kucuk-krallik/hanedan.js?v=4"></script>
 <script src="kucuk-krallik/lonca.js?v=1"></script><script src="kucuk-krallik/loncaars.js?v=2"></script><script src="kucuk-krallik/topluluk.js?v=4"></script><script src="kucuk-krallik/canta.js?v=9"></script><script src="kucuk-krallik/kod.js?v=4"></script><script src="kucuk-krallik/takvim.js?v=1"></script><script src="kucuk-krallik/dukkan.js?v=7"></script><script src="kucuk-krallik/nokta.js?v=3"></script><script src="kucuk-krallik/dunya.js?v=6"></script><script src="kucuk-krallik/uygulama.js?v=1"></script><script src="kucuk-krallik/sekme.js?v=4"></script><script src="kucuk-krallik/arena.js?v=5"></script><script src="kucuk-krallik/gorsel.js?v=23"></script><script src="kucuk-krallik/efekt.js?v=2"></script><script src="kucuk-krallik/hakkinda.js?v=6"></script><script src="kucuk-krallik/kaynakdetay.js?v=6"></script><script src="kucuk-krallik/portre.js?v=3"></script><script src="kucuk-krallik/birimdetay.js?v=8"></script><script src="kucuk-krallik/hizcanta.js?v=2"></script><script src="kucuk-krallik/kilavuz.js?v=14"></script><script src="kucuk-krallik/tacyolu.js?v=2"></script><script src="kucuk-krallik/koy.js?v=4"></script><script src="kucuk-krallik/haritaboya.js?v=4"></script><script src="kucuk-krallik/arastirma.js?v=5"></script><script src="kucuk-krallik/techizat.js?v=4"></script><script src="kucuk-krallik/haber.js?v=22"></script><script src="kucuk-krallik/raporguc.js?v=5"></script><script src="kucuk-krallik/gorevzincir.js?v=4"></script><script src="kucuk-krallik/savasbildirim.js?v=2"></script><script src="kucuk-krallik/vergi.js?v=2"></script><script src="kucuk-krallik/cagyolu.js?v=2"></script><script src="kucuk-krallik/mucevher.js?v=5"></script><script src="kucuk-krallik/ritim.js?v=96"></script><script src="kucuk-krallik/sezon.js?v=2"></script><script src="kucuk-krallik/hikaye.js?v=213"></script><script src="kucuk-krallik/hiz.js?v=7"></script><script src="kucuk-krallik/kartkahraman.js?v=4"></script>
 <script src="kucuk-krallik/durum.js?v=2"></script>
@@ -851,7 +851,7 @@ function evPick(i){
 }
 function evTick(){const now=Date.now();
  if(S.ev){if(now>S.ev.e){S.ev=null;S.evT=now+(3+Math.random()*5)*6e4}return}
- if(stg(S.lv)>=2&&now>=S.evT){const k=Math.max(1,Math.round(S.lv.main/2)),E=EVD[Math.floor(Math.random()*EVD.length)](k);E.e=now+4*6e4;E.id=now;S.ev=E;save()}}
+ if(stg(S.lv)>=2&&now>=S.evT){const k=Math.max(1,Math.round(S.lv.main/2)),ord=Object.keys(U).reduce((a,u)=>a+(S.ar[u]||0),0),L=EVD.map(f=>f(k)).filter((E,i)=>{const o=E.o[0],c=o.c||{};for(const r in c)if((S[r]||0)<c[r])return false;if(o.army&&ord<o.army)return false;if(i===6&&!((S.st&&S.st.dead)>0))return false;return true});if(!L.length){S.evT=now+4*6e4;return}const E=L[Math.floor(Math.random()*L.length)];E.e=now+4*6e4;E.id=now;S.ev=E;save()}}
 let lastEv=0;
 function renderEvt(){evTick();const el=$('evt'),E=S.ev;el.classList.toggle('hide',!E);if(!E){lastEv=0;return}
  if(lastEv!==E.id){el.innerHTML=`<div class="top"><h3>${E.title}</h3><span class="lv" id="evr"></span></div><p class="eff">${E.txt}</p>`+E.o.map((o,i)=>`<button class="sm g" style="width:100%;margin:4px 0;text-align:left" data-ev="${i}" id="eo-${i}">${o.t}</button>`).join('');lastEv=E.id}

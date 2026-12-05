@@ -118,15 +118,31 @@ function olayUygula(e) {
 }
 // seçenek seçilebilir mi (bedeli yetiyor mu)
 function olaySecebilir(e) { return !e.ode || olayYeter(olayMiktar(e.ode)); }
+// olay o an anlamlı mı: gerekli bina/ordu var mı, ilk (iyi) seçeneğin bedeli karşılanıyor mu
+function olayOrdu() { let n = 0; for (const k in U) n += S.ar[k] || 0; return n; }
+const OLAY_SART = {
+  hekim: function () { return S.han && hanYas(S.han.h) >= 40; },
+  evlilik: function () { return S.han && S.han.cocuk.length < 3; },
+  bilgin: function () { return (S.lv.univ || 0) >= 1; },
+  demirci: function () { return (S.lv.iron || 0) >= 1 && olayOrdu() > 0; },
+  talim: function () { return olayOrdu() > 0; },
+  kervan: function () { return olayOrdu() > 0; },
+  ayi: function () { return olayOrdu() > 0; },
+  tapinak: function () { return (S.wave || 1) > 1; }
+};
+function olayUygun(o) { try { return (!OLAY_SART[o.id] || !!OLAY_SART[o.id]()) && olaySecebilir(o.s[0].e); } catch (e) { return false; } }
 function olayYeni() {
-  const son = (S.olayS || []).slice(-6), L = OLAYLAR.filter(function (o) { return son.indexOf(o.id) < 0 && !(o.id === 'hekim' && (!S.han || hanYas(S.han.h) < 40)) && !(o.id === 'evlilik' && (!S.han || S.han.cocuk.length >= 3)); });
-  const o = L[(Math.random() * L.length) | 0] || OLAYLAR[0];
-  S.olayP = { id: o.id, t: Date.now() }; S.olayS = son.concat([o.id]);
+  const son = (S.olayS || []).slice(-6), L = OLAYLAR.filter(function (o) { return son.indexOf(o.id) < 0 && olayUygun(o); });
+  if (!L.length) { S.olayN = Date.now() + 4 * 60000; return; } // uygun olay yoksa biraz sonra yeniden bak
+  const o = L[(Math.random() * L.length) | 0];
+  S.olayP = { id: o.id, t: Date.now(), v: 2 }; S.olayS = son.concat([o.id]);
   try { sfx('tap'); } catch (e) { }
 }
 function olayTick() {
   if (!olayAcik()) return; const now = Date.now();
   if (!S.olayN) S.olayN = now + 4 * 60000;
+  // eski sürümden kalan, artık uygun olmayan bekleyen olay kaldırılır
+  if (S.olayP && !S.olayP.v) { const o = olayBul(); if (!o || !olayUygun(o)) { S.olayP = null; S.olayN = now + 60000; } else S.olayP.v = 2; }
   if (!S.olayP && now >= S.olayN) olayYeni();
 }
 function olayBul() { return S.olayP ? OLAYLAR.find(function (o) { return o.id === S.olayP.id; }) : null; }
