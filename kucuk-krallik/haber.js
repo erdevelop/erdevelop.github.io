@@ -120,7 +120,7 @@ const KK_YENI = {
   4: [['🏛️ Harikalar çağlara yayıldı: en çok Sv 10, süreli inşa, yeni Dünya Harikası', '🏛️ Wonders spread across the ages: up to Lv 10, timed builds, a new World Wonder'],
     ['📖 Kılavuzda yeni "Yeni sistemler" bölümü', '📖 A new "New systems" chapter in the guide'],
     ['📜 Giriş hikâyesi: hükümdarına ve krallığına ad ver', '📜 An opening story: name your ruler and your kingdom']],
-  5: [['🔨 İnşaatçılar: aynı anda yapılan bina sayısı çağla artar (Köy 1 … Altın Çağ 8); araştırma ve teçhizat kendi sırasında', '🔨 Builders: how many buildings rise at once grows with the age (Village 1 … Golden Age 8); research and equipment have their own slot'],
+  5: [['🔨 Sıralar: binalar, araştırma ve kışla ayrı sıralarda; her biri Köy’de 1, her çağda +1, en çok 4', '🔨 Slots: buildings, research and barracks run separately; 1 each in the Village, +1 per age, up to 4'],
     ['✅ Binada son 5 dakika kalınca Yükselt düğmesi ücretsiz Bitir olur', '✅ In a building’s last 5 minutes the Upgrade button becomes a free Finish'],
     ['🌱 Acemi desteği: ilk 24 saat inşaat süreleri yarı; başlangıçta çantada hızlandırma hediyesi', '🌱 Beginner boost: half build times for the first 24 hours; a speed-up gift in your bag at the start'],
     ['🏘️ Kasaba için Ana bina Sv 5 gerekir', '🏘️ Town now needs Town hall Lv 5'],

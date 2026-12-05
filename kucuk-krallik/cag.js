@@ -265,21 +265,25 @@ function wonV(k) { const e = WON_ETK[k]; if (!e || typeof S === 'undefined' || !
 // (kkAcemi adı ek.js'te 'ordusuz yeni oyuncu' için kullanılıyor; bu çarpan ayrı adda)
 function kkAcemiCarp() { try { return S && S.t0 && Date.now() - S.t0 < 864e5 ? .5 : 1; } catch (e) { return 1; } }
 function kkAcemiKalan() { try { return S && S.t0 ? Math.max(0, S.t0 + 864e5 - Date.now()) : 0; } catch (e) { return 0; } }
-/* İnşaatçılar: aynı anda yapılan bina sayısı = çağ (Köy 1 … Altın Çağ 8). Araştırma ve teçhizat/eğitim kendi sırasında, 1'er. */
+/* Sıralar: binalar, araştırma ve kışla (teçhizat/eğitim) ayrı sıralarda; her biri Köy'de 1, her çağda +1, en çok 4. */
 function kkInsKat(k) { if (k === 'tatk' || k === 'tdef') return 'tecz'; return typeof kkIsKat === 'function' ? kkIsKat(k) : 'insa'; }
-function kkSlotLim(kat) { return kat === 'insa' ? stg(S.lv) : 1; }
+const KK_SLOT_MAX = 4;
+function kkSlotLim(kat) { return Math.min(KK_SLOT_MAX, stg(S.lv)); }
 function kkSlotKul(kat) { let n = 0; for (const k in (S.up || {})) if (kkInsKat(k) === kat) n++; return n; }
 function kkSlotDolu(k) { if (S.up && S.up[k]) return false; const kat = kkInsKat(k); return kkSlotKul(kat) >= kkSlotLim(kat); }
 function kkSlotMesaj(k) {
   const kat = kkInsKat(k);
-  return kat === 'insa' ? kkL('Bütün inşaatçılar meşgul (' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + '). Her yeni çağ bir inşaatçı daha getirir.', 'All builders are busy (' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + '). Each new age brings another builder.')
-    : kat === 'aras' ? kkL('Aynı anda tek araştırma yapılır', 'Only one research at a time') : kkL('Aynı anda tek teçhizat ya da eğitim geliştirilir', 'Only one equipment or training upgrade at a time');
+  return kat === 'insa' ? kkL('Bütün inşaatçılar meşgul (' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + ').' + (kkSlotLim('insa') < KK_SLOT_MAX ? ' Her yeni çağ bir inşaatçı daha getirir (en çok ' + KK_SLOT_MAX + ').' : ''), 'All builders are busy (' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + ').' + (kkSlotLim('insa') < KK_SLOT_MAX ? ' Each new age brings another builder (up to ' + KK_SLOT_MAX + ').' : ''))
+    : kat === 'aras' ? kkL('Araştırma sırası dolu (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Research slots are full (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').') : kkL('Kışla sırası dolu (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Barracks slots are full (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').');
 }
 function kkSlotCiz() {
-  const h = document.querySelector('h2[data-bk="binalar"]'); if (!h) return;
-  let s = h.querySelector('.kkins'); if (!s) { s = document.createElement('small'); s.className = 'kkins'; s.style.cssText = 'font-weight:600;color:var(--mute);font-size:12px;margin-left:6px'; h.appendChild(s); }
-  const ak = kkAcemiKalan(), t = '🔨 ' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + kkL(' inşaatçı', ' builders') + (ak ? ' · 🌱 ' + kkL('acemi desteği: süreler yarı · ', 'beginner boost: half times · ') + tm(Math.round(ak / 1000)) : '');
-  if (s.textContent !== t) s.textContent = t;
+  const ak = kkAcemiKalan();
+  [['binalar', 'insa', '🔨', [' inşaatçı', ' builders']], ['universite', 'aras', '📚', [' araştırma sırası', ' research slots']], ['techizat', 'tecz', '⚒️', [' kışla sırası', ' barracks slots']], ['egitim', 'tecz', '⚒️', [' kışla sırası', ' barracks slots']]].forEach(function (x) {
+    const h = document.querySelector('h2[data-bk="' + x[0] + '"]'); if (!h) return;
+    let s = h.querySelector('.kkins'); if (!s) { s = document.createElement('small'); s.className = 'kkins'; s.style.cssText = 'font-weight:600;color:var(--mute);font-size:12px;margin-left:6px;text-transform:none;letter-spacing:0'; h.appendChild(s); }
+    const t = x[2] + ' ' + kkSlotKul(x[1]) + '/' + kkSlotLim(x[1]) + kkL(x[3][0], x[3][1]) + (ak && x[1] !== 'tecz' ? ' · 🌱 ' + kkL('acemi desteği: süreler yarı · ', 'beginner boost: half times · ') + tm(Math.round(ak / 1000)) : '');
+    if (s.textContent !== t) s.textContent = t;
+  });
 }
 
 /* Görünür mü? Yerleşim hesaplatmadan bakar (offsetParent sayfayı baştan hesaplatır ve yavaş telefonda oyunu kilitler):
