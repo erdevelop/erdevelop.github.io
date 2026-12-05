@@ -130,7 +130,7 @@ function hzInit() {
     (function () {
       // animasyonu anında bitir (son karede kalır; görünmez başlayan şeyler de görünür olur)
       const an = '{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important}';
-      const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(.kkParmak):not(.kkIsaret)';
+      const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(.kkParmak):not(.kkIsaret):not(.kkVurgu)';
       // orta: arayüzdeki animasyonlar (köy sahnesi hariç, o yukarıdaki gibi yönetilir)
       const no = n + ':not(svg.scene):not(svg.scene *)';
       return 'html.kkGucOrta body *' + no + ',html.kkGucOrta body *' + no + '::before,html.kkGucOrta body *' + no + '::after' + an +
