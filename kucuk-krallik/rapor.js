@@ -170,7 +170,7 @@ function raporInit() {
     if (b.dataset.rposta) { postaAc('hep'); return; }
     if (b.dataset.rfil) { kkRapFiltre = b.dataset.rfil; kkRapAcik = null; el._h = ''; raporRender(); return; }
     if (b.dataset.rtum) { kkRapTum = !kkRapTum; el._h = ''; raporRender(); return; }
-    if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
+    if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
     if (b.dataset.rhed) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rhed; }); const t = r && kkRapHedef(r); if (t) { wSelect(t); const hv = $('hedefv'); if (hv) { hv._h = ''; render(); const c = hv.querySelector('.hsel'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } return; }
   });
 }

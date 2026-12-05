@@ -64,7 +64,7 @@ function sbInit() {
   try { if (kAyar.sahne === false) { Object.keys(SB_TUR).forEach(function (t) { sbKapa()[t] = 1; }); kAyar.sahne = true; kSak(); } } catch (e) { }
   if (typeof kkSahneOyna === 'function' && !kkSahneOyna._sb) {
     const o = kkSahneOyna;
-    kkSahneOyna = function (d) { if (d && !sbAcik(sbTur(d))) { try { sbBildir(d); } catch (e) { } return; } return o.apply(this, arguments); };
+    kkSahneOyna = function (d) { if (d && !d.izle && !sbAcik(sbTur(d))) { /* rapordan İzle'ye basılınca her zaman oynar */ try { sbBildir(d); } catch (e) { } return; } return o.apply(this, arguments); };
     kkSahneOyna._sb = 1;
   }
   if (typeof kkSahneSiradaki === 'function' && !kkSahneSiradaki._sb) {
