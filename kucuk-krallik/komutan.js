@@ -140,7 +140,7 @@ function komkTaktik() { return Math.min(.2, komkOz('taktik').reduce(function (a,
 function komkGor() { return komkOz('gor').length > 0; }
 function komkYarali() { return Math.min(.4, komkOz('yarali').reduce(function (a, o) { return a + o.x; }, 0)); }
 function komkOzelMetin(def, c) {
-  const sv = (c && c.sv) || 1, yc = c ? komkYC(c) : 1, y = function (x) { return String(Math.round(KOMK_OZK * x * sv * yc * 1000) / 10).replace('.', kkL(',', '.')); };
+  const sv = (c && c.sv) || 1, yc = c ? komkYC(c) : 1, yn = function (x, mx) { const v = Math.round(KOMK_OZK * x * sv * yc * 1000) / 10; return String(mx ? Math.min(mx, v) : v).replace('.', kkL(',', '.')); }, y = function (x) { return yn(x); };
   const BN = { cav: ['süvari', 'cavalry'], arch: ['okçu', 'archer'], inf: ['piyade', 'infantry'], spear: ['mızrakçı', 'spearman'], cat: ['katapult', 'catapult'] };
   return def.o.map(function (o) {
     const t = o[0];
@@ -148,10 +148,10 @@ function komkOzelMetin(def, c) {
     if (t === 'birlik') { const b = BN[o[2]] || [o[2], o[2]]; return kkL(b[0] + (o[3] === 'wa' ? ' vuruşu ve canı +%' : ' vuruşu +%') + y(o[1]), b[1] + (o[3] === 'wa' ? ' attack and health +' : ' attack +') + y(o[1]) + '%'); }
     if (t === 'guc') return kkL('Ek savaş gücü +%' + y(o[1]), 'Extra battle power +' + y(o[1]) + '%');
     if (t === 'loot') return kkL('Ganimet +%' + y(o[1]), 'Loot +' + y(o[1]) + '%');
-    if (t === 'hiz') return kkL('Seferler %' + Math.min(50, y(o[1])) + ' daha hızlı', 'Marches ' + Math.min(50, y(o[1])) + '% faster');
-    if (t === 'taktik') return kkL('Taktik üstünlüğü +%' + Math.min(20, y(o[1])), 'Tactic edge +' + Math.min(20, y(o[1])) + '%');
+    if (t === 'hiz') return kkL('Seferler %' + yn(o[1], 50) + ' daha hızlı', 'Marches ' + yn(o[1], 50) + '% faster');
+    if (t === 'taktik') return kkL('Taktik üstünlüğü +%' + yn(o[1], 20), 'Tactic edge +' + yn(o[1], 20) + '%');
     if (t === 'gor') return kkL('Düşmanın taktiğini kesin görür', 'Always sees the enemy tactic');
-    if (t === 'yarali') return kkL('Ölenlerin +%' + Math.min(40, y(o[1])) + '’i yaralı döner', '+' + Math.min(40, y(o[1])) + '% of the fallen return wounded');
+    if (t === 'yarali') return kkL('Ölenlerin +%' + yn(o[1], 40) + '’i yaralı döner', '+' + yn(o[1], 40) + '% of the fallen return wounded');
     return '';
   }).filter(Boolean);
 }

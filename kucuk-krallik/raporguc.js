@@ -25,7 +25,7 @@ function rgAl(A, B) {
     const k = S.komutan;
     if (k) {
       const e = k.eq || {}, g = typeof komkGucOran === 'function' ? komkGucOran(k) : (k.tip === 'hazine' ? .004 : .01);
-      ekle('kom', 1 + g * (k.sv || 1) + .005 * ((e.kilic || 0) + (e.zirh || 0)), 'b', (k.sv || 1) + '|' + (e.kilic || 0) + '|' + (e.zirh || 0));
+      ekle('kom', 1 + g * (k.sv || 1) + .005 * ((e.kilic || 0) + (e.zirh || 0)), 'b', String(k.ad || '').replace(/\|/g, ' ') + '|' + (k.sv || 1) + '|' + (e.kilic || 0) + '|' + (e.zirh || 0));
       ekle('kart', rgDene(function () { return komkOzelGuc(); }, 1), 'b', typeof komk === 'function' ? Object.keys(komk().k || {}).length : '');
     }
     ekle('mut', 1 + .06 * rgDene(kkMuttefikSay, 0), 'b', rgDene(kkMuttefikSay, 0));
@@ -45,6 +45,12 @@ function rgAl(A, B) {
       const sur = (1 + (L.wall || 0) * .12) * (1 + wonV('kale'));
       if (Math.abs(ra - sur) < .03 && sur > 1) ekle('sur', ra, 'a', L.wall || 0); else ekle('dig', ra, 'a', '');
     }
+    // baş komutanın saldırı ve savunma puanı: birlik çarpanlarına girer (genel çarpana değil), ayrıca gösterilir
+    if (typeof komkSDCarp === 'function' && typeof komkAktif === 'function' && komkAktif()) {
+      const st = typeof komkSt === 'function' ? komkSt(komkAktif().def) : ['', ''];
+      ekle('bsw', rgDene(function () { return komkSDCarp('w'); }, 1), 'w', st[0]);
+      ekle('bsa', rgDene(function () { return komkSDCarp('a'); }, 1), 'a', st[1]);
+    }
     const u = {}, e2 = {};
     Object.keys(U).forEach(function (b) {
       if (!(A[b] || 0) && !(B[b] || 0)) return;
@@ -59,20 +65,22 @@ function rgAl(A, B) {
 const RG_AD = {
   tatk: ['Vuruş eğitimi', 'Attack training'], tdef: ['Savunma eğitimi', 'Defence training'], val: ['Valhalla (krallık değeri)', 'Valhalla (kingdom value)'],
   tac: ['Taçlar', 'Crowns'], war: ['Lord yeteneği: Savaş', 'Lord skill: War'], rel: ['Kalıntılar', 'Relics'], zafer: ['Zafer anıtı', 'Victory monument'],
-  crT: ['Taç ağacı: Savaş', 'Crown tree: War'], kom: ['Komutan', 'Commander'], kart: ['Komutan kartları', 'Commander cards'], mut: ['Müttefikler', 'Allies'],
-  ars: ['Araştırma', 'Research'], lnc: ['Lonca', 'Guild'], tak: ['Taktik eşleşmesi', 'Tactic match-up'], kah: ['Kahramanlar', 'Heroes'],
+  crT: ['Taç ağacı: Savaş', 'Crown tree: War'], kom: ['Baş komutan', 'Lead commander'], kart: ['Komutan koleksiyonu', 'Commander collection'], bsw: ['Baş komutan saldırısı', 'Lead commander attack'], bsa: ['Baş komutan savunması', 'Lead commander defence'], mut: ['Müttefikler', 'Allies'],
+  ars: ['Araştırma', 'Research'], lnc: ['Lonca', 'Guild'], tak: ['Taktik eşleşmesi', 'Tactic match-up'], kah: ['Sefer komutanları', 'March commanders'],
   buf: ['Olay / iksir etkisi', 'Event / potion effect'], han: ['Hanedan', 'Dynasty'], sur: ['Sur ve kale', 'Walls and keep'], cag: ['Çağ bonusu', 'Age bonus'], dig: ['Diğer', 'Other']
 };
 function rgYuzde(x) { const p = Math.round((x - 1) * 1000) / 10; return (p >= 0 ? '+' : '−') + '%' + String(Math.abs(p)).replace('.', kkL(',', '.')); }
 function rgSvMetin(k, sv) {
   if (sv === '' || sv == null) return '';
-  if (k === 'kom') { const p = String(sv).split('|'); return kkL('Sv ', 'Lv ') + p[0] + ' · ' + kkL('kılıç ', 'sword ') + p[1] + ' · ' + kkL('zırh ', 'armour ') + p[2]; }
+  if (k === 'kom') { const p = String(sv).split('|'); if (p.length === 3) p.unshift(''); return (p[0] ? p[0] + ' · ' : '') + kkL('Sv ', 'Lv ') + p[1] + (+p[2] || +p[3] ? ' · ' + kkL('kılıç ', 'sword ') + p[2] + ' · ' + kkL('zırh ', 'armour ') + p[3] : ''); }
+  if (k === 'bsw') return '⚔️ ' + sv + '/10';
+  if (k === 'bsa') return '🛡️ ' + sv + '/10';
   if (k === 'cag') return String(sv);
   if (k === 'val') return kkL('değer ', 'value ') + sv;
   if (k === 'tac') return sv + kkL(' taç', ' crowns');
   if (k === 'kart') return sv + kkL(' kart', ' cards');
   if (k === 'mut') return sv + kkL(' müttefik', ' allies');
-  if (k === 'kah') return sv + kkL(' kahraman', ' heroes');
+  if (k === 'kah') return sv + kkL(' komutan', ' commanders');
   if (k === 'rel') return sv + kkL(' kalıntı', ' relics');
   if (k === 'zafer') return sv + kkL(' anıt', ' monuments');
   return kkL('Sv ', 'Lv ') + sv;

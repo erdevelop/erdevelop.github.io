@@ -33,6 +33,31 @@ function kkRaporKaydet(r) {
   return r;
 }
 /* savaş yakalandıktan sonra çağrılır (kkSavasBitti içinden) */
+// savaştaki komutanlar: baş komutan (saldırı, savunma, güç, yetenekler) ve sefere katılanlar (sınıf etkisi, yetenek)
+function kkRapKomutan(ids) {
+  try {
+    if (typeof komkAktif !== 'function') return null;
+    const yz = function (x) { const p = Math.round((x - 1) * 1000) / 10; return (p >= 0 ? '+%' : '−%') + String(Math.abs(p)).replace('.', kkL(',', '.')); };
+    const A = komkAktif(), L = [];
+    const kart = function (id, c) { const def = komkDef(id); return { kart: id, ad: komkAd(def), sv: (c && c.sv) || 1, y: (c && c.y) || 1, u: (c && c.u) || 0, r: def.r }; };
+    if (A) {
+      const o = kart(A.id, A.c), st = typeof komkSt === 'function' ? komkSt(A.def) : [7, 7, 7], k = S.komutan || {};
+      o.bas = 1;
+      o.e = [kkL('Savaş gücü ', 'Battle power ') + yz(1 + komkGucOran(k) * (k.sv || 1)),
+        '⚔️ ' + kkL('Saldırı ' + st[0] + '/10: bütün askerlerin vuruşu ', 'Attack ' + st[0] + '/10: all troops’ attack ') + yz(komkSDCarp('w')),
+        '🛡️ ' + kkL('Savunma ' + st[1] + '/10: bütün askerlerin canı ', 'Defence ' + st[1] + '/10: all troops’ health ') + yz(komkSDCarp('a'))].concat(komkOzelMetin(A.def, A.c).map(function (x) { return '✦ ' + x; }));
+      L.push(o);
+    }
+    (ids || []).forEach(function (id) {
+      const h = typeof kahBul === 'function' ? kahBul(id) : null; if (!h) return;
+      const ks = h.kart || null, sn = (KAHS[h.s] || {}), et = typeof kahEtki === 'function' ? kahEtki(h) : '';
+      let o = ks ? L.find(function (x) { return x.kart === ks; }) : null;
+      if (!o) { o = ks ? kart(ks, komk().k[ks]) : { ad: h.ad, sv: h.sv || 1 }; o.e = []; L.push(o); if (ks) o.e = o.e.concat(komkOzelMetin(komkDef(ks), komk().k[ks]).map(function (x) { return '✦ ' + x; })); }
+      o.sef = 1; o.e.push((sn.i || '🎖️') + ' ' + kkL(sn.n || 'Sefer', sn.ne || 'March') + ': ' + et);
+    });
+    return L.length ? L : null;
+  } catch (e) { return null; }
+}
 function kkRaporSavas(m, cap, ad, ek) {
   ek = ek || {};
   const r0 = ek.r0, win = kkTot(cap.B1) < .5 && kkTot(cap.A1) >= .5;
@@ -44,7 +69,7 @@ function kkRaporSavas(m, cap, ad, ek) {
     sn: kkRapSn(cap.sn), tur: (cap.sn || []).length, mx: cap.mx ? Object.fromEntries(Object.entries(cap.mx).map(function (e) { return [e[0], Math.round(e[1])]; })) : null,
     loot: r0 ? kkRapFark(r0) : null, yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0,
     cesur: !!ek.cesur, tak: ek.tak || null, dtak: ek.dtak || null,
-    kah: (ek.kah || []).map(function (id) { const h = typeof kahBul === 'function' ? kahBul(id) : null; return h ? (KAHS[h.s] || {}).i + ' ' + h.ad + ' (' + kkL('Sv ', 'Lv ') + h.sv + ')' : ''; }).filter(Boolean), guc: cap.guc || null, col: m && m.kind === 'lord' ? kkLordRenk(m) : null, hava: typeof havaNow === 'function' ? havaNow() : ''
+    kah: (ek.kah || []).map(function (id) { const h = typeof kahBul === 'function' ? kahBul(id) : null; return h ? (KAHS[h.s] || {}).i + ' ' + h.ad + ' (' + kkL('Sv ', 'Lv ') + h.sv + ')' : ''; }).filter(Boolean), kmk: kkRapKomutan(ek.kah), guc: cap.guc || null, col: m && m.kind === 'lord' ? kkLordRenk(m) : null, hava: typeof havaNow === 'function' ? havaNow() : ''
   });
 }
 
@@ -120,7 +145,12 @@ function kkRapDetay(r) {
   }
   if (r.yarali) h += '<p class="eff">⚕️ ' + fmt(r.yarali) + kkL(' asker yaralı olarak revire gitti; iyileşince orduya döner.', ' soldiers went to the infirmary wounded; they rejoin the army once healed.') + '</p>';
   const lt = kkRapLoot(r.loot); if (lt) h += '<p class="eff">' + (r.yer === 'savunma' && !r.win ? kkL('Yağmalanan: ', 'Plundered: ') : kkL('Ganimet: ', 'Loot: ')) + '<b>' + kkEsc(lt) + '</b>' + (r.cesur && r.win ? kkL(' (cesur sefer, +%25)', ' (bold march, +25%)') : '') + '</p>';
-  if (r.kah && r.kah.length) h += '<p class="eff">' + kkL('Kahramanlar: ', 'Heroes: ') + kkEsc(r.kah.join(', ')) + '</p>';
+  if (r.kmk && r.kmk.length) h += '<p class="rbas">🎖️ ' + kkL('Komutanlar', 'Commanders') + '</p><div class="rkm">' + r.kmk.map(function (k) {
+    const im = k.kart && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[k.kart] ? '<img src="kucuk-krallik/komutan/' + k.kart + '.webp" alt="" loading="lazy">' : '<span>🎖️</span>';
+    const rol = [k.bas ? kkL('Baş komutan', 'Lead commander') : '', k.sef ? kkL('Seferde', 'On the march') : ''].filter(Boolean).join(' · ');
+    return '<div class="rkmk">' + im + '<div><b>' + kkEsc(k.ad) + ' <small>' + kkL('Sv ', 'Lv ') + k.sv + (k.y ? ' · ' + '★'.repeat(Math.min(5, k.y)) : '') + '</small></b><small class="rkmr">' + kkEsc(rol) + '</small><ul>' + (k.e || []).map(function (x) { return '<li>' + kkEsc(x) + '</li>'; }).join('') + '</ul></div></div>';
+  }).join('') + '</div>';
+  else if (r.kah && r.kah.length) h += '<p class="eff">' + kkL('Komutanlar: ', 'Commanders: ') + kkEsc(r.kah.join(', ')) + '</p>';
   if (r.tak && r.dtak && typeof takAd === 'function') { const sn = takSonuc(r.tak, r.dtak); h += '<p class="eff">' + kkL('Taktik: ', 'Tactic: ') + '<b>' + kkEsc(takAd(r.tak)) + '</b>' + kkL(' · düşman ', ' · enemy ') + kkEsc(takAd(r.dtak)) + ' → ' + (sn > 0 ? kkL('üstün geldin (güç +%20)', 'you had the edge (power +20%)') : sn < 0 ? kkL('düşman üstün geldi (güç −%15)', 'the enemy had the edge (power −15%)') : kkL('üstünlük yok', 'no edge')) + '</p>'; }
   h += kkRapGrafik(r);
   if (r.mx) {

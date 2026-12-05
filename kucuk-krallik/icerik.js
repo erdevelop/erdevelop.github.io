@@ -109,7 +109,7 @@ function kahEgitCost(sv) { return Math.round(400 * Math.pow(1.7, Math.min(sv, 20
 function kahAcik() { return !!S.komutan; }
 function kahAd(h) { return h.ad + ' · ' + kkL(KAHS[h.s].n, KAHS[h.s].ne); }
 function kahEtki(h) {
-  const p = [], y = function (x) { return Math.round((x - 1) * 100); };
+  const p = [], y = function (x) { const v = (x - 1) * 100; return String(v < 10 ? Math.round(v * 10) / 10 : Math.round(v)).replace('.', kkL(',', '.')); };
   if (h.s === 'kusatmaci') p.push(kkL('lord, ejder, kuşatma: güç +%', 'lords, dragons, siege: power +') + y(kahGuc1(h, true)) + kkL('', '%'), kkL('diğer: güç +%', 'elsewhere: power +') + y(kahGuc1(h, false)) + kkL('', '%'));
   else p.push(kkL('güç +%', 'power +') + y(kahGuc1(h, false)) + kkL('', '%'));
   if (h.s === 'yagmaci') p.push(kkL('ganimet +%', 'loot +') + y(kahLoot(h)) + kkL('', '%'));
