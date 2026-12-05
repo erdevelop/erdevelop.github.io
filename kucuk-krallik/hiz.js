@@ -21,6 +21,8 @@ function hzInit() {
     // uzun listelerde ekran dışındaki kartları atla
     // (iPhone/iPad Safari'de content-visibility çizim hatası yapabildiği için yalnız Chromium/Firefox'ta)
     (hzApple() ? '' : '.pane section>article.card{content-visibility:auto;contain-intrinsic-size:auto 120px}') +
+    // kullanılamayan düğmeler her yerde açıkça soluk görünsün (bazı ikincil düğmeler etkinken de gri)
+    'button:disabled,button[disabled]{opacity:.5!important;filter:saturate(.35);cursor:not-allowed}button:disabled:active{transform:none!important}' +
     // düşük güç
     'html.kkDusuk *,html.kkDusuk *::before,html.kkDusuk *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
     (function () { const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(.kkParmak):not(.kkIsaret)'; return 'html.kkDusuk body *' + n + ',html.kkDusuk body *' + n + '::before,html.kkDusuk body *' + n + '::after{animation-iteration-count:1!important}'; })();
