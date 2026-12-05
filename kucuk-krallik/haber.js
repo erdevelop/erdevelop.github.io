@@ -124,7 +124,13 @@ const KK_YENI = {
     ['✅ Binada son 5 dakika kalınca Yükselt düğmesi ücretsiz Bitir olur', '✅ In a building’s last 5 minutes the Upgrade button becomes a free Finish'],
     ['🌱 Acemi desteği: ilk 24 saat inşaat süreleri yarı; başlangıçta çantada hızlandırma hediyesi', '🌱 Beginner boost: half build times for the first 24 hours; a speed-up gift in your bag at the start'],
     ['🏘️ Kasaba için Ana bina Sv 5 gerekir', '🏘️ Town now needs Town hall Lv 5'],
-    ['💎 ⚡ Mücevher ve enerji kaynak kutucuklarında', '💎 ⚡ Gems and energy in the resource boxes']]
+    ['💎 ⚡ Mücevher ve enerji kaynak kutucuklarında', '💎 ⚡ Gems and energy in the resource boxes']],
+  6: [['🔨 Binalar, araştırma ve kışla ayrı sıralarda: her biri Köy’de 1, her çağda +1, en çok 4', '🔨 Buildings, research and barracks in separate slots: 1 each in the Village, +1 per age, up to 4'],
+    ['✅ Binanın son 5 dakikasında Yükselt düğmesi ücretsiz Bitir olur', '✅ In a building’s last 5 minutes the Upgrade button becomes a free Finish'],
+    ['👆 Başlangıç rehberinde sıradaki hedef ve basılacak düğme parmakla gösterilir; düğmelerde süre yazar', '👆 The starter guide points at the next goal and the button to press; buttons show the time'],
+    ['🙂 👥 Mutluluk ve nüfus kartları, basınca neyin ne kattığını gösterir', '🙂 👥 Happiness and population cards show what makes them up'],
+    ['🏰 Yeni açılış ve hikâye görselleri', '🏰 New splash and story pictures'],
+    ['⚔️ Savaş sekmesinde gizlenen lord, kamp, kuşatma ve taktik bölümleri düzeldi; rapordan İzle her zaman çalışır', '⚔️ Lords, camps, siege and tactics are back in the War tab; Watch from a report always works']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;
