@@ -130,7 +130,10 @@ const KK_YENI = {
     ['👆 Başlangıç rehberinde sıradaki hedef ve basılacak düğme parmakla gösterilir; düğmelerde süre yazar', '👆 The starter guide points at the next goal and the button to press; buttons show the time'],
     ['🙂 👥 Mutluluk ve nüfus kartları, basınca neyin ne kattığını gösterir', '🙂 👥 Happiness and population cards show what makes them up'],
     ['🏰 Yeni açılış ve hikâye görselleri', '🏰 New splash and story pictures'],
-    ['⚔️ Savaş sekmesinde gizlenen lord, kamp, kuşatma ve taktik bölümleri düzeldi; rapordan İzle her zaman çalışır', '⚔️ Lords, camps, siege and tactics are back in the War tab; Watch from a report always works']]
+    ['⚔️ Savaş sekmesinde gizlenen lord, kamp, kuşatma ve taktik bölümleri düzeldi; rapordan İzle her zaman çalışır', '⚔️ Lords, camps, siege and tactics are back in the War tab; Watch from a report always works']],
+  7: [['🎴 Ücretsiz günlük çağrıdan her zaman komutan çıkar', '🎴 The free daily call always gives a commander'],
+    ['🎖️ Piyade kışlasını kurunca ilk komutan hediye; rehber ve giriş ödüllerinde kart çağrısı', '🎖️ Your first commander is a gift when you build the infantry barracks; card calls in the guide and login rewards'],
+    ['🚪 Beğenmediğin komutanı kov: üçte biri kaybolur, kalanı mücevher ve kitap olarak döner', '🚪 Dismiss a commander you don’t like: a third is lost, the rest returns as gems and books']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;

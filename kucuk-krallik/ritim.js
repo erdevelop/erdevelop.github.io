@@ -7,7 +7,7 @@
    Yalnızca tanımlar içerir; rtInit icerikInit içinden çağrılır. */
 
 const RT_GIRIS = [
-  { mc: 20, kt: 10 }, { mc: 20, e: ['enerji', 1] }, { kt: 30, e: ['hz60', 1] }, { mc: 40 },
+  { mc: 20, kt: 10, e: ['kartc', 1] }, { mc: 20, e: ['enerji', 1] }, { kt: 30, e: ['hz60', 1] }, { mc: 40, e: ['kartc', 1] },
   { kt: 50, e: ['snd120', 1] }, { mc: 50, e: ['enerji', 1] }, { mc: 100, kt: 100, e: ['secp', 1] }
 ];
 const RT_GUN = [{ n: 1, mc: 5 }, { n: 3, mc: 10, kt: 10 }, { n: 5, mc: 20, kt: 20 }];

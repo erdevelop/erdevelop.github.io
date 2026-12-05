@@ -145,7 +145,7 @@ function komkNadirlik(kaynak) {
   const K = komk(); let r;
   if (kaynak === 'tac') r = Math.random() < KOMK_TAC3 ? 3 : 2;
   else if (kaynak === 'boss') r = Math.random() < KOMK_BOSS3 ? 3 : 2;
-  else { const x = Math.random(), O = KOMK_OLAS; r = x < O[3] ? 3 : x < O[3] + O[2] ? 2 : x < O[3] + O[2] + O[1] ? 1 : 0; if (r === 0 && kaynak !== 'altin' && kaynak !== 'bedava') r = 1; } // lord ve ejder ganimeti rütbe kartı vermez
+  else { const x = Math.random(), O = KOMK_OLAS; r = x < O[3] ? 3 : x < O[3] + O[2] ? 2 : x < O[3] + O[2] + O[1] ? 1 : 0; if (r === 0 && kaynak !== 'altin') r = 1; } // ücretsiz çağrı, lord ve ejder ganimeti rütbe kartı vermez: hep komutan
   if (kaynak !== 'tac' && kaynak !== 'boss') { if (K.p >= KOMK_PITY2 - 1 && r < 2) r = 2; if (K.p3 >= KOMK_PITY3 - 1) r = 3; }
   K.p = r >= 2 ? 0 : (K.p || 0) + 1; K.p3 = r >= 3 ? 0 : (K.p3 || 0) + 1;
   return r;
@@ -191,7 +191,7 @@ function komkGoster(L) {
     if (b && b.dataset.kmkc) { if (!b.disabled) komkCagir(b.dataset.kmkc); return; }
     const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
   });
-  if (!document.getElementById('kmkdvSt')) { const st = document.createElement('style'); st.id = 'kmkdvSt'; st.textContent = '.kmkdv{position:sticky;bottom:-16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px -16px -16px;padding:10px 16px 14px;background:var(--paper,var(--card));border-top:1px solid var(--line)}.kmkdv button{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}.kmkdv button:nth-child(3){grid-column:1/-1}'; document.head.appendChild(st); }
+  if (!document.getElementById('kmkdvSt')) { const st = document.createElement('style'); st.id = 'kmkdvSt'; st.textContent = '.kmkkov{color:var(--lack)!important}.kmkdv{position:sticky;bottom:-16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px -16px -16px;padding:10px 16px 14px;background:var(--paper,var(--card));border-top:1px solid var(--line)}.kmkdv button{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}.kmkdv button:nth-child(3){grid-column:1/-1}'; document.head.appendChild(st); }
 }
 // henüz sahip olunmayan kart: arka yüzü (biyografi, değerler, yetenek) ve nasıl elde edileceği
 function komkOnizle(id) {
@@ -216,15 +216,64 @@ function komkDetay(id) {
       : (c.y || 1) < KOMK_YMAX ? '<button class="sm g" disabled>' + kkL('Sv sınırı · yıldız gerek', 'Level cap · needs a star') + '</button>'
       : (c.u || 0) >= KOMK_UMAX ? '<button class="sm g" disabled>✦ ' + kkL('Tam ustalaştı', 'Fully mastered') + '</button>'
       : (function () { const G = komkUyanGerek(c), pOk = (c.up || 0) >= G.p && (K.ep || 0) >= G.g, cOk = (S.cr || 0) >= G.cr && (K.ep || 0) >= G.g; return '<button class="sm" data-kmkuy="p"' + (pOk ? '' : ' disabled') + '>✦ ' + kkL('Uyandır', 'Awaken') + ' · ' + (c.up || 0) + '/' + G.p + kkL(' parça', ' shards') + ' · 📜 ' + fmt(G.g) + '</button><button class="sm g" data-kmkuy="cr"' + (cOk ? '' : ' disabled') + '>👑 ' + G.cr + kkL(' taç', ' crowns') + ' · 📜 ' + fmt(G.g) + '</button>'; })()) +
-    ((typeof secpSay === 'function' && secpSay() > 0 && ((c.y || 1) < KOMK_YMAX || (c.u || 0) < KOMK_UMAX)) ? '<button class="sm" data-kmksp="1">⭐ ' + kkL('Seçmeli parça kullan', 'Use selectable shard') + ' (' + secpSay() + ')</button>' : '') + '</div>';
+    ((typeof secpSay === 'function' && secpSay() > 0 && ((c.y || 1) < KOMK_YMAX || (c.u || 0) < KOMK_UMAX)) ? '<button class="sm" data-kmksp="1">⭐ ' + kkL('Seçmeli parça kullan', 'Use selectable shard') + ' (' + secpSay() + ')</button>' : '') + '<button class="sm kmkkov" data-kmkkov="1">🚪 ' + kkL('Kov', 'Dismiss') + '</button></div>';
   setTimeout(function () { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f && !komkDetay._ac) f.classList.add('dn'); komkDetay._ac = 0; }, 120);
   kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function (e, b) {
     if (!b) return;
     if (b.dataset.kmkak) { komkYap(b.dataset.kmkak); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmkup) { komkYukselt(b.dataset.kmkup); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmksp) { secpKullan(id); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
+    if (b.dataset.kmkkov) { komkKovSor(id); return; }
     if (b.dataset.kmkuy) { komkUyandir(id, b.dataset.kmkuy); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
   });
+}
+/* Kov: beğenilmeyen kart üçte bir kayıpla bırakılır. Harcanan kitapların 2/3'ü ve kartın kopyalarının (çağrı değeri) 2/3'ü mücevher olarak döner. */
+function komkKovIade(c) {
+  let kt = 0; for (let n = 2; n <= (c.sv || 1); n++) kt += komkEpGerek(n);
+  for (let i = 1; i <= (c.u || 0); i++) kt += 150 * i;
+  const y = c.y || 1, kopya = 1 + (y - 1) * y / 2 + (c.p || 0) + (c.up || 0) + (c.u || 0) * ((c.u || 0) + 1) / 2;
+  const f = typeof MC_CAGRI !== 'undefined' ? MC_CAGRI : 100;
+  return { kt: Math.floor(kt * 2 / 3), mc: Math.round(kopya * f * 2 / 3 / 10) * 10 };
+}
+function komkKovSor(id) {
+  const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def) return;
+  if (typeof kahMesgul === 'function' && kahMesgul('k_' + id)) return toast(kkL('Bu komutan seferde; dönünce kovabilirsin', 'This commander is on a march; dismiss after it returns'));
+  const I = komkKovIade(c);
+  const h = '<div class="kmkdt">' + komkKartHtml(def, c, { buyuk: 1 }) + '</div><p class="eff" style="margin:10px 0 0">' + kkL('<b>' + kkEsc(komkAd(def)) + '</b> kovulursa kartı, seviyesi, yıldızları ve parçaları gider. Üçte biri kaybolur, kalanı geri döner:', 'If you dismiss <b>' + kkEsc(komkAd(def)) + '</b>, the card with its level, stars and shards is gone. A third is lost and the rest comes back:') + '</p>' +
+    '<div class="mcu" style="margin-top:8px"><span>💎 <b>' + fmt(I.mc) + '</b></span><span>📜 <b>' + fmt(I.kt) + '</b></span></div>' +
+    '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Mücevherle yeniden çağrı yapıp şansını tekrar deneyebilirsin. Aynı kart ileride yeniden çıkabilir.', 'Use the gems to call again and try your luck. The same card may come again later.') + '</small></p>' +
+    '<div class="btns" style="margin-top:10px;justify-content:flex-end;gap:6px"><button class="sm" data-kov="geri">' + kkL('Vazgeç', 'Cancel') + '</button><button class="sm kmkkov" data-kov="evet">🚪 ' + kkL('Kov', 'Dismiss') + '</button></div>';
+  kkMAc('🚪 ' + kkL('Komutanı kov', 'Dismiss commander'), h, function (e, b) {
+    if (!b || !b.dataset.kov) return;
+    if (b.dataset.kov === 'geri') return komkDetay(id);
+    komkKov(id);
+  });
+}
+function komkKov(id) {
+  const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def) return;
+  if (typeof kahMesgul === 'function' && kahMesgul('k_' + id)) return;
+  const I = komkKovIade(c);
+  delete K.k[id];
+  if (K.ak === id) { const kalan = Object.keys(K.k); K.ak = kalan.length ? kalan.sort(function (a, b) { return ((K.k[b].sv || 1) - (K.k[a].sv || 1)); })[0] : null; if (K.ak) komkSenk(); }
+  K.ep = (K.ep || 0) + I.kt; S.mc = (S.mc || 0) + I.mc;
+  try { kkOlay('🚪 ' + komkAd(def) + kkL(' kovuldu: +💎' + fmt(I.mc) + ' +📜' + fmt(I.kt), ' dismissed: +💎' + fmt(I.mc) + ' +📜' + fmt(I.kt))); } catch (e) { }
+  toast('🚪 ' + komkAd(def) + kkL(' kovuldu · +💎', ' dismissed · +💎') + fmt(I.mc) + ' · +📜' + fmt(I.kt));
+  try { kkMKapat(); } catch (e) { }
+  save(); render();
+}
+/* Kışla kurulunca ilk komutan hediye (bir kez): rastgele nadir kart, yoksa baş komutan olur */
+function komkHediyeKontrol() {
+  if (S.komkHediye || !((S.lv && S.lv.inf) > 0)) return;
+  S.komkHediye = 1;
+  const K = komk(), L = KOMK.filter(function (k) { return k.r === 1 && !K.k[k.id]; }); if (!L.length) return;
+  const def = L[(Math.random() * L.length) | 0];
+  K.k[def.id] = { sv: 1, y: 1, t: Date.now() }; let ak = 0;
+  if (!K.ak) { K.ak = def.id; komkSenk(); ak = 1; }
+  save();
+  setTimeout(function () {
+    try { komkGoster([{ def: def, yeni: 1, y: 1, ak: ak }]); } catch (e) { }
+    toast('🎖️ ' + kkL('İlk komutanın geldi: ' + komkAd(def) + '! Komutan sekmesinden yönet; savaşlarda ordunu güçlendirir.', 'Your first commander has arrived: ' + komkAd(def) + '! Manage it on the Commander tab; it strengthens your army in battle.'));
+  }, 700);
 }
 function komkUyandir(id, yol) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def || !komkUyanabilir(c)) return;

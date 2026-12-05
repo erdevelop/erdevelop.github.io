@@ -134,5 +134,5 @@ function mcInit() {
   const res = document.querySelector('.res');
   if (res && !document.getElementById('chh')) res.insertAdjacentHTML('beforeend', '<div class="chip" id="chh" data-mini="0"><b><span class="emo">🙂</span><span id="rhp">%0</span></b><small>' + kkL('mutluluk', 'happiness') + '</small></div><div class="chip" id="chp" data-mini="0"><b><span class="emo">👥</span><span id="rpp">0</span></b><small id="rppA"></small></div>');
   enDurum(); mcCagKontrol();
-  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); kkResDuzen(); } catch (e) { } try { kkSlotCiz(); } catch (e) { } return r; }; }
+  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); kkResDuzen(); } catch (e) { } try { kkSlotCiz(); } catch (e) { } try { komkHediyeKontrol(); } catch (e) { } return r; }; }
 }
