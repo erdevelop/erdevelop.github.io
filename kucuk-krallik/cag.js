@@ -262,7 +262,8 @@ const WON_ETK = { tapinak: [20, 50], tapinak_m: [3, 5], cesme: [.015, .05], amba
 function wonV(k) { const e = WON_ETK[k]; if (!e || typeof S === 'undefined' || !S || !S.won) return 0; const L = S.won[k.split('_')[0]] || 0; return e[0] * L + e[1] * Math.floor(L / 5); }
 
 /* Acemi desteği: yeni oyunun ilk 24 saatinde inşaat ve araştırma süreleri yarıdır */
-function kkAcemi() { try { return S && S.t0 && Date.now() - S.t0 < 864e5 ? .5 : 1; } catch (e) { return 1; } }
+// (kkAcemi adı ek.js'te 'ordusuz yeni oyuncu' için kullanılıyor; bu çarpan ayrı adda)
+function kkAcemiCarp() { try { return S && S.t0 && Date.now() - S.t0 < 864e5 ? .5 : 1; } catch (e) { return 1; } }
 function kkAcemiKalan() { try { return S && S.t0 ? Math.max(0, S.t0 + 864e5 - Date.now()) : 0; } catch (e) { return 0; } }
 /* İnşaatçılar: aynı anda yapılan bina sayısı = çağ (Köy 1 … Altın Çağ 8). Araştırma ve teçhizat/eğitim kendi sırasında, 1'er. */
 function kkInsKat(k) { if (k === 'tatk' || k === 'tdef') return 'tecz'; return typeof kkIsKat === 'function' ? kkIsKat(k) : 'insa'; }

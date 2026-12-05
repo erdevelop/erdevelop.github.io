@@ -6,6 +6,7 @@
      Dokunmatik ekranlı cihazlarda açık başlar; Ayarlar'dan değiştirilir (kAyar.dusukGuc).
    Yalnızca tanımlar içerir; hzInit icerikInit içinden çağrılır. */
 
+function hzApple() { const u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && (navigator.maxTouchPoints > 1 || !/Chrome|Firefox/.test(u))); }
 function hzDusukMu() { if (kAyar && kAyar.dusukGuc != null) return !!kAyar.dusukGuc; try { return matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } }
 function hzUygula() { document.documentElement.classList.toggle('kkDusuk', hzDusukMu()); const c = document.getElementById('kDusuk'); if (c) c.checked = hzDusukMu(); }
 // yalnız görünürken çiz (ilk çizim her zaman yapılır)
@@ -18,7 +19,8 @@ function hzInit() {
   const st = document.createElement('style');
   st.textContent =
     // uzun listelerde ekran dışındaki kartları atla
-    '.pane section>article.card{content-visibility:auto;contain-intrinsic-size:auto 120px}' +
+    // (iPhone/iPad Safari'de content-visibility çizim hatası yapabildiği için yalnız Chromium/Firefox'ta)
+    (hzApple() ? '' : '.pane section>article.card{content-visibility:auto;contain-intrinsic-size:auto 120px}') +
     // düşük güç
     'html.kkDusuk *,html.kkDusuk *::before,html.kkDusuk *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}' +
     (function () { const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(.kkParmak):not(.kkIsaret)'; return 'html.kkDusuk body *' + n + ',html.kkDusuk body *' + n + '::before,html.kkDusuk body *' + n + '::after{animation-iteration-count:1!important}'; })();
