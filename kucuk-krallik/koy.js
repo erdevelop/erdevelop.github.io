@@ -158,6 +158,8 @@ function koyInit() {
   const st = document.createElement('style');
   st.textContent =
     'svg.scene.kkkoy image.kkres{filter:saturate(.9) sepia(.08) contrast(1.02)}' +
+    // mevsime göre binalara hafif ton: kış soğuk ve soluk, sonbahar sıcak, ilkbahar canlı
+    'svg.scene.s0.kkkoy image.kkres{filter:saturate(.68) sepia(.02) brightness(1.05) contrast(.97)}svg.scene.s1.kkkoy image.kkres{filter:saturate(.98) sepia(.04) contrast(1.02)}svg.scene.s3.kkkoy image.kkres{filter:saturate(1) sepia(.2) contrast(1.03)}' +
     'svg.scene.kkkoy g.t3 image.kkres{filter:saturate(.95) sepia(.06) drop-shadow(0 0 3px rgba(233,200,74,.6))}' +
     'svg.scene.kkkoy g.ghost image.kkres{opacity:.4;filter:grayscale(.7) sepia(.2)}svg.scene.kkkoy g.ghost .kkgol{opacity:.4}' +
     ':root[data-theme=dark] svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}}' +
