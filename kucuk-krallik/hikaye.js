@@ -22,7 +22,7 @@ function hkAc(bekle) {
   m.innerHTML = '<div class="hkarka"></div><div class="hkc"><div class="hkg"></div><div class="hkt"><p></p><div class="hkf"></div><div class="hkn"></div></div><button type="button" class="hkatla">' + kkL('Atla', 'Skip') + ' ›</button></div>';
   document.body.appendChild(m);
   // görselleri önceden yükle
-  HK_KARE.forEach(function (_, i) { const im = new Image(); im.src = 'kucuk-krallik/hikaye/h' + (i + 1) + '.webp'; });
+  HK_KARE.forEach(function (_, i) { const im = new Image(); im.src = 'kucuk-krallik/hikaye/h' + (i + 1) + '.webp?v=2'; });
   m.addEventListener('click', function (e) {
     if (e.target.closest('.hkatla')) { hkBitir(true); return; }
     if (e.target.closest('.hkf')) return; // son karedeki form
@@ -30,13 +30,13 @@ function hkAc(bekle) {
     if (hkI < HK_KARE.length - 1) { hkI++; hkGoster(); }
   });
   if (!bekle) return hkGoster();
-  { const u = 'url(kucuk-krallik/hikaye/h1.webp)', i0 = document.createElement('i'); i0.className = 'on'; i0.style.backgroundImage = u; m.querySelector('.hkg').appendChild(i0); m.querySelector('.hkarka').style.backgroundImage = u; }
+  { const u = 'url(kucuk-krallik/hikaye/h1.webp?v=2)', i0 = document.createElement('i'); i0.className = 'on'; i0.style.backgroundImage = u; m.querySelector('.hkg').appendChild(i0); m.querySelector('.hkarka').style.backgroundImage = u; }
   // açılış/güncelleme ekranının altında hazır bekler (oyun arada görünmesin); üstteki ekranlar kapanınca başlar
   const bas = function () { if (document.getElementById('acilis') || document.getElementById('kkSifM')) return setTimeout(bas, 150); hkGoster(); }; bas();
 }
 function hkGoster() {
   const m = document.getElementById('hkM'); if (!m) return;
-  const g = m.querySelector('.hkg'), a = m.querySelector('.hkarka'), src = 'url(kucuk-krallik/hikaye/h' + (hkI + 1) + '.webp)';
+  const g = m.querySelector('.hkg'), a = m.querySelector('.hkarka'), src = 'url(kucuk-krallik/hikaye/h' + (hkI + 1) + '.webp?v=2)';
   const yeni = document.createElement('i'); yeni.style.backgroundImage = src; g.appendChild(yeni);
   requestAnimationFrame(function () { yeni.classList.add('on'); });
   setTimeout(function () { while (g.children.length > 1) g.removeChild(g.firstChild); }, 1300);
