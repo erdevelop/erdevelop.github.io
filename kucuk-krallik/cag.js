@@ -32,6 +32,79 @@ function kkEgitBon(l) { l = l || 0; return .01 * l + .03 * Math.floor(l / 10); }
 function kkTczBon(l) { l = l || 0; return .015 * l + .05 * Math.floor(l / 10); }  // silah / zırh: %1,5/sv, her 10 sv +%5
 function kkYzd(x) { const p = Math.round(x * 1000) / 10; return String(p).replace('.', ','); }
 const CAG_MAX = 8, CAG_ESIK = [0, 1, 5, 8, 10, 20, 30, 40, 50]; // çağ n için gereken ana bina seviyesi
+/* Çağ şartları: Ana bina eşiğine ek olarak her çağın birkaç şartı vardır; hepsi tamamlanınca çağ atlanır.
+   ['b', bina, sv] · ['kisla', sv] (piyade, mızrakçı, okçu, ahır) · ['dalga', n] (n. dalga kazanılmış) · ['bolge', n] · ['lord', n] · ['harika', sv, adet]
+   Ulaşılmış çağdan geri düşülmez (S.cagUlas). */
+const CAG_SART = {
+  2: [['b', 'store', 2], ['b', 'farm', 1], ['b', 'well', 1]],
+  3: [['b', 'inf', 3], ['b', 'iron', 2], ['dalga', 1]],
+  4: [['b', 'univ', 3], ['b', 'wall', 3], ['dalga', 5]],
+  5: [['kisla', 10], ['b', 'univ', 10], ['bolge', 3]],
+  6: [['b', 'wall', 20], ['b', 'univ', 20], ['lord', 3]],
+  7: [['kisla', 30], ['harika', 5, 1], ['bolge', 8]],
+  8: [['kisla', 40], ['b', 'univ', 40], ['harika', 10, 2]]
+};
+const CAG_KISLA = ['inf', 'spear', 'arch', 'cav'];
+function kkStgAna(L) { let s = 1; for (let n = 2; n <= CAG_MAX; n++) if ((L.main || 1) >= CAG_ESIK[n]) s = n; return s; }
+// şartın [şu anki, gereken] değeri (bina şartları verilen seviyelerden, diğerleri oyun durumundan)
+function kkSartDeger(x, L) {
+  L = L || S.lv;
+  if (x[0] === 'b') return [L[x[1]] || 0, x[2]];
+  if (x[0] === 'kisla') return [Math.min.apply(null, CAG_KISLA.map(function (k) { return L[k] || 0; })), x[1]];
+  if (x[0] === 'dalga') return [Math.max(0, (S.wave || 1) - 1), x[1]];
+  if (x[0] === 'bolge') return [Object.keys(S.ter || {}).length, x[1]];
+  if (x[0] === 'lord') return [(S.st && S.st.lw) || 0, x[1]];
+  if (x[0] === 'harika') { const W = S.won || {}; let n = 0; for (const k in W) if ((W[k] || 0) >= x[1]) n++; return [n, x[2]]; }
+  return [0, 1];
+}
+function kkSartTamam(st, L) { return (CAG_SART[st] || []).every(function (x) { const d = kkSartDeger(x, L); return d[0] >= d[1]; }); }
+// stg() buradan geçer: ana binanın izin verdiği çağ, şartları tamamlanmış en yüksek çağla sınırlanır
+function kkCagIzin(L, ana) {
+  try {
+    if (typeof S === 'undefined' || !S || !S.lv) return ana;
+    if (S.cagUlas == null) S.cagUlas = kkStgAna(S.lv); // eski kayıt: ulaştığı çağda kalır
+    let s = 1; for (let n = 2; n <= ana; n++) { if (kkSartTamam(n, L)) s = n; else break; }
+    if (L === S.lv && s > S.cagUlas) S.cagUlas = s;
+    return Math.max(s, Math.min(ana, S.cagUlas || 1));
+  } catch (e) { return ana; }
+}
+function kkSartAd(x) {
+  const bn = function (k) { return D[k] ? kkT(D[k].n) : k; };
+  if (x[0] === 'b') return bn(x[1]) + kkL(' Sv ', ' Lv ') + x[2];
+  if (x[0] === 'kisla') return kkL('4 kışla Sv ' + x[1], '4 barracks Lv ' + x[1]);
+  if (x[0] === 'dalga') return x[1] === 1 ? kkL('İlk dalga kazanılmış', 'First wave won') : kkL('Dalga ' + x[1] + ' kazanılmış', 'Wave ' + x[1] + ' won');
+  if (x[0] === 'bolge') return kkL(x[1] + ' bölge fethedilmiş', x[1] + ' regions conquered');
+  if (x[0] === 'lord') return kkL(x[1] + ' lord zaferi', x[1] + ' lord victories');
+  if (x[0] === 'harika') return x[2] > 1 ? kkL('İki harika Sv ' + x[1], 'Two wonders Lv ' + x[1]) : kkL('Bir harika Sv ' + x[1], 'A wonder Lv ' + x[1]);
+  return '';
+}
+// bir çağın bütün şartları (Ana bina dahil): [{x, ad, d:[şu an, gereken], ok}]
+function kkCagSartListe(st) {
+  const L = [{ x: ['b', 'main', CAG_ESIK[st]], ad: kkT(D.main.n) + kkL(' Sv ', ' Lv ') + CAG_ESIK[st] }].concat((CAG_SART[st] || []).map(function (x) { return { x: x, ad: kkSartAd(x) }; }));
+  L.forEach(function (o) { o.d = kkSartDeger(o.x); o.ok = o.d[0] >= o.d[1]; });
+  return L;
+}
+// şarta dokununca ilgili yere git ve parlat
+function kkSartGit(x) {
+  const sek = function (t) { const b = document.querySelector('#tabs .tab[data-t="' + t + '"]'); if (b && !b.classList.contains('on')) b.click(); };
+  const vur = function (f) { setTimeout(function () { if (typeof nkVurgu === 'function') nkVurgu([f]); }, 160); };
+  let k = x[0] === 'b' ? x[1] : null;
+  if (x[0] === 'kisla') k = CAG_KISLA.slice().sort(function (a, b) { return (S.lv[a] || 0) - (S.lv[b] || 0); })[0];
+  if (k) { const c = $('c-' + k), pn = c && c.closest('.pane'); if (pn) sek(pn.id.slice(2)); vur(function () { const b = $('bt-' + k); return b && b.offsetParent ? b : $('c-' + k); }); return; }
+  if (x[0] === 'harika') { const w = $('won'), pn = w && w.closest('.pane'); if (pn) sek(pn.id.slice(2)); vur(function () { return document.querySelector('#won button[data-won]:not([disabled])') || $('won'); }); return; }
+  const hk = { dalga: 'wave', bolge: 'ter', lord: 'lord' }[x[0]];
+  sek('s'); vur(function () { return document.querySelector('#hedefv .hrow[data-hk="' + hk + '"]') || $('hedefv'); });
+}
+function kkCagSartAc() {
+  const st = stg(S.lv); if (st >= CAG_MAX || typeof kkMAc !== 'function') return;
+  const n = st + 1, ad = typeof SN !== 'undefined' ? SN[n - 1] : '', L = kkCagSartListe(n), ok = L.filter(function (o) { return o.ok; }).length;
+  const h = '<p class="eff" style="margin:0 0 8px">' + kkL('Bütün şartlar tamamlanınca çağ atlanır. Bir şarta dokun: ilgili yere gidersin.', 'Complete every requirement to reach the next age. Tap one to go there.') + '</p><div class="kcs">' +
+    L.map(function (o, i) { return '<button type="button" class="kcsr' + (o.ok ? ' ok' : '') + '" data-kcs="' + i + '"><span>' + (o.ok ? '✅' : '⬜') + '</span><b>' + kkEsc(o.ad) + '</b><small>' + (o.ok ? kkL('tamam', 'done') : fmt(o.d[0]) + ' / ' + fmt(o.d[1])) + '</small><i>›</i></button>'; }).join('') + '</div>';
+  kkMAc('🏰 ' + kkEsc(kkL(ad + ' çağı için ', ad + ' age: ')) + ok + '/' + L.length, h, function (e, b) {
+    b = b || (e.target.closest && e.target.closest('[data-kcs]')); if (!b || b.dataset.kcs == null) return;
+    const o = L[+b.dataset.kcs]; kkMKapat(); try { sfx('tap'); } catch (x) { } kkSartGit(o.x);
+  });
+}
 /* yeni çağların kalıcı bonusları: Cihan Devleti savaş gücü +%10, Altın Çağ üretim +%15 (lonca çarpanı kancasına eklenir) */
 function cagCarp(r) { const c = kkCag(); if (r === 'guc') return c >= 7 ? 1.1 : 1; if (r && r.length === 1 && 'wsfai'.indexOf(r) >= 0) return c >= 8 ? 1.15 : 1; return 1; }
 function kkCag() { return stg(S.lv); }
@@ -132,6 +205,7 @@ function cagStil() {
   const st = document.createElement('style');
   st.textContent = 'article.card.sinirda .foot button[id^="bt-"]{background:linear-gradient(180deg,#b98a2c,#8a6418);color:#fff8e6;border-color:#6d4f12}article.card.sinirda .foot button[id^="bt-"]:disabled{opacity:.55}' +
     'article.card.usta{border:2px solid #c9a14a!important;box-shadow:0 0 0 2px color-mix(in srgb,#c9a14a 30%,transparent),0 4px 14px rgba(150,110,30,.25)!important}article.card.sinirda .lv{color:#a77a1c;font-weight:700}' +
+    '.kcs{display:flex;flex-direction:column;gap:6px}#kkM .kcsr,.kcsr{display:flex;align-items:center;gap:8px;width:100%;min-height:0;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid var(--line)!important;background:var(--card,#fff)!important;background-image:none!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important;font:inherit;color:var(--ink)!important;text-shadow:none!important;cursor:pointer}#kkM .kcsr b{flex:1;font-size:14px;color:var(--ink)}#kkM .kcsr small{color:var(--mute);font-weight:700;text-shadow:none}#kkM .kcsr i{font-style:normal;color:var(--mute)}#kkM .kcsr.ok{background:color-mix(in srgb,#3f9a4a 10%,var(--card,#fff))!important;border-color:color-mix(in srgb,#3f9a4a 35%,var(--line))!important}#kkM .kcsr.ok small{color:#3f9a4a}' +
     'article.card.usta .foot button[id^="bt-"]{opacity:1!important;background:transparent;color:#a77a1c;border-color:transparent;box-shadow:none}';
   document.head.appendChild(st);
 }

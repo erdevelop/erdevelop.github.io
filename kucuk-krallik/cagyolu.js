@@ -48,9 +48,9 @@ function cyCiz() {
     p.classList.toggle('on', n === st); p.classList.toggle('gec', n < st);
     p.title = kkL(CY_AD[n - 1][0], CY_AD[n - 1][1]) + ' · ' + kkL('Ana bina Sv ', 'Main hall Lv ') + cyEsik(n);
   });
-  let sth = $('cyh'); const s0 = $('sth'); if (!sth && s0) { s0.style.display = 'none'; sth = document.createElement('small'); sth.id = 'cyh'; sth.style.cursor = 'pointer'; s0.after(sth); sth.addEventListener('click', function () { cyAc(); }); }
+  let sth = $('cyh'); const s0 = $('sth'); if (!sth && s0) { s0.style.display = 'none'; sth = document.createElement('small'); sth.id = 'cyh'; sth.style.cursor = 'pointer'; s0.after(sth); sth.addEventListener('click', function () { if (stg(S.lv) < 8 && typeof kkCagSartAc === 'function') kkCagSartAc(); else cyAc(); }); }
   if (sth && st >= 8) { const t = kkL('Krallığın zirvesinde · çağ yolu ›', 'At the peak of your realm · age road ›'); if (sth.textContent !== t) sth.textContent = t; }
-  if (sth && st < 8) { const t = kkL('Ana bina Sv ' + m + ' / ' + cyEsik(st + 1) + ' · sonraki: ' + CY_AD[st][0], 'Main hall Lv ' + m + ' / ' + cyEsik(st + 1) + ' · next: ' + CY_AD[st][1]) + ' ›'; if (sth.textContent !== t) sth.textContent = t; }
+  if (sth && st < 8) { const SL = typeof kkCagSartListe === 'function' ? kkCagSartListe(st + 1) : [], ok = SL.filter(function (o) { return o.ok; }).length; const t = (SL.length ? kkL(CY_AD[st][0] + ' için ' + ok + '/' + SL.length + ' şart · Ana bina Sv ' + m + ' / ' + cyEsik(st + 1), CY_AD[st][1] + ': ' + ok + '/' + SL.length + ' requirements · Main hall Lv ' + m + ' / ' + cyEsik(st + 1)) : kkL('Ana bina Sv ' + m + ' / ' + cyEsik(st + 1) + ' · sonraki: ' + CY_AD[st][0], 'Main hall Lv ' + m + ' / ' + cyEsik(st + 1) + ' · next: ' + CY_AD[st][1])) + ' ›'; if (sth.textContent !== t) sth.textContent = t; }
 }
 function cyAc() {
   let m = $('cyM');
@@ -69,6 +69,7 @@ function cyAc() {
       return '<article class="cyc' + (gec ? ' gec' : on ? ' on' : ' gel') + '" data-n="' + n + '"><div class="cyr"><img src="kucuk-krallik/cag/cag' + n + '.webp" alt="" loading="lazy" decoding="async"><span class="cyrn">' + n + '</span>' +
         (gec ? '<span class="cyet">✓</span>' : on ? '<span class="cyet b">' + kkL('Buradasın', 'You are here') + '</span>' : '<span class="cyet k">🔒 ' + kkL('Ana bina Sv ', 'Main hall Lv ') + cyEsik(n) + '</span>') + '</div>' +
         '<div class="cyb"><h3>' + kkEsc(kkL(a[0], a[1])) + '</h3><small class="cyes">' + (n === 1 ? kkL('Başlangıç', 'Start') : kkL('Ana bina Sv ', 'Main hall Lv ') + cyEsik(n)) + '</small>' + ilr +
+        (n > 1 && typeof kkCagSartListe === 'function' && !gec ? '<p class="cysrt">' + kkCagSartListe(n).map(function (o) { return (o.ok ? '✅ ' : '⬜ ') + kkEsc(o.ad); }).join(' · ') + '</p>' : '') +
         '<ul>' + cyKazanc(n).map(function (x) { return '<li>' + kkEsc(x) + '</li>'; }).join('') + '</ul></div></article>';
     }).join('') + '</div></div>';
   m.classList.remove('hide');
@@ -82,7 +83,7 @@ function cyInit() {
     '.cybar .cyp{flex:1;height:12px;border-radius:4px;background:color-mix(in srgb,var(--frame,#8a6a3a) 22%,var(--line));box-shadow:inset 0 1px 2px rgba(40,25,10,.35);overflow:hidden;position:relative}' +
     '.cybar .cyf{display:block;height:100%;width:0;background:linear-gradient(180deg,#f0d78a,#c9a145)}.cybar .cyp.gec .cyf{background:linear-gradient(180deg,#d6b25a,#9c7a2e)}' +
     '.cybar .cyp.on{box-shadow:0 0 0 2px #e3c46f}' +
-    '#sth{cursor:pointer}' +
+    '#sth{cursor:pointer}#cyM .cysrt{margin:4px 0 6px;font-size:12px;line-height:1.5;color:#e9dcc0}' +
     '#cyM{position:fixed;inset:0;z-index:420;background:rgba(18,12,6,.72);display:flex;align-items:center;justify-content:center;padding:12px}#cyM.hide{display:none}' +
     '#cyM .cyk{width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#2f251b,#221a12);color:#f3e8d2;border:1px solid #c9a145;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}' +
     '#cyM .cyu{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(201,161,69,.35)}#cyM .cyu b{font-family:Cinzel,serif;font-size:18px;letter-spacing:1px;color:#e3c46f}#cyM .cyu .mini{background:transparent;border:0;color:#f3e8d2;font-size:18px;box-shadow:none;min-width:40px;min-height:40px}' +

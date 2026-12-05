@@ -143,7 +143,10 @@ const KK_YENI = {
     ['🎖️ İlk komutan Kasaba çağına geçince gelir', '🎖️ Your first commander arrives when you reach the Town age'],
     ['🛡️ Baskınlar ilk dalgayı kazandıktan sonra başlar', '🛡️ Raids start after you win the first wave'],
     ['🪖 Rütbe kartlarına dokun: arka yüzünde özellikleri ve ne işe yaradığı', '🪖 Tap a rank card: its back shows its details and what it is for']],
-  11: [['🏙️ Şehir çağı için Ana bina Sv 8 gerekir (Kasaba Sv 5’te kalır)', '🏙️ The City age now needs Town hall Lv 8 (Town stays at Lv 5)']]
+  11: [['🏙️ Şehir çağı için Ana bina Sv 8 gerekir (Kasaba Sv 5’te kalır)', '🏙️ The City age now needs Town hall Lv 8 (Town stays at Lv 5)']],
+  12: [['🏰 Çağ atlamak için Ana binanın yanında her çağın 3 şartı var (ör. Şehir: Piyade kışlası Sv 3, Demir madeni Sv 2, ilk dalga)', '🏰 Each age now has 3 requirements besides the Town hall (e.g. City: Infantry barracks Lv 3, Iron mine Lv 2, first wave)'],
+    ['👆 Köy sahnesinin altındaki çağ satırına dokun: şart listesi açılır, şarta dokununca ilgili yere gidersin', '👆 Tap the age line under the village: the requirement list opens, tap one to go there'],
+    ['🛡️ Ulaştığın çağdan geri düşmezsin', '🛡️ You never drop back from an age you have reached']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;
