@@ -142,7 +142,8 @@ const KK_YENI = {
   10: [['🎓 Başlangıç rehberi önce Kasaba çağına götürür; kışla, asker ve ilk dalga Kasaba’da', '🎓 The starter guide leads to the Town age first; barracks, troops and the first wave come in Town'],
     ['🎖️ İlk komutan Kasaba çağına geçince gelir', '🎖️ Your first commander arrives when you reach the Town age'],
     ['🛡️ Baskınlar ilk dalgayı kazandıktan sonra başlar', '🛡️ Raids start after you win the first wave'],
-    ['🪖 Rütbe kartlarına dokun: arka yüzünde özellikleri ve ne işe yaradığı', '🪖 Tap a rank card: its back shows its details and what it is for']]
+    ['🪖 Rütbe kartlarına dokun: arka yüzünde özellikleri ve ne işe yaradığı', '🪖 Tap a rank card: its back shows its details and what it is for']],
+  11: [['🏙️ Şehir çağı için Ana bina Sv 8 gerekir (Kasaba Sv 5’te kalır)', '🏙️ The City age now needs Town hall Lv 8 (Town stays at Lv 5)']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;
