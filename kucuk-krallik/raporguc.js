@@ -141,6 +141,10 @@ function rgHtml(r) {
   return h + '</section>';
 }
 function rgAnaliz(r, G) {
+  const N = rgNedenler(r, G), neden = N.neden, oneri = N.oneri;
+  return rgAnalizHtml(r, neden, oneri);
+}
+function rgNedenler(r, G) {
   const g = r.guc, neden = [], oneri = [];
   // en çok hasar veren düşman birliği ve karşıtı
   let dusEn = null, dusX = 0, benEn = null, benX = 0;
@@ -177,6 +181,9 @@ function rgAnaliz(r, G) {
     if (oneri.length < 3 && (L.tatk || 0) <= (L.tdef || 0) && D.tatk) oneri.push(kkEsc(kkT(D.tatk.n)) + kkL(' Sv ' + (L.tatk || 0) + ': her seviye tüm ordunun vuruşunu +%1, her 10 seviye ayrıca +%3 artırır.', ' Lv ' + (L.tatk || 0) + ': each level adds +1% attack to the whole army, +3% more every 10 levels.'));
     else if (oneri.length < 3 && D.tdef) oneri.push(kkEsc(kkT(D.tdef.n)) + kkL(' Sv ' + (L.tdef || 0) + ': her seviye tüm ordunun canını +%1, her 10 seviye ayrıca +%3 artırır.', ' Lv ' + (L.tdef || 0) + ': each level adds +1% HP to the whole army, +3% more every 10 levels.'));
   }
+  return { neden: neden, oneri: oneri };
+}
+function rgAnalizHtml(r, neden, oneri) {
   let h = '<p class="rbas">' + (r.win ? '🏆 ' + kkL('Neden kazandın', 'Why you won') : '🔎 ' + kkL('Neden kaybettin', 'Why you lost')) + '</p>';
   h += '<ul class="rl">' + (neden.length ? neden : [kkL('İki taraf yakın güçteydi; sonucu birlik karşıtlıkları belirledi.', 'Both sides were close; counters decided it.')]).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
   if (oneri.length) h += '<p class="rbas">💡 ' + kkL('Bir dahaki sefere', 'Next time') + '</p><ul class="rl rone">' + oneri.slice(0, 3).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';

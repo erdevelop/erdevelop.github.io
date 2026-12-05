@@ -42,7 +42,7 @@ function kkRapKomutan(ids) {
     const kart = function (id, c) { const def = komkDef(id); return { kart: id, ad: komkAd(def), sv: (c && c.sv) || 1, y: (c && c.y) || 1, u: (c && c.u) || 0, r: def.r }; };
     if (A) {
       const o = kart(A.id, A.c), st = typeof komkSt === 'function' ? komkSt(A.def) : [7, 7, 7], k = S.komutan || {};
-      o.bas = 1;
+      o.bas = 1; o.k = kkL('vuruş ', 'attack ') + yz(komkSDCarp('w')) + ' · ' + kkL('can ', 'health ') + yz(komkSDCarp('a'));
       o.e = [kkL('Savaş gücü ', 'Battle power ') + yz(1 + komkGucOran(k) * (k.sv || 1)),
         '⚔️ ' + kkL('Saldırı ' + st[0] + '/10: bütün askerlerin vuruşu ', 'Attack ' + st[0] + '/10: all troops’ attack ') + yz(komkSDCarp('w')),
         '🛡️ ' + kkL('Savunma ' + st[1] + '/10: bütün askerlerin canı ', 'Defence ' + st[1] + '/10: all troops’ health ') + yz(komkSDCarp('a'))].concat(komkOzelMetin(A.def, A.c).map(function (x) { return '✦ ' + x; }));
@@ -53,7 +53,7 @@ function kkRapKomutan(ids) {
       const ks = h.kart || null, sn = (KAHS[h.s] || {}), et = typeof kahEtki === 'function' ? kahEtki(h) : '';
       let o = ks ? L.find(function (x) { return x.kart === ks; }) : null;
       if (!o) { o = ks ? kart(ks, komk().k[ks]) : { ad: h.ad, sv: h.sv || 1 }; o.e = []; L.push(o); if (ks) o.e = o.e.concat(komkOzelMetin(komkDef(ks), komk().k[ks]).map(function (x) { return '✦ ' + x; })); }
-      o.sef = 1; o.e.push((sn.i || '🎖️') + ' ' + kkL(sn.n || 'Sefer', sn.ne || 'March') + ': ' + et);
+      o.sef = 1; if (!o.k) o.k = et; o.e.push((sn.i || '🎖️') + ' ' + kkL(sn.n || 'Sefer', sn.ne || 'March') + ': ' + et);
     });
     return L.length ? L : null;
   } catch (e) { return null; }
@@ -123,6 +123,32 @@ function kkRapOneri(r) {
   const ana = kkL('Düşmanın çoğu ', 'Most of the enemy was ') + '<b>' + kkEsc(kkT(U[en].n)) + '</b>';
   return '<p class="eff rone">💡 ' + ana + (iyi ? kkL('. Ona karşı en etkilisi <b>' + kkEsc(kkT(U[iyi].n)) + '</b> (iki kat hasar). Daha fazla eğitip tekrar dene.', '. <b>' + kkEsc(kkT(U[iyi].n)) + '</b> are best against them (double damage). Train more and try again.') : kkL('. Ordunu büyütüp tekrar dene.', '. Grow your army and try again.')) + '</p>';
 }
+/* rapor: önce özet (sonuç, kayıp, ganimet, komutanlar, neden), "Detaylar" ile bütün ayrıntılar */
+const kkRapDty = {}; // bu oturumda detayı açık raporlar
+function kkRapOzet(r) {
+  let h = '';
+  const G = r.guc && typeof rgGuc === 'function' ? rgGuc(r) : null;
+  const ust = [kkRapIkon(r) + ' <b>' + kkEsc(kkRapSonuc(r).replace(/^./, function (c) { return c.toLocaleUpperCase(kkL('tr', 'en')); })) + '</b>'];
+  if (r.tur) ust.push(r.tur + kkL(' tur', ' rounds'));
+  if (G && G.oran < 9) ust.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1');
+  h += '<p class="rozs ' + (r.win ? 'rozi' : 'rozk') + '">' + ust.join(' · ') + '</p>';
+  if (r.yer === 'kusatma') h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : '') + '</p>';
+  if (kkTot(r.A0) || kkTot(r.E0)) {
+    const hc = function (x0, x1) { return fmt(x0) + ' → ' + fmt(x1) + (x0 > x1 ? ' <small class="rk">−' + fmt(x0 - x1) + '</small>' : ''); };
+    h += '<p class="eff">🔵 ' + kkL('Ordun ', 'Your army ') + hc(kkTot(r.A0), kkTot(r.A1)) + (kkTot(r.E0) ? ' · 🔴 ' + kkL('Düşman ', 'Enemy ') + hc(kkTot(r.E0), kkTot(r.E1)) : '') + '</p>';
+  }
+  if (r.yarali) h += '<p class="eff">⚕️ ' + fmt(r.yarali) + kkL(' yaralı revirde', ' wounded in the infirmary') + '</p>';
+  const lt = kkRapLoot(r.loot); if (lt) h += '<p class="eff">' + (r.yer === 'savunma' && !r.win ? kkL('Yağmalanan: ', 'Plundered: ') : kkL('Ganimet: ', 'Loot: ')) + '<b>' + kkEsc(lt) + '</b></p>';
+  if (r.kmk && r.kmk.length) h += '<div class="rkmo">' + r.kmk.map(function (k) {
+    const im = k.kart && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[k.kart] ? '<img src="kucuk-krallik/komutan/' + k.kart + '.webp" alt="" loading="lazy">' : '<span>🎖️</span>';
+    return '<span class="rkmc">' + im + '<span><b>' + kkEsc(k.ad) + ' <small>' + kkL('Sv ', 'Lv ') + k.sv + '</small></b><small>' + kkEsc(k.k || (k.e && k.e[0]) || '') + '</small></span></span>';
+  }).join('') + '</div>';
+  if (r.guc && G && typeof rgNedenler === 'function') {
+    const N = rgNedenler(r, G), L = N.neden.slice(0, 2).concat(r.win ? [] : N.oneri.slice(0, 1).map(function (x) { return '💡 ' + x; }));
+    if (L.length) h += '<ul class="rl roz">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+  }
+  return h;
+}
 function kkRapDetay(r) {
   let h = '<div class="rdet">';
   if (r.yer === 'siginma') {
@@ -130,9 +156,15 @@ function kkRapDetay(r) {
     if (kkTot(r.E0)) h += '<p class="eff">' + kkL('Düşman: ', 'Enemy: ') + kkEsc(Object.keys(r.E0).map(function (k) { return fmt(r.E0[k]) + ' ' + kkT(U[k] ? U[k].n : k); }).join(', ')) + '</p>';
     return h + '</div>';
   }
-  if (r.yer === 'kusatma') {
-    h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : kkL('. Kalan sur: ', '. Walls left: ') + fmt(r.kalan || 0)) + '.</p>';
-  }
+  const ac = !!kkRapDty[r.id];
+  h += kkRapOzet(r);
+  h += '<div class="rdty' + (ac ? '' : ' hide') + '" data-rdtyb="' + r.id + '">' + kkRapAyrinti(r) + '</div>';
+  h += '<div class="btns wrapb" style="gap:6px;margin-top:8px">' + (r.sn && r.sn.length ? '<button class="sm g" data-rsah="' + r.id + '">▶ ' + kkL('Sahneyi izle', 'Watch the battle') + '</button>' : '') + (kkRapHedefVar(r) ? '<button class="sm g" data-rhed="' + r.id + '">🎯 ' + kkL('Hedefi aç', 'Open target') + '</button>' : '') +
+    '<button class="sm g" data-rdty="' + r.id + '">' + (ac ? '▴ ' + kkL('Özete dön', 'Back to summary') : '📋 ' + kkL('Detaylar', 'Details')) + '</button></div>';
+  return h + '</div>';
+}
+function kkRapAyrinti(r) {
+  let h = '';
   const ks = Object.keys(U).filter(function (k) { return (r.A0[k] || 0) || (r.E0[k] || 0); });
   if (ks.length && r.yer !== 'kusatma') {
     h += '<div class="rt"><table class="rtab"><tr><th>' + kkL('Birlik', 'Unit') + '</th><th>' + kkL('Ordun', 'Yours') + '</th><th>' + kkL('Düşman', 'Enemy') + '</th></tr>' + ks.map(function (k) {
@@ -143,8 +175,6 @@ function kkRapDetay(r) {
   } else if (r.yer === 'kusatma' && kkTot(r.A0)) {
     h += '<p class="eff">' + kkL('Ordun: ', 'Your army: ') + fmt(kkTot(r.A0)) + ' → ' + fmt(kkTot(r.A1)) + '</p>';
   }
-  if (r.yarali) h += '<p class="eff">⚕️ ' + fmt(r.yarali) + kkL(' asker yaralı olarak revire gitti; iyileşince orduya döner.', ' soldiers went to the infirmary wounded; they rejoin the army once healed.') + '</p>';
-  const lt = kkRapLoot(r.loot); if (lt) h += '<p class="eff">' + (r.yer === 'savunma' && !r.win ? kkL('Yağmalanan: ', 'Plundered: ') : kkL('Ganimet: ', 'Loot: ')) + '<b>' + kkEsc(lt) + '</b>' + (r.cesur && r.win ? kkL(' (cesur sefer, +%25)', ' (bold march, +25%)') : '') + '</p>';
   if (r.kmk && r.kmk.length) h += '<p class="rbas">🎖️ ' + kkL('Komutanlar', 'Commanders') + '</p><div class="rkm">' + r.kmk.map(function (k) {
     const im = k.kart && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[k.kart] ? '<img src="kucuk-krallik/komutan/' + k.kart + '.webp" alt="" loading="lazy">' : '<span>🎖️</span>';
     const rol = [k.bas ? kkL('Baş komutan', 'Lead commander') : '', k.sef ? kkL('Seferde', 'On the march') : ''].filter(Boolean).join(' · ');
@@ -159,8 +189,7 @@ function kkRapDetay(r) {
   }
   h += r.guc && typeof rgHtml === 'function' ? rgHtml(r) : kkRapOneri(r);
   if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + HAVA[r.hava].i + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>';
-  h += '<div class="btns wrapb" style="gap:6px;margin-top:8px">' + (r.sn && r.sn.length ? '<button class="sm g" data-rsah="' + r.id + '">▶ ' + kkL('Sahneyi izle', 'Watch the battle') + '</button>' : '') + (kkRapHedefVar(r) ? '<button class="sm g" data-rhed="' + r.id + '">🎯 ' + kkL('Hedefi aç', 'Open target') + '</button>' : '') + '</div>';
-  return h + '</div>';
+  return h;
 }
 function kkRapHedefVar(r) {
   try { if (r.yer !== 'saldiri' || !r.kind) return false; return !!kkRapHedef(r); } catch (e) { return false; }
@@ -193,6 +222,12 @@ function raporRender() {
   const h = raporHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function raporInit() {
+  if (!kkRapDty._bag) { kkRapDty._bag = 1; document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('button[data-rdty]'); if (!b) return; e.stopPropagation();
+    const id = b.dataset.rdty, kutu = b.closest('.rdet'), d = kutu && kutu.querySelector('.rdty'); if (!d) return;
+    const ac = d.classList.contains('hide'); d.classList.toggle('hide', !ac); if (ac) kkRapDty[id] = 1; else { delete kkRapDty[id]; try { kutu.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) { } }
+    b.textContent = ac ? '▴ ' + kkL('Özete dön', 'Back to summary') : '📋 ' + kkL('Detaylar', 'Details');
+  }, true); }
   const el = $('raporv'); if (!el || el._bag) return; el._bag = 1;
   el.addEventListener('click', function (e) {
     const b = e.target.closest('button'); if (!b) return;
