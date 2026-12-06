@@ -37,7 +37,17 @@ function cantaRastgele(havuz) {
   let x = Math.random() * t; for (let i = 0; i < L.length; i++) { x -= w[i]; if (x <= 0) return L[i]; } return L[0];
 }
 /* ---------- kullanma ---------- */
+// bilgi kitabı çantada gösterilir ama komutan bölümünde tutulur; "Göster" rütbe kartlarına götürür
+function cantaKitap() { try { return (typeof komk === 'function' && komk().ep) || 0; } catch (e) { return 0; } }
+function cantaKitapHtml() {
+  const n = cantaKitap(); if (!n) return '';
+  return '<div class="cnte r2"><span class="cnti">📜<b>' + fmt(n) + '</b></span><span class="cntm"><b>' + kkL('Bilgi kitabı', 'Knowledge book') + '</b><small>' + kkL('Komutan kartlarını yükseltir ve uyandırır. Çağrılardaki rütbe kartlarından gelir; Komutan sekmesinde harcanır.', 'Levels up and awakens commander cards. Comes from rank cards in calls; spent in the Commander tab.') + '</small></span><button class="sm" data-cnk="kitap">' + kkL('Göster', 'Show') + '</button></div>';
+}
 function cantaKullan(id, hedef) {
+  if (id === 'kitap') {
+    try { const h = $('komkh'), pn = h && h.closest('.pane'), t = pn && pn.id.replace(/^p-/, ''), tb = t && document.querySelector('.tab[data-t="' + t + '"]'); if (typeof kkMKapat === 'function') kkMKapat(); if (tb && !tb.classList.contains('on')) tb.click(); setTimeout(function () { if (typeof nkVurgu === 'function') nkVurgu([function () { return document.querySelector('#komk .kmkrt') || h; }]); else if (h) h.scrollIntoView({ behavior: 'smooth' }); }, 150); } catch (e) { }
+    return;
+  }
   const C = canta(), E = ESYA[id]; if (!E || !(C[id] > 0)) return;
   if (E.kart) { // harcanmaz: Komutan kartları bölümüne götürür
     try { const h = $('komkh'), pn = h && h.closest('.pane'), t = pn && pn.id.replace(/^p-/, ''), tb = t && document.querySelector('.tab[data-t="' + t + '"]'); if (typeof kkMKapat === 'function') kkMKapat(); if (tb) tb.click(); setTimeout(function () { if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } catch (e) { }
@@ -102,7 +112,8 @@ let cantaSek = 'c';
 function cantaIc() {
   const C = canta(), Y = (typeof _skCantaY !== 'undefined' && _skCantaY) || S.cantaY || {}, ids = Object.keys(ESYA).filter(function (k) { return C[k] > 0; });
   const kal = S.kalkan && S.kalkan > Date.now() ? '<p class="eff" style="margin:0 0 8px">🛡️ ' + kkL('Kalkan etkin: ', 'Shield active: ') + (typeof kkSure === 'function' ? kkSure(S.kalkan - Date.now()) : '') + '</p>' : '';
-  const g = ids.length ? '<div id="cantaV" class="cntg">' + ids.map(function (k) {
+  const kt = cantaKitapHtml();
+  const g = (ids.length || kt) ? '<div id="cantaV" class="cntg">' + kt + ids.map(function (k) {
     const E = ESYA[k];
     return '<div class="cnte r' + (E.r || 1) + '"><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(k) : E.i) + '<b>' + C[k] + '</b></span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (Y[k] ? ' <em class="cnty">' + kkL('YENİ', 'NEW') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small></span><button class="sm" data-cnk="' + k + '">' + kkL('Kullan', 'Use') + '</button></div>';
   }).join('') + '</div>' : '<p id="cantaV" class="eff" style="margin:0">' + kkL('Çantan boş. Eşyaları Dükkan’dan alabilirsin; ayrıca günlük çarktan, giriş serisinden, etkinliklerden ve lord, ejder, kuşatma zaferlerinden gelir.', 'Your bag is empty. Buy items in the Shop; they also come from the daily wheel, login streak, events and lord, dragon and siege victories.') + '</p>';
