@@ -147,7 +147,7 @@ function rtInit() {
   rtDurum(); rtDonusKontrol(); rtYukselisIzle();
   window.renderStreak = rtSeritCiz;
   // yeni oyuna başlangıç hediyesi: hızlandırmalar
-  if (!S.rtHediye) { S.rtHediye = 1; if ((S.lv.main || 1) <= 1) { cantaEkle('hz5', 5, false, true); cantaEkle('hz60', 3, false, true); setTimeout(function () { try { toast('🎁 ' + kkL('Başlangıç hediyesi çantanda: 5 × 5 dk ve 3 × 1 saat hızlandırma', 'A starter gift is in your bag: 5 × 5 min and 3 × 1 hour speed-ups')); } catch (e) { } }, 4000); } }
+  if (!S.rtHediye) { S.rtHediye = 1; if ((S.lv.main || 1) <= 1) { cantaEkle('hz5', 5, false, true); cantaEkle('hz60', 1, false, true); setTimeout(function () { try { toast('🎁 ' + kkL('Başlangıç hediyesi çantanda: 5 × 5 dk ve 1 × 1 saat hızlandırma', 'A starter gift is in your bag: 5 × 5 min and 1 × 1 hour speed-ups')); } catch (e) { } }, 4000); } }
   // sayaçlar: sefer, kart çağrısı, enerji, günlük görev
   if (typeof seferGonder === 'function') { const o = seferGonder; window.seferGonder = function () { const n0 = (S.sefer || []).length; const r = o.apply(this, arguments); if ((S.sefer || []).length > n0) rtSay('sef'); return r; }; }
   if (typeof komkCagir === 'function') { const o = komkCagir; window.komkCagir = function () { const n0 = (S.komk && S.komk.n) || 0; const r = o.apply(this, arguments); const n1 = (S.komk && S.komk.n) || 0; if (n1 > n0) rtSay('kart', n1 - n0); return r; }; }

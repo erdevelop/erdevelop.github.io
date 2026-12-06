@@ -5,6 +5,8 @@
    kullanılır; artan süre 5 dakikalık parçalara YUKARI yuvarlanıp çantaya "Hızlandırma 5 dk" olarak geri konur.
    Yani en çok, işin süresinin 5 dakikanın katına aşağı yuvarlanmışı kadar harcanır (en az bir 5 dk).
    Çantadakiler yetmezse hepsi kullanılır ve iş o kadar kısalır.
+   Basınca önce onay penceresi çıkar (ne harcanacak, çantada ne kalacak); "Bugün tekrar sorma" işaretlenirse o gün sorulmaz.
+   Binanın ücretsiz Bitir süresine girmiş işlerde düğme görünmez (çanta boşa harcanmasın).
    Çanta sekmesinde "Otomatik" açılırsa yeni başlayan her iş (5 dakikadan uzunsa) kendiliğinden hızlandırılır.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. hzcInit icerikInit içinden çağrılır. */
 
@@ -77,9 +79,33 @@ function hzcKullan(key, sessiz) {
   try { if (typeof skCantaCiz === 'function') skCantaCiz(true); else cantaCiz(); } catch (e) { }
   return true;
 }
-/* Düğme */
-function hzcBtnYaz(b, key) {
+/* Onay: ne harcanacak, çantada ne kalacak; "Bugün tekrar sorma" */
+function hzcGun() { try { return dayNo(); } catch (e) { return Math.floor(Date.now() / 864e5); } }
+function hzcOnayla(key, b) {
+  if (S.hzcOnay === hzcGun() || typeof kkMAc !== 'function') return hzcKullan(key);
   const is = hzcIs(key), p = is && hzcPlan(is.R);
+  if (!p) return hzcKullan(key);
+  let harc = 0; for (const id in p.kul) harc += p.kul[id] * hzcBirim(id); harc -= p.geri || 0;
+  const kalan = Math.max(0, hzcToplam() - harc);
+  const h = '<p class="eff" style="margin:0 0 6px"><b>' + kkEsc(is.ad) + '</b> · ' + kkL('kalan ', 'left ') + tm(Math.round(is.R)) + '</p>' +
+    '<p class="eff" style="margin:0 0 4px">⏩ ' + kkL('Kullanılacak: ', 'Will use: ') + '<b>' + kkEsc(hzcKulYaz(p.kul)) + '</b>' + (p.geri ? kkL(' (' + p.geri + '× 5 dk geri döner)', ' (' + p.geri + '× 5 min returned)') : '') + '</p>' +
+    '<p class="eff" style="margin:0 0 4px">' + (p.kismi ? '⏳ ' + kkL('İş ' + hzcSure(p.net) + ' kısalır (çantadakiler yetmiyor)', 'The job gets ' + hzcSure(p.net) + ' shorter (not enough in the bag)') : '✅ ' + kkL('İş hemen biter', 'The job finishes at once')) + '</p>' +
+    '<p class="eff" style="margin:0 0 10px">🎒 ' + kkL('Çantada kalan: ', 'Left in bag: ') + '<b>' + (kalan ? hzcSure(kalan) : kkL('hiç', 'none')) + '</b></p>' +
+    '<label class="kch" style="margin:0 0 10px"><input type="checkbox" id="hzcBug"> ' + kkL('Bugün tekrar sorma', 'Don’t ask again today') + '</label>' +
+    '<div class="btns" style="gap:6px;justify-content:flex-end"><button class="sm g" data-mx="1">' + kkL('Vazgeç', 'Cancel') + '</button><button class="sm" data-hzk="1">⏩ ' + kkL('Kullan', 'Use') + '</button></div>';
+  const pop = b && b.closest && b.closest('#kkPop');
+  kkMAc('⏩ ' + kkL('Çantadan hızlandır', 'Speed up from bag'), h, function (e, bt) {
+    if (!bt || !bt.dataset.hzk) return;
+    const cb = document.getElementById('hzcBug'); if (cb && cb.checked) S.hzcOnay = hzcGun();
+    kkMKapat(); hzcKullan(key);
+    if (pop && typeof kkPopYaz === 'function') try { kkPopYaz(); } catch (x) { }
+  });
+}
+/* Düğme */
+// bina işi ücretsiz Bitir süresine girdiyse çanta kullanılmaz
+function hzcBedava(key) { return key.slice(0, 2) === 'b:' && typeof kkBitirMi === 'function' && kkBitirMi(key.slice(2)); }
+function hzcBtnYaz(b, key) {
+  const is = !hzcBedava(key) && hzcIs(key), p = is && hzcPlan(is.R);
   const gizli = !p, tx = p ? (p.kismi ? '−' : '') + hzcSure(p.net) : '';
   if (b.hidden !== gizli) b.hidden = gizli;
   let sp = b.querySelector('span');
@@ -89,7 +115,7 @@ function hzcBtnYaz(b, key) {
   if (b.title !== ti) { b.title = ti; b.setAttribute('aria-label', ti); }
 }
 function hzcBtnHtml(key) {
-  const is = hzcIs(key), p = is && hzcPlan(is.R); if (!p) return '';
+  const is = !hzcBedava(key) && hzcIs(key), p = is && hzcPlan(is.R); if (!p) return '';
   return '<button class="sm hzc" type="button" data-hzc="' + key + '" title="' + kkEsc(kkL('Çantadan hızlandır: ', 'Speed up from bag: ') + hzcKulYaz(p.kul)) + '">' + HZC_IK + '<span>' + (p.kismi ? '−' : '') + hzcSure(p.net) + '</span></button>';
 }
 /* Altın ⚡ düğmelerinin yanına çanta düğmesi */
@@ -132,7 +158,7 @@ function hzcOtoTick() {
   for (const key in L) {
     const yeni = !(key in eski) || (key[0] === 't' ? L[key] > eski[key] : L[key] !== eski[key]);
     if (!yeni) continue;
-    const is = hzcIs(key); if (!is || is.R < HZC_PARCA) continue; // 5 dakikadan kısa işlere harcanmaz
+    const is = hzcIs(key); if (!is || is.R < HZC_PARCA || hzcBedava(key) || (key[0] === 'b' && typeof kkBitirSn === 'function' && is.R <= kkBitirSn())) continue; // kısa ve ücretsiz bitecek işlere harcanmaz
     if (hzcKullan(key, true)) { _hzcGor = hzcIsler(); return; } // her turda bir iş
   }
 }
@@ -158,8 +184,8 @@ function hzcInit() {
       try { if (typeof skCantaCiz === 'function') skCantaCiz(true); else cantaCiz(); } catch (er) { }
       return;
     }
-    hzcKullan(b.dataset.hzc);
-    if (b.closest('#kkPop') && typeof kkPopYaz === 'function') kkPopYaz();
+    if (S.hzcOnay === hzcGun()) { hzcKullan(b.dataset.hzc); if (b.closest('#kkPop') && typeof kkPopYaz === 'function') kkPopYaz(); }
+    else hzcOnayla(b.dataset.hzc, b);
   }, true);
   // çanta görünümüne otomatik anahtarını ekle
   if (typeof cantaIc === 'function' && !cantaIc._hzc) {
