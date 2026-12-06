@@ -146,7 +146,10 @@ const KK_YENI = {
   11: [['🏙️ Şehir çağı için Ana bina Sv 8 gerekir (Kasaba Sv 5’te kalır)', '🏙️ The City age now needs Town hall Lv 8 (Town stays at Lv 5)']],
   12: [['🏰 Çağ atlamak için Ana binanın yanında her çağın 3 şartı var (ör. Şehir: Piyade kışlası Sv 3, Demir madeni Sv 2, ilk dalga)', '🏰 Each age now has 3 requirements besides the Town hall (e.g. City: Infantry barracks Lv 3, Iron mine Lv 2, first wave)'],
     ['👆 Köy sahnesinin altındaki çağ satırına dokun: şart listesi açılır, şarta dokununca ilgili yere gidersin', '👆 Tap the age line under the village: the requirement list opens, tap one to go there'],
-    ['🛡️ Ulaştığın çağdan geri düşmezsin', '🛡️ You never drop back from an age you have reached']]
+    ['🛡️ Ulaştığın çağdan geri düşmezsin', '🛡️ You never drop back from an age you have reached']],
+  13: [['⏱️ Kasaba ve Şehir’de bina süreleri kısaldı (Sv 6–12): Şehir’e ~2 saatte varılır', '⏱️ Building times in Town and City are shorter (Lv 6–12): the City is ~2 hours in'],
+    ['🔨 İnşaat sırası: Köy’de 2, Kasaba’da 3, Şehir’den sonra 4', '🔨 Build queue: 2 in the Village, 3 in the Town, 4 from the City on'],
+    ['✅ Ücretsiz “Bitir” süresi çağla büyür: Köy 5 dk, Kasaba 10, Şehir 15, Krallık ve sonrası 20 dk', '✅ The free “Finish” window grows with the age: Village 5 min, Town 10, City 15, Kingdom and later 20']]
 };
 function kkSifirUyari() {
   if ($('kkSifM')) return;
