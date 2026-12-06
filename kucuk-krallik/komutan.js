@@ -203,7 +203,16 @@ function komkSonucMetin(s) {
   const ad = komkAd(s.def);
   return s.yeni ? kkL('Yeni komutan kartı: ' + ad, 'New commander card: ' + ad) : s.parca ? kkL(ad + ': yıldız parçası ' + s.parca + '/' + s.gerek, ad + ': star shard ' + s.parca + '/' + s.gerek) : s.iade ? (s.up ? kkL(ad + ': uyanış parçası ' + s.up + ' · +' + fmt(s.iade) + ' 📜', ad + ': awakening shard ' + s.up + ' · +' + fmt(s.iade) + ' 📜') : kkL(ad + ' zaten 5 yıldız: +' + fmt(s.iade) + ' 📜', ad + ' is already 5 stars: +' + fmt(s.iade) + ' 📜')) : kkL(ad + ' ★' + s.y + ' oldu', ad + ' reached ★' + s.y);
 }
+// komutan sistemi Kasaba çağında açılır (Köy'de kazanılan kart çağrıları çantada bekler); daha önce komutanı olan kayıtlarda açık kalır
+function komkAcik() { try { return stg(S.lv) >= 2 || Object.keys(komk().k || {}).length > 0; } catch (e) { return true; } }
+function komkKilitHtml() {
+  const n = komkEsya();
+  return '<p class="eff" style="margin:0 0 8px">🔒 ' + kkL('Komutanlar <b>Kasaba çağında</b> açılır. Kasaba töreninde ilk komutanın gelir; sonra kart çağırıp koleksiyonunu büyütürsün.', 'Commanders open in the <b>Town age</b>. Your first commander arrives at the Town ceremony; then you call cards and grow your collection.') + '</p>' +
+    (n ? '<p class="eff" style="margin:0 0 8px">🎴 ' + kkL('Çantanda <b>' + n + '</b> kart çağrısı Kasaba’yı bekliyor.', '<b>' + n + '</b> card calls in your bag are waiting for the Town.') + '</p>' : '') +
+    (typeof kkCagSartAc === 'function' ? '<div class="btns"><button class="sm g" data-kmkcag="1">🏰 ' + kkL('Kasaba için şartlar', 'Town requirements') + '</button></div>' : '');
+}
 function komkCagir(tur) {
+  if (!komkAcik()) return toast(kkL('🔒 Komutan çağrısı Kasaba çağında açılır', '🔒 Commander calls open in the Town age'));
   const K = komk(), bugun = komkBugun(); let kaynak = 'altin', adet = 1;
   if (tur === 'bedava') { if (K.gun === bugun) return; K.gun = bugun; kaynak = 'bedava'; }
   else if (tur === 'tac') { if ((S.cr || 0) < 1) return toast(kkL('1 taç gerek', '1 crown needed')); S.cr -= 1; kaynak = 'tac'; }
@@ -370,12 +379,12 @@ function komkRender() {
     el = document.createElement('article'); el.className = 'card'; el.id = 'komk';
     kv.parentNode.insertBefore(h2, kv.nextSibling); h2.parentNode.insertBefore(el, h2.nextSibling);
     el.addEventListener('click', function (e) {
-      const b = e.target.closest('button'); if (b && b.dataset.mcp && typeof mcPanel === 'function') return mcPanel(); if (b && !b.disabled && b.dataset.kmkc) return komkCagir(b.dataset.kmkc);
+      const b = e.target.closest('button'); if (b && b.dataset.kmkcag && typeof kkCagSartAc === 'function') return kkCagSartAc(); if (b && b.dataset.mcp && typeof mcPanel === 'function') return mcPanel(); if (b && !b.disabled && b.dataset.kmkc) return komkCagir(b.dataset.kmkc);
       const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
     });
   }
   if (!kkGorunur(el) && el._h) return;
-  const h = komkHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  const h = komkAcik() ? komkHtml() : komkKilitHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
 }
 function komkInit() {
   // rütbe kartına dokununca ayrıntı (kart içindeki ön yüz hariç)

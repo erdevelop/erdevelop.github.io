@@ -17,7 +17,7 @@ function cagTorenAc(st) {
   const L = [kkL('Binalar artık Sv ' + (10 * st) + ['’a', '’ye', '’a', '’a', '’ye', '’a', '’e', '’e'][st - 1] + ' kadar yükselebilir', 'Buildings can now reach Lv ' + (10 * st))];
   if (yeni.length) L.push(kkL('Yeni binalar: ', 'New buildings: ') + yeni.join(', '));
   if (tac) L.push(kkL('Taç yolu: +' + tac + ' taç', 'Crown path: +' + tac + ' crowns'));
-  if (st === 2 && typeof komkHediyeVer === 'function') { const hd = komkHediyeVer(); if (hd) L.push(kkL('🎖️ İlk komutanın geldi: ' + komkAd(hd.def), '🎖️ Your first commander has arrived: ' + komkAd(hd.def))); }
+  if (st === 2 && typeof komkHediyeVer === 'function') { const hd = komkHediyeVer(); if (hd) L.push(kkL('🎖️ İlk komutanın geldi: ' + komkAd(hd.def), '🎖️ Your first commander has arrived: ' + komkAd(hd.def))); const kc = typeof komkEsya === 'function' ? komkEsya() : 0; L.push(kkL('🎴 Komutan kartları açıldı: Komutan sekmesinden çağırabilirsin' + (kc ? ' (çantanda ' + kc + ' kart çağrısı var)' : ''), '🎴 Commander cards are open: call them from the Commander tab' + (kc ? ' (' + kc + ' card calls in your bag)' : ''))); }
   if (st === 4) { L.push(kkL('Hükümdarına taç takıldı', 'Your ruler is crowned')); L.push(kkL('Komutanlarını binalara görevlendirebilirsin: bina kartında “Kahraman ata”', 'You can post commanders to buildings: “Assign a hero” on a building card')); }
   if (st === 6) L.push(kkL('Bir sefere 4 komutan katılabilir', '4 commanders can join a march'));
   if (st === 7) L.push(kkL('Bütün savaş gücü kalıcı olarak +%10', 'All battle power permanently +10%'));
