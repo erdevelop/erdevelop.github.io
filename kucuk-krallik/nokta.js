@@ -35,6 +35,8 @@ function nkTick() {
   try { if (typeof dkRender === 'function') dkRender(); } catch (e) { }
 }
 // noktanın nedeni: sekme açılmadan önce belirlenir, açıldıktan sonra öğe yeniden aranır
+// kapalı bölümdeki (akordeon) öğeyi göstermek için bölümü aç
+function nkAc(el) { try { const w = el && el.closest && el.closest('.accw'); if (w && w.style.display === 'none' && w.previousElementSibling && w.previousElementSibling.classList.contains('acch')) w.previousElementSibling.click(); } catch (e) { } }
 function nkGor(el) { return !!el && (typeof kkGorunur === 'function' ? kkGorunur(el) : !!el.offsetParent); }
 function nkNeden(t) {
   const pane = $('p-' + t); if (!pane) return [];
@@ -52,7 +54,7 @@ function nkVurgu(L) {
   let n = 0, el = null, kaydi = false;
   _nkVT = setInterval(function () {
     // ilk görünür nedeni bul (ör. ödül düğmesi kapalı bir bölümdeyse sıradakine geç)
-    if (!el || !el.isConnected) { el = null; for (let i = 0; i < L.length && !el; i++) { const x = L[i](); if (nkGor(x)) el = x; } }
+    if (!el || !el.isConnected) { el = null; for (let i = 0; i < L.length && !el; i++) { const x = L[i](); if (x && !nkGor(x)) nkAc(x); if (nkGor(x)) el = x; } }
     if (el && !el.classList.contains('kkVurgu')) el.classList.add('kkVurgu');
     if (el && !kaydi) { kaydi = true; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } }
     if (++n > 9) { clearInterval(_nkVT); document.querySelectorAll('.kkVurgu').forEach(function (x) { x.classList.remove('kkVurgu'); }); }
