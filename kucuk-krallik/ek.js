@@ -479,7 +479,7 @@ function kkDuzenRender() {
       const L = []; document.querySelectorAll('.res .chip').forEach(function (c, ix) { if (c.classList.contains('hide') || c.dataset.mini === '0') return; const i = c.querySelector('i.ic'), v = c.querySelector('b > span:last-child'), e = c.dataset.emo; if (v && (e || i)) L.push({ ix: ix, bas: e ? e + ' ' : '<i class="' + i.className + '"></i>', v: v.textContent }); });
       const key = L.map(function (o) { return o.ix + o.bas; }).join('|');
       if (m._k !== key) { m._k = key; m.innerHTML = L.map(function (o) { return '<span data-chx="' + o.ix + '">' + o.bas + '<b class="kmv"></b></span>'; }).join(''); }
-      const S2 = m.querySelectorAll('.kmv'); L.forEach(function (o, j) { if (!S2[j]) return; if (typeof kkOdo === 'function') kkOdo(S2[j], o.v); else if (S2[j].textContent !== o.v) S2[j].textContent = o.v; });
+      const S2 = m.querySelectorAll('.kmv'); L.forEach(function (o, j) { if (S2[j] && S2[j].textContent !== o.v) S2[j].textContent = o.v; });
     }
   }
   const rs = document.querySelector('.res'); if (rs) rs.classList.toggle('uc', rs.querySelectorAll('.chip:not(.hide)').length >= 5);

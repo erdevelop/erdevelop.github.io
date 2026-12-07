@@ -87,7 +87,7 @@ function kdHtml(r) {
   if (r === 'nuf') return kdNufHtml();
   const d = KD[r], L = S.lv, c = cap(L), p = prod(L), u = upk();
   const ad = kkL(d.ad[0], d.ad[1]), mik = r === 'g' ? S.g : S[r];
-  let h = '<div class="kdust"><i class="ic ' + r + '"></i><b>' + fmt(Math.floor(mik || 0)) + '</b>' + (r !== 'g' ? '<small>/ ' + fmt(c) + '</small>' : '') + '</div>';
+  let h = '<div class="kdust"><i class="ic ' + r + '"></i><b class="kdsay" data-yamasiz="1"></b>' + (r !== 'g' ? '<small>/ ' + fmt(c) + '</small>' : '') + '</div>';
   if (r === 'g') {
     const tr = tb('g'), sr = tb('g') * (wonV('saray') + wonV('dunya')), bank = S.bank && S.bank.g > 0 ? S.bank.g * (.015 + wonV('hazine')) : 0;
     h += '<h4>' + kkL('Saniyelik gelir', 'Income per second') + '</h4>';
@@ -133,8 +133,11 @@ function kdAc(r) {
   if (!KD[r]) return; _kdR = r;
   const m = kkMAc(kkL(KD[r].ad[0], KD[r].ad[1]), '<div id="kdP">' + kdHtml(r) + '</div>');
   if (m) m.querySelector('.kkmk').classList.add('kdmk');
+  kdSayac();
 }
-function kdCiz() { const p = $('kdP'); if (!p || !_kdR) return; const m = $('kkM'); if (!m || m.classList.contains('hide')) { _kdR = null; return; } const h = kdHtml(_kdR); if (p._h !== h) { kkYaz(p, h); } }
+function kdCiz() { const p = $('kdP'); if (!p || !_kdR) return; const m = $('kkM'); if (!m || m.classList.contains('hide')) { _kdR = null; return; } const h = kdHtml(_kdR); if (p._h !== h) { kkYaz(p, h); } kdSayac(); }
+// büyük sayı makaralı sayaç gibi döner (yalnız bu pencerede)
+function kdSayac() { const p = $('kdP'), b = p && p.querySelector('.kdsay'); if (!b || !_kdR) return; const v = fmt(Math.floor((_kdR === 'g' ? S.g : S[_kdR]) || 0)); if (typeof kkOdo === 'function') kkOdo(b, v); else b.textContent = v; }
 function kdInit() {
   const st = document.createElement('style');
   st.textContent = '.res .chip{cursor:pointer}.res .chip:active{transform:scale(.97)}' +

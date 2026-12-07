@@ -425,7 +425,6 @@ function kkPendToast(L) {
 function icerikRender() {
   try { if (typeof olayRender === 'function') olayRender(); } catch (e) { }
   try { if (typeof kyRender === 'function') kyRender(); } catch (e) { }
-  try { if (typeof kkSayacRender === 'function') kkSayacRender(); } catch (e) { }
   try { if (typeof hanedanRender === 'function') hanedanRender(); } catch (e) { }
   try { if (typeof lhRender === 'function') lhRender(); } catch (e) { }
   try { if (typeof laRender === 'function') laRender(); } catch (e) { }

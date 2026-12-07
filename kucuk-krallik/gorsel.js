@@ -45,6 +45,7 @@ function yamaAyni(x, y) {
 }
 function yamaDugum(x, y) {
   if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+  if (x.hasAttribute && x.hasAttribute('data-yamasiz') && y.hasAttribute && y.hasAttribute('data-yamasiz')) return;
   const ya = y.attributes;
   for (let i = x.attributes.length - 1; i >= 0; i--) { const n = x.attributes[i].name; if (!y.hasAttribute(n)) x.removeAttribute(n); }
   for (let i = 0; i < ya.length; i++) {

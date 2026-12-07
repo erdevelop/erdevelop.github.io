@@ -1,9 +1,9 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Makaralı sayaç
-   Kaynak sayıları atlamak yerine eski sayaçlar gibi rakam rakam yuvarlanır.
+   Kaynak ayrıntı penceresindeki büyük sayı atlamak yerine eski sayaçlar gibi rakam rakam yuvarlanır (üst şerit ve kartlar sabit).
    · Hareketi CSS geçişi yapar (ekran kartı): her güncellemede yalnız değişen rakamın şeridi kayar; sürekli çizim yok.
    · Artışta rakamlar yukarı, azalışta aşağı döner. "Düşük" güç modunda geçiş kapanır.
-   · Kaynak kartlarındaki asıl sayı (span) yerinde kalır, yalnız gözden gizlenir: başka kodlar onu okumaya devam eder. */
+   · Pencere her saniye yenilense de sayaç öğesi (data-yamasiz) korunur; yalnız rakam şeritleri kayar. */
 function kkOdoSayi(t) { const d = String(t).replace(/[^\d]/g, ''); return d ? +d : 0; }
 function kkOdo(el, t) {
   t = String(t == null ? '' : t);
@@ -37,21 +37,9 @@ function kkOdo(el, t) {
   }
 }
 // kaynak kartları: asıl sayının yanına makara kur, her çizimde eşitle
-// kaynak kartları: çizim bittikten sonra (bir kare sonra) asıl sayıyı okuyup makarayı eşitle
-var _kkSyR = 0;
-function kkSayacRender() { if (!_kkSyR) _kkSyR = requestAnimationFrame(function () { _kkSyR = 0; kkSayacCiz(); }); }
-function kkSayacCiz() {
-  document.querySelectorAll('.res .chip b').forEach(function (b) {
-    const v = b.querySelector(':scope > span:last-child'); if (!v || v.classList.contains('kkodo')) return;
-    let o = b.querySelector(':scope > .kkodo'); if (!o) { o = document.createElement('span'); v.before(o); v.classList.add('kkodoH'); }
-    kkOdo(o, v.textContent);
-  });
-}
 function kkSayacInit() {
   const st = document.createElement('style');
   st.textContent = '.kkodo{display:inline-flex;align-items:flex-start;font-variant-numeric:tabular-nums;white-space:nowrap}.kkodo .od{display:inline-block;height:1.15em;line-height:1.15em;overflow:hidden;vertical-align:top}.kkodo .od i{display:block;font-style:normal;line-height:1.15em;transition:transform .8s cubic-bezier(.25,.6,.3,1);will-change:transform}.kkodo .od i.nt{transition:none}.kkodo .ods{line-height:1.15em}' +
-    '.kkodoH{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}' +
     'html.kkGucDusuk .kkodo .od i{transition:none!important}@media (prefers-reduced-motion:reduce){.kkodo .od i{transition:none!important}}';
   document.head.appendChild(st);
-  kkSayacCiz();
 }
