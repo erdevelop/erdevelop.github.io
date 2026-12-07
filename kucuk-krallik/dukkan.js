@@ -45,7 +45,7 @@ function dkFiyat(x) {
 }
 function dkLim(x) { return x.lim + (x.id === dkFirsat() ? 1 : 0); }
 function dkKalan(x) { return Math.max(0, dkLim(x) - (dk().al[x.id] || 0)); }
-function dkFiyatYaz(f) { return f.g ? '💰 ' + fmt(f.g) : '🏺 ' + f.rel + kkL(' kalıntı', ' relic'); }
+function dkFiyatYaz(f) { return f.g ? '<i class="ic g"></i> ' + fmt(f.g) : '🏺 ' + f.rel + kkL(' kalıntı', ' relic'); }
 function dkYeter(f) { return f.g ? (S.g || 0) >= f.g : (S.rel || 0) >= f.rel; }
 function dkAl(id) {
   const x = DUKKAN.find(function (d) { return d.id === id; }); if (!x) return;
@@ -60,7 +60,7 @@ function dkAl(id) {
 }
 function dkHtml() {
   const fr = dkFirsat();
-  const ust = '<div class="dkust"><span>💰 ' + fmt(Math.floor(S.g || 0)) + ' · 🏺 ' + fmt(S.rel || 0) + '</span><small>' + kkL('Sınırlar her gün yenilenir', 'Limits reset daily') + '</small></div>';
+  const ust = '<div class="dkust"><span><span class="kkAltin"><i class="ic g"></i> ' + fmt(Math.floor(S.g || 0)) + '</span>' + ' · 🏺 ' + fmt(S.rel || 0) + '</span><small>' + kkL('Sınırlar her gün yenilenir', 'Limits reset daily') + '</small></div>';
   const L = DUKKAN.slice().sort(function (a, b) { return (b.id === fr) - (a.id === fr); });
   return ust + '<div class="cntg">' + L.map(function (x) {
     const E = ESYA[x.id]; if (!E) return '';

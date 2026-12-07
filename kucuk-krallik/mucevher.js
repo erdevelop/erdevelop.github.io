@@ -82,7 +82,7 @@ function mcPanel() {
   const sat = function (ust, alt, dg) { return '<div class="mcs"><div><b>' + ust + '</b><small>' + alt + '</small></div>' + dg + '</div>'; };
   let h = '<div class="mcu"><span>💎 <b>' + fmt(mc) + '</b></span><span>⚡ <b>' + e.v + '</b>/' + EN_MAX + '</span><span>📜 <b>' + fmt((S.komk && S.komk.ep) || 0) + '</b></span><span>⭐ <b>' + secpSay() + '</b></span></div>';
   h += sat(kkL('💎 Mücevher paketi (' + MC_PAKET + ')', '💎 Gem pack (' + MC_PAKET + ')'), kkL('Bugün ' + g.al + '/' + MC_GUNLUK + ' · her alımda fiyat artar, yarın sıfırlanır', 'Today ' + g.al + '/' + MC_GUNLUK + ' · price rises with each buy, resets tomorrow'),
-    '<button class="sm g" data-mc="al"' + (g.al >= MC_GUNLUK || (S.g || 0) < f ? ' disabled' : '') + '>' + (g.al >= MC_GUNLUK ? kkL('Yarın', 'Tomorrow') : '💰 ' + fmt(f)) + '</button>');
+    '<button class="sm g" data-mc="al"' + (g.al >= MC_GUNLUK || (S.g || 0) < f ? ' disabled' : '') + '>' + (g.al >= MC_GUNLUK ? kkL('Yarın', 'Tomorrow') : '<i class="ic g"></i> ' + fmt(f)) + '</button>');
   h += sat(kkL('⚡ Enerjiyi doldur (+' + EN_MAX + ')', '⚡ Refill energy (+' + EN_MAX + ')'), (e.v >= EN_MAX ? kkL('Enerji dolu', 'Energy full') : kkL('Sonraki +1: ' + tm(sn), 'Next +1: ' + tm(sn))) + ' · ' + kkL('bugün ' + g.en + '/3', 'today ' + g.en + '/3'),
     '<button class="sm g" data-mc="en"' + (g.en >= EN_DOLUM.length || mc < (EN_DOLUM[g.en] || 1e9) ? ' disabled' : '') + '>' + (g.en >= EN_DOLUM.length ? kkL('Yarın', 'Tomorrow') : '💎 ' + EN_DOLUM[g.en]) + '</button>');
   h += sat(kkL('⭐ Seçmeli parça', '⭐ Selectable shard'), kkL('İstediğin karta yıldız ya da uyanış parçası · günde 1', 'A star or awakening shard for any card · 1 per day'),
