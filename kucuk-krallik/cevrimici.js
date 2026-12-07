@@ -41,8 +41,11 @@ function bulut(){if(fbH)return fbH;fbH=kkSureli((async()=>{const V='https://www.
  const u=await new Promise(r=>{const off=firebase.auth().onAuthStateChanged(x=>{off();r(x)})});
  return u?{ref:firebase.firestore().collection('users').doc(u.uid),kref:firebase.firestore().collection('kingdoms').doc(u.uid),db:firebase.firestore(),uid:u.uid,ad:u.email||''}:null})(),30000);
  fbH.catch(e=>{fbH=null;try{kkDurum(kkL('Hesap bağlantısı kurulamadı: ','Could not connect to your account: ')+kkHataMetin(e),'hata',false)}catch(x){}});return fbH}
-async function bulutaKaydet(sessiz){try{const h=await bulut();if(!h){if(!sessiz)girisYok();return}save();const t=Date.now();
- await h.ref.set({krallik:{v:JSON.stringify(S),t,oz:ozet(S)}},{merge:true});try{await kYaz(h)}catch(e){}kAyar.son=t;kSak();
+async function bulutaKaydet(sessiz,zorla){try{const h=await bulut();if(!h){if(!sessiz)girisYok();return}
+ /* ezme koruması: başka cihaz daha yeni kaydettiyse yazma, sor (esitle.js) */
+ if(!zorla&&typeof kkBulutYeni==='function'){if(kkCakisma){if(!sessiz)kkCakismaAc(kkCakisma.k,'kayit');else kkCakismaNot();return}const d0=await kkSureli(h.ref.get(),25000),k0=d0.exists&&d0.data().krallik;if(kkBulutYeni(k0)){kkCakismaAc(k0,'kayit');return}}
+ save();const t=Date.now(),kr={v:JSON.stringify(S),t,oz:ozet(S)};if(typeof kkCid==='function')kr.cid=kkCid();
+ try{await h.ref.set({krallik:kr},{merge:true})}catch(e0){if(!kr.cid)throw e0;delete kr.cid;await h.ref.set({krallik:kr},{merge:true})}try{await kYaz(h)}catch(e){}kAyar.son=t;kAyar.bulutT=t;kSak();
  $('kBd').textContent='Bulut: '+new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+ozet(S)+(h.ad?' · '+h.ad:'');if(!sessiz)toast('Buluta kaydedildi')}
  catch(e){if(!sessiz)toast('Buluta kaydedilemedi: '+(e&&(e.code||e.message)||'bağlantı kurulamadı'))}}
 async function kYaz(h){const d=kVeri(h.ad);if(!d.arma)delete d.arma;try{await h.kref.set(d)}catch(e){if(d.arma&&String(d.arma).indexOf('|')>0){try{await h.kref.set(Object.assign({},d,{arma:String(d.arma).split('|')[0]}));return}catch(e1){}}const d2=Object.assign({},d);delete d2.arma;try{await h.kref.set(d2)}catch(e2){delete d2.kupa;await h.kref.set(d2)}}}
