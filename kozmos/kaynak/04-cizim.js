@@ -152,10 +152,14 @@ function halkaCiz(h, X, Y, sr, yarim) {
   ctx.restore();
 }
 /* ================= görsel efektler: warp giriş/çıkış, hasar dumanı ve kıvılcım, bulut katmanı ================= */
-const WFX = { on: 0, t: -9e9, tur: '' }, KIV = [], BULC = new Map();
+const WFX = { on: 0, t: -9e9, tur: '', cp: [] }, KIV = [], BULC = new Map();
 function fxAdim(dt) {
   const w = SH.warp || 0;
-  if (w > 0.25 && !WFX.on) { WFX.on = 1; WFX.t = performance.now(); WFX.tur = 'gir'; titre(45, 1); }
+  if (w > 0.25 && !WFX.on) { WFX.on = 1; WFX.t = performance.now(); WFX.tur = 'gir'; titre([20, 30, 90], 1); SARS = Math.min(1, SARS + 0.75); WFX.cp.length = 0; }
+  // şarj: enerji parçacıkları gemiye doğru çekilir, hafif sarsıntı
+  const sj = SH.sarj || 0; if (oyunda && !kapsul && sj > 0.02 && w < 0.25 && !AZ_HAREKET) { const n = sj * 90 * dt * (GK().par || 0.6); for (let i = 0; i < n || (i === 0 && Math.random() < n); i++) WFX.cp.push({ a: Math.random() * TAU, r: 110 + Math.random() * 170, v: 160 + Math.random() * 220, o: 0 }); SARS = Math.max(SARS, 0.18 + sj * 0.22); }
+  for (let i = WFX.cp.length - 1; i >= 0; i--) { const p = WFX.cp[i]; p.o += dt; p.v += 900 * sj * dt; p.r -= p.v * dt; if (p.r < 8 || sj < 0.02) WFX.cp.splice(i, 1); }
+  if (WFX.cp.length > 160) WFX.cp.splice(0, WFX.cp.length - 160);
   else if (w < 0.08 && WFX.on) { WFX.on = 0; WFX.t = performance.now(); WFX.tur = 'cik'; SARS = Math.min(1, SARS + 0.3); titre([30, 40, 60], 1); }
   if (oyunda && !kapsul) {
     const o = can / maxCan(), pr = GK().par;
@@ -167,10 +171,44 @@ function fxAdim(dt) {
 }
 function fxCiz() {
   if (KIV.length) { ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 1.6; for (const k of KIV) { const [X, Y] = W2S(k.x, k.y), f = 1 - k.o / k.w; ctx.strokeStyle = `rgba(255,${(180 + 60 * f) | 0},90,${f.toFixed(2)})`; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - k.vx * 0.025 * cam.z, Y - k.vy * 0.025 * cam.z); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; }
-  const d = (performance.now() - WFX.t) / 1000; if (d > 0.9 || AZ_HAREKET) return;
+  warpSarjCiz(); warpSurCiz();
+  const d = (performance.now() - WFX.t) / 1000; if (d > 1.1 || AZ_HAREKET) return;
   const [X, Y] = W2S(SH.x, SH.y); ctx.globalCompositeOperation = 'lighter';
-  if (WFX.tur === 'gir' && d < 0.6) { const f = d / 0.6, R = Math.hypot(W, H); ctx.strokeStyle = `rgba(170,150,255,${((1 - f) * 0.6).toFixed(3)})`; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < 48; i++) { const a = i / 48 * TAU + i * 0.37, r0 = 40 + f * R * 0.35, r1 = r0 + 60 + f * R * 0.5 * (0.5 + (i * 7 % 5) / 5); ctx.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); ctx.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); } ctx.stroke(); ctx.fillStyle = `rgba(190,170,255,${((1 - f) * 0.22).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
+  if (WFX.tur === 'gir') {
+    const R = Math.hypot(W, H), es = f => 1 - Math.pow(1 - f, 3);
+    // 1) çöküş: ışık gemide bir noktaya toplanır
+    if (d < 0.14) { const f = d / 0.14, r = 70 * wfK() * (1 - f) + 6; const g = ctx.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(200,170,255,.8)'); g.addColorStop(1, 'rgba(140,90,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.fill(); }
+    // 2) parlama: ekranı beyaz-mor bir ışık kaplar
+    const fl = d < 0.14 ? d / 0.14 * 0.55 : Math.max(0, 0.55 - (d - 0.14) * 1.1); if (fl > 0) { const g = ctx.createRadialGradient(X, Y, 0, X, Y, R * 0.8); g.addColorStop(0, `rgba(255,255,255,${fl.toFixed(3)})`); g.addColorStop(0.5, `rgba(200,180,255,${(fl * 0.6).toFixed(3)})`); g.addColorStop(1, `rgba(120,90,255,${(fl * 0.25).toFixed(3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    // 3) şok dalgası: renk sapmalı iki halka
+    if (d > 0.1 && d < 1.0) { const f = (d - 0.1) / 0.9, r = 20 + es(f) * R * 0.75, al = (1 - f); for (const [c, o] of [['120,230,255', 0], ['255,110,220', 7], ['255,255,255', 3]]) { ctx.strokeStyle = `rgba(${c},${(al * (o === 3 ? 0.5 : 0.7)).toFixed(3)})`; ctx.lineWidth = Math.max(1, 14 * (1 - f)) * (o === 3 ? 0.5 : 1); ctx.beginPath(); ctx.arc(X, Y, r + o * (1 + f * 3), 0, TAU); ctx.stroke(); } }
+    // 4) ışık patlaması: ileri yöne yoğunlaşan çizgiler
+    if (d > 0.08 && d < 0.75) { const f = (d - 0.08) / 0.67, sp = Math.hypot(SH.vx, SH.vy), ang = sp > 30 ? Math.atan2(SH.vy, SH.vx) : SH.a; ctx.lineCap = 'round';
+      for (let i = 0; i < 70; i++) { const yay = ((i * 0.6180339) % 1 - 0.5) * (i % 3 ? 1.6 : 6.2), a = ang + yay, uz = (0.4 + ((i * 37) % 11) / 11) * (1 - Math.abs(yay) / 7), r0 = 30 + es(f) * R * 0.25 * uz, r1 = r0 + 40 + es(f) * R * 0.55 * uz; ctx.strokeStyle = `rgba(${i % 2 ? '200,180,255' : '170,230,255'},${((1 - f) * 0.75).toFixed(3)})`; ctx.lineWidth = 1 + (i % 4 === 0 ? 1.6 : 0.4); ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); ctx.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); ctx.stroke(); } }
+  }
   if (WFX.tur === 'cik' && d < 0.8) { const f = d / 0.8; ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.42 - f * 0.9).toFixed(3)})`; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = `rgba(160,200,255,${((1 - f) * 0.8).toFixed(3)})`; ctx.lineWidth = 3 * (1 - f) + 1; ctx.beginPath(); ctx.arc(X, Y, 20 + f * Math.max(W, H) * 0.6, 0, TAU); ctx.stroke(); }
+  ctx.globalCompositeOperation = 'source-over';
+}
+const gemiBoy = () => 40 * Math.max(cam.z, 0.62), wfK = () => kis(gemiBoy() / 26, 0.8, 3);
+function warpSarjCiz() {   // şarj: içeri akan enerji, dolan halka, ileride bükülen uzay, kenarlarda kararma
+  const sj = SH.sarj || 0; if (!oyunda || kapsul || sj < 0.02 || (SH.warp || 0) > 0.25) return; const [X, Y] = W2S(SH.x, SH.y), tt = performance.now() / 1000, h = SH.a, K = wfK();
+  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.6); v.addColorStop(0, 'rgba(20,10,50,0)'); v.addColorStop(1, `rgba(30,12,70,${(sj * 0.55).toFixed(3)})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (const p of WFX.cp) { const x = X + Math.cos(p.a) * p.r * K, y = Y + Math.sin(p.a) * p.r * K, L = Math.min(40, p.v * 0.05), al = Math.min(1, p.o * 4) * (0.35 + sj * 0.55); ctx.strokeStyle = `rgba(${p.a % 1 < 0.5 ? '190,160,255' : '150,230,255'},${al.toFixed(2)})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(p.a) * L, y + Math.sin(p.a) * L); ctx.stroke(); }
+  const gr = (24 + 50 * sj) * K, g = ctx.createRadialGradient(X, Y, 0, X, Y, gr); g.addColorStop(0, `rgba(220,200,255,${(0.25 + sj * 0.45).toFixed(3)})`); g.addColorStop(1, 'rgba(140,90,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, gr, 0, TAU); ctx.fill();
+  const r = (26 + 4 * Math.sin(tt * 18) * sj) * K; ctx.lineWidth = 2.5; for (const [y0, k] of [[1, 1], [-1, 1.4]]) { ctx.strokeStyle = `rgba(${y0 > 0 ? '180,150,255' : '130,220,255'},${(0.4 + sj * 0.5).toFixed(2)})`; ctx.beginPath(); ctx.arc(X, Y, r * k, tt * 4 * y0, tt * 4 * y0 + TAU * sj); ctx.stroke(); }
+  // ileride uzay bükülüyor: gemi burnunun önünde parlayan yay
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(h); ctx.strokeStyle = `rgba(200,190,255,${(sj * sj * 0.7).toFixed(3)})`; ctx.lineWidth = 2 + sj * 3; ctx.beginPath(); ctx.ellipse((44 - sj * 12) * K, 0, (10 + sj * 8) * K, (22 + sj * 30) * K, 0, -1.2, 1.2); ctx.stroke(); ctx.restore();
+  ctx.globalCompositeOperation = 'source-over';
+}
+function warpSurCiz() {   // warp sürerken: burunda şok cephesi ve kenarlarda tünel ışığı
+  const w = SH.warp || 0; if (!oyunda || kapsul || w < 0.25 || AZ_HAREKET) return; const [X, Y] = W2S(SH.x, SH.y), sp = Math.hypot(SH.vx, SH.vy), a = sp > 30 ? Math.atan2(SH.vy, SH.vx) : SH.a, tt = performance.now() / 1000, k = Math.min(1, (w - 0.25) / 0.5), L = gemiBoy();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.save(); ctx.translate(X, Y); ctx.rotate(a);
+  for (let i = 0; i < 3; i++) { const fl = 0.75 + 0.25 * Math.sin(tt * 23 + i * 2), d0 = L * (0.62 + i * 0.12), gen = L * (0.55 + i * 0.3); ctx.strokeStyle = `rgba(${i === 1 ? '255,140,230' : '150,230,255'},${(k * 0.55 * fl / (1 + i * 0.6)).toFixed(3)})`; ctx.lineWidth = 3 - i * 0.7; ctx.beginPath(); for (let j = -10; j <= 10; j++) { const y = j / 10 * gen, x = d0 - (y * y) / (gen * 0.9); j === -10 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
+  const g = ctx.createRadialGradient(L * 0.6, 0, 0, L * 0.6, 0, L * 0.9); g.addColorStop(0, `rgba(230,220,255,${(k * 0.35).toFixed(3)})`); g.addColorStop(1, 'rgba(150,120,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(L * 0.6, 0, L * 0.9, 0, TAU); ctx.fill();
+  ctx.restore();
+  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.62); v.addColorStop(0, 'rgba(60,30,140,0)'); v.addColorStop(1, `rgba(90,60,220,${(k * 0.28).toFixed(3)})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   ctx.globalCompositeOperation = 'source-over';
 }
 function bulutTuval(p) {
