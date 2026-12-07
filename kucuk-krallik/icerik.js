@@ -390,7 +390,7 @@ function kkHepsineSira(liste) {
 // usta açıksa boştaki en ucuz binayı kendiliğinden yükseltir (oyun açıkken)
 function kkUstaTick() {
   if (!S.usta) return;
-  const L = kkBinaKeys().filter(function (k) { return !S.up[k] && kkBinaAcik(k); }).map(function (k) { return { k: k, c: cost(k, S.lv[k] || 0) }; }).filter(function (x) { return kkVar(x.c); })
+  const L = kkBinaKeys().filter(function (k) { return !S.up[k] && kkBinaAcik(k) && !(typeof kkSlotDolu === 'function' && kkSlotDolu(k)); }).map(function (k) { return { k: k, c: cost(k, S.lv[k] || 0) }; }).filter(function (x) { return kkVar(x.c); })
     .sort(function (a, b) { return kkCostTop(a.c) - kkCostTop(b.c); });
   if (!L.length) return; upgrade(L[0].k);
 }

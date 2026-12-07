@@ -19,10 +19,11 @@ function kkUs(b, l) { l = l || 0; return l <= KK_YUM ? Math.pow(b, l) : Math.pow
 // kışla eğitim hızı çarpanı: seviye başına +%5, her 10 seviyede ek +%10 (Sv 1 = ×1)
 function kkKislaHiz(l) { l = Math.max(1, l || 1); return 1 + .05 * (l - 1) + .1 * Math.floor(l / 10); }
 function kkLin(l) { l = l || 0; return l <= KK_YUM ? l : KK_YUM + (l - KK_YUM) / 2; }
-/* inşaat süresi tablosu (Sv l → l+1, saat): oyunun temposunu belirler.
-   Sv 5–12 yumuşatıldı (Kasaba ve Şehir'de saatlerce beklenmesin). Hedef (orta aktif oyuncu): Kasaba ~25 dk, Şehir ~2 sa (Ana bina Sv 8), Krallık ~1. günün sonu, İmparatorluk ~9. gün, Hanedanlık ~3. hafta,
-   Cihan Devleti ~7. hafta, Altın Çağ ~13. hafta; sonrası Sv 60–80 uzun hedefler. Ara değerler logaritmik doğrusal. */
-const KK_SURE_TAB = [[0, .04], [2, .24], [5, 1], [7, 2.5], [8, 4.6], [9, 9.7], [12, 24], [19, 48], [29, 100], [39, 200], [49, 280], [59, 390], [79, 780]];
+/* inşaat süresi tablosu (Sv l → l+1, saat): oyunun temposunu belirler (Sürüm 15.5'te yeniden ayarlandı).
+   Erken oyun hızlı, orta ölçülü, geç yavaş. Hedef (günde 4 giren oyuncu, kışlalar ayrı sırada, çağ desteğiyle):
+   Kasaba ~30 dk, Şehir ~2 sa, Krallık ~12 sa, İmparatorluk ~5. gün, Hanedanlık ~3. hafta, Cihan Devleti ~7. hafta, Altın Çağ ~13. hafta.
+   Süre hiçbir yerde üst seviyede kısalmaz; ara değerler logaritmik doğrusal. */
+const KK_SURE_TAB = [[0, .03], [2, .15], [5, .6], [7, 1.6], [8, 3.5], [9, 6.5], [12, 7], [15, 8], [19, 10], [22, 32], [25, 80], [29, 145], [39, 150], [49, 265], [59, 390], [79, 780]];
 function kkSureSaat(l) {
   const T = KK_SURE_TAB; l = Math.max(0, l || 0);
   if (l >= T[T.length - 1][0]) { const a = T[T.length - 2], b = T[T.length - 1]; return b[1] * Math.pow(b[1] / a[1], (l - b[0]) / (b[0] - a[0])); }
@@ -348,14 +349,20 @@ function kkOdul(r, sabit, dk) { return Math.max(Math.round(sabit || 0), Math.rou
 const WON_ETK = { tapinak: [20, 50], tapinak_m: [3, 5], cesme: [.015, .05], ambar: [.04, .1], saray: [.02, .05], kale: [.02, .05], zafer: [.01, .03], hazine: [.0005, .001], dunya: [.01, .05] };
 function wonV(k) { const e = WON_ETK[k]; if (!e || typeof S === 'undefined' || !S || !S.won) return 0; const L = S.won[k.split('_')[0]] || 0; return e[0] * L + e[1] * Math.floor(L / 5); }
 
-/* Acemi desteği: yeni oyunun ilk 24 saatinde inşaat ve araştırma süreleri yarıdır */
-// (kkAcemi adı ek.js'te 'ordusuz yeni oyuncu' için kullanılıyor; bu çarpan ayrı adda)
-function kkAcemiCarp() { try { return S && S.t0 && Date.now() - S.t0 < 864e5 ? .5 : 1; } catch (e) { return 1; } }
-function kkAcemiKalan() { try { return S && S.t0 ? Math.max(0, S.t0 + 864e5 - Date.now()) : 0; } catch (e) { return 0; } }
-/* Sıralar: binalar, araştırma ve kışla (teçhizat/eğitim) ayrı sıralarda; inşaat Köy'de 2, diğerleri 1, her çağda +1, en çok 4. */
-function kkInsKat(k) { if (k === 'tatk' || k === 'tdef') return 'tecz'; return typeof kkIsKat === 'function' ? kkIsKat(k) : 'insa'; }
+/* Çağ desteği (acemi desteğinin yerini aldı): erken çağlarda inşaat, araştırma ve teçhizat süreleri kısadır.
+   Köy ve Kasaba ×0,5 · Şehir ×0,7 · Krallık ×0,85 · sonrası ×1 */
+const KK_CAG_DESTEK = [.5, .5, .7, .85];
+function kkAcemiCarp() { try { return KK_CAG_DESTEK[stg(S.lv) - 1] || 1; } catch (e) { return 1; } }
+function kkCagDestekMetin() {
+  const x = kkAcemiCarp(); if (x >= 1) return '';
+  const ad = kkT(SN[stg(S.lv) - 1]);
+  return '🌱 ' + (x <= .5 ? kkL(ad + ' desteği: süreler yarı', ad + ' boost: half times') : kkL(ad + ' desteği: süreler %' + Math.round((1 - x) * 100) + ' kısa', ad + ' boost: times ' + Math.round((1 - x) * 100) + '% shorter'));
+}
+/* Sıralar: binalar, kışlalar (askeri inşaat), araştırma ve teçhizat ayrı sıralarda.
+   İnşaat Köy'de 2, diğerleri 1; her çağda +1, en çok 4. Kışla binaları kendi ustalarıyla yapılır, inşaatçıları meşgul etmez. */
+const KK_ASK_BINA = ['inf', 'spear', 'arch', 'cav', 'cat'];
+function kkInsKat(k) { if (k === 'tatk' || k === 'tdef') return 'tecz'; if (KK_ASK_BINA.indexOf(k) >= 0) return 'ask'; return typeof kkIsKat === 'function' ? kkIsKat(k) : 'insa'; }
 const KK_SLOT_MAX = 4;
-// inşaat sırası Köy'de 2, her çağda +1 (en çok 4); araştırma ve kışla sırası Köy'de 1, her çağda +1
 function kkSlotLim(kat) { return Math.min(KK_SLOT_MAX, stg(S.lv) + (kat === 'insa' ? 1 : 0)); }
 // binada son 5 dakika ücretsiz bitirilir (her çağda aynı)
 function kkBitirSn() { return 300; }
@@ -364,14 +371,15 @@ function kkSlotDolu(k) { if (S.up && S.up[k]) return false; const kat = kkInsKat
 function kkSlotMesaj(k) {
   const kat = kkInsKat(k);
   return kat === 'insa' ? kkL('Bütün inşaatçılar meşgul (' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + ').' + (kkSlotLim('insa') < KK_SLOT_MAX ? ' Her yeni çağ bir inşaatçı daha getirir (en çok ' + KK_SLOT_MAX + ').' : ''), 'All builders are busy (' + kkSlotKul('insa') + '/' + kkSlotLim('insa') + ').' + (kkSlotLim('insa') < KK_SLOT_MAX ? ' Each new age brings another builder (up to ' + KK_SLOT_MAX + ').' : ''))
-    : kat === 'aras' ? kkL('Araştırma sırası dolu (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Research slots are full (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').') : kkL('Kışla sırası dolu (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Barracks slots are full (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').');
+    : kat === 'ask' ? kkL('Kışla ustaları meşgul (' + kkSlotKul('ask') + '/' + kkSlotLim('ask') + ').' + (kkSlotLim('ask') < KK_SLOT_MAX ? ' Her yeni çağ bir usta daha getirir (en çok ' + KK_SLOT_MAX + ').' : ''), 'Barracks builders are busy (' + kkSlotKul('ask') + '/' + kkSlotLim('ask') + ').' + (kkSlotLim('ask') < KK_SLOT_MAX ? ' Each new age brings another (up to ' + KK_SLOT_MAX + ').' : ''))
+    : kat === 'aras' ? kkL('Araştırma sırası dolu (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Research slots are full (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').') : kkL('Teçhizat sırası dolu (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Equipment slots are full (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').');
 }
 function kkSlotCiz() {
-  const ak = kkAcemiKalan();
-  [['binalar', 'insa', '🔨', [' inşaatçı', ' builders']], ['universite', 'aras', '📚', [' araştırma sırası', ' research slots']], ['techizat', 'tecz', '⚒️', [' kışla sırası', ' barracks slots']], ['egitim', 'tecz', '⚒️', [' kışla sırası', ' barracks slots']]].forEach(function (x) {
+  const ak = kkCagDestekMetin();
+  [['binalar', 'insa', '🔨', [' inşaatçı', ' builders']], ['kislalar2', 'ask', '🏰', [' kışla ustası', ' barracks builders']], ['universite', 'aras', '📚', [' araştırma sırası', ' research slots']], ['techizat', 'tecz', '⚒️', [' teçhizat sırası', ' equipment slots']], ['egitim', 'tecz', '⚒️', [' teçhizat sırası', ' equipment slots']]].forEach(function (x) {
     const h = document.querySelector('h2[data-bk="' + x[0] + '"]'); if (!h) return;
     let s = h.querySelector('.kkins'); if (!s) { s = document.createElement('small'); s.className = 'kkins'; s.style.cssText = 'font-weight:600;color:var(--mute);font-size:12px;margin-left:6px;text-transform:none;letter-spacing:0'; h.appendChild(s); }
-    const t = x[2] + ' ' + kkSlotKul(x[1]) + '/' + kkSlotLim(x[1]) + kkL(x[3][0], x[3][1]) + (ak && x[1] !== 'tecz' ? ' · 🌱 ' + kkL('acemi desteği: süreler yarı · ', 'beginner boost: half times · ') + tm(Math.round(ak / 1000)) : '');
+    const t = x[2] + ' ' + kkSlotKul(x[1]) + '/' + kkSlotLim(x[1]) + kkL(x[3][0], x[3][1]) + (ak ? ' · ' + ak : '');
     if (s.textContent !== t) s.textContent = t;
   });
 }
