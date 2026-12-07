@@ -124,8 +124,9 @@ function bdInit2() {
       let h = eski.apply(this, arguments);
       if (U[k] && (S.lv[k] || 0) >= 1) {
         const y = buYerler(k);
-        h += '<p class="bdh2">🏋️ ' + kkEsc(kkT(U[k].n)) + kkL(' eğit', ' training') + ' <small>' + kkL('evde ', 'home ') + fmt(y.ev) + '</small></p>' + buEgitHtml(k) +
+        const ek = '<p class="bdh2">🏋️ ' + kkEsc(kkT(U[k].n)) + kkL(' eğit', ' training') + ' <small>' + kkL('evde ', 'home ') + fmt(y.ev) + '</small></p>' + buEgitHtml(k) +
           '<div class="btns wrapb" style="margin-top:6px"><button class="sm g" data-bua="' + k + '">ⓘ ' + kkEsc(kkT(U[k].n)) + kkL(' ayrıntısı', ' details') + '</button></div>';
+        const i = h.indexOf('<div class="btns wrapb bdb">'); h = i >= 0 ? h.slice(0, i) + ek + h.slice(i) : h + ek; // Yükselt düğmeleri en altta
       }
       return h;
     };

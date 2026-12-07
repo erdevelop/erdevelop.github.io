@@ -117,34 +117,86 @@ function kyKafileGonder(o) {
 /* ===== yükseltme metni (Ev) ===== */
 function kyEvMetin(l) { const L2 = Object.assign({}, S.lv, { ev: l + 1 }); return kkL('Köylü sınırı ', 'Villager cap ') + fmt(kyKapasite(S.lv)) + ' → ' + fmt(kyKapasite(L2)); }
 function kyYerMetin(k, l) { const L2 = Object.assign({}, S.lv); L2[k] = l + 1; return ' · 👷 ' + kkL('işçi yeri ', 'jobs ') + kyYer(k, S.lv) + ' → ' + kyYer(k, L2); }
-/* ===== Binalar sekmesindeki Köylüler kartı ===== */
-function kyHtml() {
-  const K = ky(), v = kySayi(), cp = kyKapasite(), d = kyDagit(), yt = kyYerTop(), kf = kyKafilede();
+/* ===== ana ekran: tek satırlık özet; ayrıntılar binaların pencerelerinde ===== */
+function kyDurum() {
+  const v = kySayi(), cp = kyKapasite(), d = kyDagit(), yt = kyYerTop(), kf = kyKafilede();
   let cal = 0; for (const k in d) cal += d[k];
-  const bos = Math.max(0, v - kf - cal), eksik = Math.max(0, yt - cal);
-  const dsn = kyDogumSn(), dur = !((S.f || 0) > .5 && (S.a || 0) > .5);
-  let h = '<div class="top"><h3>👨‍🌾 ' + kkL('Köylüler', 'Villagers') + ' ' + (typeof bilgiDugme === 'function' ? bilgiDugme('koylu') : '') + '</h3><span class="lv">' + fmt(v) + ' / ' + fmt(cp) + '</span></div>';
-  h += '<p class="eff kys">' + kkL('Çalışan ', 'Working ') + '<b>' + fmt(cal) + '</b> / ' + fmt(yt) + kkL(' işçi yeri', ' jobs') +
-    (bos ? ' · ' + kkL('boşta ', 'idle ') + fmt(bos) : '') + (kf ? ' · 🐫 ' + kkL('kafilede ', 'on caravans ') + fmt(kf) : '') +
-    (eksik ? ' · <span class="lack">' + fmt(eksik) + kkL(' yer boş', ' jobs empty') + '</span>' : '') + '</p>';
-  h += '<p class="eff kys">' + (v >= cp ? '🏠 ' + kkL('Evler dolu: köylü sayısını artırmak için Ev’i yükselt.', 'Houses are full: upgrade the House to grow your villagers.')
-    : dur ? '<span class="lack">' + kkL('Yemek ya da su bitti: doğum durdu.', 'Food or water ran out: births stopped.') + '</span>'
-      : '👶 ' + kkL('Doğum: yaklaşık her ', 'Births: about every ') + (typeof tm === 'function' ? tm(dsn) : Math.round(dsn) + ' sn') + kkL(' bir köylü (mutluluk hızlandırır)', ' (happiness speeds it up)')) + '</p>';
-  // yetiştirme
-  const b = kyBedel(), yer = Math.max(0, cp - v - (K.q || 0)), dolMax = Math.min(yer, Math.floor((S.f || 0) / b));
-  h += '<div class="kyeg"><span>🏰 ' + kkL('Ana binada yetiştir', 'Train at the Town hall') + ' <small>(' + b + ' <i class="ic f"></i> · ' + KY.egitSn + kkL(' sn', ' s') + ')</small></span><span class="btns">' +
+  return { v: v, cp: cp, d: d, yt: yt, kf: kf, cal: cal, bos: Math.max(0, v - kf - cal), eksik: Math.max(0, yt - cal) };
+}
+function kyOzetHtml() {
+  const s = kyDurum();
+  return '<span class="kyoi">👨‍🌾</span><span class="kyom"><b>' + kkL('Köylüler ', 'Villagers ') + fmt(s.v) + ' / ' + fmt(s.cp) + '</b><small>' + kkL('çalışan ', 'working ') + fmt(s.cal) + ' / ' + fmt(s.yt) +
+    (s.eksik ? ' · <span class="lack">' + fmt(s.eksik) + kkL(' yer boş', ' jobs empty') + '</span>' : '') + (s.bos ? ' · ' + kkL('boşta ', 'idle ') + fmt(s.bos) : '') + (s.kf ? ' · 🐫 ' + fmt(s.kf) : '') + '</small></span><span class="kyog">⚙️</span>';
+}
+function kyRender() {
+  const el = $('kyKart'); if (!el) return;
+  const h = kyOzetHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+/* ===== bina pencerelerindeki bölümler ===== */
+function kyIsSatir(k, d) {
+  const K = ky(), y = kyYer(k), w = (d || kyDagit())[k] || 0, el = K.el[k] != null, o = y ? w / y : 0;
+  return '<div class="kyr"><span class="kyad">' + KY_IK[k] + ' ' + kkEsc(kkT(D[k].n)) + '</span><span class="kyb"><i style="width:' + Math.round(o * 100) + '%"' + (o < 1 ? ' class="az"' : '') + '></i></span><b>' + w + '/' + y + '</b>' +
+    '<span class="btns"><button class="mini" data-kyk="' + k + '" data-kyd="-1" aria-label="−">−</button><button class="mini" data-kyk="' + k + '" data-kyd="1" aria-label="+">+</button><button class="mini' + (el ? '' : ' on') + '" data-kyk="' + k + '" data-kyd="oto">' + kkL('Oto', 'Auto') + '</button></span></div>';
+}
+function kyEvIcerik() {
+  const s = kyDurum(), dsn = kyDogumSn(), dur = !((S.f || 0) > .5 && (S.a || 0) > .5);
+  let h = '<p class="bdh2">👨‍🌾 ' + kkL('Köylüler', 'Villagers') + ' <small>' + fmt(s.v) + ' / ' + fmt(s.cp) + '</small> ' + (typeof bilgiDugme === 'function' ? bilgiDugme('koylu') : '') + '</p><div class="bdt">';
+  h += bdSatir(kkL('Çalışan', 'Working'), fmt(s.cal) + ' / ' + fmt(s.yt) + kkL(' iş yeri', ' jobs') + (s.eksik ? ' · <span class="lack">' + fmt(s.eksik) + kkL(' boş', ' empty') + '</span>' : ''));
+  if (s.bos || s.kf) h += bdSatir(kkL('Boşta / kafilede', 'Idle / on caravans'), fmt(s.bos) + ' / ' + fmt(s.kf));
+  h += bdSatir(kkL('Doğum', 'Births'), s.v >= s.cp ? '🏠 ' + kkL('Evler dolu', 'Houses full') : dur ? '<span class="lack">' + kkL('Yemek ya da su bitti', 'Out of food or water') + '</span>' : kkL('yaklaşık her ', 'about every ') + tm(dsn));
+  h += bdSatir(kkL('Tüketim', 'Upkeep'), (function () { const t = kyTuketim(); return '−' + fmtR(t.f) + ' <i class="ic f"></i> −' + fmtR(t.a) + ' <i class="ic a"></i> /' + kkL('sn', 's'); })());
+  h += '</div><p class="bdh2">👷 ' + kkL('İşçi dağılımı', 'Jobs') + '</p><div class="kyl">' + Object.keys(KY_IS).filter(function (k) { return (S.lv[k] || 0) > 0; }).map(function (k) { return kyIsSatir(k, s.d); }).join('') + '</div>';
+  h += '<p class="eff kys">' + kkL('“Oto” açıkken köylüler boş yerlere kendiliğinden dağılır. + / − ile bir binaya sabit sayı verirsin. Köylü yetiştirmek için Ana binaya bak.', 'With “Auto” on, villagers fill empty jobs by themselves. Use + / − to fix a number for a building. Train villagers at the Town hall.') + '</p>';
+  return h + '<div class="btns wrapb" style="margin-top:6px"><button class="sm g" data-kygit="main">🏰 ' + kkL('Ana bina: köylü yetiştir', 'Town hall: train villagers') + '</button></div>';
+}
+function kyEgitIcerik() {
+  const K = ky(), s = kyDurum(), b = kyBedel(), yer = Math.max(0, s.cp - s.v - (K.q || 0)), dolMax = Math.min(yer, Math.floor((S.f || 0) / b));
+  let h = '<p class="bdh2">👨‍🌾 ' + kkL('Köylü yetiştir', 'Train villagers') + ' <small>' + fmt(s.v) + ' / ' + fmt(s.cp) + '</small></p>';
+  h += '<div class="kyeg"><span>' + b + ' <i class="ic f"></i> · ' + KY.egitSn + kkL(' sn / köylü', ' s each') + '</span><span class="btns">' +
     '<button class="sm" data-kye="1"' + (yer >= 1 && S.f >= b ? '' : ' disabled') + '>+1</button>' +
     '<button class="sm" data-kye="5"' + (yer >= 1 && S.f >= b ? '' : ' disabled') + '>+5</button>' +
     '<button class="sm" data-kye="' + Math.max(1, dolMax) + '"' + (dolMax >= 1 ? '' : ' disabled') + '>' + kkL('Doldur', 'Fill') + (dolMax > 0 ? ' ×' + dolMax : '') + '</button></span></div>';
-  if (K.q > 0) { const kal = Math.max(0, (K.e - Date.now()) / 1000) + (K.q - 1) * KY.egitSn; h += '<p class="eff kys">⏳ ' + kkL('Yetişiyor: ', 'Training: ') + fmt(K.q) + ' · ' + (typeof tm === 'function' ? tm(kal) : Math.round(kal) + ' sn') + '</p>'; }
-  // işçi dağılımı
-  const rows = Object.keys(KY_IS).filter(function (k) { return (S.lv[k] || 0) > 0; }).map(function (k) {
-    const y = kyYer(k), w = d[k] || 0, el = K.el[k] != null, o = y ? w / y : 0;
-    return '<div class="kyr"><span class="kyad">' + KY_IK[k] + ' ' + kkEsc(kkT(D[k].n)) + '</span><span class="kyb"><i style="width:' + Math.round(o * 100) + '%"' + (o < 1 ? ' class="az"' : '') + '></i></span><b>' + w + '/' + y + '</b>' +
-      '<span class="btns"><button class="mini" data-kyk="' + k + '" data-kyd="-1" aria-label="−">−</button><button class="mini" data-kyk="' + k + '" data-kyd="1" aria-label="+">+</button><button class="mini' + (el ? '' : ' on') + '" data-kyk="' + k + '" data-kyd="oto">' + kkL('Oto', 'Auto') + '</button></span></div>';
-  }).join('');
-  h += '<div class="kyl">' + rows + '</div><p class="eff kys" style="font-size:12px">' + kkL('“Oto” açıkken köylüler boş yerlere kendiliğinden dağılır. + / − ile bir binaya sabit sayı verirsin.', 'With “Auto” on, villagers spread to empty jobs by themselves. Use + / − to fix a number for a building.') + '</p>';
+  if (K.q > 0) { const kal = Math.max(0, (K.e - Date.now()) / 1000) + (K.q - 1) * KY.egitSn; h += '<p class="eff kys">⏳ ' + kkL('Yetişiyor: ', 'Training: ') + fmt(K.q) + ' · ' + tm(kal) + '</p>'; }
+  else if (!yer) h += '<p class="eff kys">🏠 ' + kkL('Evlerde yer yok: Ev’i yükselt.', 'No room in the houses: upgrade the House.') + '</p>';
   return h;
+}
+function kyIsIcerik(k) {
+  if (!(S.lv[k] > 0)) return '';
+  const d = kyDagit(), y = kyYer(k), w = d[k] || 0, r = KY_IS[k], p = prod(S.lv)[r] || 0, t = typeof tb === 'function' ? tb(r) : 0, o = y ? w / y : 0;
+  let h = '<p class="bdh2">👷 ' + kkL('İşçiler', 'Workers') + ' <small>' + w + ' / ' + y + '</small></p><div class="kyl">' + kyIsSatir(k, d) + '</div><div class="bdt">';
+  h += bdSatir(kkL('Üretim', 'Output'), fmtR(p) + ' /' + kkL('sn', 's') + (o < 1 && o > 0 ? ' · ' + kkL('tam doluyken ', 'when full ') + fmtR((p - t) / o + t) : ''));
+  if (o < 1) h += bdSatir(kkL('Neden eksik?', 'Why short?'), kyCalisabilir() >= kyYerTop() ? kkL('Köylüler başka binalara sabitlendi', 'Villagers are fixed to other buildings') : kkL('Yeterli köylü yok: Ev’i yükselt ya da Ana binada yetiştir', 'Not enough villagers: upgrade the House or train at the Town hall'));
+  return h + '</div><div class="btns wrapb" style="margin-top:6px"><button class="sm g" data-kygit="ev">🏠 ' + kkL('Ev: tüm köylüler', 'House: all villagers') + '</button></div>';
+}
+function kyDepoIcerik() {
+  const c = cap(S.lv), p = prod(S.lv), u = upk(); let rows = '';
+  const AD = { w: ['Odun', 'Wood'], s: ['Taş', 'Stone'], f: ['Yemek', 'Food'], a: ['Su', 'Water'], i: ['Demir', 'Iron'] };
+  ['w', 's', 'f', 'a', 'i'].forEach(function (r) {
+    if (r === 'i' && !(S.lv.iron > 0)) return;
+    const net = (p[r] || 0) - (r === 'f' ? u.f : r === 'a' ? u.a : 0), v = S[r] || 0;
+    const t = v >= c ? '<span class="lack">' + kkL('dolu', 'full') + '</span>' : net > 0 ? tm((c - v) / net) + kkL(' sonra dolar', ' to full') : net < 0 ? '<span class="lack">' + kkL('azalıyor', 'falling') + '</span>' : '—';
+    rows += bdSatir('<i class="ic ' + r + '"></i> ' + kkL(AD[r][0], AD[r][1]), fmt(v) + ' / ' + fmt(c) + ' · ' + t);
+  });
+  return '<p class="bdh2">📦 ' + kkL('Depo durumu', 'Storage') + '</p><div class="bdt">' + rows + '</div>';
+}
+function kyKislaIcerik(k) {
+  if (!U[k] || !(S.lv[k] > 0)) return '';
+  const n = kyAskSay(k), c = kyAskCap(k);
+  return '<div class="bdt" style="margin-top:6px">' + bdSatir('⚔️ ' + kkL('Asker sınırı', 'Army cap'), '<span class="' + (n >= c ? 'lack' : '') + '">' + fmt(n) + ' / ' + fmt(c) + '</span> <small>(' + kkL('sonraki seviyede ', 'next level ') + fmt(kyAskCap(k, Object.assign({}, S.lv, { [k]: (S.lv[k] || 0) + 1 }))) + ')</small>') + '</div>';
+}
+function kyBdEk(k) {
+  if (k === 'ev') return kyEvIcerik();
+  if (k === 'main') return kyEgitIcerik();
+  if (KY_IS[k]) return kyIsIcerik(k);
+  if (k === 'store') return kyDepoIcerik();
+  if (U[k]) return kyKislaIcerik(k);
+  return '';
+}
+function kyTik(b) {
+  if (b.dataset.kye) { kyEgit(+b.dataset.kye); return true; }
+  if (b.dataset.kyk) { kyEl(b.dataset.kyk, b.dataset.kyd === 'oto' ? 'oto' : +b.dataset.kyd); return true; }
+  if (b.dataset.kygit) { if (typeof binaDetayAc === 'function') binaDetayAc(b.dataset.kygit); return true; }
+  return false;
 }
 // nüfus kartına dokununca açılan ayrıntı
 function kyNufHtml() {
@@ -163,10 +215,6 @@ function kyNufHtml() {
   h += '<p class="kdnot">' + kkL('Köylü sayısını Ev belirler; Ana binada yemekle de yetiştirebilirsin. Asker sınırını her birliğin kendi kışlası belirler (seferdeki, eğitimdeki ve yaralılar dahil).', 'The House sets how many villagers you can have; you can also train them at the Town hall with food. Each unit’s own barracks sets its cap (marching, training and wounded included).') + '</p>';
   return h;
 }
-function kyRender() {
-  const el = $('kyKart'); if (!el) return;
-  const h = kyHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
-}
 function kyGoc() {
   // eski kayıt (Ev yok): mevcut üretimi aksatmayacak kadar ev ve köylü verilir
   const y = kyYerTop(S.lv); let ev = 1; while (KY.kcTaban + KY.kcSv * kyLin(ev) < y && ev < 200) ev++;
@@ -176,16 +224,19 @@ function kyInit() {
   try { ky(); } catch (e) { }
   const list = $('list');
   if (list && !$('kyKart')) {
-    const c = document.createElement('article'); c.className = 'card'; c.id = 'kyKart'; list.parentNode.insertBefore(c, list);
-    c.addEventListener('click', function (e) {
-      const b = e.target.closest('button'); if (!b || b.disabled) return;
-      if (b.dataset.kye) kyEgit(+b.dataset.kye);
-      else if (b.dataset.kyk) kyEl(b.dataset.kyk, b.dataset.kyd === 'oto' ? 'oto' : +b.dataset.kyd);
-    });
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'card kyoz'; c.id = 'kyKart'; list.parentNode.insertBefore(c, list);
+    c.addEventListener('click', function () { if (typeof binaDetayAc === 'function') binaDetayAc('ev'); });
   }
+  // bina pencerelerindeki köylü düğmeleri
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('button[data-kye],button[data-kyk],button[data-kygit]'); if (!b || b.disabled) return;
+    e.preventDefault(); e.stopPropagation(); kyTik(b); setTimeout(function () { try { binaDetayCiz(); } catch (x) { } }, 30);
+  }, true);
   const st = document.createElement('style');
-  st.textContent = '#kyKart .kys{margin:4px 0 0}#kyKart .kyeg{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--gold,#C9A145) 8%,transparent)}#kyKart .kyeg small{color:var(--mute)}' +
-    '#kyKart .kyl{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}#kyKart .kyr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(30px,.7fr) auto auto;align-items:center;gap:8px}#kyKart .kyad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}' +
-    '#kyKart .kyb{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}#kyKart .kyb i{display:block;height:100%;background:var(--acc,#6b8f3a);border-radius:99px}#kyKart .kyb i.az{background:var(--lack,#b5473a)}#kyKart .kyr b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}#kyKart .kyr .btns{gap:4px}#kyKart .kyr .mini{min-width:30px;padding:2px 6px}#kyKart .kyr .mini.on{background:var(--acc,#6b8f3a);color:#fff}';
+  st.textContent = '#kyKart.kyoz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;margin:0 0 10px;font:inherit;color:var(--ink);cursor:pointer}#kyKart .kyoi{font-size:24px}#kyKart .kyom{flex:1;display:flex;flex-direction:column;min-width:0}#kyKart .kyom b{font-size:15px}#kyKart .kyom small{color:var(--mute);font-weight:600}#kyKart .kyog{opacity:.75}' +
+    '.kys{margin:4px 0 0}.kyeg{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--gold,#C9A145) 8%,transparent)}' +
+    '.kyl{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}.kyr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(30px,.7fr) auto auto;align-items:center;gap:8px}.kyad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}' +
+    '.kyb{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kyb i{display:block;height:100%;background:var(--acc,#6b8f3a);border-radius:99px}.kyb i.az{background:var(--lack,#b5473a)}.kyr b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}.kyr .btns{gap:4px}.kyr .mini{min-width:30px;padding:2px 6px}.kyr .mini.on{background:var(--acc,#6b8f3a);color:#fff}' +
+    'article.card[id^="c-"]>.top h3::after{content:" ⚙️"!important;opacity:.75!important;font-size:.7em!important}';
   document.head.appendChild(st);
 }

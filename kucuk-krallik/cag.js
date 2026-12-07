@@ -276,6 +276,7 @@ function bdHtml(k) {
     } else h += bdSatir(kkL('Durum', 'Status'), '🏅 ' + kkL('Ustalaştı (altın çerçeve)', 'Mastered (golden frame)'));
     h += '</div>';
   }
+  if (typeof kyBdEk === 'function') { try { h += kyBdEk(k); } catch (e) { } } // binaya özel bölüm (köylüler, eğitim, işçiler, depo)
   const bt = $('bt-' + k), sp = $('sp-' + k);
   h += '<div class="btns wrapb bdb"><button data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-bda="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-bda="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
   return h;
