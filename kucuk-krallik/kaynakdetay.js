@@ -64,6 +64,7 @@ function kdMutHtml() {
   return h;
 }
 function kdNufHtml() {
+  if (typeof kyNufHtml === 'function') return kyNufHtml();
   const L = S.lv, pop = armyPop(), cp = popCap(), tap = wonV('tapinak');
   let h = '<div class="kdust"><span style="font-size:26px">👥</span><b>' + fmt(pop) + '</b><small>/ ' + fmt(cp) + '</small></div>';
   h += '<h4>' + kkL('Nüfus sınırı', 'Population cap') + '</h4>';
