@@ -24,8 +24,10 @@ function kdSatir(ad, deger, cls) { return '<div class="kdr' + (cls ? ' ' + cls :
 function kdCarpanlar(r) {
   const L = S.lv, d = KD[r], C = [];
   const ek = function (ad, x) { if (x && Math.abs(x - 1) > 1e-6) C.push([ad, x]); };
-  if (d.ar && D[d.ar]) ek(kkT(D[d.ar].n) + ' ' + kkL('Sv ', 'Lv ') + (L[d.ar] || 0), 1 + .1 * (L[d.ar] || 0));
-  if (d.at && D[d.at]) ek(kkT(D[d.at].n) + ' ' + kkL('Sv ', 'Lv ') + (L[d.at] || 0), 1 + .2 * (L[d.at] || 0));
+  if (d.ar && D[d.ar]) ek(kkT(D[d.ar].n) + ' ' + kkL('Sv ', 'Lv ') + (L[d.ar] || 0), 1 + .1 * kkLin(L[d.ar] || 0));
+  if (d.at && D[d.at]) ek(kkT(D[d.at].n) + ' ' + kkL('Sv ', 'Lv ') + (L[d.at] || 0), 1 + .08 * kkLin(L[d.at] || 0));
+  // köylüler: üretim dolu iş yeri oranında
+  try { if (typeof kyOran === 'function' && d.bina && KY_IS[d.bina] && (L[d.bina] || 0) > 0) { const dg = kyDagit(), y = kyYer(d.bina); ek('👷 ' + kkL('İşçiler ', 'Workers ') + (dg[d.bina] || 0) + ' / ' + y, kyOran(d.bina, L, dg)); } } catch (e) { }
   const m = L.main || 1;
   ek(kkL('Ana bina Sv ', 'Town hall Lv ') + m, (m >= 7 ? 1.2 : m >= 4 ? 1.1 : 1) + .03 * Math.max(0, m - 10));
   ek(kkL('Taçlar (' + Math.min(S.cr || 0, 40) + ')', 'Crowns (' + Math.min(S.cr || 0, 40) + ')'), 1 + .05 * Math.min(S.cr || 0, 40));
