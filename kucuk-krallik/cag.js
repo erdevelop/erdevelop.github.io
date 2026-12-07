@@ -374,7 +374,19 @@ function kkSlotMesaj(k) {
     : kat === 'ask' ? kkL('Kışla ustaları meşgul (' + kkSlotKul('ask') + '/' + kkSlotLim('ask') + ').' + (kkSlotLim('ask') < KK_SLOT_MAX ? ' Her yeni çağ bir usta daha getirir (en çok ' + KK_SLOT_MAX + ').' : ''), 'Barracks builders are busy (' + kkSlotKul('ask') + '/' + kkSlotLim('ask') + ').' + (kkSlotLim('ask') < KK_SLOT_MAX ? ' Each new age brings another (up to ' + KK_SLOT_MAX + ').' : ''))
     : kat === 'aras' ? kkL('Araştırma sırası dolu (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Research slots are full (' + kkSlotKul('aras') + '/' + kkSlotLim('aras') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').') : kkL('Teçhizat sırası dolu (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). Her yeni çağ +1 (en çok ' + KK_SLOT_MAX + ').', 'Equipment slots are full (' + kkSlotKul('tecz') + '/' + kkSlotLim('tecz') + '). +1 each new age (up to ' + KK_SLOT_MAX + ').');
 }
+/* Kışla sırası: çağı gelmemiş kışlalardan yalnız sıradaki görünür (soluk, "… çağında açılır"); sonrakiler gizli */
+function kkKislaSiraCiz() {
+  let ilk = true;
+  KK_ASK_BINA.forEach(function (k) {
+    const c = document.getElementById('c-' + k); if (!c || !D[k]) return;
+    const kapali = !!(D[k].lock && stg(S.lv) < D[k].lock && !(S.lv[k] > 0));
+    c.classList.toggle('kkSiraGizli', kapali && !ilk);
+    if (kapali) ilk = false;
+  });
+  if (!document.getElementById('kkSiraSt')) { const st = document.createElement('style'); st.id = 'kkSiraSt'; st.textContent = 'article.kkSiraGizli{display:none!important}'; document.head.appendChild(st); }
+}
 function kkSlotCiz() {
+  try { kkKislaSiraCiz(); } catch (e) { }
   const ak = kkCagDestekMetin();
   [['binalar', 'insa', '🔨', [' inşaatçı', ' builders']], ['kislalar2', 'ask', '🏰', [' kışla ustası', ' barracks builders']], ['universite', 'aras', '📚', [' araştırma sırası', ' research slots']], ['techizat', 'tecz', '⚒️', [' teçhizat sırası', ' equipment slots']], ['egitim', 'tecz', '⚒️', [' teçhizat sırası', ' equipment slots']]].forEach(function (x) {
     const h = document.querySelector('h2[data-bk="' + x[0] + '"]'); if (!h) return;

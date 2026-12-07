@@ -134,7 +134,7 @@ function gnlDokun(e) {
 function gnlMetin() {
   const L = gnlYukle(), iki = function (n) { return (n < 10 ? '0' : '') + n; };
   const zm = function (t) { const d = new Date(t); return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + ' ' + iki(d.getHours()) + ':' + iki(d.getMinutes()) + ':' + iki(d.getSeconds()); };
-  let yeni = ''; try { const ks = Object.keys(KK_YENI_EK || {}).sort(function (a, b) { return parseFloat(b) - parseFloat(a); }); yeni = ks[0] || ''; } catch (e) { }
+  let yeni = ''; try { yeni = typeof kkSurumAd === 'function' ? kkSurumAd() : ''; } catch (e) { }
   let h = 'KÜÇÜK KRALLIK · OYUN GÜNLÜĞÜ\n';
   h += 'İndirildi: ' + zm(Date.now()) + ' · Sürüm ' + (typeof KK_SURUM !== 'undefined' ? KK_SURUM : '?') + (yeni ? ' (' + yeni + ')' : '') + '\n';
   h += 'Cihaz: ' + navigator.userAgent + ' · ekran ' + window.innerWidth + '×' + window.innerHeight + ' · dil ' + (navigator.language || '') + '\n';

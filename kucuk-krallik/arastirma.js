@@ -33,6 +33,8 @@ const ARS_EN = { rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill
 
 /* kilit nedeni ('' = açık) */
 function arsKilit(k) {
+  // Revir ilk savaştan sonra açılır: yaralılar ancak savaşta oluşur (kurulmuş Revir kilitlenmez)
+  if (k === 'revir') { if (typeof S === 'undefined' || !S || !S.lv || (S.lv.revir || 0) > 0 || (S.up && S.up.revir)) return ''; const sv = (S.raporlar || []).length || (S.st && ((S.st.bw || 0) + (S.st.bl || 0))); return sv ? '' : kkL('İlk savaşından sonra açılır', 'Opens after your first battle'); }
   const a = ARS[k]; if (!a) return typeof tczKilit === 'function' ? tczKilit(k) : ''; // teçhizat kademeleri: techizat.js
   if (typeof S === 'undefined' || !S || !S.lv) return '';
   if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return ''; // başlanmış araştırma kilitlenmez
