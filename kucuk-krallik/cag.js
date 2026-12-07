@@ -254,7 +254,8 @@ function bdHtml(k) {
       else h += bdSatir(kkL('Çağ', 'Age'), kkEsc(kkT(SN[stg(S.lv) - 1])) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + (stg(S.lv) < CAG_MAX ? kkL(' (sonraki çağda ' + (sinir + CAG_ADIM) + ')', ' (next age ' + (sinir + CAG_ADIM) + ')') : ''));
       h += bdSatir(kkL('Kalan seviye', 'Levels left'), dg ? '✓ ' + kkL('Tamamlandı (etkisi tavanda)', 'Complete (effect maxed)') : kal ? String(kal) : kkL('Sınırda', 'At the limit'));
     }
-    if (busy) h += bdSatir('🔨 ' + kkL('İnşaat', 'Building'), kkL('Sv ', 'Lv ') + (l + 1) + ' · ' + bdSureYaz((S.up[k] - now) / 1000) + (q ? kkL(' · sırada +' + q, ' · +' + q + ' queued') : '') + (typeof hzcBtnHtml === 'function' ? ' ' + hzcBtnHtml('b:' + k) : ''));
+    if (busy) h += bdSatir('🔨 ' + kkL('İnşaat', 'Building'), kkL('Sv ', 'Lv ') + (l + 1) + ' · ' + bdSureYaz((S.up[k] - now) / 1000) + (typeof hzcBtnHtml === 'function' ? ' ' + hzcBtnHtml('b:' + k) : ''));
+    if (busy && q) h += bdSatir('📋 ' + kkL('Sırada', 'Queued'), '+' + q + kkL(' seviye (Sv ' + (l + 2) + '–' + (l + 1 + q) + ')', ' levels (Lv ' + (l + 2) + '–' + (l + 1 + q) + ')') + ' <button class="mini" data-bda="qiptal">↩️ ' + kkL('−1 iptal', 'Cancel 1') + '</button>');
     if (!kkSinirda(k) || (busy && !kkSinirdaSira(k))) {
       const nl = l + (busy ? 1 + q : 0);
       h += bdSatir(kkL('Sonraki seviyenin bedeli', 'Next level costs'), bdMaliyetHtml(cost(k, nl)) + ' · ⏱ ' + bdSureYaz(bdSure(k, nl)));
@@ -281,6 +282,14 @@ function bdHtml(k) {
   h += '<div class="btns wrapb bdb"><button data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-bda="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-bda="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
   return h;
 }
+// sıradaki son seviyeyi iptal et: bedeli tam iade edilir
+function kkSiraIptal(k) {
+  const q = (S.upq && S.upq[k]) || 0; if (q < 1) return;
+  const c = cost(k, (S.lv[k] || 0) + q - 1); S.w += c.w || 0; S.s += c.s || 0; S.g += c.g || 0; S.i += c.i || 0;
+  S.upq[k] = q - 1; if (!S.upq[k]) delete S.upq[k];
+  try { sfx('tap'); } catch (e) { }
+  toast('↩️ ' + kkT(D[k].n) + kkL(': sıradan 1 seviye çıkarıldı, bedeli iade edildi', ': 1 queued level removed, cost refunded')); save(); render();
+}
 function binaDetayCiz() { const m = $('bdM'); if (!m || m.classList.contains('hide') || !_bdK) return; const k = m.querySelector('.bdk'), h = bdHtml(_bdK); if (k._h !== h) { if (typeof kkYaz === 'function') kkYaz(k, h); else { k._h = h; k.innerHTML = h; } } }
 function binaDetayAc(k) {
   if (!D[k]) return; _bdK = k; let m = $('bdM');
@@ -293,6 +302,7 @@ function binaDetayAc(k) {
       const k2 = _bdK;
       if (b.dataset.bda === 'up') { const x = $('bt-' + k2); if (x && !x.disabled) x.click(); }
       if (b.dataset.bda === 'sp') { const x = $('sp-' + k2); if (x && !x.disabled) x.click(); }
+      if (b.dataset.bda === 'qiptal') kkSiraIptal(k2);
       if (b.dataset.bda === 'kart') { binaDetayKapat(); const c = $('c-' + k2), pane = c && c.closest('.pane'), tb = pane && document.querySelector('.tab[data-t="' + pane.id.replace('p-', '') + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); setTimeout(function () { if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('kkparla'); setTimeout(function () { c.classList.remove('kkparla'); }, 1600); } }, 80); return; }
       setTimeout(binaDetayCiz, 30);
     });

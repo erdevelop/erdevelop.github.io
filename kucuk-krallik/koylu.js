@@ -128,9 +128,12 @@ function kyOzetHtml() {
   return '<span class="kyoi">👨‍🌾</span><span class="kyom"><b>' + kkL('Köylüler ', 'Villagers ') + fmt(s.v) + ' / ' + fmt(s.cp) + '</b><small>' + kkL('çalışan ', 'working ') + fmt(s.cal) + ' / ' + fmt(s.yt) +
     (s.eksik ? ' · <span class="lack">' + fmt(s.eksik) + kkL(' yer boş', ' jobs empty') + '</span>' : '') + (s.bos ? ' · ' + kkL('boşta ', 'idle ') + fmt(s.bos) : '') + (s.kf ? ' · 🐫 ' + fmt(s.kf) : '') + '</small></span><span class="kyog">⚙️</span>';
 }
+// Ev kartında uyarı: boş iş yeri varsa (ayrıntılar Ev'in ⚙️ penceresinde)
 function kyRender() {
-  const el = $('kyKart'); if (!el) return;
-  const h = kyOzetHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  const top = document.querySelector('#c-ev > .top'); if (!top) return;
+  let u = $('kyUy'); if (!u) { u = document.createElement('span'); u.className = 'kyuy'; u.id = 'kyUy'; const h3 = top.querySelector('h3'); (h3 || top).appendChild(u); }
+  const s = kyDurum(), t = s.eksik > 0 ? '⚠️ ' + s.eksik + kkL(' iş yeri boş', ' jobs empty') : '';
+  if (u.textContent !== t) { u.textContent = t; u.style.display = t ? '' : 'none'; u.title = t ? kkL('Köylüler: ' + s.v + ' / ' + s.cp + ' · Ev’i yükselt ya da Ana binada köylü yetiştir', 'Villagers: ' + s.v + ' / ' + s.cp + ' · upgrade the House or train at the Town hall') : ''; }
 }
 /* ===== bina pencerelerindeki bölümler ===== */
 function kyIsSatir(k, d) {
@@ -222,18 +225,13 @@ function kyGoc() {
 }
 function kyInit() {
   try { ky(); } catch (e) { }
-  const list = $('list');
-  if (list && !$('kyKart')) {
-    const c = document.createElement('button'); c.type = 'button'; c.className = 'card kyoz'; c.id = 'kyKart'; list.parentNode.insertBefore(c, list);
-    c.addEventListener('click', function () { if (typeof binaDetayAc === 'function') binaDetayAc('ev'); });
-  }
   // bina pencerelerindeki köylü düğmeleri
   document.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('button[data-kye],button[data-kyk],button[data-kygit]'); if (!b || b.disabled) return;
     e.preventDefault(); e.stopPropagation(); kyTik(b); setTimeout(function () { try { binaDetayCiz(); } catch (x) { } }, 30);
   }, true);
   const st = document.createElement('style');
-  st.textContent = '#kyKart.kyoz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;margin:0 0 10px;font:inherit;color:var(--ink);cursor:pointer}#kyKart .kyoi{font-size:24px}#kyKart .kyom{flex:1;display:flex;flex-direction:column;min-width:0}#kyKart .kyom b{font-size:15px}#kyKart .kyom small{color:var(--mute);font-weight:600}#kyKart .kyog{opacity:.75}' +
+  st.textContent = '.kyuy{display:inline-block;margin:0 0 0 8px;padding:1px 8px;vertical-align:2px;border-radius:99px;font-size:11.5px;font-weight:700;color:#fff;background:var(--lack,#b5473a);white-space:nowrap;font-family:system-ui,sans-serif;letter-spacing:0;text-transform:none}#kyKart.kyoz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 14px;margin:0 0 10px;font:inherit;color:var(--ink);cursor:pointer}#kyKart .kyoi{font-size:24px}#kyKart .kyom{flex:1;display:flex;flex-direction:column;min-width:0}#kyKart .kyom b{font-size:15px}#kyKart .kyom small{color:var(--mute);font-weight:600}#kyKart .kyog{opacity:.75}' +
     '.kys{margin:4px 0 0}.kyeg{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--gold,#C9A145) 8%,transparent)}' +
     '.kyl{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}.kyr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(30px,.7fr) auto auto;align-items:center;gap:8px}.kyad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}' +
     '.kyb{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.kyb i{display:block;height:100%;background:var(--acc,#6b8f3a);border-radius:99px}.kyb i.az{background:var(--lack,#b5473a)}.kyr b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}.kyr .btns{gap:4px}.kyr .mini{min-width:30px;padding:2px 6px}.kyr .mini.on{background:var(--acc,#6b8f3a);color:#fff}' +
