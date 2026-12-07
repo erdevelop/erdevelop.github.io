@@ -237,7 +237,7 @@ const KK_YENI_EK = {
  "14.2": [["⛓️ Demir dökümü araştırması Kasaba’da açılır (Ekonomi · Temeller, Üniversite Sv 1)", "⛓️ The Iron casting research opens in the Town (Economy · Foundations, University Lv 1)"]],
  "14.3": [["👆 Üstteki küçük kaynak satırında bir sayıya dokun: adı ve ayrıntısı görünür (ör. Taş: 72 / 819 · +4,4 /sn)", "👆 Tap a number in the small resource row at the top to see its name and details"]],
  "14.4": [["🧱 Yeni taş simgesi: kum rengi kesme taş (demirle karışmaz)", "🧱 New stone icon: sandstone blocks (no longer looks like iron)"]],
- "14.5": [["🎒 Çantadaki 11 eşyanın kendi resmi var (kart çağrısı ile Komutan kartları artık ayrı görünür)", "🎒 11 bag items got their own pictures (card call and Commander cards now look different)"], ["🔍 Resme dokun → büyük hali açılır (eşya, komutan, kahraman, portre, birlik, bina). Düğme ya da kart içindeki resimlerde basılı tut", "🔍 Tap a picture to see it large (items, commanders, heroes, portraits, units, buildings). For pictures inside buttons or cards, press and hold"]]
+ "14.5": [["🎒 Çantadaki 11 eşyanın kendi resmi var (kart çağrısı ile Komutan kartları artık ayrı görünür)", "🎒 11 bag items got their own pictures (card call and Commander cards now look different)"], ["🔍 Resme dokun → büyük hali açılır (eşya, komutan, kahraman, portre, birlik, bina). Düğme ya da kart içindeki resimlerde basılı tut", "🔍 Tap a picture to see it large (items, commanders, heroes, portraits, units, buildings). For pictures inside buttons or cards, press and hold"], ["🃏 Henüz elde etmediğin komutanlar ? yerine soluk resimleriyle görünür", "🃏 Commanders you don’t have yet show as faded portraits instead of ?"]]
 };
 function kkSurumListe() {
   const L = [];
