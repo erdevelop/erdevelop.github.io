@@ -22,6 +22,20 @@ const ESYA = {
   adm: { i: '🔏', n: ['İsim mührü', 'Name seal'], d: ['Lord adını değiştirmek için harcanır: ilk değişiklik 100 altın, sonrakiler 1 mühür (7 günde bir). Kullan’a basınca Arena’daki ad kutusuna gidersin. Arena sezonu bitince ve Krallık çağına geçerken hediye gelir; Dükkan’da 150 💎. Çantada en çok 2 tane birikir.', 'Spent to change your lord name: the first change costs 100 gold, later ones 1 seal (once every 7 days). Use takes you to the name box in the Arena. One is given when an arena season ends and on reaching the Kingdom age; 150 💎 in the Shop. You can hold at most 2.'], adm: 1, r: 3 },
   sifa: { i: '🧪', n: ['Şifa iksiri', 'Healing potion'], d: ['Revirdeki bütün yaralılar anında iyileşip orduya döner.', 'All wounded in the infirmary heal at once and rejoin the army.'], sifa: 1, r: 2 }
 };
+// değişken miktarlı eşyalar: şu an kullanılırsa ne gelir (cantaKullan ile aynı hesap)
+function esyaSimdi(id) {
+  const E = ESYA[id]; if (!E) return '';
+  try {
+    if (E.snd) {
+      let p = {}; try { p = prod(S.lv); } catch (e) { } const sn = E.snd * 60, AD = { w: ['odun', 'wood'], s: ['taş', 'stone'], f: ['yemek', 'food'], a: ['su', 'water'], i: ['demir', 'iron'] };
+      return ['w', 's', 'f', 'a', 'i'].map(function (r) { const v = Math.max(50 * E.snd / 30, Math.round((p[r] || 0) * sn)); return '+' + fmt(v) + ' ' + kkL(AD[r][0], AD[r][1]); }).join(', ');
+    }
+    if (E.kese) return '+' + fmt(typeof kkOdul === 'function' ? kkOdul('g', 400, 30) : 400) + kkL(' altın', ' gold');
+    if (E.en) return '+' + E.en + kkL(' enerji', ' energy') + (typeof enDurum === 'function' ? ' (' + kkL('şu an ', 'now ') + enDurum().v + ')' : '');
+    if (E.sifa) { const R = S.revir || {}; let n = 0; for (const k in R) n += Math.floor(R[k] || 0); return n ? fmt(n) + kkL(' yaralı orduya döner', ' wounded rejoin the army') : kkL('Revirde yaralı yok', 'No wounded in the infirmary'); }
+  } catch (e) { }
+  return '';
+}
 function canta() { if (!S.canta || typeof S.canta !== 'object') S.canta = {}; return S.canta; }
 function cantaSay() { const C = canta(); let n = 0; for (const k in C) n += C[k] || 0; return n; }
 function esyaAd(id) { const E = ESYA[id]; return E ? E.i + ' ' + kkL(E.n[0], E.n[1]) : id; }
@@ -140,7 +154,7 @@ function cantaIc() {
   const kt = cantaSanalHtml();
   const g = (ids.length || kt) ? '<div id="cantaV" class="cntg">' + kt + ids.map(function (k) {
     const E = ESYA[k];
-    return '<div class="cnte r' + (E.r || 1) + '"><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(k) : E.i) + '<b>' + C[k] + '</b></span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (Y[k] ? ' <em class="cnty">' + kkL('YENİ', 'NEW') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small></span><button class="sm" data-cnk="' + k + '">' + kkL('Kullan', 'Use') + '</button></div>';
+    return '<div class="cnte r' + (E.r || 1) + '"><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(k) : E.i) + '<b>' + C[k] + '</b></span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (Y[k] ? ' <em class="cnty">' + kkL('YENİ', 'NEW') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small>' + (function () { const x = esyaSimdi(k); return x ? '<small class="cnsim">' + kkL('Şimdi: ', 'Now: ') + kkEsc(x) + '</small>' : ''; })() + '</span><button class="sm" data-cnk="' + k + '">' + kkL('Kullan', 'Use') + '</button></div>';
   }).join('') + '</div>' : '<p id="cantaV" class="eff" style="margin:0">' + kkL('Çantan boş. Eşyaları Dükkan’dan alabilirsin; ayrıca günlük çarktan, giriş serisinden, etkinliklerden ve lord, ejder, kuşatma zaferlerinden gelir.', 'Your bag is empty. Buy items in the Shop; they also come from the daily wheel, login streak, events and lord, dragon and siege victories.') + '</p>';
   const dk = typeof dkHtml === 'function', nok = dk && typeof dkNokta === 'function' && dkNokta();
   const sek = dk ? '<div class="cnts"><button class="' + (cantaSek === 'c' ? 'on' : '') + '" data-cns="c">🎒 ' + kkL('Çanta', 'Bag') + '</button><button class="' + (cantaSek === 'd' ? 'on' : '') + '" data-cns="d">🛒 ' + kkL('Dükkan', 'Shop') + (nok ? '<i class="cntn"></i>' : '') + '</button></div>' : '';
@@ -167,6 +181,7 @@ function cantaInit() {
   const st = document.createElement('style');
   st.textContent = '#cantaBtn{position:relative}#cantaBtn .prz{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font:800 10.5px/17px Nunito,system-ui,sans-serif;text-shadow:none;box-shadow:0 0 0 2px var(--bg)}#cantaBtn .prz.hide{display:none}.cntg{display:flex;flex-direction:column}.cnte{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.cnte:first-child{border-top:0}' +
     '.cnti{position:relative;font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--line) 50%,transparent)}.cnte.r2 .cnti{box-shadow:inset 0 0 0 2px #9a5bd6}.cnte.r3 .cnti{box-shadow:inset 0 0 0 2px #d6a33a}' +
+    '.cntm small.cnsim{display:block;margin-top:2px;font-weight:700;color:var(--ink);opacity:.9}.cntm small.cnsim::first-letter{color:inherit}' +
     '.cnti b{position:absolute;right:-6px;bottom:-6px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;text-align:center}.cntm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cntm small{color:var(--mute);font-size:12px}' +
     '.cnty{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#E2574C;border-radius:6px;padding:1px 5px;vertical-align:2px}.cnts{display:flex;gap:6px;margin:0 0 10px}.cnts button{flex:1;position:relative;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}.cnts button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}.cntn{position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:#E2574C}' +
     '.cnth{display:flex;flex-direction:column;gap:6px}.cnth button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}.cnth small{opacity:.8;font-weight:500}';

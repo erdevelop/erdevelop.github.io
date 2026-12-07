@@ -40,7 +40,7 @@
     try {
       if ((m = /esya\/([a-z0-9_]+)\.webp/i.exec(src))) {
         const id = m[1];
-        if (typeof ESYA !== 'undefined' && ESYA[id]) { const E = ESYA[id], n = (typeof canta === 'function' ? canta()[id] : 0) || 0; B.ad = L(E.n[0], E.n[1]); B.satir = L('Sende: ', 'You have: ') + sayi(n); B.ack = L(E.d[0], E.d[1]); }
+        if (typeof ESYA !== 'undefined' && ESYA[id]) { const E = ESYA[id], n = (typeof canta === 'function' ? canta()[id] : 0) || 0; B.ad = L(E.n[0], E.n[1]); B.satir = L('Sende: ', 'You have: ') + sayi(n); B.ack = L(E.d[0], E.d[1]); const z = typeof esyaSimdi === 'function' ? esyaSimdi(id) : ''; if (z) B.simdi = L('Şimdi kullanırsan: ', 'If you use it now: ') + z; }
         else if (typeof CANTA_SANAL !== 'undefined') { const o = CANTA_SANAL.find(function (x) { return x.r === id; }); if (o) { const ek = o.ek ? o.ek() : ''; B.ad = L(o.n[0], o.n[1]); B.satir = L('Sende: ', 'You have: ') + sayi(o.say() || 0) + (ek ? ' · ' + ek : ''); B.ack = L(o.d[0], o.d[1]); } }
       } else if ((m = /komutan\/([a-z0-9_]+)\.webp/i.exec(src)) && typeof komkDef === 'function') {
         const def = komkDef(m[1]); if (def) {
@@ -71,7 +71,7 @@
     let m = document.getElementById('kkByt');
     if (!m) {
       m = document.createElement('div'); m.id = 'kkByt'; m.setAttribute('role', 'dialog');
-      m.innerHTML = '<div class="kbyk card"><img class="kkbyR" alt=""><div class="kbyb"><b class="kbya"></b><small class="kbys"></small><p class="kbyd"></p></div></div><button class="kbyx" aria-label="Kapat">✕</button>';
+      m.innerHTML = '<div class="kbyk card"><img class="kkbyR" alt=""><div class="kbyb"><b class="kbya"></b><small class="kbys"></small><p class="kbyd"></p><p class="kbyz"></p></div></div><button class="kbyx" aria-label="Kapat">✕</button>';
       m.addEventListener('click', function (e) { e.stopPropagation(); kapat(); });
       document.body.appendChild(m);
     }
@@ -82,6 +82,7 @@
     const sa = m.querySelector('.kbys'), dk = m.querySelector('.kbyd');
     sa.textContent = B.satir || ''; sa.style.display = B.satir ? '' : 'none';
     dk.textContent = B.ack || ''; dk.style.display = B.ack ? '' : 'none';
+    const zz = m.querySelector('.kbyz'); if (zz) { zz.textContent = B.simdi || ''; zz.style.display = B.simdi ? '' : 'none'; }
     m.querySelector('.kbyb').style.display = (ad || B.satir || B.ack) ? '' : 'none';
     m.classList.add('on');
     try { if (typeof sfx === 'function') sfx('tik'); } catch (x) { }
@@ -115,7 +116,7 @@
     '#kkByt.on{display:flex;animation:kbyf .18s ease-out}' +
     '#kkByt .kbyk{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(88vw,62vh,440px);max-height:calc(100vh - 40px);overflow:auto;padding:0!important;margin:0!important;border-radius:16px!important;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 2px rgba(233,200,74,.35)!important;cursor:default}' +
     '#kkByt img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:16px 16px 0 0;background:rgba(0,0,0,.2);animation:kbyz .2s ease-out}' +
-    '#kkByt .kbyb{display:flex;flex-direction:column;gap:3px;padding:11px 14px 13px;text-align:left}#kkByt .kbya{font-size:17px;color:var(--ink)}#kkByt .kbys{font-size:12.5px;font-weight:700;color:var(--gold,#9a6a06)}#kkByt .kbyd{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)}' +
+    '#kkByt .kbyb{display:flex;flex-direction:column;gap:3px;padding:11px 14px 13px;text-align:left}#kkByt .kbya{font-size:17px;color:var(--ink)}#kkByt .kbys{font-size:12.5px;font-weight:700;color:var(--gold,#9a6a06)}#kkByt .kbyz{margin:4px 0 0;padding:7px 10px;border-radius:9px;font-size:13.5px;font-weight:700;line-height:1.4;color:var(--ink);background:color-mix(in srgb,var(--gold,#C9A145) 16%,transparent)}#kkByt .kbyd{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)}' +
     '#kkByt .kbyx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px!important;min-width:0!important;height:40px;min-height:0;padding:0!important;border-radius:50%!important;box-shadow:none;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}' +
     '@keyframes kbyf{from{opacity:0}to{opacity:1}}@keyframes kbyz{from{transform:scale(.85)}to{transform:none}}' +
     '.cnti .eik,.kmkdt img,.kmkf img,.bdimg,.ogpor,.kahic img,#aPorOn img{cursor:zoom-in}';
