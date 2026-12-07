@@ -24,7 +24,20 @@ function kkArmaMetin(a) { return a && !/^p:/.test(String(a)) ? String(a) + ' ' :
 function kkArmaBen() { return (typeof kAyar !== 'undefined' && kAyar.por && porVar(kAyar.por)) ? 'p:' + kAyar.por : ((typeof kAyar !== 'undefined' && kAyar.arma) || ''); }
 function npcArma(d) { const p = d && (d.por || NPC_PORTRE[d.ad]); return p && porVar(p) ? 'p:' + p : (d && d.arma) || ''; }
 
+// seçimin önizlemesi: büyük portre (yoksa büyük arma, o da yoksa kale) ve sıralamada nasıl görüneceğin
+function porOnizCiz() {
+  const el = $('aPorOn'); if (!el) return;
+  const p = kAyar && kAyar.por && porVar(kAyar.por) ? kAyar.por : '', ar = (kAyar && kAyar.arma) || '';
+  const inp = $('aAd'), ad = ((inp && inp.value) || (kAyar && kAyar.ad) || '').trim() || kkL('Lord adın', 'Your lord name');
+  let cag = ''; try { cag = SN[stg(S.lv) - 1] + ' · Sv ' + S.lv.main; } catch (e) { }
+  let lg = ''; try { lg = '👑 ' + fmt(Math.round(score().t)); } catch (e) { }
+  const buyuk = p ? '<img src="' + porYol(p) + '" alt="">' : '<span>' + kkEsc(ar || '🏰') + '</span>';
+  const h = '<div class="poronb' + (p ? '' : ' em') + '">' + buyuk + '</div><div class="poronk"><small>' + kkL('Diğer oyuncular seni böyle görür', 'Other players see you like this') + '</small>' +
+    '<div class="poronr">' + (kkArma(kkArmaBen()) || '🏰 ') + '<b>' + kkEsc(ad) + '</b></div><small>' + kkEsc(cag) + (lg ? ' · ' + lg : '') + '</small></div>';
+  if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
 function portreCiz() {
+  porOnizCiz();
   const el = $('aPor'); if (!el) return;
   const sec = (kAyar && kAyar.por) || '';
   const h = '<button class="porb' + (sec ? '' : ' on') + '" data-por="" title="' + kkL('Portre yok, arma kullan', 'No portrait, use crest') + '">—</button>' +
@@ -36,6 +49,7 @@ function portreInit() {
   st.textContent = '.armp{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:-8px;box-shadow:0 0 0 1.5px var(--gold,#C9A145),0 1px 3px rgba(0,0,0,.35)}' +
     'h3 .armp{width:30px;height:30px;vertical-align:-9px}.kkmh .armp{width:34px;height:34px;vertical-align:-11px}#albo .armp{width:22px;height:22px;vertical-align:-6px}' +
     '#aPor{display:flex;flex-wrap:wrap;gap:6px;flex:1}.porb{min-width:0!important;width:46px;height:46px;padding:0!important;border-radius:50%!important;overflow:hidden;background:var(--card)!important;color:var(--ink)!important;box-shadow:0 0 0 1px var(--line)!important;font-size:18px}.porb img{width:100%;height:100%;object-fit:cover;display:block}.porb.on{box-shadow:0 0 0 3px var(--gold,#C9A145),0 0 8px rgba(233,190,70,.6)!important}';
+  st.textContent += '#aPorOn{display:flex;align-items:center;gap:14px;margin:10px 0 4px;padding:10px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--gold,#C9A145) 7%,transparent)}.poronb{width:128px;height:128px;flex:none;border-radius:16px;overflow:hidden;box-shadow:0 0 0 2px var(--gold,#C9A145),0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;background:var(--card)}.poronb img{width:100%;height:100%;object-fit:cover}.poronb.em span{font-size:72px;line-height:1}.poronk{display:flex;flex-direction:column;gap:4px;min-width:0}.poronk small{color:var(--mute);font-weight:600}.poronr{font-size:17px;display:flex;align-items:center;gap:6px;min-width:0}.poronr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.poronr .armp{width:30px;height:30px;vertical-align:middle}@media (max-width:380px){.poronb{width:104px;height:104px}}';
   document.head.appendChild(st);
   // Arena kartında "Arma" satırının üstüne "Portre" satırı
   const ar = $('aArma'), sat = ar && ar.closest('.sl');
@@ -43,6 +57,9 @@ function portreInit() {
     const d = document.createElement('div'); d.className = 'sl'; d.style.marginTop = '8px'; d.style.alignItems = 'flex-start';
     d.innerHTML = '<span class="sn">' + kkL('Portre', 'Portrait') + '</span><span id="aPor"></span>';
     sat.parentNode.insertBefore(d, sat);
+    // önizleme: Portre satırının üstünde
+    const on = document.createElement('div'); on.id = 'aPorOn'; d.parentNode.insertBefore(on, d);
+    const inp = $('aAd'); if (inp) inp.addEventListener('input', porOnizCiz);
     d.addEventListener('click', function (e) {
       const b = e.target.closest('button[data-por]'); if (!b) return;
       kAyar.por = b.dataset.por; try { kSak(); } catch (x) { } portreCiz(); try { sfx('tap'); } catch (x) { }
@@ -50,7 +67,9 @@ function portreInit() {
       toast(kAyar.por ? kkL('Portren seçildi: arenada ve lonca listelerinde görünür', 'Portrait chosen: shown in the arena and guild lists') : kkL('Portre kaldırıldı, arman görünecek', 'Portrait removed, your crest will be shown'));
     });
     // emoji arma seçilirse portre bırakılır
-    ar.addEventListener('click', function (e) { if (e.target.closest('button[data-ar]') && kAyar.por) { kAyar.por = ''; try { kSak(); } catch (x) { } portreCiz(); } });
+    ar.addEventListener('click', function (e) { if (!e.target.closest('button[data-ar]')) return; if (kAyar.por) { kAyar.por = ''; try { kSak(); } catch (x) { } } setTimeout(portreCiz, 0); });
   }
   portreCiz();
+  // Arena sekmesi açılınca çağ ve lord gücü güncellenir
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.tab[data-t="a"]')) setTimeout(porOnizCiz, 60); });
 }
