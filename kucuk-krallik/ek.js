@@ -372,7 +372,8 @@ function kkIsKur() {
 /* ================= ÇİZİM VE BAĞLANTILAR ================= */
 function kkRender() {
   try { kkIskele(); } catch (e) { }
-  try { kkDuzenRender(); } catch (e) { }
+  // sayılar bu çizimde güncellendikten sonra okunsun (bir kare sonra)
+  if (!window._kkDzR) window._kkDzR = requestAnimationFrame(function () { window._kkDzR = 0; try { kkDuzenRender(); } catch (e) { } });
   const hv = $('kkHava'); if (hv) { const t = kkHavaSatir(); if (hv.textContent !== t) hv.textContent = t; }
   try { kkIsKur(); } catch (e) { }
   const is = $('kkIs'); if (is) { const h = kkIsHtml(); if (is._h !== h) { const l0 = is.querySelector('.kkisl'), st = l0 ? l0.scrollTop : 0; is._h = h; is.innerHTML = h; is.classList.toggle('hide', !h); const l1 = is.querySelector('.kkisl'); if (l1 && st) l1.scrollTop = st; } } // her saniye yenilenir; kaydırma yeri korunur
@@ -427,7 +428,7 @@ const KK_KAYNAK_AD = { w: ['Odun', 'Wood'], s: ['Taş', 'Stone'], f: ['Yemek', '
 const KK_CHIP_AD = { chm: ['Mücevher', 'Gems'], chen: ['Enerji', 'Energy'], chh: ['Mutluluk', 'Happiness'], chp: ['Nüfus', 'Population'] };
 function kkMiniIpucu(sp) {
   const c = document.querySelectorAll('.res .chip')[+sp.dataset.chx]; if (!c) return;
-  const i = c.querySelector('i.ic'), k = i && i.className.split(' ').filter(function (x) { return x !== 'ic'; })[0], v = c.querySelector('b span:last-child');
+  const i = c.querySelector('i.ic'), k = i && i.className.split(' ').filter(function (x) { return x !== 'ic'; })[0], v = c.querySelector('b > span:last-child');
   const A = KK_KAYNAK_AD[k] || KK_CHIP_AD[c.id], ad = A ? kkL(A[0], A[1]) : '';
   const sm = c.querySelector('small'), em = c.querySelector('em'), ek = [];
   const smt = sm ? sm.textContent.trim() : '';
@@ -475,10 +476,10 @@ function kkDuzenRender() {
     m.classList.toggle('hide', !kkMiniAcik);
     if (kkMiniAcik) {
       // yalnız sayılar değiştiyse var olan öğelerin metni güncellenir (dokunurken öğe yerinden kalkmasın)
-      const L = []; document.querySelectorAll('.res .chip').forEach(function (c, ix) { if (c.classList.contains('hide') || c.dataset.mini === '0') return; const i = c.querySelector('i.ic'), v = c.querySelector('b span:last-child'), e = c.dataset.emo; if (v && (e || i)) L.push({ ix: ix, bas: e ? e + ' ' : '<i class="' + i.className + '"></i>', v: v.textContent }); });
+      const L = []; document.querySelectorAll('.res .chip').forEach(function (c, ix) { if (c.classList.contains('hide') || c.dataset.mini === '0') return; const i = c.querySelector('i.ic'), v = c.querySelector('b > span:last-child'), e = c.dataset.emo; if (v && (e || i)) L.push({ ix: ix, bas: e ? e + ' ' : '<i class="' + i.className + '"></i>', v: v.textContent }); });
       const key = L.map(function (o) { return o.ix + o.bas; }).join('|');
       if (m._k !== key) { m._k = key; m.innerHTML = L.map(function (o) { return '<span data-chx="' + o.ix + '">' + o.bas + '<b class="kmv"></b></span>'; }).join(''); }
-      const S2 = m.querySelectorAll('.kmv'); L.forEach(function (o, j) { if (S2[j] && S2[j].textContent !== o.v) S2[j].textContent = o.v; });
+      const S2 = m.querySelectorAll('.kmv'); L.forEach(function (o, j) { if (!S2[j]) return; if (typeof kkOdo === 'function') kkOdo(S2[j], o.v); else if (S2[j].textContent !== o.v) S2[j].textContent = o.v; });
     }
   }
   const rs = document.querySelector('.res'); if (rs) rs.classList.toggle('uc', rs.querySelectorAll('.chip:not(.hide)').length >= 5);
