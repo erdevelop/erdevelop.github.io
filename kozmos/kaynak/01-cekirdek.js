@@ -254,6 +254,9 @@ function yildizKarosu(seed, S, n, boy, parlak) {
 /* ================= gezegen dokusu ================= */
 const DOKU = new Map(), KUYRUK = []; let kareNo = 0;
 function dokuIste(p) { if (!p._kuy) { p._kuy = 1; KUYRUK.push(p); } }
+/* çizilmiş gezegen dokuları (eşdikdörtgen, yatayda kesintisiz): yüklenince küreye sarılır; yüklenmezse gürültü dokusu kalır */
+const PTEX = {};
+for (const tip of ['kaya', 'col', 'buz', 'lav', 'okyanus', 'orman', 'zehir', 'gaz', 'buzdevi']) { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); PTEX[tip] = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data }; for (const [k, v] of [...DOKU]) if (v.tip === tip && !v.tx) DOKU.delete(k); } catch (e) { } }; im.src = 'kozmos/gezegen/' + tip + '.webp?v=1'; }
 function dokuUret(p) {
   const S = Math.round(kis(p.r * 2.4, 96, 400)), c = document.createElement('canvas'); c.width = c.height = S;
   const x = c.getContext('2d'), im = x.createImageData(S, S), d = im.data, N = gurultu(p.seed), r = rng(p.seed ^ 0x55), tip = p.tip;
@@ -261,12 +264,18 @@ function dokuUret(p) {
   const kr = []; if (tip === 'kaya' || tip === 'buz' || tip === 'col') for (let i = 0; i < 46; i++) kr.push([r() * 2 - 1, r() * 2 - 1, 0.025 + r() * r() * 0.17]);
   const leke = (tip === 'gaz' || tip === 'buzdevi') && r() < 0.65 ? [r() * 1.2 - 0.6, r() * 1.2 - 0.6, 0.12 + r() * 0.1] : null;
   const deniz = tip === 'okyanus' ? 0.56 : 0.45, bf = 10 + r() * 10, ox = r() * 90, oy = r() * 90;
+  const TX = PTEX[tip], tu = r(), tay = r() < 0.5 ? -1 : 1, tv = (r() - 0.5) * 0.25, ITP = 1 / Math.PI;
+  if (TX) { kr.length = 0; }
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
     const X = (i + 0.5) / S * 2 - 1, Y = (j + 0.5) / S * 2 - 1, q = X * X + Y * Y, o = (j * S + i) * 4;
     if (q > 1) continue;
     const Z = Math.sqrt(1 - q), k = 1 / (0.5 + Z * 0.5), u = X * k * 1.5 + ox, v = Y * k * 1.5 + oy;
     let R = 128, G = 128, B = 128;
-    if (tip === 'gaz' || tip === 'buzdevi') {
+    if (TX) { // küre izdüşümü: boylam ve enlemden dokuya
+      const lon = Math.atan2(X * tay, Z) * ITP * 0.5, lat = Math.asin(kis(Y, -1, 1)) * ITP + 0.5 + tv * (1 - Math.abs(Y));
+      let u = (lon + tu) % 1; if (u < 0) u += 1; const ti = ((u * TX.w) | 0) % TX.w, tj = kis((lat * TX.h) | 0, 0, TX.h - 1), to = (tj * TX.w + ti) * 4;
+      R = TX.d[to]; G = TX.d[to + 1]; B = TX.d[to + 2];
+    } else if (tip === 'gaz' || tip === 'buzdevi') {
       const tb = Y * k + (N.f(u * 1.6, v * 3, 4) - 0.5) * 0.3, s = 0.5 + 0.5 * Math.sin(tb * bf + N.n(u * 3, v * 2) * 2.2), s2 = 0.5 + 0.5 * Math.sin(tb * bf * 2.7 + 1);
       const A = tip === 'gaz' ? [226, 196, 150] : [160, 215, 235], Bc = tip === 'gaz' ? [168, 110, 72] : [85, 150, 200], C = tip === 'gaz' ? [245, 232, 205] : [215, 245, 252];
       R = lerp(lerp(A[0], Bc[0], s), C[0], s2 * 0.4); G = lerp(lerp(A[1], Bc[1], s), C[1], s2 * 0.4); B = lerp(lerp(A[2], Bc[2], s), C[2], s2 * 0.4);
@@ -299,7 +308,7 @@ function dokuUret(p) {
     d[o] = kis(R * tm[0] * limb, 0, 255); d[o + 1] = kis(G * tm[1] * limb, 0, 255); d[o + 2] = kis(B * tm[2] * limb, 0, 255); d[o + 3] = a * 255;
   }
   x.putImageData(im, 0, 0);
-  DOKU.set(p.id, { c, k: kareNo });
+  DOKU.set(p.id, { c, k: kareNo, tip, tx: !!TX });
   if (DOKU.size > 50) { let e = null, ek = Infinity; for (const [k, v] of DOKU) if (v.k < ek) { ek = v.k; e = k; } DOKU.delete(e); }
 }
 
