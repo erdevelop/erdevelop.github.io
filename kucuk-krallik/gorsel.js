@@ -9,7 +9,7 @@ function kkSahneArka(si) { if (si == null) { try { si = seaIdx(); } catch (e) { 
 function kkSahneArkaGuncelle(si) { const bg = document.querySelector('svg.scene image.kkarka'); if (bg) { const u = kkSahneArka(si); if (bg.getAttribute('href') !== u) bg.setAttribute('href', u); } }
 
 
-const BINA_RESIM = { main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, store: 1, saw: 1, mason: 1, wall: 1, tower: 1, revir: 1, trader: 1, univ: 1, inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
+const BINA_RESIM = { ev: 1, main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, store: 1, saw: 1, mason: 1, wall: 1, tower: 1, revir: 1, trader: 1, univ: 1, inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
 const BIRIM_RESIM = { inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
 // küçük asker simgesi (yakın kırpım): rapor tablosu, arena penceresi
 function birimIk(k, cls) { return BIRIM_RESIM[k] ? '<img class="' + (cls || 'uik') + '" src="kucuk-krallik/birim/' + k + '-k.webp" alt="" loading="lazy" decoding="async">' : ''; }
@@ -108,7 +108,7 @@ function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img class="
    Sahnedeki her bina grubunun (g-<bina>) eski çizimi gizlenir (silinmez: oyun bazı parçalara hâlâ erişir),
    yerine aynı noktaya saydam bina resmi konur. Seviye büyütmesi, inşaat iskelesi, "henüz yok" soluk hali ve
    dokununca açılan bina penceresi aynen çalışır. Binalar ekranda aşağıda olan önde olacak şekilde sıralanır. */
-const SAHNE_EN = { main: 74, wall: 70, tower: 54, store: 60, saw: 54, mason: 52, wood: 58, stone: 54, farm: 58, well: 40, iron: 52, trader: 56, univ: 58, inf: 50, spear: 50, arch: 50, cav: 50 };
+const SAHNE_EN = { ev: 52, main: 74, wall: 70, tower: 54, store: 60, saw: 54, mason: 52, wood: 58, stone: 54, farm: 58, well: 40, iron: 52, trader: 56, univ: 58, inf: 50, spear: 50, arch: 50, cav: 50 };
 function sahneResimKur() {
   const sv = document.querySelector('svg.scene'); if (!sv || sv._res) return; sv._res = 1;
   const NS = 'http://www.w3.org/2000/svg', gs = [];
