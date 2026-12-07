@@ -73,8 +73,8 @@ function portreInit() {
       try { if (typeof fbH !== 'undefined' && fbH && typeof yayinla === 'function') yayinla(true); } catch (x) { }
       toast(kAyar.por ? kkL('Portren seçildi: arenada ve lonca listelerinde görünür', 'Portrait chosen: shown in the arena and guild lists') : kkL('Portre kaldırıldı, arman görünecek', 'Portrait removed, your crest will be shown'));
     });
-    // emoji arma seçilirse portre bırakılır
-    ar.addEventListener('click', function (e) { if (!e.target.closest('button[data-ar]')) return; if (kAyar.por) { kAyar.por = ''; try { kSak(); } catch (x) { } } setTimeout(portreCiz, 0); });
+    // arma seçilince portre kalır: arma portrenin sağ altında rozet olarak görünür (portre yoksa büyük arma)
+    ar.addEventListener('click', function (e) { if (!e.target.closest('button[data-ar]')) return; setTimeout(portreCiz, 0); });
   }
   portreCiz();
   // Arena sekmesi açılınca çağ ve lord gücü güncellenir
