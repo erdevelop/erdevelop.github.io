@@ -15,7 +15,7 @@ const KD = {
   i: { ad: ['Demir', 'Iron'], bina: 'iron', ar: 'rstone', k: .5 },
   g: { ad: ['Altın', 'Gold'] },
   mut: { ad: ['Mutluluk', 'Happiness'] },
-  nuf: { ad: ['Nüfus', 'Population'] }
+  nuf: { ad: ['Köylüler ve ordu', 'Villagers and army'] }
 };
 let _kdR = null, _kdT = 0;
 function kdYuzde(x) { const p = (x - 1) * 100, a = Math.abs(p); return (p >= 0 ? '+' : '−') + '%' + (a < 10 && a % 1 ? a.toFixed(1).replace('.', kkL(',', '.')) : Math.round(a)); }
@@ -56,11 +56,10 @@ function kdMutHtml() {
   if (tap) h += sat('🛕 ' + kkL('Ulu Tapınak', 'Grand Temple'), tap, 'alt');
   if ((S.f || 0) <= .5) h += sat('🍞 ' + kkL('Yemek bitti', 'Out of food'), -20, 'alt');
   if ((S.a || 0) <= .5) h += sat('💧 ' + kkL('Su bitti', 'Out of water'), -20, 'alt');
-  if (pop > cp) h += sat('👥 ' + kkL('Kalabalık', 'Overcrowded'), -Math.min(25, (pop - cp) / Math.max(1, cp) * 40), 'alt');
   h += kdSatir(kkL('Toplam', 'Total'), '%' + hp, 'top');
   h += '<h4>' + kkL('Etkisi', 'Effect') + '</h4>';
   h += kdSatir(kkL('Bütün üretim', 'All production'), '<span class="' + (mutMul() >= 1 ? 'art' : 'eks') + '">' + kdYuzde(mutMul()) + '</span>');
-  h += '<p class="kdnot">' + kkL('Mutluluk %50’de üretim değişmez; %100’de +%15, %0’da −%15. Yemek ve suyu tükenmeyecek düzeyde tut, ordunu nüfus sınırının altında tut.', 'At 50% happiness production is unchanged; at 100% +15%, at 0% −15%. Keep food and water from running out and your army under the population cap.') + '</p>';
+  h += '<p class="kdnot">' + kkL('Mutluluk %50’de üretim değişmez; %100’de +%15, %0’da −%15. Yemek ve suyu tükenmeyecek düzeyde tut.', 'At 50% happiness production is unchanged; at 100% +15%, at 0% −15%. Keep food and water from running out.') + '</p>';
   return h;
 }
 function kdNufHtml() {

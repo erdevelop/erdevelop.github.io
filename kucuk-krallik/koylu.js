@@ -123,7 +123,7 @@ function kyHtml() {
   let cal = 0; for (const k in d) cal += d[k];
   const bos = Math.max(0, v - kf - cal), eksik = Math.max(0, yt - cal);
   const dsn = kyDogumSn(), dur = !((S.f || 0) > .5 && (S.a || 0) > .5);
-  let h = '<div class="top"><h3>👨‍🌾 ' + kkL('Köylüler', 'Villagers') + '</h3><span class="lv">' + fmt(v) + ' / ' + fmt(cp) + '</span></div>';
+  let h = '<div class="top"><h3>👨‍🌾 ' + kkL('Köylüler', 'Villagers') + ' ' + (typeof bilgiDugme === 'function' ? bilgiDugme('koylu') : '') + '</h3><span class="lv">' + fmt(v) + ' / ' + fmt(cp) + '</span></div>';
   h += '<p class="eff kys">' + kkL('Çalışan ', 'Working ') + '<b>' + fmt(cal) + '</b> / ' + fmt(yt) + kkL(' işçi yeri', ' jobs') +
     (bos ? ' · ' + kkL('boşta ', 'idle ') + fmt(bos) : '') + (kf ? ' · 🐫 ' + kkL('kafilede ', 'on caravans ') + fmt(kf) : '') +
     (eksik ? ' · <span class="lack">' + fmt(eksik) + kkL(' yer boş', ' jobs empty') + '</span>' : '') + '</p>';
@@ -185,7 +185,7 @@ function kyInit() {
   }
   const st = document.createElement('style');
   st.textContent = '#kyKart .kys{margin:4px 0 0}#kyKart .kyeg{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--gold,#C9A145) 8%,transparent)}#kyKart .kyeg small{color:var(--mute)}' +
-    '#kyKart .kyl{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}#kyKart .kyr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) auto auto;align-items:center;gap:8px}#kyKart .kyad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}' +
+    '#kyKart .kyl{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}#kyKart .kyr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(30px,.7fr) auto auto;align-items:center;gap:8px}#kyKart .kyad{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}' +
     '#kyKart .kyb{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}#kyKart .kyb i{display:block;height:100%;background:var(--acc,#6b8f3a);border-radius:99px}#kyKart .kyb i.az{background:var(--lack,#b5473a)}#kyKart .kyr b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}#kyKart .kyr .btns{gap:4px}#kyKart .kyr .mini{min-width:30px;padding:2px 6px}#kyKart .kyr .mini.on{background:var(--acc,#6b8f3a);color:#fff}';
   document.head.appendChild(st);
 }

@@ -123,6 +123,7 @@ let _hdfT = 0, _hdfDalga = { w: 0, t: 0, ok: false };
 function kkHedefSec() {
   const L = S.lv, st = stg(L), now = Date.now();
   try { const h = need(); if (h.f) return { ic: '🍞', t: kkL('Yemek bitti, asker eğitilemiyor: Çiftliği yükselt', 'Food ran out, no training: upgrade the Farm'), k: 'farm' }; if (h.a) return { ic: '💧', t: kkL('Su bitti, asker eğitilemiyor: Kuyuyu yükselt', 'Water ran out, no training: upgrade the Well'), k: 'well' }; } catch (e) { }
+  try { if (typeof kySayi === 'function') { const bos = kyYerTop() - kyCalisabilir(); if (bos > 0 && kySayi() >= kyKapasite()) return { ic: '🏠', t: kkL('Evler dolu, ' + bos + ' iş yeri boş: Ev’i yükselt', 'Houses full, ' + bos + ' jobs empty: upgrade the House'), k: 'ev' }; } } catch (e) { }
   const R = S.rehber;
   if (R && R.v === 4 && !R.fin && !R.hide && typeof REHBER !== 'undefined') {
     const i = rbSira();

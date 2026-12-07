@@ -77,8 +77,8 @@ const KVZ = [
       'Each production building grows exponentially: output ≈ level × 1.12<sup>level−1</sup>. The Sawmill adds 8% wood and the Mason 8% stone per level; University production research adds 10% per level. Conquered regions add flat output.') +
       kvP('Bütün üretim bu çarpanlarla çarpılır (sağ sütun senin şu anki değerin):', 'All production is multiplied by these (right column is your current value):') +
       kvTablo([kkL('Kaynak', 'Source'), kkL('Kural', 'Rule'), kkL('Sende', 'Yours')], sat) +
-      kvP('<b>Mutluluk</b> 55’ten başlar: Kuyu ve Çiftlik seviye başına +2 (her biri en çok +14), bölge başına +2 (en çok +14), Ana bina seviye başına +1 (en çok +8), Tapınak harikası +15. Yemek ya da su biterse −20’şer; asker sayısı nüfusu aşarsa −25’e kadar düşer.',
-        '<b>Happiness</b> starts at 55: Well and Farm +2 per level (up to +14 each), +2 per region (up to +14), Town hall +1 per level (up to +8), Temple wonder +15. Running out of food or water costs −20 each; an army above population costs up to −25.') +
+      kvP('<b>Mutluluk</b> 55’ten başlar: Kuyu ve Çiftlik seviye başına +2 (her biri en çok +14), bölge başına +2 (en çok +14), Ana bina seviye başına +1 (en çok +8), Tapınak harikası +15. Yemek ya da su biterse −20’şer.',
+        '<b>Happiness</b> starts at 55: Well and Farm +2 per level (up to +14 each), +2 per region (up to +14), Town hall +1 per level (up to +8), Temple wonder +15. Running out of food or water costs −20 each.') +
       kvP('<b>Depo</b> kapasitesi Depo seviyesiyle ×1,6 büyür; Ana bina Sv 5 (×1,25) ve Sv 8 (×1,5), Surlar (+%8/sv), depo araştırması (+%10/sv), Ambar harikası ve Depo tacı da artırır. Depo dolunca o kaynak birikmez: dolmadan harca ya da Depo’yu yükselt.',
         '<b>Storage</b> grows ×1.6 per Storehouse level; Town hall Lv 5 (×1.25) and Lv 8 (×1.5), Walls (+8%/lv), storage research (+10%/lv), the Granary wonder and the Storage crown raise it too. A full store stops that resource: spend it or upgrade the Storehouse.') +
       kvSen('Kaynak simgelerine dokununca hangi binadan ne kadar geldiğini ve ordunun ne kadar yediğini canlı görürsün.', 'Tap a resource icon to see live where it comes from and how much the army eats.');
@@ -100,14 +100,16 @@ const KVZ = [
       const u = U[k], g = (u.g || []).map(kkT).join(', ') || '—', z = (u.z || []).map(kkT).join(', ') || '—';
       return ['<b>' + kkEsc(kkT(u.n)) + '</b>', String(AT[k]).replace('.', kkL(',', '.')), HP[k], PW[k], tm(utime(k)), kkEsc(g), kkEsc(z)];
     });
-    const pc = 40 + 25 * (S.lv.main || 1) + 20 * (S.lv.farm || 0) + 12 * (S.lv.well || 0) + wonV('tapinak');
+    const pc = typeof kyKapasite === 'function' ? kyKapasite() : popCap();
     return kvTablo([kkL('Birlik', 'Unit'), kkL('Vuruş', 'Att'), kkL('Can', 'HP'), kkL('Güç', 'Pow'), kkL('Süre (sende)', 'Time (yours)'), kkL('Ezer ×2', 'Beats ×2'), kkL('Ezilir ×½', 'Weak ×½')], R) +
       kvP('Bir birlik üstün olduğu birliğe <b>2 kat</b>, zayıf olduğuna <b>yarım</b> vurur. Katapult saldırıda 1,5 kat vurur ve sur kırmada uzmandır. "Güç" lord gücüne katkısıdır.',
         'A unit hits the one it beats <b>2×</b> and the one it is weak to <b>½×</b>. Catapults hit 1.5× when attacking and specialise in walls. "Pow" is its lord power value.') +
       kvP('Eğitim süresi = temel süre × eğitim araştırması (−%5/sv) × Çalışkan eller (−%3/sv) ÷ (1 + 0,12 × (kışla seviyesi − 1)) × Hız tacı. Yani kışlayı yükseltmek eğitimi en çok hızlandıran şeydir.',
         'Training time = base × training research (−5%/lv) × Hard workers (−3%/lv) ÷ (1 + 0.12 × (barracks level − 1)) × Speed crown. Upgrading the barracks is the biggest training speed-up.') +
-      kvP('<b>Nüfus</b> = 40 + 25 × Ana bina + 20 × Çiftlik + 12 × Kuyu + Tapınak (20/sv, her 5 sv +50). Senin nüfusun: <b>' + fmt(pc) + '</b>, ordun: <b>' + fmt(armyPop()) + '</b>. Aşarsan mutluluk, mutluluk düşerse üretim düşer. Her asker saniye başına yemek ve su yer; biri biterse eğitim durur.',
-        '<b>Population</b> = 40 + 25 × Town hall + 20 × Farm + 12 × Well + Temple (20/lv, +50 every 5 lv). Yours: <b>' + fmt(pc) + '</b>, army: <b>' + fmt(armyPop()) + '</b>. Going over lowers happiness, and lower happiness lowers production. Every soldier eats food and water each second; if either runs out training stops.');
+      kvP('<b>Asker sınırı</b>: her birliğin sınırını kendi kışlası belirler: 10 + 15 × kışla seviyesi (seferdeki, eğitimdeki ve yaralılar dahil). Sınır doluysa o birlik eğitilemez. Her asker saniye başına yemek ve su yer; biri biterse eğitim durur.',
+        '<b>Army cap</b>: each unit’s cap comes from its own barracks: 10 + 15 × barracks level (marching, training and wounded included). When it is full that unit cannot be trained. Every soldier eats food and water each second; if either runs out training stops.') +
+      kvP('<b>Köylüler</b> = 5 + 10 × Ev seviyesi (+ Ulu Tapınak). Senin köylün: <b>' + fmt(typeof kySayi === 'function' ? kySayi() : 0) + '</b> / ' + fmt(pc) + '. Üretim binaları seviye başına 2 işçi yeri açar; üretim dolu yer oranındadır. Kaynak alanlarına köylü kafileleri gider.',
+        '<b>Villagers</b> = 5 + 10 × House level (+ Grand Temple). Yours: <b>' + fmt(typeof kySayi === 'function' ? kySayi() : 0) + '</b> / ' + fmt(pc) + '. Production buildings open 2 jobs per level; output follows how many are filled. Villager caravans go to resource sites.');
   }, k: ['ordu', 'kislalar', 'egitim', 'techizat', 'kesif', 'askerguc'] },
   { id: 'savas', t: 's', b: ['Savaş nasıl hesaplanır', 'How battles work'], h: function () {
     return kvP('Savaş en çok 60 tur sürer. Her turda iki taraf aynı anda vurur: bir birliğin hasarı = asker sayısı × vuruş × çarpanlar × eşleşme (×2 / ×½). Hasar karşı tarafın birliklerine sayılarıyla orantılı paylaşılır; seçtiğin taktiğin hedefi 2,5 kat pay alır. Ölen asker = hasar ÷ (can × can çarpanları). Bir taraf bitince savaş biter.',
