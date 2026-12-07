@@ -37,7 +37,8 @@ function kkCakismaAc(k, neden) {
       } else if (btn.dataset.ck === 'b') {
         if (!btn.dataset.emin) { btn.dataset.emin = '1'; btn.textContent = kkL('Emin misin? Öbür cihazın ilerlemesi silinir', 'Sure? The other device’s progress is lost'); btn.classList.remove('kkIk'); btn.classList.add('kirmizi'); return; }
         kAyar.bulutT = k.t; kkCakisma = null; try { kSak(); } catch (er) { } kkMKapat();
-        bulutaKaydet(false, true);
+        // üstüne yazılacak öbür cihazın kaydı önce bulut yedeklerine (Ayarlar → Bulut yedekleri'nden dönülebilir)
+        (typeof kkYedekAl === 'function' ? kkYedekAl('ezme', k.v, k.cid) : Promise.resolve()).then(function () { bulutaKaydet(false, true); });
       }
     });
 }
