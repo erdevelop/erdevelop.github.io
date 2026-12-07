@@ -344,8 +344,8 @@ function kkInsKat(k) { if (k === 'tatk' || k === 'tdef') return 'tecz'; return t
 const KK_SLOT_MAX = 4;
 // inşaat sırası Köy'de 2, her çağda +1 (en çok 4); araştırma ve kışla sırası Köy'de 1, her çağda +1
 function kkSlotLim(kat) { return Math.min(KK_SLOT_MAX, stg(S.lv) + (kat === 'insa' ? 1 : 0)); }
-// binada son birkaç dakika ücretsiz bitirilir: Köy 5 dk, Kasaba 10, Şehir 15, Krallık ve sonrası 20
-function kkBitirSn() { let st = 1; try { st = stg(S.lv); } catch (e) { } return [300, 600, 900, 1200][Math.min(3, st - 1)]; }
+// binada son 5 dakika ücretsiz bitirilir (her çağda aynı)
+function kkBitirSn() { return 300; }
 function kkSlotKul(kat) { let n = 0; for (const k in (S.up || {})) if (kkInsKat(k) === kat) n++; return n; }
 function kkSlotDolu(k) { if (S.up && S.up[k]) return false; const kat = kkInsKat(k); return kkSlotKul(kat) >= kkSlotLim(kat); }
 function kkSlotMesaj(k) {

@@ -151,6 +151,108 @@ const KK_YENI = {
     ['🔨 İnşaat sırası: Köy’de 2, Kasaba’da 3, Şehir’den sonra 4', '🔨 Build queue: 2 in the Village, 3 in the Town, 4 from the City on'],
     ['✅ Ücretsiz “Bitir” süresi çağla büyür: Köy 5 dk, Kasaba 10, Şehir 15, Krallık ve sonrası 20 dk', '✅ The free “Finish” window grows with the age: Village 5 min, Town 10, City 15, Kingdom and later 20']]
 };
+// kayıt sıfırlatmayan ara sürümler (yalnız Sürüm notlarında görünür)
+const KK_YENI_EK = {
+ "11.1": [
+  [
+   "🔴 Kırmızı noktalı sekmeye dokununca ilgili düğme ya da kart parlar",
+   "🔴 Tapping a tab with a red dot highlights the right button or card"
+  ],
+  [
+   "🎲 Olaylar yalnız karşılayabileceğin ve anlamlı olduklarında gelir",
+   "🎲 Events only come when you can afford them and they make sense"
+  ],
+  [
+   "🍂 Mevsime göre köy arka planı; kar ve yaprak efekti az, donup kalmaz",
+   "🍂 Seasonal village backgrounds; fewer snow and leaf particles that never freeze"
+  ],
+  [
+   "📜 Savaş raporu önce özet, Detaylar ile bütün ayrıntılar; komutanların katkısı raporda",
+   "📜 Battle reports open as a summary with a Details button; commander contributions are shown"
+  ]
+ ],
+ "12.1": [
+  [
+   "👑 Lord gücü sıralaması: sezon kartında sekme, Arena skor tablosunda Kupa | Lord gücü seçici",
+   "👑 Lord power ranking: a tab on the season card and a Trophies | Lord power switch in the Arena"
+  ]
+ ],
+ "13.1": [
+  [
+   "⏩ Çantadan hızlandırmada onay penceresi (bugün tekrar sorma seçeneği)",
+   "⏩ Confirmation before using bag speed-ups (with don’t ask again today)"
+  ],
+  [
+   "🎁 Başlangıç hediyesi: 5 × 5 dk ve 1 × 1 saat hızlandırma",
+   "🎁 Starter gift: 5 × 5 min and 1 × 1 hour speed-ups"
+  ]
+ ],
+ "13.2": [
+  [
+   "🎴 Komutanlar Kasaba çağında açılır; Köy’de kazanılan kart çağrıları çantada bekler",
+   "🎴 Commanders open in the Town age; card calls earned in the Village wait in the bag"
+  ]
+ ],
+ "13.3": [
+  [
+   "🎒 Sahip olduğun her şey çantada: mücevher, enerji, taç, kalıntı, bilgi kitabı, komutan kartları, sancak, kupa",
+   "🎒 Everything you own is in the bag: gems, energy, crowns, relics, books, commander cards, banners, trophies"
+  ]
+ ],
+ "13.4": [
+  [
+   "🌍 Bilgisayar karakterlerinin isimleri uluslararası (fantastik); unvanlar dile göre",
+   "🌍 Computer characters have international fantasy names; titles follow the language"
+  ]
+ ],
+ "13.5": [
+  [
+   "🖼️ Arena’da seçilen portrenin büyük önizlemesi",
+   "🖼️ Large preview of the chosen portrait in the Arena"
+  ],
+  [
+   "🎯 Sıradaki hedef sonraki çağın ilk eksik şartını gösterir",
+   "🎯 The next goal shows the first missing requirement of the next age"
+  ]
+ ],
+ "13.6": [
+  [
+   "🪙 Altın her yerde altın rengi, kaynak kartında metalik; bedellerde oyunun altın simgesi",
+   "🪙 Gold is gold-coloured everywhere and metallic on the resource card; costs use the game’s coin icon"
+  ]
+ ],
+ "13.7": [
+  [
+   "✅ Ücretsiz Bitir her çağda son 5 dakika",
+   "✅ Free Finish is the last 5 minutes in every age"
+  ],
+  [
+   "📋 Ayarlar’da Sürüm notları",
+   "📋 Release notes in Settings"
+  ]
+ ]
+};
+function kkSurumListe() {
+  const L = [];
+  Object.keys(KK_YENI).forEach(function (v) { L.push([String(v), KK_YENI[v]]); });
+  Object.keys(KK_YENI_EK).forEach(function (v) { L.push([v, KK_YENI_EK[v]]); });
+  L.sort(function (a, b) { const x = a[0].split('.').map(Number), y = b[0].split('.').map(Number); return (y[0] - x[0]) || ((y[1] || 0) - (x[1] || 0)); });
+  return L;
+}
+function kkSurumAd() { const L = kkSurumListe(); return L.length ? L[0][0] : String(typeof KK_SURUM !== 'undefined' ? KK_SURUM : ''); }
+function kkSurumNotlari() {
+  const L = kkSurumListe();
+  const h = '<p class="eff" style="margin:0 0 8px">' + kkL('Şu anki sürüm: <b>' + kkSurumAd() + '</b>. Tam sayılı sürümlerde (ör. 13) kayıt sıfırlama seçeneği sunuldu; ara sürümler (ör. 13.2) kaydını etkilemez.', 'Current version: <b>' + kkSurumAd() + '</b>. Whole versions (e.g. 13) offered a save reset; point versions (e.g. 13.2) keep your save.') + '</p>' +
+    L.map(function (x) { return '<div class="ksn"><b>' + kkL('Sürüm ', 'Version ') + x[0] + (x[0].indexOf('.') < 0 ? ' <small>' + kkL('· kayıt sürümü', '· save version') + '</small>' : '') + '</b><ul>' + x[1].map(function (y) { return '<li>' + kkEsc(kkL(y[0], y[1])) + '</li>'; }).join('') + '</ul></div>'; }).join('');
+  kkMAc('📋 ' + kkL('Sürüm notları', 'Release notes'), h, function () { });
+}
+function kkSurumDugme() {
+  const r = $('rst'); if (!r || $('kLog')) return;
+  r.insertAdjacentHTML('beforebegin', '<div class="btns" style="justify-content:center;margin:10px 0 8px"><button class="sm g" id="kLog">📋 ' + kkL('Sürüm notları', 'Release notes') + ' · v' + kkSurumAd() + '</button></div>');
+  $('kLog').addEventListener('click', kkSurumNotlari);
+  const st = document.createElement('style'); st.textContent = '.ksn{border-top:1px solid var(--line);padding:8px 0 4px}.ksn:first-of-type{border-top:0}.ksn b small{color:var(--mute);font-weight:600}.ksn ul{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}';
+  document.head.appendChild(st);
+}
 function kkSifirUyari() {
   if ($('kkSifM')) return;
   const eski = (window._kkSifir && window._kkSifir.eski) || 0, L = [];
@@ -177,6 +279,7 @@ function kkSifirUyari() {
   });
 }
 function haberInit() {
+  try { kkSurumDugme(); } catch (e) { }
   if (window._kkSifir) { const bekle = function () { if ($('acilis')) return setTimeout(bekle, 300); kkSifirUyari(); }; setTimeout(bekle, 300); }
   // yeni çağların kalıcı bonusları (cag.js cagCarp) lonca çarpanı kancasına eklenir: üretim (kkCarp) ve savaş gücü (kkIcGuc) buradan geçer
   if (typeof cagCarp === 'function' && typeof lncCarp === 'function' && !lncCarp._cag) { const o = lncCarp; lncCarp = function (r) { return o.apply(this, arguments) * cagCarp(r); }; lncCarp._cag = 1; }
