@@ -145,6 +145,16 @@ function kkHedefSec() {
     if (_hdfDalga.w !== w || now - _hdfDalga.t > 15000) { let ok = false; try { ok = /kazan/.test(tahminA(A, enemyW(w), 1)); } catch (e) { } _hdfDalga = { w: w, t: now, ok: ok }; }
     if (_hdfDalga.ok) return { ic: '🔥', t: kkL('Dalga ' + w + ' kazanılabilir: saldır', 'Wave ' + w + ' is winnable: attack'), tab: 's' };
   }
+  // sonraki çağın ilk eksik şartı (çağ şartları)
+  if (st < 8 && typeof kkCagSartListe === 'function') {
+    const eks = kkCagSartListe(st + 1).find(function (o) { return !o.ok; });
+    if (eks) {
+      const x = eks.x, ad = kkL(SN[st] + ' için: ', kkT(SN[st]) + ': ') + eks.ad + (x[0] !== 'b' || x[1] !== 'main' ? ' (' + fmt(eks.d[0]) + '/' + fmt(eks.d[1]) + ')' : '');
+      let k = x[0] === 'b' ? x[1] : x[0] === 'kisla' ? CAG_KISLA.slice().sort(function (a, b) { return (L[a] || 0) - (L[b] || 0); })[0] : null;
+      if (k && D[k] && !(D[k].lock && st < D[k].lock)) return { ic: '🏰', t: ad, k: k };
+      return { ic: '🏰', t: ad, tab: x[0] === 'harika' ? 'l' : 's' };
+    }
+  }
   const esik = typeof CAG_ESIK !== 'undefined' ? CAG_ESIK.slice(2) : [3, 6, 10, 20, 30, 40, 50], sn = esik.find(function (x) { return (L.main || 1) < x; });
   if (sn) return { ic: '🏰', t: kkL('Ana bina Sv ' + sn + ' → ' + SN[st] + ' aşaması', 'Town hall Lv ' + sn + ' → ' + kkT(SN[st]) + ' stage'), k: 'main' };
   return { ic: '🏰', t: kkL('Ana binayı yükselt: Sv ' + ((L.main || 1) + 1), 'Upgrade the Town hall: Lv ' + ((L.main || 1) + 1)), k: 'main' };
