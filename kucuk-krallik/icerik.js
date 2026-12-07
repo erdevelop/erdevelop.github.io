@@ -141,12 +141,13 @@ function kahXp(h, n) {
 // sefer kartında kahraman seçimi (çağa göre 1–3 kahraman)
 function kahSeciliList() {
   const ids = Array.isArray(window.w2Kahs) ? window.w2Kahs : window.w2Kah ? [window.w2Kah] : [], out = [], n = kahSlot();
-  ids.forEach(function (id) { const h = kahBul(id); if (h && !kahMesgul(h.id) && out.length < n && out.indexOf(h) < 0) out.push(h); });
+  ids.forEach(function (id) { const h = kahBul(id); if (h && !kahMesgul(h.id) && !(typeof kahBasKom === 'function' && kahBasKom(h)) && out.length < n && out.indexOf(h) < 0) out.push(h); });
   return out;
 }
 function kahSecili() { return kahSeciliList()[0] || null; }
 function kahSecToggle(id) {
   if (!id) { window.w2Kahs = []; window.w2Kah = null; return; }
+  if (typeof kahBasKom === 'function' && kahBasKom(kahBul(id))) return;
   const L = kahSeciliList().map(function (h) { return h.id; }), i = L.indexOf(id);
   if (i >= 0) L.splice(i, 1); else { if (L.length >= kahSlot()) L.shift(); L.push(id); }
   window.w2Kahs = L; window.w2Kah = L[0] || null;

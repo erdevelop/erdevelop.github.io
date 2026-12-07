@@ -74,14 +74,18 @@ function kahGorevCarp(r, u) {
     return m;
   } catch (e) { return 1; }
 }
+// baş komutan her savaşta zaten etkin: sefere ayrıca seçilmez
+function kahBasKom(h) { try { return !!(h && h.kart && h.kart === (komk().ak || '')); } catch (e) { return false; } }
 function kahSecHtml() {
   const L = kahSirali(); if (!L.length) return '';
   const sec = kahSeciliList(), n = kahSlot(), ids = sec.map(function (h) { return h.id; });
   let h = '<div class="kahsec"><b>' + kkL('Komutanlar', 'Commanders') + ' <small>' + sec.length + '/' + n + '</small></b><span class="btns" style="gap:4px;flex-wrap:wrap"><button class="sm' + (sec.length ? ' g' : '') + '" data-kahs="">' + kkL('Yok', 'None') + '</button>' + L.map(function (x) {
     const mg = kahMesgul(x.id);
+    if (kahBasKom(x)) return '<button class="sm g kahbk" disabled title="' + kkL('Baş komutan: yeteneği zaten her savaşta etkin', 'Commander-in-chief: skill already active in every battle') + '">' + kahIkon(x, 'uik') + kkEsc(x.ad) + ' <small>👑 ' + kkL('Baş komutan', 'Commander') + '</small></button>';
     return '<button class="sm' + (ids.indexOf(x.id) >= 0 ? '' : ' g') + '" data-kahs="' + x.id + '"' + (mg ? ' disabled title="' + kkL('Seferde', 'On a march') + '"' : ' title="' + kkEsc(kahEtki(x)) + '"') + '>' + kahIkon(x, 'uik') + kkEsc(x.ad) + ' <small>' + KAHS[x.s].i + kkL('Sv', 'Lv') + x.sv + '</small>' + (mg ? ' ⏳' : '') + '</button>';
   }).join('') + '</span>';
   if (sec.length) h += '<small class="kahet">' + sec.map(function (x) { const ek = x.kart !== (komk().ak || '') ? komkOzelMetin(komkDef(x.kart), kkhKart(x.kart)).join(' · ') : kkL('baş komutan: yeteneği zaten her savaşta etkin', 'commander-in-chief: skill already active in every battle'); return KAHS[x.s].i + ' ' + kkEsc(kahEtki(x)) + (ek ? ' · ' + kkEsc(ek) : ''); }).join('<br>') + '</small>';
+  if (L.some(kahBasKom)) h += '<small class="kahet">👑 ' + kkL('Baş komutanın yeteneği her savaşta zaten etkin; sefere ayrıca seçilmez.', 'Your commander-in-chief’s skill is already active in every battle; it is not picked for marches.') + '</small>';
   if (n < 4) h += '<small class="kahet">' + kkL(n === 1 ? 'Krallık çağında bir sefere 2 komutan katılabilir.' : n === 2 ? 'İmparatorluk çağında bir sefere 3 komutan katılabilir.' : 'Hanedanlık çağında bir sefere 4 komutan katılabilir.', n === 1 ? 'From the Kingdom age 2 commanders can join a march.' : n === 2 ? 'From the Empire age 3 commanders can join a march.' : 'From the Dynasty age 4 commanders can join a march.') + '</small>';
   return h + '</div>';
 }
