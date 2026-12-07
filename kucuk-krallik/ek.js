@@ -502,8 +502,8 @@ function kkDuzenRender() {
 }
 
 /* ================= SEKME AÇILIŞI =================
-   Oyun basit başlar: yeni oyunda sekme alanında yalnız yanıp sönen "Başla" vardır. Basınca Binalar bütün alanı kaplar;
-   oyun ilerledikçe yeni sekmeler var olanlardan bölünerek çıkar (en çok 12, 4'lü 3 satır). Alanın boyu hep aynıdır.
+   Oyun basit başlar: yeni oyunda sekme alanında yalnız yanıp sönen "Başla" vardır. Basınca Binalar tek satırı kaplar;
+   oyun ilerledikçe yeni sekmeler var olanlardan bölünerek çıkar; bir satır 4 sekmeyi geçince yeni satır eklenir (en çok 12, 3 satır).
    Şartı sağlanmayan sekme gizlidir; bir kez açılan sekme kapanmaz (S.sekA). Koddan gizli bir sekmeye gidilirse ne gerektiği söylenir. */
 const KK_SEKME = {
   b: { ac: function () { return true; } },
@@ -519,7 +519,6 @@ const KK_SEKME = {
   r: { ac: function () { return (S.lv.univ || 0) > 0; }, git: 'univ', m: ['Araştırma için önce Üniversite kur (Kasaba çağında açılır).', 'Build the University first for research (opens in the Town age).'] },
   t: { ac: function () { return (S.lv.trader || 0) > 0; }, git: 'trader', m: ['Tüccar, Hazine ve ticaret seferi için önce Tüccar binasını kur (Kasaba çağında açılır).', 'Build the Merchant first for trading, the treasury and trade runs (opens in the Town age).'] }
 };
-const KK_SEKME_ALAN = 112, KK_SEKME_ARA = 5; // 3 satırlık alanın boyu (px) ve aralık
 let kkSekmeOnc = null, kkSekmeAnah = '';
 function kkSekmeAcik(t) {
   if (t === 'b') return S.basla !== 0;
@@ -553,7 +552,7 @@ function kkSekmeKilitCiz() {
     const n = gor.length, r = Math.max(1, Math.ceil(n / 4)), taban = Math.floor(n / r), art = n % r;
     tabs.forEach(function (b) { b.classList.toggle('kkGizli', !ac[b.dataset.t] || bekle); });
     let k = 0; for (let j = 0; j < r; j++) { const say = taban + (j < art ? 1 : 0); for (let q = 0; q < say; q++, k++) gor[k].style.gridColumn = 'span ' + (12 / say); }
-    nav.style.gridTemplateRows = 'repeat(' + r + ', ' + ((KK_SEKME_ALAN - (r - 1) * KK_SEKME_ARA) / r).toFixed(1) + 'px)';
+    nav.style.gridTemplateRows = ''; // satırlar normal sekme boyunda; sekme sayısı arttıkça satır eklenir
     nav.dataset.satir = r; nav.dataset.say = n;
     // FLIP: düğmeler eski yerlerinden yenisine kayar; yeni gelen komşusundan bölünerek çıkar
     if (Object.keys(once).length && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
@@ -588,12 +587,10 @@ function kkSekmeGit(k) {
   }, true);
   const st = document.createElement('style');
   st.textContent = '#tabs .tab.kkGizli{display:none!important}' +
-    '#tabs[data-satir="1"] .tab{font-size:15px}#tabs[data-satir="1"] .tab .tik{width:24px;height:24px}#tabs[data-say="1"] .tab{font-size:20px}#tabs[data-say="1"] .tab .tik{width:32px;height:32px}' +
-    '#tabs[data-satir="2"] .tab{font-size:13.5px}#tabs[data-satir="2"] .tab .tik{width:20px;height:20px}' +
     '#tabs .tab.kkBolun{animation:kkBolun .5s cubic-bezier(.3,1.3,.5,1),kkYeniSek 1.8s ease-out}' +
     '@keyframes kkBolun{from{transform:scale(.2,.6);opacity:0}to{transform:none;opacity:1}}' +
     '@keyframes kkYeniSek{0%,35%{box-shadow:0 0 0 2px #7fc36a,0 0 14px rgba(127,195,106,.8)}100%{box-shadow:none}}' +
-    '#kkBasla{grid-column:span 12;font-size:24px;letter-spacing:.08em;animation:kkBaslaYan 1.3s ease-in-out infinite}' +
+    '#kkBasla{grid-column:span 12;font-size:16px;letter-spacing:.08em;animation:kkBaslaYan 1.3s ease-in-out infinite}' +
     '@keyframes kkBaslaYan{50%{filter:brightness(1.35);box-shadow:0 0 0 2px var(--gold,#C9A145),0 0 18px rgba(233,190,70,.7)}}' +
     'html.kkBaslaBek .pane{display:none!important}' +
     '@media (prefers-reduced-motion:reduce){#kkBasla,#tabs .tab.kkBolun{animation:none}}';
