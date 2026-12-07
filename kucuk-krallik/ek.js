@@ -421,9 +421,27 @@ function kkInit() {
 var kkMiniAcik = false;
 function kkAcemi() { return !(S.lv.inf || S.lv.spear || S.lv.arch || S.lv.cav || S.lv.cat) && kkTot(S.ar) < 1 && !(S.sefer || []).length; }
 function kkSec(pane, ad) { const h = document.querySelector('#' + pane + ' > h2[data-sec="' + ad + '"]'); if (!h) return []; const w = h.nextElementSibling; return w && w.classList.contains('accw') ? [h, w] : [h]; }
+// üst küçük kaynak satırında bir sayıya dokununca adı ve ayrıntısı (ör. "Taş: 72 / 819 · +4,4 /sn")
+const KK_KAYNAK_AD = { w: ['Odun', 'Wood'], s: ['Taş', 'Stone'], f: ['Yemek', 'Food'], a: ['Su', 'Water'], g: ['Altın', 'Gold'], i: ['Demir', 'Iron'] };
+const KK_CHIP_AD = { chm: ['Mücevher', 'Gems'], chen: ['Enerji', 'Energy'], chh: ['Mutluluk', 'Happiness'], chp: ['Nüfus', 'Population'] };
+function kkMiniIpucu(sp) {
+  const c = document.querySelectorAll('.res .chip')[+sp.dataset.chx]; if (!c) return;
+  const i = c.querySelector('i.ic'), k = i && i.className.split(' ').filter(function (x) { return x !== 'ic'; })[0], v = c.querySelector('b span:last-child');
+  const A = KK_KAYNAK_AD[k] || KK_CHIP_AD[c.id], ad = A ? kkL(A[0], A[1]) : '';
+  const sm = c.querySelector('small'), em = c.querySelector('em'), ek = [];
+  const smt = sm ? sm.textContent.trim() : '';
+  if (smt && /[\/·]/.test(smt)) ek.push(smt.replace(/\s+(nüfus|population)$/i, ''));
+  if (em && em.textContent.trim()) ek.push(em.textContent.trim());
+  let t = $('kkMiniT'); if (!t) { t = document.createElement('div'); t.id = 'kkMiniT'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = '<b>' + kkEsc(ad) + ':</b> ' + kkEsc((v ? v.textContent : '') + (ek.length ? ' ' + ek.join(' · ') : ''));
+  const r = sp.getBoundingClientRect(); t.style.left = Math.max(6, Math.min(window.innerWidth - 220, r.left - 8)) + 'px'; t.style.top = (r.bottom + 6) + 'px';
+  t.classList.add('on'); clearTimeout(t._z); t._z = setTimeout(function () { t.classList.remove('on'); }, 2600);
+}
 function kkDuzenInit() {
   const nav = $('tabs'); if (!nav) return;
-  if (!$('kkMini')) { const m = document.createElement('div'); m.id = 'kkMini'; m.className = 'hide'; m.setAttribute('aria-hidden', 'true'); nav.insertBefore(m, nav.firstChild); }
+  if (!$('kkMini')) { const m = document.createElement('div'); m.id = 'kkMini'; m.className = 'hide'; nav.insertBefore(m, nav.firstChild); }
+  $('kkMini').addEventListener('click', function (e) { const sp = e.target.closest && e.target.closest('[data-chx]'); if (sp) kkMiniIpucu(sp); });
+  { const st = document.createElement('style'); st.textContent = '#kkMini span[data-chx]{cursor:pointer}#kkMini .kmv{font-weight:inherit}#kkMiniT{position:fixed;z-index:60;max-width:260px;padding:6px 10px;border-radius:10px;background:var(--ink,#2a2118);color:var(--paper,#f3ead6);font-size:13px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s}#kkMiniT.on{opacity:1;transform:none}'; document.head.appendChild(st); }
   const res = document.querySelector('.res');
   if (res && 'IntersectionObserver' in window) new IntersectionObserver(function (en) { kkMiniAcik = !en[0].isIntersecting && en[0].boundingClientRect.top < 0; kkDuzenRender(); }).observe(res);
   // başka sekmeye geçince içerik sekme çubuğunun hemen altından başlasın
@@ -439,7 +457,13 @@ function kkDuzenRender() {
   const m = $('kkMini');
   if (m) {
     m.classList.toggle('hide', !kkMiniAcik);
-    if (kkMiniAcik) { let h = ''; document.querySelectorAll('.res .chip:not(.hide):not([data-mini="0"])').forEach(function (c) { const i = c.querySelector('i.ic'), v = c.querySelector('b span:last-child'), e = c.dataset.emo; if (e && v) h += '<span>' + e + ' ' + v.textContent + '</span>'; else if (i && v) h += '<span><i class="' + i.className + '"></i>' + v.textContent + '</span>'; }); if (m._h !== h) { m._h = h; m.innerHTML = h; } }
+    if (kkMiniAcik) {
+      // yalnız sayılar değiştiyse var olan öğelerin metni güncellenir (dokunurken öğe yerinden kalkmasın)
+      const L = []; document.querySelectorAll('.res .chip').forEach(function (c, ix) { if (c.classList.contains('hide') || c.dataset.mini === '0') return; const i = c.querySelector('i.ic'), v = c.querySelector('b span:last-child'), e = c.dataset.emo; if (v && (e || i)) L.push({ ix: ix, bas: e ? e + ' ' : '<i class="' + i.className + '"></i>', v: v.textContent }); });
+      const key = L.map(function (o) { return o.ix + o.bas; }).join('|');
+      if (m._k !== key) { m._k = key; m.innerHTML = L.map(function (o) { return '<span data-chx="' + o.ix + '">' + o.bas + '<b class="kmv"></b></span>'; }).join(''); }
+      const S2 = m.querySelectorAll('.kmv'); L.forEach(function (o, j) { if (S2[j] && S2[j].textContent !== o.v) S2[j].textContent = o.v; });
+    }
   }
   const rs = document.querySelector('.res'); if (rs) rs.classList.toggle('uc', rs.querySelectorAll('.chip:not(.hide)').length >= 5);
   const ac = kkAcemi(), lv = $('lordv'), not = $('kkAcemiNot');
