@@ -25,7 +25,7 @@ function takAnahtar(kind, target) {
 }
 function takDusman(kind, target) { const ks = Object.keys(TAK); return ks[takHash(takAnahtar(kind, target)) % 3]; }
 // keşif: 'yok' | 'muhtemel' | 'kesin'
-function takBilgi() { const t = S.lv.tower || 0, ks = typeof kahSeciliList === 'function' ? kahSeciliList() : []; return ks.some(function (h) { return h.s === 'kasif'; }) || (typeof komkGor === 'function' && komkGor()) || t >= 25 ? 'kesin' : t >= 10 ? 'muhtemel' : 'yok'; }
+function takBilgi() { const t = S.lv.tower || 0, ks = typeof kahSeciliList === 'function' ? (typeof kahIleBas === 'function' ? kahIleBas(kahSeciliList()) : kahSeciliList()) : []; return ks.some(function (h) { return h.s === 'kasif'; }) || (typeof komkGor === 'function' && komkGor()) || t >= 25 ? 'kesin' : t >= 10 ? 'muhtemel' : 'yok'; }
 // oyuncunun gördüğü düşman taktiği (muhtemelse %70 doğru; aynı hedefte hep aynı tahmin)
 function takGorunen(kind, target) {
   const b = takBilgi(), d = takDusman(kind, target); if (b === 'yok') return null;
@@ -78,7 +78,7 @@ function taktikInit() {
       // tahmin, seçilen kahramanları ve hedef türünü de hesaba katsın
       const once = window._takCarp, k0 = window._kahAktif, t0 = window._kkHedefTur;
       window._takCarp = c;
-      try { const ks = typeof kahSeciliList === 'function' ? kahSeciliList() : []; window._kahAktif = ks.length ? ks : null; window._kkHedefTur = e ? (e.k === 'obj' ? (e.o && e.o.ej ? 'ejder' : 'obj') : e.k) : null; } catch (x) { }
+      try { let ks = typeof kahSeciliList === 'function' ? kahSeciliList() : []; if (typeof kahIleBas === 'function') ks = kahIleBas(ks); window._kahAktif = ks.length ? ks : null; window._kkHedefTur = e ? (e.k === 'obj' ? (e.o && e.o.ej ? 'ejder' : 'obj') : e.k) : null; } catch (x) { }
       try { return o.apply(this, arguments); } finally { window._takCarp = once; window._kahAktif = k0; window._kkHedefTur = t0; }
     };
     w._tak = 1; window.w2Card = w;

@@ -275,6 +275,7 @@ function kkIcOnce(m) {
   const o = { bw: (S.st.bw || 0) + (S.st.lw || 0), kah: kahSeferIds(m).map(kahBul).filter(Boolean) };
   if (m.kind === 'obj') { const x = (S.mobj || []).find(function (y) { return y.id === m.target; }); if (x && x.k === 'camp') o.kamp = Object.assign({}, x); }
   if (m.kind === 'lord') { const l = (S.lords || []).find(function (y) { return y.id === m.target; }); if (l) o.lord = l; }
+  if (typeof kahIleBas === 'function' && !m.res) o.kah = kahIleBas(o.kah); // baş komutan her savaşa katılır (kaynak kafilesi hariç)
   window._kahAktif = o.kah.length ? o.kah : null; window._kkHedefTur = m.kind === 'lord' || m.kind === 'boss' ? m.kind : o.kamp && o.kamp.ej ? 'ejder' : m.kind; window._takCarp = typeof takCarpSefer === 'function' && m.tak && m.dtak ? takCarpSefer(m) : null;
   window._kkGX = m.kind === 'wave' ? kkGX('wave', S.wave || 1) : o.kamp ? kkGX(o.kamp.ej ? 'ejder' : 'camp', o.kamp.lv) : o.lord ? kkGX('lord', o.lord.tier || 1) : 1;
   _kkPG.t = 0; return o;

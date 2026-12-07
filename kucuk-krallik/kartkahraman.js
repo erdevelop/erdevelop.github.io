@@ -76,6 +76,9 @@ function kahGorevCarp(r, u) {
 }
 // baş komutan her savaşta zaten etkin: sefere ayrıca seçilmez
 function kahBasKom(h) { try { return !!(h && h.kart && h.kart === (komk().ak || '')); } catch (e) { return false; } }
+// baş komutanın kahraman kaydı; seçili listeye eklenmiş hali (sınıf etkisi her seferde etkin)
+function kahBasKomH() { try { const ak = komk().ak; return ak ? kahListe().find(function (h) { return h.kart === ak; }) || null : null; } catch (e) { return null; } }
+function kahIleBas(L) { L = (L || []).slice(); const b = kahBasKomH(); if (b && L.indexOf(b) < 0) L.push(b); return L; }
 function kahSecHtml() {
   const L = kahSirali(); if (!L.length) return '';
   const sec = kahSeciliList(), n = kahSlot(), ids = sec.map(function (h) { return h.id; });
@@ -85,7 +88,7 @@ function kahSecHtml() {
     return '<button class="sm' + (ids.indexOf(x.id) >= 0 ? '' : ' g') + '" data-kahs="' + x.id + '"' + (mg ? ' disabled title="' + kkL('Seferde', 'On a march') + '"' : ' title="' + kkEsc(kahEtki(x)) + '"') + '>' + kahIkon(x, 'uik') + kkEsc(x.ad) + ' <small>' + KAHS[x.s].i + kkL('Sv', 'Lv') + x.sv + '</small>' + (mg ? ' ⏳' : '') + '</button>';
   }).join('') + '</span>';
   if (sec.length) h += '<small class="kahet">' + sec.map(function (x) { const ek = x.kart !== (komk().ak || '') ? komkOzelMetin(komkDef(x.kart), kkhKart(x.kart)).join(' · ') : kkL('baş komutan: yeteneği zaten her savaşta etkin', 'commander-in-chief: skill already active in every battle'); return KAHS[x.s].i + ' ' + kkEsc(kahEtki(x)) + (ek ? ' · ' + kkEsc(ek) : ''); }).join('<br>') + '</small>';
-  if (L.some(kahBasKom)) h += '<small class="kahet">👑 ' + kkL('Baş komutanın yeteneği her savaşta zaten etkin; sefere ayrıca seçilmez.', 'Your commander-in-chief’s skill is already active in every battle; it is not picked for marches.') + '</small>';
+  { const bk = kahBasKomH(); if (bk) h += '<small class="kahet">👑 ' + kkEsc(bk.ad) + kkL(' her seferde kendiliğinden katılır (sefere ayrıca seçilmez): ', ' joins every march by itself (not picked separately): ') + KAHS[bk.s].i + ' ' + kkEsc(kahEtki(bk)) + kkL(' · özel yeteneği de her savaşta etkin', ' · its special skill is active in every battle too') + '</small>'; }
   if (n < 4) h += '<small class="kahet">' + kkL(n === 1 ? 'Krallık çağında bir sefere 2 komutan katılabilir.' : n === 2 ? 'İmparatorluk çağında bir sefere 3 komutan katılabilir.' : 'Hanedanlık çağında bir sefere 4 komutan katılabilir.', n === 1 ? 'From the Kingdom age 2 commanders can join a march.' : n === 2 ? 'From the Empire age 3 commanders can join a march.' : 'From the Dynasty age 4 commanders can join a march.') + '</small>';
   return h + '</div>';
 }
@@ -97,7 +100,7 @@ function kahKartHtml() {
   if (!L.length) return h + '<p class="eff">' + kkL('Henüz kartın yok: Komutan kartları bölümünden çağır.', 'No cards yet: draw some in Commander cards.') + '</p>';
   L.forEach(function (x) {
     const mg = kahMesgul(x.id), c = kkhKart(x.kart), cap = c ? komkCap(c) : KAHSV, mx = x.sv >= cap, need = kahGerek(x.sv), un = kahUnvanAd(x);
-    h += '<div class="kahrow"><span class="kahic">' + kahIkon(x, 'kahp') + '</span><span class="kahmid"><b>' + kkEsc(x.ad) + '</b><small>' + KAHS[x.s].i + ' ' + kkL(KAHS[x.s].n, KAHS[x.s].ne) + ' · ' + kkL('Sv ', 'Lv ') + x.sv + '/' + cap + (un ? ' · ' + kkEsc(un) : '') + (mg ? ' · ⏳ ' + kkL('seferde', 'on a march') : '') + '</small><small>' + kkEsc(kahEtki(x)) + '</small>' +
+    h += '<div class="kahrow"><span class="kahic">' + kahIkon(x, 'kahp') + '</span><span class="kahmid"><b>' + kkEsc(x.ad) + (kahBasKom(x) ? ' <small class="kahgr">👑 ' + kkL('Baş komutan · her sefere katılır', 'Commander · joins every march') + '</small>' : '') + '</b><small>' + KAHS[x.s].i + ' ' + kkL(KAHS[x.s].n, KAHS[x.s].ne) + ' · ' + kkL('Sv ', 'Lv ') + x.sv + '/' + cap + (un ? ' · ' + kkEsc(un) : '') + (mg ? ' · ⏳ ' + kkL('seferde', 'on a march') : '') + '</small><small>' + kkEsc(kahEtki(x)) + '</small>' +
       (x.gorev && KAHG[x.gorev] ? '<small class="kahgr">' + kkEsc(kahGorevMetin(x)) + '</small>' : '') +
       (mx ? '<small>' + kkL('Seviye tavanında: yıldız ya da uyanışla açılır', 'At its level cap: raise stars or awaken') + '</small>' : '<span class="kahxp"><i style="width:' + Math.round((x.xp || 0) / need * 100) + '%"></i></span><small>' + (x.xp || 0) + ' / ' + need + kkL(' zafer', ' victories') + '</small>') + '</span>' +
       '<span class="kahbt">' + (x.gorev && KAHG[x.gorev] ? '<button class="sm g" data-kahgit="' + x.gorev + '">🏠 ' + kkL('Binaya git', 'Go to building') + '</button>' : '') + '</span></div>';
