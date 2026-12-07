@@ -5,6 +5,7 @@
 function train(k,n){
  const u=U[k]||SC,h=need();if((S.lv[k]??1)<1||h.f||h.a)return;
  if(!(n>0))return;if((S.tr[k]?S.tr[k].n:0)+n>(k==='sc'?5000:EGMAX))return toast('Eğitim sırası dolu');
+ if(U[k]&&typeof kyAskBos==='function'){const bos=kyAskBos(k);if(bos<1)return toast(kkL('Kışla dolu: '+U[k].n+' sınırı '+kyAskCap(k)+'. Kışlayı yükselt.','Barracks full: '+kkT(U[k].n)+' cap '+kyAskCap(k)+'. Upgrade the barracks.'));n=Math.min(n,bos)}
  const c={w:(u.c.w||0)*n,s:(u.c.s||0)*n,f:(u.c.f||0)*n,i:(u.c.i||0)*n};
  if(S.w<c.w||S.s<c.s||S.f<c.f||S.i<c.i)return;
  S.w-=c.w;S.s-=c.s;S.f-=c.f;S.i-=c.i;
@@ -22,17 +23,17 @@ function renderMil(){
  for(const k in U){
   const l=L[k],n=S.ar[k]||0,q=S.tr[k],cc=U[k].c;tot+=n;
   const row=$('u-'+k);row.classList.toggle('hide',l<1);if(l<1)continue;any=true;
-  $('un-'+k).textContent=fmt(n)+(q?' (+'+fmt(q.n)+')':'');
+  $('un-'+k).textContent=fmt(n)+(q?' (+'+fmt(q.n)+')':'')+(typeof kyAskCap==='function'?' / '+fmt(kyAskCap(k)):'');
   const m=egitAdet(k);
   $('uc-'+k).innerHTML=['w','s','f','i'].filter(r=>cc[r]).map(r=>`<span class="${S[r]>=cc[r]*m?'':'lack'}"><i class="ic ${r}"></i>${fmt(cc[r]*m)}</span>`).join('');
-  row.querySelectorAll('button[data-u]').forEach(b=>{b.textContent='Eğit ×'+fmt(m);b.disabled=h.f||h.a||S.w<(cc.w||0)*m||S.s<(cc.s||0)*m||S.f<(cc.f||0)*m||S.i<(cc.i||0)*m});
+  row.querySelectorAll('button[data-u]').forEach(b=>{b.textContent='Eğit ×'+fmt(m);b.disabled=(typeof kyAskBos==='function'&&kyAskBos(k)<1)||h.f||h.a||S.w<(cc.w||0)*m||S.s<(cc.s||0)*m||S.f<(cc.f||0)*m||S.i<(cc.i||0)*m});
   $('up-'+k).classList.toggle('off',!q);
   if(q){$('ug-'+k).style.width=Math.max(0,100-(q.e-now)/1000/utime(k)*100)+'%'}
   {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),c2=spCost(rem);sb.textContent='⚡ '+fmt(c2)+' altın';sb.disabled=S.g<c2}}
  }
  $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn · Bu çağda asker bedeli ×${String(kkAskBedel()).replace('.',',')}, eğitim süresi ×${String(kkAskSure()).replace('.',',')}`;
 }
-function egitMaks(k){const u=U[k];if(!u)return 0;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/u.c[r]));return Math.max(0,m)}
+function egitMaks(k){const u=U[k];if(!u)return 0;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);if(typeof kyAskBos==='function')m=Math.min(m,kyAskBos(k));for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/u.c[r]));return Math.max(0,m)}
 function egitAdet(k){return Q3.a>0?Q3.a:Math.max(1,egitMaks(k))}
 function enemyN(w){return w<=40?3+2*w:Math.round(83*Math.pow(1.035,w-40))}
 function enemy(w){if(_enC[w])return Object.assign({},_enC[w]);const ks=Object.keys(U),m={},n=enemyN(w),s=Math.min(n,240);for(let i=0;i<s;i++){let k=ks[Math.floor(rnd(w*97+i+1)*ks.length)];m[k]=(m[k]||0)+1}if(n>s){const f=n/s;for(const k in m)m[k]=Math.round(m[k]*f)}_enC[w]=m;return Object.assign({},m)}

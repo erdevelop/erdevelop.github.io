@@ -96,13 +96,13 @@ function ogHtml() {
   N.ks.forEach(function (k) { topEv += N.ev[k]; topSef += N.sef[k]; topEgt += N.egt[k]; topRev += N.rev[k]; });
   let guc = 0; try { _kkPG.t = 0; guc = kkOyuncuGuc(); } catch (e) { }
   let up = { f: 0, a: 0 }; try { up = upk(); } catch (e) { }
-  let pop = 0, cp = 0; try { pop = armyPop(); cp = popCap(); } catch (e) { }
+  let pop = 0, cp = 0; try { if (typeof kyAskCap === 'function') { for (const k in U) { pop += kyAskSay(k); cp += kyAskCap(k); } } else { pop = armyPop(); cp = popCap(); } } catch (e) { }
   let h = '<div class="ogust">' +
     '<div><b>' + fmt(topEv + topSef) + '</b><small>' + kkL('asker', 'soldiers') + '</small></div>' +
     '<div><b>' + fmt(Math.round(guc)) + '</b><small>' + kkL('toplam güç', 'total power') + '</small></div>' +
     '<div><b>' + fmt(topEgt) + '</b><small>' + kkL('eğitimde', 'training') + '</small></div>' +
     '<div><b>' + fmt(topRev) + '</b><small>' + kkL('revirde', 'wounded') + '</small></div></div>';
-  h += '<p class="eff ogbak"><small>' + kkL('Bakım: ', 'Upkeep: ') + '<i class="ic f"></i>' + fmt(Math.round(up.f * 10) / 10) + kkL('/sn', '/s') + ' · <i class="ic a"></i>' + fmt(Math.round(up.a * 10) / 10) + kkL('/sn', '/s') + ' · 👥 ' + fmt(pop) + '/' + fmt(cp) + (pop > cp ? ' <span style="color:var(--lack)">' + kkL('(kalabalık)', '(crowded)') + '</span>' : '') + '</small></p>';
+  h += '<p class="eff ogbak"><small>' + kkL('Bakım: ', 'Upkeep: ') + '<i class="ic f"></i>' + fmt(Math.round(up.f * 10) / 10) + kkL('/sn', '/s') + ' · <i class="ic a"></i>' + fmt(Math.round(up.a * 10) / 10) + kkL('/sn', '/s') + ' · ⚔️ ' + fmt(pop) + '/' + fmt(cp) + kkL(' kışla sınırı', ' barracks cap') + '</small></p>';
   h += '<h4 class="ogh">' + kkL('Birlikler', 'Units') + '</h4>';
   N.ks.forEach(function (k) {
     const u = k === 'sc' ? SC : U[k]; if (!u) return;

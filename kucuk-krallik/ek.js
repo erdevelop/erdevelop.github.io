@@ -212,7 +212,7 @@ function kkSiraEkle(kind, target, A) {
   if (S.seferQ.length >= 6) return toast(kkL('Sırada en fazla 6 hedef olabilir', 'At most 6 targets can be queued'));
   if (S.seferQ.some(function (q) { return q.kind === kind && q.target === target; })) return toast(kkL('Bu hedef zaten sırada', 'This target is already queued'));
   const res = kind === 'obj' && ((S.mobj || []).find(function (x) { return x.id === target; }) || {}).k === 'res';
-  S.seferQ.push({ kind: kind, target: target, A: res ? Object.assign({}, A || {}) : null, ad: seferAd({ kind: kind, target: target }) });
+  S.seferQ.push({ kind: kind, target: target, A: res ? Object.assign({}, A || {}) : null, ky: res && typeof kyKafileGonder === 'function' ? 1 : undefined, ad: seferAd({ kind: kind, target: target }) });
   toast('➕ ' + kkL('Sıraya eklendi: ', 'Queued: ') + kkT(seferAd({ kind: kind, target: target })) + (res ? '' : kkL(' · ordu yola çıkarken düşmana göre ayarlanır', ' · the army is sized to the enemy when it sets off'))); save(); render();
 }
 function kkSiraTick() {
@@ -222,7 +222,8 @@ function kkSiraTick() {
   if (!kkHedefGecerli(q)) { Q.shift(); toast(kkL('Sıradaki hedef artık yok: ', 'Queued target is gone: ') + kkT(q.ad)); save(); render(); return; }
   const old = Object.assign({}, sel), home = wHomeArmy(), busy = (S.sefer || []).length;
   let ok = true;
-  if (q.A) { for (const k in U) sel[k] = Math.min(q.A[k] || 0, S.ar[k] || 0); if (kkTot(sel) < 1) ok = false; }
+  if (q.ky) { const o = (S.mobj || []).find(function (x) { return x.id === q.target; }); if (!o || kyKafileSayi(o) < kyKafileMin(o.lv)) ok = false; }
+  else if (q.A) { for (const k in U) sel[k] = Math.min(q.A[k] || 0, S.ar[k] || 0); if (kkTot(sel) < 1) ok = false; }
   else {
     const T = kkHedefDusman(q.kind, q.target);
     if (T) { const r = autoOrdu(T[0], T[1]); if (!r) ok = false; else if (r.m === 'full') { ok = false; if (!busy) { Q.shift(); toast(kkL('Sıradan çıkarıldı: ' + q.ad + ' için ordun yetmiyor (' + r.r + ')', 'Removed from queue: your army is not enough for ' + kkT(q.ad) + ' (' + kkT(r.r) + ')')); save(); render(); for (const k in U) sel[k] = old[k] || 0; return; } } }
@@ -237,7 +238,7 @@ function kkTekrarDonus(m) {
   const o = (S.mobj || []).find(function (x) { return x.id === m.target; });
   if (!o || o.k !== 'res' || o.amt <= 0) { toast(kkL('🔁 Kaynak tükendi, tekrar durdu', '🔁 Node depleted, repeat stopped')); return; }
   S.seferQ = Array.isArray(S.seferQ) ? S.seferQ : [];
-  if (!S.seferQ.some(function (q) { return q.kind === 'obj' && q.target === m.target; })) S.seferQ.unshift({ kind: 'obj', target: m.target, A: Object.assign({}, m.A0 || m.A), ad: seferAd(m), tekrar: 1 });
+  if (!S.seferQ.some(function (q) { return q.kind === 'obj' && q.target === m.target; })) S.seferQ.unshift({ kind: 'obj', target: m.target, A: Object.assign({}, m.A0 || m.A), ad: seferAd(m), tekrar: 1, ky: m.ky ? 1 : undefined });
 }
 function kkSiraHtml() {
   const Q = S.seferQ || []; if (!Q.length) return '';

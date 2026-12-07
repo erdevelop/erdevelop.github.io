@@ -9,12 +9,12 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. koyInit icerikInit içinden çağrılır. */
 
 const KOY_YER = {
-  main: [250, 166], tower: [428, 158], saw: [118, 186], mason: [372, 186],
+  ev: [170, 172], main: [250, 166], tower: [428, 158], saw: [118, 186], mason: [372, 186],
   wood: [46, 222], univ: [172, 228], store: [346, 234], stone: [418, 212],
   farm: [70, 282], well: [168, 272], trader: [326, 278], iron: [404, 268],
   inf: [48, 318], spear: [130, 320], wall: [246, 318], arch: [346, 322], cav: [416, 320]
 };
-const KOY_EN = { main: 98, wall: 84, tower: 60, store: 66, saw: 66, mason: 66, wood: 62, stone: 70, farm: 74, well: 42, iron: 68, trader: 68, univ: 72, inf: 74, spear: 74, arch: 74, cav: 62 };
+const KOY_EN = { ev: 60, main: 98, wall: 84, tower: 60, store: 66, saw: 66, mason: 66, wood: 62, stone: 70, farm: 74, well: 42, iron: 68, trader: 68, univ: 72, inf: 74, spear: 74, arch: 74, cav: 62 };
 function koyDerin(y) { return .74 + .26 * Math.max(0, Math.min(1, (y - 150) / 180)); }
 /* Yollar: [kalınlık, yol] — ana yol arka plandaki boyalı yolu izler */
 const KOY_YOL = [
