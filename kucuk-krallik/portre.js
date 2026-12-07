@@ -22,7 +22,7 @@ function kkArma(a, cls) {
 function kkArmaMetin(a) { return a && !/^p:/.test(String(a)) ? String(a) + ' ' : ''; }
 // bu oyuncunun buluta yazılacak arması
 function kkArmaBen() { return (typeof kAyar !== 'undefined' && kAyar.por && porVar(kAyar.por)) ? 'p:' + kAyar.por : ((typeof kAyar !== 'undefined' && kAyar.arma) || ''); }
-function npcArma(d) { const p = d && NPC_PORTRE[d.ad]; return p && porVar(p) ? 'p:' + p : (d && d.arma) || ''; }
+function npcArma(d) { const p = d && (d.por || NPC_PORTRE[d.ad]); return p && porVar(p) ? 'p:' + p : (d && d.arma) || ''; }
 
 function portreCiz() {
   const el = $('aPor'); if (!el) return;

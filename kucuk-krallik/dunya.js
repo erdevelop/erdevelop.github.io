@@ -6,15 +6,16 @@
    · Hareket: NPC'ler ara sıra ordu çıkarıp hayvan avlar, haydut kampı dağıtır, kaynak toplar; yürüyüşleri haritada görünür.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. dunyaInit icerikInit içinden çağrılır. */
 
+// isimler uluslararası (fantastik); unvan oyunun diline göre: Leydi/Lady. por: portre dosyası
 const NPC_LISTE = [
-  { ad: 'Ayaz Bey', arma: '🐺', col: '#7a5bb5', mix: { inf: 4, spear: 2, arch: 3, cav: 1 } },
-  { ad: 'Gökçe Hatun', arma: '🌙', col: '#3f7fb5', mix: { inf: 2, spear: 2, arch: 4, cav: 2 } },
-  { ad: 'Demirtaş', arma: '⚔️', col: '#8a6a3a', mix: { inf: 5, spear: 3, arch: 1, cav: 1 } },
-  { ad: 'Kaya Han', arma: '🦅', col: '#a8483a', mix: { inf: 2, spear: 1, arch: 2, cav: 5 } },
-  { ad: 'Yıldız Hatun', arma: '⭐', col: '#c08a2a', mix: { inf: 3, spear: 3, arch: 3, cav: 1 } },
-  { ad: 'Toprak Bey', arma: '🌾', col: '#5d8a3a', mix: { inf: 4, spear: 4, arch: 1, cav: 1 } },
-  { ad: 'Akın Bey', arma: '🏹', col: '#3a8a7a', mix: { inf: 2, spear: 1, arch: 5, cav: 2 } },
-  { ad: 'Bora Han', arma: '🐎', col: '#6a6a8a', mix: { inf: 3, spear: 2, arch: 2, cav: 3, cat: 1 } }
+  { ad: 'Lord Aldren', por: 'p1', arma: '🐺', col: '#7a5bb5', mix: { inf: 4, spear: 2, arch: 3, cav: 1 } },
+  { get ad() { return kkL('Leydi Elowen', 'Lady Elowen'); }, por: 'p5', arma: '🌙', col: '#3f7fb5', mix: { inf: 2, spear: 2, arch: 4, cav: 2 } },
+  { ad: 'Lord Brannoc', por: 'p2', arma: '⚔️', col: '#8a6a3a', mix: { inf: 5, spear: 3, arch: 1, cav: 1 } },
+  { ad: 'Lord Garrick', por: 'p8', arma: '🦅', col: '#a8483a', mix: { inf: 2, spear: 1, arch: 2, cav: 5 } },
+  { get ad() { return kkL('Leydi Seraphine', 'Lady Seraphine'); }, por: 'p4', arma: '⭐', col: '#c08a2a', mix: { inf: 3, spear: 3, arch: 3, cav: 1 } },
+  { ad: 'Lord Thalor', por: 'p3', arma: '🌾', col: '#5d8a3a', mix: { inf: 4, spear: 4, arch: 1, cav: 1 } },
+  { ad: 'Lord Kaelan', por: 'p10', arma: '🏹', col: '#3a8a7a', mix: { inf: 2, spear: 1, arch: 5, cav: 2 } },
+  { ad: 'Lord Torvin', por: 'p7', arma: '🐎', col: '#6a6a8a', mix: { inf: 3, spear: 2, arch: 2, cav: 3, cat: 1 } }
 ];
 // oyuncunun Ana bina seviyesine göre fark: çoğu aşağıda, biri aynı seviyede (hırs için)
 const NPC_OFF = [-6, -5, -4, -3, -2, -2, -1, 0];
