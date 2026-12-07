@@ -64,6 +64,8 @@
 .cip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:.88rem;cursor:pointer}
 .cip.var{background:color-mix(in srgb,var(--acc) 16%,var(--card));border-color:var(--acc);font-weight:600}
 .cip.var::before{content:'✓ '}
+.oneri{margin:8px 0 0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.oneri .cip b{font-weight:800}.oneri .yeniCip{border-style:dashed}
 .kat{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .kat button{flex:none;border:0;background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-size:.86rem;cursor:pointer;white-space:nowrap}
 .kat button.on{background:var(--ink);color:var(--card)}
@@ -133,11 +135,11 @@ dialog .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     <div class="say" id="lSay"></div>
     <div class="cubuk" aria-hidden="true"><i id="lCubuk" style="width:0"></i></div>
     <form class="ekle" id="form" autocomplete="off">
-      <input id="fAd" list="oneri" placeholder="Ürün ekle: ör. domates" aria-label="Ürün">
+      <input id="fAd" placeholder="Ürün ekle: ör. domates" aria-label="Ürün" autocapitalize="sentences" enterkeyhint="done">
       <input id="fMk" placeholder="miktar" aria-label="Miktar">
       <button class="btn ana" type="submit">＋ <span data-en="Add">Ekle</span></button>
     </form>
-    <datalist id="oneri"></datalist>
+    <div class="cipler oneri" id="oneri" hidden></div>
     <p class="hint" style="margin:6px 0 0" data-en="Tip: add several at once with commas, e.g. milk, 2 kg tomatoes, bread">İpucu: virgülle birden çok ürün ekleyebilirsin, ör. <i>süt, 2 kg domates, ekmek</i></p>
     <div id="urunler"></div>
     <div class="toplam" id="toplam"></div>
@@ -368,8 +370,31 @@ function ekle(ad, mk, sessiz) { const l = L(), k = kucuk(ad); if (!k) return nul
 $('form').onsubmit = e => { e.preventDefault(); const ham = $('fAd').value, mk = $('fMk').value.trim(); if (!ham.trim()) { $('fAd').focus(); return; }
   const parca = ham.split(/[,;\n]+/).map(coz).filter(Boolean); let n = 0;
   for (const p of parca) { if (ekle(p.ad, parca.length === 1 && mk ? mk : p.mk, parca.length > 1)) n++; }
-  dokun(L()); kaydet(); $('fAd').value = $('fMk').value = ''; $('fAd').focus(); hepsi();
+  dokun(L()); kaydet(); $('fAd').value = $('fMk').value = ''; $('fAd').focus(); hepsi(); oneriCiz();
   if (parca.length > 1) toast(T(`${n} ürün eklendi.`, `${n} items added.`)); };
+
+/* ---- yazarken öneri: ilgili ürünleri göster, dokununca ekle ---- */
+function adaylar() { const m = new Map();
+  Object.values(V.sik).sort((a, b) => b.n - a.n).forEach(x => m.set(kucuk(x.ad), x.ad));
+  for (const [k, x] of KATALOG) if (!m.has(k)) m.set(k, x.ad);
+  Object.values(V.listeler).forEach(l => Object.values(l.urunler).forEach(u => { const k = kucuk(u.ad); if (!m.has(k)) m.set(k, u.ad); }));
+  return m; }
+function oneriCiz() { const ham = $('fAd').value, parca = ham.split(/[,;]/), son = parca[parca.length - 1], c = coz(son), q = c ? kucuk(c.ad) : '';
+  const kutu = $('oneri'); if (!q) { kutu.hidden = true; kutu.innerHTML = ''; return; }
+  const bas = [], ic = []; for (const [k, ad] of adaylar()) { if (k === q) bas.unshift(ad); else if (k.startsWith(q) || k.split(' ').some(w => w.startsWith(q))) bas.push(ad); else if (q.length > 2 && k.includes(q)) ic.push(ad); }
+  const sec = [...bas, ...ic].slice(0, 14), l = L(), varMi = new Set(Object.values(l.urunler).filter(u => !u.al).map(u => kucuk(u.ad)));
+  const vurgu = a => { const i = kucuk(a).indexOf(q); return i < 0 ? esc(a) : esc(a.slice(0, i)) + '<b>' + esc(a.slice(i, i + q.length)) + '</b>' + esc(a.slice(i + q.length)); };
+  let h = sec.map(a => `<button type="button" class="cip${varMi.has(kucuk(a)) ? ' var' : ''}" data-o="${esc(a)}">${vurgu(a)}</button>`).join('');
+  if (!sec.some(a => kucuk(a) === q)) h += `<button type="button" class="cip yeniCip" data-o="${esc(buyuk(c.ad))}">＋ “${esc(buyuk(c.ad))}”</button>`;
+  kutu.innerHTML = h; kutu.hidden = false; }
+$('fAd').addEventListener('input', oneriCiz);
+$('fAd').addEventListener('focus', oneriCiz);
+$('oneri').addEventListener('pointerdown', e => e.preventDefault()); /* klavye kapanmasın */
+$('oneri').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return;
+  const parca = $('fAd').value.split(/[,;]/), son = coz(parca.pop()) || { mk: '' }, mk = son.mk || $('fMk').value.trim();
+  const u = ekle(b.dataset.o, mk, true); dokun(L()); kaydet();
+  $('fAd').value = parca.length ? parca.join(',') + ', ' : ''; $('fMk').value = ''; hepsi(); $('fAd').focus(); oneriCiz();
+  if (u) toast(T(`“${u.ad}” listede.`, `“${u.ad}” is on the list.`)); };
 
 /* ---- sık alınanlar ---- */
 let katSec = 'senin';
@@ -381,7 +406,6 @@ function cipCiz() {
   const l = L(), varMi = new Set(Object.values(l.urunler).filter(u => !u.al).map(u => kucuk(u.ad)));
   const adlar = katSec === 'senin' ? benim.map(s => s.ad) : (REYON.find(r => r[0] === katSec) || REYON[0])[4].split(',');
   $('cipler').innerHTML = adlar.map(a => `<button type="button" class="cip${varMi.has(kucuk(a)) ? ' var' : ''}" data-a="${esc(a)}">${esc(a)}</button>`).join('');
-  $('oneri').innerHTML = [...new Set([...benim.map(s => s.ad), ...[...KATALOG.values()].map(x => x.ad)])].map(a => `<option value="${esc(a)}">`).join('');
 }
 $('katlar').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; katSec = b.dataset.k; cipCiz(); };
 $('cipler').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; const l = L(), k = kucuk(b.dataset.a), u = Object.values(l.urunler).find(x => kucuk(x.ad) === k && !x.al);
