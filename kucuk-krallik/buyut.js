@@ -27,19 +27,62 @@
     let s = q('.cnte', '.cntm>b') || q('.kmk', '.kmka') || q('.kahrow', '.kahmid>b') || q('.ogsf', 'b') || q('.ogrow', 'b') || q('.bdk,.bdt,.bumk,.kmkdt', '.bdh b');
     if (!s) { const m = t.closest('#kkM'), h = m && m.querySelector('h3,.kkMb>b,.mh,b'); if (h && t.closest('.kmkdt,.bdt,.bumk')) s = h.textContent; }
     s = (s || '').replace(/\s+/g, ' ').trim();
-    return s.length > 48 ? s.slice(0, 46) + '…' : s;
+    return s.length > 60 ? s.slice(0, 58) + '…' : s;
+  }
+  function L(a, b) { return typeof kkL === 'function' ? kkL(a, b) : a; }
+  function T(x) { return typeof kkT === 'function' ? kkT(x) : x; }
+  function duz(h) { const d = document.createElement('div'); d.innerHTML = String(h == null ? '' : h); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function sayi(n) { return typeof fmt === 'function' ? fmt(n) : String(n); }
+  // resmin yolundan ne olduğunu bul: { ad, satir, ack }
+  function bilgi(t) {
+    const src = t.getAttribute('src') || '', B = { ad: baslik(t), satir: '', ack: '' };
+    let m;
+    try {
+      if ((m = /esya\/([a-z0-9_]+)\.webp/i.exec(src))) {
+        const id = m[1];
+        if (typeof ESYA !== 'undefined' && ESYA[id]) { const E = ESYA[id], n = (typeof canta === 'function' ? canta()[id] : 0) || 0; B.ad = L(E.n[0], E.n[1]); B.satir = L('Sende: ', 'You have: ') + sayi(n); B.ack = L(E.d[0], E.d[1]); }
+        else if (typeof CANTA_SANAL !== 'undefined') { const o = CANTA_SANAL.find(function (x) { return x.r === id; }); if (o) { const ek = o.ek ? o.ek() : ''; B.ad = L(o.n[0], o.n[1]); B.satir = L('Sende: ', 'You have: ') + sayi(o.say() || 0) + (ek ? ' · ' + ek : ''); B.ack = L(o.d[0], o.d[1]); } }
+      } else if ((m = /komutan\/([a-z0-9_]+)\.webp/i.exec(src)) && typeof komkDef === 'function') {
+        const def = komkDef(m[1]); if (def) {
+          const K = komk(), c = K.k[def.id], bio = (typeof KOMK_BIO !== 'undefined' && KOMK_BIO[def.id]) || {};
+          B.ad = komkAd(def);
+          const nad = (typeof KOMK_NAD !== 'undefined' && KOMK_NAD[def.r]) || null;
+          B.satir = (c ? '★'.repeat(c.y || 1) + ' · ' + L('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + (K.ak === def.id ? ' · ' + L('Baş komutan', 'Commander') : '') : L('Henüz sende değil', 'Not yours yet')) + ' · ' + (nad ? L(nad[0], nad[1]) + ' · ' : '') + L(def.d, def.de);
+          B.ack = bio.b ? L(bio.b[0], bio.b[1]) : '';
+        }
+      } else if ((m = /rutbe\/r(\d)\.webp/i.exec(src)) && typeof KOMK_RUTBE !== 'undefined') {
+        const i = +m[1], R = KOMK_RUTBE[i]; if (R) { B.ad = L(R.ad[0], R.ad[1]); B.satir = L('Rütbe kartı · 📜 ' + R.ep + ' bilgi kitabı', 'Rank card · 📜 ' + R.ep + ' knowledge books'); const bb = KOMK_RUTBE_BIO && KOMK_RUTBE_BIO[i]; B.ack = bb ? L(bb[0], bb[1]) : ''; }
+      } else if ((m = /birim\/([a-z0-9_]+?)(-k)?\.webp/i.exec(src)) && typeof U !== 'undefined' && U[m[1]]) {
+        const k = m[1], u = U[k]; B.ad = T(u.n);
+        if (typeof buYerler === 'function') { const y = buYerler(k); B.satir = L('Ordunda: ', 'In your army: ') + sayi(y.ev + y.egit + y.sefer + y.revir) + (y.sefer ? ' · ' + L('seferde ', 'marching ') + sayi(y.sefer) : '') + (y.revir ? ' · ' + L('yaralı ', 'wounded ') + sayi(y.revir) : ''); }
+        const g = (u.g || []).map(T).join(', '), z = (u.z || []).map(T).join(', ');
+        B.ack = (g ? L('Üstün olduğu: ', 'Strong against: ') + g + '. ' : '') + (z ? L('Zayıf olduğu: ', 'Weak against: ') + z + '.' : '');
+      } else if ((m = /bina\/([a-z0-9_]+)\.webp/i.exec(src)) && typeof D !== 'undefined' && D[m[1]]) {
+        const k = m[1], l = (S.lv && S.lv[k]) || 0; B.ad = T(D[k].n);
+        B.satir = l ? L('Seviye ', 'Level ') + l : L('Henüz kurulmadı', 'Not built yet');
+        if (typeof effText === 'function') B.ack = (l ? L('Sonraki seviyede: ', 'Next level: ') : L('Kurulunca: ', 'Once built: ')) + duz(effText(k, l));
+      } else if ((m = /kahraman\/([a-z]+)-[ek]\.webp/i.exec(src)) && typeof KAHS !== 'undefined' && KAHS[m[1]]) {
+        const K = KAHS[m[1]]; B.satir = (K.i || '') + ' ' + L(K.n, K.ne); if (!B.ad) B.ad = L(K.n, K.ne); B.ack = L(K.d, K.de);
+      }
+    } catch (x) { }
+    return B;
   }
   function ac(t) {
     let m = document.getElementById('kkByt');
     if (!m) {
       m = document.createElement('div'); m.id = 'kkByt'; m.setAttribute('role', 'dialog');
-      m.innerHTML = '<div class="kbyk"><img class="kkbyR" alt=""><b></b></div><button class="kbyx" aria-label="Kapat">✕</button>';
+      m.innerHTML = '<div class="kbyk card"><img class="kkbyR" alt=""><div class="kbyb"><b class="kbya"></b><small class="kbys"></small><p class="kbyd"></p></div></div><button class="kbyx" aria-label="Kapat">✕</button>';
       m.addEventListener('click', function (e) { e.stopPropagation(); kapat(); });
       document.body.appendChild(m);
     }
-    const im = m.querySelector('img'), b = m.querySelector('b'), y = buyukYol(t.currentSrc || t.getAttribute('src'));
+    const im = m.querySelector('img'), b = m.querySelector('.kbya'), y = buyukYol(t.currentSrc || t.getAttribute('src'));
     im.src = y; im.onerror = function () { im.onerror = null; im.src = t.currentSrc || t.src; };
-    const s = baslik(t); b.textContent = s; b.style.display = s ? '' : 'none';
+    const B = bilgi(t), ad = (B.ad || '').trim();
+    b.textContent = ad; b.style.display = ad ? '' : 'none';
+    const sa = m.querySelector('.kbys'), dk = m.querySelector('.kbyd');
+    sa.textContent = B.satir || ''; sa.style.display = B.satir ? '' : 'none';
+    dk.textContent = B.ack || ''; dk.style.display = B.ack ? '' : 'none';
+    m.querySelector('.kbyb').style.display = (ad || B.satir || B.ack) ? '' : 'none';
     m.classList.add('on');
     try { if (typeof sfx === 'function') sfx('tik'); } catch (x) { }
   }
@@ -70,9 +113,9 @@
   st.textContent = 'body img{-webkit-touch-callout:none;-webkit-user-drag:none}' +
     '#kkByt{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,9,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);cursor:zoom-out}' +
     '#kkByt.on{display:flex;animation:kbyf .18s ease-out}' +
-    '#kkByt .kbyk{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}' +
-    '#kkByt img{width:min(86vw,62vh,440px);height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 2px rgba(233,200,74,.35);background:rgba(0,0,0,.2);animation:kbyz .2s ease-out}' +
-    '#kkByt b{color:#f3e6c4;font-size:16px;text-align:center;text-shadow:0 1px 3px #000}' +
+    '#kkByt .kbyk{display:flex;flex-direction:column;align-items:stretch;gap:0;width:min(88vw,62vh,440px);max-height:calc(100vh - 40px);overflow:auto;padding:0!important;margin:0!important;border-radius:16px!important;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 0 2px rgba(233,200,74,.35)!important;cursor:default}' +
+    '#kkByt img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:16px 16px 0 0;background:rgba(0,0,0,.2);animation:kbyz .2s ease-out}' +
+    '#kkByt .kbyb{display:flex;flex-direction:column;gap:3px;padding:11px 14px 13px;text-align:left}#kkByt .kbya{font-size:17px;color:var(--ink)}#kkByt .kbys{font-size:12.5px;font-weight:700;color:var(--gold,#9a6a06)}#kkByt .kbyd{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)}' +
     '#kkByt .kbyx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px!important;min-width:0!important;height:40px;min-height:0;padding:0!important;border-radius:50%!important;box-shadow:none;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}' +
     '@keyframes kbyf{from{opacity:0}to{opacity:1}}@keyframes kbyz{from{transform:scale(.85)}to{transform:none}}' +
     '.cnti .eik,.kmkdt img,.kmkf img,.bdimg,.ogpor,.kahic img,#aPorOn img{cursor:zoom-in}';
