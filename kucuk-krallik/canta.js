@@ -19,6 +19,7 @@ const ESYA = {
   kartc: { i: '🎴', n: ['Kart çağrısı', 'Card call'], d: ['Komutan kartı çağrısında mücevher yerine kullanılır: tek çağrıda 1 tane, 10’lu çağrıda en çok 9 tane (eksiği mücevherle). Kullan’a basınca Komutan kartlarına gidersin. Komutanlar Kasaba çağında açılır.', 'Used instead of gems when calling commander cards: 1 for a single call, up to 9 for a 10-call (the rest in gems). Tap Use to go to Commander cards.'], kart: 1, r: 3, havuzDisi: 1 },
   secp: { i: '⭐', n: ['Seçmeli parça', 'Selectable shard'], d: ['İstediğin komutan kartına yıldız parçası (5 yıldızdan sonra uyanış parçası) olarak eklenir. Kartın ayrıntısından kullanılır; Kullan’a basınca Komutan kartlarına gidersin.', 'Added to any commander card you choose as a star shard (an awakening shard after 5 stars). Use it from the card’s details; Use takes you to Commander cards.'], kart: 1, r: 3, havuzDisi: 1 },
   enerji: { i: '⚡', n: ['Enerji iksiri', 'Energy potion'], d: ['+50 enerji. Enerji seferlere çıkmak için harcanır.', '+50 energy. Energy is spent to send marches.'], en: 50, r: 2 },
+  adm: { i: '🔏', n: ['İsim mührü', 'Name seal'], d: ['Lord adını değiştirmek için harcanır: ilk değişiklik 100 altın, sonrakiler 1 mühür (7 günde bir). Kullan’a basınca Arena’daki ad kutusuna gidersin. Arena sezonu bitince ve Krallık çağına geçerken hediye gelir; Dükkan’da 150 💎. Çantada en çok 2 tane birikir.', 'Spent to change your lord name: the first change costs 100 gold, later ones 1 seal (once every 7 days). Use takes you to the name box in the Arena. One is given when an arena season ends and on reaching the Kingdom age; 150 💎 in the Shop. You can hold at most 2.'], adm: 1, r: 3 },
   sifa: { i: '🧪', n: ['Şifa iksiri', 'Healing potion'], d: ['Revirdeki bütün yaralılar anında iyileşip orduya döner.', 'All wounded in the infirmary heal at once and rejoin the army.'], sifa: 1, r: 2 }
 };
 function canta() { if (!S.canta || typeof S.canta !== 'object') S.canta = {}; return S.canta; }
@@ -76,6 +77,7 @@ function cantaKullan(id, hedef) {
     try { const h = $('komkh'), pn = h && h.closest('.pane'), t = pn && pn.id.replace(/^p-/, ''), tb = t && document.querySelector('.tab[data-t="' + t + '"]'); if (typeof kkMKapat === 'function') kkMKapat(); if (tb) tb.click(); setTimeout(function () { if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } catch (e) { }
     return;
   }
+  if (E.adm) { cantaGit('#aAd', function () { try { if (typeof arenaAc === 'function') arenaAc(); } catch (e) { } }); setTimeout(function () { const i = $('aAd'); if (i) try { i.focus(); i.select(); } catch (e) { } }, 450); return; } // harcanmaz: isim değişince harcanır
   if (E.hz) {
     if (!hedef) return cantaHizSec(id);
     const key = hedef.indexOf(':') < 0 ? 'b:' + hedef : hedef;

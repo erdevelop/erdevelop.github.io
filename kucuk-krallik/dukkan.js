@@ -17,7 +17,8 @@ const DUKKAN = [
   { id: 'bereket', rel: 2, lim: 1 },
   { id: 'boru', rel: 2, lim: 1 },
   { id: 'yagma', rel: 2, lim: 1 },
-  { id: 'kese', rel: 1, lim: 3 }
+  { id: 'kese', rel: 1, lim: 3 },
+  { id: 'adm', mc: 150, lim: 1, top: 2 }
 ];
 const DK_INDIRIM = .7;
 function dk() { const g = dayNo(); if (!S.dk || S.dk.g !== g) S.dk = { g: g, al: {}, gor: 0 }; return S.dk; }
@@ -40,18 +41,19 @@ function dkTaban(x) {
 }
 function dkFiyat(x) {
   const f = x.id === dkFirsat() ? DK_INDIRIM : 1;
+  if (x.mc) return { mc: x.mc };
   if (x.p) return { g: Math.max(1, Math.round(dkTaban(x) * f)) };
   return { rel: Math.max(1, Math.round(x.rel * f)) };
 }
 function dkLim(x) { return x.lim + (x.id === dkFirsat() ? 1 : 0); }
-function dkKalan(x) { return Math.max(0, dkLim(x) - (dk().al[x.id] || 0)); }
-function dkFiyatYaz(f) { return f.g ? '<i class="ic g"></i> ' + fmt(f.g) : '🏺 ' + f.rel + kkL(' kalıntı', ' relic'); }
-function dkYeter(f) { return f.g ? (S.g || 0) >= f.g : (S.rel || 0) >= f.rel; }
+function dkKalan(x) { let k = Math.max(0, dkLim(x) - (dk().al[x.id] || 0)); if (x.top) k = Math.min(k, Math.max(0, x.top - ((typeof canta === 'function' && canta()[x.id]) || 0))); return k; }
+function dkFiyatYaz(f) { return f.mc ? '💎 ' + fmt(f.mc) : f.g ? '<i class="ic g"></i> ' + fmt(f.g) : '🏺 ' + f.rel + kkL(' kalıntı', ' relic'); }
+function dkYeter(f) { return f.mc ? (S.mc || 0) >= f.mc : f.g ? (S.g || 0) >= f.g : (S.rel || 0) >= f.rel; }
 function dkAl(id) {
   const x = DUKKAN.find(function (d) { return d.id === id; }); if (!x) return;
-  if (!dkKalan(x)) return toast(kkL('Bugünlük sınıra ulaştın', 'Daily limit reached'));
-  const f = dkFiyat(x); if (!dkYeter(f)) return toast(f.g ? kkL('Altın yetmiyor', 'Not enough gold') : kkL('Kalıntı yetmiyor', 'Not enough relics'));
-  if (f.g) S.g -= f.g; else S.rel -= f.rel;
+  if (!dkKalan(x)) return toast(x.top && ((canta()[x.id] || 0) >= x.top) ? kkL('Çantada en çok ' + x.top + ' tane taşıyabilirsin', 'You can hold at most ' + x.top) : kkL('Bugünlük sınıra ulaştın', 'Daily limit reached'));
+  const f = dkFiyat(x); if (!dkYeter(f)) return toast(f.mc ? kkL('Mücevher yetmiyor', 'Not enough gems') : f.g ? kkL('Altın yetmiyor', 'Not enough gold') : kkL('Kalıntı yetmiyor', 'Not enough relics'));
+  if (f.mc) S.mc -= f.mc; else if (f.g) S.g -= f.g; else S.rel -= f.rel;
   const D = dk(); D.al[id] = (D.al[id] || 0) + 1;
   cantaEkle(id, 1, false, true);
   try { sfx('coin'); } catch (e) { try { sfx('tap'); } catch (x2) { } }
