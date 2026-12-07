@@ -9,7 +9,7 @@
    Tarih ("t") o değerin yürürlüğe girdiği ya da açıklandığı gündür; yoksa yalnızca kaynak yazılır. */
 (function () {
   'use strict';
-  const KONTROL = '2026-12-03';
+  const KONTROL = '2026-12-07';
   const K = {
     asgari: { tr: 'Asgari ücret: brüt 33.030 ₺, net 28.075,50 ₺', en: 'Minimum wage: gross ₺33,030, net ₺28,075.50', t: '2026-01-01', k: 'ÇSGB', u: 'https://www.csgb.gov.tr/poco-pages/asgari-ucret/' },
     sgk: { tr: 'SGK primleri: işçi %14 + işsizlik %1, işveren %21,75 + %2; prime esas tavan 297.270 ₺', en: 'Social security: employee 14% + 1%, employer 21.75% + 2%; ceiling ₺297,270', t: '2026-01-01', k: 'SGK', u: 'https://www.sgk.gov.tr' },
@@ -21,7 +21,7 @@
     emeklilik: { tr: 'Emeklilik şartları: 5510 sayılı Kanun, 506 geçici 81. madde ve EYT düzenlemesi (3 Mart 2023)', en: 'Retirement rules: Law 5510 and the 2023 EYT amendment', t: '2023-03-03', k: 'SGK', u: 'https://www.sgk.gov.tr' },
     yasal: { tr: 'Yasal faiz: yıllık %31 (1 Haziran 2024 – 30 Temmuz 2026 arası %24, öncesi %9)', en: 'Statutory interest: 31% a year (24% before 31 July 2026)', t: '2026-07-31', k: 'Resmî Gazete (7589 sayılı Kanun)', u: 'https://www.resmigazete.gov.tr' },
     avans: { tr: 'TCMB avans faizi (ticari temerrüt): yıllık %39,75', en: 'CBRT advance rate: 39.75% a year', t: '2025-12-20', k: 'TCMB', u: 'https://www.tcmb.gov.tr' },
-    gzam: { tr: 'Vergi gecikme zammı: aylık %3,7 (21 Mayıs 2024 – 12 Kasım 2025 arası %4,5)', en: 'Tax late-payment surcharge: 3.7% a month', t: '2025-11-13', k: 'GİB', u: 'https://www.gib.gov.tr' },
+    gzam: { tr: 'Vergi gecikme zammı: aylık %3,2 (13 Kasım 2025 – 26 Kasım 2026 arası %3,7)', en: 'Tax late-payment surcharge: 3.2% a month', t: '2026-11-27', k: 'GİB', u: 'https://www.gib.gov.tr' },
     kira: { tr: 'Kira artış üst sınırı: %31,13 (Kasım 2026 TÜFE 12 aylık ortalaması; Aralık 2026 yenilemeleri için). Ocak oranı Ocak başında açıklanır.', en: 'Rent increase cap: 31.13% (12-month average CPI, November 2026; for December 2026 renewals)', t: '2026-12-03', a: 1, k: 'TÜİK', u: 'https://data.tuik.gov.tr' },
     tufe: { tr: 'Yıllık TÜFE serisi 2003–2025 (2025: %30,89)', en: 'Annual CPI series 2003–2025', t: '2026-01-05', a: 1, k: 'TÜİK', u: 'https://data.tuik.gov.tr' },
     kdv: { tr: 'KDV oranları: %1, %10, %20', en: 'VAT rates: 1%, 10%, 20%', t: '2023-07-10', k: 'GİB', u: 'https://www.gib.gov.tr' },
