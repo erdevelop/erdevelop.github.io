@@ -437,13 +437,17 @@ function kkMiniIpucu(sp) {
   const r = sp.getBoundingClientRect(); t.style.left = Math.max(6, Math.min(window.innerWidth - 220, r.left - 8)) + 'px'; t.style.top = (r.bottom + 6) + 'px';
   t.classList.add('on'); clearTimeout(t._z); t._z = setTimeout(function () { t.classList.remove('on'); }, 2600);
 }
+function kkUstDuzen() {
+  const rs = document.querySelector('.res'), an = $('kkSerit') || document.querySelector('main > .clk'); if (!rs || !an) return;
+  if (an.nextElementSibling !== rs) an.after(rs);
+}
 function kkDuzenInit() {
   const nav = $('tabs'); if (!nav) return;
   // kaynak şeridi: sayfanın en üstünde, her zaman görünür ve kaydırınca yerinde kalır
   if (!$('kkMini')) { const m = document.createElement('div'); m.id = 'kkMini'; const mn = document.querySelector('main') || nav.parentNode; mn.insertBefore(m, mn.firstChild); }
   kkMiniAcik = true;
-  // kaynak kartları sayfanın en üstünde (şeridin hemen altında)
-  { const rs = document.querySelector('.res'), m = $('kkMini'); if (rs && m && m.nextElementSibling !== rs) m.after(rs); }
+  // üst düzen: şerit → tarih/simgeler → mevsim satırı → kaynak kartları → haber → köy
+  kkUstDuzen(); setTimeout(kkUstDuzen, 0); setTimeout(kkUstDuzen, 1500);
   { const m = $('kkMini'), boy = function () { document.documentElement.style.setProperty('--kmH', m.offsetHeight + 'px'); }; boy(); requestAnimationFrame(boy); setTimeout(boy, 600); if ('ResizeObserver' in window) new ResizeObserver(boy).observe(m, { box: 'border-box' }); else window.addEventListener('resize', boy); }
   // şeride dokununca en üste (kaynak kartlarına) kayar; dokunulan kaynağın kartı kısa süre parlar
   $('kkMini').addEventListener('click', function (e) {
