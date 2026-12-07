@@ -38,9 +38,9 @@ function egitAdet(k){return Q3.a>0?Q3.a:Math.max(1,egitMaks(k))}
 function enemyN(w){return w<=40?3+2*w:Math.round(83*Math.pow(1.035,w-40))}
 function enemy(w){if(_enC[w])return Object.assign({},_enC[w]);const ks=Object.keys(U),m={},n=enemyN(w),s=Math.min(n,240);for(let i=0;i<s;i++){let k=ks[Math.floor(rnd(w*97+i+1)*ks.length)];m[k]=(m[k]||0)+1}if(n>s){const f=n/s;for(const k in m)m[k]=Math.round(m[k]*f)}_enC[w]=m;return Object.assign({},m)}
 function hit(at,df,out,mx,p){const foc=(p==='A:'&&S.taktik&&S.taktik!=='dengeli')?S.taktik:null;let wt=0;const wd={};for(const d in df){const w=df[d]*(d===foc?2.5:1);wd[d]=w;wt+=w}if(wt<=0)wt=1;for(const a in at)for(const d in df){const x=at[a]*AT[a]*(p==='A:'?mA*tW(a)*(a==='cat'?1.5:1)*(typeof tczOzel==='function'?tczOzel(a,d):1):mB)*(wd[d]/wt)*mul(a,d)*hvU(a);out[d]=(out[d]||0)+x;mx[p+a+'>'+d]=(mx[p+a+'>'+d]||0)+x}}
-function fight(A,B,lg){A={...A};B={...B};const mx={};lg.mx=mx;lg.rounds=[];const kc=window.kkCap&&!window.kkCap.A0?window.kkCap:null;if(kc){kc.A0={...A};kc.B0={...B};kc.sn=[];kc.guc=typeof rgAl==='function'?rgAl(A,B):null;}
+function fight(A,B,lg){A={...A};B={...B};const mx={};lg.mx=mx;lg.rounds=[];const kc=window.kkCap&&!window.kkCap.A0?window.kkCap:null;if(kc){kc.A0={...A};kc.B0={...B};kc.sn=[];kc.mxs=[];kc.guc=typeof rgAl==='function'?rgAl(A,B):null;}
  for(let r=0;r<60&&tot(A)>=.5&&tot(B)>=.5;r++){window._kkTur=r;const dA={},dB={};hit(A,B,dB,mx,'A:');hit(B,A,dA,mx,'B:');
-  for(const k in dA)A[k]=Math.max(0,A[k]-dA[k]/(HP[k]*hA*tA(k)));for(const k in dB)B[k]=Math.max(0,B[k]-dB[k]/(HP[k]*hB));lg.rounds.push([Math.round(tot(A)),Math.round(tot(B))]);if(kc)kc.sn.push([{...A},{...B}])}
+  for(const k in dA)A[k]=Math.max(0,A[k]-dA[k]/(HP[k]*hA*tA(k)));for(const k in dB)B[k]=Math.max(0,B[k]-dB[k]/(HP[k]*hB));lg.rounds.push([Math.round(tot(A)),Math.round(tot(B))]);if(kc){kc.sn.push([{...A},{...B}]);kc.mxs.push({...mx})}}
  if(kc){kc.A1={...A};kc.B1={...B};kc.mx=lg.mx;}
  return[A,B]}
 function attack(T){

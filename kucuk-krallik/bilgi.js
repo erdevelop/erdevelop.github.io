@@ -132,7 +132,8 @@ const BILGI = {
     [bS('Ne işe yarar?', 'What is it for?'), bS('Uzun vadeli hedefler; her biri altın verir, belirli sayılarda koleksiyon ödülü açılır.', 'Long-term goals; each gives gold and collection rewards unlock at set counts.')]]],
   posta: () => [bS('Posta', 'Mail'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Olaylar, savaş raporları ve ekli ödüller burada toplanır.', 'Events, battle reports and attached rewards arrive here.')],
-    [bS('Sonucu', 'Result'), bS('"Tümünü oku ve al" bütün ekli ödülleri tek seferde verir; yıldızlı mektuplar silinmez.', '"Read and claim all" grabs every attachment at once; starred letters are kept.')]]],
+    [bS('Sonucu', 'Result'), bS('"Tümünü oku ve al" bütün ekli ödülleri tek seferde verir; yıldızlı mektuplar silinmez.', '"Read and claim all" grabs every attachment at once; starred letters are kept.')],
+    [bS('Yıldızlı savaş raporu', 'Starred battle report'), bS('En çok 5 savaş raporu yıldızlanabilir; bunlar ⚔️ tur tur kaydı ve bütün ayrıntılarıyla hiç silinmez. Diğer raporların tur kaydı son 15 savaşta tutulur.', 'Up to 5 battle reports can be starred; they are kept for good with their ⚔️ round log and all details. Other reports keep their round log for the last 15 battles.')]]],
   skor: () => [bS('Skor tablosu', 'Leaderboard'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Kendi rekorların ve sıralaman.', 'Your records and ranking.')]]],
   grafik: () => [bS('Grafikler', 'Charts'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Lord gücünün ve kaynaklarının zamanla nasıl değiştiğini gösterir.', 'Shows how your lord power and resources changed over time.')]]],
   istatistik: () => [bS('Oyun istatistikleri', 'Game statistics'), [[bS('Ne işe yarar?', 'What is it for?'), bS('Toplam üretim, savaşlar, kayıplar gibi sayaçlar; başarımlar bunlara bakar.', 'Counters like total production, battles and losses; achievements use them.')]]],

@@ -138,10 +138,12 @@ function postaMektup(m) {
   let h = '<article class="pkmek"><div class="pkmh"><span class="pkic">' + postaIkon(m) + '</span><div><b>' + kkEsc(postaBaslik(m)) + '</b><small>' + kkEsc(ts) + ' · ' + kkEsc(kkL(POSTA_KLASOR.find(function (k) { return k[0] === m.tur; })[2], POSTA_KLASOR.find(function (k) { return k[0] === m.tur; })[3])) + '</small></div></div>';
   const r = m.rid ? (S.raporlar || []).find(function (x) { return x.id === m.rid; }) : null;
   if (r) h += kkRapDetay(r).replace('<div class="rdet">', '<div class="rdet pkrd">');
-  else if (m.rid) h += '<p class="eff">' + kkEsc(kkT(m.o || '')) + '</p><p class="eff"><small>' + kkL('Bu savaşın ayrıntıları eskidiği için silindi; en son 40 savaşın ayrıntısı saklanır.', 'The details of this battle were removed because it is old; details of the last 40 battles are kept.') + '</small></p>';
+  else if (m.rid) h += '<p class="eff">' + kkEsc(kkT(m.o || '')) + '</p><p class="eff"><small>' + kkL('Bu savaşın ayrıntıları eskidiği için silindi; en son 40 savaşın ve yıldızlı raporların ayrıntısı saklanır.', 'The details of this battle were removed because it is old; details of the last 40 battles and of starred reports are kept.') + '</small></p>';
   else h += '<p class="pkgov">' + kkEsc(kkT(m.o || m.b)) + '</p>';
   h += postaOdHtml(m);
-  h += '<div class="btns wrapb pkact"><button class="sm g" data-pmy="' + m.id + '">' + (m.y ? '⭐ ' + kkL('Yıldızı kaldır', 'Unstar') : '☆ ' + kkL('Yıldızla', 'Star')) + '</button><button class="sm g" data-pms="' + m.id + '">🗑️ ' + kkL('Sil', 'Delete') + '</button></div></article>';
+  h += '<div class="btns wrapb pkact"><button class="sm g" data-pmy="' + m.id + '">' + (m.y ? '⭐ ' + kkL('Yıldızı kaldır', 'Unstar') : '☆ ' + kkL('Yıldızla', 'Star')) + '</button><button class="sm g" data-pms="' + m.id + '">🗑️ ' + kkL('Sil', 'Delete') + '</button></div>';
+  if (r && typeof RAP_YILDIZ !== 'undefined' && r.yer !== 'siginma') h += '<p class="eff pknot"><small>⭐ ' + kkL('Yıldızlı savaş raporları (en çok ' + RAP_YILDIZ + ', şu an ' + kkRapYildizlar().length + ') tur kaydıyla birlikte hiç silinmez.', 'Starred battle reports (up to ' + RAP_YILDIZ + ', now ' + kkRapYildizlar().length + ') are kept for good with their round log.') + '</small></p>';
+  h += '</article>';
   return h;
 }
 function postaCiz() {
@@ -179,7 +181,9 @@ function postaTik(e) {
   if (b.dataset.pmal) { const m = postaListe().find(function (x) { return x.id === +b.dataset.pmal; }); if (m) { postaAl([m]); ic_yenile(); } return; }
   if (b.dataset.pko) { postaFiltre().forEach(function (m) { m.ok = 1; }); postaRozet(); save(); postaCiz(); return; }
   if (b.dataset.pkt) { const sil = postaFiltre().filter(function (m) { return m.ok && !m.y && !postaBekliyor(m); }), ids = new Set(sil.map(function (m) { return m.id; })); S.posta = postaListe().filter(function (m) { return !ids.has(m.id); }); toast(kkL(sil.length + ' mektup silindi', sil.length + ' letters deleted')); save(); postaCiz(); return; }
-  if (b.dataset.pmy) { const m = postaListe().find(function (x) { return x.id === +b.dataset.pmy; }); if (m) { m.y = m.y ? 0 : 1; save(); postaCiz(); } return; }
+  if (b.dataset.pmy) { const m = postaListe().find(function (x) { return x.id === +b.dataset.pmy; }); if (m) {
+    if (!m.y && m.rid && typeof RAP_YILDIZ !== 'undefined' && kkRapYildizlar().length >= RAP_YILDIZ) { toast(kkL('En çok ' + RAP_YILDIZ + ' savaş raporu yıldızlanabilir. Önce birinin yıldızını kaldır.', 'You can star up to ' + RAP_YILDIZ + ' battle reports. Unstar one first.')); return; }
+    m.y = m.y ? 0 : 1; if (!m.y && typeof kkRapBuda === 'function') kkRapBuda(); save(); postaCiz(); } return; }
   if (b.dataset.pms) { const id = +b.dataset.pms, mm = postaListe().find(function (x) { return x.id === id; }); if (mm && postaBekliyor(mm)) postaAl([mm]); S.posta = postaListe().filter(function (m) { return m.id !== id; }); kkPostaAcikId = null; save(); postaCiz(); postaRozet(); return; }
   if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
   if (b.dataset.rhed) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rhed; }); const t = r && kkRapHedef(r); if (t) { postaKapat(); const tb = document.querySelector('.tab[data-t="s"]'); if (tb && !tb.classList.contains('on')) tb.click(); wSelect(t); const hv = $('hedefv'); if (hv) { hv._h = ''; render(); const c = hv.querySelector('.hsel'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } return; }
