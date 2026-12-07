@@ -235,7 +235,8 @@ const KK_YENI_EK = {
  ],
  "14.1": [["🎒 Çanta sekmesine dokununca her zaman çanta açılır (dükkân değil)", "🎒 Tapping the Bag tab always opens the bag (not the shop)"]],
  "14.2": [["⛓️ Demir dökümü araştırması Kasaba’da açılır (Ekonomi · Temeller, Üniversite Sv 1)", "⛓️ The Iron casting research opens in the Town (Economy · Foundations, University Lv 1)"]],
- "14.3": [["👆 Üstteki küçük kaynak satırında bir sayıya dokun: adı ve ayrıntısı görünür (ör. Taş: 72 / 819 · +4,4 /sn)", "👆 Tap a number in the small resource row at the top to see its name and details"]]
+ "14.3": [["👆 Üstteki küçük kaynak satırında bir sayıya dokun: adı ve ayrıntısı görünür (ör. Taş: 72 / 819 · +4,4 /sn)", "👆 Tap a number in the small resource row at the top to see its name and details"]],
+ "14.4": [["🧱 Yeni taş simgesi: kum rengi kesme taş (demirle karışmaz)", "🧱 New stone icon: sandstone blocks (no longer looks like iron)"]]
 };
 function kkSurumListe() {
   const L = [];
