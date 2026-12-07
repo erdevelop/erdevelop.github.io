@@ -442,9 +442,17 @@ function kkDuzenInit() {
   // kaynak şeridi: sayfanın en üstünde, her zaman görünür ve kaydırınca yerinde kalır
   if (!$('kkMini')) { const m = document.createElement('div'); m.id = 'kkMini'; const mn = document.querySelector('main') || nav.parentNode; mn.insertBefore(m, mn.firstChild); }
   kkMiniAcik = true;
+  // kaynak kartları sayfanın en üstünde (şeridin hemen altında)
+  { const rs = document.querySelector('.res'), m = $('kkMini'); if (rs && m && m.nextElementSibling !== rs) m.after(rs); }
   { const m = $('kkMini'), boy = function () { document.documentElement.style.setProperty('--kmH', m.offsetHeight + 'px'); }; boy(); requestAnimationFrame(boy); setTimeout(boy, 600); if ('ResizeObserver' in window) new ResizeObserver(boy).observe(m, { box: 'border-box' }); else window.addEventListener('resize', boy); }
-  $('kkMini').addEventListener('click', function (e) { const sp = e.target.closest && e.target.closest('[data-chx]'); if (sp) kkMiniIpucu(sp); });
-  { const st = document.createElement('style'); st.textContent = 'html body #kkMini{position:sticky;top:0;z-index:63;margin:-14px -14px 8px;padding:calc(env(safe-area-inset-top,0px) + 7px) 14px 7px;font-size:13.5px;gap:3px 14px;background:var(--bg);box-shadow:0 7px 10px -9px rgba(0,0,0,.45)}#kkMini:empty{display:none}html #tabs{top:var(--kmH,0px)}html.hbSabit body #haberv{top:var(--kmH,0px)}html.hbSabit body #tabs{top:calc(var(--kmH,0px) + var(--hbH,38px))}html{scroll-padding-top:calc(var(--kmH,0px) + env(safe-area-inset-top,0px))}#kkMini span[data-chx]{cursor:pointer}#kkMini .kmv{font-weight:inherit}#kkMiniT{position:fixed;z-index:60;max-width:260px;padding:6px 10px;border-radius:10px;background:var(--ink,#2a2118);color:var(--paper,#f3ead6);font-size:13px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s}#kkMiniT.on{opacity:1;transform:none}'; document.head.appendChild(st); }
+  // şeride dokununca en üste (kaynak kartlarına) kayar; dokunulan kaynağın kartı kısa süre parlar
+  $('kkMini').addEventListener('click', function (e) {
+    const sp = e.target.closest && e.target.closest('[data-chx]');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); }
+    const c = sp && document.querySelectorAll('.res .chip')[+sp.dataset.chx];
+    if (c) { c.classList.remove('kkParla'); void c.offsetWidth; c.classList.add('kkParla'); setTimeout(function () { c.classList.remove('kkParla'); }, 1300); }
+  });
+  { const st = document.createElement('style'); st.textContent = 'html body #kkMini{cursor:pointer}.res .chip{outline:3px solid transparent;outline-offset:1px;transition:outline-color .5s}.res .chip.kkParla{outline-color:var(--gold,#C9A145);transition:none}html body #kkMini{position:sticky;top:0;z-index:63;margin:-14px -14px 8px;padding:calc(env(safe-area-inset-top,0px) + 7px) 14px 7px;font-size:13.5px;gap:3px 14px;background:var(--bg);box-shadow:0 7px 10px -9px rgba(0,0,0,.45)}#kkMini:empty{display:none}html #tabs{top:var(--kmH,0px)}html.hbSabit body #haberv{top:var(--kmH,0px)}html.hbSabit body #tabs{top:calc(var(--kmH,0px) + var(--hbH,38px))}html{scroll-padding-top:calc(var(--kmH,0px) + env(safe-area-inset-top,0px))}#kkMini span[data-chx]{cursor:pointer}#kkMini .kmv{font-weight:inherit}#kkMiniT{position:fixed;z-index:60;max-width:260px;padding:6px 10px;border-radius:10px;background:var(--ink,#2a2118);color:var(--paper,#f3ead6);font-size:13px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s}#kkMiniT.on{opacity:1;transform:none}'; document.head.appendChild(st); }
   const res = document.querySelector('.res');
 
   // başka sekmeye geçince içerik sekme çubuğunun hemen altından başlasın
