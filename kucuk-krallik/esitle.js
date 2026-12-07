@@ -41,6 +41,26 @@ function kkCakismaAc(k, neden) {
       }
     });
 }
+// buluta yazılamadı: elle kayıtta açık pencere ve "Tekrar dene"; otomatik kayıtta kalıcı not
+function kkKayitHataNot() {
+  const b = $('kBd'); if (!b) return;
+  b.innerHTML = '⚠️ ' + kkL('Son kayıt buluta yazılamadı — ilerlemen yalnız bu cihazda.', 'The last save did not reach the cloud — your progress is only on this device.') + ' <button class="mini" id="kTekrar">🔄 ' + kkL('Tekrar dene', 'Try again') + '</button>';
+}
+function kkKayitHata(e, sessiz, zorla) {
+  kkKayitHataNot();
+  if (sessiz) { if (!window._kkHataTost) { window._kkHataTost = 1; try { toast('⚠️ ' + kkL('Otomatik kayıt buluta yazılamadı; Ayarlar → Hesap bölümünden tekrar dene', 'Auto-save did not reach the cloud; try again in Settings → Account')); } catch (x) { } } return; }
+  let ne = ''; try { ne = typeof kkHataMetin === 'function' ? kkHataMetin(e) : String(e && (e.code || e.message) || ''); } catch (x) { }
+  window._kkKayitHataAcik = 1;
+  kkMAc('⚠️ ' + kkL('Kayıt buluta yapılamadı', 'Could not save to the cloud'),
+    '<p class="eff" style="margin:0 0 8px">' + kkL('İlerlemen bu cihazda duruyor ama bulutta <b>yok</b>. Öbür cihazdan girmeden önce kaydın buluta yazıldığından emin ol.', 'Your progress is on this device but <b>not</b> in the cloud. Make sure it reaches the cloud before you play on another device.') + '</p>' +
+    (ne ? '<p class="eff" style="margin:0 0 10px;font-size:12.5px;color:var(--mute)">' + kkEsc(ne) + '</p>' : '') +
+    '<div class="btns"><button data-kt="1">🔄 ' + kkL('Tekrar dene', 'Try again') + '</button><button class="kkIk" data-mx="1">' + kkL('Sonra', 'Later') + '</button></div>',
+    function (ev, btn) {
+      if (!btn || !btn.dataset.kt || btn.disabled) return;
+      btn.disabled = true; btn.textContent = kkL('Kaydediliyor…', 'Saving…');
+      bulutaKaydet(false, zorla).then(function () { window._kkKayitHataAcik = 0; });
+    });
+}
 // buluttaki kaydı yokla (açılışta, sekmeye dönünce); yalnızca bulutu kullanan oyuncular için
 var _kkKontrolT = 0;
 async function kkBulutKontrol(neden, deneme) {
@@ -57,7 +77,9 @@ async function kkBulutKontrol(neden, deneme) {
 function kkEsitleInit() {
   setTimeout(function () { kkBulutKontrol('acilis'); }, 4000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) kkBulutKontrol('acilis'); });
-  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'kCak' && kkCakisma) kkCakismaAc(kkCakisma.k, 'kayit'); });
+  document.addEventListener('click', function (e) { if (e.target && e.target.id === 'kCak' && kkCakisma) kkCakismaAc(kkCakisma.k, 'kayit'); if (e.target && e.target.id === 'kTekrar') { e.target.disabled = true; e.target.textContent = kkL('Kaydediliyor…', 'Saving…'); bulutaKaydet(false); } });
+  // önceki oturumda kayıt yazılamadıysa not görünsün
+  setTimeout(function () { try { if (kAyar.bulutHata) kkKayitHataNot(); } catch (e) { } }, 1500);
   const st = document.createElement('style');
   st.textContent = '.kkck{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kkck>div{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--gold,#C9A145) 6%,transparent)}.kkck small{color:var(--mute);font-weight:700;font-size:12px}.kkck b{font-size:13.5px;line-height:1.35}button.kkIk{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}button.kirmizi{background:var(--lack,#b5473a)!important;color:#fff!important;border-color:transparent!important}';
   document.head.appendChild(st);
