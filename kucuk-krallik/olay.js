@@ -30,43 +30,43 @@ function kkBufHtml() {
 // etki: {ode:{w,s,f,a,i,g}, ver:{...}, buf:[k,x,dk], rel, asker:[tür, değer (g birimi), verim], kayip:[oran], omur, cocuk, sans:[p, iyi, kotu]}
 const OLAYLAR = [
   { id: 'tohum', i: '🧺', b: ['Gezgin tüccar', 'Travelling merchant'], m: ['Kapıya bir tüccar geldi. Uzak diyarlardan bereketli tohumlar getirdiğini söylüyor.', 'A merchant is at the gate. He says he brings fertile seeds from distant lands.'],
-    s: [{ t: ['Tohumları satın al', 'Buy the seeds'], e: { ode: { g: 160 }, buf: ['f', 1.25, 40] } }, { t: ['Gönder gitsin', 'Send him away'], e: {} }] },
+    s: [{ t: ['Tohumları satın al', 'Buy the seeds'], e: { n: ['Tohumlar ekilir, tarlalar daha çok yemek verir', 'The seeds are sown and the fields yield more food'], ode: { g: 160 }, buf: ['f', 1.25, 40] } }, { t: ['Gönder gitsin', 'Send him away'], e: { n: ['Tüccar yoluna gider', 'The merchant moves on'] } }] },
   { id: 'kurak', i: '☀️', b: ['Kurak yaz', 'Dry summer'], m: ['Kuyuların suyu çekiliyor. Ustalar kuyuları derinleştirmek için taş istiyor.', 'The wells are running low. The masons want stone to dig them deeper.'],
-    s: [{ t: ['Kuyuları derinleştir', 'Deepen the wells'], e: { ode: { s: 150 } } }, { t: ['Yağmuru bekle', 'Wait for rain'], e: { buf: ['a', .75, 30] } }] },
+    s: [{ t: ['Kuyuları derinleştir', 'Deepen the wells'], e: { n: ['Kuyular derinleşir, su kesilmez', 'The wells are deepened and the water keeps flowing'], ode: { s: 150 } } }, { t: ['Yağmuru bekle', 'Wait for rain'], e: { n: ['Yağmur gelene kadar kuyular zayıf akar', 'The wells run weak until the rain comes'], buf: ['a', .75, 30] } }] },
   { id: 'harac', i: '🗡️', b: ['Haydut elçisi', 'Bandit envoy'], m: ['Haydutlar haraç istiyor. Ödemezsen ambarlarına dalacaklarını söylüyorlar.', 'Bandits demand tribute. They say they will raid your stores if you refuse.'],
-    s: [{ t: ['Haracı öde', 'Pay the tribute'], e: { ode: { g: 140 } } }, { t: ['Reddet', 'Refuse'], e: { sans: [.5, { buf: ['guc', 1.1, 30] }, { ode: { w: 300, s: 300, f: 150 }, zorla: 1 }] } }] },
+    s: [{ t: ['Haracı öde', 'Pay the tribute'], e: { n: ['Haydutlar altını alıp gider', 'The bandits take the gold and leave'], ode: { g: 140 } } }, { t: ['Reddet', 'Refuse'], e: { sans: [.5, { n: ['Haydutlar korkup kaçtı, askerlerin cesaretlendi', 'The bandits fled and your soldiers are emboldened'], buf: ['guc', 1.1, 30] }, { n: ['Haydutlar ambarlarına daldı', 'The bandits raided your stores'], ode: { w: 300, s: 300, f: 150 }, zorla: 1 }] } }] },
   { id: 'ozan', i: '🎻', b: ['Ozanlar geldi', 'The minstrels arrive'], m: ['Bir ozan kafilesi şenlik düzenlemek istiyor. Halk çok sevinir ama bedeli var.', 'A band of minstrels wants to hold a festival. The people would love it, but it has a cost.'],
-    s: [{ t: ['Şenlik düzenle', 'Hold a festival'], e: { ode: { g: 150, f: 60 }, buf: ['uretim', 1.12, 30] } }, { t: ['Kapıdan çevir', 'Turn them away'], e: {} }] },
+    s: [{ t: ['Şenlik düzenle', 'Hold a festival'], e: { n: ['Şenlik yapılır, halk coşkuyla çalışır', 'A festival is held and people work with joy'], ode: { g: 150, f: 60 }, buf: ['uretim', 1.12, 30] } }, { t: ['Kapıdan çevir', 'Turn them away'], e: { n: ['Ozanlar başka köye gider', 'The minstrels go elsewhere'] } }] },
   { id: 'demirci', i: '⚒️', b: ['Usta demirci', 'Master smith'], m: ['Ünlü bir demirci ordunun silahlarını bilemeyi teklif ediyor.', 'A famous smith offers to sharpen your army’s weapons.'],
-    s: [{ t: ['Demir ver, bilesin', 'Give him iron'], e: { ode: { i: 200 }, buf: ['guc', 1.15, 40] } }, { t: ['Gerek yok', 'No need'], e: {} }] },
+    s: [{ t: ['Demir ver, bilesin', 'Give him iron'], e: { n: ['Silahlar bilenir, ordu güçlenir', 'Weapons are sharpened and the army grows stronger'], ode: { i: 200 }, buf: ['guc', 1.15, 40] } }, { t: ['Gerek yok', 'No need'], e: { n: ['Demirci yoluna gider', 'The smith moves on'] } }] },
   { id: 'salgin', i: '🤒', b: ['Köyde hastalık', 'Sickness in the village'], m: ['Köyde bir hastalık yayılıyor. Şifacı ilaç için yemek ve altın istiyor.', 'A sickness is spreading in the village. The healer asks for food and gold for medicine.'],
-    s: [{ t: ['Şifacıya ver', 'Pay the healer'], e: { ode: { f: 120, g: 120 } } }, { t: ['Kendiliğinden geçsin', 'Let it pass'], e: { buf: ['uretim', .85, 30] } }] },
+    s: [{ t: ['Şifacıya ver', 'Pay the healer'], e: { n: ['İlaçlar dağıtılır, hastalık yayılmaz', 'Medicine is handed out and the sickness stops'], ode: { f: 120, g: 120 } } }, { t: ['Kendiliğinden geçsin', 'Let it pass'], e: { n: ['Hastalık bir süre işleri yavaşlatır', 'The sickness slows work for a while'], buf: ['uretim', .85, 30] } }] },
   { id: 'kervan', i: '🐫', b: ['Sahipsiz kervan', 'Abandoned caravan'], m: ['Askerler yolda sahipsiz bir kervan buldu. Yükü değerli görünüyor.', 'Soldiers found an abandoned caravan on the road. Its cargo looks valuable.'],
-    s: [{ t: ['Yüke el koy', 'Seize the cargo'], e: { ver: { w: 150, s: 150, g: 100 } } }, { t: ['Sahibini bul', 'Find the owner'], e: { sans: [.6, { rel: 1 }, { ver: { g: 60 } }] } }] },
+    s: [{ t: ['Yüke el koy', 'Seize the cargo'], e: { n: ['Yük ambarlara taşınır', 'The cargo is carried to your stores'], ver: { w: 150, s: 150, g: 100 } } }, { t: ['Sahibini bul', 'Find the owner'], e: { sans: [.6, { n: ['Sahibi bulundu, teşekkür olarak eski bir kalıntı verdi', 'The owner was found and gave you an old relic in thanks'], rel: 1 }, { n: ['Sahibi bulunamadı, yük satıldı', 'No owner was found, so the cargo was sold'], ver: { g: 60 } }] } }] },
   { id: 'bilgin', i: '📜', b: ['Gezgin bilgin', 'Wandering scholar'], m: ['Bir bilgin, eski kitaplarını Üniversite’ye bağışlamak için bir süre kalmak istiyor.', 'A scholar wants to stay for a while and donate his old books to the University.'],
-    s: [{ t: ['Konuk et', 'Host him'], e: { ode: { g: 150, f: 60 }, buf: ['aras', .8, 45] } }, { t: ['Yer yok', 'No room'], e: {} }] },
+    s: [{ t: ['Konuk et', 'Host him'], e: { n: ['Bilgin kalır, araştırmalar hızlanır', 'The scholar stays and research speeds up'], ode: { g: 150, f: 60 }, buf: ['aras', .8, 45] } }, { t: ['Yer yok', 'No room'], e: { n: ['Bilgin başka yere gider', 'The scholar goes elsewhere'] } }] },
   { id: 'mimar', i: '📐', b: ['Usta mimar', 'Master architect'], m: ['Ünlü bir mimar işçileri kısa süre çalıştırmayı teklif ediyor.', 'A renowned architect offers to lead your builders for a while.'],
-    s: [{ t: ['İşe al', 'Hire him'], e: { ode: { w: 120, s: 120 }, buf: ['insa', .8, 40] } }, { t: ['Gerek yok', 'No need'], e: {} }] },
+    s: [{ t: ['İşe al', 'Hire him'], e: { n: ['Mimar işçileri yönetir, inşaatlar hızlanır', 'The architect leads the workers and building speeds up'], ode: { w: 120, s: 120 }, buf: ['insa', .8, 40] } }, { t: ['Gerek yok', 'No need'], e: { n: ['Mimar yoluna gider', 'The architect moves on'] } }] },
   { id: 'parali', i: '🛡️', b: ['Paralı askerler', 'Mercenaries'], m: ['Bir paralı asker bölüğü hizmet teklif ediyor.', 'A company of mercenaries offers its services.'],
-    s: [{ t: ['Altınla tut', 'Hire them'], e: { ode: { g: 300 }, asker: ['spear', 300, .8] } }, { t: ['Güvenme', 'Don’t trust them'], e: {} }] },
+    s: [{ t: ['Altınla tut', 'Hire them'], e: { n: ['Paralı askerler ordunun saflarına katılır', 'The mercenaries join your army'], ode: { g: 300 }, asker: ['spear', 300, .8] } }, { t: ['Güvenme', 'Don’t trust them'], e: { n: ['Bölük başka bir lordun hizmetine girer', 'The company serves another lord'] } }] },
   { id: 'ayi', i: '🐻', b: ['Ormanda ayı', 'Bear in the woods'], m: ['Oduncular ormanda dev bir ayı gördü. Kimse ağaç kesmeye gitmek istemiyor.', 'The woodcutters saw a huge bear. No one wants to go cutting.'],
-    s: [{ t: ['Av düzenle', 'Organise a hunt'], e: { sans: [.7, { ver: { f: 150 } }, { kayip: .02, buf: ['w', .8, 20] }] } }, { t: ['Ormandan uzak dur', 'Stay out of the woods'], e: { buf: ['w', .7, 25] } }] },
+    s: [{ t: ['Av düzenle', 'Organise a hunt'], e: { sans: [.7, { n: ['Ayı avlandı, sofraya et geldi', 'The bear was hunted: meat for the table'], ver: { f: 150 } }, { n: ['Ayı saldırdı, oduncular korkuyor', 'The bear attacked and the woodcutters are scared'], kayip: .02, buf: ['w', .8, 20] }] } }, { t: ['Ormandan uzak dur', 'Stay out of the woods'], e: { n: ['Oduncular bir süre ormana az gider', 'The woodcutters avoid the forest for a while'], buf: ['w', .7, 25] } }] },
   { id: 'harabe', i: '🏛️', b: ['Eski harabe', 'Old ruins'], m: ['Tepede eski bir harabe bulundu. Kazmak için odun ve emek gerek.', 'Old ruins were found on the hill. Digging needs timber and labour.'],
-    s: [{ t: ['Kazı yap', 'Dig'], e: { ode: { w: 150 }, sans: [.5, { rel: 1, ver: { g: 120 } }, {}] } }, { t: ['Dokunma', 'Leave it'], e: {} }] },
+    s: [{ t: ['Kazı yap', 'Dig'], e: { ode: { w: 150 }, sans: [.5, { n: ['Toprağın altından bir kalıntı ve eski altınlar çıktı', 'A relic and old gold coins came out of the ground'], rel: 1, ver: { g: 120 } }, { n: ['Kazıdan bir şey çıkmadı', 'The dig found nothing'] }] } }, { t: ['Dokunma', 'Leave it'], e: { n: ['Harabe olduğu gibi kalır', 'The ruins are left as they are'] } }] },
   { id: 'hekim', i: '⚕️', b: ['Saray hekimi', 'Court physician'], m: ['Ünlü bir hekim, hükümdarın sağlığına bakmayı teklif ediyor.', 'A famous physician offers to look after the ruler’s health.'],
-    s: [{ t: ['Hekimi tut', 'Hire the physician'], e: { ode: { g: 300 }, omur: 4 } }, { t: ['Gerek yok', 'No need'], e: {} }] },
+    s: [{ t: ['Hekimi tut', 'Hire the physician'], e: { n: ['Hekim hükümdara bakar, ömrü uzar', 'The physician tends the ruler and lengthens his life'], ode: { g: 300 }, omur: 4 } }, { t: ['Gerek yok', 'No need'], e: { n: ['Hekim yoluna gider', 'The physician moves on'] } }] },
   { id: 'evlilik', i: '💍', b: ['Evlilik teklifi', 'Marriage proposal'], m: ['Komşu bir soylu aile, sarayla bir evlilik bağı kurmak istiyor. Çeyiz de istiyorlar.', 'A neighbouring noble house seeks a marriage tie with the court. They also ask for a dowry.'],
-    s: [{ t: ['Kabul et', 'Accept'], e: { ode: { g: 250 }, cocuk: 1 } }, { t: ['Kibarca reddet', 'Politely refuse'], e: {} }] },
+    s: [{ t: ['Kabul et', 'Accept'], e: { n: ['Düğün yapılır, sarayda yeni bir varis olur', 'A wedding is held and a new heir comes to court'], ode: { g: 250 }, cocuk: 1 } }, { t: ['Kibarca reddet', 'Politely refuse'], e: { n: ['Aile gücenmeden geri döner', 'The family leaves without offence'] } }] },
   { id: 'tapinak', i: '⛪', b: ['Tapınak bağışı', 'Temple donation'], m: ['Rahipler tapınağın onarımı için bağış istiyor. Halk, bağışın sefere şans getireceğine inanıyor.', 'The priests ask for a donation to repair the temple. People believe it will bring luck to the marches.'],
-    s: [{ t: ['Bağış yap', 'Donate'], e: { ode: { g: 160 }, buf: ['loot', 1.2, 60] } }, { t: ['Bu sefer olmaz', 'Not this time'], e: {} }] },
+    s: [{ t: ['Bağış yap', 'Donate'], e: { n: ['Tapınak onarılır, seferlerden daha çok ganimet gelir', 'The temple is repaired and raids bring more loot'], ode: { g: 160 }, buf: ['loot', 1.2, 60] } }, { t: ['Bu sefer olmaz', 'Not this time'], e: { n: ['Rahipler başka kapı çalar', 'The priests knock on another door'] } }] },
   { id: 'sel', i: '🌊', b: ['Sel tehlikesi', 'Flood danger'], m: ['Nehir taşmak üzere. Tarlaları korumak için set yapılmalı.', 'The river is about to flood. A levee must be built to save the fields.'],
-    s: [{ t: ['Set yap', 'Build a levee'], e: { ode: { s: 120, w: 60 } } }, { t: ['Şansına bırak', 'Leave it to luck'], e: { sans: [.4, {}, { ode: { f: 200 }, zorla: 1 }] } }] },
+    s: [{ t: ['Set yap', 'Build a levee'], e: { n: ['Set tutar, tarlalar selden korunur', 'The levee holds and the fields are safe from the flood'], ode: { s: 120, w: 60 } } }, { t: ['Şansına bırak', 'Leave it to luck'], e: { sans: [.4, { n: ['Nehir taşmadı, tarlalar sağlam', 'The river did not flood; the fields are fine'] }, { n: ['Sel tarlaları bastı', 'The flood swamped the fields'], ode: { f: 200 }, zorla: 1 }] } }] },
   { id: 'hasat', i: '🌾', b: ['Bereketli hasat', 'Rich harvest'], m: ['Bu yıl hasat beklenenden bol oldu. Fazlasıyla ne yapalım?', 'The harvest was richer than expected. What should we do with the surplus?'],
-    s: [{ t: ['Pazarda sat', 'Sell at market'], e: { ver: { g: 100 } } }, { t: ['Ambara koy', 'Store it'], e: { ver: { f: 400, a: 240 } } }] },
+    s: [{ t: ['Pazarda sat', 'Sell at market'], e: { n: ['Fazla ürün pazarda altına çevrilir', 'The surplus is sold for gold'], ver: { g: 100 } } }, { t: ['Ambara koy', 'Store it'], e: { n: ['Ambarlar yemek ve suyla dolar', 'The stores fill with food and water'], ver: { f: 400, a: 240 } } }] },
   { id: 'yolcu', i: '🧥', b: ['Gizemli yolcu', 'Mysterious traveller'], m: ['Kapşonlu bir yolcu gece için sığınak istiyor. Yüzünü göstermiyor.', 'A hooded traveller asks for shelter for the night. He won’t show his face.'],
-    s: [{ t: ['Konuk et', 'Take him in'], e: { ode: { f: 40 }, sans: [.5, { rel: 2 }, { ode: { g: 150 }, zorla: 1 }] } }, { t: ['Kapıyı kapat', 'Close the gate'], e: {} }] },
+    s: [{ t: ['Konuk et', 'Take him in'], e: { ode: { f: 40 }, sans: [.5, { n: ['Yolcu bir bilgeymiş; giderken kalıntılar bıraktı', 'The traveller was a sage and left relics behind'], rel: 2 }, { n: ['Yolcu bir hırsızmış; gece altınla kaçtı', 'The traveller was a thief and slipped away with gold at night'], ode: { g: 150 }, zorla: 1 }] } }, { t: ['Kapıyı kapat', 'Close the gate'], e: { n: ['Yolcu karanlıkta kaybolur', 'The traveller disappears into the dark'] } }] },
   { id: 'talim', i: '🎯', b: ['Talim günü', 'Drill day'], m: ['Komutanlar askerlerin talim yapmasını istiyor; bir süre yemek tüketimi artar.', 'The captains want the soldiers to drill; food use rises for a while.'],
-    s: [{ t: ['Talime çıkar', 'Hold the drill'], e: { ode: { f: 150 }, buf: ['egit', .8, 40] } }, { t: ['Dinlensinler', 'Let them rest'], e: {} }] }
+    s: [{ t: ['Talime çıkar', 'Hold the drill'], e: { n: ['Askerler talim yapar, eğitim hızlanır', 'The soldiers drill and training speeds up'], ode: { f: 150 }, buf: ['egit', .8, 40] } }, { t: ['Dinlensinler', 'Let them rest'], e: { n: ['Askerler dinlenir', 'The soldiers rest'] } }] }
 ];
 
 function olayAcik() { return stg(S.lv) >= 2 && !(S.rehber && !S.rehber.hide && (S.lv.main || 1) < 3); }
@@ -99,8 +99,13 @@ function olayEtkiMetin(e, ic) {
   if (e.kayip) p.push(kkL('birkaç asker yaralanır', 'a few soldiers get hurt'));
   if (e.omur) p.push(kkL('hükümdarın ömrü +' + e.omur + ' yıl', 'ruler’s life +' + e.omur + ' years'));
   if (e.cocuk) p.push(kkL('sarayda yeni bir varis', 'a new heir at court'));
-  if (e.sans && !ic) p.push(kkL('%' + Math.round(e.sans[0] * 100) + ' ihtimalle: ', Math.round(e.sans[0] * 100) + '% chance: ') + (olayEtkiMetin(e.sans[1], 1) || kkL('bir şey olmaz', 'nothing happens')) + kkL('; yoksa: ', '; otherwise: ') + (olayEtkiMetin(e.sans[2], 1) || kkL('bir şey olmaz', 'nothing happens')));
-  return p.join(' · ');
+  const fx = p.join(' · '), n = e.n ? kkL(e.n[0], e.n[1]) : '';
+  let t = n ? n + (fx ? ' (' + fx + ')' : '') : fx;
+  if (e.sans && !ic) {
+    const y = Math.round(e.sans[0] * 100), dal = function (d) { return olayEtkiMetin(d, 1) || kkL('Bir şey olmaz', 'Nothing happens'); };
+    t = (t ? t + '\n' : '') + '%' + y + ' → ' + dal(e.sans[1]) + '\n%' + (100 - y) + ' → ' + dal(e.sans[2]);
+  }
+  return t;
 }
 // etkiyi uygula; sonucu metin olarak döndür
 function olayUygula(e) {
@@ -113,8 +118,15 @@ function olayUygula(e) {
   if (e.kayip) { let n = 0; for (const k in U) { const d = Math.floor((S.ar[k] || 0) * e.kayip); S.ar[k] = (S.ar[k] || 0) - d; n += d; } if (n) out.push('−' + fmt(n) + ' ' + kkL('asker', 'soldiers')); }
   if (e.omur && typeof hanOmurEkle === 'function') { const y = hanOmurEkle(e.omur); out.push(y ? kkL('hükümdarın ömrü +' + y + ' yıl', 'ruler’s life +' + y + ' years') : kkL('hekim elinden geleni yaptı', 'the physician did what he could')); }
   if (e.cocuk && S.han) { const H = S.han; if (H.cocuk.length < 4) { const cins = Math.random() < .5 ? 'e' : 'k', ch = { ad: hanYeniAd(cins), cins: cins, oz: hanOzRast(), d: Math.round(hanYas(H.h)) }; H.cocuk.push(ch); out.push(hanCocukUnvan(ch) + ' ' + ch.ad + ' ' + HAN_OZ[ch.oz].i); } }
-  if (e.sans) { const iyi = Math.random() < e.sans[0], r = olayUygula(iyi ? e.sans[1] : e.sans[2]); out.unshift(iyi ? '🍀 ' + kkL('Şans yüzüne güldü', 'Luck was on your side') : '😞 ' + kkL('Şans yaver gitmedi', 'Luck was not on your side')); if (r) out.push(r); }
-  return out.filter(Boolean).join(' · ');
+  const fx = out.filter(Boolean).join(' · ');
+  let bas = e.n ? kkL(e.n[0], e.n[1]) : '', alt = fx;
+  if (e.sans) {
+    const iyi = Math.random() < e.sans[0], d = iyi ? e.sans[1] : e.sans[2];
+    const r = olayUygula(Object.assign({}, d, { n: null }));
+    bas = (iyi ? '🍀 ' : '😞 ') + (d.n ? kkL(d.n[0], d.n[1]) : (iyi ? kkL('Şans yüzüne güldü', 'Luck was on your side') : kkL('Şans yaver gitmedi', 'Luck was not on your side')));
+    alt = [fx, r].filter(Boolean).join(' · ');
+  }
+  return bas ? bas + (alt ? '\n' + alt : '') : alt;
 }
 // seçenek seçilebilir mi (bedeli yetiyor mu)
 function olaySecebilir(e) { return !e.ode || olayYeter(olayMiktar(e.ode)); }
@@ -150,7 +162,7 @@ function olaySec(i) {
   const o = olayBul(); if (!o) return; const s = o.s[i]; if (!s || !olaySecebilir(s.e)) return;
   const r = olayUygula(s.e);
   S.olayP = null; S.olayN = Date.now() + (10 + Math.random() * 8) * 60000; S.st.olay = (S.st.olay || 0) + 1;
-  try { postaEkle('krallik', o.i + ' ' + kkL(o.b[0], o.b[1]), kkL('Kararın: ', 'Your choice: ') + kkL(s.t[0], s.t[1]) + (r ? ' — ' + r : ''), { ik: o.i }); } catch (e) { }
+  try { postaEkle('krallik', o.i + ' ' + kkL(o.b[0], o.b[1]), kkL('Kararın: ', 'Your choice: ') + kkL(s.t[0], s.t[1]) + (r ? ' — ' + r.replace(/\n/g, ' · ') : ''), { ik: o.i }); } catch (e) { }
   try { sfx('coin'); } catch (e) { }
   save(); try { render(); } catch (e) { }
   olayModalSonuc(o, s, r);
@@ -181,7 +193,7 @@ function olayModalAc() {
 }
 function olayModalSonuc(o, s, r) {
   const m = $('olayM'); if (!m) return;
-  m.innerHTML = '<div class="olayk"><div class="olayh"><span class="olayi">' + o.i + '</span><b>' + kkEsc(kkL(s.t[0], s.t[1])) + '</b></div><p>' + kkEsc(r || kkL('Hayat olağan akışında sürüyor.', 'Life goes on as usual.')) + '</p><div class="btns"><button data-ox="1">' + kkL('Tamam', 'OK') + '</button></div></div>';
+  m.innerHTML = '<div class="olayk"><div class="olayh"><span class="olayi">' + o.i + '</span><b>' + kkEsc(kkL(s.t[0], s.t[1])) + '</b></div><p class="olayr">' + kkEsc(r || kkL('Hayat olağan akışında sürüyor.', 'Life goes on as usual.')) + '</p><div class="btns"><button data-ox="1">' + kkL('Tamam', 'OK') + '</button></div></div>';
   m.classList.remove('hide');
 }
 function olayModalKapat() { const m = $('olayM'); if (m) m.classList.add('hide'); }
@@ -196,7 +208,7 @@ function olayInit() {
     '@keyframes olayn{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}}@media (prefers-reduced-motion:reduce){#olayv .olayb{animation:none}}' +
     '.obufs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.obuf{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2,var(--acc))}.obuf.kot{background:color-mix(in srgb,var(--lack) 16%,transparent);color:var(--lack)}' +
     '#olayM{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,12,.5)}#olayM.hide{display:none}.olayk{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);border:1px solid var(--line)}' +
-    '.olayh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.olayh b{flex:1;font-size:17px}.olayk>p{margin:4px 0 12px;line-height:1.45}.olays{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.olays small{font-weight:600;opacity:.85;line-height:1.35}.olayn{font-size:12px;color:var(--mute);margin:6px 0 0!important}';
+    '.olayh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.olayh b{flex:1;font-size:17px}.olayk>p{margin:4px 0 12px;line-height:1.45}.olays{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.olays small{font-weight:600;opacity:.85;line-height:1.35;white-space:pre-line}.olayk>p.olayr{white-space:pre-line}.olayk>p.olayr::first-line{font-weight:700}.olayn{font-size:12px;color:var(--mute);margin:6px 0 0!important}';
   document.head.appendChild(st);
   // sekmelerin hemen üstünde
   const tabs = $('tabs'); if (tabs && !$('olayv')) { const d = document.createElement('div'); d.id = 'olayv'; d.className = 'hide'; tabs.parentNode.insertBefore(d, tabs); d.addEventListener('click', function (e) { if (e.target.closest('[data-olay]')) olayModalAc(); }); }
