@@ -232,7 +232,8 @@ const KK_YENI_EK = {
    "📋 Ayarlar’da Sürüm notları",
    "📋 Release notes in Settings"
   ]
- ]
+ ],
+ "14.1": [["🎒 Çanta sekmesine dokununca her zaman çanta açılır (dükkân değil)", "🎒 Tapping the Bag tab always opens the bag (not the shop)"]]
 };
 function kkSurumListe() {
   const L = [];

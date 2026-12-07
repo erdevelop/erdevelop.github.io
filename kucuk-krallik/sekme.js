@@ -97,7 +97,8 @@ function sekmeInit() {
   nav.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('button.tab'); if (!b) return;
     document.querySelectorAll('.pane').forEach(function (p) { p.classList.toggle('hide', p.id !== 'p-' + b.dataset.t); });
-    if (b.dataset.t === 'c') skCantaAcildi();
+    // Çanta sekmesine dokununca her zaman çanta açılır (dükkânı açmak isteyen kod e.isTrusted olmayan tıklama yapar)
+    if (b.dataset.t === 'c') { if (e.isTrusted && typeof cantaSek !== 'undefined') cantaSek = 'c'; skCantaAcildi(); }
   });
   setInterval(function () { try { skCantaCiz(false); } catch (e) { } }, 1000);
 
