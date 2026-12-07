@@ -233,7 +233,8 @@ const KK_YENI_EK = {
    "📋 Release notes in Settings"
   ]
  ],
- "14.1": [["🎒 Çanta sekmesine dokununca her zaman çanta açılır (dükkân değil)", "🎒 Tapping the Bag tab always opens the bag (not the shop)"]]
+ "14.1": [["🎒 Çanta sekmesine dokununca her zaman çanta açılır (dükkân değil)", "🎒 Tapping the Bag tab always opens the bag (not the shop)"]],
+ "14.2": [["⛓️ Demir dökümü araştırması Kasaba’da açılır (Ekonomi · Temeller, Üniversite Sv 1)", "⛓️ The Iron casting research opens in the Town (Economy · Foundations, University Lv 1)"]]
 };
 function kkSurumListe() {
   const L = [];

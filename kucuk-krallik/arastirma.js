@@ -23,7 +23,7 @@ const ARS_KADEME = [
 const ARS_ONK = 5; // önceki araştırmanın gereken seviyesi
 // k: [dal, kademe (1–5), önceki]
 const ARS = {
-  rwood: ['e', 1], rstone: ['e', 1], rfarm: ['e', 1], rSul: ['e', 2, 'rfarm'], rDem: ['e', 2, 'rstone'], rDeg: ['e', 3, 'rSul'], rOcak: ['e', 3, 'rDem'], rLonca: ['e', 4, 'rDeg'], rAltin: ['e', 5, 'rLonca'],
+  rwood: ['e', 1], rstone: ['e', 1], rfarm: ['e', 1], rSul: ['e', 2, 'rfarm'], rDem: ['e', 1], rDeg: ['e', 3, 'rSul'], rOcak: ['e', 3, 'rDem'], rLonca: ['e', 4, 'rDeg'], rAltin: ['e', 5, 'rLonca'],
   rbuild: ['y', 1], rstore: ['y', 2, 'rbuild'], rKemer: ['y', 3, 'rstore'], rPlan: ['y', 4, 'rKemer'], rHarUs: ['y', 5, 'rPlan'],
   rtrain: ['o', 1], rLegion: ['o', 2, 'rtrain'], rDuzen: ['o', 3, 'rLegion'], rAkad: ['o', 4, 'rDuzen'], rEfs: ['o', 5, 'rAkad'],
   rtrade: ['t', 1], rgold: ['t', 2, 'rtrade'], rKervan: ['t', 3, 'rgold'], rBanka: ['t', 4, 'rKervan'], rDeniz: ['t', 5, 'rBanka']
