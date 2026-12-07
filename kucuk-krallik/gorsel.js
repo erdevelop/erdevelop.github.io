@@ -13,7 +13,7 @@ const BINA_RESIM = { main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, stor
 const BIRIM_RESIM = { inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
 // küçük asker simgesi (yakın kırpım): rapor tablosu, arena penceresi
 function birimIk(k, cls) { return BIRIM_RESIM[k] ? '<img class="' + (cls || 'uik') + '" src="kucuk-krallik/birim/' + k + '-k.webp" alt="" loading="lazy" decoding="async">' : ''; }
-const ESYA_RESIM = { hz5: 1, hz60: 1, hz480: 1, snd30: 1, snd120: 1, kese: 1, bereket: 1, boru: 1, yagma: 1, kalkan: 1, sifa: 1 };
+const ESYA_RESIM = { hz5: 1, hz60: 1, hz480: 1, snd30: 1, snd120: 1, kese: 1, bereket: 1, boru: 1, yagma: 1, kalkan: 1, sifa: 1, kartc: 1, secp: 1, enerji: 1 };
 // eşya simgesi: resmi varsa resim, yoksa emoji
 function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id]; return ESYA_RESIM[id] ? '<img class="eik" src="kucuk-krallik/esya/' + id + '.webp" alt="" loading="lazy" decoding="async">' : (E ? E.i : ''); }
 // kahraman portreleri: tür + cinsiyet (cinsiyet ilk adından bir kez belirlenir, ad değişse de portre değişmez)
