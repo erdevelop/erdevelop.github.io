@@ -471,6 +471,7 @@ function kkDuzenInit() {
   const ks = $('hedefv') || $('kmsel'); if (ks && !$('kkAcemiNot')) { const p = document.createElement('p'); p.id = 'kkAcemiNot'; p.className = 'eff hide'; p.style.margin = '8px 2px'; ks.parentNode.insertBefore(p, ks.nextSibling); }
 }
 function kkDuzenRender() {
+  try { kkSekmeKilitCiz(); } catch (e) { }
   const m = $('kkMini');
   if (m) {
     m.classList.toggle('hide', !kkMiniAcik);
@@ -499,3 +500,48 @@ function kkDuzenRender() {
   const mis = $('misc'); kkSec('p-s', 'Misilleme').forEach(function (e) { e.classList.toggle('hide', ac || !mis || mis.classList.contains('hide')); });
   if (not) { not.classList.toggle('hide', !ac); if (ac) { const t = kkL('🔒 Haydut kampları, lordlar, dünya kuşatması, taktik ve savunma ilk kışlanı kurup asker eğitince açılır.', '🔒 Bandit camps, lords, the world siege, tactics and defense open once you build your first barracks and train soldiers.'); if (not.textContent !== t) not.textContent = t; } }
 }
+
+/* ================= SEKME KİLİDİ =================
+   Binaya ya da çağa bağlı sekmeler, o şart sağlanana kadar soluk ve 🔒 işaretli durur.
+   Dokununca ne gerektiği söylenir ve oyuncu o binaya götürülür. Şart sağlanınca "🔓 … sekmesi açıldı" uyarısı gelir. */
+const KK_SEKME_KILIT = {
+  o: { ac: function () { return ['inf', 'spear', 'arch', 'cav', 'cat'].some(function (k) { return (S.lv[k] || 0) > 0; }); }, git: 'inf',
+       m: function () { return kkL('🔒 Ordu, ilk kışlanı kurunca açılır (Kışla sekmesi → Piyade kışlası).', '🔒 The Army tab opens once you build your first barracks (Barracks tab → Infantry barracks).'); } },
+  h: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: function () { return kkL('🔒 Komutanlar Kasaba çağında gelir. Ana binayı yükselt.', '🔒 Commanders arrive in the Town age. Upgrade the Town hall.'); } },
+  l: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: function () { return kkL('🔒 Lord sekmesi Kasaba çağında açılır. Ana binayı yükselt.', '🔒 The Lord tab opens in the Town age. Upgrade the Town hall.'); } },
+  r: { ac: function () { return (S.lv.univ || 0) > 0; }, git: 'univ', m: function () { return stg(S.lv) >= 2 ? kkL('🔒 Araştırma için önce Üniversite kur (Binalar).', '🔒 Build the University first (Buildings).') : kkL('🔒 Araştırma, Üniversite ile açılır; Üniversite Kasaba çağında kurulur.', '🔒 Research opens with the University, which can be built in the Town age.'); } },
+  t: { ac: function () { return (S.lv.trader || 0) > 0; }, git: 'trader', m: function () { return stg(S.lv) >= 2 ? kkL('🔒 Tüccar, Hazine ve ticaret seferi için önce Tüccar binasını kur (Binalar).', '🔒 Build the Merchant first for trading, the treasury and trade runs (Buildings).') : kkL('🔒 Tüccar binası Kasaba çağında kurulur; Hazine ve ticaret seferi de onunla açılır.', '🔒 The Merchant can be built in the Town age; the treasury and trade runs open with it.'); } }
+};
+let kkSekmeOnc = null;
+function kkSekmeAcik(t) { const k = KK_SEKME_KILIT[t]; if (!k) return true; try { return !!k.ac(); } catch (e) { return true; } }
+function kkSekmeKilitCiz() {
+  const yeni = {};
+  for (const t in KK_SEKME_KILIT) {
+    const ac = kkSekmeAcik(t); yeni[t] = ac;
+    document.querySelectorAll('.tab[data-t="' + t + '"]').forEach(function (b) {
+      b.classList.toggle('kkKilit', !ac);
+      if (!ac) { b.setAttribute('aria-disabled', 'true'); b.title = KK_SEKME_KILIT[t].m().replace(/^🔒\s*/, ''); } else if (b.getAttribute('aria-disabled')) { b.removeAttribute('aria-disabled'); b.title = ''; }
+    });
+    if (kkSekmeOnc && kkSekmeOnc[t] === false && ac) { const b = document.querySelector('.tab[data-t="' + t + '"]'); try { toast('🔓 ' + kkL((b ? b.textContent.trim() : '') + ' sekmesi açıldı', 'The ' + (b ? b.textContent.trim() : '') + ' tab is open')); } catch (e) { } }
+  }
+  kkSekmeOnc = yeni;
+  // kilitli bir sekmede kalındıysa Binalar'a dön (ör. baştan başlayınca)
+  const on = document.querySelector('.tab.on'); if (on && !kkSekmeAcik(on.dataset.t)) { const b = document.querySelector('.tab[data-t="b"]'); if (b) b.click(); }
+}
+function kkSekmeGit(k) {
+  const c = $('c-' + k), pane = c && c.closest('.pane'), tb = pane && document.querySelector('.tab[data-t="' + pane.id.slice(2) + '"]');
+  if (tb && !tb.classList.contains('on')) tb.click();
+  setTimeout(function () { const el = $('c-' + k); if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, 80);
+}
+(function () {
+  // yakalama evresinde: sekmenin kendi işleyicilerinden önce durdurulur (koddan yapılan tıklamalar da)
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('.tab[data-t]'); if (!b || kkSekmeAcik(b.dataset.t)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const k = KK_SEKME_KILIT[b.dataset.t]; try { toast(k.m()); } catch (x) { }
+    kkSekmeGit(k.git);
+  }, true);
+  const st = document.createElement('style');
+  st.textContent = '.tab.kkKilit{opacity:.5;filter:grayscale(.7)}.tab.kkKilit::after{content:"🔒";font-size:10px;margin-left:3px;vertical-align:1px}';
+  document.head.appendChild(st);
+})();
