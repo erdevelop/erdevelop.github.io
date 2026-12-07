@@ -1,13 +1,29 @@
 /* ================= çizim ================= */
 const W2S = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
+/* çizilmiş arka plan katmanları: yıldız alanı + galaksi tipine göre karışan bulutsular */
+const BGP = {}, BGMIX = { sarmal: [['nebula-mor', 0.5], ['nebula-yesil', 0.32]], eliptik: [['nebula-sicak', 0.34], ['nebula-mor', 0.18]], carpisan: [['nebula-sicak', 0.6], ['nebula-mor', 0.45]], cuce: [['nebula-yesil', 0.3], ['nebula-mor', 0.15]], halkali: [['nebula-yesil', 0.5], ['nebula-mor', 0.3]], duzensiz: [['nebula-yesil', 0.42], ['nebula-sicak', 0.38]], patlama: [['nebula-sicak', 0.62], ['nebula-yesil', 0.4]] };
+for (const ad of ['yildiz', 'nebula-mor', 'nebula-sicak', 'nebula-yesil']) { const im = new Image(); im.onload = () => { try { const P = ctx.createPattern(im, 'repeat'); if (P && P.setTransform) { P.w = im.naturalWidth; BGP[ad] = P; } } catch (e) { } }; im.src = 'kozmos/arka/' + ad + '.webp?v=1'; }
+let bgTur = 'sarmal', bgTurT = 0, bgKar = null;
+function bgKat(ad, p, s, a, dx, dy) {
+  const P = BGP[ad]; if (!P || a <= 0.01) return; const L0 = P.w * s, m = (v) => ((v % L0) + L0) % L0, ox = m(bg.x * p + dx), oy = m(bg.y * p + dy);
+  P.setTransform(new DOMMatrix([s, 0, 0, s, -ox, -oy])); ctx.globalAlpha = a; ctx.fillStyle = P; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+}
+function bgResim() {
+  if (!BGP.yildiz && !BGP['nebula-mor']) return false;
+  const n = performance.now(); if (n > bgTurT) { bgTurT = n + 1000; try { if (oyunda) bgTur = gTurS(Math.floor(SH.x / SEK), Math.floor(SH.y / SEK)); } catch (e) { } }
+  const hed = BGMIX[bgTur] || BGMIX.sarmal; if (!bgKar) bgKar = {}; for (const ad of ['nebula-mor', 'nebula-sicak', 'nebula-yesil']) { const h = (hed.find(q => q[0] === ad) || [0, 0])[1]; bgKar[ad] = (bgKar[ad] == null ? h : bgKar[ad] + (h - bgKar[ad]) * 0.02); }
+  if (GK().katman) bgKat('yildiz', 0.004, 1.6, 0.9, 0, 0);
+  if (GK().bul || GK().katman >= 9) { ctx.globalCompositeOperation = 'lighter'; let i = 0; for (const ad of ['nebula-mor', 'nebula-sicak', 'nebula-yesil']) { bgKat(ad, 0.009 + i * 0.006, 3.4 - i * 0.7, bgKar[ad], i * 977, i * 613); i++; } ctx.globalCompositeOperation = 'source-over'; }
+  return true;
+}
 function arkaPlan(t) {
-  ctx.fillStyle = '#02030A'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#02030A'; ctx.fillRect(0, 0, W, H); const res = bgResim();
   // uzak galaksiler
   if (GK().gal) tileSprite(0.006, 1100, 71, 0.4, (r, X, Y) => { const sp = GSP[(r() * GSP.length) | 0], s = 50 + r() * r() * 260; ctx.save(); ctx.globalAlpha = 0.35 + r() * 0.5; ctx.translate(X, Y); ctx.rotate(r() * TAU); ctx.scale(1, 0.25 + r() * 0.75); ctx.drawImage(sp, -s / 2, -s / 2, s, s); ctx.restore(); }, 300);
   if (GK().saman) samanCiz();
   // bulutsular
   ctx.globalCompositeOperation = 'lighter';
-  if (GK().bul) tileSprite(0.014, 1500, 83, 0.55, (r, X, Y) => { const sp = NEB[(r() * NEB.length) | 0], s = 700 + r() * 1100; ctx.save(); ctx.globalAlpha = 0.22 + r() * 0.3; ctx.translate(X, Y); ctx.rotate(r() * TAU); ctx.drawImage(sp, -s / 2, -s / 2, s, s); ctx.restore(); }, 1000);
+  if (GK().bul && !res) tileSprite(0.014, 1500, 83, 0.55, (r, X, Y) => { const sp = NEB[(r() * NEB.length) | 0], s = 700 + r() * 1100; ctx.save(); ctx.globalAlpha = 0.22 + r() * 0.3; ctx.translate(X, Y); ctx.rotate(r() * TAU); ctx.drawImage(sp, -s / 2, -s / 2, s, s); ctx.restore(); }, 1000);
   ctx.globalCompositeOperation = 'source-over';
   const nk = GK().katman; for (let i = 0; i < KAT.length && i < nk; i++) katman(KAT[i]);
 }
