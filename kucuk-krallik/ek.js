@@ -458,7 +458,7 @@ function kkDuzenInit() {
     const c = sp && document.querySelectorAll('.res .chip')[+sp.dataset.chx];
     if (c) { c.classList.remove('kkParla'); void c.offsetWidth; c.classList.add('kkParla'); setTimeout(function () { c.classList.remove('kkParla'); }, 1300); }
   });
-  { const st = document.createElement('style'); st.textContent = 'html body #kkMini{cursor:pointer}.res .chip{outline:3px solid transparent;outline-offset:1px;transition:outline-color .5s}.res .chip.kkParla{outline-color:var(--gold,#C9A145);transition:none}html body #kkMini{position:sticky;top:0;z-index:63;margin:-14px -14px 8px;padding:calc(env(safe-area-inset-top,0px) + 7px) 14px 7px;font-size:13.5px;gap:3px 14px;background:var(--bg);box-shadow:0 7px 10px -9px rgba(0,0,0,.45)}#kkMini:empty{display:none}html #tabs{top:var(--kmH,0px)}html.hbSabit body #haberv{top:var(--kmH,0px)}html.hbSabit body #tabs{top:calc(var(--kmH,0px) + var(--hbH,38px))}html{scroll-padding-top:calc(var(--kmH,0px) + env(safe-area-inset-top,0px))}#kkMini span[data-chx]{cursor:pointer}#kkMini .kmv{font-weight:inherit}#kkMiniT{position:fixed;z-index:60;max-width:260px;padding:6px 10px;border-radius:10px;background:var(--ink,#2a2118);color:var(--paper,#f3ead6);font-size:13px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s}#kkMiniT.on{opacity:1;transform:none}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = 'html body #kkMini{cursor:pointer}html body #kkMini b.kmdolu{color:var(--altin,#9a6a06)}.res .chip{outline:3px solid transparent;outline-offset:1px;transition:outline-color .5s}.res .chip.kkParla{outline-color:var(--gold,#C9A145);transition:none}html body #kkMini{position:sticky;top:0;z-index:63;margin:-14px -14px 8px;padding:calc(env(safe-area-inset-top,0px) + 7px) 14px 7px;font-size:13.5px;gap:3px 14px;background:var(--bg);box-shadow:0 7px 10px -9px rgba(0,0,0,.45)}#kkMini:empty{display:none}html #tabs{top:var(--kmH,0px)}html.hbSabit body #haberv{top:var(--kmH,0px)}html.hbSabit body #tabs{top:calc(var(--kmH,0px) + var(--hbH,38px))}html{scroll-padding-top:calc(var(--kmH,0px) + env(safe-area-inset-top,0px))}#kkMini span[data-chx]{cursor:pointer}#kkMini .kmv{font-weight:inherit}#kkMiniT{position:fixed;z-index:60;max-width:260px;padding:6px 10px;border-radius:10px;background:var(--ink,#2a2118);color:var(--paper,#f3ead6);font-size:13px;line-height:1.35;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;pointer-events:none;transform:translateY(-4px);transition:opacity .15s,transform .15s}#kkMiniT.on{opacity:1;transform:none}'; document.head.appendChild(st); }
   const res = document.querySelector('.res');
 
   // başka sekmeye geçince içerik sekme çubuğunun hemen altından başlasın
@@ -477,9 +477,19 @@ function kkDuzenRender() {
     if (kkMiniAcik) {
       // yalnız sayılar değiştiyse var olan öğelerin metni güncellenir (dokunurken öğe yerinden kalkmasın)
       const L = []; document.querySelectorAll('.res .chip').forEach(function (c, ix) { if (c.classList.contains('hide') || c.dataset.mini === '0') return; const i = c.querySelector('i.ic'), v = c.querySelector('b > span:last-child'), e = c.dataset.emo; if (v && (e || i)) L.push({ ix: ix, bas: e ? e + ' ' : '<i class="' + i.className + '"></i>', v: v.textContent }); });
+      // nüfus: köylü ve ordu (yalnız sayılar); sınıra gelen sarı olur. Dokununca nüfus kartı parlar.
+      try {
+        const pc = $('chp'), px = pc ? Array.prototype.indexOf.call(document.querySelectorAll('.res .chip'), pc) : -1;
+        if (px >= 0 && typeof kySayi === 'function') {
+          const kv = kySayi(); L.push({ ix: px, bas: '👥 ', v: fmt(kv), d: kv >= kyKapasite(), t: kkL('Köylü', 'Villagers') });
+          let ac = 0, as = 0, ord = 0; for (const k in U) { ac += kyAskCap(k); as += kyAskSay(k); ord += (S.ar && S.ar[k]) || 0; }
+          (S.sefer || []).forEach(function (x) { if (x && x.A) for (const k in x.A) ord += x.A[k] || 0; });
+          if (ac > 0 || ord > 0) L.push({ ix: px, bas: '⚔️ ', v: fmt(Math.floor(ord)), d: ac > 0 && as >= ac, t: kkL('Ordu (seferdekiler dahil)', 'Army (incl. marching)') });
+        }
+      } catch (er) { }
       const key = L.map(function (o) { return o.ix + o.bas; }).join('|');
-      if (m._k !== key) { m._k = key; m.innerHTML = L.map(function (o) { return '<span data-chx="' + o.ix + '">' + o.bas + '<b class="kmv"></b></span>'; }).join(''); }
-      const S2 = m.querySelectorAll('.kmv'); L.forEach(function (o, j) { if (S2[j] && S2[j].textContent !== o.v) S2[j].textContent = o.v; });
+      if (m._k !== key) { m._k = key; m.innerHTML = L.map(function (o) { return '<span data-chx="' + o.ix + '"' + (o.t ? ' title="' + o.t + '"' : '') + '>' + o.bas + '<b class="kmv"></b></span>'; }).join(''); }
+      const S2 = m.querySelectorAll('.kmv'); L.forEach(function (o, j) { if (!S2[j]) return; if (S2[j].textContent !== o.v) S2[j].textContent = o.v; if (o.d != null) S2[j].classList.toggle('kmdolu', !!o.d); });
     }
   }
   const rs = document.querySelector('.res'); if (rs) rs.classList.toggle('uc', rs.querySelectorAll('.chip:not(.hide)').length >= 5);
