@@ -73,14 +73,14 @@ const KVZ = [
       [kkL('Çeşme harikası', 'Fountain wonder'), kkL('Seviye başına +%1,5, her 5 sv +%5', '+1.5% per level, +5% every 5 lv'), '×' + (1 + wonV('cesme')).toFixed(2)],
       [kkL('Bereket Tacı', 'Crown of Bounty'), kkL('Seviye başına +%3 (en çok 5)', '+3% per level (max 5)'), '×' + (1 + crB('uretim')).toFixed(2)]
     ];
-    return kvP('Her üretim binası seviyesiyle birlikte üstel büyür: üretim ≈ seviye × 1,12<sup>seviye−1</sup>. Marangozhane odunu, Taşçı atölyesi taşı seviye başına %20 artırır; Üniversitedeki üretim araştırmaları seviye başına %10 ekler. Fethedilen bölgeler sabit üretim katar.',
-      'Each production building grows exponentially: output ≈ level × 1.12<sup>level−1</sup>. The Sawmill adds 20% wood and the Mason 20% stone per level; University production research adds 10% per level. Conquered regions add flat output.') +
+    return kvP('Her üretim binası seviyesiyle birlikte üstel büyür: üretim ≈ seviye × 1,12<sup>seviye−1</sup>. Marangozhane odunu, Taşçı atölyesi taşı seviye başına %8 artırır; Üniversitedeki üretim araştırmaları seviye başına %10 ekler. Fethedilen bölgeler sabit üretim katar.',
+      'Each production building grows exponentially: output ≈ level × 1.12<sup>level−1</sup>. The Sawmill adds 8% wood and the Mason 8% stone per level; University production research adds 10% per level. Conquered regions add flat output.') +
       kvP('Bütün üretim bu çarpanlarla çarpılır (sağ sütun senin şu anki değerin):', 'All production is multiplied by these (right column is your current value):') +
       kvTablo([kkL('Kaynak', 'Source'), kkL('Kural', 'Rule'), kkL('Sende', 'Yours')], sat) +
       kvP('<b>Mutluluk</b> 55’ten başlar: Kuyu ve Çiftlik seviye başına +2 (her biri en çok +14), bölge başına +2 (en çok +14), Ana bina seviye başına +1 (en çok +8), Tapınak harikası +15. Yemek ya da su biterse −20’şer; asker sayısı nüfusu aşarsa −25’e kadar düşer.',
         '<b>Happiness</b> starts at 55: Well and Farm +2 per level (up to +14 each), +2 per region (up to +14), Town hall +1 per level (up to +8), Temple wonder +15. Running out of food or water costs −20 each; an army above population costs up to −25.') +
-      kvP('<b>Depo</b> kapasitesi Depo seviyesiyle ×1,6 büyür; Ana bina Sv 5 (×1,25) ve Sv 8 (×1,5), Surlar (+%20/sv), depo araştırması (+%10/sv), Ambar harikası ve Depo tacı da artırır. Depo dolunca o kaynak birikmez: dolmadan harca ya da Depo’yu yükselt.',
-        '<b>Storage</b> grows ×1.6 per Storehouse level; Town hall Lv 5 (×1.25) and Lv 8 (×1.5), Walls (+20%/lv), storage research (+10%/lv), the Granary wonder and the Storage crown raise it too. A full store stops that resource: spend it or upgrade the Storehouse.') +
+      kvP('<b>Depo</b> kapasitesi Depo seviyesiyle ×1,6 büyür; Ana bina Sv 5 (×1,25) ve Sv 8 (×1,5), Surlar (+%8/sv), depo araştırması (+%10/sv), Ambar harikası ve Depo tacı da artırır. Depo dolunca o kaynak birikmez: dolmadan harca ya da Depo’yu yükselt.',
+        '<b>Storage</b> grows ×1.6 per Storehouse level; Town hall Lv 5 (×1.25) and Lv 8 (×1.5), Walls (+8%/lv), storage research (+10%/lv), the Granary wonder and the Storage crown raise it too. A full store stops that resource: spend it or upgrade the Storehouse.') +
       kvSen('Kaynak simgelerine dokununca hangi binadan ne kadar geldiğini ve ordunun ne kadar yediğini canlı görürsün.', 'Tap a resource icon to see live where it comes from and how much the army eats.');
   }, k: ['tuccar', 'hazine', 'kervan'] },
   { id: 'bina', t: 'k', b: ['Binalar, çağlar ve inşaat', 'Buildings, ages and building'], h: function () {

@@ -16,6 +16,8 @@ const CAG_ADIM = 10, CAG_IMP = 30, YLD_MAX = 5;
    kkLin(l): doğrusal artış için etkin seviye — 20'ye kadar aynı, sonrası her seviye yarım sayılır */
 const KK_YUM = 20;
 function kkUs(b, l) { l = l || 0; return l <= KK_YUM ? Math.pow(b, l) : Math.pow(b, KK_YUM) * Math.pow(1 + (b - 1) / 2, l - KK_YUM); }
+// kışla eğitim hızı çarpanı: seviye başına +%5, her 10 seviyede ek +%10 (Sv 1 = ×1)
+function kkKislaHiz(l) { l = Math.max(1, l || 1); return 1 + .05 * (l - 1) + .1 * Math.floor(l / 10); }
 function kkLin(l) { l = l || 0; return l <= KK_YUM ? l : KK_YUM + (l - KK_YUM) / 2; }
 /* inşaat süresi tablosu (Sv l → l+1, saat): oyunun temposunu belirler.
    Sv 5–12 yumuşatıldı (Kasaba ve Şehir'de saatlerce beklenmesin). Hedef (orta aktif oyuncu): Kasaba ~25 dk, Şehir ~2 sa (Ana bina Sv 8), Krallık ~1. günün sonu, İmparatorluk ~9. gün, Hanedanlık ~3. hafta,

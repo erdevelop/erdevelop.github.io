@@ -149,7 +149,9 @@ const KK_YENI = {
     ['🛡️ Ulaştığın çağdan geri düşmezsin', '🛡️ You never drop back from an age you have reached']],
   13: [['⏱️ Kasaba ve Şehir’de bina süreleri kısaldı (Sv 6–12): Şehir’e ~2 saatte varılır', '⏱️ Building times in Town and City are shorter (Lv 6–12): the City is ~2 hours in'],
     ['🔨 İnşaat sırası: Köy’de 2, Kasaba’da 3, Şehir’den sonra 4', '🔨 Build queue: 2 in the Village, 3 in the Town, 4 from the City on'],
-    ['✅ Ücretsiz “Bitir” süresi çağla büyür: Köy 5 dk, Kasaba 10, Şehir 15, Krallık ve sonrası 20 dk', '✅ The free “Finish” window grows with the age: Village 5 min, Town 10, City 15, Kingdom and later 20']]
+    ['✅ Ücretsiz “Bitir” süresi çağla büyür: Köy 5 dk, Kasaba 10, Şehir 15, Krallık ve sonrası 20 dk', '✅ The free “Finish” window grows with the age: Village 5 min, Town 10, City 15, Kingdom and later 20']],
+  14: [['📉 Kışlalar seviye başına eğitimi %5 hızlandırır (her 10 seviyede ek %10); önce %12’ydi', '📉 Barracks speed up training by 5% per level (plus 10% every 10 levels); it was 12%'],
+    ['📉 Marangozhane, Taşçı atölyesi ve Surlar seviye başına %8 (önce %20)', '📉 Sawmill, Mason’s workshop and Walls give 8% per level (was 20%)']]
 };
 // kayıt sıfırlatmayan ara sürümler (yalnız Sürüm notlarında görünür)
 const KK_YENI_EK = {
