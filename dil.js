@@ -3,6 +3,8 @@
    Kullanım (sayfanın <head> kısmında, diğer betiklerden önce):
      <script src="/dil.js"></script>
    - Dil sırası: adresteki ?lang=en|tr  >  son seçim (localStorage 'erdevelop-lang')  >  saat dilimi Türkiye ise tr  >  tarayıcı dili.
+   - Sayfaya özel dil: <script src="/dil.js" data-key="anahtar"> verilirse seçim o anahtarda tutulur (sitenin geri kalanını etkilemez);
+     o anahtar boşsa sitenin ortak seçimi kullanılır. erDil.secildi: kayıtlı bir seçim (ya da ?lang) var mı · erDil.tahmin: otomatik tahmin.
    - Sabit metin: elemana data-en="English" ekle (Türkçesi elemanın kendi içeriğidir; HTML olabilir).
      Öznitelikler: data-en-ph (placeholder), data-en-aria (aria-label), data-en-title (title).
    - Uzun bloklar: iki kopya yaz, data-l="tr" ve data-l="en" ver (İngilizcesine hidden ekle).
@@ -13,33 +15,37 @@
      Çevrilmemesi gereken bir bölüme data-no-tr ver. */
 (function () {
   'use strict';
-  var KEY = 'erdevelop-lang', me = document.currentScript, subs = [], DICT = {}, KAL = {}, KALX = [], NUM = /[-+−]?\d+(?:[.,]\d+)*/g, ready = false, trNodes = new Set(), trEls = new Set(), ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+  var me = document.currentScript, KEY_SITE = 'erdevelop-lang', KEY_SAYFA = me && me.getAttribute('data-key'), KEY = KEY_SAYFA || KEY_SITE, SECILDI = false, subs = [], DICT = {}, KAL = {}, KALX = [], NUM = /[-+−]?\d+(?:[.,]\d+)*/g, ready = false, trNodes = new Set(), trEls = new Set(), ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
   var norm = function (x) { return String(x).replace(/\s+/g, ' ').trim(); };
   function read() {
     var q = null, s = null;
     try { q = new URLSearchParams(location.search).get('lang'); } catch (e) { }
-    if (q === 'en' || q === 'tr') return q;
+    if (q === 'en' || q === 'tr') { SECILDI = true; return q; }
     /* arama motoru ve reklam tarayıcıları (Googlebot ABD'den, İngilizce tarayıcıyla gelir) sayfayı kodunda yazan dilde görsün;
        İngilizce sürüm için ayrı adres (?lang=en ya da /en/) ve hreflang kullanılır */
     if (/bot\b|bot\/|crawl|spider|slurp|mediapartners|adsbot|google-inspectiontool|chrome-lighthouse|bingpreview|facebookexternalhit/i.test(navigator.userAgent || '')) {
       var hl = (document.documentElement.getAttribute('lang') || 'tr').slice(0, 2).toLowerCase();
-      return hl === 'en' ? 'en' : 'tr';
+      SECILDI = true; return hl === 'en' ? 'en' : 'tr';
     }
-    try { s = localStorage.getItem(KEY); } catch (e) { }
-    if (s === 'en' || s === 'tr') return s;
+    try { s = localStorage.getItem(KEY); if (s !== 'en' && s !== 'tr' && KEY_SAYFA) s = localStorage.getItem(KEY_SITE); } catch (e) { }
+    if (s === 'en' || s === 'tr') { SECILDI = true; return s; }
+    return tahmin();
+  }
+  function tahmin() {
     /* nereden giriliyorsa: cihazın saat dilimi Türkiye ise Türkçe (tarayıcı dili İngilizce olsa bile);
        yurt dışında tarayıcısı Türkçe olanlara da Türkçe; diğer herkese İngilizce */
     var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { }
     if (/^(Europe\/Istanbul|Asia\/Istanbul|Turkey)$/i.test(tz)) return 'tr';
     return /^tr/i.test(navigator.language || 'tr') ? 'tr' : 'en';
   }
+  var ilk = read();
   var D = window.erDil = {
-    lang: read(),
+    lang: ilk, secildi: SECILDI, tahmin: tahmin(),
     t: function (tr, en) { return D.lang === 'en' && en != null ? en : tr; },
     on: function (f) { subs.push(f); },
     set: function (l, sakla) {
       if (l !== 'en' && l !== 'tr') return; D.lang = l;
-      if (sakla !== false) try { localStorage.setItem(KEY, l); } catch (e) { }
+      if (sakla !== false) { D.secildi = true; try { localStorage.setItem(KEY, l); } catch (e) { } }
       apply(); subs.forEach(function (f) { try { f(l); } catch (e) { console.error(e); } });
     },
     toggle: function () { D.set(D.lang === 'tr' ? 'en' : 'tr'); },

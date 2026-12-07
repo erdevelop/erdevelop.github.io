@@ -73,7 +73,7 @@ function hakkindaInit() {
   if (body && !$('dpKart')) {
     const L = (window.erDil && erDil.lang) || 'tr';
     const a = document.createElement('article'); a.className = 'card'; a.id = 'dpKart';
-    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>🌐 ' + kkL('Dil', 'Language') + ' <small style="color:var(--mute)">' + kkL('Türkçe', 'English') + '</small></span><span class="btns"><button class="sm g" type="button" data-dil-btn>' + (L === 'tr' ? 'EN' : 'TR') + '</button></span></div>' +
+    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>🌐 ' + kkL('Dil', 'Language') + ' <small style="color:var(--mute)">' + kkL('Türkçe · yalnız bu oyun', 'English · this game only') + '</small></span><span class="btns"><button class="sm g" type="button" data-dil-btn>' + (L === 'tr' ? 'EN' : 'TR') + '</button></span></div>' +
       '<div class="kch" style="justify-content:space-between"><span>📤 ' + kkL('Arkadaşına gönder', 'Send to a friend') + '</span><span class="btns"><button class="sm g" type="button" id="dpPay">' + kkL('Paylaş', 'Share') + '</button></span></div>';
     const hk = $('hkKart'); if (hk) hk.after(a); else body.insertBefore(a, body.firstChild);
     $('dpPay').addEventListener('click', function () { try { if (typeof window.erPaylas === 'function') window.erPaylas(); } catch (e) { } });
