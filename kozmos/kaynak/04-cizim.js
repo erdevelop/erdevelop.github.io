@@ -235,11 +235,13 @@ function gezegenCiz(p, t, X, Y, sr, lx, ly) {
   // yörünge istasyonu
   if (p.kol && p.kol.ist && z > 0.04) {
     const [, , ia] = istPos(p, t), R = (p.r * (p.halka ? p.halka.dis + 0.35 : 1.6) + 40) * z, ix = X + Math.cos(ia) * R, iy = Y + Math.sin(ia) * R, s = Math.max(3, 15 * z);
-    ctx.save(); ctx.translate(ix, iy); ctx.rotate(t * 0.6);
+    ctx.save(); ctx.translate(ix, iy); ctx.rotate(t * (BUY.liman && s > 5 ? 0.12 : 0.6));
+    if (!(s > 5 && buyCiz('liman', s * 2.8))) {
     ctx.strokeStyle = 'rgba(200,215,240,.9)'; ctx.lineWidth = Math.max(1, s * 0.18); ctx.beginPath(); ctx.arc(0, 0, s, 0, TAU); ctx.stroke();
     ctx.lineWidth = Math.max(0.7, s * 0.08); ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * s, Math.sin(a) * s); } ctx.stroke();
     ctx.fillStyle = '#DCE6F8'; ctx.fillRect(-s * 0.25, -s * 0.25, s * 0.5, s * 0.5);
     ctx.fillStyle = 'rgba(90,150,255,.85)'; ctx.fillRect(s * 0.3, -s * 1.5, s * 0.35, s * 0.9); ctx.fillRect(-s * 0.65, s * 0.6, s * 0.35, s * 0.9);
+    }
     const yan = (Math.sin(t * 3 + p.i) > 0.6); if (yan) { ctx.fillStyle = '#FF5B5B'; ctx.beginPath(); ctx.arc(s, 0, Math.max(1.2, s * 0.14), 0, TAU); ctx.fill(); ctx.fillStyle = '#5BFF9B'; ctx.beginPath(); ctx.arc(-s, 0, Math.max(1.2, s * 0.14), 0, TAU); ctx.fill(); }
     ctx.restore();
   }
@@ -288,6 +290,9 @@ const MOTOR = { velk: [[-14, -1.5], [-14, 1.5]], kraik: [[-20, -5], [-20, 5]], o
 const GEMSPR = new Map(), SS = 4;
 /* çizilmiş gemi görselleri: yüklenince vektör gövdenin yerini alır (yüklenmezse vektör çizim kalır) */
 const GIMG = {}, GMOT = { kasif: [[0.04, -0.095], [0.04, 0.095]], yuk: [[0.03, -0.07], [0.03, 0.07]], avci: [[0.03, -0.095], [0.03, 0.095]], zirh: [[0.03, -0.134], [0.03, 0.134]], velk: [[0.05, -0.075], [0.05, 0.075]], kraik: [[0.04, -0.174], [0.04, 0.174]], oruk: [[0.04, -0.11], [0.04, 0.11]], golge: [[0.05, -0.07], [0.05, 0.07]], umut: [[0.04, -0.182], [0.04, -0.095], [0.04, 0.095], [0.04, 0.182]], korsan: [[0.03, 0.013]], kapsul: [[0.02, 0]] };
+const BUY = {};   // büyük nesne görselleri (boss, üs, istasyon, liman, balina)
+for (const ad of ['kolos', 'korsan-ussu', 'istasyon', 'liman', 'balina']) { const im = new Image(); im.decoding = 'async'; im.onload = () => { BUY[ad] = im; }; im.src = 'kozmos/buyuk/' + ad + '.webp?v=1'; }
+function buyCiz(ad, boy, alfa) { const im = BUY[ad]; if (!im) return false; const w = im.naturalWidth, h = im.naturalHeight, s = boy / Math.max(w, h); if (alfa != null) ctx.globalAlpha = alfa; ctx.drawImage(im, -w * s / 2, -h * s / 2, w * s, h * s); ctx.globalAlpha = 1; return true; }
 const GIMG_SS = 8, gimgUzun = tip => { const xs = (GOVDE[tip] || GOVDE.kasif).p.map(q => q[0]); return [Math.min(...xs), Math.max(...xs)]; };
 if (ls.get('kozmos-gemi-gorsel', 1) !== 0) for (const tip in GMOT) { const im = new Image(); im.decoding = 'async'; im.onload = () => { GIMG[tip] = im; const [x0, x1] = gimgUzun(tip), L0 = x1 - x0; MOTOR[tip] = GMOT[tip].map(([u, v]) => [x0 + u * L0 + 1.2, v * L0]); for (const k of [...GEMSPR.keys()]) if (k.startsWith(tip + '|')) GEMSPR.delete(k); }; im.src = 'kozmos/gemi/' + tip + '.webp?v=1'; }
 function gemiSpriteGorsel(tip, renk, tema, im) {

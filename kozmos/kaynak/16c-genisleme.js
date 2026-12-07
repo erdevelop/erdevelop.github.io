@@ -174,10 +174,12 @@ const korsBosMu = () => ST.korsBos && Date.now() < ST.korsBos.son && Math.hypot(
 function kusCiz(k, X, Y, t, s) {
   const R = 150 * s; ctx.save(); ctx.translate(X, Y);
   const g = ctx.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.6); g.addColorStop(0, 'rgba(255,80,60,.25)'); g.addColorStop(1, 'rgba(255,80,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 1.6, 0, TAU); ctx.fill();
-  ctx.rotate(k.a); ctx.strokeStyle = '#5A2A30'; ctx.lineWidth = Math.max(2, 10 * s); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
+  ctx.rotate(k.a); const kusRes = buyCiz('korsan-ussu', R * 2.5); if (!kusRes) {
+  ctx.strokeStyle = '#5A2A30'; ctx.lineWidth = Math.max(2, 10 * s); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
   for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.save(); ctx.rotate(a); ctx.fillStyle = '#2B2F3D'; ctx.fillRect(R * 0.35, -R * 0.08, R * 0.7, R * 0.16); ctx.fillStyle = (Math.sin(t * 4 + i) > 0) ? '#FF5C6E' : '#7A2030'; ctx.beginPath(); ctx.arc(R, 0, Math.max(2, 9 * s), 0, TAU); ctx.fill(); ctx.restore(); }
   ctx.fillStyle = '#1E2230'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#FF5C6E'; ctx.lineWidth = Math.max(1, 2 * s); ctx.stroke();
-  ctx.restore(); ctx.font = `${Math.round(Math.max(14, 34 * s))}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('☠', X, Y); ctx.textBaseline = 'alphabetic';
+  }
+  ctx.restore(); ctx.font = `${Math.round(Math.max(14, 34 * s))}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (!kusRes) ctx.fillText('☠', X, Y); ctx.textBaseline = 'alphabetic';
   const w = Math.max(80, R * 1.6); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(X - w / 2, Y - R - 26, w, 6); ctx.fillStyle = '#FF5C6E'; ctx.fillRect(X - w / 2, Y - R - 26, w * Math.max(0, k.can / k.max), 6);
   ctx.font = '900 12px Nunito, system-ui, sans-serif'; ctx.fillStyle = '#FFB0B8'; ctx.fillText(k.ad + (k.dalga ? ' · ' + T('dalga ', 'wave ') + k.dalga : ''), X, Y - R - 32);
 }

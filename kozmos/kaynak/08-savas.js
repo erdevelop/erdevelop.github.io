@@ -213,10 +213,12 @@ function kolosGuncelle(k, dt, d, dx, dy) {
 function kolosCiz(k, X, Y, t) {
   const R = Math.max(26, 430 * cam.z); ctx.save(); ctx.translate(X, Y); ctx.rotate(k.a);
   ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(0, 0, R * 0.3, 0, 0, R * 1.5); g.addColorStop(0, 'rgba(255,140,60,.35)'); g.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 1.5, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  if (buyCiz('kolos', R * 2.3)) { ctx.globalCompositeOperation = 'lighter'; const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.32); cg.addColorStop(0, `rgba(255,90,70,${(0.55 + 0.35 * Math.sin(t * 3)).toFixed(2)})`); cg.addColorStop(1, 'rgba(255,40,30,0)'); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, R * 0.32, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; } else {
   ctx.fillStyle = '#2A140C'; ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = Math.max(1.5, R * 0.025);
   ctx.beginPath(); for (let i = 0; i < 18; i++) { const a = i * TAU / 18, r = i % 3 === 0 ? R : i % 3 === 1 ? R * 0.78 : R * 0.86; i ? ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r) : ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.stroke();
   for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.save(); ctx.rotate(a); ctx.fillStyle = '#3E1E10'; ctx.fillRect(R * 0.35, -R * 0.06, R * 0.45, R * 0.12); ctx.fillStyle = Math.sin(t * 4 + i) > 0 ? '#FFD08A' : '#FF6A2A'; ctx.beginPath(); ctx.arc(R * 0.82, 0, Math.max(2, R * 0.04), 0, TAU); ctx.fill(); ctx.restore(); }
   const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.3); cg.addColorStop(0, '#FFFFFF'); cg.addColorStop(0.35, '#FFB066'); cg.addColorStop(1, 'rgba(255,80,30,0)'); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, R * (0.27 + 0.03 * Math.sin(t * 3)), 0, TAU); ctx.fill();
+  }
   ctx.restore(); ctx.font = '900 13px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFB066'; ctx.fillText('👹 ' + T('Kolos', 'Colossus'), X, Y - R - 14);
 }
 function kolosHtml() {

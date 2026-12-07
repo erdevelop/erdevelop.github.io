@@ -90,6 +90,11 @@ function istnCiz(t) {
   for (const I of istListe()) {
     const [X, Y] = W2S(I.x, I.y), R = Math.max(12, istR(I) * cam.z); if (X < -R * 3 || X > W + R * 3 || Y < -R * 3 || Y > H + R * 3) continue;
     const don = t * 0.025; ctx.save(); ctx.translate(X, Y); ctx.rotate(don);
+    if (BUY.istasyon) {
+      buyCiz('istasyon', R * (2.3 + I.sv * 0.08));
+      const mods = Object.entries(I.mod).filter(([k, v]) => v > 0), renk = { depo: '#C26A2A', rafineri: '#8A8F9A', savunma: '#FF7B8A', iskele: '#FFC857', maden: '#9BE07A', sera: '#5CCB7A', fabrika: '#B0B6C4', lab: '#7FE3FF', reaktor: '#B48CFF', yasam: '#FFD9A6', hangar: '#7FE3FF', gunes: '#6A9CFF' };
+      ctx.globalCompositeOperation = 'lighter'; mods.forEach(([k, v], i) => { const a = i * TAU / Math.max(6, mods.length) + 0.4, r = R * 0.62, x = Math.cos(a) * r, y = Math.sin(a) * r, rr = Math.max(2, R * (0.035 + v * 0.008)), on = 0.6 + 0.4 * Math.sin(t * 2 + i); const gg = ctx.createRadialGradient(x, y, 0, x, y, rr * 3); gg.addColorStop(0, renk[k] || '#AAB'); gg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = on; ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y, rr * 3, 0, TAU); ctx.fill(); }); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    } else {
     if (I.mod.gunes) { ctx.fillStyle = 'rgba(80,140,255,.85)'; for (let i = 0; i < 2 * I.mod.gunes; i++) { const a = i * TAU / (2 * I.mod.gunes) + 0.3; ctx.save(); ctx.rotate(a); ctx.fillRect(R * 1.08, -R * 0.07, R * 0.5, R * 0.14); ctx.strokeStyle = 'rgba(200,220,255,.6)'; ctx.lineWidth = 1; ctx.strokeRect(R * 1.08, -R * 0.07, R * 0.5, R * 0.14); ctx.restore(); } }
     for (let h = 0; h < (I.sv >= 3 ? 2 : 1); h++) { const r = R * (1 - h * 0.28); ctx.strokeStyle = '#C8D2EC'; ctx.lineWidth = Math.max(2, R * 0.09 * (1 - h * 0.3)); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = Math.max(1, R * 0.03); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); }
     ctx.strokeStyle = '#9AA6BC'; ctx.lineWidth = Math.max(1, R * 0.04); const kol = 4 + (I.sv >= 4 ? 4 : 0); for (let i = 0; i < kol; i++) { const a = i * TAU / kol; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.3, Math.sin(a) * R * 0.3); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke(); }
@@ -99,6 +104,7 @@ function istnCiz(t) {
       const park = [...GEMILER].filter(g => g !== gemiTip && GEMI[g]).slice(0, I.mod.hangar + 1); park.forEach((g, i) => { if (R < 40) return; gemiCizGenel(R * 0.66, -hw + (i + 0.5) * (hw * 2 / Math.max(1, park.length)), 0, Math.max(0.3, R / 330), g, gemiRenk, 'oyuncu', { itki: 0, warp: 0, t, nav: false }); }); ctx.restore(); }
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.34); g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#5A6A8A'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 0.3, 0, TAU); ctx.fill();
     for (let i = 0; i < 12; i++) { const a = i * TAU / 12; ctx.fillStyle = Math.sin(t * 3 + i) > 0 ? '#FFE3A6' : '#7FE3FF'; ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R, Math.max(1.2, R * 0.025), 0, TAU); ctx.fill(); }
+    }
     ctx.restore();
     if (I.mod.maden) { ctx.fillStyle = '#9BE07A'; for (let i = 0; i < I.mod.maden * 2; i++) { const a = t * (0.4 + i * 0.07) + i * 2.1, r = R * (1.7 + (i % 3) * 0.25); ctx.beginPath(); ctx.arc(X + Math.cos(a) * r, Y + Math.sin(a) * r, Math.max(1.5, R * 0.03), 0, TAU); ctx.fill(); } }
     ctx.font = '900 13px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFE3A6'; ctx.fillText('🏗 ' + I.ad + ' · ' + T('Sv ', 'Lv ') + I.sv, X, Y - R * 1.15 - 12);
