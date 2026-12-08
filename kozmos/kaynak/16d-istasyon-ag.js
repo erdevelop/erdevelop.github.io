@@ -187,6 +187,7 @@ function ipGizle() { ipBalon.style.display = 'none'; }
 /* imlecin altındaki simgeyi bul: önce öğenin kendi açıklaması (title / data-ip), sonra yazının içindeki emoji */
 function ipBul(x, y) {
   const el = document.elementFromPoint(x, y); if (!el || el.closest('#ipBalon,#kont,#joy,[data-ipyok]') || el.tagName === 'CANVAS' || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return null;
+  const ikE = el.closest('.ik'); if (ikE) { const D0 = ipSozluk(), e0 = ikE.dataset.e; if (D0.has(e0)) return e0 + ' ' + D0.get(e0).join(' · '); }
   const t = el.closest('[data-ip],[title],[data-ipb]'); if (t) { if (t.hasAttribute('title')) { const v = t.getAttribute('title'); if (v) { t.dataset.ipb = v; t.removeAttribute('title'); } } const v = t.dataset.ip || t.dataset.ipb; if (v) return v; }
   let n = null, o = 0; try { if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { n = r.startContainer; o = r.startOffset; } } else if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); if (p) { n = p.offsetNode; o = p.offset; } } } catch (e) { }
   if (!n || n.nodeType !== 3) return null; const s = n.textContent, D = ipSozluk();
