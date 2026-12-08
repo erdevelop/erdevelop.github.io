@@ -125,11 +125,22 @@ function kodKontrol() {
   if (HIK.a >= 5) A('h:umut'); if (HIK.a >= 16) A('h:yanki'); if (HIK.a >= 17) A('h:yutucu'); if (HIK.a >= 11) A('h:golge'); if (HIK.kapi) A('h:kapi'); if (bankaAcik || ST.banka) A('h:banka');
   const s2 = sistem(Math.floor(SH.x / SEK), Math.floor(SH.y / SEK)); if (s2 && KESIF.has('s:' + s2.t.k)) { if (!s2.Y.kd) A('y:yildiz'); for (const q of s2.gez) if (KESIF.has('p:' + q.id)) A('p:' + q.tip); }
 }
+const KART = new Set(['e:ejder', 'e:simsek', 'e:ada', 'e:balina', 'e:semender', 'e:kralice', 'e:ruh', 'e:bekci', 'e:kelebek', 'e:cicek', 'e:kedi', 'e:kurt', 'u:saat', 'u:sarki', 'u:tohum', 'u:ayna', 'u:derin', 'u:yolcu']);
+const kartAd = k => KART.has(k) ? k.replace(':', '-') : '';
+function kartAc(k) {   // koleksiyon kartı: büyük resim, ad, açıklama (uygarlıkta bulunan parçalar)
+  const kk = kartAd(k), E = KODX[k]; if (!kk || !E || !KOD.has(k)) return; let el = $('kartP');
+  if (!el) { el = document.createElement('div'); el.className = 'perde'; el.id = 'kartP'; el.innerHTML = '<div class="kart" style="max-width:420px;padding:12px"><img id="kartImg" alt="" style="width:100%;aspect-ratio:1;border-radius:16px;display:block;object-fit:cover;box-shadow:0 0 0 2px rgba(255,200,87,.5),0 10px 40px rgba(0,0,0,.5)"><div id="kartMet" style="margin:10px 4px 4px"></div><button class="ana" id="kartKapat" type="button"></button></div>'; document.body.appendChild(el); el.addEventListener('click', e => { if (e.target === el || e.target.id === 'kartKapat') { el.hidden = true; SES.tik(); } }); }
+  $('kartImg').src = 'kozmos/kart/' + kk + '.webp'; $('kartKapat').textContent = '✓ ' + T('Kapat', 'Close');
+  $('kartMet').innerHTML = `<h2 style="margin:0 0 4px;font-size:20px;font-weight:900">${E[1]} ${L(E[2])}</h2><div class="alt" style="font-size:13.5px;line-height:1.45">${L(E[3])}</div><div style="display:grid;gap:3px;margin-top:6px">${kodEk(k)}</div>`;
+  el.hidden = false; SES.galaksi();
+}
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-kart]'); if (r) kartAc(r.dataset.kart); });
 function kodeksYaz() {
   const N = Object.keys(KODX).length; let h = `<div class="alt">${T('Keşfettikçe evrenin ansiklopedisi dolar. Her yeni kayıt 🔬 +1 bilim verir.', 'The encyclopedia of the universe fills as you explore. Each new entry gives 🔬 +1 science.')} <b>${KOD.size}/${N}</b></div>`;
   for (const kat in KOD_KAT) { const L2 = Object.keys(KODX).filter(k => KODX[k][0] === kat), n = L2.filter(k => KOD.has(k)).length;
     h += `<div class="alt" style="margin:12px 0 2px;font-weight:900;color:var(--ink)">${L(KOD_KAT[kat])} <small style="color:var(--mute)">${n}/${L2.length}${n === L2.length ? ' ✅' : ' · 🎁 ' + SAYI(2500) + ' 💰'}</small></div>`;
-    for (const k of L2) { const E = KODX[k]; h += KOD.has(k) ? `<div class="satir"><div>${E[1]} <b>${L(E[2])}</b><small>${L(E[3])}</small>${kodEk(k)}</div></div>` : `<div class="satir" style="opacity:.55"><div>❔ <b>???</b><small>🔒 ${L(E[4])}</small></div></div>`; } }
+    for (const k of L2) { const E = KODX[k], kk = kartAd(k), var_ = KOD.has(k), res = kk ? `<img src="kozmos/kart/${kk}-k.webp" alt="" loading="lazy" width="52" height="52" style="width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;margin-right:10px;box-shadow:0 0 0 2px ${var_ ? 'rgba(255,200,87,.55)' : 'rgba(255,255,255,.08)'}${var_ ? '' : ';filter:blur(5px) brightness(.35) grayscale(.6)'}" onerror="this.remove()">` : '';
+      h += var_ ? `<div class="satir" ${kk ? `data-kart="${k}" style="cursor:pointer;display:flex;flex-direction:row;align-items:center;justify-content:flex-start"` : ''}>${res}<div>${E[1]} <b>${L(E[2])}</b>${kk ? ' <small style="display:inline;color:var(--altin)">🖼</small>' : ''}<small>${L(E[3])}</small>${kodEk(k)}</div></div>` : `<div class="satir" style="${kk ? 'display:flex;flex-direction:row;align-items:center;justify-content:flex-start;' : ''}opacity:.55">${res}<div>❔ <b>???</b><small>🔒 ${L(E[4])}</small></div></div>`; } }
   return kesOzetHtml() + albumHtml() + turHtml() + h;
 }
 /* ================= pilot izleri (çevrimiçi) ================= */

@@ -69,7 +69,7 @@ function arkParca(sx, sy, kaynak) {
   const A = arkL(), civ = arkBolge(sx, sy), C = ARK[civ], n0 = Math.min(8, A[civ] | 0);
   if (n0 >= 8) { const od = 1200; kazan(od, 'kesif'); duyur('🏺 ' + T(`${L(C.ad)} hikâyesi tamam`, `The ${L(C.ad)} story is complete`), 'kesif', `+${SAYI(od)} 💰 · ` + T('Başka bölgelerde başka uygarlıkların izleri var', 'Other regions hold traces of other civilisations')); return; }
   const kat = gMod(sx, sy, 'ark') > 1 && n0 < 7 && Math.random() < 0.5 ? 2 : 1, n = Math.min(8, n0 + kat); A[civ] = n; ST.arkN = (ST.arkN || 0) + kat; kodAc('u:' + civ); bilimEkle(4 * kat); kazan(600 * kat, 'kesif');
-  const metin = C.P.slice(n0, n).map(x => '“' + L(x) + '”').join('<br><br>'), bas = `${C.e} ${L(C.ad)} · ${T('parça', 'fragment')} ${n}/8`;
+  const metin = `<img src="kozmos/kart/u-${civ}.webp" alt="" style="width:100%;max-width:340px;aspect-ratio:16/9;object-fit:cover;border-radius:14px;display:block;margin:0 auto 10px" onerror="this.remove()">` + C.P.slice(n0, n).map(x => '“' + L(x) + '”').join('<br><br>'), bas = `${C.e} ${L(C.ad)} · ${T('parça', 'fragment')} ${n}/8`;
   const goster = () => { if (diyalogAcik) { duyur('🏺 ' + bas, 'galaksi', L(C.P[n - 1]).slice(0, 90)); return; } diyalogSec([[bas, bas], [(kaynak ? `<small class="alt">${kaynak}</small><br>` : '') + metin, (kaynak ? `<small class="alt">${kaynak}</small><br>` : '') + metin]], [[T('📖 Kodekste oku', '📖 Read in the codex'), T('Bütün parçalar Ambar → Kodeks’te', 'All fragments in Hold → Codex'), () => ambarAc('kod')], [T('👍 Devam', '👍 Continue'), '', () => { }]]); };
   SES.galaksi(); setTimeout(goster, 400); defter(`🏺 ${C.ad[0]}: ${n}. parçayı buldum.`, `🏺 ${C.ad[1]}: I found fragment ${n}.`);
   if (n >= 8) {
@@ -128,7 +128,7 @@ const efsL = () => Array.isArray(ST.efs) ? ST.efs : (ST.efs = []);
 function efsDene(p, kaynak) {
   const L2 = gezOzl(p), E = efsL(); for (const k in EFS) { const o = EFS[k]; if (E.includes(k) || !L2.includes(o.oz) || Math.random() > o.s) continue;
     E.push(k); kodAc('e:' + k); kazan(5000, 'kesif'); bilimEkle(25); SES.galaksi(); ilkDene('t_' + k, o.e + ' ' + L(o.ad)); defter(`${o.e} Efsanevi bir canlı gördüm: ${o.ad[0]}.`, `${o.e} I saw a legendary creature: ${o.ad[1]}.`);
-    const bas = o.e + ' ' + T('Efsanevi canlı!', 'Legendary creature!'), m = `<b>${L(o.ad)}</b><br>${L(o.ne)}<br><small class="alt">${esc(p.ad)} · +${SAYI(5000)} 💰 · 🔬 +25 · ${E.length}/12</small>`;
+    const bas = o.e + ' ' + T('Efsanevi canlı!', 'Legendary creature!'), m = `<img src="kozmos/kart/e-${k}.webp" alt="" style="width:100%;max-width:340px;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;margin:0 auto 10px;box-shadow:0 0 0 2px rgba(255,200,87,.5)" onerror="this.remove()"><b>${L(o.ad)}</b><br>${L(o.ne)}<br><small class="alt">${esc(p.ad)} · +${SAYI(5000)} 💰 · 🔬 +25 · ${E.length}/12</small>`;
     if (!diyalogAcik) diyalogSec([[bas, bas], [m, m]], [[T('🤩 İnanılmaz', '🤩 Incredible'), '', () => { }]]); else duyur(bas, 'galaksi', L(o.ad));
     if (E.length >= 12 && !KOZM.unvan.includes('efsAvci')) { KOZM.unvan.push('efsAvci'); kazan(50000, 'kesif'); setTimeout(() => duyur('👑 ' + T('Bütün efsanevi canlıları gördün!', 'You have seen every legendary creature!'), 'galaksi', `+${SAYI(50000)} 💰 · 🏷 ${L(UNVAN.efsAvci)}`), 4000); }
     kaydet(); return k; }
