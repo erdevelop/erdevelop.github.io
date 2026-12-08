@@ -512,9 +512,9 @@ const KK_SEKME = {
   k: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Kışla Kasaba çağında açılır. Ana binayı yükselt.', 'Barracks open in the Town age. Upgrade the Town hall.'] },
   o: { ac: function () { return KK_ASK_BINA.some(function (k) { return (S.lv[k] || 0) > 0; }) || kkTot(S.ar || {}) > 0; }, git: 'inf', m: ['Ordu ilk kışlanı kurunca açılır (Kışla → Piyade kışlası).', 'The Army opens once you build your first barracks (Barracks → Infantry barracks).'] },
   s: { ac: function () { if (kkTot(S.ar || {}) > 0 || (S.raporlar || []).length) return true; for (const k in (S.tr || {})) if (S.tr[k] && S.tr[k].n > 0) return true; return false; }, git: 'inf', m: ['Savaş ilk askerini eğitince açılır (Ordu).', 'War opens once you train your first soldier (Army).'] },
-  a: { ac: function () { return (S.wave || 1) > 1 || !!(typeof kAyar !== 'undefined' && kAyar.ad && kAyar.ad.trim()); }, git: 'inf', m: ['Arena ilk dalgayı kazanınca açılır (Savaş).', 'The Arena opens after you win the first wave (War).'] },
+  a: { ac: function () { return (S.wave || 1) > 1; }, git: 'inf', m: ['Arena ilk dalgayı kazanınca açılır (Savaş).', 'The Arena opens after you win the first wave (War).'] },
   h: { ac: function () { return stg(S.lv) >= 2 && !!(S.komkHediye || (S.komutan && Object.keys((S.komutan.k) || {}).length)); }, git: 'main', m: ['Komutan sekmesi ilk komutanın gelince açılır (Kasaba çağı).', 'The Commander tab opens when your first commander arrives (Town age).'] },
-  p: { ac: function () { return stg(S.lv) >= 3 || !!(typeof kAyar !== 'undefined' && kAyar.ad && kAyar.ad.trim()); }, git: 'main', m: ['Profil, Arena’da krallığını yayınlayınca ya da Şehir çağında açılır.', 'The Profile opens when you publish your kingdom in the Arena, or in the City age.'] },
+  p: { ac: function () { return stg(S.lv) >= 3 || !!(typeof kAyar !== 'undefined' && kAyar.yay); }, git: 'main', m: ['Profil, Arena’da krallığını yayınlayınca ya da Şehir çağında açılır.', 'The Profile opens when you publish your kingdom in the Arena, or in the City age.'] },
   l: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Lord sekmesi Kasaba çağında, ilk taç ödülünle açılır.', 'The Lord tab opens in the Town age with your first crown reward.'] },
   r: { ac: function () { return (S.lv.univ || 0) > 0; }, git: 'univ', m: ['Araştırma için önce Üniversite kur (Kasaba çağında açılır).', 'Build the University first for research (opens in the Town age).'] },
   t: { ac: function () { return (S.lv.trader || 0) > 0; }, git: 'trader', m: ['Tüccar, Hazine ve ticaret seferi için önce Tüccar binasını kur (Kasaba çağında açılır).', 'Build the Merchant first for trading, the treasury and trade runs (opens in the Town age).'] }
@@ -538,6 +538,7 @@ function kkSekmeIlerle() {
   if (!S.sekA) { // ilk kez (eski kayıt): şartı sağlananların hepsi hemen açık, sıra yalnız bundan sonrası için
     S.sekA = {}; KK_SEKME_SIRA.forEach(function (t) { if (t !== 'b' && kkSekmeSart(t)) S.sekA[t] = 1; }); return;
   }
+  if (!S.sekD) { S.sekD = 1; KK_SEKME_SIRA.forEach(function (t) { if (t !== 'b' && S.sekA[t] && !kkSekmeSart(t)) delete S.sekA[t]; }); if (S.sekYeni && !S.sekA[S.sekYeni]) S.sekYeni = null; } // 15.13: hükümdar adı yüzünden erken açılan Arena/Profil geri alınır
   if (S.sekYeni && S.sekA[S.sekYeni]) return;
   S.sekYeni = null;
   for (let i = 0; i < KK_SEKME_SIRA.length; i++) { const t = KK_SEKME_SIRA[i]; if (t === 'b' || S.sekA[t]) continue; if (kkSekmeSart(t)) { S.sekA[t] = 1; S.sekYeni = t; try { save(); } catch (e) { } return; } }
@@ -547,7 +548,7 @@ function kkBaslaDurum() {
   if (S.basla === 0) { const ilerledi = (S.lv.main || 1) > 1 || ((S.st && S.st.bu) || 0) > 0 || Object.keys(S.up || {}).length > 0; if (ilerledi) S.basla = 1; }
   else if (S.basla == null) S.basla = ((S.lv.main || 1) <= 1 && !((S.st && S.st.bu) || 0) && !Object.keys(S.up || {}).length) ? 0 : 1;
 }
-function kkBaslaBas() { S.basla = 1; try { save(); } catch (e) { } try { sfx('tap'); } catch (e) { } kkSekmeKilitCiz(); try { render(); } catch (e) { } window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function kkBaslaBas() { S.basla = 1; if (!S.sekA) S.sekA = {}; S.sekD = 1; try { save(); } catch (e) { } try { sfx('tap'); } catch (e) { } kkSekmeKilitCiz(); try { render(); } catch (e) { } window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function kkSekmeKilitCiz() {
   const nav = $('tabs'); if (!nav || typeof S === 'undefined' || !S.lv) return;
   kkBaslaDurum(); kkSekmeIlerle();
@@ -607,6 +608,7 @@ function kkSekmeGit(k) {
 (function () {
   // yakalama evresinde: gizli sekmeye koddan gidilirse durdurulur, ne gerektiği söylenir
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#aYayin')) { try { kAyar.yay = 1; kSak(); } catch (x) { } } // krallık yayınlandı (rehberin son adımı, Profil sekmesi)
     const b = e.target.closest && e.target.closest('.tab[data-t]'); if (!b || typeof S === 'undefined') return;
     if (S.basla === 0) { kkBaslaBas(); } // "Sıradaki hedef" gibi bir kısayol Binalar'a götürmek isterse oyun başlar
     if (kkSekmeAcik(b.dataset.t)) {
