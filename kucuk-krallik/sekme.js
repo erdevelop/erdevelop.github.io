@@ -9,11 +9,11 @@
    Bir kod gizli sekmedeki bir öğeye kaydırmak isterse (scrollIntoView) önce o öğenin sekmesi açılır.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. sekmeInit icerikInit'in sonunda çağrılır. */
 
-// 15.18: 16 sekme (4'lü dört satır). Yeni dört sekme: Savunma (v), Teçhizat (e), Üstat (u), Lonca (n); simgeleri şimdilik emoji.
+// 15.18: 16 sekme (4'lü dört satır). Yeni dört sekme: Savunma (v), Teçhizat (e), Üstat (u), Lonca (n); simgeleri ikon/t-<sekme>.webp.
 const SEKME = [
-  ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['v', '🛡️ Savunma', '🛡️ Defence'], ['o', 'Ordu', 'Army'],
-  ['e', '🗡️ Teçhizat', '🗡️ Gear'], ['s', 'Savaş', 'War'], ['h', 'Komutan', 'Heroes'], ['u', '🧑‍🎨 Üstat', '🧑‍🎨 Masters'],
-  ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'], ['n', '🤝 Lonca', '🤝 Guild'],
+  ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['v', 'Savunma', 'Defence'], ['o', 'Ordu', 'Army'],
+  ['e', 'Teçhizat', 'Gear'], ['s', 'Savaş', 'War'], ['h', 'Komutan', 'Heroes'], ['u', 'Üstat', 'Masters'],
+  ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'], ['n', 'Lonca', 'Guild'],
   ['g', 'Görevler', 'Quests'], ['c', 'Çanta', 'Bag'], ['a', 'Arena', 'Arena'], ['p', 'Profil', 'Profile']
 ];
 const SEKME_SAVUNMA = ['wall', 'tower', 'revir'];

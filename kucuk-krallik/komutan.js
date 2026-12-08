@@ -87,7 +87,18 @@ const KOMK = [
   { id: 'bilge', ad: 'Bilge Kağan', ne: 'Bilge Khagan', d: 'Göktürk · 716', de: 'Göktürk · 716', i: '🐺', r: 1, g: .035, o: [['guc', .01]] },
   { id: 'jeanne', ad: 'Jeanne d’Arc', ne: 'Joan of Arc', d: 'Fransa · 1429', de: 'France · 1429', i: '🚩', r: 1, g: .035, o: [['yarali', .01]] },
   { id: 'richard', ad: 'Aslan Yürekli Richard', ne: 'Richard the Lionheart', d: 'İngiltere · 1191', de: 'England · 1191', i: '🦁', r: 1, g: .035, o: [['birlik', .03, 'inf', 'w']] },
-  { id: 'baybars', ad: 'Baybars', ne: 'Baibars', d: 'Memlük · 1260', de: 'Mamluk · 1260', i: '🐆', r: 1, g: .035, o: [['birlik', .03, 'cav', 'w']] }
+  { id: 'baybars', ad: 'Baybars', ne: 'Baibars', d: 'Memlük · 1260', de: 'Mamluk · 1260', i: '🐆', r: 1, g: .035, o: [['birlik', .03, 'cav', 'w']] },
+  // 15.21: on yeni komutan (3 efsane, 4 destansı, 3 nadir: eski oranla aynı)
+  { id: 'halid', ad: 'Halid bin Velid', ne: 'Khalid ibn al-Walid', d: 'Râşidîn · 636', de: 'Rashidun · 636', i: '🏜️', r: 3, g: .045, o: [['hiz', .02], ['guc', .01]] },
+  { id: 'scipio', ad: 'Scipio Africanus', ne: 'Scipio Africanus', d: 'Roma · MÖ 202', de: 'Rome · 202 BC', i: '🏛️', r: 3, g: .045, o: [['taktik', .007]] },
+  { id: 'yisunsin', ad: 'Yi Sun-sin', ne: 'Yi Sun-sin', d: 'Kore · 1597', de: 'Korea · 1597', i: '🐢', r: 3, g: .045, o: [['yarali', .02], ['guc', .01]] },
+  { id: 'belisarius', ad: 'Belisarius', ne: 'Belisarius', d: 'Bizans · 533', de: 'Byzantium · 533', i: '🛡️', r: 2, g: .04, o: [['taktik', .005]] },
+  { id: 'sarlman', ad: 'Şarlman', ne: 'Charlemagne', d: 'Frank · 800', de: 'Franks · 800', i: '⚜️', r: 2, g: .04, o: [['birlik', .04, 'cav', 'wa']] },
+  { id: 'nobunaga', ad: 'Oda Nobunaga', ne: 'Oda Nobunaga', d: 'Japonya · 1575', de: 'Japan · 1575', i: '🏯', r: 2, g: .04, o: [['birlik', .05, 'arch', 'w']] },
+  { id: 'elcid', ad: 'El Cid', ne: 'El Cid', d: 'Kastilya · 1094', de: 'Castile · 1094', i: '🐴', r: 2, g: .04, o: [['hiz', .015], ['guc', .01]] },
+  { id: 'boudica', ad: 'Boudica', ne: 'Boudica', d: 'Britanya · 60', de: 'Britain · AD 60', i: '⚡', r: 1, g: .035, o: [['loot', .03]] },
+  { id: 'zenobia', ad: 'Zenobia', ne: 'Zenobia', d: 'Palmira · 270', de: 'Palmyra · AD 270', i: '🌴', r: 1, g: .035, o: [['birlik', .03, 'arch', 'w']] },
+  { id: 'shaka', ad: 'Shaka Zulu', ne: 'Shaka Zulu', d: 'Zulu · 1818', de: 'Zulu · 1818', i: '🐃', r: 1, g: .035, o: [['birlik', .03, 'spear', 'wa']] }
 ];
 const KOMK_YMAX = 5;
 const KOMK_OZK = .25; // kart etkileri ölçeği: yetenek ve komutan gücü seviye başına küçük artar

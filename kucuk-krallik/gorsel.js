@@ -80,7 +80,7 @@ function yamaCocuk(a, b) {
 function kkYaz(el, html) { if (!el) return; if (el._h === html) return; el._h = html; if (el.firstChild) kkYama(el, html); else el.innerHTML = html; }
 
 // sekme simgeleri: kucuk-krallik/ikon/t-<sekme>.webp (şeffaf, 96px)
-const SEKME_IKON = { b: 1, k: 1, o: 1, s: 1, h: 1, l: 1, r: 1, t: 1, g: 1, c: 1, a: 1, p: 1 };
+const SEKME_IKON = { b: 1, k: 1, o: 1, s: 1, h: 1, l: 1, r: 1, t: 1, g: 1, c: 1, a: 1, p: 1, v: 1, e: 1, u: 1, n: 1 };
 function sekmeIkonKoy() {
   document.querySelectorAll('#tabs .tab').forEach(function (b) {
     const t = b.dataset.t; if (!SEKME_IKON[t] || b.querySelector('.tik')) return;
