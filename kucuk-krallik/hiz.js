@@ -130,12 +130,12 @@ function hzInit() {
     (function () {
       // animasyonu anında bitir (son karede kalır; görünmez başlayan şeyler de görünür olur)
       const an = '{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important}';
-      const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(.kkParmak):not(.kkIsaret):not(.kkVurgu)';
+      const n = ':not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(.kkParmak):not(.kkIsaret):not(.kkVurgu):not(#kkTurP):not(#kkBasla)';
       // orta: arayüzdeki animasyonlar (köy sahnesi hariç, o yukarıdaki gibi yönetilir)
       const no = n + ':not(svg.scene):not(svg.scene *)';
       return 'html.kkGucOrta body *' + no + ',html.kkGucOrta body *' + no + '::before,html.kkGucOrta body *' + no + '::after' + an +
         // düşük: her şey (açılış, hikâye ve çağ töreni dışında)
-        'html.kkGucDusuk body *:not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *),html.kkGucDusuk body *:not(#acilis *):not(#hkM *):not(#cagM *)::before,html.kkGucDusuk body *:not(#acilis *):not(#hkM *):not(#cagM *)::after' + an;
+        'html.kkGucDusuk body *:not(#acilis):not(#acilis *):not(#hkM *):not(#cagM *):not(#kkTurP):not(#kkBasla),html.kkGucDusuk body *:not(#acilis *):not(#hkM *):not(#cagM *)::before,html.kkGucDusuk body *:not(#acilis *):not(#hkM *):not(#cagM *)::after' + an;
     })();
   document.head.appendChild(st);
   [['renderStats', 'vh'], ['renderLb', 'lbn'], ['renderAchCol', 'achcol'], ['renderSezonYol', 'syol'], ['renderCrTree', 'crtree']].forEach(function (x) { hzSar(x[0], x[1]); });
