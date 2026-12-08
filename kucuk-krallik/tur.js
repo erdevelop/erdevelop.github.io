@@ -27,7 +27,7 @@ const KK_TUR = {
   s: [['#p-s .hrow[data-hk="wave"]', 'İlk dalgayı seç', 'Pick the first wave', function () { let n = 0; for (const k in (S.ar || {})) n += S.ar[k] || 0; return n > 0; }],
       ['#p-s button[data-kw]:not([disabled])', 'Seferi gönder: kazanınca ganimet ve yeni sekme gelir', 'Send the expedition: winning brings loot and a new tab']],
   a: [['#aYayin', 'Krallığını yayınla: diğer oyuncular seni görsün', 'Publish your kingdom so other players can see you']],
-  p: [['#postaAcBtn', 'Posta kutun: raporlar ve hediyeler burada', 'Your mailbox: reports and gifts are here']],
+  p: [['#postaAcBtn', 'Posta kutun: raporlar ve hediyeler burada', 'Your mailbox: reports and gifts are here', function () { return (S.posta || []).length > 0; }]],
   r: [['#p-r button[data-arsd]', 'Bir araştırma dalı seç', 'Pick a research branch'],
       ['#p-r button[data-k]:not([disabled])', 'İlk araştırmanı başlat', 'Start your first research']],
   t: [['#p-t button[data-r]', 'Takas: fazla kaynağını altına çevir', 'Trade: turn spare resources into gold']]
@@ -152,6 +152,8 @@ function kkHosAc() {
   if (S.hosG) return kkMKapat();
   S.hosG = 1;
   try { cantaEkle('snd30', 1, false, true); cantaKullan('snd30'); } catch (e) { }
+  // posta kutusu boş kalmasın: hediyenin mektubu (ödül zaten alındı)
+  try { if (typeof postaEkle === 'function') postaEkle('krallik', kkL('Komşu krallıktan hediye', 'A gift from a neighbour'), kkL('Yeni krallığının şerefine bir erzak sandığı gönderdiler: odun, taş, yemek ve su depolarına kondu.', 'They sent a supply crate in honour of your new realm: wood, stone, food and water went into your stores.'), { ik: '🎁' }); } catch (e) { }
   try { const c = cap(S.lv); ['w', 's', 'f', 'a'].forEach(function (r) { if ((S[r] || 0) < c) S[r] = c; }); } catch (e) { }
   kkMKapat(); try { sfx('coin'); } catch (e) { } try { save(); render(); } catch (e) { }
 }

@@ -268,7 +268,8 @@ const KK_YENI_EK = {
  "15.21": [["🎖️ On yeni komutan kartı (toplam 30): Halid bin Velid, Scipio Africanus, Yi Sun-sin, Belisarius, Şarlman, Oda Nobunaga, El Cid, Boudica, Zenobia, Shaka Zulu", "🎖️ Ten new commander cards (30 in total): Khalid ibn al-Walid, Scipio Africanus, Yi Sun-sin, Belisarius, Charlemagne, Oda Nobunaga, El Cid, Boudica, Zenobia, Shaka Zulu"], ["🗂️ Savunma, Teçhizat, Üstat ve Lonca sekmelerinin simgeleri geldi", "🗂️ Icons for the Defence, Gear, Masters and Guild tabs"]],
  "15.22": [["🖼️ On yeni komutanın portreleri ile üstat çağrısı ve icazet simgeleri geldi", "🖼️ Portraits for the ten new commanders, plus master-call and licence icons"]],
  "15.23": [["🖼️ İlk 20 üstadın portresi geldi (Mimar Sinan, İmhotep, El-Cezeri, Masamune…): Üstat sekmesinde, çağrı penceresinde ve bina kartlarında görünür", "🖼️ Portraits for the first 20 masters (Mimar Sinan, Imhotep, Al-Jazari, Masamune…): shown on the Masters tab, in the call window and on building cards"]],
- "15.24": [["🖼️ Dokuz üstat portresi daha: Marco Polo, Fugger, Colbert, Uluğ Bey, Aristoteles, İbn-i Sina, Hipokrat, Leonidas, Marius", "🖼️ Nine more master portraits: Marco Polo, Fugger, Colbert, Ulugh Beg, Aristotle, Avicenna, Hippocrates, Leonidas, Marius"]]
+ "15.24": [["🖼️ Dokuz üstat portresi daha: Marco Polo, Fugger, Colbert, Uluğ Bey, Aristoteles, İbn-i Sina, Hipokrat, Leonidas, Marius", "🖼️ Nine more master portraits: Marco Polo, Fugger, Colbert, Ulugh Beg, Aristotle, Avicenna, Hippocrates, Leonidas, Marius"]],
+ "15.25": [["✉️ Komşu krallığın hediyesi artık posta kutusuna da mektup olarak düşer; posta boşken parmak posta kutusunu göstermez", "✉️ The neighbour’s gift now also arrives as a letter in the mailbox; the finger no longer points at an empty mailbox"]]
 };
 function kkSurumListe() {
   const L = [];
