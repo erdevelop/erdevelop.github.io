@@ -207,7 +207,7 @@ function komkSonucMetin(s) {
 function komkAcik() { try { return stg(S.lv) >= 2 || Object.keys(komk().k || {}).length > 0; } catch (e) { return true; } }
 function komkKilitHtml() {
   const n = komkEsya();
-  return '<p class="eff" style="margin:0 0 8px">🔒 ' + kkL('Komutanlar <b>Kasaba çağında</b> açılır. Kasaba töreninde ilk komutanın gelir; sonra kart çağırıp koleksiyonunu büyütürsün.', 'Commanders open in the <b>Town age</b>. Your first commander arrives at the Town ceremony; then you call cards and grow your collection.') + '</p>' +
+  return '<p class="eff" style="margin:0 0 8px">🔒 ' + kkL('Komutanlar <b>Kasaba çağında</b> açılır. Kasaba’da ilk komutanın hediye, bu sekmeden çağırırsın; sonra kart çağırıp koleksiyonunu büyütürsün.', 'Commanders open in the <b>Town age</b>. Your first commander is a gift in the Town age, called from this tab; then you call cards and grow your collection.') + '</p>' +
     (n ? '<p class="eff" style="margin:0 0 8px">🎴 ' + kkL('Çantanda <b>' + n + '</b> kart çağrısı Kasaba’yı bekliyor.', '<b>' + n + '</b> card calls in your bag are waiting for the Town.') + '</p>' : '') +
     (typeof kkCagSartAc === 'function' ? '<div class="btns"><button class="sm g" data-kmkcag="1">🏰 ' + kkL('Kasaba için şartlar', 'Town requirements') + '</button></div>' : '');
 }
@@ -319,13 +319,22 @@ function komkHediyeVer() {
 }
 function komkHediyeKontrol() {
   const tm = document.getElementById('cagM'); if (tm && !tm.classList.contains('hide')) return;
-  if (!komkHediyeBekle) { if (S.komkHediye || stg(S.lv) < 2 || (S.cagGor || 1) < 2) return; if (!komkHediyeVer()) return; }
+  if (!komkHediyeBekle) return; // 15.15: kendiliğinden gelmez, oyuncu Komutan sekmesindeki hediye düğmesiyle çağırır (komkHediyeAl)
   const def = komkHediyeBekle.def, ak = komkHediyeBekle.ak; komkHediyeBekle = null;
   setTimeout(function () {
     try { komkGoster([{ def: def, yeni: 1, y: 1, ak: ak }]); } catch (e) { }
     toast('🎖️ ' + kkL('İlk komutanın geldi: ' + komkAd(def) + '! Komutan sekmesinden yönet; savaşlarda ordunu güçlendirir.', 'Your first commander has arrived: ' + komkAd(def) + '! Manage it on the Commander tab; it strengthens your army in battle.'));
   }, 700);
 }
+// Komutan sekmesindeki "İlk komutanını çağır (hediye)" düğmesi
+function komkHediyeAl() {
+  if (S.komkHediye || stg(S.lv) < 2) return;
+  if (!komkHediyeVer()) return;
+  try { if (S.rehber && !S.rehber.o2) { S.rehber.o2 = 1; cantaEkle('kartc', 1, false); } } catch (e) { } // eski rehber ödülü (1 kart çağrısı) artık burada, sessizce
+  try { sfx('win'); } catch (e) { }
+  komkHediyeKontrol(); save(); render();
+}
+document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('button[data-kmkhed]'); if (b) komkHediyeAl(); });
 function komkUyandir(id, yol) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def || !komkUyanabilir(c)) return;
   const G = komkUyanGerek(c);

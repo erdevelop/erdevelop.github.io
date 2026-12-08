@@ -14,7 +14,7 @@ const KK_TUR = {
       ['#p-g button[data-rt="giris"]:not([disabled])', 'Giriş ödülünü al', 'Claim your login reward']],
   c: [['#p-c button[data-cnk="snd30"]', 'Erzak sandığı: açınca kaynak verir', 'Supply crate: gives resources when opened']],
   k: [['#bt-inf:not([disabled])', 'Piyade kışlasını kur: ilk askerlerin burada yetişir', 'Build the Infantry barracks: your first soldiers train here']],
-  h: [['#p-h button[data-kmkcag]', 'Hediye komutanını al', 'Claim your gift commander'],
+  h: [['#p-h button[data-kmkhed]', 'İlk komutanın hediye: çağır', 'Your first commander is a gift: call it'],
       ['#p-h button[data-kom]:not([disabled])', 'Komutan çağır: savaşta ordunu güçlendirir', 'Summon a commander: strengthens your army in battle']],
   l: [['#p-l button[data-sk]:not([disabled])', 'Yetenek puanını harca', 'Spend your skill point'],
       ['#p-l h2[data-bk="tacyolu"]', 'Taç yolu: çağ atladıkça taç kazanırsın', 'Crown path: earn crowns as you advance']],
@@ -83,6 +83,9 @@ function turCiz() {
     // 1) Başla
     const bas = document.getElementById('kkBasla');
     if (bas && S.basla === 0 && turGorunur(bas)) { turGoster(bas, kkL('Başlamak için dokun', 'Tap to start')); return; }
+    // 1b) karşılama hediyesi penceresi
+    const hos = document.querySelector('#kkM:not(.hide) button[data-hos]');
+    if (hos && hos.offsetParent) { turGoster(hos, ''); return; }
     // 2) süren sekme tanıtımı
     if (turAkt) {
       const on = document.querySelector('#tabs .tab.on'), adimlar = KK_TUR[turAkt.t] || [];
@@ -125,15 +128,39 @@ function turCiz() {
     turGoster(null);
   } catch (e) { }
 }
+/* Karşılama hediyesi: Başla'dan hemen sonra komşu krallıktan bir erzak sandığı gelir; açınca ilk inşaatlar için kaynak beklemek gerekmez. */
+function kkHosgeldin() {
+  if (typeof S === 'undefined' || !S || S.hosG || S.basla !== 1 || (S.lv.main || 1) > 2) return;
+  const m0 = document.getElementById('kkM'); if (m0 && !m0.classList.contains('hide')) { setTimeout(kkHosgeldin, 3000); return; }
+  let fis = ''; const R = ['#e9c86a', '#d8584a', '#6fb1d8', '#8fc46a', '#e59a4d'];
+  for (let b = 0; b < 3; b++) { fis += '<i class="kkFisB" style="left:' + [18, 50, 82][b] + '%;top:' + [26, 12, 30][b] + '%">'; for (let i = 0; i < 12; i++) fis += '<b style="--a:' + (i * 30) + 'deg;--g:' + (b * .45).toFixed(2) + 's;background:' + R[(i + b) % R.length] + '"></b>'; fis += '</i>'; }
+  const res = '<img src="kucuk-krallik/esya/snd30.webp" alt="" class="kkHosR">';
+  kkMAc('🎁 ' + kkL('Komşu krallıktan hediye', 'A gift from a neighbour'),
+    '<div class="kkHos"><div class="kkFis" aria-hidden="true">' + fis + '</div>' + res +
+    '<p class="kkHosY"><b>' + kkL('Komşu krallık, yeni krallığının şerefine bir erzak sandığı gönderdi!', 'A neighbouring kingdom sent a supply crate in honour of your new realm!') + '</b></p>' +
+    '<p class="eff" style="margin:4px 0 12px">' + kkL('İçinde odun, taş, yemek ve su var: ilk binalarını beklemeden kurabilirsin.', 'Wood, stone, food and water inside: build your first buildings without waiting.') + '</p>' +
+    '<div class="btns" style="justify-content:center"><button class="g" data-hos="1" style="min-width:60%">📦 ' + kkL('Sandığı aç', 'Open the crate') + '</button></div></div>',
+    function (e, b) { if (b && b.dataset.hos) kkHosAc(); });
+  try { sfx('win'); } catch (e) { }
+}
+function kkHosAc() {
+  if (S.hosG) return kkMKapat();
+  S.hosG = 1;
+  try { cantaEkle('snd30', 1, false, true); cantaKullan('snd30'); } catch (e) { }
+  try { const c = cap(S.lv); ['w', 's', 'f', 'a'].forEach(function (r) { if ((S[r] || 0) < c) S[r] = c; }); } catch (e) { }
+  kkMKapat(); try { sfx('coin'); } catch (e) { } try { save(); render(); } catch (e) { }
+}
 function kkTurInit() {
   if (window._turInit) return; window._turInit = 1;
   // bu özellikten önce açılmış sekmeler tanıtılmış sayılır (eski oyunculara baştan gösterilmez)
   try { if (!S.tur) { S.tur = {}; for (const t in (S.sekA || {})) if (t !== S.sekYeni) S.tur[t] = 1; } } catch (e) { }
   const st = document.createElement('style');
-  st.textContent = '#kkTurP{position:fixed;z-index:60;font-size:28px;line-height:1;pointer-events:none;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));animation:kkTurP 1s ease-in-out infinite}' +
+  st.textContent = '#kkTurP{position:fixed;z-index:271;font-size:28px;line-height:1;pointer-events:none;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));animation:kkTurP 1s ease-in-out infinite}' +
     '@keyframes kkTurP{50%{transform:translate(-5px,-7px)}}' +
-    '#kkTurN{position:fixed;left:50%;transform:translateX(-50%);z-index:59;max-width:min(92vw,420px);padding:7px 12px;border-radius:12px;background:#2a2118;color:#fff3d6;font-size:14px;font-weight:700;text-align:center;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:1px solid #c9a145}' +
-    '.kkTurH{box-shadow:0 0 0 3px #e9c86a,0 0 14px rgba(233,200,106,.8)!important;position:relative;z-index:2}';
+    '#kkTurN{position:fixed;left:50%;transform:translateX(-50%);z-index:270;max-width:min(92vw,420px);padding:7px 12px;border-radius:12px;background:#2a2118;color:#fff3d6;font-size:14px;font-weight:700;text-align:center;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:1px solid #c9a145}' +
+    '.kkHos{position:relative;text-align:center;padding-top:6px}.kkHosR{width:132px;height:132px;object-fit:contain;display:block;margin:0 auto 6px;animation:kkHosZ 1.6s ease-in-out infinite}.kkHosY{margin:0;font-size:15px}@keyframes kkHosZ{50%{transform:translateY(-6px) rotate(-3deg)}}' +
+    '.kkFis{position:absolute;inset:0;pointer-events:none;overflow:visible}.kkFisB{position:absolute;width:0;height:0}.kkFisB b{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;opacity:0;animation:kkFisP 1.8s ease-out infinite;animation-delay:var(--g)}@keyframes kkFisP{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateY(-58px) scale(1);opacity:0}}' +
+        '.kkTurH{box-shadow:0 0 0 3px #e9c86a,0 0 14px rgba(233,200,106,.8)!important;position:relative;z-index:2}';
   document.head.appendChild(st);
   // yakalama: gösterilen yere dokununca sıradaki adım; yeni sekmeye ilk dokunuşta o sekmenin tanıtımı başlar
   document.addEventListener('click', function (e) {
@@ -143,5 +170,6 @@ function kkTurInit() {
     if (turAkt && turHedef && (turHedef === e.target || turHedef.contains(e.target))) { turAkt.i++; turAkt.kay = -1; turT = Date.now(); turGoster(null); setTimeout(turCiz, 700); }
   }, true);
   setInterval(turCiz, 500);
+  setTimeout(function () { try { kkHosgeldin(); } catch (e) { } }, 2500); // Başla'dan sonra açılmadan kapatıldıysa yeniden
   window.addEventListener('scroll', function () { if (turHedef) turCiz(); }, { passive: true });
 }

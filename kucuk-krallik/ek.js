@@ -513,7 +513,7 @@ const KK_SEKME = {
   o: { ac: function () { return KK_ASK_BINA.some(function (k) { return (S.lv[k] || 0) > 0; }) || kkTot(S.ar || {}) > 0; }, git: 'inf', m: ['Ordu ilk kışlanı kurunca açılır (Kışla → Piyade kışlası).', 'The Army opens once you build your first barracks (Barracks → Infantry barracks).'] },
   s: { ac: function () { if (kkTot(S.ar || {}) > 0 || (S.raporlar || []).length) return true; for (const k in (S.tr || {})) if (S.tr[k] && S.tr[k].n > 0) return true; return false; }, git: 'inf', m: ['Savaş ilk askerini eğitince açılır (Ordu).', 'War opens once you train your first soldier (Army).'] },
   a: { ac: function () { return (S.wave || 1) > 1; }, git: 'inf', m: ['Arena ilk dalgayı kazanınca açılır (Savaş).', 'The Arena opens after you win the first wave (War).'] },
-  h: { ac: function () { return stg(S.lv) >= 2 && !!(S.komkHediye || (S.komutan && Object.keys((S.komutan.k) || {}).length)); }, git: 'main', m: ['Komutan sekmesi ilk komutanın gelince açılır (Kasaba çağı).', 'The Commander tab opens when your first commander arrives (Town age).'] },
+  h: { ac: function () { return stg(S.lv) >= 2 && !!((S.lv.inf || 0) > 0 || S.komkHediye || S.komutan); }, git: 'inf', m: ['Komutan sekmesi ilk kışlanı kurunca açılır: hediye komutanın orada bekler.', 'The Commander tab opens once you build your first barracks: your gift commander waits there.'] },
   p: { ac: function () { return stg(S.lv) >= 3 || !!(typeof kAyar !== 'undefined' && kAyar.yay); }, git: 'main', m: ['Profil, Arena’da krallığını yayınlayınca ya da Şehir çağında açılır.', 'The Profile opens when you publish your kingdom in the Arena, or in the City age.'] },
   l: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Lord sekmesi Kasaba çağında, ilk taç ödülünle açılır.', 'The Lord tab opens in the Town age with your first crown reward.'] },
   r: { ac: function () { return (S.lv.univ || 0) > 0; }, git: 'univ', m: ['Araştırma için önce Üniversite kur (Kasaba çağında açılır).', 'Build the University first for research (opens in the Town age).'] },
@@ -551,7 +551,7 @@ function kkBaslaDurum() {
   if (S.basla === 0) { const ilerledi = (S.lv.main || 1) > 1 || ((S.st && S.st.bu) || 0) > 0 || Object.keys(S.up || {}).length > 0; if (ilerledi) S.basla = 1; }
   else if (S.basla == null) S.basla = ((S.lv.main || 1) <= 1 && !((S.st && S.st.bu) || 0) && !Object.keys(S.up || {}).length) ? 0 : 1;
 }
-function kkBaslaBas() { S.basla = 1; if (!S.sekA) S.sekA = {}; S.sekD = 1; try { save(); } catch (e) { } try { sfx('tap'); } catch (e) { } kkSekmeKilitCiz(); try { render(); } catch (e) { } window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function kkBaslaBas() { setTimeout(function () { try { kkHosgeldin(); } catch (e) { } }, 900); S.basla = 1; if (!S.sekA) S.sekA = {}; S.sekD = 1; try { save(); } catch (e) { } try { sfx('tap'); } catch (e) { } kkSekmeKilitCiz(); try { render(); } catch (e) { } window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function kkSekmeKilitCiz() {
   const nav = $('tabs'); if (!nav || typeof S === 'undefined' || !S.lv) return;
   kkBaslaDurum(); kkSekmeIlerle();
