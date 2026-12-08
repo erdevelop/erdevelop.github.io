@@ -294,6 +294,22 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', dugme); else dugme();
 
+  /* üst çubuk yine de sığmazsa (çok düğmeli eğitim sayfaları, dar telefon): düğmeler logonun altına iner, sayfa yana kaymaz */
+  function sigdir() {
+    const w = D.querySelector('.topbar .wrap'), bar = w && w.closest('.topbar');
+    if (!w || !bar) return;
+    if (!D.getElementById('er-dar-css')) { const st = D.createElement('style'); st.id = 'er-dar-css'; st.textContent = '.topbar.er-dar .wrap{flex-wrap:wrap;row-gap:0}.topbar.er-dar .sp{flex:1 0 100%;height:0}.topbar.er-dar .wrap>.tb{margin-top:8px}'; D.head.appendChild(st); }
+    let bekle = 0;
+    const olc = () => { bekle = 0; bar.classList.remove('er-dar'); if (w.scrollWidth > w.clientWidth + 1) bar.classList.add('er-dar'); };
+    const sonra = () => { if (!bekle) bekle = requestAnimationFrame(olc); };
+    olc();
+    addEventListener('resize', sonra);
+    addEventListener('load', sonra);
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(sonra);
+    if (window.MutationObserver) new MutationObserver(sonra).observe(w, { childList: true });
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', sigdir); else sigdir();
+
   /* ---------------- ana sayfa bağlantısı: sayfada yoksa üst çubuğa / geri okunun yanına ev düğmesi ---------------- */
   function anaDugme() {
     if (D.querySelector('.er-ana') || location.pathname === '/' || location.pathname === '/index.html' || window.top !== window) return;
