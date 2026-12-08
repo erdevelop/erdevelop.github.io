@@ -29,7 +29,7 @@ function renderMil(){
   row.querySelectorAll('button[data-u]').forEach(b=>{b.textContent='Eğit ×'+fmt(m);b.disabled=(typeof kyAskBos==='function'&&kyAskBos(k)<1)||h.f||h.a||S.w<(cc.w||0)*m||S.s<(cc.s||0)*m||S.f<(cc.f||0)*m||S.i<(cc.i||0)*m});
   $('up-'+k).classList.toggle('off',!q);
   if(q){$('ug-'+k).style.width=Math.max(0,100-(q.e-now)/1000/utime(k)*100)+'%'}
-  {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),c2=spCostEgit(k);sb.textContent='⚡ '+fmt(c2)+' altın';sb.disabled=S.g<c2}}
+  {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),t2=egDugmeYaz(k);if(sb.textContent!==t2)sb.textContent=t2;sb.disabled=!egSay()}}
  }
  $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn · Bu çağda asker bedeli ×${String(kkAskBedel()).replace('.',',')}, eğitim süresi ×${String(kkAskSure()).replace('.',',')}`;
 }

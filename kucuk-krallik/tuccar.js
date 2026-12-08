@@ -20,7 +20,7 @@ function renderScout(){
  $('scc').innerHTML=['w','f'].map(r=>`<span class="${S[r]>=cc[r]*Q3.t?'':'lack'}"><i class="ic ${r}"></i>${fmt(cc[r]*Q3.t)}</span>`).join('');
  $('scl').querySelectorAll('button[data-u]').forEach(b=>{const m=Q3.t;b.textContent='Eğit ×'+m;b.disabled=h.f||h.a||S.w<cc.w*m||S.f<cc.f*m});
  $('scp').classList.toggle('off',!q);if(q)$('scg').style.width=Math.max(0,100-(q.e-now)/1000/utime('sc')*100)+'%';
- {const sb=$('scs');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime('sc'),c2=spCostEgit('sc');sb.textContent='⚡ '+fmt(c2)+' altın';sb.disabled=S.g<c2}}
+ {const sb=$('scs');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime('sc'),t2=egDugmeYaz('sc');if(sb.textContent!==t2)sb.textContent=t2;sb.disabled=!egSay()}}
  RU.forEach((r,i)=>{const x=S.ex.find(y=>y.r===i),b=$('rb'+i);
   const qq=Math.min(Q3.x,Math.floor(n/r.need)),qe=Math.max(qq,1),dim=1/(1+.03*(qe-1)),eg=Math.round(qe*dim*r.ok*(r.g[0]+r.g[1])/2*(1+r.tr*2)*(1+.1*kkLin(S.lv.rgold))*sm('exp')),el=((1-r.ok)*qe*Math.max(1,Math.floor(r.need/2))).toFixed(1);
   $('rl'+i).textContent=x?'Yolda: '+(x.q||1)+' ekip':`Tahmini: ~${fmt(eg)} altın, ~${el} keşifçi kaybı`+(S.rl[i]?' · Son: '+S.rl[i]:'');

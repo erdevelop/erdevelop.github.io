@@ -9,6 +9,10 @@ const ESYA = {
   hz5: { i: '⏩', n: ['Hızlandırma 5 dk', 'Speed-up 5 min'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 5 dakika kısaltır. İşin yanındaki ⏩ düğmesi gerektiği kadarını kullanır.', 'Cuts 5 minutes from a build, research or training you choose. The ⏩ button next to a job uses just enough.'], hz: 5, r: 1 },
   hz60: { i: '⏩', n: ['Hızlandırma 1 saat', 'Speed-up 1 hour'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 1 saat kısaltır. Artan süre 5 dk olarak çantaya döner.', 'Cuts 1 hour from a build, research or training you choose. Leftover time returns as 5 min items.'], hz: 60, r: 2 },
   hz480: { i: '⏩', n: ['Hızlandırma 8 saat', 'Speed-up 8 hours'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 8 saat kısaltır. Artan süre 5 dk olarak çantaya döner.', 'Cuts 8 hours from a build, research or training you choose. Leftover time returns as 5 min items.'], hz: 480, r: 3 },
+  // 15.30: eğitim hızlandırma: yalnız asker / keşifçi eğitimini kısaltır; her zaferden gelir (dalga 15 dk, lord ve kamp 30 dk, boss ve ejder 1 saat)
+  eg15: { i: '🏋️', n: ['Eğitim hızlandırma 15 dk', 'Training speed-up 15 min'], d: ['Süren bir asker eğitimini 15 dakika kısaltır. Eğitim satırındaki 🏋️ düğmesiyle de kullanılır. Her zaferden gelir.', 'Cuts 15 minutes from a training in progress. Also used with the 🏋️ button on the training row. Comes from every victory.'], hz: 15, eg: 1 },
+  eg30: { i: '🏋️', n: ['Eğitim hızlandırma 30 dk', 'Training speed-up 30 min'], d: ['Süren bir asker eğitimini 30 dakika kısaltır. Lord ve kamp zaferlerinden gelir.', 'Cuts 30 minutes from a training in progress. Comes from lord and camp victories.'], hz: 30, eg: 1, r: 2 },
+  eg60: { i: '🏋️', n: ['Eğitim hızlandırma 1 saat', 'Training speed-up 1 hour'], d: ['Süren bir asker eğitimini 1 saat kısaltır. Boss ve ejder zaferlerinden gelir.', 'Cuts 1 hour from a training in progress. Comes from boss and dragon victories.'], hz: 60, eg: 1, r: 3 },
   snd30: { i: '📦', n: ['Erzak sandığı', 'Supply crate'], d: ['30 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 30 minutes of your production.'], snd: 30, r: 1 },
   snd120: { i: '🎁', n: ['Büyük erzak sandığı', 'Large supply crate'], d: ['2 saatlik üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 2 hours of your production.'], snd: 120, r: 2 },
   kese: { i: '💰', n: ['Altın kesesi', 'Gold pouch'], d: ['Krallığına göre büyüyen bir kese altın.', 'A pouch of gold that grows with your kingdom.'], kese: 1, r: 1 },
@@ -97,7 +101,8 @@ function cantaKullan(id, hedef) {
     const key = hedef.indexOf(':') < 0 ? 'b:' + hedef : hedef;
     if (typeof hzcIs === 'function') {
       const is = hzcIs(key); if (!is) return toast(kkL('Bu iş bitmiş', 'That job is already done'));
-      const geri = Math.min(E.hz / 5 - 1, Math.max(0, Math.ceil((E.hz * 60 - is.R) / 300))); // artan süre yukarı yuvarlanıp 5 dk olarak döner
+      if (E.eg && key.slice(0, 2) !== 't:') return toast(kkL('Bu eşya yalnız asker eğitimini hızlandırır', 'This item only speeds up training'));
+      const geri = E.eg ? 0 : Math.min(E.hz / 5 - 1, Math.max(0, Math.ceil((E.hz * 60 - is.R) / 300))); // artan süre yukarı yuvarlanıp 5 dk olarak döner
       hzcKisalt(key, E.hz * 60000); if (geri > 0) cantaEkle('hz5', geri, false, true);
       toast('⏩ ' + is.ad + kkL(' hızlandı', ' sped up') + (geri > 0 ? kkL(' · ↩ ' + geri + '× 5 dk çantaya', ' · ↩ ' + geri + '× 5 min back to bag') : ''));
     } else {
@@ -133,13 +138,13 @@ function cantaKullan(id, hedef) {
   if ($('kkM') && !$('kkM').classList.contains('hide') && $('cantaV')) cantaAc();
 }
 function cantaHizSec(id) {
-  const now = Date.now(), L = Object.keys(S.up || {}).filter(function (k) { return D[k] && S.up[k] > now; }).sort(function (a, b) { return S.up[a] - S.up[b]; })
+  const now = Date.now(), L = (ESYA[id] && ESYA[id].eg ? [] : Object.keys(S.up || {})).filter(function (k) { return D[k] && S.up[k] > now; }).sort(function (a, b) { return S.up[a] - S.up[b]; })
     .map(function (k) { return { key: k, ad: kkT(D[k].n) + ' Sv ' + ((S.lv[k] || 0) + 1), kal: S.up[k] - now }; });
   if (typeof hzcIs === 'function') {
     Object.keys(S.tr || {}).forEach(function (k) { const is = hzcIs('t:' + k); if (is) L.push({ key: 't:' + k, ad: '🏋️ ' + is.ad, kal: is.R * 1000 }); });
     (S.ex || []).forEach(function (x) { const is = hzcIs('x:' + x.r); if (is) L.push({ key: 'x:' + x.r, ad: '🧭 ' + is.ad, kal: is.R * 1000 }); });
   }
-  if (!L.length) return toast(kkL('Süren inşaat, araştırma ya da eğitim yok', 'No build, research or training in progress'));
+  if (!L.length) return toast(ESYA[id] && ESYA[id].eg ? kkL('Süren asker eğitimi yok', 'No training in progress') : kkL('Süren inşaat, araştırma ya da eğitim yok', 'No build, research or training in progress'));
   const E = ESYA[id];
   kkMAc(esyaAd(id), '<p class="eff" style="margin:0 0 8px">' + kkL('Hangi işi hızlandıracaksın?', 'Which job do you want to speed up?') + '</p><div class="cnth">' + L.map(function (x) {
     const bit = x.kal <= E.hz * 60000;
@@ -209,7 +214,15 @@ function cantaInit() {
   if (typeof br === 'function' && !br._canta) { const w = function () { const r = br.apply(this, arguments); try { cantaEkle(cantaRastgele(['hz480', 'snd120', 'boru', 'kalkan']), 1, kkL('kuşatma ganimeti', 'siege spoils')); } catch (e) { } return r; }; w._canta = 1; window.bossReward = w; }
 }
 // lord ve ejder zaferleri (kkIcSonra'dan)
+const EG_IDS = ['eg15', 'eg30', 'eg60'];
+function egSay() { const C = canta(); return EG_IDS.reduce(function (t, id) { return t + (C[id] || 0); }, 0); }
+// kalan süreye göre kullanılacak eşya: süreyi aşmayan en büyüğü; hepsi aşıyorsa en küçüğü
+function egSec(kalanSn) { const C = canta(), var_ = EG_IDS.filter(function (id) { return C[id] > 0; }); if (!var_.length) return null; const sig = var_.filter(function (id) { return ESYA[id].hz * 60 <= kalanSn; }); return sig.length ? sig[sig.length - 1] : var_[0]; }
+function egKalan(k) { const q = S.tr && S.tr[k]; return q ? Math.max(0, (q.e - Date.now()) / 1000 + (q.n - 1) * utime(k)) : 0; }
+function egDugmeYaz(k) { const id = egSec(egKalan(k)); return id ? '🏋️ −' + (ESYA[id].hz >= 60 ? kkL('1 sa', '1 h') : ESYA[id].hz + kkL(' dk', ' min')) + ' (' + egSay() + ')' : '🏋️ 0'; }
+function egKullan(k) { const id = egSec(egKalan(k)); if (!id) return toast(kkL('🏋️ Eğitim hızlandırman yok: her zaferden gelir', '🏋️ No training speed-ups: every victory gives one')); cantaKullan(id, 't:' + k); }
 function cantaSavasSonu(m, o, win) {
+  if (win) { try { cantaEkle(m.kind === 'boss' || (o.kamp && o.kamp.ej) ? 'eg60' : (o.lord || o.kamp) ? 'eg30' : 'eg15', 1, kkL('zafer ödülü', 'victory reward')); } catch (e) { } }
   if (o.lord && o.lord.beaten) { if (Math.random() < .5) cantaEkle(cantaRastgele(['hz60', 'snd30', 'boru', 'yagma', 'sifa', 'kese']), 1, kkL('lord ganimeti', 'lord spoils')); }
   else if (o.kamp && o.kamp.ej && win) { if (Math.random() < .6) cantaEkle(cantaRastgele(['hz480', 'snd120', 'bereket', 'yagma']), 1, kkL('ejder ganimeti', 'dragon spoils')); }
 }
