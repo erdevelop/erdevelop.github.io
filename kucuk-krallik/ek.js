@@ -628,7 +628,7 @@ function kkSekmeGit(k) {
     '.kkGizliD{display:none!important}#kkSonraki{all:unset;box-sizing:border-box;grid-column:span 12;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:2px 6px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#kkBasla{grid-column:span 12;font-size:16px;letter-spacing:.08em;animation:kkBaslaYan 1.3s ease-in-out infinite}' +
     '@keyframes kkBaslaYan{50%{filter:brightness(1.35);box-shadow:0 0 0 2px var(--gold,#C9A145),0 0 18px rgba(233,190,70,.7)}}' +
-    'html.kkBaslaBek .pane{display:none!important}' +
+    'html.kkBaslaBek .pane,html.kkBaslaBek #kkHedef{display:none!important}' +
     '@media (prefers-reduced-motion:reduce){#kkBasla,#tabs .tab.kkBolun,#tabs .tab.kkYeniBek{animation:none}}';
   document.head.appendChild(st);
 })();
