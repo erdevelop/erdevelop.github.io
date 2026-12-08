@@ -521,6 +521,7 @@ const KK_SEKME = {
 };
 /* Açılış sırası: şartı sağlanan sekmeler bu sırayla, TEK TEK açılır. Yeni açılan sekme parlar; oyuncu ona dokununca
    şartı sağlanmış sıradaki sekme açılır (S.sekYeni). Açılan sekme kapanmaz (S.sekA). */
+const KK_SEKME_BEKLE = 15000;
 const KK_SEKME_SIRA = ['b', 'g', 'c', 'k', 'h', 'l', 'o', 's', 'a', 'p', 'r', 't'];
 // sekme alanının altındaki "Sıradaki" satırı için kısa şartlar
 const KK_SEKME_KISA = { g: ['ilk inşaat', 'first building'], c: ['ilk görev ödülü', 'first quest reward'], k: ['Kasaba çağı', 'Town age'], h: ['Kasaba çağı', 'Town age'], l: ['Kasaba çağı', 'Town age'], o: ['ilk kışla', 'first barracks'], s: ['ilk asker', 'first soldier'], a: ['ilk dalga zaferi', 'first wave victory'], p: ['krallığını yayınla ya da Şehir çağı', 'publish your kingdom or City age'], r: ['Üniversite kur', 'build the University'], t: ['Tüccar binası kur', 'build the Merchant'] };
@@ -539,9 +540,10 @@ function kkSekmeIlerle() {
     S.sekA = {}; KK_SEKME_SIRA.forEach(function (t) { if (t !== 'b' && kkSekmeSart(t)) S.sekA[t] = 1; }); return;
   }
   if (!S.sekD) { S.sekD = 1; KK_SEKME_SIRA.forEach(function (t) { if (t !== 'b' && S.sekA[t] && !kkSekmeSart(t)) delete S.sekA[t]; }); if (S.sekYeni && !S.sekA[S.sekYeni]) S.sekYeni = null; } // 15.13: hükümdar adı yüzünden erken açılan Arena/Profil geri alınır
-  if (S.sekYeni && S.sekA[S.sekYeni]) return;
+  // parlayan yeni sekmeye dokunulmasa da 15 sn sonra sıradaki açılır (oyuncu beklediği sekmeyi aramasın)
+  if (S.sekYeni && S.sekA[S.sekYeni] && Date.now() - (S.sekYeniT || 0) < KK_SEKME_BEKLE) return;
   S.sekYeni = null;
-  for (let i = 0; i < KK_SEKME_SIRA.length; i++) { const t = KK_SEKME_SIRA[i]; if (t === 'b' || S.sekA[t]) continue; if (kkSekmeSart(t)) { S.sekA[t] = 1; S.sekYeni = t; try { save(); } catch (e) { } return; } }
+  for (let i = 0; i < KK_SEKME_SIRA.length; i++) { const t = KK_SEKME_SIRA[i]; if (t === 'b' || S.sekA[t]) continue; if (kkSekmeSart(t)) { S.sekA[t] = 1; S.sekYeni = t; S.sekYeniT = Date.now(); try { save(); } catch (e) { } return; } }
 }
 // yeni oyun mu: hiçbir şey yapılmamışsa "Başla" beklenir; ilerlemiş bir kayıtta (eski oyuncu, test) kendiliğinden başlar
 function kkBaslaDurum() {
@@ -590,7 +592,7 @@ function kkSekmeKilitCiz() {
     else {
       if (!sn) { sn = document.createElement('button'); sn.id = 'kkSonraki'; sn.type = 'button'; nav.appendChild(sn); sn.addEventListener('click', function (e) { e.stopPropagation(); const t = sn.dataset.s, k = KK_SEKME[t]; if (!k) return; if (kkSekmeSart(t) && S.sekYeni) { const y = document.querySelector('.tab[data-t="' + S.sekYeni + '"]'); if (y) y.click(); return; } toast('🔒 ' + kkL(k.m[0], k.m[1])); kkSekmeGit(k.git); }); }
       const tb = nav.querySelector('.tab[data-t="' + st2 + '"]'), ad = tb ? (tb.textContent || '').trim() : '', hazir = kkSekmeSart(st2) && S.sekYeni, ks = KK_SEKME_KISA[st2] || ['', ''];
-      const m = hazir ? '✨ ' + kkL('Sıradaki: ' + ad + ' · önce parlayan sekmeye bak', 'Next: ' + ad + ' · look at the glowing tab first') : '🔒 ' + kkL('Sıradaki: ' + ad + ' · ' + ks[0], 'Next: ' + ad + ' · ' + ks[1]);
+      const m = hazir ? '✨ ' + (function () { const y = nav.querySelector('.tab[data-t="' + S.sekYeni + '"]'), ya = y ? (y.textContent || '').trim() : ''; return kkL(ya + ' sekmesine dokun → ' + ad + ' açılır', 'Tap ' + ya + ' → ' + ad + ' opens'); })() : '🔒 ' + kkL('Sıradaki: ' + ad + ' · ' + ks[0], 'Next: ' + ad + ' · ' + ks[1]);
       if (sn.textContent !== m) sn.textContent = m; sn.dataset.s = st2;
     }
   } catch (e) { }
