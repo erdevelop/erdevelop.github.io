@@ -72,8 +72,9 @@ function gzAcik(z) { try { return !!z.a(); } catch (e) { return false; } }
 function gzOdul(z, i) {
   const o = [], t = i + 1, az = function (x) { return Math.min(5, x); };
   if (z.k === 'kah') {
-    const L = gzKahL(), sv = L.reduce(function (a, h) { return Math.max(a, h.sv || 1); }, 1);
-    o.push({ t: 'g', n: Math.max(500, Math.round(kahEgitCost(Math.min(sv, 49)) * .25 / 100) * 100) });
+    // 15.16: eskiden "bir sonraki altınla eğitimin dörtte biri"ydi; kahramanlar artık komutan kartı (bilgi kitabıyla seviye atlar) olduğundan
+    // Sv 20'de 4 milyon altın veriyordu. Ödül artık kademeye ve çağa bağlı, sınırlı.
+    o.push({ t: 'g', n: Math.round((typeof kkOdul === 'function' ? kkOdul('g', 250 * t, 15 * t) : 250 * t) / 50) * 50 });
   } else if (z.k === 'kom') o.push({ t: 'cek', n: az(1 + Math.floor(i / 3)) });
   else if (z.k === 'ars') o.push({ t: 'esya', id: 'hz60', n: az(1 + Math.floor(i / 2)) });
   else if (z.k === 'sav') { o.push({ t: 'esya', id: 'kese', n: az(1 + Math.floor(i / 3)) }, { t: 'esya', id: 'hz60', n: 1 }); if (i >= 2) o.push({ t: 'esya', id: 'boru', n: 1 }); }
@@ -133,7 +134,7 @@ function gzInit() {
     if (typeof BILGI !== 'undefined' && !BILGI.zincir) BILGI.zincir = function () {
       return [['Görev zincirleri', 'Quest chains'], [
         [['Nasıl işler?', 'How does it work?'], ['Her konu tek kart: hedefe ulaşıp ödülü alınca kart bir sonraki kademeye geçer (ör. kahraman Sv 10 → 20 → 30). Zincirlerin bir kısmı sınırsız sürer; kahraman seviyesi, kahraman sayısı, yıldız gibi tavanı olanlar tamamlanınca biter.', 'Each topic is one card: reach the goal, claim it and the card moves to the next tier (e.g. hero Lv 10 → 20 → 30). Some chains never end; capped ones such as hero level or stars finish at the cap.']],
-        [['Ödüller', 'Rewards'], ['Kahraman: eğitim altını (en güçlü kahramanının bir sonraki eğitiminin dörtte biri). Komutan: bedava kart çekimi (3 kademede bir +1). Araştırma ve teçhizat: 1 saatlik hızlandırma. Savaş: altın kesesi, hızlandırma, 3. kademeden sonra savaş borusu. Krallık: büyük erzak sandığı ve altın kesesi. Her 5. kademede ayrıca 1 taç.', 'Hero: training gold (a quarter of your strongest hero’s next training). Commander: free card draws (+1 every 3 tiers). Research and equipment: 1-hour speed-ups. Battle: gold pouch, speed-up, war horn from tier 3. Kingdom: large supply crate and gold pouch. Every 5th tier also gives 1 crown.']]]];
+        [['Ödüller', 'Rewards'], ['Kahraman: altın (kademe başına 250; Şehir çağından sonra üretimine göre artar). Komutan: bedava kart çekimi (3 kademede bir +1). Araştırma ve teçhizat: 1 saatlik hızlandırma. Savaş: altın kesesi, hızlandırma, 3. kademeden sonra savaş borusu. Krallık: büyük erzak sandığı ve altın kesesi. Her 5. kademede ayrıca 1 taç.', 'Hero: gold (250 per tier; scales with your production from the City age). Commander: free card draws (+1 every 3 tiers). Research and equipment: 1-hour speed-ups. Battle: gold pouch, speed-up, war horn from tier 3. Kingdom: large supply crate and gold pouch. Every 5th tier also gives 1 crown.']]]];
     };
   } catch (e) { }
   const h2 = document.createElement('h2'); h2.dataset.bk = 'zincir'; h2.innerHTML = kkEsc(kkL('Görev zincirleri', 'Quest chains')) + ' <small id="gzSay" style="font-weight:500;color:var(--mute);font-size:12px"></small>';
