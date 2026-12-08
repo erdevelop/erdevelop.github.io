@@ -9,20 +9,22 @@
    Bir kod gizli sekmedeki bir öğeye kaydırmak isterse (scrollIntoView) önce o öğenin sekmesi açılır.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. sekmeInit icerikInit'in sonunda çağrılır. */
 
+// 15.18: 16 sekme (4'lü dört satır). Yeni dört sekme: Savunma (v), Teçhizat (e), Üstat (u), Lonca (n); simgeleri şimdilik emoji.
 const SEKME = [
-  ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['o', 'Ordu', 'Army'], ['s', 'Savaş', 'War'],
-  ['h', 'Komutan', 'Heroes'], ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'],
+  ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['v', '🛡️ Savunma', '🛡️ Defence'], ['o', 'Ordu', 'Army'],
+  ['e', '🗡️ Teçhizat', '🗡️ Gear'], ['s', 'Savaş', 'War'], ['h', 'Komutan', 'Heroes'], ['u', '🧑‍🎨 Üstat', '🧑‍🎨 Masters'],
+  ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'], ['n', '🤝 Lonca', '🤝 Guild'],
   ['g', 'Görevler', 'Quests'], ['c', 'Çanta', 'Bag'], ['a', 'Arena', 'Arena'], ['p', 'Profil', 'Profile']
 ];
 const SEKME_SAVUNMA = ['wall', 'tower', 'revir'];
 
 // bir bölümü (başlık + içeriği) bulup hedef bölmeye düz (açılır-kapanır olmayan) bölüm olarak taşır
 function skTasi(bk, hedef) {
-  const h = document.querySelector('.pane h2[data-bk="' + bk + '"]'); if (!h || !hedef) return false;
+  const h = typeof bk === 'string' ? document.querySelector('.pane h2[data-bk="' + bk + '"]') : bk; if (!h || !hedef || h.parentNode === hedef) return false;
   const icerik = [], w = h.nextElementSibling;
   if (w && w.classList.contains('accw')) { Array.prototype.forEach.call(w.children, function (c) { icerik.push(c); }); w.remove(); }
   else { let n = w; while (n && n.tagName !== 'H2') { icerik.push(n); n = n.nextElementSibling; } }
-  h.classList.remove('acch', 'col'); h.removeAttribute('role'); h.removeAttribute('tabindex'); h.removeAttribute('aria-expanded');
+  h.classList.remove('acch', 'col', 'hide'); h.removeAttribute('role'); h.removeAttribute('tabindex'); h.removeAttribute('aria-expanded');
   hedef.appendChild(h); icerik.forEach(function (c) { if (c.style && c.style.display === 'none') c.style.display = ''; hedef.appendChild(c); });
   return true;
 }
@@ -50,6 +52,19 @@ function skCantaAcildi() {
 }
 function skCantaYeni() { const Y = S.cantaY || {}; for (const k in Y) if (Y[k] > 0) return true; return false; }
 
+/* 15.18: dört yeni sekmenin içeriği. Açılışın sonunda (bütün modüller bölümlerini kurduktan sonra) çağrılır; geç kurulan bölüm için birkaç kez yeniden dener.
+   · Savunma: savunma yapıları (Kışla'dan), Savunma ve Misilleme (Savaş'tan)   · Teçhizat: Askeri eğitim ve Teçhizat (Ordu'dan)
+   · Lonca: Lonca ve Lonca sıralaması (Arena'dan)                               · Üstat: usta.js kurar */
+function sekme16Init(deneme) {
+  const pv = $('p-v'), pe = $('p-e'), pn = $('p-n');
+  if (!pv || !pe || !pn) { if ((deneme || 0) < 20) setTimeout(function () { sekme16Init((deneme || 0) + 1); }, 300); return; } // bölmeler sekmeInit ile gelir
+  try { if (typeof ustaSekmeKur === 'function') { ustaSekmeKur($('p-u')); ustaSekmeCiz(true); } } catch (e) { }
+  ['savunmabina', 'savunma', 'misilleme'].forEach(function (bk) { skTasi(bk, pv); });
+  ['egitim', 'techizat'].forEach(function (bk) { skTasi(bk, pe); });
+  skTasi('lonca', pn);
+  const pa = $('p-a'); if (pa) Array.prototype.slice.call(pa.querySelectorAll('h2')).forEach(function (h) { if (/^(Lonca|Guild)/.test((h.textContent || '').trim())) skTasi(h, pn); });
+  if ((deneme || 0) < 5 && (!pv.children.length || !pe.children.length || !pn.children.length)) setTimeout(function () { sekme16Init((deneme || 0) + 1); }, 1500);
+}
 function sekmeInit() {
   const nav = $('tabs'); if (!nav || $('p-k')) return;
   // 1) sekme düğmeleri: var olanlar yeniden sıralanır, yeniler eklenir (#kkMini ilk çocuk olarak kalır)
@@ -60,6 +75,7 @@ function sekmeInit() {
   });
   // 2) yeni bölmeler
   const pk = skBolme('k', 'b'), ph = skBolme('h', 's'), pg = skBolme('g', 't'), pc = skBolme('c', 'g');
+  skBolme('v', 'k'); skBolme('e', 'o'); skBolme('u', 'h'); skBolme('n', 'a');
 
   // Kışla: kışlalar + savunma yapıları
   skBaslik(pk, 'Kışlalar', 'Barracks', 'kislalar2');

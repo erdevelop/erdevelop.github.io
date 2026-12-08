@@ -498,7 +498,8 @@ function kkDuzenRender() {
   if (lv) lv.classList.toggle('hide', ac);
   ['Dünya Kuşatması', 'Taktik', 'Savunma'].forEach(function (a) { kkSec('p-s', a).forEach(function (e) { e.classList.toggle('hide', ac); }); });
   const mis = $('misc'); kkSec('p-s', 'Misilleme').forEach(function (e) { e.classList.toggle('hide', ac || !mis || mis.classList.contains('hide')); });
-  if (not) { not.classList.toggle('hide', !ac); if (ac) { const t = kkL('🔒 Haydut kampları, lordlar, dünya kuşatması, taktik ve savunma ilk kışlanı kurup asker eğitince açılır.', '🔒 Bandit camps, lords, the world siege, tactics and defense open once you build your first barracks and train soldiers.'); if (not.textContent !== t) not.textContent = t; } }
+  try { const mh = document.querySelector('#p-v h2[data-bk="misilleme"]'); if (mh) mh.classList.toggle('hide', !mis || mis.classList.contains('hide')); } catch (er) { } // 15.18: Misilleme artık Savunma sekmesinde
+  if (not) { not.classList.toggle('hide', !ac); if (ac) { const t = kkL('🔒 Haydut kampları, lordlar, dünya kuşatması, ve taktik ilk kışlanı kurup asker eğitince açılır.', '🔒 Bandit camps, lords, the world siege, and tactics open once you build your first barracks and train soldiers.'); if (not.textContent !== t) not.textContent = t; } }
 }
 
 /* ================= SEKME AÇILIŞI =================
@@ -516,15 +517,19 @@ const KK_SEKME = {
   h: { ac: function () { return stg(S.lv) >= 2 && !!((S.lv.inf || 0) > 0 || S.komkHediye || S.komutan); }, git: 'inf', m: ['Komutan sekmesi ilk kışlanı kurunca açılır: hediye komutanın orada bekler.', 'The Commander tab opens once you build your first barracks: your gift commander waits there.'] },
   p: { ac: function () { return stg(S.lv) >= 3 || !!(typeof kAyar !== 'undefined' && kAyar.yay); }, git: 'main', m: ['Profil, Arena’da krallığını yayınlayınca ya da Şehir çağında açılır.', 'The Profile opens when you publish your kingdom in the Arena, or in the City age.'] },
   l: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Lord sekmesi Kasaba çağında, ilk taç ödülünle açılır.', 'The Lord tab opens in the Town age with your first crown reward.'] },
+  e: { ac: function () { return kkTot(S.ar || {}) > 0 || (S.st && S.st.tn > 0) || (S.lv.tatk || 0) > 0 || (S.lv.tdef || 0) > 0; }, git: 'inf', m: ['Teçhizat ilk askerini eğitince açılır (Ordu).', 'Gear opens once you train your first soldier (Army).'] },
+  v: { ac: function () { return (S.wave || 1) > 1 || stg(S.lv) >= 3; }, git: 'inf', m: ['Savunma ilk dalgayı kazanınca açılır (Savaş): baskınlar o zaman başlar.', 'Defence opens after you win the first wave (War): raids start then.'] },
+  u: { ac: function () { return stg(S.lv) >= 2 && (S.wave || 1) > 1; }, git: 'inf', m: ['Üstat sekmesi ilk dalgayı kazanınca açılır (Savaş).', 'The Masters tab opens after you win the first wave (War).'] },
+  n: { ac: function () { return stg(S.lv) >= 3 || !!(S.ty && S.ty.g); }, git: 'main', m: ['Lonca Şehir çağında açılır.', 'The Guild opens in the City age.'] },
   r: { ac: function () { return (S.lv.univ || 0) > 0; }, git: 'univ', m: ['Araştırma için önce Üniversite kur (Kasaba çağında açılır).', 'Build the University first for research (opens in the Town age).'] },
   t: { ac: function () { return (S.lv.trader || 0) > 0; }, git: 'trader', m: ['Tüccar, Hazine ve ticaret seferi için önce Tüccar binasını kur (Kasaba çağında açılır).', 'Build the Merchant first for trading, the treasury and trade runs (opens in the Town age).'] }
 };
 /* Açılış sırası: şartı sağlanan sekmeler bu sırayla, TEK TEK açılır. Yeni açılan sekme parlar; oyuncu ona dokununca
    şartı sağlanmış sıradaki sekme açılır (S.sekYeni). Açılan sekme kapanmaz (S.sekA). */
 const KK_SEKME_BEKLE = 60000;
-const KK_SEKME_SIRA = ['b', 'g', 'c', 'k', 'h', 'l', 'o', 's', 'a', 'p', 'r', 't'];
+const KK_SEKME_SIRA = ['b', 'g', 'c', 'k', 'h', 'l', 'o', 'e', 's', 'v', 'u', 'a', 'p', 'r', 't', 'n'];
 // sekme alanının altındaki "Sıradaki" satırı için kısa şartlar
-const KK_SEKME_KISA = { g: ['ilk inşaat', 'first building'], c: ['ilk görev ödülü', 'first quest reward'], k: ['Kasaba çağı', 'Town age'], h: ['Kasaba çağı', 'Town age'], l: ['Kasaba çağı', 'Town age'], o: ['ilk kışla', 'first barracks'], s: ['ilk asker', 'first soldier'], a: ['ilk dalga zaferi', 'first wave victory'], p: ['krallığını yayınla ya da Şehir çağı', 'publish your kingdom or City age'], r: ['Üniversite kur', 'build the University'], t: ['Tüccar binası kur', 'build the Merchant'] };
+const KK_SEKME_KISA = { e: ['ilk asker', 'first soldier'], v: ['ilk dalga zaferi', 'first wave victory'], u: ['ilk dalga zaferi', 'first wave victory'], n: ['Şehir çağı', 'City age'], g: ['ilk inşaat', 'first building'], c: ['ilk görev ödülü', 'first quest reward'], k: ['Kasaba çağı', 'Town age'], h: ['Kasaba çağı', 'Town age'], l: ['Kasaba çağı', 'Town age'], o: ['ilk kışla', 'first barracks'], s: ['ilk asker', 'first soldier'], a: ['ilk dalga zaferi', 'first wave victory'], p: ['krallığını yayınla ya da Şehir çağı', 'publish your kingdom or City age'], r: ['Üniversite kur', 'build the University'], t: ['Tüccar binası kur', 'build the Merchant'] };
 let kkSekmeOnc = null, kkSekmeAnah = '';
 function kkSekmeSart(t) { const k = KK_SEKME[t]; if (!k) return true; try { return !!k.ac(); } catch (e) { return true; } }
 function kkSekmeAcik(t) {
@@ -539,6 +544,7 @@ function kkSekmeIlerle() {
   if (!S.sekA) { // ilk kez (eski kayıt): şartı sağlananların hepsi hemen açık, sıra yalnız bundan sonrası için
     S.sekA = {}; KK_SEKME_SIRA.forEach(function (t) { if (t !== 'b' && kkSekmeSart(t)) S.sekA[t] = 1; }); return;
   }
+  if (!S.sek16) { S.sek16 = 1; if (Object.keys(S.sekA).length) ['v', 'e', 'u', 'n'].forEach(function (t) { if (kkSekmeSart(t)) { S.sekA[t] = 1; S.tur = S.tur || {}; S.tur[t] = 1; } }); } // 15.18: eski kayıtlarda yeni dört sekme (şartı tamamsa) beklemeden açılır, içerikleri kaybolmasın
   if (!S.sekD) { S.sekD = 1; KK_SEKME_SIRA.forEach(function (t) { if (t !== 'b' && S.sekA[t] && !kkSekmeSart(t)) delete S.sekA[t]; }); if (S.sekYeni && !S.sekA[S.sekYeni]) S.sekYeni = null; } // 15.13: hükümdar adı yüzünden erken açılan Arena/Profil geri alınır
   // parlayan yeni sekmeye dokunulmasa da 60 sn sonra sıradaki açılır (oyuncu beklediği sekmeyi aramasın)
   if (typeof kkTurMesgul === 'function' && kkTurMesgul()) return; // açılan sekmenin tanıtımı bitmeden sıradaki gelmez

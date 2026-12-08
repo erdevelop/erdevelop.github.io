@@ -1,13 +1,14 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Ustalar (15.17)
-   Komutanlar savaşta, üstatlar şehirde: binalarda artık komutan kartları değil, tarihten ustalar çalışır.
-   · Her binanın iki ustası vardır; bina Sv 5 olunca birincisi, Sv 10 olunca ikincisi krallığa katılır (kart çağrısı gerekmez).
-   · Bir binada tek usta çalışır. Usta kendi binasında TAM, başka binada YARIM etki verir.
-   · Ustanın seviyesi kendi binasının seviyesinin yarısıdır (en çok 25): binasını yükselttikçe ustalaşır.
-   · Yeni katılan usta, kendi binası boşsa oraya kendiliğinden yerleşir.
-   · Daha önce kahraman atanamayan 8 binaya da usta atanır: Ev (köylü sınırı), Marangozhane (odun), Taşçı atölyesi (taş),
-     Surlar (depo), Gözcü kulesi (ganimet), Tüccar (takas oranı), Vergi dairesi (vergi geliri), Revir (iyileşme hızı).
-   · Çağ kilidi yok (eski görevlendirme Krallık'ta açılıyordu).
+/* Küçük Krallık · Üstatlar (15.18)
+   Komutanlar savaşta, üstatlar şehirde: binalarda tarihten üstatlar çalışır. Kendi sekmeleri vardır (Üstat).
+   · Kazanma: "üstat çağrısı" ile (kendi havuzu, 42 kart). Çağrı kaynakları: sekmedeki hediye (3), her binanın her 5 seviyesi (+1), 💎 ile satın alma.
+   · Yıldız: aynı üstat yeniden gelirse +1 yıldız (en çok 5); 5 yıldızdan sonra gelen kopya 5 icazete döner.
+   · Seviye: "icazet" ile yükseltilir (Sv başına 2 + seviye). Seviye sınırı yıldıza bağlıdır: 5 + 5 × yıldız (10 … 30).
+     İcazet kaynakları: biten her yükseltme +1, alınan her görev ödülü +3, kazanılan her savaş +1.
+   · Etki: taban × seviye × (1 + %10 × (yıldız − 1)); üstat kendi binasında TAM, başka binada YARIM etki verir. Bir binada tek üstat.
+   · Yeni gelen üstat, kendi binası boşsa oraya kendiliğinden yerleşir.
+   · Kahraman atanamayan 8 binaya da üstat atanır: Ev (köylü sınırı), Marangozhane (odun), Taşçı atölyesi (taş), Surlar (depo),
+     Gözcü kulesi (ganimet), Tüccar (takas oranı), Vergi dairesi (vergi geliri), Revir (iyileşme hızı).
    kartkahraman.js'ten SONRA yüklenir ve bina görevlendirme işlevlerini yeniden tanımlar; ustaInit() açılışın sonunda çağrılır. */
 
 const KK_USTA = [
@@ -54,7 +55,7 @@ const KK_USTA = [
   ['hadrianus', 'tower', '🗼', 'Hadrianus', 'Hadrian', 'Roma · 122 · sınır duvarı ve kuleleri', 'Rome · AD 122 · the frontier wall and its towers'],
   ['pirireis', 'tower', '🗺️', 'Piri Reis', 'Piri Reis', 'Osmanlı · 1513 · haritacı', 'Ottoman · 1513 · cartographer']
 ].map(function (a) { return { id: a[0], b: a[1], i: a[2], ad: a[3], ne: a[4], d: a[5], de: a[6] }; });
-const KK_USTA_ESIK = [5, 10]; // binanın 1. ve 2. ustası bu seviyelerde gelir
+const USTA_YMAX = 5, USTA_MC = 60, USTA_IK = '🎟️', ICZ_IK = '📃';
 const USTA_ORAN = { w: .015, s: .015, i: .015, f: .015, a: .015, cap: .02, insa: .01, aras: .01, egit: .01, koylu: .01, loot: .01, takas: .01, vergi: .02, sifa: .02 };
 
 // yeni 8 bina
@@ -69,18 +70,24 @@ try {
 function ustaDef(id) { for (let i = 0; i < KK_USTA.length; i++) if (KK_USTA[i].id === id) return KK_USTA[i]; return null; }
 function ustaAd(u) { return kkL(u.ad, u.ne); }
 function ustaBinaL(k) { return KK_USTA.filter(function (u) { return u.b === k; }); }
-function ustaEsik(u) { return KK_USTA_ESIK[ustaBinaL(u.b).indexOf(u)] || 5; }
-function ustaVar(u) { try { return (S.lv[u.b] || 0) >= ustaEsik(u); } catch (e) { return false; } }
-function ustaSv(u) { try { return Math.max(1, Math.min(25, Math.ceil((S.lv[u.b] || 0) / 2))); } catch (e) { return 1; } }
+function ustaK() { if (!S.ustaK || typeof S.ustaK !== 'object') S.ustaK = {}; return S.ustaK; }
+function ustaKart(u) { return ustaK()[u.id] || null; }
+function ustaVar(u) { return !!ustaKart(u); }
+function ustaSv(u) { const c = ustaKart(u); return (c && c.sv) || 1; }
+function ustaYildiz(u) { const c = ustaKart(u); return Math.max(1, Math.min(USTA_YMAX, (c && c.y) || 1)); }
+function ustaCap(u) { return 5 + 5 * ustaYildiz(u); }
+function ustaBedel(sv) { return 2 + sv; }
+function ustaYildizYaz(u) { const y = ustaYildiz(u); return '★'.repeat(y) + '☆'.repeat(USTA_YMAX - y); }
 function ustaG() { if (!S.ustaG || typeof S.ustaG !== 'object') S.ustaG = {}; return S.ustaG; }
-function ustaBina(k) { const u = ustaDef(ustaG()[k]); return u && ustaVar(u) ? u : null; } // o binada çalışan usta
+function ustaBina(k) { const u = ustaDef(ustaG()[k]); return u && ustaVar(u) ? u : null; } // o binada çalışan üstat
 function ustaNerede(u) { const G = ustaG(); for (const k in G) if (G[k] === u.id) return k; return null; }
-// u ustası k binasında çalışırsa oran
-function ustaOran(u, k) { const t = (KAHG[k] || [])[0]; return (USTA_ORAN[t] || .01) * kkLin(ustaSv(u)) * (u.b === k ? 1 : .5); }
+// u üstadı k binasında çalışırsa oran
+function ustaOran(u, k) { const t = (KAHG[k] || [])[0]; return (USTA_ORAN[t] || .01) * kkLin(ustaSv(u)) * (1 + .1 * (ustaYildiz(u) - 1)) * (u.b === k ? 1 : .5); }
 function ustaYuzde(x) { return String(Math.round(x * 1000) / 10).replace('.', kkL(',', '.')); }
 function ustaEtki(u, k) { const g = KAHG[k]; return g ? kkL(g[1], KAHG_EN[g[0]] || g[1]) + ' +%' + ustaYuzde(ustaOran(u, k)) : ''; }
+function ustaAcik() { try { return stg(S.lv) >= 2; } catch (e) { return false; } }
 
-// oyunun çarpanlarına bağlanan giriş (cap, üretim, süreler): artık ustalar
+// oyunun çarpanlarına bağlanan giriş (cap, üretim, süreler): artık üstatlar
 function kahGorevCarp(r, u) {
   try {
     const G = ustaG(); let m = 1;
@@ -95,70 +102,143 @@ function kahGorevCarp(r, u) {
   } catch (e) { return 1; }
 }
 function kahGorevAcik() { return true; }
-function kahGorevPencere() { toast(kkL('Binalarda artık üstatlar çalışır: bina kartındaki “Üstat” satırına dokun', 'Masters now work in the buildings: tap the “Master” row on a building card')); }
+function kahGorevPencere() { toast(kkL('Binalarda artık üstatlar çalışır: Üstat sekmesine ya da bina kartındaki “Üstat” satırına dokun', 'Masters now work in the buildings: open the Masters tab or tap the “Master” row on a building card')); }
 function kahGorevMetin() { return ''; }
 
-/* ---------- yeni usta gelişi ---------- */
+/* ---------- çağrı, yıldız, seviye ---------- */
+function ustaCagir(n, mc) {
+  n = Math.max(1, n | 0);
+  if (mc) { if ((S.mc || 0) < USTA_MC * n) return toast(kkL('💎 ' + (USTA_MC * n) + ' mücevher gerek', '💎 ' + (USTA_MC * n) + ' gems needed')); S.mc -= USTA_MC * n; }
+  else { if ((S.ustaC || 0) < n) return toast(kkL('Üstat çağrın yok', 'No master calls left')); S.ustaC -= n; }
+  const K = ustaK(), G = ustaG(), son = [];
+  for (let i = 0; i < n; i++) {
+    const u = KK_USTA[(Math.random() * KK_USTA.length) | 0], c = K[u.id];
+    if (!c) { K[u.id] = { sv: 1, y: 1 }; if (!G[u.b] && D[u.b] && (S.lv[u.b] || 0) >= 1) G[u.b] = u.id; son.push({ u: u, t: 'yeni' }); }
+    else if ((c.y || 1) < USTA_YMAX) { c.y = (c.y || 1) + 1; son.push({ u: u, t: 'yildiz' }); }
+    else { S.icz = (S.icz || 0) + 5; son.push({ u: u, t: 'icz' }); }
+  }
+  try { _kkPG.t = 0; } catch (e) { } try { sfx('win'); } catch (e) { } save(); render(); ustaSekmeCiz(true);
+  ustaGoster(son);
+}
+function ustaGoster(L) {
+  const h = L.map(function (s) {
+    const u = s.u;
+    return '<div class="ustc' + (s.t === 'yeni' ? ' yeni' : '') + '"><span class="usti">' + u.i + '</span><b>' + kkEsc(ustaAd(u)) + '</b><small class="usty">' + ustaYildizYaz(u) + '</small><small>' + kkEsc(kkT(D[u.b].n)) + '</small><em>' +
+      (s.t === 'yeni' ? kkL('YENİ!', 'NEW!') : s.t === 'yildiz' ? kkL('+1 yıldız', '+1 star') : ICZ_IK + ' +5 ' + kkL('icazet', 'licences')) + '</em></div>';
+  }).join('');
+  const n = S.ustaC || 0;
+  kkMAc(USTA_IK + ' ' + kkL('Üstat çağrısı', 'Master call'), '<div class="ustg' + (L.length === 1 ? ' tek' : '') + '">' + h + '</div>' +
+    '<div class="btns" style="margin-top:12px;justify-content:center">' + (n > 0 ? '<button class="sm" data-uc="1">' + USTA_IK + ' ' + kkL('Yine çağır', 'Call again') + ' (' + n + ')</button>' : '') + '<button class="sm g" data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>',
+    function (e, b) { if (b && b.dataset.uc) ustaCagir(+b.dataset.uc); });
+}
+function ustaYukselt(id) {
+  const u = ustaDef(id), c = u && ustaKart(u); if (!c) return;
+  if ((c.sv || 1) >= ustaCap(u)) return toast(ustaYildiz(u) >= USTA_YMAX ? kkL('En yüksek seviye', 'Max level') : kkL('Sv sınırı: yeni yıldız gerek (aynı üstat yeniden gelince)', 'Level cap: needs another star (when the same master comes again)'));
+  const b = ustaBedel(c.sv || 1); if ((S.icz || 0) < b) return toast(ICZ_IK + ' ' + kkL(b + ' icazet gerek (yükseltme, görev ödülü ve zaferlerden gelir)', b + ' licences needed (from upgrades, quest rewards and victories)'));
+  S.icz -= b; c.sv = (c.sv || 1) + 1; try { _kkPG.t = 0; } catch (e) { } try { sfx('coin'); } catch (e) { }
+  const yer = ustaNerede(u); toast(u.i + ' ' + ustaAd(u) + kkL(' Sv ', ' Lv ') + c.sv + (yer ? ' · ' + ustaEtki(u, yer) : '')); save(); render(); ustaSekmeCiz(true);
+}
+function ustaHediye() {
+  if (S.ustaHed) return; S.ustaHed = 1; S.ustaC = (S.ustaC || 0) + 3; S.icz = (S.icz || 0) + 10; save();
+  toast('🎁 ' + kkL('3 üstat çağrısı ve 10 icazet geldi', '3 master calls and 10 licences arrived')); ustaSekmeCiz(true);
+}
+
+/* ---------- sayaçlar: çağrı ve icazet kazanımı, eski kayıtların taşınması ---------- */
 function ustaKontrol() {
   if (typeof S === 'undefined' || !S || !S.lv) return;
-  if (!S.ustaV || typeof S.ustaV !== 'object') {
-    S.ustaV = {}; // ilk kez: komutanların eski bina görevleri kalkar; hazır ustalar sessizce yerleşir
-    try { const K = komk().k || {}; for (const id in K) if (K[id] && K[id].gorev) delete K[id].gorev; } catch (e) { }
-    S.ustaIlk = 1;
+  const K = ustaK(), G = ustaG();
+  if (!S.ustaT) { // bir kez: 15.17'de bina seviyesiyle gelen üstatlar karta döner; komutanların eski bina görevleri kalkar
+    S.ustaT = 1;
+    try { const C = komk().k || {}; for (const id in C) if (C[id] && C[id].gorev) delete C[id].gorev; } catch (e) { }
+    if (S.ustaV) { for (const id in S.ustaV) { const u = ustaDef(id); if (u && !K[id]) K[id] = { sv: Math.max(1, Math.min(10, Math.ceil((S.lv[u.b] || 0) / 2))), y: 1 }; } delete S.ustaV; }
+    for (const k in G) if (!K[G[k]]) delete G[k];
   }
-  const G = ustaG(), yeni = [];
-  KK_USTA.forEach(function (u) {
-    if (S.ustaV[u.id] || !ustaVar(u)) return;
-    S.ustaV[u.id] = 1; yeni.push(u);
-    if (!G[u.b]) G[u.b] = u.id; // kendi binası boşsa oraya yerleşir
+  let deg = 0;
+  // her binanın her 5 seviyesi bir çağrı
+  if (!S.ustaM) { S.ustaM = {}; for (const k in KAHG) S.ustaM[k] = Math.floor((S.lv[k] || 0) / 5); }
+  else for (const k in KAHG) {
+    const a = Math.floor((S.lv[k] || 0) / 5), o = S.ustaM[k] || 0;
+    if (a > o) { S.ustaM[k] = a; S.ustaC = (S.ustaC || 0) + (a - o); deg = 1; (function (k, n) { setTimeout(function () { try { toast(USTA_IK + ' ' + kkL(kkT(D[k].n) + ' Sv ' + S.lv[k] + ': +' + n + ' üstat çağrısı', kkT(D[k].n) + ' Lv ' + S.lv[k] + ': +' + n + ' master call')); } catch (e) { } }, 1200); })(k, a - o); }
+  }
+  // icazet: yükseltme +1, görev ödülü +3, zafer +1
+  const st = S.st || {}, sim = { bu: st.bu || 0, q: (S.q || []).length, bw: st.bw || 0 };
+  if (!S.iczS) S.iczS = sim;
+  else {
+    const e = Math.max(0, sim.bu - (S.iczS.bu || 0)) + 3 * Math.max(0, sim.q - (S.iczS.q || 0)) + Math.max(0, sim.bw - (S.iczS.bw || 0));
+    if (e > 0 || sim.bu < S.iczS.bu) { S.icz = (S.icz || 0) + e; S.iczS = sim; deg = deg || e > 0; }
+  }
+  if (deg) ustaSekmeCiz(false);
+}
+
+/* ---------- Üstat sekmesi ---------- */
+function ustaSekmeHtml() {
+  if (!ustaAcik()) return '<article class="card"><p class="eff" style="margin:0">🔒 ' + kkL('Üstatlar Kasaba çağında açılır.', 'Masters open in the Town age.') + '</p></article>';
+  const n = S.ustaC || 0, icz = S.icz || 0, K = ustaK(), sahip = KK_USTA.filter(ustaVar), yok = KK_USTA.filter(function (u) { return !ustaVar(u); });
+  let h = '<article class="card ustust"><div class="ustsay"><span><b>' + USTA_IK + ' ' + n + '</b><small>' + kkL('üstat çağrısı', 'master calls') + '</small></span><span><b>' + ICZ_IK + ' ' + fmt(icz) + '</b><small>' + kkL('icazet', 'licences') + '</small></span><span><b>🧑‍🎨 ' + sahip.length + '/' + KK_USTA.length + '</b><small>' + kkL('üstat', 'masters') + '</small></span></div>';
+  if (!S.ustaHed) h += '<div class="btns" style="justify-content:center;margin-top:10px"><button class="g" data-uhed="1" style="min-width:70%">🎁 ' + kkL('İlk üstatlarını çağır (3 hediye çağrı)', 'Call your first masters (3 free calls)') + '</button></div>';
+  else h += '<div class="btns wrapb" style="justify-content:center;margin-top:10px"><button class="sm' + (n > 0 ? '' : ' g') + '" data-uc="1"' + (n > 0 ? '' : ' disabled') + '>' + USTA_IK + ' ' + kkL('Çağır', 'Call') + '</button>' +
+    (n >= 10 ? '<button class="sm" data-uc="10">' + USTA_IK + ' ×10</button>' : '') +
+    '<button class="sm g" data-ucm="1"' + ((S.mc || 0) >= USTA_MC ? '' : ' disabled') + '>💎 ' + USTA_MC + kkL(' ile çağır', ' call') + '</button></div>';
+  h += '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Çağrı: her binanın her 5 seviyesi +1. İcazet: biten yükseltme +1, görev ödülü +3, zafer +1. Aynı üstat yeniden gelirse yıldızı artar; yıldız seviye sınırını yükseltir (5 + 5 × yıldız).', 'Calls: +1 for every 5 levels of each building. Licences: +1 per finished upgrade, +3 per quest reward, +1 per victory. A repeat raises the star; stars raise the level cap (5 + 5 × stars).') + '</small></p></article>';
+  if (sahip.length) {
+    h += '<div class="ustl">' + sahip.map(function (u) {
+      const c = K[u.id], sv = c.sv || 1, cap = ustaCap(u), yer = ustaNerede(u), bed = ustaBedel(sv), dolu = sv >= cap;
+      return '<article class="card ustk"><span class="usti">' + u.i + '</span><div class="ustm"><b>' + kkEsc(ustaAd(u)) + ' <small class="usty">' + ustaYildizYaz(u) + '</small></b>' +
+        '<small>' + kkEsc(kkL(u.d, u.de)) + '</small>' +
+        '<small class="ustyer">' + (yer && D[yer] ? '🏠 ' + kkEsc(kkT(D[yer].n)) + ': ' + kkEsc(ustaEtki(u, yer)) + (yer === u.b ? '' : kkL(' (yarım etki)', ' (half effect)')) : '💤 ' + kkL('boşta · kendi binası: ', 'idle · home: ') + kkEsc(kkT(D[u.b].n)) + ' · ' + kkEsc(ustaEtki(u, u.b))) + '</small>' +
+        '<div class="btns wrapb" style="margin-top:6px"><span class="ustsv">' + kkL('Sv ', 'Lv ') + sv + '/' + cap + '</span><button class="sm' + (dolu || icz < bed ? ' g' : '') + '" data-uy="' + u.id + '"' + (dolu ? ' disabled' : '') + '>' + (dolu ? (ustaYildiz(u) >= USTA_YMAX ? kkL('En yüksek', 'Max') : kkL('Yıldız gerek', 'Needs a star')) : kkL('Yükselt', 'Upgrade') + ' · ' + ICZ_IK + ' ' + bed) + '</button>' +
+        '<button class="sm g" data-ua="' + u.id + '">' + kkL('Ata', 'Assign') + '</button></div></div></article>';
+    }).join('') + '</div>';
+  }
+  if (yok.length) h += '<h2 style="margin-top:14px">' + kkL('Henüz gelmeyenler', 'Not yet arrived') + '</h2><article class="card"><div class="ustyok">' + yok.map(function (u) { return '<span title="' + kkEsc(kkL(u.d, u.de)) + '">' + u.i + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkEsc(kkT(D[u.b].n)) + '</small></span>'; }).join('') + '</div></article>';
+  return h;
+}
+function ustaSekmeCiz(zorla) {
+  const p = document.getElementById('ustaP'); if (!p) return;
+  if (!zorla && !p.offsetParent) return;
+  const h = ustaSekmeHtml(); if (p._h !== h) { p._h = h; p.innerHTML = h; }
+}
+function ustaSekmeKur(pane) {
+  if (!pane || document.getElementById('ustaP')) return;
+  const h = document.createElement('h2'); h.textContent = kkL('Üstatlar', 'Masters'); h.dataset.bk = 'ustat'; pane.appendChild(h);
+  const d = document.createElement('div'); d.id = 'ustaP'; pane.appendChild(d);
+  d.addEventListener('click', function (e) {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.uhed) return ustaHediye();
+    if (b.dataset.uc) return ustaCagir(+b.dataset.uc);
+    if (b.dataset.ucm) return ustaCagir(1, true);
+    if (b.dataset.uy) return ustaYukselt(b.dataset.uy);
+    if (b.dataset.ua) { const u = ustaDef(b.dataset.ua); if (!u) return; if (!D[u.b] || !(S.lv[u.b] >= 1)) return toast(kkL('Önce ' + kkT(D[u.b].n) + ' binasını kur', 'Build the ' + kkT(D[u.b].n) + ' first')); kahBinaPencere(u.b); }
   });
-  if (!yeni.length) { S.ustaIlk = 0; return; }
-  const sessiz = S.ustaIlk; S.ustaIlk = 0;
-  try { _kkPG.t = 0; } catch (e) { }
-  if (sessiz) {
-    if (yeni.length) setTimeout(function () { try { toast('🧑‍🎨 ' + kkL(yeni.length + ' üstat krallığına katıldı: binalarda artık üstatlar çalışır', yeni.length + ' masters joined your kingdom: masters now work in the buildings')); postaEkle('krallik', '🧑‍🎨 ' + kkL('Üstatlar geldi', 'The masters have arrived'), kkL('Komutanlar savaşta, üstatlar şehirde: ' + yeni.map(ustaAd).join(', ') + '. Her bina Sv 5 ve Sv 10’da bir üstat getirir.', 'Commanders at war, masters in the city: ' + yeni.map(ustaAd).join(', ') + '. Each building brings a master at Lv 5 and Lv 10.'), { ik: '🧑‍🎨' }); } catch (e) { } }, 1800);
-  } else yeni.forEach(function (u, i) {
-    setTimeout(function () {
-      try {
-        const yer = ustaNerede(u), m = u.i + ' ' + kkL(ustaAd(u) + ' krallığına katıldı', ustaAd(u) + ' joined your kingdom');
-        toast(m + (yer ? ' · ' + kkT(D[yer].n) + ': ' + ustaEtki(u, yer) : kkL(' · bir binaya ata', ' · assign to a building')));
-        postaEkle('krallik', m, kkL(u.d, u.de) + (yer ? ' · ' + kkT(D[yer].n) + ': ' + ustaEtki(u, yer) : ''), { ik: u.i });
-        sfx('win');
-      } catch (e) { }
-    }, 900 + i * 1600);
-  });
-  try { save(); } catch (e) { }
 }
 
 /* ---------- bina kartındaki satır ve pencere ---------- */
 function kahBinaHtml(k) {
-  if (!KAHG[k] || !D[k] || !(S.lv[k] >= 1)) return '';
+  if (!KAHG[k] || !D[k] || !(S.lv[k] >= 1) || !ustaAcik()) return '';
   const u = ustaBina(k), t = KAHG[k];
-  if (u) return '<button class="kahbn on" data-khb="' + k + '"><span class="ustik">' + u.i + '</span><span class="kahbm"><b>' + kkEsc(ustaAd(u)) + ' <small>' + kkL('Sv ', 'Lv ') + ustaSv(u) + (u.b === k ? '' : kkL(' · misafir', ' · guest')) + '</small></b><small>' + kkEsc(ustaEtki(u, k)) + '</small></span><em>' + kkL('Değiştir', 'Change') + '</em></button>';
-  const var_ = KK_USTA.some(function (x) { return S.ustaV && S.ustaV[x.id]; }), sira = ustaBinaL(k).filter(function (x) { return !ustaVar(x); })[0];
-  if (!var_ && !sira) return '';
-  return '<button class="kahbn" data-khb="' + k + '"><span class="ustik">🧑‍🎨</span><span class="kahbm"><b>' + (var_ ? kkL('Üstat ata', 'Assign a master') : kkL('Üstat yok', 'No master yet')) + '</b><small>' +
-    (sira ? kkL('Sv ' + ustaEsik(sira) + '’te ' + sira.ad + ' gelir', sira.ne + ' arrives at Lv ' + ustaEsik(sira)) : kkL(t[1], KAHG_EN[t[0]] || t[1]) + kkL(' artar', ' increases')) + '</small></span><em>›</em></button>';
+  if (u) return '<button class="kahbn on" data-khb="' + k + '"><span class="ustik">' + u.i + '</span><span class="kahbm"><b>' + kkEsc(ustaAd(u)) + ' <small>' + kkL('Sv ', 'Lv ') + ustaSv(u) + ' · ' + '★'.repeat(ustaYildiz(u)) + (u.b === k ? '' : kkL(' · misafir', ' · guest')) + '</small></b><small>' + kkEsc(ustaEtki(u, k)) + '</small></span><em>' + kkL('Değiştir', 'Change') + '</em></button>';
+  if (!KK_USTA.some(ustaVar)) return '';
+  return '<button class="kahbn" data-khb="' + k + '"><span class="ustik">🧑‍🎨</span><span class="kahbm"><b>' + kkL('Üstat ata', 'Assign a master') + '</b><small>' + kkL(t[1], KAHG_EN[t[0]] || t[1]) + kkL(' artar', ' increases') + '</small></span><em>›</em></button>';
 }
 function kahBinaPencere(k) {
   if (!KAHG[k] || !D[k] || typeof kkMAc !== 'function') return;
   const t = KAHG[k], simdi = ustaBina(k), G = ustaG();
-  const L = KK_USTA.filter(function (u) { return ustaVar(u); }).sort(function (a, b) { return ustaOran(b, k) - ustaOran(a, k); });
+  const L = KK_USTA.filter(ustaVar).sort(function (a, b) { return ustaOran(b, k) - ustaOran(a, k); });
   const satir = L.map(function (u) {
     const bu = simdi === u, yer = ustaNerede(u);
     const nerede = bu ? kkL('burada çalışıyor', 'works here') : yer && D[yer] ? kkL('şu an ', 'now at ') + kkT(D[yer].n) + kkL(' · buraya alınır', ' · will move here') : kkL('boşta', 'idle');
-    return '<button class="sm' + (bu ? '' : ' g') + '" data-ubs="' + u.id + '"' + (bu ? ' disabled' : '') + '><b>' + u.i + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkL('Sv ', 'Lv ') + ustaSv(u) + ' · ' + (u.b === k ? kkL('kendi binası', 'home building') : kkL('yarım etki', 'half effect')) + '</small></b><small>' + kkEsc(ustaEtki(u, k)) + ' · ' + nerede + '</small></button>';
+    return '<button class="sm' + (bu ? '' : ' g') + '" data-ubs="' + u.id + '"' + (bu ? ' disabled' : '') + '><b>' + u.i + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkL('Sv ', 'Lv ') + ustaSv(u) + ' · ' + '★'.repeat(ustaYildiz(u)) + ' · ' + (u.b === k ? kkL('kendi binası', 'home building') : kkL('yarım etki', 'half effect')) + '</small></b><small>' + kkEsc(ustaEtki(u, k)) + ' · ' + nerede + '</small></button>';
   }).join('');
-  const kendi = ustaBinaL(k).map(function (u) { return '<li>' + u.i + ' <b>' + kkEsc(ustaAd(u)) + '</b> · ' + kkEsc(kkL(u.d, u.de)) + ' · ' + (ustaVar(u) ? '✅' : '🔒 ' + kkL('bina Sv ' + ustaEsik(u), 'building Lv ' + ustaEsik(u))) + '</li>'; }).join('');
-  const g = '<p class="eff" style="margin:0 0 8px">' + kkL('Bu binada bir üstat çalışırken ' + t[1] + ' artar. Üstat kendi binasında tam, başka binada yarım etki verir; seviyesi kendi binasının seviyesinin yarısıdır.', 'While a master works here, ' + (KAHG_EN[t[0]] || t[1]) + ' increases. A master gives full effect at home and half elsewhere; their level is half their home building’s level.') + '</p>' +
+  const kendi = ustaBinaL(k).map(function (u) { return '<li>' + u.i + ' <b>' + kkEsc(ustaAd(u)) + '</b> · ' + kkEsc(kkL(u.d, u.de)) + ' · ' + (ustaVar(u) ? '✅' : '🔒 ' + kkL('çağrıyla gelir', 'comes from a call')) + '</li>'; }).join('');
+  const g = '<p class="eff" style="margin:0 0 8px">' + kkL('Bu binada bir üstat çalışırken ' + t[1] + ' artar. Üstat kendi binasında tam, başka binada yarım etki verir. Bu binanın üstatları:', 'While a master works here, ' + (KAHG_EN[t[0]] || t[1]) + ' increases. Full effect at home, half elsewhere. This building’s masters:') + '</p>' +
     '<ul class="eff" style="margin:0 0 10px;padding-left:18px">' + kendi + '</ul>' +
-    (satir ? '<div class="kgg">' + satir + '</div>' : '<p class="eff" style="margin:0">' + kkL('Henüz üstadın yok: bir binayı Sv 5 yapınca o binanın ilk üstadı gelir.', 'No masters yet: raise a building to Lv 5 and its first master arrives.') + '</p>') +
+    (satir ? '<div class="kgg">' + satir + '</div>' : '<p class="eff" style="margin:0">' + kkL('Henüz üstadın yok: Üstat sekmesinden çağır.', 'No masters yet: call one on the Masters tab.') + '</p>') +
     (simdi ? '<div class="btns" style="margin-top:10px;justify-content:flex-end"><button class="sm g" data-ubs="">' + kkL('Görevden al', 'Unassign') + '</button></div>' : '');
   kkMAc('🧑‍🎨 ' + kkEsc(kkT(D[k].n)) + ' · ' + kkL('Üstat', 'Master'), g, function (e, b) {
     if (!b || b.disabled || b.dataset.ubs == null) return;
     const u = ustaDef(b.dataset.ubs);
     if (u) { const eski = ustaNerede(u); if (eski) delete G[eski]; G[k] = u.id; } else delete G[k];
-    kkMKapat(); try { _kkPG.t = 0; } catch (x) { } try { sfx('tap'); } catch (x) { } save(); render();
+    kkMKapat(); try { _kkPG.t = 0; } catch (x) { } try { sfx('tap'); } catch (x) { } save(); render(); ustaSekmeCiz(true);
     toast(u ? u.i + ' ' + ustaAd(u) + ' → ' + kkT(D[k].n) + ': ' + ustaEtki(u, k) : kkL((simdi ? ustaAd(simdi) : '') + ' görevden alındı', (simdi ? ustaAd(simdi) : '') + ' was unassigned'));
   });
 }
@@ -172,7 +252,16 @@ function ustaInit() {
   ustaSar('hznOran', function (r) { return r * ustaCarp('vergi'); });
   ustaSar('revirHiz', function (r) { return r * ustaCarp('sifa'); });
   ustaSar('tcalc', function (c) { const x = ustaCarp('takas'); if (c && x > 1 && c.get > 0) c.get = Math.floor(c.get * x); return c; });
-  const st = document.createElement('style'); st.textContent = '.ustik{font-size:26px;line-height:1;width:34px;text-align:center;flex:0 0 34px}'; document.head.appendChild(st);
+  const st = document.createElement('style');
+  st.textContent = '.ustik{font-size:26px;line-height:1;width:34px;text-align:center;flex:0 0 34px}' +
+    '.ustsay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.ustsay b{display:block;font-size:19px}.ustsay small{color:var(--mute)}' +
+    '.ustl{display:grid;gap:10px;margin-top:10px}.ustk{display:flex;gap:12px;align-items:flex-start}.usti{font-size:38px;line-height:1.1;flex:0 0 46px;text-align:center}.ustm{flex:1;min-width:0}.ustm>b{display:block;font-size:16px}.ustm>small{display:block;color:var(--mute);margin-top:2px}.ustm>small.ustyer{color:var(--ok,#4a6b2f);font-weight:700}' +
+    '.usty{color:#b8860b;letter-spacing:1px;white-space:nowrap}.ustsv{font-weight:800;align-self:center;margin-right:auto}' +
+    '.ustyok{display:flex;flex-wrap:wrap;gap:6px}.ustyok span{padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;opacity:.75}.ustyok small{color:var(--mute)}' +
+    '.ustg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.ustg.tek{grid-template-columns:minmax(0,220px);justify-content:center}.ustc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.ustc.yeni{border-color:#c9a145;box-shadow:0 0 0 2px rgba(201,161,69,.35)}.ustc b{font-size:14px}.ustc small{color:var(--mute);font-size:12px}.ustc em{font-style:normal;font-weight:800;font-size:12.5px;color:#8a5a12}';
+  document.head.appendChild(st);
+  try { ustaSekmeKur(document.getElementById('p-u')); } catch (e) { }
   try { ustaKontrol(); } catch (e) { console.error('usta', e); }
-  setInterval(function () { try { ustaKontrol(); } catch (e) { } }, 2000);
+  setInterval(function () { try { ustaKontrol(); ustaSekmeCiz(false); } catch (e) { } }, 1500);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.tab[data-t="u"]')) setTimeout(function () { ustaSekmeCiz(true); }, 50); });
 }

@@ -214,5 +214,5 @@ function toplulukInit() {
   if (kart && !$('olmv')) { const a = document.createElement('article'); a.className = 'card'; a.id = 'olmv'; kart.parentNode.insertBefore(a, kart.nextSibling); }
   setInterval(function () { try { tySenk(false); } catch (e) { } try { if ($('olmv') && kkGorunur($('olmv'))) olmOku(false); } catch (e) { } }, 15000);
   setTimeout(function () { try { tySenk(true); } catch (e) { } }, 6000);
-  document.addEventListener('click', function (e) { const t = e.target.closest && e.target.closest('.tab[data-t="a"]'); if (t) setTimeout(function () { try { tySenk(true); olmOku(false); } catch (x) { } }, 200); });
+  document.addEventListener('click', function (e) { const t = e.target.closest && e.target.closest('.tab[data-t="a"],.tab[data-t="n"]'); if (t) setTimeout(function () { try { tySenk(true); olmOku(false); } catch (x) { } }, 200); });
 }
