@@ -49,6 +49,7 @@ function kkKayitHataNot() {
 }
 function kkKayitHata(e, sessiz, zorla) {
   kkKayitHataNot();
+  try { if (typeof kkGun === 'function') kkGun('hat', '☁ Bulut kaydı yazılamadı: ' + String(e && (e.code || e.message) || e).slice(0, 160)); } catch (x) { }
   if (sessiz) { if (!window._kkHataTost) { window._kkHataTost = 1; try { toast('⚠️ ' + kkL('Otomatik kayıt buluta yazılamadı; Ayarlar → Hesap bölümünden tekrar dene', 'Auto-save did not reach the cloud; try again in Settings → Account')); } catch (x) { } } return; }
   let ne = ''; try { ne = typeof kkHataMetin === 'function' ? kkHataMetin(e) : String(e && (e.code || e.message) || ''); } catch (x) { }
   window._kkKayitHataAcik = 1;

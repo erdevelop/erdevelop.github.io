@@ -26,6 +26,7 @@ function kkGun(tip, metin) {
 }
 
 /* ---- yardımcılar ---- */
+function gnlBirlik(k) { try { return k === 'sc' ? 'Keşif ekibi' : kkT(U[k] ? U[k].n : k); } catch (e) { return k; } }
 function gnlAd(k) { try { return kkT(D[k] ? D[k].n : U[k] ? U[k].n : k); } catch (e) { return k; } }
 function gnlSure(sn) { try { return tm(Math.round(sn)); } catch (e) { return Math.round(sn) + ' sn'; } }
 const GNL_R = [['w', 'odun'], ['s', 'taş'], ['f', 'yemek'], ['a', 'su'], ['i', 'demir'], ['g', 'altın']];
@@ -60,7 +61,7 @@ function gnlIzle() {
       for (const k in y.lv) if ((y.lv[k] || 0) > (o.lv[k] || 0)) kkGun('bit', '✅ ' + gnlAd(k) + ' Sv ' + y.lv[k] + ' tamamlandı');
       if (y.cag > o.cag) kkGun('cag', '🏛️ Yeni çağ: ' + kkT(SN[y.cag - 1]));
       for (const k in y.tr) if (y.tr[k] < (o.tr[k] || 0)) { /* eğitim ilerliyor; bitişi aşağıda */ }
-      for (const k in o.tr) if ((o.tr[k] || 0) > 0 && !(y.tr[k] > 0)) kkGun('bit', '✅ ' + gnlAd(k) + ' eğitimi bitti');
+      for (const k in o.tr) if ((o.tr[k] || 0) > 0 && !(y.tr[k] > 0)) kkGun('bit', '✅ ' + gnlBirlik(k) + ' eğitimi bitti');
       if (y.sef < o.sef) kkGun('bit', '🏠 Bir sefer döndü (' + y.sef + ' seferde)');
     }
     // kaynak durumları: depo doldu, yemek/su bitti (geçişte bir kez)
@@ -100,7 +101,7 @@ function gnlBagla() {
   gnlSar('kkSiraIptal', function (o, a) { const r = o.apply(this, a); kkGun('is', '↩️ ' + gnlAd(a[0]) + ' sıradan bir seviye iptal'); return r; });
   gnlSar('train', function (o, a) {
     const k = a[0], n0 = (S.tr[k] && S.tr[k].n) || 0; const r = o.apply(this, a); const n1 = (S.tr[k] && S.tr[k].n) || 0;
-    if (n1 > n0) kkGun('is', '⚔️ Eğitim: ' + fmt(n1 - n0) + ' ' + gnlAd(k) + ' (sırada ' + fmt(n1) + ')'); else kkGun('tak', '⛔ Eğitilemedi: ' + fmt(a[1] || 0) + ' ' + gnlAd(k));
+    if (n1 > n0) kkGun('is', '⚔️ Eğitim: ' + fmt(n1 - n0) + ' ' + gnlBirlik(k) + ' (sırada ' + fmt(n1) + ')'); else kkGun('tak', '⛔ Eğitilemedi: ' + fmt(a[1] || 0) + ' ' + gnlBirlik(k));
     return r;
   });
   gnlSar('seferGonder', function (o, a) {
