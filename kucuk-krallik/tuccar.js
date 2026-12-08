@@ -24,11 +24,12 @@ function renderScout(){
  RU.forEach((r,i)=>{const x=S.ex.find(y=>y.r===i),b=$('rb'+i);
   const qq=Math.min(Q3.x,Math.floor(n/r.need)),qe=Math.max(qq,1),dim=1/(1+.03*(qe-1)),eg=Math.round(qe*dim*r.ok*(r.g[0]+r.g[1])/2*(1+r.tr*2)*(1+.1*kkLin(S.lv.rgold))*sm('exp')),el=((1-r.ok)*qe*Math.max(1,Math.floor(r.need/2))).toFixed(1);
   $('rl'+i).textContent=x?'Yolda: '+(x.q||1)+' ekip':`Tahmini: ~${fmt(eg)} altın, ~${el} keşifçi kaybı`+(S.rl[i]?' · Son: '+S.rl[i]:'');
-  const sbx=$('rs'+i);sbx.hidden=!x;if(x){const c3=spCost((x.e-now)/1000);sbx.textContent='⚡ '+fmt(c3)+' altın';sbx.disabled=S.g<c3}$('rp'+i).classList.toggle('off',!x);
+  const sbx=$('rs'+i);sbx.hidden=true; /* 15.29: keşif seferi süresinde biter, hızlandırılmaz */$('rp'+i).classList.toggle('off',!x);
   if(x){$('rq'+i).style.width=Math.max(0,100-(x.e-now)/1000/r.t*100)+'%';b.textContent=tm((x.e-now)/1000);b.disabled=true}
   else{b.textContent=qq<1?'Keşifçi yetersiz':`Gönder ×${qq} (${qq*r.need})`;b.disabled=qq<1}})
 }
-function speedEx(i){const x=S.ex.find(y=>y.r===i);if(!x)return;const c=spCost((x.e-Date.now())/1000);if(S.g<c)return;S.g-=c;S.st.gs=(S.st.gs||0)+c;x.e=Date.now()-1;resolveEx();save();render()}
+function speedEx(i){return; /* 15.29: keşif seferi hızlandırılmaz */
+const x=S.ex.find(y=>y.r===i);if(!x)return;const c=spCost((x.e-Date.now())/1000);if(S.g<c)return;S.g-=c;S.st.gs=(S.st.gs||0)+c;x.e=Date.now()-1;resolveEx();save();render()}
 function resolveEx(){
  const now=Date.now();
  S.ex=S.ex.filter(x=>{if(x.e>now)return true;const r=RU[x.r],q=x.q||1,dim=1/(1+.03*(q-1));let g=0,ok=0,bad=0,tr=0;

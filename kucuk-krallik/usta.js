@@ -188,14 +188,14 @@ function ustaSekmeHtml() {
   if (sahip.length) {
     h += '<div class="ustl">' + sahip.map(function (u) {
       const c = K[u.id], sv = c.sv || 1, cap = ustaCap(u), yer = ustaNerede(u), bed = ustaBedel(sv), dolu = sv >= cap;
-      return '<article class="card ustk"><span class="usti">' + ustaSimge(u) + '</span><div class="ustm"><b>' + kkEsc(ustaAd(u)) + ' <small class="usty">' + ustaYildizYaz(u) + '</small></b>' +
+      return '<article class="card ustk"><span class="usti" data-ub="' + u.id + '">' + ustaSimge(u) + '</span><div class="ustm"><b data-ub="' + u.id + '">' + kkEsc(ustaAd(u)) + ' <small class="usty">' + ustaYildizYaz(u) + '</small></b>' +
         '<small>' + kkEsc(kkL(u.d, u.de)) + '</small>' +
         '<small class="ustyer">' + (yer && D[yer] ? '🏠 ' + kkEsc(kkT(D[yer].n)) + ': ' + kkEsc(ustaEtki(u, yer)) + (yer === u.b ? '' : kkL(' (yarım etki)', ' (half effect)')) : '💤 ' + kkL('boşta · kendi binası: ', 'idle · home: ') + kkEsc(kkT(D[u.b].n)) + ' · ' + kkEsc(ustaEtki(u, u.b))) + '</small>' +
         '<div class="btns wrapb" style="margin-top:6px"><span class="ustsv">' + kkL('Sv ', 'Lv ') + sv + '/' + cap + '</span><button class="sm' + (dolu || icz < bed ? ' g' : '') + '" data-uy="' + u.id + '"' + (dolu ? ' disabled' : '') + '>' + (dolu ? (ustaYildiz(u) >= USTA_YMAX ? kkL('En yüksek', 'Max') : kkL('Yıldız gerek', 'Needs a star')) : kkL('Yükselt', 'Upgrade') + ' · ' + ICZ_IKH + ' ' + bed) + '</button>' +
         '<button class="sm g" data-ua="' + u.id + '">' + kkL('Ata', 'Assign') + '</button></div></div></article>';
     }).join('') + '</div>';
   }
-  if (yok.length) h += '<h2 style="margin-top:14px">' + kkL('Henüz gelmeyenler', 'Not yet arrived') + '</h2><article class="card"><div class="ustyok">' + yok.map(function (u) { return '<span title="' + kkEsc(kkL(u.d, u.de)) + '">' + ustaSimge(u, 'ustmi') + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkEsc(kkT(D[u.b].n)) + '</small></span>'; }).join('') + '</div></article>';
+  if (yok.length) h += '<h2 style="margin-top:14px">' + kkL('Henüz gelmeyenler', 'Not yet arrived') + '</h2><article class="card"><div class="ustyok">' + yok.map(function (u) { return '<span data-ub="' + u.id + '" title="' + kkEsc(kkL(u.d, u.de)) + '">' + ustaSimge(u, 'ustmi') + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkEsc(kkT(D[u.b].n)) + '</small></span>'; }).join('') + '</div></article>';
   return h;
 }
 function ustaSekmeCiz(zorla) {
@@ -265,6 +265,7 @@ function ustaInit() {
     '.ustyok{display:flex;flex-wrap:wrap;gap:6px}.ustyok span{padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;opacity:.75}.ustyok small{color:var(--mute)}' +
     '.ustg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.ustg.tek{grid-template-columns:minmax(0,220px);justify-content:center}.ustc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.ustc.yeni{border-color:#c9a145;box-shadow:0 0 0 2px rgba(201,161,69,.35)}.ustc b{font-size:14px}.ustc small{color:var(--mute);font-size:12px}.ustc em{font-style:normal;font-weight:800;font-size:12.5px;color:#8a5a12}';
   document.head.appendChild(st);
+  try { if (typeof ustaBioInit === 'function') ustaBioInit(); } catch (e) { }
   try { ustaSekmeKur(document.getElementById('p-u')); } catch (e) { }
   try { ustaKontrol(); } catch (e) { console.error('usta', e); }
   setInterval(function () { try { ustaKontrol(); ustaSekmeCiz(false); } catch (e) { } }, 1500);

@@ -21,6 +21,7 @@ function hzcIs(key) {
   const i = key.indexOf(':'), t = key.slice(0, i), k = key.slice(i + 1), now = Date.now();
   if (t === 'b') { if (!S.up || !S.up[k] || !D[k] || S.up[k] <= now) return null; return { R: (S.up[k] - now) / 1000, ad: kkT(D[k].n) + kkL(' Sv ', ' Lv ') + ((S.lv[k] || 0) + 1) }; }
   if (t === 't') { const q = S.tr && S.tr[k]; if (!q) return null; return { R: Math.max(0, (q.e - now) / 1000 + (q.n - 1) * utime(k)), ad: (U[k] ? kkT(U[k].n) : kkL('Keşifçi', 'Scout')) + ' ×' + fmt(q.n) }; }
+  if (t === 'x') return null; // 15.29: keşif seferi hızlandırılmaz
   if (t === 'x') { const x = (S.ex || []).find(function (y) { return y.r === +k; }); if (!x || x.e <= now) return null; return { R: (x.e - now) / 1000, ad: kkL('Keşif seferi', 'Scouting trip') }; }
   return null;
 }
@@ -123,7 +124,7 @@ function hzcAnahtar(g) {
   if (g.dataset.sp) return 'b:' + g.dataset.sp;
   if (g.dataset.us) return 't:' + g.dataset.us;
   if (g.id === 'scs') return 't:sc';
-  if (g.dataset.xs != null) return 'x:' + g.dataset.xs;
+  if (g.dataset.xs != null) return null;
   return null;
 }
 function hzcTick() {
@@ -149,7 +150,7 @@ function hzcIsler() {
   const L = {}, now = Date.now();
   for (const k in (S.up || {})) if (D[k] && S.up[k] > now) L['b:' + k] = 'b' + (S.lv[k] || 0);
   for (const k in (S.tr || {})) if (S.tr[k]) L['t:' + k] = S.tr[k].n;
-  (S.ex || []).forEach(function (x) { if (x.e > now) L['x:' + x.r] = 'x' + x.e; });
+
   return L;
 }
 function hzcOtoTick() {

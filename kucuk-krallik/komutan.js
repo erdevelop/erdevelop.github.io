@@ -254,15 +254,23 @@ function komkOnizle(id) {
   const yol = def.r === 3 ? kkL('Normal çağrıda %' + yuz(O[3] / n) + ' (Efsanevi %' + yuz(O[3]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz(KOMK_TAC3 / n) + ' · Dünya Kuşatması’nı kırınca %' + yuz(KOMK_BOSS3 / n) + ' · en geç 60 çağrıda bir Efsanevi kesin', 'Normal call ' + yuz(O[3] / n) + '% (Legendary ' + yuz(O[3]) + '%, among ' + n + ') · Crown call ' + yuz(KOMK_TAC3 / n) + '% · World Siege ' + yuz(KOMK_BOSS3 / n) + '% · a Legendary at least every 60 calls')
     : def.r === 2 ? kkL('Normal çağrıda %' + yuz(O[2] / n) + ' (Destansı %' + yuz(O[2]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz((1 - KOMK_TAC3) / n) + ' · lord ve ejder zaferlerinden de gelebilir · en geç 10 çağrıda bir Destansı kesin', 'Normal call ' + yuz(O[2] / n) + '% (Epic ' + yuz(O[2]) + '%, among ' + n + ') · Crown call ' + yuz((1 - KOMK_TAC3) / n) + '% · also from lord and dragon victories · an Epic at least every 10 calls')
     : kkL('Normal çağrıda %' + yuz(O[1] / n) + ' (Nadir %' + yuz(O[1]) + ', ' + n + ' kart arasından) · lord ve ejder zaferlerinden de gelebilir', 'Normal call ' + yuz(O[1] / n) + '% (Rare ' + yuz(O[1]) + '%, among ' + n + ') · also from lord and dragon victories');
-  const h = '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, null, { arka: 1 }) : komkKartHtml(def, null, { buyuk: 1 })) + '</div>' +
+  const h = komkOk(-1) + '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, null, { arka: 1 }) : komkKartHtml(def, null, { buyuk: 1 })) + '</div>' + komkOk(1) + '</div>' +
     '<p class="eff" style="margin:10px 0 0"><b>🔒 ' + kkL('Henüz sende yok', 'Not in your collection yet') + '</b><br><small>' + kkEsc(yol) + '</small></p>';
-  kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function () { });
+  kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function (e, b) { if (b && b.dataset.kmkgz) komkGez(id, +b.dataset.kmkgz); });
+}
+// 15.29: kart penceresindeki ‹ › okları: Komutan sekmesindeki sırayla bir önceki / sonraki karta geçer
+function komkOk(y) { return (y < 0 ? '<div class="kmkgz">' : '') + '<button class="kmkok" data-kmkgz="' + y + '" aria-label="' + (y < 0 ? kkL('Önceki', 'Previous') : kkL('Sonraki', 'Next')) + '">' + (y < 0 ? '‹' : '›') + '</button>'; }
+function komkGez(id, y) {
+  const L = []; try { document.querySelectorAll('#p-h [data-kmk]').forEach(function (e) { const k = e.dataset.kmk; if (komkDef(k) && L.indexOf(k) < 0) L.push(k); }); } catch (e) { }
+  if (L.length < 2) { L.length = 0; KOMK.forEach(function (d) { L.push(d.id); }); }
+  const i = L.indexOf(id); try { sfx('tap'); } catch (e) { }
+  komkDetay(L[((i < 0 ? 0 : i) + y + L.length) % L.length]);
 }
 function komkDetay(id) {
   const K = komk(), def = komkDef(id), c = K.k[id]; if (!def) return; if (!c) return komkOnizle(id);
   const ak = K.ak === id, mx = (c.sv || 1) >= komkCap(c);
   const epSat = '<p class="eff" style="margin:8px 0 0"><small>📜 ' + kkL('Bilgi kitapların: <b>' + fmt(K.ep || 0) + '</b>. Seviye yükseltmek yalnızca bilgi kitabı ister; kitaplar çağrılardan çıkan rütbe kartlarından (Er → Teğmen) ve lord, ejder, kuşatma zaferlerinden gelir.', 'Training points: <b>' + fmt(K.ep || 0) + '</b>. Levelling up needs only knowledge books; they come from rank cards in calls (Private to Lieutenant) and from lord, dragon and siege victories.') + '</small></p>';
-  const h = '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, c, { ak: ak }) : komkKartHtml(def, c, { buyuk: 1, ak: ak })) + '</div>' +
+  const h = komkOk(-1) + '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, c, { ak: ak }) : komkKartHtml(def, c, { buyuk: 1, ak: ak })) + '</div>' + komkOk(1) + '</div>' +
     ((c.y || 1) >= KOMK_YMAX ? '<p class="eff" style="margin:8px 0 0"><small><b>✦ ' + kkL('Uyanış ' + (c.u || 0) + '/' + KOMK_UMAX, 'Awakening ' + (c.u || 0) + '/' + KOMK_UMAX) + '.</b> ' + kkL('5 yıldızdan sonra gelişme uyanışla sürer: her uyanış en yüksek seviyeyi 10 artırır ve bütün etkileri %8 güçlendirir. Aynı kart yeniden gelince uyanış parçası verir; parça yerine taç da kullanabilirsin.', 'After 5 stars, growth continues with awakening: each raises the level cap by 10 and strengthens every effect by 8%. Duplicates give awakening shards; you can use crowns instead.') + '</small></p>' : '') +
     '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Yıldız en yüksek seviyeyi 10 artırır ve bütün etkileri %10 güçlendirir. Aynı kart yeniden gelince yıldız parçası verir: 2★ için 1, 3★ için 2, 4★ için 3, 5★ için 4 parça.', 'Each star raises the level cap by 10 and strengthens every effect by 10%. Duplicates give star shards: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★.') + '</small></p>' +
     epSat + '<div class="btns" style="margin-top:10px;justify-content:flex-end;flex-wrap:wrap;gap:6px">' + (ak ? '' : '<button class="sm" data-kmkak="' + id + '">🎖️ ' + kkL('Baş komutan yap', 'Make commander') + '</button>') +
@@ -274,6 +282,7 @@ function komkDetay(id) {
   setTimeout(function () { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f && !komkDetay._ac) f.classList.add('dn'); komkDetay._ac = 0; }, 120);
   kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function (e, b) {
     if (!b) return;
+    if (b.dataset.kmkgz) return komkGez(id, +b.dataset.kmkgz);
     if (b.dataset.kmkak) { komkYap(b.dataset.kmkak); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmkup) { komkYukselt(b.dataset.kmkup); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmksp) { secpKullan(id); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
