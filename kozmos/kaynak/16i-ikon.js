@@ -15,7 +15,7 @@ function ikonla(kok) {
   if (ls.get('kozmos-ikon', 1) === 0) return;
   try { IKON.re = new RegExp('(?<!\\u200D)(' + IKON_E.join('|') + ')\\uFE0F?(?!\\u200D)', 'gu'); } catch (e) { return; }   // eski tarayıcı: emoji kalır
   const im = new Image(); im.onload = () => {
-    const st = document.createElement('style'); st.textContent = ".ik{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.24em;background:url(kozmos/ikon/ikonlar.webp?v=1) 0 0/800% 600% no-repeat;font-style:normal;flex:none}"; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = ".ik{display:inline-block;width:1.2em;height:1.2em;margin:-.2em 0;vertical-align:-.24em;background:url(kozmos/ikon/ikonlar.webp?v=1) 0 0/800% 600% no-repeat;font-style:normal;flex:none}"; document.head.appendChild(st);
     IKON.on = true; ikonla(document.body);
     new MutationObserver(K => { for (const k of K) { if (k.type === 'characterData') ikonMetin(k.target); else for (const n of k.addedNodes) ikonla(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }; im.src = 'kozmos/ikon/ikonlar.webp?v=1';
