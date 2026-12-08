@@ -98,6 +98,8 @@ function gnlBagla() {
     } catch (e) { }
     return r;
   });
+  // altınla hızlandırma (⚡): günlükte görünmüyordu, hız analizini yanıltıyordu
+  gnlSar('speedUp', function (o, a) { const k = a[0], g0 = S.g || 0, kal = S.up && S.up[k] ? Math.round((S.up[k] - Date.now()) / 1000) : 0; const r = o.apply(this, a); const h = g0 - (S.g || 0); if (h > 0) kkGun('is', '⚡ ' + gnlAd(k) + ' altınla bitirildi · ' + tm(kal) + ' kısaldı · −' + fmt(h) + ' altın'); return r; });
   gnlSar('kkSiraIptal', function (o, a) { const r = o.apply(this, a); kkGun('is', '↩️ ' + gnlAd(a[0]) + ' sıradan bir seviye iptal'); return r; });
   gnlSar('train', function (o, a) {
     const k = a[0], n0 = (S.tr[k] && S.tr[k].n) || 0; const r = o.apply(this, a); const n1 = (S.tr[k] && S.tr[k].n) || 0;
