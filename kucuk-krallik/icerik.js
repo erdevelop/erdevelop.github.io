@@ -367,7 +367,7 @@ function achHtml() {
 /* ================= İNŞAAT USTASI ================= */
 function kkListeKeys(id) { return ORDER.filter(function (k) { const c = $('c-' + k); return c && c.parentNode && (c.parentNode.id === id || (id === 'list4' && c.closest && !!c.closest('#list4'))); }); } // araştırma kartları ağaç kademelerinin içinde durur
 function kkBinaKeys() { return kkListeKeys('list').concat(kkListeKeys('listA')); } // savunma yapıları Kışla sekmesinde ama bina sayılır
-function kkBinaAcik(k) { return !((D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]) || (typeof arsKilit === 'function' && arsKilit(k))) && !(typeof kkSinirdaSira === 'function' && kkSinirdaSira(k)); }
+function kkBinaAcik(k) { return !((D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]) || (typeof arsKilit === 'function' && arsKilit(k))) && !(typeof kkSinirdaSira === 'function' && kkSinirdaSira(k)) && !(k === 'main' && typeof kkAnaKapi === 'function' && kkAnaKapi()); }
 function kkVar(c) { return S.w >= c.w && S.s >= c.s && S.g >= c.g && S.i >= c.i; }
 function kkCostTop(c) { return (c.w || 0) + (c.s || 0) + (c.g || 0) * 5 + (c.i || 0) * 2; }
 // her binaya bir seviye: boştaysa başlat, çalışıyorsa sıraya ekle; ucuzdan pahalıya

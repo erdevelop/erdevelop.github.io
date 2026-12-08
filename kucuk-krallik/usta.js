@@ -56,7 +56,7 @@ const KK_USTA = [
   ['pirireis', 'tower', '🗺️', 'Piri Reis', 'Piri Reis', 'Osmanlı · 1513 · haritacı', 'Ottoman · 1513 · cartographer']
 ].map(function (a) { return { id: a[0], b: a[1], i: a[2], ad: a[3], ne: a[4], d: a[5], de: a[6] }; });
 const USTA_YMAX = 5, USTA_MC = 60, USTA_IK = '🎟️', ICZ_IK = '📃';
-const USTA_ORAN = { w: .015, s: .015, i: .015, f: .015, a: .015, cap: .02, insa: .01, aras: .01, egit: .01, koylu: .01, loot: .01, takas: .01, vergi: .02, sifa: .02 };
+const USTA_ORAN = { w: .03, s: .03, i: .03, f: .03, a: .03, cap: .04, insa: .02, aras: .02, egit: .02, koylu: .02, loot: .02, takas: .02, vergi: .04, sifa: .04 }; // 15.20: iki katına çıktı
 
 // yeni 8 bina
 try {

@@ -81,6 +81,19 @@ function kkSartAd(x) {
   if (x[0] === 'harika') return x[2] > 1 ? kkL('İki harika Sv ' + x[1], 'Two wonders Lv ' + x[1]) : kkL('Bir harika Sv ' + x[1], 'A wonder Lv ' + x[1]);
   return '';
 }
+/* 15.20: Ana bina, bir sonraki çağın diğer şartları tamamlanmadan o çağın eşik seviyesine çıkamaz (Kasaba'da en çok Sv 7, Şehir'de 9 …).
+   Dönen değer: kapıyı tutan çağın numarası (yoksa 0). Eşiği zaten aşmış eski kayıtlar da şartlar tamamlanana kadar bekler. */
+function kkAnaKapi() {
+  try { const n = stg(S.lv) + 1; if (n > CAG_MAX) return 0; return kkHedefSv('main') + 1 >= CAG_ESIK[n] && !kkSartTamam(n) ? n : 0; } catch (e) { return 0; }
+}
+function kkAnaKapiKart(b, n) {
+  const L = kkCagSartListe(n).filter(function (o) { return o.x[1] !== 'main'; }), ok = L.filter(function (o) { return o.ok; }).length, ad = kkT(SN[n - 1]);
+  const co = $('co-main'); if (co) co.innerHTML = '';
+  const kalan = L.filter(function (o) { return !o.ok; }).map(function (o) { return o.ad; }).join(', ');
+  const ef = $('ef-main'), t = kkL('Sv ' + CAG_ESIK[n] + ' için önce ' + ad + ' çağının şartları: ' + kalan, 'Before Lv ' + CAG_ESIK[n] + ', the ' + ad + ' age needs: ' + kalan);
+  if (ef && ef.textContent !== t) ef.textContent = t;
+  const h = '🔒 ' + ad + ' ' + ok + '/' + L.length; if (b._h !== h) { b._h = h; b.textContent = h; } b.disabled = false; b.title = '';
+}
 // Ana bina seviye müjdesi: çağ eşiği olan seviyede (5, 8, 10 …) çağın diğer şartları eksikse "açıldı" demez, kalan şartları söyler
 function kkPerkMetin(lv) {
   const p = (typeof PERK !== 'undefined' && PERK[lv]) || '';
