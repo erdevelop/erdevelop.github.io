@@ -70,7 +70,7 @@ try {
 } catch (e) { }
 
 // portresi gelen üstatlar: kucuk-krallik/usta/<id>.webp (olmayanlarda emoji kalır)
-const USTA_RESIM = { sinan: 1, imhotep: 1, hippodamos: 1, vitruvius: 1, hiram: 1, gilgamis: 1, luban: 1, daidalos: 1, hemiunu: 1, ferhat: 1, phidias: 1, michelangelo: 1, masamune: 1, kawa: 1, cincinnatus: 1, avvam: 1, cezeri: 1, frontinus: 1, agrippa: 1, sokollu: 1, marcopolo: 1, fugger: 1, colbert: 1, ulugbey: 1, aristoteles: 1, ibnisina: 1, hipokrat: 1, leonidas: 1, marius: 1, filip: 1, epaminondas: 1, tozkoparan: 1, tametomo: 1, subutay: 1, sobieski: 1, arsimet: 1, urban: 1, anthemios: 1, qin: 1, hadrianus: 1, pirireis: 1 };
+const USTA_RESIM = { sinan: 1, imhotep: 1, hippodamos: 1, vitruvius: 1, hiram: 1, gilgamis: 1, luban: 1, daidalos: 1, hemiunu: 1, ferhat: 1, phidias: 1, michelangelo: 1, masamune: 1, kawa: 1, cincinnatus: 1, avvam: 1, cezeri: 1, frontinus: 1, agrippa: 1, sokollu: 1, marcopolo: 1, fugger: 1, colbert: 1, ulugbey: 1, aristoteles: 1, ibnisina: 1, hipokrat: 1, leonidas: 1, marius: 1, filip: 1, epaminondas: 1, tozkoparan: 1, tametomo: 1, subutay: 1, sobieski: 1, arsimet: 1, urban: 1, anthemios: 1, qin: 1, hadrianus: 1, pirireis: 1, nizamulmulk: 1 };
 function ustaSimge(u, cls) { return USTA_RESIM[u.id] ? '<img class="' + (cls || 'ustp') + '" src="kucuk-krallik/usta/' + u.id + '.webp" alt="" loading="lazy" decoding="async">' : u.i; }
 function ustaDef(id) { for (let i = 0; i < KK_USTA.length; i++) if (KK_USTA[i].id === id) return KK_USTA[i]; return null; }
 function ustaAd(u) { return kkL(u.ad, u.ne); }
