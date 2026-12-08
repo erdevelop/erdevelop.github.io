@@ -140,7 +140,7 @@ body.dokun #yakin{pointer-events:auto;cursor:pointer}#yakin.kisa{padding:7px 12p
 @keyframes dyGir{from{opacity:0;transform:translateY(-8px)}}
 #hack,#fotoBak,#tasarim{z-index:27 !important}
 .perde{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,rgba(4,8,24,.35),rgba(2,3,10,.8))}
-#menu .kart{position:relative}#mKapat{position:sticky;top:0;float:right;margin:-8px -8px 0 8px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(10,14,30,.85);color:var(--ink);font:inherit;font-size:18px;font-weight:900;cursor:pointer;display:grid;place-items:center}#mKapat:hover{background:rgba(255,255,255,.12)}
+#menu .kart{position:relative}#menu.acilis{background:linear-gradient(rgba(2,3,10,.15),rgba(2,3,10,.55)),#02030A url(kozmos/arka/acilis.webp) center/cover no-repeat}#menu.acilis .kart{background:rgba(8,12,30,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#mKapat{position:sticky;top:0;float:right;margin:-8px -8px 0 8px;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(10,14,30,.85);color:var(--ink);font:inherit;font-size:18px;font-weight:900;cursor:pointer;display:grid;place-items:center}#mKapat:hover{background:rgba(255,255,255,.12)}
 #mSifirla.emin{background:rgba(255,90,90,.22);border-color:#FF6B6B;color:#FFD0D0}
 #hataKutu{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;width:min(440px,calc(100% - 24px));padding:14px 16px;border-radius:16px;border:1px solid #FF6B6B;background:#1A0D14;color:#FFE4E4;font:600 13px/1.45 system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.6)}#hataKutu b{color:#fff}#hataKutu code{display:block;margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.08);font-size:11.5px;word-break:break-word;white-space:pre-wrap}#hataKutu button{margin:6px 6px 0 0;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;cursor:pointer}
 #ilkKutu,#ilkAlt{display:none}.kart.ilk #ilkKutu{display:grid;gap:10px;margin:14px 0 16px}.kart.ilk #ilkAlt{display:flex;justify-content:center;gap:8px;margin-top:12px}#ilkKutu>div{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:11px 13px}#ilkKutu span{font-size:22px;line-height:1.2}#ilkKutu p{margin:0;font-size:14.5px;line-height:1.4;color:var(--ink)}body.dokun .ilkK,body:not(.dokun) .ilkD{display:none}#ilkAlt button{font:inherit;font-size:13px;font-weight:800;color:var(--alt,#9AA8CC);background:none;border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}.kart.ilk #istat,.kart.ilk #yolYaz,.kart.ilk #mSek,.kart.ilk .msp,.kart.ilk #mKapat{display:none}
@@ -282,7 +282,7 @@ html[data-yazi="b"] #gp { zoom: 1.08; } html[data-yazi="cb"] #gp { zoom: 1.16; }
 
 <div class="perde" id="bulmaca" hidden><div class="kart" style="width:min(360px,100%);text-align:center"><h2 style="margin:0;font-size:21px;font-weight:900">🏛 <span data-en="Ancient ruins">Antik kalıntı</span></h2><p class="alt" id="blmYaz"></p><div id="blmSonuc"></div><div id="blmIzgara"></div><button class="ikincil" id="blmKapat" type="button" data-en="Leave">Ayrıl</button></div></div>
 
-<div class="perde" id="menu">
+<div class="perde acilis" id="menu">
   <div class="kart">
     <button id="mKapat" type="button" aria-label="Kapat" title="Kapat" data-en-aria="Close" data-en-title="Close">✕</button>
     <h1>KOZMOS</h1>
@@ -4358,6 +4358,8 @@ function inisKapat() {
   ST.inisN = (ST.inisN || 0) + 1; bilimEkle(2 + INS.top + INS.rare * 2); if (INS.top + INS.rare > 0 || INS.art) defter('🛬 ' + p.ad + ' yüzeyine indim ve ' + (INS.top + INS.rare) + ' kristal topladım.', '🛬 I landed on ' + p.ad + ' and gathered ' + (INS.top + INS.rare) + ' crystals.');
   duyur('🛬 ' + T('Yörüngeye döndün', 'Back in orbit'), 'kesif', yaz.join(' · ') || T('Bu sefer eli boş', 'Empty-handed this time')); SES.tik(); INS = null; basarimKontrol(); kaydet(); gpImza = '';
 }
+const YIMG = {};
+function yuzeyImg(tip) { let o = YIMG[tip]; if (!o) { o = YIMG[tip] = new Image(); o.onload = () => { o.tamam = true; }; o.src = 'kozmos/yuzey/' + tip + '.webp?v=1'; } return o.tamam ? o : null; }
 function inisKare(now) {
   if (!INS || !inisAcik) return; const c = $('inC'), w = c.clientWidth, h = c.clientHeight; if (!w) { requestAnimationFrame(inisKare); return; }
   if (c.width !== Math.round(w * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
@@ -4374,13 +4376,16 @@ function inisKare(now) {
     inisPoiAdim(I, dt, now);
   }
   const camX = kis(I.x - w * 0.35, 0, I.WD - w), P = I.p, Z = ZEMIN[P.tip] || ['#3E3B3A', '#6A6460'], atm = P.P.atm;
+  const yim = yuzeyImg(P.tip);
+  if (yim) { const sc = Math.max((w * 1.18) / yim.naturalWidth, h / yim.naturalHeight), iw = yim.naturalWidth * sc, ih = yim.naturalHeight * sc, kay = (iw - w) * (I.WD > w ? camX / (I.WD - w) : 0.5); x.fillStyle = '#03040C'; x.fillRect(0, 0, w, h); x.drawImage(yim, -kay, h - ih, iw, ih); } else {
   const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, atm ? `rgba(${atm},.25)` : '#03040C'); g.addColorStop(1, atm ? `rgba(${atm},.55)` : '#0A0E1A'); x.fillStyle = '#03040C'; x.fillRect(0, 0, w, h); x.fillStyle = g; x.fillRect(0, 0, w, h);
   const rr = rng(P.seed ^ 5); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(255,255,255,${(0.2 + rr() * 0.5).toFixed(2)})`; x.fillRect(((rr() * 4000 - camX * 0.1) % w + w) % w, rr() * h * 0.6, 1.3, 1.3); }
   const Y = YT[P.s.t.yt]; x.fillStyle = Y.c; x.beginPath(); x.arc(w * 0.78 - camX * 0.05, h * 0.2, 16, 0, TAU); x.fill();
   // arka tepeler
   x.fillStyle = Z[0]; x.globalAlpha = 0.5; x.beginPath(); x.moveTo(0, h); for (let sx = 0; sx <= w; sx += 8) x.lineTo(sx, h - 70 - inisYer((sx + camX * 0.5) * 1.7) * 1.4); x.lineTo(w, h); x.fill(); x.globalAlpha = 1;
+  }
   // zemin
-  const zg = x.createLinearGradient(0, h - 110, 0, h); zg.addColorStop(0, Z[1]); zg.addColorStop(1, Z[0]); x.fillStyle = zg; x.beginPath(); x.moveTo(0, h); for (let sx = 0; sx <= w; sx += 6) x.lineTo(sx, h - inisYer(sx + camX)); x.lineTo(w, h); x.fill();
+  const zg = x.createLinearGradient(0, h - 110, 0, h); zg.addColorStop(0, Z[1]); zg.addColorStop(1, Z[0]); x.fillStyle = zg; if (yim) { x.save(); const zy = x.createLinearGradient(0, h - 110, 0, h); zy.addColorStop(0, 'rgba(10,12,22,.38)'); zy.addColorStop(1, 'rgba(6,8,16,.72)'); x.fillStyle = zy; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 14; x.shadowOffsetY = -3; } x.beginPath(); x.moveTo(0, h); for (let sx = 0; sx <= w; sx += 6) x.lineTo(sx, h - inisYer(sx + camX)); x.lineTo(w, h); x.fill(); if (yim) x.restore();
   for (const cx of I.cukur) { const X = cx - camX; if (X < -50 || X > w + 50) continue; x.fillStyle = I.tehlike === 'lav' ? '#FF6A2A' : '#9BE04A'; x.globalAlpha = 0.85 + 0.15 * Math.sin(now / 200); x.fillRect(X - 40, h - inisYer(cx) - 2, 80, 10); x.globalAlpha = 1; }
   // iniş gemisi
   { const X = 60 - camX, yy = h - inisYer(60); x.fillStyle = '#C8D2EC'; x.beginPath(); x.moveTo(X, yy - 46); x.lineTo(X + 16, yy - 12); x.lineTo(X - 16, yy - 12); x.closePath(); x.fill(); x.strokeStyle = '#9AA6BC'; x.lineWidth = 2; x.beginPath(); x.moveTo(X - 12, yy - 12); x.lineTo(X - 20, yy); x.moveTo(X + 12, yy - 12); x.lineTo(X + 20, yy); x.stroke(); }
@@ -8406,6 +8411,7 @@ function menuKur() {
   const sb = $('mSifirla'); sb.hidden = !(var_ || oyunda); delete sb.dataset.emin; sb.classList.remove('emin'); sb.textContent = '🔄 ' + T('Baştan başla (yeni oyun)', 'Start over (new game)');
 }
 function basla() {
+  $('menu').classList.remove('acilis');
   $('menu').hidden = true; SES.baslat();
   setTimeout(() => { kaydet(); if (window.seriKayit) seriKayit.simdi(); }, 1500);
   setTimeout(() => kokpitAc(kokAcik), 0);

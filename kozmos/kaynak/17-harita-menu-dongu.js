@@ -237,6 +237,7 @@ function menuKur() {
   const sb = $('mSifirla'); sb.hidden = !(var_ || oyunda); delete sb.dataset.emin; sb.classList.remove('emin'); sb.textContent = '🔄 ' + T('Baştan başla (yeni oyun)', 'Start over (new game)');
 }
 function basla() {
+  $('menu').classList.remove('acilis');
   $('menu').hidden = true; SES.baslat();
   setTimeout(() => { kaydet(); if (window.seriKayit) seriKayit.simdi(); }, 1500);
   setTimeout(() => kokpitAc(kokAcik), 0);

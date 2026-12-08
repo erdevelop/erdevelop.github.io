@@ -347,6 +347,8 @@ function inisKapat() {
   ST.inisN = (ST.inisN || 0) + 1; bilimEkle(2 + INS.top + INS.rare * 2); if (INS.top + INS.rare > 0 || INS.art) defter('🛬 ' + p.ad + ' yüzeyine indim ve ' + (INS.top + INS.rare) + ' kristal topladım.', '🛬 I landed on ' + p.ad + ' and gathered ' + (INS.top + INS.rare) + ' crystals.');
   duyur('🛬 ' + T('Yörüngeye döndün', 'Back in orbit'), 'kesif', yaz.join(' · ') || T('Bu sefer eli boş', 'Empty-handed this time')); SES.tik(); INS = null; basarimKontrol(); kaydet(); gpImza = '';
 }
+const YIMG = {};
+function yuzeyImg(tip) { let o = YIMG[tip]; if (!o) { o = YIMG[tip] = new Image(); o.onload = () => { o.tamam = true; }; o.src = 'kozmos/yuzey/' + tip + '.webp?v=1'; } return o.tamam ? o : null; }
 function inisKare(now) {
   if (!INS || !inisAcik) return; const c = $('inC'), w = c.clientWidth, h = c.clientHeight; if (!w) { requestAnimationFrame(inisKare); return; }
   if (c.width !== Math.round(w * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
@@ -363,13 +365,16 @@ function inisKare(now) {
     inisPoiAdim(I, dt, now);
   }
   const camX = kis(I.x - w * 0.35, 0, I.WD - w), P = I.p, Z = ZEMIN[P.tip] || ['#3E3B3A', '#6A6460'], atm = P.P.atm;
+  const yim = yuzeyImg(P.tip);
+  if (yim) { const sc = Math.max((w * 1.18) / yim.naturalWidth, h / yim.naturalHeight), iw = yim.naturalWidth * sc, ih = yim.naturalHeight * sc, kay = (iw - w) * (I.WD > w ? camX / (I.WD - w) : 0.5); x.fillStyle = '#03040C'; x.fillRect(0, 0, w, h); x.drawImage(yim, -kay, h - ih, iw, ih); } else {
   const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, atm ? `rgba(${atm},.25)` : '#03040C'); g.addColorStop(1, atm ? `rgba(${atm},.55)` : '#0A0E1A'); x.fillStyle = '#03040C'; x.fillRect(0, 0, w, h); x.fillStyle = g; x.fillRect(0, 0, w, h);
   const rr = rng(P.seed ^ 5); for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(255,255,255,${(0.2 + rr() * 0.5).toFixed(2)})`; x.fillRect(((rr() * 4000 - camX * 0.1) % w + w) % w, rr() * h * 0.6, 1.3, 1.3); }
   const Y = YT[P.s.t.yt]; x.fillStyle = Y.c; x.beginPath(); x.arc(w * 0.78 - camX * 0.05, h * 0.2, 16, 0, TAU); x.fill();
   // arka tepeler
   x.fillStyle = Z[0]; x.globalAlpha = 0.5; x.beginPath(); x.moveTo(0, h); for (let sx = 0; sx <= w; sx += 8) x.lineTo(sx, h - 70 - inisYer((sx + camX * 0.5) * 1.7) * 1.4); x.lineTo(w, h); x.fill(); x.globalAlpha = 1;
+  }
   // zemin
-  const zg = x.createLinearGradient(0, h - 110, 0, h); zg.addColorStop(0, Z[1]); zg.addColorStop(1, Z[0]); x.fillStyle = zg; x.beginPath(); x.moveTo(0, h); for (let sx = 0; sx <= w; sx += 6) x.lineTo(sx, h - inisYer(sx + camX)); x.lineTo(w, h); x.fill();
+  const zg = x.createLinearGradient(0, h - 110, 0, h); zg.addColorStop(0, Z[1]); zg.addColorStop(1, Z[0]); x.fillStyle = zg; if (yim) { x.save(); const zy = x.createLinearGradient(0, h - 110, 0, h); zy.addColorStop(0, 'rgba(10,12,22,.38)'); zy.addColorStop(1, 'rgba(6,8,16,.72)'); x.fillStyle = zy; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 14; x.shadowOffsetY = -3; } x.beginPath(); x.moveTo(0, h); for (let sx = 0; sx <= w; sx += 6) x.lineTo(sx, h - inisYer(sx + camX)); x.lineTo(w, h); x.fill(); if (yim) x.restore();
   for (const cx of I.cukur) { const X = cx - camX; if (X < -50 || X > w + 50) continue; x.fillStyle = I.tehlike === 'lav' ? '#FF6A2A' : '#9BE04A'; x.globalAlpha = 0.85 + 0.15 * Math.sin(now / 200); x.fillRect(X - 40, h - inisYer(cx) - 2, 80, 10); x.globalAlpha = 1; }
   // iniş gemisi
   { const X = 60 - camX, yy = h - inisYer(60); x.fillStyle = '#C8D2EC'; x.beginPath(); x.moveTo(X, yy - 46); x.lineTo(X + 16, yy - 12); x.lineTo(X - 16, yy - 12); x.closePath(); x.fill(); x.strokeStyle = '#9AA6BC'; x.lineWidth = 2; x.beginPath(); x.moveTo(X - 12, yy - 12); x.lineTo(X - 20, yy); x.moveTo(X + 12, yy - 12); x.lineTo(X + 20, yy); x.stroke(); }
