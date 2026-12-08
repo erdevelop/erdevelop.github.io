@@ -319,6 +319,23 @@ test('büyük görünüm: ikona ve resme tıklayınca büyüğü ve bilgisi aç�
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'büyük görünüm: ' + k + ' = ' + v);
 });
 
+test('gemi ve gezegen resimleri: Gemiler sekmesinde ve liman başlığında, tıklayınca büyük görünüm', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const o = {}, S = ms => new Promise(r => setTimeout(r, ms)), P = () => document.getElementById('bykP');
+    document.querySelectorAll('.perde').forEach(p => p.hidden = true); await S(1500);
+    KOZ.limanAc(KOZ.sistem(0, 0).gez[2]); await S(400); document.getElementById('diyalog').hidden = true;
+    const gz = document.querySelector('#lmUst img.gzRes'); o.gezegenVar = !!gz; if (!gz) return o;
+    gz.click(); o.gezegenAcar = !!P() && !P().hidden && /gezegen|planet/i.test(P().innerText); if (P()) P().hidden = true;
+    document.querySelector('#lmSek [data-s="gemi"]').click(); await S(200);
+    const gm = [...document.querySelectorAll('#lmIc img.gmRes')]; o.gemiResimleri = gm.length >= 4;
+    await S(800); o.gemiYuklendi = gm.every(i => i.complete && i.naturalWidth > 0);
+    gm[0].click(); o.gemiAcar = !P().hidden && /Hız|Speed/.test(P().innerText) && /gemi\/kasif/.test(document.getElementById('bykImg').src); P().hidden = true;
+    document.getElementById('lmKalk').click(); return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'gemi/gezegen resmi: ' + k + ' = ' + v);
+});
+
 test('istasyon: kur, modüller, enerji, üretim, büyütme, hangar yanaşma, ikinci istasyon, mekik hattı', async () => {
   const pg = await sayfa(TEL); await basla(pg);
   const r = await pg.evaluate(async () => {

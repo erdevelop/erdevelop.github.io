@@ -22,7 +22,7 @@ function bykIkonBilgi(e) {
 }
 function bykResimBilgi(img) {
   const src = img.getAttribute('src') || ''; let m;
-  if (img.dataset.bb) { const [a, b] = img.dataset.bb.split('|'); return [a, b ? [b] : [], src]; }
+  if (img.dataset.bb) { const [a, ...b] = img.dataset.bb.split('|'); return [a, b.filter(Boolean).map(esc), img.dataset.bs || src]; }
   if ((m = /kozmos\/portre\/([a-z]+)\.webp/.exec(src))) { const k = m[1]; if (IRK[k]) { const K = KODX['i:' + k]; return [L(IRK[k].ad), [K && KOD.has('i:' + k) ? L(K[3]) : L(IRK[k].ne)], src]; } const P = BYK_POR[k]; return P ? [L(P[0]), [L(P[1])], src] : ['', [], src]; }
   if ((m = /kozmos\/kart\/([eu])-([a-z]+)(-k)?\.webp/.exec(src))) { const k = m[1] + ':' + m[2], E = KODX[k]; if (!E || !KOD.has(k)) return null; return [L(E[2]), [L(E[3])], src.replace('-k.webp', '.webp')]; }
   if (src.startsWith('data:') && (img.naturalWidth || 0) < 100) return null;   // küçük çizim avatarlar
@@ -42,6 +42,33 @@ function bykTiklanirMi(el) { if (el.closest('button,a,label,summary,select,input
 document.addEventListener('click', e => {
   const t = e.target; if (!t || !t.closest) return;
   const ik = t.closest('.ik'); if (ik) { if (bykTiklanirMi(ik)) return; const i = IKON.map.get(ik.dataset.e); if (i == null) return; const [ad, ek] = bykIkonBilgi(ik.dataset.e); bykAc({ i }, ad, ek); return; }
-  if (t.tagName === 'IMG' && !/^(bykImg|kartImg|prImg|karneImg)$/.test(t.id) && !bykTiklanirMi(t)) { const B = bykResimBilgi(t); if (B && B[2]) bykAc({ src: B[2], yedek: t.getAttribute('src') }, B[0], B[1]); }
+  if (t.tagName === 'IMG' && !/^(bykImg|kartImg|prImg|karneImg)$/.test(t.id) && !bykTiklanirMi(t)) { const B = bykResimBilgi(t); if (B && B[2]) { bykAc({ src: B[2], yedek: t.getAttribute('src') }, B[0], B[1]); if (t.classList.contains('gzRes')) $('bykImg').style.borderRadius = '50%'; } }
 });
 addEventListener('keydown', e => { const el = $('bykP'); if (e.key === 'Escape' && el && !el.hidden) { el.hidden = true; e.stopPropagation(); } }, true);
+
+/* panellerdeki gemi ve gezegen resimleri: tıklanınca aynı büyük görünüm açılır (resim yüklenmezse emoji kalır) */
+const bbAttr = (bas, satir) => esc([bas, ...satir].map(x => String(x).replace(/\|/g, '/')).join('|'));
+function gemiImg(k, b) {
+  const G = GEMI[k]; if (!G) return '🚀';
+  const bil = [L(G.ne), `${T('Hız', 'Speed')} %${Math.round(G.hiz * 100)} · ${T('Ambar', 'Hold')} ×${G.kargo} · ${T('Gövde', 'Hull')} ${G.can} · ${T('Silah', 'Weapons')} ×${G.silah}`, GEMILER.has(k) ? T('Senin gemin', 'You own this ship') : G.f > 0 ? T('Fiyat: ', 'Price: ') + SAYI(G.f) + ' 💰' : ''];
+  return `<img class="gmRes" src="kozmos/gemi/${k}.webp?v=1" alt="" width="${b}" height="${Math.round(b * 0.7)}" data-bb="${bbAttr(L(G.ad), bil)}" style="width:${b}px;height:${Math.round(b * 0.7)}px;object-fit:contain;flex:none;cursor:zoom-in;vertical-align:middle;margin-right:6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))" onerror="this.replaceWith('🚀 ')">`;
+}
+const GZRES = new Map();
+function gezResim(p) {   // gezegenin oyundaki küre görüntüsü, panel ve büyük görünüm için yeterince büyük
+  if (GZRES.has(p.id)) return GZRES.get(p.id); const eski = DOKU.get(p.id);
+  try { dokuUret(Object.assign(Object.create(p), { r: 160 })); } catch (e) { return ''; }
+  const D = DOKU.get(p.id), u = D ? D.c.toDataURL('image/webp', 0.9) : '';
+  if (eski) DOKU.set(p.id, eski); else DOKU.delete(p.id);
+  if (PTEX[p.tip] && u) { GZRES.set(p.id, u); if (GZRES.size > 12) GZRES.delete(GZRES.keys().next().value); } return u;
+}
+function gezBilgi(p) {
+  const P = PT[p.tip], s = [(P ? L(P.ad) : '') + T(' gezegen', ' planet') + (p.halka ? T(' · halkalı', ' · ringed') : '')];
+  if (p.kol) s.push((p.kol.irk && IRK[p.kol.irk] ? IRK[p.kol.irk].e + ' ' + L(IRK[p.kol.irk].ad) + ' · ' : '') + L(p.kol.tip) + ' · 👥 ' + nufYaz(p.kol.nuf));
+  if (KAYN[p.tip] && MAL[KAYN[p.tip]]) s.push(T('Kaynak: ', 'Resource: ') + MAL[KAYN[p.tip]].e + ' ' + L(MAL[KAYN[p.tip]].ad));
+  try { if (KESIF.has('p:' + p.id)) for (const k of gezOzl(p)) s.push(OZL[k].e + ' ' + L(OZL[k].ad) + ': ' + L(OZL[k].ne)); } catch (e) { }
+  return s;
+}
+function gezImg(p, b) {
+  if (!p) return ''; const u = gezResim(p); if (!u) return '';
+  return `<img class="gzRes" src="${u}" alt="" width="${b}" height="${b}" data-bb="${bbAttr(p.ad, gezBilgi(p))}" style="width:${b}px;height:${b}px;flex:none;border-radius:50%;cursor:zoom-in;filter:drop-shadow(0 0 8px rgba(127,227,255,.35))">`;
+}
