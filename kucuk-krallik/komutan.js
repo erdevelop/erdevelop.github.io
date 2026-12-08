@@ -103,7 +103,7 @@ const KOMK = [
 const KOMK_YMAX = 5;
 const KOMK_OZK = .25; // kart etkileri ölçeği: yetenek ve komutan gücü seviye başına küçük artar
 // portre görseli olan komutanlar: kucuk-krallik/komutan/<id>.webp (olmayanlarda emoji kalır)
-const KOMK_RESIM = { fatih: 1, alparslan: 1, iskender: 1, cengiz: 1, napolyon: 1, kanuni: 1, hannibal: 1, suntzu: 1, mete: 1, sezar: 1, selahaddin: 1, barbaros: 1, timur: 1, yavuz: 1, tomris: 1, attila: 1, bilge: 1, jeanne: 1, richard: 1, baybars: 1 };
+const KOMK_RESIM = { fatih: 1, alparslan: 1, iskender: 1, cengiz: 1, napolyon: 1, kanuni: 1, hannibal: 1, suntzu: 1, mete: 1, sezar: 1, selahaddin: 1, barbaros: 1, timur: 1, yavuz: 1, tomris: 1, attila: 1, bilge: 1, jeanne: 1, richard: 1, baybars: 1, halid: 1, scipio: 1, yisunsin: 1, belisarius: 1, sarlman: 1, nobunaga: 1, elcid: 1, boudica: 1, zenobia: 1, shaka: 1 };
 function komkSimge(def, var_) { if (!var_ && !KOMK_RESIM[def.id]) return '<span class="kmki">❔</span>'; if (KOMK_RESIM[def.id]) return '<img class="kmkp" src="kucuk-krallik/komutan/' + def.id + '.webp" alt="" loading="lazy" decoding="async">'; return '<span class="kmki">' + def.i + '</span>'; }
 
 function komk() {
