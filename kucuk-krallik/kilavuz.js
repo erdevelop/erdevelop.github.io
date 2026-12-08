@@ -127,8 +127,8 @@ const KVZ = [
       ]);
   }, k: ['savas', 'hedefsec', 'savunma', 'misilleme', 'fatih', 'valhalla'] },
   { id: 'kahraman', t: 'h', b: ['Komutan ve kahramanlar', 'Commander and heroes'], h: function () {
-    return kvP('Komutan kartlarındaki tarihî komutanların saldırı, savunma ve liderlik değerleri gerçek başarılarına göre biraz farklıdır; liderlik bütün gücü, saldırı ve savunma birliklerin vuruş ve canını etkiler. Karta dokununca arkası döner. Kahramanlar sefere katılır; Krallık çağından (Ana bina Sv 10) itibaren bina kartlarından görevlendirilebilir.',
-      'Historic commanders on commander cards have slightly different attack, defence and leadership based on their real achievements; leadership affects total power, attack and defence affect units’ attack and health. Tap a card to flip it. Heroes join marches; from the Kingdom age (Town hall Lv 10) they can also be posted from building cards.');
+    return kvP('Komutan kartlarındaki tarihî komutanların saldırı, savunma ve liderlik değerleri gerçek başarılarına göre biraz farklıdır; liderlik bütün gücü, saldırı ve savunma birliklerin vuruş ve canını etkiler. Karta dokununca arkası döner. Kahramanlar sefere katılır. Binalarda ise üstatlar çalışır: her bina Sv 5’te bir, Sv 10’da bir üstat daha getirir (Mimar Sinan, El-Cezeri, İbn-i Sina…). Üstat kendi binasında tam, başka binada yarım etki verir; seviyesi kendi binasının seviyesinin yarısıdır. Bina kartındaki Üstat satırından değiştirilir.',
+      'Historic commanders on commander cards have slightly different attack, defence and leadership based on their real achievements; leadership affects total power, attack and defence affect units’ attack and health. Tap a card to flip it. Heroes join marches. Buildings are run by Masters instead: each building brings one at Lv 5 and another at Lv 10; a master gives full effect in their own building and half elsewhere, and their level is half their home building’s level.');
   }, k: ['komutan', 'komutankart', 'kahraman'] },
   { id: 'lord', t: 'l', b: ['Lord gücü ve yetenekler', 'Lord power and skills'], h: function () {
     const s = score(), ms = S.ms || 0, p = spAvail();

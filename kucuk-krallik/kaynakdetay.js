@@ -38,7 +38,7 @@ function kdCarpanlar(r) {
   try { ek(kkL('Taç ağacı: Bereket', 'Crown tree: Plenty'), 1 + crB('uretim')); } catch (e) { }
   try { const se = SEA[seaIdx()]; ek(kkL('Mevsim: ', 'Season: ') + kkT(se.n), se.m[r] || 1); } catch (e) { }
   try { const wk = WKS[wkIdx() % 5]; ek(kkL('Hafta: ', 'Week: ') + kkT(wk.n), wk.m[r] || 1); } catch (e) { }
-  try { if (typeof kahGorevCarp === 'function') { const h = (S.kahr || []).find(function (x) { return x.gorev === d.bina; }); ek(kkL('Kahraman', 'Hero') + (h ? ': ' + kkEsc(h.ad) : ''), kahGorevCarp(r)); } } catch (e) { }
+  try { if (typeof kahGorevCarp === 'function') { const h = typeof ustaBina === 'function' ? ustaBina(d.bina) : null; ek(kkL('Üstatlar', 'Masters') + (h ? ': ' + kkEsc(ustaAd(h)) : ''), kahGorevCarp(r)); } } catch (e) { }
   try { if (typeof lncCarp === 'function') ek(kkL('Lonca', 'Guild'), lncCarp(r)); } catch (e) { }
   try { ek(kkL('Tılsım ve etkinlik', 'Charms and events'), kkBuf(r)); } catch (e) { }
   try { if (typeof hanCarp === 'function') ek(kkL('Hanedan', 'Dynasty'), hanCarp(r)); } catch (e) { }
