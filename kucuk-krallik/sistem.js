@@ -170,7 +170,8 @@ function kkHedefRender() {
   // başlangıç rehberi sürerken: hedef kartı nabız gibi atar, gidilecek binanın düğmesini parmak gösterir
   const R = S.rehber, rb = !!(R && R.v === 4 && !R.fin && !R.hide);
   el.classList.toggle('kkIsaret', rb && !!h);
-  const hedefB = rb && h && h.k ? $('bt-' + h.k) : null;
+  const hedefB = rb && h && h.k && !(S.up && S.up[h.k]) ? $('bt-' + h.k) : null; // iş başladıysa parmak kalkar: ikinci dokunuş sıraya eklerdi
+  if (hedefB && !hedefB._pmk) { hedefB._pmk = 1; hedefB.addEventListener('click', function () { hedefB.classList.remove('kkParmak'); _hdfT = 0; }); }
   document.querySelectorAll('.kkParmak').forEach(function (b) { if (b !== hedefB) b.classList.remove('kkParmak'); });
   if (hedefB) hedefB.classList.add('kkParmak');
 }
