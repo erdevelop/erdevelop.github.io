@@ -508,23 +508,37 @@ function kkDuzenRender() {
 const KK_SEKME = {
   b: { ac: function () { return true; } },
   g: { ac: function () { return ((S.st && S.st.bu) || 0) > 0; }, git: 'main', m: ['Görevler ilk inşaatın bitince açılır.', 'Quests open when your first building finishes.'] },
-  c: { ac: function () { return ((S.st && S.st.bu) || 0) > 0 && Object.keys(S.canta || {}).some(function (k) { return (S.canta[k] || 0) > 0; }); }, git: 'main', m: ['Çanta ilk eşyan gelince açılır.', 'The bag opens when you get your first item.'] },
+  c: { ac: function () { return (S.q || []).length > 0; }, git: 'main', m: ['Çanta ilk görev ödülünü alınca açılır (Görevler).', 'The bag opens once you claim your first quest reward (Quests).'] },
   k: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Kışla Kasaba çağında açılır. Ana binayı yükselt.', 'Barracks open in the Town age. Upgrade the Town hall.'] },
-  h: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Komutanlar Kasaba çağında gelir. Ana binayı yükselt.', 'Commanders arrive in the Town age. Upgrade the Town hall.'] },
-  l: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Lord sekmesi Kasaba çağında açılır. Ana binayı yükselt.', 'The Lord tab opens in the Town age. Upgrade the Town hall.'] },
-  p: { ac: function () { return stg(S.lv) >= 2; }, git: 'main', m: ['Profil Kasaba çağında açılır.', 'The Profile opens in the Town age.'] },
   o: { ac: function () { return KK_ASK_BINA.some(function (k) { return (S.lv[k] || 0) > 0; }) || kkTot(S.ar || {}) > 0; }, git: 'inf', m: ['Ordu ilk kışlanı kurunca açılır (Kışla → Piyade kışlası).', 'The Army opens once you build your first barracks (Barracks → Infantry barracks).'] },
-  s: { ac: function () { return KK_SEKME.o.ac(); }, git: 'inf', m: ['Savaş ilk kışlanı kurunca açılır.', 'War opens once you build your first barracks.'] },
-  a: { ac: function () { return (S.wave || 1) > 1 || !!(typeof kAyar !== 'undefined' && kAyar.ad && kAyar.ad.trim()); }, git: 'inf', m: ['Arena ilk dalgayı kazanınca açılır (Savaş sekmesi).', 'The Arena opens after you win the first wave (War tab).'] },
+  s: { ac: function () { if (kkTot(S.ar || {}) > 0 || (S.raporlar || []).length) return true; for (const k in (S.tr || {})) if (S.tr[k] && S.tr[k].n > 0) return true; return false; }, git: 'inf', m: ['Savaş ilk askerini eğitince açılır (Ordu).', 'War opens once you train your first soldier (Army).'] },
+  a: { ac: function () { return (S.wave || 1) > 1 || !!(typeof kAyar !== 'undefined' && kAyar.ad && kAyar.ad.trim()); }, git: 'inf', m: ['Arena ilk dalgayı kazanınca açılır (Savaş).', 'The Arena opens after you win the first wave (War).'] },
+  h: { ac: function () { return stg(S.lv) >= 2 && !!(S.komkHediye || (S.komutan && Object.keys((S.komutan.k) || {}).length)); }, git: 'main', m: ['Komutan sekmesi ilk komutanın gelince açılır (Kasaba çağı).', 'The Commander tab opens when your first commander arrives (Town age).'] },
+  p: { ac: function () { return stg(S.lv) >= 3 || !!(typeof kAyar !== 'undefined' && kAyar.ad && kAyar.ad.trim()); }, git: 'main', m: ['Profil, Arena’da krallığını yayınlayınca ya da Şehir çağında açılır.', 'The Profile opens when you publish your kingdom in the Arena, or in the City age.'] },
+  l: { ac: function () { return stg(S.lv) >= 3; }, git: 'main', m: ['Lord sekmesi Şehir çağında açılır.', 'The Lord tab opens in the City age.'] },
   r: { ac: function () { return (S.lv.univ || 0) > 0; }, git: 'univ', m: ['Araştırma için önce Üniversite kur (Kasaba çağında açılır).', 'Build the University first for research (opens in the Town age).'] },
   t: { ac: function () { return (S.lv.trader || 0) > 0; }, git: 'trader', m: ['Tüccar, Hazine ve ticaret seferi için önce Tüccar binasını kur (Kasaba çağında açılır).', 'Build the Merchant first for trading, the treasury and trade runs (opens in the Town age).'] }
 };
+/* Açılış sırası: şartı sağlanan sekmeler bu sırayla, TEK TEK açılır. Yeni açılan sekme parlar; oyuncu ona dokununca
+   şartı sağlanmış sıradaki sekme açılır (S.sekYeni). Açılan sekme kapanmaz (S.sekA). */
+const KK_SEKME_SIRA = ['b', 'g', 'c', 'k', 'o', 's', 'a', 'h', 'p', 'l', 'r', 't'];
 let kkSekmeOnc = null, kkSekmeAnah = '';
+function kkSekmeSart(t) { const k = KK_SEKME[t]; if (!k) return true; try { return !!k.ac(); } catch (e) { return true; } }
 function kkSekmeAcik(t) {
   if (t === 'b') return S.basla !== 0;
   if (S.basla === 0) return false;
-  if (S.sekA && S.sekA[t]) return true;
-  const k = KK_SEKME[t]; if (!k) return true; try { return !!k.ac(); } catch (e) { return true; }
+  if (!KK_SEKME[t]) return true;
+  return !!(S.sekA && S.sekA[t]);
+}
+// sıradaki sekmeyi aç: bekleyen (dokunulmamış) yeni sekme yoksa, şartı sağlanmış ilk kapalı sekme
+function kkSekmeIlerle() {
+  if (S.basla === 0) return;
+  if (!S.sekA) { // ilk kez (eski kayıt): şartı sağlananların hepsi hemen açık, sıra yalnız bundan sonrası için
+    S.sekA = {}; KK_SEKME_SIRA.forEach(function (t) { if (t !== 'b' && kkSekmeSart(t)) S.sekA[t] = 1; }); return;
+  }
+  if (S.sekYeni && S.sekA[S.sekYeni]) return;
+  S.sekYeni = null;
+  for (let i = 0; i < KK_SEKME_SIRA.length; i++) { const t = KK_SEKME_SIRA[i]; if (t === 'b' || S.sekA[t]) continue; if (kkSekmeSart(t)) { S.sekA[t] = 1; S.sekYeni = t; try { save(); } catch (e) { } return; } }
 }
 // yeni oyun mu: hiçbir şey yapılmamışsa "Başla" beklenir; ilerlemiş bir kayıtta (eski oyuncu, test) kendiliğinden başlar
 function kkBaslaDurum() {
@@ -534,10 +548,9 @@ function kkBaslaDurum() {
 function kkBaslaBas() { S.basla = 1; try { save(); } catch (e) { } try { sfx('tap'); } catch (e) { } kkSekmeKilitCiz(); try { render(); } catch (e) { } window.scrollTo({ top: 0, behavior: 'smooth' }); }
 function kkSekmeKilitCiz() {
   const nav = $('tabs'); if (!nav || typeof S === 'undefined' || !S.lv) return;
-  kkBaslaDurum();
-  S.sekA = S.sekA || {};
+  kkBaslaDurum(); kkSekmeIlerle();
   const tabs = Array.prototype.slice.call(nav.querySelectorAll('.tab[data-t]')), ac = {}, yeni = [];
-  tabs.forEach(function (b) { const t = b.dataset.t, a = kkSekmeAcik(t); ac[t] = a; if (a && t !== 'b' && S.basla !== 0 && !S.sekA[t]) S.sekA[t] = 1; if (a && kkSekmeOnc && !kkSekmeOnc[t]) yeni.push(b); });
+  tabs.forEach(function (b) { const t = b.dataset.t, a = kkSekmeAcik(t); ac[t] = a; if (a && kkSekmeOnc && !kkSekmeOnc[t]) yeni.push(b); b.classList.toggle('kkYeniBek', !!(a && S.sekYeni === t)); });
   const bekle = S.basla === 0;
   let bas = $('kkBasla');
   if (bekle && !bas) { bas = document.createElement('button'); bas.id = 'kkBasla'; bas.type = 'button'; bas.className = 'tab'; bas.innerHTML = '▶ ' + kkL('Başla', 'Start'); bas.addEventListener('click', function (e) { e.stopPropagation(); kkBaslaBas(); }); nav.insertBefore(bas, nav.firstChild); }
@@ -579,9 +592,13 @@ function kkSekmeGit(k) {
   document.addEventListener('click', function (e) {
     const b = e.target.closest && e.target.closest('.tab[data-t]'); if (!b || typeof S === 'undefined') return;
     if (S.basla === 0) { kkBaslaBas(); } // "Sıradaki hedef" gibi bir kısayol Binalar'a götürmek isterse oyun başlar
-    if (kkSekmeAcik(b.dataset.t)) return;
+    if (kkSekmeAcik(b.dataset.t)) {
+      if (S.sekYeni === b.dataset.t && e.isTrusted) { S.sekYeni = null; b.classList.remove('kkYeniBek'); try { save(); } catch (x) { } setTimeout(kkSekmeKilitCiz, 1200); } // bakıldı: sıradaki açılabilir
+      return;
+    }
     e.preventDefault(); e.stopImmediatePropagation();
     const k = KK_SEKME[b.dataset.t]; if (!k || !k.m) return;
+    if (kkSekmeSart(b.dataset.t) && S.sekYeni) { const y = document.querySelector('.tab[data-t="' + S.sekYeni + '"]'); try { toast('✨ ' + kkL('Önce yeni açılan ' + (y ? y.textContent.trim() : '') + ' sekmesine bak.', 'First look at the newly opened ' + (y ? y.textContent.trim() : '') + ' tab.')); } catch (x) { } return; }
     try { toast('🔒 ' + kkL(k.m[0], k.m[1])); } catch (x) { }
     kkSekmeGit(k.git);
   }, true);
@@ -590,9 +607,10 @@ function kkSekmeGit(k) {
     '#tabs .tab.kkBolun{animation:kkBolun .5s cubic-bezier(.3,1.3,.5,1),kkYeniSek 1.8s ease-out}' +
     '@keyframes kkBolun{from{transform:scale(.2,.6);opacity:0}to{transform:none;opacity:1}}' +
     '@keyframes kkYeniSek{0%,35%{box-shadow:0 0 0 2px #7fc36a,0 0 14px rgba(127,195,106,.8)}100%{box-shadow:none}}' +
+    '#tabs .tab.kkYeniBek{animation:kkYeniNabiz 1.6s ease-in-out infinite}@keyframes kkYeniNabiz{50%{box-shadow:0 0 0 2px #7fc36a,0 0 12px rgba(127,195,106,.75)}}' +
     '#kkBasla{grid-column:span 12;font-size:16px;letter-spacing:.08em;animation:kkBaslaYan 1.3s ease-in-out infinite}' +
     '@keyframes kkBaslaYan{50%{filter:brightness(1.35);box-shadow:0 0 0 2px var(--gold,#C9A145),0 0 18px rgba(233,190,70,.7)}}' +
     'html.kkBaslaBek .pane{display:none!important}' +
-    '@media (prefers-reduced-motion:reduce){#kkBasla,#tabs .tab.kkBolun{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){#kkBasla,#tabs .tab.kkBolun,#tabs .tab.kkYeniBek{animation:none}}';
   document.head.appendChild(st);
 })();
