@@ -508,7 +508,7 @@ function balinaCiz(t) {
       ctx.save(); ctx.translate(X, Y); ctx.rotate(yon); ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, L * 0.6); g.addColorStop(0, `rgba(${b.ton < 0.5 ? '120,200,255' : '170,140,255'},.35)`); g.addColorStop(1, 'rgba(80,120,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, L * 0.55, L * 0.2, 0, 0, TAU); ctx.fill();
-      if (BUY.balina) { ctx.globalCompositeOperation = 'source-over'; ctx.rotate(kuy * 0.08); if (b.ton >= 0.5) ctx.filter = 'hue-rotate(28deg)'; buyCiz('balina', L * 1.25, 0.93); ctx.filter = 'none'; } else {
+      if (BUY.balina) { ctx.globalCompositeOperation = 'source-over'; ctx.rotate(kuy * 0.08); buyCiz(b.ton >= 0.5 ? balinaMor() : 'balina', L * 1.25, 0.93); } else {
       ctx.fillStyle = `rgba(${b.ton < 0.5 ? '150,220,255' : '190,170,255'},.28)`; ctx.beginPath(); ctx.moveTo(L * 0.5, 0); ctx.quadraticCurveTo(L * 0.2, -L * 0.2, -L * 0.35, -L * 0.06); ctx.lineTo(-L * 0.62, -L * 0.18 + kuy * L * 0.2); ctx.lineTo(-L * 0.55, 0); ctx.lineTo(-L * 0.62, L * 0.18 + kuy * L * 0.2); ctx.lineTo(-L * 0.35, L * 0.06); ctx.quadraticCurveTo(L * 0.2, L * 0.2, L * 0.5, 0); ctx.fill();
       for (let k = 0; k < 7; k++) { ctx.fillStyle = `rgba(200,255,255,${(0.4 + 0.4 * Math.sin(t * 2 + k)).toFixed(2)})`; ctx.beginPath(); ctx.arc(L * (0.35 - k * 0.1), (k % 2 ? 1 : -1) * L * 0.05, Math.max(1, L * 0.012), 0, TAU); ctx.fill(); }
       }

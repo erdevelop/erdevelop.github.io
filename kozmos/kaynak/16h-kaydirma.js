@@ -19,7 +19,7 @@ for (const id in CEK) {
   b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); const el = $(id); if (!el) return; cekDurum(id, !el.classList.contains('cekKapali'), true); SES.tik(); });
   if (ls.get('kozmos-cek-' + id, 0) === 1) cekDurum(id, true, false);
 }
-setInterval(cekYerles, 300); addEventListener('resize', cekYerles);
+setInterval(cekYerles, 600); addEventListener('resize', cekYerles);
 /* duyuruları yana kaydırıp kapat */
 $('duyuru').addEventListener('pointerdown', e => {
   const d = e.target.closest('.dy'); if (!d) return; const x0 = e.clientX, y0 = e.clientY; let s = false;
