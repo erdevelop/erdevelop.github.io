@@ -253,7 +253,7 @@ function fpGez(o, t, x, y, rr) {
   const [si, sy2] = fpProj(o.sx, o.sy), dy = o.yan - sy2, dh = o.h, di = o.ile - si, m = Math.hypot(dy, dh), top = Math.hypot(m, di) || 1, yanO = m / top; let lx = m > 1 ? dy / m : 0.7, ly = m > 1 ? dh / m : 0.7;
   if (p.halka) halkaCiz(p.halka, x, y, rr, -1);
   const d = DOKU.get(p.id);
-  if (d) { d.k = kareNo; ctx.save(); ctx.translate(x, y); ctx.rotate(p.a0 + t * p.spin); ctx.drawImage(d.c, -rr, -rr, rr * 2, rr * 2); ctx.restore(); try { bulutCiz(p, x, y, rr, t); } catch (e) { } }
+  if (d) { d.k = kareNo; ctx.save(); ctx.translate(x, y); ctx.rotate(gezEgim(p)); ctx.drawImage(d.c, -rr, -rr, rr * 2, rr * 2); ctx.restore(); try { bulutCiz(p, x, y, rr, t); } catch (e) { } }
   else { dokuIste(p); ctx.fillStyle = p.P.c; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill(); }
   if (p.P.atm) { ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, rr * 0.88, x, y, rr * 1.16); g.addColorStop(0, `rgba(${p.P.atm},0)`); g.addColorStop(0.45, `rgba(${p.P.atm},.3)`); g.addColorStop(1, `rgba(${p.P.atm},0)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr * 1.16, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, rr + 0.5, 0, TAU); ctx.clip();

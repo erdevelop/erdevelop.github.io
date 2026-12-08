@@ -228,14 +228,16 @@ function bulutTuval(p) {
   for (let i = 0; i < yog; i++) { const a = r() * TAU, d = Math.sqrt(r()) * S * 0.44, cx = S / 2 + Math.cos(a) * d, cy = S / 2 + Math.sin(a) * d * 0.9, rx = 10 + r() * 30, ry = rx * (0.3 + r() * 0.35), g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(${renk},${(0.35 + r() * 0.4).toFixed(2)})`); g.addColorStop(1, `rgba(${renk},0)`); x.save(); x.translate(cx, cy); x.scale(1, ry / rx); x.fillStyle = g; x.beginPath(); x.arc(0, 0, rx, 0, TAU); x.fill(); x.restore(); }
   BULC.set(p.id, c); if (BULC.size > 14) BULC.delete(BULC.keys().next().value); return c;
 }
+/* Gezegen diski ekran düzleminde çark gibi dönmez: her gezegenin sabit bir eksen eğikliği var; canlılığı yavaş kayan bulutlar verir. */
+const gezEgim = p => p._eg != null ? p._eg : (p._eg = ((h32(p.seed, 77, 3) % 1000) / 1000 - 0.5) * (p.tip === 'gaz' || p.tip === 'buzdevi' ? 0.5 : 0.9));
 function bulutCiz(p, X, Y, sr, t) {
   if (sr < 40 || !p.P.atm || ['gaz', 'buzdevi', 'lav'].includes(p.tip) || !GK().bul && sr < 90) return;
-  const c = bulutTuval(p); ctx.save(); ctx.beginPath(); ctx.arc(X, Y, sr, 0, TAU); ctx.clip(); ctx.translate(X, Y); ctx.rotate(p.a0 * 1.3 + t * p.spin * 1.7); ctx.globalAlpha = Math.min(0.75, (sr - 40) / 90 + 0.25); ctx.drawImage(c, -sr, -sr, sr * 2, sr * 2); ctx.restore();
+  const c = bulutTuval(p); ctx.save(); ctx.beginPath(); ctx.arc(X, Y, sr, 0, TAU); ctx.clip(); ctx.translate(X, Y); ctx.rotate(p.a0 * 1.3 + t * p.spin * 0.35); ctx.globalAlpha = Math.min(0.75, (sr - 40) / 90 + 0.25); ctx.drawImage(c, -sr, -sr, sr * 2, sr * 2); ctx.restore();
 }
 function gezegenCiz(p, t, X, Y, sr, lx, ly) {
   if (sr < 1.3) { ctx.fillStyle = p.P.c; ctx.fillRect(X - 1, Y - 1, 2, 2); return; }
   if (p.halka) halkaCiz(p.halka, X, Y, sr, -1);
-  const don = p.a0 + t * p.spin;
+  const don = gezEgim(p);
   if (sr < 6) { ctx.fillStyle = p.P.c; ctx.beginPath(); ctx.arc(X, Y, sr, 0, TAU); ctx.fill(); }
   else {
     const d = DOKU.get(p.id);
