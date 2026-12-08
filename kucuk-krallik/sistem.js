@@ -169,7 +169,7 @@ function kkHedefRender() {
   if (el._h !== ht) { el._h = ht; el.innerHTML = ht; el.classList.toggle('hide', !h); }
   // başlangıç rehberi sürerken: hedef kartı nabız gibi atar, gidilecek binanın düğmesini parmak gösterir
   const R = S.rehber, rb = !!(R && R.v === 4 && !R.fin && !R.hide);
-  el.classList.toggle('kkIsaret', rb && !!h);
+  el.classList.remove('kkIsaret'); // parmağı artık yalnız tur.js çizer (ekranda tek parmak)
   // parmak: iş başlamadıysa Yükselt'i; sürüyorsa (her iş için bir kez) hızlandırmayı gösterir: onay penceresi > ⏩ Çantadan > ⚡ altın. Ücretsiz Bitir açıldıysa onu.
   let hedefB = null;
   if (rb && h && h.k) {
@@ -186,13 +186,13 @@ function kkHedefRender() {
   if (hedefB && !hedefB._pmk) {
     hedefB._pmk = 1;
     hedefB.addEventListener('click', function () {
-      const b = this; b.classList.remove('kkParmak'); _hdfT = 0;
+      const b = this; if (window._kkRehB === b) window._kkRehB = null; _hdfT = 0; try { if (typeof turCiz === 'function') turCiz(); } catch (e) { }
       if (b.dataset.hzk || b.dataset.sp) _pmkHz = b._pmkA;
       else if (b.dataset.hzc) setTimeout(function () { const o = document.querySelector('button[data-hzk]'); if (!(o && o.offsetParent)) _pmkHz = b._pmkA; _hdfT = 0; try { kkHedefRender(); } catch (e) { } }, 700);
     });
   }
-  document.querySelectorAll('.kkParmak').forEach(function (b) { if (b !== hedefB) b.classList.remove('kkParmak'); });
-  if (hedefB) hedefB.classList.add('kkParmak');
+  document.querySelectorAll('.kkParmak').forEach(function (b) { b.classList.remove('kkParmak'); });
+  window._kkRehB = hedefB || null; window._kkRehKart = rb && h ? el : null; window._kkRehT = rb && h ? h.t : ''; window._kkRehTab = rb && h ? (h.tab || '') : '';
 }
 function kkHedefGit() {
   const h = _hdfSon; if (!h) return;

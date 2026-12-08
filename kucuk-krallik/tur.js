@@ -12,37 +12,59 @@ const KK_TUR = {
       ['#p-g button[id^="db-"]:not([disabled])', 'Günlük görevin ödülünü al', 'Claim the daily quest reward'],
       ['#whb:not([disabled])', 'Günlük çarkı çevir: her gün bir ödül', 'Spin the daily wheel: a reward every day'],
       ['#p-g button[data-rt="giris"]:not([disabled])', 'Giriş ödülünü al', 'Claim your login reward']],
-  c: [['#p-c button[data-cnk="snd30"]', 'Erzak sandığı: açınca kaynak verir', 'Supply crate: gives resources when opened'],
-      ['#p-c button[data-cnk="hz5"]', 'Hızlandırıcı: süren bir inşaatı kısaltır', 'Speed-up: shortens a running build']],
+  c: [['#p-c button[data-cnk="snd30"]', 'Erzak sandığı: açınca kaynak verir', 'Supply crate: gives resources when opened']],
   k: [['#bt-inf:not([disabled])', 'Piyade kışlasını kur: ilk askerlerin burada yetişir', 'Build the Infantry barracks: your first soldiers train here']],
   h: [['#p-h button[data-kmkcag]', 'Hediye komutanını al', 'Claim your gift commander'],
       ['#p-h button[data-kom]:not([disabled])', 'Komutan çağır: savaşta ordunu güçlendirir', 'Summon a commander: strengthens your army in battle']],
   l: [['#p-l button[data-sk]:not([disabled])', 'Yetenek puanını harca', 'Spend your skill point'],
       ['#p-l h2[data-bk="tacyolu"]', 'Taç yolu: çağ atladıkça taç kazanırsın', 'Crown path: earn crowns as you advance']],
   o: [['#p-o button[data-u="inf"]:not([disabled])', 'Asker eğit', 'Train soldiers']],
-  s: [['#p-s .hrow[data-hk="wave"]', 'İlk dalgaya saldır: ganimet ve yeni sekme kazandırır', 'Attack the first wave: loot and a new tab']],
+  s: [['#p-s .hrow[data-hk="wave"]', 'İlk dalgayı seç', 'Pick the first wave', function () { let n = 0; for (const k in (S.ar || {})) n += S.ar[k] || 0; return n > 0; }],
+      ['#p-s button[data-kw]:not([disabled])', 'Seferi gönder: kazanınca ganimet ve yeni sekme gelir', 'Send the expedition: winning brings loot and a new tab']],
   a: [['#aYayin', 'Krallığını yayınla: diğer oyuncular seni görsün', 'Publish your kingdom so other players can see you']],
   p: [['#postaAcBtn', 'Posta kutun: raporlar ve hediyeler burada', 'Your mailbox: reports and gifts are here']],
   r: [['#p-r button[data-arsd]', 'Bir araştırma dalı seç', 'Pick a research branch'],
       ['#p-r button[data-k]:not([disabled])', 'İlk araştırmanı başlat', 'Start your first research']],
   t: [['#p-t button[data-r]', 'Takas: fazla kaynağını altına çevir', 'Trade: turn spare resources into gold']]
 };
-let turAkt = null, turEl = null, turNot = null, turHedef = null, turT = 0;
+// rehber adımının binası yoksa (asker eğit, dalgayı kazan…) o sekmede gösterilecek yer; ikinci öğe: iş zaten sürüyorsa gösterme
+const KK_TUR_REH = {
+  o: ['#p-o button[data-u="inf"]:not([disabled])', function () { const u = document.getElementById('up-inf'); return !!(u && !u.classList.contains('off')); }],
+  s: ['#p-s button[data-kw]:not([disabled]), #p-s .hrow[data-hk="wave"]', function () { return Array.isArray(S.sefer) && S.sefer.length > 0; }], // ordu yoldayken gösterme
+  a: ['#aYayin'], p: ['#aYayin']
+};
+let turAkt = null, turEl = null, turNot = null, turHedef = null, turT = 0; let turSonT = 0;
+// sekme tanıtımı sürerken (ve bittikten sonraki birkaç saniye) sıradaki sekme açılmaz: oyun adım adım ilerlesin
+function kkTurMesgul() { if (turAkt || Date.now() - turSonT < 6000) return true; try { return turModal(); } catch (e) { return false; } }
+// gerçekten dokunulabilir mi: ekranda ve üstü (yapışkan çubuk, pencere) kapalı değil
+function turEkranda(e) {
+  if (!e) return false; const r = e.getBoundingClientRect(); if (r.bottom < 8 || r.top > window.innerHeight - 8 || !r.width) return false;
+  const x = Math.min(window.innerWidth - 2, Math.max(2, r.left + r.width / 2)), y = Math.min(window.innerHeight - 2, Math.max(2, r.top + r.height / 2)), u = document.elementFromPoint(x, y);
+  return !!u && (u === e || e.contains(u));
+}
+// ekranın ortası büyük bir sabit katmanla (herhangi bir pencere) kaplı mı
+function turKatman() {
+  try { let u = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2); for (; u && u !== document.body; u = u.parentElement) { const c = getComputedStyle(u); if (c.position === 'fixed' && u.offsetHeight > window.innerHeight * .5) return true; } } catch (e) { }
+  return false;
+}
+function turModal() { const m = document.querySelector('#kkM:not(.hide), #cagM:not(.hide), #hkM, #ayarModal:not(.hide)'); return !!(m && m.offsetParent); }
 
 function turGorunur(e) { if (!e || !e.offsetParent) return false; const m = document.querySelector('#kkM:not(.hide), #cagM:not(.hide), #hkM, #ayarModal:not(.hide)'); return !(m && m.offsetParent && !m.contains(e)); }
-function turBul(sel) { try { const L = document.querySelectorAll(sel); for (let i = 0; i < L.length; i++) if (turGorunur(L[i])) return L[i]; } catch (e) { } return null; }
-function turBitir() { if (turAkt) { S.tur = S.tur || {}; S.tur[turAkt.t] = 1; try { save(); } catch (e) { } } turAkt = null; }
+function turBul(sel) { if (sel.indexOf(', ') > 0) { const P = sel.split(', '); for (let i = 0; i < P.length; i++) { const e = turBul(P[i]); if (e) return e; } return null; } try { const L = document.querySelectorAll(sel); for (let i = 0; i < L.length; i++) if (turGorunur(L[i])) return L[i]; } catch (e) { } return null; }
+function turBitir() { if (turAkt) { S.tur = S.tur || {}; S.tur[turAkt.t] = 1; try { save(); } catch (e) { } turSonT = Date.now(); } turAkt = null; }
+function turKur() {
+  if (turEl) return;
+    turEl = document.createElement('div'); turEl.id = 'kkTurP'; turEl.textContent = '👆'; turEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(turEl);
+    turNot = document.createElement('div'); turNot.id = 'kkTurN'; turNot.setAttribute('role', 'status'); document.body.appendChild(turNot);
+}
 function turGoster(hedef, metin) {
   if (turHedef && turHedef !== hedef) turHedef.classList.remove('kkTurH');
   turHedef = hedef;
   if (!hedef) { if (turEl) turEl.style.display = 'none'; if (turNot) turNot.style.display = 'none'; return; }
-  if (!turEl) {
-    turEl = document.createElement('div'); turEl.id = 'kkTurP'; turEl.textContent = '👆'; turEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(turEl);
-    turNot = document.createElement('div'); turNot.id = 'kkTurN'; turNot.setAttribute('role', 'status'); document.body.appendChild(turNot);
-  }
+  turKur();
   hedef.classList.add('kkTurH');
   const r = hedef.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
-  if (r.bottom < 0 || r.top > H) { turEl.style.display = 'none'; }
+  if (!turEkranda(hedef)) { turEl.style.display = 'none'; }
   else { turEl.style.display = 'block'; turEl.style.left = Math.min(W - 34, Math.max(4, r.right - 30)) + 'px'; turEl.style.top = Math.min(H - 34, r.bottom - 14) + 'px'; }
   if (metin) {
     if (turNot.textContent !== metin) turNot.textContent = metin;
@@ -50,6 +72,10 @@ function turGoster(hedef, metin) {
     const nh = turNot.offsetHeight || 34; let y = r.top - nh - 8; if (y < 60) y = r.bottom + 30; y = Math.min(H - nh - 8, Math.max(8, y));
     turNot.style.top = y + 'px';
   } else turNot.style.display = 'none';
+}
+function turYon(metin, ust) {
+  turGoster(null); turKur();
+  if (!turNot) return; turNot.textContent = metin; turNot.style.display = 'block'; turNot.style.top = ust ? '150px' : (window.innerHeight - (turNot.offsetHeight || 34) - 14) + 'px';
 }
 function turCiz() {
   try {
@@ -60,11 +86,12 @@ function turCiz() {
     // 2) süren sekme tanıtımı
     if (turAkt) {
       const on = document.querySelector('#tabs .tab.on'), adimlar = KK_TUR[turAkt.t] || [];
-      if (!on || on.dataset.t !== turAkt.t) { turGoster(null); if (Date.now() - turT > 90000) turBitir(); return; }
+      if (!on || on.dataset.t !== turAkt.t) { turBitir(); turGoster(null); return; } // başka sekmeye geçildiyse tanıtım biter
       while (turAkt.i < adimlar.length) {
-        const a = adimlar[turAkt.i], e = turBul(a[0]);
+        const a = adimlar[turAkt.i], e = (a[3] && !a[3]()) ? null : turBul(a[0]); // a[3]: adımın ön şartı (ör. asker yokken saldırı gösterilmez)
         if (e) {
-          if (turAkt.kay !== turAkt.i) { turAkt.kay = turAkt.i; turT = Date.now(); try { e.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (x) { } }
+          if (turAkt.kay !== turAkt.i) { turAkt.kay = turAkt.i; turT = Date.now(); turAkt.kt = 0; }
+          if (!turEkranda(e) && Date.now() - (turAkt.kt || 0) > 2500) { turAkt.kt = Date.now(); try { e.scrollIntoView({ block: 'center' }); } catch (x) { } }
           if (Date.now() - turT > 45000) { turAkt.i++; continue; } // dokunulmadıysa sıradaki adım
           turGoster(e, kkL(a[1], a[2])); return;
         }
@@ -75,6 +102,26 @@ function turCiz() {
     // 3) yeni açılan sekme
     const yeni = document.querySelector('#tabs .tab.kkYeniBek');
     if (yeni && turGorunur(yeni)) { turGoster(yeni, kkL('Yeni: ' + (yeni.textContent || '').trim() + ' · dokun', 'New: ' + (yeni.textContent || '').trim() + ' · tap')); return; }
+    // 4) başlangıç rehberinin hedefi. Sıra: hedef başka sekmedeyse o sekme düğmesi → hedefin kendisi → ekran dışındaysa "Sıradaki hedef" kartı ya da yön notu
+    const rk = window._kkRehKart, rt = window._kkRehT || ''; let rb = window._kkRehB;
+    if (rk && !turModal()) {
+      const on = document.querySelector('#tabs .tab.on'), onT = on ? on.dataset.t : 'b';
+      let hT = window._kkRehTab || '';
+      if (rb && !rb.offsetParent) { const pn = rb.closest('.pane'); if (pn && pn.id) hT = pn.id.slice(2); rb = null; } // düğme gizli bir sekmede
+      else if (rb) hT = onT;
+      if (hT && hT !== onT) { // başka sekme: açıksa sekme düğmesini göster, kilitliyse bekle (sekme açılınca kendi parmağı gelir)
+        const tb = document.querySelector('#tabs .tab[data-t="' + hT + '"]');
+        if (tb && turGorunur(tb)) { if (turEkranda(tb)) turGoster(tb, rt); else if (turKatman()) turGoster(null); else turYon('⬆ ' + rt, true); return; }
+        turGoster(null); return;
+      }
+      if (!rb && KK_TUR_REH[onT]) { const bek = KK_TUR_REH[onT][1]; if (!(bek && bek())) rb = turBul(KK_TUR_REH[onT][0]); else { turGoster(null); return; } }
+      if (rb && turGorunur(rb)) {
+        if (turEkranda(rb)) { turGoster(rb, rt); return; }
+        if (turGorunur(rk) && turEkranda(rk)) { turGoster(rk, ''); return; }
+        if (turKatman()) { turGoster(null); return; }
+        const y = rb.getBoundingClientRect().top; turYon((y < window.innerHeight / 2 ? '⬆ ' : '⬇ ') + rt, y < window.innerHeight / 2); return;
+      }
+    } else if (rb && turGorunur(rb) && turEkranda(rb)) { turGoster(rb, rt); return; } // onay penceresindeki ⏩ Kullan
     turGoster(null);
   } catch (e) { }
 }
