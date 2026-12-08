@@ -200,7 +200,6 @@ function ustaSekmeHtml() {
 }
 function ustaSekmeCiz(zorla) {
   const p = document.getElementById('ustaP'); if (!p) return;
-  if (!zorla && !p.offsetParent) return;
   const h = ustaSekmeHtml(); if (p._h !== h) { p._h = h; p.innerHTML = h; }
 }
 function ustaSekmeKur(pane) {

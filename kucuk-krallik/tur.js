@@ -18,14 +18,16 @@ const KK_TUR = {
       ['#p-h button[data-kom]:not([disabled])', 'Komutan çağır: savaşta ordunu güçlendirir', 'Summon a commander: strengthens your army in battle']],
   l: [['#p-l button[data-sk]:not([disabled])', 'Yetenek puanını harca', 'Spend your skill point'],
       ['#p-l h2[data-bk="tacyolu"]', 'Taç yolu: çağ atladıkça taç kazanırsın', 'Crown path: earn crowns as you advance']],
-  o: [['#p-o button[data-u="inf"]:not([disabled])', 'Asker eğit', 'Train soldiers']],
+  o: [['#am-a button[data-v="10"]', 'Önce adedi seç: 10', 'First pick the amount: 10', function () { return !turDalgaHazir() && (typeof Q3 === 'undefined' || Q3.a !== 10); }],
+      ['#p-o button[data-u="inf"]:not([disabled])', 'Asker eğit: ilk dalga için en az 6 piyade gerek', 'Train soldiers: the first wave needs at least 6 infantry']],
   e: [['#p-e button[id^="bt-t"]:not([disabled])', 'Askeri eğitim: bütün ordunu güçlendirir', 'Military training: strengthens your whole army']],
   v: [['#p-v h2[data-bk="savunma"]', 'Baskınlara karşı savunman burada', 'Your defence against raids is here']],
   u: [['#p-u button[data-uhed]', 'İlk üstatlarını çağır: 3 hediye çağrı', 'Call your first masters: 3 free calls'],
       ['#p-u button[data-uc="1"]:not([disabled])', 'Çağır: gelen üstat binasına yerleşir', 'Call: the master settles in their building']],
   n: [['#p-n h2[data-bk="lonca"]', 'Lonca: diğer oyuncularla birlik kur', 'Guild: team up with other players']],
-  s: [['#p-s .hrow[data-hk="wave"]', 'İlk dalgayı seç', 'Pick the first wave', function () { let n = 0; for (const k in (S.ar || {})) n += S.ar[k] || 0; return n > 0; }],
-      ['#p-s button[data-kw]:not([disabled])', 'Seferi gönder: kazanınca ganimet ve yeni sekme gelir', 'Send the expedition: winning brings loot and a new tab']],
+  s: [['#tabs .tab[data-t="o"]', 'Önce ordunu büyüt: bu dalga için askerin yetmiyor', 'Grow your army first: you do not have enough soldiers for this wave', function () { return !turDalgaHazir() && !turSeferde(); }],
+      ['#p-s .hrow[data-hk="wave"]', 'İlk dalgayı seç', 'Pick the first wave', function () { return turDalgaHazir(); }],
+      ['#p-s button[data-kw]:not([disabled])', 'Seferi gönder: kazanınca ganimet ve yeni sekme gelir', 'Send the expedition: winning brings loot and a new tab', function () { return turDalgaHazir(); }]],
   a: [['#aYayin', 'Krallığını yayınla: diğer oyuncular seni görsün', 'Publish your kingdom so other players can see you']],
   p: [['#postaAcBtn', 'Posta kutun: raporlar ve hediyeler burada', 'Your mailbox: reports and gifts are here', function () { return (S.posta || []).length > 0; }]],
   r: [['#p-r button[data-arsd]', 'Bir araştırma dalı seç', 'Pick a research branch'],
@@ -38,12 +40,19 @@ const KK_TUR_REH = {
   s: ['#p-s button[data-kw]:not([disabled]), #p-s .hrow[data-hk="wave"]', function () { return Array.isArray(S.sefer) && S.sefer.length > 0; }], // ordu yoldayken gösterme
   a: ['#aYayin'], p: ['#aYayin']
 };
+// 15.32: ilk dalgaya yetecek ordu var mı? (savaş tahmini "kazanırsın" diyorsa). Tek askerle saldırıya yönlendirmemek için.
+function turSeferde() { return Array.isArray(S.sefer) && S.sefer.length > 0; }
+function turDalgaHazir() {
+  let n = 0; for (const k in (S.ar || {})) n += S.ar[k] || 0; if (n < 1) return false;
+  try { const r = tahminA(wHomeArmy(), wTargetEnemy({ k: 'wave' })[0], wTargetEnemy({ k: 'wave' })[1]); return r === 'kolay kazanırsın' || r === 'kazanırsın'; } catch (e) { return n >= 6; }
+}
 let turAkt = null, turEl = null, turNot = null, turHedef = null, turT = 0; let turSonT = 0;
 // sekme tanıtımı sürerken (ve bittikten sonraki birkaç saniye) sıradaki sekme açılmaz: oyun adım adım ilerlesin
-function kkTurMesgul() { if (turAkt || Date.now() - turSonT < 6000) return true; try { return turModal(); } catch (e) { return false; } }
+function kkTurMesgul() { if (turAkt || Date.now() - turSonT < 6000) return true; try { return turModal() || turKatman(); } catch (e) { return false; } }
 // gerçekten dokunulabilir mi: ekranda ve üstü (yapışkan çubuk, pencere) kapalı değil
 function turEkranda(e) {
   if (!e) return false; const r = e.getBoundingClientRect(); if (r.bottom < 8 || r.top > window.innerHeight - 8 || !r.width) return false;
+  const cy = r.top + r.height / 2; if (cy < 4 || cy > window.innerHeight - 4) return false; // ortası ekran dışındaysa (yalnız kenarı görünüyorsa) dokunulabilir sayılmaz
   const x = Math.min(window.innerWidth - 2, Math.max(2, r.left + r.width / 2)), y = Math.min(window.innerHeight - 2, Math.max(2, r.top + r.height / 2)), u = document.elementFromPoint(x, y);
   return !!u && (u === e || e.contains(u));
 }
@@ -52,9 +61,14 @@ function turKatman() {
   try { let u = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2); for (; u && u !== document.body; u = u.parentElement) { const c = getComputedStyle(u); if (c.position === 'fixed' && u.offsetHeight > window.innerHeight * .5) return true; } } catch (e) { }
   return false;
 }
-function turModal() { const m = document.querySelector('#kkM:not(.hide), #cagM:not(.hide), #hkM, #ayarModal:not(.hide)'); return !!(m && m.offsetParent); }
+// açık pencere (varsa). 15.32: pencereler position:fixed olduğu için offsetParent hep null döner; eski denetim hiçbir pencereyi görmüyordu
+function turAcik() {
+  try { const L = document.querySelectorAll('#kkM, #cagM, #hkM, #ayarModal, #bdM, #cyM, #kvM, #olayM, #postaKutu, #mapFull, #acilis, #kkSah, #kkByt, #kkSifM'); for (let i = 0; i < L.length; i++) { const m = L[i]; if (!m.classList.contains('hide') && m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden') return m; } } catch (e) { }
+  return null;
+}
+function turModal() { return !!turAcik(); }
 
-function turGorunur(e) { if (!e || !e.offsetParent) return false; const m = document.querySelector('#kkM:not(.hide), #cagM:not(.hide), #hkM, #ayarModal:not(.hide)'); return !(m && m.offsetParent && !m.contains(e)); }
+function turGorunur(e) { if (!e || !e.getClientRects().length) return false; const m = turAcik(); return !(m && !m.contains(e)); }
 function turBul(sel) { if (sel.indexOf(', ') > 0) { const P = sel.split(', '); for (let i = 0; i < P.length; i++) { const e = turBul(P[i]); if (e) return e; } return null; } try { const L = document.querySelectorAll(sel); for (let i = 0; i < L.length; i++) if (turGorunur(L[i])) return L[i]; } catch (e) { } return null; }
 function turBitir() { if (turAkt) { S.tur = S.tur || {}; S.tur[turAkt.t] = 1; try { save(); } catch (e) { } turSonT = Date.now(); } turAkt = null; }
 function turKur() {
@@ -91,6 +105,8 @@ function turCiz() {
     // 1b) karşılama hediyesi penceresi
     const hos = document.querySelector('#kkM:not(.hide) button[data-hos]');
     if (hos && hos.offsetParent) { turGoster(hos, ''); return; }
+    // karşılama hediyesi henüz açılmadıysa başka hedef gösterilmez; pencere dışarı dokunup kapatıldıysa yeniden açılır (sandık kaybolmasın)
+    if (S.basla === 1 && !S.hosG && (S.lv.main || 1) <= 2) { turGoster(null); if (Date.now() - (window._hosT || 0) > 2500) { window._hosT = Date.now(); try { kkHosgeldin(); } catch (e) { } } return; }
     // 2) süren sekme tanıtımı
     if (turAkt) {
       const on = document.querySelector('#tabs .tab.on'), adimlar = KK_TUR[turAkt.t] || [];
@@ -103,12 +119,14 @@ function turCiz() {
           if (Date.now() - turT > 45000) { turAkt.i++; continue; } // dokunulmadıysa sıradaki adım
           turGoster(e, kkL(a[1], a[2])); return;
         }
+        if (Date.now() - (turAkt.t0 || 0) < 2000 && !(a[3] && !a[3]())) { turGoster(null); return; } // sekme içeriği henüz çizilmemiş olabilir: adımı hemen atlama
         turAkt.i++;
       }
       turBitir(); turGoster(null); return;
     }
     // 3) yeni açılan sekme
     const yeni = document.querySelector('#tabs .tab.kkYeniBek');
+    if (yeni && turGorunur(yeni) && !turEkranda(yeni) && !turKatman() && Date.now() - (window._turYeniKay || 0) > 2500) { window._turYeniKay = Date.now(); try { yeni.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } } // yeni sekme düğmesi ekran dışındaysa oraya kaydır
     if (yeni && turGorunur(yeni)) { turGoster(yeni, kkL('Yeni: ' + (yeni.textContent || '').trim() + ' · dokun', 'New: ' + (yeni.textContent || '').trim() + ' · tap')); return; }
     // 4) başlangıç rehberinin hedefi. Sıra: hedef başka sekmedeyse o sekme düğmesi → hedefin kendisi → ekran dışındaysa "Sıradaki hedef" kartı ya da yön notu
     const rk = window._kkRehKart, rt = window._kkRehT || ''; let rb = window._kkRehB;
@@ -117,17 +135,25 @@ function turCiz() {
       let hT = window._kkRehTab || '';
       if (rb && !rb.offsetParent) { const pn = rb.closest('.pane'); if (pn && pn.id) hT = pn.id.slice(2); rb = null; } // düğme gizli bir sekmede
       else if (rb) hT = onT;
+      let rtx = rt;
+      if (hT === 's' && (S.wave || 1) <= 1 && !turSeferde() && !turDalgaHazir()) { // ilk dalga için ordu yetmiyor: Savaş yerine Ordu'ya yönlendir
+        hT = 'o'; rb = null; rtx = kkL('İlk dalga için ordunu büyüt: en az 6 piyade', 'Grow your army for the first wave: at least 6 infantry');
+        if (onT === 'o' && typeof Q3 !== 'undefined' && Q3.a < 5 && !(KK_TUR_REH.o[1] && KK_TUR_REH.o[1]())) { const c10 = turBul('#am-a button[data-v="10"]'); if (c10) { if (turEkranda(c10)) turGoster(c10, kkL('Önce adedi seç: 10', 'First pick the amount: 10')); else { try { c10.scrollIntoView({ block: 'center' }); } catch (x) { } turGoster(null); } return; } }
+      }
       if (hT && hT !== onT) { // başka sekme: açıksa sekme düğmesini göster, kilitliyse bekle (sekme açılınca kendi parmağı gelir)
         const tb = document.querySelector('#tabs .tab[data-t="' + hT + '"]');
-        if (tb && turGorunur(tb)) { if (turEkranda(tb)) turGoster(tb, rt); else if (turKatman()) turGoster(null); else turYon('⬆ ' + rt, true); return; }
+        if (tb && turGorunur(tb)) { if (turEkranda(tb)) turGoster(tb, rtx); else if (turKatman()) turGoster(null); else turYon('⬆ ' + rtx, true); return; }
         turGoster(null); return;
       }
       if (!rb && KK_TUR_REH[onT]) { const bek = KK_TUR_REH[onT][1]; if (!(bek && bek())) rb = turBul(KK_TUR_REH[onT][0]); else { turGoster(null); return; } }
       if (rb && turGorunur(rb)) {
-        if (turEkranda(rb)) { turGoster(rb, rt); return; }
+        if (rb.disabled) { turYon('⏳ ' + rtx + kkL(' · kaynak birikiyor', ' · gathering resources')); return; } // basılamayan düğmeye parmak gösterilmez
+        if (turEkranda(rb)) { turGoster(rb, rtx); return; }
         if (turGorunur(rk) && turEkranda(rk)) { turGoster(rk, ''); return; }
         if (turKatman()) { turGoster(null); return; }
-        const y = rb.getBoundingClientRect().top; turYon((y < window.innerHeight / 2 ? '⬆ ' : '⬇ ') + rt, y < window.innerHeight / 2); return;
+        // hedef ekran dışında: her hedef için bir kez kendiliğinden kaydır (oyuncu sonra başka yere kaydırırsa yalnız yön notu kalır)
+        { const kim = (rb.id || rb.dataset.k || '') + '|' + rtx; if (window._turKayK !== kim) { window._turKayK = kim; window._turKayT = Date.now(); } else if (window._turKayT && Date.now() - window._turKayT > 1500) { window._turKayT = 0; try { rb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } } }
+        const y = rb.getBoundingClientRect().top; turYon((y < window.innerHeight / 2 ? '⬆ ' : '⬇ ') + rtx, y < window.innerHeight / 2); return;
       }
     } else if (rb && turGorunur(rb) && turEkranda(rb)) { turGoster(rb, rt); return; } // onay penceresindeki ⏩ Kullan
     turGoster(null);
@@ -173,7 +199,7 @@ function kkTurInit() {
   document.addEventListener('click', function (e) {
     if (!e.isTrusted) return;
     const tb = e.target.closest && e.target.closest('#tabs .tab[data-t]');
-    if (tb && KK_TUR[tb.dataset.t] && !(S.tur && S.tur[tb.dataset.t]) && S.basla !== 0 && S.sekA && S.sekA[tb.dataset.t]) { if (turAkt) turBitir(); turAkt = { t: tb.dataset.t, i: 0 }; turT = Date.now(); setTimeout(turCiz, 500); return; }
+    if (tb && KK_TUR[tb.dataset.t] && !(S.tur && S.tur[tb.dataset.t]) && S.basla !== 0 && S.sekA && S.sekA[tb.dataset.t]) { if (turAkt) turBitir(); turAkt = { t: tb.dataset.t, i: 0, t0: Date.now() }; turT = Date.now(); setTimeout(turCiz, 500); return; }
     if (turAkt && turHedef && (turHedef === e.target || turHedef.contains(e.target))) { turAkt.i++; turAkt.kay = -1; turT = Date.now(); turGoster(null); setTimeout(turCiz, 700); }
   }, true);
   setInterval(turCiz, 500);
