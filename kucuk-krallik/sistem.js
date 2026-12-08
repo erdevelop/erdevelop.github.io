@@ -160,7 +160,7 @@ function kkHedefSec() {
   if (sn) return { ic: '🏰', t: kkL('Ana bina Sv ' + sn + ' → ' + SN[st] + ' aşaması', 'Town hall Lv ' + sn + ' → ' + kkT(SN[st]) + ' stage'), k: 'main' };
   return { ic: '🏰', t: kkL('Ana binayı yükselt: Sv ' + ((L.main || 1) + 1), 'Upgrade the Town hall: Lv ' + ((L.main || 1) + 1)), k: 'main' };
 }
-let _hdfSon = null;
+let _hdfSon = null; let _pmkHz = null;
 function kkHedefRender() {
   const el = $('kkHedef'); if (!el) return; const now = Date.now(); if (now - _hdfT < 1500 && el._h) return; _hdfT = now;
   let h = null; try { h = kkHedefSec(); } catch (e) { }
@@ -170,8 +170,27 @@ function kkHedefRender() {
   // başlangıç rehberi sürerken: hedef kartı nabız gibi atar, gidilecek binanın düğmesini parmak gösterir
   const R = S.rehber, rb = !!(R && R.v === 4 && !R.fin && !R.hide);
   el.classList.toggle('kkIsaret', rb && !!h);
-  const hedefB = rb && h && h.k && !(S.up && S.up[h.k]) ? $('bt-' + h.k) : null; // iş başladıysa parmak kalkar: ikinci dokunuş sıraya eklerdi
-  if (hedefB && !hedefB._pmk) { hedefB._pmk = 1; hedefB.addEventListener('click', function () { hedefB.classList.remove('kkParmak'); _hdfT = 0; }); }
+  // parmak: iş başlamadıysa Yükselt'i; sürüyorsa (her iş için bir kez) hızlandırmayı gösterir: onay penceresi > ⏩ Çantadan > ⚡ altın. Ücretsiz Bitir açıldıysa onu.
+  let hedefB = null;
+  if (rb && h && h.k) {
+    const k = h.k, bt = $('bt-' + k), gor = function (e) { return e && !e.hidden && !e.disabled && e.offsetParent ? e : null; };
+    if (!(S.up && S.up[k]) || (typeof kkBitirMi === 'function' && kkBitirMi(k))) hedefB = bt;
+    else {
+      const anh = k + ':' + ((S.lv && S.lv[k]) || 0);
+      if (_pmkHz !== anh) {
+        hedefB = gor(document.querySelector('button[data-hzk]')) || gor(document.querySelector('button[data-hzc="b:' + k + '"]')) || gor($('sp-' + k));
+        if (hedefB) hedefB._pmkA = anh;
+      }
+    }
+  }
+  if (hedefB && !hedefB._pmk) {
+    hedefB._pmk = 1;
+    hedefB.addEventListener('click', function () {
+      const b = this; b.classList.remove('kkParmak'); _hdfT = 0;
+      if (b.dataset.hzk || b.dataset.sp) _pmkHz = b._pmkA;
+      else if (b.dataset.hzc) setTimeout(function () { const o = document.querySelector('button[data-hzk]'); if (!(o && o.offsetParent)) _pmkHz = b._pmkA; _hdfT = 0; try { kkHedefRender(); } catch (e) { } }, 700);
+    });
+  }
   document.querySelectorAll('.kkParmak').forEach(function (b) { if (b !== hedefB) b.classList.remove('kkParmak'); });
   if (hedefB) hedefB.classList.add('kkParmak');
 }
