@@ -188,13 +188,29 @@ function guncelle(dt, t) {
       if (kal < 40 && v0 < 90) { const ad = oto.p ? (oto.p.kol && KESIF.has('k:' + oto.p.id) ? kolAd(oto.p) : oto.p.ad) : oto.tm ? (oto.tm.ev ? 'Helios ⌂' : oto.tm.ad) : ''; duyur('🏁 ' + T('Vardın', 'Arrived') + (ad ? ': <b>' + esc(ad) + '</b>' : ''), 'kesif'); SES.tik(); if (wp && oto.tm && wp.k === oto.tm.k) wp = null; oto = null; SH.vx *= 0.3; SH.vy *= 0.3; if (rotaAktif) rotaVardi(); }
       else {
         let ux = dx / d, uy = dy / d, ys = Infinity; const ox = Math.floor(SH.x / SEK), oy = Math.floor(SH.y / SEK);
-        for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-          const tm = temel(ox + i, oy + j); if (!tm) continue; ys = Math.min(ys, Math.hypot(tm.x - SH.x, tm.y - SH.y) - tm.yr * (YT[tm.yt].kd ? 14 : 1.6));
-          if (oto.tm && oto.tm.k === tm.k && !YT[tm.yt].kd) continue;
-          const sx_ = tm.x - SH.x, sy_ = tm.y - SH.y, pr = sx_ * ux + sy_ * uy; if (pr <= 0 || pr > d) continue;
-          const qx = sx_ - pr * ux, qy = sy_ - pr * uy, q = Math.hypot(qx, qy), Rav = YT[tm.yt].kd ? tm.yr * 14 : tm.yr * 2.2 + 200;
-          if (q < Rav) { const nx = q > 1 ? -qx / q : -uy, ny = q > 1 ? -qy / q : ux, w = (Rav - q) / Rav * 1.6; ux += nx * w; uy += ny * w; const l = Math.hypot(ux, uy); ux /= l; uy /= l; }
+        /* engelden dolaşma: rota bir yıldızın, kara deliğin ya da dev asteroidin güvenli çemberini kesiyorsa çembere teğet yöne dön */
+        const ENG = [], tar = SH.warp > 0.2 || v0 > 5000 ? 2 : 1;
+        for (let j = -tar; j <= tar; j++) for (let i = -tar; i <= tar; i++) {
+          const tm = temel(ox + i, oy + j); if (!tm) continue; const kd = YT[tm.yt].kd; ys = Math.min(ys, Math.hypot(tm.x - SH.x, tm.y - SH.y) - tm.yr * (kd ? 14 : 1.6));
+          if (oto.tm && oto.tm.k === tm.k) continue;
+          ENG.push([tm.x, tm.y, kd ? tm.yr * 14 : tm.yr * 1.7 + 320, kd ? tm.yr * 8 : tm.yr * 1.25]);
         }
+        try { if (astYakin && !(oto.ast && oto.ast === astYakin)) { const [ax, ay] = astPos(astYakin); ENG.push([ax, ay, astYakin.r + 150, astYakin.r + 30]); ys = Math.min(ys, Math.hypot(ax - SH.x, ay - SH.y) - astYakin.r - 60); } } catch (e) { }
+        let enY = Infinity, sec = null; const ah = Math.atan2(uy, ux);
+        for (const [ex, ey, Rs0, Rmin] of ENG) {
+          const cx_ = ex - SH.x, cy_ = ey - SH.y, dist = Math.hypot(cx_, cy_) || 1, hm = Math.hypot(tx - ex, ty - ey), Rs = Math.max(Rmin, Math.min(Rs0, hm - dur - 80));   // hedef engelin dibindeyse çember daralır
+          const ac = Math.atan2(cy_, cx_); let df = ah - ac; df = Math.atan2(Math.sin(df), Math.cos(df));
+          if (dist <= Rs) { if (dist - Rs < enY) { enY = dist - Rs; sec = { ic: 1, ac, df, dist, Rs }; } continue; }
+          const pr = dist * Math.cos(df); if (pr <= 0 || pr > d + Rs * 0.2) continue;   // engel arkada ya da hedeften sonra
+          const th = Math.asin(Math.min(1, Rs / dist)); if (Math.abs(df) >= th) continue;
+          if (dist - Rs < enY) { enY = dist - Rs; sec = { ic: 0, ac, df, th }; }
+        }
+        if (sec) {
+          const yon = sec.df >= 0 ? 1 : -1; let hed;
+          if (sec.ic) { const k = kis((sec.Rs - sec.dist) / sec.Rs * 3, 0.15, 1); hed = sec.ac + yon * (Math.PI / 2 + k * 0.9); }   // çemberin içinde: teğet + dışarı
+          else hed = sec.ac + yon * (sec.th + 0.1);
+          ux = Math.cos(hed); uy = Math.sin(hed); oto.dol = 1;
+        } else oto.dol = 0;
         otoV = { dx, dy, d, kal, ux, uy, ys }; yonHedef = Math.atan2(uy, ux); if (SH.warp > 0.05) oto.wsk = 1; if (oto.warp && (kal < Math.max(45000, Math.hypot(SH.vx, SH.vy) * (1 / OTO_WARP_SON + 0.9)) || yakit <= 0)) oto.warp = false; warpTus = !!oto.warp; boost = !!oto.boost && kal > 2500; fren = false; guc = 0; }
     }
   }
@@ -224,7 +240,7 @@ function guncelle(dt, t) {
     const OH = OTO_HIZ[otoHiz] || OTO_HIZ.normal, vmax = (boost ? 3200 * OH.b : 1300 * OH.v) * motorK(), kal0 = Math.max(0, otoV.kal), vSim = Math.hypot(SH.vx, SH.vy);
     /* seyir hızı mesafeye göre: kısa yolda ayardaki hız, uzak hedefte kademeli olarak 4 katına kadar */
     if (!oto.d0) oto.d0 = kal0; const vUzak = Math.min(vmax * 4, Math.max(vmax, oto.d0 / 12)), ust = oto.wsk ? Math.max(vUzak, vSim) : vUzak;
-    const egri = Math.max(Math.sqrt(2 * OH.f * kal0), kal0 / OTO_TAU), vd = Math.min(ust, egri, Math.max(vmax, kal0 / OTO_TAU), Math.max(vmax, Math.max(0, otoV.ys) / 1.2)), ux = otoV.ux, uy = otoV.uy;
+    const egri = Math.max(Math.sqrt(2 * OH.f * kal0), kal0 / OTO_TAU), vd = Math.min(ust, egri, Math.max(vmax, kal0 / OTO_TAU), Math.max(vmax * (oto.dol ? 0.8 : 1), Math.max(0, otoV.ys) / (oto.dol ? 0.9 : 1.2))), ux = otoV.ux, uy = otoV.uy;
     // önce gemi hedefe dönsün, sonra hızlansın
     let fa = Math.atan2(uy, ux) - SH.a; fa = Math.abs(Math.atan2(Math.sin(fa), Math.cos(fa)));
     const hiz = fa > 1.2 ? Math.min(vd, 150) : vd;
@@ -251,7 +267,7 @@ function guncelle(dt, t) {
       if (d < tm.yr * 1.15 && oyunda) karaDelik(tm);
     } else if (d < tm.yr * 1.12 && d > 1) {
       SH.x = tm.x - dx / d * tm.yr * 1.12; SH.y = tm.y - dy / d * tm.yr * 1.12;
-      const nx = -dx / d, ny = -dy / d, vn = SH.vx * nx + SH.vy * ny; if (vn < 0) { SH.vx -= 1.6 * vn * nx; SH.vy -= 1.6 * vn * ny; }
+      const nx = -dx / d, ny = -dy / d, vn = SH.vx * nx + SH.vy * ny; if (vn < 0) { SH.vx -= 1.12 * vn * nx; SH.vy -= 1.12 * vn * ny; SH.vx *= 0.8; SH.vy *= 0.8; }   // yüzeyi sıyırıp kayar, top gibi sekmez
       if (!SH._sicak || t - SH._sicak > 4) { SH._sicak = t; hasar(10, false, true); duyur('🔥 ' + T('Yıldıza fazla yaklaştın!', 'Too close to the star!'), 'uyari'); SES.uyari(); }
     }
   }

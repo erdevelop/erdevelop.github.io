@@ -418,6 +418,23 @@ test('sanal joystick: sürükleyince gemi o yöne gidiyor', async () => {
   dogru(s[1] > 50 && acıFark(s[0], -Math.PI / 4) < 0.5, 'joystick çalışmadı: ' + JSON.stringify(s));
 });
 
+test('otopilot: rotadaki yıldızın etrafından dolaşıyor, çarpmıyor (3 hız ayarı + warp)', async () => {
+  for (const h of ['sakin', 'hizli', 'warp']) {
+    const pg = await sayfa(TEL, { once: `localStorage.setItem('kozmos-mod', '"oto"'); localStorage.setItem('kozmos-otohiz', '"${h === 'warp' ? 'normal' : h}"');` }); await basla(pg);
+    const r = await pg.evaluate(async (warp) => {
+      document.querySelectorAll('.perde').forEach(p => p.hidden = true); KOZ.yakit = 999; const can0 = KOZ.can;
+      let s = null; for (let x = 2; x < 14 && !s; x++) { const q = KOZ.sistem(x, 3); if (q && !q.Y.kd) s = q; }
+      const yr = s.t.yr, uz = warp ? 60000 : 9000; KOZ.SH.x = s.x - uz; KOZ.SH.y = s.y + yr * 0.2; KOZ.SH.vx = KOZ.SH.vy = 0;   // hedef, yıldızın tam arkasında
+      KOZ.otoSec(innerWidth / 2, 120); const o = KOZ.oto; delete o.tm; delete o.p; o.x = s.x + uz; o.y = s.y - yr * 0.1; o.dur = 200; o.ad = 'test'; if (warp) o.warp = true;
+      const t0 = performance.now(); let enY = Infinity;
+      while (performance.now() - t0 < 50000) { await new Promise(r => setTimeout(r, 50)); enY = Math.min(enY, Math.hypot(KOZ.SH.x - s.x, KOZ.SH.y - s.y) / yr); if (!KOZ.oto) break; }
+      return { vardi: !KOZ.oto, enYakin: +enY.toFixed(2), hasarsiz: KOZ.can >= can0 - 0.5 };
+    }, h === 'warp');
+    dogru(r.vardi && r.enYakin > 1.18 && r.hasarsiz, h + ': ' + JSON.stringify(r));
+    await pg.close();
+  }
+});
+
 test('otopilot: warp ile uzak gezegene hedefi geçmeden varıyor (3 hız ayarı)', async () => {
   for (const h of ['sakin', 'normal', 'hizli']) {
     const pg = await sayfa(TEL, { once: `localStorage.setItem('kozmos-mod', '"oto"'); localStorage.setItem('kozmos-otohiz', '"${h}"');` }); await basla(pg);
