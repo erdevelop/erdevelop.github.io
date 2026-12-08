@@ -634,9 +634,39 @@ const GTON = [
   [[255, 215, 230], [210, 160, 255], [255, 120, 200]],
   [[255, 245, 220], [190, 255, 230], [120, 220, 255]],
 ];
-function galaksiSprite(seed, tip, kol, ton, S) {
+function galaksiOzel(x, r, S, P, tur, kol, rg) {   // sarmal ve eliptik dışındaki galaksi biçimleri
+  const m = S / 2, k = S / 256, gauss = () => (r() + r() + r() - 1.5) / 1.5, nokta = (px, py, col, a, s) => { x.fillStyle = rg(col, a.toFixed(3)); x.fillRect(px, py, s * k, s * k); };
+  const cek = (cx, cy, R0, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, R0); g.addColorStop(0, `rgba(255,255,245,${a})`); g.addColorStop(0.35, rg(P[0], a * 0.5)); g.addColorStop(1, rg(P[0], 0)); x.fillStyle = g; x.fillRect(cx - R0, cy - R0, R0 * 2, R0 * 2); };
+  const sarmal = (cx, cy, R0, n, kolN, yon, sar) => { for (let i = 0; i < n; i++) { const arm = i % kolN, tt = Math.pow(r(), 0.75), rad = tt * R0, th = arm * TAU / kolN + yon * Math.log(1 + rad / (R0 * 0.06)) * sar + gauss() * 0.4; const hii = r() < 0.06; nokta(cx + Math.cos(th) * rad + gauss() * 2 * k, cy + Math.sin(th) * rad + gauss() * 2 * k, hii ? P[2] : r() < 0.3 ? P[0] : P[1], (hii ? 0.5 : 0.1 + 0.26 * (1 - tt)) * (0.5 + r() * 0.5), hii ? 1.4 : 0.7 + r() * 1.2); } };
+  x.globalCompositeOperation = 'lighter';
+  if (tur === 'carpisan') { const a = r() * TAU, d = m * 0.3, ax = m + Math.cos(a) * d, ay = m + Math.sin(a) * d, bx = m - Math.cos(a) * d, by = m - Math.sin(a) * d;
+    sarmal(ax, ay, m * 0.55, S * 6, 2, 1, 2.2); sarmal(bx, by, m * 0.45, S * 4.5, 2, -1, 1.9);
+    for (let i = 0; i < S * 2.2; i++) { const u = r(), egr = Math.sin(u * Math.PI) * m * 0.22, px = ax + (bx - ax) * u - Math.sin(a) * egr + gauss() * 5 * k, py = ay + (by - ay) * u + Math.cos(a) * egr + gauss() * 5 * k; nokta(px, py, r() < 0.2 ? P[2] : P[1], 0.08 + r() * 0.2, 0.8 + r()); }   // gelgit köprüsü
+    for (let i = 0; i < S * 1.2; i++) { const u = r(), px = ax + Math.cos(a + 1.1) * u * m * 0.85 + gauss() * 4 * k, py = ay + Math.sin(a + 1.1) * u * m * 0.85 + gauss() * 4 * k; nokta(px, py, P[1], 0.06 + 0.14 * (1 - u), 0.8); }   // gelgit kuyruğu
+    cek(ax, ay, m * 0.14, 0.9); cek(bx, by, m * 0.11, 0.8);
+  } else if (tur === 'halkali') { const Rh = m * (0.55 + r() * 0.15), kal = m * 0.07;
+    for (let i = 0; i < S * 8; i++) { const th = r() * TAU, rad = Rh + gauss() * kal, kn = Math.sin(th * 5 + r()) > 0.75; nokta(m + Math.cos(th) * rad, m + Math.sin(th) * rad, kn || r() < 0.08 ? P[2] : P[1], 0.12 + r() * 0.3, 0.8 + r() * 1.2); }
+    for (let i = 0; i < S * 1.5; i++) { const rad = Math.abs(gauss()) * m * 0.16, th = r() * TAU; nokta(m + Math.cos(th) * rad, m + Math.sin(th) * rad, P[0], 0.15 + r() * 0.2, 1); }
+    cek(m, m, m * 0.15, 0.9);
+  } else if (tur === 'duzensiz') { const n = 3 + ((r() * 4) | 0);
+    for (let j = 0; j < n; j++) { const a = r() * TAU, d = r() * m * 0.42, cx = m + Math.cos(a) * d, cy = m + Math.sin(a) * d, R0 = m * (0.16 + r() * 0.26), ea = r() * TAU, ek = 0.4 + r() * 0.6;
+      for (let i = 0; i < S * 2.2; i++) { const u = gauss() * R0, w = gauss() * R0 * ek; nokta(cx + Math.cos(ea) * u - Math.sin(ea) * w, cy + Math.sin(ea) * u + Math.cos(ea) * w, r() < 0.12 ? P[2] : r() < 0.4 ? P[0] : P[1], 0.08 + r() * 0.24, 0.7 + r() * 1.3); }
+      if (r() < 0.5) cek(cx, cy, R0 * 0.3, 0.35); }
+  } else if (tur === 'cuce') { const ea = r() * TAU, ek = 0.5 + r() * 0.5;
+    for (let i = 0; i < S * 4; i++) { const u = gauss() * m * 0.3, w = gauss() * m * 0.3 * ek; nokta(m + Math.cos(ea) * u - Math.sin(ea) * w, m + Math.sin(ea) * u + Math.cos(ea) * w, r() < 0.5 ? P[0] : P[1], 0.06 + r() * 0.18, 0.7 + r()); }
+    cek(m, m, m * 0.12, 0.45);
+  } else { /* patlama: parlak, düğüm düğüm yıldız doğum bölgeleri */
+    const g = x.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, rg(P[2], 0.35)); g.addColorStop(0.5, rg(P[1], 0.08)); g.addColorStop(1, rg(P[1], 0)); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    sarmal(m, m, m * 0.85, S * 9, Math.max(2, kol), 1, 1.8);
+    for (let j = 0; j < 22; j++) { const a = r() * TAU, d = Math.sqrt(r()) * m * 0.75, cx = m + Math.cos(a) * d, cy = m + Math.sin(a) * d, R0 = m * (0.03 + r() * 0.05), gg = x.createRadialGradient(cx, cy, 0, cx, cy, R0); gg.addColorStop(0, rg(r() < 0.5 ? [255, 150, 210] : [150, 210, 255], 0.8)); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.fillRect(cx - R0, cy - R0, R0 * 2, R0 * 2); }
+    cek(m, m, m * 0.2, 1);
+  }
+}
+function galaksiSprite(seed, tip, kol, ton, S, tur) {
   S = S || 256; const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(seed), m = S / 2, P = GTON[ton % GTON.length];
   const rg = (a, b) => `rgba(${a[0]},${a[1]},${a[2]},${b})`;
+  if (tur && tur !== 'sarmal' && tur !== 'eliptik') { galaksiOzel(x, r, S, P, tur, kol, rg); return c; }
+  const sar = 1.5 + r() * 1.6, cubuk = r() < 0.35, incelik = 0.3 + r() * 0.3;   // kol sıkılığı, çubuklu mu, kol kalınlığı
   x.globalCompositeOperation = 'lighter';
   let g = x.createRadialGradient(m, m, 0, m, m, m);
   g.addColorStop(0, rg(P[0], 0.5)); g.addColorStop(0.12, rg(P[0], 0.22)); g.addColorStop(0.45, rg(P[1], 0.05)); g.addColorStop(1, rg(P[1], 0));
@@ -646,12 +676,13 @@ function galaksiSprite(seed, tip, kol, ton, S) {
     const N = Math.round(S * 11);
     for (let i = 0; i < N; i++) {
       const arm = i % kol, tt = Math.pow(r(), 0.75), rad = tt * m * 0.95;
-      const th = arm * TAU / kol + Math.log(1 + rad / (m * 0.05)) * 2.25 + gauss() * (0.42 - tt * 0.2);
+      const th = arm * TAU / kol + Math.log(1 + rad / (m * 0.05)) * sar + gauss() * (incelik - tt * 0.18);
       const px = m + Math.cos(th) * rad + gauss() * 3, py = m + Math.sin(th) * rad + gauss() * 3;
       const hii = r() < 0.05, col = hii ? P[2] : (r() < 0.25 * (1 - tt) ? P[0] : P[1]);
       const a = (hii ? 0.5 : 0.1 + 0.28 * (1 - tt)) * (0.5 + r() * 0.5), s = (hii ? 1.4 : 0.7 + r() * 1.3) * S / 256;
       x.fillStyle = rg(col, a.toFixed(3)); x.fillRect(px, py, s, s);
     }
+    if (cubuk) { const ba = r() * TAU; for (let i = 0; i < S * 2; i++) { const u = gauss() * m * 0.22, w = gauss() * m * 0.035; x.fillStyle = rg(P[0], (0.12 + r() * 0.2).toFixed(3)); x.fillRect(m + Math.cos(ba) * u - Math.sin(ba) * w, m + Math.sin(ba) * u + Math.cos(ba) * w, 1.2 * S / 256, 1.2 * S / 256); } }
   } else {
     const N = Math.round(S * 9);
     for (let i = 0; i < N; i++) { const rad = Math.abs(gauss()) * m * 0.75, th = r() * TAU; x.fillStyle = rg(r() < 0.6 ? P[0] : P[1], (0.07 + 0.25 * (1 - rad / m)).toFixed(3)); x.fillRect(m + Math.cos(th) * rad, m + Math.sin(th) * rad, 1.1 * S / 256, 1.1 * S / 256); }
@@ -8331,7 +8362,29 @@ function hcBoyut() { hc.width = Math.round(W * DPR); hc.height = Math.round(H * 
 function haritaAc() { ST.rHarita = 1; HM.acik = true; $('harita').hidden = false; HM.x = SH.x; HM.y = SH.y; hcBoyut(); rotaPanel(); haritaCiz(); SES.tik(); }
 function haritaKapat() { HM.acik = false; $('harita').hidden = true; }
 const HZMIN = 4e-5, HZMAX = 0.06;
-function galSprite(g) { let s = GSPR.get(g.k); if (!s) { s = galaksiSprite(g.seed, g.tip, g.kol, g.ton, 256); GSPR.set(g.k, s); if (GSPR.size > 40) GSPR.delete(GSPR.keys().next().value); } return s; }
+function galSprite(g, kucuk) { const key = g.k + (kucuk ? 'k' : ''); let s = GSPR.get(key); if (!s) { let tur = ''; try { tur = gTur(g); } catch (e) { } s = galaksiSprite(g.seed, g.tip, g.kol, g.ton, kucuk ? 112 : 256, tur); GSPR.set(key, s); if (GSPR.size > 420) GSPR.delete(GSPR.keys().next().value); } return s; }
+/* evrenin büyük ölçekli yapısı: galaksileri bağlayan iplikçikler ve aralarına serpilmiş sönük uzak galaksiler (yalnızca görsel) */
+const AGK = new Map();
+function agYog(x, y) { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), q = (a, b) => (h32(a, b, 7741) >>> 0) / 4294967296; return (q(ix, iy) * (1 - u) + q(ix + 1, iy) * u) * (1 - v) + (q(ix, iy + 1) * (1 - u) + q(ix + 1, iy + 1) * u) * v; }   // büyük ölçekli yoğunluk: düşük yerler boşluk, yüksek yerler küme
+function agKenar(ax, ay, bx, by) {
+  const key = ax + ',' + ay + '>' + bx + ',' + by; let o = AGK.get(key); if (o !== undefined) return o;
+  const r = rng(h32(ax * 3 + bx, ay * 3 + by, 5151)); o = null;
+  const yog = agYog((ax + bx) / 2 / 3.2 + 0.37, (ay + by) / 2 / 3.2 + 0.61);
+  if (r() < kis((yog - 0.3) * 2.6, 0.04, 0.95)) { const A = galaksi(ax, ay), B = galaksi(bx, by), dx = B.x - A.x, dy = B.y - A.y, L0 = Math.hypot(dx, dy), nx = -dy / L0, ny = dx / L0, eg = (r() - 0.5) * L0 * 0.35, N = [], gs = () => (r() + r() + r() - 1.5) / 1.5;
+    for (let i = 0; i < 70; i++) { const u = r(), e = Math.sin(u * Math.PI) * eg + gs() * L0 * (0.035 + 0.06 * r()); N.push([A.x + dx * u + nx * e, A.y + dy * u + ny * e, 0.15 + r() * 0.5, r() < 0.15 ? 2 : 1, r() < 0.3 ? 1 : 0]); }
+    o = { A, B, cx: (A.x + B.x) / 2 + nx * eg, cy: (A.y + B.y) / 2 + ny * eg, N }; }
+  if (AGK.size > 3000) AGK.clear(); AGK.set(key, o); return o;
+}
+function kozmikAg(c, M2S, gx0, gx1, gy0, gy1, alfa) {
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) for (const [bx, by] of [[gx + 1, gy], [gx, gy + 1], [gx + 1, gy + 1], [gx + 1, gy - 1]]) {
+    const o = agKenar(gx, gy, bx, by); if (!o) continue; const [X0, Y0] = M2S(o.A.x, o.A.y), [X1, Y1] = M2S(o.B.x, o.B.y), [CX, CY] = M2S(o.cx, o.cy), boy = Math.hypot(X1 - X0, Y1 - Y0);
+    if (Math.max(X0, X1) < -50 || Math.min(X0, X1) > W + 50 || Math.max(Y0, Y1) < -50 || Math.min(Y0, Y1) > H + 50) continue;
+    const bandA = kis(1 - (boy - 50) / 170, 0, 1); if (bandA > 0.02) for (const [w, a] of boy < 26 ? [[boy * 0.1, 0.05]] : [[boy * 0.16, 0.022 * bandA], [boy * 0.06, 0.035 * bandA]]) { c.strokeStyle = `rgba(120,140,255,${(a * alfa).toFixed(3)})`; c.lineWidth = Math.max(2, w); c.beginPath(); c.moveTo(X0, Y0); c.quadraticCurveTo(CX, CY, X1, Y1); c.stroke(); }
+    if (boy > 26) { const n = boy < 70 ? 9 : boy < 150 ? 26 : 70; let son = -1; for (let i = 0; i < n; i++) { const [x, y, a, s, t] = o.N[i], [X, Y] = M2S(x, y); if (t !== son) { c.fillStyle = t ? '#FFDCBE' : '#BECDFF'; son = t; } c.globalAlpha = a * alfa; c.fillRect(X, Y, s, s); } c.globalAlpha = 1; }
+  }
+  c.restore();
+}
 function haritaCiz() {
   const c = hx, z = HM.z, M2S = (x, y) => [(x - HM.x) * z + W / 2, (y - HM.y) * z + H / 2];
   c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#02030A'; c.fillRect(0, 0, W, H);
@@ -8341,13 +8394,17 @@ function haritaCiz() {
   const C = GH * SEK, gx0 = Math.round(wx0 / C) - 1, gx1 = Math.round(wx1 / C) + 1, gy0 = Math.round(wy0 / C) - 1, gy1 = Math.round(wy1 / C) + 1;
   const galA = sp < 10 ? 1 : Math.max(0.12, 1 - (sp - 10) / 30);
   c.font = '800 12.5px Nunito, system-ui, sans-serif'; c.textAlign = 'center';
-  if ((gx1 - gx0 + 1) * (gy1 - gy0 + 1) < 400) for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
-    const g = galaksi(gx, gy), [X, Y] = M2S(g.x, g.y), R = g.R * z * 1.15; if (X + R < 0 || X - R > W || Y + R < 0 || Y - R > H) continue;
-    c.save(); c.globalAlpha = galA; c.globalCompositeOperation = 'lighter'; c.translate(X, Y); c.rotate(g.don); c.scale(1, g.egim); c.drawImage(galSprite(g), -R, -R, R * 2, R * 2); c.restore();
+  const uzak = sp < 3, hucreN = (gx1 - gx0 + 1) * (gy1 - gy0 + 1);
+  if (sp < 7 && hucreN < 2500) kozmikAg(c, M2S, gx0, gx1, gy0, gy1, kis((7 - sp) / 4, 0, 1));
+  if (hucreN >= 700) { for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) { const g = galaksi(gx, gy), [X, Y] = M2S(g.x, g.y), bil = KESIF.has('g:' + g.k), P0 = GTON[g.ton % GTON.length][0]; c.fillStyle = `rgba(${P0[0]},${P0[1]},${P0[2]},${bil ? 1 : 0.7})`; const s2 = Math.max(1.5, g.R * z * 0.5); c.beginPath(); c.arc(X, Y, s2, 0, TAU); c.fill(); if (bil) { c.strokeStyle = 'rgba(255,200,87,.7)'; c.lineWidth = 1; c.beginPath(); c.arc(X, Y, s2 + 3, 0, TAU); c.stroke(); } } }
+  else for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+    const g = galaksi(gx, gy), tur_ = (() => { try { return gTur(g); } catch (e) { return ''; } })(), R = g.R * z * 1.15 * (tur_ === 'cuce' ? 0.7 : 1), [X, Y] = M2S(g.x, g.y); if (X + R < 0 || X - R > W || Y + R < 0 || Y - R > H) continue;
+    c.save(); c.globalAlpha = galA; c.globalCompositeOperation = 'lighter'; c.translate(X, Y); c.rotate(g.don); c.scale(1, tur_ === 'carpisan' || tur_ === 'duzensiz' ? Math.max(0.75, g.egim) : g.egim); c.drawImage(galSprite(g, R < 60), -R, -R, R * 2, R * 2); c.restore();
+    if (uzak) { const bil = KESIF.has('g:' + g.k); if (bil) { const fs = kis(R * 0.2, 9.5, 12.5); c.font = `800 ${fs}px Nunito, system-ui, sans-serif`; c.fillStyle = '#E8EEFF'; c.fillText(L(g.ad).replace(/ Galaksisi| Galaxy/, ''), X, Y + R * g.egim + fs + 2); c.font = '800 12.5px Nunito, system-ui, sans-serif'; } continue; }
     skHarita(c, g, M2S, sp);
     if (HIK.kapi && KESIF.has('g:' + g.k)) { const [kx, ky] = M2S(...kapiPos(g)); c.strokeStyle = 'rgba(180,140,255,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(kx, ky, 7, 0, TAU); c.stroke(); c.fillStyle = '#D8C6FF'; c.fillText('⛩', kx, ky - 11); }
     if (KESIF.has('g:' + g.k)) { c.font = '900 12px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; for (const [ps, e] of [[istPos(g), '🛰'], [korsanLimanPos(g), '☠'], [mezarPos(g), '⚓']]) { const [ix, iy] = M2S(ps[0], ps[1]); c.fillText(e, ix, iy + 4); } }
-    if (sp < 16) { const bil = KESIF.has('g:' + g.k); c.fillStyle = bil ? '#E8EEFF' : 'rgba(170,185,230,.6)'; c.fillText(bil ? L(g.ad) : T('Bilinmeyen galaksi', 'Unknown galaxy'), X, Y + R * g.egim + 16); }
+    if (sp < 16) { const bil = KESIF.has('g:' + g.k); c.font = '800 12.5px Nunito, system-ui, sans-serif'; c.fillStyle = bil ? '#E8EEFF' : 'rgba(170,185,230,.5)'; c.fillText(bil ? L(g.ad) : T('Bilinmeyen galaksi', 'Unknown galaxy'), X, Y + R * g.egim + 16); }
   }
   // sistemler
   if (sp >= 7) {
@@ -8366,6 +8423,7 @@ function haritaCiz() {
       }
     }
   }
+  /* uzak görünüm (galaksiler küçükken): sistem içi işaretler ve etiketler üst üste binmesin diye çizilmez; yalnızca gemi, ana üs ve hedef kalır */
   // ana üs
   { const h = temel(0, 0), [X, Y] = M2S(h.x, h.y); c.strokeStyle = 'rgba(127,227,255,.8)'; c.lineWidth = 1.5; c.beginPath(); c.arc(X, Y, 9, 0, TAU); c.stroke(); if (sp < 26) { c.fillStyle = '#9FEAFF'; c.font = '900 11.5px Nunito, system-ui, sans-serif'; c.fillText('⌂ ' + T('Ana üs', 'Home'), X, Y - 14); } }
   // rota
@@ -8374,6 +8432,7 @@ function haritaCiz() {
     c.strokeStyle = 'rgba(180,140,255,.7)'; c.lineWidth = 1.5; c.setLineDash([5, 6]); c.beginPath(); c.moveTo(GX, GY); c.lineTo(X, Y); c.stroke(); c.setLineDash([]);
     c.beginPath(); c.arc(X, Y, 12, 0, TAU); c.stroke(); c.fillStyle = '#D8C6FF'; c.font = '900 12px Nunito, system-ui, sans-serif'; c.fillText('🏁 ' + wp.ad, X, Y - 18);
   }
+  if (uzak) c.fillText = () => { };
   rotaHarita(c, M2S);
   genHarita(c, M2S);
   for (const [, e] of AG.UZAK) { const [X, Y] = M2S(e.cx, e.cy); c.fillStyle = '#7CF0A6'; c.beginPath(); c.arc(X, Y, 4, 0, TAU); c.fill(); c.font = '800 11px Nunito, system-ui, sans-serif'; c.fillText('🛰 ' + String(e.v.n || '?').slice(0, 20), X, Y - 9); }
@@ -8388,6 +8447,7 @@ function haritaCiz() {
   for (const [, L0] of LON) { const [X, Y] = M2S(L0.x, L0.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; c.font = '900 11px Nunito, system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = L0.id === ST.lonca ? '#FFC857' : '#9BE07A'; c.fillText('🏰 ' + L0.ad, X, Y + 4); }
   c.textAlign = 'center'; for (const [, o] of OKK) { const [X, Y] = M2S(o.x, o.y); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; c.fillStyle = '#FFC36B'; c.beginPath(); c.arc(X, Y, 3, 0, TAU); c.fill(); if (sp >= 0.4 || OKK.size < 30) { c.font = '800 10.5px Nunito, system-ui, sans-serif'; c.fillText((o.k ? '🏙 ' : '⚑ ') + o.n, X, Y + 14); } }
   for (const k of KARAKOL) { const s2 = sistem(k.hs[0], k.hs[1]), p2 = s2 && s2.gez[k.hs[2]]; if (!p2) continue; const [X, Y] = M2S(...gezPos(p2, simT())); c.fillStyle = '#9BE07A'; c.font = '900 12px Nunito, system-ui, sans-serif'; c.fillText('⚑ ' + k.ad, X, Y - 12); c.beginPath(); c.arc(X, Y, 4, 0, TAU); c.fill(); }
+  delete c.fillText;
   // gemi
   { const [X, Y] = M2S(SH.x, SH.y); c.save(); c.translate(X, Y); c.rotate(SH.a); c.fillStyle = '#7FE3FF'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-7, -6); c.lineTo(-3, 0); c.lineTo(-7, 6); c.closePath(); c.fill(); c.restore();
     c.strokeStyle = 'rgba(127,227,255,.35)'; c.lineWidth = 1; c.beginPath(); c.arc(X, Y, 16 + (performance.now() / 40) % 14, 0, TAU); c.stroke(); }
@@ -8551,7 +8611,7 @@ function kare(now) {
 }
 kayitOnar(); try { if (ST.devKul) devAgKoru(); } catch (e) { } try { yedekAl('gun'); } catch (e) { } try { kilitIlk(); } catch (e) { } try { menuSekmeKur(); } catch (e) { console.warn(e); } boyutla(); kesifSayYaz(); menuKur(); radarKur(); gorevYaz();
 requestAnimationFrame(kare);
-window.KOZ = { GRAF, ST, IKON, diyalog, HIKD, HIKD4, limanYaz, set limanSek(v) { limanSek = v; }, gemiSprite, GIMG, BUY, balinaSuru, kolosCiz, kusCiz, istnCiz, gezegenCiz, DOKU, dokuUret, PTEX, gezOzl, ozlBul, OZL, DCT, dcBul, dcKesif, GTUR, gTur, ARK, arkParca, arkBolge, turUret, turBilgi, EFS, efsDene, GAR, garipBaslat, garipHedef, odUygula, taraBitti, get TARA() { return TARA; }, KODX, KOD, kodeksYaz, takvimAc, karneAc, karneCiz, girisAl, girisDurum, ayYenile, ayKontrol, rozKontrol, yilYenile, yilOzet, devEkleAc, hkKullan, korsanOldu, istnKur, istListe, istnIsle, istYanas, istnAc, istSan, istKurSor, get istC() { return istC; }, get ISTE() { return ISTE; }, get istnObj() { return istnObj; }, OIST, istoAc, koloniBul, hisIslem, hisFiyat, kmBasla, kmIslem, gzBasla, gzDokun, ozelCisim, kusBul, gizliBul, salginBolge, refBaslat, avImg, avDuzYaz, kozmikVar, get KM() { return KM; }, get GZ() { return GZ; }, get YAKIN() { return YAKIN; }, kontratTeklif, kontratKabul, kontratLiman, kontratKesif, albumEkle, albumHtml, ticKay, ticDefterHtml, gazeteHtml, haftaParkur, prkListe, kolIstekAdim, kolIstekVer, kvYukselt, zorSecKur, ekGorevler, gorevZaman, gorevMetin, kirilganHasar, demirSon, govdeCatlak, ortamAdim, limanYaz, pilotUn, gorevTeklif, unSatir, evGezegen, otoSec, hasar, HM, PAD, MEVP, KOZM, YBL: () => YBL, oyGelen, ORT: () => ORT, KORS, haftaK, bolgeFr, frEkle, get BOLGE() { return BOLGE; }, DUMAN, KIV, get GUN() { return GUN; }, gunKontrol, PRS, prsBasla, HIK, BIL, bilAc, duyur, ACL, KILIT, acikMi, kilitKontrol, get oto() { return oto; }, parkur, yarisBasla, get YR() { return YR; }, get SEZ() { return SEZ; }, sezXp, KOZM, kayitPaket, kayitUygula, bulutKaydet, galeriYukle, fotoGoster,  get yol() { return yol; }, REH, rehKontrol, rehYaz, hikAdim, hik4Son, diyalogSec,  get KOL() { return KOL; }, set KOL(v) { KOL = v; }, kolKur, kolAc, kolIsle, EKIP, huyOf, ekipYarala, HUY, get kaynP() { return kaynP; },  GUC, gucVer, ASTD, ROTA, devAst, astPos, astCan, kasaAc, hackAc, rotaBaslat, rotaPanel, get HK() { return HK; }, get astYakin() { return astYakin; }, get madenLazer() { return madenLazer; }, set madenLazer(v) { madenLazer = v; }, PARCA, get rotaAktif() { return rotaAktif; },  KOD, kodAc, kodKontrol, IZ, izPen, izEnkaz, get INS() { return INS; }, get izYakin() { return izYakin; },  PZ, BES, MODS, YER, besLv, pzKat, isle, tasarimAc, mSay,  get kdIc() { return kdIc; }, get iyonIc() { return iyonIc; }, SILAHLAR, ESK, iyonAc, meteorAc, skListe, skEs, skGec, penrose, get silahS() { return silahS; }, set silahS(v) { silahS = v; }, get kredi2() { return kredi; }, set kredi2(v) { kredi = v; }, get skYakin() { return skYakin; },  KOLOS, kolosPos, kolosBagla, profilCiz, haberUret,  DIP, dipEkle, yanBasla, gunOlay,  get istn() { return istnObj; }, istnKur, istnAc, istnIsle, get moral() { return MORAL; }, set ekOlayT(v) { ekOlayT = v; }, fiyat,  get sapanDbg() { return [sapanEn, sapanHedef && sapanHedef.ad, sapanHedef && sapanHedef.v]; }, TEKNO, MODUL, bilimEkle, tamirAc, get sapanBoost() { return sapanBoost; },  HURDA, ARSIV, hurdaCikar, arsivBul, ambarAc,  sagAc, sagHedefler,  gezPos, simT, patlamaEkle, SOH, LON, PAZ, tpAc, sohGeldi,  fotoAc, fpAc, inisAc, inisKapat, get INS() { return INS; }, DEFTER, defter,  zulaYakin, snBasla, solucanAc, istilaBasla, istPos, istAc, mezarPos, mezar, OLAY2: () => OLAY,  EKIP, FR, KERVAN, ZIY, DOST, kervanAdim, kvPos, borsaAc, korsanLimanPos, frEkle, adaylar,  SARF, TLV, sarfKullan,  get kapsul() { return kapsul; }, get oks() { return oks; }, set oks(v) { oks = v; }, PLANLAR, KIY, KIYS, bankaAc, bankaPos, planVer, get sigorta() { return sigorta; },  OKK, oyuncuYakin, oyGelen, haftaK,  devCikar, kalintiBul,  TEKS, get TAK() { return TAK; }, set TAK(v) { TAK = v; }, arananlar, patlamaKullan,  IRK, piyasaOlay, balinaSuru, yakinBalinalar, bulmacaAc, get BLM() { return BLM; },  kapiPos, golgeCikar,  get nabiz() { return nabiz; }, get isi() { return isi; },  AG, bolgeBul,  KORS, OLAY, HIK, ST, BAS, get can() { return can; }, set can(v) { can = v; }, korsanCikar, hikAdim, hikBasla, kuyruk, kuyrukPos, nebulaB, nebulaIc, get gemiTip() { return gemiTip; }, KARAKOL: () => KARAKOL, olayZorla: () => { olayT = 0; },  get kaynP() { return kaynP; }, get kazP() { return kazP; }, KARGO, get kredi() { return kredi; }, set kredi(v) { kredi = v; }, get yakit() { return yakit; }, set yakit(v) { yakit = v; }, GOREV: () => GOREV, YUK, limanAc, get limanP() { return limanP; }, get yanasP() { return yanasP; }, SH, cam, temel, sistem, galaksi, KESIF, basla, haritaAc, haritaKapat, set zoom(v) { zKul = v; }, DOKU };
+window.KOZ = { GRAF, ST, HM, haritaAc, haritaCiz, KESIF, galaksi, galHucre, IKON, diyalog, HIKD, HIKD4, limanYaz, set limanSek(v) { limanSek = v; }, gemiSprite, GIMG, BUY, balinaSuru, kolosCiz, kusCiz, istnCiz, gezegenCiz, DOKU, dokuUret, PTEX, gezOzl, ozlBul, OZL, DCT, dcBul, dcKesif, GTUR, gTur, ARK, arkParca, arkBolge, turUret, turBilgi, EFS, efsDene, GAR, garipBaslat, garipHedef, odUygula, taraBitti, get TARA() { return TARA; }, KODX, KOD, kodeksYaz, takvimAc, karneAc, karneCiz, girisAl, girisDurum, ayYenile, ayKontrol, rozKontrol, yilYenile, yilOzet, devEkleAc, hkKullan, korsanOldu, istnKur, istListe, istnIsle, istYanas, istnAc, istSan, istKurSor, get istC() { return istC; }, get ISTE() { return ISTE; }, get istnObj() { return istnObj; }, OIST, istoAc, koloniBul, hisIslem, hisFiyat, kmBasla, kmIslem, gzBasla, gzDokun, ozelCisim, kusBul, gizliBul, salginBolge, refBaslat, avImg, avDuzYaz, kozmikVar, get KM() { return KM; }, get GZ() { return GZ; }, get YAKIN() { return YAKIN; }, kontratTeklif, kontratKabul, kontratLiman, kontratKesif, albumEkle, albumHtml, ticKay, ticDefterHtml, gazeteHtml, haftaParkur, prkListe, kolIstekAdim, kolIstekVer, kvYukselt, zorSecKur, ekGorevler, gorevZaman, gorevMetin, kirilganHasar, demirSon, govdeCatlak, ortamAdim, limanYaz, pilotUn, gorevTeklif, unSatir, evGezegen, otoSec, hasar, HM, PAD, MEVP, KOZM, YBL: () => YBL, oyGelen, ORT: () => ORT, KORS, haftaK, bolgeFr, frEkle, get BOLGE() { return BOLGE; }, DUMAN, KIV, get GUN() { return GUN; }, gunKontrol, PRS, prsBasla, HIK, BIL, bilAc, duyur, ACL, KILIT, acikMi, kilitKontrol, get oto() { return oto; }, parkur, yarisBasla, get YR() { return YR; }, get SEZ() { return SEZ; }, sezXp, KOZM, kayitPaket, kayitUygula, bulutKaydet, galeriYukle, fotoGoster,  get yol() { return yol; }, REH, rehKontrol, rehYaz, hikAdim, hik4Son, diyalogSec,  get KOL() { return KOL; }, set KOL(v) { KOL = v; }, kolKur, kolAc, kolIsle, EKIP, huyOf, ekipYarala, HUY, get kaynP() { return kaynP; },  GUC, gucVer, ASTD, ROTA, devAst, astPos, astCan, kasaAc, hackAc, rotaBaslat, rotaPanel, get HK() { return HK; }, get astYakin() { return astYakin; }, get madenLazer() { return madenLazer; }, set madenLazer(v) { madenLazer = v; }, PARCA, get rotaAktif() { return rotaAktif; },  KOD, kodAc, kodKontrol, IZ, izPen, izEnkaz, get INS() { return INS; }, get izYakin() { return izYakin; },  PZ, BES, MODS, YER, besLv, pzKat, isle, tasarimAc, mSay,  get kdIc() { return kdIc; }, get iyonIc() { return iyonIc; }, SILAHLAR, ESK, iyonAc, meteorAc, skListe, skEs, skGec, penrose, get silahS() { return silahS; }, set silahS(v) { silahS = v; }, get kredi2() { return kredi; }, set kredi2(v) { kredi = v; }, get skYakin() { return skYakin; },  KOLOS, kolosPos, kolosBagla, profilCiz, haberUret,  DIP, dipEkle, yanBasla, gunOlay,  get istn() { return istnObj; }, istnKur, istnAc, istnIsle, get moral() { return MORAL; }, set ekOlayT(v) { ekOlayT = v; }, fiyat,  get sapanDbg() { return [sapanEn, sapanHedef && sapanHedef.ad, sapanHedef && sapanHedef.v]; }, TEKNO, MODUL, bilimEkle, tamirAc, get sapanBoost() { return sapanBoost; },  HURDA, ARSIV, hurdaCikar, arsivBul, ambarAc,  sagAc, sagHedefler,  gezPos, simT, patlamaEkle, SOH, LON, PAZ, tpAc, sohGeldi,  fotoAc, fpAc, inisAc, inisKapat, get INS() { return INS; }, DEFTER, defter,  zulaYakin, snBasla, solucanAc, istilaBasla, istPos, istAc, mezarPos, mezar, OLAY2: () => OLAY,  EKIP, FR, KERVAN, ZIY, DOST, kervanAdim, kvPos, borsaAc, korsanLimanPos, frEkle, adaylar,  SARF, TLV, sarfKullan,  get kapsul() { return kapsul; }, get oks() { return oks; }, set oks(v) { oks = v; }, PLANLAR, KIY, KIYS, bankaAc, bankaPos, planVer, get sigorta() { return sigorta; },  OKK, oyuncuYakin, oyGelen, haftaK,  devCikar, kalintiBul,  TEKS, get TAK() { return TAK; }, set TAK(v) { TAK = v; }, arananlar, patlamaKullan,  IRK, piyasaOlay, balinaSuru, yakinBalinalar, bulmacaAc, get BLM() { return BLM; },  kapiPos, golgeCikar,  get nabiz() { return nabiz; }, get isi() { return isi; },  AG, bolgeBul,  KORS, OLAY, HIK, ST, BAS, get can() { return can; }, set can(v) { can = v; }, korsanCikar, hikAdim, hikBasla, kuyruk, kuyrukPos, nebulaB, nebulaIc, get gemiTip() { return gemiTip; }, KARAKOL: () => KARAKOL, olayZorla: () => { olayT = 0; },  get kaynP() { return kaynP; }, get kazP() { return kazP; }, KARGO, get kredi() { return kredi; }, set kredi(v) { kredi = v; }, get yakit() { return yakit; }, set yakit(v) { yakit = v; }, GOREV: () => GOREV, YUK, limanAc, get limanP() { return limanP; }, get yanasP() { return yanasP; }, SH, cam, temel, sistem, galaksi, KESIF, basla, haritaAc, haritaKapat, set zoom(v) { zKul = v; }, DOKU };
 })();
 </script>
 <script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

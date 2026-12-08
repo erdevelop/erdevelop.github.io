@@ -199,9 +199,39 @@ const GTON = [
   [[255, 215, 230], [210, 160, 255], [255, 120, 200]],
   [[255, 245, 220], [190, 255, 230], [120, 220, 255]],
 ];
-function galaksiSprite(seed, tip, kol, ton, S) {
+function galaksiOzel(x, r, S, P, tur, kol, rg) {   // sarmal ve eliptik dışındaki galaksi biçimleri
+  const m = S / 2, k = S / 256, gauss = () => (r() + r() + r() - 1.5) / 1.5, nokta = (px, py, col, a, s) => { x.fillStyle = rg(col, a.toFixed(3)); x.fillRect(px, py, s * k, s * k); };
+  const cek = (cx, cy, R0, a) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, R0); g.addColorStop(0, `rgba(255,255,245,${a})`); g.addColorStop(0.35, rg(P[0], a * 0.5)); g.addColorStop(1, rg(P[0], 0)); x.fillStyle = g; x.fillRect(cx - R0, cy - R0, R0 * 2, R0 * 2); };
+  const sarmal = (cx, cy, R0, n, kolN, yon, sar) => { for (let i = 0; i < n; i++) { const arm = i % kolN, tt = Math.pow(r(), 0.75), rad = tt * R0, th = arm * TAU / kolN + yon * Math.log(1 + rad / (R0 * 0.06)) * sar + gauss() * 0.4; const hii = r() < 0.06; nokta(cx + Math.cos(th) * rad + gauss() * 2 * k, cy + Math.sin(th) * rad + gauss() * 2 * k, hii ? P[2] : r() < 0.3 ? P[0] : P[1], (hii ? 0.5 : 0.1 + 0.26 * (1 - tt)) * (0.5 + r() * 0.5), hii ? 1.4 : 0.7 + r() * 1.2); } };
+  x.globalCompositeOperation = 'lighter';
+  if (tur === 'carpisan') { const a = r() * TAU, d = m * 0.3, ax = m + Math.cos(a) * d, ay = m + Math.sin(a) * d, bx = m - Math.cos(a) * d, by = m - Math.sin(a) * d;
+    sarmal(ax, ay, m * 0.55, S * 6, 2, 1, 2.2); sarmal(bx, by, m * 0.45, S * 4.5, 2, -1, 1.9);
+    for (let i = 0; i < S * 2.2; i++) { const u = r(), egr = Math.sin(u * Math.PI) * m * 0.22, px = ax + (bx - ax) * u - Math.sin(a) * egr + gauss() * 5 * k, py = ay + (by - ay) * u + Math.cos(a) * egr + gauss() * 5 * k; nokta(px, py, r() < 0.2 ? P[2] : P[1], 0.08 + r() * 0.2, 0.8 + r()); }   // gelgit köprüsü
+    for (let i = 0; i < S * 1.2; i++) { const u = r(), px = ax + Math.cos(a + 1.1) * u * m * 0.85 + gauss() * 4 * k, py = ay + Math.sin(a + 1.1) * u * m * 0.85 + gauss() * 4 * k; nokta(px, py, P[1], 0.06 + 0.14 * (1 - u), 0.8); }   // gelgit kuyruğu
+    cek(ax, ay, m * 0.14, 0.9); cek(bx, by, m * 0.11, 0.8);
+  } else if (tur === 'halkali') { const Rh = m * (0.55 + r() * 0.15), kal = m * 0.07;
+    for (let i = 0; i < S * 8; i++) { const th = r() * TAU, rad = Rh + gauss() * kal, kn = Math.sin(th * 5 + r()) > 0.75; nokta(m + Math.cos(th) * rad, m + Math.sin(th) * rad, kn || r() < 0.08 ? P[2] : P[1], 0.12 + r() * 0.3, 0.8 + r() * 1.2); }
+    for (let i = 0; i < S * 1.5; i++) { const rad = Math.abs(gauss()) * m * 0.16, th = r() * TAU; nokta(m + Math.cos(th) * rad, m + Math.sin(th) * rad, P[0], 0.15 + r() * 0.2, 1); }
+    cek(m, m, m * 0.15, 0.9);
+  } else if (tur === 'duzensiz') { const n = 3 + ((r() * 4) | 0);
+    for (let j = 0; j < n; j++) { const a = r() * TAU, d = r() * m * 0.42, cx = m + Math.cos(a) * d, cy = m + Math.sin(a) * d, R0 = m * (0.16 + r() * 0.26), ea = r() * TAU, ek = 0.4 + r() * 0.6;
+      for (let i = 0; i < S * 2.2; i++) { const u = gauss() * R0, w = gauss() * R0 * ek; nokta(cx + Math.cos(ea) * u - Math.sin(ea) * w, cy + Math.sin(ea) * u + Math.cos(ea) * w, r() < 0.12 ? P[2] : r() < 0.4 ? P[0] : P[1], 0.08 + r() * 0.24, 0.7 + r() * 1.3); }
+      if (r() < 0.5) cek(cx, cy, R0 * 0.3, 0.35); }
+  } else if (tur === 'cuce') { const ea = r() * TAU, ek = 0.5 + r() * 0.5;
+    for (let i = 0; i < S * 4; i++) { const u = gauss() * m * 0.3, w = gauss() * m * 0.3 * ek; nokta(m + Math.cos(ea) * u - Math.sin(ea) * w, m + Math.sin(ea) * u + Math.cos(ea) * w, r() < 0.5 ? P[0] : P[1], 0.06 + r() * 0.18, 0.7 + r()); }
+    cek(m, m, m * 0.12, 0.45);
+  } else { /* patlama: parlak, düğüm düğüm yıldız doğum bölgeleri */
+    const g = x.createRadialGradient(m, m, 0, m, m, m); g.addColorStop(0, rg(P[2], 0.35)); g.addColorStop(0.5, rg(P[1], 0.08)); g.addColorStop(1, rg(P[1], 0)); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    sarmal(m, m, m * 0.85, S * 9, Math.max(2, kol), 1, 1.8);
+    for (let j = 0; j < 22; j++) { const a = r() * TAU, d = Math.sqrt(r()) * m * 0.75, cx = m + Math.cos(a) * d, cy = m + Math.sin(a) * d, R0 = m * (0.03 + r() * 0.05), gg = x.createRadialGradient(cx, cy, 0, cx, cy, R0); gg.addColorStop(0, rg(r() < 0.5 ? [255, 150, 210] : [150, 210, 255], 0.8)); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.fillRect(cx - R0, cy - R0, R0 * 2, R0 * 2); }
+    cek(m, m, m * 0.2, 1);
+  }
+}
+function galaksiSprite(seed, tip, kol, ton, S, tur) {
   S = S || 256; const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(seed), m = S / 2, P = GTON[ton % GTON.length];
   const rg = (a, b) => `rgba(${a[0]},${a[1]},${a[2]},${b})`;
+  if (tur && tur !== 'sarmal' && tur !== 'eliptik') { galaksiOzel(x, r, S, P, tur, kol, rg); return c; }
+  const sar = 1.5 + r() * 1.6, cubuk = r() < 0.35, incelik = 0.3 + r() * 0.3;   // kol sıkılığı, çubuklu mu, kol kalınlığı
   x.globalCompositeOperation = 'lighter';
   let g = x.createRadialGradient(m, m, 0, m, m, m);
   g.addColorStop(0, rg(P[0], 0.5)); g.addColorStop(0.12, rg(P[0], 0.22)); g.addColorStop(0.45, rg(P[1], 0.05)); g.addColorStop(1, rg(P[1], 0));
@@ -211,12 +241,13 @@ function galaksiSprite(seed, tip, kol, ton, S) {
     const N = Math.round(S * 11);
     for (let i = 0; i < N; i++) {
       const arm = i % kol, tt = Math.pow(r(), 0.75), rad = tt * m * 0.95;
-      const th = arm * TAU / kol + Math.log(1 + rad / (m * 0.05)) * 2.25 + gauss() * (0.42 - tt * 0.2);
+      const th = arm * TAU / kol + Math.log(1 + rad / (m * 0.05)) * sar + gauss() * (incelik - tt * 0.18);
       const px = m + Math.cos(th) * rad + gauss() * 3, py = m + Math.sin(th) * rad + gauss() * 3;
       const hii = r() < 0.05, col = hii ? P[2] : (r() < 0.25 * (1 - tt) ? P[0] : P[1]);
       const a = (hii ? 0.5 : 0.1 + 0.28 * (1 - tt)) * (0.5 + r() * 0.5), s = (hii ? 1.4 : 0.7 + r() * 1.3) * S / 256;
       x.fillStyle = rg(col, a.toFixed(3)); x.fillRect(px, py, s, s);
     }
+    if (cubuk) { const ba = r() * TAU; for (let i = 0; i < S * 2; i++) { const u = gauss() * m * 0.22, w = gauss() * m * 0.035; x.fillStyle = rg(P[0], (0.12 + r() * 0.2).toFixed(3)); x.fillRect(m + Math.cos(ba) * u - Math.sin(ba) * w, m + Math.sin(ba) * u + Math.cos(ba) * w, 1.2 * S / 256, 1.2 * S / 256); } }
   } else {
     const N = Math.round(S * 9);
     for (let i = 0; i < N; i++) { const rad = Math.abs(gauss()) * m * 0.75, th = r() * TAU; x.fillStyle = rg(r() < 0.6 ? P[0] : P[1], (0.07 + 0.25 * (1 - rad / m)).toFixed(3)); x.fillRect(m + Math.cos(th) * rad, m + Math.sin(th) * rad, 1.1 * S / 256, 1.1 * S / 256); }
