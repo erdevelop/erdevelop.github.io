@@ -59,8 +59,12 @@ const HIKD = {
   a3: [['🕳 Olay ufkunun kıyısında', '🕳 At the edge of the event horizon'], ['Kara deliğin çevresinde sinyal çok güçlü ama gemi burada değil. Kara delik onu bir sapan gibi fırlatmış: rota galaksinin dış kıyısına, yıldızsız boşluğa uzanıyor. Yakıtın yetecek mi?', 'The signal is strong around the black hole but the ship isn’t here. The black hole flung it like a slingshot: the course leads to the outer edge of the galaxy, into the starless void. Will your fuel last?']],
   son: [['🚀 Umut-7 bulundu!', '🚀 Hope-7 found!'], ['Galaksinin kıyısında, yıldızsız karanlıkta dev koloni gemisi <b>Umut-7</b> sessizce süzülüyor. Mürettebat donmuş uykuda, ama hayatta! Kurtarma ekipleri yola çıktı.<br><br>Ödül: <b>5.000 kredi</b> ve tersanede <b>Umut-7 sınıfı</b> gemi tasarımı.', 'At the edge of the galaxy, in the starless dark, the giant colony ship <b>Hope-7</b> drifts in silence. The crew is in cryosleep, but alive! Rescue teams are on their way.<br><br>Reward: <b>5,000 credits</b> and the <b>Hope-7 class</b> ship design at the shipyard.']],
 };
+/* karakter portreleri: diyaloğun konuşanı açıkça (d.p) ya da başlıktan anlaşılır */
+const porImg = (k, b, ek) => `<img src="kozmos/portre/${k}.webp" alt="" width="${b}" height="${b}" style="width:${b}px;height:${b}px;border-radius:${b > 50 ? 14 : 10}px;object-fit:cover;flex:none;box-shadow:0 0 0 2px rgba(127,227,255,.35)${ek || ''}" onerror="this.remove()">`;
+function porBul(d) { if (!d) return ''; if (d.p != null) return d.p; const s = Array.isArray(d[0]) ? d[0].join(' ') : String(d[0] || ''); return /Yankı|yankı|Echo|echo/.test(s) ? 'yanki' : /korsan|pirate|klan|clan/i.test(s) ? 'korsan' : /\bVel\b|💠/.test(s) ? 'vel' : /Krai|🪲/.test(s) ? 'krai' : /\bOru\b|🐙/.test(s) ? 'oru' : /kontrat|contract|şirket|company/i.test(s) ? 'sirket' : /barmen|bartender|🍸/i.test(s) ? 'barmen' : ''; }
+function dyPortre(d) { const el = $('dyPor'), k = porBul(d); if (!el) return; el.hidden = !k; if (k) el.src = 'kozmos/portre/' + k + '.webp'; }
 function diyalog(d, cb) {
-  diyalogAcik = true; $('dyBas').textContent = L(d[0]); $('dyMet').innerHTML = L(d[1]); $('dySec').innerHTML = ''; $('dyTamam').hidden = false; $('diyalog').hidden = false; SES.galaksi();
+  dyPortre(d); diyalogAcik = true; $('dyBas').textContent = L(d[0]); $('dyMet').innerHTML = L(d[1]); $('dySec').innerHTML = ''; $('dyTamam').hidden = false; $('diyalog').hidden = false; SES.galaksi();
   $('dyTamam').onclick = () => { $('diyalog').hidden = true; diyalogAcik = false; SES.tik(); if (cb) cb(); gorevYaz(); };
 }
 const hikGorev = () => GOREV.find(g => g.tip === 'hikaye');
@@ -143,7 +147,7 @@ let hik4Bas = 0, hikKacS = 0;
 const SON4 = { A: { e: '🕊', u: ['Barış Elçisi', 'Peace Envoy'] }, B: { e: '🎖', u: ['Birlik Amirali', 'Union Admiral'] }, C: { e: '🌑', u: ['Gölge Lordu', 'Shadow Lord'] } };
 const HIKM4 = { 16: ['Yankı’nın sinyaline git', 'Fly to Echo’s signal'], A17: ['Bekçi işaretini onar (hackle)', 'Repair the warden beacon (hack)'], A18: ['Yutucu’nun öncüsünü yen', 'Defeat the Eater’s vanguard'], B17: ['Yeni Umut’a yanaş, Birlik’e haber ver', 'Dock at New Hope and warn the Union'], B18: ['Yankı’nın çekirdeğini yok et', 'Destroy Echo’s core'], C17: ['Yankı’nın çekirdeğini çal (hackle)', 'Steal Echo’s core (hack)'], C18: ['Kara borsaya kaç', 'Escape to the black market'] };
 function diyalogSec(d, sec) {
-  diyalogAcik = true; $('dyBas').textContent = L(d[0]); $('dyMet').innerHTML = L(d[1]); $('dyTamam').hidden = true;
+  dyPortre(d); diyalogAcik = true; $('dyBas').textContent = L(d[0]); $('dyMet').innerHTML = L(d[1]); $('dyTamam').hidden = true;
   $('dySec').innerHTML = sec.map((x, i) => `<button class="${i ? 'ikincil' : 'ana'}" type="button" data-dys="${i}" style="margin:0;text-align:left">${x[0]}<br><small style="font-weight:700;opacity:.8">${x[1]}</small></button>`).join(''); $('diyalog').hidden = false; SES.galaksi();
   $('dySec').onclick = e => { const b = e.target.closest('[data-dys]'); if (!b) return; $('dySec').innerHTML = ''; $('dyTamam').hidden = false; $('diyalog').hidden = true; diyalogAcik = false; SES.tik(); sec[+b.dataset.dys][2](); gorevYaz(); };
 }
@@ -341,3 +345,6 @@ $('bulIc').addEventListener('click', async e => { const yb = e.target.closest('[
 });
 $('bulDosya').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { if (!kayitUygula(String(r.result))) duyur('📂 ' + T('Bu dosya bir Kozmos kaydı değil', 'This file is not a Kozmos save'), 'uyari'); else duyur('📂 ' + T('Kayıt yüklendi, oyun yeniden başlıyor…', 'Save loaded, restarting…'), 'koloni'); }; r.readAsText(f); e.target.value = ''; });
 let bulT = 300;
+
+/* hikâye diyaloglarında anlatıcı kaptan; Yankı konuşunca Yankı */
+for (const D of [HIKD, HIKD2, HIKD3, HIKD4]) for (const v of Object.values(D)) if (Array.isArray(v)) v.p = porBul([v[0], v[1]]) || 'pilot';
