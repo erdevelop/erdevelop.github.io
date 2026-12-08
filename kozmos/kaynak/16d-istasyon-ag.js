@@ -4,11 +4,11 @@ function istKurBtn() {
   if (!oyunda || limanP || HM.acik || kapsul || istYan || kilitli0('istn') || !istKurIzin()) return '';
   if (Math.hypot(SH.vx, SH.vy) > 300 || benIstYakin()) return '';
   const L0 = istListe(); if (L0.length && L0.some(I => Math.hypot(I.x - SH.x, I.y - SH.y) < 3 * SEK)) return '';
-  return `<button class="gpb" type="button" data-g="istkur">🏗 ${L0.length ? T('Yeni istasyon kur', 'Build another station') : T('İstasyon kur', 'Build a station')}</button>`;
+  return `<button class="gpb" type="button" data-g="istkur">🚧 ${L0.length ? T('Yeni istasyon kur', 'Build another station') : T('İstasyon kur', 'Build a station')}</button>`;
 }
 const kilitli0 = k => !acikMi(k);
 function istKurSor() {
-  const tamam = kredi >= ISTN_F && Object.entries(ISTN_MAL).every(([m, n]) => (KARGO[m] || 0) >= n), bas = T('🏗 İstasyon kur', '🏗 Build a station');
+  const tamam = kredi >= ISTN_F && Object.entries(ISTN_MAL).every(([m, n]) => (KARGO[m] || 0) >= n), bas = T('🚧 İstasyon kur', '🚧 Build a station');
   const gerek = `${SAYI(ISTN_F)} 💰 (${T('sende', 'you have')} ${SAYI(kredi)}) · ${Object.entries(ISTN_MAL).map(([m, n]) => `${MAL[m].e} ${L(MAL[m].ad)} ${KARGO[m] || 0}/${n}`).join(' · ')}`;
   const ne = T('Kendi istasyonunda yakıt ve onarım bedava. Modül kurarak büyütürsün: depo, hangar, maden dronları, rafineri, sera, fabrika, laboratuvar, güneş panelleri, reaktör, savunma, ticaret iskelesi, yaşam alanı ve diğer pilotlara açık pazar. Sen yokken de üretir. 3. seviyede ikinci, 5. seviyede üçüncü istasyonu kurabilir, aralarında mekik hattı açabilirsin.', 'Fuel and repairs are free at your own station. Grow it with modules: storage, hangar, mining drones, refinery, greenhouse, factory, laboratory, solar panels, reactor, defence, trade pier, habitat and a market open to other pilots. It produces while you are away. At level 3 you can build a second station, at level 5 a third, and run shuttle lines between them.');
   if (!tamam) { const m = ne + '<br><br><b>' + T('Gerekenler', 'You need') + ':</b> ' + gerek + '<br><br>' + T('Metal ve elektroniği limanlardaki 🛒 Pazar’dan alabilirsin.', 'Buy metal and electronics in a port’s 🛒 Market.'); diyalog([[bas, bas], [m, m]]); return; }
@@ -21,7 +21,7 @@ function istAgHarita(c, M2S) {
   c.setLineDash([6, 6]); c.strokeStyle = 'rgba(255,227,166,.45)'; c.lineWidth = 1.5;
   for (const I of istListe()) { if (!I.mek) continue; const H0 = istBul(I.mek.to); if (!H0) continue; const [X1, Y1] = M2S(I.x, I.y), [X2, Y2] = M2S(H0.x, H0.y); c.beginPath(); c.moveTo(X1, Y1); c.lineTo(X2, Y2); c.stroke(); }
   c.setLineDash([]); c.font = '800 11px Nunito, system-ui, sans-serif'; c.textAlign = 'center';
-  for (const O of OIST) { const [X, Y] = M2S(O.x, O.y); if (X < -30 || X > W + 30 || Y < -30 || Y > H + 30) continue; c.fillStyle = '#FFB27A'; c.fillText('🏪 ' + String(O.ad || '').slice(0, 24), X, Y + 4); c.fillStyle = 'rgba(255,178,122,.75)'; c.fillText(String(O.n || '').slice(0, 20), X, Y + 17); }
+  for (const O of OIST) { const [X, Y] = M2S(O.x, O.y); if (X < -30 || X > W + 30 || Y < -30 || Y > H + 30) continue; c.fillStyle = '#FFB27A'; c.fillText('🏬 ' + String(O.ad || '').slice(0, 24), X, Y + 4); c.fillStyle = 'rgba(255,178,122,.75)'; c.fillText(String(O.n || '').slice(0, 20), X, Y + 17); }
 }
 
 /* ---- çevrimiçi: istasyon pazarı ---- */
@@ -44,10 +44,10 @@ async function istPazarTahsil() {
     say++; log.unshift({ t: r.t || Date.now(), y: r.y, n: String(r.n || '?').slice(0, 20), m: r.m, a: r.a, f: top }); void top;
   }
   if (log.length > 15) log.length = 15; ST.istPz = (ST.istPz || 0) + say;
-  if (say) { duyur('🏪 ' + T(`İstasyon pazarında ${say} işlem`, `${say} trades at your station market`), 'koloni', `${gel ? '+' + SAYI(gel) + ' 💰 ' + T('kasaya', 'to the till') : ''}${gel && ode ? ' · ' : ''}${ode ? '−' + SAYI(ode) + ' 💰 ' + T('bütçeden', 'from budget') : ''}`); SES.koloni(); kaydet(); istYayin(true); if (istnAcik) istnYaz(); }
+  if (say) { duyur('🏬 ' + T(`İstasyon pazarında ${say} işlem`, `${say} trades at your station market`), 'koloni', `${gel ? '+' + SAYI(gel) + ' 💰 ' + T('kasaya', 'to the till') : ''}${gel && ode ? ' · ' : ''}${ode ? '−' + SAYI(ode) + ' 💰 ' + T('bütçeden', 'from budget') : ''}`); SES.koloni(); kaydet(); istYayin(true); if (istnAcik) istnYaz(); }
 }
 function istPazarHtml(I) {
-  if (!I.mod.pazar) return `<div class="alt">${T('Önce 🧩 Modüller sekmesinden 🏪 İstasyon pazarı kur. Çevrimiçi pilotlar istasyonuna yanaşıp senin belirlediğin fiyatlarla mal alıp satar; sen yokken de.', 'First build a 🏪 Station market in the 🧩 Modules tab. Online pilots dock and trade at your prices, even while you are away.')}</div>`;
+  if (!I.mod.pazar) return `<div class="alt">${T('Önce 🔳 Modüller sekmesinden 🏬 İstasyon pazarı kur. Çevrimiçi pilotlar istasyonuna yanaşıp senin belirlediğin fiyatlarla mal alıp satar; sen yokken de.', 'First build a 🏬 Station market in the 🔳 Modules tab. Online pilots dock and trade at your prices, even while you are away.')}</div>`;
   if (istPazarI() !== I) return `<div class="alt">${T('Pazarın diğer istasyonunda açık: ', 'Your market is open at your other station: ') + esc(istPazarI().ad)}</div>`;
   const on = AG.durum() === 'acik';
   let h = `<div class="alt" style="margin:0 0 6px">${on ? '🟢 ' + T('Çevrimiçi: pazarın diğer pilotlara görünüyor.', 'Online: your market is visible to other pilots.') : '⚪ ' + T('Çevrimdışısın: bağlanınca pazarın yayınlanır.', 'Offline: your market goes live when you connect.')} ${T('Satışlar depodan çıkar, para kasaya girer. Alımlar bütçeden ödenir, mallar depoya girer.', 'Sales come out of storage and pay into the till. Purchases are paid from the budget and go into storage.')}</div>`;
@@ -68,21 +68,21 @@ function istPazarTik(b, I) {
 /* diğer pilotların istasyonları */
 async function oistYukle() { if (AG.durum() !== 'acik') return; oistT = Date.now(); const L0 = await AG.istOku(); if (!L0) return; OIST.length = 0; for (const o of L0) if (o.id !== AG.uid() && Number.isFinite(o.x) && Number.isFinite(o.y) && Date.now() - (o.t || 0) < 14 * 864e5) OIST.push(o); }
 const oistYakin = () => OIST.find(O => Math.hypot(O.x - SH.x, O.y - SH.y) < 700) || null;
-function oistBtn() { if (!oyunda || limanP || HM.acik || istYan) return ''; const O = oistYakin(); return O ? `<button class="gpb y" type="button" data-g="isto">🏪 ${esc(String(O.n || '?').slice(0, 16))}: ${T('istasyon pazarı', 'station market')}</button>` : ''; }
+function oistBtn() { if (!oyunda || limanP || HM.acik || istYan) return ''; const O = oistYakin(); return O ? `<button class="gpb y" type="button" data-g="isto">🏬 ${esc(String(O.n || '?').slice(0, 16))}: ${T('istasyon pazarı', 'station market')}</button>` : ''; }
 function oistCiz(t) {
   for (const O of OIST) {
     const [X, Y] = W2S(O.x, O.y), R = Math.max(10, (150 + (O.sv || 1) * 20) * cam.z); if (X < -R * 2 || X > W + R * 2 || Y < -R * 2 || Y > H + R * 2) continue;
     ctx.save(); ctx.translate(X, Y); ctx.rotate(t * 0.02); ctx.strokeStyle = '#E8B48C'; ctx.lineWidth = Math.max(2, R * 0.08); ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#9AA6BC'; ctx.lineWidth = Math.max(1, R * 0.035); for (let i = 0; i < 4; i++) { const a = i * TAU / 4; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * 0.3, Math.sin(a) * R * 0.3); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); ctx.stroke(); }
     ctx.fillStyle = '#FF9F5A'; for (let i = 0; i < Math.min(6, 2 + (O.sv || 1)); i++) { const a = i * TAU / 6 + 0.5; ctx.fillRect(Math.cos(a) * R - R * 0.1, Math.sin(a) * R - R * 0.07, R * 0.2, R * 0.14); }
     const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.34); g.addColorStop(0, '#FFF1E0'); g.addColorStop(1, '#7A5A3A'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 0.3, 0, TAU); ctx.fill(); ctx.restore();
-    ctx.font = '900 12px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFB27A'; ctx.fillText('🏪 ' + String(O.ad || '').slice(0, 24), X, Y - R - 22); ctx.font = '800 11px Nunito, system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,210,170,.85)'; ctx.fillText(String(O.n || '').slice(0, 20) + ' · ' + T('Sv ', 'Lv ') + (O.sv || 1), X, Y - R - 8);
+    ctx.font = '900 12px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#FFB27A'; ctx.fillText('🏬 ' + String(O.ad || '').slice(0, 24), X, Y - R - 22); ctx.font = '800 11px Nunito, system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,210,170,.85)'; ctx.fillText(String(O.n || '').slice(0, 20) + ' · ' + T('Sv ', 'Lv ') + (O.sv || 1), X, Y - R - 8);
   }
 }
 function istoPerde() { let el = $('istoP'); if (el) return el; el = document.createElement('div'); el.className = 'perde'; el.id = 'istoP'; el.hidden = true; el.innerHTML = '<div class="kart genis"><div id="istoIc"></div><button class="ana" id="istoKapat" type="button">🚀 ' + T('Ayrıl', 'Undock') + '</button></div>'; document.body.appendChild(el); el.addEventListener('click', istoTik); return el; }
 function istoAc() { const O = oistYakin(); if (!O) return; istoC = O; SH.vx = SH.vy = 0; oto = null; istoPerde().hidden = false; istoYaz(); SES.koloni(); ST.istoZ = (ST.istoZ || 0) + 1; }
 function istoYaz() {
   const O = istoC; if (!O) return; const s = O.s && typeof O.s === 'object' ? O.s : {}, b = O.b && typeof O.b === 'object' ? O.b : {}, bos = kapasite() - kargoDolu();
-  let h = `<h2 style="margin:0 0 2px;font-size:21px;font-weight:900">${avImg(O.av, 28)}🏪 ${esc(String(O.ad || '').slice(0, 24))}</h2><div class="alt" style="margin:0 0 8px">${T('Sahibi', 'Owner')}: <b>${esc(String(O.n || '?').slice(0, 20))}</b> · ${T('Sv ', 'Lv ')}${O.sv || 1} · 💰 ${SAYI(kredi)} · 📦 ${kargoDolu()}/${kapasite()}</div>`;
+  let h = `<h2 style="margin:0 0 2px;font-size:21px;font-weight:900">${avImg(O.av, 28)}🏬 ${esc(String(O.ad || '').slice(0, 24))}</h2><div class="alt" style="margin:0 0 8px">${T('Sahibi', 'Owner')}: <b>${esc(String(O.n || '?').slice(0, 20))}</b> · ${T('Sv ', 'Lv ')}${O.sv || 1} · 💰 ${SAYI(kredi)} · 📦 ${kargoDolu()}/${kapasite()}</div>`;
   const ks = Object.keys(s).filter(m => MAL[m] && s[m].n > 0), kb = Object.keys(b).filter(m => MAL[m] && b[m].n > 0);
   h += `<div class="alt" style="font-weight:900;color:var(--ink);margin:4px 0">🛒 ${T('Satılanlar', 'For sale')}</div>` + (ks.length ? ks.map(m => { const o = s[m], mx = Math.min(o.n, bos, Math.floor(kredi / o.f)); return `<div class="satir"><div>${MAL[m].e} <b>${L(MAL[m].ad)}</b><small>${SAYI(o.f)} 💰 · ${T('stok', 'stock')} ${o.n} · ${T('liste', 'list')} ${SAYI(MAL[m].f)}</small></div><div class="dg"><button class="kb al" type="button" data-oal="${m}:1" ${mx < 1 ? 'disabled' : ''}>${T('Al', 'Buy')} 1</button><button class="kb al" type="button" data-oal="${m}:${mx}" ${mx < 2 ? 'disabled' : ''}>${T('Al', 'Buy')} ${Math.max(0, mx)}</button></div></div>`; }).join('') : `<div class="alt" style="font-size:12px">${T('Şu an satışta bir şey yok.', 'Nothing for sale right now.')}</div>`);
   h += `<div class="alt" style="font-weight:900;color:var(--ink);margin:10px 0 4px">💰 ${T('Alınanlar', 'Wanted')}</div>` + (kb.length ? kb.map(m => { const o = b[m], mx = Math.min(o.n, KARGO[m] || 0); return `<div class="satir"><div>${MAL[m].e} <b>${L(MAL[m].ad)}</b><small>${SAYI(o.f)} 💰 · ${T('en çok', 'up to')} ${o.n} · ${T('ambarında', 'in your hold')} ${KARGO[m] || 0}</small></div><div class="dg"><button class="kb al" type="button" data-osat="${m}:${mx}" ${mx < 1 ? 'disabled' : ''}>${T('Sat', 'Sell')} ${Math.max(0, mx)}</button></div></div>`; }).join('') : `<div class="alt" style="font-size:12px">${T('Şu an mal almıyor.', 'Not buying anything right now.')}</div>`);
@@ -165,13 +165,13 @@ function devEkleTik(e) {
 
 /* ---- ipucu balonu: bir simgenin ya da düğmenin üstüne gelince (telefonda basılı tutunca) ne olduğu yazar ---- */
 const IPS = [
-  ['💰', 'Kredi (para)', 'Credits (money)'], ['🔬', 'Bilim puanı', 'Science points'], ['⚡', 'Enerji (güç)', 'Power'], ['🧩', 'Modül yuvası / modül', 'Module slot / module'],
+  ['💰', 'Kredi (para)', 'Credits (money)'], ['🔬', 'Bilim puanı', 'Science points'], ['⚡', 'Enerji (güç)', 'Power'], ['🔳', 'Modül yuvası / modül', 'Module slot / module'],
   ['⛽', 'Yakıt', 'Fuel'], ['🛡', 'Gövde dayanıklılığı', 'Hull strength'], ['📦', 'Kargo / depo yeri', 'Cargo / storage space'], ['📍', 'Uzaklık', 'Distance'],
   ['⏳', 'Kalan süre', 'Time left'], ['⏱', 'Süreli (acil) iş', 'Timed (rush) job'], ['🥚', 'Kırılgan kargo: sağlamlık', 'Fragile cargo: condition'], ['💎', 'Seçkin iş', 'Elite job'],
   ['🕴', 'VIP yolcu', 'VIP passenger'], ['📜', 'Şirket kontratı', 'Company contract'], ['🚚', 'Kervan / yük gemisi', 'Convoy / freighter'], ['🔭', 'Keşif', 'Exploration'],
   ['⭐', 'Özel iş', 'Special job'], ['🔫', 'Silah gücü', 'Weapon power'], ['👥', 'Nüfus', 'Population'], ['😊', 'Mutlu', 'Happy'], ['😐', 'İdare eder', 'So-so'], ['😟', 'Huzursuz', 'Restless'],
-  ['☣', 'Salgın / karantina', 'Outbreak / quarantine'], ['☠', 'Korsan', 'Pirate'], ['🏗', 'İstasyon', 'Station'], ['🔁', 'Mekik hattı', 'Shuttle line'], ['🏪', 'İstasyon pazarı', 'Station market'],
-  ['🛸', 'Hangar', 'Hangar'], ['🛏', 'Yaşam alanı modülü', 'Habitat module'], ['✅', 'Tamamlandı', 'Done'], ['▲', 'Yükseliş', 'Rise'], ['▼', 'Düşüş', 'Fall'], ['🎁', 'Ödül', 'Reward'],
+  ['☣', 'Salgın / karantina', 'Outbreak / quarantine'], ['☠', 'Korsan', 'Pirate'], ['🏗', 'İstasyon', 'Station'], ['🚐', 'Mekik hattı', 'Shuttle line'], ['🏬', 'İstasyon pazarı', 'Station market'],
+  ['🛩', 'Hangar', 'Hangar'], ['🚧', 'İstasyon kurulumu', 'Station construction'], ['✅', 'Tamamlandı', 'Done'], ['▲', 'Yükseliş', 'Rise'], ['▼', 'Düşüş', 'Fall'], ['🎁', 'Ödül', 'Reward'],
   ['🔰', 'Rütbe: Çaylak', 'Rank: Rookie'], ['🎖', 'Rütbe: Tecrübeli', 'Rank: Seasoned'], ['🏅', 'Rütbe: Usta', 'Rank: Veteran'], ['🎗', 'Rütbe: Kıdemli', 'Rank: Elite'], ['👑', 'Rütbe: Efsane / efsane içerik', 'Rank: Legend / legendary'],
   ['📡', 'Pulsar / sensör', 'Pulsar / sensors'], ['🌀', 'Warp', 'Warp'], ['🎯', 'Taret / hedef', 'Turret / target'], ['🧑‍🚀', 'Yolcu / pilot', 'Passenger / pilot'], ['📈', 'Hisse / borsa', 'Shares'],
 ];
