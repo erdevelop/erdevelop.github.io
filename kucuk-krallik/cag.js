@@ -364,8 +364,8 @@ const KK_ASK_BINA = ['inf', 'spear', 'arch', 'cav', 'cat'];
 function kkInsKat(k) { if (k === 'tatk' || k === 'tdef') return 'tecz'; if (KK_ASK_BINA.indexOf(k) >= 0) return 'ask'; return typeof kkIsKat === 'function' ? kkIsKat(k) : 'insa'; }
 const KK_SLOT_MAX = 4;
 function kkSlotLim(kat) { return Math.min(KK_SLOT_MAX, stg(S.lv) + (kat === 'insa' ? 1 : 0)); }
-// binada son 5 dakika ücretsiz bitirilir (her çağda aynı)
-function kkBitirSn() { return 300; }
+// binada sürenin son %10'u ücretsiz bitirilir (en az 30 sn, en çok 5 dk); süreler en az 5 dakikadır
+function kkBitirSn(k) { if (!k) return 30; try { return Math.max(30, Math.min(300, Math.round(.1 * T(S.lv[k] || 0)))); } catch (e) { return 30; } }
 function kkSlotKul(kat) { let n = 0; for (const k in (S.up || {})) if (kkInsKat(k) === kat) n++; return n; }
 function kkSlotDolu(k) { if (S.up && S.up[k]) return false; const kat = kkInsKat(k); return kkSlotKul(kat) >= kkSlotLim(kat); }
 function kkSlotMesaj(k) {
