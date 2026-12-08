@@ -62,7 +62,7 @@ function gnlIzle() {
       if (y.cag > o.cag) kkGun('cag', '🏛️ Yeni çağ: ' + kkT(SN[y.cag - 1]));
       for (const k in y.tr) if (y.tr[k] < (o.tr[k] || 0)) { /* eğitim ilerliyor; bitişi aşağıda */ }
       for (const k in o.tr) if ((o.tr[k] || 0) > 0 && !(y.tr[k] > 0)) kkGun('bit', '✅ ' + gnlBirlik(k) + ' eğitimi bitti');
-      if (y.sef < o.sef) kkGun('bit', '🏠 Bir sefer döndü (' + y.sef + ' seferde)');
+      if (y.sef < o.sef) kkGun('bit', '🏠 Bir sefer döndü · yolda kalan: ' + y.sef);
     }
     // kaynak durumları: depo doldu, yemek/su bitti (geçişte bir kez)
     const c = cap(S.lv), K = (gnlOnc && gnlOnc.krn) || {};

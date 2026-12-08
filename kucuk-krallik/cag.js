@@ -81,6 +81,17 @@ function kkSartAd(x) {
   if (x[0] === 'harika') return x[2] > 1 ? kkL('İki harika Sv ' + x[1], 'Two wonders Lv ' + x[1]) : kkL('Bir harika Sv ' + x[1], 'A wonder Lv ' + x[1]);
   return '';
 }
+// Ana bina seviye müjdesi: çağ eşiği olan seviyede (5, 8, 10 …) çağın diğer şartları eksikse "açıldı" demez, kalan şartları söyler
+function kkPerkMetin(lv) {
+  const p = (typeof PERK !== 'undefined' && PERK[lv]) || '';
+  try {
+    const n = CAG_ESIK.indexOf(lv); if (n < 2 || stg(S.lv) >= n) return p;
+    const kalan = []; for (let m = 2; m <= n; m++) kkCagSartListe(m).forEach(function (o) { if (!o.ok && o.x[1] !== 'main' && kalan.indexOf(o.ad) < 0) kalan.push(o.ad); });
+    if (!kalan.length) return p;
+    const ad = typeof SN !== 'undefined' && SN[n - 1] ? kkT(SN[n - 1]) : '';
+    return kkL((ad ? ad + ' çağı' : 'Yeni çağ') + ' için Ana bina hazır · kalan şartlar: ', 'Town hall is ready for the ' + (ad || 'next') + ' age · still needed: ') + kalan.join(', ');
+  } catch (e) { return p; }
+}
 // bir çağın bütün şartları (Ana bina dahil): [{x, ad, d:[şu an, gereken], ok}]
 function kkCagSartListe(st) {
   const L = [{ x: ['b', 'main', CAG_ESIK[st]], ad: kkT(D.main.n) + kkL(' Sv ', ' Lv ') + CAG_ESIK[st] }].concat((CAG_SART[st] || []).map(function (x) { return { x: x, ad: kkSartAd(x) }; }));

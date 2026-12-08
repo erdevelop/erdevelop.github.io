@@ -158,11 +158,11 @@ function ustaKontrol() {
   if (!S.ustaM) { S.ustaM = {}; for (const k in KAHG) S.ustaM[k] = Math.floor((S.lv[k] || 0) / 5); }
   else for (const k in KAHG) {
     const a = Math.floor((S.lv[k] || 0) / 5), o = S.ustaM[k] || 0;
-    if (a > o) { S.ustaM[k] = a; S.ustaC = (S.ustaC || 0) + (a - o); deg = 1; (function (k, n) { setTimeout(function () { try { toast(USTA_IK + ' ' + kkL(kkT(D[k].n) + ' Sv ' + S.lv[k] + ': +' + n + ' üstat çağrısı', kkT(D[k].n) + ' Lv ' + S.lv[k] + ': +' + n + ' master call')); } catch (e) { } }, 1200); })(k, a - o); }
+    if (a > o) { S.ustaM[k] = a; S.ustaC = (S.ustaC || 0) + (a - o); deg = 1; if (S.ustaHed) (function (k, n) { setTimeout(function () { try { toast(USTA_IK + ' ' + kkL(kkT(D[k].n) + ' Sv ' + S.lv[k] + ': +' + n + ' üstat çağrısı', kkT(D[k].n) + ' Lv ' + S.lv[k] + ': +' + n + ' master call')); } catch (e) { } }, 1200); })(k, a - o); }
   }
   // icazet: yükseltme +1, görev ödülü +3, zafer +1
   const st = S.st || {}, sim = { bu: st.bu || 0, q: (S.q || []).length, bw: st.bw || 0 };
-  if (!S.iczS) S.iczS = sim;
+  if (!S.iczS || !S.ustaHed) S.iczS = sim; // icazet, ilk üstatlar çağrıldıktan sonra birikmeye başlar
   else {
     const e = Math.max(0, sim.bu - (S.iczS.bu || 0)) + 3 * Math.max(0, sim.q - (S.iczS.q || 0)) + Math.max(0, sim.bw - (S.iczS.bw || 0));
     if (e > 0 || sim.bu < S.iczS.bu) { S.icz = (S.icz || 0) + e; S.iczS = sim; deg = deg || e > 0; }
