@@ -38,6 +38,7 @@ PARCALAR = [
     ('16g-kesif-hikaye.js', 'keşif hikâyeleri: kayıp uygarlıklar, türler, efsaneviler, garip olaylar'),
     ('16h-kaydirma.js', 'mobil: panelleri yana kaydırıp gizleme, duyuruları kaydırıp kapatma'),
     ('16i-ikon.js', 'özel ikon seti: metinlerdeki sık emojiler çizilmiş ikonla değişir'),
+    ('16j-buyuk.js', 'büyük görünüm: ikona ya da resme tıklayınca büyüğü ve bilgisi'),
     ('16e-takvim.js', 'takvim: etkinlik takvimi, ayın meydan okuması, yıllık rozetler, yıl karnesi, giriş takvimi'),
     ('17-harita-menu-dongu.js', 'liman sahnesi (iniş)'),
 ]

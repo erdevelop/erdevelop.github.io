@@ -301,6 +301,24 @@ test('genişleme: hisse, kart masası, gözlemevi, korsan üssü, nötron yıld�
   for (const [k, v] of Object.entries(r)) dogru(v === true, 'genişleme: ' + k + ' = ' + v);
 });
 
+test('büyük görünüm: ikona ve resme tıklayınca büyüğü ve bilgisi açılır, düğme içindeki ikon açmaz', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const o = {}, S = ms => new Promise(r => setTimeout(r, ms)), P = () => document.getElementById('bykP');
+    document.querySelectorAll('.perde').forEach(p => p.hidden = true);
+    const d = document.createElement('div'); d.className = 'perde'; d.innerHTML = '<div class="kart"><div id="tSat">🪴 sera</div><button id="tDg" type="button">🪴 kur</button><img id="tPor" src="kozmos/portre/vel.webp" width="60"><img id="tKart" src="kozmos/kart/e-ejder-k.webp" width="52"></div>'; document.body.appendChild(d);
+    for (let i = 0; i < 40 && !d.querySelector('#tSat .ik'); i++) await S(100);
+    const ik = d.querySelector('#tSat .ik'); o.ikonVar = !!ik; if (!ik) return o;
+    ik.click(); o.ikonAcar = !!P() && !P().hidden; o.ikonBilgi = /Sera|Greenhouse/.test(P().innerText);
+    dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); o.escKapatir = P().hidden;
+    d.querySelector('#tDg .ik').click(); o.dugmeAcmaz = P().hidden;
+    d.querySelector('#tPor').click(); o.portreAcar = !P().hidden && /Vel/.test(P().innerText); P().hidden = true;
+    d.querySelector('#tKart').click(); o.gizliKartAcmaz = P().hidden;
+    d.remove(); return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'büyük görünüm: ' + k + ' = ' + v);
+});
+
 test('istasyon: kur, modüller, enerji, üretim, büyütme, hangar yanaşma, ikinci istasyon, mekik hattı', async () => {
   const pg = await sayfa(TEL); await basla(pg);
   const r = await pg.evaluate(async () => {
