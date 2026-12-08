@@ -5,7 +5,7 @@
    Ayarlar > Oyun günlüğü > "Günlüğü indir" düz metin dosyası verir (sonunda kayıt dosyası da vardır); oyuncu bunu geliştiriciye gönderebilir.
    Günlük buluta yazılmaz, kayda girmez. Ana oyun betiğinden SONRA yüklenir; kkGunlukInit() açılışın sonunda çağrılır. */
 
-const GNL_KEY = 'kucuk-krallik-gunluk', GNL_GUN = 7, GNL_MAX = 5000, GNL_OZET = 5 * 60 * 1000;
+const GNL_KEY = 'kucuk-krallik-gunluk', GNL_GUN = 7, GNL_MAX = 15000, GNL_OZET = 5 * 60 * 1000;
 let gnlL = null, gnlYazT = 0, gnlOnc = null, gnlOzetT = 0, gnlSonDok = 0;
 
 function gnlYukle() { if (gnlL) return gnlL; try { gnlL = JSON.parse(localStorage.getItem(GNL_KEY) || '[]'); } catch (e) { gnlL = []; } if (!Array.isArray(gnlL)) gnlL = []; return gnlL; }
@@ -116,7 +116,7 @@ function gnlBagla() {
     try { const x = a[0]; kkGun('sav', (x.win ? '🏆 ' : '💀 ') + kkT(x.ad || '') + ' · ' + kkRapSonuc(x) + (x.tur ? ' · ' + x.tur + ' tur' : '') + ' · kayıp ' + fmt(kkRapKayip(x)) + (x.yarali ? ' (' + fmt(x.yarali) + ' yaralı)' : '') + (x.loot ? ' · ' + kkRapLoot(x.loot) : '')); } catch (e) { }
     return r;
   });
-  gnlSar('toast', function (o, a) { try { kkGun('uyr', '💬 ' + a[0]); } catch (e) { } return o.apply(this, a); });
+  gnlSar('toast', function (o, a) { try { if (!/ sıraya eklendi \(\+\d+\)$| Sv \d+ tamamlandı$| eğitimi tamamlandı$/.test(String(a[0]))) kkGun('uyr', '💬 ' + a[0]); } catch (e) { } return o.apply(this, a); }); // 15.26: 'is'/'bit' satırı zaten yazılanlar ikinci kez yazılmaz
   gnlSar('binaDetayAc', function (o, a) { kkGun('sek', '⚙️ Pencere: ' + gnlAd(a[0])); return o.apply(this, a); });
 }
 
