@@ -34,7 +34,7 @@ let _lhMesgul = false;
 async function lhSenk(zorla) {
   if (_lhMesgul || !kAyar.lonca || typeof bulut !== 'function') return;
   const L = lh(), now = Date.now();
-  const yaz = (L.p !== L.pW && (zorla || now - L.tW > LH_YAZ)) || now - (L.tW || 0) > 300000 /* 16.11: son görülme için 5 dk'da bir */, oku = zorla || yaz || now - L.tR > LH_OKU;
+  const yaz = L.p !== L.pW && (zorla || now - L.tW > LH_YAZ), oku = zorla || yaz || now - L.tR > LH_OKU;
   if (!yaz && !oku) return;
   _lhMesgul = true;
   try {
