@@ -14,7 +14,7 @@ function kodOzet(s) { // cyrb53
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 function kodTemiz(s) { return kodNorm(s).toUpperCase().replace(/\s+/g, ''); } // HOŞGELDİN = hosgeldin = HOSGELDIN
-const KOD_GEL = '1nc3mrx8f7h'; // geliştirici parolasının özeti
+const KOD_GEL = '1i8e5gej6tw'; // geliştirici parolasının özeti
 // hediye kodları: özet → ödül { g, w, s, f, a, i, rel, cr, esya: { id: adet } }
 const KOD_HEDIYE = {
   '19joiu9rboe': { g: 300, esya: { hz60: 2, snd30: 1 } }
