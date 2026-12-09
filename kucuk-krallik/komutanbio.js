@@ -1,8 +1,8 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Komutan kartlarının arka yüzü
    Her komutanın tarihteki başarılarına göre üç özelliği vardır (1–10): Saldırı, Savunma, Liderlik.
-   · Saldırı: baş komutanken bütün askerlerin vuruşu  +%0,8 × puan (yıldız ve uyanışla büyür)
-   · Savunma: baş komutanken bütün askerlerin canı    +%0,8 × puan (yıldız ve uyanışla büyür)
+   · Saldırı: baş komutanken ya da sefere katılınca bütün askerlerin vuruşu  +%0,8 × puan (yıldız ve uyanışla büyür)
+   · Savunma: baş komutanken ya da sefere katılınca bütün askerlerin canı    +%0,8 × puan (yıldız ve uyanışla büyür)
    · Liderlik: kartın seviye başına savaş gücü payını %95–%100 arasında ayarlar
    Farklar bilerek küçük tutuldu (en iyi ile en zayıf arasında birkaç yüzde); kartın asıl gücü seviye, yıldız ve özel yetenektedir.
    Karta dokununca kart döner: arkada yaşadığı yıllar, kısa biyografi, özellik çubukları ve yetenekler.
@@ -43,11 +43,16 @@ const KOMK_BIO = {
 };
 const KOMK_ST_AD = [['Saldırı', 'Attack', '⚔️'], ['Savunma', 'Defence', '🛡️'], ['Liderlik', 'Leadership', '👑']];
 function komkSt(def) { const b = KOMK_BIO[def && def.id]; return b ? b.st : [7, 7, 7]; }
-// baş komutanın saldırı (w) / savunma (a) çarpanı
+// tek bir komutanın saldırı (w) / savunma (a) çarpanı
+function komkSDTek(def, c, t) { return 1 + komkSt(def)[t === 'w' ? 0 : 1] * .008 * (c ? komkYC(c) : 1); }
+// savaştaki komutanların saldırı / savunma çarpanı: baş komutan ve (16.5) sefere katılan komutan kartları
 function komkSDCarp(t) {
-  const A = typeof komkAktif === 'function' ? komkAktif() : null; if (!A) return 1;
-  const s = komkSt(A.def)[t === 'w' ? 0 : 1];
-  return 1 + s * .008 * komkYC(A.c);
+  const A = typeof komkAktif === 'function' ? komkAktif() : null; let m = A ? komkSDTek(A.def, A.c, t) : 1;
+  try {
+    const L = window._kahAktif, ak = A ? A.id : null;
+    (Array.isArray(L) ? L : L ? [L] : []).forEach(function (h) { if (!h || !h.kart || h.kart === ak) return; const def = komkDef(h.kart), c = komk().k[h.kart]; if (def && c) m *= komkSDTek(def, c, t); });
+  } catch (e) { }
+  return m;
 }
 function komkLidCarp(def) { return .95 + .01 * (komkSt(def)[2] - 5); }
 function komkSDYuzde(def, c, i) { return Math.round(komkSt(def)[i] * .8 * (c ? komkYC(c) : 1) * 10) / 10; }
@@ -61,11 +66,11 @@ function komkArkaHtml(def, c) {
   }).join('');
   const oz = komkOzelMetin(def, c);
   return '<div class="kmk r' + def.r + ' kbark">' +
-    '<div class="kbbas">' + (KOMK_RESIM[def.id] ? '<img src="kucuk-krallik/komutan/' + def.id + '.webp" alt="">' : '<span class="kmki">' + def.i + '</span>') + '<div><b>' + kkEsc(komkAd(def)) + '</b><small>' + kkEsc(B.yil || '') + '</small><small>' + kkEsc(kkL(def.d, def.de)) + ' · ' + kkL(nad[0], nad[1]) + '</small></div></div>' +
+    '<div class="kbbas">' + (KOMK_RESIM[def.id] ? '<img src="kucuk-krallik/komutan/' + def.id + '.webp" alt="">' : '<span class="kmki">' + def.i + '</span>') + '<div><b>' + kkEsc(komkAd(def)) + '</b><small>' + kkEsc(B.yil || '') + '</small><small>' + kkEsc(kkL(def.d, def.de)) + ' · ' + kkL(nad[0], nad[1]) + '</small>' + (typeof komkTip === 'function' && def.id !== 'eski' ? '<small class="kbtip">' + KOMK_TIP[komkTip(def)][0] + ' ' + kkL(KOMK_TIP[komkTip(def)][1] + ' desteği', KOMK_TIP[komkTip(def)][2] + ' support') + '</small>' : '') + '</div></div>' +
     '<p class="kbbio">' + kkEsc(B.b ? kkL(B.b[0], B.b[1]) : '') + '</p>' +
     '<div class="kbsts">' + bar + '</div>' +
     '<div class="kbyet"><b>' + kkL('Yetenekler', 'Abilities') + (c ? ' <small>' + kkL('Sv ', 'Lv ') + (c.sv || 1) + '</small>' : '') + '</b><span>⚔️ ' + kkL('Savaş gücü +%', 'Battle power +') + gc + kkL('', '%') + '</span>' + oz.map(function (x) { return '<span>✦ ' + kkEsc(x) + '</span>'; }).join('') + '</div>' +
-    '<small class="kbalt">' + kkL('Saldırı ve savunma etkisi baş komutanken geçerlidir · karta dokun: çevir', 'Attack and defence apply while commander · tap card to flip') + '</small></div>';
+    '<small class="kbalt">' + kkL('Saldırı, savunma ve yetenekler baş komutanken ya da sefere katılınca geçerlidir; “Savaş gücü” yalnız baş komutanken · karta dokun: çevir', 'Attack, defence and abilities apply as commander or when added to a march; “Battle power” only as commander · tap card to flip') + '</small></div>';
 }
 // dönen kart: ön yüz (portre) + arka yüz (biyografi)
 function komkCevirHtml(def, c, o) {

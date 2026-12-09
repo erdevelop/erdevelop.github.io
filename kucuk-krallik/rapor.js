@@ -68,17 +68,18 @@ function kkRapKomutan(ids) {
     const kart = function (id, c) { const def = komkDef(id); return { kart: id, ad: komkAd(def), sv: (c && c.sv) || 1, y: (c && c.y) || 1, u: (c && c.u) || 0, r: def.r }; };
     if (A) {
       const o = kart(A.id, A.c), st = typeof komkSt === 'function' ? komkSt(A.def) : [7, 7, 7], k = S.komutan || {};
-      o.bas = 1; o.k = kkL('vuruş ', 'attack ') + yz(komkSDCarp('w')) + ' · ' + kkL('can ', 'health ') + yz(komkSDCarp('a'));
+      const sdw = typeof komkSDTek === 'function' ? komkSDTek(A.def, A.c, 'w') : komkSDCarp('w'), sda = typeof komkSDTek === 'function' ? komkSDTek(A.def, A.c, 'a') : komkSDCarp('a');
+      o.bas = 1; o.k = kkL('vuruş ', 'attack ') + yz(sdw) + ' · ' + kkL('can ', 'health ') + yz(sda);
       o.e = [kkL('Savaş gücü ', 'Battle power ') + yz(1 + komkGucOran(k) * (k.sv || 1)),
-        '⚔️ ' + kkL('Saldırı ' + st[0] + '/10: bütün askerlerin vuruşu ', 'Attack ' + st[0] + '/10: all troops’ attack ') + yz(komkSDCarp('w')),
-        '🛡️ ' + kkL('Savunma ' + st[1] + '/10: bütün askerlerin canı ', 'Defence ' + st[1] + '/10: all troops’ health ') + yz(komkSDCarp('a'))].concat(komkOzelMetin(A.def, A.c).map(function (x) { return '✦ ' + x; }));
+        '⚔️ ' + kkL('Saldırı ' + st[0] + '/10: bütün askerlerin vuruşu ', 'Attack ' + st[0] + '/10: all troops’ attack ') + yz(sdw),
+        '🛡️ ' + kkL('Savunma ' + st[1] + '/10: bütün askerlerin canı ', 'Defence ' + st[1] + '/10: all troops’ health ') + yz(sda)].concat(komkOzelMetin(A.def, A.c).map(function (x) { return '✦ ' + x; }));
       L.push(o);
     }
     (ids || []).forEach(function (id) {
       const h = typeof kahBul === 'function' ? kahBul(id) : null; if (!h) return;
       const ks = h.kart || null, sn = (KAHS[h.s] || {}), et = typeof kahEtki === 'function' ? kahEtki(h) : '';
       let o = ks ? L.find(function (x) { return x.kart === ks; }) : null;
-      if (!o) { o = ks ? kart(ks, komk().k[ks]) : { ad: h.ad, sv: h.sv || 1 }; o.e = []; L.push(o); if (ks) o.e = o.e.concat(komkOzelMetin(komkDef(ks), komk().k[ks]).map(function (x) { return '✦ ' + x; })); }
+      if (!o) { o = ks ? kart(ks, komk().k[ks]) : { ad: h.ad, sv: h.sv || 1 }; o.e = []; L.push(o); if (ks) { const d2 = komkDef(ks), c2 = komk().k[ks]; if (typeof komkSDTek === 'function' && c2) { const s2 = komkSt(d2); o.e.push('⚔️ ' + kkL('Saldırı ' + s2[0] + '/10: vuruş ', 'Attack ' + s2[0] + '/10: attack ') + yz(komkSDTek(d2, c2, 'w')), '🛡️ ' + kkL('Savunma ' + s2[1] + '/10: can ', 'Defence ' + s2[1] + '/10: health ') + yz(komkSDTek(d2, c2, 'a'))); } o.e = o.e.concat(komkOzelMetin(d2, c2).map(function (x) { return '✦ ' + x; })); } }
       o.sef = 1; if (!o.k) o.k = et; o.e.push((sn.i || '🎖️') + ' ' + kkL(sn.n || 'Sefer', sn.ne || 'March') + ': ' + et);
     });
     return L.length ? L : null;

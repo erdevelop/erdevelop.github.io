@@ -65,7 +65,7 @@ function rgAl(A, B) {
 const RG_AD = {
   tatk: ['Vuruş eğitimi', 'Attack training'], tdef: ['Savunma eğitimi', 'Defence training'], val: ['Valhalla (krallık değeri)', 'Valhalla (kingdom value)'],
   tac: ['Taçlar', 'Crowns'], war: ['Lord yeteneği: Savaş', 'Lord skill: War'], rel: ['Kalıntılar', 'Relics'], zafer: ['Zafer anıtı', 'Victory monument'],
-  crT: ['Taç ağacı: Savaş', 'Crown tree: War'], kom: ['Baş komutan', 'Lead commander'], kart: ['Komutan koleksiyonu', 'Commander collection'], bsw: ['Baş komutan saldırısı', 'Lead commander attack'], bsa: ['Baş komutan savunması', 'Lead commander defence'], mut: ['Müttefikler', 'Allies'],
+  crT: ['Taç ağacı: Savaş', 'Crown tree: War'], kom: ['Baş komutan', 'Lead commander'], kart: ['Komutan koleksiyonu', 'Commander collection'], bsw: ['Komutanların saldırısı (baş ve seferdekiler)', 'Commanders’ attack (lead and marching)'], bsa: ['Komutanların savunması (baş ve seferdekiler)', 'Commanders’ defence (lead and marching)'], mut: ['Müttefikler', 'Allies'],
   ars: ['Araştırma', 'Research'], lnc: ['Lonca', 'Guild'], tak: ['Taktik eşleşmesi', 'Tactic match-up'], kah: ['Sefer komutanları', 'March commanders'],
   buf: ['Olay / iksir etkisi', 'Event / potion effect'], han: ['Hanedan', 'Dynasty'], sur: ['Sur ve kale', 'Walls and keep'], cag: ['Çağ bonusu', 'Age bonus'], dig: ['Diğer', 'Other']
 };

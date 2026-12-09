@@ -170,7 +170,7 @@ function komkKartHtml(def, c, o) {
   o = o || {}; const var_ = !!c, nad = KOMK_NAD[def.r] || KOMK_NAD[1];
   const yl = var_ ? '★'.repeat(c.y || 1) + '<i>' + '★'.repeat(KOMK_YMAX - (c.y || 1)) + '</i>' : '';
   let h = '<div class="kmk r' + def.r + (var_ ? '' : ' yok') + (o.buyuk ? ' buyuk' : '') + (o.ak ? ' ak' : '') + '"' + (o.tik ? ' data-kmk="' + def.id + '" role="button" tabindex="0"' : '') + '>' +
-    '<span class="kmkn">' + kkL(nad[0], nad[1]) + '</span>' + komkSimge(def, var_) + '<b class="kmka">' + kkEsc(komkAd(def)) + '</b><small class="kmkd">' + kkEsc(kkL(def.d, def.de)) + '</small>' +
+    '<span class="kmkn">' + kkL(nad[0], nad[1]) + '</span>' + komkTipRozet(def) + komkSimge(def, var_) + '<b class="kmka">' + kkEsc(komkAd(def)) + '</b><small class="kmkd">' + kkEsc(kkL(def.d, def.de)) + '</small>' +
     (var_ ? '<span class="kmky">' + yl + (c && c.u ? '<em class="kmku">✦' + c.u + '</em>' : '') + '</span><small class="kmks">' + kkL('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + ((c.y || 1) < KOMK_YMAX && c.p ? ' · ' + kkL('parça ', 'shard ') + c.p + '/' + (c.y || 1) : '') + ((c.y || 1) >= KOMK_YMAX && c.up ? ' · ✦' + c.up : '') + '</small>' : '');
   if (o.buyuk && !o.sade) h += '<div class="kmke">' + [kkL('Savaş gücü +%', 'Battle power +') + Math.round(def.g * (typeof komkLidCarp === 'function' ? komkLidCarp(def) : 1) * (c ? c.sv * komkYC(c) : 1) * 100) + kkL('', '%')].concat(komkOzelMetin(def, c)).map(function (x) { return '<span>' + kkEsc(x) + '</span>'; }).join('') + '</div>';
   if (o.ak) h += '<span class="kmkb">' + kkL('Baş komutan', 'Commander') + '</span>';
@@ -380,10 +380,18 @@ function komkSavasSonu(m, o, win) {
   if (s) komkPosta(s, o.lord ? kkL('Yenilen lordun sancağı altından bir komutan sana katıldı.', 'A commander from the defeated lord’s banner joined you.') : kkL('Ejderi yenen orduna ünlü bir komutan katıldı.', 'A famous commander joined the army that slew the dragon.'));
 }
 function komkPosta(s, neden) { const m = '🎴 ' + komkSonucMetin(s); try { kkOlay(m); postaEkle('krallik', m, neden, { ik: '🎴' }); } catch (e) { } }
+/* 16.5: komutanın desteklediği asker tipi (özel yeteneğinde 'birlik' varsa o birlik; yoksa genel). Kartta rozet, listede süzgeç. */
+const KOMK_TIP = { inf: ['🗡️', 'Piyade', 'Infantry'], spear: ['🔱', 'Mızrakçı', 'Spearman'], arch: ['🏹', 'Okçu', 'Archer'], cav: ['🐎', 'Süvari', 'Cavalry'], cat: ['🪨', 'Katapult', 'Catapult'], genel: ['⭐', 'Genel', 'General'] };
+function komkTip(def) { const b = def && def.o && def.o.filter(function (x) { return x[0] === 'birlik'; })[0]; return b && KOMK_TIP[b[2]] ? b[2] : 'genel'; }
+function komkTipRozet(def) { if (!def || def.id === 'eski') return ''; const t = KOMK_TIP[komkTip(def)]; return '<span class="kmkt" title="' + kkEsc(kkL(t[1] + ' desteği', t[2] + ' support')) + '">' + t[0] + '</span>'; }
+function komkSuzHtml() {
+  const s = window._kmkSuz || '', say = {}; KOMK.forEach(function (d) { const t = komkTip(d); say[t] = (say[t] || 0) + 1; });
+  return '<div class="kmksz">' + [['', '', kkL('Hepsi', 'All'), KOMK.length]].concat(Object.keys(KOMK_TIP).map(function (k) { return [k, KOMK_TIP[k][0] + ' ', kkL(KOMK_TIP[k][1], KOMK_TIP[k][2]), say[k] || 0]; })).map(function (a) { return '<button class="mini' + (s === a[0] ? ' on' : '') + '" data-kmksz="' + a[0] + '">' + a[1] + a[2] + ' <small>' + a[3] + '</small></button>'; }).join('') + '</div>';
+}
 /* ---------- Lord sekmesi ---------- */
 function komkHtml() {
   const K = komk(), bugun = komkBugun(), f = komkFiyat(), sahip = Object.keys(K.k).filter(function (id) { return id !== 'eski'; }).length;
-  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Tarihin ünlü komutanlarını topla. Her kart tüm savaş gücüne +%1, her ek yıldız +%0,5 katar; bir kartı baş komutan yaparsan kendi yeteneği de devreye girer.', 'Collect history’s famous commanders. Every card adds +1% to all battle power and every extra star +0.5%; make one your commander to use its own ability.') + '</p>';
+  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Tarihin ünlü komutanlarını topla. Her kart tüm savaş gücüne +%1, her ek yıldız +%0,5 katar; bir kartı baş komutan yaparsan ya da sefere katarsan saldırısı, savunması ve kendi yeteneği de devreye girer. Karttaki simge desteklediği asker tipini gösterir.', 'Collect history’s famous commanders. Every card adds +1% to all battle power and every extra star +0.5%; make one your commander or add it to a march to use its attack, defence and own ability. The badge on a card shows the troop type it supports.') + '</p>';
   h += '<div class="kmkust"><span>' + kkL('Koleksiyon ', 'Collection ') + '<b>' + sahip + '/' + KOMK.length + '</b> · ' + kkL('savaş gücü +%', 'battle power +') + Math.round((komkKoleksiyon() - 1) * 1000) / 10 + kkL('', '%') + ' · 📜 ' + fmt(K.ep || 0) + kkL(' bilgi kitabı', ' knowledge books') + ' · 💎 ' + fmt(S.mc || 0) + ' <button class="mini" data-mcp="1">' + kkL('Mücevher', 'Gems') + '</button>' + '</span></div>';
   h += '<div class="btns wrapb" style="gap:6px;margin:8px 0 10px">' +
     '<button class="sm" data-kmkc="bedava"' + (K.gun === bugun ? ' disabled' : '') + '>🎴 ' + (K.gun === bugun ? kkL('Ücretsiz çağrı yarın', 'Free call tomorrow') : kkL('Ücretsiz çağrı', 'Free call')) + '</button>' +
@@ -397,7 +405,8 @@ function komkHtml() {
     KOMK_RUTBE.map(function (R, i) { const n = rtN[i] || 0; return '<div class="kmkrtk' + (n ? '' : ' yok') + '" data-kmkrt="' + i + '" role="button" tabindex="0" title="' + kkEsc(kkL(R.ad[0] + ': kart başına ' + R.ep + ' bilgi kitabı', R.ad[1] + ': ' + R.ep + ' knowledge books per card')) + '">' + komkRutbeSvg(R.c) + '<b>' + kkEsc(kkL(R.ad[0], R.ad[1])) + '</b><small>×' + fmt(n) + '</small><em>+' + R.ep + ' 📜</em></div>'; }).join('') +
     '</div><small class="kmkrta">' + kkL('Rütbe kartları çağrılardan gelir ve hemen bilgi kitabına dönüşür; komutan kartlarını yükseltmek ve uyandırmak için harcanır. Karta dokun: ayrıntılar.', 'Rank cards come from calls and turn into knowledge books at once; they are spent to level up and awaken commander cards. Tap a card for details.') + '</small></div>';
   const ids = (K.k.eski ? ['eski'] : []).concat(KOMK.slice().sort(function (a, b) { return b.r - a.r; }).map(function (k) { return k.id; }));
-  h += '<div class="kmkg">' + ids.map(function (id) { const d = komkDef(id); return komkKartHtml(d, K.k[id], { tik: 1, ak: K.ak === id }); }).join('') + '</div>';
+  const suz = window._kmkSuz || '', gor = suz ? ids.filter(function (id) { return id !== 'eski' && komkTip(komkDef(id)) === suz; }) : ids;
+  h += komkSuzHtml() + '<div class="kmkg">' + gor.map(function (id) { const d = komkDef(id); return komkKartHtml(d, K.k[id], { tik: 1, ak: K.ak === id }); }).join('') + '</div>';
   return h;
 }
 function komkRender() {
@@ -409,6 +418,7 @@ function komkRender() {
     kv.parentNode.insertBefore(h2, kv.nextSibling); h2.parentNode.insertBefore(el, h2.nextSibling);
     el.addEventListener('click', function (e) {
       const b = e.target.closest('button'); if (b && b.dataset.kmkcag && typeof kkCagSartAc === 'function') return kkCagSartAc(); if (b && b.dataset.mcp && typeof mcPanel === 'function') return mcPanel(); if (b && !b.disabled && b.dataset.kmkc) return komkCagir(b.dataset.kmkc);
+      if (b && b.dataset.kmksz != null) { window._kmkSuz = b.dataset.kmksz; try { sfx('tap'); } catch (x) { } return komkRender(); }
       const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
     });
   }
@@ -420,7 +430,7 @@ function komkInit() {
   document.addEventListener('click', function (e) { const r = e.target.closest && e.target.closest('[data-kmkrt]'); if (!r || r.closest('.kmkf')) return; e.stopPropagation(); try { sfx('tap'); } catch (x) { } komkRutbeDetay(+r.dataset.kmkrt); }, true);
   document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.kmkrt != null && !e.target.closest('.kmkf')) { e.preventDefault(); komkRutbeDetay(+e.target.dataset.kmkrt); } });
   const st = document.createElement('style');
-  st.textContent = '.kmkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kmkg.tek{grid-template-columns:minmax(0,180px);justify-content:center}' +
+  st.textContent = '.kmkt{position:absolute;top:6px;right:5px;font-size:15px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));z-index:1}.kmk.buyuk .kmkt{font-size:20px;top:8px;right:8px}.kmksz{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}.kmksz .mini{white-space:nowrap}.kmksz .mini.on{background:#5b7a3a!important;color:#fff!important;border-color:#3f5a26!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}.kmksz small{opacity:.7}' + '.kmkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.kmkg.tek{grid-template-columns:minmax(0,180px);justify-content:center}' +
     '.kmk{--kc:#5b8fd6;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:16px 6px 8px;border-radius:12px;border:2px solid var(--kc);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 18%,var(--card,#fff)) 0%,var(--card,#fff) 70%);box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer;min-height:132px}' +
     '[data-kmkrt]{cursor:pointer}.kbrl{display:flex;flex-direction:column;gap:3px;font-size:12.5px}.kbrs{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding:2px 0}.kbrs span{color:var(--mute);font-weight:600}.kbrs b{text-align:right}.kmk.r0.buyuk .kmkri{width:70%}' +
     '.kmk.r2{--kc:#9a5bd6}.kmk.r3{--kc:#d6a33a;box-shadow:0 0 0 1px #f3d58a inset,0 3px 10px rgba(214,163,58,.35)}.kmk.yok{filter:grayscale(1);opacity:.45;cursor:pointer;border-style:dashed}.kmk.r0{--kc:#7d8a6a}.kmkrt{margin:0 0 12px;padding:10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,#7d8a6a 10%,var(--card,#fff))}.kmkrth{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13.5px}.kmkrth span{font-weight:800}.kmkrtg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.kmkrtk{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:10px;border:1.5px solid #7d8a6a;background:var(--card,#fff);text-align:center;min-width:0}.kmkrtk .kmkrs{width:30px;margin:0 0 2px}.kmkrtk b{font-size:10.5px;line-height:1.15;max-width:100%;overflow-wrap:anywhere;letter-spacing:-.2px}.kmkrtk small{font-size:13px;font-weight:800}.kmkrtk em{font-style:normal;font-size:10px;color:var(--mute)}.kmkrtk.yok{opacity:.45;border-style:dashed}.kmkrta{display:block;margin-top:6px;color:var(--mute);font-size:11.5px;line-height:1.35}.kmkrs{width:56%;aspect-ratio:1;margin:4px auto 6px;display:block}.kmkf .kmk.yok{filter:none;opacity:1}.kmk.ak{outline:3px solid var(--acc);outline-offset:2px}' +
