@@ -246,7 +246,7 @@ function cagInit() {
 /* ---------------- bina ayrıntı penceresi: karta (başlığa) ya da köydeki binaya dokununca ----------------
    Seviye ve çağ sınırı, kalan seviye, şu anki ve sonraki etki, sonraki seviyenin bedeli ve süresi,
    sınıra kadar toplam bedel, sürmekte olan inşaat, ustalık yıldızları ve toplam yıldız etkisi. */
-let _bdK = null, _bdT = 0;
+let _bdK = null, _bdT = 0, _bdDet = false; // _bdDet: Detay açık mı (16.1: pencere kısa açılır; çağ sınırı, toplam bedel, yıldızlar ve üstat ayrıntısı Detay'da)
 function bdMaliyetHtml(c) { return ['w', 's', 'g', 'i'].filter(function (r) { return c[r]; }).map(function (r) { return '<span class="' + ((S[r] || 0) >= c[r] ? '' : 'lack') + '"><i class="ic ' + r + '"></i>' + fmt(c[r]) + '</span>'; }).join(' ') || '—'; }
 function bdSure(k, l) { return T(l) * (D[k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1); }
 function bdYildizEtki(Y, n, en) { return (en ? Y.d[1] : Y.d[0]).replace(/\d+(?:[.,]\d+)?/g, function (x) { return String(Math.round(parseFloat(x.replace(',', '.')) * n * 10) / 10).replace('.', en ? '.' : ','); }); }
@@ -274,7 +274,7 @@ function bdHtml(k) {
     const rq = D[k].req ? D[D[k].req] : null;
     if (it) { h += bdSatir(kkL('Şu an', 'Now'), kkEsc(kkT(it[0]))); if (!dg) h += bdSatir(kkSinirda(k) && !busy ? (rq ? kkL(kkT(rq.n) + ' yükselince', 'After upgrading ' + kkT(rq.n)) : kkL('Sonraki çağda', 'In the next age')) : kkL('Sonraki seviye', 'Next level'), kkEsc(kkT(it[1]))); }
     else h += bdSatir(D[k].tek ? kkL('Etki', 'Effect') : kkL('Sonraki seviye', 'Next level'), kkEsc(kkT(String(effText(k, l)))));
-    if (sinirli) {
+    if (sinirli && _bdDet) {
       const kal = Math.max(0, sinir - l);
       if (D[k].tek) { }
       else if (rq) h += bdSatir(kkL('Bağlı bina', 'Depends on'), kkEsc(kkT(rq.n)) + ' · ' + kkL('sınır Sv ', 'limit Lv ') + sinir + kkL(' (bina yükseldikçe artar)', ' (rises with the building)'));
@@ -286,7 +286,7 @@ function bdHtml(k) {
     if (!kkSinirda(k) || (busy && !kkSinirdaSira(k))) {
       const nl = l + (busy ? 1 + q : 0);
       h += bdSatir(kkL('Sonraki seviyenin bedeli', 'Next level costs'), bdMaliyetHtml(cost(k, nl)) + ' · ⏱ ' + bdSureYaz(bdSure(k, nl)));
-      if (sinirli && !dg && sinir - nl > 1) {
+      if (_bdDet && sinirli && !dg && sinir - nl > 1) {
         const top = { w: 0, s: 0, g: 0, i: 0 }; let sn = 0;
         for (let i = nl; i < sinir; i++) { const c = cost(k, i); top.w += c.w; top.s += c.s; top.g += c.g; top.i += c.i; sn += bdSure(k, i); }
         h += bdSatir(kkL('Sınıra kadar toplam', 'Total up to the limit'), bdMaliyetHtml(top) + ' · ⏱ ' + bdSureYaz(sn));
@@ -294,7 +294,8 @@ function bdHtml(k) {
     }
   }
   h += '</div>';
-  if (Y) {
+  if (!locked && typeof ustaBdHtml === 'function') { try { h += ustaBdHtml(k, _bdDet); } catch (e) { } } // üstat satırı; Detay'da ayrıntısı (usta.js)
+  if (Y && _bdDet) {
     h += '<p class="bdh2">★ ' + kkL('Ustalık yıldızları', 'Mastery stars') + ' <small>' + n + ' / ' + YLD_MAX + '</small></p><div class="bdt">';
     h += bdSatir(kkL('Her yıldız', 'Each star'), kkEsc(kkL(Y.d[0], Y.d[1])));
     if (n) h += bdSatir(kkL('Şu anki toplam', 'Current total'), kkEsc(bdYildizEtki(Y, n, EN())));
@@ -306,7 +307,7 @@ function bdHtml(k) {
   }
   if (typeof kyBdEk === 'function') { try { h += kyBdEk(k); } catch (e) { } } // binaya özel bölüm (köylüler, eğitim, işçiler, depo)
   const bt = $('bt-' + k), sp = $('sp-' + k);
-  h += '<div class="btns wrapb bdb"><button data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-bda="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-bda="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
+  h += '<div class="btns wrapb bdb"><button data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent : kkL('Yükselt', 'Upgrade')) + '</button>' + (busy && sp && !sp.hidden ? '<button class="sm g" data-bda="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '<button class="sm g" data-bda="det">' + (_bdDet ? '‹ ' + kkL('Kısa görünüm', 'Short view') : 'ⓘ ' + kkL('Detay', 'Details')) + '</button><button class="sm g" data-bda="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
   return h;
 }
 // sıradaki son seviyeyi iptal et: bedeli tam iade edilir
@@ -319,7 +320,7 @@ function kkSiraIptal(k) {
 }
 function binaDetayCiz() { const m = $('bdM'); if (!m || m.classList.contains('hide') || !_bdK) return; const k = m.querySelector('.bdk'), h = bdHtml(_bdK); if (k._h !== h) { if (typeof kkYaz === 'function') kkYaz(k, h); else { k._h = h; k.innerHTML = h; } } }
 function binaDetayAc(k) {
-  if (!D[k]) return; _bdK = k; let m = $('bdM');
+  if (!D[k]) return; _bdK = k; _bdDet = false; let m = $('bdM');
   if (!m) {
     m = document.createElement('div'); m.id = 'bdM'; m.className = 'hide'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.innerHTML = '<div class="bdk card"></div>'; document.body.appendChild(m);
     m.addEventListener('click', function (e) {
@@ -330,6 +331,8 @@ function binaDetayAc(k) {
       if (b.dataset.bda === 'up') { const x = $('bt-' + k2); if (x && !x.disabled) x.click(); }
       if (b.dataset.bda === 'sp') { const x = $('sp-' + k2); if (x && !x.disabled) x.click(); }
       if (b.dataset.bda === 'qiptal') kkSiraIptal(k2);
+      if (b.dataset.bda === 'det') { _bdDet = !_bdDet; try { sfx('tap'); } catch (x) { } return binaDetayCiz(); }
+      if (b.dataset.khb) { try { kahBinaPencere(b.dataset.khb); } catch (x) { } return; }
       if (b.dataset.bda === 'kart') { binaDetayKapat(); const c = $('c-' + k2), pane = c && c.closest('.pane'), tb = pane && document.querySelector('.tab[data-t="' + pane.id.replace('p-', '') + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); setTimeout(function () { if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('kkparla'); setTimeout(function () { c.classList.remove('kkparla'); }, 1600); } }, 80); return; }
       setTimeout(binaDetayCiz, 30);
     });
