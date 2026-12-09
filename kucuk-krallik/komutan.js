@@ -235,9 +235,9 @@ function komkCagir(tur) {
 function komkGoster(L) {
   const K = komk();
   const rt = {}; L.forEach(function (s) { if (s.rutbe != null) rt[s.rutbe] = (rt[s.rutbe] || 0) + 1; });
-  const rutbeler = Object.keys(rt).sort(function (a, b) { return b - a; }).map(function (i, j) { return '<div class="kmkc">' + komkRutbeHtml(+i, rt[i]) + '<small class="kmkr">' + (j ? '' : kkL('toplam 📜 ', 'total 📜 ') + fmt(K.ep || 0)) + '</small></div>'; }).join('');
+  const rutbeler = Object.keys(rt).sort(function (a, b) { return b - a; }).map(function (i, j) { return '<div class="kmkc" data-cg="#7d8a6a">' + komkRutbeHtml(+i, rt[i]) + '<small class="kmkr">' + (j ? '' : kkL('toplam 📜 ', 'total 📜 ') + fmt(K.ep || 0)) + '</small></div>'; }).join('');
   L = L.filter(function (s) { return s.rutbe == null; });
-  const kartlar = rutbeler + L.map(function (s) { return '<div class="kmkc">' + komkKartHtml(s.def, K.k[s.def.id], { tik: 1 }) + '<small class="kmkr' + (s.yeni ? ' yeni' : '') + '">' + kkEsc(s.yeni ? kkL('YENİ!', 'NEW!') : s.parca ? kkL('parça ', 'shard ') + s.parca + '/' + s.gerek : s.iade ? (s.up ? '✦' + kkL(' parça ', ' shard ') + s.up + ' · ' : '') + '+' + fmt(s.iade) + ' 📜' : '★' + s.y + '!') + '</small></div>'; }).join('');
+  const kartlar = rutbeler + L.map(function (s) { return '<div class="kmkc" data-cg="' + (['#7d8a6a', '#4f8fd0', '#9a5bd6', '#d6a33a'][s.def.r] || '#4f8fd0') + '"' + (s.def.r >= 3 || s.yeni ? ' data-cgf="1"' : '') + '>' + komkKartHtml(s.def, K.k[s.def.id], { tik: 1 }) + '<small class="kmkr' + (s.yeni ? ' yeni' : '') + '">' + kkEsc(s.yeni ? kkL('YENİ!', 'NEW!') : s.parca ? kkL('parça ', 'shard ') + s.parca + '/' + s.gerek : s.iade ? (s.up ? '✦' + kkL(' parça ', ' shard ') + s.up + ' · ' : '') + '+' + fmt(s.iade) + ' 📜' : '★' + s.y + '!') + '</small></div>'; }).join('');
   // tekrar çağır: aynı pencereden devam
   const f1 = komkOdeme(1).g, f10 = komkOdeme(10).g, g = S.mc || 0, cr = S.cr || 0;
   const dev = '<div class="kmkdv"><button class="sm" data-kmkc="bir"' + (g < f1 ? ' disabled' : '') + '>' + komkDugme(1) + '</button><button class="sm" data-kmkc="on"' + (g < f10 ? ' disabled' : '') + '>' + komkDugme(10) + '</button>' + (cr >= 1 ? '<button class="sm g" data-kmkc="tac">👑 ' + kkL('Taçla çağır (Destansı+)', 'Crown call (Epic+)') + ' · ' + cr + kkL(' taç', ' crowns') + '</button>' : '') + '</div>';
@@ -245,6 +245,7 @@ function komkGoster(L) {
     if (b && b.dataset.kmkc) { if (!b.disabled) komkCagir(b.dataset.kmkc); return; }
     const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
   });
+  try { if (typeof kkCagriEfekt === 'function') kkCagriEfekt(document.querySelector('#kkM .kmkg')); } catch (e) { } // kartlar kapalı gelir, dönerek açılır (efekt.js)
   if (!document.getElementById('kmkdvSt')) { const st = document.createElement('style'); st.id = 'kmkdvSt'; st.textContent = '.kmkkov{color:var(--lack)!important}.kmkdv{position:sticky;bottom:-16px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px -16px -16px;padding:10px 16px 14px;background:var(--paper,var(--card));border-top:1px solid var(--line)}.kmkdv button{min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}.kmkdv button:nth-child(3){grid-column:1/-1}'; document.head.appendChild(st); }
 }
 // henüz sahip olunmayan kart: arka yüzü (biyografi, değerler, yetenek) ve nasıl elde edileceği

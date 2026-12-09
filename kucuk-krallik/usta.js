@@ -140,13 +140,14 @@ function ustaCagir(n, mc) {
 function ustaGoster(L) {
   const h = L.map(function (s) {
     const u = s.u;
-    return '<div class="ustc' + (s.t === 'yeni' ? ' yeni' : '') + '"><span class="usti">' + ustaSimge(u) + '</span><b>' + kkEsc(ustaAd(u)) + '</b><small class="usty">' + ustaYildizYaz(u) + '</small><small>' + kkEsc(kkT(D[u.b].n)) + '</small><em>' +
+    return '<div class="ustc' + (s.t === 'yeni' ? ' yeni' : '') + '" data-cg="' + (s.t === 'yeni' ? '#d6a33a' : '#a87fc9') + '"' + (s.t === 'yeni' ? ' data-cgf="1"' : '') + '><span class="usti">' + ustaSimge(u) + '</span><b>' + kkEsc(ustaAd(u)) + '</b><small class="usty">' + ustaYildizYaz(u) + '</small><small>' + kkEsc(kkT(D[u.b].n)) + '</small><em>' +
       (s.t === 'yeni' ? kkL('YENİ!', 'NEW!') : s.t === 'yildiz' ? kkL('+1 yıldız', '+1 star') : ICZ_IKH + ' +5 ' + kkL('icazet', 'licences')) + '</em></div>';
   }).join('');
   const n = S.ustaC || 0;
   kkMAc(USTA_IKH + ' ' + kkL('Üstat çağrısı', 'Master call'), '<div class="ustg' + (L.length === 1 ? ' tek' : '') + '">' + h + '</div>' +
     '<div class="btns" style="margin-top:12px;justify-content:center">' + (n > 0 ? '<button class="sm" data-uc="1">' + USTA_IKH + ' ' + kkL('Yine çağır', 'Call again') + ' (' + n + ')</button>' : '') + '<button class="sm g" data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>',
     function (e, b) { if (b && b.dataset.uc) ustaCagir(+b.dataset.uc); });
+  try { if (typeof kkCagriEfekt === 'function') kkCagriEfekt(document.querySelector('#kkM .ustg')); } catch (e) { } // çağrı açılış efekti (efekt.js)
 }
 function ustaYukselt(id) {
   const u = ustaDef(id), c = u && ustaKart(u); if (!c) return;
