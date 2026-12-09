@@ -136,7 +136,7 @@ const GIZLI = new RegExp([
   'Firestore', 'Firebase', 'veritabanı kural', 'yönetici (hesabı|paneli|yetkisi)',
   'AdSense', '^SEO\\b', 'arama motoru', 'dizinden çıkar', 'site haritası',
   '\\(geliştirme\\)', '^Faz \\d+ düzeltmesi', 'KK_SURUM', 'kingdoms belgesi', 'offsetParent', 'content-visibility',
-  '\\b[a-z]{2,}[A-Z][A-Za-z]+\\b.{0,12}çakış', 'milyonlarca altın veriyordu'
+  '\\b[a-z]{2,}[A-Z][A-Za-z]+\\b.{0,12}çakış', 'milyonlarca altın veriyordu', 'çevrim içi sinyal'
 ].join('|'), 'i');
 const commits = log.split('@@').filter(Boolean).map(b => {
   const [bas, ...satir] = b.trim().split('\n'); const [h, d, ...s] = bas.split('|');
