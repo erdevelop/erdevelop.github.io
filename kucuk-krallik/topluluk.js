@@ -162,7 +162,8 @@ function olmHtml() {
 }
 function olmRender() { const el = $('olmv'); if (!el) return; const h = olmHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; } }
 /* ---------- görünüm ---------- */
-function tyHtml() {
+// 16.3: adı tyHtml idi; tacyolu.js'teki aynı adlı işlev bunu eziyor, sohbet kartında Taç yolu görünüyordu
+function tySohbetHtml() {
   let s = '<div class="top"><h3>🤝 ' + kkL('Lonca yardımı ve sohbet', 'Guild help and chat') + (typeof bilgiDugme === 'function' ? bilgiDugme('loncayardim') : '') + '</h3>';
   if (!tyKod()) return s + '</div><p class="eff" style="margin:0">' + kkL('Loncaya katılınca üyeler birbirinin inşaatına yardım eder ve burada sohbet edersiniz.', 'In a guild, members help each other’s builds and chat here.') + '</p>';
   const T = ty(), bek = (T.ist || []).filter(function (r) { return !r.ettim; }), now = Date.now();
@@ -183,7 +184,7 @@ function tyHtml() {
 function tyRender() {
   const el = $('tyv'); if (!el) return; if (!kkGorunur(el) && el._h) return;
   const inp = $('tyIn'), deger = inp ? inp.value : '', odak = inp && document.activeElement === inp;
-  const h = tyHtml(); if (el._h === h) return; el._h = h; el.innerHTML = h;
+  const h = tySohbetHtml(); if (el._h === h) return; el._h = h; el.innerHTML = h;
   const yeni = $('tyIn'); if (yeni) { yeni.value = deger; if (odak) yeni.focus(); }
   const sc = el.querySelector('.tys'); if (sc) sc.scrollTop = sc.scrollHeight;
   if (tyAcik()) { ty().gor = Date.now(); }
