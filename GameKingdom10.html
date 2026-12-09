@@ -152,6 +152,21 @@ html.acAcik body>*:not(#acilis):not(style):not(script){visibility:hidden!importa
 #acilis .acee{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:90vw;top:calc(6vh + env(safe-area-inset-top,0px));padding:9px 20px 8px;border-radius:999px;text-align:center;white-space:nowrap;background:rgba(28,21,14,.78);border:1px solid rgba(243,220,149,.6);box-shadow:0 4px 16px rgba(0,0,0,.45);opacity:0;animation:acBel 1s .5s ease-out forwards;z-index:2}
 #acilis .acee b{display:block;font:700 clamp(15px,4.2vw,20px) Cinzel,Georgia,serif;letter-spacing:2px;text-transform:uppercase;color:#f3dc95}
 #acilis .acee small{display:block;margin-top:1px;font:600 clamp(11px,3vw,13px) Nunito,system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fff3d6;opacity:.9}
+.krl{position:absolute;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 18px;z-index:4;cursor:default;animation:acBel .6s ease-out both}
+.krl .krlb{display:block;font:700 clamp(20px,5.6vw,28px) Cinzel,Georgia,serif;letter-spacing:1.5px;color:#f3dc95;text-shadow:0 2px 10px rgba(0,0,0,.75);text-align:center;margin-bottom:2px}
+.krl .krlk{box-sizing:border-box;display:flex;align-items:center;gap:12px;width:min(420px,100%);padding:14px 16px;border-radius:16px;cursor:pointer;background:rgba(28,21,14,.82);border:1.5px solid rgba(243,220,149,.7);box-shadow:0 6px 18px rgba(0,0,0,.5);color:#fff3d6;font-family:Nunito,system-ui,sans-serif}
+.krl .krlk:focus-visible{outline:2px solid #f3dc95;outline-offset:3px}
+.krl .krlk>span:first-child{font-size:28px;flex:none}
+.krl .krlk b{display:block;font:700 18px Cinzel,Georgia,serif;letter-spacing:.5px;color:#f3dc95}
+.krl .krlk small{display:block;font-size:13px;opacity:.9;margin-top:1px}
+.krl .krlk em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:#5a8a3c;color:#fff;white-space:nowrap}
+.krl .krlk.kilit{cursor:default;opacity:.62;border-color:rgba(255,243,214,.3);box-shadow:none}.krl .krlk.kilit em{background:rgba(255,243,214,.18);color:#fff3d6}
+.krl label{display:flex;align-items:center;gap:8px;margin-top:4px;font:600 14px Nunito,system-ui,sans-serif;color:#fff3d6;text-shadow:0 1px 6px rgba(0,0,0,.8);cursor:pointer;padding:6px 10px;border-radius:10px;background:rgba(28,21,14,.55)}
+.krl label input{width:18px;height:18px;accent-color:#c9a145}
+.krl .krlx{cursor:pointer;font:600 14px Nunito,system-ui,sans-serif;color:#fff3d6;text-decoration:underline;text-shadow:0 1px 6px rgba(0,0,0,.8);padding:6px}
+#acilis.krlmod .acy,#acilis.krlmod .acg,#acilis.krlmod .acee{display:none}#acilis.krlmod{cursor:default}
+#kkKrlM{position:fixed;inset:0;z-index:9998;background:#1c150e url(kucuk-krallik/acilis-dikey.webp?v=3) center/cover no-repeat}
+@media (min-aspect-ratio:1/1){#kkKrlM{background-image:url(kucuk-krallik/acilis-yatay.webp?v=3)}}
 #acilis .ack{position:absolute;width:14px;height:6px;border-top:2px solid rgba(60,40,20,.7);border-radius:50% 50% 0 0;animation:acKus linear infinite}
 @keyframes acKus{from{transform:translateX(-10vw)}to{transform:translateX(110vw)}}
 @media (prefers-reduced-motion:reduce){#acilis .acr,#acilis .ack{animation:none}}
@@ -161,9 +176,31 @@ html.acAcik body>*:not(#acilis):not(style):not(script){visibility:hidden!importa
 <div class="acee" id="acEe"><b>Erken erişim</b><small>Test sunucusu</small></div>
 <div class="acy"><i></i></div><div class="acg" id="acGec"></div></div>
 <script>
+/* 16.13: krallık (sunucu) seçim ekranı. Şimdilik yalnız Test sunucusu açık; "Krallık 1" yakında. Seçim henüz görseldir:
+   arkada tek ortam vardır. "Açılışta gösterme" cihaz ayarında tutulur (kAyar.krlYok; ayarlar yüklenmemişse localStorage). */
+function kkKrlYok(){try{if(typeof kAyar!=='undefined'&&kAyar&&kAyar.krlYok!=null)return !!kAyar.krlYok}catch(e){}try{return localStorage.getItem('kkKrlYok')==='1'}catch(e){return false}}
+function kkKrlYokYaz(v){try{localStorage.setItem('kkKrlYok',v?'1':'0')}catch(e){}try{if(typeof kAyar!=='undefined'&&kAyar){kAyar.krlYok=!!v;kAyar.krl='test';if(typeof kSak==='function')kSak()}}catch(e){}}
+function kkKrlGoster(){return !kkKrlYok()}
+function kkKrlKur(host,bitince,elle){var en=false;try{en=(typeof kkL==='function'?kkL('tr','en'):(window.erDil&&erDil.lang))==='en'}catch(e){}
+ var L=function(a,b){return en?b:a},d=document.createElement('div');d.className='krl';
+ d.innerHTML='<div class="krlb">'+L('Krallığını seç','Choose your realm')+'</div>'+
+  '<div role="button" tabindex="0" class="krlk" data-krl="test"><span>🧪</span><span><b>'+L('Test sunucusu','Test server')+'</b><small>'+L('Erken erişim','Early access')+'</small></span><em>'+L('Açık','Open')+'</em></div>'+
+  '<div role="button" tabindex="0" class="krlk kilit" data-krl="k1" aria-disabled="true"><span>🏰</span><span><b>'+L('Krallık 1','Kingdom 1')+'</b><small>'+L('Oyun çıkışında açılacak','Opens at launch')+'</small></span><em>'+L('Yakında','Soon')+'</em></div>'+
+  '<label><input type="checkbox" id="krlYokK"'+(kkKrlYok()?' checked':'')+'>'+L('Açılışta gösterme','Don’t show at start-up')+'</label>'+
+  (elle?'<div role="button" tabindex="0" class="krlx" data-krlx="1">'+L('Kapat','Close')+'</div>':'');
+ d.addEventListener('click',function(e){e.stopPropagation();var k=e.target.closest('[data-krl]'),x=e.target.closest('[data-krlx]');
+  if(x){bitince();return}if(!k)return;
+  if(k.getAttribute('data-krl')!=='test'){var sm=k.querySelector('small');if(sm)sm.textContent=L('Henüz açılmadı; şimdilik Test sunucusunda oynanıyor','Not open yet; play on the Test server for now');return}
+  kkKrlYokYaz(!!(d.querySelector('#krlYokK')||{}).checked);bitince()});
+ d.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest('[role=button]')){e.preventDefault();e.target.click()}});
+ d.addEventListener('change',function(e){if(e.target.id==='krlYokK'&&elle)kkKrlYokYaz(e.target.checked)});
+ host.appendChild(d);setTimeout(function(){var b=d.querySelector('.krlk');if(b)try{b.focus({preventScroll:true})}catch(x){}},400);return d}
+/* Ayarlar'dan açmak için: aynı ekran, kendi katmanında */
+function kkKrlAc(){if(document.getElementById('kkKrlM'))return;var m=document.createElement('div');m.id='kkKrlM';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');document.body.appendChild(m);
+ kkKrlKur(m,function(){m.remove();try{if(typeof kkKrlAyarYaz==='function')kkKrlAyarYaz()}catch(e){}},true)}
 (function(){var el=document.getElementById('acilis');if(!el)return;var t0=Date.now(),hazir=false,bitti=false;document.documentElement.classList.add('acAcik');
 try{if(sessionStorage.getItem('kkAcilis')){el.remove();document.documentElement.classList.remove('acAcik');return}sessionStorage.setItem('kkAcilis','1')}catch(e){}
-function kapat(){if(bitti)return;bitti=true;document.documentElement.classList.remove('acAcik');el.classList.add('kapan');setTimeout(function(){el.remove()},800)}
+var krlTamam=false;function kapat(){if(bitti)return;if(!krlTamam&&window.kkKrlGoster&&kkKrlGoster()){if(!el.classList.contains('krlmod')){el.classList.add('krlmod');el.setAttribute('role','dialog');kkKrlKur(el,function(){krlTamam=true;kapat()},false)}return}bitti=true;document.documentElement.classList.remove('acAcik');el.classList.add('kapan');setTimeout(function(){el.remove()},800)}
 function dene(){if(hazir&&Date.now()-t0>=3000)kapat()}
 function eeYaz(){try{var e=document.getElementById('acEe');if(e&&window.erDil&&erDil.lang==='en')e.innerHTML='<b>Early access</b><small>Test server</small>'}catch(x){}}eeYaz();
 var istek=false,dilsor=false;
@@ -498,7 +535,7 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 <script src="kucuk-krallik/icerik.js?v=77"></script>
 <script src="kucuk-krallik/olay.js?v=10"></script>
 <script src="kucuk-krallik/hanedan.js?v=4"></script>
-<script src="kucuk-krallik/lonca.js?v=3"></script><script src="kucuk-krallik/loncaars.js?v=2"></script><script src="kucuk-krallik/topluluk.js?v=6"></script><script src="kucuk-krallik/canta.js?v=17"></script><script src="kucuk-krallik/kod.js?v=7"></script><script src="kucuk-krallik/takvim.js?v=3"></script><script src="kucuk-krallik/dukkan.js?v=10"></script><script src="kucuk-krallik/nokta.js?v=4"></script><script src="kucuk-krallik/dunya.js?v=7"></script><script src="kucuk-krallik/uygulama.js?v=1"></script><script src="kucuk-krallik/sekme.js?v=7"></script><script src="kucuk-krallik/arena.js?v=5"></script><script src="kucuk-krallik/gorsel.js?v=34"></script><script src="kucuk-krallik/efekt.js?v=3"></script><script src="kucuk-krallik/hakkinda.js?v=7"></script><script src="kucuk-krallik/kaynakdetay.js?v=10"></script><script src="kucuk-krallik/portre.js?v=7"></script><script src="kucuk-krallik/birimdetay.js?v=11"></script><script src="kucuk-krallik/hizcanta.js?v=4"></script><script src="kucuk-krallik/kilavuz.js?v=25"></script><script src="kucuk-krallik/tacyolu.js?v=2"></script><script src="kucuk-krallik/koy.js?v=7"></script><script src="kucuk-krallik/haritaboya.js?v=4"></script><script src="kucuk-krallik/arastirma.js?v=8"></script><script src="kucuk-krallik/techizat.js?v=4"></script><script src="kucuk-krallik/haber.js?v=95"></script><script src="kucuk-krallik/raporguc.js?v=8"></script><script src="kucuk-krallik/gorevzincir.js?v=5"></script><script src="kucuk-krallik/savasbildirim.js?v=2"></script><script src="kucuk-krallik/vergi.js?v=2"></script><script src="kucuk-krallik/cagyolu.js?v=3"></script><script src="kucuk-krallik/mucevher.js?v=6"></script><script src="kucuk-krallik/ritim.js?v=98"></script><script src="kucuk-krallik/sezon.js?v=3"></script><script src="kucuk-krallik/hikaye.js?v=214"></script><script src="kucuk-krallik/hiz.js?v=9"></script><script src="kucuk-krallik/kartkahraman.js?v=7"></script><script src="kucuk-krallik/usta.js?v=14"></script>
+<script src="kucuk-krallik/lonca.js?v=3"></script><script src="kucuk-krallik/loncaars.js?v=2"></script><script src="kucuk-krallik/topluluk.js?v=6"></script><script src="kucuk-krallik/canta.js?v=17"></script><script src="kucuk-krallik/kod.js?v=7"></script><script src="kucuk-krallik/takvim.js?v=3"></script><script src="kucuk-krallik/dukkan.js?v=10"></script><script src="kucuk-krallik/nokta.js?v=4"></script><script src="kucuk-krallik/dunya.js?v=7"></script><script src="kucuk-krallik/uygulama.js?v=1"></script><script src="kucuk-krallik/sekme.js?v=7"></script><script src="kucuk-krallik/arena.js?v=5"></script><script src="kucuk-krallik/gorsel.js?v=34"></script><script src="kucuk-krallik/efekt.js?v=3"></script><script src="kucuk-krallik/hakkinda.js?v=7"></script><script src="kucuk-krallik/kaynakdetay.js?v=10"></script><script src="kucuk-krallik/portre.js?v=7"></script><script src="kucuk-krallik/birimdetay.js?v=11"></script><script src="kucuk-krallik/hizcanta.js?v=4"></script><script src="kucuk-krallik/kilavuz.js?v=25"></script><script src="kucuk-krallik/tacyolu.js?v=2"></script><script src="kucuk-krallik/koy.js?v=7"></script><script src="kucuk-krallik/haritaboya.js?v=4"></script><script src="kucuk-krallik/arastirma.js?v=8"></script><script src="kucuk-krallik/techizat.js?v=4"></script><script src="kucuk-krallik/haber.js?v=96"></script><script src="kucuk-krallik/raporguc.js?v=8"></script><script src="kucuk-krallik/gorevzincir.js?v=5"></script><script src="kucuk-krallik/savasbildirim.js?v=2"></script><script src="kucuk-krallik/vergi.js?v=2"></script><script src="kucuk-krallik/cagyolu.js?v=3"></script><script src="kucuk-krallik/mucevher.js?v=6"></script><script src="kucuk-krallik/ritim.js?v=98"></script><script src="kucuk-krallik/sezon.js?v=3"></script><script src="kucuk-krallik/hikaye.js?v=214"></script><script src="kucuk-krallik/hiz.js?v=9"></script><script src="kucuk-krallik/kartkahraman.js?v=7"></script><script src="kucuk-krallik/usta.js?v=14"></script>
 <script src="kucuk-krallik/ustabio.js?v=1"></script><script src="kucuk-krallik/sayac.js?v=3"></script><script src="kucuk-krallik/koylu.js?v=4"></script><script src="kucuk-krallik/esitle.js?v=4"></script><script src="kucuk-krallik/buyut.js?v=3"></script><script src="kucuk-krallik/gunluk.js?v=6"></script><script src="kucuk-krallik/bulutyedek.js?v=1"></script><script src="kucuk-krallik/tur.js?v=8"></script>
 <script src="kucuk-krallik/durum.js?v=2"></script>
 <script src="kucuk-krallik/cag.js?v=32"></script><script src="kucuk-krallik/taktik.js?v=4"></script><script src="kucuk-krallik/kimlik.js?v=8"></script><script src="kucuk-krallik/komutan.js?v=35"></script><script src="kucuk-krallik/komutanbio.js?v=3"></script><script src="kucuk-krallik/bilgi.js?v=18"></script>

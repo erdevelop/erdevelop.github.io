@@ -291,7 +291,8 @@ const KK_YENI_EK = {
  "16.9": [["🧪 Açılış ekranında “Erken erişim · Test sunucusu” etiketi: oyun hâlâ geliştiriliyor", "🧪 The opening screen now shows an “Early access · Test server” badge: the game is still in development"]],
  "16.10": [["🧪 Ayarlar’ın en üstünde “Erken erişim · Test sunucusu” kartı: dokununca oyunun geliştirme aşamasında olduğunu ve nelerin değişebileceğini anlatır", "🧪 An “Early access · Test server” card at the top of Settings: tap it to read what may change while the game is in development"]],
  "16.11": [["🟢 Lonca üye listesinde son görülme: çevrim içi olanlar yeşil, diğerlerinde ne kadar önce oynadığı yazar", "🟢 Last seen in the guild member list: online members in green, others show how long ago they played"]],
- "16.12": [["🟢 Son görülme artık ayrı bir çevrim içi sinyalinden gelir: otomatik bulut kaydı kapalı olsa da oyun açıkken 5 dakikada bir yenilenir", "🟢 Last seen now comes from a separate online signal: refreshed every 5 minutes while the game is open, even with cloud auto-save off"]]
+ "16.12": [["🟢 Son görülme artık ayrı bir çevrim içi sinyalinden gelir: otomatik bulut kaydı kapalı olsa da oyun açıkken 5 dakikada bir yenilenir", "🟢 Last seen now comes from a separate online signal: refreshed every 5 minutes while the game is open, even with cloud auto-save off"]],
+ "16.13": [["🏰 Açılıştan sonra krallık seçim ekranı: şimdilik Test sunucusu açık, Krallık 1 yakında. “Açılışta gösterme” kutusu ve Ayarlar’da Krallık seçimi düğmesi", "🏰 A realm selection screen after the opening: the Test server is open for now, Kingdom 1 is coming. A “Don’t show at start-up” box and a Choose realm button in Settings"]]
 };
 function kkSurumListe() {
   const L = [];
@@ -394,10 +395,15 @@ function eeKart() {
   const a = document.createElement('article'); a.className = 'card'; a.id = 'eeKart';
   a.innerHTML = '<details><summary><span class="eeb">🧪 ' + kkL('Erken erişim', 'Early access') + '</span><span class="eet">' + kkL('Test sunucusu', 'Test server') + (typeof KK_SURUM !== 'undefined' ? ' · ' + kkL('sürüm ', 'version ') + KK_SURUM : '') + '</span><i>›</i></summary>' +
     '<p class="eff" style="margin:10px 0 8px">' + kkL('Küçük Krallık hâlâ geliştirilme aşamasında ve şu an bir test sunucusunda oynuyorsun. Oyunu erkenden denediğin için teşekkürler. Bilmen gerekenler:', 'Little Kingdom is still in development and you are playing on a test server. Thank you for trying it early. What you should know:') + '</p>' +
-    '<ul class="eel">' + m.map(function (x) { return '<li><span>' + x[0] + '</span>' + kkEsc(x[1]) + '</li>'; }).join('') + '</ul></details>';
+    '<ul class="eel">' + m.map(function (x) { return '<li><span>' + x[0] + '</span>' + kkEsc(x[1]) + '</li>'; }).join('') + '</ul></details>' +
+    '<div class="kch" style="justify-content:space-between;margin-top:10px"><span>🏰 ' + kkL('Krallık', 'Realm') + ' <small>' + kkL('Test sunucusu', 'Test server') + '</small></span><span class="btns"><button class="sm" type="button" id="krlSecB">' + kkL('Değiştir', 'Change') + '</button></span></div>' +
+    '<div class="kch" style="justify-content:space-between;margin-top:6px"><span>' + kkL('Açılışta krallık seçimini göster', 'Show realm selection at start-up') + '</span><span class="btns"><button class="sm" type="button" id="krlGosB"></button></span></div>';
+  a.addEventListener('click', function (e) { const b = e.target.closest('#krlSecB,#krlGosB'); if (!b) return; if (b.id === 'krlSecB') { if (typeof kkKrlAc === 'function') kkKrlAc(); } else { if (typeof kkKrlYokYaz === 'function') kkKrlYokYaz(!kkKrlYok()); kkKrlAyarYaz(); } });
+  setTimeout(kkKrlAyarYaz, 0);
   body.insertBefore(a, body.firstChild);
   const st = document.createElement('style');
   st.textContent = '#eeKart{border-color:var(--acc2,var(--acc));margin-bottom:12px}#eeKart summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}#eeKart summary::-webkit-details-marker{display:none}#eeKart .eeb{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13.5px;color:var(--acc2,var(--acc))}#eeKart .eet{flex:1;min-width:0;color:var(--mute);font-size:13px}#eeKart summary i{font-style:normal;font-size:18px;color:var(--mute);transition:transform .2s}#eeKart details[open] summary i{transform:rotate(90deg)}.eel{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.eel li{display:flex;gap:8px;font-size:14px;line-height:1.4}.eel li span{flex:none;width:20px;text-align:center}';
   document.head.appendChild(st); return true;
 }
+function kkKrlAyarYaz() { const b = $('krlGosB'); if (!b || typeof kkKrlYok !== 'function') return; const ac = !kkKrlYok(); b.textContent = ac ? kkL('Açık', 'On') : kkL('Kapalı', 'Off'); b.classList.toggle('g', !ac); }
 (function () { let n = 0; const d = function () { try { if (eeKart()) return; } catch (e) { } if (++n < 40) setTimeout(d, 500); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', d); else setTimeout(d, 0); })();
