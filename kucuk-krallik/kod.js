@@ -66,6 +66,9 @@ function kodKomut(ham) {
   if (t === 'doldur' || t === 'depo doldur') { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = Math.max(S[r] || 0, C); }); return '📦 ' + kkL('Depo dolduruldu', 'Storage filled'); }
   if (t === 'iyilestir' || t === 'revir') { let n = 0; for (const k in (S.revir || {})) { const v = S.revir[k] | 0; if (v > 0) { S.ar[k] = (S.ar[k] || 0) + v; n += v; } } S.revir = {}; return '🧪 ' + fmt(n) + kkL(' yaralı iyileşti', ' wounded healed'); }
   if (t === 'baskin' || t === 'baskin gelsin') { S.raidT = 0; return '⚔️ ' + kkL('Baskın zamanlayıcısı sıfırlandı', 'Raid timer reset'); }
+  if (t === 'lonca bekleme sifirla' || t === 'lonca bekleme') { kAyar.loncaCik = 0; kSak(); try { if (typeof loncaYenile === 'function') loncaYenile(); } catch (e) { } return '🤝 ' + kkL('Lonca bekleme süresi sıfırlandı', 'Guild cooldown reset'); }
+  if (t === 'tum sekmeler' || t === 'sekmeler') { S.sekA = S.sekA || {}; S.tur = S.tur || {}; (typeof KK_SEKME_SIRA !== 'undefined' ? KK_SEKME_SIRA : []).forEach(function (k) { S.sekA[k] = 1; S.tur[k] = 1; }); return '🗂️ ' + kkL('Bütün sekmeler açıldı', 'All tabs opened'); }
+  if (t === 'enerji doldur') { if (typeof enDurum === 'function') enDurum().v = EN_MAX; return '⚡ ' + kkL('Enerji doldu', 'Energy full'); }
   if (/^etkinlik /.test(t)) { const a = t.slice(9).trim(), e = TK_OZEL.find(function (x) { return x.id === a || kodNorm(x.n[0]).indexOf(a) === 0; }); if (!e) return kkL('Etkinlik bulunamadı: ', 'Event not found: ') + TK_OZEL.map(function (x) { return x.id; }).join(', '); tk().zorla = { id: e.id, e: Date.now() + 3 * 864e5 }; return e.i + ' ' + e.n[0] + kkL(' 3 gün açık', ' open for 3 days'); }
   if (t === 'etkinlik kapat') { tk().zorla = null; return kkL('Zorlanan etkinlik kapandı', 'Forced event closed'); }
   const sy = kodSayi(t); if (!sy) return null;
@@ -74,6 +77,31 @@ function kodKomut(ham) {
     const sn = /dakika|dk/.test(ad) ? n * 60 : /gun/.test(ad) ? n * 86400 : n * 3600, p = prod(S.lv);
     ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = (S[r] || 0) + (p[r] || 0) * sn; }); S.g = (S.g || 0) + (typeof tb === 'function' ? tb('g') : 0) * sn;
     return '⏳ ' + fmt(sn / 3600) + kkL(' saatlik üretim eklendi', ' hours of production added');
+  }
+  if (ad === 'mucevher' || ad === 'elmas') { S.mc = (S.mc || 0) + n; return '💎 +' + fmt(n); }
+  if (ad === 'enerji') { if (typeof enDurum !== 'function') return null; const e = enDurum(); e.v = (e.v || 0) + n; return '⚡ ' + e.v; }
+  if (ad === 'bilgi kitabi' || ad === 'kitap') { if (typeof komk !== 'function') return null; const K = komk(); K.ep = (K.ep || 0) + n; return '📜 +' + fmt(n) + kkL(' bilgi kitabı', ' lore books'); }
+  if (ad === 'ustat cagrisi' || ad === 'ustat cagri') { S.ustaC = (S.ustaC || 0) + n; return '📯 +' + fmt(n) + kkL(' üstat çağrısı', ' master calls'); }
+  if (ad === 'icazet') { S.icz = (S.icz || 0) + n; return '📜 +' + fmt(n) + kkL(' icazet', ' licences'); }
+  if (ad === 'tum komutanlar' || ad === 'butun komutanlar' || ad === 'komutanlar') {
+    if (typeof komk !== 'function' || typeof KOMK === 'undefined') return null; const K = komk(), sv = Math.max(1, n); let c = 0;
+    KOMK.forEach(function (d) { const o = K.k[d.id]; K.k[d.id] = { sv: sv, y: o ? Math.max(1, o.y || 1) : 1, t: o ? o.t : Date.now() }; c++; });
+    if (!K.ak && KOMK[0]) K.ak = KOMK[0].id; return '🎖️ ' + c + kkL(' komutan Sv ', ' commanders Lv ') + sv;
+  }
+  if (ad === 'tum ustatlar' || ad === 'butun ustatlar' || ad === 'ustatlar') {
+    if (typeof ustaK !== 'function' || typeof KK_USTA === 'undefined') return null; const K = ustaK(), sv = Math.max(1, n); let c = 0;
+    KK_USTA.forEach(function (u) { const o = K[u.id], y = o ? Math.max(1, o.y || 1) : 1; K[u.id] = { sv: Math.min(sv, 5 + 5 * y), y: y }; c++; });
+    return '🧑‍🏫 ' + c + kkL(' üstat Sv ', ' masters Lv ') + sv + kkL(' (yıldız sınırına kadar)', ' (up to the star cap)');
+  }
+  if (ad === 'komutan yildizi' || ad === 'ustat yildizi') {
+    const y = Math.max(1, Math.min(5, n)); let c = 0;
+    if (ad === 'komutan yildizi') { if (typeof komk !== 'function') return null; const K = komk().k; for (const id in K) { K[id].y = y; c++; } }
+    else { if (typeof ustaK !== 'function') return null; const K = ustaK(); for (const id in K) { K[id].y = y; c++; } }
+    return '⭐ ' + c + kkL(' kart ', ' cards ') + y + kkL(' yıldız', ' stars');
+  }
+  if (ad === 'cag') {
+    if (typeof CAG_ESIK === 'undefined') return null; const c = Math.max(1, Math.min(CAG_MAX, n));
+    S.lv.main = Math.max(1, CAG_ESIK[c]); S.cagUlas = c; if (S.up) delete S.up.main; return '🏰 ' + kkL('Çağ ', 'Age ') + c + ' · ' + kkL('Ana bina Sv ', 'Town hall Lv ') + S.lv.main;
   }
   if (ad === 'yildiz') { tkYildiz(n, kkL('geliştirici', 'developer')); return '⭐ +' + n; }
   if (ad === 'muhur') { const T = tk(); T.a.m += n; if (T.a.m >= TK_AY_MADALYA) T.y.m[new Date().getMonth()] = 1; return '📜 ' + T.a.m; }
@@ -101,30 +129,38 @@ const KOD_ON = { // hazır miktar düğmeleri [etiket, değer]
   saat: [['1 sa', '1'], ['8 sa', '8'], ['24 sa', '24']],
   yil: [['20', '20'], ['100', '100'], ['700', '700']],
   muh: [['3', '3'], ['9', '9'], ['12', '12']],
-  mad: [['4', '4'], ['12', '12']]
+  mad: [['4', '4'], ['12', '12']],
+  yld: [['1', '1'], ['3', '3'], ['5', '5']],
+  cag: [['2', '2'], ['3', '3'], ['4', '4'], ['6', '6'], ['8', '8']]
 };
 function kodListe() {
   const L = [];
   // [grup, simge, ad, komut şablonu ({n} = miktar), hazır miktar türü]
   [['🪵', 'Odun', 'odun'], ['🪨', 'Taş', 'tas'], ['🍞', 'Yemek', 'yemek'], ['💧', 'Su', 'su'], ['⛓️', 'Demir', 'demir'], ['💰', 'Altın', 'altin'], ['📦', 'Hepsinden', 'kaynak']].forEach(function (x) { L.push({ g: 'kay', i: x[0], n: x[1], k: '{n} ' + x[2], on: 'res' }); });
   [['🏺', 'Kalıntı', 'kalinti'], ['👑', 'Taç', 'tac'], ['🚩', 'Sancak', 'sancak'], ['🏆', 'Kupa', 'kupa']].forEach(function (x) { L.push({ g: 'kay', i: x[0], n: x[1], k: '{n} ' + x[2], on: x[2] === 'kupa' ? 'ask' : 'oz' }); });
+  [['💎', kkL('Mücevher', 'Gems'), 'mucevher', 'oz'], ['⚡', kkL('Enerji', 'Energy'), 'enerji', 'oz'], ['📜', kkL('Bilgi kitabı', 'Lore books'), 'kitap', 'oz'], ['📯', kkL('Üstat çağrısı', 'Master calls'), 'ustat cagrisi', 'es'], ['📜', kkL('İcazet', 'Licences'), 'icazet', 'oz']].forEach(function (x) { L.push({ g: 'kay', i: x[0], n: x[1], k: '{n} ' + x[2], on: x[3] }); });
   Object.keys(KOD_ASKER).filter(function (a) { return a !== 'kasif'; }).forEach(function (a) { const k = KOD_ASKER[a], u = U[k] || (typeof SC !== 'undefined' ? SC : null); L.push({ g: 'ask', i: { inf: '🛡️', spear: '🔱', arch: '🏹', cav: '🐎', cat: '🪨', sc: '🔭' }[k] || '⚔️', n: u ? kkT(u.n) : a, k: '{n} ' + a, on: 'ask' }); });
   L.push({ g: 'ask', i: '⚔️', n: kkL('Karışık asker', 'Mixed army'), k: '{n} asker', on: 'ask' });
   if (typeof ESYA !== 'undefined') Object.keys(ESYA).forEach(function (id) { L.push({ g: 'es', i: ESYA[id].i, n: kkL(ESYA[id].n[0], ESYA[id].n[1]), k: '{n} ' + id, on: 'es' }); });
   L.push({ g: 'sv', i: '🏗️', n: kkL('Tüm binalar', 'All buildings'), k: 'tum binalar {n}', on: 'sv' });
   L.push({ g: 'sv', i: '📜', n: kkL('Tüm araştırmalar', 'All research'), k: 'tum arastirmalar {n}', on: 'sv' });
   Object.keys(D).filter(function (k) { return !D[k].req; }).forEach(function (k) { L.push({ g: 'sv', i: '🏠', n: kkT(D[k].n), k: '{n} ' + k, on: 'sv' }); });
+  L.push({ g: 'kart', i: '🎖️', n: kkL('Tüm komutanlar (seviye)', 'All commanders (level)'), k: 'tum komutanlar {n}', on: 'sv' });
+  L.push({ g: 'kart', i: '⭐', n: kkL('Komutan yıldızı', 'Commander stars'), k: '{n} komutan yildizi', on: 'yld' });
+  L.push({ g: 'kart', i: '🧑‍🏫', n: kkL('Tüm üstatlar (seviye)', 'All masters (level)'), k: 'tum ustatlar {n}', on: 'sv' });
+  L.push({ g: 'kart', i: '⭐', n: kkL('Üstat yıldızı', 'Master stars'), k: '{n} ustat yildizi', on: 'yld' });
+  L.push({ g: 'dig', i: '🏰', n: kkL('Çağ', 'Age'), k: 'cag {n}', on: 'cag' });
   L.push({ g: 'dig', i: '🔥', n: kkL('Dalga', 'Wave'), k: 'dalga {n}', on: 'dal' });
   L.push({ g: 'dig', i: '⏳', n: kkL('Üretim (saat)', 'Production (hours)'), k: 'uretim {n} saat', on: 'saat' });
   if (typeof tkYildiz === 'function') { L.push({ g: 'dig', i: '⭐', n: kkL('Etkinlik yıldızı', 'Event stars'), k: '{n} yildiz', on: 'yil' }); L.push({ g: 'dig', i: '📜', n: kkL('Mühür', 'Seals'), k: '{n} muhur', on: 'muh' }); L.push({ g: 'dig', i: '🏅', n: kkL('Madalya', 'Medals'), k: '{n} madalya', on: 'mad' }); }
-  [['⏩', kkL('Hepsini bitir', 'Finish all'), 'bitir'], ['📦', kkL('Depoyu doldur', 'Fill storage'), 'doldur'], ['🩹', kkL('Yaralıları iyileştir', 'Heal wounded'), 'iyilestir'], ['⚔️', kkL('Baskın getir', 'Bring a raid'), 'baskin']].forEach(function (x) { L.push({ g: 'an', i: x[0], n: x[1], k: x[2] }); });
+  [['⏩', kkL('Hepsini bitir', 'Finish all'), 'bitir'], ['📦', kkL('Depoyu doldur', 'Fill storage'), 'doldur'], ['🩹', kkL('Yaralıları iyileştir', 'Heal wounded'), 'iyilestir'], ['⚔️', kkL('Baskın getir', 'Bring a raid'), 'baskin'], ['⚡', kkL('Enerjiyi doldur', 'Fill energy'), 'enerji doldur'], ['🤝', kkL('Lonca beklemesini sıfırla', 'Reset guild cooldown'), 'lonca bekleme sifirla'], ['🗂️', kkL('Bütün sekmeleri aç', 'Open all tabs'), 'tum sekmeler']].forEach(function (x) { L.push({ g: 'an', i: x[0], n: x[1], k: x[2] }); });
   if (typeof TK_OZEL !== 'undefined') { TK_OZEL.forEach(function (e) { L.push({ g: 'an', i: e.i, n: kkL(e.n[0], e.n[1]) + kkL(' aç', ' on'), k: 'etkinlik ' + e.id }); }); L.push({ g: 'an', i: '✖️', n: kkL('Özel etkinliği kapat', 'Close special event'), k: 'etkinlik kapat' }); }
   return L;
 }
 let kodSec = null, kodListeC = null;
 function kodPanel() {
   kodListeC = kodListe();
-  const G = [['kay', kkL('Kaynaklar', 'Resources')], ['ask', kkL('Asker', 'Soldiers')], ['es', kkL('Eşyalar', 'Items')], ['sv', kkL('Bina seviyesi', 'Building level')], ['dig', kkL('Diğer', 'Other')], ['an', kkL('Anında', 'Instant')]];
+  const G = [['kay', kkL('Kaynaklar', 'Resources')], ['ask', kkL('Asker', 'Soldiers')], ['es', kkL('Eşyalar', 'Items')], ['kart', kkL('Komutan ve üstat', 'Commanders and masters')], ['sv', kkL('Bina seviyesi', 'Building level')], ['dig', kkL('Diğer', 'Other')], ['an', kkL('Anında', 'Instant')]];
   const h = G.map(function (g) { const its = kodListeC.map(function (x, i) { return x.g === g[0] ? '<button class="kdc" data-kdi="' + i + '"><span>' + x.i + '</span>' + kkEsc(x.n) + '</button>' : ''; }).join(''); return '<h4 class="kdh">' + g[1] + '</h4><div class="kdg">' + its + '</div>'; }).join('') +
     '<div class="kdbar" id="kdBar"></div><p class="eff" style="margin:8px 0 0"><small>' + kkL('Ayarlar’daki kutuya yazılı komut da yazabilirsin. Komut kullanılan oyun arenaya yayınlanmaz.', 'You can also type commands in the box in Settings. A game where commands were used is not published to the arena.') + ' <a href="#" id="kdYazili">' + kkL('Yazılı komutlar', 'Text commands') + '</a></small></p>';
   kkMAc('🛠️ ' + kkL('Geliştirici menüsü', 'Developer menu'), h, function (e, b) {
@@ -141,7 +177,7 @@ function kodBar() {
   const bar = $('kdBar'); if (!bar) return;
   if (!kodSec || !kodSec.on) { bar.innerHTML = '<span class="kdbos">' + kkL('Listeden bir şey seç', 'Pick something from the list') + '</span>'; return; }
   const on = KOD_ON[kodSec.on] || [];
-  bar.innerHTML = '<div class="kdsec"><span>' + kodSec.i + '</span><b>' + kkEsc(kodSec.n) + '</b></div><div class="kdin"><input id="kdN" inputmode="decimal" autocomplete="off" placeholder="' + kkL('miktar (ör. 100 milyar)', 'amount (e.g. 100 milyar)') + '"><button class="sm" data-kdek="1">' + (kodSec.on === 'sv' || kodSec.on === 'dal' ? kkL('Ayarla', 'Set') : kkL('Ekle', 'Add')) + '</button></div><div class="kdon">' + on.map(function (x) { return '<button class="sm g" data-kdon="' + kkEsc(x[1]) + '">' + kkEsc(x[0]) + '</button>'; }).join('') + '</div>';
+  bar.innerHTML = '<div class="kdsec"><span>' + kodSec.i + '</span><b>' + kkEsc(kodSec.n) + '</b></div><div class="kdin"><input id="kdN" inputmode="decimal" autocomplete="off" placeholder="' + kkL('miktar (ör. 100 milyar)', 'amount (e.g. 100 milyar)') + '"><button class="sm" data-kdek="1">' + (kodSec.on === 'sv' || kodSec.on === 'dal' || kodSec.on === 'yld' || kodSec.on === 'cag' ? kkL('Ayarla', 'Set') : kkL('Ekle', 'Add')) + '</button></div><div class="kdon">' + on.map(function (x) { return '<button class="sm g" data-kdon="' + kkEsc(x[1]) + '">' + kkEsc(x[0]) + '</button>'; }).join('') + '</div>';
   const i = $('kdN'); if (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); kodCalistir(i.value); } }); setTimeout(function () { try { i.focus(); } catch (x) { } }, 50); }
 }
 function kodCalistir(miktar) {
@@ -159,6 +195,12 @@ function kodYardim() {
     ['100 milyar odun', kkL('kaynak ekler: odun, taş, yemek, su, demir, altın', 'adds a resource: wood, stone, food, water, iron, gold')],
     ['1 milyon kaynak', kkL('her kaynaktan aynı miktar', 'the same amount of every resource')],
     ['50 kalıntı · 10 taç · 5 sancak · 3000 kupa', kkL('özel ödüller', 'special rewards')],
+    ['500 mücevher · 50 enerji · 100 kitap', kkL('mücevher, sefer enerjisi, bilgi kitabı', 'gems, march energy, lore books')],
+    ['5 üstat çağrısı · 50 icazet', kkL('üstat çağrısı ve icazet', 'master calls and licences')],
+    ['tüm komutanlar 10 · tüm üstatlar 10', kkL('bütün kartları verir, seviyeyi ayarlar', 'grants every card at that level')],
+    ['5 komutan yıldızı · 5 üstat yıldızı', kkL('elindeki kartların yıldızını ayarlar (1–5)', 'sets stars of owned cards (1–5)')],
+    ['çağ 4', kkL('çağı ayarlar (Ana bina o çağın eşiğine gelir)', 'sets the age (town hall jumps to its threshold)')],
+    ['enerji doldur · lonca bekleme sıfırla · tüm sekmeler', kkL('anında işler', 'instant actions')],
     ['20 bin piyade', kkL('mızrakçı, okçu, süvari, katapult, izci de olur', 'also mızrakçı, okçu, süvari, katapult, izci')],
     ['20 bin asker', kkL('dört türe eşit dağıtır', 'split across four types')],
     ['ana bina 30', kkL('bir binanın seviyesini ayarlar (Oduncu 15, Depo 20…)', 'sets a building level')],
