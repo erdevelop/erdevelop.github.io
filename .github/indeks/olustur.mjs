@@ -131,6 +131,13 @@ writeFileSync(join(ROOT, 'arama.json'), JSON.stringify({ v: 1, n: kayitlar.lengt
 let log = '';
 try { log = execFileSync('git', ['log', '-n', '600', '--no-merges', '--date=short', '--name-status', '--format=@@%H|%ad|%s'], { cwd: ROOT, maxBuffer: 64 << 20 }).toString(); } catch (e) { }
 const KOT = /^(update|updates|fix|fixing|fixed|adding|added|new|wip|test|sitemap|merge|revert|update and|minor|chore|\S+\.(html|js|css|mjs|json))\b/i;
+const GIZLI = new RegExp([
+  '^İç:', '\\[iç\\]', 'parola', 'geliştirici (modu|kodu|menüsü|şifresi)', 'güvenlik (açığı|denetimi|taraması|kural)',
+  'Firestore', 'Firebase', 'veritabanı kural', 'yönetici (hesabı|paneli|yetkisi)',
+  'AdSense', '^SEO\\b', 'arama motoru', 'dizinden çıkar', 'site haritası',
+  '\\(geliştirme\\)', '^Faz \\d+ düzeltmesi', 'KK_SURUM', 'kingdoms belgesi', 'offsetParent', 'content-visibility',
+  '\\b[a-z]{2,}[A-Z][A-Za-z]+\\b.{0,12}çakış', 'milyonlarca altın veriyordu'
+].join('|'), 'i');
 const commits = log.split('@@').filter(Boolean).map(b => {
   const [bas, ...satir] = b.trim().split('\n'); const [h, d, ...s] = bas.split('|');
   const ekl = [], deg = [];
@@ -144,6 +151,9 @@ for (const c of commits) {
   /* site sahibiyle ilgili (Hakkında, özgeçmiş, anonimlik) değişiklikler ziyaretçiye gösterilmez */
   if (/^Hakkında:|^Site anonim|özgeçmiş|[a-z0-9._%+-]+@gmail\.com/i.test(c.s)) continue;
   if (/^Programlarım sayfası/i.test(c.s)) continue; /* kaldırılan sayfa */
+  /* iç işler ziyaretçiye gösterilmez: parola/güvenlik/sunucu kuralı, reklam ve arama motoru ayarı, geliştirme ara adımları,
+     kod içi adlar geçen teknik notlar. Başlığı "İç:" ile başlayan ya da içinde [iç] geçen commit de listeye girmez. */
+  if (GIZLI.test(c.s)) continue;
   const iyi = c.s.length >= 22 && !KOT.test(c.s);
   /* yeni sayfalar: eğitim klasörü bir kez */
   const yeniler = [...new Set(c.ekl.map(f => /^egitimler\/[^/]+\//.test(f) ? f.replace(/^(egitimler\/[^/]+)\/.*$/, '$1/index.html') : f))].map(bul).filter(Boolean);
