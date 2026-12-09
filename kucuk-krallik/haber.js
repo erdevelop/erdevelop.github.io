@@ -289,7 +289,8 @@ const KK_YENI_EK = {
  "16.7": [["🏘️ Köy sahnesinde binalar yeniden dizildi: artık üst üste binmiyor, seviye rozetleri başka binanın arkasında kalmıyor", "🏘️ Buildings in the village scene were rearranged: they no longer overlap and level badges are not hidden behind other buildings"]],
  "16.8": [["🤝 Lonca sekmesi açılınca lonca kartı ve sıralama hemen yüklenir (önce Arena’yı açmak gerekiyordu); başlıkta ↻ Yenile düğmesi", "🤝 Opening the Guild tab now loads the guild card and ranking right away (it used to need the Arena tab first); a ↻ Refresh button sits in the heading"]],
  "16.9": [["🧪 Açılış ekranında “Erken erişim · Test sunucusu” etiketi: oyun hâlâ geliştiriliyor", "🧪 The opening screen now shows an “Early access · Test server” badge: the game is still in development"]],
- "16.10": [["🧪 Ayarlar’ın en üstünde “Erken erişim · Test sunucusu” kartı: dokununca oyunun geliştirme aşamasında olduğunu ve nelerin değişebileceğini anlatır", "🧪 An “Early access · Test server” card at the top of Settings: tap it to read what may change while the game is in development"]]
+ "16.10": [["🧪 Ayarlar’ın en üstünde “Erken erişim · Test sunucusu” kartı: dokununca oyunun geliştirme aşamasında olduğunu ve nelerin değişebileceğini anlatır", "🧪 An “Early access · Test server” card at the top of Settings: tap it to read what may change while the game is in development"]],
+ "16.11": [["🟢 Lonca üye listesinde son görülme: çevrim içi olanlar yeşil, diğerlerinde ne kadar önce oynadığı yazar", "🟢 Last seen in the guild member list: online members in green, others show how long ago they played"]]
 };
 function kkSurumListe() {
   const L = [];
