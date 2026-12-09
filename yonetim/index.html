@@ -71,7 +71,7 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
   <div class="msg" id="girMsj"></div>
 </section>
 <div id="pano" hidden>
-<nav id="sekmeler"><button data-s="genel" class="on">🏠 Genel</button><button data-s="sayfa">📄 Sayfalar</button><button data-s="hata">🐞 Hatalar</button><button data-s="oyun">🎲 Oyunlar</button><button data-s="sohbet">💬 Sohbet</button><button data-s="kozmos">🚀 Kozmos</button><button data-s="istatistik">📈 İstatistik</button><button data-s="saglik">🩺 Site sağlığı</button></nav>
+<nav id="sekmeler"><button data-s="genel" class="on">🏠 Genel</button><button data-s="sayfa">📄 Sayfalar</button><button data-s="hata">🐞 Hatalar</button><button data-s="oyun">🎲 Oyunlar</button><button data-s="sohbet">💬 Sohbet</button><button data-s="krallik">👑 Küçük Krallık</button><button data-s="kozmos">🚀 Kozmos</button><button data-s="istatistik">📈 İstatistik</button><button data-s="saglik">🩺 Site sağlığı</button></nav>
 <main>
   <!-- GENEL -->
   <div data-b="genel">
@@ -104,6 +104,11 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
   <div data-b="sohbet" hidden>
     <section class="kart"><h2>💬 Genel sohbet <small>son 100 mesaj</small></h2><p class="alt">Yalnızca herkese açık genel sohbet görünür. Özel odaların mesajlarını kurallar gereği yalnızca odanın üyeleri okuyabilir; yönetici de göremez.</p><div class="tablo" id="mesaj"></div></section>
     <section class="kart" style="margin-top:16px"><h2>🚪 Odalar <small>herkese açık listede görünen</small></h2><p class="alt">Silmek odayı genel listeden kaldırır.</p><div class="tablo" id="oda"></div></section>
+  </div>
+  <!-- KÜÇÜK KRALLIK -->
+  <div data-b="krallik" hidden>
+    <section class="kart"><h2>👑 Küçük Krallık oyuncuları <small id="kkOz"></small></h2><p class="alt">Hesabıyla giriş yapıp sıralamaya yazılan oyuncular, son görülmeye göre. Girişsiz oynayanlar ve geliştirici komutu kullanılmış oyunlar burada görünmez. Zaman oyuncunun cihaz saatinden gelir; oyun açıkken yaklaşık 2 dakikada bir yenilenir.</p><div class="ozet" id="kkOzet"></div></section>
+    <section class="kart" style="margin-top:16px"><h2>Oyuncular <span class="sag"><input id="kkAra" type="search" placeholder="Ad ara…" style="font:inherit;padding:6px 9px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:inherit"></span></h2><div class="tablo" id="kkT"></div></section>
   </div>
   <!-- KOZMOS -->
   <section data-b="kozmos" hidden><iframe data-src="/kozmos-yonetim.html" title="Kozmos yönetimi"></iframe></section>
@@ -183,8 +188,27 @@ function sekme(s) {
 $('sekmeler').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) sekme(b.dataset.s); };
 function sekmeYukle(s, zorla) {
   if (yuklendi[s] && !zorla) return; yuklendi[s] = 1;
-  ({ genel, sayfa: sayfalar, hata: hatalar, oyun: oyunlar, sohbet, saglik, kozmos: () => iframeAc('kozmos', zorla), istatistik: () => iframeAc('istatistik', zorla) })[s]();
+  ({ genel, sayfa: sayfalar, hata: hatalar, oyun: oyunlar, sohbet, saglik, krallik, kozmos: () => iframeAc('kozmos', zorla), istatistik: () => iframeAc('istatistik', zorla) })[s]();
 }
+/* ---------- Küçük Krallık: oyuncular ve son görülme (Firestore kingdoms) ---------- */
+let KKL = [];
+function kkCiz() {
+  const q = ($('kkAra').value || '').toLocaleLowerCase('tr').trim(), L = q ? KKL.filter(x => String(x.ad || '').toLocaleLowerCase('tr').includes(q)) : KKL, simdi = Date.now();
+  $('kkT').innerHTML = L.length ? `<table><thead><tr><th>#</th><th>Oyuncu</th><th>Sv</th><th>Kupa</th><th>Puan</th><th>Son görülme</th></tr></thead><tbody>${L.map((x, i) => `<tr><td class="n">${i + 1}</td><td>${esc(x.ad || 'Lord')}</td><td class="n">${+x.sv || 1}</td><td class="n">${(+x.kupa || 0).toLocaleString('tr-TR')}</td><td class="n">${Math.round(+x.skor || 0).toLocaleString('tr-TR')}</td><td class="n">${x.t && simdi - x.t < 5 * 60000 ? '🟢 çevrim içi' : once(x.t)}</td></tr>`).join('')}</tbody></table>` : '<div class="bos">Kayıt yok.</div>';
+}
+async function krallik() {
+  $('kkT').innerHTML = '<div class="bos">Yükleniyor…</div>';
+  const u = await istHazir();
+  if (!u || u.isAnonymous) { $('kkOz').textContent = ''; $('kkOzet').innerHTML = ''; $('kkT').innerHTML = '<div class="bos">Bu liste oyun-bahcesi projesinden okunur. Önce <b>📄 Sayfalar</b> sekmesindeki girişle o projeye giriş yap, sonra ↻ Yenile.</div>'; return; }
+  try {
+    const snap = await istDb.collection('kingdoms').orderBy('t', 'desc').limit(500).get(); KKL = []; snap.forEach(d => KKL.push({ id: d.id, ...d.data() }));
+    const simdi = Date.now(), say = ms => KKL.filter(x => x.t && simdi - x.t < ms).length, n = KKL.length;
+    $('kkOz').textContent = n + ' oyuncu' + (n >= 500 ? ' (ilk 500)' : '');
+    $('kkOzet').innerHTML = [['Şu an çevrim içi', say(5 * 60000)], ['Son 1 saat', say(3600e3)], ['Son 24 saat', say(864e5)], ['Son 7 gün', say(7 * 864e5)], ['7 günden eski', n - say(7 * 864e5)]].map(x => `<div class="oz"><span>${x[0]}</span><b>${x[1]}</b><small></small></div>`).join('');
+    kkCiz();
+  } catch (e) { $('kkT').innerHTML = `<div class="bos">Okunamadı: ${esc(e.code || e.message)}</div>`; }
+}
+document.addEventListener('input', e => { if (e.target.id === 'kkAra') kkCiz(); });
 function iframeAc(s, zorla) { const f = document.querySelector(`[data-b="${s}"] iframe`); if (!f.src || zorla) f.src = f.dataset.src; }
 
 /* ---------- genel ---------- */
