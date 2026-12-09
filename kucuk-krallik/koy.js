@@ -8,30 +8,31 @@
    · Köylüler yollarda yürür, askerler kışlaların önünde nöbet tutar; kale ve madenden duman tüter.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. koyInit icerikInit içinden çağrılır. */
 
+// 16.7: binalar üst üste binmesin diye yeniden dizildi: satırlar kaydırmalı (alt satırdaki bina üsttekinin tam önüne gelmez), ön sıralar biraz küçüldü
 const KOY_YER = {
-  ev: [170, 172], main: [250, 166], tower: [428, 158], saw: [118, 186], mason: [372, 186],
-  wood: [46, 222], univ: [172, 228], store: [346, 234], stone: [418, 212],
-  farm: [70, 282], well: [168, 272], trader: [326, 278], iron: [404, 268],
-  inf: [48, 318], spear: [130, 320], wall: [246, 318], arch: [346, 322], cav: [416, 320]
+  ev: [178, 170], main: [250, 166], tower: [436, 156], saw: [110, 186], mason: [356, 180],
+  wood: [40, 218], univ: [150, 230], store: [330, 226], stone: [420, 206],
+  farm: [90, 272], well: [194, 264], trader: [322, 274], iron: [406, 262],
+  inf: [44, 322], spear: [142, 322], wall: [250, 320], arch: [350, 326], cav: [422, 322]
 };
-const KOY_EN = { ev: 60, main: 98, wall: 84, tower: 60, store: 66, saw: 66, mason: 66, wood: 62, stone: 70, farm: 74, well: 42, iron: 68, trader: 68, univ: 72, inf: 74, spear: 74, arch: 74, cav: 62 };
+const KOY_EN = { ev: 56, main: 96, wall: 82, tower: 54, store: 60, saw: 62, mason: 60, wood: 58, stone: 62, farm: 66, well: 40, iron: 60, trader: 60, univ: 66, inf: 68, spear: 68, arch: 66, cav: 56 };
 function koyDerin(y) { return .74 + .26 * Math.max(0, Math.min(1, (y - 150) / 180)); }
 /* Yollar: [kalınlık, yol] — ana yol arka plandaki boyalı yolu izler */
 const KOY_YOL = [
   [8, 'M252,342 C268,302 296,268 290,246 C284,222 236,206 216,190 C206,180 226,170 250,168'],
-  [5, 'M286,254 C238,262 200,268 168,272 C128,276 96,280 70,288'],
-  [5, 'M290,252 C314,262 336,272 360,274 C380,274 394,270 404,268'],
-  [4.5, 'M214,190 C190,194 162,194 140,192 C128,190 122,189 118,190'],
-  [4.5, 'M236,180 C280,192 330,192 372,190'],
-  [4, 'M262,212 C236,222 205,228 172,232'],
-  [4, 'M288,236 C306,238 326,238 346,238'],
-  [4, 'M120,192 C96,200 72,210 50,224'],
-  [4, 'M374,192 C390,198 404,204 418,212'],
-  [3.5, 'M374,190 C392,178 410,168 428,160'],
-  [4, 'M150,274 C142,290 136,304 130,320'],
-  [4, 'M96,280 C80,294 62,306 50,318'],
-  [4, 'M336,278 C340,292 344,306 346,322'],
-  [4, 'M400,272 C406,288 412,304 416,320']
+  [5, 'M286,254 C250,262 222,264 194,266 C160,274 122,278 90,278'],
+  [5, 'M290,252 C302,262 312,272 322,276 C356,280 386,272 406,266'],
+  [4.5, 'M214,190 C190,194 162,194 140,192 C126,190 118,189 110,190'],
+  [4.5, 'M236,180 C276,190 320,188 356,184'],
+  [4, 'M262,212 C232,224 196,232 150,234'],
+  [4, 'M288,236 C302,234 316,232 330,230'],
+  [4, 'M112,192 C90,200 64,210 42,222'],
+  [4, 'M358,186 C380,194 400,202 420,210'],
+  [3.5, 'M358,184 C384,176 412,166 436,158'],
+  [4, 'M158,274 C154,292 148,306 142,322'],
+  [4, 'M86,280 C72,294 56,308 44,320'],
+  [4, 'M324,278 C332,294 342,310 350,326'],
+  [4, 'M406,268 C412,286 418,304 422,322']
 ];
 function koyKur() {
   const sv = document.querySelector('svg.scene'); if (!sv || !sv._res || sv._koy) return; sv._koy = 1;
