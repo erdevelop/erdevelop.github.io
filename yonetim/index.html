@@ -107,7 +107,7 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
   </div>
   <!-- KÜÇÜK KRALLIK -->
   <div data-b="krallik" hidden>
-    <section class="kart"><h2>👑 Küçük Krallık oyuncuları <small id="kkOz"></small></h2><p class="alt">Hesabıyla giriş yapıp sıralamaya yazılan oyuncular, son görülmeye göre. Girişsiz oynayanlar ve geliştirici komutu kullanılmış oyunlar burada görünmez. Zaman oyuncunun cihaz saatinden gelir; oyun açıkken yaklaşık 2 dakikada bir yenilenir.</p><div class="ozet" id="kkOzet"></div></section>
+    <section class="kart"><h2>👑 Küçük Krallık oyuncuları <small id="kkOz"></small></h2><p class="alt">Hesabıyla giriş yapmış oyuncular, son görülmeye göre. Oyun açıkken 5 dakikada bir sunucu saatiyle çevrim içi sinyali gelir; sıralamaya yazılmayan oyunlar (geliştirici komutu kullanılmış, otomatik kaydı kapalı) da listelenir. Girişsiz oynayanlar görünmez.</p><p class="msg" id="kkNot" style="margin:0 0 10px"></p><div class="ozet" id="kkOzet"></div></section>
     <section class="kart" style="margin-top:16px"><h2>Oyuncular <span class="sag"><input id="kkAra" type="search" placeholder="Ad ara…" style="font:inherit;padding:6px 9px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:inherit"></span></h2><div class="tablo" id="kkT"></div></section>
   </div>
   <!-- KOZMOS -->
@@ -194,14 +194,19 @@ function sekmeYukle(s, zorla) {
 let KKL = [];
 function kkCiz() {
   const q = ($('kkAra').value || '').toLocaleLowerCase('tr').trim(), L = q ? KKL.filter(x => String(x.ad || '').toLocaleLowerCase('tr').includes(q)) : KKL, simdi = Date.now();
-  $('kkT').innerHTML = L.length ? `<table><thead><tr><th>#</th><th>Oyuncu</th><th>Sv</th><th>Kupa</th><th>Puan</th><th>Son görülme</th></tr></thead><tbody>${L.map((x, i) => `<tr><td class="n">${i + 1}</td><td>${esc(x.ad || 'Lord')}</td><td class="n">${+x.sv || 1}</td><td class="n">${(+x.kupa || 0).toLocaleString('tr-TR')}</td><td class="n">${Math.round(+x.skor || 0).toLocaleString('tr-TR')}</td><td class="n">${x.t && simdi - x.t < 5 * 60000 ? '🟢 çevrim içi' : once(x.t)}</td></tr>`).join('')}</tbody></table>` : '<div class="bos">Kayıt yok.</div>';
+  $('kkT').innerHTML = L.length ? `<table><thead><tr><th>#</th><th>Oyuncu</th><th>Sv</th><th>Kupa</th><th>Puan</th><th>Son görülme</th></tr></thead><tbody>${L.map((x, i) => `<tr><td class="n">${i + 1}</td><td>${esc(x.ad || 'Lord')}${x.sira ? '' : ' <span class="etk">sıralamada yok</span>'}${x.lonca ? ' <span class="etk">' + esc(x.lonca) + '</span>' : ''}</td><td class="n">${+x.sv || 1}</td><td class="n">${(+x.kupa || 0).toLocaleString('tr-TR')}</td><td class="n">${Math.round(+x.skor || 0).toLocaleString('tr-TR')}</td><td class="n">${x.t && simdi - x.t < 5 * 60000 ? '🟢 çevrim içi' : once(x.t)}</td></tr>`).join('')}</tbody></table>` : '<div class="bos">Kayıt yok.</div>';
 }
 async function krallik() {
   $('kkT').innerHTML = '<div class="bos">Yükleniyor…</div>';
   const u = await istHazir();
   if (!u || u.isAnonymous) { $('kkOz').textContent = ''; $('kkOzet').innerHTML = ''; $('kkT').innerHTML = '<div class="bos">Bu liste oyun-bahcesi projesinden okunur. Önce <b>📄 Sayfalar</b> sekmesindeki girişle o projeye giriş yap, sonra ↻ Yenile.</div>'; return; }
   try {
-    const snap = await istDb.collection('kingdoms').orderBy('t', 'desc').limit(500).get(); KKL = []; snap.forEach(d => KKL.push({ id: d.id, ...d.data() }));
+    const snap = await istDb.collection('kingdoms').orderBy('t', 'desc').limit(500).get(); const M = new Map(); snap.forEach(d => M.set(d.id, { id: d.id, sira: 1, ...d.data() }));
+    /* çevrim içi sinyali (kk_durum): sıralamadan bağımsız; zamanı sunucu yazar */
+    let durVar = true;
+    try { const ds = await istDb.collection('kk_durum').orderBy('t', 'desc').limit(500).get(); ds.forEach(d => { const x = d.data() || {}, t = x.t && x.t.toMillis ? x.t.toMillis() : 0, o = M.get(d.id) || { id: d.id, sira: 0 }; o.ad = o.ad || x.ad; o.sv = Math.max(+o.sv || 0, +x.sv || 0); o.t = Math.max(+o.t || 0, t); o.lonca = x.lonca || ''; M.set(d.id, o); }); } catch (e) { durVar = false; }
+    KKL = [...M.values()].sort((a, b) => (b.t || 0) - (a.t || 0));
+    $('kkNot').textContent = durVar ? '' : 'Çevrim içi sinyali okunamadı (kk_durum kuralı yayımlanmamış olabilir); yalnız sıralama kayıtları gösteriliyor.';
     const simdi = Date.now(), say = ms => KKL.filter(x => x.t && simdi - x.t < ms).length, n = KKL.length;
     $('kkOz').textContent = n + ' oyuncu' + (n >= 500 ? ' (ilk 500)' : '');
     $('kkOzet').innerHTML = [['Şu an çevrim içi', say(5 * 60000)], ['Son 1 saat', say(3600e3)], ['Son 24 saat', say(864e5)], ['Son 7 gün', say(7 * 864e5)], ['7 günden eski', n - say(7 * 864e5)]].map(x => `<div class="oz"><span>${x[0]}</span><b>${x[1]}</b><small></small></div>`).join('');
