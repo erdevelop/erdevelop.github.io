@@ -270,6 +270,27 @@ function kahBinaPencere(k) {
   });
 }
 
+/* bina penceresi (cag.js bdHtml): kısa görünümde üstat satırı, Detay'da ayrıca ayrıntı tablosu (16.1) */
+function ustaBdHtml(k, det) {
+  if (!KAHG[k] || !D[k] || !(S.lv[k] >= 1) || !ustaAcik()) return '';
+  const t = KAHG[k], ad = kkL(t[1], KAHG_EN[t[0]] || t[1]), u = ustaBina(k), yuva = ustaYuva(k);
+  let h = '<p class="bdh2">🧑‍🎨 ' + kkL('Üstat', 'Master') + ' <small>' + kkEsc(ad) + '</small></p>';
+  const satir = kahBinaHtml(k);
+  h += satir ? '<div class="kahbw" style="margin:0 0 4px">' + satir + '</div>' : '<p class="eff" style="margin:0 0 4px">' + (yuva ? kkL('Henüz üstadın yok: Üstat sekmesinden çağır.', 'No masters yet: call one on the Masters tab.') : '🔒 ' + kkL('Yuva kapalı · Araştırma › Üstatlar: ', 'Slot locked · Research › Masters: ') + kkEsc(kkL(D['uy_' + k].n, arsAd('uy_' + k)))) + '</p>';
+  if (!det) return h;
+  h += '<div class="bdt">';
+  if (u) {
+    const sv = ustaSv(u), cap = ustaCap(u), sonra = sv < cap ? ustaOran(u, k) / kkLin(sv) * kkLin(sv + 1) : 0;
+    h += bdSatir(kkL('Çalışan', 'Working'), kkEsc(ustaAd(u)) + ' · ' + kkL('Sv ', 'Lv ') + sv + '/' + cap + ' · ' + ustaYildizYaz(u));
+    h += bdSatir(kkL('Verdiği değer', 'Gives'), kkEsc(ustaEtki(u, k)) + (u.b === k ? kkL(' (kendi binası, tam etki)', ' (home building, full effect)') : kkL(' (misafir, yarım etki)', ' (guest, half effect)')));
+    h += bdSatir(kkL('Üstadın sonraki seviyesi', 'Master’s next level'), sonra ? '+%' + ustaYuzde(sonra) + ' · ' + ICZ_IKH + ' ' + ustaBedel(sv) : (ustaYildiz(u) >= USTA_YMAX ? kkL('En yüksek seviye', 'Max level') : kkL('Yeni yıldız gerek', 'Needs a star')));
+  }
+  ustaBinaL(k).forEach(function (x) {
+    h += bdSatir(kkL('Binanın üstadı', 'Home master'), ustaSimge(x, 'ustmi') + ' ' + kkEsc(ustaAd(x)) + ' · ' + (ustaVar(x) ? kkL('Sv ', 'Lv ') + ustaSv(x) + ' · ' + kkEsc(ustaEtki(x, k)) + (u === x ? '' : ustaNerede(x) ? kkL(' · başka binada', ' · elsewhere') : kkL(' · boşta', ' · idle')) : '🔒 ' + kkL('çağrıyla gelir', 'comes from a call')));
+  });
+  return h + '</div>';
+}
+
 /* ---------- yeni etkilerin bağlanması ---------- */
 function ustaCarp(tip) { try { return kahGorevCarp(tip); } catch (e) { return 1; } }
 function ustaSar(ad, fn) { const o = window[ad]; if (typeof o !== 'function' || o._usta) return; const w = function () { return fn(o.apply(this, arguments), arguments); }; w._usta = 1; window[ad] = w; }
