@@ -288,7 +288,8 @@ const KK_YENI_EK = {
  "16.6": [["🎴 Komutan ve üstat çağrısında kartlar artık kapalı gelir: nadirliğin renginde parlayıp titrer, sonra dönerek açılır. Çoklu çağrıda sırayla açılır; dokununca hepsi hemen açılır", "🎴 Commander and master calls now arrive face down: the card glows in its rarity colour, shakes, then flips open. Multi-calls open one by one; tap to reveal them all at once"]],
  "16.7": [["🏘️ Köy sahnesinde binalar yeniden dizildi: artık üst üste binmiyor, seviye rozetleri başka binanın arkasında kalmıyor", "🏘️ Buildings in the village scene were rearranged: they no longer overlap and level badges are not hidden behind other buildings"]],
  "16.8": [["🤝 Lonca sekmesi açılınca lonca kartı ve sıralama hemen yüklenir (önce Arena’yı açmak gerekiyordu); başlıkta ↻ Yenile düğmesi", "🤝 Opening the Guild tab now loads the guild card and ranking right away (it used to need the Arena tab first); a ↻ Refresh button sits in the heading"]],
- "16.9": [["🧪 Açılış ekranında “Erken erişim · Test sunucusu” etiketi: oyun hâlâ geliştiriliyor", "🧪 The opening screen now shows an “Early access · Test server” badge: the game is still in development"]]
+ "16.9": [["🧪 Açılış ekranında “Erken erişim · Test sunucusu” etiketi: oyun hâlâ geliştiriliyor", "🧪 The opening screen now shows an “Early access · Test server” badge: the game is still in development"]],
+ "16.10": [["🧪 Ayarlar’ın en üstünde “Erken erişim · Test sunucusu” kartı: dokununca oyunun geliştirme aşamasında olduğunu ve nelerin değişebileceğini anlatır", "🧪 An “Early access · Test server” card at the top of Settings: tap it to read what may change while the game is in development"]]
 };
 function kkSurumListe() {
   const L = [];
@@ -375,3 +376,26 @@ function haberInit() {
   setTimeout(function () { try { haberGoster(); } catch (e) { } }, 3000);
   setInterval(function () { try { cagKontrol(); if (Date.now() - _hbSon > 60000 || (_hbKuyruk.length && Date.now() - _hbSon > 15000)) haberGoster(); } catch (e) { } }, 2000);
 }
+
+/* 16.10: Ayarlar'ın en üstünde “Erken erişim · Test sunucusu” kartı; dokununca açıklama açılır. */
+function eeKart() {
+  const body = document.querySelector('#ayarModal .amodal-body'); if (!body || $('eeKart')) return !!$('eeKart');
+  const m = [
+    ['⚖️', kkL('Kurallar, denge, süreler ve ödüller haber verilmeden değişebilir.', 'Rules, balance, timers and rewards may change without notice.')],
+    ['♻️', kkL('Köklü değişikliklerde ilerlemen kısmen ya da tamamen sıfırlanabilir. Böyle olursa açılışta bilgi verilir ve eski kaydın cihazında yedeklenir.', 'Major changes may reset your progress in part or in full. If that happens you are told at start-up and your old save is backed up on your device.')],
+    ['🐞', kkL('Hatalar, eksik çeviriler ve yarım kalmış bölümler olabilir.', 'Expect bugs, missing translations and unfinished parts.')],
+    ['☁️', kkL('Hesabınla giriş yapıp ilerlemeni buluta yedeklemen önerilir.', 'Signing in and backing up your progress to the cloud is recommended.')],
+    ['🏆', kkL('Sıralamalar ve loncalar da deneme amaçlıdır; sıfırlanabilir.', 'Rankings and guilds are also for testing and may be reset.')],
+    ['🏰', kkL('Oyun resmen çıktığında yeni sunucular açılacak. Test sunucusundaki ilerlemenin oraya taşınıp taşınmayacağı henüz kararlaştırılmadı.', 'New servers will open at the official launch. Whether progress from the test server carries over has not been decided yet.')],
+    ['✉️', kkL('Bir sorun görürsen ya da önerin varsa bu penceredeki oyun günlüğünü indirip gönderebilirsin; çok yardımcı olur.', 'If you spot a problem or have a suggestion, download the game log in this window and send it over; it helps a lot.')]
+  ];
+  const a = document.createElement('article'); a.className = 'card'; a.id = 'eeKart';
+  a.innerHTML = '<details><summary><span class="eeb">🧪 ' + kkL('Erken erişim', 'Early access') + '</span><span class="eet">' + kkL('Test sunucusu', 'Test server') + (typeof KK_SURUM !== 'undefined' ? ' · ' + kkL('sürüm ', 'version ') + KK_SURUM : '') + '</span><i>›</i></summary>' +
+    '<p class="eff" style="margin:10px 0 8px">' + kkL('Küçük Krallık hâlâ geliştirilme aşamasında ve şu an bir test sunucusunda oynuyorsun. Oyunu erkenden denediğin için teşekkürler. Bilmen gerekenler:', 'Little Kingdom is still in development and you are playing on a test server. Thank you for trying it early. What you should know:') + '</p>' +
+    '<ul class="eel">' + m.map(function (x) { return '<li><span>' + x[0] + '</span>' + kkEsc(x[1]) + '</li>'; }).join('') + '</ul></details>';
+  body.insertBefore(a, body.firstChild);
+  const st = document.createElement('style');
+  st.textContent = '#eeKart{border-color:var(--acc2,var(--acc));margin-bottom:12px}#eeKart summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}#eeKart summary::-webkit-details-marker{display:none}#eeKart .eeb{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:13.5px;color:var(--acc2,var(--acc))}#eeKart .eet{flex:1;min-width:0;color:var(--mute);font-size:13px}#eeKart summary i{font-style:normal;font-size:18px;color:var(--mute);transition:transform .2s}#eeKart details[open] summary i{transform:rotate(90deg)}.eel{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.eel li{display:flex;gap:8px;font-size:14px;line-height:1.4}.eel li span{flex:none;width:20px;text-align:center}';
+  document.head.appendChild(st); return true;
+}
+(function () { let n = 0; const d = function () { try { if (eeKart()) return; } catch (e) { } if (++n < 40) setTimeout(d, 500); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', d); else setTimeout(d, 0); })();
