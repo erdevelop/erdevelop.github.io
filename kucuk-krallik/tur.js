@@ -101,6 +101,7 @@ function turGoster(hedef, metin) {
     const nh = turNot.offsetHeight || 34; let y = r.top - nh - 8; if (y < 60) y = r.bottom + 30;
     // 17.17: hedef bir sekme düğmesiyse not öbür sekmelerin üstünü örtmesin; sekme ızgarasının altına (sığmazsa üstüne) konur
     const sk = hedef.closest && hedef.closest('#tabs'); if (sk) { const sr = sk.getBoundingClientRect(); y = sr.bottom + 8 + nh <= H - 8 ? sr.bottom + 8 : sr.top - nh - 8; }
+    { const alt = hedef.closest && hedef.closest('#kkGez,#tabs'), tb = document.getElementById('tabs'); if (alt && tb && getComputedStyle(tb).position === 'fixed') y = Math.min(alt.getBoundingClientRect().top, tb.getBoundingClientRect().top) - nh - 8; } // 17.19: alttaki sekme satırı ve bölüm çubuğu örtülmez
     y = Math.min(H - nh - 8, Math.max(8, y));
     turNot.style.top = y + 'px';
   } else turNot.style.display = 'none';
