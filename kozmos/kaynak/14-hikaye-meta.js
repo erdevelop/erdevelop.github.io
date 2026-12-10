@@ -317,7 +317,7 @@ function yedekYaz() {
 function oyunSifirla() {
   try { kaydet(true); } catch (e) { } yedekAl('sifir');
   window.__seriYukleniyor = true;
-  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^kozmos-(yrh|yrb)-/.test(k) || k === 'kozmos-bil') localStorage.removeItem(k); } } catch (e) { }
+  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (/^kozmos-(yrh|yrb|cek)-/.test(k) || k === 'kozmos-bil' || k === 'kozmos-tur' || k === 'kozmos-zoom-ip') localStorage.removeItem(k); } } catch (e) { }
   ls.set(KAYIT, {}); /* boş kayıt: hesap yedeği eski ilerlemeyi geri indirmesin, yeni oyun yedeklensin */
   if (ls.get('kozmos-bulut-kod', null)) ls.set('kozmos-bulut-oto', false);
   location.reload();
