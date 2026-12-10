@@ -508,5 +508,8 @@ function icerikInit() {
   try { if (typeof olayInit === 'function') olayInit(); } catch (e) { console.error('olayInit', e); }
   try { if (typeof hanedanInit === 'function') hanedanInit(); } catch (e) { console.error('hanedanInit', e); }
   try { if (typeof loncaHedefInit === 'function') loncaHedefInit(); } catch (e) { console.error('loncaHedefInit', e); }
+  try { if (typeof csInit === 'function') csInit(); } catch (e) { console.error('csInit', e); }
+  try { if (typeof tzInit === 'function') tzInit(); } catch (e) { console.error('tzInit', e); }
+  try { if (typeof lcInit === 'function') lcInit(); } catch (e) { console.error('lcInit', e); }
   setInterval(function () { try { kkUstaTick(); } catch (e) { } }, 2000);
 }
