@@ -10,7 +10,7 @@
 <meta name="description" content="Dünyanın büyük şehirlerinde şu an saatin kaç olduğunu canlı gör: Türkiye ile saat farkı, UTC farkı, gece-gündüz durumu ve yaz saati. Kendi şehir listeni oluştur.">
 <link rel="canonical" href="https://erdevelop.com/zaman/dunya-saatleri.html">
 <meta property="og:type" content="website"><meta property="og:title" content="Dünya Saatleri – Şu An Saat Kaç? Londra, New York, Tokyo ve 90 Şehir"><meta property="og:description" content="Dünyanın büyük şehirlerinde şu an saatin kaç olduğunu canlı gör: Türkiye ile saat farkı, UTC farkı, gece-gündüz durumu ve yaz saati. Kendi şehir listeni oluştur."><meta property="og:url" content="https://erdevelop.com/zaman/dunya-saatleri.html"><meta property="og:image" content="https://erdevelop.com/og/zaman-dunya-saatleri.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
-<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script>
+<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script><script src="/dil/zaman.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/ikon/m/zaman-dunya-saatleri.webmanifest" data-ikon>
 <link rel="apple-touch-icon" href="/ikon/zaman-dunya-saatleri-180.png" data-ikon>
@@ -97,6 +97,7 @@
 <script src="/hesapla/formul.js"></script><script src="/hesapla/hesap.js"></script>
 <script>
 'use strict';
+const LC = () => (window.erDil && erDil.lang === 'en') ? 'en-GB' : 'tr-TR';
 
 
 const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem('zaman:' + k)); return x == null ? v : x; } catch (e) { return v; } };
@@ -144,8 +145,8 @@ const tzOf = a => (SEHIR.find(s => s[0] === a) || [])[1];
 function kart() { byId('w-liste').innerHTML = L.map(a => `<div class="sehir" data-a="${a}"><button class="sil" title="Kaldır" aria-label="${a} kaldır">×</button><div class="ad">${a}</div><div class="st">--:--</div><div class="bil"></div></div>`).join(''); ciz(); }
 function ciz() { const t = new Date(), bo = ofset('Europe/Istanbul', t), yo = ofset(yerel, t);
   document.querySelectorAll('.sehir').forEach(k => { const tz = tzOf(k.dataset.a); if (!tz) return; const o = ofset(tz, t), f = (o - bo) / 60;
-    const s = new Intl.DateTimeFormat('tr-TR', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(t);
-    const gun = new Intl.DateTimeFormat('tr-TR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(t), sa = +s.slice(0, 2);
+    const s = new Intl.DateTimeFormat(LC(), { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(t);
+    const gun = new Intl.DateTimeFormat(LC(), { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(t), sa = +s.slice(0, 2);
     k.querySelector('.st').textContent = s; k.classList.toggle('gece', sa < 6 || sa >= 20);
     k.querySelector('.bil').textContent = gun + ' · ' + ofsetYaz(o) + ' · ' + (f === 0 ? 'Türkiye ile aynı' : 'Türkiye’den ' + (Math.abs(f) % 1 ? Math.abs(f).toFixed(1).replace('.', ',') : Math.abs(f)) + ' saat ' + (f > 0 ? 'ileri' : 'geri')) + (sa < 6 || sa >= 20 ? ' · 🌙' : ' · ☀️'); });
   setTimeout(ciz, 1000 - (Date.now() % 1000)); }

@@ -10,7 +10,7 @@
 <meta name="description" content="İki saat arasında kaç saat ve dakika olduğunu (gece yarısını geçse de) hesapla, mola düş; saat ve dakikaları topla ya da çıkar; 7:30 gibi süreleri ondalık saate (7,5) çevir ve ücret hesapla.">
 <link rel="canonical" href="https://erdevelop.com/zaman/saat-hesaplama.html">
 <meta property="og:type" content="website"><meta property="og:title" content="Saat Hesaplama – İki Saat Arası Süre, Saat Toplama ve Ondalık Saat"><meta property="og:description" content="İki saat arasında kaç saat ve dakika olduğunu (gece yarısını geçse de) hesapla, mola düş; saat ve dakikaları topla ya da çıkar; 7:30 gibi süreleri ondalık saate (7,5) çevir ve ücret hesapla."><meta property="og:url" content="https://erdevelop.com/zaman/saat-hesaplama.html"><meta property="og:image" content="https://erdevelop.com/og/zaman-saat-hesaplama.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
-<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script>
+<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script><script src="/dil/zaman.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/ikon/m/zaman-saat-hesaplama.webmanifest" data-ikon>
 <link rel="apple-touch-icon" href="/ikon/zaman-saat-hesaplama-180.png" data-ikon>
@@ -77,7 +77,7 @@
   <p class="lead">Başlangıç ve bitiş saatini gir, aradaki süre çıksın; altta süreleri toplayabilir ve saat ücretiyle çarpabilirsin.</p>
   <div class="box"><h3>İki saat arası süre</h3><div class="row3"><div><label for="s-bas">Başlangıç</label><input type="time" id="s-bas" value="08:30"></div><div><label for="s-bit">Bitiş</label><input type="time" id="s-bit" value="17:45"></div><div><label for="s-mola">Mola (dakika)</label><input id="s-mola" inputmode="numeric" value="60"></div></div>
   <div class="res" id="o-ana" aria-live="polite"></div></div>
-  <div class="box"><h3>Süreleri topla</h3><label for="s-liste">Her satıra bir süre yaz (ör. <code>7:45</code>, <code>2s 30dk</code>, <code>1,5</code>; çıkarmak için başına <code>-</code>)</label>
+  <div class="box"><h3>Süreleri topla</h3><label for="s-liste" data-en="Write one time per line (e.g. &lt;code&gt;7:45&lt;/code&gt;, &lt;code&gt;2h 30m&lt;/code&gt;, &lt;code&gt;1.5&lt;/code&gt;; put &lt;code&gt;-&lt;/code&gt; in front to subtract)">Her satıra bir süre yaz (ör. <code>7:45</code>, <code>2s 30dk</code>, <code>1,5</code>; çıkarmak için başına <code>-</code>)</label>
   <textarea id="s-liste" rows="6" style="width:100%;font:inherit">7:45
 8:15
 6:30
@@ -86,18 +86,27 @@
   <div class="res" id="o-top" aria-live="polite"></div></div>
 <!-- hesap-karti -->
 <section class="er-about er-hesap" id="hesap-nasil" aria-labelledby="hesap-nasil-b">
+<div data-l="tr">
 <h2 id="hesap-nasil-b">Hesap nasıl yapılır?</h2>
 <h3>Formüller</h3><ul><li>İki saat arası: <code>süre = bitiş − başlangıç</code>; sonuç negatifse gece yarısı geçilmiştir, <code>+ 24 saat</code> eklenir. Net süre = süre − mola.</li><li>Saat:dakikayı ondalığa çevirme: <code>saat + dakika / 60</code> (7:30 → 7,5; 7:45 → 7,75).</li><li>Ondalıktan saat:dakikaya: tam kısım saat, <code>küsurat × 60</code> dakika (1,2 saat → 1 sa 12 dk).</li><li>Ücret: <code>ondalık saat × saat ücreti</code>.</li></ul>
 <h3>Örnek</h3><p>08:30–17:45 arası 9 sa 15 dk; 60 dk mola düşülünce <b>8 sa 15 dk</b> = 8,25 saat. 7:45 + 8:15 + 6:30 − 0:45 = 21 sa 45 dk = 21,75 saat; 250 ₺ saat ücretiyle 5.437,50 ₺.</p>
 <h3>Varsayımlar ve sınırlar</h3><ul><li>Tarih değişimi en fazla bir gece yarısı kabul edilir; 24 saati aşan vardiyalar için süreleri “Süreleri topla” bölümünde gir.</li><li>Yaz saati geçiş gecelerindeki bir saatlik fark hesaba katılmaz (Türkiye yaz saati uygulamaz).</li></ul>
 <h3>Kaynaklar</h3><ul><li>Zaman birimleri: 1 saat = 60 dakika = 3.600 saniye (SI kabul edilen birimler)</li></ul>
+</div>
+<div data-l="en" hidden>
+<h2 id="hesap-nasil-b-en">How is it calculated?</h2>
+<h3>Formulas</h3><ul><li>Between two times: <code>duration = end − start</code>; if negative, midnight has passed and <code>+ 24 hours</code> is added. Net time = duration − break.</li><li>Hours:minutes to decimal: <code>hours + minutes / 60</code> (7:30 → 7.5; 7:45 → 7.75).</li><li>Decimal to hours:minutes: the whole part is hours, <code>fraction × 60</code> is minutes (1.2 h → 1 h 12 min).</li><li>Pay: <code>decimal hours × hourly rate</code>.</li></ul>
+<h3>Example</h3><p>08:30–17:45 is 9 h 15 min; minus a 60 min break that is <b>8 h 15 min</b> = 8.25 hours. 7:45 + 8:15 + 6:30 − 0:45 = 21 h 45 min = 21.75 hours; at 250 ₺ an hour, 5,437.50 ₺.</p>
+<h3>Assumptions and limits</h3><ul><li>At most one midnight crossing is assumed; for shifts longer than 24 hours enter the times in "Add up times".</li><li>The one-hour shift on daylight saving nights is not considered (Türkiye does not use daylight saving time).</li></ul>
+<h3>Sources</h3><ul><li>Units of time: 1 hour = 60 minutes = 3,600 seconds (non-SI units accepted for use with the SI)</li></ul>
+</div>
 </section>
 <!-- /hesap-karti -->
 
 <section class="about" id="hakkinda">
 <h2>Saat ve dakika nasıl toplanır?</h2>
 <p>Saatler 100’lük değil 60’lık sistemde sayıldığı için 7:45 ile 8:30’u ondalık sayı gibi toplamak yanlış sonuç verir. Doğru yol süreleri dakikaya çevirmek (465 + 510 = 975 dakika), toplamı yeniden saate çevirmektir (16 saat 15 dakika). Araç bu çevirmeyi senin yerine yapar; süreleri “7:45”, “2s 30dk” ya da “1,5” gibi farklı biçimlerde yazabilirsin.</p>
-<p>Puantaj ve fatura hesaplarında çoğu zaman <b>ondalık saat</b> gerekir: 7 saat 30 dakika 7,5 saat, 15 dakika 0,25 saattir. Çalışma süresini saat ücretiyle çarparken bu ondalık değer kullanılır. Gece vardiyalarında (ör. 22:00–06:00) bitiş saati başlangıçtan küçük olduğu için araç gece yarısının geçildiğini anlar ve 24 saat ekler.</p>
+<p data-en="Timesheets and invoices usually need &lt;b&gt;decimal hours&lt;/b&gt;: 7 hours 30 minutes is 7.5 hours, 15 minutes is 0.25 hours. This decimal value is used when multiplying working time by an hourly rate. For night shifts (e.g. 22:00–06:00) the end time is smaller than the start, so the tool knows midnight was crossed and adds 24 hours.">Puantaj ve fatura hesaplarında çoğu zaman <b>ondalık saat</b> gerekir: 7 saat 30 dakika 7,5 saat, 15 dakika 0,25 saattir. Çalışma süresini saat ücretiyle çarparken bu ondalık değer kullanılır. Gece vardiyalarında (ör. 22:00–06:00) bitiş saati başlangıçtan küçük olduğu için araç gece yarısının geçildiğini anlar ve 24 saat ekler.</p>
 <h3>Sık sorulan sorular</h3>
 <div class="faq"><details><summary>7 saat 45 dakika kaç saattir?</summary><p>45 dakika saatin dörtte üçüdür; 7 saat 45 dakika ondalık olarak 7,75 saattir.</p></details><details><summary>Gece vardiyasını nasıl hesaplarım?</summary><p>Başlangıç ve bitişi olduğu gibi gir (ör. 22:00 ve 06:00). Bitiş saati daha küçük olduğu için araç gece yarısını geçtiğini anlar ve süreyi 8 saat olarak bulur.</p></details><details><summary>Haftalık çalışma saatimi nasıl toplarım?</summary><p>“Süreleri topla” kutusuna her günün süresini ayrı satıra yaz; toplam saat, ondalık saat ve istersen ücret hesaplanır.</p></details></div>
 <p class="hint" style="margin-top:12px">Araç tamamen tarayıcında çalışır; girdiğin bilgiler ve ayarların yalnızca bu cihazda saklanır, hiçbir yere gönderilmez. <a href="../kullanim.html">Kullanım şartları</a></p>
@@ -109,6 +118,7 @@
 <script src="/hesapla/formul.js"></script><script src="/hesapla/hesap.js"></script>
 <script>
 'use strict';
+const LC = () => (window.erDil && erDil.lang === 'en') ? 'en-GB' : 'tr-TR';
 
 
 const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem('zaman:' + k)); return x == null ? v : x; } catch (e) { return v; } };
@@ -150,7 +160,7 @@ const ofsetYaz = m => 'UTC' + (m >= 0 ? '+' : '−') + Math.floor(Math.abs(m) / 
 const yerel = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul';
 
 const hm = dk => { const n = dk < 0 ? '−' : ''; dk = Math.abs(Math.round(dk)); return n + Math.floor(dk / 60) + ' sa ' + p2(dk % 60) + ' dk'; };
-const ond = dk => (dk / 60).toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+const ond = dk => (dk / 60).toLocaleString(LC(), { maximumFractionDigits: 2 });
 function coz(s) { s = s.trim().toLowerCase(); if (!s) return null; let n = 1; if (/^[-−]/.test(s)) { n = -1; s = s.slice(1).trim(); }
   let m = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/); if (m) return n * (+m[1] * 60 + +m[2] + (+m[3] || 0) / 60);
   m = s.match(/^(?:(\d+(?:[.,]\d+)?)\s*(?:s|sa|saat|h))?\s*(?:(\d+)\s*(?:d|dk|dak|dakika|m|min))?$/); if (m && (m[1] || m[2])) return n * ((m[1] ? parseFloat(m[1].replace(',', '.')) * 60 : 0) + (+m[2] || 0));
@@ -161,7 +171,7 @@ function hesapla() {
     const net = d - mola; show('o-ana', hm(net), [['Toplam süre', hm(d) + (gece ? ' (gece yarısını geçiyor)' : '')], ['Mola', mola + ' dk'], ['Ondalık saat', ond(net) + ' saat'], ['Dakika', Math.round(net) + ' dk']], 'Mola düşülmüş çalışma süresi'); }
   else show('o-ana', '', [], 'Başlangıç ve bitiş saatini gir.');
   const L = byId('s-liste').value.split('\n').map(coz).filter(x => x !== null), hata = L.filter(x => isNaN(x)).length, top = L.filter(x => !isNaN(x)).reduce((s, x) => s + x, 0), u = pnum(byId('s-ucret').value);
-  const rows = [['Ondalık saat', ond(top) + ' saat'], ['Toplam dakika', Math.round(top).toLocaleString('tr-TR') + ' dk'], ['Gün + saat', Math.floor(Math.abs(top) / 1440) + ' gün ' + hm(Math.abs(top) % 1440)]];
+  const rows = [['Ondalık saat', ond(top) + ' saat'], ['Toplam dakika', Math.round(top).toLocaleString(LC()) + ' dk'], ['Gün + saat', Math.floor(Math.abs(top) / 1440) + ' gün ' + hm(Math.abs(top) % 1440)]];
   if (u > 0) rows.push(['Ücret (' + ond(top) + ' × ' + fmt(u) + ' ₺)', tl(top / 60 * u)]);
   if (hata) rows.push(['Uyarı', hata + ' satır okunamadı; 7:30, 2s 15dk ya da 1,5 biçiminde yaz.']);
   show('o-top', hm(top), rows, L.length + ' sürenin toplamı');

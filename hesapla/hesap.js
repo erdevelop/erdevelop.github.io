@@ -7,8 +7,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 if (!window.HF) console.error("hesapla/formul.js yüklenmemiş");
 const pnum = HF.pnum;
 const num = id => pnum(byId(id).value);
-const fmt = (n, d = 2) => isFinite(n) ? n.toLocaleString('tr-TR', { maximumFractionDigits: d }) : '—';
-const tl = n => isFinite(n) ? n.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' }) : '—';
+/* İngilizce seçiliyse sayılar 1,234.5 biçiminde yazılır (dil.js) */
+const LOC = () => (window.erDil && erDil.lang === 'en') ? 'en-GB' : 'tr-TR';
+const fmt = (n, d = 2) => isFinite(n) ? n.toLocaleString(LOC(), { maximumFractionDigits: d }) : '—';
+const tl = n => isFinite(n) ? n.toLocaleString(LOC(), { style: 'currency', currency: 'TRY', currencyDisplay: 'narrowSymbol' }) : '—';
 const p2 = n => String(n).padStart(2, '0');
 const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 function show(id, big, rows, note) { const el = byId(id); if (!el) return;

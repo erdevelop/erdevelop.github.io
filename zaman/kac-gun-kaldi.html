@@ -10,7 +10,7 @@
 <meta name="description" content="Yılbaşına, Ramazan ve Kurban Bayramı’na, resmî tatillere ya da kendi seçtiğin bir tarihe kaç gün, saat ve dakika kaldığını canlı geri sayımla gör; bağlantısını paylaş.">
 <link rel="canonical" href="https://erdevelop.com/zaman/kac-gun-kaldi.html">
 <meta property="og:type" content="website"><meta property="og:title" content="Kaç Gün Kaldı? – Yılbaşına, Bayrama ve Özel Güne Geri Sayım"><meta property="og:description" content="Yılbaşına, Ramazan ve Kurban Bayramı’na, resmî tatillere ya da kendi seçtiğin bir tarihe kaç gün, saat ve dakika kaldığını canlı geri sayımla gör; bağlantısını paylaş."><meta property="og:url" content="https://erdevelop.com/zaman/kac-gun-kaldi.html"><meta property="og:image" content="https://erdevelop.com/og/zaman-kac-gun-kaldi.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
-<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script>
+<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script><script src="/dil/zaman.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/ikon/m/zaman-kac-gun-kaldi.webmanifest" data-ikon>
 <link rel="apple-touch-icon" href="/ikon/zaman-kac-gun-kaldi-180.png" data-ikon>
@@ -83,7 +83,7 @@
   <div class="box"><h3>Yaklaşan günler</h3><div class="tw" id="t-liste"></div></div>
 <section class="er-about er-hesap" id="nasil" aria-labelledby="nasil-b">
 <h2 id="nasil-b">Nasıl kullanılır?</h2>
-<ol><li>Listeden yılbaşı, bayram ya da resmî tatil seç; kalan süre canlı olarak sayılır.</li><li>Kendi günün için tarihi ve istersen saati yaz, bir ad ver (ör. “Tatil”, “Düğün”, “Sınav”).</li><li><b>Bağlantıyı kopyala</b> ile geri sayımı arkadaşlarına gönderebilirsin; bağlantı aynı tarih ve adla açılır.</li></ol>
+<ol><li>Listeden yılbaşı, bayram ya da resmî tatil seç; kalan süre canlı olarak sayılır.</li><li>Kendi günün için tarihi ve istersen saati yaz, bir ad ver (ör. “Tatil”, “Düğün”, “Sınav”).</li><li data-en="With &lt;b&gt;Copy link&lt;/b&gt; you can send the countdown to friends; the link opens with the same date and name."><b>Bağlantıyı kopyala</b> ile geri sayımı arkadaşlarına gönderebilirsin; bağlantı aynı tarih ve adla açılır.</li></ol>
 </section>
 
 <section class="about" id="hakkinda">
@@ -101,6 +101,7 @@
 <script src="/js/yil.js"></script><script src="/hesapla/formul.js"></script><script src="/hesapla/hesap.js"></script>
 <script>
 'use strict';
+const LC = () => (window.erDil && erDil.lang === 'en') ? 'en-GB' : 'tr-TR';
 
 
 const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem('zaman:' + k)); return x == null ? v : x; } catch (e) { return v; } };
@@ -152,7 +153,7 @@ function gunler() { const b = new Date(), y = b.getFullYear(), L = [];
   return L.map(([t, ad]) => [new Date(t + 'T00:00:00'), ad]).filter(x => x[0] > b).sort((a, b) => a[0] - b[0]);
 }
 const G = gunler();
-byId('t-sec').innerHTML = '<option value="ozel">Kendi tarihim…</option>' + G.map((x, i) => `<option value="${i}">${x[1]} (${x[0].toLocaleDateString('tr-TR')})</option>`).join('');
+byId('t-sec').innerHTML = '<option value="ozel">Kendi tarihim…</option>' + G.map((x, i) => `<option value="${i}">${x[1]} (${x[0].toLocaleDateString(LC())})</option>`).join('');
 let hedef = null, ad = '';
 function sec() { const v = byId('t-sec').value;
   if (v === 'ozel') { const t = byId('t-tar').value; hedef = t ? new Date(t + 'T' + (byId('t-saat').value || '00:00') + ':00') : null; ad = byId('t-ozad').value.trim() || 'Seçtiğin tarih'; }
@@ -162,10 +163,10 @@ function ciz() { if (!hedef) { byId('t-sure').textContent = '—'; byId('t-alt')
   let ms = hedef - Date.now(); const gecti = ms < 0; ms = Math.abs(ms);
   const g = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
   byId('t-sure').innerHTML = g + '<small> gün </small>' + p2(h) + ':' + p2(m) + ':' + p2(s);
-  byId('t-alt').textContent = (gecti ? 'Bu tarih geçti · ' : '') + hedef.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (hedef.getHours() || hedef.getMinutes() ? ' ' + p2(hedef.getHours()) + ':' + p2(hedef.getMinutes()) : '') + ' · ' + (gecti ? '' : 'yaklaşık ' + (g / 7).toFixed(1).replace('.', ',') + ' hafta · ') + Math.floor(ms / 36e5).toLocaleString('tr-TR') + ' saat';
+  byId('t-alt').textContent = (gecti ? 'Bu tarih geçti · ' : '') + hedef.toLocaleDateString(LC(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + (hedef.getHours() || hedef.getMinutes() ? ' ' + p2(hedef.getHours()) + ':' + p2(hedef.getMinutes()) : '') + ' · ' + (gecti ? '' : 'yaklaşık ' + (g / 7).toLocaleString(LC(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' hafta · ') + Math.floor(ms / 36e5).toLocaleString(LC()) + ' saat';
   document.title = g + ' gün · ' + ad; }
   setTimeout(ciz, 250); }
-byId('t-liste').innerHTML = '<table><thead><tr><th>Gün</th><th>Tarih</th><th>Kalan</th></tr></thead><tbody>' + G.slice(0, 12).map(([t, a]) => `<tr><td>${a}</td><td>${t.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' })}</td><td><b>${Math.ceil((t - Date.now()) / 864e5)} gün</b></td></tr>`).join('') + '</tbody></table>';
+byId('t-liste').innerHTML = '<table><thead><tr><th>Gün</th><th>Tarih</th><th>Kalan</th></tr></thead><tbody>' + G.slice(0, 12).map(([t, a]) => `<tr><td>${a}</td><td>${t.toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' })}</td><td><b>${Math.ceil((t - Date.now()) / 864e5)} gün</b></td></tr>`).join('') + '</tbody></table>';
 byId('t-sec').onchange = () => { if (byId('t-sec').value === 'ozel' && !byId('t-tar').value) byId('t-tar').focus(); sec(); };
 ['t-tar', 't-saat', 't-ozad'].forEach(id => byId(id).addEventListener('input', () => { byId('t-sec').value = 'ozel'; sec(); }));
 byId('t-tam').onclick = () => tamEkran('kutu');
