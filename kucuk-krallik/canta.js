@@ -13,8 +13,8 @@ const ESYA = {
   eg15: { i: '🏋️', n: ['Eğitim hızlandırma 15 dk', 'Training speed-up 15 min'], d: ['Süren bir asker eğitimini 15 dakika kısaltır. Eğitim satırındaki 🏋️ düğmesiyle de kullanılır. Her zaferden gelir.', 'Cuts 15 minutes from a training in progress. Also used with the 🏋️ button on the training row. Comes from every victory.'], hz: 15, eg: 1 },
   eg30: { i: '🏋️', n: ['Eğitim hızlandırma 30 dk', 'Training speed-up 30 min'], d: ['Süren bir asker eğitimini 30 dakika kısaltır. Lord ve kamp zaferlerinden gelir.', 'Cuts 30 minutes from a training in progress. Comes from lord and camp victories.'], hz: 30, eg: 1, r: 2 },
   eg60: { i: '🏋️', n: ['Eğitim hızlandırma 1 saat', 'Training speed-up 1 hour'], d: ['Süren bir asker eğitimini 1 saat kısaltır. Boss ve ejder zaferlerinden gelir.', 'Cuts 1 hour from a training in progress. Comes from boss and dragon victories.'], hz: 60, eg: 1, r: 3 },
-  snd30: { i: '📦', n: ['Erzak sandığı', 'Supply crate'], d: ['30 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 30 minutes of your production.'], snd: 30, r: 1 },
-  snd120: { i: '🎁', n: ['Büyük erzak sandığı', 'Large supply crate'], d: ['2 saatlik üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 2 hours of your production.'], snd: 120, r: 2 },
+  snd30: { i: '📦', n: ['Erzak sandığı', 'Supply crate'], d: ['10 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 10 minutes of your production.'], snd: 10, r: 1 },
+  snd120: { i: '🎁', n: ['Büyük erzak sandığı', 'Large supply crate'], d: ['30 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 30 minutes of your production.'], snd: 30, r: 2 },
   kese: { i: '💰', n: ['Altın kesesi', 'Gold pouch'], d: ['Krallığına göre büyüyen bir kese altın.', 'A pouch of gold that grows with your kingdom.'], kese: 1, r: 1 },
   bereket: { i: '🌾', n: ['Bereket tılsımı', 'Charm of plenty'], d: ['8 saat bütün üretim +%25.', 'All production +25% for 8 hours.'], buf: ['uretim', 1.25, 480], r: 2 },
   boru: { i: '📯', n: ['Savaş borusu', 'War horn'], d: ['4 saat savaş gücü +%15.', 'Battle power +15% for 4 hours.'], buf: ['guc', 1.15, 240], r: 2 },
@@ -115,7 +115,7 @@ function cantaKullan(id, hedef) {
   } else if (E.snd) {
     let p = {}; try { p = prod(S.lv); } catch (e) { } const c = cap(S.lv), sn = E.snd * 60;
     ['w', 's', 'f', 'a', 'i'].forEach(function (r) { const v = Math.max(50 * E.snd / 30, Math.round((p[r] || 0) * sn)); S[r] = kkTas(c, (S[r] || 0) + v); });
-    toast(E.i + ' ' + kkL('Sandık açıldı: depolar doldu', 'Crate opened: storehouses filled'));
+    toast(E.i + ' ' + kkL('Sandık açıldı: ' + E.snd + ' dakikalık üretim depoya eklendi', 'Crate opened: ' + E.snd + ' minutes of production added'));
   } else if (E.kese) {
     const g = typeof kkOdul === 'function' ? kkOdul('g', 400, 30) : 400; S.g = (S.g || 0) + g; if (S.st) S.st.g = (S.st.g || 0) + g;
     toast('💰 +' + fmt(g) + kkL(' altın', ' gold'));
