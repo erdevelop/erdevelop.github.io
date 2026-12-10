@@ -28,10 +28,12 @@ const esit = (a, b, ne) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw 
 const acıFark = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 const dogru = (k, ne) => { if (!k) throw new Error(ne); };
 let ACIK = [];
-async function sayfa({ w, h, mob } = MASA, { dil = 'tr', ek = '', once, git = true } = {}) {
+async function sayfa({ w, h, mob } = MASA, { dil = 'tr', ek = '', once, git = true, tur = false } = {}) {
   const bag = await tarayici.newContext({ viewport: { width: w, height: h }, isMobile: !!mob, hasTouch: !!mob });
   const pg = await bag.newPage(); pg.hatalar = []; pg.on('pageerror', e => pg.hatalar.push(e.message.split('\n')[0]));
   await pg.route(/googlesyndication|goatcounter|zgo\.at|fonts\.g|gstatic|firebaseio|googleapis/, r => r.abort());
+  // ilk adımlar turu yalnızca kendi testinde çalışır; öbür testler turu görmüş oyuncu gibi başlar
+  if (!tur) await pg.addInitScript(() => { try { if (localStorage.getItem('kozmos-tur') == null) localStorage.setItem('kozmos-tur', '99'); } catch (e) { } });
   if (once) await pg.addInitScript(once);
   ACIK.push(pg);
   if (git) { await pg.goto(U(ek, dil)); await pg.waitForFunction(() => window.KOZ, null, { timeout: 30000 }); }
@@ -427,6 +429,48 @@ test('bildirimler: aynısı birleşiyor, N geçmişi açıyor', async () => {
   const pg = await sayfa(MASA); await basla(pg); await pg.evaluate(() => { document.getElementById('duyuru').innerHTML = ''; for (let i = 0; i < 4; i++) KOZ.duyur('🪨 +2 metal', ''); KOZ.duyur('⚠ Korsan!', 'uyari'); });
   dogru(/×4/.test(await pg.evaluate(() => document.getElementById('duyuru').textContent)), 'bildirimler birleşmedi');
   await pg.keyboard.press('n'); await bekle(pg, 250); esit(await pencereler(pg), ['bilPen'], 'N tuşu'); await pg.keyboard.press('Escape'); await bekle(pg, 200); esit(await pencereler(pg), [], 'Esc');
+});
+
+test('bildirimler: aynı anda en çok 2 görünür, gerisi sıraya girer, uyarı beklemez', async () => {
+  const pg = await sayfa(MASA); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const S = ms => new Promise(r => setTimeout(r, ms)), k = document.getElementById('duyuru'), gor = () => [...k.children].filter(x => !x.classList.contains('git')).length;
+    k.innerHTML = ''; await S(50); for (let i = 0; i < 5; i++) KOZ.duyur('test ' + i, 'kesif');
+    const o = { ikiGorunur: gor() === 2 }; KOZ.duyur('⚠ test uyarı', 'uyari'); await S(50); o.uyariHemen = /test uyarı/.test(k.textContent) && gor() === 2;
+    let enCok = 0, goruldu = ''; const mo = new MutationObserver(() => { enCok = Math.max(enCok, gor()); goruldu += k.textContent; }); mo.observe(k, { childList: true });
+    for (let t = 0; t < 30 && !/test 4/.test(goruldu); t++) await S(500); mo.disconnect(); o.sirayaGirenGeldi = /test 2/.test(goruldu) && /test 4/.test(goruldu); o.hepEnCok2 = enCok <= 2; return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'bildirim sırası: ' + k + ' = ' + v);
+});
+
+test('ilk adımlar turu: paneller kapalı başlar, adımlar sırayla ilerler, paneller açılır', async () => {
+  for (const ek of [TEL, MASA]) {
+    const pg = await sayfa(ek, { tur: true }); await basla(pg);
+    const r = await pg.evaluate(async () => {
+      const S = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), tur = $('tur'), adim = () => tur.querySelector('.turB').textContent;
+      document.querySelectorAll('.perde').forEach(p => p.hidden = true); await S(500);
+      const o = { kapaliBasladi: $('gosterge').classList.contains('cekKapali') && $('mini').classList.contains('cekKapali'), turGorunur: !tur.hidden && /^1\//.test(adim()), rehberGizli: $('rehber').hidden };
+      KOZ.SH.x += 0; for (let i = 0; i < 40 && /^1\//.test(adim()); i++) { dispatchEvent(new KeyboardEvent('keydown', { key: 'w' })); await S(150); } dispatchEvent(new KeyboardEvent('keyup', { key: 'w' }));
+      o.ucusGecti = /^2\//.test(adim());
+      KOZ.zoom = 1.3; await S(400); o.zoomGecti = /^3\//.test(adim()) && document.querySelector('[data-cek="gosterge"]').classList.contains('turHalka');
+      document.querySelector('[data-cek="gosterge"]').click(); await S(500); o.gostergeAcildi = /^4\//.test(adim()) && !$('gosterge').classList.contains('cekKapali');
+      document.querySelector('[data-cek="mini"]').click(); await S(500); o.bitti = tur.hidden && !$('mini').classList.contains('cekKapali') && localStorage.getItem('kozmos-tur') === '4';
+      return o;
+    });
+    for (const [k, v] of Object.entries(r)) dogru(v === true, ek.w + ' tur: ' + k + ' = ' + v);
+    await yenile(pg); await basla(pg); await bekle(pg, 500);
+    dogru(await pg.evaluate(() => document.getElementById('tur').hidden && !document.getElementById('gosterge').classList.contains('cekKapali')), 'tur yeniden açılışta tekrar çıktı');
+    const pg2 = await sayfa(ek, { tur: true }); await basla(pg2); await bekle(pg2, 500);
+    const atla = await pg2.evaluate(async () => { document.querySelectorAll('.perde').forEach(p => p.hidden = true); await new Promise(r => setTimeout(r, 400)); document.querySelector('#tur .turAtla').click(); await new Promise(r => setTimeout(r, 500)); return document.getElementById('tur').hidden && !document.getElementById('mini').classList.contains('cekKapali') && !document.getElementById('gosterge').classList.contains('cekKapali'); });
+    dogru(atla, ek.w + ' turu geçince paneller açılmadı');
+  }
+});
+
+test('kamera: yeni varsayılan 0.8, kayıttaki seçilmiş yakınlık korunur', async () => {
+  const pg = await sayfa(MASA); await basla(pg);
+  await bekle(pg, 1500); const z = await pg.evaluate(() => KOZ.cam.z); dogru(z > 0.7 && z < 0.85, 'kamera varsayılanı 0.8 değil: ' + z);
+  const pg2 = await sayfa(MASA, { once: () => { if (!sessionStorage.getItem('k')) { sessionStorage.setItem('k', 1); localStorage.setItem('kozmos-kayit', JSON.stringify({ v: 1, zu: 1.5 })); } } }); await basla(pg2); await bekle(pg2, 1500);
+  const z2 = await pg2.evaluate(() => KOZ.cam.z); dogru(z2 > 1.3, 'kayıtlı yakınlık korunmadı: ' + z2);
 });
 
 test('oyun kolu ve titreşim', async () => {

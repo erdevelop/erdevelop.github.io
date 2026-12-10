@@ -124,6 +124,8 @@ for (const id in KMAP) {
 const BIL = (() => { const L = ls.get('kozmos-bil', []); return Array.isArray(L) ? L.filter(x => x && typeof x.m === 'string').slice(0, 60) : []; })();
 let bilOku = BIL.length ? BIL[0].t : 0;
 const BIL_ON = { uyari: 3, galaksi: 2, koloni: 2, kesif: 1 };
+/* bildirim sırası: aynı anda en çok DY_EN tane görünür, gerisi biri kalkınca sırayla gelir */
+const DY_EN = 2, DY_SIRA = [];
 function duyur(m, tur, alt) {
   tur = tur || ''; const an = m + '|' + (alt || ''), k = $('duyuru');
   const g = BIL[0]; if (g && g.m === m && (g.a || '') === (alt || '') && Date.now() - g.t < 60000) { g.n = (g.n || 1) + 1; g.t = Date.now(); } else { BIL.unshift({ m, a: alt || '', u: tur, t: Date.now() }); if (BIL.length > 60) BIL.length = 60; }
@@ -132,12 +134,24 @@ function duyur(m, tur, alt) {
     const n = (+d.dataset.n || 1) + 1; d.dataset.n = n; let c = d.querySelector('.dyS'); if (!c) { c = document.createElement('b'); c.className = 'dyS'; d.insertBefore(c, d.firstChild); } c.textContent = '×' + n + ' ';
     d.classList.remove('dyNab'); void d.offsetWidth; d.classList.add('dyNab'); clearTimeout(d._t); d._t = dyZaman(d, tur); return;
   }
-  const d = document.createElement('div'); d.className = 'dy ' + tur; d.innerHTML = m + (alt ? `<small>${alt}</small>` : ''); d.dataset.a = an; d.dataset.p = BIL_ON[tur] || 0;
-  k.appendChild(d);
-  while (k.children.length > 3) { let en = null; for (const x of k.children) if (!en || +x.dataset.p < +en.dataset.p) en = x; en.remove(); }
-  d._t = dyZaman(d, tur);
+  const q = DY_SIRA.find(x => x.an === an); if (q) { q.n++; return; }
+  const o = { m, tur, alt, an, p: BIL_ON[tur] || 0, n: 1 };
+  if (dyGorunen() < DY_EN) { dyGoster(o); return; }
+  // uyarı beklemez: ekrandaki en önemsiz bildirimi kaldırıp hemen görünür (kaldırılan geçmişte durur)
+  if (o.p >= 3) { let en = null; for (const x of $('duyuru').children) if (!x.classList.contains('git') && +x.dataset.p < 3 && (!en || +x.dataset.p < +en.dataset.p)) en = x; if (en) { clearTimeout(en._t); en.remove(); dyGoster(o); return; } }
+  // ekran doluysa sıraya gir: önemli olan öne geçer, sıra çok uzarsa en önemsiz düşer
+  let i = DY_SIRA.findIndex(x => x.p < o.p); if (i < 0) i = DY_SIRA.length; DY_SIRA.splice(i, 0, o);
+  if (DY_SIRA.length > 12) { let en = 0; DY_SIRA.forEach((x, j) => { if (x.p <= DY_SIRA[en].p) en = j; }); DY_SIRA.splice(en, 1); }
 }
-function dyZaman(d, tur) { return setTimeout(() => { d.classList.add('git'); setTimeout(() => d.remove(), 650); }, tur === 'galaksi' ? 5200 : tur === 'uyari' ? 4800 : 4000); }
+function dyGorunen() { let n = 0; for (const x of $('duyuru').children) if (!x.classList.contains('git')) n++; return n; }
+function dyGoster(o) {
+  const k = $('duyuru'), d = document.createElement('div'); d.className = 'dy ' + o.tur; d.innerHTML = (o.n > 1 ? `<b class="dyS">×${o.n} </b>` : '') + o.m + (o.alt ? `<small>${o.alt}</small>` : ''); d.dataset.a = o.an; d.dataset.p = o.p; if (o.n > 1) d.dataset.n = o.n;
+  k.appendChild(d); d._t = dyZaman(d, o.tur);
+}
+function dySiradaki() { while (DY_SIRA.length && dyGorunen() < DY_EN) dyGoster(DY_SIRA.shift()); }
+new MutationObserver(dySiradaki).observe($('duyuru'), { childList: true });
+// sıra bekliyorsa ekrandakiler biraz daha kısa kalır
+function dyZaman(d, tur) { const s = DY_SIRA.length ? 0.7 : 1; return setTimeout(() => { d.classList.add('git'); dySiradaki(); setTimeout(() => d.remove(), 650); }, (tur === 'galaksi' ? 5200 : tur === 'uyari' ? 4800 : 4000) * s); }
 function bilRozet() { const b = document.getElementById('bilBtn'); if (!b) return; const n = BIL.filter(x => x.t > bilOku).length; b.dataset.n = n > 99 ? '99+' : n || ''; }
 let bilFil = '';
 function bilAc() {
