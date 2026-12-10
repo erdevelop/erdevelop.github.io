@@ -90,7 +90,10 @@ function turGoster(hedef, metin) {
   if (metin) {
     if (turNot.textContent !== metin) turNot.textContent = metin;
     turNot.style.display = 'block';
-    const nh = turNot.offsetHeight || 34; let y = r.top - nh - 8; if (y < 60) y = r.bottom + 30; y = Math.min(H - nh - 8, Math.max(8, y));
+    const nh = turNot.offsetHeight || 34; let y = r.top - nh - 8; if (y < 60) y = r.bottom + 30;
+    // 17.17: hedef bir sekme düğmesiyse not öbür sekmelerin üstünü örtmesin; sekme ızgarasının altına (sığmazsa üstüne) konur
+    const sk = hedef.closest && hedef.closest('#tabs'); if (sk) { const sr = sk.getBoundingClientRect(); y = sr.bottom + 8 + nh <= H - 8 ? sr.bottom + 8 : sr.top - nh - 8; }
+    y = Math.min(H - nh - 8, Math.max(8, y));
     turNot.style.top = y + 'px';
   } else turNot.style.display = 'none';
 }
@@ -145,7 +148,7 @@ function turCiz() {
       if (hT && hT !== onT) { // başka sekme: açıksa sekme düğmesini göster, kilitliyse bekle (sekme açılınca kendi parmağı gelir)
         { const bk = KK_TUR_REH[hT] && KK_TUR_REH[hT][1]; if (bk && bk()) { turGoster(null); return; } } // 16.2: o sekmedeki iş zaten sürüyorsa (ordu seferde, eğitim sürüyor) sekmeyi gösterme
         const tb = document.querySelector('#tabs .tab[data-t="' + hT + '"]');
-        if (tb && turGorunur(tb)) { if (turEkranda(tb)) turGoster(tb, rtx); else if (turKatman()) turGoster(null); else turYon('⬆ ' + rtx, true); return; }
+        if (tb && turGorunur(tb)) { if (turEkranda(tb)) turGoster(tb, rtx); else if (turKatman()) turGoster(null); else { const ty = tb.getBoundingClientRect().top < window.innerHeight / 2; turYon((ty ? '⬆ ' : '⬇ ') + rtx, ty); } return; } // 17.17: sekmeler aşağıdaysa ok aşağıyı gösterir
         turGoster(null); return;
       }
       if (!rb && KK_TUR_REH[onT]) { const bek = KK_TUR_REH[onT][1]; if (!(bek && bek())) rb = turBul(KK_TUR_REH[onT][0]); else { turGoster(null); return; } }
