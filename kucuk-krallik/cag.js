@@ -195,7 +195,7 @@ function yldCarp(r, u) {
 }
 function yldToplam(r) { let t = 0; for (const k in (S.yld || {})) { const Y = YLD[k]; if (Y && Y.e[r]) t += Y.e[r] * (S.yld[k] || 0); } return t; }
 function yldBedel(k) {
-  const n = kkYildiz(k) + 1, c = cost(k, Math.max(0, (S.lv[k] || 1) - 1));
+  const n = kkYildiz(k) + 1, c = (typeof cost0 === 'function' ? cost0 : cost)(k, Math.max(0, (S.lv[k] || 1) - 1)); // altın bedeli 17'deki bedel çarpanından etkilenmez
   return { rel: n, g: Math.max(500, Math.round(((c.w || 0) + (c.s || 0)) * .25 * n)) };
 }
 function yldAl(k) {
