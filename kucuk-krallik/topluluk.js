@@ -2,7 +2,8 @@
 /* Küçük Krallık · Topluluk: lonca yardımı, lonca sohbeti, aylık fatihler
    · Lonca yardımı: süren inşaatların loncaya "yardım isteği" olarak görünür. Bir üyenin her yardımı kalan süreyi
      %3 (en az 1 dk) kısaltır; bir isteğe en çok 10 yardım. Yardım eden günde 30 yardıma kadar biraz altın kazanır.
-   · Lonca sohbeti: loncadaki herkesin son mesajları tek akışta.
+   · Lonca sohbeti: loncadaki herkesin son mesajları tek akışta. 16.19'dan beri serbest yazı yok: yalnız hazır mesajlar
+     (TY_HAZIR) seçilir, belgeye mesajın kimliği yazılır; eski serbest metinler gösterilmez ve ilk yazışta silinir.
    · Aylık fatihler: bu ay yenilen düşman askeri sayısı; yayınlanan krallıklar arasında sıralama.
    Veriler lonca belgesinde her üyenin kendi satırına yazılır (guilds/{kod}.uyeler.{uid}.yi / .yv / .msj) — lonca hedefi ve
    araştırmalarıyla aynı yol; yeni koleksiyon ya da kural gerekmez. Aylık sayı krallık kaydına (kingdoms/{uid}.ol, .olAy) eklenir.
@@ -14,6 +15,7 @@ function tyKod() { try { return (kAyar && kAyar.lonca) || ''; } catch (e) { retu
 function ty() {
   const g = tyKod();
   if (!S.ty || S.ty.g !== g) S.ty = { g: g, yv: {}, al: {}, gun: 0, gn: 0, msj: [], ist: [], akis: [], son: 0, gor: 0, tR: 0, yazB: 1 };
+  if (!S.ty._hz) { S.ty._hz = 1; S.ty.msj = tyMsjTemiz(S.ty.msj); S.ty.akis = (S.ty.akis || []).filter(function (x) { return x && TY_HM[x.k]; }); S.ty.bld = (S.ty.bld || []).map(function (b) { return { u: b.u, t: b.t, k: TY_HM[b.k] ? b.k : '' }; }); S.ty.yazB = 1; } // eski serbest metinler buluttan da silinsin
   return S.ty;
 }
 /* ---------- yardım ---------- */
@@ -54,11 +56,90 @@ function tyUygula(gelen) {
   if (top) { try { kkOlay('🤝 ' + kkL('Loncadan ' + top + ' yardım geldi: ' + ad.join(', '), top + ' guild helps arrived: ' + ad.join(', '))); } catch (e) { } toast('🤝 ' + kkL('Loncan ' + top + ' kez yardım etti, inşaat hızlandı', 'Your guild helped ' + top + ' times, building sped up')); }
   return top;
 }
+/* ---------- hazır mesajlar ---------- */
+// 16.19: serbest yazı yok; oyuncu yalnız bu listeden seçer. Belgeye yalnız kimlik (k) yazılır, metin her cihazda
+// o cihazın dilinde bu listeden kurulur (ileride yeni dil eklemek için yalnız buraya çeviri eklenir).
+// Kimlikler kalıcıdır: değiştirme ya da silme (eski mesajlar görünmez olur); yeni mesaj eklemek serbesttir.
+const TY_HAZIR = [
+  [['👋 Selamlaşma', '👋 Greetings'], [
+    ['selam', '👋 Selam!', '👋 Hello!'],
+    ['gunaydin', '☀️ Günaydın!', '☀️ Good morning!'],
+    ['iyiaksam', '🌆 İyi akşamlar!', '🌆 Good evening!'],
+    ['iyigece', '🌙 İyi geceler, yarın görüşürüz', '🌙 Good night, see you tomorrow'],
+    ['hosgeldin', '🎉 Loncaya hoş geldin!', '🎉 Welcome to the guild!'],
+    ['buradayim', '🙋 Buradayım', '🙋 I’m here'],
+    ['aktifvar', '❓ Aktif olan var mı?', '❓ Anyone online?'],
+    ['gidiyorum', '🚪 Çıkmam gerek, sonra gelirim', '🚪 I have to go, back later'],
+    ['iyioyun', '🍀 İyi oyunlar!', '🍀 Have a good game!']]],
+  [['💬 Cevaplar', '💬 Replies'], [
+    ['tamam', '👍 Tamam', '👍 OK'],
+    ['evet', '✅ Evet', '✅ Yes'],
+    ['hayir', '❌ Hayır', '❌ No'],
+    ['belki', '🤔 Belki', '🤔 Maybe'],
+    ['tesekkur', '🙏 Teşekkürler!', '🙏 Thank you!'],
+    ['rica', '😊 Rica ederim', '😊 You’re welcome'],
+    ['bekle', '⏳ Bir dakika bekleyin', '⏳ Wait a minute'],
+    ['geliyorum', '🏃 Geliyorum!', '🏃 On my way!'],
+    ['kusura', '🙇 Kusura bakmayın', '🙇 Sorry'],
+    ['tebrik', '👏 Tebrikler!', '👏 Congratulations!'],
+    ['harika', '🤩 Harika!', '🤩 Awesome!'],
+    ['haha', '😄 Haha', '😄 Haha']]],
+  [['⚔️ Savaş', '⚔️ Battle'], [
+    ['dusman', '⚠️ Düşman geliyor, hazırlanın!', '⚠️ Enemy incoming, get ready!'],
+    ['saldiri', '🛡️ Saldırı altındayım, yardım edin!', '🛡️ I’m under attack, help!'],
+    ['saldiralim', '⚔️ Hadi saldıralım!', '⚔️ Let’s attack!'],
+    ['birlikte', '🤝 Aynı hedefe birlikte saldıralım', '🤝 Let’s hit the same target together'],
+    ['hazir', '🗡️ Ordum hazır', '🗡️ My army is ready'],
+    ['hazirdegil', '⛺ Ordum henüz hazır değil', '⛺ My army is not ready yet'],
+    ['bekleyin', '✋ Saldırmayın, bekleyin', '✋ Hold, don’t attack yet'],
+    ['geri', '🏳️ Geri çekilin!', '🏳️ Retreat!'],
+    ['savunma', '🏰 Savunmayı güçlendirin', '🏰 Strengthen your defences'],
+    ['asker', '🏹 Asker eğitin', '🏹 Train troops'],
+    ['haydut', '🏕️ Haritada haydut kampı var', '🏕️ There is a bandit camp on the map'],
+    ['zafer', '🏆 Zafer bizim!', '🏆 Victory is ours!'],
+    ['kaybettim', '💔 Savaşı kaybettim', '💔 I lost the battle']]],
+  [['🏗️ Yardım ve inşaat', '🏗️ Help and building'], [
+    ['yardim', '🏗️ İnşaatıma yardım eder misiniz?', '🏗️ Could you help my build?'],
+    ['yardimettim', '🤝 Herkese yardım ettim', '🤝 I helped everyone'],
+    ['yardimbak', '👀 Yardım isteklerine bakın', '👀 Check the help requests'],
+    ['caga', '🏛️ Yeni çağa geçtim!', '🏛️ I reached a new age!'],
+    ['arastirma', '📜 Araştırma yapıyorum', '📜 I’m researching'],
+    ['nasil', '❔ Bunu nasıl yapacağımı bilmiyorum', '❔ I don’t know how to do this']]],
+  [['📦 Kaynak ve bağış', '📦 Resources and donations'], [
+    ['bagis', '💰 Loncaya bağış yapalım', '💰 Let’s donate to the guild'],
+    ['bagisyaptim', '🎁 Loncaya bağış yaptım', '🎁 I donated to the guild'],
+    ['hedef', '🎯 Haftalık lonca hedefine katkı verelim', '🎯 Let’s push the weekly guild goal'],
+    ['odun', '🪵 Odun lazım', '🪵 I need wood'],
+    ['tas', '🪨 Taş lazım', '🪨 I need stone'],
+    ['demir', '⛓️ Demir lazım', '⛓️ I need iron'],
+    ['yemek', '🍞 Yemek lazım', '🍞 I need food'],
+    ['su', '💧 Su lazım', '💧 I need water'],
+    ['altin', '🪙 Altın lazım', '🪙 I need gold'],
+    ['depo', '📦 Depom doldu', '📦 My storage is full'],
+    ['tuccar', '⚖️ Tüccarda iyi fiyat var', '⚖️ The merchant has a good price']]],
+  [['🏰 Lonca', '🏰 Guild'], [
+    ['davet', '📨 Arkadaşlarınızı loncaya davet edin', '📨 Invite your friends to the guild'],
+    ['siralama', '📈 Sıralamada yükseliyoruz!', '📈 We’re climbing the ranking!'],
+    ['aktifolun', '🔔 Her gün girip yardım edelim', '🔔 Let’s log in daily and help'],
+    ['birlik', '💪 Birlikte güçlüyüz!', '💪 Together we are strong!']]]
+];
+const TY_HM = {}; TY_HAZIR.forEach(function (g) { g[1].forEach(function (x) { TY_HM[x[0]] = x; }); });
+function tyHazirMetin(k) { const x = TY_HM[k]; return x ? kkL(x[1], x[2]) : ''; }
+function tyMsjTemiz(L) { return (Array.isArray(L) ? L : []).filter(function (x) { return x && TY_HM[x.k]; }).map(function (x) { return { t: +x.t || 0, k: x.k }; }); }
+function tyHazirPencere() {
+  kkMAc('💬 ' + kkL('Loncana mesaj gönder', 'Message your guild'),
+    '<div class="tyh">' + TY_HAZIR.map(function (g) { return '<b>' + kkL(g[0][0], g[0][1]) + '</b><div>' + g[1].map(function (x) { return '<button class="sm g" data-tyh="' + x[0] + '">' + kkEsc(kkL(x[1], x[2])) + '</button>'; }).join('') + '</div>'; }).join('') + '</div>' +
+    '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Dokunduğun mesaj hemen loncaya gider. Sohbette yalnız bu hazır mesajlar kullanılır.', 'The message you tap is sent to your guild right away. Only these ready messages are used in chat.') + '</small></p>',
+    function (e, b) { if (b && b.dataset.tyh) { kkMKapat(); tyMesajGonder(b.dataset.tyh); } });
+}
 /* ---------- sohbet ---------- */
-function tyMesajGonder(m) {
-  m = String(m || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 140); if (!m) return;
-  const T = ty(); T.msj.push({ t: Date.now(), m: m }); if (T.msj.length > TY_MSJ) T.msj.splice(0, T.msj.length - TY_MSJ);
-  T.akis.push({ t: Date.now(), m: m, ad: kkL('Sen', 'You'), ben: 1 }); T.gor = Date.now(); T.yazB = 1;
+const TY_ARA = 4000; // iki mesaj arası en az süre (art arda basmayı önler)
+function tyMesajGonder(k) {
+  if (!TY_HM[k]) return;
+  const T = ty(), now = Date.now();
+  if (now - (T.sonG || 0) < TY_ARA) return toast(kkL('Biraz bekle, sonra yeni mesaj gönderebilirsin', 'Wait a moment before sending another message'));
+  T.sonG = now; T.msj = tyMsjTemiz(T.msj); T.msj.push({ t: now, k: k }); if (T.msj.length > TY_MSJ) T.msj.splice(0, T.msj.length - TY_MSJ);
+  T.akis.push({ t: now, k: k, ad: kkL('Sen', 'You'), ben: 1 }); T.gor = now; T.yazB = 1;
   save(); tyRender(); tySenk(true);
 }
 /* ---------- sustur ve bildir ---------- */
@@ -70,14 +151,14 @@ function tySusDegis(uid, ad) { const M = tySus(); if (M[uid]) delete M[uid]; els
 function tyBildir(x) {
   const T = ty(); T.bld = T.bld || [];
   const id = x.u + ':' + x.t; if (T.bld.some(function (b) { return b.u + ':' + b.t === id; })) return toast(kkL('Bu mesajı zaten bildirdin', 'You already reported this message'));
-  T.bld.push({ u: x.u, t: x.t, m: String(x.m).slice(0, 140) }); if (T.bld.length > 10) T.bld.splice(0, T.bld.length - 10);
+  T.bld.push({ u: x.u, t: x.t, k: x.k }); if (T.bld.length > 10) T.bld.splice(0, T.bld.length - 10);
   T.yazB = 1; save(); tyRender(); tySenk(true);
   toast('🚩 ' + kkL('Bildirildi. Mesaj senden gizlendi; lonca kurucusu görecek.', 'Reported. The message is hidden for you; the guild founder will see it.'));
 }
 function tyMesajPencere(i) {
   const T = ty(), x = (T.akisG || [])[i]; if (!x || x.ben) return;
   const sus = !!tySus()[x.u];
-  kkMAc('💬 ' + kkEsc(x.ad), '<p class="eff" style="margin:0 0 10px">“' + kkEsc(x.m) + '”</p>' +
+  kkMAc('💬 ' + kkEsc(x.ad), '<p class="eff" style="margin:0 0 10px">“' + kkEsc(tyHazirMetin(x.k)) + '”</p>' +
     '<div class="btns wrapb"><button class="sm g" data-tsus="1">' + (sus ? '🔊 ' + kkL('Susturmayı kaldır', 'Unmute') : '🔇 ' + kkL('Sustur', 'Mute')) + '</button><button class="sm g" data-tbil="1">🚩 ' + kkL('Bildir', 'Report') + '</button></div>' +
     '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Susturduğun kişinin mesajlarını bir daha görmezsin (yalnız bu cihazda). Bildirdiğin mesaj senden gizlenir; iki üye bildirirse herkesten gizlenir.', 'You will no longer see messages from a muted member (on this device only). A reported message is hidden for you; if two members report it, it is hidden for everyone.') + '</small></p>',
     function (e, b) { if (!b) return; if (b.dataset.tsus) { tySusDegis(x.u, x.ad); kkMKapat(); toast(sus ? kkL('Susturma kaldırıldı', 'Unmuted') : '🔇 ' + kkL(x.ad + ' susturuldu', x.ad + ' muted')); } else if (b.dataset.tbil) { kkMKapat(); tyBildir(x); } });
@@ -89,7 +170,7 @@ function tySusPencere() {
 }
 function tyRaporPencere() {
   const T = ty(), R = T.rap || [];
-  kkMAc('🚩 ' + kkL('Bildirilen mesajlar', 'Reported messages'), R.length ? R.map(function (x) { return '<div class="tyr"><span><b>' + kkEsc(x.ad) + '</b>: ' + kkEsc(x.m) + ' <small>' + x.n + ' ' + kkL('bildirim', x.n === 1 ? 'report' : 'reports') + '</small></span></div>'; }).join('') + '<p class="eff" style="margin:10px 0 0"><small>' + kkL('İki bildirim alan mesaj herkesten gizlenir. Kuralları çiğneyen üyeyle konuş; gerekirse yeni bir lonca kurup güvendiklerini davet et.', 'Messages with two reports are hidden for everyone. Talk to the member; if needed start a new guild and invite those you trust.') + '</small></p>' : '<p class="eff">' + kkL('Bildirilen mesaj yok.', 'No reported messages.') + '</p>');
+  kkMAc('🚩 ' + kkL('Bildirilen mesajlar', 'Reported messages'), R.length ? R.map(function (x) { return '<div class="tyr"><span><b>' + kkEsc(x.ad) + '</b>: ' + kkEsc(tyHazirMetin(x.k)) + ' <small>' + x.n + ' ' + kkL('bildirim', x.n === 1 ? 'report' : 'reports') + '</small></span></div>'; }).join('') + '<p class="eff" style="margin:10px 0 0"><small>' + kkL('İki bildirim alan mesaj herkesten gizlenir. Kuralları çiğneyen üyeyle konuş; gerekirse yeni bir lonca kurup güvendiklerini davet et.', 'Messages with two reports are hidden for everyone. Talk to the member; if needed start a new guild and invite those you trust.') + '</small></p>' : '<p class="eff">' + kkL('Bildirilen mesaj yok.', 'No reported messages.') + '</p>');
 }
 /* ---------- eşitleme ---------- */
 let _tyMesgul = false;
@@ -103,7 +184,7 @@ async function tySenk(zorla) {
     const ref = h.db.collection('guilds').doc(tyKod());
     const ist = tyIsteklerim(), istS = JSON.stringify(ist);
     if (T.yazB || T.istS !== istS) {
-      await ref.set({ uyeler: { [h.uid]: Object.assign(typeof myLoncaInfo === 'function' ? myLoncaInfo() : {}, { yi: ist, yv: T.yv, msj: T.msj, bld: T.bld || [] }) } }, { merge: true });
+      await ref.set({ uyeler: { [h.uid]: Object.assign(typeof myLoncaInfo === 'function' ? myLoncaInfo() : {}, { yi: ist, yv: T.yv, msj: tyMsjTemiz(T.msj), bld: (T.bld || []).map(function (b) { return { u: b.u, t: b.t, k: b.k || '' }; }) }) } }, { merge: true });
       T.yazB = 0; T.istS = istS;
     }
     const snap = await ref.get(); if (!snap.exists) return;
@@ -112,7 +193,7 @@ async function tySenk(zorla) {
     const benimIst = {}; ist.forEach(function (r) { benimIst[r.id] = 1; });
     Object.keys(uy).forEach(function (id) {
       const u = uy[id] || {}, ad = id === h.uid ? kkL('Sen', 'You') : String(u.ad || 'Lord').slice(0, 24);
-      (Array.isArray(u.msj) ? u.msj : []).forEach(function (x) { if (x && x.m) { const t = +x.t || 0, br = bl[id + ':' + t] || {}; akis.push({ t: t, u: id, m: String(x.m).slice(0, 140), ad: ad, ben: id === h.uid ? 1 : 0, bn: Object.keys(br).length, bb: br[h.uid] ? 1 : 0 }); } });
+      (Array.isArray(u.msj) ? u.msj : []).forEach(function (x) { if (x && TY_HM[x.k]) { const t = +x.t || 0, br = bl[id + ':' + t] || {}; akis.push({ t: t, u: id, k: x.k, ad: ad, ben: id === h.uid ? 1 : 0, bn: Object.keys(br).length, bb: br[h.uid] ? 1 : 0 }); } });
       if (id === h.uid) return;
       ((u.yv || {})[h.uid] || []).forEach(function (rid) { if (benimIst[rid]) gelen[rid] = (gelen[rid] || 0) + 1; });
       (Array.isArray(u.yi) ? u.yi : []).forEach(function (r) {
@@ -128,7 +209,7 @@ async function tySenk(zorla) {
     T.benim = ist.map(function (r) { return { k: r.k, lv: r.lv, n: gelen[r.id] || 0 }; });
     akis.sort(function (a, b) { return a.t - b.t; }); T.akis = akis.slice(-30);
     T.kur = gd.kurucu === h.uid ? 1 : 0;
-    T.rap = T.kur ? akis.filter(function (x) { return x.bn > 0; }).map(function (x) { return { ad: x.ad, m: x.m, n: x.bn }; }) : [];
+    T.rap = T.kur ? akis.filter(function (x) { return x.bn > 0; }).map(function (x) { return { ad: x.ad, k: x.k, n: x.bn }; }) : [];
     if (T.bld) { const var_ = {}; akis.forEach(function (x) { var_[x.u + ':' + x.t] = 1; }); T.bld = T.bld.filter(function (b) { return var_[b.u + ':' + b.t]; }); }
     tyUygula(gelen);
     T.tR = now; T.hata = 0; save();
@@ -174,18 +255,16 @@ function tySohbetHtml() {
   s += '<p class="eff" style="margin:6px 0 8px"><small>' + (B.length ? kkL('Senin isteklerin: ', 'Your requests: ') + B.map(function (r) { return kkT(D[r.k].n) + ' Sv ' + r.lv + ' (' + r.n + '🤝)'; }).join(', ') : kkL('3 dakikadan uzun süren inşaatların loncaya kendiliğinden yardım isteği olarak gider.', 'Builds longer than 3 minutes are posted to your guild automatically.')) + (T.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small></p>';
   const M = tySus(), G = (T.akis || []).filter(function (x) { return x.ben || (!M[x.u] && !x.bb && (x.bn || 0) < TY_GIZLE); }).slice(-12), gizli = (T.akis || []).length - (T.akis || []).filter(function (x) { return x.ben || (!M[x.u] && !x.bb && (x.bn || 0) < TY_GIZLE); }).length;
   T.akisG = G;
-  s += '<div class="tys">' + (G.length ? G.map(function (x, i) { return '<div class="tym' + (x.ben ? ' ben' : '') + '"><b>' + kkEsc(x.ad) + '</b> ' + kkEsc(x.m) + '<small>' + new Date(x.t).toLocaleTimeString(kkL('tr-TR', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) + '</small>' + (x.ben || !x.u ? '' : '<button class="tymm" data-tym="' + i + '" aria-label="' + kkL('Sustur veya bildir', 'Mute or report') + '" title="' + kkL('Sustur veya bildir', 'Mute or report') + '">⋯</button>') + '</div>'; }).join('') : '<p class="eff" style="margin:0"><small>' + kkL('Henüz mesaj yok. İlk selamı sen ver!', 'No messages yet. Say hello first!') + '</small></p>') + '</div>';
+  s += '<div class="tys">' + (G.length ? G.map(function (x, i) { return '<div class="tym' + (x.ben ? ' ben' : '') + '"><b>' + kkEsc(x.ad) + '</b> ' + kkEsc(tyHazirMetin(x.k)) + '<small>' + new Date(x.t).toLocaleTimeString(kkL('tr-TR', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) + '</small>' + (x.ben || !x.u ? '' : '<button class="tymm" data-tym="' + i + '" aria-label="' + kkL('Sustur veya bildir', 'Mute or report') + '" title="' + kkL('Sustur veya bildir', 'Mute or report') + '">⋯</button>') + '</div>'; }).join('') : '<p class="eff" style="margin:0"><small>' + kkL('Henüz mesaj yok. İlk selamı sen ver!', 'No messages yet. Say hello first!') + '</small></p>') + '</div>';
   const nSus = Object.keys(M).length, nRap = (T.rap || []).length;
   if (gizli > 0 || nSus || nRap) s += '<p class="eff" style="margin:4px 0 0"><small>' + (gizli > 0 ? kkL(gizli + ' mesaj gizlendi', gizli + ' hidden') : '') + (nSus ? (gizli > 0 ? ' · ' : '') + '<a href="#" data-ty="sus">🔇 ' + kkL(nSus + ' susturulan', nSus + ' muted') + '</a>' : '') + (nRap ? ((gizli > 0 || nSus) ? ' · ' : '') + '<a href="#" data-ty="rap">🚩 ' + kkL(nRap + ' bildirim', nRap + (nRap === 1 ? ' report' : ' reports')) + '</a>' : '') + '</small></p>';
-  s += '<div class="tyg"><input id="tyIn" maxlength="140" placeholder="' + kkL('Loncana yaz…', 'Message your guild…') + '"><button class="sm" data-ty="gon">' + kkL('Gönder', 'Send') + '</button></div>';
-  s += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Saygılı ol; kişisel bilgi paylaşma. Rahatsız eden mesajda ⋯ ile susturabilir ya da bildirebilirsin. ', 'Be respectful; do not share personal information. Use ⋯ on a message to mute or report. ') + '<a href="/gizlilik.html" target="_blank" rel="noopener">' + kkL('Gizlilik', 'Privacy') + '</a> · <a href="/kullanim.html" target="_blank" rel="noopener">' + kkL('Kurallar', 'Terms') + '</a></small></p>';
+  s += '<div class="tyg"><button class="sm" data-ty="sec">💬 ' + kkL('Mesaj seç ve gönder', 'Pick a message to send') + '</button></div>';
+  s += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Sohbette yazı yazılmaz; herkes yalnız hazır mesajlardan seçer, mesajlar her oyuncuya kendi dilinde görünür. Rahatsız eden üyeyi ⋯ ile susturabilir ya da bildirebilirsin. ', 'There is no typing in chat; everyone picks from ready messages, shown to each player in their own language. Use ⋯ on a message to mute or report a member. ') + '<a href="/gizlilik.html" target="_blank" rel="noopener">' + kkL('Gizlilik', 'Privacy') + '</a> · <a href="/kullanim.html" target="_blank" rel="noopener">' + kkL('Kurallar', 'Terms') + '</a></small></p>';
   return s;
 }
 function tyRender() {
   const el = $('tyv'); if (!el) return; if (!kkGorunur(el) && el._h) return;
-  const inp = $('tyIn'), deger = inp ? inp.value : '', odak = inp && document.activeElement === inp;
   const h = tySohbetHtml(); if (el._h === h) return; el._h = h; el.innerHTML = h;
-  const yeni = $('tyIn'); if (yeni) { yeni.value = deger; if (odak) yeni.focus(); }
   const sc = el.querySelector('.tys'); if (sc) sc.scrollTop = sc.scrollHeight;
   if (tyAcik()) { ty().gor = Date.now(); }
 }
@@ -194,7 +273,8 @@ function toplulukInit() {
   const st = document.createElement('style');
   st.textContent = '.tyb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px}.tyb small{color:var(--mute);font-weight:600}.tyr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}.tyr small{color:var(--mute)}' +
     '.tys{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:10px;background:color-mix(in srgb,var(--line) 35%,transparent)}.tym{font-size:13.5px;line-height:1.4;word-break:break-word}.tym small{margin-left:6px;color:var(--mute);font-size:11px}.tym.ben b{color:var(--acc2,var(--acc))}#tyv .tymm{float:right;min-width:0!important;width:auto!important;height:auto!important;padding:0 6px!important;margin:-2px 0 0 4px;background:none!important;border:0!important;color:var(--mute)!important;font-size:16px;line-height:1.2;cursor:pointer;box-shadow:none!important;text-shadow:none!important}#tyv a{color:var(--acc2,var(--acc))}' +
-    '.tyg{display:flex;gap:6px;margin-top:8px}.tyg input{flex:1;min-width:0;font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}';
+    '.tyg{display:flex;gap:6px;margin-top:8px}.tyg button{flex:1}' +
+    '.tyh{max-height:min(62vh,520px);overflow:auto;padding-right:2px}.tyh>b{display:block;margin:10px 0 6px;font-size:13px;color:var(--mute)}.tyh>b:first-child{margin-top:0}.tyh>div{display:flex;flex-wrap:wrap;gap:6px}.tyh button{width:auto!important;min-width:0!important;text-align:left;font-size:13.5px;padding:7px 10px!important;line-height:1.25}';
   document.head.appendChild(st);
   const lav = $('lav') || $('lhv') || $('loncav');
   if (lav && !$('tyv')) {
@@ -205,10 +285,9 @@ function toplulukInit() {
       const b = e.target.closest('button'); if (!b || b.disabled) return;
       if (b.dataset.tym != null) return tyMesajPencere(+b.dataset.tym);
       if (b.dataset.ty === 'hep') return tyHepsineYardim();
-      if (b.dataset.ty === 'gon') { const i = $('tyIn'); tyMesajGonder(i && i.value); if (i) i.value = ''; return; }
+      if (b.dataset.ty === 'sec') return tyHazirPencere();
       if (b.dataset.tyy) { if (tyYardimEt(b.dataset.tyy, b.dataset.tyi)) { const r = (ty().ist || []).find(function (x) { return x.uid === b.dataset.tyy && x.id === b.dataset.tyi; }); if (r) r.ettim = 1; try { sfx('coin'); } catch (x) { } save(); tyRender(); tySenk(true); } }
     });
-    a.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'tyIn') { e.preventDefault(); tyMesajGonder(e.target.value); e.target.value = ''; } });
   }
   // Arena: çevrim içi skor tablosunun altına aylık fatihler
   const albo = $('albo'), kart = albo && albo.closest('article');
