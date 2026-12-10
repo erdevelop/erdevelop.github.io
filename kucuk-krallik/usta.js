@@ -13,6 +13,7 @@
      (uy_<bina>, arastirma.js); Ana bina yuvası baştan açıktır. Yuvası kapalı binaya üstat atanamaz; o binanın üstadı çağrıyla gelir,
      seviye ve yıldız alır ama yuva açılana kadar boşta bekler (yuvası açık başka bir binada yarım etkiyle çalışabilir).
      Yuva açıldığında binanın boştaki kendi üstadı oraya kendiliğinden yerleşir.
+   17.5: "Boştakileri otomatik yerleştir" düğmesi (ustaOtoYerlestir): boştaki üstatları açık ve boş yuvalara dağıtır, çalışanlara dokunmaz.
    kartkahraman.js'ten SONRA yüklenir ve bina görevlendirme işlevlerini yeniden tanımlar; ustaInit() açılışın sonunda çağrılır. */
 
 const KK_USTA = [
@@ -161,6 +162,32 @@ function ustaHediye() {
   toast('🎁 ' + kkL('3 üstat çağrısı ve 10 icazet geldi', '3 master calls and 10 licences arrived')); ustaSekmeCiz(true);
 }
 
+/* ---------- otomatik yerleştirme (17.5) ----------
+   Boştaki üstatları, yuvası açık ve boş binalara tek tuşla dağıtır. Elle yerleştirilmiş (çalışan) üstatlara dokunmaz.
+   Açgözlü eşleme: her adımda en yüksek etkiyi veren (üstat, bina) çifti seçilir; kendi binası tam etki verdiği için önce oraya gider. */
+function ustaOtoPlan() {
+  const bos = [], kim = KK_USTA.filter(function (u) { return ustaVar(u) && !ustaNerede(u); }), P = [];
+  for (const k in KAHG) if (D[k] && (S.lv[k] || 0) >= 1 && ustaYuva(k) && !ustaBina(k)) bos.push(k);
+  while (bos.length && kim.length) {
+    let en = null;
+    for (let i = 0; i < kim.length; i++) for (let j = 0; j < bos.length; j++) {
+      const x = ustaOran(kim[i], bos[j]);
+      if (!en || x > en.x || (x === en.x && kim[i].b === bos[j])) en = { i: i, j: j, x: x };
+    }
+    P.push({ u: kim[en.i], k: bos[en.j] }); kim.splice(en.i, 1); bos.splice(en.j, 1);
+  }
+  return P;
+}
+function ustaOtoYerlestir() {
+  const P = ustaOtoPlan(); if (!P.length) return toast(kkL('Yerleştirilecek boşta üstat ya da boş yuva yok', 'No idle master or empty slot to fill'));
+  const G = ustaG(); P.forEach(function (p) { G[p.k] = p.u.id; });
+  try { _kkPG.t = 0; } catch (e) { } try { sfx('coin'); } catch (e) { } save(); render(); ustaSekmeCiz(true);
+  kkMAc('🪄 ' + kkL('Üstatlar yerleşti', 'Masters placed'), '<ul class="eff" style="margin:0;padding-left:18px">' + P.map(function (p) {
+    return '<li>' + ustaSimge(p.u, 'ustmi') + ' <b>' + kkEsc(ustaAd(p.u)) + '</b> → ' + kkEsc(kkT(D[p.k].n)) + ': ' + kkEsc(ustaEtki(p.u, p.k)) + (p.u.b === p.k ? '' : kkL(' (yarım etki)', ' (half effect)')) + '</li>';
+  }).join('') + '</ul><p class="eff" style="margin:10px 0 0"><small>' + kkL('Çalışan üstatlar yerinde kaldı. Değiştirmek için üstadın “Ata” düğmesine ya da bina kartındaki üstat satırına dokun.', 'Masters already at work stayed put. To change one, tap a master’s “Assign” button or the master row on a building card.') + '</small></p>' +
+    '<div class="btns" style="margin-top:12px;justify-content:center"><button class="sm g" data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>');
+}
+
 /* ---------- sayaçlar: çağrı ve icazet kazanımı, eski kayıtların taşınması ---------- */
 function ustaKontrol() {
   if (typeof S === 'undefined' || !S || !S.lv) return;
@@ -206,6 +233,7 @@ function ustaSekmeHtml() {
   else h += '<div class="btns wrapb" style="justify-content:center;margin-top:10px"><button class="sm' + (n > 0 ? '' : ' g') + '" data-uc="1"' + (n > 0 ? '' : ' disabled') + '>' + USTA_IKH + ' ' + kkL('Çağır', 'Call') + '</button>' +
     (n >= 10 ? '<button class="sm" data-uc="10">' + USTA_IKH + ' ×10</button>' : '') +
     '<button class="sm g" data-ucm="1"' + ((S.mc || 0) >= USTA_MC ? '' : ' disabled') + '>💎 ' + USTA_MC + kkL(' ile çağır', ' call') + '</button></div>';
+  if (S.ustaHed) { const oto = ustaOtoPlan().length; if (oto) h += '<div class="btns" style="justify-content:center;margin-top:8px"><button class="sm" data-uoto="1" style="min-width:70%">🪄 ' + kkL('Boştakileri otomatik yerleştir', 'Auto-place idle masters') + ' (' + oto + ')</button></div>'; }
   h += '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Çağrı: her binanın her 5 seviyesi +1. İcazet: biten yükseltme +1, görev ödülü +3, zafer +1. Bir binada üstat çalıştırmak için o binanın yuvasını Araştırma › Üstatlar dalında aç (Ana bina yuvası açık gelir). Aynı üstat yeniden gelirse yıldızı artar; yıldız seviye sınırını yükseltir (5 + 5 × yıldız).', 'Calls: +1 for every 5 levels of each building. Licences: +1 per finished upgrade, +3 per quest reward, +1 per victory. To put a master to work in a building, open its slot under Research › Masters (the Town hall slot is open from the start). A repeat raises the star; stars raise the level cap (5 + 5 × stars).') + '</small></p></article>';
   if (sahip.length) {
     h += '<div class="ustl">' + sahip.map(function (u) {
@@ -231,6 +259,7 @@ function ustaSekmeKur(pane) {
   d.addEventListener('click', function (e) {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.uhed) return ustaHediye();
+    if (b.dataset.uoto) return ustaOtoYerlestir();
     if (b.dataset.uc) return ustaCagir(+b.dataset.uc);
     if (b.dataset.ucm) return ustaCagir(1, true);
     if (b.dataset.uy) return ustaYukselt(b.dataset.uy);
