@@ -57,7 +57,7 @@ function hkYazBitir() {
   if (hkI === HK_KARE.length - 1) hkForm(); else m.classList.add('hkdevam');
 }
 function hkForm() {
-  const m = document.getElementById('hkM'), f = m.querySelector('.hkf'); m.classList.remove('hkdevam');
+  const m = document.getElementById('hkM'), f = m.querySelector('.hkf'); m.classList.remove('hkdevam'); m.classList.add('hkson'); // 17.18: ad seçme karesinde Atla gizlenir
   if (f.innerHTML) return;
   let h = null; try { h = hanKur().h; } catch (e) { }
   const ad = (h && h.ad) || (kAyar && kAyar.ad) || '', cins = (h && h.cins) || 'e';
@@ -100,6 +100,8 @@ function hkInit() {
     '#hkM .hkn{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:7px}#hkM .hkn b{width:7px;height:7px;border-radius:50%;background:rgba(90,60,25,.3)}#hkM .hkn b.on{background:#8a5a1e;width:20px;border-radius:4px}' +
     '#hkM.hkdevam .hkt::after{content:"";position:absolute;right:26px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:10px;height:10px;border-right:2px solid #8a5a1e;border-bottom:2px solid #8a5a1e;transform:rotate(-45deg);animation:hkOk 1.2s ease-in-out infinite}@keyframes hkOk{50%{transform:translateX(5px) rotate(-45deg)}}' +
     '#hkM .hkf:not(:empty){margin-bottom:20px}' +
+    '#hkM .hkt{min-height:0;justify-content:center;padding-top:30px;padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))}#hkM.hkson .hkatla{display:none}#hkM.hkson .hkt p{min-height:0}' + // 17.18: yazı kutusu içeriği kadar; alt yarı boş kalmaz
+
     '#hkM .hkatla{all:unset;position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;padding:6px 14px;border-radius:16px;background:rgba(30,20,10,.45);color:#fff3d6;font:700 13px Nunito,system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}' +
     '#hkM .hkf{display:flex;flex-direction:column;gap:8px;cursor:default;animation:hkG .6s}#hkM .hkf label{display:flex;flex-direction:column;gap:3px;font:700 12px Nunito,system-ui,sans-serif;color:#6a4a22;text-transform:uppercase;letter-spacing:1px}' +
     '#hkM .hkf input{font:600 16px Nunito,system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:1.5px solid #c9a86a;background:rgba(255,250,238,.9);color:#2a1d0e;text-transform:none;letter-spacing:0}' +

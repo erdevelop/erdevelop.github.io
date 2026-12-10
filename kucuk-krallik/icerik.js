@@ -519,6 +519,6 @@ function icerikInit() {
   try { if (typeof byrInit === 'function') byrInit(); } catch (e) { console.error('byrInit', e); }
   try { if (typeof bnInit === 'function') bnInit(); } catch (e) { console.error('bnInit', e); }
   try { if (typeof klInit === 'function') klInit(); } catch (e) { console.error('klInit', e); }
-  ['lmnInit', 'ferInit', 'hydInit', 'muzeInit', 'kuleInit', 'simInit', 'susInit', 'kyolInit', 'lsvInit', 'tsrInit', 'byrsInit', 'geceInit', 'entInit'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); } catch (e) { console.error(f, e); } });
+  ['lmnInit', 'ferInit', 'hydInit', 'muzeInit', 'kuleInit', 'simInit', 'susInit', 'kyolInit', 'lsvInit', 'tsrInit', 'byrsInit', 'geceInit', 'entInit', 'gezInit', 'atInit'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); } catch (e) { console.error(f, e); } });
   setInterval(function () { try { kkUstaTick(); } catch (e) { } }, 2000);
 }
