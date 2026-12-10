@@ -78,7 +78,7 @@ function lmnSefer(i, oran) {
   const R = kkMiniSavas(A, T[0], T[1], { ad: ad, yer: 'liman', geri: LMN_GERI, guc: 1 + lmnGemiBonus(L.gm), evden: false });
   const gm = L.gm, bat = Math.min(gm, Math.round(gm * R.oran * .5));
   const ilk = R.win && i > L.en, od = R.win ? lmnOdul(i, ilk) : null;
-  if (R.win) { if (i > L.en) L.en = i; L.y.a.push(i); }
+  if (R.win) { if (i > L.en) L.en = i; L.y.a.push(i); S.st.ada = (S.st.ada || 0) + 1; }
   L.sf = { ada: i, A: R.kalan, gm: gm - bat, bat: bat, win: R.win, od: od, t1: Date.now() + lmnSefSure(i) * 2 * 1000 };
   L.gm = 0;
   toast('⛵ ' + ad + ': ' + (R.win ? kkL('zafer, donanma dönüyor', 'victory, the fleet sails home') : kkL('geri püskürtüldü', 'repelled')) + (bat ? kkL(' · ' + bat + ' gemi battı', ' · ' + bat + ' ships sunk') : ''));

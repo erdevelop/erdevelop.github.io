@@ -79,7 +79,7 @@ function thSaldir(oran) {
   T.hp = Math.max(0, T.hp - olen); thGun().n++;
   if (c && c.A0) try { kkSavasBitti(null, c, '👑 ' + kkL('Taht kalesi', 'Throne Keep'), { r0: r0, yer: 'taht' }); } catch (e) { console.error('taht', e); }
   if (T.hp < 1) {
-    T.kral = 1; T.hp = 0;
+    T.kral = 1; T.hp = 0; S.st.taht = (S.st.taht || 0) + 1;
     try { postaEkle('krallik', '👑 ' + kkL('Taht senin!', 'The throne is yours!'), kkL('Taht kalesinin garnizonunu dağıttın. Hafta sonuna kadar kralsın: savaş gücü +%5. Savaş sekmesindeki Taht kartından kendine bir unvan seç' + (kAyar.lonca ? ', bir lonca üyesine de unvan ver.' : '.'), 'You broke the Throne Keep’s garrison. You are king until the week ends: battle power +5%. Pick a title for yourself on the Throne card in the War tab' + (kAyar.lonca ? ' and grant one to a guild member.' : '.')), { ik: '👑' }); } catch (e) { }
     try { kkOlay('👑 ' + kkL('Taht kalesi senin!', 'The Throne Keep is yours!')); } catch (e) { }
   }
