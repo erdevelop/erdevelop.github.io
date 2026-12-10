@@ -486,6 +486,9 @@ function kkDuzenRender() {
           let ac = 0, as = 0, ord = 0; for (const k in U) { ac += kyAskCap(k); as += kyAskSay(k); ord += (S.ar && S.ar[k]) || 0; }
           (S.sefer || []).forEach(function (x) { if (x && x.A) for (const k in x.A) ord += x.A[k] || 0; });
           if (ac > 0 || ord > 0) L.push({ ix: px, bas: '⚔️ ', v: fmt(Math.floor(ord)), d: ac > 0 && as >= ac, t: kkL('Ordu (seferdekiler dahil)', 'Army (incl. marching)') });
+          // keşif ekibi ordu sayılmaz; ayrı gösterilir (evde + harabe yolunda)
+          const ke = Math.floor((S.ar && S.ar.sc) || 0) + (S.ex || []).reduce(function (a, x) { return a + (x.n || 0); }, 0);
+          if (ke > 0) L.push({ ix: px, bas: '🔭 ', v: fmt(ke), t: kkL('Keşif ekibi (yoldakiler dahil)', 'Scout team (incl. on the road)') });
         }
       } catch (er) { }
       const key = L.map(function (o) { return o.ix + o.bas; }).join('|');
