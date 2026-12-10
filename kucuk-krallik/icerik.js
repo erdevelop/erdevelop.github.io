@@ -511,5 +511,8 @@ function icerikInit() {
   try { if (typeof csInit === 'function') csInit(); } catch (e) { console.error('csInit', e); }
   try { if (typeof tzInit === 'function') tzInit(); } catch (e) { console.error('tzInit', e); }
   try { if (typeof lcInit === 'function') lcInit(); } catch (e) { console.error('lcInit', e); }
+  try { if (typeof dstInit === 'function') dstInit(); } catch (e) { console.error('dstInit', e); }
+  try { if (typeof esirInit === 'function') esirInit(); } catch (e) { console.error('esirInit', e); }
+  try { if (typeof kvInit === 'function') kvInit(); } catch (e) { console.error('kvInit', e); }
   setInterval(function () { try { kkUstaTick(); } catch (e) { } }, 2000);
 }
