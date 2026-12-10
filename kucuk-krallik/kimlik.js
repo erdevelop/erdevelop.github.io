@@ -93,7 +93,8 @@ function ogSure(ms) { try { return kkSure(ms); } catch (e) { return Math.ceil(ms
 function ogHtml() {
   const N = ogSayilar(), now = Date.now();
   let topEv = 0, topSef = 0, topEgt = 0, topRev = 0;
-  N.ks.forEach(function (k) { topEv += N.ev[k]; topSef += N.sef[k]; topEgt += N.egt[k]; topRev += N.rev[k]; });
+  // keşif ekibi ordu sayılmaz: toplamlara girmez, aşağıda ayrı "Keşif" bölümünde gösterilir
+  N.ks.forEach(function (k) { if (k === 'sc') return; topEv += N.ev[k]; topSef += N.sef[k]; topEgt += N.egt[k]; topRev += N.rev[k]; });
   let guc = 0; try { _kkPG.t = 0; guc = kkOyuncuGuc(); } catch (e) { }
   let up = { f: 0, a: 0 }; try { up = upk(); } catch (e) { }
   let pop = 0, cp = 0; try { if (typeof kyAskCap === 'function') { for (const k in U) { pop += kyAskSay(k); cp += kyAskCap(k); } } else { pop = armyPop(); cp = popCap(); } } catch (e) { }
@@ -105,6 +106,7 @@ function ogHtml() {
   h += '<p class="eff ogbak"><small>' + kkL('Bakım: ', 'Upkeep: ') + '<i class="ic f"></i>' + fmt(Math.round(up.f * 10) / 10) + kkL('/sn', '/s') + ' · <i class="ic a"></i>' + fmt(Math.round(up.a * 10) / 10) + kkL('/sn', '/s') + ' · ⚔️ ' + fmt(pop) + '/' + fmt(cp) + kkL(' kışla sınırı', ' barracks cap') + '</small></p>';
   h += '<h4 class="ogh">' + kkL('Birlikler', 'Units') + '</h4>';
   N.ks.forEach(function (k) {
+    if (k === 'sc') { h += '<h4 class="ogh">' + kkL('Keşif', 'Scouting') + '</h4>'; }
     const u = k === 'sc' ? SC : U[k]; if (!u) return;
     const tot = N.ev[k] + N.sef[k], ac = k === 'sc' || (S.lv[k] || 0) >= 1;
     if (!ac && !tot && !N.egt[k]) return;
