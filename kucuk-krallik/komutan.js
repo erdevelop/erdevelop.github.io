@@ -186,6 +186,17 @@ function komkOdeme(adet) { const f = komkFiyat(), e = komkEsya(), ucretli = adet
 function komkDugme(adet) { const o = komkOdeme(adet); return (adet === 10 ? '🎴×10 · ' : '🎴 ' + kkL('Çağır · ', 'Call · ')) + (o.e ? o.e + kkL(' eşya', ' item' + (o.e > 1 ? 's' : '')) + (o.g ? ' + 💎' + fmt(o.g) : '') : '💎 ' + fmt(o.g)); }
 function komkFiyatNot() { return ''; }
 function komkBugun() { try { return dayNo(); } catch (e) { return Math.floor(Date.now() / 864e5); } }
+/* ücretsiz çağrı 8 saatte bir (16.14). K.bz = son ücretsiz çağrının zamanı (ms). Eski kayıtta yalnız K.gun (gün no) vardı:
+   bugün kullanılmışsa günün başında kullanılmış sayılır, böylece kimse eskisinden daha uzun beklemez. */
+const KOMK_BZ_SURE = 8 * 3600e3;
+function komkBzSon(K) { if (K.bz) return K.bz; if (K.gun != null && K.gun === komkBugun()) { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); } return 0; }
+function komkBzKalan(K) { const s = komkBzSon(K || komk()); return s ? Math.max(0, s + KOMK_BZ_SURE - Date.now()) : 0; }
+function komkBzYaz(ms) { const t = Math.ceil(ms / 1000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(Math.floor(t / 3600)) + ':' + p(Math.floor(t % 3600 / 60)) + ':' + p(t % 60); }
+function komkBzTik() {
+  const L = document.querySelectorAll('[data-kmkbz]'); if (!L.length) return;
+  const k = komkBzKalan(); if (!k) { const el = $('komk'); if (el) { el._h = ''; komkRender(); } return; }
+  L.forEach(function (x) { x.textContent = komkBzYaz(k); });
+}
 function komkNadirlik(kaynak) {
   const K = komk(); let r;
   if (kaynak === 'tac') r = Math.random() < KOMK_TAC3 ? 3 : 2;
@@ -225,7 +236,7 @@ function komkKilitHtml() {
 function komkCagir(tur) {
   if (!komkAcik()) return toast(kkL('🔒 Komutan çağrısı Kasaba çağında açılır', '🔒 Commander calls open in the Town age'));
   const K = komk(), bugun = komkBugun(); let kaynak = 'altin', adet = 1;
-  if (tur === 'bedava') { if (K.gun === bugun) return; K.gun = bugun; kaynak = 'bedava'; }
+  if (tur === 'bedava') { if (komkBzKalan(K) > 0) return; K.bz = Date.now(); K.gun = bugun; kaynak = 'bedava'; }
   else if (tur === 'tac') { if ((S.cr || 0) < 1) return toast(kkL('1 taç gerek', '1 crown needed')); S.cr -= 1; kaynak = 'tac'; }
   else { adet = tur === 'on' ? 10 : 1; const o = komkOdeme(adet); if ((S.mc || 0) < o.g) { toast(kkL('💎 ' + fmt(o.g) + ' mücevher gerek', '💎 ' + fmt(o.g) + ' gems needed')); if (typeof mcPanel === 'function') setTimeout(mcPanel, 200); return; } S.mc = (S.mc || 0) - o.g; if (o.e) { const C = canta(); C.kartc = Math.max(0, (C.kartc || 0) - o.e); if (!C.kartc) delete C.kartc; try { cantaRozet(); } catch (e) { } } }
   const S1 = []; for (let i = 0; i < adet; i++) S1.push(komkCek(kaynak));
@@ -391,11 +402,11 @@ function komkSuzHtml() {
 }
 /* ---------- Lord sekmesi ---------- */
 function komkHtml() {
-  const K = komk(), bugun = komkBugun(), f = komkFiyat(), sahip = Object.keys(K.k).filter(function (id) { return id !== 'eski'; }).length;
+  const K = komk(), bzK = komkBzKalan(K), f = komkFiyat(), sahip = Object.keys(K.k).filter(function (id) { return id !== 'eski'; }).length;
   let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Tarihin ünlü komutanlarını topla. Her kart tüm savaş gücüne +%1, her ek yıldız +%0,5 katar; bir kartı baş komutan yaparsan ya da sefere katarsan saldırısı, savunması ve kendi yeteneği de devreye girer. Karttaki simge desteklediği asker tipini gösterir.', 'Collect history’s famous commanders. Every card adds +1% to all battle power and every extra star +0.5%; make one your commander or add it to a march to use its attack, defence and own ability. The badge on a card shows the troop type it supports.') + '</p>';
   h += '<div class="kmkust"><span>' + kkL('Koleksiyon ', 'Collection ') + '<b>' + sahip + '/' + KOMK.length + '</b> · ' + kkL('savaş gücü +%', 'battle power +') + Math.round((komkKoleksiyon() - 1) * 1000) / 10 + kkL('', '%') + ' · 📜 ' + fmt(K.ep || 0) + kkL(' bilgi kitabı', ' knowledge books') + ' · 💎 ' + fmt(S.mc || 0) + ' <button class="mini" data-mcp="1">' + kkL('Mücevher', 'Gems') + '</button>' + '</span></div>';
   h += '<div class="btns wrapb" style="gap:6px;margin:8px 0 10px">' +
-    '<button class="sm" data-kmkc="bedava"' + (K.gun === bugun ? ' disabled' : '') + '>🎴 ' + (K.gun === bugun ? kkL('Ücretsiz çağrı yarın', 'Free call tomorrow') : kkL('Ücretsiz çağrı', 'Free call')) + '</button>' +
+    '<button class="sm" data-kmkc="bedava"' + (bzK ? ' disabled' : '') + '>🎴 ' + (bzK ? kkL('Ücretsiz çağrı ', 'Free call in ') + '<span class="kmkbz" data-kmkbz="1">' + komkBzYaz(bzK) + '</span>' : kkL('Ücretsiz çağrı', 'Free call')) + '</button>' +
     '<button class="sm g" data-kmkc="altin"' + ((S.mc || 0) < komkOdeme(1).g ? ' disabled' : '') + '>' + komkDugme(1) + '</button>' +
     '<button class="sm g" data-kmkc="on"' + ((S.mc || 0) < komkOdeme(10).g ? ' disabled' : '') + '>' + komkDugme(10) + '</button>' +
     '<button class="sm g" data-kmkc="tac"' + ((S.cr || 0) < 1 ? ' disabled' : '') + '>👑 ' + kkL('Taçla (Destansı+)', 'Crown (Epic+)') + '</button></div>';
@@ -424,9 +435,10 @@ function komkRender() {
     });
   }
   if (!kkGorunur(el) && el._h) return;
-  const h = komkAcik() ? komkHtml() : komkKilitHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  const h = komkAcik() ? komkHtml() : komkKilitHtml(), hk = h.replace(/data-kmkbz="1">[0-9:]+</, 'data-kmkbz="1"><'); if (el._h !== hk) { el._h = hk; el.innerHTML = h; }
 }
 function komkInit() {
+  setInterval(function () { try { komkBzTik(); } catch (e) { } }, 1000);
   // rütbe kartına dokununca ayrıntı (kart içindeki ön yüz hariç)
   document.addEventListener('click', function (e) { const r = e.target.closest && e.target.closest('[data-kmkrt]'); if (!r || r.closest('.kmkf')) return; e.stopPropagation(); try { sfx('tap'); } catch (x) { } komkRutbeDetay(+r.dataset.kmkrt); }, true);
   document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.kmkrt != null && !e.target.closest('.kmkf')) { e.preventDefault(); komkRutbeDetay(+e.target.dataset.kmkrt); } });
@@ -440,7 +452,7 @@ function komkInit() {
     '.kmkb{margin-top:3px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--acc);color:#fff}' +
     '.kmk.buyuk{min-height:0;padding:20px 14px 12px;cursor:default}.kmk.buyuk .kmki{font-size:54px}.kmk.buyuk .kmka{font-size:18px}.kmk.buyuk .kmkd{font-size:12.5px}.kmk.buyuk .kmky{font-size:16px}.kmke{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;font-weight:600}' +
     '.kmkdt{max-width:300px;margin:6px auto 0}.kmkc{display:flex;flex-direction:column;gap:4px;align-items:stretch}.kmkr{text-align:center;font-weight:800;color:var(--mute)}.kmkr.yeni{color:var(--acc2,var(--acc))}' +
-    '.kmkust{font-size:13px}#komv .kmk.buyuk{margin:4px auto 8px;max-width:320px}';
+    '.kmkust{font-size:13px}.kmkbz{font-variant-numeric:tabular-nums}#komv .kmk.buyuk{margin:4px auto 8px;max-width:320px}';
   document.head.appendChild(st);
   // Dünya Kuşatması kırılınca kart, kuşatma hasarında Kuşatma yeteneği
   const br = window.bossReward;

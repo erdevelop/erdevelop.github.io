@@ -292,7 +292,8 @@ const KK_YENI_EK = {
  "16.10": [["🧪 Ayarlar’ın en üstünde “Erken erişim · Test sunucusu” kartı: dokununca oyunun geliştirme aşamasında olduğunu ve nelerin değişebileceğini anlatır", "🧪 An “Early access · Test server” card at the top of Settings: tap it to read what may change while the game is in development"]],
  "16.11": [["🟢 Lonca üye listesinde son görülme: çevrim içi olanlar yeşil, diğerlerinde ne kadar önce oynadığı yazar", "🟢 Last seen in the guild member list: online members in green, others show how long ago they played"]],
  "16.12": [["🟢 Son görülme artık ayrı bir çevrim içi sinyalinden gelir: otomatik bulut kaydı kapalı olsa da oyun açıkken 5 dakikada bir yenilenir", "🟢 Last seen now comes from a separate online signal: refreshed every 5 minutes while the game is open, even with cloud auto-save off"]],
- "16.13": [["🏰 Açılıştan sonra krallık seçim ekranı: şimdilik Test sunucusu açık, Krallık 1 yakında. “Açılışta gösterme” kutusu ve Ayarlar’da Krallık seçimi düğmesi", "🏰 A realm selection screen after the opening: the Test server is open for now, Kingdom 1 is coming. A “Don’t show at start-up” box and a Choose realm button in Settings"]]
+ "16.13": [["🏰 Açılıştan sonra krallık seçim ekranı: şimdilik Test sunucusu açık, Krallık 1 yakında. “Açılışta gösterme” kutusu ve Ayarlar’da Krallık seçimi düğmesi", "🏰 A realm selection screen after the opening: the Test server is open for now, Kingdom 1 is coming. A “Don’t show at start-up” box and a Choose realm button in Settings"]],
+ "16.14": [["🎴 Ücretsiz komutan çağrısı artık günde bir değil 8 saatte bir; düğmede bir sonrakine canlı geri sayım (ör. Ücretsiz çağrı 05:42:10)", "🎴 The free commander call now comes every 8 hours instead of once a day; the button shows a live countdown to the next one (e.g. Free call in 05:42:10)"]]
 };
 function kkSurumListe() {
   const L = [];
