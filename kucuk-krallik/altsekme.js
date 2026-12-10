@@ -70,7 +70,7 @@ function atCiz(t) {
 }
 function atSec(t, k, kaydir) {
   atSecili[t] = k; atCiz(t);
-  if (kaydir) { const p = atPane(t), nav = document.getElementById('tabs'); if (p && nav && p.getBoundingClientRect().top < 0) { const ust = parseFloat(getComputedStyle(nav).top) || 0; window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - ust - 2)); if (typeof gezHizala === 'function') requestAnimationFrame(gezHizala); } }
+  if (kaydir) { const p = atPane(t); if (p && typeof gezUstBoy === 'function' && p.getBoundingClientRect().top < gezUstBoy()) window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - gezUstBoy() - 10)); }
 }
 // gizli bölümdeki bir öğe için bölümünü aç
 function atAc(el) {
