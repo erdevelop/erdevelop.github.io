@@ -36,7 +36,7 @@ function byrsKos() {
   for (let j = 0; j < 5; j++) { const r = BYRS_RAKIP[(ofs + j) % BYRS_RAKIP.length], base = byrsHiz(id) + (j - 2) * .9 + 1; R.push({ ad: kkL(r[0], r[1]), i: r[2], v: base * (.85 + Math.random() * .3) }); }
   const sira = R.slice().sort(function (a, b) { return b.v - a.v; }), yer = sira.findIndex(function (x) { return x.ben; });
   const p = BYRS_PUAN[yer] || 0, g = Math.round((typeof kkOdul === 'function' ? kkOdul('g', 60, 4) : 60) * [3, 2, 1.5, 1, .6, .4][yer]);
-  B.g.n++; B.p += p; S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g;
+  B.g.n++; B.p += p; if (yer === 0) S.st.byrs1 = (S.st.byrs1 || 0) + 1; S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g;
   B.son = { R: R, yer: yer, p: p, g: g, t: Date.now() }; byrsYem = false;
   save(); render(); byrsCiz(true); byrsAnim();
 }

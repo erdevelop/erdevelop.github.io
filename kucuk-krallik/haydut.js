@@ -40,7 +40,7 @@ function hydSaldir(i, oran) {
   const T = hydDusman(i), ad = '🎯 ' + hydAd(i);
   const R = kkMiniSavas(A, T[0], T[1], { ad: ad, yer: 'haydut', geri: .3 });
   if (R.win) {
-    D.y = 1; const o = hydOdul(i); kkMiniOdulVer(o, hydAd(i));
+    D.y = 1; S.st.hyd = (S.st.hyd || 0) + 1; const o = hydOdul(i); kkMiniOdulVer(o, hydAd(i));
     let ek = ''; if ([0, 1, 2, 3, 4].every(function (j) { return hydDurum(j).y; })) { if (typeof mcVer === 'function') mcVer(15, kkL('Aranıyor panosu', 'Wanted board'), true); ek = ' · 💎 15'; }
     try { postaEkle('krallik', '🎯 ' + kkL(hydAd(i) + ' yakalandı', hydAd(i) + ' caught'), kkL('Başlık parası: ', 'Bounty: ') + kkMiniOdulYaz(o).replace(/<[^>]+>/g, '') + ek, { ik: '🎯' }); } catch (e) { }
     if (typeof lhEkle === 'function') try { lhEkle(1); } catch (e) { }

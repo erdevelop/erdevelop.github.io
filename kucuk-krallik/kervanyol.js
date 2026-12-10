@@ -34,7 +34,7 @@ function kyolBaskin(oran) {
   const T = N.tur, D = kyolDusman(T), ad = T.i + ' ' + kkL(T.n[0], T.n[1]);
   const R = kkMiniSavas(A, D[0], D[1], { ad: ad, yer: 'kervan', geri: .3 });
   kyol().d = N.d;
-  if (R.win) { const o = kyolYuk(T); try { const lm = typeof kkBuf === 'function' ? kkBuf('loot') : 1; if (o.g) o.g = Math.round(o.g * lm); for (const r in o.r) o.r[r] = Math.round(o.r[r] * lm); } catch (e) { } kkMiniOdulVer(o, ad); toast(T.i + ' ' + kkL('Kervan yağmalandı: ', 'Caravan raided: ') + kkMiniOdulYaz(o).replace(/<[^>]+>/g, '')); }
+  if (R.win) { S.st.kyol = (S.st.kyol || 0) + 1; const o = kyolYuk(T); try { const lm = typeof kkBuf === 'function' ? kkBuf('loot') : 1; if (o.g) o.g = Math.round(o.g * lm); for (const r in o.r) o.r[r] = Math.round(o.r[r] * lm); } catch (e) { } kkMiniOdulVer(o, ad); toast(T.i + ' ' + kkL('Kervan yağmalandı: ', 'Caravan raided: ') + kkMiniOdulYaz(o).replace(/<[^>]+>/g, '')); }
   else toast('💀 ' + kkL('Muhafızlar seni püskürttü, kervan kaçtı', 'The guards drove you off and the caravan got away'));
   save(); render(); kyolCiz(true);
 }

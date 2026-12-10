@@ -33,7 +33,7 @@ function tsrCevap(i) {
   const T = tsr(), Q = tsrSoru(); if (!Q || T.c != null) return;
   T.c = i; T.ok = i === Q.dogru ? 1 : 0;
   if (T.ok) {
-    T.seri = T.son === T.d - 1 ? (T.seri || 0) + 1 : 1; T.son = T.d;
+    S.st.tsr = (S.st.tsr || 0) + 1; T.seri = T.son === T.d - 1 ? (T.seri || 0) + 1 : 1; T.son = T.d;
     const o = tsrOdul(); if (T.seri % 7 === 0) o.mc = 10;
     kkMiniOdulVer(o, kkL('Günün sorusu', 'Question of the day'));
     toast('✅ ' + kkL('Doğru! ', 'Correct! ') + kkMiniOdulYaz(o).replace(/<[^>]+>/g, '')); if (typeof sfx === 'function') sfx('coin');
