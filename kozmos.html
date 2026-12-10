@@ -980,8 +980,9 @@ const HC = SEK / 2; // keşif sisi hücresi (yarım sektör)
 function ac(x, y, R) { const cx = Math.floor(x / HC), cy = Math.floor(y / HC), n = Math.ceil(R); for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (Math.hypot(i, j) <= R) ACIK.add((cx + i) + ',' + (cy + j)); }
 for (const k of KESIF) if (k[0] === 's') { const [a, b] = k.slice(2).split(',').map(Number); const tm = temel(a, b); if (tm) ac(tm.x, tm.y, 2.2); }
 const SH = { x: 0, y: 0, vx: 0, vy: 0, a: -0.4, itki: 0, warp: 0, sarj: 0 };
-const cam = { x: 0, y: 0, z: 0.6 };
-let zKul = kis(+K.zu || 0.6, 0.06, 2.4), oyunda = false, yol = +K.yol || 0, wp = K.wp || null, odak = false;
+/* kamera varsayılanı 0.8 (eskiden 0.6); hiç yakınlaştırmamış eski kayıtlar (tam 0.6) da yeni varsayılana geçer */
+const ZVAR = 0.8, cam = { x: 0, y: 0, z: ZVAR };
+let zKul = kis(!+K.zu || +K.zu === 0.6 ? ZVAR : +K.zu, 0.06, 2.4), oyunda = false, yol = +K.yol || 0, wp = K.wp || null, odak = false;
 const bg = { x: 0, y: 0 };
 const PAR = [], TOZ = [];
 const YUK = Object.assign({ motor: 0, kargo: 0, tank: 0, tara: 0, warp: 0, kalkan: 0, silah: 0 }, K.yuk || {});
@@ -1247,6 +1248,8 @@ for (const id in KMAP) {
 const BIL = (() => { const L = ls.get('kozmos-bil', []); return Array.isArray(L) ? L.filter(x => x && typeof x.m === 'string').slice(0, 60) : []; })();
 let bilOku = BIL.length ? BIL[0].t : 0;
 const BIL_ON = { uyari: 3, galaksi: 2, koloni: 2, kesif: 1 };
+/* bildirim sırası: aynı anda en çok DY_EN tane görünür, gerisi biri kalkınca sırayla gelir */
+const DY_EN = 2, DY_SIRA = [];
 function duyur(m, tur, alt) {
   tur = tur || ''; const an = m + '|' + (alt || ''), k = $('duyuru');
   const g = BIL[0]; if (g && g.m === m && (g.a || '') === (alt || '') && Date.now() - g.t < 60000) { g.n = (g.n || 1) + 1; g.t = Date.now(); } else { BIL.unshift({ m, a: alt || '', u: tur, t: Date.now() }); if (BIL.length > 60) BIL.length = 60; }
@@ -1255,12 +1258,24 @@ function duyur(m, tur, alt) {
     const n = (+d.dataset.n || 1) + 1; d.dataset.n = n; let c = d.querySelector('.dyS'); if (!c) { c = document.createElement('b'); c.className = 'dyS'; d.insertBefore(c, d.firstChild); } c.textContent = '×' + n + ' ';
     d.classList.remove('dyNab'); void d.offsetWidth; d.classList.add('dyNab'); clearTimeout(d._t); d._t = dyZaman(d, tur); return;
   }
-  const d = document.createElement('div'); d.className = 'dy ' + tur; d.innerHTML = m + (alt ? `<small>${alt}</small>` : ''); d.dataset.a = an; d.dataset.p = BIL_ON[tur] || 0;
-  k.appendChild(d);
-  while (k.children.length > 3) { let en = null; for (const x of k.children) if (!en || +x.dataset.p < +en.dataset.p) en = x; en.remove(); }
-  d._t = dyZaman(d, tur);
+  const q = DY_SIRA.find(x => x.an === an); if (q) { q.n++; return; }
+  const o = { m, tur, alt, an, p: BIL_ON[tur] || 0, n: 1 };
+  if (dyGorunen() < DY_EN) { dyGoster(o); return; }
+  // uyarı beklemez: ekrandaki en önemsiz bildirimi kaldırıp hemen görünür (kaldırılan geçmişte durur)
+  if (o.p >= 3) { let en = null; for (const x of $('duyuru').children) if (!x.classList.contains('git') && +x.dataset.p < 3 && (!en || +x.dataset.p < +en.dataset.p)) en = x; if (en) { clearTimeout(en._t); en.remove(); dyGoster(o); return; } }
+  // ekran doluysa sıraya gir: önemli olan öne geçer, sıra çok uzarsa en önemsiz düşer
+  let i = DY_SIRA.findIndex(x => x.p < o.p); if (i < 0) i = DY_SIRA.length; DY_SIRA.splice(i, 0, o);
+  if (DY_SIRA.length > 12) { let en = 0; DY_SIRA.forEach((x, j) => { if (x.p <= DY_SIRA[en].p) en = j; }); DY_SIRA.splice(en, 1); }
 }
-function dyZaman(d, tur) { return setTimeout(() => { d.classList.add('git'); setTimeout(() => d.remove(), 650); }, tur === 'galaksi' ? 5200 : tur === 'uyari' ? 4800 : 4000); }
+function dyGorunen() { let n = 0; for (const x of $('duyuru').children) if (!x.classList.contains('git')) n++; return n; }
+function dyGoster(o) {
+  const k = $('duyuru'), d = document.createElement('div'); d.className = 'dy ' + o.tur; d.innerHTML = (o.n > 1 ? `<b class="dyS">×${o.n} </b>` : '') + o.m + (o.alt ? `<small>${o.alt}</small>` : ''); d.dataset.a = o.an; d.dataset.p = o.p; if (o.n > 1) d.dataset.n = o.n;
+  k.appendChild(d); d._t = dyZaman(d, o.tur);
+}
+function dySiradaki() { while (DY_SIRA.length && dyGorunen() < DY_EN) dyGoster(DY_SIRA.shift()); }
+new MutationObserver(dySiradaki).observe($('duyuru'), { childList: true });
+// sıra bekliyorsa ekrandakiler biraz daha kısa kalır
+function dyZaman(d, tur) { const s = DY_SIRA.length ? 0.7 : 1; return setTimeout(() => { d.classList.add('git'); dySiradaki(); setTimeout(() => d.remove(), 650); }, (tur === 'galaksi' ? 5200 : tur === 'uyari' ? 4800 : 4000) * s); }
 function bilRozet() { const b = document.getElementById('bilBtn'); if (!b) return; const n = BIL.filter(x => x.t > bilOku).length; b.dataset.n = n > 99 ? '99+' : n || ''; }
 let bilFil = '';
 function bilAc() {
@@ -6318,7 +6333,7 @@ function rehKontrol(sessiz) {
   if (deg) { rehYaz(); kaydet(); }
 }
 function rehYaz() {
-  const el = $('rehber'); if (REH.kapali || REH.bitti || !oyunda) { el.hidden = true; return; } const R = REHA[REH.i]; if (!R) { el.hidden = true; return; }
+  const el = $('rehber'); if (REH.kapali || REH.bitti || !oyunda || (typeof turAktif === 'function' && turAktif())) { el.hidden = true; return; } const R = REHA[REH.i]; if (!R) { el.hidden = true; return; }
   if (REH.kucuk === undefined) REH.kucuk = !!DOKUN; el.hidden = false; rehKonum(); el.classList.toggle('kucuk', !!REH.kucuk);
   el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer" data-rh="kuc"><span style="display:inline-flex;align-items:center;gap:6px">${porImg('pilot', 24, ';vertical-align:middle')}<span>🧭 <b>${T('Kaptan rehberi', 'Captain’s guide')}</b> · ${REH.i + 1}/${REHA.length}</span></span><span style="opacity:.7">${REH.kucuk ? '▾' : '▴'}</span></div><div style="margin-top:4px;font-weight:900">${L(R[0])} <span style="color:#FFC857;font-weight:800">+${R[3]} 💰</span></div><div class="rb" style="margin-top:6px"><button type="button" class="rgit" data-rh="git">${L(REHG[REH.i][0])}</button></div><div class="rgov"><div style="color:var(--mute);margin-top:3px;line-height:1.35">${L(R[1])}</div><div class="rbar"><i style="width:${(REH.i / REHA.length * 100).toFixed(0)}%"></i></div><div class="rb"><button type="button" data-rh="atla">⏭ ${T('Atla', 'Skip')}</button><button type="button" data-rh="kapat">✕ ${T('Kapat', 'Close')}</button></div></div>`;
 }
@@ -8046,6 +8061,9 @@ function kesOzetHtml() {
 function kesAc() { $('menu').hidden = true; ambarAc('kod'); }
 $('kesBtn').addEventListener('click', kesAc);
 /* ================= çekmeceler: her panelin kenarında bir ok; basınca panel kenara girer, tekrar basınca çıkar ================= */
+/* ilk açılış: yeni oyuncuda (kayıt yok, ilk adımlar turu görülmemiş) gösterge ve keşif haritası kapalı başlar; ilk adımlar turu bunları sırayla açtırır */
+const TUR_YENI = ls.get(KAYIT, null) == null && ls.get('kozmos-tur', null) == null;
+const CEK_ILK = TUR_YENI ? ['gosterge', 'mini'] : [];
 const CEK = { rehber: 'sol', gorevPanel: 'sol', gosterge: 'sol', kokpit: 'sag', mini: 'sag' }, CEK_B = {};
 function cekDurum(id, kapali, anim) {
   const el = $(id), yon = CEK[id]; if (!el) return; el.classList.toggle('cekKapali', kapali); el.style.transition = anim ? 'translate .3s cubic-bezier(.2,.8,.2,1), opacity .3s' : '';
@@ -8064,7 +8082,8 @@ function cekYerles() {
 for (const id in CEK) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'cekTut ' + CEK[id]; b.hidden = true; b.dataset.cek = id; b.setAttribute('data-ipyok', ''); document.body.appendChild(b); CEK_B[id] = b;
   b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); const el = $(id); if (!el) return; cekDurum(id, !el.classList.contains('cekKapali'), true); SES.tik(); });
-  if (ls.get('kozmos-cek-' + id, 0) === 1) cekDurum(id, true, false);
+  const kay = ls.get('kozmos-cek-' + id, null);
+  if (kay === 1 || (kay == null && CEK_ILK.includes(id))) cekDurum(id, true, false);
 }
 setInterval(cekYerles, 600); addEventListener('resize', cekYerles);
 /* duyuruları yana kaydırıp kapat */
@@ -8075,6 +8094,80 @@ $('duyuru').addEventListener('pointerdown', e => {
     if (s && Math.abs(dx) > 70) { clearTimeout(d._t); d.style.transition = 'translate .2s, opacity .2s'; d.style.translate = (dx > 0 ? 400 : -400) + 'px 0'; d.style.opacity = 0; setTimeout(() => d.remove(), 200); } else { d.style.transition = 'translate .2s, opacity .2s'; d.style.translate = ''; d.style.opacity = ''; } };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
+
+/* ================= ilk adımlar turu: yeni oyuncuya parmakla nereye basacağını gösterir ================= */
+var TUR_I = TUR_YENI ? 0 : ls.get('kozmos-tur', 99);
+if (typeof TUR_I !== 'number' || !(TUR_I >= 0)) TUR_I = 99;
+function turAktif() { return typeof TUR_I === 'number' && TUR_I < TUR_ADIM.length; }
+let turY0 = null, turZ0 = null, turSay = 0;
+const cekAcik = id => { const el = $(id); return !!el && !el.classList.contains('cekKapali'); };
+const gemiEkran = () => [(SH.x - cam.x) * cam.z + W / 2, (SH.y - cam.y) * cam.z + H / 2];
+const TUR_ADIM = [
+  { b: ['Gemini uçur', 'Fly your ship'], m: () => DOKUN ? T('Ekrana dokun, parmağını gitmek istediğin yöne sürükle.', 'Touch the screen and drag towards where you want to go.') : T('<kbd>W</kbd> ileri · <kbd>A</kbd> <kbd>D</kbd> dön · <kbd>S</kbd> fren', '<kbd>W</kbd> forward · <kbd>A</kbd> <kbd>D</kbd> turn · <kbd>S</kbd> brake'),
+    el: () => gemiEkran(), p: DOKUN ? '👆' : '⌨️', an: 'surukle', bitti: () => { if (turY0 == null) turY0 = yol; return yol - turY0 > 450; } },
+  { b: ['Yakınlaş, uzaklaş', 'Zoom in and out'], m: () => DOKUN ? T('İki parmağınla sıkıştır ya da aç: kamera yaklaşır, uzaklaşır.', 'Pinch with two fingers: the camera zooms in and out.') : T('Fare tekerleğini çevir ya da <kbd>+</kbd> <kbd>−</kbd> tuşlarına bas.', 'Turn the mouse wheel or press <kbd>+</kbd> <kbd>−</kbd>.'),
+    el: () => gemiEkran(), p: DOKUN ? '🤏' : '🖱️', an: 'nabiz', bitti: () => { if (turZ0 == null) turZ0 = zKul; return zKul / turZ0 > 1.2 || turZ0 / zKul > 1.2; } },
+  { b: ['Göstergeni aç', 'Open your gauges'], m: () => T('Hızın, konumun ve paran burada. Soldaki oka dokun.', 'Your speed, position and credits live here. Tap the arrow on the left.'),
+    el: () => CEK_B.gosterge, p: '👆', an: 'nabiz', bitti: () => cekAcik('gosterge') },
+  { b: ['Keşif haritanı aç', 'Open your exploration map'], m: () => T('Gezdikçe dolar; büyük harita için üstüne dokun. Sağdaki oka dokun.', 'It fills in as you explore; tap it for the big map. Tap the arrow on the right.'),
+    el: () => CEK_B.mini, p: '👆', an: 'nabiz', bitti: () => cekAcik('mini') },
+];
+const turEl = document.createElement('div'); turEl.id = 'tur'; turEl.hidden = true; turEl.setAttribute('data-ipyok', '');
+turEl.innerHTML = '<div class="turP"></div><div class="turK"><div class="turB"></div><div class="turM"></div><div class="turA"><span class="turS"></span><button type="button" class="turAtla"></button></div></div>';
+document.body.appendChild(turEl);
+const turSt = document.createElement('style');
+turSt.textContent = `#tur{position:fixed;inset:0;z-index:13;pointer-events:none}#tur[hidden]{display:none}
+#tur .turP{position:fixed;font-size:38px;line-height:1;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6));transform:translate(-50%,0)}
+#tur .turP.nabiz{animation:turNab 1.1s ease-in-out infinite}#tur .turP.surukle{animation:turSur 1.6s ease-in-out infinite}
+@keyframes turNab{50%{transform:translate(-50%,-8px) scale(1.12)}}@keyframes turSur{0%{transform:translate(-50%,0);opacity:0}15%{opacity:1}80%{transform:translate(calc(-50% + 70px),-50px);opacity:1}100%{transform:translate(calc(-50% + 70px),-50px);opacity:0}}
+#tur .turK{position:fixed;width:min(280px,calc(100vw - 24px));padding:10px 13px;border-radius:14px;background:rgba(8,14,34,.95);border:1px solid rgba(255,200,87,.7);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 18px rgba(255,200,87,.25);font-weight:700;font-size:14px;color:#E8F4FF}
+#tur .turB{font-weight:900;color:#FFC857;margin-bottom:3px}#tur .turM kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:6px;border:1px solid rgba(127,227,255,.5);background:rgba(127,227,255,.12);font:800 12px/1.5 Nunito,system-ui,sans-serif;text-align:center}
+#tur .turA{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:12px;color:var(--mute,#9fb3c8)}
+#tur .turAtla{pointer-events:auto;border:0;background:none;color:inherit;font:800 12px Nunito,system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+.turHalka{outline:3px solid #FFC857!important;outline-offset:3px;box-shadow:0 0 22px rgba(255,200,87,.8)!important}`;
+document.head.appendChild(turSt);
+turEl.querySelector('.turAtla').addEventListener('click', e => { e.stopPropagation(); turBitir(true); SES.tik(); });
+turEl.querySelector('.turAtla').addEventListener('pointerdown', e => e.stopPropagation());
+let turHalka = null;
+function turBitir(atla) {
+  TUR_I = TUR_ADIM.length; ls.set('kozmos-tur', TUR_I); turEl.hidden = true; if (turHalka) { turHalka.classList.remove('turHalka'); turHalka = null; }
+  for (const id of CEK_ILK) if (!cekAcik(id)) cekDurum(id, false, true);
+  if (!atla) duyur('🧭 ' + T('Hazırsın kaptan! Rehber seni adım adım yönlendirecek.', 'You are ready, captain! The guide will lead you step by step.'), 'koloni');
+  if (typeof rehYaz === 'function') rehYaz();
+}
+function turAdim() {
+  if (!turAktif()) { turEl.hidden = true; return; }
+  const dur = !oyunda || (HM && HM.acik) || fotoMod || document.querySelector('.perde:not([hidden])');
+  if (dur) { turEl.hidden = true; return; }
+  const A = TUR_ADIM[TUR_I];
+  if (A.bitti()) {
+    if (turHalka) { turHalka.classList.remove('turHalka'); turHalka = null; }
+    SES.tik(); TUR_I++; ls.set('kozmos-tur', TUR_I); turSay = 0; if (!turAktif()) { turBitir(false); return; } return turAdim();
+  }
+  if (!$('rehber').hidden) $('rehber').hidden = true;
+  let x, y, hedef = A.el(), r = null;
+  if (Array.isArray(hedef)) { [x, y] = hedef; y += 26; }
+  else { if (!hedef || hedef.hidden) { turEl.hidden = true; return; } r = hedef.getBoundingClientRect(); x = r.left + r.width / 2; y = r.bottom + 2; if (turHalka !== hedef) { if (turHalka) turHalka.classList.remove('turHalka'); turHalka = hedef; hedef.classList.add('turHalka'); } }
+  turEl.hidden = false;
+  const P = turEl.querySelector('.turP'), K = turEl.querySelector('.turK');
+  // hedef ekranın altına yakınsa parmak üstten aşağıyı gösterir
+  const alttan = r && r.bottom > innerHeight - 120, pe = alttan && A.p === '👆' ? '👇' : A.p; if (alttan) y = r.top - 46;
+  if (P.textContent !== pe) P.textContent = pe; P.className = 'turP ' + A.an; P.style.left = Math.max(22, Math.min(innerWidth - 22, x)) + 'px'; P.style.top = Math.max(4, Math.min(innerHeight - 48, y)) + 'px';
+  turEl.querySelector('.turB').textContent = (TUR_I + 1) + '/' + TUR_ADIM.length + ' · ' + L(A.b);
+  const m = A.m(); if (turEl.querySelector('.turM').innerHTML !== m) turEl.querySelector('.turM').innerHTML = m;
+  turEl.querySelector('.turS').textContent = T('İlk adımlar', 'First steps'); turEl.querySelector('.turAtla').textContent = T('Turu geç', 'Skip tour');
+  // kutu: hedefin karşı yanına, ekranın içinde
+  const kw = K.offsetWidth || 280, kh = K.offsetHeight || 90;
+  let kx = r ? (x < innerWidth / 2 ? r.right + 16 : r.left - 16 - kw) : x - kw / 2, ky = r ? r.top + r.height / 2 - kh / 2 : y + 64;
+  if (!r && ky + kh > innerHeight - 90) ky = y - 90 - kh;
+  // dar ekranda yana sığmıyorsa kutu hedefin (ve parmağın) üstüne çıkar; alttaki düğmeleri örtmez
+  if (alttan) ky = r.top - kh - 56;
+  if (r && (x < innerWidth / 2 ? innerWidth - r.right - 28 : r.left - 28) < kw) { kx = x - kw / 2; ky = Math.min(y, r.top) - kh - 14; }
+  K.style.left = Math.max(12, Math.min(innerWidth - kw - 12, kx)) + 'px'; K.style.top = Math.max(60, Math.min(innerHeight - kh - 12, ky)) + 'px';
+}
+setInterval(turAdim, 150);
+/* eski oyunculara bir kez: yakınlaştırma yapılabildiğini hatırlat */
+if (!TUR_YENI && !ls.get('kozmos-zoom-ip', 0)) setTimeout(function zIp() { if (!oyunda) { setTimeout(zIp, 3000); return; } ls.set('kozmos-zoom-ip', 1); duyur('🔍 ' + T('Kamerayı yakınlaştırabilirsin', 'You can zoom the camera'), 'kesif', DOKUN ? T('İki parmakla sıkıştır', 'Pinch with two fingers') : T('Fare tekerleği ya da + / −', 'Mouse wheel or + / −')); }, 9000);
 /* ================= özel ikon seti: sayfadaki metinlerde en sık geçen emojiler ve istasyon modülleri, çizilmiş ikonla değiştirilir ================= */
 const IKON_E = ['💰', '📦', '🔬', '⛽', '🛡', '⚡', '🌀', '🚀', '🔧', '💎', '🔋', '⭐', '🎁', '🏆', '🎖', '🔒', '🏙', '🛰', '🏗', '🔭', '📡', '🧭', '🌌', '🪐', '☄', '🕳', '🏺', '⛩', '🏛', '🏦', '🛒', '🏭', '☠', '🔫', '💥', '👹', '🤝', '🏁', '📜', '📋', '📅', '📈', '🚚', '⛏', '⚒', '⚙', '📖', '💬',
   '🗄', '🛩', '🛢', '🚁', '🪴', '🦾', '🧫', '🔅', '🔌', '🏹', '🛟', '🏘', '🏬', '🔳', '🚧', '🚐'];   // son 16: istasyon modülleri, boş yuva, kurulum, mekik hattı

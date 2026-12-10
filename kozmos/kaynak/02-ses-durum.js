@@ -200,8 +200,9 @@ const HC = SEK / 2; // keşif sisi hücresi (yarım sektör)
 function ac(x, y, R) { const cx = Math.floor(x / HC), cy = Math.floor(y / HC), n = Math.ceil(R); for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) if (Math.hypot(i, j) <= R) ACIK.add((cx + i) + ',' + (cy + j)); }
 for (const k of KESIF) if (k[0] === 's') { const [a, b] = k.slice(2).split(',').map(Number); const tm = temel(a, b); if (tm) ac(tm.x, tm.y, 2.2); }
 const SH = { x: 0, y: 0, vx: 0, vy: 0, a: -0.4, itki: 0, warp: 0, sarj: 0 };
-const cam = { x: 0, y: 0, z: 0.6 };
-let zKul = kis(+K.zu || 0.6, 0.06, 2.4), oyunda = false, yol = +K.yol || 0, wp = K.wp || null, odak = false;
+/* kamera varsayılanı 0.8 (eskiden 0.6); hiç yakınlaştırmamış eski kayıtlar (tam 0.6) da yeni varsayılana geçer */
+const ZVAR = 0.8, cam = { x: 0, y: 0, z: ZVAR };
+let zKul = kis(!+K.zu || +K.zu === 0.6 ? ZVAR : +K.zu, 0.06, 2.4), oyunda = false, yol = +K.yol || 0, wp = K.wp || null, odak = false;
 const bg = { x: 0, y: 0 };
 const PAR = [], TOZ = [];
 const YUK = Object.assign({ motor: 0, kargo: 0, tank: 0, tara: 0, warp: 0, kalkan: 0, silah: 0 }, K.yuk || {});

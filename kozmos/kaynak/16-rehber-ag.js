@@ -22,7 +22,7 @@ function rehKontrol(sessiz) {
   if (deg) { rehYaz(); kaydet(); }
 }
 function rehYaz() {
-  const el = $('rehber'); if (REH.kapali || REH.bitti || !oyunda) { el.hidden = true; return; } const R = REHA[REH.i]; if (!R) { el.hidden = true; return; }
+  const el = $('rehber'); if (REH.kapali || REH.bitti || !oyunda || (typeof turAktif === 'function' && turAktif())) { el.hidden = true; return; } const R = REHA[REH.i]; if (!R) { el.hidden = true; return; }
   if (REH.kucuk === undefined) REH.kucuk = !!DOKUN; el.hidden = false; rehKonum(); el.classList.toggle('kucuk', !!REH.kucuk);
   el.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer" data-rh="kuc"><span style="display:inline-flex;align-items:center;gap:6px">${porImg('pilot', 24, ';vertical-align:middle')}<span>🧭 <b>${T('Kaptan rehberi', 'Captain’s guide')}</b> · ${REH.i + 1}/${REHA.length}</span></span><span style="opacity:.7">${REH.kucuk ? '▾' : '▴'}</span></div><div style="margin-top:4px;font-weight:900">${L(R[0])} <span style="color:#FFC857;font-weight:800">+${R[3]} 💰</span></div><div class="rb" style="margin-top:6px"><button type="button" class="rgit" data-rh="git">${L(REHG[REH.i][0])}</button></div><div class="rgov"><div style="color:var(--mute);margin-top:3px;line-height:1.35">${L(R[1])}</div><div class="rbar"><i style="width:${(REH.i / REHA.length * 100).toFixed(0)}%"></i></div><div class="rb"><button type="button" data-rh="atla">⏭ ${T('Atla', 'Skip')}</button><button type="button" data-rh="kapat">✕ ${T('Kapat', 'Close')}</button></div></div>`;
 }
