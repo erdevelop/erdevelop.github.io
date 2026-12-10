@@ -93,7 +93,7 @@ function ogSure(ms) { try { return kkSure(ms); } catch (e) { return Math.ceil(ms
 function ogHtml() {
   const N = ogSayilar(), now = Date.now();
   let topEv = 0, topSef = 0, topEgt = 0, topRev = 0;
-  // keşif ekibi ordu sayılmaz: toplamlara girmez, aşağıda ayrı "Keşif" bölümünde gösterilir
+  // keşif ekibi ordu sayılmaz: toplamlara girmez, üstte başlığın yanında gösterilir
   N.ks.forEach(function (k) { if (k === 'sc') return; topEv += N.ev[k]; topSef += N.sef[k]; topEgt += N.egt[k]; topRev += N.rev[k]; });
   let guc = 0; try { _kkPG.t = 0; guc = kkOyuncuGuc(); } catch (e) { }
   let up = { f: 0, a: 0 }; try { up = upk(); } catch (e) { }
@@ -106,7 +106,7 @@ function ogHtml() {
   h += '<p class="eff ogbak"><small>' + kkL('Bakım: ', 'Upkeep: ') + '<i class="ic f"></i>' + fmt(Math.round(up.f * 10) / 10) + kkL('/sn', '/s') + ' · <i class="ic a"></i>' + fmt(Math.round(up.a * 10) / 10) + kkL('/sn', '/s') + ' · ⚔️ ' + fmt(pop) + '/' + fmt(cp) + kkL(' kışla sınırı', ' barracks cap') + '</small></p>';
   h += '<h4 class="ogh">' + kkL('Birlikler', 'Units') + '</h4>';
   N.ks.forEach(function (k) {
-    if (k === 'sc') { h += '<h4 class="ogh">' + kkL('Keşif', 'Scouting') + '</h4>'; }
+    if (k === 'sc') return; // keşif ekibi üstteki kutucukta
     const u = k === 'sc' ? SC : U[k]; if (!u) return;
     const tot = N.ev[k] + N.sef[k], ac = k === 'sc' || (S.lv[k] || 0) >= 1;
     if (!ac && !tot && !N.egt[k]) return;
@@ -142,14 +142,21 @@ function ogHtml() {
   h += '<div class="btns" style="margin-top:12px;justify-content:flex-end"><button class="sm g" data-oga="o">' + kkL('Ordu sekmesi', 'Army tab') + '</button><button class="sm g" data-oga="s">' + kkL('Savaş sekmesi', 'War tab') + '</button></div>';
   return h;
 }
+// keşif ekibi: başlık satırındaki boşlukta küçük bir rozet (ordu toplamlarına girmez)
+function ogKesif() {
+  const N = ogSayilar(), n = N.ev.sc + N.sef.sc, e = N.egt.sc;
+  return '🔭 ' + fmt(n) + (e ? ' <small>· 🏋️ ' + fmt(e) + '</small>' : ' <small>' + kkL('keşif', 'scouts') + '</small>');
+}
+let _ogKH = '';
 function orduGenelAc() {
-  _ogAcik = true; _ogH = ogHtml();
-  kkMAc('<img class="ogti" src="kucuk-krallik/ikon/t-o.webp" alt=""> ' + kkL('Ordunun tamamı', 'Whole army'), '<div id="ogv">' + _ogH + '</div>', function (e, b) {
+  _ogAcik = true; _ogH = ogHtml(); _ogKH = ogKesif();
+  const m = kkMAc('<img class="ogti" src="kucuk-krallik/ikon/t-o.webp" alt=""> ' + kkL('Ordunun tamamı', 'Whole army') + '<span class="ogke" id="ogke" title="' + kkL('Keşif ekibi ordu sayılmaz', 'The scout team is not counted as army') + '">' + _ogKH + '</span>', '<div id="ogv">' + _ogH + '</div>', function (e, b) {
     if (b && b.dataset.oga) { kkMKapat(); const t = document.querySelector('.tab[data-t="' + b.dataset.oga + '"]'); if (t) t.click(); }
   });
+  const h3 = m && m.querySelector('.kkmh h3'); if (h3) { h3.style.flex = '1'; h3.style.display = 'flex'; h3.style.alignItems = 'center'; h3.style.gap = '6px'; h3.style.minWidth = '0'; h3.style.whiteSpace = 'nowrap'; }
   _ogAcik = true;
 }
-function orduGenelCiz() { if (!_ogAcik) return; const el = $('ogv'); if (!el) return; const h = ogHtml(); if (h !== _ogH) { _ogH = h; if (typeof kkYama === 'function') kkYama(el, h); else el.innerHTML = h; } }
+function orduGenelCiz() { if (!_ogAcik) return; const el = $('ogv'); if (!el) return; const kk = $('ogke'), kh = ogKesif(); if (kk && kh !== _ogKH) { _ogKH = kh; kk.innerHTML = kh; } const h = ogHtml(); if (h !== _ogH) { _ogH = h; if (typeof kkYama === 'function') kkYama(el, h); else el.innerHTML = h; } }
 
 function kimlikInit() {
   const st = document.createElement('style');
@@ -160,7 +167,7 @@ function kimlikInit() {
     '.kkduz{padding:0 6px!important;min-height:0!important;font-size:12px!important;line-height:1.5!important;vertical-align:middle;margin-left:2px}' +
     '.hansec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:8px 10px;border-radius:10px;border:1px dashed var(--acc);font-size:13px}' +
     '.kahun{font-size:11px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--gold,#E3C16F);color:#3a2a08;vertical-align:middle}' +
-    '.ogust{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ogust div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;background:color-mix(in srgb,var(--line) 45%,transparent)}.ogust b{font-size:16px}.ogust small{color:var(--mute);font-size:11.5px}' +
+    '.ogust{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ogke{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;flex-shrink:0;border-radius:999px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--line) 45%,transparent);white-space:nowrap}.ogke small{color:var(--mute);font-weight:400;font-size:11.5px}.ogust div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;background:color-mix(in srgb,var(--line) 45%,transparent)}.ogust b{font-size:16px}.ogust small{color:var(--mute);font-size:11.5px}' +
     '.ogbak{margin:8px 0 0}.ogh{margin:14px 0 4px;font-size:14px}.ogh small{color:var(--mute);font-weight:400}' +
     '.ogrow[data-ogu]{cursor:pointer}.ogrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.ogic{font-size:22px;width:52px;text-align:center;flex:none}.ogimg{width:52px;height:52px;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.ogsf .ogpor,.ogsf img.ogpor{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 25%;vertical-align:-8px;margin-right:6px;box-shadow:0 0 0 1.5px var(--gold,#C9A145)}.ogti{width:26px;height:26px;vertical-align:-6px}.ogmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ogmid small{color:var(--mute);font-size:12px}.ogch{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.ogtop{font-weight:800;font-size:16px;white-space:nowrap}' +
     '.ogsf{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.ogsf small{color:var(--mute);white-space:nowrap}' +
