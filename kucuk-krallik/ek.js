@@ -329,7 +329,36 @@ function kkIskele() {
 
 /* ================= İŞ SIRASI KARTI ================= */
 /* iş sırası: başlıklara göre gruplu; her başlıkta en erken bitecek iş görünür, ▾ ile diğerleri açılır (kAyar.isAc) */
-const KK_IS_KAT = [['insa', '🔨', ['İnşaat', 'Building']], ['aras', '📜', ['Araştırma', 'Research']], ['tecz', '🛡️', ['Teçhizat', 'Equipment']], ['egit', '⚔️', ['Eğitim', 'Training']], ['sefer', '🗺️', ['Seferler', 'Marches']]];
+const KK_IS_KAT = [['insa', '🔨', ['İnşaat', 'Building'], ['İnşaatçı bekliyor', 'A builder is waiting']], ['aras', '📜', ['Araştırma', 'Research'], ['Araştırma yok', 'No research']], ['tecz', '🛡️', ['Teçhizat', 'Equipment'], ['Teçhizat yok', 'No equipment']], ['egit', '⚔️', ['Eğitim', 'Training'], ['Eğitim yok', 'No training']], ['sefer', '🗺️', ['Seferler', 'Marches'], ['Sefer yok', 'No marches']]];
+/* boştaki sıralar: her başlık için boş yer sayısı ve "git" hedefi (sekme açık değilse başlık yok) */
+function kkIsBos() {
+  const B = {}, ac = function (t) { try { return typeof kkSekmeAcik !== 'function' || kkSekmeAcik(t); } catch (e) { return true; } };
+  const yer = function (kat) { try { return Math.max(0, kkSlotLim(kat) - kkSlotKul(kat)); } catch (e) { return 0; } };
+  if (typeof kkSlotLim === 'function') {
+    const bi = yer('insa'), bk = ac('k') && KK_ASK_BINA.some(function (k) { return D[k] && !(D[k].lock && stg(S.lv) < D[k].lock && !(S.lv[k] > 0)); }) ? yer('ask') : 0;
+    B.insa = { n: bi + bk, git: bi ? 'h2[data-bk="binalar"]' : 'h2[data-bk="kislalar2"]' };
+    if ((S.lv.univ || 0) > 0 && ac('r')) B.aras = { n: yer('aras'), git: 'h2[data-bk="universite"]' };
+    if (ac('e')) B.tecz = { n: yer('tecz'), git: 'h2[data-bk="techizat"]' };
+  }
+  if (ac('o') && typeof U !== 'undefined') {
+    let e = 0; for (const k in U) { if ((S.lv[k] || 0) < 1 || (S.tr && S.tr[k] && S.tr[k].n > 0)) continue; let bos = 1; try { if (typeof kyAskBos === 'function') bos = kyAskBos(k); } catch (x) { } if (bos > 0) e++; }
+    B.egit = { n: e, git: '#army' };
+  }
+  if (ac('s') && typeof sefMax === 'function') B.sefer = { n: Math.max(0, sefMax() - (S.sefer || []).length), git: 'h2[data-bk="savas"]' };
+  return B;
+}
+/* boştaki sıranın yerine git: sekmesini aç, kapalı bölümü aç, oraya kaydır ve kısa parlat */
+function kkIsGit(sec) {
+  const el = document.querySelector(sec); if (!el) return;
+  const pane = el.closest('.pane'), tb = pane && document.querySelector('#tabs .tab[data-t="' + pane.id.slice(2) + '"]');
+  if (tb && !tb.classList.contains('on')) tb.click();
+  setTimeout(function () {
+    try { if (el.tagName === 'H2') { const w = el.nextElementSibling; if (w && w.classList.contains('accw') && w.style.display === 'none') el.click(); } else if (typeof nkAc === 'function') nkAc(el); } catch (e) { }
+    el.style.scrollMarginTop = 'calc(var(--kmH, 60px) + 10px)';
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); }
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1500);
+  }, 80);
+}
 function kkIsKat(k) {
   if (D[k] && D[k].req === 'univ') return 'aras';
   if ((typeof TCZ !== 'undefined' && TCZ[k]) || (typeof KW !== 'undefined' && (Object.values(KW).indexOf(k) >= 0 || Object.values(KA).indexOf(k) >= 0))) return 'tecz';
@@ -344,27 +373,36 @@ function kkIsHtml() {
   for (const k in (S.tr || {})) { const t = S.tr[k]; if (!t || !t.n) continue; const u = U[k] || (typeof SC !== 'undefined' ? SC : { n: k }); G.egit.push({ t: t.e, h: fmt(t.n) + ' ' + kkEsc(kkT(u.n)) }); }
   (S.sefer || []).forEach(function (m) { if (!m || !m.t1) return; let ad = ''; try { ad = typeof seferAd === 'function' ? seferAd(m) : ''; } catch (e) { } G.sefer.push({ t: m.t1, h: kkEsc(ad || kkL('Sefer', 'March')) + ' <small>' + (m.ph === 'go' ? kkL('· varış', '· arrival') : kkL('· dönüş', '· return')) + '</small>' }); });
   let n = 0; for (const c in G) { G[c].sort(function (a, b) { return a.t - b.t; }); n += G[c].length; }
-  if (!n) return '';
+  const B = kkIsBos();
+  if (!n && !Object.keys(B).length) return '';
   const ac = (typeof kAyar !== 'undefined' && kAyar.isAc) || {};
   const sat = function (r) { return '<div class="kkisr"><span class="eff">' + r.h + '</span><small>' + tm(Math.max(0, (r.t - now) / 1000)) + '</small></div>'; };
-  let h = '<div class="top"><h3>⏳ ' + kkL('İş sırası', 'Work queue') + '</h3><span class="lv">' + n + kkL(' iş', ' jobs') + '</span></div>';
+  let nb = 0; for (const c in B) if (B[c].n > 0) nb++;
+  let h = '<div class="top"><h3>⏳ ' + kkL('İş sırası', 'Work queue') + '</h3><span class="lv">' + n + kkL(' iş', ' jobs') + (nb ? ' · <b class="kkisbt">' + nb + kkL(' boşta', ' idle') + '</b>' : '') + '</span></div>';
   KK_IS_KAT.forEach(function (c) {
-    const L = G[c[0]]; if (!L.length) return; const acik = !!ac[c[0]] && L.length > 1;
-    h += '<div class="kkisg' + (acik ? ' ac' : '') + '"><button type="button" class="kkish" data-isk="' + c[0] + '"' + (L.length > 1 ? ' aria-expanded="' + acik + '"' : ' disabled') + '><b>' + c[1] + ' ' + kkL(c[2][0], c[2][1]) + '</b>' +
-      '<span class="kkis1"><span class="eff">' + L[0].h + '</span><small>' + tm(Math.max(0, (L[0].t - now) / 1000)) + '</small></span>' +
-      (L.length > 1 ? '<span class="kkisn">' + L.length + ' ' + (acik ? '▴' : '▾') + '</span>' : '') + '</button>' +
+    const L = G[c[0]], bo = B[c[0]]; if (!L.length && !bo) return; const acik = !!ac[c[0]] && L.length > 1;
+    const bos = bo && bo.n > 0;
+    const git = bo ? '<button type="button" class="kkisgo' + (bos ? ' bos' : '') + '" data-isgo="' + c[0] + '" aria-label="' + kkEsc(kkL(c[2][0], c[2][1])) + (bos ? kkL(' boşta: git', ' idle: go') : kkL(': git', ': go')) + '">' + (bos ? (bo.n > 1 && L.length ? bo.n + kkL(' boş', ' idle') : kkL('Boşta', 'Idle')) + ' ›' : '›') + '</button>' : '';
+    const ilk = L.length ? '<span class="eff">' + L[0].h + '</span><small>' + tm(Math.max(0, (L[0].t - now) / 1000)) + '</small>' : '<span class="eff kkisbm">' + kkL(c[3][0], c[3][1]) + '</span>';
+    h += '<div class="kkisg' + (acik ? ' ac' : '') + (bos ? ' bos' : '') + '"><div class="kkisrw"><button type="button" class="kkish" data-isk="' + c[0] + '"' + (L.length > 1 ? ' aria-expanded="' + acik + '"' : ' disabled') + '><b>' + c[1] + ' ' + kkL(c[2][0], c[2][1]) + '</b>' +
+      '<span class="kkis1">' + ilk + '</span>' +
+      (L.length > 1 ? '<span class="kkisn">' + L.length + ' ' + (acik ? '▴' : '▾') + '</span>' : '') + '</button>' + git + '</div>' +
       (acik ? '<div class="kkisd">' + L.slice(1).map(sat).join('') + '</div>' : '') + '</div>';
   });
   return h + '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Binalarda "+sıra" ile 5 seviyeye kadar sıraya koyabilirsin; "Hepsine +1 seviye" her binayı bir kez sıraya alır.', 'Use "+queue" on buildings to queue up to 5 levels; "All +1 level" queues every building once.') + '</small></p>';
 }
 function kkIsKur() {
   const is = $('kkIs'); if (!is || is._isk) return; is._isk = 1;
-  is.addEventListener('click', function (e) { const b = e.target.closest('[data-isk]'); if (!b || b.disabled) return; try { if (!kAyar.isAc) kAyar.isAc = {}; kAyar.isAc[b.dataset.isk] = !kAyar.isAc[b.dataset.isk]; if (typeof kSak === 'function') kSak(); } catch (er) { } is._h = ''; kkRender(); });
+  is.addEventListener('click', function (e) { const g = e.target.closest('[data-isgo]'); if (g) { const bo = kkIsBos()[g.dataset.isgo]; if (bo) { try { sfx('tap'); } catch (x) { } kkIsGit(bo.git); } return; } const b = e.target.closest('[data-isk]'); if (!b || b.disabled) return; try { if (!kAyar.isAc) kAyar.isAc = {}; kAyar.isAc[b.dataset.isk] = !kAyar.isAc[b.dataset.isk]; if (typeof kSak === 'function') kSak(); } catch (er) { } is._h = ''; kkRender(); });
   const st = document.createElement('style');
   st.textContent = '#kkIs .kkisg{border-top:1px solid var(--line);padding:2px 0}#kkIs .kkisg:first-of-type{border-top:0}' +
     ':root #kkIs .kkish{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:40px;padding:4px 2px;cursor:pointer;color:var(--ink)}:root #kkIs .kkish:disabled{cursor:default}' +
     '#kkIs .kkish b{font-size:13px;white-space:nowrap}#kkIs .kkis1{display:flex;justify-content:space-between;align-items:center;gap:6px;min-width:0}#kkIs .kkis1 .eff,#kkIs .kkisr .eff{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}' +
     '#kkIs small{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}#kkIs .kkisn{font-size:12px;font-weight:800;color:var(--mute);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--line) 60%,transparent)}' +
+    '#kkIs .kkisrw{display:flex;align-items:center;gap:6px}#kkIs .kkisrw .kkish{flex:1;min-width:0}#kkIs .kkisbm{color:var(--mute);font-style:italic}#kkIs .kkisbt{color:#e9b949}' +
+    ':root #kkIs .kkisgo{all:unset;box-sizing:border-box;flex:none;min-width:34px;min-height:30px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer;color:var(--mute);border:1px solid var(--line);background:color-mix(in srgb,var(--line) 35%,transparent)}' +
+    ':root #kkIs .kkisgo.bos{color:#2a1d08;border-color:#e9b949;background:linear-gradient(#f3cd63,#d9a53a);box-shadow:0 0 0 0 rgba(233,185,73,.6);animation:kkIsNb 2.4s ease-out infinite}:root #kkIs .kkisgo:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}' +
+    '@keyframes kkIsNb{0%{box-shadow:0 0 0 0 rgba(233,185,73,.55)}70%,100%{box-shadow:0 0 0 7px rgba(233,185,73,0)}}@media (prefers-reduced-motion:reduce){:root #kkIs .kkisgo.bos{animation:none}}' +
     '#kkIs p small{white-space:normal}#kkIs .kkisd{padding:0 2px 6px 26px}#kkIs .kkisr{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}';
   document.head.appendChild(st);
 }
