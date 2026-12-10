@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Gezinme düzeni (17.18, 17.19: sekme satırı altta)
+/* Küçük Krallık · Gezinme düzeni (17.18, 17.19: sekme satırı altta, 17.20: üst simge satırı yok)
    · Alt gezinme çubuğu: 16 sekme 5 grupta toplanır (Köy, Ordu, Savaş, Krallık, Ben). Çubuk ekranın altında sabittir;
      #tabs yalnız seçili grubun sekmelerini tek satırda gösterir (kaydırınca yapışan üst bölüm incelir).
      Sekme düğmeleri ve kimlikleri aynen durur; öbür grupların düğmeleri yalnız gizlenir (gzGizli), yani bütün eski kod çalışır.
@@ -49,7 +49,14 @@ function gezCiz() {
     b.setAttribute('aria-current', G[0] === ak ? 'page' : 'false');
   });
   let basla = true; try { basla = S.basla !== 0; } catch (x) { }
-  document.body.classList.toggle('kkGez', gorunen > 1 && basla);
+  document.body.classList.toggle('kkGez', basla); // 17.20: çubuk Başla'dan sonra hep görünür (Harita, Posta, Ayarlar burada)
+  // sağdaki üç kısayol: gizli üst satırdaki asıl düğmelerin durumunu yansıtır
+  try {
+    const mb = document.getElementById('mapBtn'), uh = nav.querySelector('.gzu[data-u="harita"]'); if (uh) uh.classList.toggle('hide', !mb || mb.classList.contains('kkGizliD') || mb.classList.contains('hide'));
+    const pb = document.getElementById('postaBtn'), up = nav.querySelector('.gzu[data-u="posta"]'), pr = pb && pb.querySelector('.prz'), pn = pr && !pr.classList.contains('hide') ? pr.textContent.trim() : '';
+    if (up) { up.classList.toggle('hide', !pb); const r = up.querySelector('.gzn'); if (r.textContent !== pn) r.textContent = pn; r.classList.toggle('hide', !pn); }
+    const tk = document.getElementById('tkBtn'), tr = tk && tk.querySelector('.prz'), ua = nav.querySelector('.gzu[data-u="ayar"]'); if (ua) ua.classList.toggle('nok', !!(tr && !tr.classList.contains('hide') && tr.textContent.trim()));
+  } catch (x) { }
   document.body.classList.toggle('kkAlt', basla); // 17.19: sekme satırı da altta (alt çubuğun hemen üstünde) sabit
   document.documentElement.style.setProperty('--gzAlt', (document.body.classList.contains('kkGez') ? nav.offsetHeight : 0) + 'px');
   document.documentElement.style.setProperty('--altH', (kkGezBoy() || 0) + 'px');
@@ -84,6 +91,26 @@ function gezUstAd() {
   const AD = { thBtn: ['Tema', 'Theme'], sfxBtn: ['Ses', 'Sound'], fsBtn: ['Ekran', 'Screen'], mapBtn: ['Harita', 'Map'], kayitBtn: ['Kayıt', 'Save'], tkBtn: ['Takvim', 'Events'], postaBtn: ['Posta', 'Mail'], ayarBtn: ['Ayar', 'Settings'] };
   document.querySelectorAll('.clk .hdr .mini').forEach(function (b) { const a = AD[b.id]; if (a && !b.dataset.ad) b.dataset.ad = kkL(a[0], a[1]); });
 }
+// 17.20: üst simge satırı kalktı; Tema, Ses, Tam ekran, Kayıt ve Takvim Ayarlar penceresinin başında
+function gezAyarKoy() {
+  const govde = document.querySelector('#ayarModal .amodal-body'); if (!govde) return;
+  let k = document.getElementById('gzAyar');
+  if (!k) {
+    k = document.createElement('article'); k.className = 'card'; k.id = 'gzAyar';
+    govde.insertBefore(k, govde.firstChild);
+    k.addEventListener('click', function (e) {
+      const b = e.target.closest && e.target.closest('button[data-b]'); if (!b) return; const o = document.getElementById(b.dataset.b); if (!o) return;
+      if (b.dataset.b !== 'thBtn') { const x = document.getElementById('ayarClose'); if (x) x.click(); }
+      setTimeout(function () { o.click(); setTimeout(gezAyarKoy, 80); }, b.dataset.b === 'thBtn' ? 0 : 120);
+    });
+  }
+  const L = [['sfxBtn', 'ses', 'Ses', 'Sound'], ['thBtn', 'tema', 'Tema', 'Theme'], ['kayitBtn', 'kayit', 'Kayıt', 'Save'], ['tkBtn', 'etkinlik', 'Takvim', 'Events'], ['fsBtn', 'tam', 'Tam ekran', 'Full screen']];
+  const h = '<div class="gzak">' + L.filter(function (r) { const o = document.getElementById(r[0]); return !!o && !(r[0] === 'fsBtn' && !document.documentElement.requestFullscreen); }).map(function (r) {
+    const o = document.getElementById(r[0]), pr = o.querySelector('.prz'), n = pr && !pr.classList.contains('hide') ? pr.textContent.trim() : '';
+    return '<button type="button" class="gzab" data-b="' + r[0] + '"><img src="kucuk-krallik/ikon/u-' + r[1] + '.webp" alt=""' + (o.classList.contains('sessiz') ? ' class="soluk"' : '') + '><span>' + kkL(r[2], r[3]) + '</span>' + (n ? '<i class="gzn">' + n + '</i>' : '') + '</button>';
+  }).join('') + '</div>';
+  if (k._h !== h) { k._h = h; k.innerHTML = h; }
+}
 function gezInit() {
   if (document.getElementById('kkGez')) return;
   const st = document.createElement('style');
@@ -97,6 +124,12 @@ function gezInit() {
     '#kkGez .gzb:active{transform:scale(.95)}' +
     '#kkGez .gzb.nok::after{content:"";position:absolute;top:4px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 2px var(--bg)}' +
     '#kkGez .gzb.yeni{animation:kkYeniNabiz 1.6s ease-in-out infinite}' +
+    // 17.20: üst simge satırı kalktı; Harita, Posta ve Ayarlar alt çubuğun sağında
+    '.clk{display:none!important}' +
+    'html body #kkGez{gap:2px;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}html body #kkGez .gzb{font-size:10.5px;padding:4px 0;max-width:110px}html body #kkGez .gzb img{width:24px;height:24px}' +
+    '#kkGez .gzu{flex:.82 1 0}#kkGez .gzu img{opacity:.95}#kkGez .gzb:not(.gzu)+.gzu{margin-left:3px}#kkGez .gzb:not(.gzu)+.gzu::before{content:"";position:absolute;left:-3px;top:10px;bottom:10px;width:1px;background:color-mix(in srgb,var(--frame,#8a6a3a) 40%,transparent)}' +
+    '.gzn{position:absolute;top:1px;left:calc(50% + 4px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#E2574C;color:#fff;font:800 10.5px/16px system-ui,sans-serif;font-style:normal;text-align:center}.gzn.hide{display:none}' +
+    '.gzak{display:flex;gap:6px}html body .gzak .gzab{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;background:var(--card)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important;border-radius:12px}.gzak .gzab img{width:30px;height:30px}.gzak .gzab img.soluk{opacity:.4;filter:grayscale(1)}.gzak .gzn{left:auto;right:4px;top:3px}' +
     // sekme satırı: yalnız seçili grubun sekmeleri, tek satır
     'html body #tabs{display:flex;flex-wrap:nowrap;gap:5px}html body #tabs .tab{flex:1 1 auto;grid-column:auto;padding:9px 8px;overflow:visible}html body #tabs .tab.tikli{font-size:12.5px;gap:3px}html body #tabs .tab .tik{width:17px!important;height:17px!important}' +
     '#tabs .tab.gzGizli{display:none!important}html body #tabs .tab.kknok::after{top:-3px;right:-2px}' +
@@ -120,8 +153,13 @@ function gezInit() {
 
   const nav = document.createElement('nav'); nav.id = 'kkGez'; nav.setAttribute('aria-label', kkL('Bölümler', 'Sections'));
   nav.innerHTML = GEZ_GRUP.map(function (G) { return '<button type="button" class="gzb hide" data-g="' + G[0] + '"><img src="kucuk-krallik/ikon/t-' + G[4] + '.webp" alt="" decoding="async"><span>' + kkL(G[1], G[2]) + '</span></button>'; }).join('');
+  nav.innerHTML += [['harita', 'Harita', 'Map', 'mapBtn'], ['posta', 'Posta', 'Mail', 'postaBtn'], ['ayar', 'Ayarlar', 'Settings', 'ayarBtn']].map(function (U) { return '<button type="button" class="gzb gzu" data-u="' + U[0] + '" data-b="' + U[3] + '"><img src="kucuk-krallik/ikon/u-' + U[0] + '.webp" alt="" decoding="async"><span>' + kkL(U[1], U[2]) + '</span><i class="gzn hide"></i></button>'; }).join('');
   document.body.appendChild(nav);
-  nav.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('.gzb'); if (!b) return; try { sfx('tap'); } catch (x) { } gezBas(b.dataset.g); });
+  nav.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('.gzb'); if (!b) return; try { sfx('tap'); } catch (x) { }
+    if (b.dataset.u) { const o = document.getElementById(b.dataset.b); if (o) o.click(); if (b.dataset.u === 'ayar') setTimeout(gezAyarKoy, 60); return; }
+    gezBas(b.dataset.g);
+  });
   { const tb = document.getElementById('tabs'); if ('ResizeObserver' in window) { const ro = new ResizeObserver(gezIste); ro.observe(nav); if (tb) ro.observe(tb); } else window.addEventListener('resize', gezIste); }
 
   const tabs = document.getElementById('tabs');
@@ -132,7 +170,7 @@ function gezInit() {
   gezCiz();
 
   // kaynak kartları
-  gezResKoy(gezResAcik());
+  gezResKoy(false); // 17.20: her açılışta kapalı başlar; şeride dokununca açılır
   const res = document.querySelector('.res'), mini = document.getElementById('kkMini');
   if (res && !document.getElementById('kkResG')) { const g = document.createElement('button'); g.type = 'button'; g.id = 'kkResG'; g.className = 'sm g'; g.textContent = '▴ ' + kkL('Gizle', 'Hide'); res.appendChild(g); g.addEventListener('click', function (e) { e.stopPropagation(); gezResKoy(false); }); }
   if (mini) { mini.setAttribute('role', 'button'); mini.addEventListener('click', function () { const k = document.documentElement.classList.contains('kkResK'); if (k) gezResKoy(true); else if (window.scrollY < 40) gezResKoy(false); }, true); }
