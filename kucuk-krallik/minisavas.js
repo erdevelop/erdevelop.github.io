@@ -35,7 +35,7 @@ function kkMiniSavas(A, B, m, o) {
     }
     if (o.evden !== false) S.ar[k] = (S.ar[k] || 0) - n + mm;
   }
-  if (!o.kayipsiz) { S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.round(olen); }
+  if (!o.kayipsiz) { if (win) S.st.bw = (S.st.bw || 0) + 1; else S.st.bl = (S.st.bl || 0) + 1; S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.round(olen); }
   if (c && c.A0 && o.ad) try { kkSavasBitti(null, c, o.ad, { r0: r0, yer: o.yer || 'mini' }); } catch (e) { console.error('miniSavas', e); }
   return { win: win, olen: olen, kay: kay, kalan: kalan, oran: kay / Math.max(1, at) };
 }
