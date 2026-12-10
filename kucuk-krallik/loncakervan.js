@@ -1,0 +1,109 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* Küçük Krallık · Lonca kervanı: üyeye kaynak gönderme (17.3)
+   Lonca sekmesinde "Lonca kervanı" kartı: bir üye, bir kaynak (odun, taş, demir, yemek) ve miktar seçilip gönderilir.
+   · Tüccar Sv 1 gerekir. Yol vergisi %10, Tüccar'ın her 5 seviyesi −1 (en az %2). Vergi yolda kalır.
+   · Günlük sınır: deponun %30'u kadar kaynak (bütün kaynaklar birlikte, vergi dahil). Gece yarısı yenilenir.
+   · Gönderilen, alıcının posta kutusuna ödül mektubu olarak gelir (depo sınırına kadar alınır).
+   Firestore'da gönderen kendi üye satırına yazar (guilds/{kod}.uyeler.{uid}.kv = son 3 günün gönderileri);
+   alıcı lonca belgesini okurken kendisine gelenleri bir kez alır (S.kv.al). Yeni koleksiyon ya da kural gerekmez.
+   Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. kvInit icerikInit içinden çağrılır. */
+
+const KV_RES = ['w', 's', 'i', 'f'], KV_PAY = .3, KV_TUT = 3 * 864e5, KV_OKU = 2 * 60 * 1000;
+function kv() { if (!S.kv || typeof S.kv !== 'object') S.kv = { gon: [], al: {}, uy: [], tR: 0 }; const K = S.kv; if (!Array.isArray(K.gon)) K.gon = []; if (!K.al) K.al = {}; if (!Array.isArray(K.uy)) K.uy = []; return K; }
+function kvGun() { const d = new Date().toDateString(), K = kv(); if (!K.g || K.g.d !== d) K.g = { d: d, n: 0 }; return K.g; }
+function kvSinir() { try { return Math.round(cap(S.lv) * KV_PAY); } catch (e) { return 0; } }
+function kvKalan() { return Math.max(0, kvSinir() - kvGun().n); }
+function kvVergi() { return Math.max(2, 10 - Math.floor(((S.lv && S.lv.trader) || 0) / 5)) / 100; }
+function kvAd(r) { return kkT(({ w: 'odun', s: 'taş', i: 'demir', f: 'yemek' })[r] || r); }
+var kvSecU = null, kvSecR = 'w', kvSecP = .25, _kvMesgul = false;
+function kvMiktar() { return Math.floor(Math.min(kvKalan(), S[kvSecR] || 0) * kvSecP); }
+async function kvGonder() {
+  if (!kAyar.lonca) return toast(kkL('Önce bir loncaya katıl', 'Join a guild first'));
+  if (((S.lv && S.lv.trader) || 0) < 1) return toast(kkL('Kervan için Tüccar gerekir', 'The caravan needs a Merchant'));
+  const K = kv(), u = K.uy.find(function (x) { return x.uid === kvSecU; }); if (!u) return toast(kkL('Önce bir üye seç', 'Pick a member first'));
+  const n = kvMiktar(); if (n < 1) return toast(kkL('Gönderilecek kaynak yok ya da günlük sınır doldu', 'Nothing to send or the daily limit is reached'));
+  if (_kvMesgul) return; _kvMesgul = true;
+  const net = Math.floor(n * (1 - kvVergi())), now = Date.now(), x = { id: 'k' + now.toString(36) + ((Math.random() * 999) | 0), to: u.uid, r: kvSecR, n: net, t: now };
+  S[kvSecR] = Math.max(0, (S[kvSecR] || 0) - n); kvGun().n += n;
+  K.gon = K.gon.filter(function (y) { return now - y.t < KV_TUT; }); K.gon.push(x); save(); render();
+  try {
+    const h = typeof bulut === 'function' ? await bulut() : null; if (!h) throw new Error('bulut');
+    await h.db.collection('guilds').doc(kAyar.lonca).set({ uyeler: { [h.uid]: Object.assign(myLoncaInfo(), { kv: K.gon }) } }, { merge: true });
+    x.ok = 1; save();
+    toast('🐫 ' + kkL(u.ad + ' kişisine ' + fmt(net) + ' ' + kvAd(x.r) + ' yola çıktı', fmt(net) + ' ' + kvAd(x.r) + ' sent to ' + u.ad));
+    if (typeof sfx === 'function') sfx('coin');
+  } catch (e) {
+    // gönderilemedi: geri al
+    K.gon = K.gon.filter(function (y) { return y.id !== x.id; }); S[x.r] = (S[x.r] || 0) + n; kvGun().n = Math.max(0, kvGun().n - n); save(); render();
+    toast(kkL('Kervan gönderilemedi (bağlantı yok)', 'Caravan could not be sent (offline)'));
+  } finally { _kvMesgul = false; kvCiz(true); }
+}
+// üyeleri ve gelen kervanları oku
+async function kvSenk(zorla) {
+  if (_kvMesgul || !kAyar.lonca || typeof bulut !== 'function') return;
+  const K = kv(), now = Date.now(); if (!zorla && now - (K.tR || 0) < KV_OKU) return;
+  _kvMesgul = true;
+  try {
+    const h = await bulut(); if (!h || !kAyar.lonca) return;
+    const snap = await h.db.collection('guilds').doc(kAyar.lonca).get(); if (!snap.exists) return;
+    const uy = (snap.data() || {}).uyeler || {}, L = [];
+    Object.keys(uy).forEach(function (id) {
+      const u = uy[id] || {}, ad = String(u.ad || 'Lord').slice(0, 24);
+      if (id === h.uid) return; L.push({ uid: id, ad: ad });
+      (Array.isArray(u.kv) ? u.kv : []).forEach(function (x) {
+        if (!x || x.to !== h.uid || K.al[x.id] || !(x.n > 0) || KV_RES.indexOf(x.r) < 0 || now - (+x.t || 0) > KV_TUT) return;
+        K.al[x.id] = +x.t || now;
+        const n = Math.min(Math.floor(+x.n), 1e12), od = {}; od[x.r] = n;
+        try { postaEkle('krallik', '🐫 ' + kkL(ad + ' kervan gönderdi', ad + ' sent a caravan'), kkL(ad + ' loncadan sana ' + fmt(n) + ' ' + kvAd(x.r) + ' gönderdi.', ad + ' from your guild sent you ' + fmt(n) + ' ' + kvAd(x.r) + '.'), { ik: '🐫', od: od }); } catch (e) { }
+        try { kkOlay('🐫 ' + kkL(ad + ' kervan gönderdi: ' + fmt(n) + ' ' + kvAd(x.r), ad + ' sent a caravan: ' + fmt(n) + ' ' + kvAd(x.r))); } catch (e) { }
+      });
+    });
+    for (const id in K.al) if (now - K.al[id] > KV_TUT + 864e5) delete K.al[id];
+    L.sort(function (a, b) { return a.ad.localeCompare(b.ad); });
+    K.uy = L; K.tR = now; K.hata = 0; if (kvSecU && !L.some(function (x) { return x.uid === kvSecU; })) kvSecU = null;
+    save();
+  } catch (e) { K.hata = 1; K.tR = now; }
+  finally { _kvMesgul = false; kvCiz(true); }
+}
+function kvHtml() {
+  let h = '<div class="top"><h3>🐫 ' + kkL('Lonca kervanı', 'Guild caravan') + '</h3><span class="lv">' + kkL('vergi %', 'tax ') + Math.round(kvVergi() * 100) + kkL('', '%') + '</span></div>';
+  if (!kAyar.lonca) return h + '<p class="eff" style="margin:0">' + kkL('Bir loncaya katılınca üyelere odun, taş, demir ve yemek gönderebilirsin.', 'Join a guild to send wood, stone, iron and food to its members.') + '</p>';
+  if (((S.lv && S.lv.trader) || 0) < 1) return h + '<p class="eff" style="margin:0">' + kkL('Kervan için önce Tüccar kur.', 'Build a Merchant first to send caravans.') + '</p>';
+  const K = kv(), kal = kvKalan(), sin = kvSinir();
+  if (!K.uy.length) return h + '<p class="eff" style="margin:0">' + (K.hata ? '⚠️ ' + kkL('Lonca bilgisi okunamadı.', 'Could not load the guild.') : kkL('Loncada senden başka üye yok. Arkadaşların katılınca burada görünür.', 'No other members in your guild yet. Friends appear here once they join.')) + '</p>';
+  h += '<p class="kvl">' + kkL('Kime', 'To') + '</p><div class="kvs">' + K.uy.map(function (u) { return '<button class="sm' + (kvSecU === u.uid ? '' : ' g') + '" data-kvu="' + kkEsc(u.uid) + '">' + kkEsc(u.ad) + '</button>'; }).join('') + '</div>';
+  h += '<p class="kvl">' + kkL('Ne', 'What') + '</p><div class="kvs">' + KV_RES.map(function (r) { return '<button class="sm' + (kvSecR === r ? '' : ' g') + '" data-kvr="' + r + '"><i class="ic ' + r + '"></i> ' + fmt(Math.floor(S[r] || 0)) + '</button>'; }).join('') + '</div>';
+  h += '<p class="kvl">' + kkL('Ne kadar', 'How much') + '</p><div class="kvs">' + [.1, .25, .5, 1].map(function (p) { return '<button class="sm' + (kvSecP === p ? '' : ' g') + '" data-kvp="' + p + '">%' + Math.round(p * 100) + '</button>'; }).join('') + '</div>';
+  const n = kvMiktar(), net = Math.floor(n * (1 - kvVergi())), u = K.uy.find(function (x) { return x.uid === kvSecU; });
+  h += '<div class="foot" style="gap:6px;align-items:center;margin-top:6px"><small style="color:var(--mute)">' + kkL('Bugün kalan: ', 'Left today: ') + fmt(kal) + ' / ' + fmt(sin) + (K.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small><button class="sm" data-kvg="1"' + (u && n >= 1 && !_kvMesgul ? '' : ' disabled') + '>🐫 ' + (u ? kkL(fmt(net) + ' ' + kvAd(kvSecR) + ' gönder', 'Send ' + fmt(net) + ' ' + kvAd(kvSecR)) : kkL('Üye seç', 'Pick a member')) + '</button></div>';
+  h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Seçilen kaynağın, günlük sınırın kalanıyla sınırlı payı gider; vergi yolda kalır. Gönderilen, alıcının posta kutusuna gelir.', 'The chosen share of the resource (capped by what is left of the daily limit) is sent; the tax is lost on the road. It arrives in the recipient’s mailbox.') + '</small></p>';
+  return h;
+}
+function kvCiz(zorla) {
+  const el = $('kvv'); if (!el) return;
+  const pane = el.closest('.pane'); if (!zorla && pane && pane.classList.contains('hide')) return;
+  const h = kvHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+function kvKur(deneme) {
+  const yer = $('lcv') || $('lhv') || $('loncav'); if (!yer || !yer.closest('#p-n')) { if ((deneme || 0) < 30) setTimeout(function () { kvKur((deneme || 0) + 1); }, 500); else if (yer && !$('kvv')) kvKur2(yer); return; }
+  kvKur2(yer);
+}
+function kvKur2(yer) {
+  if ($('kvv')) return;
+  const a = document.createElement('article'); a.className = 'card'; a.id = 'kvv';
+  if (yer.id === 'loncav') yer.before(a); else yer.after(a);
+  a.addEventListener('click', function (e) {
+    const b = e.target.closest('button'); if (!b || b.disabled) return; e.stopPropagation();
+    if (b.dataset.kvu) kvSecU = b.dataset.kvu; else if (b.dataset.kvr) kvSecR = b.dataset.kvr; else if (b.dataset.kvp) kvSecP = +b.dataset.kvp; else if (b.dataset.kvg) { kvGonder(); return; }
+    if (typeof sfx === 'function') sfx('tap'); kvCiz(true);
+  });
+  kvCiz(true);
+}
+function kvInit() {
+  const st = document.createElement('style');
+  st.textContent = '#kvv .kvl{margin:6px 0 3px;font-size:12.5px;color:var(--mute)}#kvv .kvs{display:flex;flex-wrap:wrap;gap:5px}';
+  document.head.appendChild(st);
+  setTimeout(function () { kvKur(0); }, 600);
+  setTimeout(function () { try { kvSenk(true); } catch (e) { } }, 6000);
+  setInterval(function () { try { kvSenk(false); kvCiz(false); } catch (e) { } }, 20000);
+}
