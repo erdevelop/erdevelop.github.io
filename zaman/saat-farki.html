@@ -10,7 +10,7 @@
 <meta name="description" content="Bir saati başka şehirlerin saatine çevir, şehirler arasındaki saat farkını öğren ve herkesin mesai saatine uyan toplantı saatini 24 saatlik tabloda bul. Yaz saati otomatik.">
 <link rel="canonical" href="https://erdevelop.com/zaman/saat-farki.html">
 <meta property="og:type" content="website"><meta property="og:title" content="Saat Farkı Hesaplama – Saat Dilimi Çevirici ve Toplantı Planlayıcı"><meta property="og:description" content="Bir saati başka şehirlerin saatine çevir, şehirler arasındaki saat farkını öğren ve herkesin mesai saatine uyan toplantı saatini 24 saatlik tabloda bul. Yaz saati otomatik."><meta property="og:url" content="https://erdevelop.com/zaman/saat-farki.html"><meta property="og:image" content="https://erdevelop.com/og/zaman-saat-farki.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
-<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script>
+<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-genel.js"></script><script src="/dil/zaman.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/ikon/m/zaman-saat-farki.webmanifest" data-ikon>
 <link rel="apple-touch-icon" href="/ikon/zaman-saat-farki-180.png" data-ikon>
@@ -100,6 +100,7 @@
 <script src="/hesapla/formul.js"></script><script src="/hesapla/hesap.js"></script>
 <script>
 'use strict';
+const LC = () => (window.erDil && erDil.lang === 'en') ? 'en-GB' : 'tr-TR';
 
 
 const oku = (k, v) => { try { const x = JSON.parse(localStorage.getItem('zaman:' + k)); return x == null ? v : x; } catch (e) { return v; } };
@@ -149,7 +150,7 @@ function simdi() { const t = new Date(), tz = tzOf(byId('f-kay').value), g = Obj
   byId('f-tar').value = g.year + '-' + g.month + '-' + g.day; byId('f-saat').value = g.hour + ':' + g.minute; hesapla(); }
 function an() { const [y, m, d] = byId('f-tar').value.split('-').map(Number), [h, mi] = (byId('f-saat').value || '00:00').split(':').map(Number), tz = tzOf(byId('f-kay').value);
   if (!y) return null; let u = Date.UTC(y, m - 1, d, h, mi); for (let i = 0; i < 2; i++) u = Date.UTC(y, m - 1, d, h, mi) - ofset(tz, new Date(u)) * 6e4; return new Date(u); }
-const gos = (tz, t, o) => new Intl.DateTimeFormat('tr-TR', Object.assign({ timeZone: tz, hourCycle: 'h23' }, o)).format(t);
+const gos = (tz, t, o) => new Intl.DateTimeFormat(LC(), Object.assign({ timeZone: tz, hourCycle: 'h23' }, o)).format(t);
 function hesapla() { const t = an(); yaz('fkay', byId('f-kay').value); yaz('fark', K);
   if (!t) { show('o-ana', '', [], 'Tarih ve saat seç.'); return; }
   const kay = byId('f-kay').value, ko = ofset(tzOf(kay), t), sehir = [kay].concat(K.filter(a => a !== kay));

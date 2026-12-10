@@ -10,7 +10,7 @@
 <meta name="description" content="Kilonu, egzersiz süreni ve havanın durumunu gir; günde kaç litre ve kaç bardak su içmen gerektiğini, EFSA referans değerleriyle birlikte öğren.">
 <link rel="canonical" href="https://erdevelop.com/hesapla/su-ihtiyaci-hesaplama.html">
 <meta property="og:type" content="website"><meta property="og:title" content="Günlük Su İhtiyacı Hesaplama – Kiloya Göre Kaç Litre Su İçmeliyim?"><meta property="og:description" content="Kilonu, egzersiz süreni ve havanın durumunu gir; günde kaç litre ve kaç bardak su içmen gerektiğini, EFSA referans değerleriyle birlikte öğren."><meta property="og:url" content="https://erdevelop.com/hesapla/su-ihtiyaci-hesaplama.html"><meta property="og:image" content="https://erdevelop.com/og/hesapla-su-ihtiyaci-hesaplama.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="tr_TR">
-<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-teknik.js"></script><script src="/dil/hesapla-genel.js"></script>
+<script src="/dil.js?v=2" data-btn="sabit"></script><script src="/dil/ortak.js"></script><script src="/dil/hesapla-teknik.js"></script><script src="/dil/hesapla-genel.js"></script><script src="/dil/saglik.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/ikon/m/hesapla-su-ihtiyaci-hesaplama.webmanifest" data-ikon>
 <link rel="apple-touch-icon" href="/ikon/hesapla-su-ihtiyaci-hesaplama-180.png" data-ikon>
@@ -50,11 +50,20 @@
   <div class="box"><h3>Sonuç</h3><div class="res" id="o-ana" aria-live="polite"></div></div>
 <!-- hesap-karti -->
 <section class="er-about er-hesap" id="hesap-nasil" aria-labelledby="hesap-nasil-b">
+<div data-l="tr">
 <h2 id="hesap-nasil-b">Hesap nasıl yapılır?</h2>
 <h3>Formüller</h3><ul><li>Taban ihtiyaç: <code>kilo · 33 ml</code> (yaygın kullanılan 30–35 ml/kg aralığının ortası).</li><li>Egzersiz: her 30 dakika için yaklaşık <code>+0,35 L</code>; sıcak hava ve yoğun terlemede <code>+0,5 L</code>.</li><li>Bardak sayısı: <code>toplam (ml) / bardak hacmi</code>, yukarı yuvarlanır.</li><li>Karşılaştırma: EFSA yetişkinler için yiyeceklerle birlikte toplam su alımını erkekte 2,5 L, kadında 2,0 L önerir.</li></ul>
 <h3>Örnek</h3><p>70 kg, 30 dakika egzersiz, normal hava: 70 × 0,033 = 2,31 L + 0,35 L = <b>2,7 L</b>, 200 ml’lik bardakla 14 bardak.</p>
 <h3>Varsayımlar ve sınırlar</h3><ul><li>Kiloya göre hesap pratik bir yaklaşımdır; gerçek ihtiyaç yaşa, beslenmeye ve sağlık durumuna göre değişir. Çay, süt, ayran ve sebze-meyve de su ihtiyacına katkı yapar.</li><li>Böbrek, kalp ya da karaciğer hastalığı olanlar ve sıvı kısıtlaması önerilenler bu hesabı değil, doktorlarının söylediği miktarı esas almalıdır.</li></ul>
 <h3>Kaynaklar</h3><ul><li>EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on Dietary Reference Values for water. EFSA Journal 2010;8(3):1459</li><li>T.C. Sağlık Bakanlığı – Türkiye Beslenme Rehberi (TÜBER) 2022</li></ul>
+</div>
+<div data-l="en" hidden>
+<h2 id="hesap-nasil-b-en">How is it calculated?</h2>
+<h3>Formulas</h3><ul><li>Base need: <code>weight · 33 ml</code> (the middle of the commonly used 30–35 ml/kg range).</li><li>Exercise: about <code>+0.35 L</code> for every 30 minutes; <code>+0.5 L</code> in hot weather and heavy sweating.</li><li>Number of glasses: <code>total (ml) / glass size</code>, rounded up.</li><li>For comparison: EFSA recommends a total water intake, including food, of 2.5 L for men and 2.0 L for women.</li></ul>
+<h3>Example</h3><p>70 kg, 30 minutes of exercise, normal weather: 70 × 0.033 = 2.31 L + 0.35 L = <b>2.7 L</b>, 14 glasses of 200 ml.</p>
+<h3>Assumptions and limits</h3><ul><li>The weight-based calculation is a practical approach; the real need varies with age, diet and health. Tea, milk, ayran and fruit and vegetables also contribute.</li><li>People with kidney, heart or liver disease and those advised to restrict fluids should follow their doctor's amount, not this calculation.</li></ul>
+<h3>Sources</h3><ul><li>EFSA Panel on Dietetic Products, Nutrition and Allergies. Scientific Opinion on Dietary Reference Values for water. EFSA Journal 2010;8(3):1459</li><li>Turkish Ministry of Health – Turkey Dietary Guidelines (TÜBER) 2022</li></ul>
+</div>
 </section>
 <!-- /hesap-karti -->
 
@@ -91,8 +100,9 @@ function kalici(key, fn) {
 }
 const gunOku = id => { const v = byId(id).value; if (!/^\d{4}-\d\d-\d\d$/.test(v)) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); };
 const ekle = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const tarihY = d => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
-const tarihK = d => d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+const LC = () => (window.erDil && erDil.lang === 'en') ? 'en-GB' : 'tr-TR';
+const tarihY = d => d.toLocaleDateString(LC(), { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
+const tarihK = d => d.toLocaleDateString(LC(), { day: 'numeric', month: 'long' });
 const bugun = () => { const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); };
 const gunFarki = (a, b) => Math.round((b - a) / 864e5);
 const segHtml = (id, ops, v) => `<input type="hidden" id="${id}" value="${v}"><div class="seg" data-for="${id}">` + ops.map(([k, t]) => `<button type="button" data-v="${k}">${t}</button>`).join('') + '</div>';
@@ -103,7 +113,7 @@ function hesapla() {
   const taban = kg * 0.033, spor = dk / 30 * 0.35, top = taban + spor + hava;
   const efsa = e ? 2.5 : 2.0;
   const rows = [['Kiloya göre (33 ml/kg)', fmt(taban, 2) + ' L (aralık ' + fmt(kg * 0.03, 1) + '–' + fmt(kg * 0.035, 1) + ' L)']];
-  if (dk > 0) rows.push(['Egzersiz eki (30 dk başına 0,35 L)', fmt(spor, 2) + ' L']);
+  if (dk > 0) rows.push(['Egzersiz eki (30 dk başına ' + fmt(0.35, 2) + ' L)', fmt(spor, 2) + ' L']);
   if (hava) rows.push(['Sıcak hava eki', fmt(hava, 2) + ' L']);
   rows.push(['Bardak (' + fmt(bar, 0) + ' ml)', fmt(Math.ceil(top * 1000 / bar), 0) + ' bardak'], ['Uyanık saat başına (16 saat)', fmt(top * 1000 / 16, 0) + ' ml'],
     ['EFSA toplam su referansı (yiyecek dahil)', fmt(efsa, 1) + ' L/gün; bunun ≈ %80’i içeceklerden']);
