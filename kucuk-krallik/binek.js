@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Binekler ve savaş hayvanları (17.5)
+/* Küçük Krallık · Binekler ve savaş hayvanları (17.6)
    Lord sekmesinde "Binekler" kartı. Her çağda yeni bir hayvan evcilleştirilebilir (altın + yemek).
    · Beslemek: yemekle Sv 1 → 10. Her besleme bir süre ister (30 dk × şimdiki seviye), aynı anda tek hayvan beslenir; hızlandırılamaz.
    · Lord yalnızca bir bineğe biner; etkiyi yalnız binilen hayvan verir: etki = en çok etki × seviye / 10.

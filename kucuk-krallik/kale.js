@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Kale görünümleri (17.5)
+/* Küçük Krallık · Kale görünümleri (17.6)
    Lord sekmesinde "Kale görünümü" kartı. Köy sahnesindeki ana kalenin görünümü değişir; seçili görünüm küçük bir etki verir.
    · Açılma: Taş kale baştan; Orman kalesi Şehir çağı; Buz kalesi 💎300; Altın kale bir turnuva kupası; Kara kale bir kez kral olmak;
      Ejder kalesi Cihan Devleti çağı. Açılan görünüm kalıcıdır, istendiği an değiştirilir.
