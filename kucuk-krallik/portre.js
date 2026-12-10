@@ -86,14 +86,16 @@ function portreInit() {
    Mühür: arena sezonu bitince ve Krallık çağına geçerken hediye; Dükkan'da 150 💎. Çantada en çok 2 tane. */
 const KK_AD_ALTIN = 100, KK_AD_BEKLE = 7 * 864e5, KK_ADM_TOP = 2;
 function kkAdKalan() { const t = (typeof kAyar !== 'undefined' && kAyar.adT) || 0; return Math.max(0, t + KK_AD_BEKLE - Date.now()); }
-function kkAdBedel() { return (kAyar.adN || 0) > 0 ? { m: 1 } : { g: KK_AD_ALTIN }; }
+// 17.9: ilk değişiklik altını üretime bağlı (en az 100; Şehir'den sonra 10 dk altın geliri kadar)
+function kkAdAltin() { try { return typeof kkOdul === 'function' ? kkOdul('g', KK_AD_ALTIN, 10) : KK_AD_ALTIN; } catch (e) { return KK_AD_ALTIN; } }
+function kkAdBedel() { return (kAyar.adN || 0) > 0 ? { m: 1 } : { g: kkAdAltin() }; }
 function kkAdSure(ms) { if (typeof kkSure === 'function') return kkSure(ms); const g = Math.floor(ms / 864e5), h = Math.ceil((ms % 864e5) / 36e5); return g ? g + kkL(' gün ', 'd ') + h + kkL(' sa', 'h') : h + kkL(' sa', 'h'); }
 function kkAdMuhurVer() { try { const C = canta(); if ((C.adm || 0) >= KK_ADM_TOP) return false; cantaEkle('adm', 1, false); return true; } catch (e) { return false; } }
 function kkAdNot() {
   const k = kkAdKalan(), b = kkAdBedel(), m = (typeof canta === 'function' && canta().adm) || 0;
   if (!(kAyar.ad || '').trim()) return kkL('İlk isim bedava.', 'Your first name is free.');
   if (k) return '⏳ ' + kkL('Yeni isim için ' + kkAdSure(k) + ' bekle.', 'Wait ' + kkAdSure(k) + ' to change your name again.');
-  return b.g ? kkL('İsim değiştirmek: <i class="ic g"></i> ' + KK_AD_ALTIN + ' altın (ilk sefer), sonra 🔏 İsim mührü · 7 günde bir', 'Changing your name: <i class="ic g"></i> ' + KK_AD_ALTIN + ' gold (first time), then a 🔏 Name seal · once every 7 days')
+  return b.g ? kkL('İsim değiştirmek: <i class="ic g"></i> ' + fmt(b.g) + ' altın (ilk sefer), sonra 🔏 İsim mührü · 7 günde bir', 'Changing your name: <i class="ic g"></i> ' + fmt(b.g) + ' gold (first time), then a 🔏 Name seal · once every 7 days')
     : kkL('İsim değiştirmek: 🔏 1 İsim mührü (sende ' + m + ') · 7 günde bir', 'Changing your name: 🔏 1 Name seal (you have ' + m + ') · once every 7 days');
 }
 function kkAdNotCiz() {
@@ -109,7 +111,7 @@ function kkAdDegis(yeni, devam) {
   if (!eski) { kAyar.ad = yeni; kSak(); kkAdNotCiz(); return devam(); }
   const k = kkAdKalan(); if (k) { geri(); toast('⏳ ' + kkL('İsmini ' + kkAdSure(k) + ' sonra değiştirebilirsin', 'You can change your name again in ' + kkAdSure(k))); return; }
   const b = kkAdBedel(), m = canta().adm || 0, var_ = b.g ? (S.g || 0) >= b.g : m >= 1;
-  const bedel = b.g ? '<i class="ic g"></i> ' + KK_AD_ALTIN + kkL(' altın', ' gold') : '🔏 1 ' + kkL('İsim mührü', 'Name seal') + ' <small>(' + kkL('sende ', 'you have ') + m + ')</small>';
+  const bedel = b.g ? '<i class="ic g"></i> ' + fmt(b.g) + kkL(' altın', ' gold') : '🔏 1 ' + kkL('İsim mührü', 'Name seal') + ' <small>(' + kkL('sende ', 'you have ') + m + ')</small>';
   const eksik = b.g ? kkL('Altın yetmiyor.', 'Not enough gold.') : kkL('İsim mührün yok. Arena sezonu bitince ve Krallık çağına geçerken hediye gelir; Dükkan’da 150 💎.', 'You have no Name seal. One comes when an arena season ends and on reaching the Kingdom age; 150 💎 in the Shop.');
   kkMAc('✏️ ' + kkL('İsim değiştir', 'Change name'),
     '<p style="margin:0 0 8px;font-size:16px"><s style="opacity:.6">' + kkEsc(eski) + '</s> → <b>' + kkEsc(yeni) + '</b></p>' +
