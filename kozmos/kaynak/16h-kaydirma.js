@@ -30,9 +30,25 @@ $('duyuru').addEventListener('pointerdown', e => {
   const d = e.target.closest('.dy'); if (!d) return; const x0 = e.clientX, y0 = e.clientY; let s = false;
   const mv = ev => { const dx = ev.clientX - x0; if (!s && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(ev.clientY - y0)) s = true; if (s) { d.style.translate = dx + 'px 0'; d.style.opacity = Math.max(0.15, 1 - Math.abs(dx) / 220); } };
   const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); const dx = ev.clientX - x0;
+    // kaydırma değilse dokunuş alttaki düğmeye geçer (ör. görev panelindeki “Git”)
+    if (!s) { const alt = dyAlttaki(ev.clientX, ev.clientY); if (alt) { alt.click(); return; } }
     if (s && Math.abs(dx) > 70) { clearTimeout(d._t); d.style.transition = 'translate .2s, opacity .2s'; d.style.translate = (dx > 0 ? 400 : -400) + 'px 0'; d.style.opacity = 0; setTimeout(() => d.remove(), 200); } else { d.style.transition = 'translate .2s, opacity .2s'; d.style.translate = ''; d.style.opacity = ''; } };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 });
+
+function dyAlttaki(x, y) {
+  const k = $('duyuru'); for (const el of document.elementsFromPoint(x, y)) { if (k.contains(el) || el === document.body || el === document.documentElement || el.id === 'c') continue; const b = el.closest('button,a,[data-rh],[data-cek],[onclick]') || el; return b; } return null;
+}
+/* bildirimler panellerin üstüne binmesin: üst kısımda yatayda çakışan panel varsa bildirimler onun altından başlar */
+function dyYerles() {
+  const k = $('duyuru'); if (!k.children.length) return; k.style.top = ''; const kr = k.getBoundingClientRect(); let alt = 0;
+  for (const id of ['gorevPanel', 'rehber', 'yakin']) {
+    const el = $(id); if (!el || el.hidden || el.classList.contains('cekKapali')) continue; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect(); if (r.height < 4 || r.right <= kr.left || r.left >= kr.right || r.top > innerHeight * 0.45) continue; alt = Math.max(alt, r.bottom);
+  }
+  if (alt && alt + 8 > kr.top && alt < innerHeight * 0.6) k.style.top = Math.round(alt + 8) + 'px';
+}
+setInterval(dyYerles, 300); new MutationObserver(dyYerles).observe($('duyuru'), { childList: true });
 
 /* ================= ilk adımlar turu: yeni oyuncuya parmakla nereye basacağını gösterir ================= */
 var TUR_I = TUR_YENI ? 0 : ls.get('kozmos-tur', 99);
