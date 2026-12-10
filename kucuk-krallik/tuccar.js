@@ -43,7 +43,9 @@ function renderBank(){const el=$('bnk');if(!el)return;S.bank=S.bank||{g:0};
  el.innerHTML=kkL('Hazinedeki altın: <b>'+fmt(S.bank.g)+'</b> · faiz %1,5/saat (bileşik). Cebindeki: '+fmt(S.g)+' altın. Hazinedeki altın savaş/olaylarda güvende ve kendiliğinden büyür.','Gold in the treasury: <b>'+fmt(S.bank.g)+'</b> · interest 1.5%/h (compound). In your pocket: '+fmt(S.g)+' gold. Treasury gold is safe from battles and events and grows by itself.');}
 /* Harikalar: her biri bir çağda açılır, en çok Sv 10. Aynı anda tek harika inşa edilir; süre Sv 1 için 1 gün, her seviye ×1,35. */
 function wonCag(W){return W[4]||3}
-function wcost(c,L,W){const m=Math.pow(1.5,L)*Math.pow(2,Math.max(0,wonCag(W||[])-3)),o={};['w','s','g','i'].forEach(r=>{if(c[r])o[r]=Math.round(c[r]*m)});return o}
+// 17.8: bedel üretime bağlı (en ucuz harika Sv1 = 10 dk odun üretimi); odun/taş/demir deponun %90'ını geçmez
+function wonX(){let p=0;try{p=prod(S.lv).w||0}catch(e){}return Math.max(1,p*600/4000)}
+function wcost(c,L,W){const m=Math.pow(1.5,L)*Math.pow(2,Math.max(0,wonCag(W||[])-3))*wonX(),o={};let tv=Infinity;try{tv=Math.floor(cap(S.lv)*.9)}catch(e){}['w','s','g','i'].forEach(r=>{if(c[r])o[r]=Math.round(r==='g'?c[r]*m:Math.min(tv,c[r]*m))});return o}
 function wonSure(L){return Math.round(86400*Math.pow(1.35,L))}
 function wonAd(W){return kkL(W[1],W[6]||W[1])}
 function wonTick(){const q=S.wonQ;if(!q||!q.k)return;if(Date.now()<q.e)return;S.won=S.won||{};S.won[q.k]=Math.max(S.won[q.k]||0,q.L);const W=WON.find(x=>x[0]===q.k);S.wonQ=null;const m='🏛️ '+(W?wonAd(W):q.k)+kkL(' tamamlandı: Sv ',' completed: Lv ')+q.L;try{kkOlay(m)}catch(e){}try{toast(m);sfx('win')}catch(e){}save();}
