@@ -293,7 +293,8 @@ const KK_YENI_EK = {
  "16.11": [["🟢 Lonca üye listesinde son görülme: çevrim içi olanlar yeşil, diğerlerinde ne kadar önce oynadığı yazar", "🟢 Last seen in the guild member list: online members in green, others show how long ago they played"]],
  "16.12": [["🟢 Son görülme artık ayrı bir çevrim içi sinyalinden gelir: otomatik bulut kaydı kapalı olsa da oyun açıkken 5 dakikada bir yenilenir", "🟢 Last seen now comes from a separate online signal: refreshed every 5 minutes while the game is open, even with cloud auto-save off"]],
  "16.13": [["🏰 Açılıştan sonra krallık seçim ekranı: şimdilik Test sunucusu açık, Krallık 1 yakında. “Açılışta gösterme” kutusu ve Ayarlar’da Krallık seçimi düğmesi", "🏰 A realm selection screen after the opening: the Test server is open for now, Kingdom 1 is coming. A “Don’t show at start-up” box and a Choose realm button in Settings"]],
- "16.14": [["🎴 Ücretsiz komutan çağrısı artık günde bir değil 8 saatte bir; düğmede bir sonrakine canlı geri sayım (ör. Ücretsiz çağrı 05:42:10)", "🎴 The free commander call now comes every 8 hours instead of once a day; the button shows a live countdown to the next one (e.g. Free call in 05:42:10)"]]
+ "16.14": [["🎴 Ücretsiz komutan çağrısı artık günde bir değil 8 saatte bir; düğmede bir sonrakine canlı geri sayım (ör. Ücretsiz çağrı 05:42:10)", "🎴 The free commander call now comes every 8 hours instead of once a day; the button shows a live countdown to the next one (e.g. Free call in 05:42:10)"]],
+ "16.15": [["🔭 “Ordunun tamamı” penceresinde keşif ekibi artık asker, eğitimde ve revirde sayılarına katılmıyor; kendi “Keşif” bölümünde gösteriliyor", "🔭 In the “Whole army” window the scout team no longer counts toward the soldier, training and wounded totals; it has its own “Scouting” section"]]
 };
 function kkSurumListe() {
   const L = [];
