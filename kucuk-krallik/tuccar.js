@@ -40,7 +40,7 @@ function resolveEx(){
   S.rl[x.r]=t;pend.push(t);return false});
 }
 function renderBank(){const el=$('bnk');if(!el)return;S.bank=S.bank||{g:0};
- el.innerHTML='Hazinedeki altın: <b>'+fmt(S.bank.g)+'</b> · faiz %1,5/saat (bileşik). Cebindeki: '+fmt(S.g)+' altın. Hazinedeki altın savaş/olaylarda güvende ve kendiliğinden büyür.';}
+ el.innerHTML=kkL('Hazinedeki altın: <b>'+fmt(S.bank.g)+'</b> · faiz %1,5/saat (bileşik). Cebindeki: '+fmt(S.g)+' altın. Hazinedeki altın savaş/olaylarda güvende ve kendiliğinden büyür.','Gold in the treasury: <b>'+fmt(S.bank.g)+'</b> · interest 1.5%/h (compound). In your pocket: '+fmt(S.g)+' gold. Treasury gold is safe from battles and events and grows by itself.');}
 /* Harikalar: her biri bir çağda açılır, en çok Sv 10. Aynı anda tek harika inşa edilir; süre Sv 1 için 1 gün, her seviye ×1,35. */
 function wonCag(W){return W[4]||3}
 function wcost(c,L,W){const m=Math.pow(1.5,L)*Math.pow(2,Math.max(0,wonCag(W||[])-3)),o={};['w','s','g','i'].forEach(r=>{if(c[r])o[r]=Math.round(c[r]*m)});return o}
@@ -57,7 +57,7 @@ function renderWonders(){const el=$('won');if(!el||typeof WON==='undefined'||!WO
   const cagAd=typeof SN!=='undefined'?SN[cg-1]:'';
   const ilerle=bu?'<div class="bar" style="margin:6px 0 2px"><i style="width:'+Math.min(100,(now-q.t0)/(q.e-q.t0)*100)+'%"></i></div><small style="color:var(--mute)">'+kkL('Sv '+q.L+' inşa ediliyor · kalan ','Building Lv '+q.L+' · left ')+tm(Math.max(0,Math.round((q.e-now)/1000)))+'</small>':'';
   const btn=mx?kkL('Maks','Max'):bu?kkL('İnşa ediliyor','Building'):(L>0?kkL('Yükselt','Upgrade'):kkL('İnşa et','Build'))+' · '+tm(wonSure(L));
-  return '<article class="card'+(lock?' kapali':'')+'"><div class="top"><h3>'+nm+'</h3><span class="lv">'+(L>0?kkL('Sv ','Lv ')+L+'/'+WMAX:lock?'🔒 '+kkL(cagAd+(/Çağ$/.test(cagAd)?'’da':' çağında')+' açılır','Opens in the '+cagAd+(/Age$|Çağ$/.test(cagAd)?'':' age')):'')+'</span></div><p class="eff">'+ef+(L>0?' · <b>'+kkL('şu an ','now ')+(k==='tapinak'?'+'+fmt(wonV('tapinak'))+kkL(' nüfus',' pop'):'+%'+String(Math.round(wonV(k)*(k==='hazine'?10000:1000))/(k==='hazine'?100:10)).replace('.',kkL(',','.')))+'</b>':'')+'</p>'+ilerle+'<div class="foot"><span class="cost">'+(mx||bu||lock?'':cost)+'</span><button data-won="'+k+'"'+((lock||mx||!yeter||!!q)?' disabled':'')+'>'+btn+'</button></div></article>';}).join('');
+  return '<article class="card'+(lock?' kapali':'')+'"><div class="top"><h3>'+nm+'</h3><span class="lv">'+(L>0?kkL('Sv ','Lv ')+L+'/'+WMAX:lock?'🔒 '+kkL(cagAd+(/Çağ$/.test(cagAd)?'’da':' çağında')+' açılır','Opens in the '+kkT(cagAd)+(/Age$|Çağ$/.test(cagAd)?'':' age')):'')+'</span></div><p class="eff">'+ef+(L>0?' · <b>'+kkL('şu an ','now ')+(k==='tapinak'?'+'+fmt(wonV('tapinak'))+kkL(' nüfus',' pop'):'+%'+String(Math.round(wonV(k)*(k==='hazine'?10000:1000))/(k==='hazine'?100:10)).replace('.',kkL(',','.')))+'</b>':'')+'</p>'+ilerle+'<div class="foot"><span class="cost">'+(mx||bu||lock?'':cost)+'</span><button data-won="'+k+'"'+((lock||mx||!yeter||!!q)?' disabled':'')+'>'+btn+'</button></div></article>';}).join('');
  if(el._h!==h){el._h=h;el.innerHTML=h;}}
 function mkt(r){const t=Math.floor(Date.now()/216e5),seed=t*13+({w:3,s:7,i:11,g:5,f:2,a:9}[r]||1),x=Math.sin(seed*1.3)*0.5+Math.sin(seed*0.7)*0.3;return 1+Math.max(-.3,Math.min(.3,x*.6))}
 function renderCaravan(){const i=$('krvi');if(!i)return;const c=S.caravan,now=Date.now(),krvv=$('krvv');if(!krvv)return;

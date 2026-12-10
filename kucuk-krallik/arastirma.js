@@ -56,7 +56,7 @@ function arsKilit(k) {
   if (typeof S === 'undefined' || !S || !S.lv) return '';
   if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return ''; // başlanmış araştırma kilitlenmez
   const kd = ARS_KADEME[a[1] - 1], uni = S.lv.univ || 0;
-  if (kd.cag && stg(S.lv) < kd.cag) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': ' + SN[kd.cag - 1] + ' çağında açılır', 'Tier ' + ARS_ROMA[a[1] - 1] + ': opens in the ' + SN[kd.cag - 1] + ' age');
+  if (kd.cag && stg(S.lv) < kd.cag) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': ' + SN[kd.cag - 1] + ' çağında açılır', 'Tier ' + ARS_ROMA[a[1] - 1] + ': opens in the ' + kkT(SN[kd.cag - 1]) + ' age');
   if (uni < kd.uni) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': Üniversite Sv ' + kd.uni + ' gerekli', 'Tier ' + ARS_ROMA[a[1] - 1] + ': University Lv ' + kd.uni + ' needed');
   if (a[2] && (S.lv[a[2]] || 0) < ARS_ONK) return kkL('Önce ' + arsAd(a[2]) + ' Sv ' + ARS_ONK, 'First ' + arsAd(a[2]) + ' Lv ' + ARS_ONK) + ' (' + (S.lv[a[2]] || 0) + '/' + ARS_ONK + ')';
   return '';
@@ -120,7 +120,7 @@ function arsCiz() {
   });
   L4.querySelectorAll('.arsk').forEach(function (kd) {
     const t = +kd.dataset.t, gerek = ARS_KADEME[t - 1].uni, cg = ARS_KADEME[t - 1].cag || 1, cagOk = stg(S.lv) >= cg, acik = uni >= gerek && cagOk, u = kd.querySelector('.arsku');
-    const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Üniversite Sv ' + gerek, SN[cg - 1] + ' age · University Lv ' + gerek) : kkL('Üniversite Sv ' + gerek + '’te açılır', 'Opens at University Lv ' + gerek));
+    const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Üniversite Sv ' + gerek, kkT(SN[cg - 1]) + ' age · University Lv ' + gerek) : kkL('Üniversite Sv ' + gerek + '’te açılır', 'Opens at University Lv ' + gerek));
     if (u.textContent !== tx) u.textContent = tx; kd.classList.toggle('kapali', !acik);
   });
 }

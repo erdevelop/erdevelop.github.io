@@ -30,7 +30,7 @@ function bnBuf(k) {
 function bnSar() { const o = window.kkBuf; if (typeof o !== 'function' || o._bn) return; const w = function (k) { return o.apply(this, arguments) * bnBuf(k); }; for (const f in o) w[f] = o[f]; w._bn = 1; window.kkBuf = w; }
 function bnEvcil(id) {
   const B = BNK[id], H = bnk(); if (!B || H.h[id]) return;
-  if (bnCag() < B.cag) return toast(kkL(SN[B.cag - 1] + ' çağında açılır', 'Opens in the ' + SN[B.cag - 1] + ' age'));
+  if (bnCag() < B.cag) return toast(kkL(SN[B.cag - 1] + ' çağında açılır', 'Opens in the ' + kkT(SN[B.cag - 1]) + ' age'));
   const c = bnTamBedel(id); if ((S.g || 0) < c.g || (S.f || 0) < c.f) return toast(kkL('Yetmiyor: ' + fmt(c.g) + ' altın, ' + fmt(c.f) + ' yemek', 'Not enough: ' + fmt(c.g) + ' gold, ' + fmt(c.f) + ' food'));
   S.g -= c.g; S.f -= c.f; H.h[id] = 1; if (!H.b) H.b = id;
   try { sfx('coin'); } catch (e) { }

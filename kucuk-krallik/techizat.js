@@ -31,7 +31,7 @@ function tczKilit(k) {
   const a = TCZ[k]; if (!a || typeof S === 'undefined' || !S || !S.lv) return '';
   if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return '';
   const kd = TCZ_KADEME[a[1] - 1], kl = S.lv[a[0]] || 0, R = ['I', 'II', 'III'][a[1] - 1];
-  if (kd.cag && stg(S.lv) < kd.cag) return kkL('Kademe ' + R + ': ' + SN[kd.cag - 1] + ' çağında açılır', 'Tier ' + R + ': opens in the ' + SN[kd.cag - 1] + ' age');
+  if (kd.cag && stg(S.lv) < kd.cag) return kkL('Kademe ' + R + ': ' + SN[kd.cag - 1] + ' çağında açılır', 'Tier ' + R + ': opens in the ' + kkT(SN[kd.cag - 1]) + ' age');
   if (kl < kd.kisla) return kkL('Kademe ' + R + ': ' + D[a[0]].n + ' Sv ' + kd.kisla + ' gerekli', 'Tier ' + R + ': barracks Lv ' + kd.kisla + ' needed');
   if (a[2] && (S.lv[a[2]] || 0) < 5) return kkL('Önce ' + D[a[2]].n + ' Sv 5', 'First ' + D[a[2]].n + ' Lv 5') + ' (' + (S.lv[a[2]] || 0) + '/5)';
   return '';
@@ -82,7 +82,7 @@ function tczCiz() {
   });
   L5.querySelectorAll('.arsk').forEach(function (kd) {
     const t = +kd.dataset.t, u = kd.dataset.b, gerek = TCZ_KADEME[t - 1].kisla, cg = TCZ_KADEME[t - 1].cag || 1, cagOk = stg(S.lv) >= cg, kl = S.lv[u] || 0, acik = kl >= gerek && cagOk, s = kd.querySelector('.arsku');
-    const tx = acik ? kkL('Kışla Sv ' + gerek + ' ✓', 'Barracks Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Kışla Sv ' + gerek, SN[cg - 1] + ' age · Barracks Lv ' + gerek) : kkL('Kışla Sv ' + gerek + '’da açılır', 'Opens at barracks Lv ' + gerek));
+    const tx = acik ? kkL('Kışla Sv ' + gerek + ' ✓', 'Barracks Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Kışla Sv ' + gerek, kkT(SN[cg - 1]) + ' age · Barracks Lv ' + gerek) : kkL('Kışla Sv ' + gerek + '’da açılır', 'Opens at barracks Lv ' + gerek));
     if (s.textContent !== tx) s.textContent = tx; kd.classList.toggle('kapali', !acik);
   });
 }
@@ -94,9 +94,9 @@ function tczInit() {
   const st = document.createElement('style');
   st.textContent =
     '.tczn{grid-template-columns:repeat(5,minmax(0,1fr))!important}' +
-    '#p-o .arsn button,:root #p-o .arsn button{min-width:0;width:100%;box-sizing:border-box;overflow:hidden;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none;background-image:none;text-shadow:none;transform:none}' +
-    '#p-o .arsn button b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#p-o .arsn button small{font-size:10.5px;white-space:nowrap;color:var(--mute);font-weight:700;text-transform:none}' +
-    ':root #p-o .arsn button.on{border:2px solid var(--ars);background:color-mix(in srgb,var(--ars) 26%,var(--card));box-shadow:0 0 0 1px var(--ars)}#p-o .arsn button.on small{color:var(--ink)}' +
+    '#p-o .arsn button,:root #p-o .arsn button,#p-e .arsn button,:root #p-e .arsn button{min-width:0;width:100%;box-sizing:border-box;overflow:hidden;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none;background-image:none;text-shadow:none;transform:none}' +
+    '#p-o .arsn button b,#p-e .arsn button b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#p-o .arsn button small,#p-e .arsn button small{font-size:10.5px;white-space:nowrap;color:var(--mute);font-weight:700;text-transform:none}' +
+    ':root #p-o .arsn button.on,:root #p-e .arsn button.on{border:2px solid var(--ars);background:color-mix(in srgb,var(--ars) 26%,var(--card));box-shadow:0 0 0 1px var(--ars)}#p-o .arsn button.on small,#p-e .arsn button.on small{color:var(--ink)}' +
     '#list5.tczv{display:block}#list5.tczv .arsa{display:none}' + TCZ_BIR.map(function (u) { return '#list5[data-b=' + u + '] .arsa[data-b=' + u + ']'; }).join(',') + '{display:block}' +
     ':root #list5 .arski>article.card{border-left:4px solid var(--ars)}:root #list5 .arski>article.card.kilit{border-left-color:var(--line)}';
   document.head.appendChild(st);
