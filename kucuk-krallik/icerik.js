@@ -23,11 +23,15 @@ let _kkPG = { t: 0, v: 0 };
 // oyuncunun tüm ordusu (evdeki + seferdeki), çarpanlarıyla
 function kkOyuncuGuc() {
   const now = Date.now(); if (now - _kkPG.t < 1000) return _kkPG.v;
-  const A = {}; for (const k in U) A[k] = S.ar[k] || 0;
+  // 16.20: sefer çözülürken S.ar geçici olarak seferdeki birlik olur (seferCoz0); o an evdeki ordu _kkEvAr'da.
+  // Yoksa seferdeki birlik hem S.ar'dan hem S.sefer'den iki kez sayılır ve düşman tabanı ikiye katlanır.
+  const ev = window._kkEvAr || S.ar;
+  const A = {}; for (const k in U) A[k] = ev[k] || 0;
   (S.sefer || []).forEach(function (m) { for (const k in (m.A || {})) A[k] = (A[k] || 0) + (m.A[k] || 0); });
   let a = 0, h = 0; for (const k in A) { const n = A[k]; if (n > 0 && AT[k]) { let w = 1, d = 1; try { w = tW(k) * (k === 'cat' ? 1.5 : 1); d = tA(k); } catch (e) { } a += n * AT[k] * w; h += n * HP[k] * d; } }
   let v = Math.sqrt(a * h); window._kkGucHesap = 1;
-  try { const cm = kkSavasCm(), ma = (1 + .08 * (S.lv.tatk || 0)) * (1 + vb()) * cm, ha = (1 + .08 * (S.lv.tdef || 0)) * (1 + vb()) * cm; v *= Math.sqrt(ma * ha); } catch (e) { }
+  // 16.20: vuruş/savunma eğitimi savaş motoruyla aynı oranda (kkEgitBon); eskiden sv başına %8 sayılıyordu
+  try { const cm = kkSavasCm(), ma = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm, ha = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; v *= Math.sqrt(ma * ha); } catch (e) { }
   window._kkGucHesap = 0; _kkPG = { t: now, v: v }; return v;
 }
 // düşman, oyuncu gücünün en az f katı olsun: geç oyunda dalgalar ve kamplar boş geçmesin
