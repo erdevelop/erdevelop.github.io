@@ -84,3 +84,19 @@ function kkKartYaz(id, html, zorla) {
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
   return true;
 }
+// loncadaki kendi satırına alan yaz (guilds/{kod}.uyeler.{uid}.<alan>) ve lonca belgesini oku
+async function kkLoncaYaz(ek) {
+  if (!kAyar.lonca || typeof bulut !== 'function') return false;
+  try { const h = await bulut(); if (!h) return false; await h.db.collection('guilds').doc(kAyar.lonca).set({ uyeler: { [h.uid]: Object.assign(myLoncaInfo(), ek) } }, { merge: true }); return true; } catch (e) { return false; }
+}
+async function kkLoncaOku() {
+  if (!kAyar.lonca || typeof bulut !== 'function') return null;
+  try { const h = await bulut(); if (!h) return null; const s = await h.db.collection('guilds').doc(kAyar.lonca).get(); if (!s.exists) return null; return { uid: h.uid, ad: h.ad, g: s.data() || {} }; } catch (e) { return null; }
+}
+// kalıcı çarpan kancası: f(k) çarpanı kkBuf'a eklenir (üretim, guc, loot, insa, aras, egit ...)
+function kkBufSar(ad, f) {
+  const o = window.kkBuf; if (typeof o !== 'function' || o['_' + ad]) return;
+  const w = function (k) { let x = 1; try { x = f(k) || 1; } catch (e) { } return o.apply(this, arguments) * x; };
+  for (const p in o) if (p.charAt(0) === '_') w[p] = o[p];
+  w['_' + ad] = 1; window.kkBuf = w;
+}
