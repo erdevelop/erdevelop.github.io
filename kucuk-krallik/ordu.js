@@ -26,7 +26,7 @@ function renderMil(){
   $('un-'+k).textContent=fmt(n)+(q?' (+'+fmt(q.n)+')':'')+(typeof kyAskCap==='function'?' / '+fmt(kyAskCap(k)):'');
   const m=egitAdet(k);
   $('uc-'+k).innerHTML=['w','s','f','i'].filter(r=>cc[r]).map(r=>`<span class="${S[r]>=cc[r]*m?'':'lack'}"><i class="ic ${r}"></i>${fmt(cc[r]*m)}</span>`).join('');
-  row.querySelectorAll('button[data-u]').forEach(b=>{b.textContent='Eğit ×'+fmt(m);b.disabled=(typeof kyAskBos==='function'&&kyAskBos(k)<1)||h.f||h.a||S.w<(cc.w||0)*m||S.s<(cc.s||0)*m||S.f<(cc.f||0)*m||S.i<(cc.i||0)*m});
+  row.querySelectorAll('button[data-u]').forEach(b=>{const dolu=typeof kyAskBos==='function'&&kyAskBos(k)<1;b.textContent=dolu?kkL('Kışla dolu','Barracks full'):'Eğit ×'+fmt(m);b.disabled=dolu||h.f||h.a||S.w<(cc.w||0)*m||S.s<(cc.s||0)*m||S.f<(cc.f||0)*m||S.i<(cc.i||0)*m});
   $('up-'+k).classList.toggle('off',!q);
   if(q){$('ug-'+k).style.width=Math.max(0,100-(q.e-now)/1000/utime(k)*100)+'%'}
   {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),t2=egDugmeYaz(k);if(sb.textContent!==t2)sb.textContent=t2;sb.disabled=!egSay()}}
@@ -34,7 +34,9 @@ function renderMil(){
  $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn · Bu çağda asker bedeli ×${String(kkAskBedel()).replace('.',',')}, eğitim süresi ×${String(kkAskSure()).replace('.',',')}`;
 }
 function egitMaks(k){const u=U[k];if(!u)return 0;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);if(typeof kyAskBos==='function')m=Math.min(m,kyAskBos(k));for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/u.c[r]));return Math.max(0,m)}
-function egitAdet(k){return Q3.a>0?Q3.a:Math.max(1,egitMaks(k))}
+// seçilen adet kışlada kalan yeri ve eğitim sırasını aşamaz: düğme ve bedel gerçekten eğitilecek kadarını gösterir (train de aynı sınırı uygular)
+function egitYer(k){let m=(k==='sc'?5000:EGMAX)-((S.tr[k]&&S.tr[k].n)||0);if(U[k]&&typeof kyAskBos==='function')m=Math.min(m,kyAskBos(k));return Math.max(0,m)}
+function egitAdet(k){const y=egitYer(k);return Q3.a>0?Math.max(1,Math.min(Q3.a,y)):Math.max(1,egitMaks(k))}
 function enemyN(w){return w<=40?3+2*w:Math.round(83*Math.pow(1.035,w-40))}
 function enemy(w){if(_enC[w])return Object.assign({},_enC[w]);const ks=Object.keys(U),m={},n=enemyN(w),s=Math.min(n,240);for(let i=0;i<s;i++){let k=ks[Math.floor(rnd(w*97+i+1)*ks.length)];m[k]=(m[k]||0)+1}if(n>s){const f=n/s;for(const k in m)m[k]=Math.round(m[k]*f)}_enC[w]=m;return Object.assign({},m)}
 function hit(at,df,out,mx,p){const foc=(p==='A:'&&S.taktik&&S.taktik!=='dengeli')?S.taktik:null;let wt=0;const wd={};for(const d in df){const w=df[d]*(d===foc?2.5:1);wd[d]=w;wt+=w}if(wt<=0)wt=1;for(const a in at)for(const d in df){const x=at[a]*AT[a]*(p==='A:'?mA*tW(a)*(a==='cat'?1.5:1)*(typeof tczOzel==='function'?tczOzel(a,d):1):mB)*(wd[d]/wt)*mul(a,d)*hvU(a);out[d]=(out[d]||0)+x;mx[p+a+'>'+d]=(mx[p+a+'>'+d]||0)+x}}
