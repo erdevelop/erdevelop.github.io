@@ -295,7 +295,8 @@ const KK_YENI_EK = {
  "16.13": [["🏰 Açılıştan sonra krallık seçim ekranı: şimdilik Test sunucusu açık, Krallık 1 yakında. “Açılışta gösterme” kutusu ve Ayarlar’da Krallık seçimi düğmesi", "🏰 A realm selection screen after the opening: the Test server is open for now, Kingdom 1 is coming. A “Don’t show at start-up” box and a Choose realm button in Settings"]],
  "16.14": [["🎴 Ücretsiz komutan çağrısı artık günde bir değil 8 saatte bir; düğmede bir sonrakine canlı geri sayım (ör. Ücretsiz çağrı 05:42:10)", "🎴 The free commander call now comes every 8 hours instead of once a day; the button shows a live countdown to the next one (e.g. Free call in 05:42:10)"]],
  "16.15": [["🔭 “Ordunun tamamı” penceresinde keşif ekibi artık asker, eğitimde ve revirde sayılarına katılmıyor; kendi “Keşif” bölümünde gösteriliyor", "🔭 In the “Whole army” window the scout team no longer counts toward the soldier, training and wounded totals; it has its own “Scouting” section"]],
- "16.16": [["🔭 Keşif ekibi “Ordunun tamamı” penceresinin en üstünde, başlığın yanında gösteriliyor", "🔭 The scout team is now shown at the top of the “Whole army” window, next to the title"]]
+ "16.16": [["🔭 Keşif ekibi “Ordunun tamamı” penceresinin en üstünde, başlığın yanında gösteriliyor", "🔭 The scout team is now shown at the top of the “Whole army” window, next to the title"]],
+ "16.17": [["📈 Profil’deki İlerleme ve Kaynak grafiklerine dokununca tam ekran detay penceresi açılıyor: saat ve değer eksenleri, parmakla gezilen imleç, başlangıç/şimdi/değişim/en düşük/en yüksek özeti; kaynak grafiğinde odun, taş, altın ayrı ayrı gerçek ölçeğinde", "📈 Tapping the Progress and Resource charts in Profile opens a full-screen detail view: time and value axes, a finger-driven cursor, start/now/change/lowest/highest summary; in the resource chart wood, stone and gold can be viewed one by one at real scale"]]
 };
 function kkSurumListe() {
   const L = [];
