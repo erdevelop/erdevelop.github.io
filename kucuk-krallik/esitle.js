@@ -63,6 +63,38 @@ function kkKayitHata(e, sessiz, zorla) {
       bulutaKaydet(false, zorla).then(function () { window._kkKayitHataAcik = 0; });
     });
 }
+// ── Arka plan ve takılan bağlantı ──
+// iPhone oyunu arka planda dondurunca Firestore'un açık bağlantısı ölü kalabiliyor; Firestore bunu dakikalarca fark etmiyor,
+// bu sırada her yazma 25 sn bekleyip zaman aşımına düşüyor. Ağı kapatıp açmak bağlantıyı sıfırdan kurdurur; bekleyen yazmalar kaybolmaz, yeniden gönderilir.
+var _kkGizliNo = 0, _kkGizliT = 0, _kkKayitBekle = 0, _kkCanT = 0, _kkCanP = null;
+function kkFsCanlandir(zorla) {
+  if (_kkCanP) return _kkCanP;
+  if (!zorla && Date.now() - _kkCanT < 10000) return Promise.resolve();
+  if (typeof fbH === 'undefined' || !fbH) return Promise.resolve();
+  _kkCanT = Date.now();
+  _kkCanP = (async function () {
+    try {
+      const h = await kkSureli(fbH, 5000); if (!h || !h.db) return;
+      try { await kkSureli(h.db.disableNetwork(), 5000); } catch (e) { }
+      await kkSureli(h.db.enableNetwork(), 5000);
+    } catch (e) { }
+  })().finally(function () { _kkCanP = null; });
+  return _kkCanP;
+}
+// otomatik kayıt arka planda kaldı: hata sayma, oyuna dönünce yeniden dene
+function kkKayitBeklet(e) {
+  _kkKayitBekle = 1;
+  try { if (typeof kkGun === 'function') kkGun('ses', '☁ Bulut kaydı arka planda tamamlanamadı (' + String(e && (e.code || e.message) || '').slice(0, 40) + '); oyuna dönünce yeniden denenecek'); } catch (x) { }
+}
+function kkDonusBulut() {
+  const uzun = Date.now() - _kkGizliT > 2000;
+  if (typeof fbH === 'undefined' || !fbH || (!uzun && !_kkKayitBekle)) { kkBulutKontrol('acilis'); return; }
+  kkFsCanlandir().then(function () {
+    if (document.hidden) return;
+    if (_kkKayitBekle && kAyar.oto && !kkCakisma) bulutaKaydet(true);
+    kkBulutKontrol('acilis');
+  });
+}
 // buluttaki kaydı yokla (açılışta, sekmeye dönünce); yalnızca bulutu kullanan oyuncular için
 var _kkKontrolT = 0;
 async function kkBulutKontrol(neden, deneme) {
@@ -78,7 +110,7 @@ async function kkBulutKontrol(neden, deneme) {
 }
 function kkEsitleInit() {
   setTimeout(function () { kkBulutKontrol('acilis'); }, 4000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) kkBulutKontrol('acilis'); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { _kkGizliNo++; _kkGizliT = Date.now(); } else kkDonusBulut(); });
   document.addEventListener('click', function (e) { if (e.target && e.target.id === 'kCak' && kkCakisma) kkCakismaAc(kkCakisma.k, 'kayit'); if (e.target && e.target.id === 'kTekrar') { e.target.disabled = true; e.target.textContent = kkL('Kaydediliyor…', 'Saving…'); bulutaKaydet(false); } });
   // önceki oturumda kayıt yazılamadıysa not görünsün
   setTimeout(function () { try { if (kAyar.bulutHata) kkKayitHataNot(); } catch (e) { } }, 1500);

@@ -47,14 +47,38 @@ function bulut(){if(fbH)return fbH;fbH=kkSureli((async()=>{const V='https://www.
  const u=await new Promise(r=>{const off=firebase.auth().onAuthStateChanged(x=>{off();r(x)})});
  return u?{ref:firebase.firestore().collection('users').doc(u.uid),kref:firebase.firestore().collection('kingdoms').doc(u.uid),db:firebase.firestore(),uid:u.uid,ad:u.email||''}:null})(),30000);
  fbH.catch(e=>{fbH=null;try{kkDurum(kkL('Hesap bağlantısı kurulamadı: ','Could not connect to your account: ')+kkHataMetin(e),'hata',false)}catch(x){}});return fbH}
-async function bulutaKaydet(sessiz,zorla){let _id=null;try{if(!sessiz&&typeof kkDurum==='function')_id=kkDurum(kkL('Buluta kaydediliyor…','Saving to the cloud…'),'is');const h=await bulut();if(!h){if(_id)kkDurumBitir(_id,kkL('Önce hesabına giriş yap','Sign in to your account first'),'hata');if(!sessiz)girisYok();return}
- /* ezme koruması: başka cihaz daha yeni kaydettiyse yazma, sor (esitle.js) */
- if(!zorla&&typeof kkBulutYeni==='function'){if(kkCakisma){if(_id)kkDurumBitir(_id,kkL('Başka cihazda daha yeni kayıt var','Newer save on another device'),'hata');if(!sessiz)kkCakismaAc(kkCakisma.k,'kayit');else kkCakismaNot();return}const d0=await kkSureli(h.ref.get(),25000),k0=d0.exists&&d0.data().krallik;if(kkBulutYeni(k0)){if(_id)kkDurumBitir(_id,kkL('Başka cihazda daha yeni kayıt var','Newer save on another device'),'hata');kkCakismaAc(k0,'kayit');return}}
+/* Bulut kaydı. sessiz: otomatik kayıt · zorla: ezme korumasını atla
+   iPhone sayfayı arka planda dondurunca Firestore bağlantısı takılı kalabiliyor: yazma ne başarılı ne başarısız olur, 25 sn dolar.
+   · Deneme sırasında oyun arka plana alındıysa zaman aşımı hata sayılmaz; oyuna dönünce bağlantı tazelenip yeniden yazılır (esitle.js).
+   · Oyun açıkken zaman aşımı olursa bağlantı bir kez tazelenir (kkFsCanlandir) ve kayıt yeniden denenir; o da olmazsa uyarılır.
+   · Aynı anda tek otomatik kayıt: sürerken gelen otomatik kayıt, ilki başarıyla bitince bir kez daha yapılır. */
+let _kkKayitSur=0,_kkKayitSonra=0;
+function kkZamanAsimiMi(e){return /zaman|time|unavailable|offline/i.test(String(e&&(e.code||e.message)||''))}
+// ezme kontrolü + yazma; başka cihazda daha yeni kayıt varsa { cakisma } döner, yoksa yazılan anı { t } döner
+async function _kkBulutYaz(h,zorla){
+ if(!zorla&&typeof kkBulutYeni==='function'){if(kkCakisma)return{cakisma:kkCakisma.k,eski:1};const d0=await kkSureli(h.ref.get(),25000),k0=d0.exists&&d0.data().krallik;if(kkBulutYeni(k0))return{cakisma:k0}}
  save();const t=Date.now(),kr={v:JSON.stringify(S),t,oz:ozet(S)};if(typeof kkCid==='function')kr.cid=kkCid();
  /* çevrimdışıyken yazma sonsuza dek bekleyebilir: 25 sn içinde onaylanmazsa başarısız say */
- try{await kkSureli(h.ref.set({krallik:kr},{merge:true}),25000)}catch(e0){if(!kr.cid||/zaman|time/i.test(String(e0&&(e0.code||e0.message))))throw e0;delete kr.cid;await kkSureli(h.ref.set({krallik:kr},{merge:true}),25000)}try{await kkSureli(kYaz(h),15000)}catch(e){}kAyar.son=t;kAyar.bulutT=t;kAyar.bulutHata=0;window._kkHataTost=0;kSak();
- $('kBd').textContent='Bulut: '+new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+ozet(S)+(h.ad?' · '+h.ad:'');if(_id)kkDurumBitir(_id,kkL('Buluta kaydedildi','Saved to the cloud'),'ok');if(!sessiz){toast('✅ '+kkL('Buluta kaydedildi','Saved to the cloud'));if(typeof kkMKapat==='function'&&window._kkKayitHataAcik)kkMKapat()}}
- catch(e){if(_id)kkDurumBitir(_id,kkL('Buluta kaydedilemedi','Could not save to the cloud'),'hata');kAyar.bulutHata=1;kSak();if(typeof kkKayitHata==='function')kkKayitHata(e,sessiz,zorla);else if(!sessiz)toast('Buluta kaydedilemedi: '+(e&&(e.code||e.message)||'bağlantı kurulamadı'))}}
+ try{await kkSureli(h.ref.set({krallik:kr},{merge:true}),25000)}catch(e0){if(!kr.cid||kkZamanAsimiMi(e0))throw e0;delete kr.cid;await kkSureli(h.ref.set({krallik:kr},{merge:true}),25000)}
+ try{await kkSureli(kYaz(h),15000)}catch(e){}
+ return{t:t}}
+async function bulutaKaydet(sessiz,zorla){if(sessiz&&_kkKayitSur){_kkKayitSonra=1;return}
+ let _id=null,tamam=0;const g0=typeof _kkGizliNo!=='undefined'?_kkGizliNo:0,gizliMi=function(){return document.hidden||(typeof _kkGizliNo!=='undefined'&&_kkGizliNo!==g0)};_kkKayitSur=1;
+ try{if(!sessiz&&typeof kkDurum==='function')_id=kkDurum(kkL('Buluta kaydediliyor…','Saving to the cloud…'),'is');const h=await bulut();if(!h){if(_id)kkDurumBitir(_id,kkL('Önce hesabına giriş yap','Sign in to your account first'),'hata');if(!sessiz)girisYok();return}
+  let r;try{r=await _kkBulutYaz(h,zorla)}catch(e1){
+   /* oyun açıkken takılan bağlantıyı bir kez tazeleyip yeniden dene */
+   if(!kkZamanAsimiMi(e1)||gizliMi()||typeof kkFsCanlandir!=='function')throw e1;
+   try{if(typeof kkGun==='function')kkGun('hat','☁ Bulut kaydı gecikti ('+String(e1.code||e1.message).slice(0,40)+'); bağlantı tazelenip yeniden deneniyor')}catch(x){}
+   await kkFsCanlandir(true);r=await _kkBulutYaz(h,zorla)}
+  /* ezme koruması: başka cihaz daha yeni kaydettiyse yazma, sor (esitle.js) */
+  if(r.cakisma){if(_id)kkDurumBitir(_id,kkL('Başka cihazda daha yeni kayıt var','Newer save on another device'),'hata');if(r.eski&&sessiz)kkCakismaNot();else kkCakismaAc(r.cakisma,'kayit');return}
+  const t=r.t;kAyar.son=t;kAyar.bulutT=t;kAyar.bulutHata=0;window._kkHataTost=0;if(typeof _kkKayitBekle!=='undefined')_kkKayitBekle=0;kSak();tamam=1;
+  $('kBd').textContent='Bulut: '+new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+ozet(S)+(h.ad?' · '+h.ad:'');if(_id)kkDurumBitir(_id,kkL('Buluta kaydedildi','Saved to the cloud'),'ok');if(!sessiz){toast('✅ '+kkL('Buluta kaydedildi','Saved to the cloud'));if(typeof kkMKapat==='function'&&window._kkKayitHataAcik)kkMKapat()}}
+ catch(e){
+  /* arka planda donunca dolan süre gerçek hata değil: oyuna dönünce yeniden denenecek */
+  if(kkZamanAsimiMi(e)&&gizliMi()&&typeof kkKayitBeklet==='function'){if(_id)kkDurumBitir(_id,kkL('Oyun arka plandaydı; kayıt dönünce yeniden denenecek','The game was in the background; the save will retry when you return'),'bilgi');kkKayitBeklet(e);return}
+  if(_id)kkDurumBitir(_id,kkL('Buluta kaydedilemedi','Could not save to the cloud'),'hata');kAyar.bulutHata=1;kSak();if(typeof kkKayitHata==='function')kkKayitHata(e,sessiz,zorla);else if(!sessiz)toast('Buluta kaydedilemedi: '+(e&&(e.code||e.message)||'bağlantı kurulamadı'))}
+ finally{_kkKayitSur=0;if(_kkKayitSonra){_kkKayitSonra=0;if(tamam&&kAyar.oto)setTimeout(function(){bulutaKaydet(true)},1500)}}}
 async function kYaz(h){const d=kVeri(h.ad);if(!d.arma)delete d.arma;try{await h.kref.set(d)}catch(e){if(d.arma&&String(d.arma).indexOf('|')>0){try{await h.kref.set(Object.assign({},d,{arma:String(d.arma).split('|')[0]}));return}catch(e1){}}const d2=Object.assign({},d);delete d2.arma;try{await h.kref.set(d2)}catch(e2){delete d2.kupa;await h.kref.set(d2)}}}
 function benimAd(email){return (kAyar.ad&&kAyar.ad.trim())||(email?String(email).split('@')[0]:'')||'Lord'}
 function benimOrdu(){const o={};for(const k in U){const n=S.ar[k]||0;if(n>0)o[k]=n}return o}
