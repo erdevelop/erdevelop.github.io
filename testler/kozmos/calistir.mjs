@@ -472,6 +472,20 @@ test('ilk adımlar turu: paneller kapalı başlar, adımlar sırayla ilerler, pa
   }
 });
 
+test('bildirimler: telefonda panellerin üstüne binmiyor, dokunuş alttaki düğmeye geçiyor', async () => {
+  const pg = await sayfa(TEL); await basla(pg);
+  const r = await pg.evaluate(async () => {
+    const S = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), k = $('duyuru');
+    document.querySelectorAll('.perde').forEach(p => p.hidden = true); KOZ.REH.kapali = false; KOZ.REH.kucuk = false; KOZ.rehYaz(); k.innerHTML = ''; await S(300);
+    KOZ.duyur('Test bildirimi bir', 'kesif'); KOZ.duyur('Test bildirimi iki', 'koloni'); await S(700);
+    const rr = $('rehber').getBoundingClientRect(), o = { rehberGorunur: !$('rehber').hidden && rr.height > 10 };
+    o.binmiyor = [...k.children].every(d => { const q = d.getBoundingClientRect(); return q.bottom <= rr.top || q.top >= rr.bottom || q.right <= rr.left || q.left >= rr.right; });
+    const b = $('rehber').querySelector('[data-rh="git"]'), br = b.getBoundingClientRect(); k.style.top = (br.top - 4) + 'px'; const x = br.left + br.width / 2, y = br.top + br.height / 2;
+    const ust = document.elementFromPoint(x, y); o.bildirimUstte = !!ust && k.contains(ust); o.gecti = KOZ.dyAlttaki(x, y) === b; return o;
+  });
+  for (const [k, v] of Object.entries(r)) dogru(v === true, 'bildirim/panel: ' + k + ' = ' + v);
+});
+
 test('kamera: yeni varsayılan 0.8, kayıttaki seçilmiş yakınlık korunur', async () => {
   const pg = await sayfa(MASA); await basla(pg);
   await bekle(pg, 1500); const z = await pg.evaluate(() => KOZ.cam.z); dogru(z > 0.7 && z < 0.85, 'kamera varsayılanı 0.8 değil: ' + z);
