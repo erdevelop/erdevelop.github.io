@@ -71,10 +71,13 @@ function npcKonum(n) { const i = +String(n.id).slice(1); return (WFIX.npc && WFI
 
 /* ---------- hayvanlar ---------- */
 function hayDusman(o) {
-  const H = HAYV[o.t] || HAYV.kurt, E = enemyC(o.lv); let N = 0; for (const k in E) N += E[k] || 0; N = Math.max(3, Math.round(N * H.m));
+  // 17.10: taban (oyuncu gücünün %20'si) seviye başına +%2 büyür; tabana takılan hayvanın gücü sayıyla artar (çarpan 1),
+  // böylece yüksek seviye hem daha güçlü hem daha kalabalık görünür. Tabanı aşan doğal düşman eskisi gibi seviye çarpanıyla.
+  const H = HAYV[o.t] || HAYV.kurt, mlt = 1 + .02 * (o.lv - 1), E0 = enemy(o.lv), E = kkTaban(E0, 1, .2 * mlt);
+  const taban = E !== E0, mm = taban ? 1 : mlt; let N = 0; for (const k in (taban ? E : E0)) N += (taban ? E : E0)[k] || 0;
   const R = {}, ws = Object.keys(H.u).reduce(function (a, k) { return a + H.u[k]; }, 0);
-  for (const k in H.u) { const v = Math.max(1, Math.round(N * H.u[k] / ws)); R[k] = v; }
-  return [R, 1 + .02 * (o.lv - 1)];
+  for (const k in H.u) R[k] = Math.max(1, Math.round(Math.max(3, N * H.m) * H.u[k] / ws));
+  return [R, mm];
 }
 function hayAd(o) { const H = HAYV[o.t] || HAYV.kurt; return H.i + ' ' + kkL(H.n[0], H.n[1]); }
 function hayOdul(o) {
