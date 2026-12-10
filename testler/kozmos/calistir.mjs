@@ -463,6 +463,12 @@ test('ilk adımlar turu: paneller kapalı başlar, adımlar sırayla ilerler, pa
     const pg2 = await sayfa(ek, { tur: true }); await basla(pg2); await bekle(pg2, 500);
     const atla = await pg2.evaluate(async () => { document.querySelectorAll('.perde').forEach(p => p.hidden = true); await new Promise(r => setTimeout(r, 400)); document.querySelector('#tur .turAtla').click(); await new Promise(r => setTimeout(r, 500)); return document.getElementById('tur').hidden && !document.getElementById('mini').classList.contains('cekKapali') && !document.getElementById('gosterge').classList.contains('cekKapali'); });
     dogru(atla, ek.w + ' turu geçince paneller açılmadı');
+    if (ek === MASA) {
+      await Promise.all([pg2.waitForNavigation(), pg2.evaluate(() => KOZ.oyunSifirla())]);
+      await pg2.waitForFunction(() => window.KOZ && document.getElementById('mBasla'), null, { timeout: 30000 }); await basla(pg2);
+      const yeni = await pg2.evaluate(async () => { document.querySelectorAll('.perde').forEach(p => p.hidden = true); await new Promise(r => setTimeout(r, 500)); return !document.getElementById('tur').hidden && document.getElementById('gosterge').classList.contains('cekKapali'); });
+      dogru(yeni, 'baştan başlayınca tur ve kapalı paneller gelmedi');
+    }
   }
 });
 

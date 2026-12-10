@@ -1,6 +1,7 @@
 /* ================= çekmeceler: her panelin kenarında bir ok; basınca panel kenara girer, tekrar basınca çıkar ================= */
 /* ilk açılış: yeni oyuncuda (kayıt yok, ilk adımlar turu görülmemiş) gösterge ve keşif haritası kapalı başlar; ilk adımlar turu bunları sırayla açtırır */
-const TUR_YENI = ls.get(KAYIT, null) == null && ls.get('kozmos-tur', null) == null;
+/* baştan başlayınca kayıt boş nesne olur ({}): o da yeni oyuncu sayılır */
+const TUR_YENI = (k => k == null || (typeof k === 'object' && !Object.keys(k).length))(ls.get(KAYIT, null)) && ls.get('kozmos-tur', null) == null;
 const CEK_ILK = TUR_YENI ? ['gosterge', 'mini'] : [];
 const CEK = { rehber: 'sol', gorevPanel: 'sol', gosterge: 'sol', kokpit: 'sag', mini: 'sag' }, CEK_B = {};
 function cekDurum(id, kapali, anim) {
