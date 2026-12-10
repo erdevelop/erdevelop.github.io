@@ -108,9 +108,10 @@ function kkRapZaman(t) {
   if (s < 86400) return Math.floor(s / 3600) + kkL(' sa önce', ' h ago');
   const d = new Date(t); return d.toLocaleDateString(kkL('tr-TR', 'en-GB'), { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString(kkL('tr-TR', 'en-GB'), { hour: '2-digit', minute: '2-digit' });
 }
-function kkRapIkon(r) { return r.yer === 'siginma' ? '🏚️' : r.yer === 'kusatma' ? '🏯' : r.yer === 'savunma' ? (r.win ? '🛡️' : '🔥') : (r.win ? '🏆' : '💀'); }
+function kkRapIkon(r) { return r.yer === 'siginma' ? '🏚️' : r.yer === 'kusatma' ? '🏯' : r.yer === 'canavar' ? '👹' : r.yer === 'savunma' ? (r.win ? '🛡️' : '🔥') : (r.win ? '🏆' : '💀'); }
 function kkRapSonuc(r) {
   if (r.yer === 'siginma') return kkL('sığındın', 'sheltered');
+  if (r.yer === 'canavar') return r.yikildi ? kkL('canavar yıkıldı', 'monster slain') : fmt(r.hasar || 0) + kkL(' hasar', ' damage');
   if (r.yer === 'kusatma') return r.yikildi ? kkL('sur yıkıldı', 'walls fell') : kkL('sura hasar', 'wall damage');
   if (r.yer === 'savunma') return r.win ? kkL('püskürtüldü', 'repelled') : kkL('yağmalandı', 'plundered');
   return r.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat');
@@ -130,7 +131,7 @@ function kkRapSatir(r, yeni) {
   const alt = [kkRapSonuc(r), kkRapZaman(r.t)];
   if (r.yer !== 'siginma') alt.push(kkL('kayıp ', 'losses ') + fmt(kay) + (r.yarali ? kkL(' (' + fmt(r.yarali) + ' yaralı)', ' (' + fmt(r.yarali) + ' wounded)') : ''));
   if (lt) alt.push(lt);
-  const sinif = r.yer === 'siginma' || (!r.win && r.yer !== 'kusatma') ? 'kotu' : 'iyi';
+  const sinif = r.yer === 'siginma' || (!r.win && r.yer !== 'kusatma' && r.yer !== 'canavar') ? 'kotu' : 'iyi';
   return '<button class="rrow ' + sinif + (kkRapAcik === r.id ? ' acik' : '') + '" data-rap="' + r.id + '" aria-expanded="' + (kkRapAcik === r.id) + '"><span class="ric">' + kkRapIkon(r) + '</span><span class="rmid"><b>' + kkEsc(kkT(r.ad)) + (r.cesur ? ' <small title="' + kkL('Cesur sefer', 'Bold march') + '">🎲</small>' : '') + (yeni ? ' <i class="ryeni">' + kkL('yeni', 'new') + '</i>' : '') + '</b><small>' + alt.map(kkEsc).join(' · ') + '</small></span><span class="hch" aria-hidden="true">' + (kkRapAcik === r.id ? '▴' : '▾') + '</span></button>';
 }
 /* tur tur iki ordunun asker sayısı: küçük çizgi grafik */
@@ -143,7 +144,7 @@ function kkRapGrafik(r) {
 }
 /* yenilgide ne yapılabilir: düşmanın en kalabalık birliğine üstün gelen birlik */
 function kkRapOneri(r) {
-  if (r.win || r.yer === 'siginma' || r.yer === 'kusatma') return '';
+  if (r.win || r.yer === 'siginma' || r.yer === 'kusatma' || r.yer === 'canavar') return '';
   const E = r.E0 || {}; let en = null; for (const k in E) if (U[k] && (!en || E[k] > E[en])) en = k;
   if (!en) return '';
   let iyi = null; for (const k in U) if (mul(k, en) > 1 && (!iyi || (S.ar[k] || 0) > (S.ar[iyi] || 0))) iyi = k;
@@ -159,6 +160,7 @@ function kkRapOzet(r) {
   if (r.tur) ust.push(r.tur + kkL(' tur', ' rounds'));
   if (G && G.oran < 9) ust.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1');
   h += '<p class="rozs ' + (r.win ? 'rozi' : 'rozk') + '">' + ust.join(' · ') + '</p>';
+  if (r.yer === 'canavar') h += '<p class="eff">' + kkL('Lonca canavarına ', 'You dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the guild monster') + (r.yikildi ? kkL('; canavar yıkıldı!', '; the monster fell!') : '') + '</p>';
   if (r.yer === 'kusatma') h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : '') + '</p>';
   if (kkTot(r.A0) || kkTot(r.E0)) {
     const hc = function (x0, x1) { return fmt(x0) + ' → ' + fmt(x1) + (x0 > x1 ? ' <small class="rk">−' + fmt(x0 - x1) + '</small>' : ''); };
