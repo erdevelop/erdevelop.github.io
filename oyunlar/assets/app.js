@@ -171,7 +171,7 @@
 
   /* Ana ekrana ekle: açık oyunun kendi simgesi ve adı (manifest + apple-touch-icon); ana sayfada Oyun Bahçesi'ninki.
      Liste .github/ikon/ikonlar.py ile güncellenir. */
-  const IKONLU=['adamasmaca','amiral','balon','batak','bayrak','bestebir','bilardo','birislem','blok','bombaci','boru','cengel','cizbil','dama','dokuztas','domino','dorttas','dusen','freecell','g2048','goktasi','gunlukkelime','hafiza','hayalet','hokey','ilbulmaca','isimsehir','istila','kakuro','kanatcirp','karsiya','kaydirma','kelimeavi','kelimemasasi','kelimeoyunu','kelimeturet','king','kizma','kopruler','kutuitme','mangala','mayin','milyoner','mucevher','neonyol','nonogram','okey','okey101','orumcek','pisti','renkkart','renklitop','renksirala','reversi','satranc','sayiavi','solitaire','sudoku','tabu','tasesleme','tavla','tektas','tombala','tugla','xox','yilan','yildiz','zar'];
+  const IKONLU=['adamasmaca','amiral','balon','batak','bayrak','bestebir','bilardo','birislem','blok','bombaci','boru','cengel','cizbil','dama','dokuztas','domino','dorttas','dusen','freecell','g2048','goktasi','gunlukkelime','hafiza','hayalet','hokey','ilbulmaca','isimsehir','istila','kakuro','kanatcirp','karsiya','kaydirma','kelimeavi','kelimemasasi','kelimeoyunu','kelimeturet','king','kizma','kopruler','kutuitme','mangala','mayin','milyoner','mucevher','neonyol','nonogram','okey','okey101','orumcek','pisti','renkkart','renklitop','renksirala','reversi','satranc','sayiavi','solitaire','sudoku','tabu','tasesleme','tavla','tektas','tombala','tugla','ulkebulmaca','xox','yilan','yildiz','zar'];
   function ikonAyarla(g){
     try{
       const h=document.head, var_=g&&IKONLU.indexOf(g.id)>=0;
