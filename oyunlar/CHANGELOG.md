@@ -381,3 +381,10 @@
 - Hız göstergesi (sol alt, km/s)
 - Kopuk platformlar: 3–5 dar ve eğik ada, aralarında boşluk; her adanın sonundaki rampa bir sonrakine atar
 - Büyük duvarlar: arkadaki duvarlar görünmüyordu (aniden beliriyordu) düzeltildi; uzaktan silik görünüp yaklaştıkça katılaşıyor; duvarlar arası en az 8 satır, kapılar ileri seviyeye kadar 2 şerit
+
+## Ülke Bulmaca (yeni oyun)
+- Dünya haritasında 195 ülke: Haritada bul, Hangi ülke?, Başkentten bul, Bayraktan bul ve Keşfet kipleri
+- Herkese aynı 10 sorulu günün turu (çok küçük ada ülkeleri günün turunda sorulmaz), seri takvimi
+- Kıta seçimi: harita o kıtaya yakınlaşır, diğer kıtalar soluk; Türkçe / İngilizce
+- İki parmakla yakınlaştırma, sürükleme, + − düğmeleri; küçük ülkeler ekranda sabit boyda daireyle gösterilir
+- Veri: veri/dunya.json (Natural Earth 1:50m, world-atlas), ad ve başkentler Bayrak Bil ile ortak
