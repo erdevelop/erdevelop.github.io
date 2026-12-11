@@ -139,6 +139,8 @@ function gezInit() {
     'html body.kkAlt #tabs #kkSonraki{order:-1;flex:1 0 100%;padding:0 6px 2px;font-size:11.5px}' +
     // alttaki öbür sabit öğeler çubuğun üstünde dursun
     'html body.kkGez #toast{bottom:calc(var(--altH,110px) + 12px)!important}html body.kkGez.kkdm #toast,html body.kkGez.er-bilgili #toast{bottom:calc(var(--altH,110px) + 44px)!important}html body.kkGez #kkDm{bottom:var(--altH,110px)}html body.kkGez #kkDmL{bottom:calc(var(--altH,110px) + 38px)}html body.kkGez #er-bilgi.on{bottom:var(--altH,110px)}html body.kkGez #er-bilgi-l{bottom:calc(var(--altH,110px) + 40px)}' +
+    // 17.22: uygulama penceresinde (fareli cihaz) sitenin x,y durum çubuğu alt çubuğun yazılarını örtüyordu; oyunda gizli. Kayıt şeridi kapanırken alta inip çubuğun üstünden kaymasın
+    'html body.kkGez #er-durum,html body.kkGez #er-durum-ac{display:none!important}html body.kkGez #er-bilgi:not(.on),html body.kkGez #kkDm:not(.on){visibility:hidden;transition:none}html body.kkGez #er-bilgi{bottom:var(--altH,110px)}' +
     // kaynak kartları kapalıyken
     'html.kkResK .res{display:none}#kkMini{position:relative;padding-right:30px!important}#kkMini::after{content:"▴";position:absolute;right:10px;bottom:5px;font-size:13px;color:var(--mute)}html.kkResK #kkMini::after{content:"▾"}' +
     '#kkResG{grid-column:1/-1;justify-self:center;margin:-2px 0 0;padding:5px 14px;font-size:12px}' +
