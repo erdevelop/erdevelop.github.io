@@ -57,7 +57,6 @@ function gezCiz() {
     const mb = document.getElementById('mapBtn'), uh = nav.querySelector('.gzu[data-u="harita"]'); if (uh) uh.classList.toggle('hide', !mb || mb.classList.contains('kkGizliD') || mb.classList.contains('hide'));
     const pb = document.getElementById('postaBtn'), up = nav.querySelector('.gzu[data-u="posta"]'), pr = pb && pb.querySelector('.prz'), pn = pr && !pr.classList.contains('hide') ? pr.textContent.trim() : '';
     if (up) { up.classList.toggle('hide', !pb); const r = up.querySelector('.gzn'); if (r.textContent !== pn) r.textContent = pn; r.classList.toggle('hide', !pn); }
-    const tk = document.getElementById('tkBtn'), tr = tk && tk.querySelector('.prz'), ua = nav.querySelector('.gzu[data-u="ayar"]'); if (ua) ua.classList.toggle('nok', !!(tr && !tr.classList.contains('hide') && tr.textContent.trim()));
   } catch (x) { }
   document.body.classList.toggle('kkAlt', basla); // 17.19: sekme satırı da altta (alt çubuğun hemen üstünde) sabit
   document.documentElement.style.setProperty('--gzAlt', (document.body.classList.contains('kkGez') ? nav.offsetHeight : 0) + 'px');
@@ -115,7 +114,7 @@ function gezUstAd() {
   const AD = { thBtn: ['Tema', 'Theme'], sfxBtn: ['Ses', 'Sound'], fsBtn: ['Ekran', 'Screen'], mapBtn: ['Harita', 'Map'], kayitBtn: ['Kayıt', 'Save'], tkBtn: ['Takvim', 'Events'], postaBtn: ['Posta', 'Mail'], ayarBtn: ['Ayar', 'Settings'] };
   document.querySelectorAll('.clk .hdr .mini').forEach(function (b) { const a = AD[b.id]; if (a && !b.dataset.ad) b.dataset.ad = kkL(a[0], a[1]); });
 }
-// 17.20: üst simge satırı kalktı; Tema, Ses, Tam ekran, Kayıt ve Takvim Ayarlar penceresinin başında
+// 17.20: üst simge satırı kalktı; Tema, Ses, Tam ekran ve Kayıt Ayarlar penceresinin başında (17.38: Takvim köydeki şeritte)
 function gezAyarKoy() {
   const govde = document.querySelector('#ayarModal .amodal-body'); if (!govde) return;
   let k = document.getElementById('gzAyar');
@@ -128,7 +127,7 @@ function gezAyarKoy() {
       setTimeout(function () { o.click(); setTimeout(gezAyarKoy, 80); }, b.dataset.b === 'thBtn' ? 0 : 120);
     });
   }
-  const L = [['sfxBtn', 'ses', 'Ses', 'Sound'], ['thBtn', 'tema', 'Tema', 'Theme'], ['kayitBtn', 'kayit', 'Kayıt', 'Save'], ['tkBtn', 'etkinlik', 'Takvim', 'Events'], ['fsBtn', 'tam', 'Tam ekran', 'Full screen']];
+  const L = [['sfxBtn', 'ses', 'Ses', 'Sound'], ['thBtn', 'tema', 'Tema', 'Theme'], ['kayitBtn', 'kayit', 'Kayıt', 'Save'], ['fsBtn', 'tam', 'Tam ekran', 'Full screen']];
   const h = '<div class="gzak">' + L.filter(function (r) { const o = document.getElementById(r[0]); return !!o && !(r[0] === 'fsBtn' && !document.documentElement.requestFullscreen); }).map(function (r) {
     const o = document.getElementById(r[0]), pr = o.querySelector('.prz'), n = pr && !pr.classList.contains('hide') ? pr.textContent.trim() : '';
     return '<button type="button" class="gzab" data-b="' + r[0] + '"><img src="kucuk-krallik/ikon/u-' + r[1] + '.webp" alt=""' + (o.classList.contains('sessiz') ? ' class="soluk"' : '') + '><span>' + kkL(r[2], r[3]) + '</span>' + (n ? '<i class="gzn">' + n + '</i>' : '') + '</button>';

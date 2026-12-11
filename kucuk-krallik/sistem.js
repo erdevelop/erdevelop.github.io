@@ -86,12 +86,19 @@ function seritRender() {
   const si = seaIdx(), w = WKS[wkIdx() % 5], hk = havaNow(), H = HAVA[hk], n = typeof rtDonguGun === 'function' ? rtDonguGun() : 0;
   const ik = ['❄️', '🌱', '☀️', '🍂'][kkSeason()] || '🍃';
   const c = function (id, ic, yazi) { return '<button class="schip' + (kkSeritAcik === id ? ' on' : '') + '" data-sc="' + id + '" aria-expanded="' + (kkSeritAcik === id) + '">' + ic + ' ' + yazi + '</button>'; };
-  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n))) + c('hava', H.i, kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', kkL(n + '. gün', 'Day ' + n) + (typeof rtGirisAlabilir === 'function' && rtGirisAlabilir() ? ' 🎁' : '')) : '');
+  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n))) + c('hava', H.i, kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', kkL(n + '. gün', 'Day ' + n) + (typeof rtGirisAlabilir === 'function' && rtGirisAlabilir() ? ' 🎁' : '')) : '') + seritEtk();
   if (el._h !== h) { el._h = h; el.innerHTML = h; }
   const sea = $('sea'), hv = $('kkHava'), sk = $('strk');
   if (sea) sea.classList.toggle('hide', kkSeritAcik !== 'sea');
   if (hv) hv.classList.toggle('hide', kkSeritAcik !== 'hava');
   if (sk) { sk.classList.toggle('hide', kkSeritAcik !== 'seri'); if (kkSeritAcik === 'seri' && !window.strkAcik) { window.strkAcik = true; renderStreak(); } }
+}
+
+// 17.38: etkinlikler (takvim) Ayarlar'dan çıkıp şeridin sağına geldi; hazır ödül / açık pencere sayısı rozette
+function seritEtk() {
+  if (typeof tkAc !== 'function') return '';
+  let n = 0; try { n = (typeof tkHazir === 'function' ? tkHazir() : 0) + (typeof tkAcikPencere === 'function' && tkAcikPencere() ? 1 : 0); } catch (e) { }
+  return '<button class="schip setk" data-sc="etk" title="' + kkL('Etkinlikler', 'Events') + '">📅 <span class="setkY">' + kkL('Etkinlik', 'Events') + '</span>' + (n ? '<i class="setkN">' + n + '</i>' : '') + '</button>';
 }
 
 /* ================= İLK ADIMLAR: sıradaki adımı parlat ================= */
@@ -292,7 +299,7 @@ function sistemInit() {
   const sea = $('sea');
   if (sea && !$('kkSerit')) {
     const s = document.createElement('div'); s.id = 'kkSerit'; sea.parentNode.insertBefore(s, sea);
-    s.addEventListener('click', function (e) { const c = e.target.closest('.schip'); if (!c) return; kkSeritAcik = kkSeritAcik === c.dataset.sc ? '' : c.dataset.sc; seritRender(); });
+    s.addEventListener('click', function (e) { const c = e.target.closest('.schip'); if (!c) return; if (c.dataset.sc === 'etk') { if (typeof tkAc === 'function') tkAc(); return; } kkSeritAcik = kkSeritAcik === c.dataset.sc ? '' : c.dataset.sc; seritRender(); });
   }
   const dc = $('draidc'); if (dc && 'IntersectionObserver' in window) new IntersectionObserver(function (en) { window.kkDraidGor = en[0].isIntersecting; try { baskinSerit(); } catch (e) { } }).observe(dc);
   const di = $('defi');
