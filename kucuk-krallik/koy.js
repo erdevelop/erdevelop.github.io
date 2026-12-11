@@ -136,24 +136,31 @@ function koyHalk() {
   const asker = Object.keys(U || {}).some(function (k) { return (S.ar[k] || 0) > 0; });
   const say = Math.min(14, 2 + Math.round(n * .7)), anah = say * 2 + (asker ? 1 : 0);
   if (anah === _koyHalkN) return; _koyHalkN = anah;
-  const R = ['#7a4a2e', '#55603c', '#8a3a2c', '#46536a', '#6e5a3a', '#5d3f5a', '#9a7442'];
+  // 17.25: çizgi film figürler yerine resimli köylüler (kucuk-krallik/koylu/<id>.webp, sağa dönük); koyYon yürüdüğü yöne göre aynalar
+  const TIP = ['ciftci', 'kadin', 'yasli', 'cocuk', 'ciftci', 'kadin'];
   let s = '';
   for (let i = 0; i < say; i++) {
-    const yol = i % KOY_YOL.length === 0 ? 0 : i % KOY_YOL.length, sure = 26 + ((i * 37) % 23), ger = i % 2;
-    s += '<g class="kkky">' + koyKoylu(R[i % R.length], i % 5 === 0 ? 'yuk' : i % 7 === 3 ? 'sepet' : '') +
-      '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="-' + ((i * 13) % sure) + 's" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
+    const yol = i % KOY_YOL.length === 0 ? 0 : i % KOY_YOL.length, sure = 26 + ((i * 37) % 23), ger = i % 2, bas = '-' + ((i * 13) % sure) + 's';
+    const tip = i % 5 === 0 ? 'tasiyici' : i % 7 === 3 ? 'sepet' : TIP[i % TIP.length];
+    s += '<g class="kkky"><g class="kkyon">' + koyKoylu(tip) + '</g>' +
+      '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
-  if (asker) [[104, 330], [156, 331], [334, 331], [384, 330]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's">' + koyKoylu('#5b2f2a', 'mizrak') + '</g></g>'; });
+  if (asker) [[104, 330], [156, 331], [334, 331], [384, 330]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
   h.innerHTML = s;
 }
-function koyKoylu(renk, esya) {
-  return '<g class="kkf"><ellipse cy=".3" rx="2.3" ry=".75" fill="rgba(30,18,8,.35)"/>' +
-    '<path d="M-1.1,0 L-.7,-2.6 M1.1,0 L.7,-2.6" stroke="#3a2a1c" stroke-width=".8" stroke-linecap="round"/>' +
-    '<path d="M-1.9,-2.2 Q-2.1,-5.8 -1.1,-6.6 L1.1,-6.6 Q2.1,-5.8 1.9,-2.2 Z" fill="' + renk + '" stroke="rgba(30,18,8,.55)" stroke-width=".35"/>' +
-    '<circle cy="-7.9" r="1.35" fill="#d6ad83" stroke="rgba(30,18,8,.45)" stroke-width=".3"/>' +
-    (esya === 'mizrak' ? '<path d="M-1.4,-8.6 a1.45,1.45 0 0 1 2.8,0 Z" fill="#8c8f94"/><path d="M2.4,.2 L2.4,-11.5" stroke="#5a4028" stroke-width=".5"/><path d="M1.9,-11.3 L2.4,-12.8 L2.9,-11.3 Z" fill="#b9bcc2"/>' :
-      esya === 'yuk' ? '<rect x="-2.2" y="-10.6" width="4.4" height="1.8" rx=".6" fill="#8b6a40" stroke="rgba(30,18,8,.5)" stroke-width=".3"/>' :
-      esya === 'sepet' ? '<path d="M1.6,-4.4 h2.2 l-.3,1.8 h-1.6 z" fill="#a8844e" stroke="rgba(30,18,8,.5)" stroke-width=".3"/>' : '<path d="M-1.3,-8.6 a1.35,1.2 0 0 1 2.6,0 Z" fill="#4a3020"/>') + '</g>';
+// köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
+function koyYon() {
+  const h = $('kkhalk'); if (!h || document.hidden) return;
+  h.querySelectorAll('g.kkky').forEach(function (g) {
+    let x; try { x = g.getCTM().e; } catch (e) { return; }
+    const o = g._x; g._x = x; if (o === undefined || Math.abs(x - o) < .15) return;
+    const sol = x < o; if (g._sol === sol) return; g._sol = sol;
+    const y = g.firstElementChild; if (y) y.setAttribute('transform', sol ? 'scale(-1 1)' : '');
+  });
+}
+function koyKoylu(tip) {
+  const w = tip === 'cocuk' ? 11 : 14;
+  return '<g class="kkf"><ellipse cy=".2" rx="' + (w * .2).toFixed(1) + '" ry=".7" fill="rgba(30,18,8,.35)"/><image class="kkkr" href="kucuk-krallik/koylu/' + tip + '.webp?v=1" x="' + (-w / 2) + '" y="' + (-w * .97).toFixed(2) + '" width="' + w + '" height="' + w + '"/></g>';
 }
 function koyInit() {
   const st = document.createElement('style');
@@ -164,6 +171,7 @@ function koyInit() {
     'svg.scene.kkkoy g.t3 image.kkres{filter:saturate(.95) sepia(.06) drop-shadow(0 0 3px rgba(233,200,74,.6))}' +
     'svg.scene.kkkoy g.ghost image.kkres{opacity:.4;filter:grayscale(.7) sepia(.2)}svg.scene.kkkoy g.ghost .kkgol{opacity:.4}' +
     ':root[data-theme=dark] svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene.kkkoy image.kkres{filter:brightness(.72) saturate(.8)}}' +
+    ':root[data-theme=dark] svg.scene image.kkkr{filter:brightness(.75) saturate(.85)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene image.kkkr{filter:brightness(.75) saturate(.85)}}' +
     ':root[data-theme=dark] svg.scene #kkyol{opacity:.7}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene #kkyol{opacity:.7}}' +
     'svg.scene .kkgol{fill:rgba(38,22,8,.42)}' +
     'svg.scene .kkrzz{fill:rgba(36,24,14,.88);stroke:#c9a145;stroke-width:1.2}svg.scene .kkrzh{fill:none;stroke:#7fd36b;stroke-width:2.2;stroke-linecap:round;opacity:0}svg.scene .kkrz.yap .kkrzh{opacity:1}' +
@@ -190,6 +198,7 @@ function koyInit() {
   try { kzKur(); } catch (e) { console.error('kzKur', e); }
   setInterval(function () { try { koyYerles(); kzDugme(); } catch (e) { } }, 1000);
   setInterval(function () { try { koyHalk(); } catch (e) { } }, 5000);
+  setInterval(function () { try { koyYon(); } catch (e) { } }, 350);
 }
 /* 17.24: köy sahnesine yakınlaştırma. + / − / ⟲ düğmeleri sahnenin sağ üst köşesinde (SVG içinde, viewBox'a göre sabit kalır).
    Yakınken sürükleyerek kaydırma; fare tekeri (en uzaktayken aşağı teker sayfayı kaydırır) ve iki parmakla yakınlaştırma.
