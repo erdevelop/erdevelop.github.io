@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Gezinme düzeni (17.18, 17.19: sekme satırı altta, 17.20: üst simge satırı yok)
+/* Küçük Krallık · Gezinme düzeni (17.18, 17.19: sekme satırı altta, 17.20: üst simge satırı yok, 17.26: bölüm ekranı)
    · Alt gezinme çubuğu: 16 sekme 5 grupta toplanır (Köy, Ordu, Savaş, Krallık, Ben). Çubuk ekranın altında sabittir;
      #tabs yalnız seçili grubun sekmelerini tek satırda gösterir (kaydırınca yapışan üst bölüm incelir).
      Sekme düğmeleri ve kimlikleri aynen durur; öbür grupların düğmeleri yalnız gizlenir (gzGizli), yani bütün eski kod çalışır.
@@ -27,6 +27,7 @@ function gezUstBoy() { const m = document.getElementById('kkMini'), h = document
 // rehber: gizli gruptaki sekme düğmesi yerine o grubun alt çubuk düğmesi gösterilir
 function kkGezHedef(e) {
   try {
+    if (e && e.closest && document.body.classList.contains('kkOdak') && gezPanoda(e)) { const kb = document.querySelector('#kkGez .gzb[data-g="koy"]'); if (kb && document.body.classList.contains('kkGez')) return kb; } // 17.26: gizli köy panosundaki hedef → Köy düğmesi
     if (e && typeof atHedef === 'function') { const a = atHedef(e); if (a !== e) return a; } // gizli alt sekmedeki öğe → alt sekme düğmesi
     if (!e || !e.classList || !e.classList.contains('gzGizli')) return e;
     const g = gezGrup(e.dataset.t), b = g && document.querySelector('#kkGez .gzb[data-g="' + g + '"]');
@@ -36,6 +37,7 @@ function kkGezHedef(e) {
 }
 function gezCiz() {
   gezBek = 0;
+  if (document.body.classList.contains('kkOdak')) gezPanoIsaretle(); // sonradan eklenen pano kartları da gizlensin
   const nav = document.getElementById('kkGez'); if (!nav) return;
   const ak = gezAktif(); let gorunen = 0;
   const on = document.querySelector('#tabs .tab.on'); if (on && ak) gezSon[ak] = on.dataset.t;
@@ -70,15 +72,37 @@ function gezKaydir() {
 }
 // (17.18'den kalan ad) sekme içeriğinin başı yapışan üst bölümün altında kaldıysa biraz geri kaydır
 function gezHizala() { const pane = document.querySelector('.pane:not(.hide)'); if (!pane) return; const d = gezUstBoy() + 6 - pane.getBoundingClientRect().top; if (d > 0 && d < 80) window.scrollBy(0, -d); }
+/* 17.26: bölüm ekranı. Sekmeye (ya da alt çubukta Ordu, Savaş...) basınca köy panosu (sahne, iş sırası, Kasaba, sıradaki hedef,
+   karar, etkinlikler) gizlenir ve bölüm doğrudan en üstte açılır (body.kkOdak). Köy düğmesi panoyu geri getirir; Köy'deyken
+   yeniden basmak pano ↔ bölüm arasında geçer. Kod bir pano öğesine giderse (scrollIntoView, rehber) pano kendiliğinden açılır. */
+var gezDokunT = 0;
+function gezPanoda(e) { return !!(e && e.closest && (e.closest('.gzPano') || e.closest('#tkOzet'))); }
+function gezPanoIsaretle() {
+  const m = document.querySelector('main'); if (!m) return;
+  const DIS = { kkMini: 1, kkSerit: 1, haberv: 1, tabs: 1, kkBasYazi: 1 };
+  for (let c = m.firstElementChild; c; c = c.nextElementSibling) {
+    if (c.classList.contains('pane') || c.id === 'tabs') break;
+    if (DIS[c.id] || c.classList.contains('clk') || c.classList.contains('res') || c.tagName === 'STYLE' || c.tagName === 'SCRIPT') continue;
+    c.classList.add('gzPano');
+  }
+}
+function gezOdak(on) {
+  on = !!on; if (on) gezPanoIsaretle();
+  document.body.classList.toggle('kkOdak', on);
+  const kb = document.querySelector('#kkGez .gzb[data-g="koy"]'); if (kb) kb.classList.toggle('gzPanoGit', on);
+}
+function gezUste(yumusak) { if (yumusak && window.scrollY > 40) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } catch (x) { } } window.scrollTo(0, 0); }
 function gezBas(g) {
   const L = gezSekmeler(g); if (!L.length) return;
-  if (g === gezAktif()) { // seçili gruba yeniden dokunmak: sekme içeriği ↔ köy (en üst)
-    if (window.scrollY > 40) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (x) { window.scrollTo(0, 0); } } else gezKaydir();
+  if (g === gezAktif()) { // seçili gruba yeniden dokunmak: Köy'de pano ↔ bölüm, öbürlerinde bölümün başı
+    if (g === 'koy') { gezOdak(!document.body.classList.contains('kkOdak')); gezUste(false); }
+    else { gezOdak(true); gezUste(true); }
     return;
   }
   const bul = function (t) { return t && L.find(function (x) { return x.dataset.t === t; }); };
   const hedef = (Date.now() - gezIstekT < 4000 && bul(gezIstek)) || L.find(function (x) { return x.classList.contains('kkYeniBek'); }) || bul(gezSon[g]) || L[0];
-  hedef.classList.remove('gzGizli'); hedef.click(); try { if (typeof turSekmeAc === 'function') turSekmeAc(hedef); } catch (x) { } gezCiz(); gezKaydir();
+  hedef.classList.remove('gzGizli'); hedef.click(); try { if (typeof turSekmeAc === 'function') turSekmeAc(hedef); } catch (x) { } gezCiz();
+  gezOdak(g !== 'koy'); gezUste(false); // Köy'e dönüş panoyu gösterir, öbür gruplar doğrudan bölümü
 }
 // kaynak kartları: kapalı başlar, şeride dokununca açılır
 function gezResAcik() { try { return localStorage.getItem('kkResAcik') === '1'; } catch (e) { return false; } }
@@ -150,7 +174,9 @@ function gezInit() {
     '.hdr .mini.uik2[data-ad]{flex:1 1 0;width:auto!important;max-width:46px;height:44px!important}.hdr .mini.uik2[data-ad]::before{inset:3px 3px 15px!important}' +
     '.hdr .mini.uik2[data-ad]::after{content:attr(data-ad)!important;position:absolute!important;left:-4px!important;right:-4px!important;top:auto!important;bottom:2px;height:auto!important;background:none!important;transform:none!important;border-radius:0;font-size:9.5px;line-height:1;font-weight:700;letter-spacing:0;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden}' +
     '.hdr .mini.uik2.sessiz[data-ad]::before{background:linear-gradient(140deg,transparent 45%,#C0392B 45%,#C0392B 55%,transparent 55%),var(--uik) center/contain no-repeat}' +
-    '@media (prefers-reduced-motion:reduce){#kkGez .gzb.yeni{animation:none}}';
+    '@media (prefers-reduced-motion:reduce){#kkGez .gzb.yeni{animation:none}}' +
+    // 17.26: bölüm ekranında köy panosu gizli
+    'body.kkOdak .gzPano,body.kkOdak #tkOzet{display:none!important}';
   document.head.appendChild(st);
 
   const nav = document.createElement('nav'); nav.id = 'kkGez'; nav.setAttribute('aria-label', kkL('Bölümler', 'Sections'));
@@ -167,7 +193,14 @@ function gezInit() {
   const tabs = document.getElementById('tabs');
   if (tabs && 'MutationObserver' in window) new MutationObserver(gezIste).observe(tabs, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
   // sekme satırı artık akışta değil: sekme değişince içerik yapışan üst bölümün altından başlasın
-  if (tabs) tabs.addEventListener('click', function (e) { if (!(e.target.closest && e.target.closest('.tab[data-t]'))) return; requestAnimationFrame(function () { const pane = document.querySelector('.pane:not(.hide)'); if (pane && pane.getBoundingClientRect().top < gezUstBoy()) gezKaydir(); }); });
+  // 17.26: kullanıcının dokunuşuyla açılan sekme bölüm ekranında açılır (oyunun kendi açtığı sekmeler panoyu kapatmaz)
+  ['pointerdown', 'keydown'].forEach(function (t) { document.addEventListener(t, function (e) { if (e.isTrusted) gezDokunT = Date.now(); }, true); });
+  if (tabs) tabs.addEventListener('click', function (e) {
+    if (!(e.target.closest && e.target.closest('.tab[data-t]'))) return;
+    if (e.isTrusted || Date.now() - gezDokunT < 1500) { gezOdak(true); requestAnimationFrame(function () { gezUste(false); }); return; }
+    requestAnimationFrame(function () { const pane = document.querySelector('.pane:not(.hide)'); if (pane && pane.getBoundingClientRect().top < gezUstBoy()) gezKaydir(); });
+  });
+  try { const eski = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { try { if (document.body.classList.contains('kkOdak') && gezPanoda(this)) gezOdak(false); } catch (x) { } return eski.apply(this, arguments); }; } catch (x) { }
   setInterval(gezIste, 2000); // S.basla ve kilit değişimleri için güvence
   gezCiz();
 
