@@ -349,14 +349,16 @@ function komkHediyeVer() {
   save();
   return komkHediyeBekle = { def: def, ak: ak };
 }
-function komkHediyeKontrol() {
+// 17.29: düğmeyle çağrıda (hemen) kart penceresi aynı karede açılır; önceden 700 ms gecikme vardı ve bu arada Komutan
+// bölümü yeni komutanı gösteriyordu, ardından çekiliş açılışı aynı kahramanı ikinci kez "çekiyordu". Ad bildirimi de kart açıldıktan sonra.
+function komkHediyeKontrol(hemen) {
   const tm = document.getElementById('cagM'); if (tm && !tm.classList.contains('hide')) return;
   if (!komkHediyeBekle) return; // 15.15: kendiliğinden gelmez, oyuncu Komutan sekmesindeki hediye düğmesiyle çağırır (komkHediyeAl)
   const def = komkHediyeBekle.def, ak = komkHediyeBekle.ak; komkHediyeBekle = null;
-  setTimeout(function () {
-    try { komkGoster([{ def: def, yeni: 1, y: 1, ak: ak }]); } catch (e) { }
-    toast('🎖️ ' + kkL('İlk komutanın geldi: ' + komkAd(def) + '! Komutan sekmesinden yönet; savaşlarda ordunu güçlendirir.', 'Your first commander has arrived: ' + komkAd(def) + '! Manage it on the Commander tab; it strengthens your army in battle.'));
-  }, 700);
+  const goster = function () { try { komkGoster([{ def: def, yeni: 1, y: 1, ak: ak }]); } catch (e) { } };
+  const bildir = function () { toast('🎖️ ' + kkL('İlk komutanın geldi: ' + komkAd(def) + '! Komutan sekmesinden yönet; savaşlarda ordunu güçlendirir.', 'Your first commander has arrived: ' + komkAd(def) + '! Manage it on the Commander tab; it strengthens your army in battle.')); };
+  if (hemen) { goster(); setTimeout(bildir, 1600); return; }
+  setTimeout(function () { goster(); setTimeout(bildir, 1600); }, 700);
 }
 // Komutan sekmesindeki "İlk komutanını çağır (hediye)" düğmesi
 function komkHediyeAl() {
@@ -364,7 +366,7 @@ function komkHediyeAl() {
   if (!komkHediyeVer()) return;
   try { if (S.rehber && !S.rehber.o2) { S.rehber.o2 = 1; cantaEkle('kartc', 1, false); } } catch (e) { } // eski rehber ödülü (1 kart çağrısı) artık burada, sessizce
   try { sfx('win'); } catch (e) { }
-  komkHediyeKontrol(); save(); render();
+  komkHediyeKontrol(true); save(); render(); // pencere render'la aynı karede açılır: kart önce sayfada görünmez
 }
 document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('button[data-kmkhed]'); if (b) komkHediyeAl(); });
 function komkUyandir(id, yol) {
