@@ -92,7 +92,7 @@
       return r;
     };
   }
-  function gorunur(e) { if (!e || e.k === 'me') return true; if (e.k === 'ter' && (e.own || e.open)) return true; return acik(e.i, e.j); }
+  function gorunur(e) { if (!e || e.k === 'me' || e.k === 'uye') return true; if (e.k === 'ter' && (e.own || e.open)) return true; return acik(e.i, e.j); }
   window.sisGorunur = gorunur;
   if (typeof wEnts === 'function') { const eskiE = wEnts; wEnts = function () { return eskiE.apply(this, arguments).filter(gorunur); }; }
   if (typeof wSelect === 'function') {
@@ -105,7 +105,7 @@
   if (typeof hrKaroKart === 'function') {
     const eskiK = hrKaroKart;
     hrKaroKart = function () {
-      const t = window.selTile || [WC, WC]; if (acik(t[0], t[1])) return eskiK.apply(this, arguments);
+      const t = window.selTile || KXY(); if (acik(t[0], t[1])) return eskiK.apply(this, arguments);
       const i = t[0], j = t[1], yol = w2Travel(i, j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1), sc = Math.floor((S.ar && S.ar.sc) || 0), pi = Math.floor((S.ar && S.ar.inf) || 0);
       const ne = sc >= 1 ? '🔭 ' + kkL('1 kâşif', '1 scout') : pi >= 5 ? '⚔️ ' + kkL('5 piyade (kâşifin yok)', '5 infantry (no scouts)') : '';
       const dolu = (S.sefer || []).length >= sefMax(), yolda = (S.sefer || []).some(function (m) { return m.kind === 'sis' && m.target === i + ':' + j; });
@@ -129,7 +129,7 @@
     if (sc >= 1) { nsc = 1; S.ar.sc = sc - 1; }
     else if ((S.ar.inf || 0) >= 5) { A = { inf: 5 }; S.ar.inf -= 5; }
     else return toast(kkL('Gönderecek kâşifin yok', 'You have no scout to send'));
-    const now = Date.now(), dur = Math.round(Math.max(12, Math.hypot(p[0] - WC, p[1] - WC) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1) * (nsc ? .6 : 1)) * 1000;
+    const now = Date.now(), dur = Math.round(Math.max(12, Math.hypot(p[0] - KXY()[0], p[1] - KXY()[1]) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1) * (nsc ? .6 : 1)) * 1000;
     S.sefer.push({ id: 's' + now.toString(36) + ((Math.random() * 999) | 0), kind: 'sis', target: hedef, res: false, sc: nsc, A: A, A0: Object.assign({}, A), x: p[0], y: p[1], t0: now, t1: now + dur, ph: 'go' });
     toast('🔭 ' + kkL('Kâşif yola çıktı · varış ', 'Scout set off · arrives in ') + tm(dur / 1000)); try { sfx('tap'); } catch (e) { }
     save(); const el = $('kmselBig'); if (el) el._h = ''; render();
@@ -187,7 +187,7 @@
         c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
         c.beginPath(); c.moveTo(R.x + R.w / 2, R.y); c.lineTo(R.x + R.w, R.y + R.h / 2); c.lineTo(R.x + R.w / 2, R.y + R.h); c.lineTo(R.x, R.y + R.h / 2); c.closePath(); c.clip();
         c.globalAlpha = .88; c.drawImage(FOGC, (x0 - Bx.x0) * FS, (y0 - Bx.y0) * FS, WN * WTW * FS, WN * WTH * FS, R.x, R.y, R.w, R.h);
-        const p = wIso(WC, WC), q = [R.x + (p[0] + WN * WTW / 2) / (WN * WTW) * R.w, R.y + (p[1] + WTH / 2) / (WN * WTH) * R.h];
+        const p = wIso(KXY()[0], KXY()[1]), q = [R.x + (p[0] + WN * WTW / 2) / (WN * WTW) * R.w, R.y + (p[1] + WTH / 2) / (WN * WTH) * R.h];
         c.globalAlpha = 1; c.beginPath(); c.arc(q[0], q[1], 3.4, 0, 6.3); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(q[0], q[1], 2.2, 0, 6.3); c.fillStyle = '#3C8A5A'; c.fill();
         c.restore();
       } catch (e) { }

@@ -28,7 +28,7 @@ function csHedefAd(kind, target) {
 }
 function csYol(kind, target) {
   let p = null; try { p = seferPos(kind, target); } catch (e) { }
-  const d = p ? Math.max(12, Math.hypot(p[0] - WC, p[1] - WC) * 7) : 30, m = typeof kkSeferMul === 'function' ? kkSeferMul() : 1;
+  const d = p ? Math.max(12, Math.hypot(p[0] - KXY()[0], p[1] - KXY()[1]) * 7) : 30, m = typeof kkSeferMul === 'function' ? kkSeferMul() : 1;
   return Math.max(15, Math.round(d * m * .5)) * 1000;
 }
 function csGonder(kind, target) {
