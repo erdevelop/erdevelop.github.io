@@ -111,7 +111,7 @@ function postaAc(klasor, id) {
   let ov = $('postaKutu');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'postaKutu'; ov.className = 'hide'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="pk-box"><div class="pk-hd"><button class="mini hide" id="pkGeri" aria-label="Geri">‹</button><b id="pkT"></b><button class="mini" id="pkX" aria-label="Kapat">✕</button></div><div class="pk-ic" id="pkIc"></div></div>';
+    ov.innerHTML = '<div class="pk-box"><div class="pk-hd"><button class="mini hide" id="pkGeri" aria-label="Geri">‹</button><b id="pkT"></b><button class="mini" id="pkX" aria-label="Kapat">✕</button></div><div class="pk-ic" id="pkIc"></div><div class="pk-alt hide" id="pkAlt"></div></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', postaTik);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('postaKutu').classList.contains('hide') && !(window.kkSahneAkt)) { if (kkPostaAcikId) { kkPostaAcikId = null; postaCiz(); } else postaKapat(); } });
@@ -153,21 +153,25 @@ function postaCiz() {
   if (kkPostaAcikId && !m) kkPostaAcikId = null;
   geri.classList.toggle('hide', !m); geri.setAttribute('aria-label', kkL('Geri', 'Back'));
   T.textContent = '✉️ ' + kkL('Posta kutusu', 'Mailbox');
+  const alt = $('pkAlt'); if (alt) alt.classList.toggle('hide', !!m);
   if (m) { const hm = postaMektup(m); if (ic._h !== hm) { const yeni = ic._m !== m.id; ic._h = hm; ic._m = m.id; ic.innerHTML = hm; if (yeni) ic.scrollTop = 0; } return; }
   ic._m = null;
   const say = {}; POSTA_KLASOR.forEach(function (k) { say[k[0]] = 0; }); L.forEach(function (x) { say.hep++; say[x.tur] = (say[x.tur] || 0) + (x.ok ? 0 : 0); if (x.y) say.yildiz++; });
   const oku = {}; L.forEach(function (x) { if (!x.ok) { oku.hep = (oku.hep || 0) + 1; oku[x.tur] = (oku[x.tur] || 0) + 1; } });
-  let h = '<div class="pkfil" role="tablist">' + POSTA_KLASOR.map(function (k) { const n = k[0] === 'yildiz' ? say.yildiz : oku[k[0]] || 0; return '<button class="sm' + (kkPostaKlasor === k[0] ? '' : ' g') + '" data-pk="' + k[0] + '" role="tab" aria-selected="' + (kkPostaKlasor === k[0]) + '">' + k[1] + ' ' + kkL(k[2], k[3]) + (n ? ' <i class="pkn' + (k[0] === 'yildiz' ? ' g' : '') + '">' + n + '</i>' : '') + '</button>'; }).join('') + '</div>';
+  // filtreler ve "Tümünü oku ve al" alttaki Geri düğmesinin hemen üstünde durur (#pkAlt); filtreler tek satır: simge üstte, kısa ad altta
+  const fil = '<div class="pkfil" role="tablist">' + POSTA_KLASOR.map(function (k) { const n = k[0] === 'yildiz' ? say.yildiz : oku[k[0]] || 0; return '<button class="sm' + (kkPostaKlasor === k[0] ? '' : ' g') + '" data-pk="' + k[0] + '" role="tab" aria-selected="' + (kkPostaKlasor === k[0]) + '" title="' + kkL(k[2], k[3]) + '"><span class="pkfi">' + k[1] + '</span><span class="pkfa">' + kkL(k[2], k[3]) + '</span>' + (n ? '<i class="pkn' + (k[0] === 'yildiz' ? ' g' : '') + '">' + (n > 99 ? '99+' : n) + '</i>' : '') + '</button>'; }).join('') + '</div>';
+  let h = '', ust = '';
   const F = postaFiltre(), goster = F.slice(0, kkPostaSayfa * 30);
   if (F.length) { const od = F.filter(postaBekliyor).length, ok = F.filter(function (x) { return !x.ok; }).length;
-    h += '<div class="pkust"><button class="sm' + (od || ok ? '' : ' g') + '" data-pkal="1"' + (od || ok ? '' : ' disabled') + '>✓ ' + kkL('Tümünü oku ve al', 'Read & claim all') + '</button><small>' + (od ? '🎁 ' + kkL(od + ' ödül', od + ' rewards') : '') + (od && ok ? ' · ' : '') + (ok ? kkL(ok + ' okunmamış', ok + ' unread') : '') + (!od && !ok ? kkL('Hepsi okundu', 'All read') : '') + '</small></div>'; }
+    ust = '<div class="pkust"><button class="sm' + (od || ok ? '' : ' g') + '" data-pkal="1"' + (od || ok ? '' : ' disabled') + '>✓ ' + kkL('Tümünü oku ve al', 'Read & claim all') + '</button><small>' + (od ? '🎁 ' + kkL(od + ' ödül', od + ' rewards') : '') + (od && ok ? ' · ' : '') + (ok ? kkL(ok + ' okunmamış', ok + ' unread') : '') + (!od && !ok ? kkL('Hepsi okundu', 'All read') : '') + '</small></div>'; }
   if (!F.length) h += '<p class="eff pkbos">' + (kkPostaKlasor === 'yildiz' ? kkL('Yıldızlı mektup yok. Saklamak istediğin bir mektubu açıp ☆ Yıldızla’ya bas.', 'No starred letters. Open a letter and tap ☆ Star to keep it.') : kkL('Bu klasör boş. Savaş raporları, baskınlar, sefer dönüşleri ve krallık haberleri burada birikir.', 'This folder is empty. Battle reports, raids, returning marches and kingdom news collect here.')) + '</p>';
   else h += goster.map(postaSatir).join('');
   if (F.length > goster.length) h += '<button class="sm g pkdaha" data-pkd="1">' + kkL('Daha eski mektuplar (' + (F.length - goster.length) + ')', 'Older letters (' + (F.length - goster.length) + ')') + '</button>';
   if (F.length) h += '<div class="btns wrapb pkalt"><button class="sm g" data-pkt="1"' + (F.some(function (x) { return x.ok && !x.y && !postaBekliyor(x); }) ? '' : ' disabled') + '>🗑️ ' + kkL('Okunanları sil', 'Delete read') + '</button></div><p class="eff pknot"><small>' + kkL('Yıldızlı mektuplar ve alınmamış ödüller silinmez. En fazla ' + POSTA_MAX + ' mektup saklanır; yer dolunca en eski okunmuşlar gider.', 'Starred letters and unclaimed rewards are never deleted. Up to ' + POSTA_MAX + ' letters are kept; when full, the oldest read ones go.') + '</small></p>';
   if (ic._h !== h) { ic._h = h; ic.innerHTML = h; }
+  if (alt) { const ah = ust + fil; if (alt._h !== ah) { alt._h = ah; alt.innerHTML = ah; } }
 }
-function ic_yenile() { const ic = $('pkIc'); if (ic) ic._h = ''; postaCiz(); }
+function ic_yenile() { const ic = $('pkIc'), alt = $('pkAlt'); if (ic) ic._h = ''; if (alt) alt._h = ''; postaCiz(); }
 function postaTik(e) {
   const ov = $('postaKutu');
   if (e.target === ov) { postaKapat(); return; }
