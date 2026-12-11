@@ -12,20 +12,20 @@
 
 const ALTS = {
   l: {
-    ad: [['lord', 'Lord', 'Lord'], ['han', 'Hanedan', 'Dynasty'], ['binek', 'Binek', 'Mounts'], ['kale', 'Kale', 'Castle'], ['tac', 'Taç', 'Crown']],
+    ad: [['lord', 'Lord', 'Lord', '🛡️'], ['han', 'Hanedan', 'Dynasty', '🌳'], ['binek', 'Binek', 'Mounts', '🐎'], ['kale', 'Kale', 'Castle', '🏰'], ['tac', 'Taç', 'Crown', '👑']],
     bk: { lordguc: 'lord', askerguc: 'lord', yetenek: 'lord', hanedan: 'han', harika: 'kale', tacyolu: 'tac', tacagaci: 'tac', valhalla: 'tac' },
     id: { ferv: 'han', hanv: 'han', bnv: 'binek', byrsv: 'binek', klv: 'kale', muzv: 'kale' }, duz: ['hanedan']
   },
   g: {
-    ad: [['gun', 'Günlük', 'Daily'], ['gorev', 'Görevler', 'Quests'], ['sezon', 'Sezon', 'Season'], ['bas', 'Başarımlar', 'Achievements']],
+    ad: [['gun', 'Günlük', 'Daily', '📅'], ['gorev', 'Görevler', 'Quests', '📜'], ['sezon', 'Sezon', 'Season', '🏆'], ['bas', 'Başarımlar', 'Achievements', '🏅']],
     bk: { gorev: 'gun', cark: 'gun', gorevler: 'gorev', zincir: 'gorev', sezon: 'sezon', basarim: 'bas' }, id: { rtH: 'gun', tsrv: 'gun', rtK: 'gun', adwrap: '*' }
   },
   s: {
-    ad: [['hedef', 'Hedefler', 'Targets'], ['sefer', 'Seferler', 'Expeditions']],
+    ad: [['hedef', 'Hedefler', 'Targets', '🎯'], ['sefer', 'Seferler', 'Expeditions', '🚩']],
     bk: { savas: 'hedef', hedefsec: 'hedef' }, id: { seferv: '*', dstv: 'sefer', esv: 'sefer', thv: 'sefer', lmnv: 'sefer', hydv: 'sefer', kulv: 'sefer', kyolv: 'sefer', hedefv: 'hedef', kkAcemiNot: 'hedef', raporv: 'hedef', rep: 'hedef' }
   },
-  h: { ad: [['kom', 'Komutan', 'Commander'], ['kart', 'Kartlar', 'Cards']], bk: { komutan: 'kom', komutankart: 'kart', kahraman: 'kom' } },
-  a: { ad: [['arena', 'Arena', 'Arena'], ['trn', 'Turnuva', 'Tournament'], ['sira', 'Sıralama', 'Rankings']], bk: { arena: 'arena', rakip: 'sira' }, id: { trnv: 'trn' }, sec: { 'Skor tablosu (online)': 'sira' } }
+  h: { ad: [['kom', 'Komutan', 'Commander', '🎖️'], ['kart', 'Kartlar', 'Cards', '🃏']], bk: { komutan: 'kom', komutankart: 'kart', kahraman: 'kom' } },
+  a: { ad: [['arena', 'Arena', 'Arena', '⚔️'], ['trn', 'Turnuva', 'Tournament', '🏟️'], ['sira', 'Sıralama', 'Rankings', '📊']], bk: { arena: 'arena', rakip: 'sira' }, id: { trnv: 'trn' }, sec: { 'Skor tablosu (online)': 'sira' } }
 };
 var atSecili = {}, atAcikYazi = {};
 
@@ -41,7 +41,7 @@ function atCiz(t) {
   let cub = p.querySelector(':scope > .atSek');
   if (!cub) {
     cub = document.createElement('div'); cub.className = 'atSek'; cub.setAttribute('role', 'tablist');
-    cub.innerHTML = K.ad.map(function (a) { return '<button type="button" class="atb" role="tab" data-at-sec="' + a[0] + '">' + kkL(a[1], a[2]) + '</button>'; }).join('');
+    cub.innerHTML = K.ad.map(function (a) { return '<button type="button" class="atb" role="tab" data-at-sec="' + a[0] + '"><span class="ati" aria-hidden="true">' + (a[3] || '') + '</span><span class="atl">' + kkL(a[1], a[2]) + '</span></button>'; }).join('');
     p.insertBefore(cub, p.firstChild);
     cub.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('.atb'); if (!b) return; try { sfx('tap'); } catch (x) { } atSec(t, b.dataset.atSec, true); });
   } else if (p.firstElementChild !== cub) p.insertBefore(cub, p.firstChild);
@@ -129,10 +129,14 @@ function atInit() {
   if (window._atKur) return; window._atKur = 1;
   const st = document.createElement('style');
   st.textContent =
-    '.atSek{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.atSek::-webkit-scrollbar{display:none}' +
-    'html body .atSek .atb{position:relative;flex:1 1 auto;min-width:0;min-height:38px;padding:7px 8px;border-radius:999px;background:var(--card)!important;background-image:none!important;color:var(--mute)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important;font-size:13.5px;font-weight:800;letter-spacing:0;text-transform:none;font-family:inherit;white-space:nowrap}' +
-    'html body .atSek .atb.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}' +
-    '.atSek .atb.nok::after{content:"";position:absolute;top:-2px;right:-1px;width:9px;height:9px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 2px var(--bg)}' +
+        // alt sekme şeridi (17.32): ahşap çerçeveli ayrı şerit, simgeli ahşap düğmeler, seçili altın
+    '.atSek{display:flex;gap:5px;margin:2px 0 14px;padding:5px;border-radius:14px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,rgba(0,0,0,.34),rgba(0,0,0,.18));border:1.5px solid var(--frame,#8B6A44);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.06),0 4px 10px -6px rgba(0,0,0,.6)}.atSek::-webkit-scrollbar{display:none}' +
+    'html body .atSek .atb{position:relative;flex:1 1 0;min-width:58px;min-height:50px;padding:5px 6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px;background:linear-gradient(180deg,var(--woodA,#6E5134),var(--woodB,#553C25))!important;color:#F1E8D8!important;border:1px solid var(--woodE,#2E2115)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 0 rgba(0,0,0,.35)!important;text-shadow:0 1px 1px rgba(0,0,0,.55)!important;font-size:12.5px;font-weight:800;letter-spacing:.1px;text-transform:none;font-family:inherit;white-space:nowrap;transition:transform .08s,filter .15s}' +
+    'html body .atSek .atb .ati{font-size:18px;line-height:1.1;filter:saturate(.85)}html body .atSek .atb .atl{line-height:1.15;opacity:.92}' +
+    'html body .atSek .atb:active{transform:translateY(1px);filter:brightness(1.1)}' +
+    'html body .atSek .atb.on{background:linear-gradient(180deg,#F3D987,#D3AE55 55%,#B88D33)!important;color:#2A1C0C!important;border-color:#FBE7A6!important;text-shadow:0 1px 0 rgba(255,255,255,.4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 2px rgba(211,174,85,.35),0 3px 8px rgba(0,0,0,.45)!important}' +
+    'html body .atSek .atb.on .ati{filter:none}html body .atSek .atb.on .atl{opacity:1}' +
+    '.atSek .atb.nok::after{content:"";position:absolute;top:3px;right:4px;width:9px;height:9px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 2px var(--woodE,#2E2115)}' +
     '.atGizli{display:none!important}.pane h2.atDuzH{display:none!important}.pane .accw.atDuzW{display:block!important}' +
     '.pane p.eff.atUzun{cursor:pointer}.pane p.eff.atKisa{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;position:relative;padding-right:18px}.pane p.eff.atKisa::after{content:"▾";position:absolute;right:2px;bottom:0;color:var(--mute);font-weight:800}' +
     // küçük yazılar en az 11 px
