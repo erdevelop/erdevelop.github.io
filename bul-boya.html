@@ -80,6 +80,8 @@ img{-webkit-user-drag:none;user-select:none}
 #liste{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;flex:none}
 .og{--b:min(calc((100vw - 60px)/6),68px);position:relative;width:var(--b);height:var(--b);background:#fff;border-radius:16px;box-shadow:0 3px 0 #CFE3BC;display:flex;align-items:center;justify-content:center;padding:5px}
 .og img{max-width:100%;max-height:100%;object-fit:contain;transition:filter .4s}
+.kalabalik .og{--b:min(calc((100vw - 64px)/8),54px);border-radius:12px;padding:3px}
+#liste.kalabalik{gap:4px}
 .og.golge img{filter:brightness(0) opacity(.55)}
 .og:not(.bulundu) img{filter:grayscale(1) contrast(1.3) brightness(1.1)}
 .og.golge:not(.bulundu) img{filter:brightness(0) opacity(.55)}
@@ -189,7 +191,17 @@ const AD = {
   uydu: ['Uydu', 'uyduyu', 'satellite'], kuyruklu: ['Kuyruklu yıldız', 'kuyruklu yıldızı', 'comet'], ucandaire: ['Uçan daire', 'uçan daireyi', 'flying saucer'],
   teleskop: ['Teleskop', 'teleskobu', 'telescope'], kask: ['Uzay kaskı', 'uzay kaskını', 'space helmet'], gezegen: ['Halkalı gezegen', 'halkalı gezegeni', 'ringed planet'],
   ayi: ['Oyuncak ayı', 'oyuncak ayıyı', 'teddy bear'], trompet: ['Trompet', 'trompeti', 'trumpet'],
-  kemik: ['Kemik', 'kemiği', 'bone'], yusufcuk: ['Yusufçuk', 'yusufçuğu', 'dragonfly']
+  kemik: ['Kemik', 'kemiği', 'bone'], yusufcuk: ['Yusufçuk', 'yusufçuğu', 'dragonfly'],
+  kus2: ['Kuş', 'kuşu', 'bird'], ay: ['Ay', 'ayı', 'moon'], gozluk: ['Gözlük', 'gözlüğü', 'glasses'], yuksuk: ['Yüksük', 'yüksüğü', 'thimble'],
+  zar: ['Zar', 'zarı', 'dice'], kozalak: ['Kozalak', 'kozalağı', 'pine cone'], yildiz: ['Yıldız', 'yıldızı', 'star'], ucak: ['Kâğıt uçak', 'kâğıt uçağı', 'paper plane'],
+  at: ['Satranç atı', 'satranç atını', 'chess knight'], kumsaati: ['Kum saati', 'kum saatini', 'hourglass'], tuykalem: ['Tüy kalem', 'tüy kalemi', 'quill'],
+  buyutec: ['Büyüteç', 'büyüteci', 'magnifying glass'], pusula: ['Pusula', 'pusulayı', 'compass'], semsiye: ['Şemsiye', 'şemsiyeyi', 'umbrella'],
+  ampul: ['Ampul', 'ampulü', 'light bulb'], makas: ['Makas', 'makası', 'scissors'], armut: ['Armut', 'armudu', 'pear'],
+  gitar: ['Gitar', 'gitarı', 'guitar'], bisiklet: ['Bisiklet', 'bisikleti', 'bicycle'], kopek: ['Köpek', 'köpeği', 'dog'], olta: ['Olta', 'oltayı', 'fishing rod'],
+  sinekkusu: ['Sinek kuşu', 'sinek kuşunu', 'hummingbird'], mala: ['Bahçe küreği', 'bahçe küreğini', 'trowel'], yuzuk: ['Yüzük', 'yüzüğü', 'ring'],
+  limon: ['Limon', 'limonu', 'lemon'], mantar: ['Mantar', 'mantarı', 'mushroom'], miknatis: ['Mıknatıs', 'mıknatısı', 'magnet'], kalp: ['Kalp', 'kalbi', 'heart'],
+  elma: ['Elma', 'elmayı', 'apple'], baston: ['Baston şeker', 'baston şekeri', 'candy cane'], kurabiye: ['Zencefilli kurabiye', 'zencefilli kurabiyeyi', 'gingerbread man'],
+  kizak: ['Kızak', 'kızağı', 'sled'], kardanadam: ['Kardan adam', 'kardan adamı', 'snowman'], catal: ['Çatal', 'çatalı', 'fork'], sise: ['Şişe', 'şişeyi', 'bottle']
 };
 const SAHNE = {
   'orman-kolay': { baykus: [158, 286, 127, 201], sincap: [616, 293, 181, 180], kelebek: [403, 276, 125, 120], tilki: [85, 615, 199, 225], yuva: [543, 613, 106, 70], ugur: [83, 888, 59, 56], salyangoz: [377, 956, 126, 93], kirpi: [567, 949, 179, 137], elma: [207, 1081, 101, 120], palamut: [455, 1113, 83, 82] },
@@ -205,13 +217,24 @@ const SAHNE = {
   'oyuncak-zor': { ayi: [576, 809, 119, 124], tren: [382, 1070, 163, 100], ordek: [404, 186, 47, 43], yoyo: [739, 701, 68, 67], topac: [245, 864, 79, 90], robot: [695, 242, 65, 95], davul: [457, 716, 91, 98], top: [172, 1136, 75, 77], balik: [247, 482, 50, 40], havuc: [101, 931, 109, 79], yaprak: [126, 365, 59, 40], kasik: [609, 1123, 99, 59] },
   'sirk-zor': { burun: [41, 819, 40, 35], sapka: [671, 755, 66, 59], misir: [704, 551, 55, 28], trompet: [596, 978, 118, 66], tekteker: [693, 837, 87, 141], balon: [736, 320, 56, 67], bilet: [253, 1054, 70, 44], fare: [71, 761, 39, 35], muz: [187, 957, 67, 61], firca: [134, 1182, 117, 49], kozalak: [461, 1124, 45, 49], top: [308, 977, 55, 56] },
   'dinozor-zor': { yavru: [103, 593, 86, 104], yumurta: [59, 801, 86, 104], kemik: [168, 948, 95, 59], iz: [300, 984, 70, 48], yusufcuk: [171, 307, 63, 43], fosil: [546, 702, 71, 61], pterozor: [629, 190, 127, 115], kaplumbaga: [553, 969, 92, 63], fincan: [230, 686, 55, 37], corap: [646, 1091, 69, 99], saat: [699, 613, 54, 55], araba: [452, 1160, 83, 53] },
-  'sato-zor': { tac: [38, 885, 44, 33], degnek: [76, 935, 47, 71], anahtar: [205, 853, 40, 30], kurbaga: [80, 669, 46, 43], ayakkabi: [381, 966, 47, 44], ayna: [616, 910, 54, 68], sandik: [687, 993, 65, 75], baykus: [599, 337, 44, 56], kalkan: [467, 659, 54, 68], balkabagi: [139, 1024, 84, 79], kek: [529, 543, 29, 37], kalem: [402, 1182, 49, 28] }
+  'sato-zor': { tac: [38, 885, 44, 33], degnek: [76, 935, 47, 71], anahtar: [205, 853, 40, 30], kurbaga: [80, 669, 46, 43], ayakkabi: [381, 966, 47, 44], ayna: [616, 910, 54, 68], sandik: [687, 993, 65, 75], baykus: [599, 337, 44, 56], kalkan: [467, 659, 54, 68], balkabagi: [139, 1024, 84, 79], kek: [529, 543, 29, 37], kalem: [402, 1182, 49, 28] },
+  'carsi-uzman': { kus2: [174.7, 256.7, 50.0, 44.7], ay: [530.7, 233.3, 34.0, 70.0], zil: [512.7, 414.7, 32.7, 35.3], gozluk: [154.0, 517.3, 54.0, 21.3], yuksuk: [150.0, 669.3, 23.3, 28.0], zar: [226.0, 686.0, 26.0, 22.7], anahtar: [389.3, 563.3, 21.3, 66.7], saat: [690.7, 526.7, 34.7, 29.3], kasik: [233.3, 833.3, 68.7, 22.0], tuy: [140.0, 885.3, 44.0, 18.7], kedi: [74.7, 940.7, 80.0, 60.7], fare: [671.3, 972.7, 54.7, 50.0], balik: [221.3, 1013.3, 59.3, 59.3], salyangoz: [45.3, 1067.3, 57.3, 36.7], kabuk: [272.7, 1136.0, 66.7, 42.7], kozalak: [675.3, 1169.3, 36.7, 27.3], yaprak: [613.3, 1142.0, 53.3, 44.0], kalem: [365.3, 796.0, 66.7, 26.7], kelebek: [735.3, 363.3, 49.3, 56.7], mum: [546.7, 808.7, 14.7, 28.7] },
+  'kutuphane-uzman': { baykus: [30.7, 30.7, 60.7, 55.3], tac: [738.7, 70.0, 43.3, 34.0], yildiz: [428.7, 174.7, 28.0, 34.7], anahtar: [201.3, 215.3, 25.3, 54.7], ordek: [227.3, 286.0, 31.3, 31.3], saat: [571.3, 266.7, 41.3, 56.7], ucak: [638.7, 366.7, 54.0, 42.0], at: [323.3, 552.0, 27.3, 43.3], kumsaati: [559.3, 548.7, 29.3, 45.3], elma: [52.0, 613.3, 25.3, 29.3], mum: [534.7, 653.3, 28.7, 40.0], tuykalem: [501.3, 748.7, 54.7, 81.3], buyutec: [472.0, 837.3, 32.7, 18.0], pusula: [616.7, 793.3, 38.0, 36.0], fincan: [157.3, 950.7, 48.0, 42.0], gozluk: [272.0, 993.3, 54.0, 25.3], muz: [374.7, 1038.7, 78.0, 46.7], kedi: [172.0, 1066.7, 82.7, 56.0], corap: [682.7, 1066.0, 54.0, 70.0], fare: [538.7, 1155.3, 40.7, 40.0], salyangoz: [54.7, 1207.3, 51.3, 29.3], semsiye: [214.0, 773.3, 62.0, 128.0] },
+  'antikaci-uzman': { yusufcuk: [266.7, 114.7, 46.0, 52.0], sapka: [551.3, 235.3, 73.3, 60.0], denizati: [351.3, 428.7, 36.7, 61.3], yuksuk: [42.0, 626.7, 20.7, 25.3], ampul: [490.7, 550.0, 25.3, 15.3], gemi: [573.3, 612.0, 64.7, 74.7], kalp: [546.0, 728.0, 30.7, 58.7], makas: [164.0, 735.3, 42.7, 30.7], nal: [658.0, 399.3, 36.7, 46.0], armut: [142.7, 823.3, 48.0, 32.7], balik: [239.3, 882.7, 82.7, 53.3], tuy: [110.7, 925.3, 64.0, 25.3], zar: [207.3, 959.3, 22.7, 24.0], yaprak: [404.7, 1094.7, 53.3, 37.3], havuc: [172.7, 1113.3, 88.0, 53.3], salyangoz: [65.3, 1180.0, 50.0, 39.3], fare: [612.0, 1052.7, 44.0, 49.3], corap: [678.0, 1041.3, 59.3, 97.3], kasik: [679.3, 836.7, 65.3, 27.3] },
+  'liman-uzman': { ucurtma: [129.3, 248.7, 24.7, 69.3], balon: [227.3, 302.7, 20.0, 31.3], zil: [296.0, 286.7, 30.0, 34.0], corap: [180.7, 703.3, 20.0, 36.0], tac: [778.7, 441.3, 30.7, 24.7], saat: [745.3, 458.7, 33.3, 46.0], sapka: [753.3, 751.3, 37.3, 25.3], gitar: [489.3, 829.3, 30.0, 38.0], bisiklet: [311.3, 829.3, 69.3, 55.3], fincan: [188.0, 900.7, 30.7, 22.7], tuy: [186.0, 962.7, 34.0, 19.3], anahtar: [32.0, 864.7, 22.0, 39.3], marti: [490.7, 891.3, 38.0, 44.7], yengec: [263.3, 1030.0, 42.0, 38.0], cizme: [104.0, 1054.7, 40.0, 38.0], capa: [269.3, 1082.0, 56.0, 69.3], denizyildizi: [263.3, 1168.0, 38.7, 36.0], gemi: [466.7, 1150.7, 42.7, 23.3], kopek: [529.3, 808.0, 65.3, 38.7], olta: [733.3, 830.7, 18.7, 30.7] },
+  'sera-uzman': { ay: [281.3, 131.3, 40.7, 54.7], sinekkusu: [554.0, 188.7, 48.7, 46.0], yuva: [189.3, 409.3, 52.7, 31.3], anahtar: [556.0, 462.7, 20.7, 54.0], saat: [176.0, 591.3, 31.3, 40.0], fincan: [246.7, 730.0, 48.0, 30.0], mala: [168.0, 736.0, 54.0, 36.7], makas: [661.3, 733.3, 60.7, 24.0], kasik: [94.7, 848.0, 43.3, 52.7], eldiven: [190.7, 852.0, 40.0, 15.3], yuzuk: [134.0, 945.3, 42.7, 22.7], kalem: [568.7, 940.7, 55.3, 16.0], limon: [636.0, 943.3, 48.0, 30.7], kurbaga: [346.0, 981.3, 52.0, 45.3], balik: [429.3, 1001.3, 51.3, 22.0], salyangoz: [204.7, 1094.0, 41.3, 51.3], corap: [594.7, 1120.7, 81.3, 82.0], mantar: [778.7, 1081.3, 42.7, 55.3] },
+  'atolye-uzman': { baykus: [132.7, 162.0, 54.0, 80.7], ucak: [376.7, 178.7, 63.3, 44.7], tac: [734.0, 272.0, 62.7, 37.3], ordek: [266.0, 462.0, 38.0, 35.3], zil: [645.3, 443.3, 47.3, 52.7], miknatis: [10.7, 552.0, 48.7, 36.0], tuy: [106.7, 679.3, 46.7, 24.0], kasik: [714.7, 692.0, 44.7, 60.0], gozluk: [101.3, 896.7, 76.0, 42.7], zar: [382.7, 840.0, 29.3, 29.3], balik: [525.3, 860.0, 78.0, 54.7], kalp: [738.0, 828.0, 43.3, 40.0], fincan: [202.0, 1019.3, 66.7, 53.3], muz: [300.0, 1063.3, 84.7, 49.3], corap: [614.7, 987.3, 44.0, 62.7], kedi: [680.7, 1046.7, 132.7, 72.7], fare: [595.3, 1142.0, 50.7, 57.3] },
+  'gar-uzman': { ucurtma: [95.3, 250.7, 54.7, 68.7], saat: [560.7, 479.3, 41.3, 44.0], muz: [796.0, 676.0, 30.0, 33.3], elma: [798.0, 733.3, 28.0, 24.0], anahtar: [45.3, 678.7, 16.0, 33.3], zil: [14.0, 766.7, 22.7, 26.7], kedi: [163.3, 794.0, 53.3, 32.0], balon: [264.0, 788.0, 37.3, 52.7], sapka: [558.7, 852.7, 43.3, 36.0], gozluk: [218.0, 1160.7, 56.7, 32.0], semsiye: [29.3, 964.0, 36.0, 105.3], gemi: [456.7, 988.0, 46.7, 24.7], tuy: [326.0, 1016.7, 50.0, 34.0], kopek: [676.0, 964.0, 46.0, 77.3], ordek: [769.3, 1019.3, 45.3, 43.3], ayi: [48.0, 1092.7, 63.3, 56.7], fincan: [419.3, 1114.7, 46.0, 34.0], corap: [612.0, 1090.0, 47.3, 82.7], salyangoz: [524.0, 1142.7, 30.0, 49.3], eldiven: [347.3, 1194.7, 58.7, 46.7], bilet: [144.7, 998.0, 38.0, 20.0] },
+  'kispazari-uzman': { baykus: [90.0, 174.0, 24.0, 23.3], ay: [306.0, 414.7, 17.3, 22.0], zil: [242.0, 605.3, 22.7, 31.3], baston: [194.7, 624.0, 23.3, 47.3], kurabiye: [130.0, 643.3, 30.7, 37.3], anahtar: [48.0, 649.3, 16.0, 45.3], kizak: [12.7, 698.7, 60.0, 94.7], kozalak: [676.7, 596.0, 26.7, 26.0], yildiz: [401.3, 630.7, 17.3, 19.3], kardanadam: [433.3, 654.7, 35.3, 53.3], paten: [644.7, 677.3, 48.0, 54.7], sapka: [705.3, 768.0, 46.0, 35.3], kartanesi: [229.3, 884.7, 28.7, 36.7], fincan: [270.0, 936.0, 33.3, 23.3], eldiven: [169.3, 1033.3, 22.7, 32.7], atki: [232.0, 1006.7, 24.7, 50.0], corap: [309.3, 976.0, 38.7, 60.7], kus: [490.0, 964.7, 53.3, 40.0], tilki: [579.3, 1037.3, 43.3, 52.7], havuc: [28.0, 1088.7, 70.0, 46.0], tuy: [517.3, 1158.7, 4.0, 4.0] },
+  'desenli-uzman': { ay: [314.7, 87.3, 70.7, 78.7], kelebek: [551.3, 194.7, 114.0, 111.3], sinekkusu: [663.3, 189.3, 67.3, 50.7], anahtar: [196.0, 310.7, 25.3, 69.3], kalp: [284.0, 370.7, 34.0, 36.0], zil: [523.3, 336.0, 40.0, 67.3], tac: [661.3, 292.7, 44.7, 36.7], baykus: [202.0, 411.3, 74.0, 100.0], palamut: [408.7, 492.7, 26.7, 46.7], yuzuk: [502.0, 554.7, 44.7, 29.3], armut: [209.3, 684.0, 51.3, 76.0], kasik: [533.3, 706.7, 103.3, 63.3], gozluk: [498.7, 745.3, 69.3, 34.0], yusufcuk: [680.7, 690.7, 126.0, 83.3], fincan: [128.7, 802.0, 71.3, 50.7], ugur: [644.0, 791.3, 45.3, 45.3], salyangoz: [94.7, 943.3, 80.7, 57.3], kurbaga: [251.3, 1031.3, 58.0, 46.7], balik: [402.7, 1016.7, 112.7, 62.0], kabuk: [459.3, 1097.3, 61.3, 48.7], semsiye: [619.3, 1006.0, 79.3, 166.7], mantar: [678.0, 1088.0, 101.3, 105.3], kedi: [51.3, 1107.3, 154.7, 77.3] },
+  'resif-uzman': { denizati: [609.3, 200.0, 60.0, 99.3], tac: [706.7, 282.0, 78.0, 55.3], anahtar: [171.3, 262.0, 58.0, 42.7], ay: [42.7, 347.3, 43.3, 46.7], gozluk: [252.7, 364.0, 82.0, 40.7], fincan: [116.7, 451.3, 77.3, 54.7], zil: [540.0, 497.3, 48.7, 51.3], yuzuk: [316.0, 515.3, 18.7, 15.3], saat: [76.0, 542.7, 57.3, 60.7], kalp: [256.0, 675.3, 44.7, 44.0], tuy: [99.3, 671.3, 60.0, 86.7], catal: [750.0, 566.0, 31.3, 82.0], ahtapot: [656.7, 754.0, 122.0, 90.7], inci: [486.0, 858.0, 32.7, 28.0], ordek: [198.0, 868.7, 66.7, 61.3], yengec: [94.7, 963.3, 85.3, 66.0], sise: [186.7, 1006.0, 68.7, 85.3], capa: [45.3, 1045.3, 99.3, 126.7], cizme: [264.7, 1102.7, 102.7, 102.7], denizyildizi: [400.7, 1110.7, 74.0, 58.7], kasik: [589.3, 1144.0, 20.0, 6.7], salyangoz: [651.3, 1102.0, 81.3, 61.3], kedi: [598.0, 961.3, 124.0, 70.0], kabuk: [649.3, 1066.0, 43.3, 40.0] }
 };
 /* seviye ayarları: ipucu = kendiliğinden ipucu (sn, 0 yok), pay = dokunma payı (resim pikseli), golge = listede siluet */
 const DUZEY = {
   kolay: { yz: '⭐', ad: ['Kolay', 'Easy'], ipucu: 12, pay: 22 },
   orta: { yz: '⭐⭐', ad: ['Orta', 'Medium'], ipucu: 25, pay: 16 },
-  zor: { yz: '⭐⭐⭐', ad: ['Zor', 'Hard'], ipucu: 0, pay: 12, golge: true }
+  zor: { yz: '⭐⭐⭐', ad: ['Zor', 'Hard'], ipucu: 0, pay: 12, golge: true },
+  uzman: { yz: '🔍', ad: ['Yetişkin', 'Adult'], ipucu: 0, pay: 6, sessiz: true }
 };
 /* temalar: her seviye ayrı bir resimdir (sahne adı = tema-seviye) */
 const TEMA = [
@@ -226,7 +249,17 @@ const TEMA = [
   { id: 'oyuncak', e: '🧸', ad: ['Oyuncak odası', 'Toy room'], sv: ['zor'] },
   { id: 'sirk', e: '🎪', ad: ['Sirk', 'Circus'], sv: ['zor'] },
   { id: 'dinozor', e: '🦕', ad: ['Dinozor vadisi', 'Dinosaur valley'], sv: ['zor'] },
-  { id: 'sato', e: '🏰', ad: ['Masal şatosu', 'Fairy-tale castle'], sv: ['zor'] }
+  { id: 'sato', e: '🏰', ad: ['Masal şatosu', 'Fairy-tale castle'], sv: ['zor'] },
+  { id: 'carsi', e: '🏺', ad: ['Eski çarşı', 'Old bazaar'], sv: ['uzman'], y: 1 },
+  { id: 'kutuphane', e: '📚', ad: ['Eski kütüphane', 'Old library'], sv: ['uzman'], y: 1 },
+  { id: 'antikaci', e: '🕰️', ad: ['Antikacı', 'Antique shop'], sv: ['uzman'], y: 1 },
+  { id: 'liman', e: '⚓', ad: ['Liman kasabası', 'Harbour town'], sv: ['uzman'], y: 1 },
+  { id: 'sera', e: '🌿', ad: ['Botanik serası', 'Greenhouse'], sv: ['uzman'], y: 1 },
+  { id: 'atolye', e: '⚙️', ad: ['Mucit atölyesi', 'Inventor\'s workshop'], sv: ['uzman'], y: 1 },
+  { id: 'gar', e: '🚂', ad: ['Tren garı', 'Railway station'], sv: ['uzman'], y: 1 },
+  { id: 'kispazari', e: '🎄', ad: ['Kış pazarı', 'Winter market'], sv: ['uzman'], y: 1 },
+  { id: 'desenli', e: '🌸', ad: ['Desenli bahçe', 'Patterned garden'], sv: ['uzman'], y: 1 },
+  { id: 'resif', e: '🪸', ad: ['Mercan resifi', 'Coral reef'], sv: ['uzman'], y: 1 }
 ];
 const SEVIYE = [];
 TEMA.forEach(t => t.sv.forEach(d => SEVIYE.push(Object.assign({ id: t.id + '-' + d, tema: t, sahne: t.id + '-' + d, hedef: Object.keys(SAHNE[t.id + '-' + d]) }, DUZEY[d]))));
@@ -252,8 +285,8 @@ const SES = {
   bitis() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => nota(f, i * .13, .4, 'triangle', .17)); },
   tik() { nota(660, 0, .08, 'sine', .08); }
 };
-function konus(soz) {
-  if (!soz || !('speechSynthesis' in window)) return;
+function konus(soz, zorla) {
+  if (!soz || (S && S.sv.sessiz && !zorla) || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(soz), dil = EN() ? 'en' : 'tr';
@@ -287,8 +320,10 @@ function evCiz() {
   };
   /* birden çok seviyesi olan temalar kendi satırında; tek sahneli zor temalar bir arada */
   TEMA.filter(t => t.sv.length > 1).forEach(t => { const sira = bolum(t.e + ' ' + T(t.ad[0], t.ad[1])); SEVIYE.forEach((s, i) => { if (s.tema === t) sira.appendChild(kart(s, i)); }); });
-  const tek = TEMA.filter(t => t.sv.length === 1);
+  const tek = TEMA.filter(t => t.sv.length === 1 && !t.y);
   if (tek.length) { const sira = bolum('⭐⭐⭐ ' + T('Zor sahneler', 'Hard scenes'), true); SEVIYE.forEach((s, i) => { if (tek.includes(s.tema)) sira.appendChild(kart(s, i, T(s.tema.ad[0], s.tema.ad[1]))); }); }
+  const yet = TEMA.filter(t => t.y);
+  if (yet.length) { const sira = bolum('🔍 ' + T('Yetişkinler için (24 nesne)', 'For adults (24 objects)'), true); SEVIYE.forEach((s, i) => { if (yet.includes(s.tema)) sira.appendChild(kart(s, i, T(s.tema.ad[0], s.tema.ad[1]))); }); }
 }
 
 /* ---------- oyun ---------- */
@@ -304,7 +339,7 @@ function basla(i) {
   sahne.querySelectorAll('.parca,.halka,.pirilti').forEach(e => e.remove());
   $('zemin').src = YOL + sv.sahne + '-cizgi.webp';
   $('renkli').src = YOL + sv.sahne + '.webp';
-  $('liste').innerHTML = '';
+  $('liste').innerHTML = ''; $('liste').classList.toggle('kalabalik', sv.hedef.length > 12);
   sv.hedef.forEach(k => {
     const [x, y, w, h] = kutular[k];
     const im = document.createElement('img');
@@ -316,7 +351,7 @@ function basla(i) {
     b.type = 'button'; b.className = 'og' + (sv.golge ? ' golge' : '');
     b.setAttribute('aria-label', adi(k));
     b.innerHTML = `<img src="${im.src}" alt="">`;
-    b.onclick = () => { b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); if (!S.bulunan.has(k)) konus(bulSoz(k)); else konus(adi(k)); };
+    b.onclick = () => { b.classList.remove('salla'); void b.offsetWidth; b.classList.add('salla'); if (!S.bulunan.has(k)) konus(bulSoz(k), 1); else konus(adi(k), 1); };
     $('liste').appendChild(b); S.og[k] = b;
   });
   $('yildiz').textContent = sv.yz;
