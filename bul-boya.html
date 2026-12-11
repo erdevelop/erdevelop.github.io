@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#E6F4DA">
 <title>Bul ve Boya – Çocuklar İçin Gizli Nesne Bulma Oyunu | erdevelop</title>
-<meta name="description" content="Bul ve Boya: çocuklar için yazısız gizli nesne oyunu. Siyah beyaz resimde saklanan tilkiyi, baykuşu, arıyı bul; dokununca rengine boyansın. Kolay, orta ve zor seviye, sesli yönerge, ipucu. Telefon ve tablette ücretsiz.">
+<meta name="description" content="Bul ve Boya: çocuklar için yazısız gizli nesne oyunu. Siyah beyaz resimde saklanan tilkiyi, baykuşu, arıyı bul; dokununca rengine boyansın. Orman, deniz altı, uzay, çiftlik, sirk, dinozor ve masal şatosu dahil 14 sahne; kolay, orta ve zor seviye, sesli yönerge, ipucu. Telefon ve tablette ücretsiz.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="erdevelop"><meta property="og:title" content="Bul ve Boya – Gizli Nesne Oyunu"><meta property="og:description" content="Resimde saklananları bul, dokun, boyansın! Çocuklar için yazısız gizli nesne oyunu: kolay, orta ve zor seviye.">
 <meta property="og:image" content="https://erdevelop.com/og/bul-boya.jpg">
 <meta property="og:image:width" content="1200">
@@ -44,6 +44,8 @@ img{-webkit-user-drag:none;user-select:none}
 .seviyeler{position:relative;padding:min(3vmin,16px) 12px max(16px,env(safe-area-inset-bottom));max-width:720px;margin:0 auto;width:100%}
 .tema{margin:6px 4px 10px;font-size:min(6vmin,26px);font-weight:900;color:#4E7A26}
 .sira{display:flex;justify-content:center;gap:min(3vmin,18px);margin-bottom:min(4vmin,22px)}
+.sira.cok{flex-wrap:wrap}
+.sira.cok .sv .yz{letter-spacing:0}
 .sv{position:relative;width:min(29vw,190px);background:#fff;border-radius:22px;padding:8px 8px 10px;box-shadow:0 5px 0 #CFE3BC,0 10px 22px rgba(70,110,40,.16);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
 .sv:active{transform:translateY(3px);box-shadow:0 2px 0 #CFE3BC}
 .sv img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:15px;display:block;background:#f4f4f4}
@@ -81,6 +83,7 @@ img{-webkit-user-drag:none;user-select:none}
 .og.golge img{filter:brightness(0) opacity(.55)}
 .og:not(.bulundu) img{filter:grayscale(1) contrast(1.3) brightness(1.1)}
 .og.golge:not(.bulundu) img{filter:brightness(0) opacity(.55)}
+.og.bulundu img{filter:none!important}
 .og.bulundu{background:#E8F5E0;box-shadow:0 3px 0 #A5D6A7}
 .og.bulundu::after{content:"✓";position:absolute;right:-4px;top:-6px;width:24px;height:24px;border-radius:50%;background:#43A047;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .og.salla{animation:salla .5s}
@@ -162,12 +165,47 @@ const AD = {
   zil: ['Zil', 'zili', 'bell'], ari: ['Arı', 'arıyı', 'bee'], fare: ['Fare', 'fareyi', 'mouse'], kozalak: ['Kozalak', 'kozalağı', 'pine cone'],
   tuy: ['Tüy', 'tüyü', 'feather'], tac: ['Taç', 'tacı', 'crown'], kasik: ['Kaşık', 'kaşığı', 'spoon'], tirtil: ['Tırtıl', 'tırtılı', 'caterpillar'],
   kurbaga: ['Kurbağa', 'kurbağayı', 'frog'], corap: ['Çorap', 'çorabı', 'sock'], kalem: ['Kalem', 'kalemi', 'pencil'], anahtar: ['Anahtar', 'anahtarı', 'key'],
-  tavsan: ['Tavşan', 'tavşanı', 'rabbit'], fincan: ['Fincan', 'fincanı', 'cup'], ucurtma: ['Uçurtma', 'uçurtmayı', 'kite']
+  tavsan: ['Tavşan', 'tavşanı', 'rabbit'], fincan: ['Fincan', 'fincanı', 'cup'], ucurtma: ['Uçurtma', 'uçurtmayı', 'kite'],
+  kedi: ['Kedi', 'kediyi', 'cat'], top: ['Top', 'topu', 'ball'], sapka: ['Şapka', 'şapkayı', 'hat'], kova: ['Kova', 'kovayı', 'bucket'],
+  kabuk: ['Deniz kabuğu', 'deniz kabuğunu', 'seashell'], firca: ['Diş fırçası', 'diş fırçasını', 'toothbrush'], kus: ['Kızılgerdan', 'kızılgerdanı', 'robin'],
+  yaprak: ['Yaprak', 'yaprağı', 'leaf'], ip: ['Atlama ipi', 'atlama ipini', 'skipping rope'], tren: ['Oyuncak tren', 'oyuncak treni', 'toy train'],
+  burun: ['Palyaço burnu', 'palyaço burnunu', 'clown nose'], misir: ['Patlamış mısır', 'patlamış mısırı', 'popcorn'], tekteker: ['Tek tekerlekli bisiklet', 'tek tekerlekli bisikleti', 'unicycle'],
+  bilet: ['Bilet', 'bileti', 'ticket'], iz: ['Ayak izi', 'ayak izini', 'footprint'], yavru: ['Yavru dinozor', 'yavru dinozoru', 'baby dinosaur'],
+  fosil: ['Fosil', 'fosili', 'fossil'], pterozor: ['Uçan dinozor', 'uçan dinozoru', 'flying reptile'], kaplumbaga: ['Kaplumbağa', 'kaplumbağayı', 'turtle'],
+  saat: ['Saat', 'saati', 'clock'], araba: ['Oyuncak araba', 'oyuncak arabayı', 'toy car'], degnek: ['Sihirli değnek', 'sihirli değneği', 'magic wand'],
+  ayakkabi: ['Cam ayakkabı', 'cam ayakkabıyı', 'glass slipper'], ayna: ['Ayna', 'aynayı', 'mirror'], sandik: ['Hazine sandığı', 'hazine sandığını', 'treasure chest'],
+  kalkan: ['Kalkan', 'kalkanı', 'shield'], balkabagi: ['Balkabağı', 'balkabağını', 'pumpkin'], kek: ['Kek', 'keki', 'cupcake'],
+  gemi: ['Oyuncak gemi', 'oyuncak gemiyi', 'toy boat'], guvercin: ['Güvercin', 'güvercini', 'pigeon'], balon: ['Balon', 'balonu', 'balloon'],
+  dondurma: ['Dondurma', 'dondurmayı', 'ice cream'], eldiven: ['Eldiven', 'eldiveni', 'glove'], kitap: ['Kitap', 'kitabı', 'book'], duduk: ['Düdük', 'düdüğü', 'whistle'],
+  penguen: ['Penguen', 'pengueni', 'penguin'], atki: ['Atkı', 'atkıyı', 'scarf'], kupa: ['Kupa', 'kupayı', 'mug'], paten: ['Paten', 'pateni', 'ice skate'],
+  sulama: ['Sulama kabı', 'sulama kabını', 'watering can'], gozluk: ['Güneş gözlüğü', 'güneş gözlüğünü', 'sunglasses'], terlik: ['Terlik', 'terliği', 'flip-flop'],
+  marti: ['Martı', 'martıyı', 'seagull'], kartanesi: ['Kar tanesi', 'kar tanesini', 'snowflake'], mum: ['Mum', 'mumu', 'candle'], ordek: ['Oyuncak ördek', 'oyuncak ördeği', 'rubber duck'],
+  yoyo: ['Yoyo', 'yoyoyu', 'yo-yo'], topac: ['Topaç', 'topacı', 'spinning top'], robot: ['Robot', 'robotu', 'robot'], davul: ['Davul', 'davulu', 'drum'],
+  balik: ['Balık', 'balığı', 'fish'], havuc: ['Havuç', 'havucu', 'carrot'], denizati: ['Denizatı', 'denizatını', 'seahorse'], denizyildizi: ['Deniz yıldızı', 'deniz yıldızını', 'starfish'],
+  yengec: ['Yengeç', 'yengeci', 'crab'], ahtapot: ['Ahtapot', 'ahtapotu', 'octopus'], inci: ['İnci', 'inciyi', 'pearl'], capa: ['Çapa', 'çapayı', 'anchor'],
+  cizme: ['Çizme', 'çizmeyi', 'boot'], civciv: ['Civciv', 'civcivi', 'chick'], yumurta: ['Yumurta', 'yumurtayı', 'egg'], nal: ['At nalı', 'at nalını', 'horseshoe'],
+  caydanlik: ['Çaydanlık', 'çaydanlığı', 'teapot'], cirpici: ['Çırpıcı', 'çırpıcıyı', 'whisk'], cilek: ['Çilek', 'çileği', 'strawberry'], muz: ['Muz', 'muzu', 'banana'],
+  peynir: ['Peynir', 'peyniri', 'cheese'], oklava: ['Oklava', 'oklavayı', 'rolling pin'], astronot: ['Astronot', 'astronotu', 'astronaut'], uzayli: ['Uzaylı', 'uzaylıyı', 'alien'],
+  uydu: ['Uydu', 'uyduyu', 'satellite'], kuyruklu: ['Kuyruklu yıldız', 'kuyruklu yıldızı', 'comet'], ucandaire: ['Uçan daire', 'uçan daireyi', 'flying saucer'],
+  teleskop: ['Teleskop', 'teleskobu', 'telescope'], kask: ['Uzay kaskı', 'uzay kaskını', 'space helmet'], gezegen: ['Halkalı gezegen', 'halkalı gezegeni', 'ringed planet'],
+  ayi: ['Oyuncak ayı', 'oyuncak ayıyı', 'teddy bear'], trompet: ['Trompet', 'trompeti', 'trumpet'],
+  kemik: ['Kemik', 'kemiği', 'bone'], yusufcuk: ['Yusufçuk', 'yusufçuğu', 'dragonfly']
 };
 const SAHNE = {
   'orman-kolay': { baykus: [158, 286, 127, 201], sincap: [616, 293, 181, 180], kelebek: [403, 276, 125, 120], tilki: [85, 615, 199, 225], yuva: [543, 613, 106, 70], ugur: [83, 888, 59, 56], salyangoz: [377, 956, 126, 93], kirpi: [567, 949, 179, 137], elma: [207, 1081, 101, 120], palamut: [455, 1113, 83, 82] },
   'orman-orta': { tavsan: [128, 589, 101, 156], kurbaga: [183, 859, 90, 84], ari: [221, 416, 55, 55], salyangoz: [574, 653, 100, 60], kozalak: [690, 552, 53, 62], anahtar: [266, 1122, 86, 46], fincan: [651, 1104, 81, 75], ucurtma: [509, 69, 78, 119] },
-  'orman-zor': { zil: [615, 189, 41, 62], ari: [231, 385, 43, 39], fare: [202, 541, 63, 57], kozalak: [713, 514, 52, 47], tuy: [476, 553, 71, 60], tac: [533, 606, 44, 31], kasik: [255, 697, 70, 33], tirtil: [741, 720, 68, 34], kurbaga: [138, 905, 57, 36], corap: [443, 1019, 79, 83], kalem: [682, 1025, 75, 116], anahtar: [167, 1153, 69, 54] }
+  'orman-zor': { zil: [615, 189, 41, 62], ari: [231, 385, 43, 39], fare: [202, 541, 63, 57], kozalak: [713, 514, 52, 47], tuy: [476, 553, 71, 60], tac: [533, 606, 44, 31], kasik: [255, 697, 70, 33], tirtil: [741, 720, 68, 34], kurbaga: [138, 905, 57, 36], corap: [443, 1019, 79, 83], kalem: [682, 1025, 75, 116], anahtar: [167, 1153, 69, 54] },
+  'deniz-zor': { denizati: [123, 205, 51, 100], denizyildizi: [734, 357, 80, 64], yengec: [181, 872, 98, 86], ahtapot: [278, 545, 62, 60], kabuk: [411, 1148, 104, 62], inci: [629, 762, 46, 47], capa: [469, 531, 73, 94], anahtar: [248, 1089, 55, 52], fincan: [201, 687, 66, 48], cizme: [533, 934, 128, 103], firca: [701, 504, 61, 111], tac: [461, 387, 38, 28] },
+  'ciftlik-zor': { civciv: [111, 921, 35, 42], fare: [93, 420, 40, 51], kedi: [146, 361, 58, 53], yumurta: [143, 675, 29, 31], nal: [534, 441, 48, 46], havuc: [563, 1045, 92, 52], kova: [457, 722, 70, 69], sapka: [715, 848, 80, 57], kasik: [471, 1156, 63, 39], corap: [651, 479, 40, 68], araba: [720, 726, 81, 51], zil: [293, 584, 36, 61] },
+  'mutfak-zor': { fare: [25, 567, 81, 70], caydanlik: [175, 117, 114, 78], cirpici: [661, 561, 44, 79], cilek: [546, 451, 44, 45], muz: [669, 279, 79, 69], yumurta: [219, 729, 36, 58], peynir: [289, 914, 72, 66], oklava: [13, 458, 145, 37], ordek: [757, 285, 66, 59], corap: [593, 985, 82, 128], kalem: [334, 1029, 68, 31], anahtar: [542, 336, 28, 59] },
+  'uzay-zor': { astronot: [137, 371, 149, 217], uzayli: [72, 841, 133, 156], uydu: [92, 175, 231, 153], kuyruklu: [390, 148, 84, 72], ucandaire: [653, 252, 130, 103], teleskop: [634, 888, 144, 206], kask: [142, 1075, 103, 100], gezegen: [523, 587, 266, 153], corap: [435, 615, 61, 110], muz: [532, 782, 96, 109], ayi: [486, 1028, 91, 86], anahtar: [273, 1026, 81, 35] },
+  'park-zor': { top: [41, 633, 51, 50], ucurtma: [607, 64, 60, 87], balon: [566, 278, 39, 59], dondurma: [719, 640, 35, 52], gemi: [90, 831, 88, 105], guvercin: [394, 646, 68, 62], sincap: [96, 149, 77, 60], ip: [106, 560, 61, 77], kova: [180, 656, 47, 51], eldiven: [682, 933, 62, 58], kitap: [410, 1034, 71, 41], duduk: [185, 563, 38, 66] },
+  'kis-zor': { penguen: [292, 822, 43, 68], tilki: [722, 626, 74, 63], eldiven: [311, 1008, 54, 50], atki: [166, 515, 44, 74], havuc: [115, 1079, 82, 40], kupa: [115, 419, 35, 26], paten: [385, 568, 51, 75], kozalak: [781, 836, 25, 40], kus: [707, 423, 61, 55], sapka: [254, 355, 66, 41], sulama: [591, 382, 62, 45], top: [661, 1064, 68, 69] },
+  'plaj-zor': { yengec: [202, 784, 83, 79], denizyildizi: [414, 876, 73, 57], kabuk: [64, 617, 66, 38], sapka: [576, 449, 91, 57], gozluk: [228, 619, 61, 38], terlik: [424, 1141, 91, 53], kova: [691, 688, 50, 58], dondurma: [145, 681, 74, 52], marti: [101, 196, 34, 34], kartanesi: [614, 1035, 60, 61], eldiven: [614, 1139, 77, 70], mum: [573, 795, 28, 56] },
+  'oyuncak-zor': { ayi: [576, 809, 119, 124], tren: [382, 1070, 163, 100], ordek: [404, 186, 47, 43], yoyo: [739, 701, 68, 67], topac: [245, 864, 79, 90], robot: [695, 242, 65, 95], davul: [457, 716, 91, 98], top: [172, 1136, 75, 77], balik: [247, 482, 50, 40], havuc: [101, 931, 109, 79], yaprak: [126, 365, 59, 40], kasik: [609, 1123, 99, 59] },
+  'sirk-zor': { burun: [41, 819, 40, 35], sapka: [671, 755, 66, 59], misir: [704, 551, 55, 28], trompet: [596, 978, 118, 66], tekteker: [693, 837, 87, 141], balon: [736, 320, 56, 67], bilet: [253, 1054, 70, 44], fare: [71, 761, 39, 35], muz: [187, 957, 67, 61], firca: [134, 1182, 117, 49], kozalak: [461, 1124, 45, 49], top: [308, 977, 55, 56] },
+  'dinozor-zor': { yavru: [103, 593, 86, 104], yumurta: [59, 801, 86, 104], kemik: [168, 948, 95, 59], iz: [300, 984, 70, 48], yusufcuk: [171, 307, 63, 43], fosil: [546, 702, 71, 61], pterozor: [629, 190, 127, 115], kaplumbaga: [553, 969, 92, 63], fincan: [230, 686, 55, 37], corap: [646, 1091, 69, 99], saat: [699, 613, 54, 55], araba: [452, 1160, 83, 53] },
+  'sato-zor': { tac: [38, 885, 44, 33], degnek: [76, 935, 47, 71], anahtar: [205, 853, 40, 30], kurbaga: [80, 669, 46, 43], ayakkabi: [381, 966, 47, 44], ayna: [616, 910, 54, 68], sandik: [687, 993, 65, 75], baykus: [599, 337, 44, 56], kalkan: [467, 659, 54, 68], balkabagi: [139, 1024, 84, 79], kek: [529, 543, 29, 37], kalem: [402, 1182, 49, 28] }
 };
 /* seviye ayarları: ipucu = kendiliğinden ipucu (sn, 0 yok), pay = dokunma payı (resim pikseli), golge = listede siluet */
 const DUZEY = {
@@ -177,7 +215,18 @@ const DUZEY = {
 };
 /* temalar: her seviye ayrı bir resimdir (sahne adı = tema-seviye) */
 const TEMA = [
-  { id: 'orman', e: '🌳', ad: ['Orman', 'Forest'], sv: ['kolay', 'orta', 'zor'] }
+  { id: 'orman', e: '🌳', ad: ['Orman', 'Forest'], sv: ['kolay', 'orta', 'zor'] },
+  { id: 'deniz', e: '🐠', ad: ['Deniz altı', 'Under the sea'], sv: ['zor'] },
+  { id: 'ciftlik', e: '🐄', ad: ['Çiftlik', 'Farm'], sv: ['zor'] },
+  { id: 'mutfak', e: '🍳', ad: ['Mutfak', 'Kitchen'], sv: ['zor'] },
+  { id: 'uzay', e: '🚀', ad: ['Uzay', 'Space'], sv: ['zor'] },
+  { id: 'park', e: '🛝', ad: ['Park', 'Park'], sv: ['zor'] },
+  { id: 'kis', e: '⛄', ad: ['Kış', 'Winter'], sv: ['zor'] },
+  { id: 'plaj', e: '🏖️', ad: ['Plaj', 'Beach'], sv: ['zor'] },
+  { id: 'oyuncak', e: '🧸', ad: ['Oyuncak odası', 'Toy room'], sv: ['zor'] },
+  { id: 'sirk', e: '🎪', ad: ['Sirk', 'Circus'], sv: ['zor'] },
+  { id: 'dinozor', e: '🦕', ad: ['Dinozor vadisi', 'Dinosaur valley'], sv: ['zor'] },
+  { id: 'sato', e: '🏰', ad: ['Masal şatosu', 'Fairy-tale castle'], sv: ['zor'] }
 ];
 const SEVIYE = [];
 TEMA.forEach(t => t.sv.forEach(d => SEVIYE.push(Object.assign({ id: t.id + '-' + d, tema: t, sahne: t.id + '-' + d, hedef: Object.keys(SAHNE[t.id + '-' + d]) }, DUZEY[d]))));
@@ -224,19 +273,22 @@ const OVGU = [['Aferin!', 'Well done!'], ['Harika!', 'Great!'], ['Süper!', 'Sup
 const $ = id => document.getElementById(id);
 function evCiz() {
   const kap = $('seviyeler'); kap.innerHTML = '';
-  TEMA.forEach(t => {
-    const h = document.createElement('h2'); h.className = 'tema'; h.textContent = t.e + ' ' + T(t.ad[0], t.ad[1]); kap.appendChild(h);
-    const sira = document.createElement('div'); sira.className = 'sira'; kap.appendChild(sira);
-    SEVIYE.forEach((s, i) => {
-      if (s.tema !== t) return;
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'sv' + (KAYIT.bitti[s.id] ? ' bitti' : '');
-      b.setAttribute('aria-label', T(t.ad[0] + ', ' + s.ad[0], t.ad[1] + ', ' + s.ad[1]));
-      b.innerHTML = `<img src="${YOL}${s.sahne}-k.webp" alt="" width="208" height="312"><span class="say">🔍 ${s.hedef.length}</span><span class="tik">✓</span><span class="yz">${s.yz}</span><span class="ad">${T(s.ad[0], s.ad[1])}</span>`;
-      b.onclick = () => { SES.tik(); basla(i); };
-      sira.appendChild(b);
-    });
-  });
+  const kart = (s, i, etiket) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sv' + (KAYIT.bitti[s.id] ? ' bitti' : '');
+    b.setAttribute('aria-label', T(s.tema.ad[0] + ', ' + s.ad[0], s.tema.ad[1] + ', ' + s.ad[1]));
+    b.innerHTML = `<img src="${YOL}${s.sahne}-k.webp" alt="" width="208" height="312" loading="lazy"><span class="say">🔍 ${s.hedef.length}</span><span class="tik">✓</span><span class="yz">${etiket ? s.tema.e : s.yz}</span><span class="ad">${etiket || T(s.ad[0], s.ad[1])}</span>`;
+    b.onclick = () => { SES.tik(); basla(i); };
+    return b;
+  };
+  const bolum = (baslik, cok) => {
+    const h = document.createElement('h2'); h.className = 'tema'; h.textContent = baslik; kap.appendChild(h);
+    const sira = document.createElement('div'); sira.className = 'sira' + (cok ? ' cok' : ''); kap.appendChild(sira); return sira;
+  };
+  /* birden çok seviyesi olan temalar kendi satırında; tek sahneli zor temalar bir arada */
+  TEMA.filter(t => t.sv.length > 1).forEach(t => { const sira = bolum(t.e + ' ' + T(t.ad[0], t.ad[1])); SEVIYE.forEach((s, i) => { if (s.tema === t) sira.appendChild(kart(s, i)); }); });
+  const tek = TEMA.filter(t => t.sv.length === 1);
+  if (tek.length) { const sira = bolum('⭐⭐⭐ ' + T('Zor sahneler', 'Hard scenes'), true); SEVIYE.forEach((s, i) => { if (tek.includes(s.tema)) sira.appendChild(kart(s, i, T(s.tema.ad[0], s.tema.ad[1]))); }); }
 }
 
 /* ---------- oyun ---------- */
