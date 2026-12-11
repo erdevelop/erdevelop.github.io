@@ -141,7 +141,7 @@ export const OYUN_ALT = [
   { id: 'masa', ad: ['🃏 Kart ve masa oyunları', '🃏 Card and board games'], f: ['oyunlar/#o/tavla', 'oyunlar/#o/okey', 'oyunlar/#o/okey101', 'oyunlar/#o/batak', 'oyunlar/#o/king', 'oyunlar/#o/pisti', 'oyunlar/#o/solitaire', 'oyunlar/#o/orumcek', 'oyunlar/#o/freecell', 'oyunlar/#o/domino', 'oyunlar/#o/tombala', 'oyunlar/#o/mangala', 'oyunlar/#o/dokuztas', 'oyunlar/#o/amiral', 'oyunlar/#o/renkkart', 'oyunlar/#o/zar', 'oyunlar/#o/reversi', 'oyunlar/#o/dorttas', 'oyunlar/#o/kizma', 'oyunlar/#o/dama', 'oyunlar/#o/satranc', 'oyunlar/#o/xox', 'oyun-kurallari/'] },
   { id: 'beceri', ad: ['🕹️ Beceri ve atari', '🕹️ Skill and arcade'], f: ['oyunlar/#o/balon', 'oyunlar/#o/neonyol', 'oyunlar/#o/tugla', 'oyunlar/#o/dusen', 'oyunlar/#o/bombaci', 'oyunlar/#o/bilardo', 'oyunlar/#o/hokey', 'oyunlar/#o/yildiz', 'oyunlar/#o/kanatcirp', 'oyunlar/#o/yilan', 'oyunlar/#o/hayalet', 'oyunlar/#o/karsiya', 'oyunlar/#o/goktasi', 'oyunlar/#o/istila', 'apps/meteor-war.html'] },
   { id: 'bilgi', ad: ['❓ Bilgi, kelime ve parti', '❓ Trivia, words and party'], f: ['oyunlar/#o/milyoner', 'oyunlar/#o/kelimeoyunu', 'oyunlar/#o/tabu', 'oyunlar/#o/cizbil', 'oyunlar/#o/isimsehir', 'oyunlar/#o/bayrak', 'oyunlar/#o/ilbulmaca', 'oyunlar/#o/ulkebulmaca', 'mikro-dunya/quiz/', 'kesif/yarisma.html'] },
-  { id: 'cocuk', ad: ['👧 Çocuklar için', '👧 For kids'], f: ['mutfak.html', 'minik-mutfak.html', 'harf-firini.html', 'bakkal.html'] },
+  { id: 'cocuk', ad: ['👧 Çocuklar için', '👧 For kids'], f: ['mutfak.html', 'minik-mutfak.html', 'bul-boya.html', 'harf-firini.html', 'bakkal.html'] },
   { id: 'bilim', ad: ['🔬 Bilim ve simülasyon', '🔬 Science and simulation'], f: ['deney-lab.html', 'elektrik.html', 'kopru.html', 'sera.html', '3d.html', 'three.html', 'Cember1.html', 'Cember2.html', 'Cember3.html', 'Matrix1.html', 'Matrix2.html'] },
 ];
 const oyunAlt = it => it.alt || (OYUN_ALT.find(a => a.f.includes(it.f)) || DIGER).id;
@@ -368,7 +368,7 @@ const COCUK = {
   aciklama: ['Ailelerin çocuklarıyla birlikte oynayabileceği ücretsiz, eğitici tarayıcı oyunları: ilk okuma yazma, para sayma, yemek yapma, bilim deneyleri, elektrik devreleri, köprü kurma, bitki yetiştirme ve kısa beceri oyunları. Üyelik ve kurulum yok.', 'Free, educational browser games families can play together: first reading and writing, counting money, cooking, science experiments, circuits, bridge building, growing plants and short skill games. No sign-up, nothing to install.'],
   bolumler: [
     { id: 'kucuk', ad: ['🧸 Küçükler için', '🧸 For little ones'], alt: ['Okul öncesi ve ilkokulun ilk yılları: yazısız ya da sesli yönergeli oyunlar.', 'Pre-school and the first school years: games with pictures or spoken instructions.'],
-      f: ['minik-mutfak.html', 'harf-firini.html', 'bakkal.html'] },
+      f: ['bul-boya.html', 'minik-mutfak.html', 'harf-firini.html', 'bakkal.html'] },
     { id: 'kesif', ad: ['🔬 Keşfet ve öğren', '🔬 Explore and learn'], alt: ['Deney yap, devre kur, köprü tasarla, bitki yetiştir: oynarken bilimin nasıl çalıştığını gör.', 'Run experiments, build circuits, design bridges, grow plants: see how science works while you play.'],
       f: ['deney-lab.html', 'elektrik.html', 'kopru.html', 'sera.html', 'simya.html', 'mikro-dunya/quiz/'] },
   ],
