@@ -9,7 +9,7 @@
 
   function hrTileAt(wx, wy) { const u = (wx / (WTW / 2) + wy / (WTH / 2)) / 2, v = (wy / (WTH / 2) - wx / (WTW / 2)) / 2; return [Math.round(u), Math.round(v)]; }
   function hrIc(i, j) { return i >= 0 && j >= 0 && i < WN && j < WN; }
-  function hrMesafe(i, j) { return Math.round(Math.hypot(i - WC, j - WC)); }
+  function hrMesafe(i, j) { const k = KXY(); return Math.round(Math.hypot(i - k[0], j - k[1])); }
   function hrArazi(i, j) { wEnsure(); const t = (WTILE[i] && WTILE[i][j]) || 'grass', a = ARAZI[t] || ARAZI.grass; return { t: t, i: a[0], ad: kkL(a[1], a[2]) }; }
   function hrYer() { if (!Array.isArray(S.yerImi)) S.yerImi = []; return S.yerImi; }
   function hrYerBul(i, j) { return hrYer().findIndex(function (y) { return y.i === i && y.j === j; }); }
@@ -28,12 +28,12 @@
     render(); return true;
   };
   window.hrKaroKart = function () {
-    const t = window.selTile || [WC, WC], i = t[0], j = t[1], a = hrArazi(i, j), d = hrMesafe(i, j), yol = w2Travel(i, j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1);
+    const t = window.selTile || KXY(), i = t[0], j = t[1], a = hrArazi(i, j), d = hrMesafe(i, j), yol = w2Travel(i, j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1);
     const su = a.t === 'water' || a.t === 'sea';
     return '<article class="card"><div class="top"><h3>📍 ' + kkL('Karo', 'Tile') + ' ' + i + ':' + j + '</h3><span class="lv">' + a.i + ' ' + a.ad + '</span></div>' +
       '<p class="eff">' + (d < 1 ? kkL('Kalenin bulunduğu yer.', 'Your castle stands here.') : kkL('Kalene <b>' + d + '</b> karo uzakta. Bir ordu buraya yaklaşık <b>' + tm(yol) + '</b> yürür.', '<b>' + d + '</b> tiles from your castle. An army walks here in about <b>' + tm(yol) + '</b>.')) +
       '<br>' + (su ? kkL('Su karosu: burada hedef çıkmaz.', 'Water tile: no targets appear here.') : kkL('Burada şu an hedef yok. Kamplar, kaynaklar ve av hayvanları zamanla haritanın farklı yerlerinde belirir.', 'Nothing here right now. Camps, resources and game animals appear across the map over time.')) + '</p>' +
-      '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + kkL('Kalen', 'Your castle') + ': ' + WC + ':' + WC + '</small><span class="btns" style="gap:6px"><button class="sm g" data-hrb="yer">' + (hrYerBul(i, j) >= 0 ? '⭐ ' + kkL('Yer iminden çıkar', 'Remove bookmark') : '☆ ' + kkL('Yer imi ekle', 'Add bookmark')) + '</button><button class="sm g" data-hrb="kapa">✕</button></span></div></article>';
+      '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + kkL('Kalen', 'Your castle') + ': ' + KXY()[0] + ':' + KXY()[1] + '</small><span class="btns" style="gap:6px"><button class="sm g" data-hrb="yer">' + (hrYerBul(i, j) >= 0 ? '⭐ ' + kkL('Yer iminden çıkar', 'Remove bookmark') : '☆ ' + kkL('Yer imi ekle', 'Add bookmark')) + '</button><button class="sm g" data-hrb="kapa">✕</button></span></div></article>';
   };
 
   /* seçili hedefin koordinatı ve adı */
@@ -67,7 +67,7 @@
     p.innerHTML = '<h4>⭐ ' + kkL('Yer imleri', 'Bookmarks') + '</h4>' +
       (L.length ? L.map(function (y, n) { return '<div class="hryr"><button class="sm g" data-hrg="' + n + '" style="flex:1;text-align:left">' + (y.ik || '📍') + ' ' + esc(y.ad) + ' <small style="color:var(--mute)">' + y.i + ':' + y.j + '</small></button><button class="mini" data-hrs="' + n + '" aria-label="' + kkL('Sil', 'Delete') + '">🗑️</button></div>'; }).join('')
         : '<p class="eff" style="margin:0 0 8px">' + kkL('Henüz yer imi yok. Haritada bir hedefe ya da boş bir karoya dokun, alttaki kartta ☆ düğmesine bas.', 'No bookmarks yet. Tap a target or an empty tile, then press ☆ on the card below.') + '</p>') +
-      '<div class="btns" style="margin-top:8px"><button class="sm g" data-hrg="ev">🏰 ' + kkL('Kalem', 'My castle') + ' ' + WC + ':' + WC + '</button><button class="sm g" data-hrb="ykapa">' + kkL('Kapat', 'Close') + '</button></div>';
+      '<div class="btns" style="margin-top:8px"><button class="sm g" data-hrg="ev">🏰 ' + kkL('Kalem', 'My castle') + ' ' + KXY()[0] + ':' + KXY()[1] + '</button><button class="sm g" data-hrb="ykapa">' + kkL('Kapat', 'Close') + '</button></div>';
   }
 
   /* arayüz: başlığa ⭐ düğmesi, aramaya koordinat satırı */
@@ -96,14 +96,14 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && (e.target.id === 'hrX' || e.target.id === 'hrY')) { e.preventDefault(); hrGit(+$('hrX').value || 0, +$('hrY').value || 0); } });
   document.addEventListener('click', function (e) {
     const b = e.target && e.target.closest ? e.target.closest('[data-hrb],[data-hrg],[data-hrs]') : null; if (!b) return;
-    if (b.dataset.hrg != null) { if (b.dataset.hrg === 'ev') return hrGit(WC, WC); const y = hrYer()[+b.dataset.hrg]; if (y) hrGit(y.i, y.j); return; }
+    if (b.dataset.hrg != null) { if (b.dataset.hrg === 'ev') return hrGit(KXY()[0], KXY()[1]); const y = hrYer()[+b.dataset.hrg]; if (y) hrGit(y.i, y.j); return; }
     if (b.dataset.hrs != null) { hrYer().splice(+b.dataset.hrs, 1); save(); hrYerRender(); const el = $('kmselBig'); if (el) el._h = ''; render(); return; }
     const k = b.dataset.hrb;
     if (k === 'yer') hrYerToggle();
     else if (k === 'kapa') { window.selKind = 'none'; render(); }
     else if (k === 'ykapa') { const p = $('w2yer'); if (p) p.classList.add('hide'); }
     else if (k === 'git') hrGit(+(($('hrX') || {}).value) || 0, +(($('hrY') || {}).value) || 0);
-    else if (k === 'ev') hrGit(WC, WC);
+    else if (k === 'ev') hrGit(KXY()[0], KXY()[1]);
   });
 
   /* dünya koordinatlarında: seçili karo ve yer imi işaretleri */
@@ -134,7 +134,7 @@
     if (wTerRow >= 0) return;
     c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     // orta karo rozeti
-    const t = hrTileAt(wcam.x, wcam.y), ok = hrIc(t[0], t[1]), s = '📍 ' + (ok ? t[0] + ':' + t[1] : '—') + '  ·  🏰 ' + WC + ':' + WC;
+    const t = hrTileAt(wcam.x, wcam.y), ok = hrIc(t[0], t[1]), s = '📍 ' + (ok ? t[0] + ':' + t[1] : '—') + '  ·  🏰 ' + KXY()[0] + ':' + KXY()[1];
     c.font = '600 12px Nunito,system-ui,sans-serif'; const bw = c.measureText(s).width + 18;
     c.fillStyle = 'rgba(40,30,20,.62)'; c.beginPath(); if (c.roundRect) c.roundRect(10, 10, bw, 24, 12); else c.rect(10, 10, bw, 24); c.fill();
     c.fillStyle = '#fbf1de'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s, 19, 22.5);
@@ -160,7 +160,7 @@
     hrYer().forEach(function (y) { const p = wIso(y.i, y.j), q = w2m(p[0], p[1], r); c.fillStyle = '#FFD666'; c.font = '9px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★', q[0], q[1]); });
     (S.sefer || []).forEach(function (m) { try { const q0 = kkSeferXY(m, now), q = w2m(q0[0], q0[1], r); c.beginPath(); c.arc(q[0], q[1], 2, 0, 6.3); c.fillStyle = '#fff'; c.fill(); } catch (e) { } });
     if (window.selKind === 'tile' && window.selTile) nok(window.selTile[0], window.selTile[1], '#FFF8E6', 2.2);
-    { const p = wIso(WC, WC), q = w2m(p[0], p[1], r); c.beginPath(); c.arc(q[0], q[1], 3.4, 0, 6.3); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(q[0], q[1], 2.2, 0, 6.3); c.fillStyle = '#3C8A5A'; c.fill(); }
+    { const p = wIso(KXY()[0], KXY()[1]), q = w2m(p[0], p[1], r); c.beginPath(); c.arc(q[0], q[1], 3.4, 0, 6.3); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(q[0], q[1], 2.2, 0, 6.3); c.fillStyle = '#3C8A5A'; c.fill(); }
     c.restore();
     c.beginPath(); c.moveTo(r.x + r.w / 2, r.y); c.lineTo(r.x + r.w, r.y + r.h / 2); c.lineTo(r.x + r.w / 2, r.y + r.h); c.lineTo(r.x, r.y + r.h / 2); c.closePath(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(251,241,222,.85)'; c.stroke();
     c.restore();

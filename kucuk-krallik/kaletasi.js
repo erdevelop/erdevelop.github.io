@@ -1,0 +1,68 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* 17.35: Kaleyi taşı
+   Haritada açık (sissiz), boş bir kara karosuna dokununca kartta "Kaleyi buraya taşı" düğmesi çıkar.
+   İlk taşıma ücretsiz, sonrakiler 💎 50; iki taşıma arasında 24 saat beklenir; yolda ordu varken taşınamaz.
+   Kalenin karosu S.kxy'de tutulur; bütün yol süreleri ve mesafeler KXY()'den hesaplanır (harita.js). */
+(function () {
+  const BEDEL = 50, BEKLE = 24 * 36e5, ENUZAK = WC - 5;
+
+  function kalan() { return Math.max(0, (S.kxyT || 0) + BEKLE - Date.now()); }
+  function bedel() { return (S.kxyN || 0) >= 1 ? BEDEL : 0; }
+  // karo uygun mu? uygunsa '' döner, değilse nedeni
+  function engel(i, j) {
+    wEnsure();
+    if (i < 3 || j < 3 || i > WN - 4 || j > WN - 4) return kkL('Harita kenarına çok yakın.', 'Too close to the edge of the map.');
+    const k = KXY(); if (i === k[0] && j === k[1]) return kkL('Kalen zaten burada.', 'Your castle is already here.');
+    const t = WTILE[i] && WTILE[i][j]; if (t !== 'grass' && t !== 'forest' && t !== 'sand') return kkL('Kale yalnız çayır, orman ya da kumsala kurulur.', 'A castle can only stand on meadow, forest or sand.');
+    if (typeof sisAcik === 'function' && !sisAcik(i, j)) return kkL('Önce burayı keşfet.', 'Explore this place first.');
+    if (Math.hypot(i - WC, j - WC) > ENUZAK) return kkL('Dünyanın ortasından en çok ' + ENUZAK + ' karo uzağa taşınabilir.', 'You can move at most ' + ENUZAK + ' tiles from the centre of the world.');
+    let E = []; try { E = wEnts(); } catch (e) { }
+    if (E.some(function (e) { return e.k !== 'me' && Math.abs(e.i - i) <= 2 && Math.abs(e.j - j) <= 2; })) return kkL('Çok yakında başka bir yer var (kamp, kaynak, kale…).', 'Something else stands too close (camp, resource, castle…).');
+    try { if ((WTERP || []).some(function (p) { return Math.abs(p[0] - i) <= 1 && Math.abs(p[1] - j) <= 1; })) return kkL('Bir bölgenin üstüne kurulamaz.', 'Cannot be built on a region.'); } catch (e) { }
+    return '';
+  }
+  function tasi(i, j) {
+    const ne = engel(i, j); if (ne) return toast(ne);
+    if ((S.sefer || []).length) return toast(kkL('Yolda ordu varken kale taşınamaz', 'You can’t move while armies are marching'));
+    const kl = kalan(); if (kl > 0) return toast(kkL('Yeniden taşımak için ' + tm(kl / 1000) + ' bekle', 'Wait ' + tm(kl / 1000) + ' to move again'));
+    const b = bedel(); if (b && (S.mc || 0) < b) return toast('💎 ' + kkL(b + ' mücevher gerekli', b + ' gems needed'));
+    if (b) S.mc -= b;
+    const eski = KXY().slice();
+    S.kxy = [i, j]; S.kxyN = (S.kxyN || 0) + 1; S.kxyT = Date.now();
+    try { if (typeof sisAc === 'function') sisAc(i, j, 8); } catch (e) { }
+    WTERC = null; // arazi resmi yeniden çizilir (kalenin çevresinde ağaç olmasın)
+    window.selKind = 'me'; try { wPanTo(i, j); } catch (e) { }
+    const msg = '🏰 ' + kkL('Kale taşındı: ', 'Castle moved: ') + eski[0] + ':' + eski[1] + ' → ' + i + ':' + j;
+    toast(msg); try { sfx('win'); } catch (e) { } try { postaEkle('krallik', msg, '', { ik: '🏰' }); } catch (e) { }
+    save(); const el = $('kmselBig'); if (el) el._h = ''; render();
+  }
+  window.kkKaleTasi = tasi;
+
+  // kartta düğme
+  if (typeof hrKaroKart === 'function') {
+    const eski = hrKaroKart;
+    hrKaroKart = function () {
+      const h = eski.apply(this, arguments), t = window.selTile; if (!t) return h;
+      if (typeof sisAcik === 'function' && !sisAcik(t[0], t[1])) return h;
+      const ne = engel(t[0], t[1]); if (ne === kkL('Kalen zaten burada.', 'Your castle is already here.')) return h;
+      const b = bedel(), kl = kalan(), yolda = (S.sefer || []).length > 0;
+      const not = ne || (yolda ? kkL('Yolda ordu varken taşınamaz.', 'Can’t move while armies are marching.') : kl > 0 ? kkL('Yeniden taşımak için ' + tm(kl / 1000) + ' bekle.', 'Wait ' + tm(kl / 1000) + ' to move again.') : '');
+      const k = window._kxyOnay, onay = k && k.i === t[0] && k.j === t[1] && Date.now() - k.t < 5000;
+      const blok = '<div class="foot kxyb" style="margin:8px 0 0;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px"><small style="color:var(--mute);flex:1;min-width:150px">🏰 ' + kkL('Kaleni buraya taşıyabilirsin', 'You can move your castle here') + ' · ' + (b ? '💎 ' + b : kkL('ilk taşıma ücretsiz', 'first move is free')) + (not ? '<br><span class="lack">' + not + '</span>' : '') + '</small><button class="sm' + (onay ? '' : ' g') + '" data-kxy="' + t[0] + ':' + t[1] + '"' + (not ? ' disabled' : '') + '>' + (onay ? '🏰 ' + kkL('Emin misin? Taşı', 'Sure? Move') : '🏰 ' + kkL('Kaleyi buraya taşı', 'Move castle here')) + '</button></div>';
+      return h.replace(/<\/article>\s*$/, blok + '</article>');
+    };
+  }
+  // kalenin çevresine ağaç çizilmesin
+  if (typeof wTerDeco === 'function') {
+    const eskiD = wTerDeco;
+    wTerDeco = function () { try { if (Array.isArray(S.kxy) && window._wUsed) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) window._wUsed[(S.kxy[0] + a) + ',' + (S.kxy[1] + b)] = 1; } catch (e) { } return eskiD.apply(this, arguments); };
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('[data-kxy]') : null; if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const p = b.dataset.kxy.split(':').map(Number), k = window._kxyOnay;
+    if (k && k.i === p[0] && k.j === p[1] && Date.now() - k.t < 5000) { window._kxyOnay = null; return tasi(p[0], p[1]); }
+    window._kxyOnay = { i: p[0], j: p[1], t: Date.now() }; try { sfx('tap'); } catch (x) { }
+    const el = $('kmselBig'); if (el) el._h = ''; render();
+  }, true);
+})();

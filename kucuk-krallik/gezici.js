@@ -108,7 +108,7 @@
     if (yolda(g)) return toast(kkL('Bu olaya zaten birlik gidiyor', 'A troop is already heading there'));
     const A = {}; for (const k in U) { const n = Math.min(sel[k] || 0, S.ar[k] || 0); if (n > 0) A[k] = n; }
     if (kkTot(A) < TUR[g.t].min) return toast(kkL('En az ' + TUR[g.t].min + ' asker seç', 'Select at least ' + TUR[g.t].min + ' soldiers'));
-    const now = Date.now(), dur = Math.round(Math.max(12, Math.hypot(g.i - WC, g.j - WC) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1)) * 1000;
+    const now = Date.now(), dur = Math.round(Math.max(12, Math.hypot(g.i - KXY()[0], g.j - KXY()[1]) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1)) * 1000;
     if (now + dur > g.r) return toast(kkL('Ordun yetişemez', 'Your army can’t make it in time'));
     for (const k in A) S.ar[k] = (S.ar[k] || 0) - A[k];
     S.sefer.push({ id: 's' + now.toString(36) + ((Math.random() * 999) | 0), kind: 'gez', target: g.id, res: false, A: A, A0: Object.assign({}, A), x: g.i, y: g.j, gi: g.i, gj: g.j, gt: g.t, t0: now, t1: now + dur, ph: 'go' });

@@ -110,7 +110,7 @@ function kyKafileGonder(o) {
   if (S.sefer.length >= sefMax()) return toast(kkL('Aynı anda en fazla ' + sefMax() + ' sefer', 'At most ' + sefMax() + ' marches at once'));
   if (S.sefer.some(function (m) { return m.kind === 'obj' && m.target === o.id && m.ph !== 'back'; })) return toast(kkL('Bu alana zaten kafile var', 'A caravan is already on this site'));
   const n = kyKafileSayi(o); if (n < kyKafileMin(o.lv)) return toast(kkL('Bu alan için en az ' + kyKafileMin(o.lv) + ' köylü gerekli', 'This site needs at least ' + kyKafileMin(o.lv) + ' villagers'));
-  const p = seferPos('obj', o.id), dur = Math.round(Math.max(12, Math.hypot(p[0] - WC, p[1] - WC) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1)) * 1000, now = Date.now();
+  const p = seferPos('obj', o.id), dur = Math.round(Math.max(12, Math.hypot(p[0] - KXY()[0], p[1] - KXY()[1]) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1)) * 1000, now = Date.now();
   S.sefer.push({ id: 's' + now.toString(36) + ((Math.random() * 999) | 0), kind: 'obj', target: o.id, res: true, ky: n, A: {}, A0: {}, tekrar: !!S.kkTekrar, x: p[0], y: p[1], t0: now, t1: now + dur, ph: 'go' });
   toast('🐫 ' + kkL('Kafile yola çıktı: ' + n + ' köylü · varış ', 'Caravan set off: ' + n + ' villagers · arrives in ') + tm(dur / 1000)); try { sfx('tap'); } catch (e) { } save(); render();
 }
