@@ -36,8 +36,9 @@ function hbSancak(c, x, y0, y1, col, now) {
 }
 /* ---------- yerleşimler ---------- */
 let _hbEski = null;
-function hbKale(c, x, y, col, sc, dim, tier) {
-  const im = hbIm('sahne/main'); if (!im) return _hbEski.wCastle(c, x, y, col, sc, dim, tier);
+function hbKale(c, x, y, col, sc, dim, tier, gor) {
+  // gor: kale görünümü (kale.js, S.kale.s); resmi yüklendiyse o çizilir, yoksa ana kale
+  const im = (gor && gor !== 'tas' && hbIm('sahne/kale-' + gor)) || hbIm('sahne/main'); if (!im) return _hbEski.wCastle(c, x, y, col, sc, dim, tier);
   tier = tier || 1; const w = 84 * sc * (.82 + .1 * tier), ay = y + 14 * sc;
   c.save(); if (dim) c.globalAlpha = .5;
   hbGolge(c, x + w * .04, ay - w * .05, w * .46, w * .14, .3);
@@ -161,6 +162,7 @@ function hbInit() {
   wCastle = hbKale; wFort = hbKapi; wCamp = hbKamp; wSite = hbKaynak; wVillage = hbKoy; if (typeof hayCiz === 'function') hayCiz = hbHayvan;
   // resimleri önceden yükle
   ['sahne/main', 'sahne/wall', 'harita/kamp', 'harita/ejder', 'sahne/wood', 'sahne/stone', 'sahne/iron', 'sahne/farm', 'sahne/store', 'sahne/saw', 'sahne/mason', 'harita/kurt', 'harita/domuz', 'harita/ayi', 'harita/kaplan', 'harita/mamut', 'harita/b-inf', 'harita/b-spear', 'harita/b-arch', 'harita/b-cav', 'harita/b-cat'].forEach(hbIm);
+  try { if (S.kale && S.kale.s && S.kale.s !== 'tas') hbIm('sahne/kale-' + S.kale.s); } catch (e) { }
   // zemin bittiğinde boyama başlasın; her karede biraz işlensin
   if (typeof wTerStep === 'function') {
     const eskiAdim = wTerStep;
