@@ -144,7 +144,7 @@
              "ust" = yalnızca yazı sayfaları (rehber, eğitim) için başlık altı. Hesap kutularının üstüne ve oyunlara reklam konmaz. */
   const REKLAM = { acik: false, yayinci: 'ca-pub-4775308844679394', yuva: { alt: '', ust: '' } };
   (function () {
-    if (!REKLAM.acik || window.top !== window || /[?&]gom=1/.test(location.search) || /^\/(ozelaraclar|oyunlar)\//.test(yol) || /^\/(ingilizce|fransizca|almanca|Planla|mutfak|minik-mutfak)\.html$|^\/araclar\/konsol\.html$|^\/muzik\/minik-orkestra\.html$|^\/organizma\/profil\/|^\/egitimler\/panom\//.test(yol)) return; /* uygulama, kulüp ve hesap sayfalarına reklam yok */
+    if (!REKLAM.acik || window.top !== window || /[?&]gom=1/.test(location.search) || /^\/(ozelaraclar|oyunlar)\//.test(yol) || /^\/(ingilizce|fransizca|almanca|Planla|mutfak|minik-mutfak|bul-boya)\.html$|^\/araclar\/konsol\.html$|^\/muzik\/minik-orkestra\.html$|^\/organizma\/profil\/|^\/egitimler\/panom\//.test(yol)) return; /* uygulama, kulüp ve hesap sayfalarına reklam yok */
     const portal = D.documentElement.hasAttribute('data-portal'), bar = D.querySelector('.topbar') || D.querySelector('body > header .back');
     if (!portal && !bar) return; /* oyunlar ve tam ekran sayfalar */
     try { if (/hidden|clip/.test(getComputedStyle(D.body).overflowY)) return; } catch (e) { }
@@ -370,7 +370,7 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
      İstemeyen sayfa <html data-er-paylas="yok"> yazar; listede olmayan bir sayfa <html data-er-paylas> ile düğmeyi açar. */
   (function () {
     if (window.top !== window) return;
-    const OYUN = /^\/(GameKingdom10|krallik-kartlari|organizma|yaratik|yuva|kabile|sehir|kozmos|derin-mavi|derin-mavi-3d|mutfak|minik-mutfak|simya|deney-lab|harf-firini|sera|bakkal|kopru|seri|3d)\.html$|^\/(tarayici-oyunlari|cocuk-oyunlari)\//i;
+    const OYUN = /^\/(GameKingdom10|krallik-kartlari|organizma|yaratik|yuva|kabile|sehir|kozmos|derin-mavi|derin-mavi-3d|mutfak|minik-mutfak|bul-boya|simya|deney-lab|harf-firini|sera|bakkal|kopru|seri|3d)\.html$|^\/(tarayici-oyunlari|cocuk-oyunlari)\//i;
     const tx = (tr, e) => ((D.documentElement.lang || '').startsWith('en') ? e : tr);
     const ikon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
     function veri(o) {
