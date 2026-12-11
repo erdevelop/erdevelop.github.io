@@ -57,8 +57,9 @@ function kkSeferMul() {
 function kkHaritaMevsim(c, B) {
   const si = kkSeason();
   c.save();
-  if (si === 0) { c.globalAlpha = .34; c.fillStyle = '#eef3f8'; c.fillRect(B.x0, B.y0, B.w, B.h); }
-  else if (si === 3) { c.globalCompositeOperation = 'multiply'; c.globalAlpha = .22; c.fillStyle = '#e0a060'; c.fillRect(B.x0, B.y0, B.w, B.h); }
+  // 17.33: kar, sonbahar yaprakları ve bahar çiçekleri arazi resminin kendisinde; burada yalnız hafif bir ton
+  if (si === 0) { c.globalAlpha = .1; c.fillStyle = '#e6eef6'; c.fillRect(B.x0, B.y0, B.w, B.h); }
+  else if (si === 3) { c.globalCompositeOperation = 'multiply'; c.globalAlpha = .07; c.fillStyle = '#e0a060'; c.fillRect(B.x0, B.y0, B.w, B.h); }
   else if (si === 2) { c.globalAlpha = .08; c.fillStyle = '#ffe49a'; c.fillRect(B.x0, B.y0, B.w, B.h); }
   c.restore();
 }
