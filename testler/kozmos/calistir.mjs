@@ -534,6 +534,25 @@ test('otopilot: rotadaki yıldızın etrafından dolaşıyor, çarpmıyor (3 hı
   }
 });
 
+test('çekim manevrası: elle uçarken yıldıza sürüklenince/gaz verince çarpmıyor, yanından geçerken karışmıyor', async () => {
+  for (const durum of ['surukle', 'gaz', 'boost', 'yan']) {
+    const pg = await sayfa(MASA, { once: `localStorage.setItem('kozmos-mod', '"surus"');` }); await basla(pg);
+    const r = await pg.evaluate(async (durum) => {
+      document.querySelectorAll('.perde').forEach(p => p.hidden = true); const can0 = KOZ.can;
+      let s = null; for (let x = 2; x < 14 && !s; x++) { const q = KOZ.sistem(x, 3); if (q && !q.Y.kd) s = q; }
+      const yr = s.t.yr; KOZ.SH.x = s.x - yr * 1.12 - 3500; KOZ.SH.y = durum === 'yan' ? s.y + yr * 1.12 + 1500 : s.y; KOZ.SH.vx = 900; KOZ.SH.vy = 0; KOZ.SH.a = 0;
+      if (durum === 'gaz' || durum === 'boost') dispatchEvent(new KeyboardEvent('keydown', { key: 'w', code: 'KeyW' })); if (durum === 'boost') dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', code: 'ShiftLeft', shiftKey: true }));
+      const t0 = performance.now(); let enY = Infinity, man = false;
+      while (performance.now() - t0 < 7000) { await new Promise(r => setTimeout(r, 40)); enY = Math.min(enY, Math.hypot(KOZ.SH.x - s.x, KOZ.SH.y - s.y) / yr); if (KOZ.cmT > 0) man = true; }
+      dispatchEvent(new KeyboardEvent('keyup', { key: 'w', code: 'KeyW' })); dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', code: 'ShiftLeft' }));
+      return { enYakin: +enY.toFixed(3), man, hasarsiz: KOZ.can >= can0 - 0.5 };
+    }, durum);
+    if (durum === 'yan') dogru(!r.man, durum + ': ' + JSON.stringify(r));
+    else dogru(r.man && r.enYakin > 1.12 && r.hasarsiz, durum + ': ' + JSON.stringify(r));
+    await pg.close();
+  }
+});
+
 test('otopilot: warp ile uzak gezegene hedefi geçmeden varıyor (3 hız ayarı)', async () => {
   for (const h of ['sakin', 'normal', 'hizli']) {
     const pg = await sayfa(TEL, { once: `localStorage.setItem('kozmos-mod', '"oto"'); localStorage.setItem('kozmos-otohiz', '"${h}"');` }); await basla(pg);

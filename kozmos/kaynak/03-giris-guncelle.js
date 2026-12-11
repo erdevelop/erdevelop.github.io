@@ -271,6 +271,7 @@ function guncelle(dt, t) {
     else if (v > vmax) { const k = Math.max(vmax / v, Math.exp(-2 * dt)); SH.vx *= k; SH.vy *= k; }
     else if (guc === 0) { const k = Math.exp(-0.22 * dt); SH.vx *= k; SH.vy *= k; }
   }
+  cekimManevra(dt, guc, don);
   // çekim: kara delik ve yıldızlar
   const ssx = Math.floor(SH.x / SEK), ssy = Math.floor(SH.y / SEK);
   for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
@@ -327,6 +328,50 @@ function guncelle(dt, t) {
   miniT -= dt; if (miniT <= 0) { miniT = 0.1; miniCiz(); miniBozuk(); }
   genAdim(dt);
   SES.guncelle(oyunda ? SH.itki : 0, v, SH.warp);
+}
+
+/* ================= otomatik çekim manevrası =================
+   Gemi bir yıldızın, nötron yıldızının ya da (oyuncu sürmüyorken) gaz devinin çarpma çemberine doğru gidiyorsa
+   yan iticiler yalnızca çarpmayı önleyecek kadar dışa doğru iter: yaklaşma hızı, kalan mesafede durabileceği hızı
+   aşmadıkça hiçbir şey yapmaz, teğet hızı (yanından geçişi) bozmaz, oyuncunun yönünü/gazını değiştirmez.
+   Kara delik bilerek dışarıda: içine düşmek oyunun bir parçası (fırlatma). */
+let cmT = 0, cmIlk = false;
+function cekimManevra(dt, gc, dn) {
+  cmT = Math.max(0, cmT - dt);
+  if (!oyunda || limanP || fotoMod || SH.warp > 0.3 || dt <= 0) return;
+  const E = [], ssx = Math.floor(SH.x / SEK), ssy = Math.floor(SH.y / SEK), elle = gc > 0 || dn !== 0;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+    const tm = temel(ssx + i, ssy + j); if (tm && !YT[tm.yt].kd) E.push([tm.x, tm.y, tm.yr * 1.12, 260]);
+    if (!elle && Math.abs(i) + Math.abs(j) <= 1) { const s2 = sistem(ssx + i, ssy + j); if (s2) for (const q of s2.gez) { if (q.tip !== 'gaz' && q.tip !== 'buzdevi') continue; const [qx, qy] = gezPos(q, simT()); E.push([qx, qy, q.r * 0.9, q.r * 0.1]); } }
+  }
+  for (const o of YAKIN) if (o.tip === 'notron') E.push([o.x, o.y, 380, 260]);
+  const A = 1700 * motorK(); let ax = 0, ay = 0, amax = A;
+  for (const [ex, ey, Rc, pay] of E) {
+    const px = ex - SH.x, py = ey - SH.y, d = Math.hypot(px, py) || 1, Rs = Rc + pay;
+    if (d > Rs + 9000) continue;
+    const vr = (SH.vx * px + SH.vy * py) / d;          // yaklaşma hızı (+ ise yaklaşıyor)
+    if (vr <= 0) continue;
+    const v2 = SH.vx * SH.vx + SH.vy * SH.vy, tca = (SH.vx * px + SH.vy * py) / (v2 || 1), mx = px - SH.vx * tca, my = py - SH.vy * tca;
+    if (d > Rs && Math.hypot(mx, my) > Rs) continue;     // rota çemberi kesmiyor: yanından geçecek
+    const izin = Math.sqrt(2 * A * 0.6 * Math.max(0, d - Rs));   // kalan mesafede güvenle durabileceği yaklaşma hızı
+    if (vr <= izin) continue;
+    const pin = otoV ? 0 : 950 * gc * (boost ? 2.6 : 1) * motorK() * Math.max(0, (Math.cos(SH.a) * px + Math.sin(SH.a) * py) / d);   // oyuncu çembere doğru gaz veriyorsa o itkiyi de karşıla
+    const k = Math.min(A + pin, (vr - izin) / dt + 80 + pin);
+    ax -= px / d * k; ay -= py / d * k; amax = Math.max(amax, A + pin);
+  }
+  const am = Math.hypot(ax, ay); if (!am) return;
+  if (am > amax) { ax *= amax / am; ay *= amax / am; }
+  SH.vx += ax * dt; SH.vy += ay * dt;
+  if (Math.random() < 0.5 && RCS.length < 60) { const ux = ax / am, uy = ay / am; RCS.push({ x: SH.x - ux * 12, y: SH.y - uy * 12, vx: SH.vx - ux * 140, vy: SH.vy - uy * 140, o: 0, w: 0.22 + Math.random() * 0.1 }); }
+  cmT = 0.8;
+  if (!cmIlk) { cmIlk = true; duyur('🛡 ' + T('Otomatik çekim manevrası devrede', 'Automatic gravity manoeuvre engaged'), 'kesif', T('Gemi çarpmasın diye iticiler kendiliğinden çalışıyor', 'Thrusters fire on their own so you don’t crash')); }
+}
+function cekimManCiz() {
+  if (cmT <= 0 || !oyunda || fotoMod) return; const [X, Y] = W2S(SH.x, SH.y), a = Math.min(1, cmT / 0.4);
+  ctx.font = '900 12px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center';
+  const yz = '🛡 ' + T('Otomatik çekim manevrası devrede', 'Automatic gravity manoeuvre engaged'), w = ctx.measureText(yz).width + 16, y = Y + 34;
+  ctx.fillStyle = `rgba(10,20,40,${0.7 * a})`; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X - w / 2, y - 13, w, 19, 9) : ctx.rect(X - w / 2, y - 13, w, 19); ctx.fill();
+  ctx.fillStyle = `rgba(140,220,255,${a})`; ctx.fillText(yz, X, y + 1);
 }
 
 function karaDelik(tm) {

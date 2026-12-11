@@ -75,7 +75,7 @@ function ekCiz(t) {
     if (Math.sin(t * 5) > 0) { ctx.fillStyle = '#FF4D5E'; ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, 3 * s), 0, TAU); ctx.fill(); }
     ctx.font = '900 12px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = umut ? '#D8C6FF' : '#FFB3A6'; ctx.fillText(umut ? '⭐ Umut-7' : '🆘 ' + g.ad, X, Y - 24 * sk - 6);
   }
-  radCiz(t); skCiz(t); izCiz(t); astCiz(t); kasaCiz(t); yarisCiz(t); yanCiz(t); oistCiz(t); istnCiz(t); lonCiz(t); mezarCiz(t); olay2Ciz(t); hurdaCiz(t); sapanCiz(t); istCiz(t); bankaCiz(t); korsanLimanCiz(t); kervanCiz(s); devriyeCiz(s);
+  radCiz(t); skCiz(t); izCiz(t); astCiz(t); kasaCiz(t); yarisCiz(t); yanCiz(t); oistCiz(t); istnCiz(t); lonCiz(t); mezarCiz(t); olay2Ciz(t); hurdaCiz(t); sapanCiz(t); cekimManCiz(); istCiz(t); bankaCiz(t); korsanLimanCiz(t); kervanCiz(s); devriyeCiz(s);
   // diğer oyuncular
   const [GX, GY] = W2S(SH.x, SH.y), simdi = performance.now();
   for (const [id, e] of AG.UZAK) {
