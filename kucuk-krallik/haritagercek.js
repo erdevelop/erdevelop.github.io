@@ -12,7 +12,7 @@
    Yalnızca tanımlar ve harita işlevlerini sarmalama içerir. */
 
 /* Var olan resimler: ad → sürüm. Örnek: 'agac-cam-1': 1. Mevsim eki: -kis, -bahar, -sonbahar (yoksa ana resim). */
-const HG_RESIM = {};
+const HG_RESIM = { 'cam-1': 1, 'cam-2': 1, 'cam-1-kis': 1, 'cam-2-kis': 1, 'agac-1': 1, 'agac-2': 1, 'agac-1-bahar': 1, 'agac-2-bahar': 1, 'agac-1-sonbahar': 1, 'agac-2-sonbahar': 1, 'agac-1-kis': 1, 'agac-2-kis': 1, 'dag-1': 1, 'dag-2': 1, 'dag-3': 1, 'dag-1-kis': 1, 'dag-2-kis': 1, 'dag-3-kis': 1, 'kaya-1': 1, 'kaya-2': 1, 'kaynak-odun': 1, 'kaynak-tas': 1, 'kaynak-demir': 1, 'kaynak-altin': 1, 'kaynak-tarla': 1 };
 const HG_IM = {};
 let hgYenidenCiz = false;
 function hgIm(ad) {
@@ -28,8 +28,23 @@ function hgIm(ad) {
 function hgMevIm(ad) { const e = ['-kis', '-bahar', '', '-sonbahar'][typeof WMEV === 'number' ? WMEV : 2]; return (e && hgIm(ad + e)) || hgIm(ad); }
 /* bir türün var olan çeşitlerinden birini seç (ad-1, ad-2, …) */
 function hgCesit(tur, h) {
-  const L = []; for (let i = 1; i <= 4; i++) if (HG_RESIM[tur + '-' + i]) L.push(tur + '-' + i);
+  const e = ['-kis', '-bahar', '', '-sonbahar'][typeof WMEV === 'number' ? WMEV : 2], L = [];
+  for (let i = 1; i <= 4; i++) { const ad = tur + '-' + i; if ((e && HG_RESIM[ad + e]) || HG_RESIM[ad]) L.push(ad); }
   if (!L.length) return null; return hgMevIm(L[Math.floor(h * 97) % L.length]);
+}
+/* ağaç gibi çok küçük çizilen resimleri önce küçült (daha temiz görünüm, daha hızlı çizim) */
+const HG_KUCUK = new Map();
+function hgKucuk(im, H) {
+  const k = im.src + '|' + H; let cv = HG_KUCUK.get(k); if (cv) return cv;
+  let src = im, w = im.naturalWidth, h = im.naturalHeight;
+  while (h / 2 >= H) { const t = document.createElement('canvas'); t.width = Math.round(w / 2); t.height = Math.round(h / 2); t.getContext('2d').drawImage(src, 0, 0, t.width, t.height); src = t; w = t.width; h = t.height; }
+  cv = document.createElement('canvas'); cv.height = H; cv.width = Math.max(1, Math.round(w * H / h)); cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+  HG_KUCUK.set(k, cv); return cv;
+}
+function hgCizH(c, im, x, y, hh, ters) { // yüksekliğe göre çiz
+  const cv = hgKucuk(im, 48), w = hh * cv.width / cv.height;
+  if (ters) { c.save(); c.translate(x, 0); c.scale(-1, 1); c.drawImage(cv, -w / 2, y - hh, w, hh); c.restore(); }
+  else c.drawImage(cv, x - w / 2, y - hh, w, hh);
 }
 function hgCiz(c, im, x, y, w, ters) {
   const h = w * im.naturalHeight / im.naturalWidth;
@@ -46,11 +61,11 @@ function hgDeco(c, it) {
     c.fillStyle = 'rgba(50,60,50,.2)'; c.beginPath(); c.ellipse(x + s * .3, y + 2, s * 1.05, s * .3, 0, 0, 6.3); c.fill();
     hgCiz(c, im, x, y + s * .12, w, h > .5); return true;
   }
-  if (it.t === 'r') { const im = hgCesit('kaya', h); if (!im) return false; hgCiz(c, im, x, y + 1, 11 + h * 4, h > .99); return true; }
+  if (it.t === 'r') { const im = hgCesit('kaya', h); if (!im) return false; hgCizH(c, im, x, y + 1, 8 + h * 3, h > .99); return true; }
   const im = hgCesit(it.t === 'c' ? 'cam' : 'agac', h); if (!im) return false;
   const s = 4.6 + h * 3.4;
   c.fillStyle = 'rgba(40,70,40,.22)'; c.beginPath(); c.ellipse(x + s * .6, y + 1, s * .95, s * .35, 0, 0, 6.3); c.fill();
-  hgCiz(c, im, x, y + 1, s * (it.t === 'c' ? 1.9 : 2.3), (h * 13 % 1) > .5); return true;
+  hgCizH(c, im, x, y + 1, s * (it.t === 'c' ? 2.9 : 2.6), (h * 13 % 1) > .5); return true;
 }
 
 /* ---------- 5: orman çekirdeğinde sık ağaç ---------- */
