@@ -278,7 +278,7 @@ function kkPopAc(x, y) {
     p.addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; const k = kkPopK;
       if (b.dataset.pa === 'up') { const bt = $('bt-' + k); if (bt && !bt.disabled) bt.click(); kkPopYaz(); }
       else if (b.dataset.pa === 'sp') { const sp = $('sp-' + k); if (sp && !sp.disabled) sp.click(); kkPopYaz(); }
-      else if (b.dataset.pa === 'kart') { kkPopKapat(); const tb = document.querySelector('.tab[data-t="b"]'); if (tb && !tb.classList.contains('on')) tb.click(); const bt = $('bt-' + k), card = bt && bt.closest('article'); if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); } }
+      else if (b.dataset.pa === 'kart') { kkPopKapat(); const tb = document.querySelector('.tab[data-t="b"]'); if (tb && !tb.classList.contains('on')) tb.click(); if (typeof gezOdak === 'function') gezOdak(true); const bt = $('bt-' + k), card = bt && bt.closest('article'); if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); } }
       else if (b.dataset.pa === 'det') { kkPopKapat(); if (typeof binaDetayAc === 'function') binaDetayAc(k); }
       else if (b.dataset.pa === 'x') kkPopKapat(); }); }
   kkPopYaz(); p.classList.remove('hide');

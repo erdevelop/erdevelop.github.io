@@ -40,7 +40,7 @@ const KOY_YOL = [
    köprülü kapısıdır (kendi resmi gizli, kapıya dokununca açılır). Boş arsalara süsler konur (KI_SUS).
    Mevsim resmi yoksa yaz resmi süzgeçle o mevsime boyanır (KI_VAR). */
 const KI = { X0: 0, Y0: 0, W: 1000, H: 750 };
-const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { yaz: 1 }, KI_ZV = 3;
+const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 }, KI_ZV = 4; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 const KI_ARSA = {
@@ -315,7 +315,7 @@ function kzUygula() {
   const sv = kzSv(); if (!sv) return;
   KZ.z = Math.max(1, Math.min(KZ_MAX, KZ.z));
   const b = kzBaz(), w = b[0] / KZ.z, h = b[1] / KZ.z;
-  if (KZ.cx == null) { const m = KOY_YER.main; KZ.cx = 500; KZ.cy = 400; }
+  if (KZ.cx == null) { const m = KOY_YER.main; KZ.cx = 500; KZ.cy = 330; }
   KZ.cx = Math.max(KI.X0 + w / 2, Math.min(KI.X0 + KI.W - w / 2, KZ.cx));
   KZ.cy = Math.max(KI.Y0 + h / 2, Math.min(KI.Y0 + KI.H - h / 2, KZ.cy));
   KZ.w = w; KZ.h = h;
@@ -398,8 +398,8 @@ function kzKur() {
     'svg.scene #kkyol{opacity:0!important}svg.scene #g-wall image.kkres,svg.scene #g-wall .kkgol{display:none}svg.scene #g-wall .kiKapi{cursor:pointer}' +
     // mevsim resmi gelene kadar yaz resmi boyanır
     'svg.scene.s0 #kiZemin.kiBoya{filter:saturate(.35) brightness(1.22) contrast(.92) hue-rotate(-8deg)}svg.scene.s1 #kiZemin.kiBoya{filter:saturate(1.25) hue-rotate(12deg) brightness(1.04)}svg.scene.s3 #kiZemin.kiBoya{filter:sepia(.45) saturate(1.3) hue-rotate(-14deg)}' +
-    ':root[data-theme=dark] svg.scene #kiZemin,:root[data-theme=dark] svg.scene #kiSurA,:root[data-theme=dark] svg.scene #kiSurO{filter:brightness(.72) saturate(.85)}' +
-    '@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene #kiZemin,:root:not([data-theme=light]) svg.scene #kiSurA,:root:not([data-theme=light]) svg.scene #kiSurO{filter:brightness(.72) saturate(.85)}}';
+    // 17.49: hız için büyük zemin ve yeni bina resimlerinde CSS süzgeci yok (koyu temada da)
+    'svg.scene.kkkoy g[id^="g-"]:not(.ghost) image.kkres.kiYeni{filter:none!important}';
   document.head.appendChild(st);
   const ekr = function (e) { return [e.clientX, e.clientY]; };
   sv.addEventListener('pointerdown', function (e) {
