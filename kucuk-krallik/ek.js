@@ -372,12 +372,12 @@ function kkIsHtml() {
     G[kkIsKat(k)].push({ t: S.up[k], h: kkEsc(kkT(D[k].n)) + kkL(' → Sv ', ' → Lv ') + (l + 1) + (q ? ' <small>(+' + q + kkL(' sırada)', ' queued)') + '</small>' : '') });
   }
   for (const k in (S.tr || {})) { const t = S.tr[k]; if (!t || !t.n) continue; const u = U[k] || (typeof SC !== 'undefined' ? SC : { n: k }); G.egit.push({ t: t.e, h: fmt(t.n) + ' ' + kkEsc(kkT(u.n)) }); }
-  (S.sefer || []).forEach(function (m) { if (!m || !m.t1) return; let ad = ''; try { ad = typeof seferAd === 'function' ? seferAd(m) : ''; } catch (e) { } G.sefer.push({ t: m.t1, h: kkEsc(ad || kkL('Sefer', 'March')) + ' <small>' + (m.ph === 'go' ? kkL('· varış', '· arrival') : kkL('· dönüş', '· return')) + '</small>' }); });
+  (S.sefer || []).forEach(function (m) { if (!m || !m.t1) return; let ad = ''; try { ad = typeof seferAd === 'function' ? seferAd(m) : ''; } catch (e) { } G.sefer.push({ id: m.id, t: m.t1, h: kkEsc(ad || kkL('Sefer', 'March')) + ' <small>' + (m.ph === 'go' ? kkL('· varış', '· arrival') : kkL('· dönüş', '· return')) + '</small>' }); });
   let n = 0; for (const c in G) { G[c].sort(function (a, b) { return a.t - b.t; }); n += G[c].length; }
   const B = kkIsBos();
   if (!n && !Object.keys(B).length) return '';
   const ac = (typeof kAyar !== 'undefined' && kAyar.isAc) || {};
-  const sat = function (r) { return '<div class="kkisr"><span class="eff">' + r.h + '</span><small>' + tm(Math.max(0, (r.t - now) / 1000)) + '</small></div>'; };
+  const sat = function (r) { return '<div class="kkisr"' + (r.id ? ' data-sodak="' + kkEsc(String(r.id)) + '" title="' + kkEsc(kkL('Haritada göster', 'Show on map')) + '" style="cursor:pointer"' : '') + '><span class="eff">' + r.h + '</span><small>' + tm(Math.max(0, (r.t - now) / 1000)) + '</small></div>'; };
   let nb = 0; for (const c in B) if (B[c].n > 0) nb++;
   let h = '<div class="top"><h3>⏳ ' + kkL('İş sırası', 'Work queue') + '</h3><span class="lv">' + n + kkL(' iş', ' jobs') + (nb ? ' · <b class="kkisbt">' + nb + kkL(' boşta', ' idle') + '</b>' : '') + '</span></div>';
   KK_IS_KAT.forEach(function (c) {
@@ -385,16 +385,17 @@ function kkIsHtml() {
     const bos = bo && bo.n > 0;
     const git = bo ? '<button type="button" class="kkisgo' + (bos ? ' bos' : '') + '" data-isgo="' + c[0] + '" aria-label="' + kkEsc(kkL(c[2][0], c[2][1])) + (bos ? kkL(' boşta: git', ' idle: go') : kkL(': git', ': go')) + '">' + (bos ? (bo.n > 1 && L.length ? bo.n + kkL(' boş', ' idle') : kkL('Boşta', 'Idle')) + ' ›' : '›') + '</button>' : '';
     const ilk = L.length ? '<span class="eff">' + L[0].h + '</span><small>' + tm(Math.max(0, (L[0].t - now) / 1000)) + '</small>' : '<span class="eff kkisbm">' + kkL(c[3][0], c[3][1]) + '</span>';
-    h += '<div class="kkisg' + (acik ? ' ac' : '') + (bos ? ' bos' : '') + '"><div class="kkisrw"><button type="button" class="kkish" data-isk="' + c[0] + '"' + (L.length > 1 ? ' aria-expanded="' + acik + '"' : ' disabled') + '><b>' + c[1] + ' ' + kkL(c[2][0], c[2][1]) + '</b>' +
+    const od = c[0] === 'sefer' && L.length && L[0].id; // seferde satıra dokununca ordu haritada gösterilir; sayı rozeti listeyi açar
+    h += '<div class="kkisg' + (acik ? ' ac' : '') + (bos ? ' bos' : '') + '"><div class="kkisrw"><button type="button" class="kkish" data-isk="' + c[0] + '"' + (od ? ' data-sodak="' + kkEsc(String(L[0].id)) + '" title="' + kkEsc(kkL('Haritada göster', 'Show on map')) + '"' : '') + (L.length > 1 ? ' aria-expanded="' + acik + '"' : (od ? '' : ' disabled')) + '><b>' + c[1] + ' ' + kkL(c[2][0], c[2][1]) + '</b>' +
       '<span class="kkis1">' + ilk + '</span>' +
-      (L.length > 1 ? '<span class="kkisn">' + L.length + ' ' + (acik ? '▴' : '▾') + '</span>' : '') + '</button>' + git + '</div>' +
+      (L.length > 1 ? '<span class="kkisn" data-isac="1">' + L.length + ' ' + (acik ? '▴' : '▾') + '</span>' : '') + '</button>' + git + '</div>' +
       (acik ? '<div class="kkisd">' + L.slice(1).map(sat).join('') + '</div>' : '') + '</div>';
   });
   return h + '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Binalarda "+sıra" ile 5 seviyeye kadar sıraya koyabilirsin; "Hepsine +1 seviye" her binayı bir kez sıraya alır.', 'Use "+queue" on buildings to queue up to 5 levels; "All +1 level" queues every building once.') + '</small></p>';
 }
 function kkIsKur() {
   const is = $('kkIs'); if (!is || is._isk) return; is._isk = 1;
-  is.addEventListener('click', function (e) { const g = e.target.closest('[data-isgo]'); if (g) { const bo = kkIsBos()[g.dataset.isgo]; if (bo) { try { sfx('tap'); } catch (x) { } kkIsGit(bo.git); } return; } const b = e.target.closest('[data-isk]'); if (!b || b.disabled) return; try { if (!kAyar.isAc) kAyar.isAc = {}; kAyar.isAc[b.dataset.isk] = !kAyar.isAc[b.dataset.isk]; if (typeof kSak === 'function') kSak(); } catch (er) { } is._h = ''; kkRender(); });
+  is.addEventListener('click', function (e) { const g = e.target.closest('[data-isgo]'); if (g) { const bo = kkIsBos()[g.dataset.isgo]; if (bo) { try { sfx('tap'); } catch (x) { } kkIsGit(bo.git); } return; } const b = e.target.closest('[data-isk]'); if (!b || b.disabled) return; if (b.hasAttribute('data-sodak') && !e.target.closest('[data-isac]')) return; if (b.hasAttribute('data-sodak')) e.stopPropagation(); try { if (!kAyar.isAc) kAyar.isAc = {}; kAyar.isAc[b.dataset.isk] = !kAyar.isAc[b.dataset.isk]; if (typeof kSak === 'function') kSak(); } catch (er) { } is._h = ''; kkRender(); });
   const st = document.createElement('style');
   st.textContent = '#kkIs .kkisg{border-top:1px solid var(--line);padding:2px 0}#kkIs .kkisg:first-of-type{border-top:0}' +
     ':root #kkIs .kkish{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;min-height:40px;padding:4px 2px;cursor:pointer;color:var(--ink)}:root #kkIs .kkish:disabled{cursor:default}' +
