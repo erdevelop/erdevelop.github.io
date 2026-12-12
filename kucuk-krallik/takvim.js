@@ -343,6 +343,6 @@ function tkInit() {
   if (typeof etkAl === 'function' && !etkAl._tk) { const eski = etkAl; const y = function (i) { const e = etk(), once = (e.al || []).slice(); const r = eski.apply(this, arguments); try { const sonra = etk().al || []; if (sonra[i] && !once[i]) tkYildiz(30, kkL('Haftalık etkinlik', 'Weekly event')); } catch (x) { } return r; }; y._tk = 1; window.etkAl = y; }
   // yıllık kalıcı bonuslar
   if (typeof kkCarp === 'function' && !kkCarp._tk) { const eski = kkCarp; const y = function (r) { const K = (S.tk && S.tk.kal) || {}; let x = eski.apply(this, arguments); if (K.uretim && typeof r === 'string' && r.length === 1 && 'wsfai'.indexOf(r) >= 0) x *= 1 + K.uretim; return x; }; y._tk = 1; window.kkCarp = y; }
-  if (typeof kkBuf === 'function' && !kkBuf._tk) { const eski = kkBuf; const y = function (k) { const K = (S.tk && S.tk.kal) || {}; let x = eski.apply(this, arguments); if (k === 'guc' && K.guc) x *= 1 + K.guc; return x; }; y._tk = 1; window.kkBuf = y; }
+  if (typeof kkBuf === 'function' && !kkBuf._tk) { const eski = kkBuf; const y = function (k) { const K = (S.tk && S.tk.kal) || {}; let x = eski.apply(this, arguments); if (k === 'guc' && K.guc) x *= 1 + K.guc; return x; }; for (const f in eski) y[f] = eski[f]; y._tk = 1; window.kkBuf = y; }
   tk();
 }
