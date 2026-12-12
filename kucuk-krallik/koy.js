@@ -40,36 +40,33 @@ const KOY_YOL = [
    köprülü kapısıdır (kendi resmi gizli, kapıya dokununca açılır). Boş arsalara süsler konur (KI_SUS).
    Mevsim resmi yoksa yaz resmi süzgeçle o mevsime boyanır (KI_VAR). */
 const KI = { X0: 0, Y0: 0, W: 1000, H: 750 };
-const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 }, KI_ZV = 6; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
+const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 }, KI_ZV = 7; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
-const KI_ARSA = {
-  main: [1170, 250], ev: [785, 425], well: [830, 495], univ: [1015, 552], store: [1365, 552], tower: [1560, 468],
-  wood: [620, 662], saw: [820, 752], mason: [995, 768], stone: [1175, 722], iron: [1455, 778], farm: [765, 938],
-  inf: [345, 812], spear: [365, 928], arch: [465, 1018], cav: [640, 1112], trader: [1340, 998], wall: [1345, 1250],
-  vergi: [600, 1136], revir: [1680, 705], cat: [1690, 840]
-};
-const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [592, 290], cesme: [495, 492], heykel: [532, 600], bahce: [420, 600], kemer: [588, 600], anit: [355, 600] };
+// 17.60: yeni zemin (Erdal'ın binalara göre çizdirdiği sıkı şehir), 22 arsa: 19 bina + 3 süs
+const KI_ARSA = { ev: [780, 425], well: [840, 500], univ: [1015, 562], store: [1187, 572], vergi: [1362, 558], tower: [1555, 468], wood: [625, 665], saw: [815, 755], mason: [990, 770], stone: [1195, 735], revir: [1680, 710], iron: [1480, 785], cat: [1675, 825], inf: [340, 815], spear: [375, 935], arch: [460, 1030], farm: [765, 940], cav: [635, 1120], trader: [1350, 995], wall: [1370, 1230], main: [1220, 290] };
+const KI_SUS = { cicek: [465, 225], fener: [360, 368], sancak: [650, 262], cesme: [495, 475], heykel: [420, 585], bahce: [535, 580], kemer: [845, 395], anit: [300, 560] };
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721 };
-const KI_GEN = { main: 222, well: 70 }, KI_KALE_BAS = .76;
+const KI_GEN = { main: 226, well: 64, tower: 80 }, KI_KALE_BAS = .76;
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
   for (const k in KI_ARSA) { const a = KI_ARSA[k], y = KI_YENI[k] ? 0 : (k === 'main' ? 78 : k === 'wall' ? 0 : 16); KOY_YER[k] = [a[0] / 2, a[1] / 2 + y]; }
-  KOY_YER.main = KI_YENI.main ? [630, 145] : KOY_YER.main;
-  for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 74) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
+  KOY_YER.main = KI_YENI.main ? [610, 150] : KOY_YER.main;
+  for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 84) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
   // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
   // 17.51: yollar resimdeki taş yolları izler (sur, uçurum ve çatı üstünden geçmez)
+  // 17.60: yeni zeminin taş sokakları (dünya koordinatı ×2 = resim)
   const R = [
-    'M1270,1098 L1200,1075 L1000,1085 L800,1062 L650,1020 L550,950 L480,850 L430,770 L380,735 L300,730',
-    'M480,850 L560,850 L640,750 L750,680 L800,672 L840,560 L920,510 L1000,490 L1150,500 L1300,510 L1450,520',
-    'M1060,700 L1110,750 L1170,800 L1260,860 L1300,905 L1240,980 L1190,1040 L1200,1075',
-    'M1300,905 L1380,880 L1450,870 L1550,830 L1620,780 L1650,700',
-    'M920,510 L880,420 L860,360',
-    'M780,1090 L740,1150 L700,1200',
-    'M770,670 L850,695 L1040,710 L1060,700'
+    'M1300,1090 L1200,1070 L1060,1074 L860,1064 L660,1030 L560,980 L490,900 L460,840 L440,770 L390,730 L320,730',
+    'M490,890 L600,800 L660,740 L720,700 L760,670 L810,600 L860,550 L940,510 L1020,514 L1200,520 L1400,514 L1460,540',
+    'M720,700 L900,714 L1010,720 L1064,690 L1100,730 L1160,780 L1240,824 L1290,880 L1260,940 L1220,1000 L1180,1060',
+    'M1290,890 L1350,890 L1470,874 L1550,830 L1600,770 L1610,720',
+    'M1600,770 L1680,770 L1750,760',
+    'M860,410 L920,470 L940,510',
+    'M860,1064 L840,1140 L820,1200'
   ];
   KOY_YOL.length = 0; R.forEach(function (d) { KOY_YOL.push([5, d.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (m, x, y) { return (x / 2) + ',' + (y / 2); })]); });
 })();
@@ -243,7 +240,7 @@ function koyHalk() {
     s += '<g class="kkky"><g class="kkyon">' + koyKoylu(tip) + '</g>' +
       '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
-  if (asker) [[700, 615], [730, 628], [215, 390], [240, 430]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
+  if (asker) [[705, 612], [735, 627], [228, 425], [248, 458]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
   h.innerHTML = s;
 }
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
@@ -304,7 +301,7 @@ function koyInit() {
    yakınlaştırma (en çok ×KZ_MAX), bırakınca süzülme (atalet), ⛶ ile tam ekran. Sürükleme sonrası gelen tık yutulur,
    böylece bina penceresi yanlışlıkla açılmaz; kısa dokunuşlar eskisi gibi binayı açar. */
 const KZ_MAX = 4;
-const KZ_AC = { z: 1.7, zy: 1.35, cx: 628, cy: 140 }; // 17.59: açılış görünümü ana kaleye yakın
+const KZ_AC = { z: 1.7, zy: 1.35, cx: 610, cy: 150 }; // 17.59: açılış görünümü ana kaleye yakın
 const KZ = { z: KZ_AC.z, cx: null, cy: null, w: KI.W, h: KI.H, p: {}, drag: null, pinch: null, yut: 0, iz: [], at: 0, tam: false };
 function kzSv() { return document.querySelector('svg.scene'); }
 /* z = 1'de görünen alan: ekran oranında, dünyaya sığan en büyük kutu */
