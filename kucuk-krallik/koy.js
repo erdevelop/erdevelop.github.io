@@ -427,7 +427,7 @@ function kzKur() {
     if (KZ.pinch) {
       const ids = Object.keys(KZ.p); if (ids.length < 2) return;
       const a = KZ.p[ids[0]], b = KZ.p[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      kzKare(function () { kzYak(KZ.pinch.z * d / KZ.pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }); KZ.yut = 1; e.preventDefault(); return;
+      const P = KZ.pinch; kzKare(function () { kzYak(P.z * d / P.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }); // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu KZ.yut = 1; e.preventDefault(); return;
     }
     const dr = KZ.drag; if (!dr || dr.id !== e.pointerId) return;
     if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok
