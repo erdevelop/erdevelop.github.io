@@ -53,7 +53,7 @@ const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [592, 290], cesme
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721 };
-const KI_GEN = { main: 215, well: 70 };
+const KI_GEN = { main: 222, well: 70 }, KI_KALE_BAS = .76;
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
@@ -158,7 +158,10 @@ function koyKur() {
     const g = $('g-' + k); if (!g) return; const im = g.querySelector('image.kkres'); if (!im) return;
     const w = KOY_EN[k] || 60;
     im.setAttribute('href', 'kucuk-krallik/sahne/' + k + '.webp?v=' + (kiYeni(k) ? 3 : 2));
-    im.setAttribute('x', -w / 2); im.setAttribute('y', -w * (KI_YENI[k] || .86)); im.setAttribute('width', w); im.setAttribute('height', w);
+    // 17.56: ana kale resmi meydandan daha dik açıyla çizilmiş; dikeyde basılınca taban kenarları meydan surlarına paralel olur
+    const h = w * (k === 'main' && kiYeni(k) ? KI_KALE_BAS : 1);
+    im.setAttribute('x', -w / 2); im.setAttribute('y', -h * (KI_YENI[k] || .86)); im.setAttribute('width', w); im.setAttribute('height', h);
+    if (h !== w) im.setAttribute('preserveAspectRatio', 'none');
     if (kiYeni(k)) im.classList.add('kiYeni');
     const gol = document.createElementNS(NS, 'ellipse'); gol.setAttribute('class', 'kkgol');
     gol.setAttribute('cx', (w * .05).toFixed(1)); gol.setAttribute('cy', (-w * .07).toFixed(1)); gol.setAttribute('rx', (w * .44).toFixed(1)); gol.setAttribute('ry', (w * .13).toFixed(1));
