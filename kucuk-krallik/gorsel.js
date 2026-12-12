@@ -103,7 +103,7 @@ function ustIkonKoy() {
 // savaş hedef listesi: emoji yerine resim (hayvanlar, haydut kampı, ejder)
 const HEDEF_RESIM = { '🐺': 'kurt', '🐗': 'domuz', '🐻': 'ayi', '🐅': 'kaplan', '🦣': 'mamut', '⛺': 'kamp', '🐉': 'ejder' };
 function hedefIk(ic) { const k = HEDEF_RESIM[ic]; return k ? '<img class="hik2" src="kucuk-krallik/hedef/' + k + '.webp" alt="" loading="lazy" decoding="async">' : ''; }
-function binaResimYol(k) { return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp?v=3' : ''; } // v=2: arka planı saydam
+function binaResimYol(k) { return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp?v=' + (typeof KI_YENI !== 'undefined' && KI_YENI[k] ? 4 : 3) : ''; } // v=2: arka planı saydam
 function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img class="' + (cls || 'bimg') + '" src="' + y + '" alt="" decoding="async">' : ''; }
 /* ---------- köy sahnesi: çizgi film binalar yerine yağlı boya bina resimleri ----------
    Sahnedeki her bina grubunun (g-<bina>) eski çizimi gizlenir (silinmez: oyun bazı parçalara hâlâ erişir),
