@@ -39,7 +39,7 @@ function susSahne() {
   const sv = document.querySelector('svg.scene'); if (!sv || typeof S === 'undefined' || !S) return;
   let g = $('kksus'); const NS = 'http://www.w3.org/2000/svg';
   if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'kksus'; g.setAttribute('pointer-events', 'none'); const ref = $('kkhalk') || $('workers') || $('fx') || null; sv.insertBefore(g, ref && ref.parentNode === sv ? ref : null); }
-  const M = sus(), h = SUS.filter(function (x) { return M.v[x.id] && !M.g[x.id]; }).sort(function (a, b) { return a.xy[1] - b.xy[1]; }).map(function (x) { return '<g transform="translate(' + x.xy[0] + ' ' + x.xy[1] + ')"><ellipse cx="0" cy="-1" rx="' + (x.w * .4).toFixed(1) + '" ry="' + (x.w * .1).toFixed(1) + '" fill="rgba(30,18,8,.28)"/><image href="' + susRes(x) + '" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '"/></g>'; }).join('');
+  const M = sus(), h = SUS.filter(function (x) { return M.v[x.id] && !M.g[x.id]; }).sort(function (a, b) { return a.xy[1] - b.xy[1]; }).map(function (x) {  const q = typeof KI_SUS !== 'undefined' && KI_SUS[x.id] ? KI_SUS[x.id] : typeof kiOl === 'function' ? kiOl(x.xy) : x.xy; return '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><ellipse cx="0" cy="-1" rx="' + (x.w * .4).toFixed(1) + '" ry="' + (x.w * .1).toFixed(1) + '" fill="rgba(30,18,8,.28)"/><image href="' + susRes(x) + '" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '"/></g>'; }).join('');
   if (g._h !== h) { g._h = h; g.innerHTML = h; }
 }
 function susHtml() {
