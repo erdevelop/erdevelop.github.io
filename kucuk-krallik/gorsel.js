@@ -110,12 +110,15 @@ function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img class="
    Sahnedeki her bina grubunun (g-<bina>) eski çizimi gizlenir (silinmez: oyun bazı parçalara hâlâ erişir),
    yerine aynı noktaya saydam bina resmi konur. Seviye büyütmesi, inşaat iskelesi, "henüz yok" soluk hali ve
    dokununca açılan bina penceresi aynen çalışır. Binalar ekranda aşağıda olan önde olacak şekilde sıralanır. */
-const SAHNE_EN = { ev: 52, main: 74, wall: 70, tower: 54, store: 60, saw: 54, mason: 52, wood: 58, stone: 54, farm: 58, well: 40, iron: 52, trader: 56, univ: 58, inf: 50, spear: 50, arch: 50, cav: 50 };
+const SAHNE_EN = { cat: 54, revir: 54, vergi: 54, ev: 52, main: 74, wall: 70, tower: 54, store: 60, saw: 54, mason: 52, wood: 58, stone: 54, farm: 58, well: 40, iron: 52, trader: 56, univ: 58, inf: 50, spear: 50, arch: 50, cav: 50 };
 function sahneResimKur() {
   const sv = document.querySelector('svg.scene'); if (!sv || sv._res) return; sv._res = 1;
   const NS = 'http://www.w3.org/2000/svg', gs = [];
   Object.keys(SAHNE_EN).forEach(function (k) {
-    const g = $('g-' + k); if (!g || !BINA_RESIM[k]) return;
+    let g = $('g-' + k);
+    // 17.54: eski köyde çizimi olmayan binalar (kuşatma atölyesi, revir, vergi dairesi) için boş grup
+    if (!g && BINA_YENI[k] && typeof POS !== 'undefined') { g = document.createElementNS(NS, 'g'); g.id = 'g-' + k; g.setAttribute('transform', 'translate(0 0)'); sv.appendChild(g); if (!POS[k]) POS[k] = [0, 0]; }
+    if (!g || !BINA_RESIM[k]) return;
     Array.prototype.forEach.call(g.children, function (c) { if (!c.classList.contains('kkscaf')) c.classList.add('kkesk'); });
     const w = SAHNE_EN[k], im = document.createElementNS(NS, 'image');
     im.setAttribute('href', binaResimYol(k)); im.setAttribute('x', -w / 2); im.setAttribute('y', -w * .86); im.setAttribute('width', w); im.setAttribute('height', w);
