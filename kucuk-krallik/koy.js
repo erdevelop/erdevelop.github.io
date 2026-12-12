@@ -144,14 +144,9 @@ function koyKur() {
   for (const k in KOY_YER) { const g = $('g-' + k); if (g) g.setAttribute('transform', (g.getAttribute('transform') || '').replace(/translate\([^)]*\)/, 'translate(' + KOY_YER[k][0] + ' ' + KOY_YER[k][1] + ')')); }
   // yollar: arka planın hemen üstünde
   const arka = sv.querySelector('rect.kkgece') || sv.querySelector('image.kkarka');
-  const yol = document.createElementNS(NS, 'g'); yol.id = 'kkyol'; yol.setAttribute('pointer-events', 'none'); yol.setAttribute('filter', 'url(#kkYolF)');
-  yol.innerHTML = KOY_YOL.map(function (r, i) {
-    const w = r[0];
-    return '<path id="kky' + i + '" d="' + r[1] + '" fill="none" stroke="rgba(78,48,22,.32)" stroke-width="' + (w + 2.4) + '" stroke-linecap="round"/>' +
-      '<path d="' + r[1] + '" fill="none" stroke="#9c7144" stroke-opacity=".72" stroke-width="' + w + '" stroke-linecap="round"/>' +
-      '<path d="' + r[1] + '" fill="none" stroke="#c39a66" stroke-opacity=".38" stroke-width="' + (w * .42).toFixed(1) + '" stroke-linecap="round" stroke-dasharray="7 4 2 5"/>' +
-      '<path d="' + r[1] + '" fill="none" stroke="rgba(70,42,18,.25)" stroke-width=".5" stroke-dasharray="3 6" transform="translate(0 ' + (w * .22).toFixed(1) + ')"/>';
-  }).join('');
+  // 17.57: yollar artık çizilmiyor (zemin resminde var); yalnız köylülerin izlediği görünmez yol çizgileri kalır (süzgeç yok, hız için)
+  const yol = document.createElementNS(NS, 'g'); yol.id = 'kkyol'; yol.setAttribute('pointer-events', 'none'); yol.setAttribute('visibility', 'hidden');
+  yol.innerHTML = KOY_YOL.map(function (r, i) { return '<path id="kky' + i + '" d="' + r[1] + '" fill="none" stroke="none"/>'; }).join('');
   const surO = $('kiSurO'); if (surO) surO.after(yol); else if (arka) arka.after(yol); else sv.insertBefore(yol, sv.firstChild);
   // binalar: temiz sahne resmi + temas gölgesi
   Object.keys(KOY_YER).forEach(function (k) {
@@ -237,7 +232,7 @@ function koyHalk() {
   const h = $('kkhalk'); if (!h || typeof S === 'undefined' || !S.lv) return;
   let n = 0; for (const k in KOY_YER) if ((S.lv[k] || 0) > 0 || k === 'main') n++;
   const asker = Object.keys(U || {}).some(function (k) { return (S.ar[k] || 0) > 0; });
-  const say = Math.min(14, 2 + Math.round(n * .7)), anah = say * 2 + (asker ? 1 : 0);
+  const say = Math.min(10, 2 + Math.round(n * .7)), anah = say * 2 + (asker ? 1 : 0);
   if (anah === _koyHalkN) return; _koyHalkN = anah;
   // 17.25: çizgi film figürler yerine resimli köylüler (kucuk-krallik/koylu/<id>.webp, sağa dönük); koyYon yürüdüğü yöne göre aynalar
   const TIP = ['ciftci', 'kadin', 'yasli', 'cocuk', 'ciftci', 'kadin'];
@@ -253,7 +248,7 @@ function koyHalk() {
 }
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
 function koyYon() {
-  const h = $('kkhalk'); if (!h || document.hidden) return;
+  const h = $('kkhalk'); if (!h || document.hidden || KZ.drag || KZ.pinch || KZ.suz) return;
   h.querySelectorAll('g.kkky').forEach(function (g) {
     let x; try { x = g.getCTM().e; } catch (e) { return; }
     const o = g._x; g._x = x; if (o === undefined || Math.abs(x - o) < .15) return;
@@ -285,7 +280,8 @@ function koyInit() {
     'svg.scene .kktoz circle{fill:rgba(214,190,150,.6);transform-box:fill-box;transform-origin:center;animation:kkToz 2.2s ease-out infinite}@keyframes kkToz{0%{transform:scale(.4);opacity:0}30%{opacity:.8}100%{transform:translate(0,-6px) scale(1.8);opacity:0}}' +
     'svg.scene .kkdum circle{fill:rgba(225,218,205,.55);transform-box:fill-box;transform-origin:center;animation:kkDum 4.2s ease-out infinite}' +
     '@keyframes kkDum{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(5px,-22px) scale(2.6);opacity:0}}' +
-    'svg.scene g.kkky .kkf{animation:kkAdim .5s ease-in-out infinite alternate}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
+    'svg.scene.kkkoy .bird{display:none}' + // 17.57: eski çizgi kuşlar şehirde yok (her kare sahneyi yeniden çizdiriyordu)
+    'svg.scene g.kkky .kkf{animation:none}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
     'svg.scene .kknob{animation:kkNob 5s ease-in-out infinite}@keyframes kkNob{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}' +
     'html.kkGucDusuk svg.scene .kkdum{display:none}' + // 17.7: Düşük güç modunda duran duman, süzgeç yüzünden siyah kare çiziyordu
     '@media (prefers-reduced-motion:reduce){svg.scene .kkdum,svg.scene .kkky{display:none}svg.scene .kknob,svg.scene g.kkky .kkf{animation:none}}';
@@ -311,8 +307,14 @@ const KZ_MAX = 4;
 const KZ = { z: 1, cx: null, cy: null, w: KI.W, h: KI.H, p: {}, drag: null, pinch: null, yut: 0, iz: [], at: 0, tam: false };
 function kzSv() { return document.querySelector('svg.scene'); }
 /* z = 1'de görünen alan: ekran oranında, dünyaya sığan en büyük kutu */
+// 17.57: sahne boyu her karede ölçülmez (zorunlu yerleşim hesabı); ResizeObserver ile saklanır
+function kzBoy(sv) {
+  if (sv && KZ.rw && KZ._ro) return { width: KZ.rw, height: KZ.rh };
+  if (sv && !KZ._ro && 'ResizeObserver' in window) { KZ._ro = new ResizeObserver(function (en) { const c = en[0].contentRect; KZ.rw = c.width; KZ.rh = c.height; try { kzUygula(); } catch (e) { } }); KZ._ro.observe(sv); }
+  const r = sv ? sv.getBoundingClientRect() : null; if (r && r.width) { KZ.rw = r.width; KZ.rh = r.height; } return r;
+}
 function kzBaz() {
-  const sv = kzSv(), r = sv ? sv.getBoundingClientRect() : null;
+  const sv = kzSv(), r = kzBoy(sv);
   const A = r && r.width && r.height ? r.width / r.height : KI.W / KI.H;
   return A > KI.W / KI.H ? [KI.W, KI.W / A] : [KI.H * A, KI.H];
 }
@@ -366,13 +368,13 @@ function kzDugme() {
   }
   if (sv.lastElementChild !== g) sv.appendChild(g);
   // düğmeler ekranda hep ~32 px görünsün: viewBox ölçeğine göre ters ölçek
-  const ek = Math.max(1, sv.clientWidth || 460) / KZ.w, s = 32 / 30 / ek, ust0 = KZ.tam ? 14 : 8;
+  const ek = Math.max(1, KZ.rw || sv.clientWidth || 460) / KZ.w, s = 32 / 30 / ek, ust0 = KZ.tam ? 14 : 8;
   const sag = KZ.cx + KZ.w / 2 - (8 / ek) - 15 * s, ust = KZ.cy - KZ.h / 2 + (ust0 / ek) + 15 * s, ara = 36 * s;
   const B = g.querySelectorAll('.kzb');
   for (let i = 0; i < B.length; i++) B[i].setAttribute('transform', 'translate(' + sag.toFixed(2) + ' ' + (ust + i * ara).toFixed(2) + ') scale(' + s.toFixed(3) + ')');
   B[0].classList.toggle('kzk', KZ.z >= KZ_MAX - .001); B[1].classList.toggle('kzk', KZ.z <= 1);
   const tx = B[3].querySelector('text'), yz = KZ.tam ? '✕' : '⛶'; if (tx.textContent !== yz) tx.textContent = yz;
-  B[3].querySelector('title').textContent = KZ.tam ? kkL('Tam ekrandan çık', 'Exit full screen') : kkL('Tam ekran', 'Full screen');
+  const ti = B[3].querySelector('title'), tiy = KZ.tam ? kkL('Tam ekrandan çık', 'Exit full screen') : kkL('Tam ekran', 'Full screen'); if (ti.textContent !== tiy) ti.textContent = tiy;
 }
 /* bırakınca süzülme */
 function kzSuz(vx, vy) {
@@ -384,6 +386,9 @@ function kzSuz(vx, vy) {
   };
   requestAnimationFrame(adim);
 }
+// 17.57: parmak hareketi ekran yenilemesinden sık gelir (120 Hz); sahne karede en çok bir kez güncellenir
+let _kzKare = 0, _kzIs = null;
+function kzKare(f) { _kzIs = f; if (_kzKare) return; _kzKare = requestAnimationFrame(function () { _kzKare = 0; const g = _kzIs; _kzIs = null; if (g) g(); }); }
 function kzKur() {
   const sv = kzSv(); if (!sv || sv._kz) return; sv._kz = 1;
   const st = document.createElement('style');
@@ -400,6 +405,7 @@ function kzKur() {
     'svg.scene.kkkoy image.kkres,svg.scene.kkkoy.s1 image.kkres,svg.scene.kkkoy.s2 image.kkres,svg.scene.kkkoy.s3 image.kkres{filter:saturate(.62) brightness(.97) contrast(1.06) hue-rotate(-6deg)}' +
     'svg.scene.kkkoy image.kkres.kiYeni{filter:none}svg.scene.kkkoy.s0 image.kkres.kiYeni{filter:saturate(.8) brightness(1.04)}svg.scene g[id^="g-"] .kkic:has(.kiYeni) > .kkgol{display:none}' +
     'svg.scene.kkkoy.s0 image.kkres{filter:saturate(.45) brightness(1.04) contrast(1.02) hue-rotate(-8deg)}svg.scene.kkkoy .kkgol{fill:rgba(20,24,18,.5)}' +
+    'svg.scene.kkkoy g[id^="g-"]{filter:none!important;transition:none!important}svg.scene.kkkoy .kkgol{filter:none}' +
     'svg.scene #kkyol{opacity:0!important}svg.scene #g-wall image.kkres,svg.scene #g-wall .kkgol{display:none}svg.scene #g-wall .kiKapi{cursor:pointer}' +
     // mevsim resmi gelene kadar yaz resmi boyanır
     'svg.scene.s0 #kiZemin.kiBoya{filter:saturate(.35) brightness(1.22) contrast(.92) hue-rotate(-8deg)}svg.scene.s1 #kiZemin.kiBoya{filter:saturate(1.25) hue-rotate(12deg) brightness(1.04)}svg.scene.s3 #kiZemin.kiBoya{filter:sepia(.45) saturate(1.3) hue-rotate(-14deg)}' +
@@ -422,14 +428,14 @@ function kzKur() {
     if (KZ.pinch) {
       const ids = Object.keys(KZ.p); if (ids.length < 2) return;
       const a = KZ.p[ids[0]], b = KZ.p[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      kzYak(KZ.pinch.z * d / KZ.pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); KZ.yut = 1; e.preventDefault(); return;
+      kzKare(function () { kzYak(KZ.pinch.z * d / KZ.pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }); KZ.yut = 1; e.preventDefault(); return;
     }
     const dr = KZ.drag; if (!dr || dr.id !== e.pointerId) return;
     if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok
     const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
     if (!dr.on) { if (Math.hypot(dx, dy) < 6) return; dr.on = true; KZ.yut = 1; sv.classList.add('kkzsur'); try { sv.setPointerCapture(e.pointerId); } catch (er) { } try { kkPopKapat(); } catch (er) { } }
-    const r = sv.getBoundingClientRect(), k = KZ.w / (r.width || 460);
-    KZ.cx = dr.vx - dx * k; KZ.cy = dr.vy - dy * k; kzUygula(); e.preventDefault();
+    const k = KZ.w / (KZ.rw || sv.getBoundingClientRect().width || 460);
+    KZ.cx = dr.vx - dx * k; KZ.cy = dr.vy - dy * k; kzKare(kzUygula); e.preventDefault();
     const t = performance.now(); KZ.iz.push([t, e.clientX, e.clientY, k]); while (KZ.iz.length > 2 && t - KZ.iz[0][0] > 90) KZ.iz.shift();
   });
   const bitir = function (e) {
