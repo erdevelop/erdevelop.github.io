@@ -372,7 +372,8 @@ const KK_YENI_EK = {
  "17.65": [["🐎 Süvari ahırı dış surun üstüne biniyordu, sol alttaki çimenliğe taşındı; mızrakçı ve okçu teras kenarından geri çekildi", "🐎 The cavalry stable overlapped the outer wall and moved to the lower left lawn; spearmen and archery moved back from the terrace edge"]],
  "17.66": [["🎓 Üniversite teras duvarından taşıyordu; gözcü kulesiyle birlikte üst sağ terasın içine yerleşti, demir ocağı da kenardan çekildi", "🎓 The university hung over the terrace wall; it and the watchtower now sit inside the upper right terrace, and the iron mine moved back from the edge"]],
  "17.67": [["🏰 Kale şehrinde genel yerleşim kontrolü: süvari ahırı yoldan alınıp alt çimenliğe (vergi dairesinin yanına) taşındı, revir merdiven duvarından çekildi, taş ustası ile taş ocağı ayrıldı, ev ve kraliyet bahçesi kenardan içeri alındı", "🏰 Castle city layout check: the cavalry stable moved off the road to the lower lawn next to the tax office, the infirmary moved off the stair wall, mason and quarry were separated, the house and royal garden moved in from the edges"]],
- "17.68": [["🏠 Ev köşe kulesine ve arka sura giriyordu; terasın ortasına alındı, kuyu da yanına kaydı", "🏠 The house cut into the corner tower and rear wall; it moved to the middle of the terrace and the well shifted beside it"]]
+ "17.68": [["🏠 Ev köşe kulesine ve arka sura giriyordu; terasın ortasına alındı, kuyu da yanına kaydı", "🏠 The house cut into the corner tower and rear wall; it moved to the middle of the terrace and the well shifted beside it"]],
+ "17.69": [["⚔️ Piyade kışlası ön duvara taşıyordu; piyade, mızrakçı ve okçu terasın içine alındı, taş ustası ile taş ocağı da duvardan uzaklaştı", "⚔️ The infantry barracks hung over the front wall; infantry, spearmen and archery moved inside the terrace, and the mason and quarry moved away from the wall"]]
 };
 function kkSurumListe() {
   const L = [];
