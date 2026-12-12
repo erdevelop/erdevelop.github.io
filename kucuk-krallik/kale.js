@@ -3,8 +3,7 @@
    Lord sekmesinde "Kale görünümü" kartı. Köy sahnesindeki ana kalenin görünümü değişir; seçili görünüm küçük bir etki verir.
    · Açılma: Taş kale baştan; Orman kalesi Şehir çağı; Buz kalesi 💎300; Altın kale bir turnuva kupası; Kara kale bir kez kral olmak;
      Ejder kalesi Cihan Devleti çağı.
-     17.48: Hasat Kasaba, Bilge Şehir, Değirmen ve Kuzey Krallık, Kartal İmparatorluk, Demir Hanedanlık, Kristal Altın Çağ;
-     Deniz 💎200, Gül 💎250, Ay 💎400. Açılan görünüm kalıcıdır, istendiği an değiştirilir.
+     17.48: 10 yeni görünüm elmasla: Hasat/Değirmen/Kuzey 💎200, Deniz/Gül 💎250, Bilge/Demir 💎300, Ay 💎400, Kartal 💎450, Kristal 💎600. Açılan görünüm kalıcıdır, istendiği an değiştirilir.
    · Resim: kucuk-krallik/sahne/kale-<id>.webp (sahne, şeffaf) ve kucuk-krallik/bina/kale-<id>.webp (kart) yüklenirse onlar kullanılır;
      yoksa ana kale resmi renk süzgeciyle (SVG feColorMatrix) boyanır. Resimler gelince kod değişmeden devreye girer.
    Durum: S.kale = { s: seçili, a: {id:1}, kr: bir kez kral oldu }. Yalnızca tanımlar; klInit icerikInit içinden çağrılır. */
@@ -22,16 +21,16 @@ const KL = {
   ejder: { i: '🐉', n: ['Ejder kalesi', 'Dragon keep'], k: ['uretim'], m: .03, d: ['tüm üretim', 'all output'], ac: ['Cihan Devleti çağı', 'World Empire age'],
     f: '<feColorMatrix type="hueRotate" values="-28"/><feColorMatrix type="saturate" values="1.7"/><feComponentTransfer><feFuncR type="linear" slope="1.08"/><feFuncG type="linear" slope=".82"/><feFuncB type="linear" slope=".78"/></feComponentTransfer>' },
   // 17.48: yeni görünümler (yalnız resimli, süzgeçsiz)
-  hasat: { i: '🌾', n: ['Hasat kalesi', 'Harvest castle'], k: ['f'], m: .03, d: ['yemek üretimi', 'food output'], ac: ['Kasaba çağı', 'Town age'], f: '' },
-  bilge: { i: '📖', n: ['Bilge kalesi', "Scholar's castle"], k: ['aras'], m: -.05, d: ['araştırma süresi', 'research time'], ac: ['Şehir çağı', 'City age'], f: '' },
-  degirmen: { i: '⚙️', n: ['Değirmen kalesi', 'Mill castle'], k: ['a'], m: .03, d: ['su üretimi', 'water output'], ac: ['Krallık çağı', 'Kingdom age'], f: '' },
-  kuzey: { i: '🐎', n: ['Kuzey kalesi', 'Northern hall'], k: ['s'], m: .03, d: ['taş üretimi', 'stone output'], ac: ['Krallık çağı', 'Kingdom age'], f: '' },
-  kartal: { i: '🦅', n: ['Kartal kalesi', 'Eagle hold'], k: ['guc'], m: .02, d: ['savaş gücü', 'battle power'], ac: ['İmparatorluk çağı', 'Empire age'], f: '' },
-  demir: { i: '🔨', n: ['Demir kalesi', 'Iron forge castle'], k: ['i'], m: .03, d: ['demir üretimi', 'iron output'], ac: ['Hanedanlık çağı', 'Dynasty age'], f: '' },
-  deniz: { i: '⚓', n: ['Deniz kalesi', 'Sea fortress'], k: ['loot'], m: .03, d: ['ganimet', 'loot'], ac: ['💎 200', '💎 200'], mc: 200, f: '' },
+  hasat: { i: '🌾', n: ['Hasat kalesi', 'Harvest castle'], k: ['f'], m: .03, d: ['yemek üretimi', 'food output'], ac: ['💎 200', '💎 200'], mc: 200, f: '' },
+  bilge: { i: '📖', n: ['Bilge kalesi', "Scholar's castle"], k: ['aras'], m: -.05, d: ['araştırma süresi', 'research time'], ac: ['💎 300', '💎 300'], mc: 300, f: '' },
+  degirmen: { i: '⚙️', n: ['Değirmen kalesi', 'Mill castle'], k: ['a'], m: .03, d: ['su üretimi', 'water output'], ac: ['💎 200', '💎 200'], mc: 200, f: '' },
+  kuzey: { i: '🐎', n: ['Kuzey kalesi', 'Northern hall'], k: ['s'], m: .03, d: ['taş üretimi', 'stone output'], ac: ['💎 200', '💎 200'], mc: 200, f: '' },
+  kartal: { i: '🦅', n: ['Kartal kalesi', 'Eagle hold'], k: ['guc'], m: .02, d: ['savaş gücü', 'battle power'], ac: ['💎 450', '💎 450'], mc: 450, f: '' },
+  demir: { i: '🔨', n: ['Demir kalesi', 'Iron forge castle'], k: ['i'], m: .03, d: ['demir üretimi', 'iron output'], ac: ['💎 300', '💎 300'], mc: 300, f: '' },
+  deniz: { i: '⚓', n: ['Deniz kalesi', 'Sea fortress'], k: ['loot'], m: .03, d: ['ganimet', 'loot'], ac: ['💎 250', '💎 250'], mc: 250, f: '' },
   gul: { i: '🌹', n: ['Gül kalesi', 'Rose castle'], k: ['egit'], m: -.03, d: ['eğitim süresi', 'training time'], ac: ['💎 250', '💎 250'], mc: 250, f: '' },
   ay: { i: '🌙', n: ['Ay kalesi', 'Moon citadel'], k: ['insa'], m: -.04, d: ['yapım süresi', 'building time'], ac: ['💎 400', '💎 400'], mc: 400, f: '' },
-  kristal: { i: '💠', n: ['Kristal kalesi', 'Crystal castle'], k: ['uretim'], m: .02, d: ['tüm üretim', 'all output'], ac: ['Altın Çağ', 'Golden Age'], f: '' }
+  kristal: { i: '💠', n: ['Kristal kalesi', 'Crystal castle'], k: ['uretim'], m: .02, d: ['tüm üretim', 'all output'], ac: ['💎 600', '💎 600'], mc: 600, f: '' }
 };
 function kale() { if (!S.kale || typeof S.kale !== 'object') S.kale = { s: 'tas', a: { tas: 1 }, kr: 0 }; if (!S.kale.a) S.kale.a = { tas: 1 }; return S.kale; }
 function klCag() { try { return stg(S.lv); } catch (e) { return 1; } }
@@ -43,8 +42,6 @@ function klKosul(id) {
   if (id === 'altin') return ((S.trn && S.trn.kup) || 0) > 0;
   if (id === 'kara') return !!(K.kr || (S.taht && S.taht.kral));
   if (id === 'ejder') return klCag() >= 7;
-  const CG = { hasat: 2, bilge: 3, degirmen: 4, kuzey: 4, kartal: 5, demir: 6, kristal: 8 };
-  if (CG[id]) return klCag() >= CG[id];
   return false;
 }
 function klDenetle() {
