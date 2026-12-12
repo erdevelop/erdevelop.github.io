@@ -99,7 +99,7 @@
     if (A) {
       const P = A.t === 'yangin' ? [[150, 175], [312, 196], [228, 228]] : A.t === 'salgin' ? [[200, 210], [270, 230]] : [[320, 250], [170, 260]];
       const ik = A.t === 'yangin' ? '🔥' : A.t === 'salgin' ? '🤒' : '🥀';
-      h = P.map(function (p, k) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' + (A.t === 'yangin' ? '<circle r="16" fill="rgba(90,80,70,.28)" cy="-22"><animate attributeName="cy" values="-18;-40;-18" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/></circle>' : '') + '<text font-size="' + (A.t === 'yangin' ? 22 : 16) + '" text-anchor="middle">' + ik + '<animate attributeName="opacity" values="1;.55;1" dur="' + (1.1 + k * .3) + 's" repeatCount="indefinite"/></text></g>'; }).join('');
+      h = P.map(function (p0, k) { const p = typeof kiOl === 'function' ? kiOl(p0) : p0; return '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' + (A.t === 'yangin' ? '<circle r="16" fill="rgba(90,80,70,.28)" cy="-22"><animate attributeName="cy" values="-18;-40;-18" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/></circle>' : '') + '<text font-size="' + (A.t === 'yangin' ? 22 : 16) + '" text-anchor="middle">' + ik + '<animate attributeName="opacity" values="1;.55;1" dur="' + (1.1 + k * .3) + 's" repeatCount="indefinite"/></text></g>'; }).join('');
     }
     if (g._h !== h) { g._h = h; g.innerHTML = h; }
   }
