@@ -15,7 +15,7 @@ const KOY_YER = {
   farm: [90, 272], well: [194, 264], trader: [322, 274], iron: [406, 262],
   inf: [44, 322], spear: [142, 322], wall: [250, 320], arch: [350, 326], cav: [422, 322]
 };
-const KOY_EN = { ev: 56, main: 96, wall: 82, tower: 54, store: 60, saw: 62, mason: 60, wood: 58, stone: 62, farm: 66, well: 40, iron: 60, trader: 60, univ: 66, inf: 68, spear: 68, arch: 66, cav: 56 };
+const KOY_EN = { ev: 56, main: 96, wall: 82, tower: 54, store: 60, saw: 62, mason: 60, wood: 58, stone: 62, farm: 66, well: 40, iron: 60, trader: 60, univ: 66, inf: 68, spear: 68, arch: 66, cav: 56, cat: 60, revir: 60, vergi: 60 };
 function koyDerin(y) { return .9 + .1 * Math.max(0, Math.min(1, (y - 200) / 400)); } // 17.46: y kale içi dünya koordinatı
 /* Yollar: [kalınlık, yol] — ana yol arka plandaki boyalı yolu izler */
 const KOY_YOL = [
@@ -46,12 +46,13 @@ const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 const KI_ARSA = {
   main: [1170, 250], ev: [785, 425], well: [830, 495], univ: [1015, 552], store: [1365, 552], tower: [1560, 468],
   wood: [620, 662], saw: [820, 752], mason: [995, 768], stone: [1175, 722], iron: [1455, 778], farm: [765, 938],
-  inf: [345, 812], spear: [365, 928], arch: [465, 1018], cav: [640, 1112], trader: [1340, 998], wall: [1345, 1250]
+  inf: [345, 812], spear: [365, 928], arch: [465, 1018], cav: [640, 1112], trader: [1340, 998], wall: [1345, 1250],
+  vergi: [600, 1136], revir: [1680, 705], cat: [1690, 840]
 };
-const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [592, 290], cesme: [495, 492], heykel: [532, 600], bahce: [420, 600], kemer: [840, 370], anit: [845, 428] };
+const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [592, 290], cesme: [495, 492], heykel: [532, 600], bahce: [420, 600], kemer: [588, 600], anit: [355, 600] };
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
-const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725 };
+const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721 };
 const KI_GEN = { main: 215, well: 70 };
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
