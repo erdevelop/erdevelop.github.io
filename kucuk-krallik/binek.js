@@ -31,7 +31,7 @@ function bnSar() { const o = window.kkBuf; if (typeof o !== 'function' || o._bn)
 function bnEvcil(id) {
   const B = BNK[id], H = bnk(); if (!B || H.h[id]) return;
   if (bnCag() < B.cag) return toast(kkL(SN[B.cag - 1] + ' çağında açılır', 'Opens in the ' + kkT(SN[B.cag - 1]) + ' age'));
-  const c = bnTamBedel(id); if ((S.g || 0) < c.g || (S.f || 0) < c.f) return toast(kkL('Yetmiyor: ' + fmt(c.g) + ' altın, ' + fmt(c.f) + ' yemek', 'Not enough: ' + fmt(c.g) + ' gold, ' + fmt(c.f) + ' food'));
+  const c = bnTamBedel(id); if ((S.g || 0) < c.g || (S.f || 0) < c.f) { const eg = Math.max(0, c.g - (S.g || 0)), ef = Math.max(0, c.f - (S.f || 0)); return toast(kkL('Yetmiyor: ', 'Not enough: ') + [eg ? fmt(eg) + kkL(' altın', ' gold') : '', ef ? fmt(ef) + kkL(' yemek', ' food') : ''].filter(Boolean).join(', ') + kkL(' eksik', ' missing')); }
   S.g -= c.g; S.f -= c.f; H.h[id] = 1; if (!H.b) H.b = id;
   try { sfx('coin'); } catch (e) { }
   try { kkOlay(B.i + ' ' + kkL(B.n[0] + ' evcilleştirildi', B.n[1] + ' tamed')); } catch (e) { }
