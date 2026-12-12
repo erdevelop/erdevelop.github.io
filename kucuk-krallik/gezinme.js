@@ -85,6 +85,13 @@ function gezPanoIsaretle() {
     c.classList.add('gzPano');
   }
 }
+/* 17.49: kod bir pano öğesine giderse onu gösteren ekrana geç: sahne → ana ekran (Köy), öbür pano kartları → Köy bölüm ekranı */
+function gezPanoGoster(e) {
+  if (!gezPanoda(e) || !document.body.classList.contains('kkGez')) return;
+  const sahne = !!(e.closest && e.closest('svg.scene')), koy = gezAktif() === 'koy', odak = document.body.classList.contains('kkOdak');
+  if (!koy) { const L = gezSekmeler('koy'); const h = L.find(function (x) { return x.dataset.t === gezSon.koy; }) || L[0]; if (h) { h.classList.remove('gzGizli'); h.click(); gezCiz(); } }
+  if (sahne ? odak : !odak || !koy) gezOdak(!sahne);
+}
 function gezOdak(on) {
   on = !!on; if (on) gezPanoIsaretle();
   document.body.classList.toggle('kkOdak', on);
@@ -175,7 +182,7 @@ function gezInit() {
     '.hdr .mini.uik2.sessiz[data-ad]::before{background:linear-gradient(140deg,transparent 45%,#C0392B 45%,#C0392B 55%,transparent 55%),var(--uik) center/contain no-repeat}' +
     '@media (prefers-reduced-motion:reduce){#kkGez .gzb.yeni{animation:none}}' +
     // 17.26: bölüm ekranında köy panosu gizli
-    'body.kkOdak .gzPano,body.kkOdak #tkOzet{display:none!important}';
+    'body.kkOdak:not(.kkKoyG) .gzPano,body.kkOdak:not(.kkKoyG) #tkOzet{display:none!important}' // 17.49: Köy bölümünde pano kartları listelerin üstünde (anaekran.js);
   document.head.appendChild(st);
 
   const nav = document.createElement('nav'); nav.id = 'kkGez'; nav.setAttribute('aria-label', kkL('Bölümler', 'Sections'));
@@ -199,7 +206,7 @@ function gezInit() {
     if (e.isTrusted || Date.now() - gezDokunT < 1500) { gezOdak(true); requestAnimationFrame(function () { gezUste(false); }); return; }
     requestAnimationFrame(function () { const pane = document.querySelector('.pane:not(.hide)'); if (pane && pane.getBoundingClientRect().top < gezUstBoy()) gezKaydir(); });
   });
-  try { const eski = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { try { if (document.body.classList.contains('kkOdak') && gezPanoda(this)) gezOdak(false); } catch (x) { } return eski.apply(this, arguments); }; } catch (x) { }
+  try { const eski = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { try { gezPanoGoster(this); } catch (x) { } return eski.apply(this, arguments); }; } catch (x) { }
   setInterval(gezIste, 2000); // S.basla ve kilit değişimleri için güvence
   gezCiz();
 

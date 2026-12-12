@@ -1,0 +1,65 @@
+/*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
+/* Küçük Krallık · Ana ekran = kale şehri (17.49)
+   Başladıktan sonra Köy bölümünün panosu yalnız kale şehrinden oluşur: üstte kaynak şeridi ve mevsim/etkinlik satırı, altta
+   sekme ve bölüm çubukları, arada bütün boşluğu dolduran sahne (body.kkEv). Sayfa kaymaz; parmak sahnede gezer.
+   İş sırası, sıradaki hedef, Kasaba ve bina listeleri ayrı ekranda (body.kkOdak + kkKoyG): bir sekmeye (Binalar, Üstat...)
+   dokunmak, binanın penceresindeki "Kartı göster" ya da Köy düğmesine yeniden basmak oraya götürür; Köy düğmesi geri getirir.
+   gezinme.js'teki gezOdak / gezCiz sarmalanır. Yalnızca tanımlar; aeInit icerikInit içinden (gezInit sonrası) çağrılır. */
+
+function aeAktif() {
+  const b = document.body;
+  return b.classList.contains('kkGez') && !b.classList.contains('kkOdak') && !document.documentElement.classList.contains('kkBaslaBek') &&
+    (typeof gezAktif !== 'function' || gezAktif() === 'koy');
+}
+function aeDurum() {
+  const b = document.body; if (!b) return;
+  b.classList.toggle('kkKoyG', typeof gezAktif !== 'function' || gezAktif() === 'koy');
+  const on = aeAktif(), once = b.classList.contains('kkEv');
+  b.classList.toggle('kkEv', on); document.documentElement.classList.toggle('kkEvH', on);
+  if (on) { if (!once) { window.scrollTo(0, 0); try { if (typeof kkPopKapat === 'function') kkPopKapat(); } catch (e) { } } aeBoy(); }
+  else if (once) { const sv = document.querySelector('svg.scene'); if (sv) { sv.style.top = ''; sv.style.height = ''; } try { kzUygula(); } catch (e) { } }
+}
+// sahne: üst şeritlerin altından alt çubukların üstüne kadar
+function aeBoy() {
+  const sv = document.querySelector('svg.scene'); if (!sv) return;
+  if (typeof KZ !== 'undefined' && KZ.tam) { sv.style.top = ''; sv.style.height = ''; return; }
+  let ust = 0;
+  ['kkMini', 'kkSerit'].forEach(function (id) { const e = document.getElementById(id); if (e && e.offsetHeight) ust = Math.max(ust, e.getBoundingClientRect().bottom); });
+  const res = document.querySelector('main > .res'); if (res && res.offsetHeight) ust = Math.max(ust, res.getBoundingClientRect().bottom);
+  const alt = parseFloat(getComputedStyle(document.body).getPropertyValue('--altH')) || 0;
+  const t = Math.round(ust + 4) + 'px', h = Math.max(200, Math.round(window.innerHeight - ust - 4 - alt)) + 'px';
+  document.body.style.setProperty('--aeTop', (Math.round(ust) + 10) + 'px');
+  if (sv.style.top !== t || sv.style.height !== h) { sv.style.top = t; sv.style.height = h; try { kzUygula(); } catch (e) { } }
+}
+function aeInit() {
+  const st = document.createElement('style'); st.id = 'kkAnaEkran';
+  st.textContent =
+    'html.kkEvH,html.kkEvH body{overflow:hidden;overscroll-behavior:none}' +
+    'body.kkEv main>*:not(#kkMini):not(#kkSerit):not(.res):not(svg.scene):not(#tabs):not(#offsum):not(#draidc):not(#evt):not(#olayv):not(style):not(script){display:none!important}' +
+    'body.kkEv svg.scene.kkkoy:not(.kkTam){position:fixed;left:0;right:0;width:100%;max-width:none;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;z-index:1;touch-action:none}' +
+    // bölüm ekranında sahne yok; Köy bölümünde iş sırası ve öbür pano kartları listelerin üstünde
+    'body.kkOdak svg.scene{display:none!important}' +
+    'svg.scene.aeDur *{animation-play-state:paused!important}' +
+    // ana ekranda uyarı kartları (Sen yokken, baskın, karar, olay) sahnenin üstünde yüzer
+    'body.kkEv main>#offsum:not(.hide),body.kkEv main>#draidc:not(.hide),body.kkEv main>#evt:not(.hide),body.kkEv main>#olayv:not(.hide){position:fixed;left:8px;right:8px;top:var(--aeTop,100px);z-index:3;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}';
+  document.head.appendChild(st);
+  if (typeof gezOdak === 'function' && !gezOdak._ae) { const o = gezOdak; gezOdak = function (on) { const r = o.apply(this, arguments); aeDurum(); return r; }; gezOdak._ae = 1; }
+  if (typeof gezCiz === 'function' && !gezCiz._ae) { const o = gezCiz; gezCiz = function () { const r = o.apply(this, arguments); aeDurum(); return r; }; gezCiz._ae = 1; }
+  if (typeof kzTam === 'function' && !kzTam._ae) { const o = kzTam; kzTam = function () { const r = o.apply(this, arguments); aeBoy(); return r; }; kzTam._ae = 1; }
+  window.addEventListener('resize', function () { if (document.body.classList.contains('kkEv')) aeBoy(); });
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(function () { if (document.body.classList.contains('kkEv')) aeBoy(); });
+    ['kkMini', 'kkSerit', 'tabs', 'kkGez'].forEach(function (id) { const e = document.getElementById(id); if (e) ro.observe(e); });
+    const res = document.querySelector('main > .res'); if (res) ro.observe(res);
+  }
+  // hız: sahnede gezinirken (sürükleme, iki parmak, süzülme) yürüyen köylüler ve duman durur, yalnız görüntü kayar
+  const sv = document.querySelector('svg.scene');
+  if (sv) {
+    let t = 0; const dur = function () { clearTimeout(t); if (!sv.classList.contains('aeDur')) { sv.classList.add('aeDur'); try { sv.pauseAnimations(); } catch (e) { } } };
+    const bas = function () { clearTimeout(t); t = setTimeout(function () { sv.classList.remove('aeDur'); try { sv.unpauseAnimations(); } catch (e) { } }, 700); };
+    sv.addEventListener('pointerdown', dur, { passive: true }); sv.addEventListener('wheel', function () { dur(); bas(); }, { passive: true });
+    ['pointerup', 'pointercancel'].forEach(function (e) { window.addEventListener(e, bas, { passive: true }); });
+  }
+  setInterval(aeDurum, 1000);
+  aeDurum();
+}
