@@ -304,7 +304,8 @@ function koyInit() {
    yakınlaştırma (en çok ×KZ_MAX), bırakınca süzülme (atalet), ⛶ ile tam ekran. Sürükleme sonrası gelen tık yutulur,
    böylece bina penceresi yanlışlıkla açılmaz; kısa dokunuşlar eskisi gibi binayı açar. */
 const KZ_MAX = 4;
-const KZ = { z: 1, cx: null, cy: null, w: KI.W, h: KI.H, p: {}, drag: null, pinch: null, yut: 0, iz: [], at: 0, tam: false };
+const KZ_AC = { z: 1.7, zy: 1.35, cx: 628, cy: 140 }; // 17.59: açılış görünümü ana kaleye yakın
+const KZ = { z: KZ_AC.z, cx: null, cy: null, w: KI.W, h: KI.H, p: {}, drag: null, pinch: null, yut: 0, iz: [], at: 0, tam: false };
 function kzSv() { return document.querySelector('svg.scene'); }
 /* z = 1'de görünen alan: ekran oranında, dünyaya sığan en büyük kutu */
 // 17.57: sahne boyu her karede ölçülmez (zorunlu yerleşim hesabı); ResizeObserver ile saklanır
@@ -320,9 +321,10 @@ function kzBaz() {
 }
 function kzUygula() {
   const sv = kzSv(); if (!sv) return;
+  // açılış / ⟲: dik ekranda kaleye yakın, yatay ekranda (görünen yükseklik az) biraz daha uzak ki kale sığsın
+  if (KZ.cx == null || KZ.ilk) { KZ.ilk = true; const b0 = kzBaz(); KZ.z = b0[0] > b0[1] ? KZ_AC.zy : KZ_AC.z; KZ.cx = KZ_AC.cx; KZ.cy = KZ_AC.cy; }
   KZ.z = Math.max(1, Math.min(KZ_MAX, KZ.z));
   const b = kzBaz(), w = b[0] / KZ.z, h = b[1] / KZ.z;
-  if (KZ.cx == null) { const m = KOY_YER.main; KZ.cx = 500; KZ.cy = 330; }
   KZ.cx = Math.max(KI.X0 + w / 2, Math.min(KI.X0 + KI.W - w / 2, KZ.cx));
   KZ.cy = Math.max(KI.Y0 + h / 2, Math.min(KI.Y0 + KI.H - h / 2, KZ.cy));
   KZ.w = w; KZ.h = h;
@@ -337,6 +339,7 @@ function kzUygula() {
 function kzYak(z, px, py) {
   const sv = kzSv(); if (!sv) return; const r = sv.getBoundingClientRect(); if (!r.width) return;
   const fx = px == null ? .5 : (px - r.left) / r.width, fy = py == null ? .5 : (py - r.top) / r.height;
+  KZ.ilk = false;
   const sx = KZ.cx + (fx - .5) * KZ.w, sy = KZ.cy + (fy - .5) * KZ.h, b = kzBaz();
   KZ.z = Math.max(1, Math.min(KZ_MAX, z));
   const w = b[0] / KZ.z, h = b[1] / KZ.z;
@@ -362,7 +365,7 @@ function kzDugme() {
     g.addEventListener('click', function (e) {
       e.stopPropagation(); const b = e.target.closest('[data-kz]'); if (!b) return;
       const a = b.dataset.kz; KZ.at = 0;
-      if (a === 'art') kzYak(KZ.z * 1.5); else if (a === 'azal') kzYak(KZ.z / 1.5); else if (a === 'tam') kzTam(); else { KZ.cx = null; KZ.z = 1; kzUygula(); }
+      if (a === 'art') kzYak(KZ.z * 1.5); else if (a === 'azal') kzYak(KZ.z / 1.5); else if (a === 'tam') kzTam(); else { KZ.cx = null; KZ.z = KZ_AC.z; kzUygula(); }
       if (typeof sfx === 'function') try { sfx('tap'); } catch (er) { }
     });
   }
@@ -433,7 +436,7 @@ function kzKur() {
     const dr = KZ.drag; if (!dr || dr.id !== e.pointerId) return;
     if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok
     const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
-    if (!dr.on) { if (Math.hypot(dx, dy) < 6) return; dr.on = true; KZ.yut = 1; sv.classList.add('kkzsur'); try { sv.setPointerCapture(e.pointerId); } catch (er) { } try { kkPopKapat(); } catch (er) { } }
+    if (!dr.on) { if (Math.hypot(dx, dy) < 6) return; dr.on = true; KZ.ilk = false; KZ.yut = 1; sv.classList.add('kkzsur'); try { sv.setPointerCapture(e.pointerId); } catch (er) { } try { kkPopKapat(); } catch (er) { } }
     const k = KZ.w / (KZ.rw || sv.getBoundingClientRect().width || 460);
     KZ.cx = dr.vx - dx * k; KZ.cy = dr.vy - dy * k; kzKare(kzUygula); e.preventDefault();
     const t = performance.now(); KZ.iz.push([t, e.clientX, e.clientY, k]); while (KZ.iz.length > 2 && t - KZ.iz[0][0] > 90) KZ.iz.shift();
