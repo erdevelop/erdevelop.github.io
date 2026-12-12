@@ -53,7 +53,7 @@ function thBuf(k) {
   if (k === 'guc' && S.taht && S.taht.kral && S.taht.k === thHafta()) x *= 1.05;
   return x;
 }
-function thSar() { const o = window.kkBuf; if (typeof o !== 'function' || o._th) return; const w = function (k) { return o.apply(this, arguments) * thBuf(k); }; w._th = 1; window.kkBuf = w; }
+function thSar() { const o = window.kkBuf; if (typeof o !== 'function' || o._th) return; const w = function (k) { return o.apply(this, arguments) * thBuf(k); }; for (const f in o) w[f] = o[f]; w._th = 1; window.kkBuf = w; }
 function thSaldir(oran) {
   if (!thAcik()) return toast(kkL('Taht kalesi İmparatorluk çağında açılır', 'The Throne Keep opens in the Empire age'));
   const T = th(); thYenile(); if (T.kral) return toast(kkL('Taht zaten senin', 'The throne is already yours'));
