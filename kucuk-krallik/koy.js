@@ -52,22 +52,23 @@ const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [592, 290], cesme
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725 };
-const KI_GEN = { main: 225, well: 70 };
+const KI_GEN = { main: 215, well: 70 };
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
   for (const k in KI_ARSA) { const a = KI_ARSA[k], y = KI_YENI[k] ? 0 : (k === 'main' ? 78 : k === 'wall' ? 0 : 16); KOY_YER[k] = [a[0] / 2, a[1] / 2 + y]; }
-  KOY_YER.main = KI_YENI.main ? [625, 158] : KOY_YER.main;
+  KOY_YER.main = KI_YENI.main ? [630, 145] : KOY_YER.main;
   for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 74) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
   // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
+  // 17.51: yollar resimdeki taş yolları izler (sur, uçurum ve çatı üstünden geçmez)
   const R = [
-    'M1300,1160 C1150,1100 950,1075 760,1060 C600,1040 500,960 450,860 C430,800 420,760 440,720',
-    'M440,720 C520,700 600,720 700,700 C780,680 800,640 820,600',
-    'M820,600 C860,540 900,500 960,480 C1080,470 1250,470 1420,480',
-    'M1100,690 C1200,670 1300,650 1400,700 C1480,740 1560,760 1620,780',
-    'M1300,1160 C1360,1060 1420,960 1520,900',
-    'M560,880 C640,860 760,860 880,880 C960,900 1080,900 1180,880',
-    'M1050,520 C1050,450 1060,420 1080,380'
+    'M1270,1098 L1200,1075 L1000,1085 L800,1062 L650,1020 L550,950 L480,850 L430,770 L380,735 L300,730',
+    'M480,850 L560,850 L640,750 L750,680 L800,672 L840,560 L920,510 L1000,490 L1150,500 L1300,510 L1450,520',
+    'M1060,700 L1110,750 L1170,800 L1260,860 L1300,905 L1240,980 L1190,1040 L1200,1075',
+    'M1300,905 L1380,880 L1450,870 L1550,830 L1620,780 L1650,700',
+    'M920,510 L880,420 L860,360',
+    'M780,1090 L740,1150 L700,1200',
+    'M770,670 L850,695 L1040,710 L1060,700'
   ];
   KOY_YOL.length = 0; R.forEach(function (d) { KOY_YOL.push([5, d.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (m, x, y) { return (x / 2) + ',' + (y / 2); })]); });
 })();
@@ -243,7 +244,7 @@ function koyHalk() {
     s += '<g class="kkky"><g class="kkyon">' + koyKoylu(tip) + '</g>' +
       '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
-  if (asker) [[640, 614], [716, 600], [250, 430], [300, 520]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
+  if (asker) [[700, 615], [730, 628], [215, 390], [240, 430]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
   h.innerHTML = s;
 }
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
@@ -257,7 +258,7 @@ function koyYon() {
   });
 }
 function koyKoylu(tip) {
-  const w = tip === 'cocuk' ? 11 : 14;
+  const w = tip === 'cocuk' ? 6 : 8; // 17.51: binalara oranla küçültüldü (14 → 8)
   return '<g class="kkf"><ellipse cy=".2" rx="' + (w * .2).toFixed(1) + '" ry=".7" fill="rgba(30,18,8,.35)"/><image class="kkkr" href="kucuk-krallik/koylu/' + tip + '.webp?v=1" x="' + (-w / 2) + '" y="' + (-w * .97).toFixed(2) + '" width="' + w + '" height="' + w + '"/></g>';
 }
 function koyInit() {
@@ -281,7 +282,7 @@ function koyInit() {
     'svg.scene .kkdum circle{fill:rgba(225,218,205,.55);transform-box:fill-box;transform-origin:center;animation:kkDum 4.2s ease-out infinite}' +
     '@keyframes kkDum{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(5px,-22px) scale(2.6);opacity:0}}' +
     'svg.scene g.kkky .kkf{animation:kkAdim .5s ease-in-out infinite alternate}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
-    'svg.scene .kknob{animation:kkNob 5s ease-in-out infinite}@keyframes kkNob{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}' +
+    'svg.scene .kknob{animation:kkNob 5s ease-in-out infinite}@keyframes kkNob{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}' +
     'html.kkGucDusuk svg.scene .kkdum{display:none}' + // 17.7: Düşük güç modunda duran duman, süzgeç yüzünden siyah kare çiziyordu
     '@media (prefers-reduced-motion:reduce){svg.scene .kkdum,svg.scene .kkky{display:none}svg.scene .kknob,svg.scene g.kkky .kkf{animation:none}}';
   document.head.appendChild(st);
