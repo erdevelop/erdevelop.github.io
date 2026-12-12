@@ -377,7 +377,8 @@ const KK_YENI_EK = {
  "17.70": [["🐎 Sol alttaki boş çimenliğe süvari ahırı yerleşti (yolla dış sur arasına); anıt taşı alt çimenliğe geçti", "🐎 The cavalry stable now stands on the empty lower left lawn between the road and the outer wall; the memorial stone moved to the bottom lawn"]],
  "17.71": [["🌷 Süsler şehrin geneline dağıldı: çiçek tarhı evin önünde, bahçe oduncunun yanında, heykel kule ile üniversitenin arasında, çeşme kapının üstündeki terasta, anıt ve kemer alt çimenlikte", "🌷 Decorations are spread across the city: flower bed by the house, garden by the woodcutter, statue between the tower and the university, fountain on the terrace above the gate, memorial and arch on the lower lawns"]],
  "17.72": [["🪚 Bıçkıhane taş yola taşıyordu; çimin üstüne alındı, taş ocağı ile taş ustası ona yer açmak için sola kaydı", "🪚 The sawmill spilled onto the stone road; it moved onto the grass and the quarry and mason shifted left to make room"]],
- "17.73": [["📐 Kale şehrinin yerleşimi ölçülerek baştan hesaplandı: hiçbir bina ya da süs teras duvarına, yola, sura taşmıyor ve birbirine değmiyor; binalar teraslara sığsın diye biraz küçüldü, gözcü kulesi kapının üstündeki terasa geçti", "📐 The castle city layout was recalculated from measurements: no building or decoration spills onto a terrace wall, road or rampart or touches another; buildings are slightly smaller to fit the terraces and the watchtower moved to the terrace above the gate"]]
+ "17.73": [["📐 Kale şehrinin yerleşimi ölçülerek baştan hesaplandı: hiçbir bina ya da süs teras duvarına, yola, sura taşmıyor ve birbirine değmiyor; binalar teraslara sığsın diye biraz küçüldü, gözcü kulesi kapının üstündeki terasa geçti", "📐 The castle city layout was recalculated from measurements: no building or decoration spills onto a terrace wall, road or rampart or touches another; buildings are slightly smaller to fit the terraces and the watchtower moved to the terrace above the gate"]],
+ "17.74": [["🌙 Çevrimdışıyken biriken üretim araştırma ve çağ bonuslarını eksik sayıyordu (ileri seviyede gerçek üretimin dörtte biri kadar); artık oyundaki üretimle aynı", "🌙 Offline production left out research and age bonuses (a quarter of the real rate at high levels); it now matches in-game production"], ["🪨 Katapultlar oyun her açıldığında siliniyordu; artık kalıyor", "🪨 Catapults were deleted every time the game opened; they now stay"], ["📱 İleri seviyede uzun bina kartları sayfayı telefondan genişletip kaydırıyordu; düzeldi", "📱 Long building cards at high levels made the page wider than the phone; fixed"], ["🏰 Kale şehrinde iki parmakla yakınlaştırırken çıkan hata giderildi", "🏰 Fixed an error while pinch-zooming the castle city"]]
 };
 function kkSurumListe() {
   const L = [];
@@ -425,11 +426,15 @@ function kkSifirUyari() {
     }
   });
 }
+// 17.74: açılışta çevrimdışı üretimden ÖNCE de kurulur
+function cagCarpSar() {
+  if (typeof cagCarp === 'function' && typeof lncCarp === 'function' && !lncCarp._cag) { const o = lncCarp; lncCarp = function (r) { return o.apply(this, arguments) * cagCarp(r); }; lncCarp._cag = 1; if (o._ars) lncCarp._ars = 1; }
+}
 function haberInit() {
   try { kkSurumDugme(); } catch (e) { }
   if (window._kkSifir) { const bekle = function () { if ($('acilis')) return setTimeout(bekle, 300); kkSifirUyari(); }; setTimeout(bekle, 300); }
   // yeni çağların kalıcı bonusları (cag.js cagCarp) lonca çarpanı kancasına eklenir: üretim (kkCarp) ve savaş gücü (kkIcGuc) buradan geçer
-  if (typeof cagCarp === 'function' && typeof lncCarp === 'function' && !lncCarp._cag) { const o = lncCarp; lncCarp = function (r) { return o.apply(this, arguments) * cagCarp(r); }; lncCarp._cag = 1; }
+  cagCarpSar();
   const st = document.createElement('style');
   st.textContent =
     '#kkSifM{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,7,3,.85)}#kkSifM .kksk{width:min(440px,100%);border-radius:20px;overflow:hidden;background:#241c14;color:#f6ead0;box-shadow:0 0 0 2px #c9a145,0 0 60px rgba(233,190,70,.4)}#kkSifM img{display:block;width:100%;aspect-ratio:1.9/1;object-fit:cover}#kkSifM .kksi{padding:16px 20px 20px;text-align:center}#kkSifM small{letter-spacing:3px;text-transform:uppercase;color:#e3c46f;font-weight:800;font-size:12px}#kkSifM h2{all:unset;display:block;font-family:Cinzel,serif;font-size:24px;font-weight:700;color:#f3dc95;margin:6px 0}#kkSifM p{margin:6px 0;font-size:15px;line-height:1.45}#kkSifM .kksn{font-size:12.5px;color:#c4b396}#kkSifM .kksb{all:unset;cursor:pointer;margin-top:12px;display:inline-block;padding:10px 34px;border-radius:12px;background:linear-gradient(180deg,#f0d78a,#c9a145);color:#2a2016;font-weight:800;font-size:16px}#kkSifM .kksk{max-height:calc(100vh - 36px);overflow:auto}#kkSifM .kksl{text-align:left;margin:8px 0;padding:10px 12px 10px 14px;list-style:none;display:grid;gap:6px;font-size:13.5px;line-height:1.35;background:rgba(255,255,255,.05);border-radius:12px}#kkSifM .kksbs{display:flex;flex-direction:column;gap:8px;align-items:center;margin-top:4px}#kkSifM .kksbs .kksb{margin-top:0}#kkSifM .kksb.ikinci{background:none;box-shadow:inset 0 0 0 2px #c9a145;color:#f3dc95;font-size:14.5px;padding:8px 22px}#kkSifM .kksn a{color:#e3c46f}' +

@@ -19,7 +19,7 @@ const LA_DEGER = { w: 1, s: 1, f: 1, a: 1, i: 2, g: 3 };   // bağış puanı / 
 const LA_TABAN = 1e5, LA_GTABAN = 1e6, LA_KAT = 4, LA_GMAX = 15;
 const LA_OKU = 3 * 60 * 1000;
 // kAyar ana betikte let ile tanımlı; tanımlanmadan önce (ilk hesaplarda) erişim hata verir
-function laKod() { try { return (kAyar && kAyar.lonca) || ''; } catch (e) { return ''; } }
+function laKod() { try { return (kAyar && kAyar.lonca) || ''; } catch (e) { try { return JSON.parse(localStorage.getItem('kucuk-krallik-ayar') || '{}').lonca || ''; } catch (x) { return ''; } } } // 17.74: kAyar kurulmadan (çevrimdışı hesapta) ayardan okunur
 
 function la() {
   const g = (laKod()) || '';
