@@ -57,6 +57,95 @@ function kodBitir() {
   try { advance(Date.now()); } catch (e) { }
   return n;
 }
+/* ---------- 17.52: gün atlatma — "gün 14": ortalama bir oyuncunun 14. gündeki durumuna getirir ----------
+   Simülasyon değil, hedef tablosu: oyunun amaçlanan temposundan (Şehir 1–2 sa, Krallık 1–2 gün, İmparatorluk +1 hafta,
+   Hanedanlık +2 hafta, Cihan Devleti +4 hafta, Altın Çağ +6 hafta) Ana bina seviyesi çıkar; diğer her şey ona oranlanır.
+   Hiçbir değeri düşürmez (yalnızca yükseltir); süren inşaat ve sıraları değişen binalarda iptal eder. */
+const KOD_GUN_ANA = [[0, 1], [.02, 5], [.06, 8], [1.5, 10], [8.5, 20], [22.5, 30], [50.5, 40], [92.5, 50], [180, 60], [270, 70], [365, 80]];
+function kodGunAna(d) {
+  const T = KOD_GUN_ANA; if (d >= T[T.length - 1][0]) return 80;
+  for (let i = 1; i < T.length; i++) if (d <= T[i][0]) { const a = T[i - 1], b = T[i]; return Math.floor(a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]) + 1e-9); }
+  return 1;
+}
+function kodGun(d) {
+  d = Math.max(0, Math.min(3650, d)); const now = Date.now();
+  const M = Math.max(S.lv.main || 1, kodGunAna(d));
+  let A = 1; for (let n = 2; n <= CAG_MAX; n++) if (M >= CAG_ESIK[n]) A = n;
+  A = Math.max(A, stg(S.lv));
+  const lim = CAG_ADIM * A, deg = {};
+  const ata = function (k, v) { if (!D[k]) return; v = Math.max(0, Math.min(Math.round(v), D[k].tek ? 1 : D[k].req ? (S.lv[D[k].req] || 0) : (k === 'main' ? 80 : lim))); if (v > (S.lv[k] || 0)) { S.st.bu = (S.st.bu || 0) + (D[k].req ? 0 : v - (S.lv[k] || 0)); S.st.rc = (S.st.rc || 0) + (D[k].req ? v - (S.lv[k] || 0) : 0); S.lv[k] = v; deg[k] = 1; } };
+  // 1) Ana bina ve çağ
+  ata('main', M); S.cagUlas = Math.max(S.cagUlas || 1, A);
+  // 2) binalar: Ana binaya oranla (kilitli olanlar kurulmaz)
+  const ORAN = { ev: 1, wood: 1, stone: 1, farm: 1, well: 1, store: 1, univ: 1, wall: .95, iron: .9, inf: .95, spear: .9, arch: .9, cav: .9, cat: .7, saw: .8, mason: .8, tower: .8, trader: .75, vergi: .8, revir: .8, tatk: .8, tdef: .8 };
+  if (d > 0) S.st.bw = Math.max(S.st.bw || 0, 1); // ilk savaş yapılmış sayılır (Revir açılır)
+  Object.keys(ORAN).forEach(function (k) { if (D[k] && !(D[k].lock && A < D[k].lock)) ata(k, M * ORAN[k]); });
+  // 3) çağ şartları eksik kalmasın
+  for (let n = 2; n <= A; n++) (CAG_SART[n] || []).forEach(function (x) {
+    if (x[0] === 'b') ata(x[1], x[2]);
+    else if (x[0] === 'kisla') CAG_KISLA.forEach(function (k) { ata(k, x[1]); });
+  });
+  // 4) dalga, bölgeler, lordlar, harikalar
+  let dalga = 1 + Math.round(M * 1.5); for (let n = 2; n <= A; n++) (CAG_SART[n] || []).forEach(function (x) { if (x[0] === 'dalga') dalga = Math.max(dalga, x[1] + 1); });
+  S.wave = Math.max(S.wave || 1, dalga); S.st.bw = Math.max(S.st.bw || 0, S.wave - 1); S.rel = Math.max(S.rel || 0, Math.floor((S.wave - 1) / 10));
+  S.ter = S.ter || {}; let bol = 0; if (typeof TR !== 'undefined') TR.forEach(function (t, n) { if (t.lv <= M * .9) bol = n + 1; });
+  for (let n = 2; n <= A; n++) (CAG_SART[n] || []).forEach(function (x) { if (x[0] === 'bolge') bol = Math.max(bol, x[1]); });
+  for (let n = 0; n < bol && (typeof TR === 'undefined' || n < TR.length); n++) S.ter[n] = 1;
+  let lw = A >= 4 ? Math.round(1 + (d - 1.5) * 1.2) : 0; if (A >= 6) lw = Math.max(lw, 3); S.st.lw = Math.max(S.st.lw || 0, lw);
+  S.won = S.won || {};
+  if (typeof WON !== 'undefined') {
+    WON.forEach(function (W) { const cg = typeof wonCag === 'function' ? wonCag(W) : (W[4] || 3); if (A >= cg) S.won[W[0]] = Math.max(S.won[W[0]] || 0, Math.min(WMAX, 2 + 3 * (A - cg))); });
+    const sira = WON.map(function (W) { return W[0]; }).sort(function (a, b) { return (S.won[b] || 0) - (S.won[a] || 0); });
+    if (A >= 7 && sira[0]) S.won[sira[0]] = Math.max(S.won[sira[0]] || 0, 5);
+    if (A >= 8) sira.slice(0, 2).forEach(function (k) { S.won[k] = Math.max(S.won[k] || 0, 10); });
+    if (S.wonQ && S.wonQ.k && (S.won[S.wonQ.k] || 0) >= S.wonQ.L) S.wonQ = null;
+  }
+  // 5) araştırma ve teçhizat (birkaç tur: ön şartlar açıldıkça)
+  for (let tur = 0; tur < 4; tur++) Object.keys(D).forEach(function (k) {
+    const r = D[k].req; if (!r || !(S.lv[r] > 0)) return;
+    if (typeof arsKilit === 'function' && arsKilit(k)) return;
+    if (D[k].tek) { if (d >= 2) ata(k, 1); return; }
+    ata(k, (S.lv[r] || 0) * (r === 'univ' ? .7 : .6));
+  });
+  // 6) köylüler ve ordu
+  if (typeof ky === 'function' && typeof kyKapasite === 'function') { const K = ky(); K.v = Math.max(K.v || 0, Math.floor(kyKapasite() * .9)); }
+  let ask = 0;
+  for (const k in U) { if (!(S.lv[k] > 0)) continue; const c = typeof kyAskCap === 'function' ? kyAskCap(k) : 200 * S.lv[k], hedef = Math.floor(c * .8), v = Math.max(0, hedef - (S.ar[k] || 0)); if (v > 0) { S.ar[k] = (S.ar[k] || 0) + v; ask += v; } }
+  if (d >= .5) S.ar.sc = Math.max(S.ar.sc || 0, Math.min(5, 1 + Math.floor(M / 10)));
+  S.st.tn = (S.st.tn || 0) + ask;
+  // 7) komutanlar: sayı günle artar, sıradanlar önce gelir; seviye Ana binaya, yıldız güne bağlı
+  let kn = 0;
+  if (typeof komk === 'function' && typeof KOMK !== 'undefined' && d >= .06) {
+    const K = komk(), sayi = Math.min(KOMK.length, Math.round(1 + 3 * Math.sqrt(d))), sira = {}, w = { 1: 1, 2: 1.8, 3: 3 }, gs = {};
+    KOMK.forEach(function (k) { sira[k.r] = (sira[k.r] || 0) + 1; gs[k.id] = sira[k.r] * w[k.r]; });
+    const sec = KOMK.slice().sort(function (a, b) { return gs[a.id] - gs[b.id]; }).slice(0, sayi);
+    sec.sort(function (a, b) { return b.r - a.r; });
+    sec.forEach(function (def, i) {
+      const o = K.k[def.id] || { sv: 1, y: 1, t: now }, y = Math.max(o.y || 1, Math.min(KOMK_YMAX, 1 + Math.floor(d / (def.r === 1 ? 10 : def.r === 2 ? 15 : 25))));
+      const cp = Math.min(60, 10 + 10 * y) + 10 * (o.u || 0), sv = Math.max(o.sv || 1, Math.min(cp, Math.round(M * (i < 3 ? .9 : .6))));
+      K.k[def.id] = Object.assign(o, { sv: sv, y: y }); kn++;
+    });
+    if (!K.ak || !K.k[K.ak]) K.ak = sec[0] && sec[0].id;
+    try { if (typeof komkSenk === 'function') komkSenk(); } catch (e) { }
+  }
+  // 8) üstatlar
+  let un = 0;
+  if (typeof ustaK === 'function' && typeof KK_USTA !== 'undefined' && d >= .5) {
+    const K = ustaK(), sayi = Math.min(KK_USTA.length, Math.round(2 * Math.sqrt(d))), y0 = Math.min(USTA_YMAX, 1 + Math.floor(d / 20));
+    KK_USTA.slice(0, sayi).forEach(function (u) { const o = K[u.id] || { sv: 1, y: 1 }, y = Math.max(o.y || 1, y0); K[u.id] = Object.assign(o, { y: y, sv: Math.max(o.sv || 1, Math.min(5 + 5 * y, Math.round(2 + d / 3))) }); un++; });
+    try { if (typeof ustaOtoPlan === 'function') { const G = ustaG(); ustaOtoPlan().forEach(function (p) { G[p.k] = p.u.id; }); } } catch (e) { }
+  }
+  // 9) kaynaklar: 3 saatlik üretim (en çok deponun %60'ı); altın: en pahalı sıradaki araştırmanın 2 katı
+  const C = cap(S.lv), P = prod(S.lv);
+  ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = Math.max(S[r] || 0, Math.min(C * .6, (P[r] || 0) * 3 * 3600)); });
+  let gm = 0; Object.keys(D).forEach(function (k) { if ((S.lv[k] || 0) > 0) gm = Math.max(gm, cost(k, S.lv[k]).g || 0); });
+  S.g = Math.max(S.g || 0, Math.round(2 * gm + 50 * M));
+  // 10) değişen binaların süren inşaatı / sırası iptal; oyun süresi geriye kaydırılır
+  for (const k in deg) { if (S.up) delete S.up[k]; if (S.upq) delete S.upq[k]; }
+  S.t0 = Math.min(S.t0 || now, now - d * 864e5);
+  try { stg(S.lv); } catch (e) { }
+  return '📅 ' + fmt(d) + kkL(' gün: ', ' days: ') + kkT(SN[stg(S.lv) - 1]) + ' · ' + kkL('Ana bina Sv ', 'Town hall Lv ') + S.lv.main + ' · ' + kn + kkL(' komutan', ' commanders') + ' · ' + un + kkL(' üstat', ' masters') + ' · +' + fmt(ask) + kkL(' asker', ' soldiers');
+}
 function kodKomut(ham) {
   const t = kodNorm(ham), C = cap(S.lv);
   if (t === 'yardim' || t === '?' || t === 'menu') { kodPanel(); return ''; }
@@ -73,6 +162,7 @@ function kodKomut(ham) {
   if (t === 'etkinlik kapat') { tk().zorla = null; return kkL('Zorlanan etkinlik kapandı', 'Forced event closed'); }
   const sy = kodSayi(t); if (!sy) return null;
   const n = Math.max(0, Math.round(sy.n)), ad = sy.kalan;
+  if (ad === 'gun' || ad === 'gun oyna' || ad === 'gun atlat') return kodGun(sy.n);
   if (/^(uretim|zaman)/.test(ad)) { // "üretim 2 saat" → o kadar sürelik üretim
     const sn = /dakika|dk/.test(ad) ? n * 60 : /gun/.test(ad) ? n * 86400 : n * 3600, p = prod(S.lv);
     ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = (S[r] || 0) + (p[r] || 0) * sn; }); S.g = (S.g || 0) + (typeof tb === 'function' ? tb('g') : 0) * sn;
@@ -131,6 +221,7 @@ const KOD_ON = { // hazır miktar düğmeleri [etiket, değer]
   muh: [['3', '3'], ['9', '9'], ['12', '12']],
   mad: [['4', '4'], ['12', '12']],
   yld: [['1', '1'], ['3', '3'], ['5', '5']],
+  gun: [['1 g', '1'], ['7 g', '7'], ['14 g', '14'], ['30 g', '30'], ['60 g', '60'], ['90 g', '90']],
   cag: [['2', '2'], ['3', '3'], ['4', '4'], ['6', '6'], ['8', '8']]
 };
 function kodListe() {
@@ -149,6 +240,7 @@ function kodListe() {
   L.push({ g: 'kart', i: '⭐', n: kkL('Komutan yıldızı', 'Commander stars'), k: '{n} komutan yildizi', on: 'yld' });
   L.push({ g: 'kart', i: '🧑‍🏫', n: kkL('Tüm üstatlar (seviye)', 'All masters (level)'), k: 'tum ustatlar {n}', on: 'sv' });
   L.push({ g: 'kart', i: '⭐', n: kkL('Üstat yıldızı', 'Master stars'), k: '{n} ustat yildizi', on: 'yld' });
+  L.push({ g: 'dig', i: '📅', n: kkL('Gün atlat (ortalama oyuncu)', 'Skip days (average player)'), k: 'gun {n}', on: 'gun' });
   L.push({ g: 'dig', i: '🏰', n: kkL('Çağ', 'Age'), k: 'cag {n}', on: 'cag' });
   L.push({ g: 'dig', i: '🔥', n: kkL('Dalga', 'Wave'), k: 'dalga {n}', on: 'dal' });
   L.push({ g: 'dig', i: '⏳', n: kkL('Üretim (saat)', 'Production (hours)'), k: 'uretim {n} saat', on: 'saat' });
@@ -177,7 +269,7 @@ function kodBar() {
   const bar = $('kdBar'); if (!bar) return;
   if (!kodSec || !kodSec.on) { bar.innerHTML = '<span class="kdbos">' + kkL('Listeden bir şey seç', 'Pick something from the list') + '</span>'; return; }
   const on = KOD_ON[kodSec.on] || [];
-  bar.innerHTML = '<div class="kdsec"><span>' + kodSec.i + '</span><b>' + kkEsc(kodSec.n) + '</b></div><div class="kdin"><input id="kdN" inputmode="decimal" autocomplete="off" placeholder="' + kkL('miktar (ör. 100 milyar)', 'amount (e.g. 100 milyar)') + '"><button class="sm" data-kdek="1">' + (kodSec.on === 'sv' || kodSec.on === 'dal' || kodSec.on === 'yld' || kodSec.on === 'cag' ? kkL('Ayarla', 'Set') : kkL('Ekle', 'Add')) + '</button></div><div class="kdon">' + on.map(function (x) { return '<button class="sm g" data-kdon="' + kkEsc(x[1]) + '">' + kkEsc(x[0]) + '</button>'; }).join('') + '</div>';
+  bar.innerHTML = '<div class="kdsec"><span>' + kodSec.i + '</span><b>' + kkEsc(kodSec.n) + '</b></div><div class="kdin"><input id="kdN" inputmode="decimal" autocomplete="off" placeholder="' + kkL('miktar (ör. 100 milyar)', 'amount (e.g. 100 milyar)') + '"><button class="sm" data-kdek="1">' + (kodSec.on === 'sv' || kodSec.on === 'dal' || kodSec.on === 'yld' || kodSec.on === 'cag' || kodSec.on === 'gun' ? kkL('Ayarla', 'Set') : kkL('Ekle', 'Add')) + '</button></div><div class="kdon">' + on.map(function (x) { return '<button class="sm g" data-kdon="' + kkEsc(x[1]) + '">' + kkEsc(x[0]) + '</button>'; }).join('') + '</div>';
   const i = $('kdN'); if (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); kodCalistir(i.value); } }); setTimeout(function () { try { i.focus(); } catch (x) { } }, 50); }
 }
 function kodCalistir(miktar) {
@@ -199,6 +291,7 @@ function kodYardim() {
     ['5 üstat çağrısı · 50 icazet', kkL('üstat çağrısı ve icazet', 'master calls and licences')],
     ['tüm komutanlar 10 · tüm üstatlar 10', kkL('bütün kartları verir, seviyeyi ayarlar', 'grants every card at that level')],
     ['5 komutan yıldızı · 5 üstat yıldızı', kkL('elindeki kartların yıldızını ayarlar (1–5)', 'sets stars of owned cards (1–5)')],
+    ['gün 14 · gün 88', kkL('ortalama bir oyuncunun o gündeki durumuna getirir: çağ, binalar, araştırma, ordu, komutan, üstat, kaynak', 'jumps to where an average player is on that day: age, buildings, research, army, commanders, masters, resources')],
     ['çağ 4', kkL('çağı ayarlar (Ana bina o çağın eşiğine gelir)', 'sets the age (town hall jumps to its threshold)')],
     ['enerji doldur · lonca bekleme sıfırla · tüm sekmeler', kkL('anında işler', 'instant actions')],
     ['20 bin piyade', kkL('mızrakçı, okçu, süvari, katapult, izci de olur', 'also mızrakçı, okçu, süvari, katapult, izci')],
