@@ -44,18 +44,19 @@ const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR 
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
-const KI_ARSA = { ev: [505, 515], well: [630, 548], tower: [1390, 518], univ: [1535, 497], store: [768, 642], mason: [890, 698], stone: [1040, 700], saw: [1195, 655], wood: [370, 672], iron: [1620, 655], inf: [625, 795], spear: [775, 872], arch: [925, 925], farm: [1100, 925], trader: [1255, 850], revir: [1400, 805], cat: [1620, 900], cav: [325, 925], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
-const KI_SUS = { cicek: [268, 289], fener: [380, 210], sancak: [625, 210], cesme: [740, 482], heykel: [722, 278], bahce: [245, 338], kemer: [650, 575], anit: [275, 535] };
+// 17.73: konumlar ölçülerek hesaplandı (çim maskesi + taban elması, taşma/çakışma yok); bina genişliği 72
+const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [1096, 929], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [330, 930], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
+const KI_SUS = { cicek: [270, 292], fener: [380, 210], sancak: [625, 210], cesme: [750, 350], heykel: [690, 282], bahce: [249, 347], kemer: [649, 574], anit: [280, 530] };
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721 };
-const KI_GEN = { main: 250, well: 64, tower: 80 }, KI_KALE_BAS = .76;
+const KI_GEN = { main: 250, well: 55, tower: 69 }, KI_KALE_BAS = .76;
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
   for (const k in KI_ARSA) { const a = KI_ARSA[k], y = KI_YENI[k] ? 0 : (k === 'main' ? 78 : k === 'wall' ? 0 : 16); KOY_YER[k] = [a[0] / 2, a[1] / 2 + y]; }
   KOY_YER.main = KI_YENI.main ? [500, 165] : KOY_YER.main;
-  for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 84) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
+  for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 72) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
   // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
   // 17.51: yollar resimdeki taş yolları izler (sur, uçurum ve çatı üstünden geçmez)
   // 17.62: arsasız zeminin taş sokakları (dünya koordinatı ×2 = resim)
