@@ -40,7 +40,7 @@ const KOY_YOL = [
    köprülü kapısıdır (kendi resmi gizli, kapıya dokununca açılır). Boş arsalara süsler konur (KI_SUS).
    Mevsim resmi yoksa yaz resmi süzgeçle o mevsime boyanır (KI_VAR). */
 const KI = { X0: 0, Y0: 0, W: 1000, H: 750 };
-const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 }, KI_ZV = 5; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
+const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 }, KI_ZV = 6; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 const KI_ARSA = {
