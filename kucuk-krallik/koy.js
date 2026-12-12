@@ -57,7 +57,7 @@ function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
   for (const k in KI_ARSA) { const a = KI_ARSA[k], y = KI_YENI[k] ? 0 : (k === 'main' ? 78 : k === 'wall' ? 0 : 16); KOY_YER[k] = [a[0] / 2, a[1] / 2 + y]; }
-  KOY_YER.main = KI_YENI.main ? [585, 168] : KOY_YER.main;
+  KOY_YER.main = KI_YENI.main ? [625, 152] : KOY_YER.main;
   for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 86) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
   // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
   const R = [
