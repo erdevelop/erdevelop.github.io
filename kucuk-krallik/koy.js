@@ -40,7 +40,7 @@ const KOY_YOL = [
    köprülü kapısıdır (kendi resmi gizli, kapıya dokununca açılır). Boş arsalara süsler konur (KI_SUS).
    Mevsim resmi yoksa yaz resmi süzgeçle o mevsime boyanır (KI_VAR). */
 const KI = { X0: 0, Y0: 0, W: 1000, H: 750 };
-const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { yaz: 1 }, KI_ZV = 2;
+const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { yaz: 1 }, KI_ZV = 3;
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 const KI_ARSA = {
@@ -48,16 +48,16 @@ const KI_ARSA = {
   wood: [620, 662], saw: [820, 752], mason: [995, 768], stone: [1175, 722], iron: [1455, 778], farm: [765, 938],
   inf: [345, 812], spear: [365, 928], arch: [465, 1018], cav: [640, 1112], trader: [1340, 998], wall: [1345, 1250]
 };
-const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [690, 172], cesme: [495, 492], heykel: [532, 600], bahce: [420, 600], kemer: [840, 370], anit: [845, 428] };
+const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [592, 290], cesme: [495, 492], heykel: [532, 600], bahce: [420, 600], kemer: [840, 370], anit: [845, 428] };
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725 };
-const KI_GEN = { main: 225, well: 82 };
+const KI_GEN = { main: 260, well: 82 };
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
   for (const k in KI_ARSA) { const a = KI_ARSA[k], y = KI_YENI[k] ? 0 : (k === 'main' ? 78 : k === 'wall' ? 0 : 16); KOY_YER[k] = [a[0] / 2, a[1] / 2 + y]; }
-  KOY_YER.main = KI_YENI.main ? [625, 152] : KOY_YER.main;
+  KOY_YER.main = KI_YENI.main ? [625, 165] : KOY_YER.main;
   for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 86) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
   // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
   const R = [
