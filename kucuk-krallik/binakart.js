@@ -8,6 +8,8 @@
   // köy binaları (#list), kışlalar (#list2) ve savunma yapıları (#listA) aynı görünür
   const L = ':is(#list,#list2,#listA)', K = L + '>article.card.bres[id^="c-"]:not(.kilit)', R = L + '>article.card[id^="c-"]:not(.kilit)';
   st.textContent =
+    // 17.74: tek satırlık etki yazısı (nowrap) ızgara sütununu genişletip sayfayı ekrandan taşırıyordu (uzun "Tamamlandı · ★ …" metni) → sütun ekran genişliğinde kalır
+    'html body ' + L + '{grid-template-columns:minmax(0,1fr)}html body ' + L + '>*{min-width:0}' +
     'html body ' + K + '{padding:8px 10px 8px 80px!important;min-height:78px!important;row-gap:0!important}' +
     'html body ' + K + '>.bimg{width:62px!important;height:62px!important;left:9px!important;top:8px!important}' +
     'html body ' + K + '>.top{order:1!important;flex:0 0 100%!important;width:100%;margin:0!important}' +

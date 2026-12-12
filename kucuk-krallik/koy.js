@@ -59,15 +59,16 @@ function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 
   for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 72) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
   // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
   // 17.51: yollar resimdeki taş yolları izler (sur, uçurum ve çatı üstünden geçmez)
-  // 17.62: arsasız zeminin taş sokakları (dünya koordinatı ×2 = resim)
+  // 17.75: yollar taş yolların ve merdivenlerin ortasından ölçülerek çizildi (kapı kulesinden ve surdan geçmez)
   const R = [
-    'M1380,1010 L1300,1050 L1200,1085 L800,1085 L560,980 L350,850',
-    'M350,850 L430,790 L460,770 L600,690 L630,660 L760,580 L780,540',
-    'M1210,530 L1260,590 L1380,660 L1410,700 L1560,780 L1580,830 L1450,930 L1380,1010',
-    'M1380,1010 L1500,1080 L1600,1150',
-    'M1250,930 L1290,990 L1300,1050'
+    'M372,856 L440,890 L600,958 L760,1040 L830,1075 L900,1085 L1150,1083 L1230,1065 L1330,1008',
+    'M372,856 L385,835 L430,768 L560,695 L610,628 L740,560 L790,495',
+    'M1330,1008 L1450,945 L1600,868 L1590,850 L1540,778 L1415,712 L1368,640 L1270,582 L1245,565 L1202,500',
+    'M1380,1048 L1330,1008 L1450,945 L1600,868'
   ];
   KOY_YOL.length = 0; R.forEach(function (d) { KOY_YOL.push([5, d.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (m, x, y) { return (x / 2) + ',' + (y / 2); })]); });
+  // 17.75: yürüyüş hızı yol uzunluğuna bağlı (saniyede ~5 dünya birimi); önceden kısa süre uzun yolda koşturuyordu
+  window.KOY_YB = R.map(function (d) { const q = d.match(/-?[\d.]+/g).map(Number); let u = 0; for (let j = 2; j < q.length; j += 2) u += Math.hypot(q[j] - q[j - 2], q[j + 1] - q[j - 1]); return u / 2; });
 })();
 function kiZeminYol(si) { return 'kucuk-krallik/kale-ici/zemin-yaz.webp?v=' + KI_ZV; } // 17.61: Erdal mevsim istemedi, tek zemin
 function kiMevsim() { const sv = document.querySelector('svg.scene'); if (sv) for (let i = 0; i < 4; i++) if (sv.classList.contains('s' + i)) return i; try { return seaIdx(); } catch (e) { return 2; } }
@@ -234,12 +235,12 @@ function koyHalk() {
   const TIP = ['ciftci', 'kadin', 'yasli', 'cocuk', 'ciftci', 'kadin'];
   let s = '';
   for (let i = 0; i < say; i++) {
-    const yol = i % KOY_YOL.length === 0 ? 0 : i % KOY_YOL.length, sure = 26 + ((i * 37) % 23), ger = i % 2, bas = '-' + ((i * 13) % sure) + 's';
+    const yol = i % KOY_YOL.length === 0 ? 0 : i % KOY_YOL.length, sure = Math.round(2 * (window.KOY_YB && KOY_YB[yol] || 150) / (4.6 + (i % 4) * .35)), ger = i % 2, bas = '-' + ((i * 13) % sure) + 's';
     const tip = i % 5 === 0 ? 'tasiyici' : i % 7 === 3 ? 'sepet' : TIP[i % TIP.length];
     s += '<g class="kkky"><g class="kkyon">' + koyKoylu(tip) + '</g>' +
       '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
-  if (asker) [[790, 600], [815, 612], [390, 280], [607, 272]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
+  if (asker) [[785, 578], [810, 590], [397, 243], [603, 247]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
   h.innerHTML = s;
 }
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
@@ -427,7 +428,7 @@ function kzKur() {
     if (KZ.pinch) {
       const ids = Object.keys(KZ.p); if (ids.length < 2) return;
       const a = KZ.p[ids[0]], b = KZ.p[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const pz = KZ.pinch.z * d / KZ.pinch.d, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; kzKare(function () { kzYak(pz, mx, my); }); // 17.74: kare gelmeden parmak kalkınca KZ.pinch null oluyordu KZ.yut = 1; e.preventDefault(); return;
+      const P = KZ.pinch; kzKare(function () { kzYak(P.z * d / P.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }); KZ.yut = 1; e.preventDefault(); return; // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu (17.76: yorum satırın sonuna alındı, return yutulmuştu)
     }
     const dr = KZ.drag; if (!dr || dr.id !== e.pointerId) return;
     if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok
