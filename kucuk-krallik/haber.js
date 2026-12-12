@@ -369,7 +369,8 @@ const KK_YENI_EK = {
  "17.62": [["🏰 Kale şehrinin yeni zemini: her kademe tek parça düz çim, binalar teraslara yeniden yerleşti; tabanlar artık zeminle aynı açıda", "🏰 New castle city ground: each terrace is one flat lawn and buildings were placed again on the terraces, so their bases match the ground angle"]],
  "17.63": [["🌙 Koyu temada kale şehrinin zemini binalardan daha koyu görünüyordu; artık zemin ve binalar aynı tonda", "🌙 In dark theme the castle city ground looked darker than the buildings; now both share the same tone"]],
  "17.64": [["🏰 Teras kenarından taşıp havada duran binalar (ev, oduncu, piyade, üniversite, demir, revir, tüccar...) teras içine çekildi", "🏰 Buildings that hung over terrace edges (house, woodcutter, infantry, university, iron, infirmary, trader...) were moved back onto the terraces"]],
- "17.65": [["🐎 Süvari ahırı dış surun üstüne biniyordu, sol alttaki çimenliğe taşındı; mızrakçı ve okçu teras kenarından geri çekildi", "🐎 The cavalry stable overlapped the outer wall and moved to the lower left lawn; spearmen and archery moved back from the terrace edge"]]
+ "17.65": [["🐎 Süvari ahırı dış surun üstüne biniyordu, sol alttaki çimenliğe taşındı; mızrakçı ve okçu teras kenarından geri çekildi", "🐎 The cavalry stable overlapped the outer wall and moved to the lower left lawn; spearmen and archery moved back from the terrace edge"]],
+ "17.66": [["🎓 Üniversite teras duvarından taşıyordu; gözcü kulesiyle birlikte üst sağ terasın içine yerleşti, demir ocağı da kenardan çekildi", "🎓 The university hung over the terrace wall; it and the watchtower now sit inside the upper right terrace, and the iron mine moved back from the edge"]]
 };
 function kkSurumListe() {
   const L = [];
