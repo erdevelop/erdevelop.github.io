@@ -44,7 +44,7 @@ const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR 
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
-const KI_ARSA = { ev: [460, 505], well: [600, 545], tower: [1480, 520], univ: [1610, 560], store: [780, 650], mason: [920, 705], stone: [1080, 705], saw: [1225, 610], wood: [370, 672], iron: [1630, 675], inf: [590, 815], spear: [735, 878], arch: [890, 915], farm: [1100, 925], trader: [1255, 850], revir: [1430, 810], cat: [1620, 900], cav: [450, 955], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
+const KI_ARSA = { ev: [460, 505], well: [600, 545], tower: [1390, 518], univ: [1535, 497], store: [780, 650], mason: [920, 705], stone: [1080, 705], saw: [1225, 610], wood: [370, 672], iron: [1620, 655], inf: [590, 815], spear: [735, 878], arch: [890, 915], farm: [1100, 925], trader: [1255, 850], revir: [1430, 810], cat: [1620, 900], cav: [450, 955], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
 const KI_SUS = { cicek: [200, 318], fener: [380, 210], sancak: [625, 210], cesme: [295, 540], heykel: [255, 532], bahce: [575, 565], kemer: [650, 575], anit: [150, 440] };
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
