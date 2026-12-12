@@ -40,7 +40,7 @@ const KOY_YOL = [
    köprülü kapısıdır (kendi resmi gizli, kapıya dokununca açılır). Boş arsalara süsler konur (KI_SUS).
    Mevsim resmi yoksa yaz resmi süzgeçle o mevsime boyanır (KI_VAR). */
 const KI = { X0: 0, Y0: 0, W: 1000, H: 750 };
-const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 }, KI_ZV = 10; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
+const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 } /* hepsi yaz resmini kullanır */, KI_ZV = 10; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 // 17.60: yeni zemin (Erdal'ın binalara göre çizdirdiği sıkı şehir), 22 arsa: 19 bina + 3 süs
@@ -70,7 +70,7 @@ function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 
   ];
   KOY_YOL.length = 0; R.forEach(function (d) { KOY_YOL.push([5, d.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (m, x, y) { return (x / 2) + ',' + (y / 2); })]); });
 })();
-function kiZeminYol(si) { const m = KI_ZEMIN[si] || 'yaz'; return 'kucuk-krallik/kale-ici/zemin-' + (KI_VAR[m] ? m : 'yaz') + '.webp?v=' + KI_ZV; }
+function kiZeminYol(si) { return 'kucuk-krallik/kale-ici/zemin-yaz.webp?v=' + KI_ZV; } // 17.61: Erdal mevsim istemedi, tek zemin
 function kiMevsim() { const sv = document.querySelector('svg.scene'); if (sv) for (let i = 0; i < 4; i++) if (sv.classList.contains('s' + i)) return i; try { return seaIdx(); } catch (e) { return 2; } }
 /* surlar: yüz (dikey bant), üst yürüyüş yolu, mazgallar; köşelerde ve yan surların ortasında kare burçlar */
 function kiSurCiz() {
