@@ -16,7 +16,7 @@ const KOY_YER = {
   inf: [44, 322], spear: [142, 322], wall: [250, 320], arch: [350, 326], cav: [422, 322]
 };
 const KOY_EN = { ev: 56, main: 96, wall: 82, tower: 54, store: 60, saw: 62, mason: 60, wood: 58, stone: 62, farm: 66, well: 40, iron: 60, trader: 60, univ: 66, inf: 68, spear: 68, arch: 66, cav: 56 };
-function koyDerin(y) { return .84 + .16 * Math.max(0, Math.min(1, (y - 240) / 300)); } // 17.46: y kale içi dünya koordinatı
+function koyDerin(y) { return .9 + .1 * Math.max(0, Math.min(1, (y - 200) / 400)); } // 17.46: y kale içi dünya koordinatı
 /* Yollar: [kalınlık, yol] — ana yol arka plandaki boyalı yolu izler */
 const KOY_YOL = [
   [8, 'M252,342 C268,302 296,268 290,246 C284,222 236,206 216,190 C206,180 226,170 250,168'],
@@ -34,35 +34,36 @@ const KOY_YOL = [
   [4, 'M324,278 C332,294 342,310 350,326'],
   [4, 'M406,268 C412,286 418,304 422,322']
 ];
-/* 17.46: Büyük kale içi. Köy, surlarla çevrili geniş bir iç kaleye dönüştü. Dünya KI kutusu (1000×750) zemin resminin
-   (kucuk-krallik/kale-ici/zemin-<mevsim>.webp, 2000×1500, surlar ve yollar resmin içinde) yarı ölçeğidir.
-   Binalar avlunun dört çeyreğine, ana kale yolların kesiştiği ortaya oturur; Sur binası resmin ön kapısıdır
-   (kendi resmi gizli, kapıya dokununca açılır). Eski 460×330 köy koordinatları (süsler, felaketler) kiOl ile avluya taşınır.
+/* 17.46: Kale şehri. Köy, kaya platosu üstünde basamaklı bir kale şehrine dönüştü. Dünya KI kutusu (1000×750) zemin
+   resminin (kucuk-krallik/kale-ici/zemin-<mevsim>.webp, 2000×1500; surlar, teraslar, yollar ve boş taş arsalar resmin
+   içinde) yarı ölçeğidir. Her bina bir arsaya (KI_ARSA) oturur, ana kale en üstteki avluya. Sur binası resmin sağ alttaki
+   köprülü kapısıdır (kendi resmi gizli, kapıya dokununca açılır). Boş arsalara süsler konur (KI_SUS).
    Mevsim resmi yoksa yaz resmi süzgeçle o mevsime boyanır (KI_VAR). */
 const KI = { X0: 0, Y0: 0, W: 1000, H: 750 };
-const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { yaz: 1 }, KI_ZV = 1;
-const KI_DUVAR = [[95, 85], [905, 85], [960, 690], [40, 690]];
-function kiOl(p) { return [+(186.5 + p[0] * 1.338).toFixed(1), +(-35.3 + p[1] * 1.765).toFixed(1)]; }
+const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { yaz: 1 }, KI_ZV = 2;
+const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
+// arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
+const KI_ARSA = {
+  main: [1170, 250], ev: [785, 425], well: [830, 495], univ: [1015, 552], store: [1365, 552], tower: [1560, 468],
+  wood: [620, 662], saw: [820, 752], mason: [995, 768], stone: [1175, 722], iron: [1455, 778], farm: [765, 938],
+  inf: [345, 812], spear: [365, 928], arch: [465, 1018], cav: [640, 1112], trader: [1340, 998], wall: [1345, 1250]
+};
+const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [690, 172], cesme: [495, 492], heykel: [532, 600], bahce: [420, 600], kemer: [840, 370], anit: [845, 428] };
+function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
-  const Y = {
-    ev: [252, 240], univ: [392, 240], store: [610, 240], tower: [752, 238],
-    saw: [238, 330], mason: [372, 332], main: [500, 334], trader: [628, 332], stone: [764, 330],
-    wood: [236, 446], farm: [380, 448], well: [618, 440], iron: [768, 446],
-    inf: [250, 542], spear: [386, 544], arch: [616, 544], cav: [758, 542], wall: [500, 690]
-  };
-  for (const k in Y) KOY_YER[k] = Y[k];
-  for (const k in KOY_EN) KOY_EN[k] = Math.round(KOY_EN[k] * (k === 'main' ? 1.9 : 1.75));
-  // köylülerin yürüdüğü yollar (çizilmez; resimdeki toprak yolları izler)
+  for (const k in KI_ARSA) { const a = KI_ARSA[k]; KOY_YER[k] = [a[0] / 2, a[1] / 2 + (k === 'main' ? 78 : k === 'wall' ? 0 : 16)]; }
+  for (const k in KOY_EN) KOY_EN[k] = Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
+  // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
   const R = [
-    'M500,640 C500,560 498,470 500,400 C502,330 500,250 500,175',
-    'M175,345 C300,350 400,342 500,345 C600,348 700,340 830,342',
-    'M200,250 C260,246 360,250 440,248', 'M560,248 C640,252 720,246 800,250',
-    'M200,455 C280,460 340,452 440,456 C520,460 600,452 800,456',
-    'M300,560 C380,556 440,560 480,600', 'M520,600 C560,560 640,556 720,560',
-    'M440,250 C470,290 480,320 500,345', 'M560,250 C530,290 520,320 500,345',
-    'M330,458 C380,420 440,380 500,345', 'M670,456 C620,420 560,380 500,345'
+    'M1300,1160 C1150,1100 950,1075 760,1060 C600,1040 500,960 450,860 C430,800 420,760 440,720',
+    'M440,720 C520,700 600,720 700,700 C780,680 800,640 820,600',
+    'M820,600 C860,540 900,500 960,480 C1080,470 1250,470 1420,480',
+    'M1100,690 C1200,670 1300,650 1400,700 C1480,740 1560,760 1620,780',
+    'M1300,1160 C1360,1060 1420,960 1520,900',
+    'M560,880 C640,860 760,860 880,880 C960,900 1080,900 1180,880',
+    'M1050,520 C1050,450 1060,420 1080,380'
   ];
-  KOY_YOL.length = 0; R.forEach(function (d) { KOY_YOL.push([5, d]); });
+  KOY_YOL.length = 0; R.forEach(function (d) { KOY_YOL.push([5, d.replace(/(-?[\d.]+),(-?[\d.]+)/g, function (m, x, y) { return (x / 2) + ',' + (y / 2); })]); });
 })();
 function kiZeminYol(si) { const m = KI_ZEMIN[si] || 'yaz'; return 'kucuk-krallik/kale-ici/zemin-' + (KI_VAR[m] ? m : 'yaz') + '.webp?v=' + KI_ZV; }
 function kiMevsim() { const sv = document.querySelector('svg.scene'); if (sv) for (let i = 0; i < 4; i++) if (sv.classList.contains('s' + i)) return i; try { return seaIdx(); } catch (e) { return 2; } }
@@ -118,7 +119,7 @@ function kiKur(sv) {
     zem.after(a); a.after(o);
   }
   // Sur binası: resimdeki ön kapı. Kendi resmi gizli, kapının üstünde saydam dokunma alanı
-  const gw = $('g-wall'); if (gw) { const hr = document.createElementNS(NS, 'rect'); hr.setAttribute('class', 'kiKapi'); hr.setAttribute('x', -80); hr.setAttribute('y', -150); hr.setAttribute('width', 160); hr.setAttribute('height', 150); hr.setAttribute('fill', 'transparent'); gw.appendChild(hr); }
+  const gw = $('g-wall'); if (gw) { const hr = document.createElementNS(NS, 'rect'); hr.setAttribute('class', 'kiKapi'); hr.setAttribute('x', -45); hr.setAttribute('y', -95); hr.setAttribute('width', 90); hr.setAttribute('height', 95); hr.setAttribute('fill', 'transparent'); gw.appendChild(hr); }
   const fx = $('fx'); if (fx) fx.setAttribute('transform', 'translate(' + KI.X0 + ' ' + KI.Y0 + ') scale(' + (KI.W / 460).toFixed(4) + ' ' + (KI.H / 330).toFixed(4) + ')');
 }
 function kiZeminGuncelle() { const z = $('kiZemin'); if (!z) return; const si = kiMevsim(), u = kiZeminYol(si); if (z.getAttribute('href') !== u) z.setAttribute('href', u); z.classList.toggle('kiBoya', !KI_VAR[KI_ZEMIN[si]]); }
@@ -235,7 +236,7 @@ function koyHalk() {
     s += '<g class="kkky"><g class="kkyon">' + koyKoylu(tip) + '</g>' +
       '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
-  if (asker) [[462, 662], [538, 662], [318, 566], [682, 566]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
+  if (asker) [[640, 614], [716, 600], [250, 430], [300, 520]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
   h.innerHTML = s;
 }
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
@@ -307,7 +308,7 @@ function kzUygula() {
   const sv = kzSv(); if (!sv) return;
   KZ.z = Math.max(1, Math.min(KZ_MAX, KZ.z));
   const b = kzBaz(), w = b[0] / KZ.z, h = b[1] / KZ.z;
-  if (KZ.cx == null) { const m = KOY_YER.main; KZ.cx = m[0]; KZ.cy = m[1] + 40; }
+  if (KZ.cx == null) { const m = KOY_YER.main; KZ.cx = 500; KZ.cy = 400; }
   KZ.cx = Math.max(KI.X0 + w / 2, Math.min(KI.X0 + KI.W - w / 2, KZ.cx));
   KZ.cy = Math.max(KI.Y0 + h / 2, Math.min(KI.Y0 + KI.H - h / 2, KZ.cy));
   KZ.w = w; KZ.h = h;
@@ -383,6 +384,9 @@ function kzKur() {
     'svg.scene #kkZoom .kzb:hover rect{fill:rgba(70,48,24,.92)}svg.scene #kkZoom .kzk{opacity:.45}svg.scene #kkZoom .kzb[data-kz=sifir] text,svg.scene #kkZoom .kzb[data-kz=tam] text{font-size:17px}' +
     'svg.scene .kiS1{fill:url(#kiSG)}svg.scene .kiS2{fill:#d8c7a8}svg.scene .kiS3{fill:#7e6c56}' +
     'svg.scene.s0 .kiS2{fill:#f1f3f5}' +
+    // eski bina resimleri şehrin gri taşına uysun: daha az doygun, hafif soğuk (yeni bina resimleri gelince kaldırılabilir)
+    'svg.scene.kkkoy image.kkres,svg.scene.kkkoy.s1 image.kkres,svg.scene.kkkoy.s2 image.kkres,svg.scene.kkkoy.s3 image.kkres{filter:saturate(.62) brightness(.97) contrast(1.06) hue-rotate(-6deg)}' +
+    'svg.scene.kkkoy.s0 image.kkres{filter:saturate(.45) brightness(1.04) contrast(1.02) hue-rotate(-8deg)}svg.scene.kkkoy .kkgol{fill:rgba(20,24,18,.5)}' +
     'svg.scene #kkyol{opacity:0!important}svg.scene #g-wall image.kkres,svg.scene #g-wall .kkgol{display:none}svg.scene #g-wall .kiKapi{cursor:pointer}' +
     // mevsim resmi gelene kadar yaz resmi boyanır
     'svg.scene.s0 #kiZemin.kiBoya{filter:saturate(.35) brightness(1.22) contrast(.92) hue-rotate(-8deg)}svg.scene.s1 #kiZemin.kiBoya{filter:saturate(1.25) hue-rotate(12deg) brightness(1.04)}svg.scene.s3 #kiZemin.kiBoya{filter:sepia(.45) saturate(1.3) hue-rotate(-14deg)}' +
