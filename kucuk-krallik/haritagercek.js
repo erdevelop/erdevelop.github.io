@@ -12,7 +12,7 @@
    Yalnızca tanımlar ve harita işlevlerini sarmalama içerir. */
 
 /* Var olan resimler: ad → sürüm. Örnek: 'agac-cam-1': 1. Mevsim eki: -kis, -bahar, -sonbahar (yoksa ana resim). */
-const HG_RESIM = { 'cam-1': 1, 'cam-2': 1, 'cam-1-kis': 1, 'cam-2-kis': 1, 'agac-1': 1, 'agac-2': 1, 'agac-1-bahar': 1, 'agac-2-bahar': 1, 'agac-1-sonbahar': 1, 'agac-2-sonbahar': 1, 'agac-1-kis': 1, 'agac-2-kis': 1, 'dag-1': 1, 'dag-2': 1, 'dag-3': 1, 'dag-1-kis': 1, 'dag-2-kis': 1, 'dag-3-kis': 1, 'kaya-1': 1, 'kaya-2': 1, 'kaynak-odun': 1, 'kaynak-tas': 1, 'kaynak-demir': 1, 'kaynak-altin': 1, 'kaynak-tarla': 1 };
+const HG_RESIM = { 'koy-1': 1, 'koy-2': 1, 'koy-3': 1, 'koy-4': 1, 'doku-cimen': 1, 'doku-toprak': 1, 'doku-kaya': 1, 'doku-kum': 1, 'doku-kar': 1, 'cam-1': 1, 'cam-2': 1, 'cam-1-kis': 1, 'cam-2-kis': 1, 'agac-1': 1, 'agac-2': 1, 'agac-1-bahar': 1, 'agac-2-bahar': 1, 'agac-1-sonbahar': 1, 'agac-2-sonbahar': 1, 'agac-1-kis': 1, 'agac-2-kis': 1, 'dag-1': 1, 'dag-2': 1, 'dag-3': 1, 'dag-1-kis': 1, 'dag-2-kis': 1, 'dag-3-kis': 1, 'kaya-1': 1, 'kaya-2': 1, 'kaynak-odun': 1, 'kaynak-tas': 1, 'kaynak-demir': 1, 'kaynak-altin': 1, 'kaynak-tarla': 1 };
 const HG_IM = {};
 let hgYenidenCiz = false;
 function hgIm(ad) {
