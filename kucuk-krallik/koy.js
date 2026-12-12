@@ -408,7 +408,7 @@ function kzKur() {
     // mevsim resmi gelene kadar yaz resmi boyanır
     'svg.scene.s0 #kiZemin.kiBoya{filter:saturate(.35) brightness(1.22) contrast(.92) hue-rotate(-8deg)}svg.scene.s1 #kiZemin.kiBoya{filter:saturate(1.25) hue-rotate(12deg) brightness(1.04)}svg.scene.s3 #kiZemin.kiBoya{filter:sepia(.45) saturate(1.3) hue-rotate(-14deg)}' +
     // 17.49: hız için büyük zemin ve yeni bina resimlerinde CSS süzgeci yok (koyu temada da)
-    'svg.scene.kkkoy g[id^="g-"]:not(.ghost) image.kkres.kiYeni{filter:none!important}';
+    'svg.scene.kkkoy g[id^="g-"]:not(.ghost) image.kkres.kiYeni{filter:none!important}svg.scene.kkkoy rect.kkgece{fill:transparent!important}';
   document.head.appendChild(st);
   const ekr = function (e) { return [e.clientX, e.clientY]; };
   sv.addEventListener('pointerdown', function (e) {
