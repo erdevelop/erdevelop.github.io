@@ -49,7 +49,7 @@ function klYuzde(x) { return (x < 0 ? '−' : '+') + '%' + Math.round(Math.abs(x
 const _klRes = {};
 function klResim(id, tur) {
   const a = tur + id; if (id === 'tas') return false;
-  if (_klRes[a] === undefined) { _klRes[a] = 0; const im = new Image(); im.onload = function () { _klRes[a] = 1; klUygula(); const el = $('klv'); if (el) el._h = ''; klCiz(true); }; im.src = 'kucuk-krallik/' + tur + '/kale-' + id + '.webp?v=1'; }
+  if (_klRes[a] === undefined) { _klRes[a] = 0; const im = new Image(); im.onload = function () { _klRes[a] = 1; klUygula(); const el = $('klv'); if (el) el._h = ''; klCiz(true); }; im.src = 'kucuk-krallik/' + tur + '/kale-' + id + '.webp?v=2'; }
   return _klRes[a] === 1;
 }
 function klSuzgec() {
@@ -63,8 +63,8 @@ function klUygula() {
   const id = kale().s || 'tas', B = KL[id] || KL.tas, h = im.getAttribute('href') || '';
   // süzgeç resmin kabına (kkic) konur: koy.js'teki CSS filter kuralı resmin kendi filter niteliğini ezer
   const set = function (a, v) { const el = a === 'filter' ? (im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('kkic') ? im.parentNode : im) : im; if (v == null) { if (el.hasAttribute(a)) el.removeAttribute(a); } else if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
-  if (klResim(id, 'sahne')) { set('href', 'kucuk-krallik/sahne/kale-' + id + '.webp?v=1'); set('filter', null); return; }
-  if (/\/kale-/.test(h)) set('href', 'kucuk-krallik/sahne/main.webp?v=2');
+  if (klResim(id, 'sahne')) { set('href', 'kucuk-krallik/sahne/kale-' + id + '.webp?v=2'); set('filter', null); return; }
+  if (/\/kale-/.test(h)) set('href', 'kucuk-krallik/sahne/main.webp?v=3');
   if (B.f) { klSuzgec(); set('filter', 'url(#kkKale-' + id + ')'); } else set('filter', null);
 }
 function klSec(id) {
@@ -79,8 +79,8 @@ function klSec(id) {
   toast(B.i + ' ' + kkL(B.n[0] + ' seçildi', B.n[1] + ' selected'));
 }
 function klOnizle(id) {
-  if (klResim(id, 'bina')) return '<img src="kucuk-krallik/bina/kale-' + id + '.webp?v=1" alt="">';
-  return '<svg viewBox="0 0 100 100"><image href="kucuk-krallik/bina/main.webp" width="100" height="100"' + (KL[id].f ? ' filter="url(#kkKale-' + id + ')"' : '') + '/></svg>';
+  if (klResim(id, 'bina')) return '<img src="kucuk-krallik/bina/kale-' + id + '.webp?v=2" alt="">';
+  return '<svg viewBox="0 0 100 100"><image href="kucuk-krallik/bina/main.webp?v=4" width="100" height="100"' + (KL[id].f ? ' filter="url(#kkKale-' + id + ')"' : '') + '/></svg>';
 }
 function klHtml() {
   const K = kale(); klSuzgec();
