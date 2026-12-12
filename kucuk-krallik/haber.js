@@ -375,7 +375,8 @@ const KK_YENI_EK = {
  "17.68": [["🏠 Ev köşe kulesine ve arka sura giriyordu; terasın ortasına alındı, kuyu da yanına kaydı", "🏠 The house cut into the corner tower and rear wall; it moved to the middle of the terrace and the well shifted beside it"]],
  "17.69": [["⚔️ Piyade kışlası ön duvara taşıyordu; piyade, mızrakçı ve okçu terasın içine alındı, taş ustası ile taş ocağı da duvardan uzaklaştı", "⚔️ The infantry barracks hung over the front wall; infantry, spearmen and archery moved inside the terrace, and the mason and quarry moved away from the wall"]],
  "17.70": [["🐎 Sol alttaki boş çimenliğe süvari ahırı yerleşti (yolla dış sur arasına); anıt taşı alt çimenliğe geçti", "🐎 The cavalry stable now stands on the empty lower left lawn between the road and the outer wall; the memorial stone moved to the bottom lawn"]],
- "17.71": [["🌷 Süsler şehrin geneline dağıldı: çiçek tarhı evin önünde, bahçe oduncunun yanında, heykel kule ile üniversitenin arasında, çeşme kapının üstündeki terasta, anıt ve kemer alt çimenlikte", "🌷 Decorations are spread across the city: flower bed by the house, garden by the woodcutter, statue between the tower and the university, fountain on the terrace above the gate, memorial and arch on the lower lawns"]]
+ "17.71": [["🌷 Süsler şehrin geneline dağıldı: çiçek tarhı evin önünde, bahçe oduncunun yanında, heykel kule ile üniversitenin arasında, çeşme kapının üstündeki terasta, anıt ve kemer alt çimenlikte", "🌷 Decorations are spread across the city: flower bed by the house, garden by the woodcutter, statue between the tower and the university, fountain on the terrace above the gate, memorial and arch on the lower lawns"]],
+ "17.72": [["🪚 Bıçkıhane taş yola taşıyordu; çimin üstüne alındı, taş ocağı ile taş ustası ona yer açmak için sola kaydı", "🪚 The sawmill spilled onto the stone road; it moved onto the grass and the quarry and mason shifted left to make room"]]
 };
 function kkSurumListe() {
   const L = [];
