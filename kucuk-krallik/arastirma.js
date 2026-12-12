@@ -124,10 +124,14 @@ function arsCiz() {
     if (u.textContent !== tx) u.textContent = tx; kd.classList.toggle('kapali', !acik);
   });
 }
+// 17.74: çarpan kancası ayrı: açılışta çevrimdışı üretimden ÖNCE de kurulur (önceden yalnız arsInit'te, sonra kuruluyordu → çevrimdışı üretim ve depo araştırmasız hesaplanıyordu)
+function arsCarpSar() {
+  if (typeof lncCarp === 'function' && !lncCarp._ars) { const eski = lncCarp; lncCarp = function (r) { return eski.apply(this, arguments) * arsCarp(r); }; lncCarp._ars = 1; if (eski._cag) lncCarp._cag = 1; }
+  else if (typeof lncCarp !== 'function') { lncCarp = function (r) { return arsCarp(r); }; lncCarp._ars = 1; }
+}
 function arsInit() {
   // yeni araştırmaların etkisi oyunun ortak çarpan kancasına (lonca araştırmaları da burada) eklenir
-  if (typeof lncCarp === 'function' && !lncCarp._ars) { const eski = lncCarp; lncCarp = function (r) { return eski.apply(this, arguments) * arsCarp(r); }; lncCarp._ars = 1; }
-  else if (typeof lncCarp !== 'function') { lncCarp = function (r) { return arsCarp(r); }; lncCarp._ars = 1; }
+  arsCarpSar();
   // üstat yuvası araştırmalarının etki yazısı ve İngilizce adları
   try { arsYuvaKeys().forEach(function (k) { if (!D[k]) return; if (typeof EFX !== 'undefined') EFX[k] = function (l) { return arsYuvaMetin(k, l); }; ARS_EN[k] = kkT(D[D[k].yuva].n) + ' master'; }); } catch (e) { }
   // İngilizce adlar

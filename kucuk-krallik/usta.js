@@ -324,12 +324,16 @@ function ustaBdHtml(k, det) {
 /* ---------- yeni etkilerin bağlanması ---------- */
 function ustaCarp(tip) { try { return kahGorevCarp(tip); } catch (e) { return 1; } }
 function ustaSar(ad, fn) { const o = window[ad]; if (typeof o !== 'function' || o._usta) return; const w = function () { return fn(o.apply(this, arguments), arguments); }; w._usta = 1; window[ad] = w; }
-function ustaInit() {
-  if (window._ustaInit) return; window._ustaInit = 1;
+// 17.74: sarmalayıcılar açılışta çevrimdışı ilerlemeden ÖNCE de kurulur (köylü sınırı üstatsız kalıyordu)
+function ustaCarpSar() {
   ustaSar('kyKapasite', function (r, a) { return a[0] && a[0] !== S.lv ? r : Math.round(r * ustaCarp('koylu')); });
   ustaSar('hznOran', function (r) { return r * ustaCarp('vergi'); });
   ustaSar('revirHiz', function (r) { return r * ustaCarp('sifa'); });
   ustaSar('tcalc', function (c) { const x = ustaCarp('takas'); if (c && x > 1 && c.get > 0) c.get = Math.floor(c.get * x); return c; });
+}
+function ustaInit() {
+  if (window._ustaInit) return; window._ustaInit = 1;
+  ustaCarpSar();
   const st = document.createElement('style');
   st.textContent = '.ustp{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block;box-sizing:border-box;border:2px solid var(--gold,#C9A145);background:var(--card,#f6eedd);box-shadow:0 1px 3px rgba(0,0,0,.4)}.ustk .usti{flex-basis:64px}.ustc .usti{width:84px}.ustmi{width:1.7em;height:1.7em;border-radius:50%;object-fit:cover;vertical-align:-.5em;box-sizing:border-box;border:1.5px solid var(--gold,#C9A145);box-shadow:0 1px 2px rgba(0,0,0,.35)}' + '.ustei{width:1.5em;height:1.5em;border-radius:6px;vertical-align:-.4em;object-fit:cover}.ustsay .ustei{width:34px;height:34px;vertical-align:-10px}' + '.ustik{font-size:26px;line-height:1;width:34px;text-align:center;flex:0 0 34px}' +
     '.ustsay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.ustsay b{display:block;font-size:19px}.ustsay small{color:var(--mute)}' +
