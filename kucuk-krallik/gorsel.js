@@ -9,7 +9,7 @@ function kkSahneArka(si) { if (si == null) { try { si = seaIdx(); } catch (e) { 
 function kkSahneArkaGuncelle(si) { const bg = document.querySelector('svg.scene image.kkarka'); if (bg) { const u = kkSahneArka(si); if (bg.getAttribute('href') !== u) bg.setAttribute('href', u); } }
 
 
-const BINA_RESIM = { ev: 1, main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, store: 1, saw: 1, mason: 1, wall: 1, tower: 1, revir: 1, trader: 1, univ: 1, inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
+const BINA_RESIM = { ev: 1, main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, store: 1, saw: 1, mason: 1, wall: 1, tower: 1, revir: 1, trader: 1, univ: 1, inf: 1, spear: 1, arch: 1, cav: 1, cat: 1, vergi: 1 };
 const BIRIM_RESIM = { inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
 // küçük asker simgesi (yakın kırpım): rapor tablosu, arena penceresi
 function birimIk(k, cls) { return BIRIM_RESIM[k] ? '<img class="' + (cls || 'uik') + '" src="kucuk-krallik/birim/' + k + '-k.webp" alt="" loading="lazy" decoding="async">' : ''; }
@@ -103,7 +103,8 @@ function ustIkonKoy() {
 // savaş hedef listesi: emoji yerine resim (hayvanlar, haydut kampı, ejder)
 const HEDEF_RESIM = { '🐺': 'kurt', '🐗': 'domuz', '🐻': 'ayi', '🐅': 'kaplan', '🦣': 'mamut', '⛺': 'kamp', '🐉': 'ejder' };
 function hedefIk(ic) { const k = HEDEF_RESIM[ic]; return k ? '<img class="hik2" src="kucuk-krallik/hedef/' + k + '.webp" alt="" loading="lazy" decoding="async">' : ''; }
-function binaResimYol(k) { return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp?v=' + (typeof KI_YENI !== 'undefined' && KI_YENI[k] ? 4 : 3) : ''; } // v=2: arka planı saydam
+const BINA_YENI = { wall: 1, revir: 1, cat: 1, vergi: 1 }; // 17.52: şehir tarzında yeniden çizilen kart resimleri
+function binaResimYol(k) { return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp?v=' + ((typeof KI_YENI !== 'undefined' && KI_YENI[k]) || BINA_YENI[k] ? 4 : 3) : ''; } // v=2: arka planı saydam
 function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img class="' + (cls || 'bimg') + '" src="' + y + '" alt="" decoding="async">' : ''; }
 /* ---------- köy sahnesi: çizgi film binalar yerine yağlı boya bina resimleri ----------
    Sahnedeki her bina grubunun (g-<bina>) eski çizimi gizlenir (silinmez: oyun bazı parçalara hâlâ erişir),
