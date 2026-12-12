@@ -1,11 +1,12 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Kısa bina kartları (17.26)
-   Binalar listesindeki kartlar tek bloklu, kısa satır olur: solda bina resmi, köşesinde üstadın küçük yuvarlak resmi
+   Binalar, Kışlalar ve Savunma yapıları listelerindeki kartlar tek bloklu, kısa satır olur: solda bina resmi, köşesinde üstadın küçük yuvarlak resmi
    (atanmamışsa 🧑‍🎨, yuvası kapalıysa 🔒); sağda ad, seviye, tek satır etki, altta bedel ve Yükselt.
    Üstadın adı, etkisi ve "Değiştir" yalnız bina penceresinde (resme ya da üstat rozetine dokununca). Yalnız CSS; kart yapısı aynen durur. */
 (function () {
   const st = document.createElement('style'); st.id = 'kkBinaKart';
-  const K = '#list>article.card.bres[id^="c-"]:not(.kilit)', R = '#list>article.card[id^="c-"]:not(.kilit)';
+  // köy binaları (#list), kışlalar (#list2) ve savunma yapıları (#listA) aynı görünür
+  const L = ':is(#list,#list2,#listA)', K = L + '>article.card.bres[id^="c-"]:not(.kilit)', R = L + '>article.card[id^="c-"]:not(.kilit)';
   st.textContent =
     'html body ' + K + '{padding:8px 10px 8px 80px!important;min-height:78px!important;row-gap:0!important}' +
     'html body ' + K + '>.bimg{width:62px!important;height:62px!important;left:9px!important;top:8px!important}' +
@@ -27,6 +28,7 @@
     'html body ' + R + '>.kahbw .kahbm,html body ' + R + '>.kahbw .kahbn>em{display:none!important}' +
     'html body ' + R + '>.kahbw .kahbn>span:first-child{display:flex;align-items:center;justify-content:center;width:100%!important;min-width:0!important;height:100%;font-size:14px;line-height:1}' +
     'html body ' + R + '>.kahbw .kahbn img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%;display:block;margin:0!important;box-shadow:none!important}' +
+    'html body ' + L + '>article.card.kilit>.kahbw{display:none!important}' +
     '@media (max-width:360px){html body ' + K + '{padding-left:70px!important}html body ' + K + '>.bimg{width:54px!important;height:54px!important;left:7px!important}html body ' + K + '>.kahbw{left:42px;top:44px;width:26px;height:26px}html body ' + K + '>.kahbw .kahbn{width:26px!important;max-width:26px!important;height:26px!important}html body ' + K + '>.foot button[data-k]{padding:5px 9px!important}}';
   document.head.appendChild(st);
 })();
