@@ -19,9 +19,18 @@ function geceSar() {
 function geceSahne() {
   const sv = document.querySelector('svg.scene'); if (!sv) return; const g = kkGece();
   sv.classList.toggle('kkgeceV', g);
-  const r = sv.querySelector('rect.kkgece'); if (r) r.style.fill = g ? 'rgba(14,22,52,.45)' : '';
+  // 17.50: gece rengi yalnız zemine değil binalara ve köylülere de düşer (üst katman; ışıklar ve düğmeler üstünde kalır)
+  const r = sv.querySelector('rect.kkgece'); if (r) r.style.fill = '';
+  let u = document.getElementById('kkGeceUst');
+  if (g) {
+    if (!u) { u = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); u.id = 'kkGeceUst'; u.setAttribute('pointer-events', 'none'); u.setAttribute('fill', 'rgba(14,22,52,.4)'); }
+    const kt = typeof KI !== 'undefined' ? KI : { X0: 0, Y0: 0, W: 460, H: 330 };
+    u.setAttribute('x', kt.X0); u.setAttribute('y', kt.Y0); u.setAttribute('width', kt.W); u.setAttribute('height', kt.H);
+    const ref = document.getElementById('kkZoom');
+    if (ref && ref.parentNode === sv) { if (u.nextSibling !== ref) sv.insertBefore(u, ref); } else if (u.parentNode !== sv || sv.lastChild !== u) sv.appendChild(u);
+  } else if (u) u.remove();
   let L = $('kkisik');
-  if (g && !L) {
+  if (g && !L && typeof KI === 'undefined') { // 17.50: kale şehrinde pencere ışıkları yok (yeni resimlerle yerleri tutmuyordu)
     const NS = 'http://www.w3.org/2000/svg'; L = document.createElementNS(NS, 'g'); L.id = 'kkisik'; L.setAttribute('pointer-events', 'none');
     const P = typeof KOY_YER !== 'undefined' ? KOY_YER : {};
     let h = ''; ['ev', 'main', 'saw', 'mason', 'store', 'trader', 'univ', 'farm', 'inf', 'tower'].forEach(function (k, i) {
@@ -30,7 +39,7 @@ function geceSahne() {
       h += '<circle cx="' + x + '" cy="' + y + '" r="10" fill="#ffcf6b" opacity=".3"/><rect x="' + (x - 2) + '" y="' + (y - 2.5) + '" width="4" height="5" rx=".6" fill="#ffd77a"><animate attributeName="opacity" dur="' + (3 + i % 4) + 's" repeatCount="indefinite" values="1;.75;1"/></rect>';
     });
     L.innerHTML = h; const ref = $('kkhalk') || null; sv.insertBefore(L, ref && ref.parentNode === sv ? ref : null);
-  } else if (!g && L) L.remove();
+  } else if ((!g || typeof KI !== 'undefined') && L) L.remove();
 }
 function geceHtml() {
   const g = kkGece(), k = tm(geceSonraki() / 1000);

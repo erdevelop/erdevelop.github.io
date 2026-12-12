@@ -52,13 +52,13 @@ const KI_SUS = { cicek: [550, 322], fener: [450, 520], sancak: [592, 290], cesme
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725 };
-const KI_GEN = { main: 260, well: 82 };
+const KI_GEN = { main: 225, well: 70 };
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
   for (const k in KI_ARSA) { const a = KI_ARSA[k], y = KI_YENI[k] ? 0 : (k === 'main' ? 78 : k === 'wall' ? 0 : 16); KOY_YER[k] = [a[0] / 2, a[1] / 2 + y]; }
-  KOY_YER.main = KI_YENI.main ? [625, 165] : KOY_YER.main;
-  for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 86) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
+  KOY_YER.main = KI_YENI.main ? [625, 158] : KOY_YER.main;
+  for (const k in KOY_EN) KOY_EN[k] = KI_YENI[k] ? (KI_GEN[k] || 74) : Math.round(KOY_EN[k] * (k === 'main' ? 2.1 : k === 'well' ? 1.6 : 1.4));
   // köylülerin yürüdüğü yollar (çizilmez; resimdeki taş yolları izler), resim koordinatında
   const R = [
     'M1300,1160 C1150,1100 950,1075 760,1060 C600,1040 500,960 450,860 C430,800 420,760 440,720',
@@ -202,7 +202,7 @@ function koyYerles() {
     const g = $('g-' + k); if (!g) continue; const ic = g.querySelector('.kkic'); if (!ic) continue;
     const l = Math.min((S.lv && S.lv[k]) || 0, typeof MAXL !== 'undefined' ? MAXL : 10);
     const dis = 1 + ((U[k] || k === 'farm' || k === 'well') ? .03 : .06) * l;
-    const t = 'scale(' + ((kiYeni(k) ? 1 + .01 * Math.min(l, 10) : koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10))) / dis).toFixed(4) + ')';
+    const t = 'scale(' + ((kiYeni(k) ? 1 : koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10))) / dis).toFixed(4) + ')';
     if (ic.getAttribute('transform') !== t) ic.setAttribute('transform', t);
     koyRozet(g, k, l, dis);
   }
@@ -213,7 +213,7 @@ function koyRozet(g, k, l, dis) {
   const lv = (S.lv && S.lv[k]) || 0, gizli = lv < 1 && !(S.up && S.up[k]);
   if (rz.style.display !== (gizli ? 'none' : '')) rz.style.display = gizli ? 'none' : '';
   if (gizli) return;
-  const w = KOY_EN[k] || 60, si = (kiYeni(k) ? 1 + .01 * Math.min(l, 10) : koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10))) / dis;
+  const w = KOY_EN[k] || 60, si = (kiYeni(k) ? 1 : koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10))) / dis;
   let bx = w * .36 * si, by = -w * .1 * si; const P = KOY_YER[k];
   const sinX = (KI.X0 + KI.W - 8 - P[0]) / dis, sinY = (KI.Y0 + KI.H - 8 - P[1]) / dis; if (bx > sinX) bx = sinX; if (by > sinY) by = sinY; // rozet sahnenin kenarından taşmasın
   const t = 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') scale(' + (1 / dis).toFixed(3) + ')';
