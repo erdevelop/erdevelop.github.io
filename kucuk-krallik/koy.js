@@ -120,7 +120,7 @@ function kiKur(sv) {
   // Her bölge küçük bir iç svg; kare değişimi kiSuTik'te (saniyede ~8 kez, yalnız görünen bölgeler). Gezinirken ve düşük güç modunda durur
   const su = document.createElementNS(NS, 'g'); su.id = 'kiSu'; su.setAttribute('pointer-events', 'none');
   su.innerHTML = KI_SU.map(function (r) {
-    return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="kucuk-krallik/kale-ici/su-' + r[0] + '.webp?v=1" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
+    return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="kucuk-krallik/kale-ici/su-' + r[0] + '.webp?v=2" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
   }).join('');
   sv.insertBefore(su, zem.nextSibling);
   // 17.79: otlayan hayvanlar (sur dışındaki çayırlarda), ara sıra geçen küçük kuşlar ve kelebekler
@@ -252,7 +252,8 @@ function koyHalk() {
   const h = $('kkhalk'); if (!h || typeof S === 'undefined' || !S.lv) return;
   let n = 0; for (const k in KOY_YER) if ((S.lv[k] || 0) > 0 || k === 'main') n++;
   const asker = Object.keys(U || {}).some(function (k) { return (S.ar[k] || 0) > 0; });
-  const say = Math.min(10, 2 + Math.round(n * .7)), anah = say * 2 + (asker ? 1 : 0);
+  const isk = Object.keys(KI_IS).filter(function (k) { return (S.lv[k] || 0) > 0 && KI_ARSA[k]; });
+  const say = Math.min(10, 2 + Math.round(n * .7)), anah = say * 2 + (asker ? 1 : 0) + '|' + isk.join();
   if (anah === _koyHalkN) return; _koyHalkN = anah;
   // 17.25: çizgi film figürler yerine resimli köylüler (kucuk-krallik/koylu/<id>.webp, sağa dönük); koyYon yürüdüğü yöne göre aynalar
   const TIP = ['ciftci', 'kadin', 'yasli', 'cocuk', 'ciftci', 'kadin'];
@@ -264,8 +265,31 @@ function koyHalk() {
       '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
   if (asker) [[785, 578], [810, 590], [397, 243], [603, 247]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
+  // 17.80: binaların önünde küçük hareketler (talim yapan asker, taş kıran işçi, odun taşıyan...). Yalnız kurulu binalarda; taş tabanın ön kenarında
+  isk.forEach(function (k, n) {
+    const c = KI_ARSA[k], cx = c[0] / 2, cy = c[1] / 2;
+    KI_IS[k].forEach(function (a, i) {
+      const gk = '-' + ((n * 1.3 + i * 2.1) % 7).toFixed(1) + 's';
+      if (a[0] === 'yuru') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><g class="kiIsY" style="--dx:' + a[4] + 'px;--dy:' + a[5] + 'px;animation-duration:' + a[6] + 's;animation-delay:' + gk + '">' + koyKoylu(a[1]) + '</g></g>';
+      else if (a[0] === 'vur') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><ellipse cx="3.6" cy="-.6" rx="1.7" ry="1.1" fill="#8d8678"/><ellipse cx="3.3" cy="-1" rx="1.1" ry=".6" fill="#b3ab9b"/><circle class="kiIsT" cx="3.6" cy="-1.6" r="1.1" style="animation-delay:' + gk + '"/><g class="kiIsV" style="animation-delay:' + gk + '">' + koyKoylu(a[1]) + '</g></g>';
+      else if (a[0] === 'kiv') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><circle class="kiIsK" r=".7" style="animation-delay:' + gk + '"/><circle class="kiIsK" cx="1.4" cy="-.8" r=".5" style="animation-delay:-' + (i + .4) + 's"/></g>';
+    });
+  });
   h.innerHTML = s;
 }
+/* 17.80: bina önü hareketleri. ['yuru', resim, x, y, dx, dy, sn] gidip gelir; ['vur', resim, x, y] yerinde vurur (taş + toz); ['kiv', , x, y] kıvılcım. x,y arsa merkezine göre dünya birimi */
+const KI_IS = {
+  inf: [['yuru', 'nobetci', -27, 4, 19, 9.5, 9], ['yuru', 'nobetci', -23, 2, 19, 9.5, 9]],
+  spear: [['yuru', 'nobetci', 8, 14, 19, -9.5, 10]],
+  arch: [['yuru', 'nobetci', -27, 4, 19, 9.5, 11]],
+  cav: [['yuru', 'nobetci', 8, 14, 19, -9.5, 12]],
+  stone: [['vur', 'ciftci', -17, 9]],
+  mason: [['vur', 'ciftci', 12, 11]],
+  wood: [['yuru', 'tasiyici', -27, 4, 19, 9.5, 12]],
+  saw: [['yuru', 'tasiyici', 8, 14, 19, -9.5, 13]],
+  farm: [['yuru', 'sepet', -27, 4, 19, 9.5, 14]],
+  iron: [['kiv', '', -12, 6]]
+};
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
 function koyYon() {
   const h = $('kkhalk'); if (!h || document.hidden || KZ.drag || KZ.pinch || KZ.suz) return;
@@ -302,6 +326,11 @@ function koyInit() {
     '@keyframes kkDum{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(5px,-22px) scale(2.6);opacity:0}}' +
     'svg.scene.kkkoy .bird{display:none}' + // 17.57: eski çizgi kuşlar şehirde yok (her kare sahneyi yeniden çizdiriyordu)
     'svg.scene g.kkky .kkf{animation:none}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
+    '#kkhalk .kiIsY{animation:kiIsY 9s linear infinite}@keyframes kiIsY{0%{transform:translate(0,0) scale(1,1)}46%,49.9%{transform:translate(var(--dx),var(--dy)) scale(1,1)}50%{transform:translate(var(--dx),var(--dy)) scale(-1,1)}96%,99.9%{transform:translate(0,0) scale(-1,1)}100%{transform:translate(0,0) scale(1,1)}}' +
+    '#kkhalk .kiIsV{animation:kiIsV 1.6s ease-in infinite}@keyframes kiIsV{0%,100%{transform:rotate(-9deg)}55%{transform:rotate(-9deg)}70%{transform:rotate(13deg)}82%{transform:rotate(2deg)}}' +
+    '#kkhalk .kiIsT{fill:rgba(214,200,175,.7);transform-box:fill-box;transform-origin:center;opacity:0;animation:kiIsT 1.6s ease-out infinite}@keyframes kiIsT{0%,69%{opacity:0;transform:scale(.4)}74%{opacity:.8}100%{opacity:0;transform:scale(2.4) translateY(-1px)}}' +
+    '#kkhalk .kiIsK{fill:#ffb347;animation:kiIsK 1.1s steps(1) infinite}@keyframes kiIsK{0%,100%{opacity:0}35%{opacity:1}55%{opacity:.4}70%{opacity:0}}' +
+    'svg.scene.kzHar #kkhalk [class^="kiIs"],svg.scene.aeDur #kkhalk [class^="kiIs"],svg.scene.kkDur #kkhalk [class^="kiIs"]{animation-play-state:paused}html.kkDusuk #kkhalk [class^="kiIs"]{animation:none}' +
     'svg.scene .kknob{animation:kkNob 5s ease-in-out infinite}@keyframes kkNob{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}' +
     'html.kkGucDusuk svg.scene .kkdum{display:none}' + // 17.7: Düşük güç modunda duran duman, süzgeç yüzünden siyah kare çiziyordu
     '@media (prefers-reduced-motion:reduce){svg.scene .kkdum,svg.scene .kkky{display:none}svg.scene .kknob,svg.scene g.kkky .kkf{animation:none}}';
@@ -340,7 +369,7 @@ function kzBaz() {
   return A > KI.W / KI.H ? [KI.W, KI.W / A] : [KI.H * A, KI.H];
 }
 /* 17.79: hareketli su bölgeleri [ad, x, y, en, boy] (zemin resmi pikseli), her şerit KI_SU_N kare. Zemin değişirse /mnt/project-files/kucuk-krallik/kale-ici-1762/su/gen.py ile yeniden üret */
-const KI_SU = [['a', 1840, 560, 160, 540], ['b', 1760, 1030, 240, 240], ['c', 1400, 1250, 300, 250], ['d', 440, 210, 240, 130]];
+const KI_SU = [['a', 1840, 560, 160, 540], ['b', 1760, 1030, 240, 240], ['c', 1400, 1250, 300, 250], ['d', 440, 200, 350, 150]];
 const KI_SU_N = 10;
 let _kiSuT = 0, _kiSuK = 0;
 function kiSuTik() {
