@@ -127,7 +127,8 @@ function kiKur(sv) {
   const hy = document.createElementNS(NS, 'g'); hy.id = 'kiHay'; hy.setAttribute('pointer-events', 'none');
   hy.innerHTML = KI_HAY.map(function (h, i) {
     const T = KI_HAYT[h[0]];
-    return '<g transform="translate(' + h[1] + ' ' + h[2] + ') scale(' + (h[3] ? -1 : 1) * T.s + ' ' + T.s + ')"><g class="kiHyY" style="animation-duration:' + (38 + i * 7) + 's;animation-delay:-' + (i * 5) + 's">' + T.g + '<g class="kiHyB" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's;animation-duration:' + (6 + i % 3 * 1.5) + 's">' + T.b + '</g></g></g>';
+    const w = T.w, hh = w * T.o;
+    return '<g transform="translate(' + h[1] + ' ' + h[2] + ')"><g class="kiHyY" style="animation-duration:' + (38 + i * 7) + 's;animation-delay:-' + (i * 5) + 's"><ellipse cx="0" cy="0" rx="' + (w * .42).toFixed(1) + '" ry="' + (w * .1).toFixed(1) + '" fill="#000" opacity=".22"/><image href="kucuk-krallik/kale-ici/hay-' + h[0] + '.webp?v=1" x="' + (-w / 2) + '" y="' + (-hh * .97).toFixed(2) + '" width="' + w + '" height="' + hh.toFixed(2) + '"' + (h[3] ? ' transform="scale(-1 1)"' : '') + '/></g></g>';
   }).join('');
   sv.insertBefore(hy, su.nextSibling);
   const tr = document.createElementNS(NS, 'g'); tr.id = 'kiTarla'; tr.setAttribute('pointer-events', 'none'); tr.innerHTML = kiTarlaCiz(); sv.insertBefore(tr, hy);
@@ -418,12 +419,8 @@ function kiSuTik() {
   }
 }
 function kiSuBasla() { if (_kiSuT) return; try { if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return; } catch (e) { } _kiSuT = setInterval(kiSuTik, 125); }
-/* hayvanlar: [tür, x, y, sola bakar] dünya koordinatı; g = gövde, b = otlarken eğilen baş */
-const KI_HAYT = {
-  koyun: { s: .62, g: '<ellipse cx="0" cy="3.4" rx="4.6" ry="1" fill="#000" opacity=".22"/><path d="M-2.4,0V3.2M-1.2,0V3.3M1.4,0V3.3M2.5,0V3.2" stroke="#3b332b" stroke-width=".7"/><ellipse cx="0" cy="-.6" rx="4" ry="2.5" fill="#ece6d8"/><ellipse cx="-.6" cy="-1.5" rx="2.6" ry="1.2" fill="#f8f4ea"/>', b: '<ellipse cx="4.2" cy="-1" rx="1.5" ry="1.1" fill="#3b332b"/>' },
-  inek: { s: .8, g: '<ellipse cx="0" cy="4.2" rx="5.6" ry="1.1" fill="#000" opacity=".22"/><path d="M-3.4,0V4M-2.2,0V4.1M2.2,0V4.1M3.3,0V4" stroke="#4a3526" stroke-width=".8"/><path d="M-4.6,-2.2 Q-4.8,-3.4 -3,-3.4 H3.2 Q4.6,-3.4 4.6,-1.6 V.4 Q4.6,1 3.6,1 H-3.6 Q-4.6,1 -4.6,.2 Z" fill="#8a5a3a"/><path d="M-1.6,-3.4 Q.6,-1.4 -.8,1 H-3 Q-1.8,-1.2 -3,-3.4 Z" fill="#efe6d6"/>', b: '<path d="M4,-3 L6.4,-2.6 Q7.2,-1.4 6.6,-.6 L5,-.6 Z" fill="#7a4e32"/>' },
-  geyik: { s: .7, g: '<ellipse cx="0" cy="4.6" rx="4.4" ry=".9" fill="#000" opacity=".2"/><path d="M-2.6,0V4.4M-1.6,0V4.5M1.8,0V4.5M2.7,0V4.4" stroke="#5b3d24" stroke-width=".6"/><ellipse cx="0" cy="-.8" rx="3.7" ry="1.9" fill="#a8743f"/><ellipse cx="-3.5" cy="-1.3" rx=".7" ry=".8" fill="#f2e8d4"/>', b: '<path d="M2.6,-1.6 L4.6,-5 L5.8,-4.6 L6.4,-3.6 L5,-3.4 L4,-.6 Z" fill="#a8743f"/><path d="M4.8,-5 L4.4,-7.2 M4.6,-6.2 L5.6,-7 M5.2,-5 L6,-6.6" stroke="#6b4a2a" stroke-width=".35" fill="none"/>' }
-};
+/* hayvanlar: [tür, x, y, sola bakar] dünya koordinatı. 17.92: Erdal'ın resimleri (kale-ici/hay-<tür>.webp, 200 px en, sağa dönük); w = dünya birimi en, o = boy/en */
+const KI_HAYT = { koyun: { w: 6.4, o: .76 }, inek: { w: 9.5, o: .705 }, geyik: { w: 7.6, o: 1.475 } };
 const KI_HAY = [['koyun', 902, 212, 0], ['koyun', 921, 224, 1], ['koyun', 889, 229, 0], ['koyun', 938, 208, 1], ['geyik', 118, 228, 0], ['geyik', 139, 241, 1], ['inek', 893, 675, 1], ['inek', 912, 694, 0]];
 /* kuş sürüleri [x0, y0, x1, y1, döngü sn, gecikme sn] (döngünün ilk %38'inde geçer); kelebekler [x, y, renk] */
 const KI_KUS = [[-40, 330, 1040, 120, 46, 4], [1040, 520, -40, 300, 63, 30], [-40, 90, 1040, 250, 81, 55]];
