@@ -11,8 +11,8 @@
 
 // 15.18: 16 sekme (4'lü dört satır). Yeni dört sekme: Savunma (v), Teçhizat (e), Üstat (u), Lonca (n); simgeleri ikon/t-<sekme>.webp.
 const SEKME = [
-  ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['v', 'Savunma', 'Defence'], ['o', 'Ordu', 'Army'],
-  ['e', 'Teçhizat', 'Gear'], ['s', 'Savaş', 'War'], ['h', 'Komutan', 'Heroes'], ['u', 'Üstat', 'Masters'],
+  ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['h', 'Komutan', 'Heroes'], ['v', 'Savunma', 'Defence'], ['o', 'Ordu', 'Army'],
+  ['e', 'Teçhizat', 'Gear'], ['s', 'Savaş', 'War'], ['u', 'Üstat', 'Masters'],
   ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'], ['n', 'Lonca', 'Guild'],
   ['g', 'Görevler', 'Quests'], ['c', 'Çanta', 'Bag'], ['a', 'Arena', 'Arena'], ['p', 'Profil', 'Profile']
 ];

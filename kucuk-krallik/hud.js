@@ -21,10 +21,10 @@ const HUD_SOL = [
   ['l', 't-l', 'Lord', 'Lord', 't:l'],
   ['t', 't-t', 'Tüccar', 'Trader', 't:t']
 ];
-// 17.103: aynı bölümü açan çift düğmeler birleşti (Lonca → Lord, Araştırma → Binalar, Çanta → Görevler, Komutan → Savaş);
+// 17.103: aynı bölümü açan çift düğmeler birleşti (Lonca → Lord, Araştırma → Binalar, Çanta → Görevler, Komutan → Ordu (17.117));
 // sağdaki büyük düğme Arena, solda Tüccar. Birleşen sekmenin rozeti onu açan düğmede görünür (HUD_KAPSA).
 const HUD_SAG = ['a', 't-a', 'Arena', 'Arena', 't:a'];
-const HUD_KAPSA = { b: ['b', 'r', 'u'], g: ['g', 'c', 'p'], l: ['l', 'n'], o: ['o', 'k', 'v', 'e'], s: ['s', 'h'] };
+const HUD_KAPSA = { b: ['b', 'r', 'u'], g: ['g', 'c', 'p'], l: ['l', 'n'], o: ['o', 'k', 'h', 'v', 'e'], s: ['s'] };
 const HUD_GRUP_NE = { koy: 't:b', krl: 't:l', ben: 't:g', ordu: 't:o', savas: 't:s' };
 const HUD_ALT = [
   ['b', 't-b', 'Binalar', 'Buildings', 't:b', 'hudB'],
