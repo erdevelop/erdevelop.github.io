@@ -9,9 +9,10 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. hbInit icerikInit içinden çağrılır. */
 
 const HB_RES = {};
+const HB_SURUM = { 'harita/kamp': 2 }; // resim değişince sürümü artır (önbellek)
 function hbIm(yol) {
   let im = HB_RES[yol];
-  if (!im) { im = HB_RES[yol] = new Image(); im.decoding = 'async'; im.src = 'kucuk-krallik/' + yol + '.webp?v=1'; }
+  if (!im) { im = HB_RES[yol] = new Image(); im.decoding = 'async'; im.src = 'kucuk-krallik/' + yol + '.webp?v=' + (HB_SURUM[yol] || 1); }
   return im.complete && im.naturalWidth ? im : null;
 }
 /* resmi ayakları (x, y) noktasında olacak şekilde çiz; ay: resmin altından ayak payı (0–1) */
