@@ -291,33 +291,19 @@ function koyHalk() {
   });
   if (hA === h) h.innerHTML = sA + s; else { hA.innerHTML = sA; h.innerHTML = s; }
 }
-/* 17.86: alt çimenlikte tarlalar (Erdal'ın işaretlediği alan). [merkez x, y, yarı boy, yarı en, tür] zemin resmi pikseli; eksenler yolun yönünde.
-   Yerler çim maskesiyle ölçüldü: süvari kışlası ve vergi dairesi arsalarına, anıta ve yola değmez. Tür: b buğday, h yarısı biçilmiş, s sebze */
-const KI_TARLA = [[450, 975, 62, 24, 'b'], [720, 1110, 62, 24, 'h'], [865, 1160, 50, 22, 'b'], [635, 1130, 40, 20, 's']];
+/* 17.87: alt çimenlikte tarlalar Erdal'ın resimleri (sus/tarla-bugday.webp, sus/tarla-sebze.webp) ve değirmen. [tür, x, y, en] dünya birimi, x,y = tarlanın yerdeki merkezi.
+   Değirmen (d) 12 karelik şerit (sus/degirmen-kare.webp, 320 px kare; üretim /mnt/project-files/kucuk-krallik/kale-ici-1762/tarla/mill.py), kanatları kiSuTik döndürür; x,y = taş tabanın merkezi.
+   Yerler süvari kışlası ve vergi dairesi arsalarına, anıta ve yola değmez; değişirse KI_MEY ve KI_TARLA_IS'e de bak */
+const KI_TARLA = [['b', 231, 482, 60], ['s', 345, 562, 60], ['b', 432, 580, 52], ['d', 288, 540, 62]];
 const KI_TARLA_IS = [['sal', 'capaci', 322, 566], ['sal', 'capaci', 352, 549, 1], ['yuru', 'sepet', 207, 478, 30, 14.4, 16], ['yuru', 'ciftci', 414, 571, 34, 16.3, 18], ['sal', 'capaci', 371, 561]];
 function kiTarlaCiz() {
-  const U = [.5, .24], V = [-.5, .25]; let h = '';
-  const P = function (c, a, b) { return (c[0] / 2 + a * U[0] + b * V[0]).toFixed(1) + ',' + (c[1] / 2 + a * U[1] + b * V[1]).toFixed(1); };
-  const dort = function (c, a0, a1, b0, b1) { return 'M' + P(c, a0, b0) + ' L' + P(c, a1, b0) + ' L' + P(c, a1, b1) + ' L' + P(c, a0, b1) + ' Z'; };
-  KI_TARLA.forEach(function (t, n) {
-    const a = t[2], b = t[3], tur = t[4];
-    h += '<path d="' + dort(t, -a - 3, a + 3, -b - 3, b + 3) + '" fill="#4f4a2c" opacity=".35" stroke="#4f4a2c" stroke-opacity=".25" stroke-width="2.4" stroke-linejoin="round"/>';
-    h += '<path d="' + dort(t, -a, a, -b, b) + '" fill="' + (tur === 's' ? '#5e4a30' : '#b39446') + '" stroke="#5a4526" stroke-width=".7" stroke-linejoin="round"/>';
-    const bic = tur === 'h' ? a * .1 : a; // biçilmiş kısım: bu noktadan sonrası anız
-    if (tur === 'h') h += '<path d="' + dort(t, bic, a, -b, b) + '" fill="#8f7b4a"/>';
-    let r1 = '', r2 = '', r3 = '';
-    for (let y = -b + 3; y < b - 1; y += 4) {
-      if (tur === 's') { for (let x = -a + 4; x < a - 2; x += 5.5) r3 += '<ellipse cx="' + P(t, x + (y % 8 ? 1.5 : 0), y).replace(',', '" cy="') + '" rx="1.5" ry="1" fill="' + ((x + y) % 3 ? '#5f8238' : '#739a44') + '"/>'; continue; }
-      r1 += 'M' + P(t, -a + 2, y) + ' L' + P(t, bic - (tur === 'h' ? 2 : 2), y) + ' '; r2 += 'M' + P(t, -a + 2, y + 1.6) + ' L' + P(t, bic - 2, y + 1.6) + ' ';
-      if (tur === 'h') r3 += '<path d="M' + P(t, bic + 2, y) + ' L' + P(t, a - 2, y) + '" stroke="#77643a" stroke-width=".5" stroke-dasharray="2 2.5" fill="none"/>';
-    }
-    if (r1) h += '<path d="' + r1 + '" stroke="#8a6f2c" stroke-width="1" fill="none" opacity=".75"/><path d="' + r2 + '" stroke="#d6bd6a" stroke-width=".7" fill="none" opacity=".6"/>';
-    h += r3;
-    if (tur === 'h') [[a * .35, -b * .5], [a * .6, b * .3], [a * .82, -b * .2], [a * .45, b * .65]].forEach(function (q) { // demetler
-      const xy = P(t, q[0], q[1]).split(','); h += '<g transform="translate(' + xy[0] + ' ' + xy[1] + ')"><ellipse cx="0" cy=".5" rx="2" ry=".7" fill="rgba(30,20,8,.3)"/><path d="M-1.3,.4 L-.5,-2.6 L0,-3.4 L.5,-2.6 L1.3,.4 Z" fill="#c9a94e" stroke="#7d6328" stroke-width=".3"/><path d="M-.8,-1.2 H.8" stroke="#6b4f1f" stroke-width=".4"/></g>';
-    });
-  });
-  return h;
+  const R = { b: ['tarla-bugday', 640, 389, .527], s: ['tarla-sebze', 640, 386, .514] };
+  return KI_TARLA.slice().sort(function (a, b) { return a[2] - b[2]; }).map(function (t) {
+    const w = t[3];
+    if (t[0] === 'd') return '<svg class="kiKare" data-n="12" data-w="320" x="' + (t[1] - w * .556).toFixed(1) + '" y="' + (t[2] - w * .943).toFixed(1) + '" width="' + w + '" height="' + w + '" viewBox="0 0 320 320" overflow="hidden"><image href="kucuk-krallik/sus/degirmen-kare.webp?v=1" x="0" y="0" width="3840" height="320"/></svg>';
+    const r = R[t[0]], h = w * r[2] / r[1];
+    return '<image href="kucuk-krallik/sus/' + r[0] + '.webp?v=1" x="' + (t[1] - w / 2).toFixed(1) + '" y="' + (t[2] - h * r[3]).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>';
+  }).join('');
 }
 /* 17.80: bina önü hareketleri. ['yuru', resim, x, y, dx, dy, sn] gidip gelir; ['vur', resim, x, y] yerinde vurur (taş + toz); ['kiv', , x, y] kıvılcım. x,y arsa merkezine göre dünya birimi */
 const KI_IS = {
@@ -423,7 +409,7 @@ function kiSuTik() {
   const c = sv.classList; if (c.contains('kzHar') || c.contains('aeDur') || c.contains('kkDur') || c.contains('kkzsur')) return;
   if (!sv.getClientRects().length) return;
   _kiSuK = (_kiSuK + 1) % KI_SU_N;
-  _kiSuS++; const kr = document.querySelectorAll('#kksus svg.kiKare'); for (let i = 0; i < kr.length; i++) { const im = kr[i].firstChild; if (im) im.setAttribute('x', -(_kiSuS % (+kr[i].dataset.n || 1)) * 256); } // 17.84: flama kareleri
+  _kiSuS++; const kr = sv.querySelectorAll('svg.kiKare'); for (let i = 0; i < kr.length; i++) { const im = kr[i].firstChild; if (im) im.setAttribute('x', -(_kiSuS % (+kr[i].dataset.n || 1)) * (+kr[i].dataset.w || 256)); } // 17.84: flama kareleri
   const x0 = KZ.cx - KZ.w / 2, y0 = KZ.cy - KZ.h / 2, x1 = x0 + KZ.w, y1 = y0 + KZ.h, ch = g.children;
   for (let i = 0; i < KI_SU.length; i++) {
     const r = KI_SU[i]; if (KZ.cx != null && (r[1] / 2 > x1 || (r[1] + r[3]) / 2 < x0 || r[2] / 2 > y1 || (r[2] + r[4]) / 2 < y0)) continue; // ekranda değil

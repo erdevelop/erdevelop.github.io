@@ -152,6 +152,8 @@ function gezInit() {
     '#kkGez .gzb img{width:26px;height:26px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));opacity:.8}' +
     '#kkGez .gzb.on{color:var(--ink);background:color-mix(in srgb,var(--gold,#C9A145) 22%,transparent);border-color:color-mix(in srgb,var(--gold,#C9A145) 70%,transparent)}#kkGez .gzb.on img{opacity:1;transform:scale(1.08)}' +
     '#kkGez .gzb:active{transform:scale(.95)}' +
+    // 17.87: çift dokunma gecikmesi yok; Harita/Posta/Ayarlar öbür düğmelerle aynı genişlikte. Düğme aralarına, çubuğun kenar ve alt boşluğuna (iPhone ana ekran çizgisi payı) dokunmak en yakın düğmeye sayılır (aşağıda click)
+    '#kkGez,#kkGez .gzb{touch-action:manipulation;-webkit-tap-highlight-color:transparent}html body #kkGez .gzu{flex:1 1 0}' +
     '#kkGez .gzb.nok::after{content:"";position:absolute;top:4px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 2px var(--bg)}' +
     '#kkGez .gzb.yeni{animation:kkYeniNabiz 1.6s ease-in-out infinite}' +
     // 17.20: üst simge satırı kalktı; Harita, Posta ve Ayarlar alt çubuğun sağında
@@ -190,7 +192,12 @@ function gezInit() {
   nav.innerHTML += [['harita', 'Harita', 'Map', 'mapBtn'], ['posta', 'Posta', 'Mail', 'postaBtn'], ['ayar', 'Ayarlar', 'Settings', 'ayarBtn']].map(function (U) { return '<button type="button" class="gzb gzu" data-u="' + U[0] + '" data-b="' + U[3] + '"><img src="kucuk-krallik/ikon/u-' + U[0] + '.webp" alt="" decoding="async"><span>' + kkL(U[1], U[2]) + '</span><i class="gzn hide"></i></button>'; }).join('');
   document.body.appendChild(nav);
   nav.addEventListener('click', function (e) {
-    const b = e.target.closest && e.target.closest('.gzb'); if (!b) return; try { sfx('tap'); } catch (x) { }
+    let b = e.target.closest && e.target.closest('.gzb');
+    if (!b && e.target === nav) { // 17.87: boşluğa gelen dokunuş en yakın düğmeye (Ayarlar ekran kenarında zor basılıyordu)
+      let en = 1e9; nav.querySelectorAll('.gzb').forEach(function (x) { if (!x.offsetParent) return; const r = x.getBoundingClientRect(), d = Math.max(r.left - e.clientX, e.clientX - r.right, 0); if (d < en) { en = d; b = x; } });
+      if (en > 14) b = null;
+    }
+    if (!b) return; try { sfx('tap'); } catch (x) { }
     if (b.dataset.u) { const o = document.getElementById(b.dataset.b); if (o) o.click(); if (b.dataset.u === 'ayar') setTimeout(gezAyarKoy, 60); return; }
     gezBas(b.dataset.g);
   });
