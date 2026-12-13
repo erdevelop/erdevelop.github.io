@@ -8,6 +8,9 @@
    · Sol sütun: Etkinlik, Görevler, Posta, Lord, Lonca, Araştırma, Çanta. Sağda Komutan. Alt köşeler: Binalar, Ordu | Savaş, Harita.
    Düğmeler gizli asıl düğmeleri (sekme, alt çubuk, posta...) tıklar; yani eski kodun hepsi aynen çalışır.
    Sekme kilitliyse düğmesi görünmez; sekmede kırmızı nokta (kknok) varsa düğmede de görünür.
+   17.97: bölüm ekranları (Binalar, Ordu...) pencere gibi (html.hudBol): üstte tek koyu başlık (kaleye dön, bölüm adı, kaynaklar),
+   altta yalnız o bölümün alt sekmeleri yuvarlak düğme; alt çubuk (#kkGez), kaynak şeridi ve mevsim çipleri gizli.
+   Bölümler arasında ana ekrandan geçilir. Başlıktaki kaynaklara dokunmak kaynak kartlarını aç/kapa yapar.
    Yalnızca tanımlar; hudInit icerikInit içinden (aeInit sonrası) çağrılır. */
 
 // [kimlik, simge, Türkçe ad, İngilizce ad, ne yapar: 't:x' sekme, 'g:x' alt çubuk grubu, 'b:id' düğme, 'etk' etkinlik çipi]
@@ -72,6 +75,9 @@ function hudCiz() {
   if (H.classList.contains('hudKlasik') && H.classList.contains('kkResK')) hudKlasik(false); // kaynak kartları kapandı → düzen geri
   const on = hudAcik();
   if (H.classList.contains('hudOn') !== on) { H.classList.toggle('hudOn', on); setTimeout(function () { try { aeBoy(); kzUygula(); } catch (e) { } }, 0); }
+  let bol = false; try { bol = !on && document.body.classList.contains('kkGez') && !document.body.classList.contains('kkEv') && !H.classList.contains('kkBaslaBek'); } catch (e) { }
+  if (H.classList.contains('hudBol') !== bol) { H.classList.toggle('hudBol', bol); setTimeout(function () { try { gezCiz(); } catch (e) { } }, 0); }
+  if (bol) hudBasCiz();
   if (!on) return;
   // düğmeler
   hud.querySelectorAll('.hudD[data-ne]').forEach(function (b) {
@@ -100,6 +106,19 @@ function hudCiz() {
   H.style.setProperty('--hudPorAlt', Math.round(hud.querySelector('#hudPorW').getBoundingClientRect().bottom) + 'px');
   H.style.setProperty('--hudUstAlt', Math.round(Math.max(ust.getBoundingClientRect().bottom, sr && sr.offsetHeight ? sr.getBoundingClientRect().bottom : 0, hud.querySelector('#hudPorW').getBoundingClientRect().bottom)) + 'px');
   const zu = Math.round(hudZoomUst()); if (hud._zu !== zu) { hud._zu = zu; try { kzUygula(); } catch (e) { } }
+}
+// 17.97: bölüm ekranının başlığı
+function hudBasCiz() {
+  const b = document.getElementById('kkBas'); if (!b) return;
+  const on = document.querySelector('#tabs .tab.on'), ad = on ? on.textContent.trim() : '';
+  const ae = b.querySelector('.bsAd'); if (ae.textContent !== ad) ae.textContent = ad;
+  const mini = document.getElementById('kkMini');
+  b.querySelectorAll('.bsK>span').forEach(function (k) { const e = mini && mini.querySelector('[data-chx="' + k.dataset.i + '"] .kmv'), v = e ? e.textContent : '', x = k.querySelector(':scope>b'); if (x.textContent !== v) x.textContent = v; });
+  b.querySelector('.bsK').setAttribute('aria-expanded', document.documentElement.classList.contains('kkResK') ? 'false' : 'true');
+}
+function hudEve() {
+  try { sfx('tap'); } catch (e) { }
+  try { if (gezAktif() === 'koy') gezOdak(false); else gezBas('koy'); gezOdak(false); gezUste(false); } catch (e) { }
 }
 function hudIste() { if (hudBek) return; hudBek = 1; requestAnimationFrame(hudCiz); }
 // zoom düğmeleri (koy.js kzDugme) sahnenin sağ üstünde: düzen açıkken sağdaki Komutan düğmesinin altına iner
@@ -156,6 +175,23 @@ function hudInit() {
     'html.hudOn body.kkEv main>#offsum:not(.hide),html.hudOn body.kkEv main>#draidc:not(.hide),html.hudOn body.kkEv main>#evt:not(.hide),html.hudOn body.kkEv main>#olayv:not(.hide){left:calc(max(10px,env(safe-area-inset-left,0px)) + 58px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 70px);max-height:calc(100vh - var(--aeTop,120px) - 130px)}' +
     'html.hudOn body.kkEv main>#olayv:not(.hide){right:auto;max-width:calc(100% - 150px)}' +
     '@media (max-height:560px){html.hudOn body.kkEv main>#offsum:not(.hide),html.hudOn body.kkEv main>#draidc:not(.hide),html.hudOn body.kkEv main>#evt:not(.hide){left:calc(max(10px,env(safe-area-inset-left,0px)) + 160px)}}' +
+    // 17.97: bölüm ekranı pencere gibi
+    '#kkBas{display:none}html.hudBol #kkBas{display:flex}' +
+    '#kkBas{position:fixed;top:0;left:0;right:0;z-index:63;height:calc(54px + env(safe-area-inset-top,0px));box-sizing:border-box;align-items:center;gap:8px;padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));background:linear-gradient(#3a2817,#24180e);border-bottom:2px solid #c9a145;box-shadow:0 3px 10px rgba(0,0,0,.4)}' +
+    '#kkBas .bsEv{flex:none;width:40px;height:40px;min-width:0!important;min-height:0!important;padding:0!important;margin:0;display:grid;place-items:center;border-radius:50%!important;background:radial-gradient(circle at 40% 35%,#5a4330,#2a1d13 75%)!important;border:2px solid #d9b25c!important;box-shadow:0 2px 5px rgba(0,0,0,.5)!important;cursor:pointer;overflow:hidden}#kkBas .bsEv img{width:26px;height:26px;max-width:none}#kkBas .bsEv:active{transform:scale(.93)}' +
+    '#kkBas .bsAd{flex:0 1 auto;min-width:0;font:800 15px/1.1 Cinzel,Georgia,serif;letter-spacing:.5px;color:#f6ead0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#kkBas .bsK{flex:1 0 auto;display:flex;justify-content:flex-end;gap:5px;padding:0;margin:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;font:inherit;min-width:0}' +
+    '#kkBas .bsK>span{display:flex;flex-direction:column;align-items:center;min-width:22px}#kkBas .bsK img{width:20px;height:20px;object-fit:contain}#kkBas .bsK i{font-style:normal;font-size:15px;line-height:20px}#kkBas .bsK>span>b{font:800 10.5px/1.15 system-ui,sans-serif;color:#fff;white-space:nowrap}' +
+    '@media (max-width:370px){#kkBas .bsK{gap:2px}#kkBas .bsK>span>b{font-size:9.5px}#kkBas .bsAd{font-size:13px}}' +
+    'html.hudBol body #kkMini,html.hudBol body #kkSerit,html.hudBol body #kkGez{display:none!important}' +
+    'html.hudBol body main{padding-top:calc(62px + env(safe-area-inset-top,0px))!important}html.hudBol main>.res{margin-top:0}' +
+    'html.hudBol body.kkAlt #tabs{bottom:0!important;justify-content:space-around;gap:4px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#3a2817,#24180e)!important;border-top:2px solid #c9a145!important;box-shadow:0 -3px 10px rgba(0,0,0,.4)!important}' +
+    'html.hudBol body #tabs .tab{flex:0 1 auto!important;min-width:0;height:auto!important;min-height:0!important;display:flex;flex-direction:column;align-items:center;gap:2px!important;padding:2px 4px!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#f6ead0!important;font:800 10.5px/1.15 system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;overflow:visible!important}' +
+    'html.hudBol body #tabs .tab .tik{width:44px!important;height:44px!important;padding:6px;box-sizing:border-box;margin:0!important;border-radius:50%;background:radial-gradient(circle at 40% 35%,#5a4330,#2a1d13 75%);border:2px solid #d9b25c;box-shadow:0 2px 6px rgba(0,0,0,.5);transform:none!important;object-fit:contain}' +
+    'html.hudBol body #tabs .tab.on{color:#f5d27a!important}html.hudBol body #tabs .tab.on .tik{border-color:#f5d27a;box-shadow:0 0 10px rgba(245,198,74,.75)}' +
+    'html.hudBol body #tabs .tab:active .tik{transform:scale(.93)!important}html.hudBol body #tabs .tab.kknok::after{top:-2px;right:calc(50% - 26px)}' +
+    'html.hudBol body #tabs #kkSonraki{color:#f6ead0}' +
+    '@media (max-height:560px){html.hudBol body #tabs .tab .tik{width:36px!important;height:36px!important;padding:5px}#kkBas{height:calc(46px + env(safe-area-inset-top,0px))}#kkBas .bsEv{width:34px;height:34px}html.hudBol body main{padding-top:calc(54px + env(safe-area-inset-top,0px))!important}}' +
     'html.kkAcilis #kkHud,html.kkTamAcik #kkHud{display:none!important}';
   document.head.appendChild(st);
 
@@ -171,6 +207,14 @@ function hudInit() {
     '<div class="hudP hudSag">' + hudDugme(['h', 't-h', 'Komutan', 'Commander', 't:h']) + '</div>' +
     '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
   document.body.appendChild(hud);
+  const bas = document.createElement('div'); bas.id = 'kkBas';
+  bas.innerHTML = '<button type="button" class="bsEv" aria-label="' + kkL('Kaleye dön', 'Back to the castle') + '" title="' + kkL('Kaleye dön', 'Back to the castle') + '"><img src="kucuk-krallik/ikon/t-v.webp" alt=""></button><div class="bsAd"></div>' +
+    '<button type="button" class="bsK" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' + HUD_KAY.map(function (r) { return '<span data-i="' + r[2] + '"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt=""><b></b></span>'; }).join('') + '<span data-i="6"><i>💎</i><b></b></span></button>';
+  document.body.appendChild(bas);
+  bas.querySelector('.bsEv').addEventListener('click', hudEve);
+  bas.querySelector('.bsK').addEventListener('click', function () { try { sfx('tap'); } catch (e) { } try { const k = document.documentElement.classList.contains('kkResK'); gezResKoy(k); if (k) window.scrollTo(0, 0); } catch (e) { } });
+  // kaydırma hizası: yapışan üst bölüm artık başlık
+  if (typeof gezUstBoy === 'function' && !gezUstBoy._hud) { const o = gezUstBoy; gezUstBoy = function () { if (document.documentElement.classList.contains('hudBol')) return bas.offsetHeight; return o.apply(this, arguments); }; gezUstBoy._hud = 1; }
   hud.addEventListener('click', function (e) {
     const t = e.target.closest && e.target.closest('button'); if (!t) return;
     if (t.id === 'hudKay' || t.id === 'hudDur') { try { sfx('tap'); } catch (x) { } hudKlasik(true); return; }
@@ -201,7 +245,12 @@ function hudInit() {
     kkGezHedef = function (e) {
       const r = o.apply(this, arguments);
       try {
-        if (!hudAcik() || !r || !r.closest) return r;
+        if (!r || !r.closest) return r;
+        if (document.documentElement.classList.contains('hudBol')) { // bölüm ekranında gizli alt çubuk düğmesi → kaleye dön
+          if (r.closest('#kkGez') && !(r.dataset.g && r.dataset.g === gezAktif() && r.dataset.g !== 'koy')) return document.querySelector('#kkBas .bsEv') || r;
+          return r;
+        }
+        if (!hudAcik()) return r;
         let ne = null;
         if (r.closest('#kkGez')) ne = r.dataset.u === 'harita' ? 'b:mapBtn' : r.dataset.u === 'posta' ? 'b:postaBtn' : r.dataset.u === 'ayar' ? 'b:ayarBtn' : r.dataset.g === 'koy' ? 't:b' : r.dataset.g === 'krl' ? 't:l' : r.dataset.g === 'ben' ? 't:p' : r.dataset.g ? 'g:' + r.dataset.g : null;
         else if (r.closest('#tabs') && r.dataset.t) ne = 't:' + r.dataset.t;
