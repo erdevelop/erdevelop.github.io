@@ -47,7 +47,7 @@ permissions:
 jobs:
   uret:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,12 +78,12 @@ jobs:
       - name: Bu commit'in Pages yayınını bekle
         # GitHub Pages, yeni bir commit gelince süren yayını iptal ediyor. Bizim commit'imiz hemen arkadan gelince
         # kullanıcı commit'inin "pages build and deployment" işi iptal oluyor ve commit listesinde kırmızı ✗ görünüyordu.
-        # Önce o yayının bitmesini bekleyip sonra push ediyoruz (en çok ~8 dk; bulunamazsa ya da süre dolarsa devam).
+        # Önce o yayının bitmesini bekleyip sonra push ediyoruz (en çok ~10 dk; bulunamazsa ya da süre dolarsa devam).
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for i in $(seq 1 48); do
+          for i in $(seq 1 60); do
             D=$(gh api "repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=20" \
                 --jq '[.workflow_runs[] | select(.name == "pages build and deployment")] | if length == 0 then "yok" elif all(.status == "completed") then "bitti" else "suruyor" end' || echo hata)
             echo "Pages yayını: $D"
