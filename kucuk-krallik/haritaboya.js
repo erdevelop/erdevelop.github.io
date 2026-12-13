@@ -9,7 +9,7 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. hbInit icerikInit içinden çağrılır. */
 
 const HB_RES = {};
-const HB_SURUM = { 'harita/kamp': 2 }; // resim değişince sürümü artır (önbellek)
+const HB_SURUM = { 'harita/kamp': 3, 'harita/kamp-kis': 1 }; // resim değişince sürümü artır (önbellek)
 function hbIm(yol) {
   let im = HB_RES[yol];
   if (!im) { im = HB_RES[yol] = new Image(); im.decoding = 'async'; im.src = 'kucuk-krallik/' + yol + '.webp?v=' + (HB_SURUM[yol] || 1); }
@@ -56,8 +56,8 @@ function hbKapi(c, x, y, dim) {
   hbSancak(c, x + w * .22, y - w * .5, y - w * .76, '#7a2a24', Date.now()); c.restore();
 }
 function hbKamp(c, x, y, war) {
-  const im = hbIm('harita/kamp'); if (!im) return _hbEski.wCamp(c, x, y, war);
-  const w = 58; hbGolge(c, x, y + 6, w * .42, w * .12, .26); hbCiz(c, im, x, y + 10, w, 0);
+  const im = (typeof WMEV === 'number' && WMEV === 0 && hbIm('harita/kamp-kis')) || hbIm('harita/kamp'); if (!im) return _hbEski.wCamp(c, x, y, war);
+  const w = 64; hbGolge(c, x, y + 6, w * .42, w * .12, .26); hbCiz(c, im, x, y + 10, w, 0);
   hbDuman(c, x + 2, y - 6, Date.now(), x * .013, 3);
   if (war) hbSancak(c, x + 14, y - 8, y - 34, '#a8332a', Date.now());
 }
