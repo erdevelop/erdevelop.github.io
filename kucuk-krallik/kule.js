@@ -30,7 +30,7 @@ function kuleSaldir() {
   if (R.win) {
     K.f = f; if (f > (K.rek || 0)) K.rek = f;
     const o = kuleOdul(f); kkMiniOdulVer(o, kkL('Kule katı ' + f, 'Tower floor ' + f));
-    toast('🗼 ' + kkL('Kat ' + f + ' geçildi', 'Floor ' + f + ' cleared') + ' · ' + kkMiniOdulYaz(o).replace(/<[^>]+>/g, ''));
+    toast('🗼 ' + kkL('Kat ' + f + ' geçildi', 'Floor ' + f + ' cleared') + ' · ' + kkMiniOdulMetin(o));
     kkLoncaYaz({ kul: { k: K.k, f: f } }).then(function () { K.tR = 0; kuleSenk(); });
   } else toast('💀 ' + kkL('Kat ' + f + ' geçilemedi · ' + fmt(Math.round(R.olen)) + ' düşman düştü', 'Floor ' + f + ' held · ' + fmt(Math.round(R.olen)) + ' enemies fell'));
   save(); render(); kuleCiz(true);

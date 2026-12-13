@@ -52,7 +52,7 @@
       if (Math.random() < .35) o.mc = 1 + (Math.random() < .3 ? 1 : 0);
       if (Math.random() < .1) o.e = { kese: 1 };
       try { kkMiniOdulVer(o, kkL('keşif', 'exploration')); } catch (e) { }
-      const say = Object.keys(S.sisB).length, msg = '🌫️ ' + kkL('Yeni bölge keşfedildi', 'New region explored') + ' (' + say + '/' + (NB * NB) + ') · ' + (typeof kkMiniOdulYaz === 'function' ? kkMiniOdulYaz(o).replace(/<[^>]+>/g, '') : '');
+      const say = Object.keys(S.sisB).length, msg = '🌫️ ' + kkL('Yeni bölge keşfedildi', 'New region explored') + ' (' + say + '/' + (NB * NB) + ') · ' + (typeof kkMiniOdulYaz === 'function' ? kkMiniOdulMetin(o) : '');
       try { if (kkOlay(msg) === 'live') toast(msg); } catch (e) { }
       try { if (typeof syAdd === 'function') syAdd(3); } catch (e) { }
     });

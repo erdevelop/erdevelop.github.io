@@ -62,6 +62,17 @@ function kkMiniOdulYaz(o) {
   if (o.e) for (const id in o.e) L.push(typeof esyaAd === 'function' ? esyaAd(id) + (o.e[id] > 1 ? ' ×' + o.e[id] : '') : id);
   return L.join(' · ');
 }
+// 17.122: düz metin (posta, bildirim): her miktarın yanında kaynağın adı da yazar
+function kkMiniOdulMetin(o) {
+  const L = [], ad = { w: ['odun', 'wood'], s: ['taş', 'stone'], f: ['yemek', 'food'], a: ['su', 'water'], i: ['demir', 'iron'], g: ['altın', 'gold'] };
+  if (o.g) L.push('💰 ' + fmt(o.g) + ' ' + kkL('altın', 'gold'));
+  if (o.mc) L.push('💎 ' + o.mc + ' ' + kkL('mücevher', 'gems'));
+  if (o.kt) L.push('📜 ' + o.kt + ' ' + kkL('icazet', 'scrolls'));
+  if (o.rel) L.push('🏺 ' + o.rel + ' ' + kkL('kalıntı', 'relics'));
+  if (o.r) for (const r in o.r) L.push(fmt(o.r[r]) + ' ' + (ad[r] ? kkL(ad[r][0], ad[r][1]) : r));
+  if (o.e) for (const id in o.e) L.push(typeof esyaAd === 'function' ? esyaAd(id) + (o.e[id] > 1 ? ' ×' + o.e[id] : '') : id);
+  return L.join(' · ');
+}
 function kkMiniOdulVer(o, neden) {
   if (o.g) { S.g = (S.g || 0) + o.g; S.st.g = (S.st.g || 0) + o.g; }
   if (o.mc && typeof mcVer === 'function') mcVer(o.mc, neden, true);

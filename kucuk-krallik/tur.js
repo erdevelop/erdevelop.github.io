@@ -196,10 +196,14 @@ function kkHosgeldin() {
 function kkHosAc() {
   if (S.hosG) return kkMKapat();
   S.hosG = 1;
+  const once = { w: S.w || 0, s: S.s || 0, f: S.f || 0, a: S.a || 0 };
   try { cantaEkle('snd30', 1, false, true); cantaKullan('snd30'); } catch (e) { }
   // posta kutusu boş kalmasın: hediyenin mektubu (ödül zaten alındı)
-  try { if (typeof postaEkle === 'function') postaEkle('krallik', kkL('Komşu krallıktan hediye', 'A gift from a neighbour'), kkL('Yeni krallığının şerefine bir erzak sandığı gönderdiler: odun, taş, yemek ve su depolarına kondu.', 'They sent a supply crate in honour of your new realm: wood, stone, food and water went into your stores.'), { ik: '🎁' }); } catch (e) { }
   try { const c = cap(S.lv); ['w', 's', 'f', 'a'].forEach(function (r) { if ((S[r] || 0) < c) S[r] = c; }); } catch (e) { }
+  // 17.122: mektupta gelen miktarlar yazar
+  const AD = { w: ['odun', 'wood'], s: ['taş', 'stone'], f: ['yemek', 'food'], a: ['su', 'water'] };
+  const mk = Object.keys(AD).map(function (r) { const d = Math.round((S[r] || 0) - once[r]); return d > 0 ? '+' + fmt(d) + ' ' + kkL(AD[r][0], AD[r][1]) : ''; }).filter(Boolean).join(', ');
+  try { if (typeof postaEkle === 'function') postaEkle('krallik', kkL('Komşu krallıktan hediye', 'A gift from a neighbour'), kkL('Yeni krallığının şerefine bir erzak sandığı gönderdiler. Depolarına kondu: ', 'They sent a supply crate in honour of your new realm. Added to your stores: ') + (mk || kkL('depoların zaten doluydu', 'your stores were already full')) + '.', { ik: '🎁' }); } catch (e) { }
   kkMKapat(); try { sfx('coin'); } catch (e) { } try { save(); render(); } catch (e) { }
 }
 function kkTurInit() {

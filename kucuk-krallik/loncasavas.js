@@ -20,7 +20,7 @@ function lsv() {
     if (L.p > 0 && kAyar.lonca) {
       const s = L.sira || 0, o = { e: { kese: 1 } };
       if (s === 1) { o.mc = 30; o.e.snd120 = 1; } else if (s === 2) o.mc = 20; else if (s === 3) o.mc = 10;
-      try { kkMiniOdulVer(o, kkL('Lonca savaşı', 'Guild war')); postaEkle('krallik', '⚔️ ' + kkL('Lonca savaşı bitti', 'Guild war over'), kkL('Loncan haftayı ' + (s ? s + '. sırada' : 'sıralamada') + ' bitirdi, senin puanın ' + fmt(L.p) + '. Ödül: ', 'Your guild finished the week ' + (s ? 'in place ' + s : 'in the ranking') + '; your points: ' + fmt(L.p) + '. Reward: ') + kkMiniOdulYaz(o).replace(/<[^>]+>/g, ''), { ik: '⚔️' }); } catch (e) { }
+      try { kkMiniOdulVer(o, kkL('Lonca savaşı', 'Guild war')); postaEkle('krallik', '⚔️ ' + kkL('Lonca savaşı bitti', 'Guild war over'), kkL('Loncan haftayı ' + (s ? s + '. sırada' : 'sıralamada') + ' bitirdi, senin puanın ' + fmt(L.p) + '. Ödül: ', 'Your guild finished the week ' + (s ? 'in place ' + s : 'in the ranking') + '; your points: ' + fmt(L.p) + '. Reward: ') + kkMiniOdulMetin(o), { ik: '⚔️' }); } catch (e) { }
     }
     S.lsv = { k: k, b0: lsvSay(), p: 0 };
   }

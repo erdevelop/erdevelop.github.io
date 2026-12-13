@@ -93,7 +93,7 @@ function lmnTick() {
     const F = L.sf; for (const k in F.A) S.ar[k] = (S.ar[k] || 0) + F.A[k];
     L.gm += F.gm; const ad = LMN_ADA[F.ada] ? kkL(LMN_ADA[F.ada].n[0], LMN_ADA[F.ada].n[1]) : '';
     if (F.win && F.od) kkMiniOdulVer(F.od, ad);
-    try { postaEkle('krallik', '⛵ ' + kkL('Donanma döndü', 'The fleet is back'), kkL(ad + (F.win ? ' yağmalandı. Ganimet: ' : ' alınamadı. ') , ad + (F.win ? ' was raided. Spoils: ' : ' could not be taken. ')) + (F.od ? kkMiniOdulYaz(F.od).replace(/<[^>]+>/g, '') : '') + (F.bat ? kkL(' · ' + F.bat + ' gemi battı', ' · ' + F.bat + ' ships sunk') : ''), { ik: '⛵' }); } catch (e) { }
+    try { postaEkle('krallik', '⛵ ' + kkL('Donanma döndü', 'The fleet is back'), kkL(ad + (F.win ? ' yağmalandı. Ganimet: ' : ' alınamadı. ') , ad + (F.win ? ' was raided. Spoils: ' : ' could not be taken. ')) + (F.od ? kkMiniOdulMetin(F.od) : '') + (F.bat ? kkL(' · ' + F.bat + ' gemi battı', ' · ' + F.bat + ' ships sunk') : ''), { ik: '⛵' }); } catch (e) { }
     L.sf = null; deg = true;
   }
   if (deg) { save(); lmnCiz(true); }
