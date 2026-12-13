@@ -49,7 +49,10 @@ function hudKisa(v) {
 }
 function hudAcik() { return !!document.getElementById('kkHud') && document.body.classList.contains('kkEv') && !document.documentElement.classList.contains('hudKlasik'); }
 function hudSekme(t) {
-  const tb = document.querySelector('#tabs .tab[data-t="' + t + '"]'); if (!tb) return;
+  let tb = document.querySelector('#tabs .tab[data-t="' + t + '"]');
+  // 17.121: sekme henüz kilitliyse aynı düğmenin kapsadığı ilk açık sekme (ör. Ordu kilitliyken Kışla)
+  if (tb && (tb.classList.contains('kkGizli') || tb.classList.contains('hide')) && HUD_KAPSA[t]) { const x = HUD_KAPSA[t].map(function (k) { return document.querySelector('#tabs .tab[data-t="' + k + '"]'); }).find(function (e) { return e && !e.classList.contains('kkGizli') && !e.classList.contains('hide'); }); if (x) tb = x; }
+  if (!tb) return;
   if (!tb.classList.contains('on')) { tb.classList.remove('gzGizli'); tb.click(); try { if (typeof turSekmeAc === 'function') turSekmeAc(tb); } catch (e) { } }
   try { gezCiz(); gezOdak(true); gezUste(false); } catch (e) { }
 }
@@ -76,7 +79,8 @@ function hudDurum(ne) {
   if (k === 't:') {
     const tb = document.querySelector('#tabs .tab[data-t="' + v + '"]'), ac = function (x) { return !!x && !x.classList.contains('kkGizli') && !x.classList.contains('hide'); };
     const L = (HUD_KAPSA[v] || [v]).map(function (t) { return document.querySelector('#tabs .tab[data-t="' + t + '"]'); }).filter(ac);
-    return { var: ac(tb), nok: L.some(function (x) { return x.classList.contains('kknok'); }), yeni: L.some(function (x) { return x.classList.contains('kkYeniBek'); }) };
+    // 17.121: birleşik düğme (Ordu = Ordu+Kışla+Komutan...) içindeki sekmelerden biri açıksa görünür; yoksa ilk açılan Kışla'da düğme gizli kalıyordu
+    return { var: ac(tb) || L.length > 0, nok: L.some(function (x) { return x.classList.contains('kknok'); }), yeni: L.some(function (x) { return x.classList.contains('kkYeniBek'); }) };
   }
   if (k === 'g:') { let L = []; try { L = gezSekmeler(v); } catch (e) { } return { var: L.length > 0, nok: L.some(function (x) { return x.classList.contains('kknok'); }), yeni: L.some(function (x) { return x.classList.contains('kkYeniBek'); }) }; }
   if (ne === 'etk') { const c = document.querySelector('#kkSerit [data-sc="etk"]'), n = c && c.querySelector('.setkN'); return { var: !!c, say: n ? n.textContent.trim() : '' }; }
@@ -347,6 +351,12 @@ function hudInit() {
           return r;
         }
         if (!hudAcik()) return r;
+        const hud0 = document.getElementById('kkHud');
+        // 17.121: sekmenin ana ekranda kendi düğmesi varsa (Arena, Görevler, Lord, Lonca...) grup düğmesi yerine o gösterilir; Krallık menüsündeyse menü kapalıyken Krallık düğmesi
+        if (e && e.closest && e.closest('#tabs') && e.dataset && e.dataset.t) {
+          const d = hud0.querySelector('[data-ne="t:' + e.dataset.t + '"]:not(.hide)');
+          if (d) return d.closest('.hudSag') && !document.documentElement.classList.contains('hudMkAc') ? (hud0.querySelector('#hudMk') || d) : d;
+        }
         let ne = null;
         if (r.closest('#kkGez')) ne = r.dataset.u === 'harita' ? 'b:mapBtn' : r.dataset.u === 'posta' ? 'b:postaBtn' : r.dataset.u === 'ayar' ? 'b:ayarBtn' : r.dataset.g ? (HUD_GRUP_NE[r.dataset.g] || null) : null;
         else if (r.closest('#tabs') && r.dataset.t) ne = 't:' + r.dataset.t;

@@ -30,8 +30,10 @@ const KK_TUR = {
       ['#p-s button[data-kw]:not([disabled])', 'Seferi gönder: kazanınca ganimet ve yeni sekme gelir', 'Send the expedition: winning brings loot and a new tab', function () { return turDalgaHazir(); }]],
   a: [['#aYayin', 'Krallığını yayınla: diğer oyuncular seni görsün', 'Publish your kingdom so other players can see you']],
   p: [['#postaAcBtn', 'Posta kutun: raporlar ve hediyeler burada', 'Your mailbox: reports and gifts are here', function () { return (S.posta || []).length > 0; }]],
+  // 17.121: araştırma ağacı (17.108): kartlar düğümün alt penceresinde açılıyor
   r: [['#p-r button[data-arsd]', 'Bir araştırma dalı seç', 'Pick a research branch'],
-      ['#p-r button[data-k]:not([disabled])', 'İlk araştırmanı başlat', 'Start your first research']],
+      ['#p-r .arsN[data-dur="ok"]', 'Bir araştırmaya dokun', 'Tap a research'],
+      ['#arsPen:not(.hide) button[data-k]:not([disabled])', 'İlk araştırmanı başlat', 'Start your first research']],
   t: [['#p-t button[data-r]', 'Takas: fazla kaynağını altına çevir', 'Trade: turn spare resources into gold']]
 };
 // rehber adımının binası yoksa (asker eğit, dalgayı kazan…) o sekmede gösterilecek yer; ikinci öğe: iş zaten sürüyorsa gösterme
@@ -145,7 +147,8 @@ function turCiz() {
     // 4) başlangıç rehberinin hedefi. Sıra: hedef başka sekmedeyse o sekme düğmesi → hedefin kendisi → ekran dışındaysa "Sıradaki hedef" kartı ya da yön notu
     const rk = window._kkRehKart, rt = window._kkRehT || ''; let rb = window._kkRehB;
     if (rk && !turModal()) {
-      const on = document.querySelector('#tabs .tab.on'), onT = on ? on.dataset.t : 'b';
+      // 17.121: ana ekranda (kkEv) sekme içerikleri gizli: açık sekme yok sayılır, parmak sekmenin ana ekrandaki düğmesini gösterir (kkGezHedef)
+      const on = document.body.classList.contains('kkEv') ? null : document.querySelector('#tabs .tab.on'), onT = on ? on.dataset.t : (document.body.classList.contains('kkEv') ? '' : 'b');
       let hT = window._kkRehTab || '';
       if (rb && !rb.offsetParent && turGez(rb) !== rb) rb = turGez(rb); // 17.18: gizli alt sekmede → alt sekme düğmesi
       if (rb && !rb.offsetParent) { const pn = rb.closest('.pane'); if (pn && pn.id) hT = pn.id.slice(2); rb = null; } // düğme gizli bir sekmede
@@ -165,7 +168,7 @@ function turCiz() {
       if (rb && turGorunur(rb)) {
         if (rb.disabled) { turYon('⏳ ' + rtx + kkL(' · kaynak birikiyor', ' · gathering resources')); return; } // basılamayan düğmeye parmak gösterilmez
         if (turEkranda(rb)) { turGoster(rb, rtx); return; }
-        if (turGorunur(rk) && turEkranda(rk)) { turGoster(rk, ''); return; }
+        if (turGez(rk) === rk && turGorunur(rk) && turEkranda(rk)) { turGoster(rk, ''); return; } // 17.121: kart gizli çubuktaysa (bölüm ekranı) onun vekili Kaleye dön düğmesi gösterilmez; hedefe kaydırılır
         if (turKatman()) { turGoster(null); return; }
         // hedef ekran dışında: her hedef için bir kez kendiliğinden kaydır (oyuncu sonra başka yere kaydırırsa yalnız yön notu kalır)
         { const kim = (rb.id || rb.dataset.k || '') + '|' + rtx; if (window._turKayK !== kim) { window._turKayK = kim; window._turKayT = Date.now(); } else if (window._turKayT && Date.now() - window._turKayT > 1500) { window._turKayT = 0; try { rb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } } }

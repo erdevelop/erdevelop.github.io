@@ -23,6 +23,8 @@ function aeDurum() {
 function aeBoy() {
   const sv = document.querySelector('svg.scene'); if (!sv) return;
   if (typeof KZ !== 'undefined' && KZ.tam) { sv.style.top = ''; sv.style.height = ''; return; }
+  // 17.121: yalnız ana ekranda (kkEv). Başla'dan önce hud.js'in zamanlayıcısı da çağırıyordu: sahne ekran boyu olup Başla düğmesini ekranın altına itiyordu
+  if (!document.body.classList.contains('kkEv')) { if (sv.style.height) { sv.style.top = ''; sv.style.height = ''; try { kzUygula(); } catch (e) { } } return; }
   let ust = 0;
   ['kkMini', 'kkSerit'].forEach(function (id) { const e = document.getElementById(id); if (e && e.offsetHeight) ust = Math.max(ust, e.getBoundingClientRect().bottom); });
   const res = document.querySelector('main > .res'); if (res && res.offsetHeight) ust = Math.max(ust, res.getBoundingClientRect().bottom);
