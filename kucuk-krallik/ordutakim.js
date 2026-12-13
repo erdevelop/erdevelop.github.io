@@ -205,31 +205,123 @@ function otkKaydirma(e) {
   if (e.type === 'change') { _otkH = ''; save(); otkCiz(); const go = document.querySelector('#otkpv [data-otkgo]'); if (go) go.disabled = !otkTop(A) || !!otkSefer(_otkI); }
 }
 /* takımı sefer seçimine yükle; ac: haritayı aç */
-function otkSefereHazirla(i, ac) {
-  const t = otkVeri()[i]; if (!t) return;
-  if (otkSefer(i)) return toast(kkL('Bu takım zaten seferde', 'This team is already marching'));
+function otkSefereHazirla(i, ac, sessiz) {
+  const t = otkVeri()[i]; if (!t) return false;
+  if (otkSefer(i)) { if (!sessiz) toast(kkL('Bu takım zaten seferde', 'This team is already marching')); return false; }
   const A = otkBirlik(i); let n = 0;
-  for (const k in U) { sel[k] = Math.min(A[k] || 0, Math.floor(S.ar[k] || 0)); n += sel[k]; }
-  if (n < 1) return toast(kkL('Takımın askerleri evde değil', 'The team’s troops are not home'));
+  for (const k in U) n += Math.min(A[k] || 0, Math.floor(S.ar[k] || 0));
+  if (n < 1) { if (!sessiz) toast(kkL('Takımın askerleri evde değil', 'The team’s troops are not home')); return false; }
+  for (const k in U) sel[k] = Math.min(A[k] || 0, Math.floor(S.ar[k] || 0));
+  window.otkElle = false;
   const ks = otkKomlar(t).map(function (id) { return 'k_' + id; }).filter(function (id) { return !kahMesgul(id); }).slice(0, otkYer());
   window.w2Kahs = ks; window.w2Kah = ks[0] || null; window.w2AI = null; window.otkSec = i;
+  if (sessiz) return true;
   try { sfx('tap'); } catch (e) { }
   if (ac) {
     kkMKapat();
     const b = $('mapBtn2') || $('mapBtn'); if (b && typeof b.onclick === 'function') b.onclick(); else if (typeof mapAc === 'function') mapAc();
     toast(kkL(otkAd(i) + ' hazır: haritada hedef seç', otkAd(i) + ' is ready: pick a target on the map'));
-  } else { const el = $('kmselBig'); if (el) el._h = ''; render(); }
+  } else { otkKartYenile(); }
+  return true;
 }
-// harita hedef kartında takım düğmeleri (eski Diziliş satırının yerine)
-function otkSeferSatir() {
-  if (!kahAcik()) return '';
-  const T = otkVeri(); let b = '';
+function otkKartYenile() { ['kmselBig', 'hedefv'].forEach(function (id) { const el = $(id); if (el) el._h = ''; }); render(); }
+/* ---------- 17.111: sefer kartı (harita ve Savaş sekmesi) ----------
+   Gönderilecek ordu artık takım kartlarıyla seçilir: takıma dokununca birlikleri ve komutanları gelir. Kaydırıcılar ve komutan
+   listesi yalnız "Elle seç"te görünür (ya da hiç hazır takım yoksa). Düşman birlik resimleriyle, ganimet simgelerle; altta
+   senin gücün ile düşman gücü tek çubukta, beklenen kayıp, yaralı ve cesur sefer kutularda. */
+function otkElleMi() { return !!window.otkElle || window.otkSec == null; }
+function otkHazir(i) { const t = otkVeri()[i]; if (!t || otkSefer(i)) return false; const A = otkBirlik(i); for (const k in A) if (Math.floor(S.ar[k] || 0) > 0) return true; return false; }
+function otkTakimVar() { if (!kahAcik()) return false; const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if (otkTop(otkBirlik(i)) || otkKomlar(T[i]).length) return true; return false; }
+function otkKartlar() {
+  const T = otkVeri(), el = otkElleMi(); let h = '';
   for (let i = 0; i < OTK_N; i++) {
-    const A = otkBirlik(i), ks = otkKomlar(T[i]); if (!otkTop(A) && !ks.length) continue;
-    const sf = !!otkSefer(i);
-    b += '<button class="sm' + (window.otkSec === i ? '' : ' g') + '" data-otksf="' + i + '"' + (sf ? ' disabled title="' + kkL('Seferde', 'Marching') + '"' : ' title="' + kkEsc(otkAd(i)) + '"') + '>' + OTK_ROMA[i] + (sf ? ' ⏳' : '') + '</button>';
+    const A = otkBirlik(i), ks = otkKomlar(T[i]), n = otkTop(A); if (!n && !ks.length) continue;
+    const sf = otkSefer(i), hz = otkHazir(i); let ev = 0; for (const k in A) ev += Math.min(A[k], Math.floor(S.ar[k] || 0));
+    const G = otkGuc(A, ks), on = !el && window.otkSec === i;
+    let por = ''; for (let j = 0; j < Math.min(OTK_KMAX, Math.max(1, otkYer())); j++) por += ks[j] ? otkPor(ks[j], 'otkp' + (j ? '' : ' otkl')) : '<span class="otkp otkpe">+</span>';
+    h += '<button class="otkt' + (on ? ' on' : '') + (hz ? '' : ' off') + '" data-otksf="' + i + '"' + (hz ? '' : ' disabled') + '><i class="otkt0">' + OTK_ROMA[i] + '</i><span class="otkps">' + por + '</span><b>' + kkEsc(otkAd(i)) + '</b><em>' + otkKisa(G.v) + '</em><small>' + (sf ? '⏳ ' + kkL('seferde', 'marching') : !hz ? kkL('asker evde yok', 'troops away') : fmt(ev) + kkL(' asker', ' soldiers') + (ev < n ? ' · ' + Math.round(ev / n * 100) + '%' : '')) + '</small></button>';
   }
-  return '<div class="btns wrapb hdz otksfr"><small>' + kkL('Takım:', 'Team:') + '</small>' + (b || '<small>' + kkL('henüz takım yok', 'no teams yet') + '</small>') + '<button class="sm g" data-otksf="o">⚔️ ' + kkL('Takımlar', 'Teams') + '</button></div>';
+  h += '<button class="otkt otke' + (el ? ' on' : '') + '" data-otksf="e"><span>✋</span><b>' + kkL('Elle seç', 'Pick by hand') + '</b><small>' + kkL('birlik ve komutan', 'troops & commanders') + '</small></button>';
+  h += '<button class="otkt otke otkk" data-otksf="o"><span>＋</span><b>' + kkL('Takımlar', 'Teams') + '</b><small>' + kkL('kur, düzenle', 'build, edit') + '</small></button>';
+  return h;
+}
+function otkSeferOrdu() {
+  if (!otkTakimVar()) return null; // takım yoksa eski görünüm
+  const bas = otkBas(), bd = bas && otkDef(bas);
+  return '<div class="otksec"><div class="otksh"><b>' + kkL('Takımını seç', 'Pick a team') + '</b>' + (bd ? '<small>👑 ' + kkEsc(komkAd(bd)) + kkL(' her sefere katılır', ' joins every march') + '</small>' : '') + '</div><div class="otkts">' + otkKartlar() + '</div></div>';
+}
+function otkGucE(E, def) { let a = 0, h = 0; for (const k in E) { const n = E[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h) * (def || 1); }
+function otkVsHtml(A, T) {
+  if (!T || kkTot(A) < 1) return '<span id="w2es"></span><p class="eff" style="margin:0">' + kkL('Bir takım seç ya da elle asker ekle.', 'Pick a team or add soldiers by hand.') + '</p>';
+  const d = tahminD(A, T[0], T[1]), kazan = d.r === 'kolay kazanırsın' || d.r === 'kazanırsın';
+  const ks = (window.w2Kahs || []).map(function (id) { return String(id).replace(/^k_/, ''); });
+  const ben = otkGuc(A, ks).v, dus = otkGucE(T[0], T[1]), top = ben + dus || 1;
+  const yar = Math.floor(d.lost * Math.min(.6, woundFrac()));
+  const renk = kazan ? (d.r === 'kolay kazanırsın' ? 'ok' : 'iy') : d.r === 'çok zorlu' ? 'zr' : 'kt';
+  return '<div class="otkvl"><span class="me">' + kkL('Sen ', 'You ') + otkKisa(ben) + '</span><span class="otkrz ' + renk + '" id="w2es">' + kkEsc(kkT(d.r)) + '</span><span class="en">' + kkL('Düşman ', 'Enemy ') + otkKisa(dus) + '</span></div>' +
+    '<div class="otkvb"><i style="flex:' + Math.max(1, Math.round(ben / top * 1000)) + '"></i><i style="flex:' + Math.max(1, Math.round(dus / top * 1000)) + '"></i></div>' +
+    '<div class="otkkv"><div><b>~' + fmt(d.lost) + '</b><small>' + kkL('kayıp', 'losses') + ' / ' + fmt(d.sent) + '</small></div><div><b>' + fmt(yar) + '</b><small>' + kkL('yaralı döner', 'return wounded') + '</small></div>' +
+    (d.r === 'kazanırsın' ? '<div><b>+%25</b><small>🎲 ' + kkL('cesur sefer', 'bold march') + '</small></div>' : '<div><b>' + fmt(d.sent) + '</b><small>' + kkL('giden asker', 'soldiers sent') + '</small></div>') + '</div>';
+}
+function otkDusmanHtml(E) {
+  const ks = Object.keys(U).filter(function (k) { return (E[k] || 0) >= .5; }); if (!ks.length) return '';
+  return '<span class="otken">' + ks.map(function (k) { return '<span title="' + kkEsc(kkT(U[k].n)) + '"><img src="kucuk-krallik/birim/' + k + '-k.webp" alt=""><b>' + otkKisa(E[k]) + '</b></span>'; }).join('') + '</span>';
+}
+function otkGanimetHtml(m) {
+  const ic = function (r, v) { return '<span><i class="ic ' + r + '"></i>' + v + '</span>'; };
+  return '<span class="otklt">' + ic('w', m[1]) + ic('s', m[2]) + ic('f', m[3]) + ic('g', m[4]) + '</span>';
+}
+function otkSeferKartKur() {
+  if (typeof w2Army === 'function' && !w2Army._tk) {
+    const o = w2Army; w2Army = function () {
+      let h = o.apply(this, arguments);
+      const i = h.indexOf('<div class="btns wrapb hdz"'); if (i >= 0) { const j = h.lastIndexOf('</div></div>'); if (j > i) h = h.slice(0, i) + h.slice(j + 6); } // eski Diziliş satırı
+      const t = otkSeferOrdu(); if (t == null) return h;
+      return t + (otkElleMi() ? '<div class="otkel">' + h + '</div>' : '');
+    }; w2Army._tk = 1;
+  }
+  if (typeof kahSecHtml === 'function' && !kahSecHtml._tk) {
+    const o = kahSecHtml; kahSecHtml = function () { if (otkTakimVar() && !otkElleMi()) return ''; return o.apply(this, arguments); }; kahSecHtml._tk = 1;
+  }
+  if (typeof w2EkHtml === 'function' && !w2EkHtml._tk) {
+    const o = w2EkHtml; w2EkHtml = function (A, T) { if (!otkTakimVar()) return o.apply(this, arguments); return otkVsHtml(A, T) + '<!--otk-->'; }; w2EkHtml._tk = 1;
+  }
+  if (typeof w2Card === 'function' && !w2Card._tk) {
+    const o = w2Card; w2Card = function () {
+      let h = o.apply(this, arguments); if (!h || !otkTakimVar()) return h;
+      // "Seçtiğin orduyla: …" ve kayıp satırı yerine güç çubuğu (w2EkHtml sarmalı içeriği verir; w2EstLive #w2ek'i yeniler)
+      { const a = h.search(/<p class="eff" style="margin:6px 0">(?:Seçtiğin orduyla|With your selected army)/), m = '<p class="eff" id="w2ek" style="margin:0 0 6px">', b = h.indexOf(m, a);
+        if (a >= 0 && b > a) { const c = h.indexOf('<!--otk--></p>', b); if (c > b) h = h.slice(0, a) + '<div class="otkvs" id="w2ek">' + h.slice(b + m.length, c) + '</div>' + h.slice(c + 14); } }
+      // düşman birlik resimleriyle, ganimet simgelerle
+      try {
+        const e = wEnts().find(wSelIs), T = e && wTargetEnemy(e);
+        if (T) h = h.replace(/(Düşman|Enemy): [^<]*?(<br>)/, '<span class="otkenw">' + otkDusmanHtml(T[0]) + '</span>');
+      } catch (x) { }
+      h = h.replace(/(?:Ganimet|Loot): ([\d.,]+[KMBn]*r?) (?:odun|wood), ([\d.,]+[KMBn]*r?) (?:taş|stone), ([\d.,]+[KMBn]*r?) (?:yemek|food), ([\d.,]+[KMBn]*r?) (?:altın|gold)/, function (m0, a, b, c, d) { return otkGanimetHtml([m0, a, b, c, d]); });
+      return '<div class="otkskt">' + h + '</div>';
+    }; w2Card._tk = 1;
+  }
+  // takım yüklüyken hedefe dokunmak orduyu düşmana göre yeniden ayarlamaz; takım seçili değilse ilk hazır takım gelir
+  if (typeof w2AutoSel === 'function' && !w2AutoSel._tk) {
+    const o = w2AutoSel; w2AutoSel = function (e, risk) {
+      const res = e && e.k === 'obj' && e.o && e.o.k === 'res';
+      if (arguments.length < 2 && !res && otkTakimVar() && !window.otkElle) {
+        if (window.otkSec != null && otkHazir(window.otkSec) && otkSefereHazirla(window.otkSec, false, true)) return;
+        for (let i = 0; i < OTK_N; i++) if (otkHazir(i) && otkSefereHazirla(i, false, true)) return;
+        window.otkSec = null;
+      }
+      return o.apply(this, arguments);
+    }; w2AutoSel._tk = 1;
+  }
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest('[data-otksf]'); if (b) {
+      e.stopPropagation(); const v = b.dataset.otksf;
+      if (v === 'o') { try { if (window.mapOpen) mapKapa(); } catch (x) { } try { hudSekme('o'); } catch (x) { const t = document.querySelector('.tab[data-t="o"]'); if (t) t.click(); } try { atSec('o', 'tak'); } catch (x) { } return; }
+      if (v === 'e') { window.otkElle = true; window.otkSec = null; try { sfx('tap'); } catch (x) { } return otkKartYenile(); }
+      otkSefereHazirla(+v, false); return;
+    }
+    const a = e.target.closest('[data-w2a],[data-w2u],[data-kahs]'); if (a && a.closest('#kmselBig,#hedefv')) { window.otkSec = null; window.otkElle = true; }
+  }, true);
 }
 
 /* ---------- Keşif: sade görünüm (aynı kimlikler) ---------- */
@@ -300,18 +392,7 @@ function takimInit() {
   // Ordunun tamamı: sade görünüm, takım satırı pencereyi açar
   if (typeof ogHtml === 'function') { ogHtml = otkOgHtml; }
   document.addEventListener('click', function (e) { const b = e.target.closest('#ogv [data-oga^="tk"]'); if (b) { e.stopPropagation(); otkAc(+b.dataset.oga.slice(2)); } }, true);
-  // harita hedef kartı: Diziliş satırı yerine takım düğmeleri
-  if (typeof w2Army === 'function' && !w2Army._tk) {
-    const o = w2Army; w2Army = function () { let h = o.apply(this, arguments); const i = h.indexOf('<div class="btns wrapb hdz"'); if (i >= 0) { const j = h.lastIndexOf('</div></div>'); if (j > i) h = h.slice(0, i) + otkSeferSatir() + h.slice(j + 6); } return h; }; w2Army._tk = 1;
-  }
-  document.addEventListener('click', function (e) {
-    const b = e.target.closest('[data-otksf]'); if (b) { e.stopPropagation(); const v = b.dataset.otksf; if (v === 'o') { try { mapKapa(); } catch (x) { } const t = document.querySelector('.tab[data-t="o"]'); if (t) t.click(); try { atSec('o', 'tak'); } catch (x) { } return; } otkSefereHazirla(+v, false); return; }
-    const a = e.target.closest('#kmselBig [data-w2a],#kmselBig [data-w2u]'); if (a) window.otkSec = null;
-  }, true);
-  // takım yüklüyken hedefe dokunmak orduyu düşmana göre yeniden ayarlamaz (Otomatik/Riskli düğmeleri yine çalışır)
-  if (typeof w2AutoSel === 'function' && !w2AutoSel._tk) {
-    const o = w2AutoSel; w2AutoSel = function (e, risk) { if (arguments.length < 2 && window.otkSec != null && !(e && e.k === 'obj' && e.o && e.o.k === 'res')) { window.w2AI = null; return; } return o.apply(this, arguments); }; w2AutoSel._tk = 1;
-  }
+  otkSeferKartKur();
   if (typeof seferGonder === 'function' && !seferGonder._tk) {
     const o = seferGonder; seferGonder = function () { const n0 = (S.sefer || []).length, i = window.otkSec; const r = o.apply(this, arguments); if (i != null && (S.sefer || []).length > n0) { S.sefer[S.sefer.length - 1].tk = i; window.otkSec = null; save(); } return r; }; seferGonder._tk = 1;
   }
@@ -359,6 +440,23 @@ function takimInit() {
     '.otkc em{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:800;background:rgba(0,0,0,.75);color:var(--gold,#C9A145);padding:0 4px;border-radius:5px;white-space:nowrap}' +
     '.otkalt{gap:6px!important;margin-top:12px;position:sticky;bottom:-14px;padding:8px 0 4px;background:var(--card)}.otkalt button:last-child{flex:1}' +
     '.otksfr{margin:8px 0 0;gap:4px;align-items:center}.otksfr small{color:var(--mute)}' +
+    /* 17.111 sefer kartı */
+    '.otksec{margin:8px 0 4px}.otksh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}.otksh b{font:700 13px Cinzel,Georgia,serif;color:var(--gold,#C9A145)}.otksh small{font-size:11px;color:var(--mute);text-align:right}' +
+    '.otkts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
+    '.otkt{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:0;padding:6px 3px 5px!important;min-height:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;color:inherit!important;box-shadow:none!important;min-width:0}' +
+    '.otkt.on{border-color:var(--gold,#C9A145)!important;box-shadow:inset 0 0 0 1px var(--gold,#C9A145)!important;background:color-mix(in srgb,var(--gold,#C9A145) 14%,var(--card))!important}.otkt.off{opacity:.45}' +
+    '.otkt0{position:absolute;top:3px;left:6px;font:700 10px Cinzel,Georgia,serif;font-style:normal;color:var(--gold,#C9A145)}.otkt .otkps{margin:1px 0 2px}.otkt .otkp{width:28px;height:28px;margin-left:-8px}.otkt .otkp.otkl{width:32px;height:32px}.otkt .otkps>:first-child{margin-left:0}' +
+    '.otkt b{font-size:11.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.otkt em{font:700 14px Cinzel,Georgia,serif;font-style:normal;color:var(--gold,#C9A145);line-height:1.2}.otkt small{font-size:9.5px;color:var(--mute);white-space:nowrap}' +
+    '.otke{border-style:dashed!important;justify-content:center;min-height:86px!important}.otke span{font-size:18px}.otkk{opacity:.75}' +
+    '.otkel{margin-top:6px;padding:6px 8px;border-radius:12px;border:1px dashed var(--line)}' +
+    '.otkvs{margin:8px 0 6px;padding:9px 10px;border-radius:14px;background:color-mix(in srgb,var(--line) 35%,var(--card));border:1px solid var(--line)}' +
+    '.otkvl{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:800}.otkvl .me{color:#6fa0d6}.otkvl .en{color:#d2735f}' +
+    '.otkrz{padding:2px 10px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap;background:#3c5a2a!important;color:#d6f0b8!important}.otkrz.iy{background:#4f6b2a!important}.otkrz.zr{background:#6a5518!important;color:#ffe9a0!important}.otkrz.kt{background:#6a2a22!important;color:#ffc2b5!important}' +
+    '.otkvb{display:flex;height:11px;border-radius:6px;overflow:hidden;margin:6px 0}.otkvb i{display:block}.otkvb i:first-child{background:#5a8fc4}.otkvb i:last-child{background:#a04a38}' +
+    '.otkkv{display:flex;gap:6px}.otkkv div{flex:1;text-align:center;padding:4px 2px;border-radius:10px;background:color-mix(in srgb,var(--bg) 60%,transparent)}.otkkv b{display:block;font-size:14px}.otkkv small{font-size:10px;color:var(--mute)}' +
+    '.otkenw{display:block;margin:2px 0 4px}.otken{display:flex;gap:4px}.otken span{flex:1;display:flex;flex-direction:column;align-items:center;padding:2px 0;border-radius:10px;border:1px solid color-mix(in srgb,#a04a38 55%,transparent);background:color-mix(in srgb,#a04a38 10%,transparent)}.otken img{width:30px;height:30px}.otken b{font-size:12px;color:#d2735f}' +
+    '.otklt{display:inline-flex;flex-wrap:wrap;gap:4px 10px;font-weight:800;vertical-align:middle}.otklt span{display:inline-flex;align-items:center;gap:3px}' +
+    '.otkskt .foot .btns>button:not(.g){padding:10px 18px!important;font-size:15px!important}.otkskt .foot{flex-wrap:wrap}.otkskt .foot>small{flex:1 1 120px;min-width:0;font-size:11px}' +
     /* keşif */
     '.kxk{padding:10px 12px!important}.kxb{display:flex;align-items:center;gap:8px;margin-bottom:6px}.kxb img{width:34px;height:34px}.kxb b{font-size:14px;display:flex;align-items:center;gap:6px}.kxb small{display:block;font-size:11.5px;color:var(--mute)}' +
     '#scl #am-t button,#scl #am-x button{padding:4px 0!important;font-size:12px!important;min-height:0!important}#scl .foot{margin-top:6px}' +
