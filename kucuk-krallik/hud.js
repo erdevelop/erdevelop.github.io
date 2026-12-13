@@ -122,6 +122,7 @@ function hudCiz() {
   if (sr) H.style.setProperty('--hudSerit', Math.round(ust.getBoundingClientRect().bottom + 4) + 'px');
   H.style.setProperty('--hudPorAlt', Math.round(hud.querySelector('#hudPorW').getBoundingClientRect().bottom) + 'px');
   H.style.setProperty('--hudUstAlt', Math.round(Math.max(ust.getBoundingClientRect().bottom, sr && sr.offsetHeight ? sr.getBoundingClientRect().bottom : 0, hud.querySelector('#hudPorW').getBoundingClientRect().bottom)) + 'px');
+  hudHedefCiz(hud);
   const zu = Math.round(hudZoomUst()); if (hud._zu !== zu) { hud._zu = zu; try { kzUygula(); } catch (e) { } }
 }
 // 17.97: bölüm ekranının başlığı
@@ -136,6 +137,29 @@ function hudBasCiz() {
 function hudEve() {
   try { sfx('tap'); } catch (e) { }
   try { if (gezAktif() === 'koy') gezOdak(false); else gezBas('koy'); gezOdak(false); gezUste(false); } catch (e) { }
+}
+// 17.112: sol altta Binalar'ın üstünde "Sıradaki hedef" düğmesi (Erdal): sıradaki hedef kartının yaptığını yapar (kkHedefGit)
+function hudHedefCiz(hud) {
+  const b = hud.querySelector('#hudHdf'); if (!b) return;
+  let h = null; try { if (typeof kkHedefRender === 'function') kkHedefRender(); h = typeof _hdfSon !== 'undefined' ? _hdfSon : null; } catch (e) { }
+  b.classList.toggle('hide', !h); document.documentElement.classList.toggle('hudHdfVar', !!h);
+  if (!h) return;
+  const ic = b.querySelector('.hudC>b'); if (ic.textContent !== h.ic) ic.textContent = h.ic;
+  const t = kkL('Sıradaki hedef: ', 'Next goal: ') + h.t; if (b.title !== t) { b.title = t; b.setAttribute('aria-label', t); }
+  let R = null; try { R = S.rehber; } catch (e) { } b.classList.toggle('hudYeni', !!(R && R.v === 4 && !R.fin && !R.hide));
+  // yer: zoom satırı (haber/bildirimlerin üstü) ile aynı hizada, Binalar düğmesinin üstünde; iş sırası sütunu bunun üstünde biter
+  const bn = hud.querySelector('.hudAlt .hudB'), ih = window.innerHeight;
+  let alt = typeof hudZoomYer === 'function' && hudZoomYer() ? hudZoomYer().alt : 142;
+  if (bn && bn.offsetHeight) alt = Math.max(alt, ih - bn.getBoundingClientRect().top + 6);
+  alt = Math.round(alt); const H = document.documentElement;
+  if (b._alt !== alt) { b._alt = alt; b.style.bottom = alt + 'px'; }
+  const ust = Math.round(alt + (b.offsetHeight || 70) + 8) + 'px'; if (H.style.getPropertyValue('--hudHdfUst') !== ust) H.style.setProperty('--hudHdfUst', ust);
+}
+function hudHedefGit() {
+  try { sfx('tap'); } catch (e) { }
+  const h = typeof _hdfSon !== 'undefined' ? _hdfSon : null; if (!h) return;
+  try { toast(h.ic + ' ' + h.t); } catch (e) { }
+  try { kkHedefGit(); } catch (e) { }
 }
 function hudIste() { if (hudBek) return; hudBek = 1; requestAnimationFrame(hudCiz); }
 // 17.104: ana ekranda zoom düğmeleri yatay, ekranın altında ortada (haber şeridinin üstünde); px, ekranın altından
@@ -194,6 +218,8 @@ function hudInit() {
     '@media (max-height:560px){.hudSol{--hs:40px;gap:6px 8px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}.hudSol .hudL{font-size:9.5px}.hudAlt .hudD{--hs:46px}.hudAlt .hudD.hudB{--hs:58px}#hudPor{--hs:48px}#kkHud .hudUstP{height:100px}.hudSag{bottom:calc(84px + env(safe-area-inset-bottom,0px));--hs:38px;gap:5px 8px}.hudSag .hudSagB{--hs:46px}.hudSag .hudL{font-size:9.5px}}' +
     '@media (max-width:380px){#hudKay{--ks:34px}#hudKay .hudK>b{font-size:10.5px}.hudSol{--hs:42px}.hudAlt{gap:8px}}' +
     '@media (prefers-reduced-motion:reduce){#kkHud .hudYeni .hudC{animation:none}}' +
+    '#hudHdf{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(178px + env(safe-area-inset-bottom,0px));--hs:52px;max-width:72px}#kkHud #hudHdf{position:fixed;z-index:61;pointer-events:auto}@media (max-height:560px){#hudHdf{--hs:44px}#hudHdf .hudC>b{font-size:22px}}#hudHdf .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 12px rgba(245,198,74,.55),inset 0 2px 4px rgba(255,255,255,.2)}#hudHdf .hudC>b{font-size:26px;line-height:1}' +
+    'html.hudOn.hudHdfVar #hudIs{bottom:var(--hudHdfUst,240px)}' +
     // açılış ekranında ve tam ekran sahnede düzen görünmez (sahne üstte)
     // yüzen uyarı kartları (Sen yokken, baskın, karar, olay) sol sütunla sağ düğmelerin arasında
     'html.hudOn body.kkEv main>#offsum:not(.hide),html.hudOn body.kkEv main>#draidc:not(.hide),html.hudOn body.kkEv main>#evt:not(.hide),html.hudOn body.kkEv main>#olayv:not(.hide){left:calc(max(10px,env(safe-area-inset-left,0px)) + 58px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 70px);max-height:calc(100vh - var(--aeTop,120px) - 130px)}' +
@@ -240,6 +266,7 @@ function hudInit() {
     '<span class="hudK" data-i="6"><span class="hudC"><b>💎</b></span><b></b></span></button><button type="button" id="hudDur"></button></div>' +
     // 17.104: sol sütun iş sırasına kaldı (hudis.js); düğmeler sağda Arena'nın altında
     '<div class="hudP hudSag">' + hudDugme(HUD_SAG, 'hudSagB') + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
+    '<button type="button" class="hudP hudD hide" id="hudHdf"><span class="hudC"><b></b></span><span class="hudL">' + kkL('Hedef', 'Goal') + '</span></button>' +
     '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
   document.body.appendChild(hud);
   const bas = document.createElement('div'); bas.id = 'kkBas';
@@ -253,6 +280,7 @@ function hudInit() {
   hud.addEventListener('click', function (e) {
     const t = e.target.closest && e.target.closest('button'); if (!t) return;
     if (t.id === 'hudKay' || t.id === 'hudDur') { try { sfx('tap'); } catch (x) { } hudKlasik(true); return; }
+    if (t.id === 'hudHdf') return hudHedefGit();
     if (t.dataset.ne) hudYap(t.dataset.ne);
   });
   // kaynak şeridine (eski düzen açıkken) dokunup kartları kapatmak düzeni geri getirir

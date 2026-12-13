@@ -130,7 +130,7 @@ function hisCiz(zorla) {
   const V = hisVeri(), K = HIS_KAT.filter(function (c) { return V.G[c[0]].length || V.B[c[0]]; });
   w.classList.toggle('hide', !K.length);
   if (!K.length) return;
-  const ac = hisAcik(); let nb = 0, ni = 0;
+  const ac = hisAcik(); let nb = 0, ni = 0; const dz = {};
   K.forEach(function (c) { if (V.B[c[0]] && V.B[c[0]].n > 0) nb++; ni += V.G[c[0]].length; });
   let h;
   if (!ac) {
@@ -140,10 +140,23 @@ function hisCiz(zorla) {
     K.forEach(function (c) {
       const L = V.G[c[0]], bo = V.B[c[0]], bos = !!(bo && bo.n > 0), p = L.length ? Math.max(0, Math.min(1, L[0].p)) : 0;
       const yz = L.length ? tm(L[0].kal) : bos ? kkL('Boşta', 'Idle') : '—';
-      h += '<button type="button" class="hudD hisS' + (bos ? ' hisBos' : '') + (hisSec === c[0] ? ' hisSec' : '') + '" data-hiss="' + c[0] + '" aria-label="' + kkEsc(kkL(c[2], c[3]) + ': ' + yz) + '"><span class="hisR" style="--p:' + p.toFixed(3) + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + c[1] + '.webp" alt="">' + (L.length > 1 ? '<i class="hudN hisNy">' + L.length + '</i>' : '') + '</span></span><span class="hudL' + (bos && !L.length ? ' hisG' : '') + '">' + yz + '</span></button>';
+      dz[c[0]] = { yz: yz, p: p.toFixed(3), a: kkL(c[2], c[3]) + ': ' + yz };
+      h += '<button type="button" class="hudD hisS' + (bos ? ' hisBos' : '') + (hisSec === c[0] ? ' hisSec' : '') + '" data-hiss="' + c[0] + '" aria-label="\u0001' + c[0] + '"><span class="hisR" style="--p:\u0002' + c[0] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + c[1] + '.webp" alt="">' + (L.length > 1 ? '<i class="hudN hisNy">' + L.length + '</i>' : '') + '</span></span><span class="hudL' + (bos && !L.length ? ' hisG' : '') + '">\u0003' + c[0] + '</span></button>';
     });
   }
-  if (zorla || w._h !== h) { w._h = h; w.innerHTML = h; }
+  // 17.112: Erdal iPhone'da sol düğmelerin titrediğini söyledi: süre yazısı her saniye değişince bütün düğmeler (resimler, nabız animasyonu)
+  // baştan çiziliyordu. Artık iskelet (h, süre/oran yer tutucuyla) değişmedikçe yalnız yazı, oran ve aria-label yerinde güncellenir.
+  if (zorla || w._h !== h) {
+    w._h = h;
+    w.innerHTML = h.replace(/\u0001(\w+)/g, function (m, k) { return kkEsc(dz[k].a); }).replace(/\u0002(\w+)/g, function (m, k) { return dz[k].p; }).replace(/\u0003(\w+)/g, function (m, k) { return dz[k].yz; });
+  } else {
+    Object.keys(dz).forEach(function (k) {
+      const b = w.querySelector('[data-hiss="' + k + '"]'); if (!b) return; const d = dz[k];
+      if (b.getAttribute('aria-label') !== d.a) b.setAttribute('aria-label', d.a);
+      const r = b.querySelector('.hisR'); if (r && r.style.getPropertyValue('--p') !== d.p) r.style.setProperty('--p', d.p);
+      const l = b.querySelector(':scope>.hudL'); if (l && l.textContent !== d.yz) l.textContent = d.yz;
+    });
+  }
   // açık kart
   let k = document.getElementById('hudIsK');
   if (!ac || !hisSec || !K.some(function (c) { return c[0] === hisSec; })) { hisSec = null; if (k) k.classList.add('hide'); return; }
