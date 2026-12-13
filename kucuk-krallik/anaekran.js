@@ -52,7 +52,7 @@ function aeInit() {
   const st = document.createElement('style'); st.id = 'kkAnaEkran';
   st.textContent =
     'html.kkEvH,html.kkEvH body{overflow:hidden;overscroll-behavior:none}' +
-    'body.kkEv main>*:not(#kkMini):not(#kkSerit):not(.res):not(svg.scene):not(#tabs):not(#offsum):not(#draidc):not(#evt):not(#olayv):not(#mapFull):not(.amodal):not(#hakkinda):not(style):not(script){display:none!important}' + // 17.98: Harita ve Ayarlar penceresi de main içinde; ana ekranda açılabilsin
+    'body.kkEv main>*:not(#kkMini):not(#kkSerit):not(.res):not(svg.scene):not(#tabs):not(#offsum):not(#draidc):not(#evt):not(#olayv):not(#mapFull):not(.amodal):not(#hakkinda):not(#haberv):not(style):not(script){display:none!important}html:not(.hudOn) body.kkEv main>#haberv{display:none!important}' + // 17.103: haber şeridi ana ekranda (hud.js yerleştirir) // 17.98: Harita ve Ayarlar penceresi de main içinde; ana ekranda açılabilsin
     'body.kkEv svg.scene.kkkoy:not(.kkTam){position:fixed;left:0;right:0;width:100%;max-width:none;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;z-index:1;touch-action:none}' +
     // bölüm ekranında sahne yok; Köy bölümünde iş sırası ve öbür pano kartları listelerin üstünde
     'body.kkOdak svg.scene{display:none!important}' +
