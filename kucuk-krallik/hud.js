@@ -32,6 +32,16 @@ const HUD_ALT = [
 const HUD_KAY = [['w', 'k-w', 0], ['s', 'k-s', 1], ['i', 'k-i', 5], ['f', 'k-f', 2], ['a', 'k-a', 3], ['g', 'k-g', 4]];
 var hudBek = 0;
 
+// 17.100: kaynak sayıları kısa (6.184 · 59,9K · 312K · 1,2M); şeritte "312.099" gibi uzun yazılar üstte çok yer kaplıyordu
+function hudKisa(v) {
+  v = String(v || '').trim(); if (!/^[\d.,]+$/.test(v)) return v;
+  const n = parseInt(v.replace(/[.,]/g, ''), 10); if (!isFinite(n)) return v;
+  const k = function (x, d) { return (Math.floor(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',').replace(/,0+$/, ''); };
+  if (n >= 1e9) return k(n / 1e9, n >= 1e10 ? 0 : 1) + 'B';
+  if (n >= 1e6) return k(n / 1e6, n >= 1e7 ? 0 : 1) + 'M';
+  if (n >= 1e4) return k(n / 1e3, n >= 1e5 ? 0 : 1) + 'K';
+  return v;
+}
 function hudAcik() { return !!document.getElementById('kkHud') && document.body.classList.contains('kkEv') && !document.documentElement.classList.contains('hudKlasik'); }
 function hudSekme(t) {
   const tb = document.querySelector('#tabs .tab[data-t="' + t + '"]'); if (!tb) return;
@@ -97,8 +107,8 @@ function hudCiz() {
   // kaynaklar: kaynak şeridindeki sayılar (oyun onları zaten güncel tutar)
   const mini = document.getElementById('kkMini');
   const say = function (i) { const e = mini && mini.querySelector('[data-chx="' + i + '"] .kmv'); return e ? e.textContent : ''; };
-  hud.querySelectorAll('#hudKay .hudK').forEach(function (k) { const v = say(+k.dataset.i), b = k.querySelector(':scope>b'); if (b.textContent !== v) b.textContent = v; });
-  const st = '⚡ ' + say(7) + '  😄 ' + say(8) + '  👥 ' + say(9) + '  ⚔️ ' + say(10), se = hud.querySelector('#hudDur');
+  hud.querySelectorAll('#hudKay .hudK').forEach(function (k) { const v = hudKisa(say(+k.dataset.i)), b = k.querySelector(':scope>b'); if (b.textContent !== v) b.textContent = v; });
+  const st = '⚡ ' + say(7) + '  😄 ' + say(8) + '  👥 ' + hudKisa(say(9)) + '  ⚔️ ' + hudKisa(say(10)), se = hud.querySelector('#hudDur');
   if (se.textContent !== st) se.textContent = st;
   // mevsim çipleri sağ üstte, kaynakların altında
   const sr = document.getElementById('kkSerit'), ust = hud.querySelector('#hudUst');
@@ -113,7 +123,7 @@ function hudBasCiz() {
   const on = document.querySelector('#tabs .tab.on'), ad = on ? on.textContent.trim() : '';
   const ae = b.querySelector('.bsAd'); if (ae.textContent !== ad) ae.textContent = ad;
   const mini = document.getElementById('kkMini');
-  b.querySelectorAll('.bsK>span').forEach(function (k) { const e = mini && mini.querySelector('[data-chx="' + k.dataset.i + '"] .kmv'), v = e ? e.textContent : '', x = k.querySelector(':scope>b'); if (x.textContent !== v) x.textContent = v; });
+  b.querySelectorAll('.bsK>span').forEach(function (k) { const e = mini && mini.querySelector('[data-chx="' + k.dataset.i + '"] .kmv'), v = e ? hudKisa(e.textContent) : '', x = k.querySelector(':scope>b'); if (x.textContent !== v) x.textContent = v; });
   b.querySelector('.bsK').setAttribute('aria-expanded', document.documentElement.classList.contains('kkResK') ? 'false' : 'true');
 }
 function hudEve() {
@@ -192,6 +202,8 @@ function hudInit() {
     'html.hudBol body #tabs .tab:active .tik{transform:scale(.93)!important}html.hudBol body #tabs .tab.kknok::after{top:-2px;right:calc(50% - 26px)}' +
     'html.hudBol body #tabs #kkSonraki{color:#f6ead0}' +
     '@media (max-height:560px){html.hudBol body #tabs .tab .tik{width:36px!important;height:36px!important;padding:5px}#kkBas{height:calc(46px + env(safe-area-inset-top,0px))}#kkBas .bsEv{width:34px;height:34px}html.hudBol body main{padding-top:calc(54px + env(safe-area-inset-top,0px))!important}}' +
+    'html.hudOn body.kkGez #toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}@media (max-height:560px){html.hudOn body.kkGez #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}' +
+    'html.hudBol body.kkGez #toast{bottom:calc(var(--altH,80px) + 12px)!important}' +
     'html.kkAcilis #kkHud,html.kkTamAcik #kkHud{display:none!important}';
   document.head.appendChild(st);
 
