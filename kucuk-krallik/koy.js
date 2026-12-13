@@ -40,7 +40,7 @@ const KOY_YOL = [
    köprülü kapısıdır (kendi resmi gizli, kapıya dokununca açılır). Boş arsalara süsler konur (KI_SUS).
    Mevsim resmi yoksa yaz resmi süzgeçle o mevsime boyanır (KI_VAR). */
 const KI = { X0: 0, Y0: 0, W: 1000, H: 750 };
-const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 } /* hepsi yaz resmini kullanır */, KI_ZV = 11; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
+const KI_SUR = false, KI_ZEMIN = ['kis', 'ilkbahar', 'yaz', 'sonbahar'], KI_VAR = { kis: 1, ilkbahar: 1, yaz: 1, sonbahar: 1 } /* hepsi yaz resmini kullanır */, KI_ZV = 12; // 17.49: mevsim zeminleri hazır pişmiş (canlı süzgeç yavaştı)
 const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
@@ -70,7 +70,8 @@ function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 
   // 17.75: yürüyüş hızı yol uzunluğuna bağlı (saniyede ~5 dünya birimi); önceden kısa süre uzun yolda koşturuyordu
   window.KOY_YB = R.map(function (d) { const q = d.match(/-?[\d.]+/g).map(Number); let u = 0; for (let j = 2; j < q.length; j += 2) u += Math.hypot(q[j] - q[j - 2], q[j + 1] - q[j - 1]); return u / 2; });
 })();
-function kiZeminYol(si) { return 'kucuk-krallik/kale-ici/zemin-yaz.webp?v=' + KI_ZV; } // 17.61: Erdal mevsim istemedi, tek zemin
+function kiZeminYol(si) { return 'kucuk-krallik/kale-ici/zemin-' + (KI_ZEMIN[si] || 'yaz') + '.webp?v=' + KI_ZV; } // 17.94: dört mevsim de Erdal'ın resmi (yaz zemininden düzenleme; hiza <1 px). Asıllar /mnt/project-files/kucuk-krallik/kale-sehri-3[-mevsim].jpeg
+function kiSuYol(ad, si) { const m = KI_ZEMIN[si] || 'yaz'; return 'kucuk-krallik/kale-ici/su-' + (m === 'yaz' ? '' : m + '-') + ad + '.webp?v=3'; } // su şeritleri mevsim zemininin pikselleriyle (su/gen.py <resim> <mevsim>)
 function kiMevsim() { const sv = document.querySelector('svg.scene'); if (sv) for (let i = 0; i < 4; i++) if (sv.classList.contains('s' + i)) return i; try { return seaIdx(); } catch (e) { return 2; } }
 /* surlar: yüz (dikey bant), üst yürüyüş yolu, mazgallar; köşelerde ve yan surların ortasında kare burçlar */
 function kiSurCiz() {
@@ -120,7 +121,7 @@ function kiKur(sv) {
   // Her bölge küçük bir iç svg; kare değişimi kiSuTik'te (saniyede ~8 kez, yalnız görünen bölgeler). Gezinirken ve düşük güç modunda durur
   const su = document.createElementNS(NS, 'g'); su.id = 'kiSu'; su.setAttribute('pointer-events', 'none');
   su.innerHTML = KI_SU.map(function (r) {
-    return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="kucuk-krallik/kale-ici/su-' + r[0] + '.webp?v=3" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
+    return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="' + kiSuYol(r[0], kiMevsim()) + '" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
   }).join('');
   sv.insertBefore(su, zem.nextSibling);
   // 17.79: otlayan hayvanlar (sur dışındaki çayırlarda), ara sıra geçen küçük kuşlar ve kelebekler
@@ -152,7 +153,7 @@ function kiKur(sv) {
   const gw = $('g-wall'); if (gw) { const hr = document.createElementNS(NS, 'rect'); hr.setAttribute('class', 'kiKapi'); hr.setAttribute('x', -45); hr.setAttribute('y', -95); hr.setAttribute('width', 90); hr.setAttribute('height', 95); hr.setAttribute('fill', 'transparent'); gw.appendChild(hr); }
   const fx = $('fx'); if (fx) fx.setAttribute('transform', 'translate(' + KI.X0 + ' ' + KI.Y0 + ') scale(' + (KI.W / 460).toFixed(4) + ' ' + (KI.H / 330).toFixed(4) + ')');
 }
-function kiZeminGuncelle() { const z = $('kiZemin'); if (!z) return; const si = kiMevsim(), u = kiZeminYol(si); if (z.getAttribute('href') !== u) z.setAttribute('href', u); z.classList.toggle('kiBoya', !KI_VAR[KI_ZEMIN[si]]); }
+function kiZeminGuncelle() { const z = $('kiZemin'); if (!z) return; const si = kiMevsim(), u = kiZeminYol(si); if (z.getAttribute('href') !== u) { z.setAttribute('href', u); const g = $('kiSu'); if (g) for (let i = 0; i < KI_SU.length; i++) { const im = g.children[i] && g.children[i].firstChild; if (im) im.setAttribute('href', kiSuYol(KI_SU[i][0], si)); } } z.classList.toggle('kiBoya', !KI_VAR[KI_ZEMIN[si]]); }
 function koyKur() {
   const sv = document.querySelector('svg.scene'); if (!sv || !sv._res || sv._koy) return; sv._koy = 1;
   const NS = 'http://www.w3.org/2000/svg', df = sv.querySelector('defs') || sv.insertBefore(document.createElementNS(NS, 'defs'), sv.firstChild);
@@ -283,8 +284,8 @@ function koyHalk() {
   if (asker) [[785, 578], [810, 590], [397, 243], [603, 247]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
   // 17.86: tarlalarda çalışan çiftçiler (alt çimenlik; her zaman)
   KI_TARLA_IS.forEach(function (a, i) {
-    if (a[0] === 'sal') s += '<g transform="translate(' + a[2] + ' ' + a[3] + ')' + (a[4] ? ' scale(-1 1)' : '') + '"><g class="kiIsS" style="animation-duration:2.2s;animation-delay:-' + (i * .6).toFixed(1) + 's">' + koyKoylu(a[1]) + '</g></g>';
-    else s += '<g transform="translate(' + a[2] + ' ' + a[3] + ')"><g class="kiIsY" style="--dx:' + a[4] + 'px;--dy:' + a[5] + 'px;animation-duration:' + a[6] + 's;animation-delay:-' + i * 3 + 's">' + koyKoylu(a[1]) + '</g></g>';
+    if (a[0] === 'sal') s += '<g class="kiTis" transform="translate(' + a[2] + ' ' + a[3] + ')' + (a[4] ? ' scale(-1 1)' : '') + '"><g class="kiIsS" style="animation-duration:2.2s;animation-delay:-' + (i * .6).toFixed(1) + 's">' + koyKoylu(a[1]) + '</g></g>';
+    else s += '<g class="kiTis" transform="translate(' + a[2] + ' ' + a[3] + ')"><g class="kiIsY" style="--dx:' + a[4] + 'px;--dy:' + a[5] + 'px;animation-duration:' + a[6] + 's;animation-delay:-' + i * 3 + 's">' + koyKoylu(a[1]) + '</g></g>';
   });
   const sA = s; s = '';
   // 17.80: binaların önünde küçük hareketler (talim yapan asker, taş kıran işçi, odun taşıyan...). Yalnız kurulu binalarda; taş tabanın ön kenarında
@@ -313,7 +314,7 @@ function kiTarlaCiz() {
     const w = t[3];
     if (t[0] === 'd') return '<svg class="kiKare" data-n="12" data-w="320" x="' + (t[1] - w * .556).toFixed(1) + '" y="' + (t[2] - w * .943).toFixed(1) + '" width="' + w + '" height="' + w + '" viewBox="0 0 320 320" overflow="hidden"><image href="kucuk-krallik/sus/degirmen-kare.webp?v=1" x="0" y="0" width="3840" height="320"/></svg>';
     const r = R[t[0]], h = w * r[2] / r[1];
-    return '<image href="kucuk-krallik/sus/' + r[0] + '.webp?v=1" x="' + (t[1] - w / 2).toFixed(1) + '" y="' + (t[2] - h * r[3]).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>';
+    return '<image class="kiTy" href="kucuk-krallik/sus/' + r[0] + '.webp?v=1" x="' + (t[1] - w / 2).toFixed(1) + '" y="' + (t[2] - h * r[3]).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>';
   }).join('');
 }
 /* 17.80: bina önü hareketleri. ['yuru', resim, x, y, dx, dy, sn] gidip gelir; ['vur', resim, x, y] yerinde vurur (taş + toz); ['kiv', , x, y] kıvılcım. x,y arsa merkezine göre dünya birimi */
@@ -526,7 +527,7 @@ function kzKur() {
     'svg.scene.s0 .kiS2{fill:#f1f3f5}' +
     // eski bina resimleri şehrin gri taşına uysun: daha az doygun, hafif soğuk (yeni bina resimleri gelince kaldırılabilir)
     'svg.scene.kkkoy image.kkres,svg.scene.kkkoy.s1 image.kkres,svg.scene.kkkoy.s2 image.kkres,svg.scene.kkkoy.s3 image.kkres{filter:saturate(.62) brightness(.97) contrast(1.06) hue-rotate(-6deg)}' +
-    'svg.scene.kkkoy image.kkres.kiYeni{filter:none}svg.scene.kkkoy.s0 image.kkres.kiYeni{filter:saturate(.8) brightness(1.04)}svg.scene g[id^="g-"] .kkic:has(.kiYeni) > .kkgol{display:none}' +
+    'svg.scene.kkkoy image.kkres.kiYeni{filter:none}svg.scene.kkkoy.s0 image.kkres.kiYeni{filter:saturate(.72) brightness(1.06) hue-rotate(-8deg)}svg.scene g[id^="g-"] .kkic:has(.kiYeni) > .kkgol{display:none}' +
     'svg.scene.kkkoy.s0 image.kkres{filter:saturate(.45) brightness(1.04) contrast(1.02) hue-rotate(-8deg)}svg.scene.kkkoy .kkgol{fill:rgba(20,24,18,.5)}' +
     'svg.scene.kkkoy g[id^="g-"]{filter:none!important;transition:none!important}svg.scene.kkkoy .kkgol{filter:none}' +
     'svg.scene #kkyol{opacity:0!important}svg.scene #g-wall image.kkres,svg.scene #g-wall .kkgol{display:none}svg.scene #g-wall .kiKapi{cursor:pointer}' +
@@ -537,7 +538,7 @@ function kzKur() {
     '#kiHay .kiHyB{transform-origin:3px -1px;animation:kiHyB 7s ease-in-out infinite}@keyframes kiHyB{0%,38%,100%{transform:rotate(0)}48%,86%{transform:rotate(52deg)}60%,74%{transform:rotate(44deg)}}' +
     '#kiHay .kiHyY{animation:kiHyY 40s ease-in-out infinite}@keyframes kiHyY{0%,30%{transform:translate(0,0)}36%,64%{transform:translate(5px,1.5px)}70%,90%{transform:translate(2px,3px)}96%,100%{transform:translate(0,0)}}' +
     '#kiUc .kiKus{animation:kiKus 50s linear infinite;transform:translate(-99px,-99px)}@keyframes kiKus{0%{transform:translate(var(--x0),var(--y0))}38%{transform:translate(var(--x1),var(--y1))}38.01%,100%{transform:translate(-99px,-99px)}}' +
-    '#kiUc .kiKn{animation:kiKn .44s steps(1,end) infinite}#kiUc .kiKn2{animation-name:kiKn2}@keyframes kiKn{0%{opacity:1}50%,100%{opacity:0}}@keyframes kiKn2{0%{opacity:0}50%,100%{opacity:1}}svg.scene:not(.kkgeceV) #kiFenI{display:none}' +
+    '#kiUc .kiKn{animation:kiKn .44s steps(1,end) infinite}#kiUc .kiKn2{animation-name:kiKn2}@keyframes kiKn{0%{opacity:1}50%,100%{opacity:0}}@keyframes kiKn2{0%{opacity:0}50%,100%{opacity:1}}svg.scene:not(.kkgeceV) #kiFenI{display:none}svg.scene.s0 #kiTarla .kiTy,svg.scene.s0 #kkhalkA .kiTis,svg.scene.s0 g.kiMeyA{display:none}svg.scene.kkkoy.s3 image.kkres.kiYeni{filter:saturate(.92) sepia(.1)}' +
     '#kiUc .kiKel{animation:kiKel 10s ease-in-out infinite}@keyframes kiKel{0%,100%{transform:translate(0,0)}20%{transform:translate(7px,-5px)}40%{transform:translate(13px,2px)}60%{transform:translate(4px,6px)}80%{transform:translate(-6px,-2px)}}' +
     '#kiUc .kiKk{animation:kiKk .28s steps(2,jump-none) infinite alternate}@keyframes kiKk{to{transform:scale(.3,1)}}svg.scene.s0 #kiUc .kiKel{display:none}' +
     'svg.scene.kzHar #kiHay *,svg.scene.kzHar #kiUc *,svg.scene.aeDur #kiHay *,svg.scene.aeDur #kiUc *,svg.scene.kkDur #kiHay *,svg.scene.kkDur #kiUc *{animation-play-state:paused}' +
