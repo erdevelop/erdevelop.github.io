@@ -7,7 +7,9 @@
      ~250 Mn'de 60+ taç (asker etkisi dolar).
    · Günlük çarktan nadiren taç çıkmaya devam eder.
    Geriye dönük verilmez: bu sürüm ilk açıldığında zaten geçilmiş olan kilometre taşları "önceden geçildi" diye işaretlenir.
-   Durum S.ty = { a: {id: 1} alınanlar, o: {id: 1} önceden geçilenler }.
+   Durum S.tyo = { a: {id: 1} alınanlar, o: {id: 1} önceden geçilenler }.
+   17.120: önceden S.ty'de tutuluyordu; lonca topluluğu (topluluk.js) da S.ty'yi kullandığı için lonca kurulunca/değişince
+   alınan taçlar siliniyor ve aynı kilometre taşları yeniden veriliyordu. Eski a/o buradan S.tyo'ya taşınır.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. tyInit icerikInit içinden çağrılır. */
 
 const TY_CAG = [[2, 'Kasaba', 'Town', 2], [3, 'Şehir', 'City', 3], [4, 'Krallık', 'Kingdom', 5], [5, 'İmparatorluk', 'Empire', 10], [6, 'Hanedanlık', 'Dynasty', 15], [7, 'Cihan Devleti', 'World Empire', 20], [8, 'Altın Çağ', 'Golden Age', 25]];
@@ -25,11 +27,19 @@ function tyListe() {
   }
   return L;
 }
-function tyDurum() { if (!S.ty || typeof S.ty !== 'object') S.ty = { a: {}, o: {} }; S.ty.a = S.ty.a || {}; S.ty.o = S.ty.o || {}; return S.ty; }
+function tyEskiVar() { return !!(S.ty && typeof S.ty === 'object' && (S.ty.a || S.ty.o)); }
+function tyDurum() {
+  if (!S.tyo || typeof S.tyo !== 'object') {
+    const e = tyEskiVar() ? S.ty : null;
+    S.tyo = { a: (e && e.a) || {}, o: (e && e.o) || {} };
+    if (e) { delete e.a; delete e.o; if (!e.g && e.g !== '' && Object.keys(e).length === 0) delete S.ty; }
+  }
+  S.tyo.a = S.tyo.a || {}; S.tyo.o = S.tyo.o || {}; return S.tyo;
+}
 /* Geçilen kilometre taşlarının taçlarını ver */
 function tyKontrol() {
   if (typeof S === 'undefined' || !S || !S.lv) return;
-  const ilk = !S.ty, T = tyDurum(); let n = 0; const ad = [];
+  const ilk = !S.tyo && !tyEskiVar(), T = tyDurum(); let n = 0; const ad = [];
   tyListe().forEach(function (m) {
     if (!m.tamam || T.a[m.id] || T.o[m.id]) return;
     if (ilk) { T.o[m.id] = 1; return; } // ilk açılış: geriye dönük verilmez

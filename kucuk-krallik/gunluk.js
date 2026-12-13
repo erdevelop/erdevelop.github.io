@@ -184,6 +184,6 @@ function kkGunlukInit() {
     else { kkGun('ses', '▶️ Oyuna dönüldü' + (gizT ? ' · ' + gnlSure((Date.now() - gizT) / 1000) + ' sonra' : '')); setTimeout(function () { gnlOzet('dönüş'); }, 1500); }
   });
   window.addEventListener('pagehide', gnlKaydet);
-  window.addEventListener('error', function (e) { kkGun('hat', '❗ ' + (e.message || 'hata') + (e.filename ? ' @ ' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); });
+  window.addEventListener('error', function (e) { if (/ResizeObserver loop/.test(e.message || '')) return; /* 17.120: tarayıcının zararsız uyarısı, günlüğü dolduruyordu */ kkGun('hat', '❗ ' + (e.message || 'hata') + (e.filename ? ' @ ' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); });
   window.addEventListener('unhandledrejection', function (e) { const r = e.reason; kkGun('hat', '❗ ' + (r && r.message ? r.message : String(r)).slice(0, 200)); });
 }

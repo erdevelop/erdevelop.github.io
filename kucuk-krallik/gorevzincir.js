@@ -50,7 +50,7 @@ const GZ = [
   { id: 'sEj', k: 'sav', t: [1, 3, 5, 10], d: 5, v: function () { return S.st.ejd || 0; }, a: function () { return (S.st.ejd || 0) > 0 || stg(S.lv) >= 4; }, y: function (n) { return kkL(n + ' ejderha yen', 'Slay ' + n + ' dragons'); } },
   { id: 'kAlt', k: 'kra', t: [10000, 50000, 100000, 250000, 500000, 1000000], d: 'x2', v: function () { return S.st.g || 0; }, a: function () { return true; }, y: function (n) { return kkL('Toplam ' + fmt(n) + ' altın kazan', 'Earn ' + fmt(n) + ' gold in total'); } },
   { id: 'kTop2', k: 'kra', t: [1, 3, 5, 8, 12, 16, 20], d: 5, m: function () { return typeof TR !== 'undefined' ? TR.length : 40; }, v: function () { return Object.keys(S.ter || {}).filter(function (k) { return S.ter[k]; }).length; }, a: function () { return true; }, y: function (n) { return kkL(n + ' toprak fethet', 'Conquer ' + n + ' lands'); } },
-  { id: 'kTac', k: 'kra', t: [3, 6, 10, 15, 20, 25, 30], d: 5, v: function () { return S.ty && S.ty.a ? Object.keys(S.ty.a).length : 0; }, a: function () { return !!S.ty; }, y: function (n) { return kkL('Taç yolunda ' + n + ' ödül al', 'Claim ' + n + ' Crown road rewards'); } }
+  { id: 'kTac', k: 'kra', t: [3, 6, 10, 15, 20, 25, 30], d: 5, v: function () { const T = S.tyo || S.ty; return T && T.a ? Object.keys(T.a).length : 0; }, a: function () { return !!(S.tyo || S.ty); }, y: function (n) { return kkL('Taç yolunda ' + n + ' ödül al', 'Claim ' + n + ' Crown road rewards'); } }
 ];
 function gzDurum() { if (!S.gz || typeof S.gz !== 'object') S.gz = {}; return S.gz; }
 function gzSinir(z) { return typeof z.m === 'function' ? z.m() : z.m; }
