@@ -521,7 +521,7 @@ function kkDuzenRender() {
       // nüfus: köylü ve ordu (yalnız sayılar); sınıra gelen sarı olur. Dokununca nüfus kartı parlar.
       try {
         const C = document.querySelectorAll('.res .chip'), ix = function (id) { const e = $(id); return e ? Array.prototype.indexOf.call(C, e) : -1; };
-        // 17.89: şerit kartlarla aynı sırada: … ⚡ · 😄 mutluluk · 👥 köylü · ⚔️ ordu · 🔭 keşif
+        // 17.90: şerit kartlarla aynı sırada: … ⚡ · 😄 mutluluk · 👥 köylü · ⚔️ ordu · 🔭 keşif
         const hx = ix('chh'), hp = $('rhp');
         if (hx >= 0 && hp && hp.textContent) { const he = $('chh').querySelector('.emo'); L.push({ ix: hx, bas: (he ? he.textContent : '🙂') + ' ', v: hp.textContent, t: kkL('Mutluluk', 'Happiness') }); }
         const px = ix('chp');

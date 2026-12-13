@@ -45,7 +45,7 @@ const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
 // 17.73: konumlar ölçülerek hesaplandı (çim maskesi + taban elması, taşma/çakışma yok); bina genişliği 72
-const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [1096, 929], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [330, 930], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
+const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [838, 1152], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [330, 930], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
 const KI_SUS = { cicek: [267, 286], fener: [428, 212], sancak: [575, 214], cesme: [767, 342], heykel: [690, 282], bahce: [241, 342], kemer: [645, 553], anit: [292, 517] }; // 17.86: sur/duvar kenarına en uzak noktaya ölçülerek alındı
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
@@ -295,7 +295,7 @@ function koyHalk() {
    Değirmen (d) 12 karelik şerit (sus/degirmen-kare.webp, 320 px kare; üretim /mnt/project-files/kucuk-krallik/kale-ici-1762/tarla/mill.py), kanatları kiSuTik döndürür; x,y = taş tabanın merkezi.
    Yerler süvari kışlası ve vergi dairesi arsalarına, anıta ve yola değmez; değişirse KI_MEY ve KI_TARLA_IS'e de bak */
 const KI_TARLA = [['d', 264, 506, 62], ['b', 298, 525, 56], ['s', 326.5, 541.3, 56], ['b', 355, 557.6, 56]]; // 17.88: yan yana bitişik sıra (adım = en·(.509, .291)), başında değirmen; dördüncü tarla sura sığmıyor
-const KI_TARLA_IS = [['sal', 'capaci', 320, 546], ['sal', 'capaci', 335, 538, 1], ['yuru', 'sepet', 288, 520, 20, 11.4, 14], ['yuru', 'ciftci', 345, 552, 20, 11.4, 16], ['sal', 'capaci', 388, 566]];
+const KI_TARLA_IS = [['sal', 'capaci', 320, 546], ['sal', 'capaci', 335, 538, 1], ['yuru', 'sepet', 288, 520, 20, 11.4, 14], ['yuru', 'ciftci', 345, 552, 20, 11.4, 16]];
 function kiTarlaCiz() {
   const R = { b: ['tarla-bugday', 640, 389, .527], s: ['tarla-sebze', 640, 386, .514] };
   return KI_TARLA.slice().sort(function (a, b) { return a[2] - b[2]; }).map(function (t) {

@@ -106,14 +106,14 @@ function mcCiz() {
     n.classList.toggle('az', e.v < 10);
   }
 }
-// 17.89: ordu ve keşif ekibi sayıları (üst şerit ve kartlar aynı değeri gösterir)
+// 17.90: ordu ve keşif ekibi sayıları (üst şerit ve kartlar aynı değeri gösterir)
 function kkOrduSay() {
   let ac = 0, as = 0, ord = 0; for (const k in U) { ac += kyAskCap(k); as += kyAskSay(k); ord += (S.ar && S.ar[k]) || 0; }
   (S.sefer || []).forEach(function (x) { if (x && x.A) for (const k in x.A) ord += x.A[k] || 0; });
   const ev = Math.floor((S.ar && S.ar.sc) || 0), yol = (S.ex || []).reduce(function (a, x) { return a + (x.n || 0); }, 0);
   return { ac: ac, as: as, ord: Math.floor(ord), ke: ev + yol, yol: yol };
 }
-// 17.89: ordu ⚔️ ve keşif 🔭 kartları (köylü kartının ardından, üst şeritle aynı sırada)
+// 17.90: ordu ⚔️ ve keşif 🔭 kartları (köylü kartının ardından, üst şeritle aynı sırada)
 function kkOrduKartCiz() {
   const a = document.getElementById('chor'), k = document.getElementById('chke'); if (!a || !k || typeof kyAskCap !== 'function') return;
   const o = kkOrduSay(), set = function (id, t) { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
