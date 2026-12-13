@@ -116,16 +116,29 @@ function kiKur(sv) {
   zem.setAttribute('href', kiZeminYol(kiMevsim()));
   const bg = sv.querySelector('image.kkarka'); if (bg) bg.style.display = 'none';
   sv.insertBefore(zem, df.nextSibling); kiZeminGuncelle();
-  // 17.78: suya hafif hareket (şelale akışı, köpük, nehir pırıltısı). Yalnız birkaç küçük çizgi/elips; gezinirken (kzHar) ve düşük güç modunda durur
+  // 17.79: su hareketi resmin kendi dokusundan (şelale/nehir pikselleri akış yönünde kaydırılıp 10 karelik şeritlere pişirildi: kale-ici/su-*.webp).
+  // Her bölge küçük bir iç svg; kare değişimi kiSuTik'te (saniyede ~8 kez, yalnız görünen bölgeler). Gezinirken ve düşük güç modunda durur
   const su = document.createElementNS(NS, 'g'); su.id = 'kiSu'; su.setAttribute('pointer-events', 'none');
-  const AK = ['M950,527 Q946,560 940,598', 'M965,530 Q958,565 952,596', 'M936,534 Q932,565 930,596', 'M780,685 Q776,710 775,736', 'M769,690 Q764,712 761,738', 'M792,690 Q790,715 790,740'];
-  const NE = ['M975,365 Q990,420 975,470 Q968,500 960,522', 'M988,372 Q1000,425 986,475 Q978,502 972,520', 'M232,150 Q260,134 300,125 L322,118', 'M240,156 Q268,141 304,131 L326,124'];
-  const PI = [[975, 400], [986, 452], [968, 482], [980, 506], [252, 141], [288, 129], [806, 662]];
-  su.innerHTML = AK.map(function (d, i) { return '<path class="kiAk" d="' + d + '" style="animation-delay:-' + (i * .37).toFixed(2) + 's"/>'; }).join('') +
-    NE.map(function (d, i) { return '<path class="kiAk kiNehir" d="' + d + '" style="animation-delay:-' + (i * 1.1).toFixed(1) + 's"/>'; }).join('') +
-    PI.map(function (q, i) { return '<ellipse class="kiPir" cx="' + q[0] + '" cy="' + q[1] + '" rx="2.6" ry=".9" style="animation-delay:-' + (i * .7).toFixed(1) + 's"/>'; }).join('') +
-    '<ellipse class="kiKop" cx="936" cy="602" rx="20" ry="5.5"/><ellipse class="kiKop" cx="778" cy="742" rx="18" ry="4.5" style="animation-delay:-.9s"/>';
+  su.innerHTML = KI_SU.map(function (r) {
+    return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="kucuk-krallik/kale-ici/su-' + r[0] + '.webp?v=1" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
+  }).join('');
   sv.insertBefore(su, zem.nextSibling);
+  // 17.79: otlayan hayvanlar (sur dışındaki çayırlarda), ara sıra geçen küçük kuşlar ve kelebekler
+  const hy = document.createElementNS(NS, 'g'); hy.id = 'kiHay'; hy.setAttribute('pointer-events', 'none');
+  hy.innerHTML = KI_HAY.map(function (h, i) {
+    const T = KI_HAYT[h[0]];
+    return '<g transform="translate(' + h[1] + ' ' + h[2] + ') scale(' + (h[3] ? -1 : 1) * T.s + ' ' + T.s + ')"><g class="kiHyY" style="animation-duration:' + (38 + i * 7) + 's;animation-delay:-' + (i * 5) + 's">' + T.g + '<g class="kiHyB" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's;animation-duration:' + (6 + i % 3 * 1.5) + 's">' + T.b + '</g></g></g>';
+  }).join('');
+  sv.insertBefore(hy, su.nextSibling);
+  const uc = document.createElementNS(NS, 'g'); uc.id = 'kiUc'; uc.setAttribute('pointer-events', 'none');
+  const kus = function (x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path class="kiKn" d="M-2.6,-1.3 Q-1.2,-1.5 0,0 Q1.2,-1.5 2.6,-1.3" style="animation-delay:-' + ((x * 7 + y * 3) % 5 / 10) + 's"/></g>'; };
+  uc.innerHTML = KI_KUS.map(function (k, i) {
+    return '<g class="kiKus" style="--x0:' + k[0] + 'px;--y0:' + k[1] + 'px;--x1:' + k[2] + 'px;--y1:' + k[3] + 'px;animation-duration:' + k[4] + 's;animation-delay:-' + k[5] + 's">' + kus(0, 0, 1) + kus(-7, 4, .9) + kus(-5, -5, .85) + (i % 2 ? kus(-13, 1, .8) : '') + '</g>';
+  }).join('') + KI_KEL.map(function (k, i) {
+    return '<g transform="translate(' + k[0] + ' ' + k[1] + ')"><g class="kiKel" style="animation-duration:' + (9 + i * 2.3).toFixed(1) + 's;animation-delay:-' + i * 3 + 's"><g class="kiKk" style="animation-delay:-' + (i * .13).toFixed(2) + 's"><path d="M0,0 L-1.5,-1.3 L-1.7,.2 L-.9,1 Z M0,0 L1.5,-1.3 L1.7,.2 L.9,1 Z" fill="' + k[2] + '"/></g></g></g>';
+  }).join('');
+  sv.insertBefore(uc, $('fx') || null);
+  kiSuBasla();
   const gc = sv.querySelector('rect.kkgece'); if (gc) { gc.setAttribute('x', KI.X0); gc.setAttribute('y', KI.Y0); gc.setAttribute('width', KI.W); gc.setAttribute('height', KI.H); }
   if (KI_SUR) {
     const c = kiSurCiz(), a = document.createElementNS(NS, 'g'), o = document.createElementNS(NS, 'g');
@@ -326,10 +339,37 @@ function kzBaz() {
   const A = r && r.width && r.height ? r.width / r.height : KI.W / KI.H;
   return A > KI.W / KI.H ? [KI.W, KI.W / A] : [KI.H * A, KI.H];
 }
+/* 17.79: hareketli su bölgeleri [ad, x, y, en, boy] (zemin resmi pikseli), her şerit KI_SU_N kare. Zemin değişirse /mnt/project-files/kucuk-krallik/kale-ici-1762/su/gen.py ile yeniden üret */
+const KI_SU = [['a', 1840, 560, 160, 540], ['b', 1760, 1030, 240, 240], ['c', 1400, 1250, 300, 250], ['d', 440, 210, 240, 130]];
+const KI_SU_N = 10;
+let _kiSuT = 0, _kiSuK = 0;
+function kiSuTik() {
+  const sv = kzSv(), g = $('kiSu'); if (!sv || !g) return;
+  if (document.hidden || document.documentElement.classList.contains('kkDusuk')) return;
+  const c = sv.classList; if (c.contains('kzHar') || c.contains('aeDur') || c.contains('kkDur') || c.contains('kkzsur')) return;
+  if (!sv.getClientRects().length) return;
+  _kiSuK = (_kiSuK + 1) % KI_SU_N;
+  const x0 = KZ.cx - KZ.w / 2, y0 = KZ.cy - KZ.h / 2, x1 = x0 + KZ.w, y1 = y0 + KZ.h, ch = g.children;
+  for (let i = 0; i < KI_SU.length; i++) {
+    const r = KI_SU[i]; if (KZ.cx != null && (r[1] / 2 > x1 || (r[1] + r[3]) / 2 < x0 || r[2] / 2 > y1 || (r[2] + r[4]) / 2 < y0)) continue; // ekranda değil
+    const im = ch[i] && ch[i].firstChild; if (im) im.setAttribute('x', -_kiSuK * r[3]);
+  }
+}
+function kiSuBasla() { if (_kiSuT) return; try { if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return; } catch (e) { } _kiSuT = setInterval(kiSuTik, 125); }
+/* hayvanlar: [tür, x, y, sola bakar] dünya koordinatı; g = gövde, b = otlarken eğilen baş */
+const KI_HAYT = {
+  koyun: { s: .62, g: '<ellipse cx="0" cy="3.4" rx="4.6" ry="1" fill="#000" opacity=".22"/><path d="M-2.4,0V3.2M-1.2,0V3.3M1.4,0V3.3M2.5,0V3.2" stroke="#3b332b" stroke-width=".7"/><ellipse cx="0" cy="-.6" rx="4" ry="2.5" fill="#ece6d8"/><ellipse cx="-.6" cy="-1.5" rx="2.6" ry="1.2" fill="#f8f4ea"/>', b: '<ellipse cx="4.2" cy="-1" rx="1.5" ry="1.1" fill="#3b332b"/>' },
+  inek: { s: .8, g: '<ellipse cx="0" cy="4.2" rx="5.6" ry="1.1" fill="#000" opacity=".22"/><path d="M-3.4,0V4M-2.2,0V4.1M2.2,0V4.1M3.3,0V4" stroke="#4a3526" stroke-width=".8"/><path d="M-4.6,-2.2 Q-4.8,-3.4 -3,-3.4 H3.2 Q4.6,-3.4 4.6,-1.6 V.4 Q4.6,1 3.6,1 H-3.6 Q-4.6,1 -4.6,.2 Z" fill="#8a5a3a"/><path d="M-1.6,-3.4 Q.6,-1.4 -.8,1 H-3 Q-1.8,-1.2 -3,-3.4 Z" fill="#efe6d6"/>', b: '<path d="M4,-3 L6.4,-2.6 Q7.2,-1.4 6.6,-.6 L5,-.6 Z" fill="#7a4e32"/>' },
+  geyik: { s: .7, g: '<ellipse cx="0" cy="4.6" rx="4.4" ry=".9" fill="#000" opacity=".2"/><path d="M-2.6,0V4.4M-1.6,0V4.5M1.8,0V4.5M2.7,0V4.4" stroke="#5b3d24" stroke-width=".6"/><ellipse cx="0" cy="-.8" rx="3.7" ry="1.9" fill="#a8743f"/><ellipse cx="-3.5" cy="-1.3" rx=".7" ry=".8" fill="#f2e8d4"/>', b: '<path d="M2.6,-1.6 L4.6,-5 L5.8,-4.6 L6.4,-3.6 L5,-3.4 L4,-.6 Z" fill="#a8743f"/><path d="M4.8,-5 L4.4,-7.2 M4.6,-6.2 L5.6,-7 M5.2,-5 L6,-6.6" stroke="#6b4a2a" stroke-width=".35" fill="none"/>' }
+};
+const KI_HAY = [['koyun', 902, 212, 0], ['koyun', 921, 224, 1], ['koyun', 889, 229, 0], ['koyun', 938, 208, 1], ['geyik', 118, 228, 0], ['geyik', 139, 241, 1], ['inek', 893, 675, 1], ['inek', 912, 694, 0]];
+/* kuş sürüleri [x0, y0, x1, y1, döngü sn, gecikme sn] (döngünün ilk %38'inde geçer); kelebekler [x, y, renk] */
+const KI_KUS = [[-40, 330, 1040, 120, 46, 4], [1040, 520, -40, 300, 63, 30], [-40, 90, 1040, 250, 81, 55]];
+const KI_KEL = [[272, 286, '#f6d04a'], [252, 340, '#f2f2f2'], [160, 250, '#f39a3c'], [905, 236, '#f6d04a'], [690, 276, '#f2f2f2'], [880, 640, '#f39a3c'], [480, 600, '#f6d04a']];
 let _kzHarT = 0;
 function kzUygula() {
   const sv = kzSv(); if (!sv) return;
-  if (!sv.classList.contains('kzHar')) sv.classList.add('kzHar'); clearTimeout(_kzHarT); _kzHarT = setTimeout(function () { sv.classList.remove('kzHar'); }, 240); // 17.78: gezinirken su hareketi durur
+  if (!sv.classList.contains('kzHar')) sv.classList.add('kzHar'); clearTimeout(_kzHarT); _kzHarT = setTimeout(function () { sv.classList.remove('kzHar'); }, 240); // 17.78: gezinirken su ve hayvan hareketi durur
   // açılış / ⟲: dik ekranda kaleye yakın, yatay ekranda (görünen yükseklik az) biraz daha uzak ki kale sığsın
   if (KZ.cx == null || KZ.ilk) { KZ.ilk = true; const b0 = kzBaz(); KZ.z = b0[0] > b0[1] ? KZ_AC.zy : KZ_AC.z; KZ.cx = KZ_AC.cx; KZ.cy = KZ_AC.cy; }
   KZ.z = Math.max(1, Math.min(KZ_MAX, KZ.z));
@@ -422,10 +462,14 @@ function kzKur() {
     // mevsim resmi gelene kadar yaz resmi boyanır
     'svg.scene.s0 #kiZemin.kiBoya{filter:saturate(.35) brightness(1.22) contrast(.92) hue-rotate(-8deg)}svg.scene.s1 #kiZemin.kiBoya{filter:saturate(1.25) hue-rotate(12deg) brightness(1.04)}svg.scene.s3 #kiZemin.kiBoya{filter:sepia(.45) saturate(1.3) hue-rotate(-14deg)}' +
     // 17.49: hız için büyük zemin ve yeni bina resimlerinde CSS süzgeci yok (koyu temada da)
-    '#kiSu .kiAk{fill:none;stroke:#fff;stroke-linecap:round;stroke-width:1.5;stroke-dasharray:5 9;opacity:.5;animation:kiAk 1.1s linear infinite}@keyframes kiAk{to{stroke-dashoffset:-14}}' +
-    '#kiSu .kiNehir{stroke-width:.8;stroke-dasharray:3 13;opacity:.3;animation:kiNe 3.4s linear infinite}@keyframes kiNe{to{stroke-dashoffset:-16}}' +
-    '#kiSu .kiPir{fill:#fff;opacity:.05;animation:kiPir 2.8s ease-in-out infinite}@keyframes kiPir{50%{opacity:.5}}#kiSu .kiKop{fill:#fff;opacity:.2;animation:kiKop 1.8s ease-in-out infinite alternate}@keyframes kiKop{to{opacity:.42}}' +
-    'svg.scene.kzHar #kiSu *{animation-play-state:paused}html.kkDusuk #kiSu{display:none}@media (prefers-reduced-motion:reduce){#kiSu{display:none}}' +
+    'html.kkDusuk #kiSu,html.kkDusuk #kiHay,html.kkDusuk #kiUc{display:none}@media (prefers-reduced-motion:reduce){#kiSu,#kiHay,#kiUc{display:none}}' +
+    '#kiHay .kiHyB{transform-origin:3px -1px;animation:kiHyB 7s ease-in-out infinite}@keyframes kiHyB{0%,38%,100%{transform:rotate(0)}48%,86%{transform:rotate(52deg)}60%,74%{transform:rotate(44deg)}}' +
+    '#kiHay .kiHyY{animation:kiHyY 40s ease-in-out infinite}@keyframes kiHyY{0%,30%{transform:translate(0,0)}36%,64%{transform:translate(5px,1.5px)}70%,90%{transform:translate(2px,3px)}96%,100%{transform:translate(0,0)}}' +
+    '#kiUc .kiKus{animation:kiKus 50s linear infinite;transform:translate(-99px,-99px)}@keyframes kiKus{0%{transform:translate(var(--x0),var(--y0))}38%{transform:translate(var(--x1),var(--y1))}38.01%,100%{transform:translate(-99px,-99px)}}' +
+    '#kiUc .kiKn{fill:none;stroke:#2e2a26;stroke-width:.75;stroke-linecap:round;animation:kiKn .5s steps(2,jump-none) infinite alternate}@keyframes kiKn{to{transform:scale(1,-.55)}}' +
+    '#kiUc .kiKel{animation:kiKel 10s ease-in-out infinite}@keyframes kiKel{0%,100%{transform:translate(0,0)}20%{transform:translate(7px,-5px)}40%{transform:translate(13px,2px)}60%{transform:translate(4px,6px)}80%{transform:translate(-6px,-2px)}}' +
+    '#kiUc .kiKk{animation:kiKk .28s steps(2,jump-none) infinite alternate}@keyframes kiKk{to{transform:scale(.3,1)}}svg.scene.s0 #kiUc .kiKel{display:none}' +
+    'svg.scene.kzHar #kiHay *,svg.scene.kzHar #kiUc *,svg.scene.aeDur #kiHay *,svg.scene.aeDur #kiUc *,svg.scene.kkDur #kiHay *,svg.scene.kkDur #kiUc *{animation-play-state:paused}' +
     'svg.scene.kkkoy g[id^="g-"]:not(.ghost) image.kkres.kiYeni{filter:none!important}svg.scene.kkkoy rect.kkgece{fill:transparent!important}';
   document.head.appendChild(st);
   const ekr = function (e) { return [e.clientX, e.clientY]; };
