@@ -435,7 +435,8 @@ const KI_HAYT = { koyun: { w: 6.4, o: .76 }, inek: { w: 9.5, o: .705 }, geyik: {
 const KI_HAY = [['koyun', 902, 212, 0], ['koyun', 921, 224, 1], ['koyun', 889, 229, 0], ['koyun', 938, 208, 1], ['geyik', 118, 228, 0], ['geyik', 139, 241, 1], ['inek', 893, 675, 1], ['inek', 912, 694, 0], ['tavuk', 391, 591, 0], ['tavuk', 399, 598, 1], ['tavuk', 408, 603, 0], ['tavuk', 428, 604, 1]];
 /* kuş sürüleri [x0, y0, x1, y1, döngü sn, gecikme sn] (döngünün ilk %38'inde geçer); kelebekler [x, y, renk] */
 /* 17.93: yol kenarı fenerleri [x, y] dünya birimi = direğin dibi. Taş yolların çim kenarında ~48 birim arayla; /mnt/project-files/kucuk-krallik/kale-ici-1762/yeni-1793/f.py (yol orta çizgisinden dışa ilk çim, bina/süs/tarla/meyve ağacı payı). Yol ya da arsa değişirse yeniden ölç */
-const KI_FEN = [[198.7, 455.6], [240.8, 481.0], [297.0, 470.1], [340.0, 491.6], [368.1, 540.9], [423.3, 530.6], [517.0, 556.0], [564.5, 556.6], [614.8, 550.0], [668.6, 538.8], [226.3, 426.4], [225.3, 364.5], [284.3, 372.6], [288.9, 305.5], [406.1, 284.0], [677.2, 476.1], [719.4, 454.0], [732.5, 342.1], [667.5, 276.5], [592.6, 288.1]];
+// 17.125: fenerler düzenli: alt yolda surun dibinde (y = sur tabanı) eşit aralıklı, merdiven arası yollarda ön kenarda ikişer. Güney kenar kullanılmaz (tarlalar, değirmen)
+const KI_FEN = [[235.0, 446.0], [280.0, 468.5], [325.0, 490.9], [370.5, 513.6], [415.5, 536.0], [469.0, 536.0], [522.0, 536.0], [575.5, 536.0], [672.5, 481.6], [718.5, 459.1], [764.5, 436.6], [252.5, 389.6], [274.0, 378.0], [326.0, 323.5], [358.0, 307.5], [645.0, 315.0], [674.0, 329.5], [721.0, 375.8], [756.0, 393.2]];
 const KI_KUS = [[-40, 330, 1040, 120, 46, 4], [1040, 520, -40, 300, 63, 30], [-40, 90, 1040, 250, 81, 55]];
 const KI_KEL = [[272, 286, 's'], [252, 340, 'b'], [160, 250, 't'], [905, 236, 's'], [690, 276, 'b'], [880, 640, 't'], [480, 600, 's']];
 let _kzHarT = 0;
