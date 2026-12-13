@@ -31,6 +31,21 @@ function aeBoy() {
   document.body.style.setProperty('--aeTop', (Math.round(ust) + 10) + 'px');
   if (sv.style.top !== t || sv.style.height !== h) { sv.style.top = t; sv.style.height = h; try { kzUygula(); } catch (e) { } }
 }
+/* 17.95: Erdal "oyun açılışta tam ekran açılsın, parmağı değdirince butonlar gözüksün" dedi. Başlamış oyunda açılışta sahne bütün ekranı kaplar;
+   ilk dokunuş (ya da tuş) arayüzü getirir ve o dokunuşun tıklaması yutulur (yanlışlıkla bina açılmasın). Oturumda bir kez. */
+function aeAcilis() {
+  const h = document.documentElement; if (h.classList.contains('kkAcilis') || window._aeAcildi) return;
+  let basla = false; try { basla = S.basla !== 0; } catch (e) { }
+  if (!basla || !document.querySelector('svg.scene.kkkoy')) return;
+  window._aeAcildi = 1; h.classList.add('kkAcilis'); try { kzUygula(); } catch (e) { }
+  const kapat = function (e) {
+    if (!h.classList.contains('kkAcilis')) return;
+    h.classList.remove('kkAcilis'); window.removeEventListener('pointerdown', kapat, true); window.removeEventListener('keydown', kapat, true);
+    try { aeBoy(); kzUygula(); } catch (x) { }
+    if (e && e.type === 'pointerdown') { const t0 = Date.now(), yut = function (c) { window.removeEventListener('click', yut, true); if (Date.now() - t0 < 700) { c.stopPropagation(); c.preventDefault(); } }; window.addEventListener('click', yut, true); setTimeout(function () { window.removeEventListener('click', yut, true); }, 750); }
+  };
+  window.addEventListener('pointerdown', kapat, true); window.addEventListener('keydown', kapat, true);
+}
 function aeInit() {
   const st = document.createElement('style'); st.id = 'kkAnaEkran';
   st.textContent =
@@ -44,6 +59,9 @@ function aeInit() {
     'body.kkEv main>#offsum:not(.hide),body.kkEv main>#draidc:not(.hide),body.kkEv main>#evt:not(.hide),body.kkEv main>#olayv:not(.hide){position:fixed;left:8px;right:8px;top:var(--aeTop,100px);z-index:3;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}' +
     // 17.87: etki şeridi (araştırma −%20 gibi çipler) sağdaki zoom düğmelerinin üstünü kapatıyordu: sağda yer bırakır, boş kısmı dokunmayı geçirir
     'body.kkEv main>#olayv:not(.hide){right:auto;max-width:calc(100% - 68px);box-shadow:none;pointer-events:none}body.kkEv main>#olayv .obufs{margin-top:0}body.kkEv main>#olayv .obuf{background:color-mix(in srgb,var(--card,#fff) 88%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.3)}body.kkEv main>#olayv .olayb+.obufs{margin-top:6px}body.kkEv main>#olayv .olayb{pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}';
+  st.textContent +=
+    // 17.95: açılışta yalnız kale şehri, tam ekran; ilk dokunuşta arayüz gelir (aeAcilis)
+    'html.kkAcilis body.kkEv svg.scene.kkkoy{position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;z-index:150!important}html.kkAcilis svg.scene #kkZoom{display:none}html.kkAcilis body>*:not(main):not(script):not(style),html.kkAcilis main>*:not(svg.scene){visibility:hidden!important}';
   document.head.appendChild(st);
   if (typeof gezOdak === 'function' && !gezOdak._ae) { const o = gezOdak; gezOdak = function (on) { const r = o.apply(this, arguments); aeDurum(); return r; }; gezOdak._ae = 1; }
   if (typeof gezCiz === 'function' && !gezCiz._ae) { const o = gezCiz; gezCiz = function () { const r = o.apply(this, arguments); aeDurum(); return r; }; gezCiz._ae = 1; }
@@ -64,4 +82,5 @@ function aeInit() {
   }
   setInterval(aeDurum, 1000);
   aeDurum();
+  setTimeout(function () { if (document.body.classList.contains('kkEv')) aeAcilis(); }, 0);
 }
