@@ -199,7 +199,8 @@ function kkHosAc() {
   const once = { w: S.w || 0, s: S.s || 0, f: S.f || 0, a: S.a || 0 };
   try { cantaEkle('snd30', 1, false, true); cantaKullan('snd30'); } catch (e) { }
   // posta kutusu boş kalmasın: hediyenin mektubu (ödül zaten alındı)
-  try { const c = cap(S.lv); ['w', 's', 'f', 'a'].forEach(function (r) { if ((S[r] || 0) < c) S[r] = c; }); } catch (e) { }
+  // 17.123: depoyu doldurmak yerine en çok 3.000'e tamamlar. 17.77'de depo 24 saatlik üretime büyüyünce (Sv 1'de 107.000) bu hediye oyunun başında 107.000 kaynak veriyordu
+  try { const c = Math.min(cap(S.lv), 3000); ['w', 's', 'f', 'a'].forEach(function (r) { if ((S[r] || 0) < c) S[r] = c; }); } catch (e) { }
   // 17.122: mektupta gelen miktarlar yazar
   const AD = { w: ['odun', 'wood'], s: ['taş', 'stone'], f: ['yemek', 'food'], a: ['su', 'water'] };
   const mk = Object.keys(AD).map(function (r) { const d = Math.round((S[r] || 0) - once[r]); return d > 0 ? '+' + fmt(d) + ' ' + kkL(AD[r][0], AD[r][1]) : ''; }).filter(Boolean).join(', ');
