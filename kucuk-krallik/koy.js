@@ -46,7 +46,7 @@ const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
 // 17.73: konumlar ölçülerek hesaplandı (çim maskesi + taban elması, taşma/çakışma yok); bina genişliği 72
 const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [1096, 929], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [330, 930], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
-const KI_SUS = { cicek: [270, 292], fener: [380, 210], sancak: [625, 210], cesme: [750, 350], heykel: [690, 282], bahce: [249, 347], kemer: [649, 574], anit: [280, 530] };
+const KI_SUS = { cicek: [270, 292], fener: [428, 212], sancak: [575, 214], cesme: [750, 350], heykel: [690, 282], bahce: [249, 347], kemer: [649, 574], anit: [280, 530] };
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721 };
@@ -120,7 +120,7 @@ function kiKur(sv) {
   // Her bölge küçük bir iç svg; kare değişimi kiSuTik'te (saniyede ~8 kez, yalnız görünen bölgeler). Gezinirken ve düşük güç modunda durur
   const su = document.createElementNS(NS, 'g'); su.id = 'kiSu'; su.setAttribute('pointer-events', 'none');
   su.innerHTML = KI_SU.map(function (r) {
-    return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="kucuk-krallik/kale-ici/su-' + r[0] + '.webp?v=2" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
+    return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="kucuk-krallik/kale-ici/su-' + r[0] + '.webp?v=3" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
   }).join('');
   sv.insertBefore(su, zem.nextSibling);
   // 17.79: otlayan hayvanlar (sur dışındaki çayırlarda), ara sıra geçen küçük kuşlar ve kelebekler
@@ -369,7 +369,7 @@ function kzBaz() {
   return A > KI.W / KI.H ? [KI.W, KI.W / A] : [KI.H * A, KI.H];
 }
 /* 17.79: hareketli su bölgeleri [ad, x, y, en, boy] (zemin resmi pikseli), her şerit KI_SU_N kare. Zemin değişirse /mnt/project-files/kucuk-krallik/kale-ici-1762/su/gen.py ile yeniden üret */
-const KI_SU = [['a', 1840, 560, 160, 540], ['b', 1760, 1030, 240, 240], ['c', 1400, 1250, 300, 250], ['d', 440, 200, 350, 150]];
+const KI_SU = [['a', 1840, 560, 160, 540], ['b', 1760, 1030, 240, 240], ['c', 1400, 1250, 300, 250], ['d', 440, 200, 350, 150], ['e', 880, 50, 320, 150]];
 const KI_SU_N = 10;
 let _kiSuT = 0, _kiSuK = 0;
 function kiSuTik() {
