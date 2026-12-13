@@ -565,3 +565,75 @@ function kzKur() {
   document.addEventListener('click', function (e) { if (KZ.tam && e.target.closest && e.target.closest('#kkPop [data-pa=kart]')) kzTam(false); }, true);
   kzUygula();
 }
+
+/* ================= 17.85: MEYVE AĞAÇLARI =================
+   Şehirdeki boş yeşilliklerde zaman zaman meyveli bir ağaç çıkar (aynı anda en çok MEY_EN). Dokununca meyveler toplanır,
+   2 dakikalık yemek üretimi kadar (en az 40) yemek verir; ağaç kısa süre sonra kaybolur. Ortalama 25 dk'da bir ağaç:
+   hepsi toplansa bile yemek üretimine en çok ~%8 ek. Yerler ölçüldü: çimen, bina tabanı/yol/süslerden uzak (dünya koordinatı).
+   Durum S.mey = { s: sıradaki ağacın zamanı, a: [{ i: yer, t: çıkış, b: toplanma zamanı }] } */
+const KI_MEY = [[211, 321], [149, 419], [215, 485], [350, 415], [436, 447], [520, 441], [575, 340], [497, 368], [659, 406], [799, 349], [729, 282], [350, 548], [425, 578], [545, 580], [851, 441]];
+const MEY_ARA = 25 * 60e3, MEY_EN = 2, MEY_SOL = 40e3;
+function meyDurum() { if (!S.mey || typeof S.mey !== 'object' || !Array.isArray(S.mey.a)) S.mey = { s: Date.now() + 3 * 60e3, a: [] }; return S.mey; }
+function meyMiktar() { let p = 0; try { p = prod(S.lv).f; } catch (e) { } return Math.max(40, Math.round(p * 120)); }
+function meyTik() {
+  if (typeof S === 'undefined' || !S || !S.lv || !S.basla) return;
+  const M = meyDurum(), now = Date.now(); let deg = false;
+  const n0 = M.a.length; M.a = M.a.filter(function (x) { return KI_MEY[x.i] && (!x.b || now - x.b < MEY_SOL); }); if (M.a.length !== n0) deg = true;
+  if (now >= M.s) {
+    let ek = 1 + (now - M.s > MEY_ARA ? 1 : 0); // uzun süre uzaktaysa dönüşte iki ağaç bekler
+    while (ek-- > 0 && M.a.filter(function (x) { return !x.b; }).length < MEY_EN) {
+      const bos = KI_MEY.map(function (q, i) { return i; }).filter(function (i) { return !M.a.some(function (x) { return x.i === i; }); });
+      if (!bos.length) break; M.a.push({ i: bos[Math.floor(Math.random() * bos.length)], t: now }); deg = true;
+    }
+    M.s = now + MEY_ARA * (.8 + .4 * Math.random());
+  }
+  meyCiz(); if (deg) { try { save(); } catch (e) { } }
+}
+function meyAgac(x) {
+  const q = KI_MEY[x.i], MV = [[-3.4, -9.2], [1.2, -12.6], [4.3, -8.6], [-.8, -7.6], [-4.6, -12.2], [3, -15], [-1.6, -15.6]];
+  return '<g class="kiMeyA' + (x.b ? ' kiMeyB' : '') + '" data-mi="' + x.i + '" transform="translate(' + q[0] + ' ' + q[1] + ')"><g class="kiMeyG">' +
+    '<ellipse cx=".6" cy="-.2" rx="6.4" ry="1.9" fill="rgba(25,30,12,.3)"/>' +
+    '<path d="M-1,0 Q-.5,-4 -1.3,-7.5 L1.1,-7.8 Q.7,-3.6 1.4,0 Z" fill="#5a4028"/><path d="M-.2,-6 Q-2.4,-7.6 -3.4,-9.4 M.4,-6.4 Q2.2,-7.8 3.2,-9.6" stroke="#5a4028" stroke-width=".8" fill="none"/>' +
+    '<circle cx="-3.6" cy="-10.6" r="4.4" fill="#3c5a2a"/><circle cx="3.8" cy="-10.2" r="4.6" fill="#3f5f2b"/><circle cx="0" cy="-14" r="5.2" fill="#48692e"/>' +
+    '<circle cx="-2.6" cy="-12.6" r="3.6" fill="#587c35"/><circle cx="2.2" cy="-13" r="3.4" fill="#5f853a"/><circle cx="-.6" cy="-16" r="3" fill="#72984a"/><circle cx="-3.4" cy="-14.6" r="1.8" fill="#86a858" opacity=".7"/>' +
+    '<g class="kiMeyM">' + MV.map(function (m) { return '<circle cx="' + m[0] + '" cy="' + m[1] + '" r=".95" fill="#c0392b"/><circle cx="' + (m[0] - .3) + '" cy="' + (m[1] - .3) + '" r=".35" fill="#f08a7a"/>'; }).join('') + '</g>' +
+    '<rect x="-8" y="-21" width="16" height="22" fill="transparent"/></g></g>';
+}
+function meyCiz() {
+  const sv = document.querySelector('svg.scene'); if (!sv || typeof S === 'undefined' || !S || !S.mey) return;
+  const NS = 'http://www.w3.org/2000/svg', A = S.mey.a || [], var_ = {};
+  A.forEach(function (x) {
+    const q = KI_MEY[x.i]; if (!q) return; var_[x.i] = 1;
+    let g = sv.querySelector('g.kiMeyA[data-mi="' + x.i + '"]');
+    if (!g) { const t = document.createElementNS(NS, 'g'); t.innerHTML = meyAgac(x); g = t.firstChild; }
+    else if (x.b && !g.classList.contains('kiMeyB')) g.classList.add('kiMeyB');
+    // derinlik: tabanı ağaçtan daha aşağıda olan ilk binanın önüne (o bina ağacı örter), yoksa binaların üstüne
+    let hedef = null, en = 1e9;
+    for (const k in KI_ARSA) { const b = $('g-' + k), y = KI_ARSA[k][1] / 2; if (b && b.parentNode === sv && y > q[1] && y < en) { en = y; hedef = b; } }
+    if (!hedef) hedef = $('kksus') || $('kkhalk') || $('fx') || null;
+    if (g.parentNode !== sv || g.nextElementSibling !== hedef) sv.insertBefore(g, hedef && hedef.parentNode === sv ? hedef : null);
+  });
+  sv.querySelectorAll('g.kiMeyA').forEach(function (g) { if (!var_[g.dataset.mi]) g.remove(); });
+}
+function meyTopla(i, el) {
+  const M = meyDurum(), x = M.a.find(function (y) { return y.i === i && !y.b; }); if (!x) return;
+  const m = meyMiktar(); x.b = Date.now(); S.f = (S.f || 0) + m;
+  if (el) {
+    el.classList.add('kiMeyB');
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.setAttribute('class', 'kiMeyY'); t.setAttribute('y', '-22'); t.setAttribute('text-anchor', 'middle'); t.textContent = '+' + (typeof fmt === 'function' ? fmt(m) : m); el.appendChild(t);
+  }
+  try { toast('🍎 ' + kkL('Meyveler toplandı: +', 'Fruit picked: +') + (typeof fmt === 'function' ? fmt(m) : m) + ' ' + kkL('yemek', 'food')); } catch (e) { }
+  try { save(); render(); } catch (e) { }
+}
+(function () {
+  const st = document.createElement('style');
+  st.textContent = 'svg.scene g.kiMeyA{cursor:pointer;pointer-events:auto}svg.scene g.kiMeyA .kiMeyG{animation:kiMeyGel .7s ease-out both;transform-origin:0 0}@keyframes kiMeyGel{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}' +
+    'svg.scene g.kiMeyB{pointer-events:none;cursor:default}svg.scene g.kiMeyB .kiMeyM{display:none}svg.scene g.kiMeyB .kiMeyG{animation:kiMeyGit 38s ease-in both}@keyframes kiMeyGit{0%,70%{opacity:1}100%{opacity:0}}' +
+    'svg.scene .kiMeyY{font:700 5px Nunito,system-ui,sans-serif;fill:#fff;stroke:#3a2410;stroke-width:.9;paint-order:stroke;pointer-events:none;animation:kiMeyY 1.6s ease-out both}@keyframes kiMeyY{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-9px)}}' +
+    'html.kkBaslaBek svg.scene g.kiMeyA{display:none}';
+  document.head.appendChild(st);
+  document.addEventListener('click', function (e) { const g = e.target && e.target.closest && e.target.closest('g.kiMeyA'); if (!g || g.classList.contains('kiMeyB')) return; e.stopPropagation(); meyTopla(+g.dataset.mi, g); });
+  setInterval(function () { try { if (!document.hidden) meyTik(); } catch (e) { } }, 15000);
+  setTimeout(function () { try { meyTik(); } catch (e) { } }, 3000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(function () { try { meyTik(); } catch (e) { } }, 500); });
+})();
