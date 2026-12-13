@@ -41,7 +41,9 @@ function aeInit() {
     'body.kkOdak svg.scene{display:none!important}' +
     'svg.scene.aeDur *{animation-play-state:paused!important}' +
     // ana ekranda uyarı kartları (Sen yokken, baskın, karar, olay) sahnenin üstünde yüzer
-    'body.kkEv main>#offsum:not(.hide),body.kkEv main>#draidc:not(.hide),body.kkEv main>#evt:not(.hide),body.kkEv main>#olayv:not(.hide){position:fixed;left:8px;right:8px;top:var(--aeTop,100px);z-index:3;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}';
+    'body.kkEv main>#offsum:not(.hide),body.kkEv main>#draidc:not(.hide),body.kkEv main>#evt:not(.hide),body.kkEv main>#olayv:not(.hide){position:fixed;left:8px;right:8px;top:var(--aeTop,100px);z-index:3;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}' +
+    // 17.87: etki şeridi (araştırma −%20 gibi çipler) sağdaki zoom düğmelerinin üstünü kapatıyordu: sağda yer bırakır, boş kısmı dokunmayı geçirir
+    'body.kkEv main>#olayv:not(.hide){right:auto;max-width:calc(100% - 68px);box-shadow:none;pointer-events:none}body.kkEv main>#olayv .obufs{margin-top:0}body.kkEv main>#olayv .obuf{background:color-mix(in srgb,var(--card,#fff) 88%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.3)}body.kkEv main>#olayv .olayb+.obufs{margin-top:6px}body.kkEv main>#olayv .olayb{pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}';
   document.head.appendChild(st);
   if (typeof gezOdak === 'function' && !gezOdak._ae) { const o = gezOdak; gezOdak = function (on) { const r = o.apply(this, arguments); aeDurum(); return r; }; gezOdak._ae = 1; }
   if (typeof gezCiz === 'function' && !gezCiz._ae) { const o = gezCiz; gezCiz = function () { const r = o.apply(this, arguments); aeDurum(); return r; }; gezCiz._ae = 1; }
