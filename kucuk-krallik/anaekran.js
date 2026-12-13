@@ -37,6 +37,8 @@ function aeAcilis() {
   const h = document.documentElement; if (h.classList.contains('kkAcilis') || window._aeAcildi) return;
   let basla = false; try { basla = S.basla !== 0; } catch (e) { }
   if (!basla || !document.querySelector('svg.scene.kkkoy')) return;
+  // 17.101: açılış kapağı (#acilis, html.acAcik) açıkken bekle; yoksa ikisi birbirini gizliyor, iPhone ana ekran uygulamasında boş ekran kalıyordu
+  if (h.classList.contains('acAcik') || document.getElementById('acilis')) { clearTimeout(window._aeBekT); window._aeBekT = setTimeout(aeAcilis, 250); return; }
   window._aeAcildi = 1; h.classList.add('kkAcilis'); try { kzUygula(); } catch (e) { }
   const kapat = function (e) {
     if (!h.classList.contains('kkAcilis')) return;
