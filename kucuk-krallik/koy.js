@@ -116,6 +116,16 @@ function kiKur(sv) {
   zem.setAttribute('href', kiZeminYol(kiMevsim()));
   const bg = sv.querySelector('image.kkarka'); if (bg) bg.style.display = 'none';
   sv.insertBefore(zem, df.nextSibling); kiZeminGuncelle();
+  // 17.78: suya hafif hareket (şelale akışı, köpük, nehir pırıltısı). Yalnız birkaç küçük çizgi/elips; gezinirken (kzHar) ve düşük güç modunda durur
+  const su = document.createElementNS(NS, 'g'); su.id = 'kiSu'; su.setAttribute('pointer-events', 'none');
+  const AK = ['M950,527 Q946,560 940,598', 'M965,530 Q958,565 952,596', 'M936,534 Q932,565 930,596', 'M780,685 Q776,710 775,736', 'M769,690 Q764,712 761,738', 'M792,690 Q790,715 790,740'];
+  const NE = ['M975,365 Q990,420 975,470 Q968,500 960,522', 'M988,372 Q1000,425 986,475 Q978,502 972,520', 'M232,150 Q260,134 300,125 L322,118', 'M240,156 Q268,141 304,131 L326,124'];
+  const PI = [[975, 400], [986, 452], [968, 482], [980, 506], [252, 141], [288, 129], [806, 662]];
+  su.innerHTML = AK.map(function (d, i) { return '<path class="kiAk" d="' + d + '" style="animation-delay:-' + (i * .37).toFixed(2) + 's"/>'; }).join('') +
+    NE.map(function (d, i) { return '<path class="kiAk kiNehir" d="' + d + '" style="animation-delay:-' + (i * 1.1).toFixed(1) + 's"/>'; }).join('') +
+    PI.map(function (q, i) { return '<ellipse class="kiPir" cx="' + q[0] + '" cy="' + q[1] + '" rx="2.6" ry=".9" style="animation-delay:-' + (i * .7).toFixed(1) + 's"/>'; }).join('') +
+    '<ellipse class="kiKop" cx="936" cy="602" rx="20" ry="5.5"/><ellipse class="kiKop" cx="778" cy="742" rx="18" ry="4.5" style="animation-delay:-.9s"/>';
+  sv.insertBefore(su, zem.nextSibling);
   const gc = sv.querySelector('rect.kkgece'); if (gc) { gc.setAttribute('x', KI.X0); gc.setAttribute('y', KI.Y0); gc.setAttribute('width', KI.W); gc.setAttribute('height', KI.H); }
   if (KI_SUR) {
     const c = kiSurCiz(), a = document.createElementNS(NS, 'g'), o = document.createElementNS(NS, 'g');
@@ -316,8 +326,10 @@ function kzBaz() {
   const A = r && r.width && r.height ? r.width / r.height : KI.W / KI.H;
   return A > KI.W / KI.H ? [KI.W, KI.W / A] : [KI.H * A, KI.H];
 }
+let _kzHarT = 0;
 function kzUygula() {
   const sv = kzSv(); if (!sv) return;
+  if (!sv.classList.contains('kzHar')) sv.classList.add('kzHar'); clearTimeout(_kzHarT); _kzHarT = setTimeout(function () { sv.classList.remove('kzHar'); }, 240); // 17.78: gezinirken su hareketi durur
   // açılış / ⟲: dik ekranda kaleye yakın, yatay ekranda (görünen yükseklik az) biraz daha uzak ki kale sığsın
   if (KZ.cx == null || KZ.ilk) { KZ.ilk = true; const b0 = kzBaz(); KZ.z = b0[0] > b0[1] ? KZ_AC.zy : KZ_AC.z; KZ.cx = KZ_AC.cx; KZ.cy = KZ_AC.cy; }
   KZ.z = Math.max(1, Math.min(KZ_MAX, KZ.z));
@@ -410,6 +422,10 @@ function kzKur() {
     // mevsim resmi gelene kadar yaz resmi boyanır
     'svg.scene.s0 #kiZemin.kiBoya{filter:saturate(.35) brightness(1.22) contrast(.92) hue-rotate(-8deg)}svg.scene.s1 #kiZemin.kiBoya{filter:saturate(1.25) hue-rotate(12deg) brightness(1.04)}svg.scene.s3 #kiZemin.kiBoya{filter:sepia(.45) saturate(1.3) hue-rotate(-14deg)}' +
     // 17.49: hız için büyük zemin ve yeni bina resimlerinde CSS süzgeci yok (koyu temada da)
+    '#kiSu .kiAk{fill:none;stroke:#fff;stroke-linecap:round;stroke-width:1.5;stroke-dasharray:5 9;opacity:.5;animation:kiAk 1.1s linear infinite}@keyframes kiAk{to{stroke-dashoffset:-14}}' +
+    '#kiSu .kiNehir{stroke-width:.8;stroke-dasharray:3 13;opacity:.3;animation:kiNe 3.4s linear infinite}@keyframes kiNe{to{stroke-dashoffset:-16}}' +
+    '#kiSu .kiPir{fill:#fff;opacity:.05;animation:kiPir 2.8s ease-in-out infinite}@keyframes kiPir{50%{opacity:.5}}#kiSu .kiKop{fill:#fff;opacity:.2;animation:kiKop 1.8s ease-in-out infinite alternate}@keyframes kiKop{to{opacity:.42}}' +
+    'svg.scene.kzHar #kiSu *{animation-play-state:paused}html.kkDusuk #kiSu{display:none}@media (prefers-reduced-motion:reduce){#kiSu{display:none}}' +
     'svg.scene.kkkoy g[id^="g-"]:not(.ghost) image.kkres.kiYeni{filter:none!important}svg.scene.kkkoy rect.kkgece{fill:transparent!important}';
   document.head.appendChild(st);
   const ekr = function (e) { return [e.clientX, e.clientY]; };
