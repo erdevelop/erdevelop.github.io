@@ -272,29 +272,29 @@ function arsInit() {
     '.arski{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));padding-bottom:14px}' +
     ':root #list4 .arski>article.card{border-left:4px solid var(--ars)}:root #list4 .arski>article.card.kilit{border-left-color:var(--line)}' +
     // 17.108: düğüm ağacı
-    '#list4.arsAgac .arsk{display:none}#list4.arsAgac .arskb,#arsPen .arsk::before,#arsPen .arskb{display:none}' +
+    '#list4.arsAgac .arsk{display:none}#list4.arsAgac .arskb,:is(#arsPen,#tczPen) .arsk::before,:is(#arsPen,#tczPen) .arskb{display:none}' +
     '.arsT{position:relative;margin:0 0 12px;overflow:hidden}.arsS{position:absolute;left:0;top:0;pointer-events:none}' +
     '.arsE{fill:none;stroke:var(--ars);stroke-width:3;stroke-linecap:round;opacity:.55}.arsE.ana{stroke-width:5}.arsE.bas{opacity:1}.arsE.kil{stroke:var(--line);opacity:.9;stroke-dasharray:5 6}' +
     '.arsTr{position:absolute;left:2px;font:700 11px Cinzel,Georgia,serif;color:var(--mute);opacity:.8}.arsTr.kapali::after{content:" 🔒";font-size:9px}' +
     '.arsKok{position:absolute;width:80px;display:flex;flex-direction:column;align-items:center;gap:2px}.arsKc{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--ars);border:3px solid color-mix(in srgb,var(--ars) 60%,#000);box-shadow:0 2px 8px rgba(0,0,0,.3)}.arsKok b{font:800 12px Cinzel,Georgia,serif;color:var(--ink)}' +
     '.arsKa{position:absolute;width:100px;text-align:center;font:800 10.5px Nunito,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ars)}' +
     '.arsNw{position:absolute;width:64px}' +
-    ':root #p-r .arsN{all:unset;box-sizing:border-box;position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-    '#p-r .arsNc{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ars) 30%,var(--card)),var(--card) 80%);border:2.5px solid var(--ars);box-shadow:0 2px 5px rgba(0,0,0,.25)}' +
-    '#p-r .arsNc b{font-size:22px;line-height:1}#p-r .arsNc img{width:38px;height:38px;object-fit:contain}' +
-    '#p-r .arsNl{position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--ars);color:#fff;font:800 10.5px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 1.5px var(--card)}#p-r .arsNl:empty{display:none}' +
-    '#p-r .arsNa{max-width:64px;font-size:10px;font-weight:700;line-height:1.12;text-align:center;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}' +
-    '#p-r .arsNs{font-size:9.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums;min-height:11px}' +
-    '#p-r .arsN[data-dur=kil] .arsNc{filter:grayscale(1);opacity:.5;border-color:var(--line)}#p-r .arsN[data-dur=kil] .arsNa{color:var(--mute)}' +
-    '#p-r .arsN[data-dur=ok] .arsNc{border-color:#e0b23c;box-shadow:0 0 0 2px color-mix(in srgb,#e0b23c 35%,transparent),0 0 10px rgba(224,178,60,.55)}#p-r .arsN[data-dur=ok] .arsNs{color:#b98a2a}' +
-    '#p-r .arsN[data-dur=up] .arsNc{border-color:#5aa14a;animation:arsNb 1.8s ease-out infinite}#p-r .arsN[data-dur=up] .arsNs{color:#4f8f40}#p-r .arsN[data-dur=mx] .arsNs{color:var(--ars)}' +
-    '#p-r .arsN.on .arsNc{outline:3px solid var(--ink);outline-offset:2px}' +
-    '@keyframes arsNb{0%{box-shadow:0 0 0 0 rgba(90,161,74,.6)}100%{box-shadow:0 0 0 9px rgba(90,161,74,0)}}@media (prefers-reduced-motion:reduce){#p-r .arsN[data-dur=up] .arsNc{animation:none}}' +
+    ':root :is(#p-r,#list5) .arsN{all:unset;box-sizing:border-box;position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    ':is(#p-r,#list5) .arsNc{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ars) 30%,var(--card)),var(--card) 80%);border:2.5px solid var(--ars);box-shadow:0 2px 5px rgba(0,0,0,.25)}' +
+    ':is(#p-r,#list5) .arsNc b{font-size:22px;line-height:1}:is(#p-r,#list5) .arsNc img{width:38px;height:38px;object-fit:contain}' +
+    ':is(#p-r,#list5) .arsNl{position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--ars);color:#fff;font:800 10.5px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 1.5px var(--card)}:is(#p-r,#list5) .arsNl:empty{display:none}' +
+    ':is(#p-r,#list5) .arsNa{max-width:64px;font-size:10px;font-weight:700;line-height:1.12;text-align:center;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}' +
+    ':is(#p-r,#list5) .arsNs{font-size:9.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums;min-height:11px}' +
+    ':is(#p-r,#list5) .arsN[data-dur=kil] .arsNc{filter:grayscale(1);opacity:.5;border-color:var(--line)}:is(#p-r,#list5) .arsN[data-dur=kil] .arsNa{color:var(--mute)}' +
+    ':is(#p-r,#list5) .arsN[data-dur=ok] .arsNc{border-color:#e0b23c;box-shadow:0 0 0 2px color-mix(in srgb,#e0b23c 35%,transparent),0 0 10px rgba(224,178,60,.55)}:is(#p-r,#list5) .arsN[data-dur=ok] .arsNs{color:#b98a2a}' +
+    ':is(#p-r,#list5) .arsN[data-dur=up] .arsNc{border-color:#5aa14a;animation:arsNb 1.8s ease-out infinite}:is(#p-r,#list5) .arsN[data-dur=up] .arsNs{color:#4f8f40}:is(#p-r,#list5) .arsN[data-dur=mx] .arsNs{color:var(--ars)}' +
+    ':is(#p-r,#list5) .arsN.on .arsNc{outline:3px solid var(--ink);outline-offset:2px}' +
+    '@keyframes arsNb{0%{box-shadow:0 0 0 0 rgba(90,161,74,.6)}100%{box-shadow:0 0 0 9px rgba(90,161,74,0)}}@media (prefers-reduced-motion:reduce){:is(#p-r,#list5) .arsN[data-dur=up] .arsNc{animation:none}}' +
     // alttan açılan kart penceresi
-    '#arsPen{position:fixed;z-index:62;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--altH,80px) + 8px);max-width:560px;margin:0 auto;max-height:58vh;overflow:auto;padding:8px 10px 10px;border-radius:16px;background:var(--bg);border:2px solid var(--ars);box-shadow:0 -6px 24px rgba(0,0,0,.35)}#arsPen.hide{display:none}' +
-    '#arsPen .arsPb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}#arsPen .arsPb b{font:800 14px Cinzel,Georgia,serif;color:var(--ink)}' +
-    ':root #arsPen .arsPx{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);font-size:14px}' +
-    '#arsPen .arsk{display:block!important;padding:0;margin:0}#arsPen .arski{display:block;padding:0}#arsPen .arski>article.card{margin:0}#arsPen .arski>article.card:not(.arsSecK){display:none}';
+    ':is(#arsPen,#tczPen){position:fixed;z-index:62;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--altH,80px) + 8px);max-width:560px;margin:0 auto;max-height:58vh;overflow:auto;padding:8px 10px 10px;border-radius:16px;background:var(--bg);border:2px solid var(--ars);box-shadow:0 -6px 24px rgba(0,0,0,.35)}:is(#arsPen,#tczPen).hide{display:none}' +
+    ':is(#arsPen,#tczPen) .arsPb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}:is(#arsPen,#tczPen) .arsPb b{font:800 14px Cinzel,Georgia,serif;color:var(--ink)}' +
+    ':root :is(#arsPen,#tczPen) .arsPx{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);font-size:14px}' +
+    ':is(#arsPen,#tczPen) .arsk{display:block!important;padding:0;margin:0}:is(#arsPen,#tczPen) .arski{display:block;padding:0}:is(#arsPen,#tczPen) .arski>article.card{margin:0}:is(#arsPen,#tczPen) .arski>article.card:not(.arsSecK){display:none}';
   document.head.appendChild(st);
   arsKur();
   setInterval(function () { try { arsCiz(); } catch (e) { } }, 1500);
