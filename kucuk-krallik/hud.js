@@ -141,6 +141,8 @@ function hudIste() { if (hudBek) return; hudBek = 1; requestAnimationFrame(hudCi
 // 17.104: ana ekranda zoom düğmeleri yatay, ekranın altında ortada (haber şeridinin üstünde); px, ekranın altından
 function hudZoomYer() {
   if (!document.documentElement.classList.contains('hudOn')) return null;
+  // 17.107: haber şeridinin ve bildirimlerin üstü (iPhone alt boşluğu dahil; önceden sabit 142 px şeridin arkasında kalıyordu)
+  if (typeof hbZoomAlt === 'function') return { alt: hbZoomAlt() + 4 };
   return { alt: window.innerHeight <= 560 ? 50 : 142 };
 }
 // zoom düğmeleri (koy.js kzDugme) sahnenin sağ üstünde: düzen açıkken sağdaki Komutan düğmesinin altına iner
