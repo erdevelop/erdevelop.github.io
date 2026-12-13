@@ -206,8 +206,12 @@ function koyKur() {
   const wk = $('workers'); if (wk) wk.classList.add('kkesk');
   const halk = document.createElementNS(NS, 'g'); halk.id = 'kkhalk'; halk.setAttribute('pointer-events', 'none');
   sv.insertBefore(halk, $('fx') || null);
+  // 17.84: yürüyen köylüler ve nöbetçiler binaların ALTINDAKİ katmanda (#kkhalkA): yol binanın arkasındaysa çatı köylüyü örter, çatıda yürüyor görünmez. Bina önü figürleri (KI_IS) üstteki #kkhalk'ta kalır
+  const halkA = document.createElementNS(NS, 'g'); halkA.id = 'kkhalkA'; halkA.setAttribute('pointer-events', 'none');
+  const hy0 = $('kiHay') || $('kiSu') || $('kiZemin'); sv.insertBefore(halkA, hy0 && hy0.parentNode === sv ? hy0.nextSibling : halk);
   const kp = sv.querySelector('#g-wall .kiKapi'), kic = sv.querySelector('#g-wall .kkic'); if (kp && kic) kic.appendChild(kp);
   koyDerinSirala(); koyHalk();
+  const uc0 = $('kiUc'); if (uc0) sv.insertBefore(uc0, $('fx') || null); // kuşlar ve kelebekler binaların üstünde
 }
 function koyDerinSirala() {
   const sv = document.querySelector('svg.scene'); if (!sv) return; const ref = $('kkhalk') || $('workers') || null;
@@ -249,7 +253,7 @@ function koyRozet(g, k, l, dis) {
 /* Köylüler: kurulu bina sayısına göre yollarda yürür; ordu varsa kışla önünde nöbetçiler */
 let _koyHalkN = -1;
 function koyHalk() {
-  const h = $('kkhalk'); if (!h || typeof S === 'undefined' || !S.lv) return;
+  const h = $('kkhalk'), hA = $('kkhalkA') || h; if (!h || typeof S === 'undefined' || !S.lv) return;
   let n = 0; for (const k in KOY_YER) if ((S.lv[k] || 0) > 0 || k === 'main') n++;
   const asker = Object.keys(U || {}).some(function (k) { return (S.ar[k] || 0) > 0; });
   const isk = Object.keys(KI_IS).filter(function (k) { return (S.lv[k] || 0) > 0 && KI_ARSA[k]; });
@@ -265,6 +269,7 @@ function koyHalk() {
       '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
   if (asker) [[785, 578], [810, 590], [397, 243], [603, 247]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
+  const sA = s; s = '';
   // 17.80: binaların önünde küçük hareketler (talim yapan asker, taş kıran işçi, odun taşıyan...). Yalnız kurulu binalarda; taş tabanın ön kenarında
   isk.forEach(function (k, n) {
     const c = KI_ARSA[k], cx = c[0] / 2, cy = c[1] / 2;
@@ -278,7 +283,7 @@ function koyHalk() {
       else if (a[0] === 'kiv') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><circle class="kiIsK" r=".7" style="animation-delay:' + gk + '"/><circle class="kiIsK" cx="1.4" cy="-.8" r=".5" style="animation-delay:-' + (i + .4) + 's"/></g>';
     });
   });
-  h.innerHTML = s;
+  if (hA === h) h.innerHTML = sA + s; else { hA.innerHTML = sA; h.innerHTML = s; }
 }
 /* 17.80: bina önü hareketleri. ['yuru', resim, x, y, dx, dy, sn] gidip gelir; ['vur', resim, x, y] yerinde vurur (taş + toz); ['kiv', , x, y] kıvılcım. x,y arsa merkezine göre dünya birimi */
 const KI_IS = {
@@ -295,7 +300,7 @@ const KI_IS = {
 };
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
 function koyYon() {
-  const h = $('kkhalk'); if (!h || document.hidden || KZ.drag || KZ.pinch || KZ.suz) return;
+  const h = $('kkhalkA') || $('kkhalk'); if (!h || document.hidden || KZ.drag || KZ.pinch || KZ.suz) return;
   h.querySelectorAll('g.kkky').forEach(function (g) {
     let x; try { x = g.getCTM().e; } catch (e) { return; }
     const o = g._x; g._x = x; if (o === undefined || Math.abs(x - o) < .15) return;
@@ -377,13 +382,14 @@ function kzBaz() {
 /* 17.79: hareketli su bölgeleri [ad, x, y, en, boy] (zemin resmi pikseli), her şerit KI_SU_N kare. Zemin değişirse /mnt/project-files/kucuk-krallik/kale-ici-1762/su/gen.py ile yeniden üret */
 const KI_SU = [['a', 1840, 560, 160, 540], ['b', 1760, 1030, 240, 240], ['c', 1400, 1250, 300, 250], ['d', 440, 200, 350, 150], ['e', 880, 50, 320, 150]];
 const KI_SU_N = 10;
-let _kiSuT = 0, _kiSuK = 0;
+let _kiSuT = 0, _kiSuK = 0, _kiSuS = 0;
 function kiSuTik() {
   const sv = kzSv(), g = $('kiSu'); if (!sv || !g) return;
   if (document.hidden || document.documentElement.classList.contains('kkDusuk')) return;
   const c = sv.classList; if (c.contains('kzHar') || c.contains('aeDur') || c.contains('kkDur') || c.contains('kkzsur')) return;
   if (!sv.getClientRects().length) return;
   _kiSuK = (_kiSuK + 1) % KI_SU_N;
+  _kiSuS++; const kr = document.querySelectorAll('#kksus svg.kiKare'); for (let i = 0; i < kr.length; i++) { const im = kr[i].firstChild; if (im) im.setAttribute('x', -(_kiSuS % (+kr[i].dataset.n || 1)) * 256); } // 17.84: flama kareleri
   const x0 = KZ.cx - KZ.w / 2, y0 = KZ.cy - KZ.h / 2, x1 = x0 + KZ.w, y1 = y0 + KZ.h, ch = g.children;
   for (let i = 0; i < KI_SU.length; i++) {
     const r = KI_SU[i]; if (KZ.cx != null && (r[1] / 2 > x1 || (r[1] + r[3]) / 2 < x0 || r[2] / 2 > y1 || (r[2] + r[4]) / 2 < y0)) continue; // ekranda değil
