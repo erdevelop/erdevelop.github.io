@@ -495,7 +495,9 @@ function kzDugme() {
   const ek = Math.max(1, KZ.rw || sv.clientWidth || 460) / KZ.w, s = 32 / 30 / ek, ust0 = KZ.tam ? 14 : (typeof hudZoomUst === 'function' ? hudZoomUst() : 8); // 17.96: ana ekran düzeninde Komutan düğmesinin altı
   const sag = KZ.cx + KZ.w / 2 - (8 / ek) - 15 * s, ust = KZ.cy - KZ.h / 2 + (ust0 / ek) + 15 * s, ara = 36 * s;
   const B = g.querySelectorAll('.kzb');
-  for (let i = 0; i < B.length; i++) B[i].setAttribute('transform', 'translate(' + sag.toFixed(2) + ' ' + (ust + i * ara).toFixed(2) + ') scale(' + s.toFixed(3) + ')');
+  const yer = !KZ.tam && typeof hudZoomYer === 'function' ? hudZoomYer() : null; // 17.104: ana ekranda yatay sıra, altta ortada
+  if (yer) { const y = KZ.cy + KZ.h / 2 - (yer.alt / ek) - 15 * s; for (let i = 0; i < B.length; i++) B[i].setAttribute('transform', 'translate(' + (KZ.cx + (i - 1.5) * ara).toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + s.toFixed(3) + ')'); }
+  else for (let i = 0; i < B.length; i++) B[i].setAttribute('transform', 'translate(' + sag.toFixed(2) + ' ' + (ust + i * ara).toFixed(2) + ') scale(' + s.toFixed(3) + ')');
   B[0].classList.toggle('kzk', KZ.z >= KZ_MAX - .001); B[1].classList.toggle('kzk', KZ.z <= 1);
   const tx = B[3].querySelector('text'), yz = KZ.tam ? '✕' : '⛶'; if (tx.textContent !== yz) tx.textContent = yz;
   const ti = B[3].querySelector('title'), tiy = KZ.tam ? kkL('Tam ekrandan çık', 'Exit full screen') : kkL('Tam ekran', 'Full screen'); if (ti.textContent !== tiy) ti.textContent = tiy;
