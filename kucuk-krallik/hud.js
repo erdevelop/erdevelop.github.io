@@ -17,7 +17,6 @@
 const HUD_SOL = [
   ['etk', 'u-etkinlik', 'Etkinlik', 'Events', 'etk'],
   ['g', 't-g', 'Görevler', 'Quests', 't:g'],
-  ['posta', 'u-posta', 'Posta', 'Mail', 'b:postaBtn'],
   ['l', 't-l', 'Lord', 'Lord', 't:l'],
   ['t', 't-t', 'Tüccar', 'Trader', 't:t']
 ];
@@ -28,6 +27,8 @@ const HUD_SAG = ['a', 't-a', 'Arena', 'Arena', 't:a'];
 const HUD_LON = ['n', 't-n', 'Lonca', 'Guild', 't:n'];
 const HUD_KAPSA = { b: ['b', 'r', 'u'], g: ['g', 'c', 'p'], l: ['l'], o: ['o', 'k', 'h', 'v', 'e'], s: ['s'] };
 const HUD_GRUP_NE = { koy: 't:b', krl: 't:l', ben: 't:g', ordu: 't:o', savas: 't:s' };
+// 17.123: Posta Krallık menüsünden çıktı, alt sırada Ordu ile Krallık arasında (Erdal)
+const HUD_POS = ['posta', 'u-posta', 'Posta', 'Mail', 'b:postaBtn'];
 const HUD_ALT = [
   ['b', 't-b', 'Binalar', 'Buildings', 't:b', 'hudB'],
   ['ordu', 't-o', 'Ordu', 'Army', 't:o', ''],
@@ -238,7 +239,7 @@ function hudInit() {
     '.hudSol{left:max(10px,env(safe-area-inset-left,0px));top:calc(var(--hudPorAlt,128px) + 10px);bottom:calc(118px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:9px 10px;--hs:46px}' +
     '.hudSag{right:max(10px,env(safe-area-inset-right,0px));top:calc(var(--hudUstAlt,110px) + 12px);bottom:calc(178px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;align-items:center;gap:8px 10px;--hs:44px}.hudSag .hudSagB{--hs:60px}.hudSag .hudSagB .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 14px rgba(245,198,74,.6),inset 0 2px 4px rgba(255,255,255,.2)}' +
     '.hudAlt{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;gap:12px;pointer-events:none}' +
-    '.hudAlt .hudD{--hs:54px}.hudAlt .hudD.hudB{--hs:72px}.hudAlt .hudB .hudC{border-width:3px}.hudAlt .hudBos{flex:1}' +
+    '.hudAlt .hudD{--hs:54px}.hudAlt .hudD.hudB{--hs:72px}.hudAlt .hudB .hudC{border-width:3px}.hudAlt .hudBos{flex:1}.hudAlt .hudD.hudPos{--hs:48px}' +
     // kısa (yatay) ekranlar: daha küçük düğmeler, Komutan alt sıraya
     '@media (max-height:560px){.hudSol{--hs:40px;gap:6px 8px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}.hudSol .hudL{font-size:9.5px}.hudAlt .hudD{--hs:46px}.hudAlt .hudD.hudB{--hs:58px}#hudPor{--hs:48px}#kkHud .hudUstP{height:100px}.hudSag{bottom:calc(84px + env(safe-area-inset-bottom,0px));--hs:38px;gap:5px 8px}.hudSag .hudSagB{--hs:46px}.hudSag .hudL{font-size:9.5px}}' +
     '@media (max-width:380px){#hudKay{--ks:34px}#hudKay .hudK>b{font-size:10.5px}.hudSol{--hs:42px}.hudAlt{gap:8px}}' +
@@ -301,7 +302,7 @@ function hudInit() {
     // 17.104: sol sütun iş sırasına kaldı (hudis.js); düğmeler sağda Arena'nın altında
     '<div class="hudP" id="hudLonW">' + hudDugme(HUD_LON, 'hudSagB') + '</div>' + '<div class="hudP" id="hudMkP"></div><div class="hudP hudSag">' + hudDugme(HUD_SAG, 'hudSagB') + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
     '<button type="button" class="hudP hudD hide" id="hudHdf"><span class="hudC"><b></b></span><span class="hudL">' + kkL('Hedef', 'Goal') + '</span></button>' +
-    '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span><button type="button" class="hudD" id="hudMk" aria-expanded="false" aria-label="' + kkL('Krallık menüsü', 'Kingdom menu') + '"><span class="hudC"><span class="mk4"><img src="kucuk-krallik/ikon/t-a.webp" alt=""><img src="kucuk-krallik/ikon/u-etkinlik.webp" alt=""><img src="kucuk-krallik/ikon/t-g.webp" alt=""><img src="kucuk-krallik/ikon/u-posta.webp" alt=""></span><i class="hudN hide"></i></span><span class="hudL">' + kkL('Krallık', 'Kingdom') + '</span></button><span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
+    '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span>' + hudDugme(HUD_POS, 'hudPos') + '<span class="hudBos"></span><button type="button" class="hudD" id="hudMk" aria-expanded="false" aria-label="' + kkL('Krallık menüsü', 'Kingdom menu') + '"><span class="hudC"><span class="mk4"><img src="kucuk-krallik/ikon/t-a.webp" alt=""><img src="kucuk-krallik/ikon/u-etkinlik.webp" alt=""><img src="kucuk-krallik/ikon/t-g.webp" alt=""><img src="kucuk-krallik/ikon/t-t.webp" alt=""></span><i class="hudN hide"></i></span><span class="hudL">' + kkL('Krallık', 'Kingdom') + '</span></button><span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
   document.body.appendChild(hud);
   const bas = document.createElement('div'); bas.id = 'kkBas';
   bas.innerHTML = '<button type="button" class="bsEv" aria-label="' + kkL('Kaleye dön', 'Back to the castle') + '" title="' + kkL('Kaleye dön', 'Back to the castle') + '"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M7 8 2 14l5 6" fill="none" stroke="#f5d27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 26V9h3v3h3V9h3v3h3V9h3v3h3V9h3v17h-8v-6a2.5 2.5 0 0 0-5 0v6z" fill="#f5d27a"/></svg></button><div class="bsAd"></div>' +
