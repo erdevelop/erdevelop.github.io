@@ -58,7 +58,7 @@ function hudBilInit() {
     S0 + '#olayv' + K[0] + ' .olayb>span:nth-child(2){flex-direction:row!important;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     S0 + '#olayv' + K[0] + ' .obufs{margin:4px 0 0!important}' + S0 + '#olayv' + K[0] + ' .obuf{background:rgba(36,24,14,.8)!important;color:#bfe3a8!important;font-size:11.5px;padding:2px 8px}' +
     '#hbOlc{position:fixed;visibility:hidden;pointer-events:none;left:0;width:1px;height:24px;bottom:calc(106px + env(safe-area-inset-bottom,0px))}@media (max-height:560px){#hbOlc{bottom:calc(16px + env(safe-area-inset-bottom,0px))}}' +
-    '@media (max-height:560px){' + sel() + '{left:calc(max(10px,env(safe-area-inset-left,0px)) + 132px)!important;right:calc(max(10px,env(safe-area-inset-right,0px)) + 196px)!important;max-height:40vh!important}}';
+    '@media (max-height:560px){' + sel() + '{left:calc(max(10px,env(safe-area-inset-left,0px)) + 132px)!important;right:calc(50% + 40px)!important;max-height:40vh!important}}';
   document.head.appendChild(st);
   const pr = document.createElement('div'); pr.id = 'hbOlc'; pr.setAttribute('aria-hidden', 'true'); document.body.appendChild(pr);
   // dokununca aç / başlığa dokununca kapat
