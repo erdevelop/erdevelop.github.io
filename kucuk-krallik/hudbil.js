@@ -16,7 +16,7 @@ function hbTaban() {
   const ust = pr ? pr.getBoundingClientRect().top : H - 130;
   return Math.max(40, Math.round(H - ust + 6));
 }
-function hbCiz() {
+function hbilCiz() {
   const on = document.documentElement.classList.contains('hudOn') && document.body.classList.contains('kkEv');
   let y = hbTaban();
   HB_SIRA.forEach(function (id) {
@@ -64,10 +64,10 @@ function hudBilInit() {
   // dokununca aç / başlığa dokununca kapat
   document.addEventListener('click', function (e) {
     const el = e.target.closest && e.target.closest('.hbB'); if (!el || el.id === 'olayv') return;
-    if (el.classList.contains('hbKap')) { e.preventDefault(); e.stopPropagation(); el.classList.remove('hbKap'); try { sfx('tap'); } catch (x) { } hbCiz(); return; }
-    if (e.target.closest('.top') && !e.target.closest('button')) { el.classList.add('hbKap'); hbCiz(); }
+    if (el.classList.contains('hbKap')) { e.preventDefault(); e.stopPropagation(); el.classList.remove('hbKap'); try { sfx('tap'); } catch (x) { } hbilCiz(); return; }
+    if (e.target.closest('.top') && !e.target.closest('button')) { el.classList.add('hbKap'); hbilCiz(); }
   }, true);
-  setInterval(hbCiz, 500);
-  window.addEventListener('resize', hbCiz);
-  hbCiz();
+  setInterval(hbilCiz, 500);
+  window.addEventListener('resize', hbilCiz);
+  hbilCiz();
 }
