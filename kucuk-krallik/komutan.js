@@ -10,7 +10,7 @@
 
 const KOMK_NAD = { 0: ['Sıradan', 'Common'], 1: ['Nadir', 'Rare'], 2: ['Destansı', 'Epic'], 3: ['Efsanevi', 'Legendary'] };
 /* Sıradan kademe: rütbe kartları. Komutan değildir; bilgi kitabı (📜) verir. Komutan kartının seviyesini
-   yükseltmek yalnızca bilgi kitabı ister: Sv n'ye çıkmak ⌈1,5·n⌉ kitap. */
+   yükseltmek yalnızca bilgi kitabı ister: Sv n'ye çıkmak ⌈1,5·n + 0,5·n²⌉ kitap (17.124). */
 const KOMK_RUTBE = [
   { ad: ['Er', 'Private'], ep: 10, w: .40, c: 1 },
   { ad: ['Onbaşı', 'Corporal'], ep: 25, w: .28, c: 2 },
@@ -20,7 +20,10 @@ const KOMK_RUTBE = [
 ];
 // çağrı olasılıkları (normal çağrı)
 const KOMK_OLAS = { 3: .04, 2: .16, 1: .35, 0: .45 }, KOMK_PITY2 = 10, KOMK_PITY3 = 60, KOMK_TAC3 = .15, KOMK_BOSS3 = .2;
-function komkEpGerek(sv) { return Math.ceil(1.5 * sv); }
+// 17.124: seviye bedeli 1,5·Sv'den 1,5·Sv + 0,5·Sv²'ye çıktı (Erdal: erken oyunda komutan çok hızlı yükseliyordu; ilk çağrılarla 28. dakikada Sv 14).
+// Sv 2→3 bedeli; toplamda Sv 10 ≈ 250, Sv 20 ≈ 1.750, Sv 60 ≈ 37.000 kitap. Eski bedel (kov iadesi için) komkEpEski.
+function komkEpGerek(sv) { return Math.ceil(1.5 * sv + 0.5 * sv * sv); }
+function komkEpEski(sv) { return Math.ceil(1.5 * sv); }
 function komkRutbeSvg(c) {
   // rütbe görseli: kademeye göre (Er → Teğmen); yüzler miğferle gizli
   return '<img class="kmkrs kmkri" src="kucuk-krallik/rutbe/r' + Math.max(0, Math.min(4, (c || 1) - 1)) + '.webp" alt="" loading="lazy" decoding="async">';
@@ -304,7 +307,7 @@ function komkDetay(id) {
 }
 /* Kov: beğenilmeyen kart üçte bir kayıpla bırakılır. Harcanan kitapların 2/3'ü ve kartın kopyalarının (çağrı değeri) 2/3'ü mücevher olarak döner. */
 function komkKovIade(c) {
-  let kt = 0; for (let n = 2; n <= (c.sv || 1); n++) kt += komkEpGerek(n);
+  let kt = 0; if (c.kh != null) kt = c.kh; else for (let n = 2; n <= (c.sv || 1); n++) kt += komkEpEski(n); // harcanan kitap (17.124 öncesi seviyeler eski bedelle)
   for (let i = 1; i <= (c.u || 0); i++) kt += 150 * i;
   const y = c.y || 1, kopya = 1 + (y - 1) * y / 2 + (c.p || 0) + (c.up || 0) + (c.u || 0) * ((c.u || 0) + 1) / 2;
   const f = typeof MC_CAGRI !== 'undefined' ? MC_CAGRI : 100;
@@ -382,7 +385,8 @@ function komkYukselt(id) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def) return;
   if ((c.sv || 1) >= komkCap(c)) return toast((c.y || 1) >= KOMK_YMAX ? kkL('Sv sınırı: uyandırman gerek', 'Level cap: awaken it') : kkL('Sv sınırı: yeni yıldız gerek', 'Level cap: needs another star'));
   const ep = komkEpGerek((c.sv || 1) + 1); if ((K.ep || 0) < ep) return toast(kkL(ep + ' bilgi kitabı gerek (çağrılardaki rütbe kartlarından gelir)', ep + ' knowledge books needed (from rank cards in calls)'));
-  K.ep -= ep; c.sv = (c.sv || 1) + 1; if (K.ak === id) komkSenk(); toast(def.i + ' ' + komkAd(def) + kkL(' Sv ', ' Lv ') + c.sv); try { sfx('coin'); } catch (e) { } save(); render();
+  if (c.kh == null) { let e = 0; for (let n = 2; n <= (c.sv || 1); n++) e += komkEpEski(n); c.kh = e; }
+  K.ep -= ep; c.kh += ep; c.sv = (c.sv || 1) + 1; if (K.ak === id) komkSenk(); toast(def.i + ' ' + komkAd(def) + kkL(' Sv ', ' Lv ') + c.sv); try { sfx('coin'); } catch (e) { } save(); render();
 }
 // savaş sonrası kart düşmesi (kkIcSonra'dan)
 function komkSavasSonu(m, o, win) {
