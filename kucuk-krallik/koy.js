@@ -272,6 +272,9 @@ function koyHalk() {
       const gk = '-' + ((n * 1.3 + i * 2.1) % 7).toFixed(1) + 's';
       if (a[0] === 'yuru') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><g class="kiIsY" style="--dx:' + a[4] + 'px;--dy:' + a[5] + 'px;animation-duration:' + a[6] + 's;animation-delay:' + gk + '">' + koyKoylu(a[1]) + '</g></g>';
       else if (a[0] === 'vur') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><ellipse cx="3.6" cy="-.6" rx="1.7" ry="1.1" fill="#8d8678"/><ellipse cx="3.3" cy="-1" rx="1.1" ry=".6" fill="#b3ab9b"/><circle class="kiIsT" cx="3.6" cy="-1.6" r="1.1" style="animation-delay:' + gk + '"/><g class="kiIsV" style="animation-delay:' + gk + '">' + koyKoylu(a[1]) + '</g></g>';
+      else if (a[0] === 'sal') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')' + (a[4] ? ' scale(-1 1)' : '') + '"><g class="kiIsS" style="animation-delay:' + (a[4] ? '-.75s' : '0s') + '">' + koyKoylu(a[1]) + '</g></g>';
+      else if (a[0] === 'it') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><g class="kiIsI" style="animation-delay:' + gk + '">' + koyKoylu(a[1]) + '</g></g>';
+      else if (a[0] === 'ok') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><g transform="rotate(27)"><path class="kiIsO" d="M3,-4.6h3.2" style="animation-delay:' + gk + '"/></g>' + koyKoylu(a[1]) + '</g>';
       else if (a[0] === 'kiv') s += '<g transform="translate(' + (cx + a[2]) + ' ' + (cy + a[3]) + ')"><circle class="kiIsK" r=".7" style="animation-delay:' + gk + '"/><circle class="kiIsK" cx="1.4" cy="-.8" r=".5" style="animation-delay:-' + (i + .4) + 's"/></g>';
     });
   });
@@ -279,12 +282,12 @@ function koyHalk() {
 }
 /* 17.80: bina önü hareketleri. ['yuru', resim, x, y, dx, dy, sn] gidip gelir; ['vur', resim, x, y] yerinde vurur (taş + toz); ['kiv', , x, y] kıvılcım. x,y arsa merkezine göre dünya birimi */
 const KI_IS = {
-  inf: [['yuru', 'nobetci', -27, 4, 19, 9.5, 9], ['yuru', 'nobetci', -23, 2, 19, 9.5, 9]],
-  spear: [['yuru', 'nobetci', 8, 14, 19, -9.5, 10]],
-  arch: [['yuru', 'nobetci', -27, 4, 19, 9.5, 11]],
+  inf: [['sal', 'talim', -18, 7], ['sal', 'talim', -10, 11, 1], ['yuru', 'nobetci', 8, 14, 19, -9.5, 10]],
+  spear: [['it', 'mizrak', -17, 8], ['yuru', 'nobetci', 8, 14, 19, -9.5, 10]],
+  arch: [['ok', 'okcu', -21, 6], ['yuru', 'nobetci', 8, 14, 19, -9.5, 11]],
   cav: [['yuru', 'nobetci', 8, 14, 19, -9.5, 12]],
-  stone: [['vur', 'ciftci', -17, 9]],
-  mason: [['vur', 'ciftci', 12, 11]],
+  stone: [['vur', 'tasci', -17, 9]],
+  mason: [['vur', 'yontucu', 12, 11]],
   wood: [['yuru', 'tasiyici', -27, 4, 19, 9.5, 12]],
   saw: [['yuru', 'tasiyici', 8, 14, 19, -9.5, 13]],
   farm: [['yuru', 'sepet', -27, 4, 19, 9.5, 14]],
@@ -329,6 +332,9 @@ function koyInit() {
     '#kkhalk .kiIsY{animation:kiIsY 9s linear infinite}@keyframes kiIsY{0%{transform:translate(0,0) scale(1,1)}46%,49.9%{transform:translate(var(--dx),var(--dy)) scale(1,1)}50%{transform:translate(var(--dx),var(--dy)) scale(-1,1)}96%,99.9%{transform:translate(0,0) scale(-1,1)}100%{transform:translate(0,0) scale(1,1)}}' +
     '#kkhalk .kiIsV{animation:kiIsV 1.6s ease-in infinite}@keyframes kiIsV{0%,100%{transform:rotate(-9deg)}55%{transform:rotate(-9deg)}70%{transform:rotate(13deg)}82%{transform:rotate(2deg)}}' +
     '#kkhalk .kiIsT{fill:rgba(214,200,175,.7);transform-box:fill-box;transform-origin:center;opacity:0;animation:kiIsT 1.6s ease-out infinite}@keyframes kiIsT{0%,69%{opacity:0;transform:scale(.4)}74%{opacity:.8}100%{opacity:0;transform:scale(2.4) translateY(-1px)}}' +
+    '#kkhalk .kiIsS{animation:kiIsS 1.5s ease-in-out infinite}@keyframes kiIsS{0%,100%{transform:translate(0,0) rotate(-6deg)}45%{transform:translate(1.1px,0) rotate(9deg)}60%{transform:translate(.4px,0) rotate(2deg)}}' +
+    '#kkhalk .kiIsI{animation:kiIsI 1.8s ease-in-out infinite}@keyframes kiIsI{0%,55%,100%{transform:translate(0,0)}68%{transform:translate(2.2px,.6px)}80%{transform:translate(.6px,.2px)}}' +
+    '#kkhalk .kiIsO{fill:none;stroke:#3a2a1a;stroke-width:.35;stroke-linecap:round;opacity:0;animation:kiIsO 2.6s linear infinite}@keyframes kiIsO{0%,60%{opacity:0;transform:translate(0,0)}62%{opacity:1}90%{opacity:1;transform:translate(15px,0)}100%{opacity:0;transform:translate(16px,0)}}' +
     '#kkhalk .kiIsK{fill:#ffb347;animation:kiIsK 1.1s steps(1) infinite}@keyframes kiIsK{0%,100%{opacity:0}35%{opacity:1}55%{opacity:.4}70%{opacity:0}}' +
     'svg.scene.kzHar #kkhalk [class^="kiIs"],svg.scene.aeDur #kkhalk [class^="kiIs"],svg.scene.kkDur #kkhalk [class^="kiIs"]{animation-play-state:paused}html.kkDusuk #kkhalk [class^="kiIs"]{animation:none}' +
     'svg.scene .kknob{animation:kkNob 5s ease-in-out infinite}@keyframes kkNob{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}' +
