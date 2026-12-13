@@ -3,7 +3,9 @@
    Posta kutusu, dünya haritası, Ayarlar, Oyun hakkında ve Oyun kılavuzunun altına başparmakla erişilen "‹ Geri" düğmesi gelir. Postada mektup açıksa listeye,
    değilse oyuna döner; haritada önce arama penceresini, sonra haritayı kapatır.
    Açılınca tarayıcı geçmişine bir adım eklenir: telefonun (ya da tarayıcının) geri tuşu sayfadan çıkmak yerine
-   aynı işi yapar. X ya da Geri ile kapatınca o adım geri alınır. */
+   aynı işi yapar. X ya da Geri ile kapatınca o adım geri alınır.
+   17.99: Erdal "her menüye sol alta geri tuşu" dedi: alt şerit yerine her pencerede sol altta sabit, yuvarlak Geri düğmesi
+   (ana ekran düğmeleriyle aynı görünüm). Bölüm ekranlarında (html.hudBol) da aynı düğme kale ekranına döndürür (hud.js hudEve). */
 (function () {
   const st = document.createElement('style'); st.id = 'kkGeriTus';
   st.textContent =
@@ -14,7 +16,17 @@
     '#mapFull #kmselBig{padding-bottom:10px}#mapFull #kmselBig:empty{display:none}' +
     '#ayarModal .amodal-box>.kkAltGeri{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:14px -16px calc(-16px - env(safe-area-inset-bottom,0px));z-index:2}' +
     '#hkM>.kkAltGeri,#kvM>.kkAltGeri{margin-top:auto}' +
-    ':root:not([data-ui="sade"]) .kkAltGeri{background:linear-gradient(180deg,var(--woodA,#6b4a2b),var(--woodB,#4a321c));border-top:2px solid var(--woodE,#2e1f12)}';
+    ':root:not([data-ui="sade"]) .kkAltGeri{background:linear-gradient(180deg,var(--woodA,#6b4a2b),var(--woodB,#4a321c));border-top:2px solid var(--woodE,#2e1f12)}' +
+    // 17.99: sol altta yuvarlak Geri (şerit yok)
+    'html body .kkAltGeri{position:fixed!important;left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;top:auto;margin:0!important;padding:0!important;border:0!important;background:none!important;z-index:30;pointer-events:none;display:block}' +
+    'html body .kkAltGeri button,#kkGeriB{pointer-events:auto;width:58px!important;height:58px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0;border-radius:50%!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0!important;background:radial-gradient(circle at 40% 35%,#5a4330,#2a1d13 75%)!important;border:2.5px solid #d9b25c!important;box-shadow:0 0 0 2px #3b2a17,0 4px 10px rgba(0,0,0,.55),inset 0 2px 4px rgba(255,255,255,.2)!important;color:#f6ead0!important;text-shadow:0 1px 2px #000;font:800 10px/1 system-ui,sans-serif!important;letter-spacing:0;text-transform:none;cursor:pointer}' +
+    'html body .kkAltGeri button b,#kkGeriB b{font-size:30px!important;line-height:.8!important;margin:-4px 0 2px!important;font-weight:900;color:#f5d27a}' +
+    'html body .kkAltGeri button:active,#kkGeriB:active{transform:scale(.93)}' +
+    '#kkGeriB{position:fixed;z-index:64;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));display:none!important}html.hudBol #kkGeriB{display:flex!important}' +
+    'html.kkTamAcik #kkGeriB,html.mapOpen #kkGeriB{display:none!important}' +
+    // bölüm ekranında alt sekmeler düğmeye yer açar; pencerelerin sonu düğmenin altında kalmasın
+    'html.hudBol body.kkAlt nav#tabs{padding-left:calc(max(10px,env(safe-area-inset-left,0px)) + 66px)!important}' +
+    '#ayarModal .amodal-box{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}#hkM,#kvM{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}#postaKutu .pk-box{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}';
   document.head.appendChild(st);
 
   function L(tr, en) { return typeof kkL === 'function' ? kkL(tr, en) : tr; }
@@ -112,5 +124,14 @@
     // düğmeler eski işlevlere doğrudan bağlı: yenilerine yönlendir
     ['mapBtn', 'mapBtn2'].forEach(function (i) { const b = document.getElementById(i); if (b && b.onclick === hAc) b.onclick = window.mapAc; });
     const x = document.getElementById('mapClose'); if (x && x.onclick === hKapat) x.onclick = window.mapKapa;
+  }
+
+  /* ---- 17.99: bölüm ekranları: sol altta Geri → kale ekranı ---- */
+  if (!document.getElementById('kkGeriB')) {
+    const g = document.createElement('button'); g.type = 'button'; g.id = 'kkGeriB';
+    g.innerHTML = '<b>‹</b><span></span>'; yaz(g);
+    g.addEventListener('click', function () { if (typeof hudEve === 'function') hudEve(); });
+    document.body.appendChild(g);
+    setInterval(function () { yaz(g); }, 3000);
   }
 })();
