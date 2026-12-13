@@ -520,15 +520,17 @@ function kkDuzenRender() {
       const L = []; document.querySelectorAll('.res .chip').forEach(function (c, ix) { if (c.classList.contains('hide') || c.dataset.mini === '0') return; const i = c.querySelector('i.ic'), v = c.querySelector('b > span:last-child'), e = c.dataset.emo; if (v && (e || i)) L.push({ ix: ix, bas: e ? e + ' ' : '<i class="' + i.className + '"></i>', v: v.textContent }); });
       // nüfus: köylü ve ordu (yalnız sayılar); sınıra gelen sarı olur. Dokununca nüfus kartı parlar.
       try {
-        const pc = $('chp'), px = pc ? Array.prototype.indexOf.call(document.querySelectorAll('.res .chip'), pc) : -1;
+        const C = document.querySelectorAll('.res .chip'), ix = function (id) { const e = $(id); return e ? Array.prototype.indexOf.call(C, e) : -1; };
+        // 17.89: şerit kartlarla aynı sırada: … ⚡ · 😄 mutluluk · 👥 köylü · ⚔️ ordu · 🔭 keşif
+        const hx = ix('chh'), hp = $('rhp');
+        if (hx >= 0 && hp && hp.textContent) { const he = $('chh').querySelector('.emo'); L.push({ ix: hx, bas: (he ? he.textContent : '🙂') + ' ', v: hp.textContent, t: kkL('Mutluluk', 'Happiness') }); }
+        const px = ix('chp');
         if (px >= 0 && typeof kySayi === 'function') {
           const kv = kySayi(); L.push({ ix: px, bas: '👥 ', v: fmt(kv), d: kv >= kyKapasite(), t: kkL('Köylü', 'Villagers') });
-          let ac = 0, as = 0, ord = 0; for (const k in U) { ac += kyAskCap(k); as += kyAskSay(k); ord += (S.ar && S.ar[k]) || 0; }
-          (S.sefer || []).forEach(function (x) { if (x && x.A) for (const k in x.A) ord += x.A[k] || 0; });
-          if (ac > 0 || ord > 0) L.push({ ix: px, bas: '⚔️ ', v: fmt(Math.floor(ord)), d: ac > 0 && as >= ac, t: kkL('Ordu (seferdekiler dahil)', 'Army (incl. marching)') });
+          const o = kkOrduSay(), ox = ix('chor'), kx = ix('chke');
+          if (o.ac > 0 || o.ord > 0) L.push({ ix: ox >= 0 ? ox : px, bas: '⚔️ ', v: fmt(o.ord), d: o.ac > 0 && o.as >= o.ac, t: kkL('Ordu (seferdekiler dahil)', 'Army (incl. marching)') });
           // keşif ekibi ordu sayılmaz; ayrı gösterilir (evde + harabe yolunda)
-          const ke = Math.floor((S.ar && S.ar.sc) || 0) + (S.ex || []).reduce(function (a, x) { return a + (x.n || 0); }, 0);
-          if (ke > 0) L.push({ ix: px, bas: '🔭 ', v: fmt(ke), t: kkL('Keşif ekibi (yoldakiler dahil)', 'Scout team (incl. on the road)') });
+          if (o.ke > 0) L.push({ ix: kx >= 0 ? kx : px, bas: '🔭 ', v: fmt(o.ke), t: kkL('Keşif ekibi (yoldakiler dahil)', 'Scout team (incl. on the road)') });
         }
       } catch (er) { }
       const key = L.map(function (o) { return o.ix + o.bas; }).join('|');
