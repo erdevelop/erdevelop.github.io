@@ -84,5 +84,5 @@ function aeInit() {
   }
   setInterval(aeDurum, 1000);
   aeDurum();
-  setTimeout(function () { if (document.body.classList.contains('kkEv')) aeAcilis(); }, 0);
+  // 17.102: Erdal açılıştaki tam ekran + dokununca arayüz özelliğini iptal etti; arayüz baştan görünür
 }
