@@ -42,6 +42,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   uret:
@@ -74,6 +75,23 @@ jobs:
           V=$(TZ=Europe/Istanbul git log -1 --date=format-local:'%d.%m.%Y %H:%M' --format=%cd)
           C=$(git rev-parse --short=7 HEAD)
           printf '{"v":"%s","c":"%s"}\n' "$V" "$C" > surum.json
+      - name: Bu commit'in Pages yayınını bekle
+        # GitHub Pages, yeni bir commit gelince süren yayını iptal ediyor. Bizim commit'imiz hemen arkadan gelince
+        # kullanıcı commit'inin "pages build and deployment" işi iptal oluyor ve commit listesinde kırmızı ✗ görünüyordu.
+        # Önce o yayının bitmesini bekleyip sonra push ediyoruz (en çok ~8 dk; bulunamazsa ya da süre dolarsa devam).
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 48); do
+            D=$(gh api "repos/${{ github.repository }}/actions/runs?head_sha=${{ github.sha }}&per_page=20" \
+                --jq '[.workflow_runs[] | select(.name == "pages build and deployment")] | if length == 0 then "yok" elif all(.status == "completed") then "bitti" else "suruyor" end' || echo hata)
+            echo "Pages yayını: $D"
+            if [ "$D" = "bitti" ] || [ "$D" = "hata" ]; then exit 0; fi
+            if [ "$D" = "yok" ] && [ "$i" -ge 6 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "Bekleme süresi doldu; devam"
       - name: Değiştiyse kaydet
         run: |
           # Bu iş yalnızca üretilen dosyaları değiştirir (çalışma kopyası temiz başlar). Dosyaları tek tek saymak yerine
