@@ -149,7 +149,7 @@ function kdInit() {
   const res = document.querySelector('.res');
   if (res && !res._kd) {
     res._kd = 1;
-    res.addEventListener('click', function (e) { const ch = e.target.closest('.chip'); if (!ch) return; if (ch.id === 'chh') return kdAc('mut'); if (ch.id === 'chp') return kdAc('nuf'); const i = ch.querySelector('i.ic'); if (!i) return; const r = ['w', 's', 'f', 'a', 'g', 'i'].find(function (k) { return i.classList.contains(k); }); if (r) kdAc(r); });
+    res.addEventListener('click', function (e) { const ch = e.target.closest('.chip'); if (!ch) return; if (ch.id === 'chh') return kdAc('mut'); if (ch.id === 'chp' || ch.id === 'chor' || ch.id === 'chke') return kdAc('nuf'); const i = ch.querySelector('i.ic'); if (!i) return; const r = ['w', 's', 'f', 'a', 'g', 'i'].find(function (k) { return i.classList.contains(k); }); if (r) kdAc(r); });
   }
   setInterval(function () { try { kdCiz(); } catch (e) { } }, 1000);
 }

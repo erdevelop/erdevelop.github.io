@@ -106,6 +106,22 @@ function mcCiz() {
     n.classList.toggle('az', e.v < 10);
   }
 }
+// 17.90: ordu ve keşif ekibi sayıları (üst şerit ve kartlar aynı değeri gösterir)
+function kkOrduSay() {
+  let ac = 0, as = 0, ord = 0; for (const k in U) { ac += kyAskCap(k); as += kyAskSay(k); ord += (S.ar && S.ar[k]) || 0; }
+  (S.sefer || []).forEach(function (x) { if (x && x.A) for (const k in x.A) ord += x.A[k] || 0; });
+  const ev = Math.floor((S.ar && S.ar.sc) || 0), yol = (S.ex || []).reduce(function (a, x) { return a + (x.n || 0); }, 0);
+  return { ac: ac, as: as, ord: Math.floor(ord), ke: ev + yol, yol: yol };
+}
+// 17.90: ordu ⚔️ ve keşif 🔭 kartları (köylü kartının ardından, üst şeritle aynı sırada)
+function kkOrduKartCiz() {
+  const a = document.getElementById('chor'), k = document.getElementById('chke'); if (!a || !k || typeof kyAskCap !== 'function') return;
+  const o = kkOrduSay(), set = function (id, t) { const e = document.getElementById(id); if (e && e.textContent !== t) e.textContent = t; };
+  const ag = o.ac > 0 || o.ord > 0; a.classList.toggle('hide', !ag);
+  if (ag) { set('ror', fmt(o.ord)); set('rorA', o.ac > 0 ? '/ ' + fmt(o.ac) + kkL(' asker yeri', ' troop slots') : kkL('ordu', 'army')); a.classList.toggle('dolu', o.ac > 0 && o.as >= o.ac); }
+  k.classList.toggle('hide', !(o.ke > 0));
+  if (o.ke > 0) { set('rke', fmt(o.ke)); set('rkeA', o.yol > 0 ? fmt(o.yol) + kkL(' yolda · keşif', ' on the road · scouts') : kkL('keşif ekibi', 'scout team')); }
+}
 // kaynak kutucukları her zaman simetrik: 3'lü satırlar; son satırda 2 kalırsa yarım yarım, 4 kalırsa dörtlü
 function kkResDuzen() {
   const res = document.querySelector('.res'); if (!res) return;
@@ -124,7 +140,7 @@ function mcInit() {
   const st = document.createElement('style');
   st.textContent = '.mcu{display:flex;justify-content:space-around;gap:6px;padding:10px;margin:0 0 8px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,var(--card,#fff));font-size:15px}' +
     '.mcs{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.mcs>div{display:flex;flex-direction:column;min-width:0}.mcs small{color:var(--mute);font-size:11.5px}.mcs button{white-space:nowrap;flex:none}' +
-    'div.res.kk12{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}#chh.az b,#chp.az b{color:var(--lack)}#chh .emo,#chp .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chm,#chen{cursor:pointer}#chm .emo,#chen .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chen.az b{color:var(--lack)}';
+    'div.res.kk12{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}#chh.az b,#chp.az b{color:var(--lack)}#chor.dolu b{color:var(--altin,#9a6a06)}#chh .emo,#chp .emo,#chor .emo,#chke .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chm,#chen{cursor:pointer}#chm .emo,#chen .emo{font-size:.85em;margin-right:4px;vertical-align:1px}#chen.az b{color:var(--lack)}';
   document.head.appendChild(st);
   const ch = document.getElementById('chg');
   if (ch && !document.getElementById('chm')) {
@@ -132,7 +148,7 @@ function mcInit() {
     ['chm', 'chen'].forEach(function (id) { document.getElementById(id).addEventListener('click', mcPanel); });
   }
   const res = document.querySelector('.res');
-  if (res && !document.getElementById('chh')) res.insertAdjacentHTML('beforeend', '<div class="chip" id="chh" data-mini="0"><b><span class="emo">🙂</span><span id="rhp">%0</span></b><small>' + kkL('mutluluk', 'happiness') + '</small></div><div class="chip" id="chp" data-mini="0"><b><span class="emo">👥</span><span id="rpp">0</span></b><small id="rppA"></small></div>');
+  if (res && !document.getElementById('chh')) res.insertAdjacentHTML('beforeend', '<div class="chip" id="chh" data-mini="0"><b><span class="emo">🙂</span><span id="rhp">%0</span></b><small>' + kkL('mutluluk', 'happiness') + '</small></div><div class="chip" id="chp" data-mini="0"><b><span class="emo">👥</span><span id="rpp">0</span></b><small id="rppA"></small></div><div class="chip hide" id="chor" data-mini="0"><b><span class="emo">⚔️</span><span id="ror">0</span></b><small id="rorA"></small></div><div class="chip hide" id="chke" data-mini="0"><b><span class="emo">🔭</span><span id="rke">0</span></b><small id="rkeA"></small></div>');
   enDurum(); mcCagKontrol();
-  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); kkResDuzen(); } catch (e) { } try { kkSlotCiz(); } catch (e) { } try { komkHediyeKontrol(); } catch (e) { } return r; }; }
+  if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { mcCiz(); mcCagKontrol(); kkOrduKartCiz(); kkResDuzen(); } catch (e) { } try { kkSlotCiz(); } catch (e) { } try { komkHediyeKontrol(); } catch (e) { } return r; }; }
 }
