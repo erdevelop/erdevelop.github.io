@@ -492,7 +492,7 @@ function kzDugme() {
   }
   if (sv.lastElementChild !== g) sv.appendChild(g);
   // düğmeler ekranda hep ~32 px görünsün: viewBox ölçeğine göre ters ölçek
-  const ek = Math.max(1, KZ.rw || sv.clientWidth || 460) / KZ.w, s = 32 / 30 / ek, ust0 = KZ.tam ? 14 : 8;
+  const ek = Math.max(1, KZ.rw || sv.clientWidth || 460) / KZ.w, s = 32 / 30 / ek, ust0 = KZ.tam ? 14 : (typeof hudZoomUst === 'function' ? hudZoomUst() : 8); // 17.96: ana ekran düzeninde Komutan düğmesinin altı
   const sag = KZ.cx + KZ.w / 2 - (8 / ek) - 15 * s, ust = KZ.cy - KZ.h / 2 + (ust0 / ek) + 15 * s, ara = 36 * s;
   const B = g.querySelectorAll('.kzb');
   for (let i = 0; i < B.length; i++) B[i].setAttribute('transform', 'translate(' + sag.toFixed(2) + ' ' + (ust + i * ara).toFixed(2) + ') scale(' + s.toFixed(3) + ')');
