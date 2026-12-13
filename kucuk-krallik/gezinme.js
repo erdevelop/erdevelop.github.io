@@ -11,8 +11,8 @@
 
 const GEZ_GRUP = [
   ['koy', 'Köy', 'Village', ['b', 'r', 't', 'u'], 'b'],
-  ['ordu', 'Ordu', 'Army', ['k', 'o', 'e', 'v'], 'o'],
-  ['savas', 'Savaş', 'War', ['s', 'h', 'a'], 's'],
+  ['ordu', 'Ordu', 'Army', ['k', 'h', 'o', 'e', 'v'], 'o'], // 17.117: Komutan Ordu bölümünde (Kışla ile Savunma arası); takımlar komutanla kurulur
+  ['savas', 'Savaş', 'War', ['s', 'a'], 's'],
   ['krl', 'Krallık', 'Kingdom', ['l', 'n'], 'l'],
   ['ben', 'Ben', 'Me', ['g', 'c', 'p'], 'p']
 ];
