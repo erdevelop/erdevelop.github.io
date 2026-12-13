@@ -51,6 +51,7 @@ function kkSeferMul() {
   if (yetVar('yuruyus')) m *= .8;
   if (typeof komkHiz === 'function') m *= komkHiz();
   m *= Math.pow(.99, (S.lv && S.lv.rLegion) || 0); // Lejyon: yol süresi −%1 / seviye
+  m *= Math.pow(.98, (S.lv && S.lv.rAkin) || 0); // 17.104 Akıncılar: yol süresi −%2 / seviye
   return m;
 }
 /* haritada mevsim rengi (dünya koordinatlarında, arazinin hemen üstüne) */

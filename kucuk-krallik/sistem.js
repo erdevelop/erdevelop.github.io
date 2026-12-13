@@ -36,7 +36,7 @@ function savTahmin(E) {
   const tv = Math.min(.4, (S.lv.tower || 0) * .05), E2 = {}; for (const k in E) E2[k] = E[k] * (1 - tv);
   const oA = mA, oB = mB, oHA = hA, oHB = hB, cm = savCarpan(), w = raidThreat(); let a, b;
   const eski = window.kkCap; window.kkCap = null;
-  try { mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * .12) * (1 + wonV('kale')); mB = hB = 1 + .02 * (w - 1); const fr = fight(Object.assign({}, A), E2, {}); a = fr[0]; b = fr[1]; }
+  try { mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * .12) * (1 + wonV('kale')) * (1 + .03 * kkLin(S.lv.rTahk || 0)); mB = hB = 1 + .02 * (w - 1); const fr = fight(Object.assign({}, A), E2, {}); a = fr[0]; b = fr[1]; }
   finally { mA = oA; mB = oB; hA = oHA; hB = oHB; window.kkCap = eski; }
   return { win: kkTot(b) < .5, lost: Math.round(Math.max(0, kkTot(A) - kkTot(a))), sent: kkTot(A) };
 }
