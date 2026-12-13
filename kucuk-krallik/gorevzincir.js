@@ -114,19 +114,36 @@ function gzCiz() {
     L.push({ z: z, i: i, n: n, v: v, ok: n != null && v >= n, p: n == null ? 2 : Math.min(1, v / n) });
   });
   L.sort(function (a, b) { return (b.ok - a.ok) || (a.n == null) - (b.n == null) || b.p - a.p; });
-  const hazir = L.filter(function (x) { return x.ok; }).length, tum = el.dataset.tum === '1', gos = tum ? L : L.slice(0, Math.max(6, hazir));
+  const hazir = L.filter(function (x) { return x.ok; }).length, tum = el.dataset.tum === '1', gos = tum ? L : L.slice(0, Math.max(4, hazir));
   let h = gos.map(function (x) {
-    const z = x.z, kt = GZ_KAT[z.k], kad = x.i + 1;
-    if (x.n == null) return '<article class="card gzc bitti" style="--gz:' + kt.renk + '"><div class="gzu"><span class="gzk">' + kt.i + ' ' + kkEsc(kkL(kt.ad[0], kt.ad[1])) + '</span><span class="gzr">✓</span></div><p>' + kkEsc(z.y(Math.min(gzHam(z, x.i - 1) || z.t[z.t.length - 1], gzSinir(z) || Infinity))) + '</p><small>' + (z.dyn ? kkL('Şimdilik tamam · sınır yükselince devam eder', 'Done for now · continues when the limit rises') : kkL('Zincir tamamlandı', 'Chain complete')) + '</small></article>';
+    const z = x.z, kt = GZ_KAT[z.k], kad = x.i + 1, ad = kkEsc(kkL(kt.ad[0], kt.ad[1]));
+    if (x.n == null) return '<article class="card q gsr gzc bitti" style="--gz:' + kt.renk + '" title="' + ad + '"><span class="gsi">' + kt.i + '</span><p>' + kkEsc(z.y(Math.min(gzHam(z, x.i - 1) || z.t[z.t.length - 1], gzSinir(z) || Infinity))) + '<small>' + (z.dyn ? kkL('Şimdilik tamam · sınır yükselince devam eder', 'Done for now · continues when the cap rises') : kkL('Zincir tamamlandı', 'Chain complete')) + '</small></p><em class="gsn">✓</em></article>';
     const vs = z.yil ? x.v + '★' : fmt(Math.min(x.v, x.n)), ns = z.yil ? x.n + '★' : fmt(x.n);
-    return '<article class="card gzc' + (x.ok ? ' hazir' : '') + '" style="--gz:' + kt.renk + '"><div class="gzu"><span class="gzk">' + kt.i + ' ' + kkEsc(kkL(kt.ad[0], kt.ad[1])) + '</span><span class="gzr">' + kkL('Kademe ', 'Tier ') + kad + '</span></div>' +
-      '<p>' + kkEsc(z.y(x.n)) + '</p><div class="gzb"><i style="width:' + Math.round(x.p * 100) + '%"></i></div>' +
-      '<div class="gza"><small>' + vs + ' / ' + ns + '</small><button type="button" data-gz="' + z.id + '"' + (x.ok ? '' : ' disabled') + '>' + (x.ok ? kkL('Al', 'Claim') : kkL('Sürüyor', 'In progress')) + '</button></div>' +
-      '<small class="gzo">' + kkL('Ödül: ', 'Reward: ') + gzOdulMetin(gzOdul(z, x.i)) + '</small></article>';
+    return '<article class="card q gsr gzc' + (x.ok ? ' hazir' : '') + '" style="--gz:' + kt.renk + '" title="' + ad + ' · ' + kkL('Kademe ', 'Tier ') + kad + '"><span class="gsi">' + kt.i + '<em class="gsk">' + kkL('K', 'T') + kad + '</em></span>' +
+      '<p>' + kkEsc(z.y(x.n)) + '<i class="gsb"><b style="width:' + Math.round(x.p * 100) + '%"></b></i><small>' + gzOdulMetin(gzOdul(z, x.i)) + '</small></p>' +
+      (x.ok ? '<button type="button" data-gz="' + z.id + '">' + kkL('Al', 'Claim') + '</button>' : '<em class="gsn">' + vs + '/' + ns + '</em>') + '</article>';
   }).join('');
-  if (L.length > gos.length || tum) h += '<button type="button" class="gzt" data-gztum="1">' + (tum ? kkL('Daha az göster', 'Show less') : kkL('Tüm zincirleri göster (' + L.length + ')', 'Show all chains (' + L.length + ')')) + '</button>';
+  if (L.length > gos.length || tum) h += '<button type="button" class="gzt" data-gztum="1">' + (tum ? kkL('Daha az göster ▴', 'Show less ▴') : kkL('Tüm zincirler (' + L.length + ') ▾', 'All chains (' + L.length + ') ▾')) + '</button>';
   if (h !== _gzH) { el.innerHTML = h; _gzH = h; }
+  gsHazirCiz();
   const bs = $('gzSay'); if (bs) { const t = hazir ? '· ' + hazir + kkL(' ödül hazır', ' ready') : ''; if (bs.textContent !== t) bs.textContent = t; }
+}
+/* 17.113: Görevler bölümünün üstünde "N ödül hazır · Hepsini al" şeridi (görevler + zincirler) */
+function gsHazirB() { return Array.prototype.slice.call(document.querySelectorAll('#quests button[data-q]:not([disabled]),#gzq button[data-gz]:not([disabled])')); }
+let _gsH = '';
+function gsHazirCiz() {
+  const el = $('gsHazir'); if (!el) return;
+  const B = gsHazirB(), ad = B.map(function (b) { const p = b.closest('.gsr') && b.closest('.gsr').querySelector('p'); return p && p.firstChild ? (p.firstChild.textContent || '').trim() : ''; }).filter(Boolean);
+  const h = B.length ? '<span>🎁</span><div>' + B.length + kkL(' ödül hazır', B.length > 1 ? ' rewards ready' : ' reward ready') + '<small>' + kkEsc(ad.join(' · ')) + '</small></div><button type="button">' + kkL('Hepsini al', 'Claim all') + '</button>' : '';
+  if (h !== _gsH) { el.innerHTML = h; _gsH = h; } el.classList.toggle('hide', !B.length);
+}
+function gsHepsiniAl() {
+  let n = 0; const t0 = window.toast;
+  window.toast = function () { };
+  try { for (let k = 0; k < 40; k++) { const b = gsHazirB()[0]; if (!b) break; b.click(); n++; } } catch (e) { console.error('gs', e); }
+  window.toast = t0;
+  if (n) toast('🎁 ' + n + kkL(' ödül alındı', n > 1 ? ' rewards claimed' : ' reward claimed'));
+  _gsH = ''; gsHazirCiz();
 }
 function gzInit() {
   const q = $('quests'); if (!q || $('gzq')) return;
@@ -137,6 +154,8 @@ function gzInit() {
         [['Ödüller', 'Rewards'], ['Kahraman: altın (kademe başına 250; Şehir çağından sonra üretimine göre artar). Komutan: bedava kart çekimi (3 kademede bir +1). Araştırma ve teçhizat: 1 saatlik hızlandırma. Savaş: altın kesesi, hızlandırma, 3. kademeden sonra savaş borusu. Krallık: büyük erzak sandığı ve altın kesesi. Her 5. kademede ayrıca 1 taç.', 'Hero: gold (250 per tier; scales with your production from the City age). Commander: free card draws (+1 every 3 tiers). Research and equipment: 1-hour speed-ups. Battle: gold pouch, speed-up, war horn from tier 3. Kingdom: large supply crate and gold pouch. Every 5th tier also gives 1 crown.']]]];
     };
   } catch (e) { }
+  const hz = document.createElement('div'); hz.id = 'gsHazir'; hz.className = 'hide'; q.parentNode.insertBefore(hz, q);
+  hz.addEventListener('click', function (e) { if (e.target.closest('button')) gsHepsiniAl(); });
   const h2 = document.createElement('h2'); h2.dataset.bk = 'zincir'; h2.innerHTML = kkEsc(kkL('Görev zincirleri', 'Quest chains')) + ' <small id="gzSay" style="font-weight:500;color:var(--mute);font-size:12px"></small>';
   const s = document.createElement('section'); s.id = 'gzq';
   q.parentNode.insertBefore(h2, q.nextSibling); h2.parentNode.insertBefore(s, h2.nextSibling);
@@ -146,15 +165,27 @@ function gzInit() {
     const b = e.target.closest('[data-gz]'); if (b && !b.disabled) gzAl(b.dataset.gz);
   });
   const st = document.createElement('style');
-  st.textContent = '#gzq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}' +
-    '#gzq .gzc{margin:0;padding:9px 10px;display:flex;flex-direction:column;gap:5px;border-left:4px solid var(--gz);min-width:0}' +
-    '#gzq .gzc.hazir{box-shadow:0 0 0 2px var(--gz)}#gzq .gzc.bitti{opacity:.65}' +
-    '#gzq .gzu{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:800}#gzq .gzk{color:var(--gz);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gzq .gzr{color:var(--mute);white-space:nowrap}' +
-    '#gzq .gzc p{margin:0;font-size:13px;font-weight:700;line-height:1.25}' +
-    '#gzq .gzb{height:6px;border-radius:3px;background:color-mix(in srgb,var(--gz) 18%,transparent);overflow:hidden}#gzq .gzb i{display:block;height:100%;background:var(--gz)}' +
-    '#gzq .gza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px}#gzq .gza small{font-size:11.5px;color:var(--mute);font-weight:700;white-space:nowrap}' +
-    '#gzq .gza button{padding:5px 10px;min-height:32px;font-size:12.5px;min-width:0;flex:1 1 74px;max-width:100%}#gzq .gzo{font-size:11px;color:var(--mute);line-height:1.3}' +
-    '#gzq .gzt{grid-column:1/-1}';
+  st.textContent =
+    /* 17.113: görev, günlük görev ve zincirler tek satırlık sade liste (taslak A) */
+    'html body #quests,html body #dq,html body #gzq{display:block;padding:2px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line)}' +
+    'html body #dq:not(:has(.gsr:not(.hide))){display:none}' +
+    'html body .gsr.card{display:flex;align-items:center;gap:10px;margin:0!important;padding:8px 2px!important;background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;min-height:0;backdrop-filter:none!important}' +
+    'html body #quests>.gsr:first-child,html body #gzq>.gsr:first-child,html body #dq>.gsr:first-child{border-top:0!important}' +
+    'html body .gsr.card.hazir{background:linear-gradient(90deg,color-mix(in srgb,#6f9446 26%,transparent),transparent 85%)!important;border-radius:10px!important;border-top-color:transparent!important;padding-left:6px!important}' +
+    'html body .gsr.bitti{opacity:.6}' +
+    '.gsr .gsi{position:relative;flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;line-height:1;background:color-mix(in srgb,var(--gz,var(--mute)) 16%,transparent);border:1px solid color-mix(in srgb,var(--gz,var(--mute)) 40%,transparent)}' +
+    '.gsr .gsi .gsimg{width:32px;height:32px;object-fit:contain}' +
+    '.gsr .gsk{position:absolute;right:-7px;bottom:-6px;font:800 9px/1.25 system-ui,sans-serif;font-style:normal;padding:0 3px;border-radius:6px;background:var(--card);color:var(--gz);border:1px solid var(--gz)}' +
+    '.gsr p{flex:1;min-width:0;margin:0;font-size:13.5px;font-weight:800;line-height:1.25}' +
+    '.gsr .gsb{display:block;height:4px;border-radius:2px;margin:4px 0 3px;overflow:hidden;background:color-mix(in srgb,var(--mute) 22%,transparent)}.gsr .gsb b{display:block;height:100%;width:0;border-radius:2px;background:var(--gz,#C9A145)}' +
+    '.gsr.hazir .gsb b{background:#7fae4e}' +
+    '.gsr p small{display:block;font-size:11px;font-weight:700;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gsr p small .ic{width:13px;height:13px}' +
+    '.gsr .gsn{flex:none;min-width:44px;text-align:right;font-style:normal;font-size:12.5px;font-weight:800;color:var(--mute);white-space:nowrap}' +
+    '.gsr button{flex:none;min-width:0;min-height:32px;padding:5px 14px;font-size:13px}' +
+    'html body #gzq .gzt{display:block;width:100%;margin:0;padding:8px 0 6px;min-height:0;background:none!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:none!important;border-radius:0;color:var(--mute)!important;font-size:12.5px;font-weight:800}' +
+    '#gsHazir{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,#6f9446 34%,var(--card)),var(--card));border:1px solid #6f9446}' +
+    '#gsHazir>span{font-size:20px}#gsHazir div{flex:1;min-width:0;font-weight:800;font-size:13.5px}#gsHazir small{display:block;font-size:11px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#gsHazir button{flex:none;min-width:0;min-height:34px;padding:6px 14px}';
   document.head.appendChild(st);
   if (typeof renderQ === 'function' && !renderQ._gz) { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { gzCiz(); } catch (e) { console.error('gz', e); } return r; }; renderQ._gz = 1; }
   gzCiz();
