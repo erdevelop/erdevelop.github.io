@@ -294,8 +294,8 @@ function koyHalk() {
 /* 17.87: alt çimenlikte tarlalar Erdal'ın resimleri (sus/tarla-bugday.webp, sus/tarla-sebze.webp) ve değirmen. [tür, x, y, en] dünya birimi, x,y = tarlanın yerdeki merkezi.
    Değirmen (d) 12 karelik şerit (sus/degirmen-kare.webp, 320 px kare; üretim /mnt/project-files/kucuk-krallik/kale-ici-1762/tarla/mill.py), kanatları kiSuTik döndürür; x,y = taş tabanın merkezi.
    Yerler süvari kışlası ve vergi dairesi arsalarına, anıta ve yola değmez; değişirse KI_MEY ve KI_TARLA_IS'e de bak */
-const KI_TARLA = [['b', 231, 482, 60], ['s', 345, 562, 60], ['b', 432, 580, 52], ['d', 288, 540, 62]];
-const KI_TARLA_IS = [['sal', 'capaci', 322, 566], ['sal', 'capaci', 352, 549, 1], ['yuru', 'sepet', 207, 478, 30, 14.4, 16], ['yuru', 'ciftci', 414, 571, 34, 16.3, 18], ['sal', 'capaci', 371, 561]];
+const KI_TARLA = [['d', 264, 506, 62], ['b', 298, 525, 56], ['s', 326.5, 541.3, 56], ['b', 355, 557.6, 56]]; // 17.88: yan yana bitişik sıra (adım = en·(.509, .291)), başında değirmen; dördüncü tarla sura sığmıyor
+const KI_TARLA_IS = [['sal', 'capaci', 320, 546], ['sal', 'capaci', 335, 538, 1], ['yuru', 'sepet', 288, 520, 20, 11.4, 14], ['yuru', 'ciftci', 345, 552, 20, 11.4, 16], ['sal', 'capaci', 388, 566]];
 function kiTarlaCiz() {
   const R = { b: ['tarla-bugday', 640, 389, .527], s: ['tarla-sebze', 640, 386, .514] };
   return KI_TARLA.slice().sort(function (a, b) { return a[2] - b[2]; }).map(function (t) {
