@@ -79,40 +79,111 @@ function arsCarp(r) {
   else if (r === 'egit') x *= Math.pow(.97, v('rAkad'));
   return x;
 }
-/* ---------- 17.106: ağaç görünümü ----------
-   Erdal "görseli de dallı yapamaz mıyız" dedi: seçili dalda kademeler soldaki gövdeye bağlı dallar, her araştırma bir düğüm
-   (simge, seviye, durum: kilitli / araştırılıyor + süre / başlanabilir / en üst seviye). Düğüme dokununca altında yalnız onun kartı görünür. */
+/* ---------- 17.106 → 17.108: ağaç görünümü ----------
+   Erdal "dal derken böyle bir şey" diye çizim gönderdi: tepede kök, ondan iki ana kol ayrılır, her koldan aşağı doğru düğümler,
+   yanlara yan dallar; düğümler çizgilerle bağlı. ARS_AGAC her dal için iki kolu tanımlar: [spine, [yan dallar]] sırayla aşağı iner,
+   satır (y) kademeye göredir. Görsel bağlantıdır; açılma kuralı yine kademe (arsKilit). Düğüme dokununca kartı alttan bir pencerede açılır.
+   Yeni araştırma eklenince ARS_AGAC'a (yoksa en yakın kademedeki kola yan dal olarak eklenir) ve ARS_IK'e simge ekle. */
 const ARS_IK = { rwood: '🪵', rstone: '🪨', rfarm: '🌾', rDem: '⚒️', rtrade: '⚖️', rSul: '💧', rgold: '🪙', rDeg: '⚙️', rOcak: '⛏️', rLonca: '🏛️', rBanka: '🏦', rAltin: '👑', rDeniz: '⚓',
   rtrain: '🎯', rTahk: '🛡️', rLegion: '⚔️', rCerrah: '🩹', rDuzen: '🚩', rKervan: '🐪', rAkad: '🎓', rAkin: '🐎', rEfs: '🦅',
   rbuild: '🔨', rstore: '📦', rKemer: '🌉', rPlan: '📐', rHarUs: '🏰' };
-var arsSecim = {};
+const ARS_KOK_IK = { e: '💰', o: '⚔️', y: '🏗️', u: '🎓' };
+const ARS_AGAC = {
+  e: [[['Üretim', 'Production'], [['rfarm', ['rwood', 'rstone']], ['rSul', []], ['rDeg', []], ['rLonca', []], ['rAltin', []]]],
+      [['Ticaret', 'Trade'], [['rtrade', ['rDem']], ['rgold', []], ['rOcak', []], ['rBanka', []], ['rDeniz', []]]]],
+  o: [[['Saldırı', 'Offence'], [['rtrain', []], ['rLegion', []], ['rDuzen', []], ['rAkad', []], ['rEfs', []]]],
+      [['Savunma', 'Defence'], [['rTahk', []], ['rCerrah', []], ['rKervan', []], ['rAkin', []]]]],
+  y: [[['İnşaat', 'Construction'], [['rbuild', []], ['rKemer', []], ['rHarUs', []]]],
+      [['Şehir', 'City'], [['rstore', []], ['rPlan', []]]]],
+  u: [[['Ekonomi', 'Economy'], [['uy_farm', ['uy_wood', 'uy_stone']], ['uy_store', ['uy_well', 'uy_ev', 'uy_univ']], ['uy_saw', ['uy_mason']], ['uy_trader', ['uy_revir']], ['uy_vergi', []]]],
+      [['Ordu', 'Army'], [['uy_iron', []], ['uy_inf', ['uy_spear', 'uy_wall', 'uy_tower']], ['uy_cav', ['uy_arch', 'uy_cat']]]]]
+};
+var arsSecim = null, arsSecKapali = {};
 function arsIkHtml(k) {
   if (D[k] && D[k].yuva) return '<img src="kucuk-krallik/bina/' + D[k].yuva + '.webp" alt="" loading="lazy">';
   return '<b>' + (ARS_IK[k] || '📜') + '</b>';
 }
-function arsSecili(d) {
-  const ks = Object.keys(ARS).filter(function (k) { return ARS[k][0] === d && $('c-' + k); });
-  if (arsSecim[d] && ks.indexOf(arsSecim[d]) >= 0) return arsSecim[d];
-  // varsayılan: araştırılan, yoksa başlanabilen, yoksa ilk açık olan
-  return ks.find(function (k) { return S.up[k]; }) || ks.find(function (k) { const b = $('bt-' + k); return !arsKilit(k) && b && !b.disabled; }) || ks.find(function (k) { return !arsKilit(k); }) || ks[0];
+// dalın kolları: tanımda olmayan araştırmalar en yakın kademedeki omurga düğümüne yan dal olarak eklenir
+function arsKollar(d) {
+  const K = (ARS_AGAC[d] || []).map(function (k) { return { ad: k[0], s: k[1].filter(function (x) { return ARS[x[0]] && $('c-' + x[0]); }).map(function (x) { return { k: x[0], y: x[1].filter(function (z) { return ARS[z] && $('c-' + z); }) }; }) }; }).filter(function (k) { return k.s.length; });
+  const var_ = {}; K.forEach(function (k) { k.s.forEach(function (s) { var_[s.k] = 1; s.y.forEach(function (z) { var_[z] = 1; }); }); });
+  Object.keys(ARS).forEach(function (x, i) {
+    if (ARS[x][0] !== d || var_[x] || !$('c-' + x)) return;
+    if (!K.length) { K.push({ ad: ['', ''], s: [{ k: x, y: [] }] }); return; }
+    const kol = K[i % K.length]; let en = kol.s[0];
+    kol.s.forEach(function (s) { if (Math.abs(ARS[s.k][1] - ARS[x][1]) < Math.abs(ARS[en.k][1] - ARS[x][1])) en = s; });
+    en.y.push(x);
+  });
+  return K;
+}
+function arsDugum(k, cls) {
+  return '<button type="button" class="arsN' + (cls || '') + '" data-arsk="' + k + '"><span class="arsNc">' + arsIkHtml(k) + '<i class="arsNl"></i></span><span class="arsNa">' + kkEsc(arsAd(k)) + '</span><span class="arsNs"></span></button>';
 }
 function arsAgacKur(agac, d) {
   const tr = document.createElement('div'); tr.className = 'arsT';
-  let h = '';
-  for (let t = 1; t <= 5; t++) {
-    const ks = Object.keys(ARS).filter(function (k) { return ARS[k][0] === d && ARS[k][1] === t && $('c-' + k); }); if (!ks.length) continue;
-    h += '<div class="arsTs" data-t="' + t + '"><span class="arsTr">' + ARS_ROMA[t - 1] + '</span><div class="arsTd">' +
-      ks.map(function (k) { return '<button type="button" class="arsN" data-arsk="' + k + '"><span class="arsNc">' + arsIkHtml(k) + '<i class="arsNl"></i></span><span class="arsNa">' + kkEsc(arsAd(k)) + '</span><span class="arsNs"></span></button>'; }).join('') +
-      '</div></div>';
-  }
-  tr.innerHTML = h + '<p class="arsTk"></p>';
   agac.insertBefore(tr, agac.firstChild);
   tr.addEventListener('click', function (e) {
     const b = e.target.closest('[data-arsk]'); if (!b) return;
     e.stopPropagation(); // #list4'ün kart düğmesi dinleyicisine gitmesin
-    arsSecim[d] = b.dataset.arsk; try { sfx('tap'); } catch (x) { } arsCiz();
+    try { sfx('tap'); } catch (x) { }
+    arsSecim = arsSecim === b.dataset.arsk ? null : b.dataset.arsk; arsCiz();
   });
+  arsAgacYerles(tr, d);
 }
+// düğümlerin yerini genişliğe göre hesaplar ve çizgileri çizer
+function arsAgacYerles(tr, d) {
+  const W = Math.max(300, Math.min(560, tr.clientWidth || (tr.parentNode && tr.parentNode.clientWidth) || 360));
+  if (tr._w === W) return; tr._w = W;
+  const K = arsKollar(d), n = K.length, cx = n > 1 ? [W * .27, W * .73] : [W / 2], DX = 62, R0 = 118, RH = 102, YD = 58;
+  // kademe satırlarının yüksekliği: aynı tarafta birden çok yan dal aşağı doğru dizilir
+  const derin = [0, 0, 0, 0, 0, 0];
+  K.forEach(function (kol) { kol.s.forEach(function (s) { const t = ARS[s.k][1]; derin[t] = Math.max(derin[t], Math.ceil(s.y.length / 2) - 1); }); });
+  const satY = []; let y = R0; for (let t = 1; t <= 5; t++) { satY[t] = y; y += RH + derin[t] * YD; }
+  const P = {}, E = [], kok = { x: W / 2, y: 40 };
+  K.forEach(function (kol, i) {
+    const c = cx[i], dis = n > 1 ? (i === 0 ? -1 : 1) : -1;
+    let ons = null;
+    kol.s.forEach(function (s) {
+      const t = ARS[s.k][1], p = { x: c, y: satY[t] }; P[s.k] = p;
+      E.push({ a: ons ? P[ons] : kok, b: p, k: s.k, ana: 1, egri: !ons }); ons = s.k;
+      s.y.forEach(function (z, j) {
+        const yan = j % 2 === 0 ? dis : -dis, sira = Math.floor(j / 2);
+        let x = c + yan * DX; x = Math.max(30, Math.min(W - 30, x));
+        const q = { x: x, y: p.y + 30 + sira * YD }; P[z] = q; E.push({ a: sira ? P[s.y[j - 2]] : p, b: q, k: z });
+      });
+    });
+  });
+  const H = Math.round(y - RH + 96);
+  const cizgi = E.map(function (e) {
+    const yol = e.egri ? 'M' + e.a.x.toFixed(1) + ' ' + e.a.y.toFixed(1) + ' C' + e.a.x.toFixed(1) + ' ' + ((e.a.y + e.b.y) / 2).toFixed(1) + ' ' + e.b.x.toFixed(1) + ' ' + ((e.a.y + e.b.y) / 2 - 10).toFixed(1) + ' ' + e.b.x.toFixed(1) + ' ' + e.b.y.toFixed(1)
+      : 'M' + e.a.x.toFixed(1) + ' ' + e.a.y.toFixed(1) + ' L' + e.b.x.toFixed(1) + ' ' + e.b.y.toFixed(1);
+    return '<path d="' + yol + '" class="arsE' + (e.ana ? ' ana' : '') + '" data-arse="' + e.k + '"/>';
+  }).join('');
+  let h = '<svg class="arsS" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + cizgi + '</svg>';
+  for (let t = 1; t <= 5; t++) if (K.some(function (kol) { return kol.s.some(function (s) { return ARS[s.k][1] === t; }); })) h += '<span class="arsTr" data-t="' + t + '" style="top:' + (satY[t] - 9) + 'px">' + ARS_ROMA[t - 1] + '</span>';
+  h += '<div class="arsKok" style="left:' + (kok.x - 40) + 'px;top:' + (kok.y - 30) + 'px"><span class="arsKc">' + ARS_KOK_IK[d] + '</span><b>' + kkEsc(kkL(ARS_DAL[d].ad[0], ARS_DAL[d].ad[1])) + '</b></div>';
+  K.forEach(function (kol, i) { if (kol.ad[0]) h += '<span class="arsKa" style="left:' + (cx[i] - 50) + 'px;top:' + (satY[1] - 52) + 'px">' + kkEsc(kkL(kol.ad[0], kol.ad[1])) + '</span>'; });
+  Object.keys(P).forEach(function (k) { h += '<div class="arsNw" style="left:' + (P[k].x - 32) + 'px;top:' + (P[k].y - 24) + 'px">' + arsDugum(k) + '</div>'; });
+  tr.style.height = H + 'px'; tr.innerHTML = h;
+}
+// seçili araştırmanın kartı alttan açılan pencerede (kart oyunun kendi kartı; #list4 içinde kalır ki düğmeleri çalışsın)
+function arsPencere(L4, k) {
+  let w = $('arsPen');
+  if (!w) {
+    w = document.createElement('div'); w.id = 'arsPen'; w.className = 'hide';
+    w.innerHTML = '<div class="arsPb"><b></b><button type="button" class="arsPx" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div><div class="arsPi"></div>';
+    L4.appendChild(w);
+    w.querySelector('.arsPx').addEventListener('click', function (e) { e.stopPropagation(); if (arsSecim) arsSecKapali[arsSecim] = 1; arsSecim = null; arsCiz(); });
+  }
+  const ic = w.querySelector('.arsPi'), c = k && $('c-' + k), kd = c && (c.closest('.arsk'));
+  if (!k || !kd) { if (ic.firstElementChild) arsPenBosalt(ic); w.classList.add('hide'); return; }
+  if (ic.firstElementChild !== kd) { arsPenBosalt(ic); kd._ev = kd._ev || kd.parentNode; ic.appendChild(kd); }
+  kd.querySelectorAll('.arski>article.card').forEach(function (x) { x.classList.toggle('arsSecK', x === c); });
+  const ad = arsAd(k), b = w.querySelector('.arsPb b'); if (b.textContent !== ad) b.textContent = ad;
+  w.style.setProperty('--ars', ARS_DAL[ARS[k][0]].renk);
+  w.classList.remove('hide');
+}
+function arsPenBosalt(ic) { const kd = ic.firstElementChild; if (kd && kd._ev) kd._ev.appendChild(kd); }
 /* ---------- görünüm: dal düğmeleri + kademeler ---------- */
 function arsDal() { const d = (typeof kAyar !== 'undefined' && kAyar.arsDal) || 'e'; return ARS_DAL[d] ? d : 'e'; }
 function arsKur() {
@@ -155,25 +226,24 @@ function arsCiz() {
     const t = +kd.dataset.t, gerek = ARS_KADEME[t - 1].uni, cg = ARS_KADEME[t - 1].cag || 1, cagOk = stg(S.lv) >= cg, acik = uni >= gerek && cagOk, u = kd.querySelector('.arsku');
     const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Üniversite Sv ' + gerek, kkT(SN[cg - 1]) + ' age · University Lv ' + gerek) : kkL('Üniversite Sv ' + gerek + '’te açılır', 'Opens at University Lv ' + gerek));
     if (u.textContent !== tx) u.textContent = tx; kd.classList.toggle('kapali', !acik);
-    const ts = L4.querySelector('.arsa[data-dal="' + kd.parentNode.dataset.dal + '"] .arsTs[data-t="' + t + '"]'); if (ts) { ts.classList.toggle('kapali', !acik); ts.title = tx; }
+    const ts = L4.querySelector('.arsa[data-dal="' + (kd._ev || kd.parentNode).dataset.dal + '"] .arsTr[data-t="' + t + '"]'); if (ts) { ts.classList.toggle('kapali', !acik); ts.title = tx; }
   });
-  // 17.106: ağaç düğümleri ve seçili araştırmanın kartı
-  const now = Date.now(), sec = arsSecili(d);
+  // 17.108: ağaç düğümleri, çizgiler ve seçili araştırmanın penceresi
+  const tr = L4.querySelector('.arsa[data-dal="' + d + '"] .arsT'); if (tr) arsAgacYerles(tr, d);
+  // rehber bir araştırma düğmesini gösteriyorsa onun kartı açılsın
+  const pr = L4.querySelector('.arsa .kkparla, .arsa .flash'); if (pr) { const c = pr.closest('article.card'), k = c && c.id.slice(2); if (k && ARS[k] && !arsSecKapali[k] && ARS[k][0] === d) arsSecim = k; }
+  const gor = !!($('p-r') && $('p-r').offsetParent);
+  if (arsSecim && (!ARS[arsSecim] || ARS[arsSecim][0] !== d)) arsSecim = null;
+  const now = Date.now(), sec = arsSecim;
   L4.querySelectorAll('.arsa[data-dal="' + d + '"] .arsN').forEach(function (n) {
     const k = n.dataset.arsk, l = S.lv[k] || 0, kil = arsKilit(k), up = S.up[k], b = $('bt-' + k), mx = D[k].tek ? l >= 1 : (l >= uni && uni > 0 && !up);
     const dur = up ? 'up' : kil ? 'kil' : mx ? 'mx' : (b && !b.disabled) ? 'ok' : 'yok';
-    if (n.dataset.dur !== dur) n.dataset.dur = dur;
+    if (n.dataset.dur !== dur) { n.dataset.dur = dur; L4.querySelectorAll('.arsa[data-dal="' + d + '"] [data-arse="' + k + '"]').forEach(function (p) { p.classList.toggle('kil', dur === 'kil'); p.classList.toggle('bas', l > 0 || !!up); }); }
     n.classList.toggle('on', k === sec);
     const lv = n.querySelector('.arsNl'), lt = l ? (D[k].tek ? '✓' : String(l)) : ''; if (lv.textContent !== lt) lv.textContent = lt;
     const st = n.querySelector('.arsNs'), sx = up ? tm(Math.max(0, (up - now) / 1000)) : kil ? '🔒' : mx ? kkL('en üst', 'max') : dur === 'ok' ? kkL('hazır', 'ready') : ''; if (st.textContent !== sx) st.textContent = sx;
   });
-  L4.querySelectorAll('.arsa[data-dal="' + d + '"] .arsk').forEach(function (kd) {
-    let var_ = false; kd.querySelectorAll('.arski>article.card').forEach(function (c) { const on = c.id === 'c-' + sec; c.classList.toggle('arsSecK', on); if (on) var_ = true; });
-    kd.classList.toggle('arsSecT', var_);
-    // seçili kart kendi kademe satırının hemen altında açılır
-    if (var_) { const ts = kd.parentNode && L4.querySelector('.arsa[data-dal="' + d + '"] .arsTs[data-t="' + kd.dataset.t + '"]'); if (ts && ts.nextElementSibling !== kd) ts.after(kd); }
-  });
-  const tk = L4.querySelector('.arsa[data-dal="' + d + '"] .arsTk'); if (tk) { const ts = sec && L4.querySelector('.arsa[data-dal="' + d + '"] .arsTs[data-t="' + ARS[sec][1] + '"]'); const tx = ts && ts.classList.contains('kapali') ? ts.title : ''; if (tk.textContent !== tx) tk.textContent = tx; }
+  arsPencere(L4, gor ? sec : null);
 }
 // 17.74: çarpan kancası ayrı: açılışta çevrimdışı üretimden ÖNCE de kurulur (önceden yalnız arsInit'te, sonra kuruluyordu → çevrimdışı üretim ve depo araştırmasız hesaplanıyordu)
 function arsCarpSar() {
@@ -201,24 +271,30 @@ function arsInit() {
     '.arsk.kapali .arsr{border-color:var(--line);color:var(--mute)}.arsk.kapali .arskb b{color:var(--mute)}' +
     '.arski{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));padding-bottom:14px}' +
     ':root #list4 .arski>article.card{border-left:4px solid var(--ars)}:root #list4 .arski>article.card.kilit{border-left-color:var(--line)}' +
-    // 17.106: ağaç
-    '#list4.arsAgac .arsk{display:none;padding-left:0;margin:0 0 10px 46px;position:relative;z-index:1}#list4.arsAgac .arsk.arsSecT{display:block}#list4.arsAgac .arsk::before,#list4.arsAgac .arskb{display:none}#list4.arsAgac .arski{display:block;padding:0}#list4.arsAgac .arski>article.card:not(.arsSecK){display:none}' +
-    '.arsT{position:relative;margin:0 0 10px;padding:4px 0 2px}.arsT::before{content:"";position:absolute;left:15px;top:18px;bottom:30px;width:4px;border-radius:2px;background:linear-gradient(var(--ars),color-mix(in srgb,var(--ars) 45%,transparent))}' +
-    '.arsTs{position:relative;display:flex;align-items:flex-start;gap:6px;margin-bottom:8px}.arsTr{position:relative;z-index:1;flex:none;width:34px;height:34px;margin-top:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 12px Cinzel,Georgia,serif;background:var(--card);border:3px solid var(--ars);color:var(--ink)}' +
-    '.arsTd{position:relative;flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px 4px;padding-left:6px}.arsTd::before{content:"";position:absolute;left:-6px;right:24px;top:29px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--ars) 60%,transparent)}' +
-    '.arsTs.kapali .arsTr{border-color:var(--line);color:var(--mute)}.arsTs.kapali .arsTd::before{background:var(--line)}' +
-    ':root #p-r .arsN{all:unset;box-sizing:border-box;position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    // 17.108: düğüm ağacı
+    '#list4.arsAgac .arsk{display:none}#list4.arsAgac .arskb,#arsPen .arsk::before,#arsPen .arskb{display:none}' +
+    '.arsT{position:relative;margin:0 0 12px;overflow:hidden}.arsS{position:absolute;left:0;top:0;pointer-events:none}' +
+    '.arsE{fill:none;stroke:var(--ars);stroke-width:3;stroke-linecap:round;opacity:.55}.arsE.ana{stroke-width:5}.arsE.bas{opacity:1}.arsE.kil{stroke:var(--line);opacity:.9;stroke-dasharray:5 6}' +
+    '.arsTr{position:absolute;left:2px;font:700 11px Cinzel,Georgia,serif;color:var(--mute);opacity:.8}.arsTr.kapali::after{content:" 🔒";font-size:9px}' +
+    '.arsKok{position:absolute;width:80px;display:flex;flex-direction:column;align-items:center;gap:2px}.arsKc{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--ars);border:3px solid color-mix(in srgb,var(--ars) 60%,#000);box-shadow:0 2px 8px rgba(0,0,0,.3)}.arsKok b{font:800 12px Cinzel,Georgia,serif;color:var(--ink)}' +
+    '.arsKa{position:absolute;width:100px;text-align:center;font:800 10.5px Nunito,system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ars)}' +
+    '.arsNw{position:absolute;width:64px}' +
+    ':root #p-r .arsN{all:unset;box-sizing:border-box;position:relative;width:64px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '#p-r .arsNc{position:relative;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ars) 30%,var(--card)),var(--card) 80%);border:2.5px solid var(--ars);box-shadow:0 2px 5px rgba(0,0,0,.25)}' +
     '#p-r .arsNc b{font-size:22px;line-height:1}#p-r .arsNc img{width:38px;height:38px;object-fit:contain}' +
     '#p-r .arsNl{position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--ars);color:#fff;font:800 10.5px/18px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 1.5px var(--card)}#p-r .arsNl:empty{display:none}' +
-    '#p-r .arsNa{max-width:64px;font-size:10.5px;font-weight:700;line-height:1.15;text-align:center;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
-    '#p-r .arsNs{font-size:10px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums;min-height:12px}' +
+    '#p-r .arsNa{max-width:64px;font-size:10px;font-weight:700;line-height:1.12;text-align:center;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}' +
+    '#p-r .arsNs{font-size:9.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums;min-height:11px}' +
     '#p-r .arsN[data-dur=kil] .arsNc{filter:grayscale(1);opacity:.5;border-color:var(--line)}#p-r .arsN[data-dur=kil] .arsNa{color:var(--mute)}' +
     '#p-r .arsN[data-dur=ok] .arsNc{border-color:#e0b23c;box-shadow:0 0 0 2px color-mix(in srgb,#e0b23c 35%,transparent),0 0 10px rgba(224,178,60,.55)}#p-r .arsN[data-dur=ok] .arsNs{color:#b98a2a}' +
     '#p-r .arsN[data-dur=up] .arsNc{border-color:#5aa14a;animation:arsNb 1.8s ease-out infinite}#p-r .arsN[data-dur=up] .arsNs{color:#4f8f40}#p-r .arsN[data-dur=mx] .arsNs{color:var(--ars)}' +
-    '#p-r .arsN.on .arsNc{outline:3px solid var(--ink);outline-offset:2px}#p-r .arsN.on .arsNa{text-decoration:underline;text-underline-offset:2px}' +
+    '#p-r .arsN.on .arsNc{outline:3px solid var(--ink);outline-offset:2px}' +
     '@keyframes arsNb{0%{box-shadow:0 0 0 0 rgba(90,161,74,.6)}100%{box-shadow:0 0 0 9px rgba(90,161,74,0)}}@media (prefers-reduced-motion:reduce){#p-r .arsN[data-dur=up] .arsNc{animation:none}}' +
-    '.arsTk{margin:0 0 6px 46px;font-size:12px;color:var(--mute);font-weight:700}.arsTk:empty{display:none}';
+    // alttan açılan kart penceresi
+    '#arsPen{position:fixed;z-index:62;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--altH,80px) + 8px);max-width:560px;margin:0 auto;max-height:58vh;overflow:auto;padding:8px 10px 10px;border-radius:16px;background:var(--bg);border:2px solid var(--ars);box-shadow:0 -6px 24px rgba(0,0,0,.35)}#arsPen.hide{display:none}' +
+    '#arsPen .arsPb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}#arsPen .arsPb b{font:800 14px Cinzel,Georgia,serif;color:var(--ink)}' +
+    ':root #arsPen .arsPx{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);font-size:14px}' +
+    '#arsPen .arsk{display:block!important;padding:0;margin:0}#arsPen .arski{display:block;padding:0}#arsPen .arski>article.card{margin:0}#arsPen .arski>article.card:not(.arsSecK){display:none}';
   document.head.appendChild(st);
   arsKur();
   setInterval(function () { try { arsCiz(); } catch (e) { } }, 1500);
