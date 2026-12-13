@@ -285,13 +285,13 @@ const KI_IS = {
   inf: [['sal', 'talim', -18, 7], ['sal', 'talim', -10, 11, 1], ['yuru', 'nobetci', 8, 14, 19, -9.5, 10]],
   spear: [['it', 'mizrak', -17, 8], ['yuru', 'nobetci', 8, 14, 19, -9.5, 10]],
   arch: [['ok', 'okcu', -21, 6], ['yuru', 'nobetci', 8, 14, 19, -9.5, 11]],
-  cav: [['yuru', 'nobetci', 8, 14, 19, -9.5, 12]],
+  cav: [['yuru', 'atli', -27, 4, 19, 9.5, 13], ['yuru', 'nobetci', 8, 14, 19, -9.5, 12]],
   stone: [['vur', 'tasci', -17, 9]],
   mason: [['vur', 'yontucu', 12, 11]],
-  wood: [['yuru', 'tasiyici', -27, 4, 19, 9.5, 12]],
+  wood: [['sal', 'oduncu', -17, 8], ['yuru', 'tasiyici', 8, 14, 19, -9.5, 12]],
   saw: [['yuru', 'tasiyici', 8, 14, 19, -9.5, 13]],
-  farm: [['yuru', 'sepet', -27, 4, 19, 9.5, 14]],
-  iron: [['kiv', '', -12, 6]]
+  farm: [['sal', 'capaci', -17, 8], ['yuru', 'sepet', 8, 14, 19, -9.5, 14]],
+  iron: [['sal', 'demirci', -17, 8], ['kiv', '', -13.4, 4.6]]
 };
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
 function koyYon() {
@@ -304,7 +304,7 @@ function koyYon() {
   });
 }
 function koyKoylu(tip) {
-  const w = tip === 'cocuk' ? 6 : 8; // 17.51: binalara oranla küçültüldü (14 → 8)
+  const w = tip === 'cocuk' ? 6 : tip === 'atli' ? 11.5 : 8; // 17.51: binalara oranla küçültüldü (14 → 8)
   return '<g class="kkf"><ellipse cy=".2" rx="' + (w * .2).toFixed(1) + '" ry=".7" fill="rgba(30,18,8,.35)"/><image class="kkkr" href="kucuk-krallik/koylu/' + tip + '.webp?v=1" x="' + (-w / 2) + '" y="' + (-w * .97).toFixed(2) + '" width="' + w + '" height="' + w + '"/></g>';
 }
 function koyInit() {
