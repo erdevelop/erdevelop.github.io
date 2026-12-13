@@ -160,6 +160,8 @@ function hudIsInit() {
   if (document.getElementById('hudIs') || !document.getElementById('kkHud')) return;
   const st = document.createElement('style'); st.id = 'kkHudIsCss';
   st.textContent =
+    // 17.105: iş sırası ana ekranda; bölüm ekranlarındaki eski iş sırası kartı gizli
+    'html.hudBol #kkIs{display:none!important}' +
     '#hudIs{left:max(10px,env(safe-area-inset-left,0px));top:calc(var(--hudPorAlt,128px) + 10px);bottom:calc(178px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:7px 10px;--hs:46px}#hudIs.hide{display:none}' +
     '#hudIs .hisAna{--hs:54px}#hudIs .hisBos .hudC{border-color:#ffd666;box-shadow:0 0 0 2px #3b2a17,0 0 12px rgba(255,214,102,.8),inset 0 2px 4px rgba(255,255,255,.2)}' +
     '#hudIs .hudC>b{font-size:calc(var(--hs) * .5);line-height:1}#hudIs .hisAlt{font-size:9.5px;font-weight:700;opacity:.92;margin-top:-1px}' +
