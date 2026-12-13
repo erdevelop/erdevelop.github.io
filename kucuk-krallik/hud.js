@@ -138,6 +138,11 @@ function hudEve() {
   try { if (gezAktif() === 'koy') gezOdak(false); else gezBas('koy'); gezOdak(false); gezUste(false); } catch (e) { }
 }
 function hudIste() { if (hudBek) return; hudBek = 1; requestAnimationFrame(hudCiz); }
+// 17.104: ana ekranda zoom düğmeleri yatay, ekranın altında ortada (haber şeridinin üstünde); px, ekranın altından
+function hudZoomYer() {
+  if (!document.documentElement.classList.contains('hudOn')) return null;
+  return { alt: window.innerHeight <= 560 ? 50 : 142 };
+}
 // zoom düğmeleri (koy.js kzDugme) sahnenin sağ üstünde: düzen açıkken sağdaki Komutan düğmesinin altına iner
 function hudZoomUst() {
   if (!document.documentElement.classList.contains('hudOn')) return 8;
@@ -180,11 +185,11 @@ function hudInit() {
     '#hudDur{font-size:11px;font-weight:700;color:#fff;padding:2px 9px;border-radius:12px;background:rgba(36,24,14,.62);white-space:pre;cursor:pointer;border:0;font-family:inherit}' +
     // sol sütun, sağ Komutan, alt köşeler
     '.hudSol{left:max(10px,env(safe-area-inset-left,0px));top:calc(var(--hudPorAlt,128px) + 10px);bottom:calc(118px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:9px 10px;--hs:46px}' +
-    '.hudSag{right:max(10px,env(safe-area-inset-right,0px));top:calc(var(--hudUstAlt,110px) + 12px);--hs:60px}.hudSag .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 14px rgba(245,198,74,.6),inset 0 2px 4px rgba(255,255,255,.2)}' +
+    '.hudSag{right:max(10px,env(safe-area-inset-right,0px));top:calc(var(--hudUstAlt,110px) + 12px);bottom:calc(178px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;align-items:center;gap:8px 10px;--hs:44px}.hudSag .hudSagB{--hs:60px}.hudSag .hudSagB .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 14px rgba(245,198,74,.6),inset 0 2px 4px rgba(255,255,255,.2)}' +
     '.hudAlt{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;gap:12px;pointer-events:none}' +
     '.hudAlt .hudD{--hs:54px}.hudAlt .hudD.hudB{--hs:72px}.hudAlt .hudB .hudC{border-width:3px}.hudAlt .hudBos{flex:1}' +
     // kısa (yatay) ekranlar: daha küçük düğmeler, Komutan alt sıraya
-    '@media (max-height:560px){.hudSol{--hs:40px;gap:6px 8px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}.hudSol .hudL{font-size:9.5px}.hudAlt .hudD{--hs:46px}.hudAlt .hudD.hudB{--hs:58px}#hudPor{--hs:48px}#kkHud .hudUstP{height:100px}.hudSag{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 128px);--hs:46px}}' +
+    '@media (max-height:560px){.hudSol{--hs:40px;gap:6px 8px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}.hudSol .hudL{font-size:9.5px}.hudAlt .hudD{--hs:46px}.hudAlt .hudD.hudB{--hs:58px}#hudPor{--hs:48px}#kkHud .hudUstP{height:100px}.hudSag{bottom:calc(84px + env(safe-area-inset-bottom,0px));--hs:38px;gap:5px 8px}.hudSag .hudSagB{--hs:46px}.hudSag .hudL{font-size:9.5px}}' +
     '@media (max-width:380px){#hudKay{--ks:34px}#hudKay .hudK>b{font-size:10.5px}.hudSol{--hs:42px}.hudAlt{gap:8px}}' +
     '@media (prefers-reduced-motion:reduce){#kkHud .hudYeni .hudC{animation:none}}' +
     // açılış ekranında ve tam ekran sahnede düzen görünmez (sahne üstte)
@@ -216,7 +221,7 @@ function hudInit() {
     'html.hudBol #haberv{display:none!important}' +
     'html.hudOn body.kkEv main>#haberv:not(.hide){display:flex!important;position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(106px + env(safe-area-inset-bottom,0px));height:24px;margin:0!important;border-radius:12px;background:rgba(36,24,14,.72)!important;border:1px solid rgba(217,178,92,.55);box-shadow:0 1px 4px rgba(0,0,0,.35)}' +
     'html.hudOn body.kkEv main>#haberv.hbBos:not(.hide){display:none!important}'+'html.hudOn body.kkEv main>#haberv .hbs{color:#f6ead0!important;font-size:12px}html.hudOn body.kkEv main>#haberv .hbe{font-size:9.5px;padding:0 7px}' +
-    'html.hudOn .hudSol{bottom:calc(138px + env(safe-area-inset-bottom,0px))}html.hudOn body.kkGez #toast{bottom:calc(138px + env(safe-area-inset-bottom,0px))!important}' +
+    'html.hudOn .hudSol{bottom:calc(138px + env(safe-area-inset-bottom,0px))}html.hudOn body.kkGez #toast{bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}' +
     '@media (max-height:560px){html.hudOn body.kkEv main>#haberv:not(.hide){left:calc(max(10px,env(safe-area-inset-left,0px)) + 132px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 196px);bottom:calc(16px + env(safe-area-inset-bottom,0px))}html.hudOn .hudSol{bottom:calc(84px + env(safe-area-inset-bottom,0px))}html.hudOn body.kkGez #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}' +
     // 17.103: rehberin gösterdiği alt sekme seçili sekmeyle karışmasın: altın çerçeve yerine beyaz nabız halkası
     'html.hudBol body #tabs .tab.kkparla{outline:0!important;animation:none!important}html.hudBol body #tabs .tab.kkparla .tik{border-color:#fff;animation:hudRehber 1.3s ease-out infinite}' +
@@ -231,8 +236,8 @@ function hudInit() {
     '<div class="hudP" id="hudUst"><button type="button" id="hudKay" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' +
     HUD_KAY.map(function (r) { return '<span class="hudK" data-i="' + r[2] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt=""></span><b></b></span>'; }).join('') +
     '<span class="hudK" data-i="6"><span class="hudC"><b>💎</b></span><b></b></span></button><button type="button" id="hudDur"></button></div>' +
-    '<div class="hudP hudSol">' + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
-    '<div class="hudP hudSag">' + hudDugme(HUD_SAG) + '</div>' +
+    // 17.104: sol sütun iş sırasına kaldı (hudis.js); düğmeler sağda Arena'nın altında
+    '<div class="hudP hudSag">' + hudDugme(HUD_SAG, 'hudSagB') + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
     '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
   document.body.appendChild(hud);
   const bas = document.createElement('div'); bas.id = 'kkBas';
