@@ -78,14 +78,17 @@ function haberGoster() {
   const h = _hbKuyruk.shift() || haberUret(); if (!h) return;
   const s = el.querySelector('.hbs'); s.dataset.git = h.git || ''; s.classList.toggle('git', !!h.git);
   s.innerHTML = '<span class="hbi">' + h.ik + '</span>' + kkEsc(h.t);
-  s.classList.remove('ak'); void s.offsetWidth;
+  el.classList.remove('hbBos'); s.classList.remove('ak'); void s.offsetWidth;
   const dur = Math.max(9, (s.scrollWidth + el.clientWidth) / 60); s.style.animationDuration = dur.toFixed(1) + 's'; s.classList.add('ak');
+  clearTimeout(el._bosT); el._bosT = setTimeout(function () { el.classList.add('hbBos'); }, Math.round(dur * 1000) + 300);
   _hbSon = Date.now();
 }
 function haberKur() {
   const pop = $('pop'); if (!pop || $('haberv')) return;
   const el = document.createElement('div'); el.id = 'haberv'; el.setAttribute('aria-live', 'polite');
   el.innerHTML = '<span class="hbe">' + kkL('HABER', 'NEWS') + '</span><div class="hbk"><button type="button" class="hbs"></button></div>';
+  // 17.103: haber akmıyorken şerit boş (hbBos); ana ekranda o arada gizlenir (hud.js)
+  el.classList.add('hbBos');
   // yerleşim: hafta/hava satırının hemen altında haber şeridi, onun altında köy görseli
   const sr = $('kkSerit'), gt = $('g-tower'), koy = gt && gt.closest('svg');
   if (sr) { const sn = sr.nextElementSibling; (sn && sn.classList.contains('res') ? sn : sr).after(el); el.style.marginTop = '2px'; if (koy && koy.parentNode === sr.parentNode) el.after(koy); } else pop.after(el);
@@ -99,7 +102,7 @@ function haberKur() {
   window.addEventListener('scroll', yap, { passive: true }); yap();
 }
 function haberGorunum() {
-  const yok = !!(typeof kAyar !== 'undefined' && kAyar.haberYok), sabit = !yok && !(typeof kAyar !== 'undefined' && kAyar.haberSabitYok);
+  const yok = !!(typeof kAyar !== 'undefined' && kAyar.haberYok), sabit = false; // 17.103: üste yapışma yok
   const el = $('haberv'); if (el) el.classList.toggle('hide', yok);
   document.documentElement.classList.toggle('hbSabit', sabit && !!el);
   if (sabit && el) document.documentElement.style.setProperty('--hbH', (el.offsetHeight + 8) + 'px');
@@ -405,6 +408,7 @@ const KK_YENI_EK = {
  "17.98": [["🪞 Ayarlar'a Şeffaf tema geldi: kartlar ve pencereler buzlu cam gibi yarı saydam, arkada kale şehrinin o mevsimki zemini bulanık görünüyor. Açık ve koyu temayla birlikte çalışır", "🪞 New Glass theme in Settings: cards and windows are frosted, half transparent, with the castle city's seasonal ground blurred behind them. Works with both light and dark themes"], ["🔧 Ana ekrandan Ayarlar ve Harita açılmıyordu, düzeldi", "🔧 Settings and the Map would not open from the home screen; fixed"]],
  "17.99": [["↩️ Her menünün sol altında artık aynı yuvarlak Geri düğmesi var: bölüm ekranlarında kale ekranına, Ayarlar, Posta, Harita, Oyun hakkında ve Kılavuz'da bir önceki ekrana döner", "↩️ Every menu now has the same round Back button in the bottom-left corner: in section screens it returns to the castle, in Settings, Mail, Map, About and Guide it goes back one step"]],
  "17.100": [["🔢 Ana ekrandaki ve bölüm başlığındaki kaynak sayıları kısaldı (312K, 1,2M gibi); bildirimler artık alttaki düğmelerin üstüne binmiyor", "🔢 Resource numbers on the home screen and section headers are now short (312K, 1.2M); notifications no longer cover the bottom buttons"]],
+ "17.103": [["🧭 Ana ekran sadeleşti: aynı bölümü açan düğmeler birleşti (Lonca Lord'da, Araştırma Binalar'da, Çanta Görevler'de, Komutan Savaş'ta); yerlerine Tüccar ve Arena geldi, portrenin altında \"Profil\" yazıyor", "🧭 Simpler home screen: buttons that opened the same section were merged (Guild is under Lord, Research under Buildings, Bag under Quests, Commander under War); Trader and Arena took their place, and the portrait is labelled \"Profile\""], ["🧭 Savaş ve Ordu düğmeleri hep kendi sekmesiyle açılıyor; bölüm başlığındaki kaleye dön düğmesi kale simgeli", "🧭 The War and Army buttons always open their own tab; the back-to-castle button in section headers has a castle icon"], ["📰 Haber şeridi tek yerde: ana ekranda alt düğmelerin üstünde", "📰 One news ticker: on the home screen, above the bottom buttons"], ["🔧 Etkinlikler penceresine sol alta Geri; rehberin gösterdiği sekme artık seçili sekmeyle karışmıyor; şeffaf temada yazılar daha okunur", "🔧 Back button at the bottom left of the Events window; the tab the guide points to no longer looks selected; text is easier to read with the Glass theme"]],
  "17.102": [["🔧 Açılışta arayüz artık hemen görünüyor; düğmeler için ekrana dokunmak gerekmiyor", "🔧 The interface now shows right away at launch; no need to tap the screen for the buttons"]],
  "17.101": [["🔧 iPhone ana ekran uygulamasında açılışta boş (ya da şeffaf temada bulanık) ekran çıkıyordu; açılış kapağı artık hemen görünüyor, kale şehri ondan sonra geliyor", "🔧 On the iPhone home screen app the game sometimes opened to a blank (or, with the Glass theme, blurred) screen; the opening cover now shows right away and the castle city comes after it"]]
 };
@@ -479,7 +483,9 @@ function haberInit() {
     '#haberv .hbe{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 8px;background:#a8332a;color:#fff;font:800 10.5px Nunito,system-ui,sans-serif;letter-spacing:1px}' +
     '#haberv .hbk{flex:1;min-width:0;overflow:hidden;position:relative;height:100%}#haberv .hbs{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:6px;white-space:nowrap;border:0;background:none;padding:0;margin:0;min-height:0;box-shadow:none;color:var(--ink);font:600 13px Nunito,system-ui,sans-serif;text-transform:none;letter-spacing:0;transform:translateX(100vw);cursor:default}' +
     '#haberv .hbs.git{cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}#haberv .hbs.ak{animation:hbAk linear forwards}@keyframes hbAk{from{transform:translateX(min(100vw,720px))}to{transform:translateX(-100%)}}#haberv .hbi{font-size:14px}' +
-    '@media (prefers-reduced-motion:reduce){#haberv .hbs.ak{animation:none;transform:none}}';
+    '@media (prefers-reduced-motion:reduce){#haberv .hbs.ak{animation:none;transform:none}}' +
+    // 17.103: güç tasarrufu (orta/düşük) animasyonları anında bitiriyordu, haber hiç görünmeden kayıp gidiyordu → akmadan durur
+    'html.kkGucOrta #haberv .hbs.ak,html.kkGucDusuk #haberv .hbs.ak{animation:none!important;transform:none!important}';
   document.head.appendChild(st);
   // krallığın gerçek olayları: posta kutusuna düşen her bildirim şeritte de görünür
   if (typeof postaEkle === 'function' && !postaEkle._hb) { const e = postaEkle; postaEkle = function (tur, baslik) { const r = e.apply(this, arguments); try { haberEkle(r && r.ik, String(baslik || '').replace(/^[^\wÇĞİÖŞÜçğıöşü]+\s*/, ''), 'posta', true); } catch (er) { } return r; }; postaEkle._hb = 1; }
@@ -487,10 +493,9 @@ function haberInit() {
   const body = document.querySelector('#ayarModal .amodal-body');
   if (body && !$('hbKart')) {
     const a = document.createElement('article'); a.className = 'card'; a.id = 'hbKart';
-    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>📰 ' + kkL('Haber şeridi', 'News ticker') + ' <small style="color:var(--mute)">' + kkL('köy resminin üstünde', 'above the village picture') + '</small></span><span class="btns"><button class="sm" type="button" id="hbAyar"></button></span></div>' +
-      '<div class="kch" style="justify-content:space-between;margin-top:6px"><span>📌 ' + kkL('Kaydırınca üstte sabit kalsın', 'Stay pinned on top while scrolling') + '</span><span class="btns"><button class="sm" type="button" id="hbSabit"></button></span></div>';
+    a.innerHTML = '<div class="kch" style="justify-content:space-between"><span>📰 ' + kkL('Haber şeridi', 'News ticker') + ' <small style="color:var(--mute)">' + kkL('ana ekranda, alt düğmelerin üstünde', 'on the home screen, above the bottom buttons') + '</small></span><span class="btns"><button class="sm" type="button" id="hbAyar"></button></span></div>' ;
+    // 17.103: "Kaydırınca üstte sabit kalsın" kalktı; şerit artık yalnız ana ekranda (hud.js)
     const dp = $('dpKart'); if (dp) dp.after(a); else body.appendChild(a);
-    $('hbSabit').addEventListener('click', function () { kAyar.haberSabitYok = !kAyar.haberSabitYok; try { kSak(); } catch (e) { } haberGorunum(); });
     $('hbAyar').addEventListener('click', function () { kAyar.haberYok = !kAyar.haberYok; try { kSak(); } catch (e) { } haberGorunum(); if (!kAyar.haberYok) haberGoster(); });
   }
   haberKur();

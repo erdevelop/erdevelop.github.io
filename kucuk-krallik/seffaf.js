@@ -31,6 +31,11 @@ function sefInit() {
     // arka plan: kale şehrinin zemini, bulanık ve biraz karartılmış
     'html.kkSeffaf{background:#2b2116}html.kkSeffaf body{background:transparent!important}' +
     'html.kkSeffaf body::before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none;background:var(--sefBg,none) center/cover no-repeat,#3a2c1e;filter:blur(14px) brightness(.85) saturate(1.1)}' +
+    // 17.103: kart dışındaki yazılar (bölüm açıklamaları) okunsun diye resmin üstünde ince bir örtü
+    'html.kkSeffaf body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:rgba(20,15,10,.4)}' +
+    'html.kkSeffaf' + N + ':not([data-theme="dark"]) body::after{background:rgba(240,230,206,.42)}' +
+    '@media (prefers-color-scheme:dark){html.kkSeffaf' + N + ':not([data-theme="light"]) body::after{background:rgba(20,15,10,.4)}}' +
+    'html.kkSeffaf' + N + '[data-theme="dark"] body::after{background:rgba(20,15,10,.4)}' +
     'html.kkSeffaf' + N + ':not([data-theme="dark"]) body::before{filter:blur(14px) brightness(1.02) saturate(1.05)}' +
     // koyu başlık, alt sekmeler, alt çubuk: buzlu cam
     'html.kkSeffaf #kkBas{background:rgba(36,24,14,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +

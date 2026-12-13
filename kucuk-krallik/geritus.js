@@ -26,6 +26,7 @@
     'html.kkTamAcik #kkGeriB,html.mapOpen #kkGeriB{display:none!important}' +
     // bölüm ekranında alt sekmeler düğmeye yer açar; pencerelerin sonu düğmenin altında kalmasın
     'html.hudBol body.kkAlt nav#tabs{padding-left:calc(max(10px,env(safe-area-inset-left,0px)) + 66px)!important}' +
+    '#kkM .kkmk:has(#tkPanel){padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}' +
     '#ayarModal .amodal-box{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}#hkM,#kvM{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}#postaKutu .pk-box{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}';
   document.head.appendChild(st);
 
@@ -63,6 +64,8 @@
   const KAT = {
     ayarModal: { kutu: function (m) { return m.querySelector('.amodal-box'); }, kapat: function () { const c = document.getElementById('ayarClose'); if (c) c.click(); else document.getElementById('ayarModal').classList.add('hide'); } },
     hkM: { sec: '.hkb', kapat: function () { if (typeof hakkindaKapat === 'function') hakkindaKapat(); else document.getElementById('hkM').classList.add('hide'); } },
+    // 17.103: Etkinlikler (küçük kkM penceresi; yalnız içinde etkinlik paneli varken)
+    kkM: { kutu: function (m) { return m.querySelector('.kkmk'); }, goster: function (m) { return !!m.querySelector('#tkPanel'); }, kapat: function () { if (typeof kkMKapat === 'function') kkMKapat(); else document.getElementById('kkM').classList.add('hide'); } },
     kvM: { sec: '.kvg', kapat: function () { if (typeof kvzKapat === 'function') kvzKapat(); else document.getElementById('kvM').classList.add('hide'); } }
   };
   let katGecmis = null;
@@ -75,7 +78,8 @@
     const bak = function () {
       if (kutu.lastElementChild !== b.parentNode) kutu.appendChild(b.parentNode); // içerik yeniden yazılırsa en alta al
       yaz(b);
-      if (acik(id)) it(id);
+      const gor = !k.goster || k.goster(m); b.parentNode.style.display = gor ? '' : 'none';
+      if (acik(id) && gor) it(id);
       else { if (katGecmis === id) { const i = yigin.indexOf(id); if (i >= 0) yigin.splice(i, 1); } else cek(id); }
     };
     new MutationObserver(bak).observe(m, { attributes: true, attributeFilter: ['class'] });
