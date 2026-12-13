@@ -73,7 +73,7 @@ function hisOneri(kat) {
       for (const k in U) {
         if ((S.lv[k] || 0) < 1 || (S.tr[k] && S.tr[k].n > 0)) continue;
         if (typeof kyAskBos === 'function' && kyAskBos(k) < 1) continue;
-        const n = Math.min(egitAdet(k), egitMaks(k)); if (!(n > 0)) continue;
+        const n = egitMaks(k); if (!(n > 0)) continue; // 17.120: Ordu'daki adet düğmesi (varsayılan 1) değil, kışladaki boş yer kadar
         let ut = 0; try { ut = utime(k); } catch (e) { }
         return { tur: 'egit', k: k, n: n, ad: kkT(U[k].n) + ' ×' + fmt(n), sure: ut * n };
       }
