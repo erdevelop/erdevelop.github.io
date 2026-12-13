@@ -131,7 +131,7 @@
         if (!r.win) { const msg = '🐪 ' + kkL('Haydutlar kervanı korudu; birliğin geri çekiliyor', 'The bandits held the caravan; your troop is pulling back'); if (kkOlay(msg) === 'live') toast(msg); try { sfx('lose'); } catch (e) { } return; }
       }
       L().splice(L().indexOf(g), 1); kkMiniOdulVer(o, nd);
-      const msg = ad(g) + ' · ' + kkL('senin! ', 'yours! ') + (typeof kkMiniOdulYaz === 'function' ? kkMiniOdulYaz(o).replace(/<[^>]+>/g, '') : '');
+      const msg = ad(g) + ' · ' + kkL('senin! ', 'yours! ') + (typeof kkMiniOdulYaz === 'function' ? kkMiniOdulMetin(o) : '');
       if (kkOlay(msg) === 'live') toast(msg); try { sfx('win'); } catch (e) { }
       try { postaEkle('savas', msg, '', { ik: TUR[g.t].i }); } catch (e) { }
       try { if (typeof syAdd === 'function') syAdd(5); } catch (e) { }

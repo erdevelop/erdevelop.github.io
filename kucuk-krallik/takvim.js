@@ -90,14 +90,14 @@ function tk() {
 }
 function tkTaban() { const b = {}; ['bu', 'tn', 'bw', 'kill', 'g', 'tc'].forEach(function (k) { b[k] = (S.st && S.st[k]) || 0; }); b.xc = S.xc || 0; return b; }
 function tkDevret(d) {
-  const T = S.tk; let n = 0;
+  const T = S.tk; let n = 0; const yaz = [];
   try {
-    if (d === 'g') TK_GUN_ESIK.forEach(function (e, i) { if (T.g.p >= e && !T.g.s[i]) { T.g.s[i] = 1; tkOdulVer(TK_GUN_ODUL[i]); n++; } });
-    if (d === 'h') TK_HAFTA_ESIK.forEach(function (e, i) { if (T.h.p >= e && !T.h.s[i]) { T.h.s[i] = 1; tkOdulVer(TK_HAFTA_ODUL[i]); n++; } });
-    if (d === 'a') TK_AY_ESIK.forEach(function (e, i) { if (T.a.m >= e && !T.a.s[i]) { T.a.s[i] = 1; tkOdulVer(TK_AY_ODUL[i]); n++; } });
-    if (d === 'y') TK_YIL_ESIK.forEach(function (e, i) { if (tkMadalya() >= e && !T.y.s[i]) { T.y.s[i] = 1; tkOdulVer(TK_YIL_ODUL[i]); n++; } });
+    if (d === 'g') TK_GUN_ESIK.forEach(function (e, i) { if (T.g.p >= e && !T.g.s[i]) { T.g.s[i] = 1; tkOdulVer(TK_GUN_ODUL[i]); yaz.push(tkOdulMetin(TK_GUN_ODUL[i])); n++; } });
+    if (d === 'h') TK_HAFTA_ESIK.forEach(function (e, i) { if (T.h.p >= e && !T.h.s[i]) { T.h.s[i] = 1; tkOdulVer(TK_HAFTA_ODUL[i]); yaz.push(tkOdulMetin(TK_HAFTA_ODUL[i])); n++; } });
+    if (d === 'a') TK_AY_ESIK.forEach(function (e, i) { if (T.a.m >= e && !T.a.s[i]) { T.a.s[i] = 1; tkOdulVer(TK_AY_ODUL[i]); yaz.push(tkOdulMetin(TK_AY_ODUL[i])); n++; } });
+    if (d === 'y') TK_YIL_ESIK.forEach(function (e, i) { if (tkMadalya() >= e && !T.y.s[i]) { T.y.s[i] = 1; tkOdulVer(TK_YIL_ODUL[i]); yaz.push(tkOdulMetin(TK_YIL_ODUL[i])); n++; } });
   } catch (e) { }
-  if (n) { try { postaEkle('krallik', '📅 ' + kkL('Alınmamış etkinlik ödüllerin verildi', 'Your unclaimed event rewards were granted'), n + kkL(' sandık', ' chests')); } catch (e) { } }
+  if (n) { try { postaEkle('krallik', '📅 ' + kkL('Alınmamış etkinlik ödüllerin verildi', 'Your unclaimed event rewards were granted'), n + kkL(' sandık: ', ' chests: ') + yaz.join(' · ')); } catch (e) { } }
 }
 function tkMadalya() { const m = (S.tk && S.tk.y && S.tk.y.m) || {}; return Object.keys(m).length; }
 
@@ -105,8 +105,8 @@ function tkMadalya() { const m = (S.tk && S.tk.y && S.tk.y.m) || {}; return Obje
 function tkOdulMetin(o) {
   const p = [], ko = typeof kkOdul === 'function' ? kkOdul : function (r, s) { return Math.round(s); };
   if (o.g) p.push('💰 ' + fmt(ko('g', o.g[0], o.g[1])) + kkL(' altın', ' gold'));
-  if (o.res) p.push('🪵🪨🍞 ' + fmt(ko('res', o.res[0], o.res[1])) + kkL(' odun, taş, yemek', ' wood, stone, food'));
-  if (o.fa) p.push('🍞💧 ' + fmt(ko('res', o.fa[0], o.fa[1])) + kkL(' yemek ve su', ' food and water'));
+  if (o.res) { const v = fmt(ko('res', o.res[0], o.res[1])); p.push('🪵🪨🍞 ' + kkL(v + ' odun, ' + v + ' taş, ' + v + ' yemek', v + ' wood, ' + v + ' stone, ' + v + ' food')); }
+  if (o.fa) { const v = fmt(ko('res', o.fa[0], o.fa[1])); p.push('🍞💧 ' + kkL(v + ' yemek, ' + v + ' su', v + ' food, ' + v + ' water')); }
   if (o.rel) p.push('🏺 ' + o.rel + kkL(' kalıntı', ' relic'));
   if (o.cr) p.push('👑 ' + o.cr + kkL(' taç', ' crown'));
   for (const id in (o.esya || {})) p.push((typeof esyaAd === 'function' ? esyaAd(id) : id) + (o.esya[id] > 1 ? ' ×' + o.esya[id] : ''));

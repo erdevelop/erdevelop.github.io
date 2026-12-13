@@ -319,8 +319,10 @@ function etkIlerle(t, n) {
   if (i >= 0) { const m = T.i + ' ' + kkL(T.n + ': ' + (i + 1) + '. ödül hazır', T.ne + ': reward ' + (i + 1) + ' is ready'); kkOlay(m); try { postaEkle('krallik', m, kkL('Ödülü buradan ya da Savaş sekmesindeki etkinlik kartından alabilirsin.', 'Claim it here or on the event card in the War tab.'), { ik: T.i, od: { etk: i, k: e.k } }); } catch (x) { } }
 }
 function etkOdulMetin(i) {
-  return [kkL('10 dakikalık odun üretimi kadar altın', 'Gold worth 10 minutes of wood output'),
-  kkL('15 dakikalık üretim + 1 kalıntı', '15 minutes of output + 1 relic'),
+  let p = {}; try { p = prod(S.lv); } catch (e) { }
+  const g = fmt(Math.max(500, Math.round((p.w || 0) * 600))), u = function (r) { return fmt(Math.round((p[r] || 0) * 900)); };
+  return [kkL('💰 ' + g + ' altın', '💰 ' + g + ' gold'),
+  [['w', 'odun', 'wood'], ['s', 'taş', 'stone'], ['f', 'yemek', 'food'], ['a', 'su', 'water'], ['i', 'demir', 'iron']].filter(function (x) { return (p[x[0]] || 0) * 900 >= 1; }).map(function (x) { return u(x[0]) + ' ' + kkL(x[1], x[2]); }).concat([kkL('1 kalıntı', '1 relic')]).join(' + '),
   kkL('2 kalıntı + 1 taç + 1 lord sancağı', '2 relics + 1 crown + 1 lord banner')][i];
 }
 function etkAl(i) {

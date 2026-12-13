@@ -35,7 +35,7 @@ function lcOdul(i) {
   if (i === 1) return { g: Math.max(1000, Math.round(p.w * 1500)), rel: 2 };
   return { rel: 4, cr: 1 };
 }
-function lcOdulMetin(i) { return [kkL('20 dk üretim', '20 min output'), kkL('altın + 2 kalıntı', 'gold + 2 relics'), kkL('4 kalıntı + 1 taç', '4 relics + 1 crown')][i]; }
+function lcOdulMetin(i) { try { if (typeof postaOdMetin === 'function') return postaOdMetin({ od: lcOdul(i) }); } catch (e) { } return [kkL('20 dk üretim', '20 min output'), kkL('altın + 2 kalıntı', 'gold + 2 relics'), kkL('4 kalıntı + 1 taç', '4 relics + 1 crown')][i]; }
 function lcKontrol() {
   const L = lc(), es = lcEsik(L.n), A = lcAd();
   es.forEach(function (x, i) {

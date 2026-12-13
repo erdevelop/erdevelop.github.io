@@ -42,7 +42,7 @@ function hydSaldir(i, oran) {
   if (R.win) {
     D.y = 1; S.st.hyd = (S.st.hyd || 0) + 1; const o = hydOdul(i); kkMiniOdulVer(o, hydAd(i));
     let ek = ''; if ([0, 1, 2, 3, 4].every(function (j) { return hydDurum(j).y; })) { if (typeof mcVer === 'function') mcVer(15, kkL('Aranıyor panosu', 'Wanted board'), true); ek = ' · 💎 15'; }
-    try { postaEkle('krallik', '🎯 ' + kkL(hydAd(i) + ' yakalandı', hydAd(i) + ' caught'), kkL('Başlık parası: ', 'Bounty: ') + kkMiniOdulYaz(o).replace(/<[^>]+>/g, '') + ek, { ik: '🎯' }); } catch (e) { }
+    try { postaEkle('krallik', '🎯 ' + kkL(hydAd(i) + ' yakalandı', hydAd(i) + ' caught'), kkL('Başlık parası: ', 'Bounty: ') + kkMiniOdulMetin(o) + ek, { ik: '🎯' }); } catch (e) { }
     if (typeof lhEkle === 'function') try { lhEkle(1); } catch (e) { }
   }
   toast(R.win ? '🎯 ' + kkL(hydAd(i) + ' yakalandı!', hydAd(i) + ' caught!') : '💀 ' + kkL(hydAd(i) + ' kaçtı, ordun geri çekildi', hydAd(i) + ' escaped, your army fell back'));

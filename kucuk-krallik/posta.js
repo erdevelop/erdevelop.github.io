@@ -62,8 +62,8 @@ function postaOdMetin(m) {
   const o = m.od; if (!o) return '';
   if (o.etk != null) return typeof etkOdulMetin === 'function' ? etkOdulMetin(o.etk) : '';
   if (o.mil != null) { const r = (ACHMIL[o.mil] || [0, {}])[1]; return [r.g ? '+' + fmt(typeof kkOdul === 'function' ? kkOdul('g', r.g, 10 + o.mil * 5) : r.g) + kkL(' altın', ' gold') : '', r.rel ? '+' + r.rel + kkL(' kalıntı', ' relics') : ''].filter(Boolean).join(' · '); }
-  if (o.sy != null) { const r = syReward(o.sy); return '+' + fmt(r.g) + kkL(' altın', ' gold') + ' · +' + fmt(r.res) + kkL(' kaynak', ' resources') + (r.rel ? kkL(' · kalıntı', ' · relic') : ''); }
-  const ad = { g: [' altın', ' gold'], rel: [' kalıntı', ' relics'], cr: [' taç', ' crowns'], w: [' odun', ' wood'], s: [' taş', ' stone'], f: [' yemek', ' food'], i: [' demir', ' iron'] };
+  if (o.sy != null) { const r = syReward(o.sy), v = fmt(r.res); return '+' + fmt(r.g) + kkL(' altın', ' gold') + ' · ' + kkL('+' + v + ' odun, +' + v + ' taş, +' + v + ' yemek', '+' + v + ' wood, +' + v + ' stone, +' + v + ' food') + (r.rel ? kkL(' · +1 kalıntı', ' · +1 relic') : ''); }
+  const ad = { g: [' altın', ' gold'], rel: [' kalıntı', ' relics'], cr: [' taç', ' crowns'], w: [' odun', ' wood'], s: [' taş', ' stone'], f: [' yemek', ' food'], a: [' su', ' water'], i: [' demir', ' iron'] };
   return Object.keys(ad).filter(function (k) { return o[k] > 0; }).map(function (k) { return '+' + fmt(o[k]) + kkL(ad[k][0], ad[k][1]); }).join(' · ');
 }
 // tek bir mektubun ödülünü al; ekrana mesaj vermez (toplu alımda tek özet gösterilir)
@@ -74,15 +74,15 @@ function postaAlTek(m) {
     if (o.etk != null) etkAl(o.etk);
     else if (o.mil != null) achMilClaim();
     else if (o.sy != null) syClaim();
-    else { const c = cap(S.lv); ['w', 's', 'f', 'i'].forEach(function (r) { if (o[r] > 0) S[r] = kkTas(c, (S[r] || 0) + o[r]); }); if (o.g > 0) { S.g = (S.g || 0) + o.g; S.st.g = (S.st.g || 0) + o.g; } if (o.rel > 0) S.rel = (S.rel || 0) + o.rel; if (o.cr > 0) S.cr = (S.cr || 0) + o.cr; }
+    else { const c = cap(S.lv); ['w', 's', 'f', 'a', 'i'].forEach(function (r) { if (o[r] > 0) S[r] = kkTas(c, (S[r] || 0) + o[r]); }); if (o.g > 0) { S.g = (S.g || 0) + o.g; S.st.g = (S.st.g || 0) + o.g; } if (o.rel > 0) S.rel = (S.rel || 0) + o.rel; if (o.cr > 0) S.cr = (S.cr || 0) + o.cr; }
   } finally { window.toast = t0; window.sfx = sf; }
   m.al = 1; m.ok = 1; return true;
 }
 function postaFark(a, b) {
-  const ad = [['g', ' altın', ' gold'], ['rel', ' kalıntı', ' relics'], ['cr', ' taç', ' crowns'], ['w', ' odun', ' wood'], ['s', ' taş', ' stone'], ['f', ' yemek', ' food'], ['i', ' demir', ' iron']];
+  const ad = [['g', ' altın', ' gold'], ['rel', ' kalıntı', ' relics'], ['cr', ' taç', ' crowns'], ['w', ' odun', ' wood'], ['s', ' taş', ' stone'], ['f', ' yemek', ' food'], ['a', ' su', ' water'], ['i', ' demir', ' iron']];
   return ad.map(function (x) { const d = Math.round((b[x[0]] || 0) - (a[x[0]] || 0)); return d > 0 ? '+' + fmt(d) + kkL(x[1], x[2]) : ''; }).filter(Boolean).join(', ');
 }
-function postaAnlik() { return { g: S.g, rel: S.rel, cr: S.cr, w: S.w, s: S.s, f: S.f, i: S.i }; }
+function postaAnlik() { return { g: S.g, rel: S.rel, cr: S.cr, w: S.w, s: S.s, f: S.f, a: S.a, i: S.i }; }
 // ödülleri al: liste verilirse hepsini, okundu da say
 function postaAl(L) {
   const a = postaAnlik(); let n = 0;

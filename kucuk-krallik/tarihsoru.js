@@ -36,7 +36,7 @@ function tsrCevap(i) {
     S.st.tsr = (S.st.tsr || 0) + 1; T.seri = T.son === T.d - 1 ? (T.seri || 0) + 1 : 1; T.son = T.d;
     const o = tsrOdul(); if (T.seri % 7 === 0) o.mc = 10;
     kkMiniOdulVer(o, kkL('Günün sorusu', 'Question of the day'));
-    toast('✅ ' + kkL('Doğru! ', 'Correct! ') + kkMiniOdulYaz(o).replace(/<[^>]+>/g, '')); if (typeof sfx === 'function') sfx('coin');
+    toast('✅ ' + kkL('Doğru! ', 'Correct! ') + kkMiniOdulMetin(o)); if (typeof sfx === 'function') sfx('coin');
   } else { T.seri = 0; toast('❌ ' + kkL('Doğrusu: ', 'It was: ') + kkL(Q.s.ad[0], Q.s.ad[1])); }
   save(); render(); tsrCiz(true);
 }
