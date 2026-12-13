@@ -148,6 +148,10 @@ function hudEve() {
 // 17.112: sol altta Binalar'ın üstünde "Sıradaki hedef" düğmesi (Erdal): sıradaki hedef kartının yaptığını yapar (kkHedefGit)
 function hudHedefCiz(hud) {
   const b = hud.querySelector('#hudHdf'); if (!b) return;
+  // 17.119: Lonca sağ altta, Harita'nın üstünde; Hedef'in karşılığı, aynı sabit yükseklikte (Erdal "sağ derken aşağı demek istedim")
+  { const lw = hud.querySelector('#hudLonW'), hr = hud.querySelector('.hudAlt .hudB[data-h="harita"]'); if (lw) {
+    let a2 = typeof hbTaban === 'function' ? hbTaban() : 142; if (hr && hr.offsetHeight) a2 = Math.max(a2, window.innerHeight - hr.getBoundingClientRect().top + 6);
+    a2 = Math.round(a2) + 'px'; if (lw.style.bottom !== a2) lw.style.bottom = a2; } }
   let h = null; try { if (typeof kkHedefRender === 'function') kkHedefRender(); h = typeof _hdfSon !== 'undefined' ? _hdfSon : null; } catch (e) { }
   b.classList.toggle('hide', !h); document.documentElement.classList.toggle('hudHdfVar', !!h);
   if (!h) return;
@@ -273,7 +277,7 @@ function hudInit() {
     '@keyframes hudRehber{0%{box-shadow:0 0 0 0 rgba(255,255,255,.85)}100%{box-shadow:0 0 0 10px rgba(255,255,255,0)}}@media (prefers-reduced-motion:reduce){html.hudBol body #tabs .tab.kkparla .tik{animation:none;box-shadow:0 0 0 3px #fff}}';
   st.textContent +=
     // 17.114: Krallık düğmesi ve açılır sütun
-    '#hudLonW{right:max(10px,env(safe-area-inset-right,0px));top:calc(var(--hudUstAlt,110px) + 14px);--hs:60px}#hudLonW .hudSagB .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 14px rgba(245,198,74,.6),inset 0 2px 4px rgba(255,255,255,.2)}@media (max-height:560px){#hudLonW{--hs:46px}}' +
+    '#hudLonW{right:max(10px,env(safe-area-inset-right,0px));bottom:calc(178px + env(safe-area-inset-bottom,0px));--hs:52px}#hudLonW .hudSagB{--hs:52px}#hudLonW .hudSagB .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 14px rgba(245,198,74,.6),inset 0 2px 4px rgba(255,255,255,.2)}@media (max-height:560px){#hudLonW .hudSagB{--hs:44px}}' +
     '#kkHud #hudMk{--hs:62px}#hudMk .mk4{display:grid;grid-template-columns:1fr 1fr;gap:1px;width:80%;height:80%}#hudMk .mk4 img{width:100%;height:100%;object-fit:contain}' +
     'html.hudMkAc #hudMk .hudC{border-color:#fff;box-shadow:0 0 0 2px #3b2a17,0 0 14px rgba(255,255,255,.7)}#kkHud #hudMk.hide{display:none}' +
     '#kkHud .hudSag{display:none;top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:var(--hudMkAlt,100px);flex-direction:column-reverse;flex-wrap:wrap;align-content:center;align-items:center;gap:6px 10px;padding:8px 6px;max-height:calc(100vh - var(--hudMkAlt,100px) - 20px);border-radius:30px;background:rgba(30,20,12,.78);border:1px solid rgba(217,178,92,.6);box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:63;--hs:46px}' +
