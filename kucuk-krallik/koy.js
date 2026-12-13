@@ -46,7 +46,7 @@ const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
 // 17.73: konumlar ölçülerek hesaplandı (çim maskesi + taban elması, taşma/çakışma yok); bina genişliği 72
 const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [1096, 929], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [330, 930], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
-const KI_SUS = { cicek: [270, 292], fener: [428, 212], sancak: [575, 214], cesme: [750, 350], heykel: [690, 282], bahce: [249, 347], kemer: [649, 574], anit: [280, 530] };
+const KI_SUS = { cicek: [267, 286], fener: [428, 212], sancak: [575, 214], cesme: [767, 342], heykel: [690, 282], bahce: [241, 342], kemer: [645, 553], anit: [292, 517] }; // 17.86: sur/duvar kenarına en uzak noktaya ölçülerek alındı
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721 };
@@ -130,6 +130,7 @@ function kiKur(sv) {
     return '<g transform="translate(' + h[1] + ' ' + h[2] + ') scale(' + (h[3] ? -1 : 1) * T.s + ' ' + T.s + ')"><g class="kiHyY" style="animation-duration:' + (38 + i * 7) + 's;animation-delay:-' + (i * 5) + 's">' + T.g + '<g class="kiHyB" style="animation-delay:-' + (i * 1.7).toFixed(1) + 's;animation-duration:' + (6 + i % 3 * 1.5) + 's">' + T.b + '</g></g></g>';
   }).join('');
   sv.insertBefore(hy, su.nextSibling);
+  const tr = document.createElementNS(NS, 'g'); tr.id = 'kiTarla'; tr.setAttribute('pointer-events', 'none'); tr.innerHTML = kiTarlaCiz(); sv.insertBefore(tr, hy);
   const uc = document.createElementNS(NS, 'g'); uc.id = 'kiUc'; uc.setAttribute('pointer-events', 'none');
   const kus = function (x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path class="kiKn" d="M-2.6,-1.3 Q-1.2,-1.5 0,0 Q1.2,-1.5 2.6,-1.3" style="animation-delay:-' + ((x * 7 + y * 3) % 5 / 10) + 's"/></g>'; };
   uc.innerHTML = KI_KUS.map(function (k, i) {
@@ -269,6 +270,11 @@ function koyHalk() {
       '<animateMotion dur="' + sure + 's" repeatCount="indefinite" begin="' + bas + '" rotate="0" keyPoints="' + (ger ? '1;0;1' : '0;1;0') + '" keyTimes="0;.5;1" calcMode="linear"><mpath href="#kky' + yol + '"/></animateMotion></g>';
   }
   if (asker) [[785, 578], [810, 590], [397, 243], [603, 247]].forEach(function (p, i) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><g class="kknob" style="animation-delay:-' + i * .7 + 's"><g' + (i < 2 ? ' transform="scale(-1 1)"' : '') + '>' + koyKoylu('nobetci') + '</g></g></g>'; });
+  // 17.86: tarlalarda çalışan çiftçiler (alt çimenlik; her zaman)
+  KI_TARLA_IS.forEach(function (a, i) {
+    if (a[0] === 'sal') s += '<g transform="translate(' + a[2] + ' ' + a[3] + ')' + (a[4] ? ' scale(-1 1)' : '') + '"><g class="kiIsS" style="animation-duration:2.2s;animation-delay:-' + (i * .6).toFixed(1) + 's">' + koyKoylu(a[1]) + '</g></g>';
+    else s += '<g transform="translate(' + a[2] + ' ' + a[3] + ')"><g class="kiIsY" style="--dx:' + a[4] + 'px;--dy:' + a[5] + 'px;animation-duration:' + a[6] + 's;animation-delay:-' + i * 3 + 's">' + koyKoylu(a[1]) + '</g></g>';
+  });
   const sA = s; s = '';
   // 17.80: binaların önünde küçük hareketler (talim yapan asker, taş kıran işçi, odun taşıyan...). Yalnız kurulu binalarda; taş tabanın ön kenarında
   isk.forEach(function (k, n) {
@@ -284,6 +290,34 @@ function koyHalk() {
     });
   });
   if (hA === h) h.innerHTML = sA + s; else { hA.innerHTML = sA; h.innerHTML = s; }
+}
+/* 17.86: alt çimenlikte tarlalar (Erdal'ın işaretlediği alan). [merkez x, y, yarı boy, yarı en, tür] zemin resmi pikseli; eksenler yolun yönünde.
+   Yerler çim maskesiyle ölçüldü: süvari kışlası ve vergi dairesi arsalarına, anıta ve yola değmez. Tür: b buğday, h yarısı biçilmiş, s sebze */
+const KI_TARLA = [[450, 975, 62, 24, 'b'], [720, 1110, 62, 24, 'h'], [865, 1160, 50, 22, 'b'], [635, 1130, 40, 20, 's']];
+const KI_TARLA_IS = [['sal', 'capaci', 322, 566], ['sal', 'capaci', 352, 549, 1], ['yuru', 'sepet', 207, 478, 30, 14.4, 16], ['yuru', 'ciftci', 414, 571, 34, 16.3, 18], ['sal', 'capaci', 371, 561]];
+function kiTarlaCiz() {
+  const U = [.5, .24], V = [-.5, .25]; let h = '';
+  const P = function (c, a, b) { return (c[0] / 2 + a * U[0] + b * V[0]).toFixed(1) + ',' + (c[1] / 2 + a * U[1] + b * V[1]).toFixed(1); };
+  const dort = function (c, a0, a1, b0, b1) { return 'M' + P(c, a0, b0) + ' L' + P(c, a1, b0) + ' L' + P(c, a1, b1) + ' L' + P(c, a0, b1) + ' Z'; };
+  KI_TARLA.forEach(function (t, n) {
+    const a = t[2], b = t[3], tur = t[4];
+    h += '<path d="' + dort(t, -a - 3, a + 3, -b - 3, b + 3) + '" fill="#4f4a2c" opacity=".35" stroke="#4f4a2c" stroke-opacity=".25" stroke-width="2.4" stroke-linejoin="round"/>';
+    h += '<path d="' + dort(t, -a, a, -b, b) + '" fill="' + (tur === 's' ? '#5e4a30' : '#b39446') + '" stroke="#5a4526" stroke-width=".7" stroke-linejoin="round"/>';
+    const bic = tur === 'h' ? a * .1 : a; // biçilmiş kısım: bu noktadan sonrası anız
+    if (tur === 'h') h += '<path d="' + dort(t, bic, a, -b, b) + '" fill="#8f7b4a"/>';
+    let r1 = '', r2 = '', r3 = '';
+    for (let y = -b + 3; y < b - 1; y += 4) {
+      if (tur === 's') { for (let x = -a + 4; x < a - 2; x += 5.5) r3 += '<ellipse cx="' + P(t, x + (y % 8 ? 1.5 : 0), y).replace(',', '" cy="') + '" rx="1.5" ry="1" fill="' + ((x + y) % 3 ? '#5f8238' : '#739a44') + '"/>'; continue; }
+      r1 += 'M' + P(t, -a + 2, y) + ' L' + P(t, bic - (tur === 'h' ? 2 : 2), y) + ' '; r2 += 'M' + P(t, -a + 2, y + 1.6) + ' L' + P(t, bic - 2, y + 1.6) + ' ';
+      if (tur === 'h') r3 += '<path d="M' + P(t, bic + 2, y) + ' L' + P(t, a - 2, y) + '" stroke="#77643a" stroke-width=".5" stroke-dasharray="2 2.5" fill="none"/>';
+    }
+    if (r1) h += '<path d="' + r1 + '" stroke="#8a6f2c" stroke-width="1" fill="none" opacity=".75"/><path d="' + r2 + '" stroke="#d6bd6a" stroke-width=".7" fill="none" opacity=".6"/>';
+    h += r3;
+    if (tur === 'h') [[a * .35, -b * .5], [a * .6, b * .3], [a * .82, -b * .2], [a * .45, b * .65]].forEach(function (q) { // demetler
+      const xy = P(t, q[0], q[1]).split(','); h += '<g transform="translate(' + xy[0] + ' ' + xy[1] + ')"><ellipse cx="0" cy=".5" rx="2" ry=".7" fill="rgba(30,20,8,.3)"/><path d="M-1.3,.4 L-.5,-2.6 L0,-3.4 L.5,-2.6 L1.3,.4 Z" fill="#c9a94e" stroke="#7d6328" stroke-width=".3"/><path d="M-.8,-1.2 H.8" stroke="#6b4f1f" stroke-width=".4"/></g>';
+    });
+  });
+  return h;
 }
 /* 17.80: bina önü hareketleri. ['yuru', resim, x, y, dx, dy, sn] gidip gelir; ['vur', resim, x, y] yerinde vurur (taş + toz); ['kiv', , x, y] kıvılcım. x,y arsa merkezine göre dünya birimi */
 const KI_IS = {
@@ -571,7 +605,7 @@ function kzKur() {
    2 dakikalık yemek üretimi kadar (en az 40) yemek verir; ağaç kısa süre sonra kaybolur. Ortalama 25 dk'da bir ağaç:
    hepsi toplansa bile yemek üretimine en çok ~%8 ek. Yerler ölçüldü: çimen, bina tabanı/yol/süslerden uzak (dünya koordinatı).
    Durum S.mey = { s: sıradaki ağacın zamanı, a: [{ i: yer, t: çıkış, b: toplanma zamanı }] } */
-const KI_MEY = [[211, 321], [149, 419], [215, 485], [350, 415], [436, 447], [520, 441], [575, 340], [497, 368], [659, 406], [799, 349], [729, 282], [350, 548], [425, 578], [545, 580], [851, 441]];
+const KI_MEY = [[211, 321], [149, 419], null, [350, 415], [436, 447], [520, 441], [575, 340], [497, 368], [659, 406], [799, 349], [729, 282], null, null, [545, 580], [851, 441]]; // 17.86: tarlaların üstüne gelen üç yer kapatıldı (sıra numaraları kayıtta, o yüzden null)
 const MEY_ARA = 25 * 60e3, MEY_EN = 2, MEY_SOL = 40e3;
 function meyDurum() { if (!S.mey || typeof S.mey !== 'object' || !Array.isArray(S.mey.a)) S.mey = { s: Date.now() + 3 * 60e3, a: [] }; return S.mey; }
 function meyMiktar() { let p = 0; try { p = prod(S.lv).f; } catch (e) { } return Math.max(40, Math.round(p * 120)); }
@@ -582,7 +616,7 @@ function meyTik() {
   if (now >= M.s) {
     let ek = 1 + (now - M.s > MEY_ARA ? 1 : 0); // uzun süre uzaktaysa dönüşte iki ağaç bekler
     while (ek-- > 0 && M.a.filter(function (x) { return !x.b; }).length < MEY_EN) {
-      const bos = KI_MEY.map(function (q, i) { return i; }).filter(function (i) { return !M.a.some(function (x) { return x.i === i; }); });
+      const bos = KI_MEY.map(function (q, i) { return i; }).filter(function (i) { return KI_MEY[i] && !M.a.some(function (x) { return x.i === i; }); });
       if (!bos.length) break; M.a.push({ i: bos[Math.floor(Math.random() * bos.length)], t: now }); deg = true;
     }
     M.s = now + MEY_ARA * (.8 + .4 * Math.random());
@@ -590,14 +624,11 @@ function meyTik() {
   meyCiz(); if (deg) { try { save(); } catch (e) { } }
 }
 function meyAgac(x) {
-  const q = KI_MEY[x.i], MV = [[-3.4, -9.2], [1.2, -12.6], [4.3, -8.6], [-.8, -7.6], [-4.6, -12.2], [3, -15], [-1.6, -15.6]];
+  // 17.86: Erdal'ın resimleri (sus/meyve.webp meyveli, sus/meyve-bos.webp meyvesiz; aynı ağaç, üst üste). Toplanınca meyveli resim gizlenir
+  const q = KI_MEY[x.i], w = 21, r = 'x="' + (-w / 2) + '" y="' + (-w * .975).toFixed(2) + '" width="' + w + '" height="' + w + '"';
   return '<g class="kiMeyA' + (x.b ? ' kiMeyB' : '') + '" data-mi="' + x.i + '" transform="translate(' + q[0] + ' ' + q[1] + ')"><g class="kiMeyG">' +
-    '<ellipse cx=".6" cy="-.2" rx="6.4" ry="1.9" fill="rgba(25,30,12,.3)"/>' +
-    '<path d="M-1,0 Q-.5,-4 -1.3,-7.5 L1.1,-7.8 Q.7,-3.6 1.4,0 Z" fill="#5a4028"/><path d="M-.2,-6 Q-2.4,-7.6 -3.4,-9.4 M.4,-6.4 Q2.2,-7.8 3.2,-9.6" stroke="#5a4028" stroke-width=".8" fill="none"/>' +
-    '<circle cx="-3.6" cy="-10.6" r="4.4" fill="#3c5a2a"/><circle cx="3.8" cy="-10.2" r="4.6" fill="#3f5f2b"/><circle cx="0" cy="-14" r="5.2" fill="#48692e"/>' +
-    '<circle cx="-2.6" cy="-12.6" r="3.6" fill="#587c35"/><circle cx="2.2" cy="-13" r="3.4" fill="#5f853a"/><circle cx="-.6" cy="-16" r="3" fill="#72984a"/><circle cx="-3.4" cy="-14.6" r="1.8" fill="#86a858" opacity=".7"/>' +
-    '<g class="kiMeyM">' + MV.map(function (m) { return '<circle cx="' + m[0] + '" cy="' + m[1] + '" r=".95" fill="#c0392b"/><circle cx="' + (m[0] - .3) + '" cy="' + (m[1] - .3) + '" r=".35" fill="#f08a7a"/>'; }).join('') + '</g>' +
-    '<rect x="-8" y="-21" width="16" height="22" fill="transparent"/></g></g>';
+    '<ellipse cx=".4" cy="-.4" rx="6" ry="1.7" fill="rgba(25,30,12,.28)"/><image href="kucuk-krallik/sus/meyve-bos.webp?v=1" ' + r + '/><image class="kiMeyM" href="kucuk-krallik/sus/meyve.webp?v=1" ' + r + '/>' +
+    '<rect x="-8" y="-20" width="16" height="21" fill="transparent"/></g></g>';
 }
 function meyCiz() {
   const sv = document.querySelector('svg.scene'); if (!sv || typeof S === 'undefined' || !S || !S.mey) return;
