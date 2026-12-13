@@ -408,8 +408,9 @@ function kiSuTik() {
   if (document.hidden || document.documentElement.classList.contains('kkDusuk')) return;
   const c = sv.classList; if (c.contains('kzHar') || c.contains('aeDur') || c.contains('kkDur') || c.contains('kkzsur')) return;
   if (!sv.getClientRects().length) return;
+  try { if (typeof kkDokun !== 'undefined' && Date.now() < kkDokun) return; } catch (e) { } // 17.90: parmak ekrandayken (ve hemen sonrasında) kare değiştirme; dokunuşlar gecikmesin
   _kiSuK = (_kiSuK + 1) % KI_SU_N;
-  _kiSuS++; const kr = sv.querySelectorAll('svg.kiKare'); for (let i = 0; i < kr.length; i++) { const im = kr[i].firstChild; if (im) im.setAttribute('x', -(_kiSuS % (+kr[i].dataset.n || 1)) * (+kr[i].dataset.w || 256)); } // 17.84: flama kareleri
+  _kiSuS++; const kr = sv.querySelectorAll('svg.kiKare'); const sr = sv.getBoundingClientRect(); for (let i = 0; i < kr.length; i++) { const m = kr[i].parentNode.getScreenCTM(), qx = m ? m.e + m.a * kr[i].x.baseVal.value : 0, qy = m ? m.f + m.d * kr[i].y.baseVal.value : 0, qw = m ? m.a * kr[i].width.baseVal.value : 0; if (m && (qx + qw < sr.left || qx > sr.right || qy + qw < sr.top || qy > sr.bottom)) continue; /* 17.90: ekranda değilse dokunma */ const im = kr[i].firstChild; if (im) im.setAttribute('x', -(_kiSuS % (+kr[i].dataset.n || 1)) * (+kr[i].dataset.w || 256)); } // 17.84: flama kareleri
   const x0 = KZ.cx - KZ.w / 2, y0 = KZ.cy - KZ.h / 2, x1 = x0 + KZ.w, y1 = y0 + KZ.h, ch = g.children;
   for (let i = 0; i < KI_SU.length; i++) {
     const r = KI_SU[i]; if (KZ.cx != null && (r[1] / 2 > x1 || (r[1] + r[3]) / 2 < x0 || r[2] / 2 > y1 || (r[2] + r[4]) / 2 < y0)) continue; // ekranda değil
