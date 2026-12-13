@@ -134,11 +134,18 @@ function gnlDokun(e) {
 }
 
 /* ---- indir ---- */
-function gnlMetin() {
-  const L = gnlYukle(), iki = function (n) { return (n < 10 ? '0' : '') + n; };
+// 17.121: son "Baştan başla"dan (ya da oyunun başladığı andan) beri olan kayıtlar
+function gnlSonOyunT() {
+  const L = gnlYukle(); let t = 0;
+  for (let i = L.length - 1; i >= 0; i--) if (L[i][1] === 'ses' && /Baştan başlamadan önce/.test(L[i][2])) { t = L[i][0]; break; }
+  try { if (S && S.t0) t = Math.max(t, S.t0 - 60000); } catch (e) { }
+  return t;
+}
+function gnlMetin(son) {
+  const T0 = son ? gnlSonOyunT() : 0, L = gnlYukle().filter(function (x) { return x[0] >= T0; }), iki = function (n) { return (n < 10 ? '0' : '') + n; };
   const zm = function (t) { const d = new Date(t); return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + ' ' + iki(d.getHours()) + ':' + iki(d.getMinutes()) + ':' + iki(d.getSeconds()); };
   let yeni = ''; try { yeni = typeof kkSurumAd === 'function' ? kkSurumAd() : ''; } catch (e) { }
-  let h = 'KÜÇÜK KRALLIK · OYUN GÜNLÜĞÜ\n';
+  let h = 'KÜÇÜK KRALLIK · OYUN GÜNLÜĞÜ' + (son ? ' · YALNIZ SON OYUN' : '') + '\n';
   h += 'İndirildi: ' + zm(Date.now()) + ' · Sürüm ' + (typeof KK_SURUM !== 'undefined' ? KK_SURUM : '?') + (yeni ? ' (' + yeni + ')' : '') + '\n';
   h += 'Cihaz: ' + navigator.userAgent + ' · ekran ' + window.innerWidth + '×' + window.innerHeight + ' · dil ' + (navigator.language || '') + '\n';
   h += 'Kayıt sayısı: ' + L.length + (L.length ? ' · ' + zm(L[0][0]) + ' → ' + zm(L[L.length - 1][0]) : '') + '\n\n';
@@ -148,11 +155,11 @@ function gnlMetin() {
   try { h += JSON.stringify({ oyun: 'kucuk-krallik', surum: 1, t: Date.now(), S: S }); } catch (e) { h += '(alınamadı)'; }
   return h;
 }
-function kkGunlukIndir() {
-  gnlOzet('indirildi'); gnlKaydet();
+function kkGunlukIndir(son) {
+  son = son === true; gnlOzet('indirildi'); gnlKaydet();
   const a = document.createElement('a'), d = new Date();
-  a.href = URL.createObjectURL(new Blob([gnlMetin()], { type: 'text/plain;charset=utf-8' }));
-  a.download = 'kucuk-krallik-gunluk-' + d.toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
+  a.href = URL.createObjectURL(new Blob([gnlMetin(son)], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'kucuk-krallik-gunluk-' + (son ? 'son-oyun-' : '') + d.toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.txt';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   toast(kkL('Günlük indirildi', 'Log downloaded'));
 }
@@ -160,15 +167,15 @@ function gnlKart() {
   const rst = $('rst'); if (!rst || $('gnlKart')) return;
   const h2 = document.createElement('h2'); h2.textContent = kkL('Oyun günlüğü', 'Game log');
   const k = document.createElement('article'); k.className = 'card'; k.id = 'gnlKart';
-  k.innerHTML = '<p class="eff" style="margin:0 0 10px">' + kkL('Oyunda yaptıkların, bitenler, takıldığın anlar (sıra dolu, kaynak yetmedi, basılamayan düğmeler) ve 5 dakikada bir durum özeti bu cihazda kaydedilir (son ' + GNL_GUN + ' gün). Bir sorun ya da öneri için indirip geliştiriciye gönderebilirsin; dosyada kayıt dosyan da vardır. Günlük buluta gönderilmez.', 'What you do, what finishes, where you get stuck (full queues, missing resources, buttons you could not press) and a status summary every 5 minutes are kept on this device (last ' + GNL_GUN + ' days). Download it to send to the developer with a bug or idea; your save file is included. The log is never uploaded.') + '</p>' +
-    '<div class="kbt"><button id="gnlInd" type="button">📋 ' + kkL('Günlüğü indir', 'Download log') + '</button><button id="gnlSil" type="button">🗑️ ' + kkL('Temizle', 'Clear') + '</button></div><p class="eff" id="gnlBil" style="margin:8px 0 0"><small></small></p>';
+  k.innerHTML = '<p class="eff" style="margin:0 0 10px">' + kkL('Oyunda yaptıkların, bitenler, takıldığın anlar (sıra dolu, kaynak yetmedi, basılamayan düğmeler) ve 5 dakikada bir durum özeti bu cihazda kaydedilir (son ' + GNL_GUN + ' gün, en çok ' + fmt(GNL_MAX) + ' satır). “Yalnız son oyun” son Baştan başla’dan beri olanları indirir. Bir sorun ya da öneri için indirip geliştiriciye gönderebilirsin; dosyada kayıt dosyan da vardır. Günlük buluta gönderilmez.', 'What you do, what finishes, where you get stuck (full queues, missing resources, buttons you could not press) and a status summary every 5 minutes are kept on this device (last ' + GNL_GUN + ' days). Download it to send to the developer with a bug or idea; your save file is included. The log is never uploaded.') + '</p>' +
+    '<div class="kbt"><button id="gnlInd" type="button">📋 ' + kkL('Günlüğü indir', 'Download log') + '</button><button id="gnlSon" type="button">🆕 ' + kkL('Yalnız son oyun', 'Current game only') + '</button><button id="gnlSil" type="button">🗑️ ' + kkL('Temizle', 'Clear') + '</button></div><p class="eff" id="gnlBil" style="margin:8px 0 0"><small></small></p>';
   rst.parentNode.insertBefore(h2, rst); rst.parentNode.insertBefore(k, rst);
-  $('gnlInd').onclick = kkGunlukIndir;
+  $('gnlInd').onclick = function () { kkGunlukIndir(false); }; $('gnlSon').onclick = function () { kkGunlukIndir(true); };
   $('gnlSil').onclick = function () { gnlL = []; gnlKaydet(); kkGun('ses', '🗑️ Günlük temizlendi'); gnlBilCiz(); toast(kkL('Günlük temizlendi', 'Log cleared')); };
   gnlBilCiz();
   const ab = $('ayarBtn'); if (ab) ab.addEventListener('click', function () { setTimeout(gnlBilCiz, 50); });
 }
-function gnlBilCiz() { const e = $('gnlBil'); if (!e) return; const L = gnlYukle(); e.firstChild.textContent = L.length ? kkL(fmt(L.length) + ' kayıt · ' + Math.max(1, Math.ceil((Date.now() - L[0][0]) / 864e5)) + ' gündür', fmt(L.length) + ' entries · ' + Math.max(1, Math.ceil((Date.now() - L[0][0]) / 864e5)) + ' days') : kkL('Henüz kayıt yok', 'No entries yet'); }
+function gnlBilCiz() { const e = $('gnlBil'); if (!e) return; const L = gnlYukle(); const sn = L.length ? L.filter(function (x) { return x[0] >= gnlSonOyunT(); }).length : 0; e.firstChild.textContent = L.length ? kkL(fmt(L.length) + ' kayıt · ' + Math.max(1, Math.ceil((Date.now() - L[0][0]) / 864e5)) + ' gündür · son oyunda ' + fmt(sn), fmt(L.length) + ' entries · ' + Math.max(1, Math.ceil((Date.now() - L[0][0]) / 864e5)) + ' days · ' + fmt(sn) + ' this game') : kkL('Henüz kayıt yok', 'No entries yet'); }
 
 function kkGunlukInit() {
   if (window._gnlInit) return; window._gnlInit = 1;
