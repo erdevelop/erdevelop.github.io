@@ -25,7 +25,7 @@ const ARS_KADEME = [
 // k: [dal, kademe (1–5)] · 17.104: önkoşul zinciri yok
 const ARS = {
   rwood: ['e', 1], rstone: ['e', 1], rfarm: ['e', 1], rDem: ['e', 1], rtrade: ['e', 1], rSul: ['e', 2], rgold: ['e', 2], rDeg: ['e', 3], rOcak: ['e', 3], rLonca: ['e', 4], rBanka: ['e', 4], rAltin: ['e', 5], rDeniz: ['e', 5],
-  rtrain: ['o', 1], rTahk: ['o', 1], rLegion: ['o', 2], rCerrah: ['o', 2], rDuzen: ['o', 3], rKervan: ['o', 3], rAkad: ['o', 4], rAkin: ['o', 4], rEfs: ['o', 5],
+  rtrain: ['o', 1], rTahk: ['o', 1], rLegion: ['o', 2], rCerrah: ['o', 2], rDuzen: ['o', 3], rKervan: ['o', 3], rAkad: ['o', 4], rAkin: ['o', 4], rEfs: ['o', 5], rBozma: ['o', 3],
   rbuild: ['y', 1], rstore: ['y', 2], rKemer: ['y', 3], rPlan: ['y', 4], rHarUs: ['y', 5]
 };
 /* üstat yuvası araştırmaları: kademe → binalar; bedel kademeye göre. Tek seviyedir (D[k].tek), bitince o binada üstat çalışabilir. */
@@ -44,7 +44,7 @@ function arsYuvaEkle(D, ORDER) {
 }
 function arsYuvaMetin(k, l) { const b = D[k].yuva; return l >= 1 ? '✓ ' + kkL(D[b].n + ' binasında üstat yuvası açık', 'Master slot open in the ' + kkT(D[b].n)) : kkL(D[b].n + ' binasında üstat çalıştırma yuvasını açar', 'Opens the master slot in the ' + kkT(D[b].n)); }
 const ARS_ROMA = ['I', 'II', 'III', 'IV', 'V'];
-const ARS_EN = { rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill', rOcak: 'Deep quarries', rLonca: 'Guild system', rAltin: 'Golden age', rKemer: 'Arch and dome', rPlan: 'City planning', rHarUs: 'Wonder craft', rDuzen: 'Battle order', rAkad: 'War academy', rEfs: 'Legendary army', rKervan: 'Caravan roads', rBanka: 'Banking', rDeniz: 'Sea trade', rTahk: 'Fortification', rCerrah: 'Field surgery', rAkin: 'Raiders' };
+const ARS_EN = { rBozma: 'Spellbreaking', rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill', rOcak: 'Deep quarries', rLonca: 'Guild system', rAltin: 'Golden age', rKemer: 'Arch and dome', rPlan: 'City planning', rHarUs: 'Wonder craft', rDuzen: 'Battle order', rAkad: 'War academy', rEfs: 'Legendary army', rKervan: 'Caravan roads', rBanka: 'Banking', rDeniz: 'Sea trade', rTahk: 'Fortification', rCerrah: 'Field surgery', rAkin: 'Raiders' };
 
 /* kilit nedeni ('' = açık) */
 function arsKilit(k) {
@@ -85,14 +85,14 @@ function arsCarp(r) {
    satır (y) kademeye göredir. Görsel bağlantıdır; açılma kuralı yine kademe (arsKilit). Düğüme dokununca kartı alttan bir pencerede açılır.
    Yeni araştırma eklenince ARS_AGAC'a (yoksa en yakın kademedeki kola yan dal olarak eklenir) ve ARS_IK'e simge ekle. */
 const ARS_IK = { rwood: '🪵', rstone: '🪨', rfarm: '🌾', rDem: '⚒️', rtrade: '⚖️', rSul: '💧', rgold: '🪙', rDeg: '⚙️', rOcak: '⛏️', rLonca: '🏛️', rBanka: '🏦', rAltin: '👑', rDeniz: '⚓',
-  rtrain: '🎯', rTahk: '🛡️', rLegion: '⚔️', rCerrah: '🩹', rDuzen: '🚩', rKervan: '🐪', rAkad: '🎓', rAkin: '🐎', rEfs: '🦅',
+  rtrain: '🎯', rTahk: '🛡️', rLegion: '⚔️', rCerrah: '🩹', rDuzen: '🚩', rKervan: '🐪', rAkad: '🎓', rAkin: '🐎', rEfs: '🦅', rBozma: '🔮',
   rbuild: '🔨', rstore: '📦', rKemer: '🌉', rPlan: '📐', rHarUs: '🏰' };
 const ARS_KOK_IK = { e: '💰', o: '⚔️', y: '🏗️', u: '🎓' };
 const ARS_AGAC = {
   e: [[['Üretim', 'Production'], [['rfarm', ['rwood', 'rstone']], ['rSul', []], ['rDeg', []], ['rLonca', []], ['rAltin', []]]],
       [['Ticaret', 'Trade'], [['rtrade', ['rDem']], ['rgold', []], ['rOcak', []], ['rBanka', []], ['rDeniz', []]]]],
   o: [[['Saldırı', 'Offence'], [['rtrain', []], ['rLegion', []], ['rDuzen', []], ['rAkad', []], ['rEfs', []]]],
-      [['Savunma', 'Defence'], [['rTahk', []], ['rCerrah', []], ['rKervan', []], ['rAkin', []]]]],
+      [['Savunma', 'Defence'], [['rTahk', []], ['rCerrah', []], ['rKervan', ['rBozma']], ['rAkin', []]]]],
   y: [[['İnşaat', 'Construction'], [['rbuild', []], ['rKemer', []], ['rHarUs', []]]],
       [['Şehir', 'City'], [['rstore', []], ['rPlan', []]]]],
   u: [[['Ekonomi', 'Economy'], [['uy_farm', ['uy_wood', 'uy_stone']], ['uy_store', ['uy_well', 'uy_ev', 'uy_univ']], ['uy_saw', ['uy_mason']], ['uy_trader', ['uy_revir']], ['uy_vergi', []]]],
