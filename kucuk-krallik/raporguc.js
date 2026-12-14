@@ -55,7 +55,7 @@ function rgAl(A, B) {
     Object.keys(U).forEach(function (b) {
       if (!(A[b] || 0) && !(B[b] || 0)) return;
       const hv = rgDene(function () { return hvU(b); }, 1);
-      if (A[b]) u[b] = { w: L[KW[b]] || 0, a: L[KA[b]] || 0, o: L[{ inf: 'oInf', spear: 'oSpear', arch: 'oArch', cav: 'oCav', cat: 'kSiege' }[b]] || 0, e: L[{ inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat' }[b]] || 0, k: L[b] || 0, z: typeof szZirh === 'function' ? rgYuv(szZirh(b, true)) : 0, at: rgYuv(mA * tW(b) * (b === 'cat' ? 1.5 : 1) * hv), hp: rgYuv(hA * tA(b)), hv: rgYuv(hv) };
+      if (A[b]) u[b] = { w: L[KW[b]] || 0, a: L[KA[b]] || 0, o: L[{ inf: 'oInf', spear: 'oSpear', arch: 'oArch', cav: 'oCav', cat: 'kSiege', mage: 'oMage' }[b]] || 0, e: L[{ inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat', mage: 'eMage' }[b]] || 0, k: L[b] || 0, z: typeof szZirh === 'function' ? rgYuv(szZirh(b, true)) : 0, at: rgYuv(mA * tW(b) * (b === 'cat' ? 1.5 : 1) * hv), hp: rgYuv(hA * tA(b)), hv: rgYuv(hv) };
       if (B[b]) e2[b] = { at: rgYuv(mB * hv), hp: rgYuv(hB), hv: rgYuv(hv), z: typeof szZirh === 'function' ? szZirh(b, false) : 0 };
     });
     return { mA: rgYuv(mA), hA: rgYuv(hA), mB: rgYuv(mB), hB: rgYuv(hB), f: f, u: u, e: e2, foc: S.taktik && S.taktik !== 'dengeli' ? S.taktik : null };
