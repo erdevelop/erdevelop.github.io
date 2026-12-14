@@ -18,6 +18,7 @@ const MST_KART = [
   { id: 'kahin', ad: 'Kâhin', ne: 'Oracle', d: 'Efsane · kehanet', de: 'Legend · prophecy', i: '🔮', r: 3, g: .04, m: 1, o: [['buyu', 1, 'kehanet'], ['gor', 1]] }
 ];
 if (typeof KOMK !== 'undefined') MST_KART.forEach(function (k) { if (!KOMK.some(function (x) { return x.id === k.id; })) KOMK.push(k); });
+if (typeof KOMK_RESIM !== 'undefined') MST_KART.forEach(function (k) { KOMK_RESIM[k.id] = 1; }); // portreler: kucuk-krallik/komutan/<id>.webp
 const MST_CAG = 4, MST_DUS_CAG = 3, MST_LORD_P = .35, MST_DUS_PAY = .15, MST_BOZ = .1, MST_BOZ_MAX = .4;
 // taban etkiler (güç 1'de): şifa payı, ateş (tur hasarının katı), doğa ve kehanet (düşman vuruşu azalması)
 const MST_E = { sifa: .2, ates: .45, doga: .2, kehanet: .2 }, MST_SIN = { sifa: .3, ates: .7, doga: .3, kehanet: .3 };
