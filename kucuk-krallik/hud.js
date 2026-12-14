@@ -18,14 +18,16 @@ const HUD_SOL = [
   ['etk', 'u-etkinlik', 'Etkinlik', 'Events', 'etk'],
   ['g', 't-g', 'Görevler', 'Quests', 't:g'],
   ['l', 't-l', 'Lord', 'Lord', 't:l'],
-  ['t', 't-t', 'Tüccar', 'Trader', 't:t']
+  ['t', 't-t', 'Tüccar', 'Trader', 't:t'],
+  // 17.134: Çanta Krallık menüsünde en üstte (Erdal); önceden yalnız Görevler bölümünden açılıyordu. Sütun ters dizildiği için sondaki en üstte
+  ['c', 't-c', 'Çanta', 'Bag', 't:c']
 ];
 // 17.103: aynı bölümü açan çift düğmeler birleşti (Lonca → Lord, Araştırma → Binalar, Çanta → Görevler, Komutan → Ordu (17.117));
 // sağdaki büyük düğme Arena, solda Tüccar. Birleşen sekmenin rozeti onu açan düğmede görünür (HUD_KAPSA).
 const HUD_SAG = ['a', 't-a', 'Arena', 'Arena', 't:a'];
 // 17.118: sağ kenarda tek başına Lonca (Erdal); rozeti artık Lord'da değil burada
 const HUD_LON = ['n', 't-n', 'Lonca', 'Guild', 't:n'];
-const HUD_KAPSA = { b: ['b', 'r', 'u'], g: ['g', 'c', 'p'], l: ['l'], o: ['o', 'k', 'h', 'v', 'e'], s: ['s'] };
+const HUD_KAPSA = { b: ['b', 'r', 'u'], g: ['g', 'p'], l: ['l'], o: ['o', 'k', 'h', 'v', 'e'], s: ['s'] };
 const HUD_GRUP_NE = { koy: 't:b', krl: 't:l', ben: 't:g', ordu: 't:o', savas: 't:s' };
 // 17.123: Posta Krallık menüsünden çıktı, alt sırada Ordu ile Krallık arasında (Erdal)
 const HUD_POS = ['posta', 'u-posta', 'Posta', 'Mail', 'b:postaBtn'];
