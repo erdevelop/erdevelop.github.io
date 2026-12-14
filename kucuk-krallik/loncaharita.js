@@ -131,7 +131,7 @@
     try { if (!S.tkvYaz) return; if ((S.sefer || []).some(function (m) { return m.kind === 'tkv' && m.ph === 'work'; })) return; S.tkvYaz = 0; if (typeof kkLoncaYaz === 'function') kkLoncaYaz({ tkv: null }); } catch (e) { }
   }
   // nöbetteki birlik kalkan simgesiyle
-  if (typeof hbSefer === 'function') { const eskiH = hbSefer; hbSefer = function (c, m, x, y, a, b, now) { if (m && m.kind === 'tkv' && m.ph === 'work' && typeof hbBirlik === 'function' && hbIm('harita/b-inf')) { hbBirlik(c, x, y + 6, hbOrduTur(m.A), false, '#3f8a72', now, '🛡️'); return true; } return eskiH.apply(this, arguments); }; }
+  if (typeof hbSefer === 'function') { const eskiH = hbSefer; hbSefer = function (c, m, x, y, a, b, now) { if (m && m.kind === 'tkv' && m.ph === 'work' && typeof hbBirlik === 'function' && hbIm('harita/b-inf')) { hbBirlik(c, x, y + 6, hbOrduTur(m.A), false, '#3f8a72', now, '🛡️', true); return true; } return eskiH.apply(this, arguments); }; }
 
   /* ---------- çizim: üye kaleleri ---------- */
   if (typeof window.hrDunyaCiz === 'function') {
