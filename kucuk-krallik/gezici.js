@@ -22,9 +22,9 @@
   function yerBul() {
     wEnsure(); const used = {}; try { wEnts().forEach(function (e) { used[e.i + ',' + e.j] = 1; }); } catch (e) { }
     L().forEach(function (g) { used[g.i + ',' + g.j] = 1; });
-    const rmx = Math.min(WC - 4, 9 + stg0() * 3);
+    const rmx = Math.min(WC - 4, 12 + stg0() * 4);
     for (let k = 0; k < 300; k++) {
-      const r = 5 + Math.random() * (rmx - 5), a = Math.random() * 6.283, i = Math.round(WC + r * Math.cos(a)), j = Math.round(WC + r * Math.sin(a));
+      const r = 6 + Math.random() * (rmx - 6), a = Math.random() * 6.283, i = Math.round(WC + r * Math.cos(a)), j = Math.round(WC + r * Math.sin(a));
       if (i < 1 || j < 1 || i > WN - 2 || j > WN - 2) continue; const t = WTILE[i][j]; if (t === 'water' || t === 'sea') continue;
       let dolu = false; for (let di = -2; di <= 2 && !dolu; di++) for (let dj = -2; dj <= 2; dj++) if (used[(i + di) + ',' + (j + dj)]) { dolu = true; break; }
       if (dolu) continue; if (k < 200 && typeof sisAcik === 'function' && !sisAcik(i, j) && Math.random() < .75) continue;

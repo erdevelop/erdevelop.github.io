@@ -74,7 +74,7 @@ function hgOrmanEk(items, near, roadNear) {
     const u = gu + (wHash(gu * 41 | 0, gv * 23 | 0) - .5) * .22, v = gv + (wHash(gv * 37 | 0, gu * 19 | 0) - .5) * .22;
     const e = wField(WEL, u, v); if (e < .16 || e > .58) continue;
     const m = wField(WMO, u, v), fo = wSm(.54, .62, m) * wSm(.58, .48, e); if (fo < .05) continue;
-    if (wHash(u * 113 | 0, v * 71 | 0) > fo * .85) continue;
+    if (wHash(u * 113 | 0, v * 71 | 0) > fo * (.4 + .45 * wSeyrek(u, v))) continue;
     const p = wIso(u, v); if (near(u, v, 1.15) || roadNear(p[0], p[1])) continue;
     items.push({ y: p[1], t: e > .42 || wHash(u * 17 | 0, v * 29 | 0) < .4 ? 'c' : 'd', x: p[0], h: wHash(u * 59 | 0, v * 67 | 0) });
   }

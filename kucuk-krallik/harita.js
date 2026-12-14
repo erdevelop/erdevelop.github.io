@@ -4,16 +4,16 @@
 function renderUnitPow(){const el=$('ugv');if(!el)return;try{void esc;}catch(e){return;}const cm=(1+.005*Math.min(S.cr||0,60))*(1+.01*S.sk.war)*(1+.01*(S.rel||0))*(1+wonV('zafer'))*(1+crB('savas'))*komMul(),ma=(1+kkEgitBon(S.lv.tatk))*(1+vb())*cm,mh=(1+kkEgitBon(S.lv.tdef))*(1+vb())*cm;let h='<tr><td><b>Birlik</b></td><td><b>Adet</b></td><td><b>Vuruş</b></td><td><b>Can</b></td></tr>',top=0;for(const k in U){if(!(k in AT))continue;const n=S.ar[k]||0;top+=n*AT[k]*ma;h+='<tr><td>'+esc(U[k].n)+'</td><td>'+fmt(n)+'</td><td>'+(AT[k]*ma).toFixed(1)+' <small>('+AT[k]+')</small></td><td>'+(HP[k]*mh).toFixed(1)+' <small>('+HP[k]+')</small></td></tr>';}
 if(el._h!==h){el.innerHTML=h;el._h=h;}const n=$('ugn');if(n){const t='Parantez içi taban değer. Vuruş çarpanı ×'+ma.toFixed(2)+', can çarpanı ×'+mh.toFixed(2)+' (teçhizat, yiğitlik, taç, kalıntı, komutan). Ordunun toplam vuruşu: '+fmt(Math.round(top))+' / tur';if(n.textContent!==t)n.textContent=t;}}
 const KMCOLS=6,KMROW=46,KMY0=446,KMH=KMY0+Math.ceil(40/KMCOLS)*KMROW+4,KMBIO={w:'#8FBF86',s:'#B9BCC6',i:'#A39A90',f:'#E3C878',a:'#8FBEE0',g:'#E8CF6E'};
-// Harita 3.0: daha büyük ada (43×43), NPC krallık kaleleri için halka üzerinde 8 yer
-const WN=63,WC=31,WTW=64,WTH=32,WFIX={me:[WC,WC],lords:[[WC,WC-9],[WC-9,WC-4],[WC+9,WC-4]],boss:[WC-8,WC+7],wave:[WC+8,WC+6],npc:[0,1,2,3,4,5,6,7].map(function(k){const a=k*.7854+.39,r=k%2?20:16;return [Math.round(WC+r*Math.cos(a)),Math.round(WC+r*Math.sin(a))]})};
+// Harita 3.0: ada; 17.127: 127×127 (eskisinin iki katı kenar), NPC krallık kaleleri için halka üzerinde 8 yer
+const WN=127,WC=63,WTW=64,WTH=32,WFIX={me:[WC,WC],lords:[[WC,WC-9],[WC-9,WC-4],[WC+9,WC-4]],boss:[WC-8,WC+7],wave:[WC+8,WC+6],npc:[0,1,2,3,4,5,6,7].map(function(k){const a=k*.7854+.39,r=k%2?28:22;return [Math.round(WC+r*Math.cos(a)),Math.round(WC+r*Math.sin(a))]})};
 // 17.35: kale taşınabilir; kalenin karosu KXY() (S.kxy yoksa dünya ortası)
 function KXY(){return (typeof S!=='undefined'&&S&&Array.isArray(S.kxy))?S.kxy:WFIX.me;}
 var wcam={x:0,y:WC*WTH,z:1},WTILE=null,WTERP=null,wRaf=0,wInit=false;
 function wHash(i,j){let h=Math.imul(i|0,374761393)^Math.imul(j|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295;}
 function wNoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=wHash(xi,yi),b=wHash(xi+1,yi),c=wHash(xi,yi+1),d=wHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
 function wObjPos(o){wEnsure();if(o.tx!=null&&o.ty!=null)return [o.tx,o.ty];const want=o.k==='camp'?['grass','sand']:o.k==='hay'?(o.t==='mamut'||o.t==='kaplan'?['grass','forest','mount']:['forest','grass']):o.r==='w'?['forest']:o.r==='g'?['mount','sand']:['mount'];
-const rmx=Math.max(8,Math.min(WC-5,10+(o.lv||1)*.8));for(let k=0;k<400;k++){const r=3+Math.random()*(rmx-3),a=Math.random()*6.283,ti=Math.round(WC+r*Math.cos(a)),tj=Math.round(WC+r*Math.sin(a));if(ti<1||tj<1||ti>WN-2||tj>WN-2)continue;const t=WTILE[ti][tj];if(t==='water'||t==='sea')continue;if(k<300&&want.indexOf(t)<0)continue;
-let nr=false;for(let di=-1;di<=1&&!nr;di++)for(let dj=-1;dj<=1;dj++)if(window._wUsed[(ti+di)+','+(tj+dj)]){nr=true;break;}if(nr)continue;if((S.mobj||[]).some(function(x){return x!==o&&x.tx!=null&&Math.abs(x.tx-ti)<2&&Math.abs(x.ty-tj)<2}))continue;o.tx=ti;o.ty=tj;return [ti,tj];}o.tx=WC+2;o.ty=WC-2;return [o.tx,o.ty];}
+const rmx=Math.max(11,Math.min(WC-6,14+(o.lv||1)*1.1));for(let k=0;k<400;k++){const r=4+Math.random()*(rmx-4),a=Math.random()*6.283,ti=Math.round(WC+r*Math.cos(a)),tj=Math.round(WC+r*Math.sin(a));if(ti<1||tj<1||ti>WN-2||tj>WN-2)continue;const t=WTILE[ti][tj];if(t==='water'||t==='sea')continue;if(k<300&&want.indexOf(t)<0)continue;
+let nr=false;for(let di=-1;di<=1&&!nr;di++)for(let dj=-1;dj<=1;dj++)if(window._wUsed[(ti+di)+','+(tj+dj)]){nr=true;break;}if(nr)continue;if((S.mobj||[]).some(function(x){return x!==o&&x.tx!=null&&Math.abs(x.tx-ti)<3&&Math.abs(x.ty-tj)<3}))continue;o.tx=ti;o.ty=tj;return [ti,tj];}o.tx=WC+2;o.ty=WC-2;return [o.tx,o.ty];}
 function wIso(i,j){return [(i-j)*WTW/2,(i+j)*WTH/2];}
 function wEnts(){wEnsure();const L=[];L.push({k:'me',i:KXY()[0],j:KXY()[1],label:kAyar.ad||'Kalen'});(S.lords||[]).slice(0,3).forEach(function(l,n){const p=WFIX.lords[n];L.push({k:'lord',id:l.id,i:p[0],j:p[1],l:l,label:l.ad,sub:l.beaten?'yenildi':'Kademe '+(l.tier||1)})});
 if(S.boss)L.push({k:'boss',i:WFIX.boss[0],j:WFIX.boss[1],label:'Kuşatma',sub:S.boss.beaten?'kırıldı':'%'+Math.round(S.boss.hp/S.boss.max*100)+' sur'});
@@ -71,10 +71,12 @@ cv.addEventListener('wheel',function(e){e.preventDefault();mapZoom(wcam.z*(e.del
 function mapKapa(){const m=$('mapFull');if(!m)return;window.mapOpen=false;m.classList.add('hide');document.body.style.overflow='';try{render();}catch(e){}}
 // ---- Harita 2.0: gerçekçi arazi, öneri çubuğu, hedef arama, haritadan sefer paneli ----
 // Arazi sürekli yükseklik ve nem alanlarından üretilir; kare (karo) tipleri aynı alanlardan okunur, böylece görüntü ile oyun mantığı uyumlu kalır.
-var wTerDetay=null,WEL=null,WMO=null,WGS=8,WGN=0,WGO=-4,WTERC=null,WTERX=null,WTERS=.9,WTB=null,wTerRow=-1,wTerImg=null,wRiv=[],wRoad=[],wPan=null,wGlint=[],wEstC={t:0,m:{}};
+var wTerDetay=null,WEL=null,WMO=null,WGS=8,WGN=0,WGO=-4,WTERC=null,WTERX=null,WTERS=.64,WTB=null,wTerRow=-1,wTerImg=null,wRiv=[],wRoad=[],wPan=null,wGlint=[],wEstC={t:0,m:{}};
 function wFbm(x,y){return wNoise(x,y)*.5+wNoise(x*2.07+17,y*2.07+3)*.26+wNoise(x*4.3+5,y*4.3+29)*.15+wNoise(x*8.9+41,y*8.9+13)*.09;}
 function wElevRaw(u,v){const d=Math.hypot(u-WC,v-WC)/(WC+.4)+(wNoise(u/3.2+50,v/3.2+60)-.5)*.32+(wNoise(u/1.4+9,v/1.4+70)-.5)*.08,f=wFbm(u/6.5+3,v/6.5+7),ridge=1-Math.abs(wNoise(u/4+21,v/4+9)*2-1);let e=.16+f*.42+Math.pow(ridge,3)*Math.max(0,f-.45)*.9-wSm(.72,1.02,d)*.7;const dc=Math.hypot(u-WC,v-WC);if(dc<3.4){const k=dc/3.4;e=e*k+.3*(1-k);}return e;}
-function wMoistRaw(u,v){return wFbm(u/4.6+40,v/4.6+11);}
+/* 17.127: seyreklik alanı; geniş ölçekli gürültü, 1 = sık bölge (orman, ağaç bol), 0 = açık bölge. Haritanın çoğu açık, rastgele yerlerde sık kalır. */
+function wSeyrek(u,v){return wSm(.5,.68,wFbm(u/14+91,v/14+57));}
+function wMoistRaw(u,v){return wFbm(u/4.6+40,v/4.6+11)-(1-wSeyrek(u,v))*.075;}
 // ızgara örnekleri (karo başına WGS örnek) + rezerv noktalarda düzleştirme
 function wField(F,u,v){const gu=(u-WGO)*WGS,gv=(v-WGO)*WGS;if(gu<0||gv<0||gu>=WGN-1||gv>=WGN-1)return F===WEL?-.6:.3;const i=gu|0,j=gv|0,fu=gu-i,fv=gv-j,a=F[i*WGN+j],b=F[(i+1)*WGN+j],c=F[i*WGN+j+1],d=F[(i+1)*WGN+j+1];return a+(b-a)*fu+(c-a)*fv+(a-b-c+d)*fu*fv;}
 function wTypeAt(e,m,u,v){const rim=Math.hypot(u-WC,v-WC)>WC-2.5;if(e<.1)return rim?'sea':'water';if(e<.14)return 'sand';if(e>.6)return 'mount';if(m>.53)return 'forest';return 'grass';}
@@ -82,13 +84,13 @@ function wEnsure(){if(WTILE)return;WGN=Math.ceil((WN-2*WGO)*WGS)+2;WEL=new Float
  for(let i=0;i<WGN;i++)for(let j=0;j<WGN;j++){const u=WGO+i/WGS,v=WGO+j/WGS;WEL[i*WGN+j]=wElevRaw(u,v);WMO[i*WGN+j]=wMoistRaw(u,v);}
  WTILE=[];for(let i=0;i<WN;i++){WTILE.push([]);for(let j=0;j<WN;j++)WTILE[i].push(wTypeAt(wField(WEL,i,j),wField(WMO,i,j),i,j));}
  const used={},spots=[],mark=function(p){used[p[0]+','+p[1]]=1;spots.push(p);WTILE[p[0]][p[1]]='grass'};[WFIX.me,WFIX.boss,WFIX.wave].concat(WFIX.lords,WFIX.npc).forEach(mark);
- WTERP=[];for(let n=0;n<40;n++){const r=3.2+n*0.27,an=n*2.399963;let best=null;for(let k=0;k<60&&!best;k++){const rr=r+(k>>3)*0.6,aa=an+(k%8)*0.35,ti=Math.round(WC+rr*Math.cos(aa)),tj=Math.round(WC+rr*Math.sin(aa));if(ti<1||tj<1||ti>WN-2||tj>WN-2)continue;if(WTILE[ti][tj]==='sea')continue;let ok=true;for(let di=-1;di<=1&&ok;di++)for(let dj=-1;dj<=1;dj++)if(used[(ti+di)+','+(tj+dj)]){ok=false;break;}if(ok)best=[ti,tj];}if(!best)best=[WC+((n%7)-3),WC+3+((n/7)|0)];WTERP.push(best);mark(best);}
+ WTERP=[];for(let n=0;n<40;n++){const r=3.6+n*0.42,an=n*2.399963;let best=null;for(let k=0;k<60&&!best;k++){const rr=r+(k>>3)*0.8,aa=an+(k%8)*0.35,ti=Math.round(WC+rr*Math.cos(aa)),tj=Math.round(WC+rr*Math.sin(aa));if(ti<1||tj<1||ti>WN-2||tj>WN-2)continue;if(WTILE[ti][tj]==='sea')continue;let ok=true;for(let di=-1;di<=1&&ok;di++)for(let dj=-1;dj<=1;dj++)if(used[(ti+di)+','+(tj+dj)]){ok=false;break;}if(ok)best=[ti,tj];}if(!best)best=[WC+((n%7)-3),WC+3+((n/7)|0)];WTERP.push(best);mark(best);}
  // rezerv noktaları (kaleler, köyler) düz, kuru ve yeşil olsun
  spots.forEach(function(p){for(let i=Math.floor((p[0]-1.6-WGO)*WGS);i<=Math.ceil((p[0]+1.6-WGO)*WGS);i++)for(let j=Math.floor((p[1]-1.6-WGO)*WGS);j<=Math.ceil((p[1]+1.6-WGO)*WGS);j++){if(i<0||j<0||i>=WGN||j>=WGN)continue;const u=WGO+i/WGS,v=WGO+j/WGS,d=Math.hypot(u-p[0],v-p[1]);if(d>1.6)continue;const k=Math.pow(1-d/1.6,1.5),q=i*WGN+j;WEL[q]=WEL[q]*(1-k)+.3*k;WMO[q]=WMO[q]*(1-k)+.4*k;}});
  wRivers(used);wRoads();window._wUsed=used;}
 function wRivers(used){wRiv=[];const tiles=[];for(let i=2;i<WN-2;i++)for(let j=2;j<WN-2;j++)if(WTILE[i][j]==='mount')tiles.push([i,j,wField(WEL,i,j)]);tiles.sort(function(a,b){return b[2]-a[2]});
- const starts=[];tiles.forEach(function(t){if(starts.length<9&&starts.every(function(s){return Math.hypot(s[0]-t[0],s[1]-t[1])>8}))starts.push(t)});
- starts.forEach(function(s){let i=s[0],j=s[1];const path=[[i,j]],seen={};seen[i+','+j]=1;for(let n=0;n<60;n++){let best=null,be=1e9;for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=WN||b>=WN||seen[a+','+b])continue;let e=wField(WEL,a,b)+(used[a+','+b]?.5:0);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)if(used[(a+x)+','+(b+y)])e+=.08;if(e<be){be=e;best=[a,b]}}if(!best)break;i=best[0];j=best[1];seen[i+','+j]=1;path.push([i,j]);const t=WTILE[i][j];if(t==='water'||t==='sea')break;}
+ const starts=[];tiles.forEach(function(t){if(starts.length<20&&starts.every(function(s){return Math.hypot(s[0]-t[0],s[1]-t[1])>8}))starts.push(t)});
+ starts.forEach(function(s){let i=s[0],j=s[1];const path=[[i,j]],seen={};seen[i+','+j]=1;for(let n=0;n<120;n++){let best=null,be=1e9;for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=WN||b>=WN||seen[a+','+b])continue;let e=wField(WEL,a,b)+(used[a+','+b]?.5:0);for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)if(used[(a+x)+','+(b+y)])e+=.08;if(e<be){be=e;best=[a,b]}}if(!best)break;i=best[0];j=best[1];seen[i+','+j]=1;path.push([i,j]);const t=WTILE[i][j];if(t==='water'||t==='sea')break;}
   if(path.length>5){const t=WTILE[path[path.length-1][0]][path[path.length-1][1]];if(t==='water'||t==='sea')wRiv.push(path);}});}
 function wRoads(){wRoad=[];const me=WFIX.me,R=function(a,b,w,kind){wRoad.push({a:a,b:b,w:w,k:kind})};WFIX.lords.forEach(function(p){R(me,p,1,'lord')});R(me,WFIX.boss,1,'boss');R(me,WFIX.wave,1,'wave');WFIX.npc.forEach(function(p,k){R(k%2?WFIX.npc[k-1]:me,p,.7,'npc')});}
 function wRoadPts(r){const a=wIso(r.a[0],r.a[1]),b=wIso(r.b[0],r.b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,bend=(wHash(r.a[0]*7+r.b[0],r.a[1]*3+r.b[1])-.5)*.35*L;return [a,[mx-dy/L*bend,my+dx/L*bend],b];}
@@ -129,7 +131,7 @@ function wTerDeco(){const c=WTERX,B=wTerBox();c.save();c.scale(WTERS,WTERS);c.tr
   roadNear=function(x,y){for(const r of wRoad){const p=wRoadPts(r);for(let t=0;t<=1;t+=.08){const a=1-t,qx=a*a*p[0][0]+2*a*t*p[1][0]+t*t*p[2][0],qy=a*a*p[0][1]+2*a*t*p[1][1]+t*t*p[2][1];if(Math.abs(qx-x)<9&&Math.abs(qy-y)<6)return true;}}return false;};
  for(let gu=-1;gu<WN+1;gu+=.34)for(let gv=-1;gv<WN+1;gv+=.34){const u=gu+(wHash(gu*31|0,gv*17|0)-.5)*.3,v=gv+(wHash(gv*29|0,gu*13|0)-.5)*.3,e=wField(WEL,u,v),m=wField(WMO,u,v),h=wHash(u*97|0,v*89|0);if(e<.15)continue;const p=wIso(u,v);
   if(e>.6&&h<.26){if(!near(u,v,1.2))items.push({y:p[1],t:'m',x:p[0],e:e,h:h});continue;}
-  const dens=wSm(.5,.6,m)*wSm(.62,.5,e)*.95+(e>.14&&e<.5?.05:0);if(h<dens&&!near(u,v,1.15)&&!roadNear(p[0],p[1]))items.push({y:p[1],t:e>.44||wHash(u*7|0,v*5|0)<.35?'c':'d',x:p[0],h:wHash(u*53|0,v*61|0)});
+  const sy=wSeyrek(u,v),dens=wSm(.5,.6,m)*wSm(.62,.5,e)*(.55+.4*sy)+(e>.14&&e<.5?.012+.03*sy:0);if(h<dens&&!near(u,v,1.15)&&!roadNear(p[0],p[1]))items.push({y:p[1],t:e>.44||wHash(u*7|0,v*5|0)<.35?'c':'d',x:p[0],h:wHash(u*53|0,v*61|0)});
   else if(e>.14&&e<.55&&h>.985&&!near(u,v,1))items.push({y:p[1],t:'r',x:p[0],h:h});}
  if(typeof hgOrmanEk==='function')hgOrmanEk(items,near,roadNear);
  items.sort(function(a,b){return a.y-b.y});items.forEach(function(it){if(typeof hgDeco==='function'&&hgDeco(c,it))return;const x=it.x,y=it.y,h=it.h;
@@ -141,7 +143,7 @@ function wTerDeco(){const c=WTERX,B=wTerBox();c.save();c.scale(WTERS,WTERS);c.tr
    else{const P=WMEV===3?[['#C8742E','#E09A45'],['#B8552E','#D9773C'],['#D6A43A','#E8C25A']][Math.floor(h*3)%3]:h>.5?['#78A86E','#93BE84']:['#6E9F67','#8AB77E'];c.fillStyle=P[0];c.beginPath();c.arc(x,y-s*1.25,s*.95,0,6.3);c.fill();c.fillStyle=P[1];c.beginPath();c.arc(x-s*.3,y-s*1.5,s*.5,0,6.3);c.fill();if(WMEV===1&&h>.4){c.fillStyle=h>.7?'#F6C6D8':'#FBF3F6';for(let q=0;q<4;q++){c.beginPath();c.arc(x+(wHash(q,h*99|0)-.5)*s*1.3,y-s*1.25+(wHash(h*77|0,q)-.5)*s,s*.16,0,6.3);c.fill();}}}}});
  c.restore();
  // su parıltıları için noktalar
- wGlint=[];for(let k=0;k<560;k++){const u=-2+wHash(k,91)*(WN+4),v=-2+wHash(k,37)*(WN+4);if(wField(WEL,u,v)<.06)wGlint.push([u,v,wHash(k,5)*6.28]);}}
+ wGlint=[];for(let k=0;k<2200;k++){const u=-2+wHash(k,91)*(WN+4),v=-2+wHash(k,37)*(WN+4);if(wField(WEL,u,v)<.06)wGlint.push([u,v,wHash(k,5)*6.28]);}}
 // ---- tahmin yardımcıları ----
 function tahminA(A,B,def){if(tot(A)<1)return 'asker seç';const BB={};for(const k in (B||{}))if(U[k]&&B[k]>0)BB[k]=B[k];if(tot(BB)<1)return 'kolay kazanırsın';const oA=mA,oB=mB,oHA=hA,oHB=hB;const cm=(1+.005*Math.min(S.cr||0,60))*(1+.01*S.sk.war)*(1+.01*(S.rel||0))*(1+wonV('zafer'))*(1+crB('savas'))*komMul();mA=(1+kkEgitBon(S.lv.tatk))*(1+vb())*cm;hA=(1+kkEgitBon(S.lv.tdef))*(1+vb())*cm;mB=hB=def;let r;try{const fr=fight(Object.assign({},A),Object.assign({},BB),{}),a=fr[0],b=fr[1],sa=tot(a),sb=tot(b);if(sb<.5&&sa>=.5)r=sa/tot(A)>.65?'kolay kazanırsın':'kazanırsın';else r=sb<tot(BB)*.35?'çok zorlu':'kaybedersin';}finally{mA=oA;mB=oB;hA=oHA;hB=oHB;}return r;}
 function wEstCol(t){return /kolay/.test(t)?'#3C8A5A':/kazan/.test(t)?'#5E9C4E':/zorlu/.test(t)?'#C48A2A':/kaybed/.test(t)?'#B9473A':'#7D8A86';}
@@ -284,8 +286,15 @@ function mapAc(){const m=$('mapFull');if(!m)return;window.mapOpen=true;m.classLi
 const KMSLOT=[[50,292],[158,345],[232,292],[300,338],[365,292],[125,402],[215,392],[315,398]],KMME=[200,188],KMWAVE=[348,182];
 /* aynı anda sefer: 3; Lejyon araştırmasının her 5 seviyesi +1 (en çok 6) */
 function sefMax(){return 3+Math.min(3,Math.floor(((typeof S!=='undefined'&&S.lv&&S.lv.rLegion)||0)/5));}
+/* 17.127: harita 63×63 → 127×127; eski kayıtlardaki bütün karo koordinatları dünya ortasına göre kaydırılır (S.wmv 5) */
+function kkHaritaTasi(j){if(!j||j.wmv===5)return;const kay=function(d,eski){(j.mobj||[]).forEach(function(o){if(o.tx!=null){o.tx+=d;o.ty+=d;}});(j.npcY||[]).forEach(function(y){if(y.ax!=null){y.ax+=d;y.ay+=d;y.bx+=d;y.by+=d;}});if(!eski)return;
+ if(Array.isArray(j.kxy))j.kxy=[j.kxy[0]+d,j.kxy[1]+d];(j.yerImi||[]).forEach(function(y){if(y.i!=null){y.i+=d;y.j+=d;}});(j.gez||[]).forEach(function(g){if(g.i!=null){g.i+=d;g.j+=d;}});
+ (j.sefer||[]).forEach(function(m){if(m.kind==='sis'&&typeof m.target==='string'){const p=m.target.split(':').map(Number);if(p.length===2&&isFinite(p[0]))m.target=(p[0]+d)+':'+(p[1]+d);}if(typeof m.x==='number'&&typeof m.y==='number'){m.x+=d;m.y+=d;}if(m.gi!=null){m.gi+=d;m.gj+=d;}});
+ if(j.sis){try{const N0=63,N=WN,b=atob(j.sis),a=new Uint8Array(Math.ceil(N*N/8));for(let k=0;k<N0*N0;k++)if((b.charCodeAt(k>>3)>>(k&7))&1){const i=((k/N0)|0)+d,q=k%N0+d;if(i>=0&&q>=0&&i<N&&q<N){const t=i*N+q;a[t>>3]|=1<<(t&7);}}let s='';for(let k=0;k<a.length;k++)s+=String.fromCharCode(a[k]);j.sis=btoa(s);
+  const BOL=7,NB=Math.ceil(N/BOL);j.sisB={};for(let x=0;x<NB;x++)for(let y=0;y<NB;y++){let n=0,t=0;for(let i=x*BOL;i<Math.min(N,x*BOL+BOL);i++)for(let q=y*BOL;q<Math.min(N,y*BOL+BOL);q++){t++;const z=i*N+q;if((a[z>>3]>>(z&7))&1)n++;}if(t&&n/t>=.6)j.sisB[x+','+y]=1;}}catch(e){delete j.sis;}}};
+ if(j.wmv!==4)kay(31-(j.wmv===3?21:15),false);kay(WC-31,true);j.wmv=5;}
 function ensureMapObj(){const now=Date.now();if(!Array.isArray(S.mobj))S.mobj=[];const busy={};(S.sefer||[]).forEach(function(m){if(m.kind==='obj')busy[m.target]=1});
-if(S.wmv!==4){const d=WC-(S.wmv===3?21:15);S.mobj.forEach(function(o){if(o.tx!=null){o.tx+=d;o.ty+=d;}});(S.npcY||[]).forEach(function(y){if(y.ax!=null){y.ax+=d;y.ay+=d;y.bx+=d;y.by+=d;}});S.wmv=4;}
+if(S.wmv!==5)kkHaritaTasi(S);
 S.mobj.forEach(function(o){if(o.k==='res'&&o.v!==2){const n=resMiktar(o.r,o.lv),f=o.max?Math.min(1,o.amt/o.max):1;o.max=n;o.amt=Math.round(n*f);o.v=2}});
 const kmin=kkKampMin();S.mobj=S.mobj.filter(function(o){return busy[o.id]||(o.e>now&&(o.k!=='res'||(o.amt>0&&o.r!=='f'))&&!(o.k==='camp'&&!o.ej&&o.lv<kmin))});if(now<(S.mobjT||0))return;
 const camps=S.mobj.filter(function(o){return o.k==='camp'}).length,ress=S.mobj.length-camps;if(camps>=4&&ress>=8)return;
