@@ -331,7 +331,7 @@ function etkAl(i) {
   if (i === 0) { const g = Math.max(500, Math.round(p.w * 600)); S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; m = '+' + fmt(g) + kkL(' altın', ' gold'); }
   if (i === 1) { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = kkTas(c, (S[r] || 0) + p[r] * 900); }); S.rel = (S.rel || 0) + 1; m = kkL('15 dk üretim + 1 kalıntı', '15 min output + 1 relic'); }
   if (i === 2) { S.rel = (S.rel || 0) + 2; S.cr = (S.cr || 0) + 1; S.sancak = Math.min(30, (S.sancak || 0) + 1); S.st.etk = (S.st.etk || 0) + 1; m = kkL('2 kalıntı, 1 taç, 1 sancak', '2 relics, 1 crown, 1 banner'); }
-  // 17.135: yürüyüş hızlandırma (1. ödül 2 × %25, 2. ödül 1 × %50, 3. ödül 2 × %50)
+  // 17.136: yürüyüş hızlandırma (1. ödül 2 × %25, 2. ödül 1 × %50, 3. ödül 2 × %50)
   const yr = [['yr25', 2], ['yr50', 1], ['yr50', 2]][i];
   if (yr && typeof cantaEkle === 'function') { try { cantaEkle(yr[0], yr[1], false); } catch (x) { } m += ' · ' + yr[1] + ' × 🥾 %' + (yr[0] === 'yr25' ? 25 : 50); }
   toast(T.i + ' ' + m); sfx('win'); save(); render();
