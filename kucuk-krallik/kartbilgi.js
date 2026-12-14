@@ -79,7 +79,8 @@
       h: '<ul>' + li('Bütün seferler buradan çıkar ve buraya döner.', 'All marches leave from here and come back here.') +
         li('Aynı anda en fazla ' + (typeof sefMax === 'function' ? sefMax() : 3) + ' sefer olabilir (Lejyon araştırmasıyla artar).', 'At most ' + (typeof sefMax === 'function' ? sefMax() : 3) + ' marches at once (more with the Legion research).') +
         li('Yürüyen ordunun yanındaki 🥾 ile hızlandırır, ↩️ ile geri çağırırsın.', 'Use 🥾 next to a marching army to speed it up, ↩️ to recall it.') +
-        li('Kaleni ana ekrandaki taşıma ile başka yere götürebilirsin (günde 1 ücretsiz).', 'You can move your castle elsewhere (1 free move a day).') + '</ul>'
+        li('Karttaki düğmeler: 🏘️ Şehir, 🛡️ Kalkan (Barış kalkanı, iki dokunuşla), 🎨 Görünüm, ⚔️ Birlikler; ⋯ Daha ile 🔮 Koruma kubbesi, 🏰 Taşı, 🎒 Çanta.', 'Card buttons: 🏘️ City, 🛡️ Shield (Peace shield, tap twice), 🎨 Look, ⚔️ Squads; ⋯ More adds 🔮 Warding dome, 🏰 Move, 🎒 Bag.') +
+        li('Kaleni taşımak için haritada açık, boş bir çayıra dokun (günde 1 ücretsiz).', 'To move your castle, tap an open, empty meadow on the map (1 free move a day).') + '</ul>'
     };
     if (e.k === 'ter') return {
       t: '🏘️ ' + kkL('Bölge', 'Region'),
