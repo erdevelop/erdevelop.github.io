@@ -24,7 +24,7 @@ const MST_CAG = 4, MST_DUS_CAG = 3, MST_LORD_P = .35, MST_DUS_PAY = .15, MST_BOZ
 const MST_E = { sifa: .2, ates: .45, doga: .2, kehanet: .2 }, MST_SIN = { sifa: .3, ates: .7, doga: .3, kehanet: .3 };
 function mstAcik() { try { return stg(S.lv) >= MST_CAG; } catch (e) { return false; } }
 function mstGuc(c) { return Math.min(1.6, (.6 + .01 * ((c && c.sv) || 1)) * (c && typeof komkYC === 'function' ? komkYC(c) : 1)); }
-function mstDeger(t, s) { return Math.min(MST_SIN[t] || 1, (MST_E[t] || 0) * s * (1 + (typeof arsBy === 'function' ? arsBy('rMistik') : 0))); } // 17.179 Mistik bağ
+function mstDeger(t, s) { return Math.min(MST_SIN[t] || 1, (MST_E[t] || 0) * s * (1 + (typeof arsBy === 'function' ? arsBy('rMistik') : 0))); } // 17.180 Mistik bağ
 function mstYuz(x) { return String(Math.round(x * 100)); }
 function mstMetin(t, c) {
   const v = mstDeger(t, mstGuc(c));
@@ -92,8 +92,8 @@ function mstFightSar() {
     if (!kc || window._kkMst || window._kkDby || window._svbYok) return o.apply(this, arguments);
     const M = mstAktif(), dt = window._kkDusBy;
     if (!M && !dt) return o.apply(this, arguments);
-    const K = M ? window._kkMst = { t: M.t, v: mstDeger(M.t, M.s), b: M.def.i + ' ' + komkAd(M.def), ev: [] } : null;
-    const D = dt ? window._kkDby = { t: dt, f: 1 - mstBozma(), b: kkL('Düşman büyüsü: ', 'Enemy spell: ') + (typeof svbAd === 'function' ? svbAd(dt) : dt), ev: [] } : null;
+    const K = M ? window._kkMst = { t: M.t, v: mstDeger(M.t, M.s) * (typeof kkBuyuF === 'function' ? kkBuyuF() : 1), b: M.def.i + ' ' + komkAd(M.def), ev: [] } : null;
+    const D = dt ? window._kkDby = { t: dt, bz: mstBozma(), f: (1 - mstBozma()) * (typeof kkBuyuF === 'function' ? kkBuyuF() : 1), b: kkL('Düşman büyüsü: ', 'Enemy spell: ') + (typeof svbAd === 'function' ? svbAd(dt) : dt), ev: [] } : null;
     let res;
     try {
       res = o.apply(this, arguments);
@@ -106,7 +106,7 @@ function mstFightSar() {
     } finally { window._kkMst = null; window._kkDby = null; }
     const L = [];
     if (K) { if (!K.ev.length) K.ev.push([1, kkL('büyü yapıldı', 'the spell was cast')]); L.push({ b: K.b, ev: K.ev }); }
-    if (D) { if (D.f < 1) D.ev.unshift([1, kkL('Büyü bozma etkisini %' + mstYuz(1 - D.f) + ' azalttı', 'Spellbreaking cut it by ' + mstYuz(1 - D.f) + '%')]); if (D.ev.length) L.push({ b: D.b, d: 1, ev: D.ev }); }
+    if (D) { if (D.bz > 0) D.ev.unshift([1, kkL('Büyü bozma etkisini %' + mstYuz(D.bz) + ' azalttı', 'Spellbreaking cut it by ' + mstYuz(D.bz) + '%')]); if (D.ev.length) L.push({ b: D.b, d: 1, ev: D.ev }); }
     if (L.length) kc.byx = L;
     return res;
   };

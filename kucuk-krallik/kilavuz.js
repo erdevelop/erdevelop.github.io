@@ -160,7 +160,7 @@ const KVZ = [
       ['Karşı koyma: süvari büyücüyü avlar, okçu arka safa da atar, Kâhin ve Gözcü kulesi büyüyü önceden gösterir.', 'Counters: cavalry hunt mages, archers reach the back line, the Oracle and the Watchtower reveal the spell in advance.']
     ]);
   }, k: [] },
-  // 17.179: araştırmada Büyü dalı (arastirma.js ARS 'm')
+  // 17.180: araştırmada Büyü dalı (arastirma.js ARS 'm')
   { id: 'buyudal', t: 'h', b: ['Araştırma: Büyü dalı', 'Research: Magic branch'], h: function () {
     let h = kvP('Araştırma sekmesinin beşinci dalı <b>Büyü</b>. Simya kulesi kurulunca açılır (Büyü bozma hariç). Kademeler öbür dallar gibi Üniversite seviyesi ve çağla açılır, seviyeler Üniversiteyi geçemez. İki kol var: <b>Savaş büyüsü</b> (savaştaki büyüleri güçlendirir) ve <b>Simya</b> (kuledeki işleri hızlandırır).',
       'The fifth research branch is <b>Magic</b>. It opens once the Alchemy tower is built (except Spellbreaking). Tiers open with University level and age like the other branches; levels cannot pass the University. Two arms: <b>Battle magic</b> (stronger spells in battle) and <b>Alchemy</b> (faster tower work).');
@@ -171,6 +171,17 @@ const KVZ = [
       ['Sv 20’den sonra her seviye yarım etki verir (öbür araştırmalar gibi).', 'After Lv 20 each level gives half effect (like other research).']
     ]);
   }, k: [] },
+  // 17.156 / 17.179: haritanın ortasındaki ortak Saray (saray.js)
+  { id: 'saray', t: 's', b: ['Saray (haritanın ortası)', 'The Palace (map centre)'], h: function () {
+    return kvP('Dünya haritasının tam ortasında herkesin gördüğü tek bir <b>Saray</b> var; Savaş sekmesindeki Saray kartından ya da haritada saraya dokunarak saldırırsın (İmparatorluk çağı). Her pazartesi saray muhafızlara (NPC garnizon) döner.', 'There is a single <b>Palace</b> at the very centre of the world map that everyone sees; attack it from the Palace card in the War tab or by tapping it on the map (Empire age). Every Monday it returns to its guards (an NPC garrison).') + kvLi([
+      ['<b>Ele geçirme:</b> garnizonu sıfırlayan sarayı loncası adına alır (loncası yoksa kendi adına) ve kral olur: güç +%5 ve unvanlar. Lonca arkadaşlarının saldırıları aynı garnizondan düşer.', '<b>Capture:</b> whoever breaks the garrison takes the palace for their guild (or themselves without one) and becomes king: +5% power and titles. Guildmates’ attacks wear down the same garrison.'],
+      ['<b>Saldırı:</b> günde 3 hak, her biri 10 enerji; ordu %25 kayıpta geri çekilir, düşenlerin en az %75’i revire gider. Garnizon saatte %2 toparlanır.', '<b>Attacks:</b> 3 a day, 10 energy each; your army retreats at 25% losses and at least 75% of the fallen go to the infirmary. The garrison recovers 2% an hour.'],
+      ['<b>Toplu saldırı:</b> Lonca sekmesindeki toplu saldırıda hedef olarak 👑 Saray seçilebilir. Düşman, toplanma açıldığı andaki garnizondur; ganimet yoktur. Zaferde saray açanın loncasına geçer ve yeni garnizon toplu ordunun 1,5 katı olur; yenilgide düşürülen asker garnizondan düşer.', '<b>Rally:</b> 👑 Palace can be chosen as the target of a guild rally. The enemy is the garrison at the moment the rally opens; there is no loot. On victory the palace goes to the opener’s guild with a new garrison of 1.5× the rally army; on defeat the soldiers felled come off the garrison.'],
+      ['<b>Büyüler yarım:</b> sarayda savaş büyüleri, büyücülerin alan büyüsü ve mistik komutan büyüleri yarım etkiyle çalışır. Toplu saldırıda büyü kullanılmaz.', '<b>Spells at half:</b> at the palace, battle spells, mages’ area spell and mystic commander spells work at half strength. Rallies use no spells.'],
+      ['<b>Savunma:</b> alınan saray 1 saat dokunulmazdır; sonra garnizon, alanın evdeki ordusunun 3 katıdır (onun birlik karışımı ve gücüyle). Sarayı tutan loncanın üyeleri günde bir kez takviye gönderebilir (evdeki ordunun yarısı kadar, asker kaybı yok).', '<b>Defence:</b> a captured palace is protected for 1 hour; then the garrison is 3× the captor’s home army (with their unit mix and power). Members of the holding guild can reinforce once a day (half their home army, no soldiers lost).'],
+      ['<b>Ödüller:</b> ele geçirene altın ve kalıntı; tutarken saatlik altın vergisi ve güç +%5; pazar gecesi sarayı tutan loncanın her üyesine postayla saray hazinesi (altın, kaynak, kalıntı, taç; kral bir taç fazla).', '<b>Rewards:</b> gold and a relic for the captor; while holding it an hourly gold tax and +5% power; at Sunday midnight everyone in the holding guild gets the palace treasury by mail (gold, resources, relics, crowns; the king one extra crown).']
+    ]);
+  }, k: ['saray', 'taht'] },
   { id: 'lord', t: 'l', b: ['Lord gücü ve yetenekler', 'Lord power and skills'], h: function () {
     const s = score(), ms = S.ms || 0, p = spAvail();
     const yap = Object.keys(SKD).map(function (k) { return kvYetMaks(p, S.sk[k]); });

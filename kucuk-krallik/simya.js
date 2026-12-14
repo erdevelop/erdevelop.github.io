@@ -67,7 +67,7 @@ function simBuyu(id) {
   const c = simBuyuBedel(B); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
   for (const r in c) S[r] -= c[r];
   if (B.kalkan) { S.kalkan = Math.max(now, S.kalkan || 0) + B.kalkan * 60000; if (S.draid) S.draid = null; S.raidT = Math.max(S.raidT || 0, S.kalkan); }
-  else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], Math.round(B.dk * (1 + (typeof arsBy === 'function' ? arsBy('rUzun') : 0)))); }); // 17.179 Uzun büyü
+  else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], Math.round(B.dk * (1 + (typeof arsBy === 'function' ? arsBy('rUzun') : 0)))); }); // 17.180 Uzun büyü
   M.b[id] = now + Math.round(B.bek * 60000 * (typeof arsByAz === 'function' ? arsByAz('rCember') : 1)); // Büyü çemberi
   toast(B.i + ' ' + kkL(B.n[0], B.n[1]) + ': ' + simBuyuMetin(B)); if (typeof sfx === 'function') sfx('tap');
   try { S.st = S.st || {}; S.st.buyu = (S.st.buyu || 0) + 1; } catch (e) { }

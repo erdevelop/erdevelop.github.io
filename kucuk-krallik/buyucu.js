@@ -31,7 +31,7 @@ function bycHitSar() {
         let hed = ['inf', 'spear', 'cav'].filter(function (k) { return df[k] >= .5; });
         if (!hed.length) hed = Object.keys(df).filter(function (k) { return df[k] >= .5; });
         let top = 0; hed.forEach(function (k) { top += df[k]; });
-        if (top > 0) hed.forEach(function (k) { const x = vur * BYC_ALAN * (p === 'A:' ? 1 + .03 * ((S.lv && S.lv.oMage) || 0) + (typeof arsBy === 'function' ? arsBy('rAlan') : 0) : 1) * df[k] / top; out[k] = (out[k] || 0) + x; mx[anah + k] = (mx[anah + k] || 0) + x; });
+        if (top > 0) hed.forEach(function (k) { const x = vur * BYC_ALAN * (typeof kkBuyuF === 'function' ? kkBuyuF() : 1) * (p === 'A:' ? 1 + .03 * ((S.lv && S.lv.oMage) || 0) + (typeof arsBy === 'function' ? arsBy('rAlan') : 0) : 1) * df[k] / top; out[k] = (out[k] || 0) + x; mx[anah + k] = (mx[anah + k] || 0) + x; });
       }
     } catch (e) { }
     return res;
@@ -58,7 +58,7 @@ function bycInit() {
     kyAskCap = function (k) { const c = o.apply(this, arguments); return k === 'mage' ? Math.round(c * BYC_KAP * (1 + (typeof arsBy === 'function' ? arsBy('rOkul') : 0))) : c; };
     kyAskCap._byc = 1;
   }
-  // 17.179 Kadim büyü (Büyü dalı): büyücü vuruşu ve canı
+  // 17.180 Kadim büyü (Büyü dalı): büyücü vuruşu ve canı
   if (typeof kkYetW === 'function' && !kkYetW._byc) { const w = kkYetW; kkYetW = function (u) { const x = w.apply(this, arguments); return u === 'mage' && typeof arsBy === 'function' ? x * (1 + arsBy('rKadim')) : x; }; kkYetW._byc = 1; }
   if (typeof kkYetA === 'function' && !kkYetA._byc) { const a = kkYetA; kkYetA = function (u) { const x = a.apply(this, arguments); return u === 'mage' && typeof arsBy === 'function' ? x * (1 + arsBy('rKadim')) : x; }; kkYetA._byc = 1;
   }

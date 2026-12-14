@@ -14,7 +14,7 @@ const ARS_DAL = {
   o: { ad: ['Askeri', 'Military'], renk: '#c9604f' },
   y: { ad: ['Yapı', 'Building'], renk: '#c9a145' },
   u: { ad: ['Üstatlar', 'Masters'], renk: '#a87fc9' },
-  m: { ad: ['Büyü', 'Magic'], renk: '#8a5cf0' } // 17.179
+  m: { ad: ['Büyü', 'Magic'], renk: '#8a5cf0' } // 17.180
 };
 const ARS_KADEME = [
   { ad: ['Temeller', 'Foundations'], uni: 1, cag: 2 },
@@ -27,7 +27,7 @@ const ARS_KADEME = [
 const ARS = {
   rwood: ['e', 1], rstone: ['e', 1], rfarm: ['e', 1], rDem: ['e', 1], rtrade: ['e', 1], rSul: ['e', 2], rgold: ['e', 2], rDeg: ['e', 3], rOcak: ['e', 3], rLonca: ['e', 4], rBanka: ['e', 4], rAltin: ['e', 5], rDeniz: ['e', 5],
   rtrain: ['o', 1], rTahk: ['o', 1], rLegion: ['o', 2], rCerrah: ['o', 2], rDuzen: ['o', 3], rKervan: ['o', 3], rAkad: ['o', 4], rAkin: ['o', 4], rEfs: ['o', 5],
-  // 17.179 Büyü dalı: Savaş büyüsü kolu (Büyü bozma Askeri'den buraya taşındı, seviyesi aynı) ve Simya kolu
+  // 17.180 Büyü dalı: Savaş büyüsü kolu (Büyü bozma Askeri'den buraya taşındı, seviyesi aynı) ve Simya kolu
   rBuyuG: ['m', 1], rAlan: ['m', 2], rBozma: ['m', 3], rMistik: ['m', 4], rKadim: ['m', 5],
   rDemle: ['m', 1], rUzun: ['m', 2], rCember: ['m', 3], rOkul: ['m', 4],
   rbuild: ['y', 1], rstore: ['y', 2], rKemer: ['y', 3], rPlan: ['y', 4], rHarUs: ['y', 5]
@@ -63,7 +63,7 @@ function arsKilit(k) {
   if (uni < kd.uni) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': Üniversite Sv ' + kd.uni + ' gerekli', 'Tier ' + ARS_ROMA[a[1] - 1] + ': University Lv ' + kd.uni + ' needed');
   return '';
 }
-// 17.179: Büyü dalı etkileri (Sv 20'den sonra yarım artış). savasbuyu.js, buyucu.js, mistik.js, simya.js kullanır.
+// 17.180: Büyü dalı etkileri (Sv 20'den sonra yarım artış). savasbuyu.js, buyucu.js, mistik.js, simya.js kullanır.
 function arsV(k) { try { return typeof kkLin === 'function' ? kkLin((S.lv && S.lv[k]) || 0) : ((S.lv && S.lv[k]) || 0); } catch (e) { return 0; } }
 const ARS_BY = { rBuyuG: .03, rAlan: .04, rMistik: .03, rKadim: .015, rDemle: .03, rUzun: .04, rCember: .03, rOkul: .04 };
 function arsBy(k) { return (ARS_BY[k] || 0) * arsV(k); }
@@ -291,7 +291,7 @@ function arsInit() {
   arsCarpSar();
   // üstat yuvası araştırmalarının etki yazısı ve İngilizce adları
   try { arsYuvaKeys().forEach(function (k) { if (!D[k]) return; if (typeof EFX !== 'undefined') EFX[k] = function (l) { return arsYuvaMetin(k, l); }; ARS_EN[k] = kkT(D[D[k].yuva].n) + ' master'; }); } catch (e) { }
-  // 17.179 Büyü dalı etki yazıları
+  // 17.180 Büyü dalı etki yazıları
   try {
     const yz = function (x) { return typeof kkYzd === 'function' ? kkYzd(x) : Math.round(x * 1000) / 10; }, li = function (l) { return typeof kkLin === 'function' ? kkLin(l) : l; };
     const ET = { rBuyuG: ['Ateş topu, Yıldırım ve Şifa dalgası', '+'], rAlan: ['Büyücü alan büyüsü', '+'], rMistik: ['Mistik komutan büyüsü', '+'], rKadim: ['Büyücü vuruşu ve canı', '+'], rDemle: ['Simya hazırlama süresi', '−'], rUzun: ['Simya büyülerinin süresi', '+'], rCember: ['Simya büyüsü bekleme süresi', '−'], rOkul: ['Büyücü salonu asker sınırı', '+'] };
