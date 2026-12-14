@@ -226,7 +226,8 @@ const KVZ = [
   { id: 'canta', t: 'c', b: ['Çanta ve eşyalar', 'Bag and items'], h: function () {
     return kvLi([
       ['⏳ <b>Hızlandırmalar</b> (5 dk, 1 sa, 8 sa): işin yanındaki mor düğme işi bitirecek kadarını kullanır; artan süre yukarı yuvarlanıp 5 dk olarak geri döner. Çanta sekmesinde otomatik kullanım açılabilir.', '⏳ <b>Speed-ups</b> (5 min, 1 h, 8 h): the purple button next to a job uses just enough; leftover time is rounded up and returned as 5 min items. Auto use can be turned on in the Bag tab.'],
-      ['Eşyalar Dükkan’dan, günlük çarktan, giriş serisinden, sezon yolundan, lord, ejder ve kuşatma zaferlerinden gelir.', 'Items come from the Shop, daily wheel, login streak, season path and lord, dragon and siege victories.']
+      ['Eşyalar Dükkan’dan, günlük çarktan, giriş serisinden, sezon yolundan, lord, ejder ve kuşatma zaferlerinden gelir.', 'Items come from the Shop, daily wheel, login streak, season path and lord, dragon and siege victories.'],
+      ['🔍 <b>Süzgeç</b> (Çanta ve Dükkan): üstteki kutuya adın bir kısmını yaz (Türkçe harfler şart değil, “egit” de bulur) ya da bir tür çipine dokun: Hızlandırma, Kaynak, Güçlendirme, Diğer. Aynı çipe yeniden dokununca hepsi görünür. Seçim oyun açık kaldıkça hatırlanır; Çanta ve Dükkan’ın seçimi ayrıdır.', '🔍 <b>Filter</b> (Bag and Shop): type part of a name in the box on top or tap a type chip: Speed-ups, Resources, Boosts, Other. Tap the same chip again to see everything. The choice is kept while the game stays open, separately for Bag and Shop.']
     ]);
   } },
   // 17.168: Simya kulesi iksirleri ve büyüleri (tablolar simya.js tanımlarından)

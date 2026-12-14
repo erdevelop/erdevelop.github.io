@@ -41,6 +41,7 @@ let _skCantaY = null;
 function skCantaCiz(zorla) {
   const p = $('cantaP'); if (!p) return;
   if (!zorla && !kkGorunur(p)) return;
+  if (!zorla && document.activeElement && document.activeElement.id === 'cntAra' && p.contains(document.activeElement)) return; // 17.182: aranırken yeniden çizme (klavye kapanmasın)
   const h = cantaIc(); if (zorla || p._h !== h) { p._h = h; p.innerHTML = h; }
 }
 function skCantaAcildi() {

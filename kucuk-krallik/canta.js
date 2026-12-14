@@ -84,7 +84,7 @@ function cantaSanalHtml() {
   return CANTA_SANAL.map(function (o) {
     const n = o.say(); if (!n) return '';
     const ek = o.ek ? o.ek() : '';
-    return '<div class="cnte r2"><span class="cnti">' + cantaSanalIk(o) + '<b>' + fmt(n) + '</b></span><span class="cntm"><b>' + kkEsc(kkL(o.n[0], o.n[1])) + (ek ? ' <small class="cnek">· ' + kkEsc(ek) + '</small>' : '') + '</b><small>' + kkEsc(kkL(o.d[0], o.d[1])) + '</small></span><button class="sm' + (o.git ? '' : ' g') + '" data-cnk="' + o.id + '">' + (o.git ? kkL('Göster', 'Show') : kkL('Bilgi', 'Info')) + '</button></div>';
+    return '<div class="cnte r2"' + cntAttr(o.id, kkL(o.n[0], o.n[1])) + '><span class="cnti">' + cantaSanalIk(o) + '<b>' + fmt(n) + '</b></span><span class="cntm"><b>' + kkEsc(kkL(o.n[0], o.n[1])) + (ek ? ' <small class="cnek">· ' + kkEsc(ek) + '</small>' : '') + '</b><small>' + kkEsc(kkL(o.d[0], o.d[1])) + '</small></span><button class="sm' + (o.git ? '' : ' g') + '" data-cnk="' + o.id + '">' + (o.git ? kkL('Göster', 'Show') : kkL('Bilgi', 'Info')) + '</button></div>';
   }).join('');
 }
 function cantaSanalBilgi(o) {
@@ -155,16 +155,75 @@ function cantaHizSec(id) {
     return '<button class="sm' + (bit ? '' : ' g') + '" data-cnh="' + x.key + '"><b>' + kkEsc(x.ad) + '</b><small>' + (typeof kkSure === 'function' ? kkSure(x.kal) : '') + (bit ? kkL(' · hemen biter', ' · finishes now') : '') + '</small></button>';
   }).join('') + '</div>', function (e, b) { if (b && b.dataset.cnh) { kkMKapat(); cantaKullan(id, b.dataset.cnh); } });
 }
+/* ---------- süzgeç (17.182) ----------
+   Çanta ve Dükkan'ın üstünde tür çipleri + arama kutusu. Seçim oturum boyunca hatırlanır (sessionStorage kkCntF),
+   Çanta ve Dükkan'ın seçimi ayrıdır. Süzme DOM üzerinde yapılır (yazarken liste yeniden çizilmez, klavye kapanmaz);
+   çizim de aynı durumu okuduğu için saniyelik yenileme seçimi bozmaz. */
+const CNT_KAT = [['h', '⏩', ['Hızlandırma', 'Speed-ups']], ['k', '📦', ['Kaynak', 'Resources']], ['g', '✨', ['Güçlendirme', 'Boosts']], ['d', '🎴', ['Diğer', 'Other']]];
+function cntKat(id) {
+  if (id[0] === '_') return id === '_mc' || id === '_en' ? 'k' : 'd';
+  const E = ESYA[id]; if (!E) return 'd';
+  if (E.hz || E.yr) return 'h';
+  if (E.snd || E.kese || E.en) return 'k';
+  if (E.buf || E.kalkan || E.sifa) return 'g';
+  return 'd';
+}
+let _cntF = null;
+function cntF(sek) {
+  if (!_cntF) { try { _cntF = JSON.parse(sessionStorage.getItem('kkCntF') || 'null'); } catch (e) { } if (!_cntF || typeof _cntF !== 'object') _cntF = {}; }
+  const k = sek || cantaSek; if (!_cntF[k] || typeof _cntF[k] !== 'object') _cntF[k] = { k: '', q: '' };
+  return _cntF[k];
+}
+function cntFKaydet() { try { sessionStorage.setItem('kkCntF', JSON.stringify(_cntF || {})); } catch (e) { } }
+function cntNorm(t) { return String(t || '').toLocaleLowerCase('tr').replace(/[ıİ]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u'); }
+function cntUyar(kat, ad) { const F = cntF(); return (!F.k || F.k === kat) && (!F.q || cntNorm(ad).indexOf(cntNorm(F.q).trim()) >= 0); }
+// satırın süzgeç öznitelikleri (data-ck tür, data-ca aranacak ad) ve gizli sınıfı
+function cntAttr(id, ad) { const kat = cntKat(id); return ' data-ck="' + kat + '" data-ca="' + kkEsc(ad) + '"' + (cntUyar(kat, ad) ? '' : ' hidden'); }
+// ids: görünümdeki eşya kimlikleri (türe göre sayı ve yalnız dolu türlerin çipleri)
+function cntBarHtml(ids) {
+  const say = {}; ids.forEach(function (id) { const k = cntKat(id); say[k] = (say[k] || 0) + 1; });
+  const dolu = CNT_KAT.filter(function (x) { return say[x[0]]; }); if (ids.length < 4 && !cntF().q) return '';
+  const F = cntF(); if (F.k && !say[F.k]) F.k = '';
+  const cip = function (k, ik, ad, n) { return '<button type="button" class="cnfc' + (F.k === k ? ' on' : '') + '" data-cnf="' + k + '">' + (ik ? '<i>' + ik + '</i>' : '') + kkEsc(ad) + '<small>' + n + '</small></button>'; };
+  return '<div class="cnf"><label class="cnfa"><span aria-hidden="true">🔍</span><input id="cntAra" type="search" enterkeyhint="search" autocomplete="off" placeholder="' + kkL('Eşya ara', 'Search items') + '" value="' + kkEsc(F.q) + '"><button type="button" class="cnfx" data-cnfx="1"' + (F.q ? '' : ' hidden') + ' aria-label="' + kkL('Temizle', 'Clear') + '">✕</button></label>' +
+    (dolu.length > 1 ? '<div class="cnfs">' + cip('', '', kkL('Tümü', 'All'), ids.length) + dolu.map(function (x) { return cip(x[0], x[1], kkL(x[2][0], x[2][1]), say[x[0]]); }).join('') + '</div>' : '') + '</div>';
+}
+function cntBosHtml(gor) { return '<p class="eff cnfb"' + (gor ? '' : ' hidden') + '>' + kkL('Bu süzgece uyan eşya yok.', 'No items match this filter.') + '</p>'; }
+// seçimi ekrandaki listeye uygula (yeniden çizmeden)
+function cntUygula(kok) {
+  if (!kok) return; let n = 0;
+  kok.querySelectorAll('.cnte[data-ck]').forEach(function (r) { const ok = cntUyar(r.dataset.ck, r.dataset.ca); r.hidden = !ok; if (ok) n++; });
+  const F = cntF();
+  kok.querySelectorAll('.cnfc').forEach(function (b) { b.classList.toggle('on', (b.dataset.cnf || '') === F.k); });
+  const x = kok.querySelector('.cnfx'); if (x) x.hidden = !F.q;
+  const b = kok.querySelector('.cnfb'); if (b) b.hidden = n > 0 || !kok.querySelector('.cnte[data-ck]');
+  const p = $('cantaP'); if (p && p.contains(kok)) p._h = null; // sonraki saniyelik çizim yeni durumu yazsın
+}
+function cntKok(el) { return el && (el.closest('#cantaP') || el.closest('.cntSz')); }
+function cntSuzInit() {
+  if (cntSuzInit._ok) return; cntSuzInit._ok = 1;
+  document.addEventListener('input', function (e) { const t = e.target; if (!t || t.id !== 'cntAra') return; cntF().q = t.value.slice(0, 40); cntFKaydet(); cntUygula(cntKok(t)); });
+  document.addEventListener('keydown', function (e) { const t = e.target; if (t && t.id === 'cntAra' && e.key === 'Enter') { e.preventDefault(); t.blur(); } });
+  document.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-cnf],[data-cnfx]'); if (!b) return;
+    e.stopPropagation(); e.preventDefault();
+    const F = cntF();
+    if (b.dataset.cnfx) { F.q = ''; const i = $('cntAra'); if (i) i.value = ''; }
+    else F.k = F.k === b.dataset.cnf ? '' : b.dataset.cnf;
+    cntFKaydet(); cntUygula(cntKok(b));
+  }, true);
+}
 /* ---------- görünüm ---------- */
 let cantaSek = 'c';
 function cantaIc() {
   const C = canta(), Y = (typeof _skCantaY !== 'undefined' && _skCantaY) || S.cantaY || {}, ids = Object.keys(ESYA).filter(function (k) { return C[k] > 0; });
   const kal = S.kalkan && S.kalkan > Date.now() ? '<p class="eff" style="margin:0 0 8px">🛡️ ' + kkL('Kalkan etkin: ', 'Shield active: ') + (typeof kkSure === 'function' ? kkSure(S.kalkan - Date.now()) : '') + '</p>' : '';
-  const kt = cantaSanalHtml();
-  const g = (ids.length || kt) ? '<div id="cantaV" class="cntg">' + kt + ids.map(function (k) {
+  const kt = cantaSanalHtml(), sids = CANTA_SANAL.filter(function (o) { return o.say(); }).map(function (o) { return o.id; }).concat(ids);
+  const bar = cntBarHtml(sids), bos = bar ? cntBosHtml(!sids.some(function (id) { return cntUyar(cntKat(id), id[0] === '_' ? (function (o) { return kkL(o.n[0], o.n[1]); })(CANTA_SANAL.find(function (o) { return o.id === id; })) : kkL(ESYA[id].n[0], ESYA[id].n[1])); })) : '';
+  const g = (ids.length || kt) ? bar + '<div id="cantaV" class="cntg">' + kt + ids.map(function (k) {
     const E = ESYA[k];
-    return '<div class="cnte r' + (E.r || 1) + '"><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(k) : E.i) + '<b>' + C[k] + '</b></span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (Y[k] ? ' <em class="cnty">' + kkL('YENİ', 'NEW') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small>' + (function () { const x = esyaSimdi(k); return x ? '<small class="cnsim">' + kkL('Şimdi: ', 'Now: ') + kkEsc(x) + '</small>' : ''; })() + '</span><button class="sm" data-cnk="' + k + '">' + kkL('Kullan', 'Use') + '</button></div>';
-  }).join('') + '</div>' : '<p id="cantaV" class="eff" style="margin:0">' + kkL('Çantan boş. Eşyaları Dükkan’dan alabilirsin; ayrıca günlük çarktan, giriş serisinden, etkinliklerden ve lord, ejder, kuşatma zaferlerinden gelir.', 'Your bag is empty. Buy items in the Shop; they also come from the daily wheel, login streak, events and lord, dragon and siege victories.') + '</p>';
+    return '<div class="cnte r' + (E.r || 1) + '"' + cntAttr(k, kkL(E.n[0], E.n[1])) + '><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(k) : E.i) + '<b>' + C[k] + '</b></span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (Y[k] ? ' <em class="cnty">' + kkL('YENİ', 'NEW') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small>' + (function () { const x = esyaSimdi(k); return x ? '<small class="cnsim">' + kkL('Şimdi: ', 'Now: ') + kkEsc(x) + '</small>' : ''; })() + '</span><button class="sm" data-cnk="' + k + '">' + kkL('Kullan', 'Use') + '</button></div>';
+  }).join('') + '</div>' + bos : '<p id="cantaV" class="eff" style="margin:0">' + kkL('Çantan boş. Eşyaları Dükkan’dan alabilirsin; ayrıca günlük çarktan, giriş serisinden, etkinliklerden ve lord, ejder, kuşatma zaferlerinden gelir.', 'Your bag is empty. Buy items in the Shop; they also come from the daily wheel, login streak, events and lord, dragon and siege victories.') + '</p>';
   const dk = typeof dkHtml === 'function', nok = dk && typeof dkNokta === 'function' && dkNokta();
   const sek = dk ? '<div class="cnts"><button class="' + (cantaSek === 'c' ? 'on' : '') + '" data-cns="c">🎒 ' + kkL('Çanta', 'Bag') + '</button><button class="' + (cantaSek === 'd' ? 'on' : '') + '" data-cns="d">🛒 ' + kkL('Dükkan', 'Shop') + (nok ? '<i class="cntn"></i>' : '') + '</button></div>' : '';
   return sek + (cantaSek === 'd' && dk ? dkHtml() : kal + g);
@@ -193,8 +252,17 @@ function cantaInit() {
     '.cntm small.cnsim{display:block;margin-top:2px;font-weight:700;color:var(--ink);opacity:.9}.cntm small.cnsim::first-letter{color:inherit}' +
     '.cnti b{position:absolute;right:-6px;bottom:-6px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;text-align:center}.cntm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cntm small{color:var(--mute);font-size:12px}' +
     '.cnty{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#E2574C;border-radius:6px;padding:1px 5px;vertical-align:2px}.cnts{display:flex;gap:6px;margin:0 0 10px}.cnts button{flex:1;position:relative;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}.cnts button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}.cntn{position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:#E2574C}' +
-    '.cnth{display:flex;flex-direction:column;gap:6px}.cnth button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}.cnth small{opacity:.8;font-weight:500}';
+    '.cnth{display:flex;flex-direction:column;gap:6px}.cnth button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}.cnth small{opacity:.8;font-weight:500}' +
+    // 17.182 süzgeç: arama kutusu + kaydırılabilir tür çipleri
+    '.cnte[hidden],.cnfb[hidden],.cnfx[hidden]{display:none!important}.cnf{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}' +
+    '.cnfa{display:flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13px}.cnfa>span{opacity:.6;font-size:12px}' +
+    '.cnfa input{flex:1;min-width:0;height:100%;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0;color:var(--ink);font:600 14px Nunito,system-ui,sans-serif;-webkit-appearance:none;appearance:none}.cnfa input::-webkit-search-cancel-button{display:none}.cnfa:focus-within{border-color:var(--acc)}' +
+    '.cnfx{flex:none;width:26px;height:26px;min-width:0;padding:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--line) 70%,transparent)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;font-size:11px;line-height:26px}' +
+    '.cnfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -2px;padding:0 2px}.cnfs::-webkit-scrollbar{display:none}' +
+    '.cnfc{flex:none;display:inline-flex;align-items:center;gap:4px;height:28px;min-width:0;padding:0 10px!important;border-radius:14px!important;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important;font:700 12.5px Nunito,system-ui,sans-serif;white-space:nowrap}' +
+    '.cnfc i{font-style:normal;font-size:12px}.cnfc small{font-size:10.5px;font-weight:800;opacity:.55}.cnfc.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}.cnfc.on small{opacity:.85}.cnfb{margin:6px 0 0;text-align:center}';
   document.head.appendChild(st);
+  cntSuzInit();
   const hdr = document.querySelector('.clk .hdr');
   if (hdr && !$('cantaBtn') && typeof sekmeInit !== 'function') { // 12 sekmeli düzende Çanta sekmesi var, üst düğmeye gerek yok
     const b = document.createElement('button'); b.id = 'cantaBtn'; b.className = 'mini'; b.type = 'button'; b.title = kkL('Çanta', 'Bag'); b.setAttribute('aria-label', kkL('Çanta', 'Bag'));
