@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* 17.154: Dünya haritasının merkezinde ortak Saray (Taht kalesinin ortak hâli)
+/* 17.156: Dünya haritasının merkezinde ortak Saray (Taht kalesinin ortak hâli)
    - Saray haritanın tam ortasında (WC:WC) durur; tek bir saray vardır ve herkes aynısını görür. Firestore: kk_saray/durum.
    - Her hafta (pazartesi) sarayı NPC garnizon tutar. Garnizonu sıfırlayan oyuncu sarayı loncası adına alır (loncası yoksa kendi adına).
      Lonca üyelerinin saldırıları aynı garnizondan düşer; böylece loncaca alınır.
