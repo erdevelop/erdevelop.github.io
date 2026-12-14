@@ -24,7 +24,7 @@
     if (C.yer[uid]) return C.yer[uid];
     wEnsure(); const h = hash(uid), h2 = hash(uid + '#');
     for (let k = 0; k < 120; k++) {
-      const a = (h + k * .618) * 6.283, r = 14 + ((h2 + k * .37) % 1) * 10, i = Math.round(WC + r * Math.cos(a)), j = Math.round(WC + r * Math.sin(a));
+      const a = (h + k * .618) * 6.283, r = 16 + ((h2 + k * .37) % 1) * 14, i = Math.round(WC + r * Math.cos(a)), j = Math.round(WC + r * Math.sin(a));
       if (i < 2 || j < 2 || i > WN - 3 || j > WN - 3) continue; const t = WTILE[i][j]; if (t === 'water' || t === 'sea' || t === 'mount') continue;
       if (dolu.some(function (p) { return Math.abs(p[0] - i) <= 2 && Math.abs(p[1] - j) <= 2; })) continue;
       C.yer[uid] = [i, j]; return C.yer[uid];

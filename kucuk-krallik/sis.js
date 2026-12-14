@@ -68,7 +68,7 @@
     c.beginPath(); c.moveTo(t[0], t[1] - hh * pad); c.lineTo(r[0] + hw * pad, r[1]); c.lineTo(b[0], b[1] + hh * pad); c.lineTo(l[0] - hw * pad, l[1]); c.closePath();
     c.fillStyle = 'rgb(214,219,226)'; c.fill();
     c.save(); c.clip();
-    for (let k = 0; k < 260; k++) { const u = wHash(k, 401) * WN, v = wHash(k, 977) * WN, p = wIso(u, v), rr = 60 + wHash(k, 13) * 160; c.fillStyle = k % 3 ? 'rgba(240,243,247,.55)' : 'rgba(176,184,196,.35)'; c.beginPath(); c.ellipse(p[0], p[1], rr, rr * .5, 0, 0, 6.3); c.fill(); }
+    for (let k = 0; k < Math.round(260 * WN * WN / 3969); k++) { const u = wHash(k, 401) * WN, v = wHash(k, 977) * WN, p = wIso(u, v), rr = 60 + wHash(k, 13) * 160; c.fillStyle = k % 3 ? 'rgba(240,243,247,.55)' : 'rgba(176,184,196,.35)'; c.beginPath(); c.ellipse(p[0], p[1], rr, rr * .5, 0, 0, 6.3); c.fill(); }
     c.restore();
     // açık karoları yumuşak kenarla sil
     c.globalCompositeOperation = 'destination-out';
