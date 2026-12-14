@@ -102,7 +102,20 @@ function kkSahneCiz(now) {
     L.forEach(function (o) { kkFigur(c, o.p[0], o.p[1], o.f.k, col, dir, t + o.f.seed * 3, o.dead, sc); });
     return L;
   };
-  const LA = sideCiz(a.A, cap.A0, idx, 1, '#3f6fb0', 0), LB = sideCiz(a.B, cap.B0, idx, -1, a.d.col || '#a8382c', 1);
+  const LA = sideCiz(a.A, cap.A0, idx, 1, '#3f6fb0', 0); let LB = sideCiz(a.B, cap.B0, idx, -1, a.d.col || '#a8382c', 1), hyc = 0;
+  // 17.138: hayvan savaşı: sağda tek büyük hayvan ve can çubuğu
+  if (cap.hay) {
+    const hy = cap.hay; hyc = Math.max(0, kkDeger({ _c: hy.c1 }, a.sn.map(function (x) { return x[1]; }), pos, '_c'));
+    const olu = hyc < .5 && t >= intro, sz = Math.round(78 * sc * (hy.t === 'mamut' ? 1.3 : hy.t === 'kurt' || hy.t === 'domuz' ? .85 : 1));
+    const march = t < intro ? (1 - t / intro) * W * .32 : 0, bx = front + gap * 1.9 + march, by = gy + (H - gy) * .55;
+    const zip = t >= intro && !a.bitti && !olu ? Math.abs(Math.sin(t * 5)) * 4 * sc : 0;
+    c.save(); c.translate(bx, by - zip); if (olu) { c.globalAlpha = .45; c.rotate(Math.PI / 2 * .9); }
+    c.font = sz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(hy.i, 0, 0); c.restore();
+    const bw = 110 * sc, fr = Math.max(0, Math.min(1, hyc / Math.max(1, hy.can0))), y0 = by - sz * .75;
+    c.fillStyle = 'rgba(30,20,10,.55)'; c.fillRect(bx - bw / 2, y0, bw, 8 * sc); c.fillStyle = fr > .3 ? '#c0563f' : '#e08a3a'; c.fillRect(bx - bw / 2 + 1, y0 + 1, (bw - 2) * fr, 8 * sc - 2);
+    if (hy.c1 < hy.can0) { c.fillStyle = 'rgba(120,120,120,.6)'; c.fillRect(bx - bw / 2 + 1 + (bw - 2) * (hy.c1 / hy.can0), y0 + 1, (bw - 2) * (1 - hy.c1 / hy.can0), 8 * sc - 2); }
+    LB = [{ f: { k: 'x' }, p: [bx, by], dead: olu }];
+  }
   // atışlar: okçular ve katapultlar
   if (t > intro && bp < 1) {
     if (now - a.lastShot > 110) {
@@ -129,14 +142,14 @@ function kkSahneCiz(now) {
   // sayaçlar
   const sumAt = function (S0, si) { let v = 0; const L = a.sn.map(function (x) { return x[si]; }); for (const k in S0) v += kkDeger(S0, L, pos, k); return Math.round(v); }, nA = sumAt(cap.A0, 0), nB = sumAt(cap.B0, 1);
   kkEtiket(c, 12 * sc, 12 * sc, kkL('Ordun: ', 'Your army: ') + fmt(nA) + ' / ' + fmt(Math.round(kkTot(cap.A0))), '#3f6fb0', 'left', sc);
-  kkEtiket(c, W - 12 * sc, 12 * sc, kkL('Düşman: ', 'Enemy: ') + fmt(nB) + ' / ' + fmt(Math.round(kkTot(cap.B0))), a.d.col || '#a8382c', 'right', sc);
+  kkEtiket(c, W - 12 * sc, 12 * sc, cap.hay ? cap.hay.i + ' ' + kkL('Can: ', 'Health: ') + fmt(Math.round(hyc)) + ' / ' + fmt(cap.hay.can0) : kkL('Düşman: ', 'Enemy: ') + fmt(nB) + ' / ' + fmt(Math.round(kkTot(cap.B0))), a.d.col || '#a8382c', 'right', sc);
   const st = document.getElementById('kksS');
   // sonuç
   if (t >= a.T) {
     if (!a.bitti) {
       a.bitti = true; document.getElementById('kksAtla').classList.add('hide'); document.getElementById('kksOk').classList.remove('hide');
       if (a.d.rep) document.getElementById('kksRap').classList.remove('hide');
-      st.textContent = kkL('Kayıp: ', 'Losses: ') + fmt(Math.round(kkTot(cap.A0) - kkTot(cap.A1))) + kkL(' asker · Düşman kaybı: ', ' soldiers · Enemy losses: ') + fmt(Math.round(kkTot(cap.B0) - kkTot(cap.B1)));
+      st.textContent = kkL('Kayıp: ', 'Losses: ') + fmt(Math.round(kkTot(cap.A0) - kkTot(cap.A1))) + (cap.hay ? kkL(' asker · Hayvana hasar: ', ' soldiers · Damage to the beast: ') + fmt(Math.max(0, cap.hay.c1 - cap.hay.c2)) : kkL(' asker · Düşman kaybı: ', ' soldiers · Enemy losses: ') + fmt(Math.round(kkTot(cap.B0) - kkTot(cap.B1))));
     }
     const k = Math.min(1, (t - a.T) / .5); c.fillStyle = 'rgba(20,14,8,' + (.35 * k) + ')'; c.fillRect(0, 0, W, H);
     c.save(); c.translate(W / 2, H / 2); c.scale(.8 + .2 * k, .8 + .2 * k); c.globalAlpha = k;

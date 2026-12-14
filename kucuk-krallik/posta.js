@@ -189,7 +189,7 @@ function postaTik(e) {
     if (!m.y && m.rid && typeof RAP_YILDIZ !== 'undefined' && kkRapYildizlar().length >= RAP_YILDIZ) { toast(kkL('En çok ' + RAP_YILDIZ + ' savaş raporu yıldızlanabilir. Önce birinin yıldızını kaldır.', 'You can star up to ' + RAP_YILDIZ + ' battle reports. Unstar one first.')); return; }
     m.y = m.y ? 0 : 1; if (!m.y && typeof kkRapBuda === 'function') kkRapBuda(); save(); postaCiz(); } return; }
   if (b.dataset.pms) { const id = +b.dataset.pms, mm = postaListe().find(function (x) { return x.id === id; }); if (mm && postaBekliyor(mm)) postaAl([mm]); S.posta = postaListe().filter(function (m) { return m.id !== id; }); kkPostaAcikId = null; save(); postaCiz(); postaRozet(); return; }
-  if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
+  if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn, hay: r.hay }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
   if (b.dataset.rhed) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rhed; }); const t = r && kkRapHedef(r); if (t) { postaKapat(); const tb = document.querySelector('.tab[data-t="s"]'); if (tb && !tb.classList.contains('on')) tb.click(); wSelect(t); const hv = $('hedefv'); if (hv) { hv._h = ''; render(); const c = hv.querySelector('.hsel'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } return; }
 }
 
@@ -199,6 +199,7 @@ function postaRapor(r) {
   const kay = kkRapKayip(r), lt = kkRapLoot(r.loot, true), parca = [kkRapSonuc(r)];
   if (r.yer !== 'siginma') parca.push(kkL('kayıp ', 'losses ') + fmt(kay));
   if (lt) parca.push(lt);
+  if (r.hay) { parca.splice(1, 0, r.hay.i + ' ' + kkL('can ', 'health ') + fmt(r.hay.c1) + ' → ' + fmt(r.hay.c2)); if (r.hay.es && r.hay.es.length) parca.push('🎁 ' + r.hay.es.join(', ')); }
   postaEkle(r.yer === 'savunma' || r.yer === 'siginma' ? 'savunma' : 'savas', r.ad, parca.join(' · '), { rid: r.id });
 }
 function postaInit() {
