@@ -156,8 +156,19 @@ const KVZ = [
     return h + kvLi([
       ['<b>Düşman büyücüleri:</b> Şehir çağından lordların yaklaşık üçte biri ve rakibin Lord Torvin ordusunun bir kısmını büyücüye çevirir ve bir savaş büyüsü taşır (Ateş topu, Buz zinciri, Taş kalkan; Hanedanlık’tan Yıldırım).', '<b>Enemy mages:</b> from the City age about a third of lords and your rival Lord Torvin turn part of their army into mages and carry a battle spell (Fireball, Ice chains, Stone shield; Lightning from the Dynasty).'],
       ['Haritada hedef kartında 🧙 yazar; <b>Gözcü kulesi Sv 10</b>’dan hangi büyü olduğunu da gösterir. Düşman büyüsü raporda kırmızı şeritte görünür.', 'The target card on the map shows 🧙; from <b>Watchtower Lv 10</b> it also names the spell. Enemy spells show in a red strip in the report.'],
-      ['<b>Büyü bozma</b> araştırması (Askeri › Savunma, Kervan yollarının yanında): düşman büyüsünün etkisi −%10 / seviye, en çok −%40.', '<b>Spellbreaking</b> research (Military › Defence, beside Caravan roads): enemy spells −10% per level, up to −40%.'],
+      ['<b>Büyü bozma</b> araştırması (Araştırma › Büyü › Savaş büyüsü): düşman büyüsünün etkisi −%10 / seviye, en çok −%40.', '<b>Spellbreaking</b> research (Research › Magic › Battle magic): enemy spells −10% per level, up to −40%.'],
       ['Karşı koyma: süvari büyücüyü avlar, okçu arka safa da atar, Kâhin ve Gözcü kulesi büyüyü önceden gösterir.', 'Counters: cavalry hunt mages, archers reach the back line, the Oracle and the Watchtower reveal the spell in advance.']
+    ]);
+  }, k: [] },
+  // 17.179: araştırmada Büyü dalı (arastirma.js ARS 'm')
+  { id: 'buyudal', t: 'h', b: ['Araştırma: Büyü dalı', 'Research: Magic branch'], h: function () {
+    let h = kvP('Araştırma sekmesinin beşinci dalı <b>Büyü</b>. Simya kulesi kurulunca açılır (Büyü bozma hariç). Kademeler öbür dallar gibi Üniversite seviyesi ve çağla açılır, seviyeler Üniversiteyi geçemez. İki kol var: <b>Savaş büyüsü</b> (savaştaki büyüleri güçlendirir) ve <b>Simya</b> (kuledeki işleri hızlandırır).',
+      'The fifth research branch is <b>Magic</b>. It opens once the Alchemy tower is built (except Spellbreaking). Tiers open with University level and age like the other branches; levels cannot pass the University. Two arms: <b>Battle magic</b> (stronger spells in battle) and <b>Alchemy</b> (faster tower work).');
+    if (typeof ARS !== 'undefined' && typeof EFX !== 'undefined') h += kvTablo([kkL('Araştırma', 'Research'), kkL('Kademe', 'Tier'), kkL('Sv 1', 'Lv 1')], Object.keys(ARS).filter(function (k) { return ARS[k][0] === 'm' && D[k]; }).sort(function (a, b) { return ARS[a][1] - ARS[b][1]; }).map(function (k) { let e = ''; try { e = String(EFX[k](0)).split(' → ').pop(); } catch (x) { } return [(typeof ARS_IK !== 'undefined' && ARS_IK[k] || '') + ' ' + kkEsc(typeof arsAd === 'function' ? arsAd(k) : D[k].n), ARS_ROMA[ARS[k][1] - 1], kkEsc(kkT(e))]; }));
+    return h + kvLi([
+      ['Büyü bozma Askeri › Savunma’dan buraya taşındı; seviyen aynen duruyor.', 'Spellbreaking moved here from Military › Defence; your level is kept.'],
+      ['Süre kısaltan araştırmalar (İksir demleme, Büyü çemberi) her seviyede kalan sürenin %3’ünü keser, yani etkileri yavaşça artar.', 'Time-cutting research (Potion brewing, Spell circle) cut 3% of the remaining time per level, so they grow slowly.'],
+      ['Sv 20’den sonra her seviye yarım etki verir (öbür araştırmalar gibi).', 'After Lv 20 each level gives half effect (like other research).']
     ]);
   }, k: [] },
   { id: 'lord', t: 'l', b: ['Lord gücü ve yetenekler', 'Lord power and skills'], h: function () {

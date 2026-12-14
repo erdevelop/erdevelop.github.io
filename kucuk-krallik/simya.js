@@ -36,7 +36,7 @@ function simCarp() { return typeof kkAskBedel === 'function' ? kkAskBedel() : 1;
 function simUpBedel(lv) { const m = Math.pow(1.6, Math.min(lv, 10)) * Math.pow(1.3, Math.max(0, lv - 10)) * simCarp(); return { w: Math.round(300 * m), s: Math.round(350 * m), i: Math.round(80 * m), g: Math.round(30 * m) }; }
 function simUpSure(lv) { return Math.round(240 * Math.pow(lv + 1, 1.4) * (typeof kkSureCarp === 'function' ? kkSureCarp('insa') : 1)); }
 function simBedel(T) { const m = simCarp(), o = {}; for (const r in T.c) o[r] = Math.round(T.c[r] * m); return o; }
-function simSure(T) { return Math.round(T.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1))); }
+function simSure(T) { return Math.round(T.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1)) * (typeof arsByAz === 'function' ? arsByAz('rDemle') : 1)); }
 function simKazan() { const l = sim().lv; return l >= 12 ? 3 : l >= 5 ? 2 : 1; }
 function simYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
 function simBedelYaz(c) { return Object.keys(c).map(function (r) { return '<i class="ic ' + r + '"></i> ' + fmt(c[r]); }).join(' · '); }
@@ -67,8 +67,8 @@ function simBuyu(id) {
   const c = simBuyuBedel(B); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
   for (const r in c) S[r] -= c[r];
   if (B.kalkan) { S.kalkan = Math.max(now, S.kalkan || 0) + B.kalkan * 60000; if (S.draid) S.draid = null; S.raidT = Math.max(S.raidT || 0, S.kalkan); }
-  else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], B.dk); });
-  M.b[id] = now + B.bek * 60000;
+  else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], Math.round(B.dk * (1 + (typeof arsBy === 'function' ? arsBy('rUzun') : 0)))); }); // 17.179 Uzun büyü
+  M.b[id] = now + Math.round(B.bek * 60000 * (typeof arsByAz === 'function' ? arsByAz('rCember') : 1)); // Büyü çemberi
   toast(B.i + ' ' + kkL(B.n[0], B.n[1]) + ': ' + simBuyuMetin(B)); if (typeof sfx === 'function') sfx('tap');
   try { S.st = S.st || {}; S.st.buyu = (S.st.buyu || 0) + 1; } catch (e) { }
   save(); render(); simCiz(true);

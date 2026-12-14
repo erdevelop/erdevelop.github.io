@@ -25,7 +25,7 @@ function svbAd(id) { const B = svbBul(id); return B ? B.i + ' ' + kkL(B.n[0], B.
 function svbStok() { const M = sim(); if (!M.sv || typeof M.sv !== 'object') M.sv = {}; return M.sv; }
 function svbKazanda(id) { return sim().k.filter(function (x) { return x.id === 'svb:' + id; }).length; }
 function svbBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return o; }
-function svbSure(B) { return Math.round(B.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1))); }
+function svbSure(B) { return Math.round(B.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1)) * (typeof arsByAz === 'function' ? arsByAz('rDemle') : 1)); }
 function svbSecili() { const M = sim(), id = M.sec; return id && svbBul(id) && (svbStok()[id] || 0) > 0 ? id : null; }
 function svbDemle(id) {
   const M = sim(), B = svbBul(id); if (!B || M.lv < B.lv) return;
@@ -80,7 +80,7 @@ function svbHitSar() {
         else { let en = null; for (const k in df) if (df[k] >= .5 && (!en || df[k] > df[en])) en = k; if (en) hed = [en]; }
         let top = 0; hed.forEach(function (k) { top += df[k]; });
         if (top > 0) {
-          const ek = tur * (id === 'ates' ? SVB_ATES : SVB_YIL), yaz = [];
+          const ek = tur * (id === 'ates' ? SVB_ATES : SVB_YIL) * (1 + (typeof arsBy === 'function' ? arsBy('rBuyuG') : 0)), yaz = [];
           hed.forEach(function (k) { const x = ek * df[k] / top; out[k] = (out[k] || 0) + x; const ol = Math.min(df[k], x / Math.max(1, HP[k] * hB)); if (ol >= .5) yaz.push(svbBirlikAd(k) + ' −' + fmt(Math.round(ol))); });
           if (yaz.length) svbOlay(r + 1, (id === 'ates' ? kkL('ateş topu: düşman ', 'fireball: enemy ') : kkL('yıldırım: düşman ', 'lightning: enemy ')) + yaz.join(', '));
         }
@@ -104,7 +104,7 @@ function svbFightSar() {
       res = o.apply(this, arguments);
       if (id === 'dalga' && res && res[0]) {
         let n = 0; const a = res[0];
-        for (const k in A) { const kay = (A[k] || 0) - (a[k] || 0); if (kay > 0) { const x = kay * SVB_SIFA; a[k] = (a[k] || 0) + x; n += x; } }
+        for (const k in A) { const kay = (A[k] || 0) - (a[k] || 0); if (kay > 0) { const x = kay * SVB_SIFA * (1 + (typeof arsBy === 'function' ? arsBy('rBuyuG') : 0)); a[k] = (a[k] || 0) + x; n += x; } }
         if (kc.A1) kc.A1 = Object.assign({}, a);
         if (n >= .5) svbOlay((lg && lg.rounds ? lg.rounds.length : 0) || 1, kkL(fmt(Math.round(n)) + ' asker ayağa kalktı', fmt(Math.round(n)) + ' soldiers got back up'));
       }
