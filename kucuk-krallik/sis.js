@@ -5,10 +5,10 @@
    - Kalenin çevresi açık başlar (eski kayıtlarda çağa göre daha geniş)
    - Yürüyen ordular çevrelerini açar, vardıkları yerin çevresi açılır
    - Sisli karoya dokununca 🔭 kâşif gönderilebilir (kâşif yoksa 5 piyade); varınca geniş bir alan açılır
-   - 7×7 karoluk her bölge büyük ölçüde açılınca küçük bir keşif ödülü gelir
+   - 13×13 karoluk her bölge büyük ölçüde açılınca küçük bir keşif ödülü gelir (17.130: 127×127 haritada 10×10 = 100 bölge; önce 7×7, 361 bölge)
    Kayıt: S.sis (karo bitleri, base64), S.sisB (ödülü alınmış bölgeler) */
 (function () {
-  const BOL = 7, NB = Math.ceil(WN / BOL), FS = .125;
+  const BOL = 13, NB = Math.ceil(WN / BOL), FS = .125;
   let B = null, kirli = true, FOGC = null, sonCiz = 0, kayitT = 0;
 
   function kodla(a) { const n = Math.ceil(a.length / 8), u = new Uint8Array(n); for (let k = 0; k < a.length; k++) if (a[k]) u[k >> 3] |= 1 << (k & 7); let s = ''; for (let k = 0; k < n; k++) s += String.fromCharCode(u[k]); return btoa(s); }
@@ -17,7 +17,7 @@
 
   function sisB() {
     if (B && B._s === S.sis) return B;
-    if (S.sis) { B = coz(S.sis); B._s = S.sis; return B; }
+    if (S.sis) { B = coz(S.sis); B._s = S.sis; if (S.sisBv !== 2) bolgeYenile(); return B; }
     // ilk kurulum: kalenin çevresi; ilerlemiş kayıtlarda çağa göre daha geniş
     B = new Uint8Array(WN * WN);
     let st = 1; try { st = stg(S.lv) || 1; } catch (e) { }
@@ -25,10 +25,11 @@
     ac(WC, WC, r0, true);
     try { WFIX.lords.concat([WFIX.boss, WFIX.wave]).forEach(function (p) { ac(p[0], p[1], 2, true); }); } catch (e) { }
     try { (WTERP || []).forEach(function (p, n) { if (S.ter && (S.ter[n] || n === 0 || S.ter[n - 1])) ac(p[0], p[1], 2, true); }); } catch (e) { }
-    S.sisB = S.sisB || {};
-    for (let a = 0; a < NB; a++) for (let b = 0; b < NB; b++) if (bolgeOran(a, b) >= .6) S.sisB[a + ',' + b] = 1;
+    bolgeYenile();
     yaz(); return B;
   }
+  // 17.130: bölge boyu değişti; ödülü alınmış bölgeler açık alana göre ödülsüz yeniden hesaplanır
+  function bolgeYenile() { S.sisB = {}; for (let a = 0; a < NB; a++) for (let b = 0; b < NB; b++) if (bolgeOran(a, b) >= .6) S.sisB[a + ',' + b] = 1; S.sisBv = 2; }
   function yaz() { S.sis = kodla(B); B._s = S.sis; }
   function acik(i, j) { if (!ic(i, j)) return true; return !!sisB()[i * WN + j]; }
   function bolgeOran(a, b) { let n = 0, t = 0; for (let i = a * BOL; i < Math.min(WN, a * BOL + BOL); i++) for (let j = b * BOL; j < Math.min(WN, b * BOL + BOL); j++) { t++; if (B[i * WN + j]) n++; } return t ? n / t : 0; }
