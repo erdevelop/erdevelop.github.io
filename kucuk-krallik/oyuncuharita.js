@@ -83,6 +83,7 @@
 
   function hash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
   function yerBul(uid, dolu) {
+    const g = typeof kkYerOf === 'function' && kkYerOf(uid); if (g) return g; // 17.148: ortak haritadaki gerçek yer
     if (C.yer[uid]) return C.yer[uid];
     wEnsure(); const h = hash('oy:' + uid), h2 = hash(uid + '#oy');
     for (let k = 0; k < 160; k++) {
