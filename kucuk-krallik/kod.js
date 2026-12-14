@@ -85,6 +85,12 @@ function kodGun(d) {
     if (x[0] === 'b') ata(x[1], x[2]);
     else if (x[0] === 'kisla') CAG_KISLA.forEach(function (k) { ata(k, x[1]); });
   });
+  // 3b) 17.188: Simya kulesi (Kasaba çağından, Ana binanın %60'ı, en çok 20) ve Büyücü salonu (Şehir çağı + Simya Sv 10)
+  if (typeof sim === 'function' && typeof SIM_CAG !== 'undefined' && A >= SIM_CAG) {
+    const Mz = sim(), sl = Math.min(SIM_MAX, Math.max(1, Math.round(M * .6)));
+    if (sl > (Mz.lv || 0)) { Mz.lv = sl; Mz.up = 0; }
+  }
+  if (D.mage && !(D.mage.lock && A < D.mage.lock) && !(typeof arsKilit === 'function' && arsKilit('mage'))) ata('mage', M * .8);
   // 4) dalga, bölgeler, lordlar, harikalar
   let dalga = 1 + Math.round(M * 1.5); for (let n = 2; n <= A; n++) (CAG_SART[n] || []).forEach(function (x) { if (x[0] === 'dalga') dalga = Math.max(dalga, x[1] + 1); });
   S.wave = Math.max(S.wave || 1, dalga); S.st.bw = Math.max(S.st.bw || 0, S.wave - 1); S.rel = Math.max(S.rel || 0, Math.floor((S.wave - 1) / 10));

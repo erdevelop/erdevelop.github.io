@@ -56,7 +56,19 @@ function simDemle(id) {
   save(); render(); simCiz(true);
 }
 // büyü: bedel çağla artar (altın daha yavaş), etki anında başlar
-function simBuyuBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return o; }
+function simBuyuBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return simUretOlc(o, 2 + .2 * B.lv); }
+/* 17.188: geç oyunda büyü bedeli üretime göre: Krallık çağından her kaynak en az "dk dakikalık üretim" (Krallık'ta yarısı),
+   en çok deponun %30'u. Kasaba ve Şehir çağında eski bedel aynen kalır. Altın değişmez. Simya büyüleri 2,6–6 dk, savaş büyüleri 4–8 dk. */
+let _simUrt = null;
+function simUretOlc(o, dk) {
+  try {
+    const st = stg(S.lv); if (st < 4) return o;
+    const now = Date.now(); if (!_simUrt || now - _simUrt.t > 3000) _simUrt = { t: now, P: prod(S.lv), C: cap(S.lv) };
+    const f = st === 4 ? .5 : 1, P = _simUrt.P, C = _simUrt.C;
+    for (const r in o) if (r !== 'g' && P[r] > 0) o[r] = Math.max(o[r], Math.round(Math.min(C * .3, P[r] * 60 * dk * f) / 100) * 100);
+  } catch (e) { }
+  return o;
+}
 function simBuyuMetin(B) {
   if (B.kalkan) return kkL(Math.round(B.kalkan / 60) + ' sa baskın gelmez', 'no raids for ' + Math.round(B.kalkan / 60) + ' h');
   return B.e.map(function (x) { return typeof kkBufMetin === 'function' ? kkBufMetin(x[0], x[1]) : x[0]; }).join(', ') + ' · ' + (B.dk >= 60 ? kkL(B.dk / 60 + ' sa', B.dk / 60 + ' h') : B.dk + kkL(' dk', ' min'));
