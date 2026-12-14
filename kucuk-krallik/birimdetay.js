@@ -7,7 +7,7 @@
    · Bütün kartlarda resme dokunmak da ayrıntıyı açar.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. bdInit2 icerikInit içinden çağrılır. */
 
-let _buK = null, _buT = 0;
+let _buK = null, _buT = 0, _buDet = false; // 17.165: _buDet Detay açık mı
 const BU_ADET = [1, 10, 100, 1000];
 function buX(x) { return '×' + (Math.round(x * 100) / 100).toFixed(2).replace('.', kkL(',', '.')); }
 function buYuz(x) { const p = (x - 1) * 100; return (p >= 0 ? '+' : '−') + '%' + Math.round(Math.abs(p)); }
@@ -50,43 +50,77 @@ function buYerler(k) {
   return { ev: S.ar[k] || 0, egit: (S.tr[k] && S.tr[k].n) || 0, sefer: sef, revir: (S.revir && S.revir[k]) || 0 };
 }
 // eğitim bölümü (hem asker ayrıntısında hem kışla ayrıntısında)
-function buEgitHtml(k) {
+// 17.165 kısa (kisa=true): asker başı bedel/süre tek satır, eğitimdeki tek satır, düğmeler tek sıra (×1 ×10 ×100 Maks);
+// hızlandırmalar yalnız eğitim sürerken, aynı sırada. Uzun: eski tablo ve ×1.000.
+function buEgitHtml(k, kisa) {
   const u = U[k], now = Date.now();
   if ((S.lv[k] || 0) < 1) return '<p class="kdnot">' + kkL('Önce ', 'First build the ') + kkEsc(kkT(D[k].n)) + kkL(' kur.', '.') + '</p>';
   const h = need(), mx = egitMaks(k), q = S.tr[k];
-  let s = '<div class="bdt">' + buSat(kkL('Asker başı bedel', 'Cost per soldier'), ['w', 's', 'f', 'i'].filter(function (r) { return u.c[r]; }).map(function (r) { return '<span class="' + ((S[r] || 0) >= u.c[r] ? '' : 'lack') + '"><i class="ic ' + r + '"></i>' + fmt(u.c[r]) + '</span>'; }).join(' '));
-  s += buSat(kkL('Asker başı süre', 'Time per soldier'), tm(utime(k)));
-  if (q) s += buSat('🏋️ ' + kkL('Eğitimde', 'Training'), fmt(q.n) + ' · ' + kkL('sıradaki ', 'next in ') + tm(Math.max(0, (q.e - now) / 1000)) + ' · ' + kkL('hepsi ', 'all in ') + bdSureYaz((q.e - now) / 1000 + (q.n - 1) * utime(k)));
-  s += '</div>';
+  const bedel = ['w', 's', 'f', 'i'].filter(function (r) { return u.c[r]; }).map(function (r) { return '<span class="' + ((S[r] || 0) >= u.c[r] ? '' : 'lack') + '"><i class="ic ' + r + '"></i>' + fmt(u.c[r]) + '</span>'; }).join(' ');
+  const egitimde = q ? fmt(q.n) + ' · ' + kkL('sıradaki ', 'next in ') + tm(Math.max(0, (q.e - now) / 1000)) + ' · ' + kkL('hepsi ', 'all in ') + bdSureYaz((q.e - now) / 1000 + (q.n - 1) * utime(k)) : '';
+  let s;
+  if (kisa) {
+    s = '<div class="bdt">' + buSat(kkL('Asker başı', 'Per soldier'), bedel + ' · ⏱ ' + tm(utime(k)));
+    if (q) s += buSat('🏋️ ' + kkL('Eğitimde', 'Training'), egitimde);
+    s += '</div>';
+  } else {
+    s = '<div class="bdt">' + buSat(kkL('Asker başı bedel', 'Cost per soldier'), bedel);
+    s += buSat(kkL('Asker başı süre', 'Time per soldier'), tm(utime(k)));
+    if (q) s += buSat('🏋️ ' + kkL('Eğitimde', 'Training'), egitimde);
+    s += '</div>';
+  }
   if (h.f || h.a) s += '<p class="kdnot kdu">' + (h.f ? kkL('Yemek bitti', 'Food ran out') : kkL('Su bitti', 'Water ran out')) + kkL(', eğitim durdu.', ', training is paused.') + '</p>';
-  s += '<div class="btns wrapb bueg">' + BU_ADET.map(function (n) { return '<button class="sm' + (n === 1 ? '' : ' g') + '" data-bue="' + k + '" data-n="' + n + '"' + (mx < n || h.f || h.a ? ' disabled' : '') + '>' + kkL('Eğit ×', 'Train ×') + fmt(n) + '</button>'; }).join('') +
+  const adet = kisa ? [1, 10, 100] : BU_ADET;
+  s += '<div class="btns wrapb bueg' + (kisa ? ' buk' : '') + '">' + (kisa ? '<span class="buel">' + kkL('Eğit', 'Train') + '</span>' : '') + adet.map(function (n) { return '<button class="sm' + (n === 1 ? '' : ' g') + '" data-bue="' + k + '" data-n="' + n + '"' + (mx < n || h.f || h.a ? ' disabled' : '') + '>' + (kisa ? '×' : kkL('Eğit ×', 'Train ×')) + fmt(n) + '</button>'; }).join('') +
     '<button class="sm" data-bue="' + k + '" data-n="' + mx + '"' + (mx < 1 || h.f || h.a ? ' disabled' : '') + '>' + kkL('Maks ', 'Max ') + fmt(mx) + '</button>';
-  if (q) { s += '<button class="sm g" data-bus="' + k + '"' + (egSay() ? '' : ' disabled') + '>' + egDugmeYaz(k) + '</button>'; if (typeof hzcBtnHtml === 'function') s += hzcBtnHtml('t:' + k); }
+  if (q) {
+    const hz = typeof hzcBtnHtml === 'function' ? hzcBtnHtml('t:' + k) : '';
+    if (kisa) { if (egSay() || hz) s += '</div><div class="btns bueg buk buh">' + (egSay() ? '<button class="sm g" data-bus="' + k + '">' + egDugmeYaz(k) + '</button>' : '') + hz; }
+    else s += '<button class="sm g" data-bus="' + k + '"' + (egSay() ? '' : ' disabled') + '>' + egDugmeYaz(k) + '</button>' + hz;
+  }
   return s + '</div>';
 }
+// bina penceresindeki kışla bölümü (cag.js bdHtml çağırır)
+function buBdEk(k, det) {
+  if (!U[k] || !((S.lv[k] || 0) >= 1)) return '';
+  const y = buYerler(k);
+  let cap = '';
+  try { const n = kyAskSay(k), c = kyAskCap(k); cap = ' · ' + kkL('sınır ', 'cap ') + '<span class="' + (n >= c ? 'lack' : '') + '">' + fmt(n) + ' / ' + fmt(c) + '</span>'; } catch (e) { }
+  let h = '<p class="bdh2">🏋️ ' + kkEsc(kkT(U[k].n)) + kkL(' eğit', ' training') + ' <small>' + kkL('evde ', 'home ') + fmt(y.ev) + cap + '</small></p>' + buEgitHtml(k, !det);
+  if (det) {
+    try { if (typeof kyKislaIcerik === 'function') h += kyKislaIcerik(k); } catch (e) { }
+    h += '<div class="btns wrapb" style="margin-top:6px"><button class="sm g" data-bua="' + k + '">ⓘ ' + kkEsc(kkT(U[k].n)) + kkL(' ayrıntısı', ' details') + '</button></div>';
+  }
+  return h;
+}
 function buHtml(k) {
-  const u = U[k], y = buYerler(k), at = buSaldiri(k), cn = buCan(k), xa = buCarp(at), xc = buCarp(cn);
+  const u = U[k], y = buYerler(k), at = buSaldiri(k), cn = buCan(k), xa = buCarp(at), xc = buCarp(cn), det = _buDet;
   const sa = AT[k] * xa, ca = HP[k] * xc;
-  let h = '<img class="bdimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt="">';
-  h += '<div class="bdt">' + buSat(kkL('Evde', 'At home'), fmt(y.ev)) + (y.egit ? buSat(kkL('Eğitimde', 'Training'), fmt(y.egit)) : '') + (y.sefer ? buSat(kkL('Seferde', 'On a march'), fmt(y.sefer)) : '') + (y.revir ? buSat(kkL('Revirde (yaralı)', 'In the infirmary'), fmt(y.revir)) : '') + '</div>';
-  h += '<p class="bdh2">⚔️ ' + kkL('Saldırı', 'Attack') + ' <small>' + kkL('asker başı', 'per soldier') + '</small></p><div class="bdt">' + buSat(kkL('Temel', 'Base'), String(AT[k]).replace('.', kkL(',', '.'))) + buDokum(at) + buSat(kkL('Toplam', 'Total'), fmtR(sa) + ' <small>' + buX(xa) + '</small>', 'top') + '</div>';
-  h += '<p class="bdh2">🛡️ ' + kkL('Can ve zırh', 'Health and armour') + ' <small>' + kkL('asker başı', 'per soldier') + '</small></p><div class="bdt">' + buSat(kkL('Temel can', 'Base health'), String(HP[k])) + buDokum(cn) + buSat(kkL('Toplam', 'Total'), fmtR(ca) + ' <small>' + buX(xc) + '</small>', 'top') + '</div>';
-  const g = (u.g || []).map(function (n) { return kkT(n); }), z = (u.z || []).map(function (n) { return kkT(n); });
-  h += '<p class="bdh2">🎯 ' + kkL('Eşleşmeler', 'Match-ups') + '</p><div class="bdt">' +
-    buSat(kkL('Üstün olduğu (×2 hasar)', 'Strong against (×2 damage)'), g.length ? kkEsc(g.join(', ')) : '—') +
-    buSat(kkL('Zayıf olduğu (×0,5 hasar)', 'Weak against (×0.5 damage)'), z.length ? kkEsc(z.join(', ')) : '—') +
-    (k === 'cat' ? buSat(kkL('Uzmanlık', 'Speciality'), kkL('Dünya Kuşatması surları', 'World Siege walls')) : '') + '</div>';
-  let e = 1; try { e = sm('eat'); } catch (x) { }
-  h += '<p class="bdh2">🍞 ' + kkL('Tüketim', 'Upkeep') + '</p><div class="bdt">' +
-    buSat(kkL('Asker başı', 'Per soldier'), '<i class="ic f"></i>' + fmtR(u.f * e) + ' · <i class="ic a"></i>' + fmtR(u.a * e) + ' /' + kkL('sn', 's')) +
-    (y.ev ? buSat(kkL('Evdeki ' + fmt(y.ev) + ' asker', 'Your ' + fmt(y.ev) + ' at home'), '<i class="ic f"></i>' + fmtR(u.f * e * y.ev) + ' · <i class="ic a"></i>' + fmtR(u.a * e * y.ev) + ' /' + kkL('sn', 's')) : '') + '</div>';
-  if (y.ev) h += '<p class="kdnot">' + kkL('Evdeki birlik gücü (saldırı × can): ', 'Unit strength at home (attack × health): ') + '<b>' + fmt(Math.round(sa * ca * y.ev)) + '</b></p>';
-  h += '<p class="bdh2">🏋️ ' + kkL('Eğit', 'Train') + ' <small>' + kkEsc(kkT(D[k].n)) + ' ' + kkL('Sv ', 'Lv ') + (S.lv[k] || 0) + '</small></p>' + buEgitHtml(k);
-  h += '<div class="btns wrapb bdb"><button class="sm g" data-buk="' + k + '">🏰 ' + kkEsc(kkT(D[k].n)) + '</button><button class="sm g" data-mx="1">' + kkL('Kapat', 'Close') + '</button></div>';
+  let h = '<div class="buUst"><img class="bdimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt=""><div class="bdt">' + buSat(kkL('Evde', 'At home'), fmt(y.ev)) + (y.egit && det ? buSat(kkL('Eğitimde', 'Training'), fmt(y.egit)) : '') + (y.sefer ? buSat(kkL('Seferde', 'On a march'), fmt(y.sefer)) : '') + (y.revir ? buSat(kkL('Revirde (yaralı)', 'In the infirmary'), fmt(y.revir)) : '') +
+    (det ? '' : buSat('⚔️ ' + kkL('Saldırı', 'Attack'), fmtR(sa)) + buSat('🛡️ ' + kkL('Can', 'Health'), fmtR(ca))) + '</div></div>';
+  if (!det) {
+    const g = (u.g || []).map(function (n) { return kkT(n); }), z = (u.z || []).map(function (n) { return kkT(n); });
+    h += '<div class="bdt">' + buSat('🎯 ' + kkL('Üstün / zayıf', 'Strong / weak'), kkEsc((g.join(', ') || '—') + ' / ' + (z.join(', ') || '—'))) + '</div>';
+  } else {
+    h += '<p class="bdh2">⚔️ ' + kkL('Saldırı', 'Attack') + ' <small>' + kkL('asker başı', 'per soldier') + '</small></p><div class="bdt">' + buSat(kkL('Temel', 'Base'), String(AT[k]).replace('.', kkL(',', '.'))) + buDokum(at) + buSat(kkL('Toplam', 'Total'), fmtR(sa) + ' <small>' + buX(xa) + '</small>', 'top') + '</div>';
+    h += '<p class="bdh2">🛡️ ' + kkL('Can ve zırh', 'Health and armour') + ' <small>' + kkL('asker başı', 'per soldier') + '</small></p><div class="bdt">' + buSat(kkL('Temel can', 'Base health'), String(HP[k])) + buDokum(cn) + buSat(kkL('Toplam', 'Total'), fmtR(ca) + ' <small>' + buX(xc) + '</small>', 'top') + '</div>';
+    const g = (u.g || []).map(function (n) { return kkT(n); }), z = (u.z || []).map(function (n) { return kkT(n); });
+    h += '<p class="bdh2">🎯 ' + kkL('Eşleşmeler', 'Match-ups') + '</p><div class="bdt">' +
+      buSat(kkL('Üstün olduğu (×2 hasar)', 'Strong against (×2 damage)'), g.length ? kkEsc(g.join(', ')) : '—') +
+      buSat(kkL('Zayıf olduğu (×0,5 hasar)', 'Weak against (×0.5 damage)'), z.length ? kkEsc(z.join(', ')) : '—') +
+      (k === 'cat' ? buSat(kkL('Uzmanlık', 'Speciality'), kkL('Dünya Kuşatması surları', 'World Siege walls')) : '') + '</div>';
+    let e = 1; try { e = sm('eat'); } catch (x) { }
+    h += '<p class="bdh2">🍞 ' + kkL('Tüketim', 'Upkeep') + '</p><div class="bdt">' +
+      buSat(kkL('Asker başı', 'Per soldier'), '<i class="ic f"></i>' + fmtR(u.f * e) + ' · <i class="ic a"></i>' + fmtR(u.a * e) + ' /' + kkL('sn', 's')) +
+      (y.ev ? buSat(kkL('Evdeki ' + fmt(y.ev) + ' asker', 'Your ' + fmt(y.ev) + ' at home'), '<i class="ic f"></i>' + fmtR(u.f * e * y.ev) + ' · <i class="ic a"></i>' + fmtR(u.a * e * y.ev) + ' /' + kkL('sn', 's')) : '') + '</div>';
+    if (y.ev) h += '<p class="kdnot">' + kkL('Evdeki birlik gücü (saldırı × can): ', 'Unit strength at home (attack × health): ') + '<b>' + fmt(Math.round(sa * ca * y.ev)) + '</b></p>';
+  }
+  h += '<p class="bdh2">🏋️ ' + kkL('Eğit', 'Train') + ' <small>' + kkEsc(kkT(D[k].n)) + ' ' + kkL('Sv ', 'Lv ') + (S.lv[k] || 0) + '</small></p>' + buEgitHtml(k, !det);
+  h += '<div class="btns wrapb bdb"><button class="sm g" data-budet="1">' + (det ? '‹ ' + kkL('Kısa', 'Short') : 'ⓘ ' + kkL('Detay', 'Details')) + '</button><button class="sm g" data-buk="' + k + '">🏰 ' + kkEsc(kkT(D[k].n)) + '</button><button class="sm g" data-mx="1">' + kkL('Kapat', 'Close') + '</button></div>';
   return h;
 }
 function birimDetayAc(k) {
-  if (!U[k]) return; _buK = k;
+  if (!U[k]) return; _buK = k; _buDet = false;
   const m = kkMAc(kkEsc(kkT(U[k].n)), '<div id="buP">' + buHtml(k) + '</div>');
   if (m) m.querySelector('.kkmk').classList.add('bumk');
   clearInterval(_buT); _buT = setInterval(birimDetayCiz, 1000);
@@ -98,17 +132,18 @@ function birimDetayCiz() {
 function bdInit2() {
   const st = document.createElement('style');
   st.textContent = '#army>article.card>.top{cursor:pointer}#army>article.card>.top h3::after{content:" ⓘ";font-size:.75em;opacity:.45;font-family:system-ui,sans-serif}' +
-    '.card.bres>.bimg{pointer-events:auto!important;cursor:pointer}.bueg{gap:6px;margin-top:8px}.bueg button{flex:1 1 28%}.bumk .bdimg{width:150px;height:150px}.bdt .lack{color:var(--lack)}';
+    '.card.bres>.bimg{pointer-events:auto!important;cursor:pointer}.bueg{gap:6px;margin-top:8px}.bueg button{flex:1 1 28%}.bueg.buk{flex-wrap:nowrap;align-items:center}.bueg.buk button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}.bueg.buk .buel{font-weight:800;font-size:13px;color:var(--mute);flex:0 0 auto}.bueg.buh{margin-top:6px}.bueg.buh button{flex:1 1 0}'+'.buUst{display:flex;align-items:center;gap:12px}.buUst .bdt{flex:1;min-width:0}.bumk .bdimg{width:96px;height:96px;margin:0;flex:0 0 96px}.bumk .bdb{margin-top:12px}.bdt .lack{color:var(--lack)}';
   document.head.appendChild(st);
   // dokunma: ordu kartı başlığı/resmi → asker ayrıntısı; bina kartı resmi → bina ayrıntısı
   document.addEventListener('click', function (e) {
     const t = e.target; if (!t || !t.closest) return;
-    const b = t.closest('button[data-bue],button[data-bus],button[data-buk]');
+    const b = t.closest('button[data-bue],button[data-bus],button[data-buk],button[data-budet]');
     if (b) {
       if (b.disabled) return;
       if (b.dataset.bue) { train(b.dataset.bue, +b.dataset.n); try { sfx('tap'); } catch (x) { } setTimeout(function () { birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }, 30); }
       else if (b.dataset.bus) { speedTrain(b.dataset.bus); try { sfx('coin'); } catch (x) { } setTimeout(function () { birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }, 30); }
       else if (b.dataset.buk) { kkMKapat(); binaDetayAc(b.dataset.buk); }
+      else if (b.dataset.budet) { _buDet = !_buDet; try { sfx('tap'); } catch (x) { } birimDetayCiz(); }
       return;
     }
     if (t.closest('button,a,input')) return;
@@ -117,20 +152,8 @@ function bdInit2() {
     if (c && (t.closest('.top') || t.classList.contains('bimg'))) { birimDetayAc(c.id.slice(2)); return; }
     if (t.classList.contains('bimg')) { const bc = t.closest('article.card[id^="c-"]'); if (bc && D[bc.id.slice(2)]) binaDetayAc(bc.id.slice(2)); }
   });
-  // kışla ayrıntısının altına eğitim bölümü
-  if (typeof bdHtml === 'function' && !bdHtml._bu) {
-    const eski = bdHtml;
-    const yeni = function (k) {
-      let h = eski.apply(this, arguments);
-      if (U[k] && (S.lv[k] || 0) >= 1) {
-        const y = buYerler(k);
-        const ek = '<p class="bdh2">🏋️ ' + kkEsc(kkT(U[k].n)) + kkL(' eğit', ' training') + ' <small>' + kkL('evde ', 'home ') + fmt(y.ev) + '</small></p>' + buEgitHtml(k) +
-          '<div class="btns wrapb" style="margin-top:6px"><button class="sm g" data-bua="' + k + '">ⓘ ' + kkEsc(kkT(U[k].n)) + kkL(' ayrıntısı', ' details') + '</button></div>';
-        const i = h.indexOf('<div class="btns wrapb bdb">'); h = i >= 0 ? h.slice(0, i) + ek + h.slice(i) : h + ek; // Yükselt düğmeleri en altta
-      }
-      return h;
-    };
-    yeni._bu = 1; window.bdHtml = bdHtml = yeni;
+  // kışla bölümü artık cag.js bdHtml içinden buBdEk ile gelir (17.165); ayrıntı düğmesi:
+  {
     document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('button[data-bua]'); if (b) { binaDetayKapat(); birimDetayAc(b.dataset.bua); } });
   }
 }
