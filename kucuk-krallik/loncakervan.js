@@ -99,6 +99,19 @@ function kvKur2(yer) {
   });
   kvCiz(true);
 }
+// 17.181: haritadaki lonca üyesi kartından "Kaynak gönder": haritayı kapat, Lonca sekmesinde kervanı bu üye seçili aç
+function kvUyeAc(uid, ad) {
+  if (!uid) return;
+  const K = kv(); if (!K.uy.some(function (x) { return x.uid === uid; })) K.uy.push({ uid: uid, ad: String(ad || 'Lord').slice(0, 24) });
+  kvSecU = uid;
+  try { if (typeof mapKapa === 'function') mapKapa(); } catch (e) { }
+  const tb = document.querySelector('#tabs .tab[data-t="n"]'); if (tb && !tb.classList.contains('on')) tb.click();
+  setTimeout(function () {
+    if (!$('kvv')) { const yer = $('lcv') || $('lhv') || $('loncav'); if (yer) kvKur2(yer); }
+    kvCiz(true); const el = $('kvv');
+    if (el) { el.style.scrollMarginTop = 'calc(var(--kmH, 60px) + 10px)'; try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 1500); }
+  }, 350);
+}
 function kvInit() {
   const st = document.createElement('style');
   st.textContent = '#kvv .kvl{margin:6px 0 3px;font-size:12.5px;color:var(--mute)}#kvv .kvs{display:flex;flex-wrap:wrap;gap:5px}';

@@ -2,6 +2,7 @@
 /* 17.35: Lonca üyeleri haritada ve takviye
    - Lonca arkadaşlarının kaleleri dünya haritasında lonca sancağıyla görünür (yer, üyenin kimliğinden hesaplanır; sis örtmez)
    - Kaleye dokununca kısa kart: ad, skor, Ana bina seviyesi, son görülme, gelen/giden takviye
+   - 🐫 Kaynak gönder (17.181): haritayı kapatır, Lonca sekmesindeki Lonca kervanını bu üye seçili açar (loncakervan.js kvUyeAc)
    - 🛡️ Takviye gönder: en az 10 asker 8 saat o kalede nöbet tutar (o sürede senin evinde değildir), sonra döner
    - Gelen takviye: üyelerin kaydında { tkv: { to, n, son, ad } } varsa, baskında savunma gücüne eklenir (en çok +%50)
    Lonca belgesi en sık 3 dakikada bir okunur (harita açıkken). */
@@ -95,7 +96,7 @@
       const can = !bm && !dolu, az = kkTot(A) < ENAZ;
       const arma = typeof kkArma === 'function' ? kkArma(u.arma) : '';
       return '<article class="card"><div class="top"><h3>' + arma + '🏰 ' + kkEsc(e.label) + '</h3><span class="lv">🛡️ ' + kkL('Lonca', 'Guild') + '</span></div><p class="eff">' + body + '</p>' + (why ? '<p class="eff" style="margin:6px 0">' + why + (buraya ? ' ' + (typeof kkGeriBtn === 'function' ? kkGeriBtn(bm) : '') : '') + '</p>' : '') + (can ? w2Army() : '') +
-        '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(e.i, e.j) : '') + kkL('Yol: ', 'Trip: ') + tm(dur) + '</small><span class="btns" style="gap:6px">' + (can ? '<button data-tkv="' + e.id + '"' + (az ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye gönder', 'Send reinforcements') + '</button>' : '') + '</span></div>' +
+        '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(e.i, e.j) : '') + kkL('Yol: ', 'Trip: ') + tm(dur) + '</small><span class="btns" style="gap:6px">' + '<button class="g" data-kvgit="' + kkEsc(e.id) + '" data-kvad="' + kkEsc(e.label) + '">🐫 ' + kkL('Kaynak gönder', 'Send resources') + '</button>' + (can ? '<button data-tkv="' + e.id + '"' + (az ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye gönder', 'Send reinforcements') + '</button>' : '') + '</span></div>' +
         (can && az ? '<p class="eff lack" style="margin:6px 0 0">' + kkL('En az ' + ENAZ + ' asker seç.', 'Select at least ' + ENAZ + ' soldiers.') + '</p>' : '') + '</article>';
     };
   }
@@ -155,6 +156,8 @@
     };
   }
   document.addEventListener('click', function (e) {
+    const kg = e.target && e.target.closest ? e.target.closest('[data-kvgit]') : null; // 17.181: Lonca kervanını bu üye seçili açar
+    if (kg) { e.preventDefault(); e.stopPropagation(); if (typeof kvUyeAc === 'function') kvUyeAc(kg.dataset.kvgit, kg.dataset.kvad); return; }
     const b = e.target && e.target.closest ? e.target.closest('[data-tkv]') : null; if (!b) return;
     e.preventDefault(); e.stopPropagation(); gonder(b.dataset.tkv);
   }, true);
