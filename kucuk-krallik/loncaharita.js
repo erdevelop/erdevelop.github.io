@@ -19,6 +19,8 @@
     try { const el = $('kmselBig'); if (el) el._h = ''; } catch (e) { }
   }
   window.lhrOku = oku; window._lhrC = function () { return C; };
+  // 17.182: Lonca kervanı yolu için üyenin harita karosu (uyeler() aşağıda tanımlı, çağrıldığında hazır)
+  window.lhrUyeYer = function (uid) { try { const e = uyeler().find(function (x) { return x.id === uid; }); return e ? [e.i, e.j] : null; } catch (x) { return null; } };
 
   function hash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
   function yerBul(uid, dolu) {

@@ -6,6 +6,9 @@
    · Gönderilen, alıcının posta kutusuna ödül mektubu olarak gelir (depo sınırına kadar alınır).
    Firestore'da gönderen kendi üye satırına yazar (guilds/{kod}.uyeler.{uid}.kv = son 3 günün gönderileri);
    alıcı lonca belgesini okurken kendisine gelenleri bir kez alır (S.kv.al). Yeni koleksiyon ya da kural gerekmez.
+   17.182: kervan haritada yola çıkar. Yol süresi takviye seferiyle aynı (mesafe × 7 sn, en az 12 sn, yürüyüş hızlandırma çarpanı);
+   gönderide x.v = varış anı yazılır, alıcı x.v gelmeden almaz (varış anında bir okuma kurulur: K.sv). Gönderen tarafta
+   S.kv.yol = [{id, to, ad, i, j, t0, t1 varış, t2 dönüş, r, n}]: varınca "bıraktı" bildirimi, sonra boş döner. Sefer yeri tutmaz.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. kvInit icerikInit içinden çağrılır. */
 
 const KV_RES = ['w', 's', 'i', 'f'], KV_PAY = .3, KV_TUT = 3 * 864e5, KV_OKU = 2 * 60 * 1000;
@@ -23,14 +26,16 @@ async function kvGonder() {
   const K = kv(), u = K.uy.find(function (x) { return x.uid === kvSecU; }); if (!u) return toast(kkL('Önce bir üye seç', 'Pick a member first'));
   const n = kvMiktar(); if (n < 1) return toast(kkL('Gönderilecek kaynak yok ya da günlük sınır doldu', 'Nothing to send or the daily limit is reached'));
   if (_kvMesgul) return; _kvMesgul = true;
-  const net = Math.floor(n * (1 - kvVergi())), now = Date.now(), x = { id: 'k' + now.toString(36) + ((Math.random() * 999) | 0), to: u.uid, r: kvSecR, n: net, t: now };
+  const net = Math.floor(n * (1 - kvVergi())), now = Date.now(), yer = kvYer(u.uid), dur = kvYolSure(yer), x = { id: 'k' + now.toString(36) + ((Math.random() * 999) | 0), to: u.uid, r: kvSecR, n: net, t: now, v: now + dur };
   S[kvSecR] = Math.max(0, (S[kvSecR] || 0) - n); kvGun().n += n;
   K.gon = K.gon.filter(function (y) { return now - y.t < KV_TUT; }); K.gon.push(x); save(); render();
   try {
     const h = typeof bulut === 'function' ? await bulut() : null; if (!h) throw new Error('bulut');
     await h.db.collection('guilds').doc(kAyar.lonca).set({ uyeler: { [h.uid]: Object.assign(myLoncaInfo(), { kv: K.gon }) } }, { merge: true });
-    x.ok = 1; save();
-    toast('🐫 ' + kkL(u.ad + ' kişisine ' + fmt(net) + ' ' + kvAd(x.r) + ' yola çıktı', fmt(net) + ' ' + kvAd(x.r) + ' sent to ' + u.ad));
+    x.ok = 1;
+    K.yol = (K.yol || []).concat([{ id: x.id, to: u.uid, ad: u.ad, i: yer ? yer[0] : null, j: yer ? yer[1] : null, t0: now, t1: x.v, t2: x.v + dur, r: x.r, n: net }]);
+    save();
+    toast('🐫 ' + kkL('Kervan yola çıktı: ' + fmt(net) + ' ' + kvAd(x.r) + ' → ' + u.ad + ' · varış ' + tm(dur / 1000), 'Caravan set off: ' + fmt(net) + ' ' + kvAd(x.r) + ' → ' + u.ad + ' · arrives in ' + tm(dur / 1000)));
     if (typeof sfx === 'function') sfx('coin');
   } catch (e) {
     // gönderilemedi: geri al
@@ -46,12 +51,13 @@ async function kvSenk(zorla) {
   try {
     const h = await bulut(); if (!h || !kAyar.lonca) return;
     const snap = await h.db.collection('guilds').doc(kAyar.lonca).get(); if (!snap.exists) return;
-    const uy = (snap.data() || {}).uyeler || {}, L = [];
+    const uy = (snap.data() || {}).uyeler || {}, L = []; let sv = 0;
     Object.keys(uy).forEach(function (id) {
       const u = uy[id] || {}, ad = String(u.ad || 'Lord').slice(0, 24);
       if (id === h.uid) return; L.push({ uid: id, ad: ad });
       (Array.isArray(u.kv) ? u.kv : []).forEach(function (x) {
         if (!x || x.to !== h.uid || K.al[x.id] || !(x.n > 0) || KV_RES.indexOf(x.r) < 0 || now - (+x.t || 0) > KV_TUT) return;
+        if ((+x.v || 0) > now) { if (!sv || x.v < sv) sv = +x.v; return; } // 17.182: kervan henüz yolda; varınca okunur
         K.al[x.id] = +x.t || now;
         const n = Math.min(Math.floor(+x.n), 1e12), od = {}; od[x.r] = n;
         try { postaEkle('krallik', '🐫 ' + kkL(ad + ' kervan gönderdi', ad + ' sent a caravan'), kkL(ad + ' loncadan sana ' + fmt(n) + ' ' + kvAd(x.r) + ' gönderdi.', ad + ' from your guild sent you ' + fmt(n) + ' ' + kvAd(x.r) + '.'), { ik: '🐫', od: od }); } catch (e) { }
@@ -60,7 +66,7 @@ async function kvSenk(zorla) {
     });
     for (const id in K.al) if (now - K.al[id] > KV_TUT + 864e5) delete K.al[id];
     L.sort(function (a, b) { return a.ad.localeCompare(b.ad); });
-    K.uy = L; K.tR = now; K.hata = 0; if (kvSecU && !L.some(function (x) { return x.uid === kvSecU; })) kvSecU = null;
+    K.uy = L; K.tR = now; K.hata = 0; K.sv = sv; if (kvSecU && !L.some(function (x) { return x.uid === kvSecU; })) kvSecU = null;
     save();
   } catch (e) { K.hata = 1; K.tR = now; }
   finally { _kvMesgul = false; kvCiz(true); }
@@ -76,6 +82,7 @@ function kvHtml() {
   h += '<p class="kvl">' + kkL('Ne kadar', 'How much') + '</p><div class="kvs">' + [.1, .25, .5, 1].map(function (p) { return '<button class="sm' + (kvSecP === p ? '' : ' g') + '" data-kvp="' + p + '">%' + Math.round(p * 100) + '</button>'; }).join('') + '</div>';
   const n = kvMiktar(), net = Math.floor(n * (1 - kvVergi())), u = K.uy.find(function (x) { return x.uid === kvSecU; });
   h += '<div class="foot" style="gap:6px;align-items:center;margin-top:6px"><small style="color:var(--mute)">' + kkL('Bugün kalan: ', 'Left today: ') + fmt(kal) + ' / ' + fmt(sin) + (K.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small><button class="sm" data-kvg="1"' + (u && n >= 1 && !_kvMesgul ? '' : ' disabled') + '>🐫 ' + (u ? kkL(fmt(net) + ' ' + kvAd(kvSecR) + ' gönder', 'Send ' + fmt(net) + ' ' + kvAd(kvSecR)) : kkL('Üye seç', 'Pick a member')) + '</button></div>';
+  h += kvYolHtml();
   h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Seçilen kaynağın, günlük sınırın kalanıyla sınırlı payı gider; vergi yolda kalır. Gönderilen, alıcının posta kutusuna gelir.', 'The chosen share of the resource (capped by what is left of the daily limit) is sent; the tax is lost on the road. It arrives in the recipient’s mailbox.') + '</small></p>';
   return h;
 }
@@ -99,6 +106,51 @@ function kvKur2(yer) {
   });
   kvCiz(true);
 }
+/* ---------- 17.182: kervan yolu ---------- */
+function kvYer(uid) { try { return typeof window.lhrUyeYer === 'function' ? window.lhrUyeYer(uid) : null; } catch (e) { return null; } }
+function kvYolSure(yer) {
+  let d = 20; try { if (yer && typeof KXY === 'function') { const k = KXY(); d = Math.hypot(yer[0] - k[0], yer[1] - k[1]); } } catch (e) { }
+  return Math.round(Math.max(12, d * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1)) * 1000;
+}
+function kvYolTick() {
+  const K = kv(); if (!Array.isArray(K.yol) || !K.yol.length) return;
+  const now = Date.now(); let ch = false;
+  K.yol = K.yol.filter(function (y) {
+    if (!y.var && now >= y.t1) {
+      y.var = 1; ch = true; const m = '🐫 ' + kkL('Kervan ' + y.ad + ' kalesine vardı: ' + fmt(y.n) + ' ' + kvAd(y.r) + ' bıraktı, dönüyor', 'Caravan reached ' + y.ad + ': dropped ' + fmt(y.n) + ' ' + kvAd(y.r) + ', heading back');
+      try { if (kkOlay(m) === 'live') toast(m); } catch (e) { }
+    }
+    if (now >= y.t2) { ch = true; try { kkOlay('🐫 ' + kkL('Kervan döndü', 'Caravan returned') + ' (' + y.ad + ')'); } catch (e) { } return false; }
+    return true;
+  });
+  if (ch) { save(); kvCiz(false); }
+}
+function kvYolHtml() {
+  const L = (kv().yol || []); if (!L.length) return '';
+  const now = Date.now();
+  return '<p class="kvl">' + kkL('Yoldaki kervanlar', 'Caravans on the road') + '</p>' + L.map(function (y) {
+    const git = now < y.t1;
+    return '<p class="eff" style="margin:2px 0"><small>🐫 ' + fmt(y.n) + ' ' + kvAd(y.r) + ' · ' + kkEsc(y.ad) + ' · ' + (git ? kkL('varışa ', 'arrives in ') + tm(Math.max(0, (y.t1 - now) / 1000)) : kkL('bıraktı, dönüşe ', 'delivered, back in ') + tm(Math.max(0, (y.t2 - now) / 1000))) + '</small></p>';
+  }).join('');
+}
+// haritada kervan: deve, yükle gider, boş döner
+function kvYolCiz(c, now) {
+  const L = kv().yol; if (!Array.isArray(L) || !L.length || typeof wIso !== 'function') return;
+  const ev = KXY(), me = wIso(ev[0], ev[1]);
+  L.forEach(function (y) {
+    if (y.i == null) return;
+    const hd = wIso(y.i, y.j), git = now < y.t1, f = git ? (now - y.t0) / Math.max(1, y.t1 - y.t0) : (now - y.t1) / Math.max(1, y.t2 - y.t1), ff = Math.max(0, Math.min(1, f));
+    const a = git ? me : hd, b = git ? hd : me, x = a[0] + (b[0] - a[0]) * ff, yy = a[1] + (b[1] - a[1]) * ff - 6, sol = b[0] < a[0];
+    c.save();
+    for (let k = 0; k < 3; k++) { const t = ((now / 700 + k * .33) % 1); c.fillStyle = 'rgba(196,170,128,' + (.3 * (1 - t)).toFixed(3) + ')'; c.beginPath(); c.arc(x + (sol ? 1 : -1) * (10 + t * 12), yy + 6 - t * 4, 2 + t * 3, 0, 6.3); c.fill(); }
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, yy + 8, 12, 4, 0, 0, 6.3); c.fill();
+    const bob = Math.abs(Math.sin(now / 220)) * 1.5;
+    c.translate(x, yy - bob); if (!sol) c.scale(-1, 1); // emoji sola bakar
+    c.font = '22px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🐫', 0, 0);
+    c.restore();
+    if (git) { c.font = '11px system-ui,"Apple Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📦', x + 10, yy - 16 - bob); }
+  });
+}
 // 17.181: haritadaki lonca üyesi kartından "Kaynak gönder": haritayı kapat, Lonca sekmesinde kervanı bu üye seçili aç
 function kvUyeAc(uid, ad) {
   if (!uid) return;
@@ -118,5 +170,8 @@ function kvInit() {
   document.head.appendChild(st);
   setTimeout(function () { kvKur(0); }, 600);
   setTimeout(function () { try { kvSenk(true); } catch (e) { } }, 6000);
-  setInterval(function () { try { kvSenk(false); kvCiz(false); } catch (e) { } }, 20000);
+  setInterval(function () { try { const K = kv(); kvSenk(!!(K.sv && Date.now() >= K.sv)); kvCiz(false); } catch (e) { } }, 20000);
+  // 17.182: kervan yolu (varış/dönüş, kart sayacı) ve alıcı tarafında varış anı okuması
+  setInterval(function () { try { kvYolTick(); const K = kv(); if (K.sv && Date.now() >= K.sv && !_kvMesgul) { K.sv = 0; kvSenk(true); } if ((K.yol || []).length) kvCiz(false); } catch (e) { } }, 1000);
+  if (typeof window.hrDunyaCiz === 'function') { const eskiD = window.hrDunyaCiz; window.hrDunyaCiz = function (c, now) { try { kvYolCiz(c, now); } catch (e) { } return eskiD.apply(this, arguments); }; }
 }
