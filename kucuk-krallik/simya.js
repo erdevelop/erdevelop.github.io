@@ -1,10 +1,12 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Simya atölyesi (17.13)
+/* Küçük Krallık · Simya atölyesi / kulesi (17.13, 17.166: Sv 20, büyüler)
    Çanta sekmesinde "Simya atölyesi" kartı (Kasaba çağından). Atölye Sv 1–10 kendi kartında yükselir.
    · Tarifler seviyeyle açılır: şifa iksiri (1), enerji iksiri (2), bereket tılsımı (4), savaş borusu (6),
      yağma haritası (8), 1 saatlik hızlandırma (10). Ürün çantaya gelir.
    · Bir kazan; Sv 5'te ikinci kazan. Her atölye seviyesi demleme süresini %4 kısaltır. Bedel çağla artar.
-   Durum: S.sim = { lv, up: bitiş | 0, k: [{id, t1}] }. Yalnızca tanımlar; simInit icerikInit içinden çağrılır. */
+   · 17.166: en üst seviye 20, Sv 12'de üçüncü kazan. "Büyüler" sekmesi: büyü anında etki eder (S.kbuf geçici
+     etkileri ya da kalkan), her büyünün kendi bekleme süresi var (S.sim.b = {id: hazır olduğu an}).
+   Durum: S.sim = { lv, up: bitiş | 0, k: [{id, t1}], b: {} }. Yalnızca tanımlar; simInit icerikInit içinden çağrılır. */
 
 const SIM_TARIF = [
   { id: 'sifa', lv: 1, c: { f: 300, a: 300, g: 25 }, dk: 30 },
@@ -14,22 +16,34 @@ const SIM_TARIF = [
   { id: 'yagma', lv: 8, c: { w: 500, i: 250, g: 130 }, dk: 120 },
   { id: 'hz60', lv: 10, c: { i: 300, s: 300, g: 250 }, dk: 180 }
 ];
-const SIM_CAG = 2, SIM_MAX = 10;
-function sim() { if (!S.sim || typeof S.sim !== 'object') S.sim = { lv: 0, up: 0, k: [] }; if (!Array.isArray(S.sim.k)) S.sim.k = []; return S.sim; }
+// 17.166 büyüler: e = [[S.kbuf anahtarı, çarpan], ...] ya da kalkan (dk); dk = etki süresi, bek = bekleme (dk)
+const SIM_BUYU = [
+  { id: 'hasat', lv: 3, i: '🌾', n: ['Hasat büyüsü', 'Harvest spell'], e: [['f', 1.4], ['a', 1.4]], dk: 120, bek: 480, c: { w: 600, g: 30 } },
+  { id: 'usta', lv: 5, i: '🔨', n: ['Usta eli', 'Master\'s hand'], e: [['insa', .85]], dk: 60, bek: 720, c: { s: 800, g: 50 } },
+  { id: 'bilge', lv: 7, i: '📜', n: ['Bilge ışığı', 'Sage\'s light'], e: [['aras', .85]], dk: 60, bek: 720, c: { i: 400, g: 60 } },
+  { id: 'demir', lv: 9, i: '🛡️', n: ['Demir deri', 'Iron skin'], e: [['guc', 1.1]], dk: 120, bek: 720, c: { i: 600, g: 70 } },
+  { id: 'talim', lv: 11, i: '🏹', n: ['Talim rüzgârı', 'Drill wind'], e: [['egit', .8]], dk: 120, bek: 720, c: { f: 1000, g: 70 } },
+  { id: 'servet', lv: 13, i: '💰', n: ['Altın yağmuru', 'Golden rain'], e: [['loot', 1.25]], dk: 120, bek: 720, c: { w: 1000, g: 80 } },
+  { id: 'kubbe', lv: 15, i: '🔮', n: ['Koruma kubbesi', 'Warding dome'], kalkan: 240, dk: 240, bek: 1440, c: { s: 1500, g: 120 } },
+  { id: 'ejder', lv: 17, i: '🐉', n: ['Ejder ateşi', 'Dragon fire'], e: [['guc', 1.2], ['loot', 1.2]], dk: 60, bek: 1440, c: { i: 1200, g: 120 } },
+  { id: 'kutsama', lv: 20, i: '👑', n: ['Krallık kutsaması', 'Kingdom blessing'], e: [['uretim', 1.3], ['insa', .9], ['egit', .9]], dk: 240, bek: 2880, c: { w: 2000, s: 2000, g: 200 } }
+];
+const SIM_CAG = 2, SIM_MAX = 20;
+function sim() { if (!S.sim || typeof S.sim !== 'object') S.sim = { lv: 0, up: 0, k: [] }; if (!Array.isArray(S.sim.k)) S.sim.k = []; if (!S.sim.b || typeof S.sim.b !== 'object') S.sim.b = {}; return S.sim; }
 function simAcik() { try { return stg(S.lv) >= SIM_CAG; } catch (e) { return false; } }
 function simCarp() { return typeof kkAskBedel === 'function' ? kkAskBedel() : 1; }
-function simUpBedel(lv) { const m = Math.pow(1.6, lv) * simCarp(); return { w: Math.round(300 * m), s: Math.round(350 * m), i: Math.round(80 * m), g: Math.round(30 * m) }; }
+function simUpBedel(lv) { const m = Math.pow(1.6, Math.min(lv, 10)) * Math.pow(1.3, Math.max(0, lv - 10)) * simCarp(); return { w: Math.round(300 * m), s: Math.round(350 * m), i: Math.round(80 * m), g: Math.round(30 * m) }; }
 function simUpSure(lv) { return Math.round(240 * Math.pow(lv + 1, 1.4) * (typeof kkSureCarp === 'function' ? kkSureCarp('insa') : 1)); }
 function simBedel(T) { const m = simCarp(), o = {}; for (const r in T.c) o[r] = Math.round(T.c[r] * m); return o; }
 function simSure(T) { return Math.round(T.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1))); }
-function simKazan() { return sim().lv >= 5 ? 2 : 1; }
+function simKazan() { const l = sim().lv; return l >= 12 ? 3 : l >= 5 ? 2 : 1; }
 function simYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
 function simBedelYaz(c) { return Object.keys(c).map(function (r) { return '<i class="ic ' + r + '"></i> ' + fmt(c[r]); }).join(' · '); }
 function simYukselt() {
-  const M = sim(); if (!simAcik() || M.up) return; if (M.lv >= SIM_MAX) return toast(kkL('Atölye en üst seviyede', 'The workshop is at max level'));
+  const M = sim(); if (!simAcik() || M.up) return; if (M.lv >= SIM_MAX) return toast(kkL('Kule en üst seviyede', 'The tower is at max level'));
   const c = simUpBedel(M.lv); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
   for (const r in c) S[r] -= c[r]; M.up = Date.now() + simUpSure(M.lv) * 1000;
-  toast('⚗️ ' + kkL('Simya atölyesi Sv ' + (M.lv + 1) + ' yapılıyor', 'Alchemy workshop Lv ' + (M.lv + 1) + ' under way') + ' · ' + tm(simUpSure(M.lv)));
+  toast('⚗️ ' + kkL('Simya kulesi Sv ' + (M.lv + 1) + ' yapılıyor', 'Alchemy tower Lv ' + (M.lv + 1) + ' under way') + ' · ' + tm(simUpSure(M.lv)));
   if (typeof sfx === 'function') sfx('tap'); save(); render(); simCiz(true);
 }
 function simDemle(id) {
@@ -40,26 +54,56 @@ function simDemle(id) {
   toast('⚗️ ' + esyaAd(id) + ' · ' + tm(simSure(T))); if (typeof sfx === 'function') sfx('tap');
   save(); render(); simCiz(true);
 }
+// büyü: bedel çağla artar (altın daha yavaş), etki anında başlar
+function simBuyuBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return o; }
+function simBuyuMetin(B) {
+  if (B.kalkan) return kkL(Math.round(B.kalkan / 60) + ' sa baskın gelmez', 'no raids for ' + Math.round(B.kalkan / 60) + ' h');
+  return B.e.map(function (x) { return typeof kkBufMetin === 'function' ? kkBufMetin(x[0], x[1]) : x[0]; }).join(', ') + ' · ' + (B.dk >= 60 ? kkL(B.dk / 60 + ' sa', B.dk / 60 + ' h') : B.dk + kkL(' dk', ' min'));
+}
+function simBuyu(id) {
+  const M = sim(), B = SIM_BUYU.find(function (x) { return x.id === id; }); if (!B || M.lv < B.lv) return;
+  const now = Date.now(); if ((M.b[id] || 0) > now) return toast(kkL('Büyü henüz hazır değil', 'The spell is not ready yet'));
+  const c = simBuyuBedel(B); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
+  for (const r in c) S[r] -= c[r];
+  if (B.kalkan) { S.kalkan = Math.max(now, S.kalkan || 0) + B.kalkan * 60000; if (S.draid) S.draid = null; S.raidT = Math.max(S.raidT || 0, S.kalkan); }
+  else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], B.dk); });
+  M.b[id] = now + B.bek * 60000;
+  toast(B.i + ' ' + kkL(B.n[0], B.n[1]) + ': ' + simBuyuMetin(B)); if (typeof sfx === 'function') sfx('tap');
+  try { S.st = S.st || {}; S.st.buyu = (S.st.buyu || 0) + 1; } catch (e) { }
+  save(); render(); simCiz(true);
+}
 function simTick() {
   if (typeof S === 'undefined' || !S || !S.sim) return; const M = S.sim, now = Date.now(); let deg = false;
-  if (M.up && now >= M.up) { M.up = 0; M.lv++; deg = true; try { bitti.push('⚗️ ' + kkL('Simya atölyesi Sv ' + M.lv + ' hazır', 'Alchemy workshop Lv ' + M.lv + ' ready')); } catch (e) { } }
-  const kal = []; M.k.forEach(function (x) { if (now >= x.t1) { cantaEkle(x.id, 1, kkL('Simya atölyesi', 'Alchemy workshop')); deg = true; try { bitti.push('⚗️ ' + esyaAd(x.id) + kkL(' hazır', ' ready')); } catch (e) { } } else kal.push(x); });
+  if (M.up && now >= M.up) { M.up = 0; M.lv++; deg = true; try { bitti.push('⚗️ ' + kkL('Simya kulesi Sv ' + M.lv + ' hazır', 'Alchemy tower Lv ' + M.lv + ' ready')); } catch (e) { } }
+  const kal = []; M.k.forEach(function (x) { if (now >= x.t1) { cantaEkle(x.id, 1, kkL('Simya kulesi', 'Alchemy tower')); deg = true; try { bitti.push('⚗️ ' + esyaAd(x.id) + kkL(' hazır', ' ready')); } catch (e) { } } else kal.push(x); });
   M.k = kal; if (deg) { save(); simCiz(true); }
 }
 function simHtml() {
   const M = sim(), now = Date.now();
-  let h = '<div class="top"><h3>' + kartIk('simya', '⚗️') + ' ' + kkL('Simya atölyesi', 'Alchemy workshop') + '</h3><span class="lv">' + (M.lv ? kkL('Sv ', 'Lv ') + M.lv : kkL('kurulmadı', 'not built')) + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('simya', '⚗️') + ' ' + kkL('Simya kulesi', 'Alchemy tower') + '</h3><span class="lv">' + (M.lv ? kkL('Sv ', 'Lv ') + M.lv : kkL('kurulmadı', 'not built')) + '</span></div>';
   if (!simAcik()) return h + '<p class="eff" style="margin:0">🔒 ' + kkL('Kasaba çağında açılır: iksir ve tılsımları kendin üret.', 'Opens in the Town age: brew your own potions and charms.') + '</p>';
   if (M.up) h += '<p class="eff" style="margin:0 0 6px">🔨 ' + kkL('Sv ' + (M.lv + 1) + ' yapılıyor · ', 'Lv ' + (M.lv + 1) + ' under way · ') + tm(Math.max(0, (M.up - now) / 1000)) + '</p>';
   else if (M.lv < SIM_MAX) { const c = simUpBedel(M.lv); h += '<div class="foot" style="gap:6px;align-items:center;margin-bottom:6px"><small style="color:var(--mute)">' + simBedelYaz(c) + ' · ' + tm(simUpSure(M.lv)) + '</small><button class="sm" data-siu="1"' + (simYeter(c) ? '' : ' disabled') + '>' + (M.lv ? kkL('Yükselt', 'Upgrade') : kkL('Kur', 'Build')) + '</button></div>'; }
-  if (M.lv < 1) return h + '<p class="eff" style="margin:0"><small>' + kkL('Şifa ve enerji iksirleri, tılsımlar ve hızlandırma: atölye yükseldikçe yeni tarifler açılır.', 'Healing and energy potions, charms and speed-ups: new recipes open as the workshop grows.') + '</small></p>';
+  if (M.lv < 1) return h + '<p class="eff" style="margin:0"><small>' + kkL('İksirler, tılsımlar ve büyüler: kule yükseldikçe yeni tarifler ve büyüler açılır.', 'Potions, charms and spells: new recipes and spells open as the tower grows.') + '</small></p>';
+  h += '<div class="simsk"><button class="sm' + (_simSek ? '' : ' on') + '" data-ssk="0">🧪 ' + kkL('İksirler', 'Potions') + '</button><button class="sm' + (_simSek ? ' on' : '') + '" data-ssk="1">✨ ' + kkL('Büyüler', 'Spells') + '</button></div>';
+  if (_simSek) return h + simBuyuHtml();
   h += '<p class="eff" style="margin:0 0 4px">' + kartIk('kazan', '🫕') + ' ' + kkL('Kazan ', 'Cauldrons ') + M.k.length + ' / ' + simKazan() + (M.k.length ? ': ' + M.k.map(function (x) { return esyaAd(x.id) + ' ' + tm(Math.max(0, (x.t1 - now) / 1000)); }).join(' · ') : '') + '</p>';
   const dolu = M.k.length >= simKazan();
   h += '<div class="siml">' + SIM_TARIF.map(function (T) {
     const ac = M.lv >= T.lv, c = simBedel(T), E = ESYA[T.id] || { i: '?', n: [T.id, T.id] };
-    return '<div class="simr' + (ac ? '' : ' kap') + '"><span class="simi">' + (esyaIk(T.id) || E.i) + '</span><span class="simm"><b>' + kkL(E.n[0], E.n[1]) + '</b><small>' + (ac ? simBedelYaz(c) + ' · ' + tm(simSure(T)) : kkL('Atölye Sv ' + T.lv + ' gerekir', 'Needs workshop Lv ' + T.lv)) + '</small></span>' + (ac ? '<button class="sm" data-sid="' + T.id + '"' + (dolu || !simYeter(c) ? ' disabled' : '') + '>' + kkL('Demle', 'Brew') + '</button>' : '<span>🔒</span>') + '</div>';
+    return '<div class="simr' + (ac ? '' : ' kap') + '"><span class="simi">' + (esyaIk(T.id) || E.i) + '</span><span class="simm"><b>' + kkL(E.n[0], E.n[1]) + '</b><small>' + (ac ? simBedelYaz(c) + ' · ' + tm(simSure(T)) : kkL('Kule Sv ' + T.lv + ' gerekir', 'Needs tower Lv ' + T.lv)) + '</small></span>' + (ac ? '<button class="sm" data-sid="' + T.id + '"' + (dolu || !simYeter(c) ? ' disabled' : '') + '>' + kkL('Demle', 'Brew') + '</button>' : '<span>🔒</span>') + '</div>';
   }).join('') + '</div>';
   return h;
+}
+let _simSek = 0;
+function simBuyuHtml() {
+  const M = sim(), now = Date.now();
+  return '<p class="eff" style="margin:0 0 4px"><small>' + kkL('Büyü anında etki eder; sonra kendi bekleme süresi dolana kadar yeniden yapılamaz. Kule yükseldikçe yeni büyüler açılır.', 'A spell takes effect at once, then must recharge. New spells open as the tower grows.') + '</small></p><div class="siml">' + SIM_BUYU.map(function (B) {
+    const ac = M.lv >= B.lv, c = simBuyuBedel(B), kal = Math.max(0, ((M.b[B.id] || 0) - now) / 1000), ik = typeof kkResVar === 'function' && kkResVar('kucuk-krallik/esya/by-' + B.id + '.webp') ? '<img class="eik" src="kucuk-krallik/esya/by-' + B.id + '.webp" alt="">' : B.i;
+    let alt = !ac ? kkL('Kule Sv ' + B.lv + ' gerekir', 'Needs tower Lv ' + B.lv) : simBuyuMetin(B) + '<br>' + simBedelYaz(c) + ' · ' + kkL('bekleme ', 'recharge ') + tm(B.bek * 60);
+    const dug = !ac ? '<span>🔒</span>' : kal > 0 ? '<span class="simbk">⏳ ' + tm(kal) + '</span>' : '<button class="sm" data-sbu="' + B.id + '"' + (simYeter(c) ? '' : ' disabled') + '>' + kkL('Yap', 'Cast') + '</button>';
+    return '<div class="simr' + (ac ? '' : ' kap') + '"><span class="simi">' + ik + '</span><span class="simm"><b>' + kkL(B.n[0], B.n[1]) + '</b><small>' + alt + '</small></span>' + dug + '</div>';
+  }).join('') + '</div>';
 }
 function simCiz(zorla) {
   const el = $('simv'); if (!el) return;
@@ -70,10 +114,10 @@ function simCiz(zorla) {
 }
 function simInit() {
   const st = document.createElement('style');
-  st.textContent = '#simv .siml{display:grid;gap:5px}#simv .simr{display:flex;align-items:center;gap:10px;padding:6px 9px;border:1px solid var(--line);border-radius:10px}#simv .simr.kap{opacity:.55}#simv .simi{font-size:20px;flex:none}#simv .simi .eik{width:40px;height:40px;object-fit:cover;border-radius:8px;display:block}#simv .simr.kap .simi .eik{filter:grayscale(.6)}#simv p.eff .kbi{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em}#simv .simm{flex:1;display:flex;flex-direction:column}#simv .simm small{font-size:12px;color:var(--mute)}';
+  st.textContent = '#simv .siml{display:grid;gap:5px}#simv .simr{display:flex;align-items:center;gap:10px;padding:6px 9px;border:1px solid var(--line);border-radius:10px}#simv .simr.kap{opacity:.55}#simv .simi{font-size:20px;flex:none}#simv .simi .eik{width:40px;height:40px;object-fit:cover;border-radius:8px;display:block}#simv .simr.kap .simi .eik{filter:grayscale(.6)}#simv p.eff .kbi{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em}#simv .simm{flex:1;display:flex;flex-direction:column}#simv .simm small{font-size:12px;color:var(--mute)}#simv .simsk{display:flex;gap:6px;margin:0 0 8px}#simv .simsk button{flex:1;opacity:.6}#simv .simsk button.on{opacity:1;outline:2px solid var(--gold,#d8b25a)}#simv .simbk{font-size:12px;color:var(--mute);white-space:nowrap}';
   document.head.appendChild(st);
   setTimeout(function () {
-    kkKartKur('simv', function () { return $('cantaKart'); }, function (y, a) { y.after(a); }, function (b) { if (b.dataset.siu) simYukselt(); else if (b.dataset.sid) simDemle(b.dataset.sid); }, simCiz, 0);
+    kkKartKur('simv', function () { return $('cantaKart'); }, function (y, a) { y.after(a); }, function (b) { if (b.dataset.siu) simYukselt(); else if (b.dataset.sid) simDemle(b.dataset.sid); else if (b.dataset.sbu) simBuyu(b.dataset.sbu); else if (b.dataset.ssk) { _simSek = +b.dataset.ssk; simCiz(true); } }, simCiz, 0);
   }, 800);
   setInterval(function () { try { simTick(); simCiz(false); } catch (e) { } }, 3000);
 }
