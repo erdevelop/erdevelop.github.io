@@ -113,7 +113,7 @@ function kkRapZaman(t) {
 function kkRapIkon(r) { return r.yer === 'siginma' ? '🏚️' : r.yer === 'kusatma' ? '🏯' : r.yer === 'canavar' ? '👹' : r.yer === 'savunma' ? (r.win ? '🛡️' : '🔥') : (r.win ? '🏆' : '💀'); }
 function kkRapSonuc(r) {
   if (r.yer === 'siginma') return kkL('sığındın', 'sheltered');
-  if (r.hay && typeof hayRapSonuc === 'function') return hayRapSonuc(r);
+  if (r.hay && r.yer !== 'canavar' && typeof hayRapSonuc === 'function') return hayRapSonuc(r);
   if (r.yer === 'canavar') return r.yikildi ? kkL('canavar yıkıldı', 'monster slain') : fmt(r.hasar || 0) + kkL(' hasar', ' damage');
   if (r.yer === 'kusatma') return r.yikildi ? kkL('sur yıkıldı', 'walls fell') : kkL('sura hasar', 'wall damage');
   if (r.yer === 'savunma') return r.win ? kkL('püskürtüldü', 'repelled') : kkL('yağmalandı', 'plundered');

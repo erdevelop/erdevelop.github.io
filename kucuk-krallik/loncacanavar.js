@@ -54,15 +54,16 @@ function lcSaldir(oran) {
   if (typeof enHarca === 'function' && !enHarca(LC_EN)) return;
   const B = lcDusman(), r0 = typeof kkRap0 === 'function' ? kkRap0() : null, w = Math.max(1, S.wave || 1), Ad = lcAd();
   const oA = mA, oB = mB, oHA = hA, oHB = hB, eski = window.kkCap; window.kkCap = {};
-  let a, b, c;
+  let a, b, c, hv = null, hc = 0;
   try {
     const cm = typeof savCarpan === 'function' ? savCarpan() : komMul();
     mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; mB = hB = LC_GUC;
-    const fr = fight(Object.assign({}, A), Object.assign({}, B), {}); a = fr[0]; b = fr[1];
+    if (typeof lcHv === 'function') { hv = lcHv(); const s = hayDovus(Object.assign({}, A), hv, LC_GERI); a = s.A; hc = hv.can - s.can; } // 17.140: can / vuruş / zırh
+    else { const fr = fight(Object.assign({}, A), Object.assign({}, B), {}); a = fr[0]; b = fr[1]; }
   } finally { mA = oA; mB = oB; hA = oHA; hB = oHB; c = window.kkCap; window.kkCap = eski; }
   // ordu, gönderilenin %20'si düşünce geri çekilir: kayıplar ve öldürülenler o ana göre ölçeklenir
   const at = kkTot(A), lf = at > 0 ? Math.max(0, at - kkTot(a)) / at : 0, olc = lf > LC_GERI ? LC_GERI / lf : 1;
-  if (olc < 1) { for (const k in A) a[k] = A[k] - (A[k] - (a[k] || 0)) * olc; for (const k in B) b[k] = B[k] - (B[k] - (b[k] || 0)) * olc; if (c && c.A1) { c.A1 = Object.assign({}, a); c.B1 = Object.assign({}, b); } }
+  if (!hv && olc < 1) { for (const k in A) a[k] = A[k] - (A[k] - (a[k] || 0)) * olc; for (const k in B) b[k] = B[k] - (B[k] - (b[k] || 0)) * olc; if (c && c.A1) { c.A1 = Object.assign({}, a); c.B1 = Object.assign({}, b); } }
   // kayıplar: düşenlerin en az %75'i yaralı
   let dd = 0;
   for (const k in A) {
@@ -71,7 +72,7 @@ function lcSaldir(oran) {
     S.ar[k] = (S.ar[k] || 0) - n + m;
   }
   S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd;
-  const bt = kkTot(B), kalan = kkTot(b), olen = Math.max(0, bt - kalan), tam = kalan < .5;
+  const bt = kkTot(B), kalan = hv ? bt * (1 - hc / hv.can0) : kkTot(b), olen = Math.max(0, bt - kalan), tam = hv ? hc >= hv.can0 - .5 : kalan < .5;
   S.st.kill = (S.st.kill || 0) + Math.round(olen);
   const kal = Math.max(0, lcCan(L.n) - L.top), hasar = Math.min(kal, tam ? 100 : Math.min(100, Math.round(olen / bt * LC_HASAR)));
   L.d += hasar; L.top += hasar; lcGun().n++;
@@ -120,7 +121,8 @@ function lcHtml() {
     const dis = hak < 1 || ev < 1;
     s += '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Bugün ' + hak + '/' + LC_HAK + ' hak · ⚡ ' + LC_EN + ' enerji', hak + '/' + LC_HAK + ' attacks today · ⚡ ' + LC_EN + ' energy') + '</small><span class="btns" style="gap:6px"><button class="sm g" data-lcs="0.5"' + (dis ? ' disabled' : '') + '>' + kkL('Yarısıyla', 'Half army') + '</button><button class="sm" data-lcs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Tüm orduyla', 'Full army') + '</button></span></div>';
   }
-  s += '<p class="eff" style="margin:6px 0 4px"><small>' + kkL('Canavarın ordusu evdeki ordunun 1,5 katı. Öldürdüğün düşman payının 4 katı hasar verirsin (en çok 100). Ordun %20 kayıpta geri çekilir; düşenlerin en az %75’i revire gider.', 'The monster’s army is 1.5× your home army. Damage is 4× the share of the enemy you kill (up to 100). Your army retreats at 20% losses; at least 75% of the fallen go to the infirmary.') + '</small></p>';
+  if (typeof lcHv === 'function' && !yik) try { s += '<p class="eff" style="margin:6px 0 4px"><small>' + kkL('Her saldırıda karşına çıkan (evdeki orduna göre):', 'What you face in each attack (scaled to your home army):') + '</small><br>' + hayStatHtml(lcHv(), true) + '</p>'; } catch (e) { }
+  s += '<p class="eff" style="margin:6px 0 4px"><small>' + kkL('Canavarın canı ve vuruşu evdeki ordunla büyür. Erittiğin can payının 4 katı hasar verirsin (en çok 100). Ordun %20 kayıpta geri çekilir; düşenlerin en az %75’i revire gider.', 'The monster’s health and attack grow with your home army. Damage is 4× the share of its health you wear down (up to 100). Your army retreats at 20% losses; at least 75% of the fallen go to the infirmary.') + '</small></p>';
   s += es.map(function (x, i) { const ok = L.top >= x; return '<div class="etkod' + (ok ? ' al' : '') + '"><span>' + (ok ? '✓' : '🔒') + ' <b>' + fmt(x) + '</b> · ' + lcOdulMetin(i) + '</span></div>'; }).join('');
   if (L.uy && L.uy.length > 1) s += '<div class="lhuy">' + L.uy.map(function (u) { return '<span' + (u.ben ? ' class="ben"' : '') + '>' + kkEsc(u.ad) + ' <b>' + fmt(u.d) + '</b></span>'; }).join('') + '</div>';
   return s;
