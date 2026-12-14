@@ -12,7 +12,7 @@ function lhHafta() { return typeof etkHafta === 'function' ? etkHafta() : Math.f
 function lh() { const k = lhHafta(); if (!S.lh || S.lh.k !== k) S.lh = { k: k, p: 0, al: [0, 0, 0], top: 0, n: 0, uy: [], tR: 0, tW: 0, pW: -1 }; return S.lh; }
 function lhHedef(n) { return LH_PUAN * Math.max(1, Math.min(20, n || 1)); }
 function lhEsik(n) { const H = lhHedef(n); return [Math.ceil(H / 3), Math.ceil(H * 2 / 3), H]; }
-// katkı: zafer +1, lord +2, ejder +3, dolu dönen birlik +1
+// katkı: zafer +1, lord +2, ejder +3, dolu dönen sefer +1
 function lhEkle(n) { if (!kAyar.lonca) return; const L = lh(); L.p += n; L.top = Math.max(L.top, L.p); lhKontrol(); }
 function lhOdul(i) {
   const p = prod(S.lv);
@@ -59,7 +59,7 @@ function lhHtml(kisa) {
     '<div class="etkbar"><i style="width:' + Math.min(100, Math.round(L.top / H * 100)) + '%"></i>' + es.map(function (x) { return '<b style="left:' + (x / H * 100) + '%"></b>'; }).join('') + '</div>' +
     '<p class="eff" style="margin:4px 0 4px"><small>' + kkL(fmt(L.top) + ' / ' + fmt(H) + ' puan · senin katkın ' + fmt(L.p) + ' · ' + (L.n || 1) + ' üye', fmt(L.top) + ' / ' + fmt(H) + ' points · your share ' + fmt(L.p) + ' · ' + (L.n || 1) + ' members') + (L.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small></p>';
   if (kisa) return s;
-  s += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Puan: her zafer +1, lord +2, ejder +3, kaynak noktasından dolu dönen birlik +1. Eşikler geçilince ödül posta kutuna gelir.', 'Points: each victory +1, lord +2, dragon +3, a troop returning loaded from a resource site +1. Rewards arrive in your mailbox at each milestone.') + '</small></p>';
+  s += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Puan: her zafer +1, lord +2, ejder +3, kaynak noktasından dolu dönen sefer +1. Eşikler geçilince ödül posta kutuna gelir.', 'Points: each victory +1, lord +2, dragon +3, a troop returning loaded from a resource site +1. Rewards arrive in your mailbox at each milestone.') + '</small></p>';
   s += es.map(function (x, i) { const ok = L.top >= x; return '<div class="etkod' + (ok ? ' al' : '') + '"><span>' + (ok ? '✓' : '🔒') + ' <b>' + fmt(x) + '</b> · ' + [kkL('10 dk üretim', '10 min output'), kkL('altın + 2 kalıntı', 'gold + 2 relics'), kkL('3 kalıntı + 1 taç', '3 relics + 1 crown')][i] + '</span></div>'; }).join('');
   if (L.uy && L.uy.length > 1) s += '<div class="lhuy">' + L.uy.map(function (u) { return '<span' + (u.ben ? ' class="ben"' : '') + '>' + kkEsc(u.ad) + ' <b>' + fmt(u.p) + '</b></span>'; }).join('') + '</div>';
   return s;

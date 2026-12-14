@@ -37,7 +37,7 @@
     // süresi dolan ya da komşunun kaptığı olaylar
     for (let k = G.length - 1; k >= 0; k--) {
       const g = G[k];
-      if (now >= g.r && !yolda(g)) { G.splice(k, 1); const msg = ad(g) + kkL(': komşu krallığın birliği senden önce vardı', ': a neighbouring kingdom’s troop got there first'); try { if (typeof sisAcik !== 'function' || sisAcik(g.i, g.j)) { if (kkOlay(msg) === 'live') toast(msg); } } catch (e) { } continue; }
+      if (now >= g.r && !yolda(g)) { G.splice(k, 1); const msg = ad(g) + kkL(': komşu krallığın ordusu senden önce vardı', ': a neighbouring kingdom’s troop got there first'); try { if (typeof sisAcik !== 'function' || sisAcik(g.i, g.j)) { if (kkOlay(msg) === 'live') toast(msg); } } catch (e) { } continue; }
       if (now >= g.e && !yolda(g)) G.splice(k, 1);
     }
     if (!S.basla || stg0() < 2) return;
@@ -50,7 +50,7 @@
     const g = { id: 'g' + now.toString(36), t: t, i: p[0], j: p[1], lv: lv, b: now, e: now + SURE, r: now + (40 + Math.random() * 70) * 6e4, n: Math.floor(Math.random() * 8) }; g.o = odul(g);
     G.push(g);
     const msg = ad(g) + kkL(' haritada belirdi: ', ' appeared on the map: ') + g.i + ':' + g.j;
-    try { if (typeof sisAcik !== 'function' || sisAcik(g.i, g.j)) { if (kkOlay(msg) === 'live') toast(msg); try { postaEkle('krallik', msg, kkL('Önce ulaşan alır. Haritada yerine dokunup birlik gönder.', 'First to arrive takes it. Tap it on the map and send a troop.'), { ik: TUR[t].i }); } catch (e) { } } } catch (e) { }
+    try { if (typeof sisAcik !== 'function' || sisAcik(g.i, g.j)) { if (kkOlay(msg) === 'live') toast(msg); try { postaEkle('krallik', msg, kkL('Önce ulaşan alır. Haritada yerine dokunup ordu gönder.', 'First to arrive takes it. Tap it on the map and send a troop.'), { ik: TUR[t].i }); } catch (e) { } } } catch (e) { }
     try { save(); } catch (e) { }
   }
   window.gezCikar = cikar;
@@ -81,13 +81,13 @@
       const T = TUR[g.t], now = Date.now(), dur = w2Travel(g.i, g.j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1), A = {}; for (const k in U) { const n = Math.min(sel[k] || 0, S.ar[k] || 0); if (n > 0) A[k] = n; }
       const varis = now + dur * 1000, gec = varis > g.r, kalan = Math.max(0, g.r - now), dolu = (S.sefer || []).length >= sefMax(), yol = yolda(g);
       let body = '';
-      if (g.t === 'yildiz') body = kkL('Gökten düşen parlak bir taş. Herhangi bir birlik onu alıp getirebilir.', 'A bright stone fallen from the sky. Any troop can bring it home.');
+      if (g.t === 'yildiz') body = kkL('Gökten düşen parlak bir taş. Herhangi bir ordu onu alıp getirebilir.', 'A bright stone fallen from the sky. Any troop can bring it home.');
       else if (g.t === 'kervan') { const D = dusman(g); body = kkL('Yolunu kaybetmiş bir tüccar kervanı; haydutlar başına çökmüş. Haydutları dağıt, yükü al.', 'A lost merchant caravan, set upon by bandits. Drive them off and take the cargo.') + '<br>' + kkL('Düşman: ', 'Enemy: ') + Object.keys(D[0]).map(function (k) { return fmt(D[0][k]) + ' ' + kkT(U[k].n); }).join(', '); }
       else body = kkL('Uzak diyarlardan gelen bir tüccar korumasız kalmış. En az <b>20</b> askerle ona eşlik et; teşekkür olarak çantana nadir bir eşya bırakır.', 'A trader from distant lands has no escort. Escort them with at least <b>20</b> soldiers; as thanks they leave a rare item in your bag.');
       body += '<br>' + kkL('Ödül: ', 'Reward: ') + (typeof kkMiniOdulYaz === 'function' ? kkMiniOdulYaz(g.o || (g.o = odul(g))) : '');
-      body += '<br>⏳ ' + kkL('Komşu krallığın birliği <b>' + tm(kalan / 1000) + '</b> sonra varır. Önce ulaşan alır.', 'A neighbouring troop arrives in <b>' + tm(kalan / 1000) + '</b>. First to arrive takes it.');
+      body += '<br>⏳ ' + kkL('Komşu krallığın ordusu <b>' + tm(kalan / 1000) + '</b> sonra varır. Önce ulaşan alır.', 'A neighbouring troop arrives in <b>' + tm(kalan / 1000) + '</b>. First to arrive takes it.');
       let why = '';
-      if (yol) why = kkL('Birliğin yolda.', 'Your troop is on the way.');
+      if (yol) why = kkL('Ordun yolda.', 'Your troop is on the way.');
       else if (dolu) why = kkL('Bütün sefer yerleri dolu.', 'All march slots are busy.');
       else if (gec) why = '<span class="lack">' + kkL('Ordun yetişemez: komşudan sonra varır.', 'Your army can’t make it: it would arrive after the neighbour.') + '</span>';
       const can = !yol && !dolu && !gec;
@@ -95,7 +95,7 @@
       const az = kkTot(A) < T.min;
       return '<article class="card"><div class="top"><h3>' + ad(g) + '</h3><span class="lv">' + (g.t === 'kervan' ? kkL('Seviye ', 'Level ') + g.lv : kkL('olay', 'event')) + '</span></div><p class="eff">' + body + '</p>' + (why ? '<p class="eff" style="margin:6px 0">' + why + '</p>' : '') +
         (can ? w2Army() + est : '') +
-        '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(g.i, g.j) : '') + kkL('Yol: ', 'Trip: ') + tm(dur) + kkL(' gidiş', ' one way') + '</small><span class="btns" style="gap:6px">' + (can ? '<button data-gez="' + g.id + '"' + (az ? ' disabled' : '') + '>' + T.i + ' ' + kkL('Birlik gönder', 'Send troop') + '</button>' : '') + '</span></div>' +
+        '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(g.i, g.j) : '') + kkL('Yol: ', 'Trip: ') + tm(dur) + kkL(' gidiş', ' one way') + '</small><span class="btns" style="gap:6px">' + (can ? '<button data-gez="' + g.id + '"' + (az ? ' disabled' : '') + '>' + T.i + ' ' + kkL('Ordu gönder', 'Send troop') + '</button>' : '') + '</span></div>' +
         (can && az && T.min > 1 ? '<p class="eff lack" style="margin:6px 0 0">' + kkL('En az ' + T.min + ' asker seç.', 'Select at least ' + T.min + ' soldiers.') + '</p>' : '') + '</article>';
     };
   }
@@ -105,14 +105,14 @@
     const g = bul(id); if (!g) return toast(kkL('Bu olay artık yok', 'This event is gone'));
     if (!Array.isArray(S.sefer)) S.sefer = [];
     if (S.sefer.length >= sefMax()) return toast(kkL('Aynı anda en fazla ' + sefMax() + ' sefer', 'At most ' + sefMax() + ' marches at once'));
-    if (yolda(g)) return toast(kkL('Bu olaya zaten birlik gidiyor', 'A troop is already heading there'));
+    if (yolda(g)) return toast(kkL('Bu olaya zaten ordu gidiyor', 'A troop is already heading there'));
     const A = {}; for (const k in U) { const n = Math.min(sel[k] || 0, S.ar[k] || 0); if (n > 0) A[k] = n; }
     if (kkTot(A) < TUR[g.t].min) return toast(kkL('En az ' + TUR[g.t].min + ' asker seç', 'Select at least ' + TUR[g.t].min + ' soldiers'));
     const now = Date.now(), dur = Math.round(Math.max(12, Math.hypot(g.i - KXY()[0], g.j - KXY()[1]) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1)) * 1000;
     if (now + dur > g.r) return toast(kkL('Ordun yetişemez', 'Your army can’t make it in time'));
     for (const k in A) S.ar[k] = (S.ar[k] || 0) - A[k];
     S.sefer.push({ id: 's' + now.toString(36) + ((Math.random() * 999) | 0), kind: 'gez', target: g.id, res: false, A: A, A0: Object.assign({}, A), x: g.i, y: g.j, gi: g.i, gj: g.j, gt: g.t, t0: now, t1: now + dur, ph: 'go' });
-    toast(TUR[g.t].i + ' ' + kkL('Birlik yola çıktı · varış ', 'Troop set off · arrives in ') + tm(dur / 1000)); try { sfx('tap'); } catch (e) { }
+    toast(TUR[g.t].i + ' ' + kkL('Ordu yola çıktı · varış ', 'Troop set off · arrives in ') + tm(dur / 1000)); try { sfx('tap'); } catch (e) { }
     save(); const el = $('kmselBig'); if (el) el._h = ''; render();
   }
   if (typeof seferPos === 'function') { const eskiP = seferPos; seferPos = function (kind, target) { if (kind === 'gez') { const g = bul(target); if (g) return [g.i, g.j]; const m = (S.sefer || []).find(function (x) { return x.kind === 'gez' && x.target === target; }); return m ? [m.gi, m.gj] : WFIX.me; } return eskiP.apply(this, arguments); }; }
@@ -128,7 +128,7 @@
       if (g.t === 'kervan') {
         const D = dusman(g), r = kkMiniSavas(m.A, D[0], D[1], { ad: kkL('Kayıp kervan', 'Lost caravan'), yer: 'saldiri', evden: false, geri: .4 });
         m.A = {}; for (const k in r.kalan) if (r.kalan[k] > 0) m.A[k] = r.kalan[k];
-        if (!r.win) { const msg = '🐪 ' + kkL('Haydutlar kervanı korudu; birliğin geri çekiliyor', 'The bandits held the caravan; your troop is pulling back'); if (kkOlay(msg) === 'live') toast(msg); try { sfx('lose'); } catch (e) { } return; }
+        if (!r.win) { const msg = '🐪 ' + kkL('Haydutlar kervanı korudu; ordun geri çekiliyor', 'The bandits held the caravan; your troop is pulling back'); if (kkOlay(msg) === 'live') toast(msg); try { sfx('lose'); } catch (e) { } return; }
       }
       L().splice(L().indexOf(g), 1); kkMiniOdulVer(o, nd);
       const msg = ad(g) + ' · ' + kkL('senin! ', 'yours! ') + (typeof kkMiniOdulYaz === 'function' ? kkMiniOdulMetin(o) : '');

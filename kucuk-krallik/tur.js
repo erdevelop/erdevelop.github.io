@@ -24,7 +24,7 @@ const KK_TUR = {
   v: [['#p-v h2[data-bk="savunma"]', 'Baskınlara karşı savunman burada', 'Your defence against raids is here']],
   u: [['#p-u button[data-uhed]', 'İlk üstatlarını çağır: 3 hediye çağrı', 'Call your first masters: 3 free calls'],
       ['#p-u button[data-uc="1"]:not([disabled])', 'Çağır: gelen üstat, binasının yuvası açıksa oraya yerleşir (yuvalar Araştırma’da açılır)', 'Call: the master settles in their building if its slot is open (slots open in Research)']],
-  n: [['#p-n h2[data-bk="lonca"]', 'Lonca: diğer oyuncularla birlik kur', 'Guild: team up with other players']],
+  n: [['#p-n h2[data-bk="lonca"]', 'Lonca: diğer oyuncularla güçlerini birleştir', 'Guild: team up with other players']],
   s: [['#tabs .tab[data-t="o"]', 'Önce ordunu büyüt: bu dalga için askerin yetmiyor', 'Grow your army first: you do not have enough soldiers for this wave', function () { return !turDalgaHazir() && !turSeferde() && !turEgitimde(); }],
       ['#p-s .hrow[data-hk="wave"]', 'İlk dalgayı seç', 'Pick the first wave', function () { return turDalgaHazir(); }],
       ['#p-s button[data-kw]:not([disabled])', 'Seferi gönder: kazanınca ganimet ve yeni sekme gelir', 'Send the expedition: winning brings loot and a new tab', function () { return turDalgaHazir(); }]],

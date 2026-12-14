@@ -52,7 +52,7 @@ function tczSec(u) { return 1 + .012 * ((S.lv && S.lv[TCZ_SEC[u]]) || 0); }
 function tczBirlik() { const b = (typeof kAyar !== 'undefined' && kAyar.tczB) || 'inf'; return TCZ_BIR.indexOf(b) >= 0 ? b : 'inf'; }
 function tczKur() {
   const L5 = $('list5'); if (!L5 || L5._tcz) return; L5._tcz = 1; L5.classList.add('tczv');
-  const nav = document.createElement('nav'); nav.className = 'arsn tczn'; nav.setAttribute('aria-label', kkL('Birlikler', 'Units'));
+  const nav = document.createElement('nav'); nav.className = 'arsn tczn'; nav.setAttribute('aria-label', kkL('Asker türleri', 'Units'));
   nav.innerHTML = TCZ_BIR.map(function (u) { return '<button type="button" data-tczb="' + u + '" style="--ars:' + TCZ_RENK[u] + '"><b>' + kkEsc(kkT(U[u].n)) + '</b><small data-tczp="' + u + '"></small></button>'; }).join('');
   L5.parentNode.insertBefore(nav, L5);
   TCZ_BIR.forEach(function (u) {

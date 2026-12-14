@@ -54,8 +54,8 @@
     };
     if (k === 'gez') return {
       t: kkL('Gezici olay', 'Roaming event'),
-      h: p('Haritada birkaç saatliğine beliren olaylar. Komşu krallıkların birlikleri de yola çıkar; önce ulaşan alır.', 'Events that appear on the map for a few hours. Neighbouring kingdoms send troops too; whoever arrives first takes it.') +
-        '<ul>' + li('☄️ <b>Kayan yıldız</b>: herhangi bir birlik yeter; mücevher ve yıldız taşı verir.', '☄️ <b>Falling star</b>: any troop will do; gives gems and a star stone.') +
+      h: p('Haritada birkaç saatliğine beliren olaylar. Komşu krallıkların orduları da yola çıkar; önce ulaşan alır.', 'Events that appear on the map for a few hours. Neighbouring kingdoms send troops too; whoever arrives first takes it.') +
+        '<ul>' + li('☄️ <b>Kayan yıldız</b>: herhangi bir ordu yeter; mücevher ve yıldız taşı verir.', '☄️ <b>Falling star</b>: any troop will do; gives gems and a star stone.') +
         li('🐪 <b>Kayıp kervan</b>: haydutlar korur, savaşılır; bol kaynak ve altın.', '🐪 <b>Lost caravan</b>: guarded by bandits, you must fight; lots of resources and gold.') +
         li('🏕️ <b>Göçebe tüccar</b>: en az 20 askerle eşlik et; tüccar çantana nadir bir eşya bırakır.', '🏕️ <b>Nomad trader</b>: escort with at least 20 soldiers; the trader leaves a rare item in your bag.') +
         li('Kartta komşunun ne zaman varacağı yazar; ondan önce varmalısın.', 'The card shows when the neighbour will arrive; you must get there first.') + '</ul>'
@@ -119,7 +119,7 @@
         return {
           t: (H ? H.i + ' ' + kkL(H.n[0], H.n[1]) : kkL('Av', 'Hunt')),
           h: st + '<ul>' + li('Hayvanların canı, vuruşu ve zırhı var. Zırh, askerlerinin verdiği hasarı yüzde olarak azaltır.', 'Animals have health, attack and armour. Armour cuts the damage your soldiers deal by a percentage.') +
-            li('Her hayvanın bir zayıf yanı (o birlik ×1,5 hasar, mamutta katapult ×2) ve bir yeteneği var.', 'Each animal has a weak spot (that unit deals ×1.5, catapults ×2 against mammoths) and a special ability.') +
+            li('Her hayvanın bir zayıf yanı (o asker türü ×1,5 hasar, mamutta katapult ×2) ve bir yeteneği var.', 'Each animal has a weak spot (that unit deals ×1.5, catapults ×2 against mammoths) and a special ability.') +
             li('Av başarısız olursa hayvan yaralı kalır: verdiğin hasar bir sonraki ava taşınır.', 'If a hunt fails the animal stays wounded: your damage carries over to the next hunt.') +
             li('Yenersen çantana hediye eşya' + (es ? ' (' + es + ')' : '') + ', yemek ve altın. Komşu krallıklar da avlıyor; geç kalma.', 'Win a gift item' + (es ? ' (' + es + ')' : '') + ', food and gold. Neighbouring kingdoms hunt too; don’t be late.') + '</ul>' + savas()
         };

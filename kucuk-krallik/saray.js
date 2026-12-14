@@ -3,7 +3,7 @@
    - Saray haritanın tam ortasında (WC:WC) durur; tek bir saray vardır ve herkes aynısını görür. Firestore: kk_saray/durum.
    - Her hafta (pazartesi) sarayı NPC garnizon tutar. Garnizonu sıfırlayan oyuncu sarayı loncası adına alır (loncası yoksa kendi adına).
      Lonca üyelerinin saldırıları aynı garnizondan düşer; böylece loncaca alınır.
-   - Saray alınınca garnizon, alanın evdeki ordusunun 3 katı ve onun birlik karışımı, onun savaş çarpanıyla olur; 1 saat dokunulmazdır.
+   - Saray alınınca garnizon, alanın evdeki ordusunun 3 katı ve onun asker karışımı, onun savaş çarpanıyla olur; 1 saat dokunulmazdır.
      Öteki oyuncular bu savunma kaydına saldırır. Sarayı tutan loncanın üyeleri günde bir kez takviye gönderebilir (asker kaybı yok).
    - Garnizon saatte %2 toparlanır. Saldırı: İmparatorluk çağı, günde 3 hak, her biri 10 enerji, ordu %25 kayıpta geri çekilir.
    - Ödüller: alan oyuncuya ele geçirme ödülü; tutan loncanın üyelerine saatlik saray vergisi (altın); pazar gecesi elinde tutan
@@ -313,7 +313,7 @@
       li('Garnizonu sıfırlayan oyuncu sarayı loncası adına alır (loncası yoksa kendi adına). Lonca üyelerinin saldırıları aynı garnizondan düşer.', 'Whoever empties the garrison takes the palace for their guild (or for themselves without one). Guild members’ attacks all wear down the same garrison.') +
       li('“Yarısıyla” evdeki ordunun yarısıyla saldırır.', '“Half” attacks with half of your army at home.') +
       '</ul><h4>' + kkL('Savunma', 'Defence') + '</h4><ul>' +
-      li('Saray alınınca garnizon, alanın evdeki ordusunun ' + CARP + ' katı olur (en az ' + fmt(MINI) + '), onun birlik karışımı ve savaş çarpanıyla. <b>1 saat</b> dokunulmazdır.', 'Once taken, the garrison becomes ' + CARP + '× the taker’s home army (at least ' + fmt(MINI) + '), with their unit mix and battle multiplier. It is <b>protected for 1 hour</b>.') +
+      li('Saray alınınca garnizon, alanın evdeki ordusunun ' + CARP + ' katı olur (en az ' + fmt(MINI) + '), onun asker karışımı ve savaş çarpanıyla. <b>1 saat</b> dokunulmazdır.', 'Once taken, the garrison becomes ' + CARP + '× the taker’s home army (at least ' + fmt(MINI) + '), with their unit mix and battle multiplier. It is <b>protected for 1 hour</b>.') +
       li('Garnizon saatte %' + Math.round(REG * 100) + ' toparlanır.', 'The garrison recovers ' + Math.round(REG * 100) + '% an hour.') +
       li('Sarayı tutan loncanın her üyesi günde bir kez 🛡️ Takviye gönderebilir: evdeki ordunun yarısı kadar garnizon eklenir, asker kaybetmezsin.', 'Every member of the holding guild can 🛡️ Reinforce once a day: half of your home army is added to the garrison, and you lose no soldiers.') +
       '</ul><h4>' + kkL('Ödüller', 'Rewards') + '</h4><ul>' +

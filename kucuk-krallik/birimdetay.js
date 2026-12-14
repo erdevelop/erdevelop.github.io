@@ -113,7 +113,7 @@ function buHtml(k) {
     h += '<p class="bdh2">🍞 ' + kkL('Tüketim', 'Upkeep') + '</p><div class="bdt">' +
       buSat(kkL('Asker başı', 'Per soldier'), '<i class="ic f"></i>' + fmtR(u.f * e) + ' · <i class="ic a"></i>' + fmtR(u.a * e) + ' /' + kkL('sn', 's')) +
       (y.ev ? buSat(kkL('Evdeki ' + fmt(y.ev) + ' asker', 'Your ' + fmt(y.ev) + ' at home'), '<i class="ic f"></i>' + fmtR(u.f * e * y.ev) + ' · <i class="ic a"></i>' + fmtR(u.a * e * y.ev) + ' /' + kkL('sn', 's')) : '') + '</div>';
-    if (y.ev) h += '<p class="kdnot">' + kkL('Evdeki birlik gücü (saldırı × can): ', 'Unit strength at home (attack × health): ') + '<b>' + fmt(Math.round(sa * ca * y.ev)) + '</b></p>';
+    if (y.ev) h += '<p class="kdnot">' + kkL('Evdeki asker gücü (saldırı × can): ', 'Unit strength at home (attack × health): ') + '<b>' + fmt(Math.round(sa * ca * y.ev)) + '</b></p>';
   }
   h += '<p class="bdh2">🏋️ ' + kkL('Eğit', 'Train') + ' <small>' + kkEsc(kkT(D[k].n)) + ' ' + kkL('Sv ', 'Lv ') + (S.lv[k] || 0) + '</small></p>' + buEgitHtml(k, !det);
   h += '<div class="btns wrapb bdb"><button class="sm g" data-budet="1">' + (det ? '‹ ' + kkL('Kısa', 'Short') : 'ⓘ ' + kkL('Detay', 'Details')) + '</button><button class="sm g" data-buk="' + k + '">🏰 ' + kkEsc(kkT(D[k].n)) + '</button><button class="sm g" data-mx="1">' + kkL('Kapat', 'Close') + '</button></div>';
