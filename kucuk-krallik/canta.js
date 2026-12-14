@@ -24,6 +24,9 @@ const ESYA = {
   secp: { i: '⭐', n: ['Seçmeli parça', 'Selectable shard'], d: ['İstediğin komutan kartına yıldız parçası (5 yıldızdan sonra uyanış parçası) olarak eklenir. Kartın ayrıntısından kullanılır; Kullan’a basınca Komutan kartlarına gidersin.', 'Added to any commander card you choose as a star shard (an awakening shard after 5 stars). Use it from the card’s details; Use takes you to Commander cards.'], kart: 1, r: 3, havuzDisi: 1 },
   enerji: { i: '⚡', n: ['Enerji iksiri', 'Energy potion'], d: ['+50 enerji. Enerji seferlere çıkmak için harcanır.', '+50 energy. Energy is spent to send marches.'], en: 50, r: 2 },
   adm: { i: '🔏', n: ['İsim mührü', 'Name seal'], d: ['Lord adını değiştirmek için harcanır: ilk değişiklik altınla (10 dakikalık altın geliri kadar, en az 100), sonrakiler 1 mühür (7 günde bir). Kullan’a basınca Arena’daki ad kutusuna gidersin. Arena sezonu bitince ve Krallık çağına geçerken hediye gelir; Dükkan’da 150 💎. Çantada en çok 2 tane birikir.', 'Spent to change your lord name: the first change costs gold (10 minutes of gold income, at least 100), later ones 1 seal (once every 7 days). Use takes you to the name box in the Arena. One is given when an arena season ends and on reaching the Kingdom age; 150 💎 in the Shop. You can hold at most 2.'], adm: 1, r: 3 },
+  // 17.136: yürüyüş hızlandırma: yoldaki ordunun kalan yürüyüş süresini kısaltır (yuruyus.js)
+  yr25: { i: '🥾', n: ['Yürüyüş hızlandırma %25', 'March speed-up 25%'], d: ['Yoldaki bir ordunun kalan yürüyüş süresini %25 kısaltır. Haritada yürüyen orduna dokun ya da Seferler kartındaki 🥾 düğmesine bas.', 'Cuts 25% from the remaining march time of an army on the road. Tap your marching army on the map or press 🥾 in the Marches card.'], yr: 25, r: 1 },
+  yr50: { i: '🥾', n: ['Yürüyüş hızlandırma %50', 'March speed-up 50%'], d: ['Yoldaki bir ordunun kalan yürüyüş süresini yarıya indirir. Haritada yürüyen orduna dokun ya da Seferler kartındaki 🥾 düğmesine bas.', 'Halves the remaining march time of an army on the road. Tap your marching army on the map or press 🥾 in the Marches card.'], yr: 50, r: 2 },
   sifa: { i: '🧪', n: ['Şifa iksiri', 'Healing potion'], d: ['Revirdeki bütün yaralılar anında iyileşip orduya döner.', 'All wounded in the infirmary heal at once and rejoin the army.'], sifa: 1, r: 2 }
 };
 // değişken miktarlı eşyalar: şu an kullanılırsa ne gelir (cantaKullan ile aynı hesap)
@@ -96,6 +99,7 @@ function cantaKullan(id, hedef) {
     return;
   }
   if (E.adm) { cantaGit('#aAd', function () { try { if (typeof arenaAc === 'function') arenaAc(); } catch (e) { } }); setTimeout(function () { const i = $('aAd'); if (i) try { i.focus(); i.select(); } catch (e) { } }, 450); return; } // harcanmaz: isim değişince harcanır
+  if (E.yr) { if (typeof kkYrKullan === 'function') kkYrKullan(id, hedef); return; } // eşyayı kkYrUygula düşer
   if (E.hz) {
     if (!hedef) return cantaHizSec(id);
     const key = hedef.indexOf(':') < 0 ? 'b:' + hedef : hedef;
@@ -223,6 +227,6 @@ function egDugmeYaz(k) { const id = egSec(egKalan(k)); return id ? '🏋️ −'
 function egKullan(k) { const id = egSec(egKalan(k)); if (!id) return toast(kkL('🏋️ Eğitim hızlandırman yok: her zaferden gelir', '🏋️ No training speed-ups: every victory gives one')); cantaKullan(id, 't:' + k); }
 function cantaSavasSonu(m, o, win) {
   if (win) { try { cantaEkle(m.kind === 'boss' || (o.kamp && o.kamp.ej) ? 'eg60' : (o.lord || o.kamp) ? 'eg30' : 'eg15', 1, kkL('zafer ödülü', 'victory reward')); } catch (e) { } }
-  if (o.lord && o.lord.beaten) { if (Math.random() < .5) cantaEkle(cantaRastgele(['hz60', 'snd30', 'boru', 'yagma', 'sifa', 'kese']), 1, kkL('lord ganimeti', 'lord spoils')); }
+  if (o.lord && o.lord.beaten) { if (Math.random() < .5) cantaEkle(cantaRastgele(['hz60', 'snd30', 'boru', 'yagma', 'sifa', 'kese', 'yr50']), 1, kkL('lord ganimeti', 'lord spoils')); }
   else if (o.kamp && o.kamp.ej && win) { if (Math.random() < .6) cantaEkle(cantaRastgele(['hz480', 'snd120', 'bereket', 'yagma']), 1, kkL('ejder ganimeti', 'dragon spoils')); }
 }
