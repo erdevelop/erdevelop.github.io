@@ -20,6 +20,8 @@ const SVB = [
   { id: 'yildirim', lv: 20, i: '⚡', n: ['Yıldırım', 'Lightning'], d: ['2. ve 4. turda en kalabalık düşman birliğine yıldırım düşer', 'In rounds 2 and 4 lightning strikes the largest enemy unit'], c: { i: 1300, g: 80 }, dk: 60 }
 ];
 const SVB_MAX = 3, SVB_ATES = .8, SVB_YIL = .5, SVB_BUZ = .4, SVB_TAS = .7, SVB_SIFA = .15;
+// 17.179: büyü gücü çarpanı (Saray savaşlarında 0,5; saray.js window._kkBuyuCarp kurar)
+function kkBuyuF() { const f = +window._kkBuyuCarp; return f > 0 && f < 1 ? f : 1; }
 function svbBul(id) { return SVB.find(function (x) { return x.id === id; }) || null; }
 function svbAd(id) { const B = svbBul(id); return B ? B.i + ' ' + kkL(B.n[0], B.n[1]) : id; }
 function svbStok() { const M = sim(); if (!M.sv || typeof M.sv !== 'object') M.sv = {}; return M.sv; }
@@ -63,15 +65,15 @@ function svbHitSar() {
     const b = window._kkBy; if (!b) return o.apply(this, arguments);
     const r = window._kkTur || 0, id = b.id;
     if (id === 'buz' && p === 'B:' && r < 2 && at.cav > 0) {
-      if (!b.buz) { b.buz = 1; svbOlay(r + 1, kkL('düşman süvarisi dondu (' + fmt(Math.round(at.cav)) + ', 2 tur vuruşu −%60)', 'enemy cavalry frozen (' + fmt(Math.round(at.cav)) + ', −60% damage for 2 rounds)')); }
-      const at2 = Object.assign({}, at); at2.cav = at.cav * SVB_BUZ; return o.call(this, at2, df, out, mx, p);
+      if (!b.buz) { b.buz = 1; svbOlay(r + 1, kkL('düşman süvarisi dondu (' + fmt(Math.round(at.cav)) + ', 2 tur vuruşu −%' + Math.round((1 - SVB_BUZ) * kkBuyuF() * 100) + ')', 'enemy cavalry frozen (' + fmt(Math.round(at.cav)) + ', −' + Math.round((1 - SVB_BUZ) * kkBuyuF() * 100) + '% damage for 2 rounds)')); }
+      const at2 = Object.assign({}, at); at2.cav = at.cav * (1 - (1 - SVB_BUZ) * kkBuyuF()); return o.call(this, at2, df, out, mx, p);
     }
     const once = {}; for (const k in out) once[k] = out[k];
     const res = o.apply(this, arguments);
     try {
       let tur = 0; for (const k in out) tur += out[k] - (once[k] || 0);
       if (p === 'B:' && id === 'tas' && r < 2 && tur > 0) {
-        let kurt = 0; for (const k in out) { const x = (out[k] - (once[k] || 0)) * (1 - SVB_TAS); out[k] -= x; kurt += x / Math.max(1, HP[k] * hA * (typeof tA === 'function' ? tA(k) : 1)); }
+        let kurt = 0; for (const k in out) { const x = (out[k] - (once[k] || 0)) * (1 - SVB_TAS) * kkBuyuF(); out[k] -= x; kurt += x / Math.max(1, HP[k] * hA * (typeof tA === 'function' ? tA(k) : 1)); }
         if (kurt >= .5) svbOlay(r + 1, kkL('taş kalkan ' + fmt(Math.round(kurt)) + ' askeri korudu', 'stone shield saved ' + fmt(Math.round(kurt)) + ' soldiers'));
       }
       if (p === 'A:' && tur > 0 && ((id === 'ates' && r === 1) || (id === 'yildirim' && (r === 1 || r === 3)))) {
@@ -80,7 +82,7 @@ function svbHitSar() {
         else { let en = null; for (const k in df) if (df[k] >= .5 && (!en || df[k] > df[en])) en = k; if (en) hed = [en]; }
         let top = 0; hed.forEach(function (k) { top += df[k]; });
         if (top > 0) {
-          const ek = tur * (id === 'ates' ? SVB_ATES : SVB_YIL), yaz = [];
+          const ek = tur * (id === 'ates' ? SVB_ATES : SVB_YIL) * kkBuyuF(), yaz = [];
           hed.forEach(function (k) { const x = ek * df[k] / top; out[k] = (out[k] || 0) + x; const ol = Math.min(df[k], x / Math.max(1, HP[k] * hB)); if (ol >= .5) yaz.push(svbBirlikAd(k) + ' −' + fmt(Math.round(ol))); });
           if (yaz.length) svbOlay(r + 1, (id === 'ates' ? kkL('ateş topu: düşman ', 'fireball: enemy ') : kkL('yıldırım: düşman ', 'lightning: enemy ')) + yaz.join(', '));
         }
@@ -104,7 +106,7 @@ function svbFightSar() {
       res = o.apply(this, arguments);
       if (id === 'dalga' && res && res[0]) {
         let n = 0; const a = res[0];
-        for (const k in A) { const kay = (A[k] || 0) - (a[k] || 0); if (kay > 0) { const x = kay * SVB_SIFA; a[k] = (a[k] || 0) + x; n += x; } }
+        for (const k in A) { const kay = (A[k] || 0) - (a[k] || 0); if (kay > 0) { const x = kay * SVB_SIFA * kkBuyuF(); a[k] = (a[k] || 0) + x; n += x; } }
         if (kc.A1) kc.A1 = Object.assign({}, a);
         if (n >= .5) svbOlay((lg && lg.rounds ? lg.rounds.length : 0) || 1, kkL(fmt(Math.round(n)) + ' asker ayağa kalktı', fmt(Math.round(n)) + ' soldiers got back up'));
       }
