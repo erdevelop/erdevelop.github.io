@@ -123,6 +123,15 @@ function otkCiz() {
 
 /* ---------- düzenleme penceresi ---------- */
 let _otkI = -1, _otkFil = '';
+/* 17.186: "Önce üst kademe" anahtarı (kademe.js kdmPlan / kdmAyir) */
+function otkKdVar(k) { try { const a = kdmSay(k); return a[0] + a[1] + a[2] > 0; } catch (e) { return false; } }
+function otkKdPlan(i, A) { const K = (otkVeri()[i] || {}).kd || {}, o = {}; if (typeof kdmPlan !== 'function') return o; const m = otkSefer(i); for (const k in K) if (K[k] && (A[k] || 0) > 0) o[k] = m && m.kd && m.kd[k] ? m.kd[k] : kdmPlan(k, A[k], m || null); return o; }
+function otkGucK(i, A, ks) { const e = window._kdmM; window._kdmM = { A: A, kd: otkKdPlan(i, A) }; try { if (typeof _kdmC !== 'undefined') _kdmC = { t: 0 }; return otkGuc(A, ks); } finally { window._kdmM = e; try { _kdmC = { t: 0 }; } catch (x) { } } }
+function otkKdYazi(i, k, n) {
+  const t = otkVeri()[i] || {}, on = !!(t.kd && t.kd[k]);
+  let d = ''; if (on && n > 0) { const p = otkKdPlan(i, (function () { const o = {}; o[k] = n; return o; })())[k] || [0, 0, 0]; d = [2, 1, 0].filter(function (j) { return p[j] > 0; }).map(function (j) { return KDM_AD[j + 1] + ' ' + fmt(p[j]); }).join(' · ') || kkL('boşta üst kademe yok', 'no free higher tiers'); }
+  return '<button class="sm otkkd' + (on ? ' on' : ' g') + '" data-otkkd="' + k + '">⬆️ ' + kkL('Önce üst kademe', 'Best tiers first') + '</button><small id="otkkd-' + k + '">' + d + '</small>';
+}
 function otkPencereHtml(i) {
   const T = otkVeri(), t = T[i], ks = otkKomlar(t), A = otkBirlik(i), sahip = otkSahip(), yer = otkYer(), ak = otkBas();
   let h = '';
@@ -137,13 +146,13 @@ function otkPencereHtml(i) {
   }
   h += '</div>';
   // birlikler
-  const n = otkTop(A), G = otkGuc(A, ks), U2 = otkUyum(A, ks);
+  const n = otkTop(A), G = otkGucK(i, A, ks), U2 = otkUyum(A, ks);
   h += '<div class="otkh"><b>' + kkL('Askerler', 'Troops') + '</b><small>' + fmt(n) + kkL(' asker', ' soldiers') + '</small></div>';
   const bonus = {}; ks.forEach(function (id) { const def = otkDef(id), c = otkKart(id); def.o.forEach(function (o) { if (o[0] === 'birlik') bonus[o[2]] = (bonus[o[2]] || 0) + otkYetX(def, c, o); }); });
   Object.keys(U).filter(otkBirlikAcik).forEach(function (k) {
     let dig = 0; for (let j = 0; j < OTK_N; j++) if (j !== i) dig += otkBirlik(j)[k] || 0;
     const mx = Math.max(0, (sahip[k] || 0) - dig), v = Math.min(A[k] || 0, mx);
-    h += '<div class="otku"><img src="kucuk-krallik/birim/' + k + '-k.webp" alt=""><b>' + kkEsc(kkT(U[k].n)) + '</b><input type="range" min="0" max="' + mx + '" value="' + v + '" data-otku="' + k + '" aria-label="' + kkEsc(kkT(U[k].n)) + '" style="--otkr:' + OTK_RENK[k] + '"' + (mx ? '' : ' disabled') + '><span><b id="otkv-' + k + '">' + fmt(v) + '</b><small>/ ' + fmt(mx) + '</small></span><em>' + (bonus[k] ? '+' + kkL('%', '') + otkYuz(bonus[k]) + kkL('', '%') : '') + '</em></div>';
+    h += '<div class="otku"><img src="kucuk-krallik/birim/' + k + '-k.webp" alt=""><b>' + kkEsc(kkT(U[k].n)) + '</b><input type="range" min="0" max="' + mx + '" value="' + v + '" data-otku="' + k + '" aria-label="' + kkEsc(kkT(U[k].n)) + '" style="--otkr:' + OTK_RENK[k] + '"' + (mx ? '' : ' disabled') + '><span><b id="otkv-' + k + '">' + fmt(v) + '</b><small>/ ' + fmt(mx) + '</small></span><em>' + (bonus[k] ? '+' + kkL('%', '') + otkYuz(bonus[k]) + kkL('', '%') : '') + '</em></div>' + (otkKdVar(k) ? '<div class="otkkdr">' + otkKdYazi(i, k, v) + '</div>' : '');
   });
   h += '<div class="btns otkhb"><button class="sm g" data-otka="bos">' + kkL('Boştakileri ekle', 'Add free troops') + '</button><button class="sm g" data-otka="uy">' + kkL('Komutanlara uygun', 'Match commanders') + '</button><button class="sm g" data-otka="sil">' + kkL('Temizle', 'Clear') + '</button></div>';
   h += '<div class="otkgv"><div><small>' + kkL('Birlik gücü', 'Squad power') + '</small><b id="otkgv">' + otkKisa(G.v) + '</b></div><div><small id="otkgb">' + kkL('Komutan katkısı +%', 'Commander bonus +') + otkYuz(G.b) + kkL('', '%') + '</small><small id="otkgu">' + (U2.t ? kkL('Asker uyumu ', 'Troop match ') + U2.n + '/' + U2.t + (U2.n === U2.t ? ' ✓' : '') : '') + '</small></div></div>';
@@ -180,6 +189,7 @@ function otkAc(i) {
       t.k = ks; try { sfx('tap'); } catch (x) { } return otkYenile();
     }
     if (b.dataset.otkf != null) { _otkFil = b.dataset.otkf; return otkYenile(); }
+    if (b.dataset.otkkd) { if (!t.kd || typeof t.kd !== 'object') t.kd = {}; const k = b.dataset.otkkd; if (t.kd[k]) delete t.kd[k]; else t.kd[k] = 1; save(); try { sfx('tap'); } catch (x) { } return otkYenile(); }
     if (b.dataset.otka) {
       const a = b.dataset.otka, bos = otkBosta();
       if (a === 'sil') t.u = {};
@@ -198,7 +208,8 @@ function otkKaydirma(e) {
   const r = e.target; if (!r.dataset || !r.dataset.otku || _otkI < 0) return;
   const t = otkVeri()[_otkI], k = r.dataset.otku, v = Math.max(0, Math.floor(+r.value || 0)); t.u[k] = v;
   const s = $('otkv-' + k); if (s) s.textContent = fmt(v);
-  const A = otkBirlik(_otkI), ks = otkKomlar(t), G = otkGuc(A, ks), U2 = otkUyum(A, ks);
+  const A = otkBirlik(_otkI), ks = otkKomlar(t), G = otkGucK(_otkI, A, ks), U2 = otkUyum(A, ks);
+  const kd = $('otkkd-' + k); if (kd && t.kd && t.kd[k]) { const p = otkKdPlan(_otkI, A)[k] || [0, 0, 0]; kd.textContent = [2, 1, 0].filter(function (j) { return p[j] > 0; }).map(function (j) { return KDM_AD[j + 1] + ' ' + fmt(p[j]); }).join(' · ') || kkL('boşta üst kademe yok', 'no free higher tiers'); }
   const g = $('otkgv'); if (g) g.textContent = otkKisa(G.v);
   const gb = $('otkgb'); if (gb) gb.textContent = kkL('Komutan katkısı +%', 'Commander bonus +') + otkYuz(G.b) + kkL('', '%');
   const gu = $('otkgu'); if (gu) gu.textContent = U2.t ? kkL('Asker uyumu ', 'Troop match ') + U2.n + '/' + U2.t + (U2.n === U2.t ? ' ✓' : '') : '';
@@ -435,6 +446,7 @@ function takimInit() {
     '.otksp{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:2px solid #4f8fc0;margin-top:10px}.otks b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.otks small{font-size:10.5px;color:#7fae4a;font-weight:800}' +
     '.otks.bos,.otks.kil{border-style:dashed!important;color:var(--mute)!important;font-weight:800;text-align:center}.otks.bos span,.otks.kil span{font-size:22px}.otks.bos small,.otks.kil small{color:var(--mute);font-weight:700;padding:0 4px}' +
     '.otkh{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 4px}.otkh b{font:700 13px Cinzel,Georgia,serif;color:var(--gold,#C9A145)}.otkh small{font-size:11px;color:var(--mute)}' +
+    '.otkkdr{display:flex;align-items:center;gap:8px;margin:0 0 4px 37px;flex-wrap:wrap}.otkkd{font-size:12.5px;padding:4px 10px}.otkkdr small{font-size:11.5px;color:var(--mute)}' +
     '.otku{display:flex;align-items:center;gap:7px;padding:3px 0;border-bottom:1px solid var(--line)}.otku img{width:30px;height:30px;flex:none}.otku>b{width:66px;font-size:12.5px;flex:none}.otku input{flex:1;min-width:0;accent-color:var(--otkr)}.otku span{width:70px;text-align:right;display:flex;flex-direction:column;line-height:1.15}.otku span b{font-size:12.5px}.otku span small{font-size:10px;color:var(--mute)}.otku em{width:40px;font-style:normal;font-size:10.5px;color:#7fae4a;font-weight:800;text-align:right}' +
     '.otkhb{gap:5px!important;margin-top:6px;flex-wrap:wrap}.otkhb button{flex:1;padding:5px 4px!important;font-size:12px!important}' +
     '.otkgv{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px;padding:7px 10px;border-radius:12px;background:color-mix(in srgb,#6f9446 22%,var(--card));border:1px solid color-mix(in srgb,#6f9446 60%,transparent)}.otkgv b{font:700 19px Cinzel,Georgia,serif;color:var(--gold,#C9A145);display:block}.otkgv small{display:block;font-size:11px;font-weight:700}.otkgv>div:last-child{text-align:right}' +
