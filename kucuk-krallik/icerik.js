@@ -616,6 +616,6 @@ function icerikInit() {
   try { if (typeof byrInit === 'function') byrInit(); } catch (e) { console.error('byrInit', e); }
   try { if (typeof bnInit === 'function') bnInit(); } catch (e) { console.error('bnInit', e); }
   try { if (typeof klInit === 'function') klInit(); } catch (e) { console.error('klInit', e); }
-  ['lmnInit', 'ferInit', 'hydInit', 'zrlInit', 'kdmInit', 'rkpInit', 'lbInit', 'rlInit', 'muzeInit', 'kuleInit', 'simInit', 'svbInit', 'susInit', 'kyolInit', 'lsvInit', 'tsrInit', 'byrsInit', 'geceInit', 'entInit', 'gezInit', 'takimInit', 'atInit', 'aeInit', 'hudInit', 'hudIsInit', 'hudBilInit', 'sefInit', 'skInit'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); } catch (e) { console.error(f, e); } });
+  ['lmnInit', 'ferInit', 'hydInit', 'zrlInit', 'kdmInit', 'rkpInit', 'lbInit', 'rlInit', 'muzeInit', 'kuleInit', 'simInit', 'svbInit', 'bycInit', 'susInit', 'kyolInit', 'lsvInit', 'tsrInit', 'byrsInit', 'geceInit', 'entInit', 'gezInit', 'takimInit', 'atInit', 'aeInit', 'hudInit', 'hudIsInit', 'hudBilInit', 'sefInit', 'skInit'].forEach(function (f) { try { if (typeof window[f] === 'function') window[f](); } catch (e) { console.error(f, e); } });
   setInterval(function () { try { kkUstaTick(); } catch (e) { } }, 2000);
 }

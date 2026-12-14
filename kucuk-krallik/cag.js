@@ -398,7 +398,7 @@ function kkCagDestekMetin() {
 }
 /* Sıralar: binalar, kışlalar (askeri inşaat), araştırma ve teçhizat ayrı sıralarda.
    İnşaat Köy'de 2, diğerleri 1; her çağda +1, en çok 4. Kışla binaları kendi ustalarıyla yapılır, inşaatçıları meşgul etmez. */
-const KK_ASK_BINA = ['inf', 'spear', 'arch', 'cav', 'cat'];
+const KK_ASK_BINA = ['inf', 'spear', 'arch', 'cav', 'cat', 'mage'];
 function kkInsKat(k) { if (k === 'tatk' || k === 'tdef') return 'tecz'; if (KK_ASK_BINA.indexOf(k) >= 0) return 'ask'; return typeof kkIsKat === 'function' ? kkIsKat(k) : 'insa'; }
 const KK_SLOT_MAX = 4;
 function kkSlotLim(kat) { return Math.min(KK_SLOT_MAX, stg(S.lv) + (kat === 'insa' ? 1 : 0)); }

@@ -8,10 +8,10 @@
    · İlk tur: okçular yaklaşan düşmana ok yağdırır (×1,5), piyade ve mızrakçı henüz temas kurmamıştır (×0,5).
    Düşman da aynı kurallarla savaşır; yalnızca teçhizat zırhı oyuncuya özeldir. */
 
-const SZ_ZR = { inf: 4, spear: 3, arch: 1, cav: 3, cat: 1 };
-const SZ_DEL = { inf: 6, spear: 6, arch: 3, cav: 8, cat: 14 };
+const SZ_ZR = { inf: 4, spear: 3, arch: 1, cav: 3, cat: 1, mage: 0 };
+const SZ_DEL = { inf: 6, spear: 6, arch: 3, cav: 8, cat: 14, mage: 20 };
 const SZ_NORM = 1.6; // ortalama zırh kaybını telafi eder; savaşların uzunluğu eskisine yakın kalır
-const SZ_ON = { inf: 1, spear: 1, cav: 1 }, SZ_ARKA = { arch: 1, cat: 1 };
+const SZ_ON = { inf: 1, spear: 1, cav: 1 }, SZ_ARKA = { arch: 1, cat: 1, mage: 1 };
 
 function szZirh(d, oyuncu) {
   let z = SZ_ZR[d] || 2;
