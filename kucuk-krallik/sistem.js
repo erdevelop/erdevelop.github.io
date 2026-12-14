@@ -85,13 +85,26 @@ function seritRender() {
   const el = $('kkSerit'); if (!el) return;
   const si = seaIdx(), w = WKS[wkIdx() % 5], hk = havaNow(), H = HAVA[hk], n = typeof rtDonguGun === 'function' ? rtDonguGun() : 0;
   const ik = ['❄️', '🌱', '☀️', '🍂'][kkSeason()] || '🍃';
+  const ms = typeof kkMevSecili === 'function' ? kkMevSecili() : null;
   const c = function (id, ic, yazi) { return '<button class="schip' + (kkSeritAcik === id ? ' on' : '') + '" data-sc="' + id + '" aria-expanded="' + (kkSeritAcik === id) + '">' + ic + ' ' + yazi + '</button>'; };
-  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n))) + c('hava', H.i, kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', kkL(n + '. gün', 'Day ' + n) + (typeof rtGirisAlabilir === 'function' && rtGirisAlabilir() ? ' 🎁' : '')) : '') + seritEtk();
+  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n)) + (ms == null ? '' : ' · 👁 ' + ['❄️', '🌱', '☀️', '🍂'][ms])) + c('hava', H.i, kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', kkL(n + '. gün', 'Day ' + n) + (typeof rtGirisAlabilir === 'function' && rtGirisAlabilir() ? ' 🎁' : '')) : '') + seritEtk() + (kkSeritAcik === 'sea' ? kkMevSecHtml(si, w, ms) : '');
   if (el._h !== h) { el._h = h; el.innerHTML = h; }
   const sea = $('sea'), hv = $('kkHava'), sk = $('strk');
-  if (sea) sea.classList.toggle('hide', kkSeritAcik !== 'sea');
+  if (sea) sea.classList.add('hide'); // 17.137: metin artık çipin altındaki pencerede (kkMevSecHtml)
   if (hv) hv.classList.toggle('hide', kkSeritAcik !== 'hava');
   if (sk) { sk.classList.toggle('hide', kkSeritAcik !== 'seri'); if (kkSeritAcik === 'seri' && !window.strkAcik) { window.strkAcik = true; renderStreak(); } }
+}
+
+// 17.137: mevsim çipine dokununca şeridin altında açılan pencere: mevsimin etkisi + görünüm önizlemesi seçimi
+// (#sea ana ekranda gizli kaldığı için pencere şeridin içinde; oyun etkileri gerçek mevsimle sürer)
+function kkMevSecHtml(si, w, ms) {
+  if (typeof kkMevSec !== 'function') return '';
+  const N = [['❄️', 'Kış', 'Winter'], ['🌱', 'İlkbahar', 'Spring'], ['☀️', 'Yaz', 'Summer'], ['🍂', 'Sonbahar', 'Autumn']];
+  const bt = function (v, t, on) { return '<button type="button" class="kmsB' + (on ? ' on' : '') + '" data-mev="' + v + '" aria-pressed="' + on + '">' + t + '</button>'; };
+  let h = '<div class="kmsP" id="kkMevSec"><div>' + kkEsc(kkT(SEA[si].n)) + ': ' + kkEsc(kkL(SEA[si].d, SEA[si].de || SEA[si].d)) + ' · ' + kkEsc(kkT(w.n)) + ': ' + kkEsc(kkT(w.d)) + '</div>' +
+    '<div class="kmsT">' + kkL('Görünüm önizlemesi: kale şehri ve harita seçtiğin mevsimle çizilir. Üretim ve hava gerçek mevsimle sürer.', 'View preview: the castle town and map are drawn in the season you pick. Production and weather follow the real season.') + '</div><div class="kmsR">' + bt('oto', '🔄 ' + kkL('Otomatik', 'Auto'), ms == null);
+  for (let i = 0; i < 4; i++) h += bt(i, N[i][0] + ' ' + kkL(N[i][1], N[i][2]), ms === i);
+  return h + '</div></div>';
 }
 
 // 17.38: etkinlikler (takvim) Ayarlar'dan çıkıp şeridin sağına geldi; hazır ödül / açık pencere sayısı rozette
@@ -287,7 +300,7 @@ function sistemInit() {
     d.addEventListener('click', kkHedefGit);
     const st = document.createElement('style');
     st.textContent = '#kkHedef{display:flex;align-items:center;gap:10px;width:100%;min-width:0;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;text-align:left;cursor:pointer;box-shadow:none}#kkHedef.kkIsaret{position:relative;border-color:var(--acc);animation:kkHdN 1.6s ease-in-out infinite}@keyframes kkHdN{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 0%,transparent)}}#kkHedef.kkIsaret::after{content:"👆";position:absolute;right:30px;bottom:-14px;font-size:24px;pointer-events:none;animation:kkPm 1.1s ease-in-out infinite}.kkParmak{position:relative;overflow:visible!important;animation:kkHdN 1.6s ease-in-out infinite}.kkParmak::after{content:"👆";position:absolute;right:-14px;bottom:-20px;font-size:24px;pointer-events:none;animation:kkPm 1.1s ease-in-out infinite;z-index:3}@keyframes kkPm{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}.bsure{display:block;font-size:10.5px;font-weight:600;opacity:.8;line-height:1.15;margin-top:1px;white-space:nowrap}#kkHedef.hide{display:none}#kkHedef .hdi{font-size:18px;flex:none}#kkHedef .hdm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kkHedef .hdm small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--acc2,var(--acc))}#kkHedef .hdo{flex:none;font-size:20px;color:var(--mute)}' +
-      '#kayitBtn{position:relative}#kayitBtn .kkd{position:absolute;right:2px;bottom:2px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--bg)}#kayitBtn .kkd.ok{background:#3BA55C}#kayitBtn .kkd.uy{background:#E8A33D}#kayitBtn .kkd.kr{background:#E2574C}.kkkr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.kkkr b{text-align:right}';
+      '#kkMevSec.kmsP{background:rgba(36,24,14,.86);color:#f6ead0;border:1px solid rgba(217,178,92,.6);border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.35;margin-top:2px;box-shadow:0 2px 8px rgba(0,0,0,.35);text-align:left}#kkMevSec .kmsT{opacity:.8;margin-top:6px;font-size:11px}#kkMevSec .kmsR{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}#kkMevSec .kmsB{font:inherit;font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid rgba(217,178,92,.55);background:rgba(255,255,255,.08);color:#f6ead0;cursor:pointer}#kkMevSec .kmsB.on{background:#d9b25c;color:#2a1c0e;font-weight:700}#kayitBtn{position:relative}#kayitBtn .kkd{position:absolute;right:2px;bottom:2px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--bg)}#kayitBtn .kkd.ok{background:#3BA55C}#kayitBtn .kkd.uy{background:#E8A33D}#kayitBtn .kkd.kr{background:#E2574C}.kkkr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.kkkr b{text-align:right}';
     document.head.appendChild(st);
   }
   try { kkKayitInit(); } catch (e) { console.error('kkKayitInit', e); }
@@ -299,7 +312,7 @@ function sistemInit() {
   const sea = $('sea');
   if (sea && !$('kkSerit')) {
     const s = document.createElement('div'); s.id = 'kkSerit'; sea.parentNode.insertBefore(s, sea);
-    s.addEventListener('click', function (e) { const c = e.target.closest('.schip'); if (!c) return; if (c.dataset.sc === 'etk') { if (typeof tkAc === 'function') tkAc(); return; } kkSeritAcik = kkSeritAcik === c.dataset.sc ? '' : c.dataset.sc; seritRender(); });
+    s.addEventListener('click', function (e) { const mb = e.target.closest('button[data-mev]'); if (mb) { e.stopPropagation(); kkMevSec(mb.dataset.mev === 'oto' ? null : +mb.dataset.mev); return; } const c = e.target.closest('.schip'); if (!c) return; if (c.dataset.sc === 'etk') { if (typeof tkAc === 'function') tkAc(); return; } kkSeritAcik = kkSeritAcik === c.dataset.sc ? '' : c.dataset.sc; seritRender(); });
   }
   const dc = $('draidc'); if (dc && 'IntersectionObserver' in window) new IntersectionObserver(function (en) { window.kkDraidGor = en[0].isIntersecting; try { baskinSerit(); } catch (e) { } }).observe(dc);
   const di = $('defi');

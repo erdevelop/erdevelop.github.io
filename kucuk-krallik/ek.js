@@ -30,6 +30,16 @@ const HAVA_OLAS = [ // mevsime göre olasılıklar: kış, ilkbahar, yaz, sonbah
   [['acik', .4], ['yagmur', .3], ['sis', .2], ['firtina', .1]]
 ];
 function kkSeason(t) { const m = new Date(t || Date.now()).getMonth(); return m === 11 || m < 2 ? 0 : m < 5 ? 1 : m < 8 ? 2 : 3; }
+/* 17.137: mevsim görünümü önizlemesi (yalnız görünüm; üretim/hava/etkinlik gerçek mevsimle sürer). null = otomatik */
+function kkMevSecili() { try { const v = localStorage.getItem('kkMevSec'); if (v === '0' || v === '1' || v === '2' || v === '3') return +v; } catch (e) { } return null; }
+function kkMevGor() { const v = kkMevSecili(); return v == null ? kkSeason() : v; }
+function kkMevSec(v) {
+  try { if (v == null) localStorage.removeItem('kkMevSec'); else localStorage.setItem('kkMevSec', String(v)); } catch (e) { }
+  try { lastSea = -1; renderSea(); } catch (e) { }
+  try { if (typeof kiZeminGuncelle === 'function') kiZeminGuncelle(); } catch (e) { }
+  try { if (typeof WTERC !== 'undefined' && wTerRow < 0) WTERC = null; } catch (e) { }
+  try { if (typeof seritRender === 'function') seritRender(); } catch (e) { }
+}
 function havaAt(t) {
   const slot = Math.floor(t / HAVA_SURE);
   let h = (slot * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13;
@@ -56,7 +66,7 @@ function kkSeferMul() {
 }
 /* haritada mevsim rengi (dünya koordinatlarında, arazinin hemen üstüne) */
 function kkHaritaMevsim(c, B) {
-  const si = kkSeason();
+  const si = kkMevGor();
   c.save();
   // 17.33: kar, sonbahar yaprakları ve bahar çiçekleri arazi resminin kendisinde; burada yalnız hafif bir ton
   if (si === 0) { c.globalAlpha = .1; c.fillStyle = '#e6eef6'; c.fillRect(B.x0, B.y0, B.w, B.h); }
