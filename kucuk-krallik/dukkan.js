@@ -12,6 +12,8 @@ const DUKKAN = [
   { id: 'hz480', p: [1800, 240], lim: 2 },
   { id: 'snd30', p: [150, 20], lim: 5 },
   { id: 'snd120', p: [500, 70], lim: 2 },
+  { id: 'yr25', p: [80, 0], lim: 10 },
+  { id: 'yr50', p: [200, 0], lim: 5 },
   { id: 'sifa', p: [250, 30], lim: 3 },
   { id: 'kalkan', p: [800, 120], lim: 1 },
   { id: 'bereket', rel: 2, lim: 1 },
@@ -26,7 +28,7 @@ function dkFirsat() { if (stg(S.lv) < 2) return null; /* fırsatlar Kasaba çağ
 /* Fiyatlar eşyanın karşılığına bağlı:
    · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın), çantada saklanabildiği için %10 indirimli.
    · Erzak sandığı: içindeki kaynağın Tüccar'daki altın karşılığının %70'i (1 altın = 15 odun; taş 1,4, demir 2, yemek ve su 0,6).
-   · Şifa iksiri ve kalkan: çağa göre sabit (Köy ×1, Kasaba ×2, Şehir ×4, Krallık ×7, İmparatorluk ×12; taban fiyatın yarısı). */
+   · Yürüyüş hızlandırma (%25 / %50), şifa iksiri ve kalkan: çağa göre sabit (Köy ×1, Kasaba ×2, Şehir ×4, Krallık ×7, İmparatorluk ×12; taban fiyatın yarısı). */
 const DK_DEGER = { w: 1, s: 1.4, i: 2, f: .6, a: .6 };
 function dkTaban(x) {
   const E = typeof ESYA !== 'undefined' && ESYA[x.id];
@@ -36,7 +38,7 @@ function dkTaban(x) {
     for (const r in DK_DEGER) v += Math.max(50 * E.snd / 30, (p[r] || 0) * sn) * DK_DEGER[r]; // canta.js ile aynı miktar
     return v / 15 * .7;
   }
-  // şifa iksiri ve kalkan: çağa göre sabit fiyat (altın gelire bağlanmaz)
+  // yürüyüş hızlandırma, şifa iksiri ve kalkan: çağa göre sabit fiyat (altın gelire bağlanmaz)
   const cg = typeof kkCag === 'function' ? kkCag() : 1; return x.p[0] * .5 * ([1, 1, 2, 4, 7, 12][cg] || 12);
 }
 function dkFiyat(x) {
@@ -90,6 +92,6 @@ function dkInit() {
 }
 function dkRender() {
   const a = $('dkKart'); if (!a) return; const fr = ESYA[dkFirsat()];
-  const h = '<span class="i">🛒</span><div><b>' + kkL('Dükkan', 'Shop') + (dkNokta() ? ' <em class="cnty">' + kkL('YENİ FIRSAT', 'NEW DEAL') + '</em>' : '') + '</b><small>' + kkL('Hızlandırma, sandık, tılsım, kalkan, iksir. Günün fırsatı: ', 'Speed-ups, crates, charms, shields, potions. Deal of the day: ') + (fr ? fr.i + ' ' + kkEsc(kkL(fr.n[0], fr.n[1])) : '') + '</small></div><span class="sm">›</span>';
+  const h = '<span class="i">🛒</span><div><b>' + kkL('Dükkan', 'Shop') + (dkNokta() ? ' <em class="cnty">' + kkL('YENİ FIRSAT', 'NEW DEAL') + '</em>' : '') + '</b><small>' + kkL('Hızlandırma, yürüyüş hızlandırma, sandık, tılsım, kalkan, iksir. Günün fırsatı: ', 'Speed-ups, march speed-ups, crates, charms, shields, potions. Deal of the day: ') + (fr ? fr.i + ' ' + kkEsc(kkL(fr.n[0], fr.n[1])) : '') + '</small></div><span class="sm">›</span>';
   if (a._h !== h) { a._h = h; a.innerHTML = h; }
 }

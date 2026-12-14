@@ -15,7 +15,8 @@
     const m = (S.sefer || []).find(function (x) { return x.id === id; }); if (!m || m.ph === 'back') return;
     const now = Date.now();
     if (m.ph === 'go') {
-      const d = Math.max(1, m.t1 - m.t0), e = Math.min(d, Math.max(0, now - m.t0));
+      // 17.134: yürüyüş hızlandırılmışsa dönüş, gidişin asıl süresinde alınan yol kadar sürer
+      const d0 = Math.max(1, m.t1 - m.t0), f = Math.min(1, Math.max(0, (now - m.t0) / d0)), d = m.dg || d0, e = f * d;
       m.d = d; m.ph = 'back'; m.t0 = now - (d - e); m.t1 = now + e;
       toast('↩️ ' + kkL('Ordu geri çağrıldı: ', 'Army recalled: ') + kkT(seferAd(m)) + kkL(' · eve varış ', ' · home in ') + tm(Math.max(1, e / 1000)));
     } else if (m.ph === 'work') {

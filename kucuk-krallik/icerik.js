@@ -321,9 +321,9 @@ function etkIlerle(t, n) {
 function etkOdulMetin(i) {
   let p = {}; try { p = prod(S.lv); } catch (e) { }
   const g = fmt(Math.max(500, Math.round((p.w || 0) * 600))), u = function (r) { return fmt(Math.round((p[r] || 0) * 900)); };
-  return [kkL('💰 ' + g + ' altın', '💰 ' + g + ' gold'),
-  [['w', 'odun', 'wood'], ['s', 'taş', 'stone'], ['f', 'yemek', 'food'], ['a', 'su', 'water'], ['i', 'demir', 'iron']].filter(function (x) { return (p[x[0]] || 0) * 900 >= 1; }).map(function (x) { return u(x[0]) + ' ' + kkL(x[1], x[2]); }).concat([kkL('1 kalıntı', '1 relic')]).join(' + '),
-  kkL('2 kalıntı + 1 taç + 1 lord sancağı', '2 relics + 1 crown + 1 lord banner')][i];
+  return [kkL('💰 ' + g + ' altın + 2 × 🥾 %25 yürüyüş hızlandırma', '💰 ' + g + ' gold + 2 × 🥾 25% march speed-up'),
+  [['w', 'odun', 'wood'], ['s', 'taş', 'stone'], ['f', 'yemek', 'food'], ['a', 'su', 'water'], ['i', 'demir', 'iron']].filter(function (x) { return (p[x[0]] || 0) * 900 >= 1; }).map(function (x) { return u(x[0]) + ' ' + kkL(x[1], x[2]); }).concat([kkL('1 kalıntı', '1 relic'), kkL('1 × 🥾 %50 yürüyüş hızlandırma', '1 × 🥾 50% march speed-up')]).join(' + '),
+  kkL('2 kalıntı + 1 taç + 1 lord sancağı + 2 × 🥾 %50 yürüyüş hızlandırma', '2 relics + 1 crown + 1 lord banner + 2 × 🥾 50% march speed-up')][i];
 }
 function etkAl(i) {
   const e = etk(), T = etkTanim(), es = etkEsik(T); if (e.al[i] || e.p < es[i]) return;
@@ -331,6 +331,9 @@ function etkAl(i) {
   if (i === 0) { const g = Math.max(500, Math.round(p.w * 600)); S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; m = '+' + fmt(g) + kkL(' altın', ' gold'); }
   if (i === 1) { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = kkTas(c, (S[r] || 0) + p[r] * 900); }); S.rel = (S.rel || 0) + 1; m = kkL('15 dk üretim + 1 kalıntı', '15 min output + 1 relic'); }
   if (i === 2) { S.rel = (S.rel || 0) + 2; S.cr = (S.cr || 0) + 1; S.sancak = Math.min(30, (S.sancak || 0) + 1); S.st.etk = (S.st.etk || 0) + 1; m = kkL('2 kalıntı, 1 taç, 1 sancak', '2 relics, 1 crown, 1 banner'); }
+  // 17.134: yürüyüş hızlandırma (1. ödül 2 × %25, 2. ödül 1 × %50, 3. ödül 2 × %50)
+  const yr = [['yr25', 2], ['yr50', 1], ['yr50', 2]][i];
+  if (yr && typeof cantaEkle === 'function') { try { cantaEkle(yr[0], yr[1], false); } catch (x) { } m += ' · ' + yr[1] + ' × 🥾 %' + (yr[0] === 'yr25' ? 25 : 50); }
   toast(T.i + ' ' + m); sfx('win'); save(); render();
 }
 // ejder haftasında haritada ejder ini

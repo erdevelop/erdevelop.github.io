@@ -17,15 +17,15 @@ const TK_NADIR = ['bereket', 'boru', 'yagma'];
 // ödül: g/res: [sabit, dakika] (kkOdul ile ekonomiye göre büyür), rel, cr, esya {id: adet}, rnd: [havuz, adet]
 const TK_GUN_ODUL = [
   { g: [80, 10], esya: { snd30: 1 } },
-  { g: [120, 15], esya: { hz60: 1 } },
+  { g: [120, 15], esya: { hz60: 1, yr25: 1 } },
   { res: [200, 20], esya: { kese: 1 } },
-  { g: [200, 20], rnd: [TK_NADIR, 1] },
+  { g: [200, 20], rnd: [TK_NADIR, 1], esya: { yr25: 1 } },
   { rel: 1, esya: { snd120: 1 } }
 ];
 const TK_HAFTA_ODUL = [
-  { g: [400, 60], esya: { hz480: 1, kese: 2 } },
+  { g: [400, 60], esya: { hz480: 1, kese: 2, yr50: 1 } },
   { rel: 2, esya: { snd120: 2, bereket: 1 } },
-  { g: [1000, 120], cr: 1, rel: 5, esya: { hz480: 2 } }
+  { g: [1000, 120], cr: 1, rel: 5, esya: { hz480: 2, yr50: 2 } }
 ];
 const TK_AY_ODUL = [
   { rel: 3, esya: { kese: 3 } },
@@ -45,7 +45,7 @@ const TK_YIL_ODUL = [
 const TK_PENCERE = [
   { id: 'sabah', i: '🌅', n: ['Sabah Hasadı', 'Morning Harvest'], b: 8, s: 10, d: ['2 saat bütün üretim +%20', 'All production +20% for 2 hours'], o: { buf: ['uretim', 1.2, 120] } },
   { id: 'ogle', i: '🍖', n: ['Öğle Ziyafeti', 'Midday Feast'], b: 12, s: 14, d: ['Yemek, su ve 2 kısa hızlandırma', 'Food, water and 2 short speed-ups'], o: { fa: [150, 30], esya: { hz5: 2 } } },
-  { id: 'aksam', i: '⚔️', n: ['Akşam Seferi', 'Evening Campaign'], b: 19, s: 21, d: ['90 dk ganimet +%30 ve güç +%10', 'Loot +30% and power +10% for 90 min'], o: { buf: ['loot', 1.3, 90], buf2: ['guc', 1.1, 90] } },
+  { id: 'aksam', i: '⚔️', n: ['Akşam Seferi', 'Evening Campaign'], b: 19, s: 21, d: ['90 dk ganimet +%30 ve güç +%10, 2 yürüyüş hızlandırma %25', 'Loot +30% and power +10% for 90 min, 2 march speed-ups 25%'], o: { buf: ['loot', 1.3, 90], buf2: ['guc', 1.1, 90], esya: { yr25: 2 } } },
   { id: 'gece', i: '🌙', n: ['Gece Nöbeti', 'Night Watch'], b: 21, s: 23, d: ['Nöbetçilere altın kesesi ve altın', 'A gold pouch and gold for the watch'], o: { g: [150, 20], esya: { kese: 1 } } }
 ];
 const TK_PENCERE_Y = 10;
@@ -59,7 +59,7 @@ const TK_OZEL = [
 ];
 const TK_OZEL_ESIK = [100, 250, 400];
 const TK_OZEL_ODUL = [
-  { g: [300, 40], esya: { snd120: 1 } },
+  { g: [300, 40], esya: { snd120: 1, yr50: 1 } },
   { rel: 3, esya: { hz480: 2, bereket: 1 } },
   { cr: 2, rel: 5, esya: { snd120: 2, kalkan: 1 } }
 ];
