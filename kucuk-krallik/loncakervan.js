@@ -35,7 +35,7 @@ async function kvGonder() {
     x.ok = 1;
     K.yol = (K.yol || []).concat([{ id: x.id, to: u.uid, ad: u.ad, i: yer ? yer[0] : null, j: yer ? yer[1] : null, t0: now, t1: x.v, t2: x.v + dur, r: x.r, n: net }]);
     save();
-    toast('🐫 ' + kkL('Kervan yola çıktı: ' + fmt(net) + ' ' + kvAd(x.r) + ' → ' + u.ad + ' · varış ' + tm(dur / 1000), 'Caravan set off: ' + fmt(net) + ' ' + kvAd(x.r) + ' → ' + u.ad + ' · arrives in ' + tm(dur / 1000)));
+    toast('🐎 ' + kkL('Kervan yola çıktı: ' + fmt(net) + ' ' + kvAd(x.r) + ' → ' + u.ad + ' · varış ' + tm(dur / 1000), 'Caravan set off: ' + fmt(net) + ' ' + kvAd(x.r) + ' → ' + u.ad + ' · arrives in ' + tm(dur / 1000)));
     if (typeof sfx === 'function') sfx('coin');
   } catch (e) {
     // gönderilemedi: geri al
@@ -60,8 +60,8 @@ async function kvSenk(zorla) {
         if ((+x.v || 0) > now) { if (!sv || x.v < sv) sv = +x.v; return; } // 17.182: kervan henüz yolda; varınca okunur
         K.al[x.id] = +x.t || now;
         const n = Math.min(Math.floor(+x.n), 1e12), od = {}; od[x.r] = n;
-        try { postaEkle('krallik', '🐫 ' + kkL(ad + ' kervan gönderdi', ad + ' sent a caravan'), kkL(ad + ' loncadan sana ' + fmt(n) + ' ' + kvAd(x.r) + ' gönderdi.', ad + ' from your guild sent you ' + fmt(n) + ' ' + kvAd(x.r) + '.'), { ik: '🐫', od: od }); } catch (e) { }
-        try { kkOlay('🐫 ' + kkL(ad + ' kervan gönderdi: ' + fmt(n) + ' ' + kvAd(x.r), ad + ' sent a caravan: ' + fmt(n) + ' ' + kvAd(x.r))); } catch (e) { }
+        try { postaEkle('krallik', '🐎 ' + kkL(ad + ' kervan gönderdi', ad + ' sent a caravan'), kkL(ad + ' loncadan sana ' + fmt(n) + ' ' + kvAd(x.r) + ' gönderdi.', ad + ' from your guild sent you ' + fmt(n) + ' ' + kvAd(x.r) + '.'), { ik: '🐎', od: od }); } catch (e) { }
+        try { kkOlay('🐎 ' + kkL(ad + ' kervan gönderdi: ' + fmt(n) + ' ' + kvAd(x.r), ad + ' sent a caravan: ' + fmt(n) + ' ' + kvAd(x.r))); } catch (e) { }
       });
     });
     for (const id in K.al) if (now - K.al[id] > KV_TUT + 864e5) delete K.al[id];
@@ -72,7 +72,7 @@ async function kvSenk(zorla) {
   finally { _kvMesgul = false; kvCiz(true); }
 }
 function kvHtml() {
-  let h = '<div class="top"><h3>' + kartIk('loncakervan', '🐫') + ' ' + kkL('Lonca kervanı', 'Guild caravan') + '</h3><span class="lv">' + kkL('vergi %', 'tax ') + Math.round(kvVergi() * 100) + kkL('', '%') + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('loncakervan', '🐎') + ' ' + kkL('Lonca kervanı', 'Guild caravan') + '</h3><span class="lv">' + kkL('vergi %', 'tax ') + Math.round(kvVergi() * 100) + kkL('', '%') + '</span></div>';
   if (!kAyar.lonca) return h + '<p class="eff" style="margin:0">' + kkL('Bir loncaya katılınca üyelere odun, taş, demir ve yemek gönderebilirsin.', 'Join a guild to send wood, stone, iron and food to its members.') + '</p>';
   if (((S.lv && S.lv.trader) || 0) < 1) return h + '<p class="eff" style="margin:0">' + kkL('Kervan için önce Tüccar kur.', 'Build a Merchant first to send caravans.') + '</p>';
   const K = kv(), kal = kvKalan(), sin = kvSinir();
@@ -81,7 +81,7 @@ function kvHtml() {
   h += '<p class="kvl">' + kkL('Ne', 'What') + '</p><div class="kvs">' + KV_RES.map(function (r) { return '<button class="sm' + (kvSecR === r ? '' : ' g') + '" data-kvr="' + r + '"><i class="ic ' + r + '"></i> ' + fmt(Math.floor(S[r] || 0)) + '</button>'; }).join('') + '</div>';
   h += '<p class="kvl">' + kkL('Ne kadar', 'How much') + '</p><div class="kvs">' + [.1, .25, .5, 1].map(function (p) { return '<button class="sm' + (kvSecP === p ? '' : ' g') + '" data-kvp="' + p + '">%' + Math.round(p * 100) + '</button>'; }).join('') + '</div>';
   const n = kvMiktar(), net = Math.floor(n * (1 - kvVergi())), u = K.uy.find(function (x) { return x.uid === kvSecU; });
-  h += '<div class="foot" style="gap:6px;align-items:center;margin-top:6px"><small style="color:var(--mute)">' + kkL('Bugün kalan: ', 'Left today: ') + fmt(kal) + ' / ' + fmt(sin) + (K.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small><button class="sm" data-kvg="1"' + (u && n >= 1 && !_kvMesgul ? '' : ' disabled') + '>🐫 ' + (u ? kkL(fmt(net) + ' ' + kvAd(kvSecR) + ' gönder', 'Send ' + fmt(net) + ' ' + kvAd(kvSecR)) : kkL('Üye seç', 'Pick a member')) + '</button></div>';
+  h += '<div class="foot" style="gap:6px;align-items:center;margin-top:6px"><small style="color:var(--mute)">' + kkL('Bugün kalan: ', 'Left today: ') + fmt(kal) + ' / ' + fmt(sin) + (K.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small><button class="sm" data-kvg="1"' + (u && n >= 1 && !_kvMesgul ? '' : ' disabled') + '>🐎 ' + (u ? kkL(fmt(net) + ' ' + kvAd(kvSecR) + ' gönder', 'Send ' + fmt(net) + ' ' + kvAd(kvSecR)) : kkL('Üye seç', 'Pick a member')) + '</button></div>';
   h += kvYolHtml();
   h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Seçilen kaynağın, günlük sınırın kalanıyla sınırlı payı gider; vergi yolda kalır. Gönderilen, alıcının posta kutusuna gelir.', 'The chosen share of the resource (capped by what is left of the daily limit) is sent; the tax is lost on the road. It arrives in the recipient’s mailbox.') + '</small></p>';
   return h;
@@ -117,10 +117,10 @@ function kvYolTick() {
   const now = Date.now(); let ch = false;
   K.yol = K.yol.filter(function (y) {
     if (!y.var && now >= y.t1) {
-      y.var = 1; ch = true; const m = '🐫 ' + kkL('Kervan ' + y.ad + ' kalesine vardı: ' + fmt(y.n) + ' ' + kvAd(y.r) + ' bıraktı, dönüyor', 'Caravan reached ' + y.ad + ': dropped ' + fmt(y.n) + ' ' + kvAd(y.r) + ', heading back');
+      y.var = 1; ch = true; const m = '🐎 ' + kkL('Kervan ' + y.ad + ' kalesine vardı: ' + fmt(y.n) + ' ' + kvAd(y.r) + ' bıraktı, dönüyor', 'Caravan reached ' + y.ad + ': dropped ' + fmt(y.n) + ' ' + kvAd(y.r) + ', heading back');
       try { if (kkOlay(m) === 'live') toast(m); } catch (e) { }
     }
-    if (now >= y.t2) { ch = true; try { kkOlay('🐫 ' + kkL('Kervan döndü', 'Caravan returned') + ' (' + y.ad + ')'); } catch (e) { } return false; }
+    if (now >= y.t2) { ch = true; try { kkOlay('🐎 ' + kkL('Kervan döndü', 'Caravan returned') + ' (' + y.ad + ')'); } catch (e) { } return false; }
     return true;
   });
   if (ch) { save(); kvCiz(false); }
@@ -130,10 +130,27 @@ function kvYolHtml() {
   const now = Date.now();
   return '<p class="kvl">' + kkL('Yoldaki kervanlar', 'Caravans on the road') + '</p>' + L.map(function (y) {
     const git = now < y.t1;
-    return '<p class="eff" style="margin:2px 0"><small>🐫 ' + fmt(y.n) + ' ' + kvAd(y.r) + ' · ' + kkEsc(y.ad) + ' · ' + (git ? kkL('varışa ', 'arrives in ') + tm(Math.max(0, (y.t1 - now) / 1000)) : kkL('bıraktı, dönüşe ', 'delivered, back in ') + tm(Math.max(0, (y.t2 - now) / 1000))) + '</small></p>';
+    return '<p class="eff" style="margin:2px 0"><small>🐎 ' + fmt(y.n) + ' ' + kvAd(y.r) + ' · ' + kkEsc(y.ad) + ' · ' + (git ? kkL('varışa ', 'arrives in ') + tm(Math.max(0, (y.t1 - now) / 1000)) : kkL('bıraktı, dönüşe ', 'delivered, back in ') + tm(Math.max(0, (y.t2 - now) / 1000))) + '</small></p>';
   }).join('');
 }
-// haritada kervan: deve, yükle gider, boş döner
+// haritada kervan: atlı yük arabası, yükle gider, boş döner
+// 17.190: atlı yük arabası (harita/kervan-araba.webp, sağa bakar; yoksa çizilmiş tutucu) + askerler gibi kesikli yol çizgisi
+function kvArabaTutucu(c, now) {
+  // at: gövde, boyun, bacaklar (sola bakar); araba: kasa, yük, iki tekerlek
+  const ad = Math.sin(now / 150) * 2.2;
+  c.strokeStyle = '#3a2a1a'; c.lineWidth = 1.2; c.lineCap = 'round';
+  c.strokeStyle = '#5a4026'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-6, -8); c.lineTo(4, -6); c.stroke(); // ok (araba kolu)
+  c.strokeStyle = '#4a3220'; c.lineWidth = 1.8;
+  [[-17, 1], [-14, -1], [-8, 1], [-5, -1]].forEach(function (b, k) { c.beginPath(); c.moveTo(b[0], -6); c.lineTo(b[0] + (k % 2 ? ad : -ad), b[1] + 0); c.stroke(); });
+  c.fillStyle = '#7a5232'; c.beginPath(); c.ellipse(-11, -9, 8, 4, 0, 0, 6.3); c.fill();
+  c.beginPath(); c.moveTo(-17, -11); c.lineTo(-21, -18); c.lineTo(-18, -19); c.lineTo(-14, -12); c.closePath(); c.fill();
+  c.beginPath(); c.ellipse(-21.5, -18.5, 3.2, 2, -.5, 0, 6.3); c.fill();
+  c.fillStyle = '#2e1f14'; c.beginPath(); c.moveTo(-18, -19); c.lineTo(-14, -13); c.lineTo(-15.5, -12); c.lineTo(-19, -18); c.closePath(); c.fill(); // yele
+  c.fillStyle = '#8a6a44'; c.fillRect(2, -15, 18, 8); c.strokeStyle = '#4a3220'; c.lineWidth = 1; c.strokeRect(2, -15, 18, 8);
+  c.fillStyle = '#d9c9a3'; c.beginPath(); c.ellipse(11, -16, 8, 4.5, 0, Math.PI, 0); c.fill(); c.stroke(); // branda
+  const don = now / 260;
+  [[6, -5], [16, -5]].forEach(function (w) { c.fillStyle = '#3a2a1a'; c.beginPath(); c.arc(w[0], w[1], 4, 0, 6.3); c.fill(); c.strokeStyle = '#b08a5a'; c.lineWidth = .9; c.beginPath(); c.moveTo(w[0] + Math.cos(don) * 3.4, w[1] + Math.sin(don) * 3.4); c.lineTo(w[0] - Math.cos(don) * 3.4, w[1] - Math.sin(don) * 3.4); c.moveTo(w[0] - Math.sin(don) * 3.4, w[1] + Math.cos(don) * 3.4); c.lineTo(w[0] + Math.sin(don) * 3.4, w[1] - Math.cos(don) * 3.4); c.stroke(); });
+}
 function kvYolCiz(c, now) {
   const L = kv().yol; if (!Array.isArray(L) || !L.length || typeof wIso !== 'function') return;
   const ev = KXY(), me = wIso(ev[0], ev[1]);
@@ -142,13 +159,17 @@ function kvYolCiz(c, now) {
     const hd = wIso(y.i, y.j), git = now < y.t1, f = git ? (now - y.t0) / Math.max(1, y.t1 - y.t0) : (now - y.t1) / Math.max(1, y.t2 - y.t1), ff = Math.max(0, Math.min(1, f));
     const a = git ? me : hd, b = git ? hd : me, x = a[0] + (b[0] - a[0]) * ff, yy = a[1] + (b[1] - a[1]) * ff - 6, sol = b[0] < a[0];
     c.save();
-    for (let k = 0; k < 3; k++) { const t = ((now / 700 + k * .33) % 1); c.fillStyle = 'rgba(196,170,128,' + (.3 * (1 - t)).toFixed(3) + ')'; c.beginPath(); c.arc(x + (sol ? 1 : -1) * (10 + t * 12), yy + 6 - t * 4, 2 + t * 3, 0, 6.3); c.fill(); }
-    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, yy + 8, 12, 4, 0, 0, 6.3); c.fill();
-    const bob = Math.abs(Math.sin(now / 220)) * 1.5;
-    c.translate(x, yy - bob); if (!sol) c.scale(-1, 1); // emoji sola bakar
-    c.font = '22px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🐫', 0, 0);
+    // yol çizgisi: askerlerin sefer çizgisi gibi kesikli ve akan; gidişte altın, dönüşte yeşil
+    c.setLineDash([6, 5]); c.lineDashOffset = -(now / 45) % 11; c.lineWidth = 2.2; c.lineCap = 'round';
+    c.strokeStyle = git ? 'rgba(201,150,46,.9)' : 'rgba(74,133,116,.85)';
+    c.beginPath(); c.moveTo(me[0], me[1]); c.lineTo(hd[0], hd[1]); c.stroke(); c.setLineDash([]);
+    for (let k = 0; k < 3; k++) { const t = ((now / 700 + k * .33) % 1); c.fillStyle = 'rgba(196,170,128,' + (.3 * (1 - t)).toFixed(3) + ')'; c.beginPath(); c.arc(x + (sol ? 1 : -1) * (16 + t * 12), yy + 6 - t * 4, 2 + t * 3, 0, 6.3); c.fill(); }
+    const bob = Math.abs(Math.sin(now / 220)) * 1.2, im = typeof hbIm === 'function' ? hbIm('harita/kervan-araba') : null;
+    if (!im) { c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, yy + 8, 20, 5, 0, 0, 6.3); c.fill(); }
+    // resim sağa bakar (kendi zemin gölgesi var); sola giderken aynala
+    if (im) { const w = 56, h = w * im.naturalHeight / im.naturalWidth; c.translate(x, yy + 10 - bob); if (sol) c.scale(-1, 1); c.drawImage(im, -w / 2, -h * .9, w, h); }
+    else { c.translate(x, yy + 8 - bob); if (!sol) c.scale(-1, 1); kvArabaTutucu(c, now); }
     c.restore();
-    if (git) { c.font = '11px system-ui,"Apple Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('📦', x + 10, yy - 16 - bob); }
   });
 }
 // 17.181: haritadaki lonca üyesi kartından "Kaynak gönder": haritayı kapat, Lonca sekmesinde kervanı bu üye seçili aç
