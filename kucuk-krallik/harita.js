@@ -291,7 +291,7 @@ function kkHaritaTasi(j){if(!j||j.wmv===5)return;const kay=function(d,eski){(j.m
  if(Array.isArray(j.kxy))j.kxy=[j.kxy[0]+d,j.kxy[1]+d];(j.yerImi||[]).forEach(function(y){if(y.i!=null){y.i+=d;y.j+=d;}});(j.gez||[]).forEach(function(g){if(g.i!=null){g.i+=d;g.j+=d;}});
  (j.sefer||[]).forEach(function(m){if(m.kind==='sis'&&typeof m.target==='string'){const p=m.target.split(':').map(Number);if(p.length===2&&isFinite(p[0]))m.target=(p[0]+d)+':'+(p[1]+d);}if(typeof m.x==='number'&&typeof m.y==='number'){m.x+=d;m.y+=d;}if(m.gi!=null){m.gi+=d;m.gj+=d;}});
  if(j.sis){try{const N0=63,N=WN,b=atob(j.sis),a=new Uint8Array(Math.ceil(N*N/8));for(let k=0;k<N0*N0;k++)if((b.charCodeAt(k>>3)>>(k&7))&1){const i=((k/N0)|0)+d,q=k%N0+d;if(i>=0&&q>=0&&i<N&&q<N){const t=i*N+q;a[t>>3]|=1<<(t&7);}}let s='';for(let k=0;k<a.length;k++)s+=String.fromCharCode(a[k]);j.sis=btoa(s);
-  const BOL=7,NB=Math.ceil(N/BOL);j.sisB={};for(let x=0;x<NB;x++)for(let y=0;y<NB;y++){let n=0,t=0;for(let i=x*BOL;i<Math.min(N,x*BOL+BOL);i++)for(let q=y*BOL;q<Math.min(N,y*BOL+BOL);q++){t++;const z=i*N+q;if((a[z>>3]>>(z&7))&1)n++;}if(t&&n/t>=.6)j.sisB[x+','+y]=1;}}catch(e){delete j.sis;}}};
+  const BOL=13,NB=Math.ceil(N/BOL);j.sisB={};j.sisBv=2;for(let x=0;x<NB;x++)for(let y=0;y<NB;y++){let n=0,t=0;for(let i=x*BOL;i<Math.min(N,x*BOL+BOL);i++)for(let q=y*BOL;q<Math.min(N,y*BOL+BOL);q++){t++;const z=i*N+q;if((a[z>>3]>>(z&7))&1)n++;}if(t&&n/t>=.6)j.sisB[x+','+y]=1;}}catch(e){delete j.sis;}}};
  if(j.wmv!==4)kay(31-(j.wmv===3?21:15),false);kay(WC-31,true);j.wmv=5;}
 function ensureMapObj(){const now=Date.now();if(!Array.isArray(S.mobj))S.mobj=[];const busy={};(S.sefer||[]).forEach(function(m){if(m.kind==='obj')busy[m.target]=1});
 if(S.wmv!==5)kkHaritaTasi(S);
