@@ -40,21 +40,19 @@ function bycHitSar() {
 }
 
 /* 17.188: kale şehrinde Büyücü salonu. Yer resim koordinatında (dünya = /2): Simya kulesinin sağ altı, alt teraste
-   yol ile sur arasındaki çimen (farm'ın solu). Resim sahne/buyucu.webp gelene kadar taş arsa + 🧙 yer tutucu.
+   yol ile sur arasındaki çimen (farm'ın solu). Resim sahne/buyucu.webp (512 geniş, taban tam genişlik; o = taban ortasının yüksekliği, hw = boy/en).
    Salon kurulunca (ya da kuruluşu sürerken) görünür; dokununca bina penceresi (binaDetayAc('mage')) açılır. */
-const BYC_ARSA = [610, 1050], BYC_EN = 72, BYC_RES = { yol: 'kucuk-krallik/sahne/buyucu.webp', o: .72, hw: 1 };
+const BYC_ARSA = [610, 1050], BYC_EN = 72, BYC_RES = { yol: 'kucuk-krallik/sahne/buyucu.webp', o: .673, hw: .837 };
 function bycSahne() {
   const sv = document.querySelector('svg.scene.kkkoy'); if (!sv || typeof S === 'undefined' || !S || !S.lv) return;
   const lv = S.lv.mage || 0, var_ = lv >= 1 || !!(S.up && S.up.mage); let g = sv.querySelector('g.kiByc');
   if (!var_) { if (g) g.remove(); return; }
-  const w = BYC_EN, x = BYC_ARSA[0] / 2, y = BYC_ARSA[1] / 2, res = typeof kkResVar === 'function' && kkResVar(BYC_RES.yol);
-  if (!g || g._res !== res) {
-    if (g) g.remove();
-    g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'kiByc'); g.setAttribute('transform', 'translate(' + x + ' ' + y + ')'); g._res = res;
+  const w = BYC_EN, x = BYC_ARSA[0] / 2, y = BYC_ARSA[1] / 2;
+  if (!g) {
+    g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'kiByc'); g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
     const h = w * BYC_RES.hw;
     g.innerHTML = '<ellipse class="kkgol" cx="' + (w * .05).toFixed(1) + '" cy="' + (-w * .07).toFixed(1) + '" rx="' + (w * .44).toFixed(1) + '" ry="' + (w * .13).toFixed(1) + '" filter="url(#kkGolF)"/>' +
-      (res ? '<image class="kkres kiYeni" preserveAspectRatio="none" href="' + BYC_RES.yol + '?v=1" x="' + (-w / 2) + '" y="' + (-h * BYC_RES.o).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>'
-        : '<path class="kiBycT" d="M' + (-w * .42) + ' 0L0 ' + (-w * .21) + 'L' + (w * .42) + ' 0L0 ' + (w * .21) + 'Z"/><text class="kiBycE" y="' + (-w * .16).toFixed(1) + '" text-anchor="middle" font-size="' + (w * .5).toFixed(1) + '">🧙</text>') +
+      '<image class="kkres kiYeni" preserveAspectRatio="none" href="' + BYC_RES.yol + '?v=1" x="' + (-w / 2) + '" y="' + (-h * BYC_RES.o).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>' +
       '<g class="kiBycZ" transform="translate(' + (w * .36).toFixed(1) + ' ' + (-w * .04).toFixed(1) + ')"><circle r="7.4"/><text y=".35" text-anchor="middle" dominant-baseline="middle"></text></g>';
   }
   const z = g.querySelector('.kiBycZ'), tx = lv + (S.up && S.up.mage ? '↑' : ''); if (z.lastChild.textContent !== tx) z.lastChild.textContent = tx;
@@ -65,7 +63,7 @@ function bycSahne() {
 }
 function bycSahneKur() {
   const st = document.createElement('style');
-  st.textContent = 'svg.scene g.kiByc{cursor:pointer;pointer-events:auto}svg.scene .kiBycT{fill:#8d8778;stroke:#5c5649;stroke-width:1}svg.scene .kiBycE{filter:drop-shadow(0 2px 1px rgba(0,0,0,.4))}svg.scene .kiBycZ circle{fill:#3b2a17;stroke:#b79cff;stroke-width:1.2}svg.scene .kiBycZ text{font:800 7px Nunito,system-ui,sans-serif;fill:#fff}html.kkBaslaBek svg.scene g.kiByc{display:none}';
+  st.textContent = 'svg.scene g.kiByc{cursor:pointer;pointer-events:auto}svg.scene .kiBycZ circle{fill:#3b2a17;stroke:#b79cff;stroke-width:1.2}svg.scene .kiBycZ text{font:800 7px Nunito,system-ui,sans-serif;fill:#fff}html.kkBaslaBek svg.scene g.kiByc{display:none}';
   document.head.appendChild(st);
   setInterval(function () { try { bycSahne(); } catch (e) { } }, 3000);
   setTimeout(function () { try { bycSahne(); } catch (e) { } }, 1600);
