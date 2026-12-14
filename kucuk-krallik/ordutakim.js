@@ -269,9 +269,13 @@ function otkKurIpucu() {
 function otkGucE(E, def) { if (E && E.__hv && typeof hayGuc === 'function') return hayGuc(E.__hv); let a = 0, h = 0; for (const k in E) { const n = E[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h) * (def || 1); }
 function otkVsHtml(A, T) {
   if (!T || kkTot(A) < 1) return '<span id="w2es"></span><p class="eff" style="margin:0">' + kkL('Bir birlik seç ya da elle asker ekle.', 'Pick a squad or add soldiers by hand.') + '</p>';
-  const d = tahminD(A, T[0], T[1]), kazan = d.r === 'kolay kazanırsın' || d.r === 'kazanırsın';
-  const ks = (window.w2Kahs || []).map(function (id) { return String(id).replace(/^k_/, ''); });
-  const ben = otkGuc(A, ks).v, dus = otkGucE(T[0], T[1]), top = ben + dus || 1;
+  // 17.189: birlik seçiliyse ve "Önce üst kademe" açıksa tahmin ve güç çubuğu o kademelerle (savaşla aynı)
+  const si = otkElleMi() ? null : window.otkSec, e0 = window._kdmM;
+  if (si != null) { window._kdmM = { A: A, kd: otkKdPlan(si, A) }; try { _kdmC = { t: 0 }; } catch (x) { } }
+  let d, ben; const ks = (window.w2Kahs || []).map(function (id) { return String(id).replace(/^k_/, ''); });
+  try { d = tahminD(A, T[0], T[1]); ben = otkGuc(A, ks).v; } finally { if (si != null) { window._kdmM = e0; try { _kdmC = { t: 0 }; } catch (x) { } } }
+  const kazan = d.r === 'kolay kazanırsın' || d.r === 'kazanırsın';
+  const dus = otkGucE(T[0], T[1]), top = ben + dus || 1;
   const yar = Math.floor(d.lost * Math.min(.6, woundFrac()));
   const renk = kazan ? (d.r === 'kolay kazanırsın' ? 'ok' : 'iy') : d.r === 'çok zorlu' ? 'zr' : 'kt';
   return '<div class="otkvl"><span class="me">' + kkL('Sen ', 'You ') + otkKisa(ben) + '</span><span class="otkrz ' + renk + '" id="w2es">' + kkEsc(kkT(d.r)) + '</span><span class="en">' + kkL('Düşman ', 'Enemy ') + otkKisa(dus) + '</span></div>' +
