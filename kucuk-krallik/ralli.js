@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Lonca toplu saldırısı (ralli, 17.149)
+/* Küçük Krallık · Lonca toplu saldırısı (ralli, 17.150)
    Lonca bölümünde "Toplu saldırı" kartı. Bir üye tek başına alamayacağı güçlü bir hedefe 10 / 20 / 30 dakikalık toplanma açar;
    loncadaki öteki oyuncular süre bitmeden asker katar. Süre dolunca orduların hepsi birlikte savaşır.
    · Hedefler: Haydut kalesi, Kara kale, Ejder yuvası. Düşman gücü, başlatanın tüm ordusunun ×1,2 / ×2 / ×3,5 katı.
