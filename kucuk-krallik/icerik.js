@@ -396,10 +396,12 @@ function kkHepsineSira(liste) {
   if (n) { sfx('tap'); toast((ar ? '📚 ' + kkL(n + ' araştırma sıraya alındı', n + ' research queued') : '🔨 ' + kkL(n + ' bina sıraya alındı', n + ' buildings queued')) + (yok ? kkL(' · ' + yok + ' tanesine kaynak yetmedi', ' · not enough resources for ' + yok) : '')); save(); render(); }
   else toast(ar ? kkL('Sıraya alınacak araştırma yok ya da kaynak yetmiyor', 'No research to queue or not enough resources') : kkL('Sıraya alınacak bina yok ya da kaynak yetmiyor', 'Nothing to queue or not enough resources'));
 }
-/* ---------- inşaat ustası (17.149) ----------
-   Usta sınırsız değil: oyuncu en çok 3 bina seçer (S.ustaL, seçim sırası = yükseltme sırası). Usta açıkken listede sıradaki binayı bir seviye
-   yükseltir, sonra bir sonrakine geçer; liste döngüsel sürer (1 → 2 → 3 → 1 …). Sıradaki bina çalışıyorsa, sınırdaysa ya da kaynak/inşaatçı
-   yetmiyorsa beklemez, ondan sonraki seçili binaya bakar. Eski kayıtlarda usta açık ama liste yoksa en ucuz 3 bina bir kez seçilir. */
+/* ---------- inşaat ustası (17.149, 17.170) ----------
+   Usta sınırsız değil: oyuncu en çok 3 bina seçer (S.ustaL, seçim sırası = yükseltme sırası). 17.170: usta her seçili binayı yalnız BİR kez
+   (bir seviye) yükseltir; başlattığı bina listeden düşer, liste boşalınca usta kendiliğinden durur (eski döngü kalktı). Sıradaki bina çalışıyorsa,
+   sınırdaysa ya da kaynak/inşaatçı yetmiyorsa beklemez, ondan sonraki seçili binaya bakar; o bina sonra sırası gelince yapılır.
+   Oyun kapalıyken de çalışır: advance() her adımda kkUstaAdv(t) çağırır (usta işteyken adımlar en çok 10 dk), böylece açılışta geçen süre için
+   kaynak biriktikçe ve inşaatçı boşaldıkça binalar o anki zamanla başlatılır. Eski kayıtlarda usta açık ama liste yoksa en ucuz 3 bina bir kez seçilir. */
 const KK_USTA_EN = 3;
 function kkUstaListe() {
   if (!Array.isArray(S.ustaL)) S.ustaL = [];
@@ -407,32 +409,47 @@ function kkUstaListe() {
   return S.ustaL;
 }
 // bu bina şu an usta tarafından yükseltilebilir mi
-function kkUstaUygun(k) { return D[k] && !S.up[k] && kkBinaAcik(k) && !(typeof kkSlotDolu === 'function' && kkSlotDolu(k)) && kkVar(cost(k, S.lv[k] || 0)); }
-function kkUstaTick() {
-  if (!S.usta) return;
+function kkUstaUygun(k) { return D[k] && !S.up[k] && kkBinaAcik(k) && !(typeof kkSinirda === 'function' && kkSinirda(k)) && !(typeof kkSlotDolu === 'function' && kkSlotDolu(k)) && kkVar(cost(k, S.lv[k] || 0)); }
+// upgrade() ile aynı bedel ve süre, ama başlangıç zamanı t (çevrimdışı hesapta geçmişteki an); ekrana dokunmaz
+function kkUstaBasla(k, t) {
+  if (!kkUstaUygun(k)) return false;
+  const l = S.lv[k] || 0, c = cost(k, l);
+  S.w -= c.w; S.s -= c.s; S.g -= c.g; S.i -= c.i;
+  S.up[k] = t + T(l) * 1000 * (D[k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1);
+  return true;
+}
+// usta işte mi (advance adımlarını kısaltmak için)
+function kkUstaIste() { return !!(S.usta && Array.isArray(S.ustaL) && S.ustaL.length); }
+// t anında usta: seçili binalardan uygun olanları başlatır; liste boşalınca durur. Başlatılan bina sayısını döndürür.
+function kkUstaAdv(t) {
+  if (!S.usta) return 0;
   const L = kkUstaListe();
   if (!L.length && !S.ustaGoc) {
     // eski kayıt: sınırsız usta açıktı, en ucuz 3 açık bina seçilir (bir kez)
     S.ustaGoc = 1;
     kkBinaKeys().filter(kkBinaAcik).sort(function (a, b) { return kkCostTop(cost(a, S.lv[a] || 0)) - kkCostTop(cost(b, S.lv[b] || 0)); }).slice(0, KK_USTA_EN).forEach(function (k) { L.push(k); });
-    if (L.length) { save(); render(); }
   }
-  if (!L.length) return;
-  const n = L.length, i0 = (S.ustaI || 0) % n;
-  for (let j = 0; j < n; j++) {
-    const i = (i0 + j) % n, k = L[i];
-    if (!kkUstaUygun(k)) continue;
-    const u0 = S.up[k];
-    upgrade(k);
-    if (S.up[k] && S.up[k] !== u0) { S.ustaI = (i + 1) % n; save(); }
-    return;
+  let n = 0;
+  for (let i = 0; i < L.length;) {
+    if (kkUstaBasla(L[i], t)) { L.splice(i, 1); n++; } else i++;
   }
+  S.ustaI = 0;
+  if (!L.length) {
+    S.usta = 0; S.ustaGoc = 1;
+    try { if (typeof bitti !== 'undefined') bitti.push(kkL('🧑‍🔧 İnşaat ustası işini bitirdi', '🧑‍🔧 The builder finished the job')); } catch (e) { }
+  }
+  return n;
+}
+function kkUstaTick() {
+  if (!S.usta) return;
+  const a = S.usta, n = kkUstaAdv(Date.now());
+  if (n || a !== S.usta) { save(); render(); }
 }
 function kkUstaSec(k) {
   const L = kkUstaListe(), i = L.indexOf(k);
   if (i >= 0) { L.splice(i, 1); if ((S.ustaI || 0) > i) S.ustaI--; }
   else { if (L.length >= KK_USTA_EN) { toast(kkL('Usta en çok ' + KK_USTA_EN + ' binayla ilgilenir. Önce birini çıkar.', 'The builder handles at most ' + KK_USTA_EN + ' buildings. Remove one first.')); return false; } L.push(k); }
-  if (S.ustaI >= L.length) S.ustaI = 0;
+  S.ustaI = 0;
   return true;
 }
 function kkUstaPencereHtml() {
@@ -443,8 +460,8 @@ function kkUstaPencereHtml() {
     const dur = !ac ? kkL('şu an yükseltilemez', 'can’t be upgraded now') : S.up[k] ? kkL('inşaat sürüyor', 'building now') : (typeof kkSlotDolu === 'function' && kkSlotDolu(k)) ? kkL('inşaatçı bekliyor', 'waiting for a builder') : kkVar(cost(k, S.lv[k] || 0)) ? kkL('hazır', 'ready') : kkL('kaynak bekliyor', 'waiting for resources');
     return '<button class="sm' + (sec ? '' : ' g') + ' kkUsB" data-kuss="' + k + '"><b>' + (sec ? '<i class="kkUsNo">' + (i + 1) + '</i>' : '') + kkEsc(kkT(D[k].n)) + ' <small>' + kkL('Sv ', 'Lv ') + (S.lv[k] || 0) + '</small></b><small>' + dur + '</small></button>';
   }).join('');
-  const sira = L.length ? L.map(function (k, i) { return (i + 1) + '. ' + kkEsc(kkT(D[k].n)); }).join(' → ') + (L.length > 1 ? ' → 1' : '') : kkL('Henüz bina seçilmedi', 'No building chosen yet');
-  return '<p class="eff" style="margin:0 0 6px">' + kkL('En çok ' + KK_USTA_EN + ' bina seç. Usta açıkken seçtiğin sırayla her birini birer seviye yükseltir ve başa döner. Sıradaki bina meşgulse ya da kaynak yetmiyorsa bir sonrakine geçer. Yalnız oyun açıkken çalışır.', 'Pick up to ' + KK_USTA_EN + ' buildings. While on, the builder upgrades them one level each in the order you chose, then starts over. If the next one is busy or short of resources it moves on. Works only while the game is open.') + '</p>' +
+  const sira = L.length ? L.map(function (k, i) { return (i + 1) + '. ' + kkEsc(kkT(D[k].n)); }).join(' → ') + '' : kkL('Henüz bina seçilmedi', 'No building chosen yet');
+  return '<p class="eff" style="margin:0 0 6px">' + kkL('En çok ' + KK_USTA_EN + ' bina seç. Usta seçtiğin sırayla her birini bir kez (bir seviye) yükseltir; başlattığı bina listeden düşer, hepsi başlayınca usta kendiliğinden durur. Sıradaki bina meşgulse ya da kaynak yetmiyorsa önce sonrakine geçer. Oyundan çıksan da çalışır: döndüğünde, sen yokken biriken kaynakla başlattıkları da hesaplanır.', 'Pick up to ' + KK_USTA_EN + ' buildings. The builder upgrades each one once (one level) in the order you chose; a started building leaves the list and the builder stops when all have started. If the next one is busy or short of resources it tries the following one first. It keeps working after you leave the game: when you return, what it started while you were away is counted too.') + '</p>' +
     '<p class="eff" style="margin:0 0 8px"><b>' + kkL('Sıra: ', 'Order: ') + '</b>' + sira + ' <small>(' + L.length + '/' + KK_USTA_EN + ')</small></p>' +
     '<div class="kgg">' + sat + '</div>' +
     '<div class="btns" style="margin-top:10px;justify-content:space-between">' + (L.length ? '<button class="sm g" data-kusc="1">' + kkL('Seçimi temizle', 'Clear') + '</button>' : '<span></span>') +
@@ -491,7 +508,7 @@ function kkArasHtml() {
 function kkUstaHtml() {
   if ((S.lv.main || 1) < 2) return '';
   const bos = kkBinaKeys().filter(function (k) { return !S.up[k] && kkBinaAcik(k); }).length;
-  return '<button class="sm" data-kkhs="1" title="' + kkL('Her binaya bir seviye: boştakileri başlatır, çalışanları sıraya ekler', 'One level for every building: starts idle ones, queues busy ones') + '">🔨 ' + kkL('Hepsine +1', 'All +1') + '</button><button class="sm' + (S.usta ? '' : ' g') + '" data-kkus="1" title="' + kkL('En çok ' + KK_USTA_EN + ' bina seç; usta onları sırayla birer seviye yükseltir (oyun açıkken)', 'Pick up to ' + KK_USTA_EN + ' buildings; the builder upgrades them in turn, one level each (while the game is open)') + '">🧑‍🔧 ' + kkL('Usta: ', 'Builder: ') + (S.usta ? kkL('açık', 'on') + ' · ' + kkUstaListe().length + '/' + KK_USTA_EN : kkL('kapalı', 'off')) + '</button><small>' + kkL(bos + ' bina boşta', bos + ' idle') + '</small>';
+  return '<button class="sm" data-kkhs="1" title="' + kkL('Her binaya bir seviye: boştakileri başlatır, çalışanları sıraya ekler', 'One level for every building: starts idle ones, queues busy ones') + '">🔨 ' + kkL('Hepsine +1', 'All +1') + '</button><button class="sm' + (S.usta ? '' : ' g') + '" data-kkus="1" title="' + kkL('En çok ' + KK_USTA_EN + ' bina seç; usta onları sırayla birer kez yükseltir, oyun kapalıyken de', 'Pick up to ' + KK_USTA_EN + ' buildings; the builder upgrades each once, in turn, even while the game is closed') + '">🧑‍🔧 ' + kkL('Usta: ', 'Builder: ') + (S.usta ? kkL('açık', 'on') + ' · ' + kkUstaListe().length + '/' + KK_USTA_EN : kkL('kapalı', 'off')) + '</button><small>' + kkL(bos + ' bina boşta', bos + ' idle') + '</small>';
 }
 
 /* ================= KISA BİLDİRİM ================= */
