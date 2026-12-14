@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* 17.134: Yürüyüş hızlandırma
+/* 17.135: Yürüyüş hızlandırma
    - Çanta eşyaları yr25 / yr50 (canta.js): yoldaki bir ordunun o yoldaki KALAN süresini %25 / %50 kısaltır.
      Gidişte kullanılırsa yalnız gidiş kısalır; dönüş eski süresinde kalır (m.dg = gidişin asıl süresi). Dönüşte ayrıca kullanılabilir.
      Kaynak toplarken (⛏️) kullanılmaz. Üst üste kullanılabilir; her biri o anki kalanı kısaltır.
