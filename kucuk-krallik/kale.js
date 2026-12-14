@@ -96,7 +96,7 @@ function klOnizle(id) {
 }
 function klHtml() {
   const K = kale(); klSuzgec();
-  let h = '<div class="top"><h3>🏰 ' + kkL('Kale görünümü', 'Castle look') + '</h3><span class="lv">' + Object.keys(K.a).length + ' / ' + Object.keys(KL).length + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('kalegorunum', '🏰') + ' ' + kkL('Kale görünümü', 'Castle look') + '</h3><span class="lv">' + Object.keys(K.a).length + ' / ' + Object.keys(KL).length + '</span></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Köydeki ana kalenin görünümünü değiştirir. Etkiyi yalnız seçili görünüm verir.', 'Changes how the castle looks in your village. Only the selected look gives its effect.') + '</small></p><div class="klg">';
   h += Object.keys(KL).map(function (id) {
     const B = KL[id], ac = !!K.a[id], sec = K.s === id;

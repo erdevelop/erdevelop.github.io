@@ -55,7 +55,7 @@ async function lhSenk(zorla) {
 function lhHtml(kisa) {
   if (!kAyar.lonca) return kisa ? '' : '<p class="eff" style="margin:0">' + kkL('Bir loncaya katılınca her hafta ortak bir hedef açılır: herkesin zaferleri aynı çubukta toplanır, eşikler aşılınca herkese ödül gelir.', 'Join a guild to unlock a shared weekly goal: everyone’s victories fill the same bar and every milestone rewards all members.') + '</p>';
   const L = lh(), es = lhEsik(L.n), H = es[2], kal = typeof etkSure === 'function' && typeof etkBitis === 'function' ? etkSure(Math.max(0, (etkBitis() - Date.now()) / 1000)) : '';
-  let s = '<div class="top"><h3>🛡️ ' + kkL('Lonca hedefi', 'Guild goal') + (L.ad ? ' · ' + kkEsc(L.ad) : '') + '</h3><span class="lv">' + kal + '</span></div>' +
+  let s = '<div class="top"><h3>' + kartIk('loncahedef', '🛡️') + ' ' + kkL('Lonca hedefi', 'Guild goal') + (L.ad ? ' · ' + kkEsc(L.ad) : '') + '</h3><span class="lv">' + kal + '</span></div>' +
     '<div class="etkbar"><i style="width:' + Math.min(100, Math.round(L.top / H * 100)) + '%"></i>' + es.map(function (x) { return '<b style="left:' + (x / H * 100) + '%"></b>'; }).join('') + '</div>' +
     '<p class="eff" style="margin:4px 0 4px"><small>' + kkL(fmt(L.top) + ' / ' + fmt(H) + ' puan · senin katkın ' + fmt(L.p) + ' · ' + (L.n || 1) + ' üye', fmt(L.top) + ' / ' + fmt(H) + ' points · your share ' + fmt(L.p) + ' · ' + (L.n || 1) + ' members') + (L.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small></p>';
   if (kisa) return s;

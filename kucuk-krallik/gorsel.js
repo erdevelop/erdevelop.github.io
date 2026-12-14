@@ -14,8 +14,27 @@ const BIRIM_RESIM = { inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
 // küçük asker simgesi (yakın kırpım): rapor tablosu, arena penceresi
 function birimIk(k, cls) { return BIRIM_RESIM[k] ? '<img class="' + (cls || 'uik') + '" src="kucuk-krallik/birim/' + k + '-k.webp" alt="" loading="lazy" decoding="async">' : ''; }
 const ESYA_RESIM = { hz5: 1, hz60: 1, hz480: 1, snd30: 1, snd120: 1, kese: 1, bereket: 1, boru: 1, yagma: 1, kalkan: 1, sifa: 1, kartc: 1, secp: 1, enerji: 1, eg15: 1, eg30: 1, eg60: 1 };
-// eşya simgesi: resmi varsa resim, yoksa emoji
-function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id]; return ESYA_RESIM[id] ? '<img class="eik" src="kucuk-krallik/esya/' + id + '.webp" alt="" loading="lazy" decoding="async">' : (E ? E.i : ''); }
+/* 17.159: resmi henüz gelmemiş öğeler için yedekli yükleme. Dosya sunucuya konduğu an kod değişmeden devreye girer:
+   ilk istenişte resim arka planda bir kez denenir; yüklenirse sayfa yeniden çizilir, yoksa emoji kalır (oturumda bir kez denenir).
+   Resim geldiğinde anahtarı ESYA_RESIM / KART_IK listesine eklemek, ilk açılıştaki kısa emoji görünümünü de kaldırır. */
+const KK_RES_DURUM = {};
+let kkResCizZ = 0;
+function kkResVar(yol) {
+  const d = KK_RES_DURUM[yol]; if (d === 1) return true; if (d !== undefined) return false;
+  KK_RES_DURUM[yol] = 0;
+  try {
+    const im = new Image();
+    im.onload = function () { KK_RES_DURUM[yol] = 1; if (!kkResCizZ) kkResCizZ = setTimeout(function () { kkResCizZ = 0; try { if (typeof render === 'function') render(); } catch (e) { } }, 250); };
+    im.onerror = function () { KK_RES_DURUM[yol] = -1; };
+    im.src = yol;
+  } catch (e) { KK_RES_DURUM[yol] = -1; }
+  return false;
+}
+// eşya simgesi: resmi varsa resim, yoksa emoji (listede olmayan eşyanın resmi de denenir)
+function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id]; return ESYA_RESIM[id] || (E && kkResVar('kucuk-krallik/esya/' + id + '.webp')) ? '<img class="eik" src="kucuk-krallik/esya/' + id + '.webp" alt="" loading="lazy" decoding="async">' : (E ? E.i : ''); }
+// kart başlığı simgesi (Simya atölyesi, Liman, Müze…): kucuk-krallik/ikon/b-<anahtar>.webp, 128×128 saydam; yoksa emoji
+const KART_IK = {};
+function kartIk(k, emo) { const y = 'kucuk-krallik/ikon/b-' + k + '.webp'; return KART_IK[k] || kkResVar(y) ? '<img class="kbi" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }
 // kahraman portreleri: tür + cinsiyet (cinsiyet ilk adından bir kez belirlenir, ad değişse de portre değişmez)
 const KAH_RESIM = { 'savasci-e': 1, 'savasci-k': 1, 'yagmaci-e': 1, 'yagmaci-k': 1, 'kasif-e': 1, 'kasif-k': 1, 'muhafiz-e': 1, 'muhafiz-k': 1, 'kusatmaci-e': 1, 'kusatmaci-k': 1 };
 const KAH_KADIN = ['Defne', 'Elif', 'Asena', 'Nehir', 'Ece', 'Yağmur', 'Tomris', 'Lara', 'Su'];
@@ -145,6 +164,7 @@ function gorselInit() {
   const st = document.createElement('style');
   st.textContent = 'article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{position:relative;padding-left:90px;min-height:88px}.card.bres>.bimg{position:absolute;left:6px;top:6px;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none}.card.bres.kilit>.bimg{display:none}' +
     '@media (max-width:360px){article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{padding-left:78px}.card.bres>.bimg{width:58px;height:58px}}' +
+    'h3 .kbi{width:1.55em;height:1.55em;object-fit:contain;vertical-align:-.42em;margin:-.2em .1em -.2em 0}' +
     '.cnti{width:46px!important;height:46px!important}.cnti .eik{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.kahp{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 1px 4px rgba(0,0,0,.3)}.kahic{width:auto!important;min-width:28px;flex:none}.kahbn .kahp{width:36px;height:36px}.uik{width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:-7px;margin-right:5px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}#tabs .tab.tikli{display:flex;align-items:center;justify-content:center;gap:2px;padding-left:2px;padding-right:2px}#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:12px}#tabs .tab .tik{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}@media (max-width:340px){#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:10.5px;gap:1px}#tabs .tab .tik{width:14px!important;height:14px!important}}@media (max-width:375px){#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:11px}#tabs .tab .tik{width:16px;height:16px}}#tabs .tab[data-t=o] .tik{transform:scale(1.25)}#tabs .tab .tyz{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clk .hdr .mini.uik2{position:relative;font-size:0!important;color:transparent;width:32px;height:28px;padding:0!important;min-width:0}.clk .hdr .mini.uik2::before{content:"";position:absolute;inset:2px 3px;background:var(--uik) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}.clk .hdr .mini.uik2.sessiz::before{opacity:.45;filter:grayscale(1)}.clk .hdr .mini.uik2.sessiz::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:3px;border-radius:2px;background:#C0392B;transform:rotate(-40deg)}@media (max-width:370px){.clk .hdr .mini.uik2{width:29px;height:26px}}' + KAYNAK_IKON.map(function (k) { return ':root:not([data-ui=sade]) i.ic.' + k + ',:root i.ic.' + k + ',:root span.ic.' + k + '{background-image:url(kucuk-krallik/ikon/k-' + k + '.webp' + (k === 's' ? '?v=2' : '') + ')!important}'; }).join('') + '.hic .hik2{width:40px;height:40px;border-radius:9px;object-fit:cover;display:block;box-shadow:0 1px 4px rgba(0,0,0,.3)}.hrow .hic:has(.hik2){width:40px}svg.scene .kkesk{display:none}svg.scene .kkgece{fill:transparent}:root[data-theme=dark] svg.scene .kkgece{fill:rgba(12,22,48,.5)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene .kkgece{fill:rgba(12,22,48,.5)}}:root[data-theme=dark] svg.scene image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(.78) saturate(.85)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(.78) saturate(.85)}}svg.scene.kkboya g[id^="g-"],svg.scene.kkboya g.t1,svg.scene.kkboya g.t2{filter:none}svg.scene.kkboya g.t3 image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 3px rgba(233,200,74,.55))}svg.scene image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}svg.scene g.ghost image.kkres{opacity:.35;filter:grayscale(.6)}.bdimg{display:block;width:190px;height:190px;margin:0 auto 6px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}';
   // altın: miktarlar altın rengi (açık temada koyu altın, koyu temada parlak altın); kaynak kartındaki büyük sayı metalik
   st.textContent += ':root{--altin:#9a6a06;--altinM:linear-gradient(180deg,#6b4a03 25%,#8f6507 42%,#c29522 52%,#7a5404 68%,#5e4103 80%)}:root[data-theme="dark"]{--altin:#e6c25a;--altinM:linear-gradient(180deg,#fff3b5 0%,#f2cd5c 40%,#c9971c 62%,#f7dc84 85%)}' +

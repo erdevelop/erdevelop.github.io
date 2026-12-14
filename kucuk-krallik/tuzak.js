@@ -87,7 +87,7 @@ function tzSar() {
 var tzSecim = 10;
 function tzHtml() {
   const T = tz(), sur = tzSur(), siga = tzSiga(), top = tzToplam(), now = Date.now();
-  let h = '<div class="top"><h3>🪤 ' + kkL('Tuzaklar', 'Traps') + '</h3><span class="lv">' + fmt(top) + ' / ' + fmt(siga) + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('tuzak', '🪤') + ' ' + kkL('Tuzaklar', 'Traps') + '</h3><span class="lv">' + fmt(top) + ' / ' + fmt(siga) + '</span></div>';
   if (sur < 1) return h + '<p class="eff">' + kkL('Surlar kurulunca tuzak yapabilirsin. Baskın gelince tuzaklar savaştan önce düşmanın bir kısmını durdurur.', 'Once you build Walls you can lay traps. When a raid comes, traps stop part of the enemy before the battle.') + '</p>';
   h += '<p class="eff" style="margin:0 0 6px">' + kkL('Baskında savaştan önce çalışır: her tuzak bir düşmanı durdurur (bir türün en çok %' + Math.round(TZ_PAY * 100) + '’i). Çalışan tuzakların yarısı kırılır. Sığa: Surlar Sv ' + sur + ' × ' + TZ_SIGA + '.', 'Sprung before the raid battle: each trap stops one enemy (up to ' + Math.round(TZ_PAY * 100) + '% of a troop type). Half of the traps that fire break. Room: Walls Lv ' + sur + ' × ' + TZ_SIGA + '.') + '</p>';
   if (T.q) { const q = T.q, p = Math.min(100, (now - q.t0) / Math.max(1, q.t1 - q.t0) * 100); h += '<div class="tzq"><span>' + TZ[q.k].i + ' ' + kkL(q.n + ' tuzak yapılıyor', q.n + ' traps under way') + '</span><span>' + tm(Math.max(0, (q.t1 - now) / 1000)) + '</span></div><div class="tzb"><i style="width:' + p.toFixed(0) + '%"></i></div>'; }

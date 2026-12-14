@@ -42,7 +42,7 @@ function tsrCevap(i) {
 }
 function tsrHtml() {
   const T = tsr(), Q = tsrSoru();
-  let h = '<div class="top"><h3>❓ ' + kkL('Günün sorusu', 'Question of the day') + '</h3><span class="lv">🔥 ' + (T.son >= T.d - 1 ? (T.seri || 0) : 0) + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('tarihsoru', '❓') + ' ' + kkL('Günün sorusu', 'Question of the day') + '</h3><span class="lv">🔥 ' + (T.son >= T.d - 1 ? (T.seri || 0) : 0) + '</span></div>';
   if (!Q) return h + '<p class="eff" style="margin:0">…</p>';
   h += '<p class="eff" style="margin:0 0 4px"><small>' + (Q.s.t === 'k' ? kkL('Hangi komutan?', 'Which commander?') : kkL('Hangi üstat?', 'Which master?')) + ' · ' + kkEsc(Q.s.yil || '') + '</small></p>';
   h += '<p class="tsrb">“' + kkEsc(tsrGizle(kkL(Q.s.b[0], Q.s.b[1]), Q)) + '”</p>';

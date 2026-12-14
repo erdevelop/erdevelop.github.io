@@ -44,7 +44,7 @@ function susSahne() {
 }
 function susHtml() {
   const M = sus(), toplam = susMutlu(), say = Object.keys(M.v).length;
-  let h = '<div class="top"><h3>🌷 ' + kkL('Köy süsleri', 'Village decorations') + '</h3><span class="lv">' + say + ' / ' + SUS.length + ' · 🙂 +' + toplam + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('sus', '🌷') + ' ' + kkL('Köy süsleri', 'Village decorations') + '</h3><span class="lv">' + say + ' / ' + SUS.length + ' · 🙂 +' + toplam + '</span></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Her süs köy sahnesinde görünür ve mutluluğu kalıcı artırır (toplam en çok +14). Mutluluk üretimi ve köylü doğumunu hızlandırır.', 'Each decoration shows in the village scene and permanently raises happiness (up to +14 in total). Happiness speeds up output and villager births.') + '</small></p>';
   h += '<div class="susl">' + SUS.map(function (x) {
     const var_ = M.v[x.id], c = susBedel(x);

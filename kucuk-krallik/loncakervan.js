@@ -66,7 +66,7 @@ async function kvSenk(zorla) {
   finally { _kvMesgul = false; kvCiz(true); }
 }
 function kvHtml() {
-  let h = '<div class="top"><h3>🐫 ' + kkL('Lonca kervanı', 'Guild caravan') + '</h3><span class="lv">' + kkL('vergi %', 'tax ') + Math.round(kvVergi() * 100) + kkL('', '%') + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('loncakervan', '🐫') + ' ' + kkL('Lonca kervanı', 'Guild caravan') + '</h3><span class="lv">' + kkL('vergi %', 'tax ') + Math.round(kvVergi() * 100) + kkL('', '%') + '</span></div>';
   if (!kAyar.lonca) return h + '<p class="eff" style="margin:0">' + kkL('Bir loncaya katılınca üyelere odun, taş, demir ve yemek gönderebilirsin.', 'Join a guild to send wood, stone, iron and food to its members.') + '</p>';
   if (((S.lv && S.lv.trader) || 0) < 1) return h + '<p class="eff" style="margin:0">' + kkL('Kervan için önce Tüccar kur.', 'Build a Merchant first to send caravans.') + '</p>';
   const K = kv(), kal = kvKalan(), sin = kvSinir();

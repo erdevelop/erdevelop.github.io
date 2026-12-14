@@ -149,7 +149,7 @@ function rkpGoster(id) {
 function rkpSure(ms) { const sa = Math.floor(ms / 36e5); return sa >= 24 ? kkL(Math.floor(sa / 24) + ' gün önce', Math.floor(sa / 24) + ' d ago') : sa >= 1 ? kkL(sa + ' sa önce', sa + ' h ago') : kkL('az önce', 'just now'); }
 function rkpHtml() {
   const R = rkp(), now = Date.now();
-  let h = '<div class="top"><h3>⚔️ ' + kkL('Ezeli rakipler', 'Sworn rivals') + '</h3></div>';
+  let h = '<div class="top"><h3>' + kartIk('rakip', '⚔️') + ' ' + kkL('Ezeli rakipler', 'Sworn rivals') + '</h3></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Seninle birlikte büyürler ve fırsat buldukça sana saldırırlar. Kalelerini yendikçe öfkelenip daha güçlü dönerler.', 'They grow with you and attack when they can. Each time you beat their castle they return angrier and stronger.') + '</small></p>';
   h += RKP_ID.map(function (id) {
     const n = rkpNpc(id); if (!n) return '';

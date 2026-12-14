@@ -58,7 +58,7 @@ function kyolTick() {
   K.esk = null; save(); kyolCiz(true);
 }
 function kyolHtml() {
-  let h = '<div class="top"><h3>🛤️ ' + kkL('Kervan yolu', 'Caravan road') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('kervanyol', '🛤️') + ' ' + kkL('Kervan yolu', 'Caravan road') + '</h3>';
   if (!kyolAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Kasaba çağında açılır: geçen kervanlara baskın yap, kendi kervanına muhafız ver.', 'Opens in the Town age: raid passing caravans and guard your own.') + '</p>';
   const N = kyolSimdi(), T = N.tur;
   h += '<span class="lv">' + (N.var_ ? '⏳ ' + tm(N.kalan / 1000) : kkL('sonraki ', 'next in ') + tm(N.sonraki / 1000)) + '</span></div>';

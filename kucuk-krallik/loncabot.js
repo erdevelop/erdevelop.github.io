@@ -93,7 +93,7 @@ function lbHediye() {
 /* ---------- kart ---------- */
 function lbHtml() {
   const L = lb(), U0 = lbUyeler(), now = Date.now();
-  let h = '<div class="top"><h3>🤝 ' + kkL('Lonca yoldaşları', 'Guild companions') + '</h3><span class="lv">' + U0.length + kkL(' üye', ' members') + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('loncabot', '🤝') + ' ' + kkL('Lonca yoldaşları', 'Guild companions') + '</h3><span class="lv">' + U0.length + kkL(' üye', ' members') + '</span></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('İnşaatlarına yardım eder, baskınlara takviye yollar, her gün hediye gönderirler. Kaynak lazım olunca sohbette söyle, ellerinde varsa yollarlar.', 'They help your builds, send reinforcements against raids and a gift every day. Tell them in chat when you need resources and they will send what they can.') + '</small></p>';
   h += U0.map(function (u) {
     const n = L.n[u.i], kal = n ? Math.max(0, (n - now) / 1000) : 0;

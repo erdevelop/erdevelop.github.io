@@ -121,7 +121,7 @@ async function thSenk() {
   } catch (e) { } finally { _thMesgul = false; thCiz(true); }
 }
 function thHtml() {
-  let h = '<div class="top"><h3>👑 ' + kkL('Taht kalesi', 'Throne Keep') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('taht', '👑') + ' ' + kkL('Taht kalesi', 'Throne Keep') + '</h3>';
   if (!thAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('İmparatorluk çağında açılır. Her hafta komşu krallıklarla taht için yarışırsın; tahtı alan kral olur ve unvan dağıtır.', 'Opens in the Empire age. Every week you contend with neighbouring kingdoms for the throne; whoever takes it becomes king and grants titles.') + '</p>';
   const T = th(); thYenile();
   const bitis = typeof etkSure === 'function' && typeof etkBitis === 'function' ? etkSure(Math.max(0, (etkBitis() - Date.now()) / 1000)) : '';

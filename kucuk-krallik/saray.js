@@ -209,10 +209,10 @@
     const d = C.d, R = sr();
     if (kralMi(d)) {
       let h = eskiH();
-      h = h.replace('<h3>👑 ' + kkL('Taht kalesi', 'Throne Keep') + '</h3>', '<h3>👑 ' + kkL('Saray', 'Palace') + '</h3>');
+      h = h.replace('<h3>' + kartIk('taht', '👑') + ' ' + kkL('Taht kalesi', 'Throne Keep') + '</h3>', '<h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3>');
       return h + bar(d) + bilgi(d) + vergiYaz(R) + takviyeHtml(R) + odulSatir() + haritaDug();
     }
-    let h = '<div class="top"><h3>👑 ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + (benimMi(d) ? kkL('Elinde: ', 'Held by: ') + kkEsc(sahAd(d)) + ' ✅' : kkL('Elinde: ', 'Held by: ') + kkEsc(sahAd(d))) + '</span></div>';
+    let h = '<div class="top"><h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + (benimMi(d) ? kkL('Elinde: ', 'Held by: ') + kkEsc(sahAd(d)) + ' ✅' : kkL('Elinde: ', 'Held by: ') + kkEsc(sahAd(d))) + '</span></div>';
     h += '<p class="eff" style="margin:0">' + kkL('Dünya haritasının tam ortasındaki saray. Garnizonunu sıfırlayan, sarayı loncası adına alır ve kral olur; diğer loncalar sonra onun bıraktığı garnizona saldırır.', 'The palace at the very centre of the world map. Whoever breaks its garrison takes it for their guild and becomes king; other guilds then attack the garrison left behind.') + '</p>';
     h += bar(d) + bilgi(d);
     if (benimMi(d)) {
@@ -283,7 +283,7 @@
       if (benimMi(d)) btn = '<button data-srt="1"' + (sr().ty === new Date().toDateString() || C.mesgul ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye', 'Reinforce') + '</button>';
       else if (!thAcik()) btn = '<small style="color:var(--mute)">🔒 ' + kkL('İmparatorluk çağı', 'Empire age') + '</small>';
       else { const dis = gun().n >= HAK || (+d.kal || 0) > Date.now() || C.mesgul; btn = '<button class="g" data-srs="0.5"' + (dis ? ' disabled' : '') + '>' + kkL('Yarısıyla', 'Half') + '</button><button data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + ' (' + Math.max(0, HAK - gun().n) + '/' + HAK + ')</button>'; }
-      return '<article class="card"><div class="top"><h3>👑 ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + kkEsc(sahAd(d)) + '</span></div>' + bar(d) + bilgi(d) + // 17.158: ödül ve kurallar ⓘ penceresinde (kartbilgi.js)
+      return '<article class="card"><div class="top"><h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + kkEsc(sahAd(d)) + '</span></div>' + bar(d) + bilgi(d) + // 17.158: ödül ve kurallar ⓘ penceresinde (kartbilgi.js)
         '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(WC, WC) : WC + ':' + WC) + '</small><span class="btns" style="gap:6px">' + btn + '</span></div></article>';
     };
   }
