@@ -11,7 +11,7 @@
    - Bulut okunamazsa (giriş yok, kural yok, kale hâlâ merkezde) eski kişisel Taht kalesi aynen çalışır.
    Durum: S.sry = {g:{d,n}, ty, vt, vb, al, ben}. */
 (function () {
-  const KOL = 'kk_saray', BEL = 'durum', HAK = 3, EN = 10, GERI = .25, REG = .02, KAL = 3600e3, NPC0 = 1500, MINI = 600, CARP = 3;
+  const KOL = 'kk_saray', BEL = 'durum', HAK = 3, EN = 10, GERI = .25, REG = .02, KAL = 3600e3, NPC0 = 1500, MINI = 600, CARP = 3, BUYU = .5, RL_CARP = 1.5;
   const NPC_MIX = { inf: 4, spear: 3, arch: 3, cav: 2, cat: 1 };
   const C = { d: null, t: 0, ok: 0, uid: '', mesgul: false, hata: 0 };
 
@@ -88,6 +88,9 @@
     if (R.ben && !ben) {
       try { postaEkle('savunma', '🏳️ ' + kkL('Saray elden çıktı', 'The palace was lost'), kkL('Dünya haritasının ortasındaki sarayı ' + sahAd(d) + ' ele geçirdi. Garnizonu yeniden sıfırlayarak geri alabilirsiniz.', sahAd(d) + ' took the palace at the centre of the world map. Break its garrison again to win it back.'), { ik: '🏳️' }); } catch (e) { }
     }
+    if (ben && !R.ben && R.vk === d.h && d.u !== C.uid) {
+      try { postaEkle('krallik', '👑 ' + kkL('Saray loncanın oldu', 'Your guild took the palace'), kkL(String(d.ua || 'Bir lonca arkadaşın') + ' dünya haritasının ortasındaki sarayı loncanız adına aldı. Tutarken saatlik vergi gelir ve savaş gücün +%5; günde bir kez takviye gönderebilirsin.', String(d.ua || 'A guildmate') + ' took the palace at the centre of the world map for your guild. Holding it pays an hourly tax and gives you +5% battle power; you can reinforce once a day.'), { ik: '👑' }); } catch (e) { }
+    }
     if (ben) {
       const bas = Math.max(+d.ts || now, R.vt || 0, now - 12 * 3600e3), sa = (now - bas) / 3600e3;
       if (sa > 0) { const v = Math.round(vergiSa() * sa); if (v > 0) { S.g = (S.g || 0) + v; R.vb = (R.vb || 0) + v; } }
@@ -122,9 +125,9 @@
     const oA = mA, oB = mB, oHA = hA, oHB = hB, eski = window.kkCap; window.kkCap = {}; let a, b, c, benM = 1;
     try {
       const cm = typeof savCarpan === 'function' ? savCarpan() : komMul();
-      mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; benM = mA; mB = hB = dm;
+      mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; benM = mA; mB = hB = dm; window._kkBuyuCarp = BUYU;
       const fr = fight(Object.assign({}, A), Object.assign({}, B), {}); a = fr[0]; b = fr[1];
-    } finally { mA = oA; mB = oB; hA = oHA; hB = oHB; c = window.kkCap; window.kkCap = eski; }
+    } finally { mA = oA; mB = oB; hA = oHA; hB = oHB; c = window.kkCap; window.kkCap = eski; window._kkBuyuCarp = 0; }
     const at = kkTot(A), lf = at > 0 ? Math.max(0, at - kkTot(a)) / at : 0, olc = lf > GERI ? GERI / lf : 1;
     if (olc < 1) { for (const k in A) a[k] = A[k] - (A[k] - (a[k] || 0)) * olc; for (const k in B) b[k] = B[k] - (B[k] - (b[k] || 0)) * olc; if (c && c.A1) { c.A1 = Object.assign({}, a); c.B1 = Object.assign({}, b); } }
     const olen = Math.max(0, kkTot(B) - kkTot(b));
@@ -222,7 +225,7 @@
     } else {
       const hak = Math.max(0, HAK - gun().n), dis = hak < 1 || kkTot(evOrdu()) < 1 || (+d.kal || 0) > Date.now() || C.mesgul;
       h += '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Bugün ' + hak + '/' + HAK + ' · ⚡ ' + EN, hak + '/' + HAK + ' today · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px"><button class="sm g" data-srs="0.5"' + (dis ? ' disabled' : '') + '>' + kkL('Yarısıyla', 'Half army') + '</button><button class="sm" data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + '</button></span></div>';
-      h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Ordun %25 kayıpta geri çekilir, düşenlerin en az %75’i revire gider. Lonca arkadaşlarının saldırıları da aynı garnizondan düşer.', 'Your army retreats at 25% losses; at least 75% of the fallen go to the infirmary. Your guildmates’ attacks wear down the same garrison.') + '</small></p>';
+      h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Ordun %25 kayıpta geri çekilir, düşenlerin en az %75’i revire gider. Lonca arkadaşlarının saldırıları da aynı garnizondan düşer; Lonca sekmesindeki toplu saldırıyla birlikte de kuşatabilirsiniz. Savaş büyüleri, büyücülerin alan büyüsü ve mistik komutan büyüleri sarayda yarım etkiyle çalışır.', 'Your army retreats at 25% losses; at least 75% of the fallen go to the infirmary. Your guildmates’ attacks wear down the same garrison, and you can besiege it together with a rally from the Guild tab. Battle spells, mages’ area spell and mystic commander spells work at half strength at the palace.') + '</small></p>';
     }
     h += odulSatir() + haritaDug();
     try { const T = S.taht; if (T && T.alUnv && TH_UNV[T.alUnv.t]) h += '<p class="eff" style="margin:8px 0 0">' + TH_UNV[T.alUnv.t].i + ' ' + kkL('Kral ' + kkEsc(T.alUnv.ad) + ' sana ' + TH_UNV[T.alUnv.t].n[0] + ' unvanını verdi: ' + TH_UNV[T.alUnv.t].d[0], 'King ' + kkEsc(T.alUnv.ad) + ' made you ' + TH_UNV[T.alUnv.t].n[1] + ': ' + TH_UNV[T.alUnv.t].d[1]) + '</p>'; } catch (e) { }
@@ -323,5 +326,90 @@
       li('Bu hafta ' + haftaSonu() + ' sonra biter.', 'This week ends in ' + haftaSonu() + '.') +
       '</ul>';
   };
+  /* ---------- 17.179: lonca toplu saldırısının (ralli) hedefi olarak Saray ----------
+     Ralli savaşı (ralli.js rlSavas) rastlantısızdır ve büyü kullanmaz. Düşman, toplanma açıldığı andaki garnizonun anlık
+     görüntüsüdür: birlik karışımı × (garnizon × savunma çarpanı) asker (çarpanı askere katmak, can ve vuruşu birlikte büyütür).
+     Havuzda ganimet yok; havuz saray kimliğini taşır {sk sahibi, sh hafta, dm çarpan}. Süre dolunca yalnız AÇAN oyuncunun cihazı
+     sarayı günceller: zaferde (ve saray bu arada el değiştirmediyse) saray açanın grubuna geçer, garnizon = toplu ordu × 1,5;
+     yenilgide düşen garnizon askeri garnizondan düşer. */
+  function rlUygun(sus) {
+    const d = C.d, t = function (m) { if (!sus) toast(m); return false; };
+    if (!thAcik()) return t(kkL('Saraya İmparatorluk çağında saldırabilirsin', 'You can attack the palace from the Empire age'));
+    if (!aktif()) return t(kkL('Saray şu an okunamıyor', 'The palace cannot be reached right now'));
+    if (benimMi(d)) return t(kkL('Saray zaten sizin', 'The palace is already yours'));
+    if ((+d.kal || 0) > Date.now()) return t('🛡️ ' + kkL('Saray dokunulmaz: ' + sure(d.kal - Date.now()), 'The palace is protected: ' + sure(d.kal - Date.now())));
+    return true;
+  }
+  function rlSarayE() {
+    const d = C.d, mix = d.mix && Object.keys(d.mix).length ? d.mix : NPC_MIX, dm = Math.max(1, Math.min(4, +d.m || 1.3)), E = {};
+    const mt = Object.keys(mix).reduce(function (a, k) { return a + (U[k] && HP[k] > 0 ? +mix[k] || 0 : 0); }, 0) || 1, n = Math.ceil(hpNow(d)) * dm;
+    for (const k in mix) if (U[k] && HP[k] > 0 && mix[k] > 0) E[k] = Math.max(1, Math.round(n * mix[k] / mt));
+    return E;
+  }
+  if (typeof RL_HEDEF !== 'undefined' && !RL_HEDEF.some(function (h) { return h.k === 'sry'; })) {
+    RL_HEDEF.push({ k: 'sry', i: '👑', tr: 'Saray', en: 'Palace', gan: 0, rel: 0, cr: 0, sry: 1,
+      get kat() { try { const P = Math.max(60, typeof kkOyuncuGuc === 'function' ? kkOyuncuGuc() : 0); return C.d ? rlGuc(rlSarayE(), null, null) / P : 0; } catch (e) { return 0; } } });
+  }
+  if (typeof rlDusman === 'function') { const o = rlDusman; window.rlDusman = rlDusman = function (h) { if (h && h.sry && C.d) return rlSarayE(); return o.apply(this, arguments); }; }
+  if (typeof rlHavuz === 'function') { const o = rlHavuz; window.rlHavuz = rlHavuz = function (h) { if (h && h.sry) { const d = C.d || {}; return { sk: String(d.sah || ''), sh: +d.h || 0, dm: Math.max(1, Math.min(4, +d.m || 1.3)) }; } return o.apply(this, arguments); }; }
+  if (typeof rlBaslat === 'function') { const o = rlBaslat; window.rlBaslat = rlBaslat = function () { if (_rlSec.hd === 'sry' && !rlUygun(false)) return; return o.apply(this, arguments); }; }
+  if (typeof rlHtml === 'function') {
+    const o = rlHtml;
+    window.rlHtml = rlHtml = function () {
+      const uy = (function () { try { return rlUygun(true); } catch (e) { return false; } })();
+      if (!uy && _rlSec.hd === 'sry') _rlSec.hd = 'hay';
+      let h = o.apply(this, arguments);
+      if (!uy) return h.replace(/<button[^>]*data-rlh="sry"[^>]*>[\s\S]*?<\/button>/, '');
+      if (_rlSec.hd === 'sry') h = h.replace(/(<small style="color:var\(--mute\)">)(Zaferde ganimet havuzu: |Loot pool on victory: )[^<]*(<\/small>)/, '$1👑 ' + kkL('Zaferde saray ' + (lonca() ? 'loncanın' : 'senin') + ' olur (garnizon: toplu ordu × ' + RL_CARP + '). Ganimet yok; savaş anındaki garnizona göre düşman ' + fmt(kkTot(rlSarayE())) + ' asker. Büyüler toplu saldırıda kullanılmaz.', 'On victory the palace becomes ' + (lonca() ? 'your guild’s' : 'yours') + ' (garrison: rally army × ' + RL_CARP + '). No loot; the enemy is the current garrison, ' + fmt(kkTot(rlSarayE())) + ' soldiers. Spells are not used in rallies.') + '$3');
+      return h;
+    };
+  }
+  async function rlSarayUygula(r) {
+    const P = r.pool || {}, dm = Math.max(1, +P.dm || 1), def = { hd: r.hd, t0: r.t0, t1: r.t1, E: r.E, pool: r.pool, bas: r.basAd };
+    const s = rlCoz(def, rlParcalar(r.id)), olen = Math.max(0, (kkTot(r.E) - kkTot(s.cap.B1)) / dm);
+    const top = kkTot(s.cap.A0), mix = {}; for (const k in s.cap.A0) if (s.cap.A0[k] > 0) mix[k] = Math.max(1, Math.round(s.cap.A0[k] / Math.max(1, top) * 20));
+    let son = null;
+    try {
+      const h = await tutamak(); if (!h) throw 0;
+      const ref = h.db.collection(KOL).doc(BEL);
+      son = await h.db.runTransaction(async function (tx) {
+        const g = await tx.get(ref), x = g.exists ? g.data() : null, now = Date.now();
+        if (!x || x.h !== P.sh || String(x.sah || '') !== String(P.sk || '') || (+x.kal || 0) > now) return { degisti: 1 };
+        if (s.win) {
+          const mx = Math.max(MINI, Math.round(s.top * RL_CARP));
+          const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), hp: mx, max: mx, th: now, ts: now, kal: now + KAL, mix: mix, m: 1.5, sl: { ad: benAd(), n: Math.round(olen), t: now } });
+          tx.set(ref, y); return { al: 1, x: y };
+        }
+        const y = Object.assign({}, x, { hp: Math.max(1, Math.round(hpNow(x) - olen)), th: now, sl: { ad: benAd(), n: Math.round(olen), t: now } });
+        tx.set(ref, y); return { x: y };
+      });
+    } catch (e) { r.sryH = (r.sryH || 0) + 1; return false; }
+    r.sryOk = 1;
+    if (son.x) { C.d = son.x; C.t = Date.now(); }
+    let m;
+    if (son.degisti) m = kkL('Toplu saldırı bittiğinde saray el değiştirmiş ya da dokunulmazdı; sonuç saraya işlenmedi.', 'When the rally ended the palace had changed hands or was protected; the result did not count.');
+    else if (son.al) {
+      S.st.sry = (S.st.sry || 0) + 1; S.st.taht = (S.st.taht || 0) + 1;
+      const od = alOdul();
+      try { postaEkle('krallik', '👑 ' + kkL('Toplu saldırıyla saray sizin!', 'The rally took the palace!'), kkL('Toplu saldırı saray garnizonunu dağıttı; saray artık ' + (lonca() ? 'loncanın' : 'senin') + ', kral sensin. Yeni garnizon: ' + fmt(son.x.max) + ' asker (toplu ordu × ' + RL_CARP + '), 1 saat dokunulmaz. Ele geçirme ödülü: ' + odMetin(od) + '.', 'The rally broke the palace garrison; the palace now belongs to ' + (lonca() ? 'your guild' : 'you') + ' and you are king. New garrison: ' + fmt(son.x.max) + ' (rally army × ' + RL_CARP + '), protected for 1 hour. Capture reward: ' + odMetin(od) + '.'), { ik: '👑', od: od }); } catch (e) { }
+      try { kkOlay('👑 ' + kkL('Saray senin!', 'The palace is yours!')); } catch (e) { }
+      isle(); save(); ciz(); return true;
+    } else m = kkL('Toplu saldırı saray garnizonundan ' + fmt(Math.round(olen)) + ' asker düşürdü; garnizonda ' + fmt(Math.ceil(hpNow(son.x))) + ' kaldı.', 'The rally felled ' + fmt(Math.round(olen)) + ' of the palace garrison; ' + fmt(Math.ceil(hpNow(son.x))) + ' remain.');
+    try { postaEkle('savas', '👑 ' + kkL('Toplu saldırı: Saray', 'Rally: Palace'), m, { ik: '👑' }); } catch (e) { }
+    save(); ciz(); return true;
+  }
+  if (typeof rlUygula === 'function') {
+    const o = rlUygula;
+    window.rlUygula = rlUygula = function (r) {
+      const res = o.apply(this, arguments);
+      try { if (r && r.hd === 'sry' && r.bas === 1 && !r.sryOk) { if (!S.sryRl) S.sryRl = []; S.sryRl.push(r.id); rlSarayUygula(r).then(function (ok) { if (ok) { S.sryRl = (S.sryRl || []).filter(function (x) { return x !== r.id; }); save(); } }); } } catch (e) { console.error('saray ralli', e); }
+      return res;
+    };
+  }
+  // bağlantı yokken sonuçlanan saray rallisini sonra yeniden dene
+  setInterval(function () {
+    try { const L = S.sryRl; if (!L || !L.length || C.mesgul) return; const R = rl().b; L.slice().forEach(function (id) { const r = R[id]; if (!r || r.sryOk || (r.sryH || 0) > 20) { S.sryRl = S.sryRl.filter(function (x) { return x !== id; }); return; } rlSarayUygula(r).then(function (ok) { if (ok) { S.sryRl = (S.sryRl || []).filter(function (x) { return x !== id; }); save(); } }); }); } catch (e) { }
+  }, 60000);
+
   window.kkSaray = { C: C, oku: oku, saldir: saldir, takviye: takviye, aktif: aktif };
 })();

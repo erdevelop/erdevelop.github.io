@@ -31,7 +31,7 @@ function bycHitSar() {
         let hed = ['inf', 'spear', 'cav'].filter(function (k) { return df[k] >= .5; });
         if (!hed.length) hed = Object.keys(df).filter(function (k) { return df[k] >= .5; });
         let top = 0; hed.forEach(function (k) { top += df[k]; });
-        if (top > 0) hed.forEach(function (k) { const x = vur * BYC_ALAN * (p === 'A:' ? 1 + .03 * ((S.lv && S.lv.oMage) || 0) : 1) * df[k] / top; out[k] = (out[k] || 0) + x; mx[anah + k] = (mx[anah + k] || 0) + x; });
+        if (top > 0) hed.forEach(function (k) { const x = vur * BYC_ALAN * (typeof kkBuyuF === 'function' ? kkBuyuF() : 1) * (p === 'A:' ? 1 + .03 * ((S.lv && S.lv.oMage) || 0) : 1) * df[k] / top; out[k] = (out[k] || 0) + x; mx[anah + k] = (mx[anah + k] || 0) + x; });
       }
     } catch (e) { }
     return res;
