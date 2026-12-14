@@ -116,7 +116,7 @@ function kdHtml(r) {
       const sc = S.ar.sc || 0; if (sc) h += kdSatir('🔭 ' + fmt(sc) + ' ' + kkL('kâşif', 'scouts'), '−' + fmtR(sc * (r === 'f' ? .02 : .015) * e) + ' /' + kkL('sn', 's'), 'alt');
       if (Math.abs(e - 1) > 1e-6) h += kdSatir(kkL('Mevsim etkisi (yukarıdakilere dahil)', 'Season effect (included above)'), '<span class="eks">' + kdYuzde(e) + '</span>', 'alt');
       h += kdSatir(kkL('Toplam tüketim', 'Total upkeep'), '−' + fmtR(top) + ' /' + kkL('sn', 's'));
-      h += '<p class="kdnot">' + kkL('Seferdeki ve revirdeki askerler tüketmez.', 'Soldiers on a march or in the infirmary do not eat.') + '</p>';
+      h += '<p class="kdnot kkDet">' + kkL('Seferdeki ve revirdeki askerler tüketmez.', 'Soldiers on a march or in the infirmary do not eat.') + '</p>';
     }
   }
   h += kdSatir(kkL('Net', 'Net'), '<span class="' + (net < 0 ? 'eks' : 'art') + '">' + fmtS(net) + ' /' + kkL('sn', 's') + '</span>', 'top');
@@ -126,7 +126,7 @@ function kdHtml(r) {
   if (mk >= c - .5) h += '<p class="kdnot">' + (mk > c + .5 ? kkL('Depo dolu: sınırın üstündeki ' + fmt(Math.floor(mk - c)) + ' korunur ama üretim durur. Depoyu yükselt ya da harca.', 'Storage full: the extra ' + fmt(Math.floor(mk - c)) + ' is kept but production stops. Upgrade storage or spend.') : kkL('Depo dolu, üretim durdu.', 'Storage is full, production has stopped.')) + '</p>';
   else if (net > 0) h += '<p class="kdnot">' + kkL('Dolmasına ', 'Full in ') + (typeof tm === 'function' ? tm((c - mk) / net) : Math.round((c - mk) / net) + ' sn') + '.</p>';
   else if (net < 0 && mk > 0) h += '<p class="kdnot kdu">' + kkL('Bu hızla ' + (typeof tm === 'function' ? tm(mk / -net) : Math.round(mk / -net) + ' sn') + ' sonra bitecek. Bitince yeni asker eğitilemez; ' + kkT(D[d.bina].n) + '’yi yükselt.', 'At this rate it runs out in ' + (typeof tm === 'function' ? tm(mk / -net) : Math.round(mk / -net) + ' s') + '. When it runs out you cannot train; upgrade the ' + kkT(D[d.bina].n) + '.') + '</p>';
-  if (Math.abs(temel * carp + terr - brut) > Math.max(.01, brut * .005)) h += '<p class="kdnot"><small>' + kkL('Not: küçük yuvarlama farkları olabilir.', 'Note: small rounding differences may occur.') + '</small></p>';
+  if (Math.abs(temel * carp + terr - brut) > Math.max(.01, brut * .005)) h += '<p class="kdnot kkDet"><small>' + kkL('Not: küçük yuvarlama farkları olabilir.', 'Note: small rounding differences may occur.') + '</small></p>';
   return h;
 }
 function kdAc(r) {
