@@ -29,7 +29,7 @@ function hbilCiz() {
     const b = y + 'px'; if (el.style.bottom !== b) el.style.bottom = b;
     y += el.offsetHeight + 6;
   });
-  if (hbUst !== y) { hbUst = y; try { kzUygula(); } catch (e) { } }
+  if (hbUst !== y) { hbUst = y; document.documentElement.style.setProperty('--hbUst', y + 'px'); try { kzUygula(); } catch (e) { } }
 }
 // zoom düğmeleri bildirim yığınının üstünde (hud.js hudZoomYer bunu kullanır)
 function hbZoomAlt() { return hbUst || hbTaban(); }
