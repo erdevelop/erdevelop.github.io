@@ -396,12 +396,84 @@ function kkHepsineSira(liste) {
   if (n) { sfx('tap'); toast((ar ? '📚 ' + kkL(n + ' araştırma sıraya alındı', n + ' research queued') : '🔨 ' + kkL(n + ' bina sıraya alındı', n + ' buildings queued')) + (yok ? kkL(' · ' + yok + ' tanesine kaynak yetmedi', ' · not enough resources for ' + yok) : '')); save(); render(); }
   else toast(ar ? kkL('Sıraya alınacak araştırma yok ya da kaynak yetmiyor', 'No research to queue or not enough resources') : kkL('Sıraya alınacak bina yok ya da kaynak yetmiyor', 'Nothing to queue or not enough resources'));
 }
-// usta açıksa boştaki en ucuz binayı kendiliğinden yükseltir (oyun açıkken)
+/* ---------- inşaat ustası (17.149) ----------
+   Usta sınırsız değil: oyuncu en çok 3 bina seçer (S.ustaL, seçim sırası = yükseltme sırası). Usta açıkken listede sıradaki binayı bir seviye
+   yükseltir, sonra bir sonrakine geçer; liste döngüsel sürer (1 → 2 → 3 → 1 …). Sıradaki bina çalışıyorsa, sınırdaysa ya da kaynak/inşaatçı
+   yetmiyorsa beklemez, ondan sonraki seçili binaya bakar. Eski kayıtlarda usta açık ama liste yoksa en ucuz 3 bina bir kez seçilir. */
+const KK_USTA_EN = 3;
+function kkUstaListe() {
+  if (!Array.isArray(S.ustaL)) S.ustaL = [];
+  S.ustaL = S.ustaL.filter(function (k, i, a) { return D[k] && a.indexOf(k) === i; }).slice(0, KK_USTA_EN);
+  return S.ustaL;
+}
+// bu bina şu an usta tarafından yükseltilebilir mi
+function kkUstaUygun(k) { return D[k] && !S.up[k] && kkBinaAcik(k) && !(typeof kkSlotDolu === 'function' && kkSlotDolu(k)) && kkVar(cost(k, S.lv[k] || 0)); }
 function kkUstaTick() {
   if (!S.usta) return;
-  const L = kkBinaKeys().filter(function (k) { return !S.up[k] && kkBinaAcik(k) && !(typeof kkSlotDolu === 'function' && kkSlotDolu(k)); }).map(function (k) { return { k: k, c: cost(k, S.lv[k] || 0) }; }).filter(function (x) { return kkVar(x.c); })
-    .sort(function (a, b) { return kkCostTop(a.c) - kkCostTop(b.c); });
-  if (!L.length) return; upgrade(L[0].k);
+  const L = kkUstaListe();
+  if (!L.length && !S.ustaGoc) {
+    // eski kayıt: sınırsız usta açıktı, en ucuz 3 açık bina seçilir (bir kez)
+    S.ustaGoc = 1;
+    kkBinaKeys().filter(kkBinaAcik).sort(function (a, b) { return kkCostTop(cost(a, S.lv[a] || 0)) - kkCostTop(cost(b, S.lv[b] || 0)); }).slice(0, KK_USTA_EN).forEach(function (k) { L.push(k); });
+    if (L.length) { save(); render(); }
+  }
+  if (!L.length) return;
+  const n = L.length, i0 = (S.ustaI || 0) % n;
+  for (let j = 0; j < n; j++) {
+    const i = (i0 + j) % n, k = L[i];
+    if (!kkUstaUygun(k)) continue;
+    const u0 = S.up[k];
+    upgrade(k);
+    if (S.up[k] && S.up[k] !== u0) { S.ustaI = (i + 1) % n; save(); }
+    return;
+  }
+}
+function kkUstaSec(k) {
+  const L = kkUstaListe(), i = L.indexOf(k);
+  if (i >= 0) { L.splice(i, 1); if ((S.ustaI || 0) > i) S.ustaI--; }
+  else { if (L.length >= KK_USTA_EN) { toast(kkL('Usta en çok ' + KK_USTA_EN + ' binayla ilgilenir. Önce birini çıkar.', 'The builder handles at most ' + KK_USTA_EN + ' buildings. Remove one first.')); return false; } L.push(k); }
+  if (S.ustaI >= L.length) S.ustaI = 0;
+  return true;
+}
+function kkUstaPencereHtml() {
+  const L = kkUstaListe();
+  const ks = kkBinaKeys().filter(function (k) { return D[k] && !(D[k].lock && stg(S.lv) < D[k].lock) && !(D[k].req && !S.lv[D[k].req]); });
+  const sat = ks.map(function (k) {
+    const i = L.indexOf(k), sec = i >= 0, ac = kkBinaAcik(k);
+    const dur = !ac ? kkL('şu an yükseltilemez', 'can’t be upgraded now') : S.up[k] ? kkL('inşaat sürüyor', 'building now') : (typeof kkSlotDolu === 'function' && kkSlotDolu(k)) ? kkL('inşaatçı bekliyor', 'waiting for a builder') : kkVar(cost(k, S.lv[k] || 0)) ? kkL('hazır', 'ready') : kkL('kaynak bekliyor', 'waiting for resources');
+    return '<button class="sm' + (sec ? '' : ' g') + ' kkUsB" data-kuss="' + k + '"><b>' + (sec ? '<i class="kkUsNo">' + (i + 1) + '</i>' : '') + kkEsc(kkT(D[k].n)) + ' <small>' + kkL('Sv ', 'Lv ') + (S.lv[k] || 0) + '</small></b><small>' + dur + '</small></button>';
+  }).join('');
+  const sira = L.length ? L.map(function (k, i) { return (i + 1) + '. ' + kkEsc(kkT(D[k].n)); }).join(' → ') + (L.length > 1 ? ' → 1' : '') : kkL('Henüz bina seçilmedi', 'No building chosen yet');
+  return '<p class="eff" style="margin:0 0 6px">' + kkL('En çok ' + KK_USTA_EN + ' bina seç. Usta açıkken seçtiğin sırayla her birini birer seviye yükseltir ve başa döner. Sıradaki bina meşgulse ya da kaynak yetmiyorsa bir sonrakine geçer. Yalnız oyun açıkken çalışır.', 'Pick up to ' + KK_USTA_EN + ' buildings. While on, the builder upgrades them one level each in the order you chose, then starts over. If the next one is busy or short of resources it moves on. Works only while the game is open.') + '</p>' +
+    '<p class="eff" style="margin:0 0 8px"><b>' + kkL('Sıra: ', 'Order: ') + '</b>' + sira + ' <small>(' + L.length + '/' + KK_USTA_EN + ')</small></p>' +
+    '<div class="kgg">' + sat + '</div>' +
+    '<div class="btns" style="margin-top:10px;justify-content:space-between">' + (L.length ? '<button class="sm g" data-kusc="1">' + kkL('Seçimi temizle', 'Clear') + '</button>' : '<span></span>') +
+    '<button class="sm' + (S.usta ? ' g' : '') + '" data-kust="1"' + (!S.usta && !L.length ? ' disabled' : '') + '>🧑‍🔧 ' + (S.usta ? kkL('Ustayı durdur', 'Stop builder') : kkL('Ustayı başlat', 'Start builder')) + '</button></div>';
+}
+function kkUstaPencere() {
+  if (typeof kkMAc !== 'function') return;
+  kkMAc('🧑‍🔧 ' + kkL('İnşaat ustası', 'Builder'), kkUstaPencereHtml(), function (e, b) {
+    if (!b || b.disabled) return;
+    if (b.dataset.kuss) { if (!kkUstaSec(b.dataset.kuss)) return; }
+    else if (b.dataset.kusc) { S.ustaL = []; S.ustaI = 0; }
+    else if (b.dataset.kust) { S.usta = !S.usta; S.ustaGoc = 1; toast('🧑‍🔧 ' + (S.usta ? kkL('İnşaat ustası işe başladı', 'Builder started') : kkL('İnşaat ustası durdu', 'Builder stopped'))); }
+    else return;
+    try { sfx('tap'); } catch (x) { }
+    save(); render(); kkUstaPencere();
+    if (b.dataset.kust && S.usta) try { kkUstaTick(); } catch (x) { }
+  });
+}
+// seçili binaların kartında sıra rozeti (1/2/3)
+function kkUstaRozet() {
+  const L = S.usta ? kkUstaListe() : [];
+  kkBinaKeys().forEach(function (k) {
+    const c = $('c-' + k); if (!c) return;
+    let r = c.querySelector(':scope>.kkUsR'); const i = L.indexOf(k);
+    if (i < 0) { if (r) r.remove(); return; }
+    if (!r) { r = document.createElement('span'); r.className = 'kkUsR'; c.appendChild(r); }
+    const t = String(i + 1); if (r.textContent !== t) r.textContent = t;
+    r.title = kkL('Usta sırası ' + t, 'Builder order ' + t);
+  });
 }
 function kkArasHtml() {
   // açık araştırmalar (bağlı binası kurulmuş olanlar); hiç yoksa çubuk gizli
@@ -419,7 +491,7 @@ function kkArasHtml() {
 function kkUstaHtml() {
   if ((S.lv.main || 1) < 2) return '';
   const bos = kkBinaKeys().filter(function (k) { return !S.up[k] && kkBinaAcik(k); }).length;
-  return '<button class="sm" data-kkhs="1" title="' + kkL('Her binaya bir seviye: boştakileri başlatır, çalışanları sıraya ekler', 'One level for every building: starts idle ones, queues busy ones') + '">🔨 ' + kkL('Hepsine +1', 'All +1') + '</button><button class="sm' + (S.usta ? '' : ' g') + '" data-kkus="1" title="' + kkL('Açıkken boştaki en ucuz binayı kendiliğinden yükseltir (oyun açıkken)', 'When on, it upgrades the cheapest idle building by itself (while the game is open)') + '">🧑‍🔧 ' + kkL('Usta: ', 'Builder: ') + (S.usta ? kkL('açık', 'on') : kkL('kapalı', 'off')) + '</button><small>' + kkL(bos + ' bina boşta', bos + ' idle') + '</small>';
+  return '<button class="sm" data-kkhs="1" title="' + kkL('Her binaya bir seviye: boştakileri başlatır, çalışanları sıraya ekler', 'One level for every building: starts idle ones, queues busy ones') + '">🔨 ' + kkL('Hepsine +1', 'All +1') + '</button><button class="sm' + (S.usta ? '' : ' g') + '" data-kkus="1" title="' + kkL('En çok ' + KK_USTA_EN + ' bina seç; usta onları sırayla birer seviye yükseltir (oyun açıkken)', 'Pick up to ' + KK_USTA_EN + ' buildings; the builder upgrades them in turn, one level each (while the game is open)') + '">🧑‍🔧 ' + kkL('Usta: ', 'Builder: ') + (S.usta ? kkL('açık', 'on') + ' · ' + kkUstaListe().length + '/' + KK_USTA_EN : kkL('kapalı', 'off')) + '</button><small>' + kkL(bos + ' bina boşta', bos + ' idle') + '</small>';
 }
 
 /* ================= KISA BİLDİRİM ================= */
@@ -446,6 +518,7 @@ function icerikRender() {
   const u = $('kkUsta'); if (u) { const h = kkUstaHtml(); if (u._h !== h) { u._h = h; u.innerHTML = h; u.classList.toggle('hide', !h); } }
   const kv = $('kahv'); if (kv) { const h = kahKartHtml(); if (kv._h !== h) { if (typeof kkYaz === 'function') kkYaz(kv, h); else { kv._h = h; kv.innerHTML = h; } } }
   try { kahBinaRender(); } catch (e) { }
+  try { kkUstaRozet(); } catch (e) { }
 }
 function icerikInit() {
   const st = document.createElement('style');
@@ -458,10 +531,12 @@ function icerikInit() {
     '.etkod{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0}.etkod.al{opacity:.6}.etkod.hazir b{color:var(--acc2,var(--acc))}' +
     '.achh{margin:2px 0 4px;font-weight:700;font-size:13px;color:var(--mute)}.achr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}.achr.ok{opacity:.75}.achi{width:22px;text-align:center}.achm{flex:1;min-width:0}.achr small{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}' +
     '.kahbw{margin:6px 0 2px;order:4;flex:0 0 100%;width:100%}.kahbn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border-radius:10px;text-align:left;background:color-mix(in srgb,var(--line) 45%,transparent)!important;color:var(--ink)!important;border:1px dashed var(--line)!important;box-shadow:none!important;text-shadow:none!important;font-weight:600}.kahbn.on{border-style:solid!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important}.kahbn>span:first-child{font-size:18px}.kahbm{flex:1;min-width:0;display:flex;flex-direction:column}.kahbm b{font-size:13.5px}.kahbm small{color:var(--mute);font-size:12px;font-weight:600}.kahbn.on .kahbm small{color:var(--acc2)}.kahbn em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}' +
+    '.kkUsR{position:absolute;left:4px;top:4px;z-index:3;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold,#C9A145);color:#2a1d08;font:800 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none}article.card[id^="c-"]{position:relative}' +
+    '.kkUsB b{display:flex;align-items:center;gap:5px}.kkUsNo{font-style:normal;display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--gold,#C9A145);color:#2a1d08;font-size:11.5px;line-height:18px;text-align:center}' +
     '.achd{margin-top:8px}.achd summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--mute);padding:4px 0}';
   document.head.appendChild(st);
   // inşaat ustası çubuğu: bina listesinin üstünde
-  const li = $('list'); if (li && !$('kkUsta')) { const d = document.createElement('div'); d.id = 'kkUsta'; d.className = 'hide'; li.parentNode.insertBefore(d, li); d.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.kkhs) kkHepsineSira('list'); if (b.dataset.kkus) { S.usta = !S.usta; toast('🧑‍🔧 ' + (S.usta ? kkL('İnşaat ustası işe başladı', 'Builder started') : kkL('İnşaat ustası durdu', 'Builder stopped'))); save(); render(); } }); }
+  const li = $('list'); if (li && !$('kkUsta')) { const d = document.createElement('div'); d.id = 'kkUsta'; d.className = 'hide'; li.parentNode.insertBefore(d, li); d.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.kkhs) kkHepsineSira('list'); if (b.dataset.kkus) kkUstaPencere(); }); }
   // kahramanlar kartı (Lord sekmesi, komutanın altında)
   const kv = $('kahv'); if (kv && !kv._bag) { kv._bag = 1; kv.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.kaha) kahAl(b.dataset.kaha); if (b.dataset.kahr && typeof kahAdDuzenle === 'function') return kahAdDuzenle(b.dataset.kahr); if (b.dataset.kahg) return kahGorevPencere(b.dataset.kahg); if (b.dataset.kahgit && typeof gitGorev === 'function') return gitGorev(b.dataset.kahgit); if (b.dataset.kahe) kahEgit(b.dataset.kahe); }); }
   // araştırma: Üniversite listesinin üstünde
