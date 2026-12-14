@@ -6,7 +6,16 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. kimlikInit, icerikInit içinden çağrılır. */
 
 /* ---------- genel pencere ---------- */
-let _kkMTik = null;
+let _kkMTik = null, _kkMDet = false, _kkMBas = '';
+/* 17.166: genel pencerede kısa görünüm + Detay. Pencere içeriğinde .kkDet (ya da kaynak dökümü .kdr.alt) varsa
+   başlıkta "ⓘ Detay" düğmesi çıkar; bunlar yalnız Detay açıkken görünür. Aynı pencere yeniden çizilince seçim korunur. */
+function kkMDetDugme() {
+  const m = $('kkM'); if (!m) return; const k = m.querySelector('.kkmk'), h = k && k.querySelector('.kkmh'); if (!h) return;
+  let b = h.querySelector('[data-kkdet]'); const var_ = !!k.querySelector('.kkDet,.kdr.alt');
+  if (!var_) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.className = 'mini kkDetB'; b.dataset.kkdet = '1'; h.insertBefore(b, h.querySelector('[data-mx]')); }
+  const t = _kkMDet ? '‹ ' + kkL('Kısa', 'Short') : 'ⓘ ' + kkL('Detay', 'Details'); if (b.textContent !== t) b.textContent = t;
+}
 function kkMAc(baslik, govde, tik) {
   let m = $('kkM');
   if (!m) {
@@ -15,13 +24,16 @@ function kkMAc(baslik, govde, tik) {
     m.addEventListener('click', function (e) {
       if (e.target === m) return kkMKapat();
       const b = e.target.closest('button'); if (b && b.dataset.mx) return kkMKapat();
+      if (b && b.dataset.kkdet) { _kkMDet = !_kkMDet; m.classList.toggle('kkDetAc', _kkMDet); kkMDetDugme(); try { sfx('tap'); } catch (x) { } return; }
       if (_kkMTik) _kkMTik(e, b);
     });
     m.addEventListener('keydown', function (e) { if (e.key === 'Escape') kkMKapat(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const ok = m.querySelector('[data-mok]'); if (ok) ok.click(); } });
   }
   _kkMTik = tik || null;
   m.querySelector('.kkmk').innerHTML = '<div class="kkmh"><h3>' + baslik + '</h3><button class="mini" data-mx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>' + govde;
-  m.classList.remove('hide');
+  if (baslik !== _kkMBas || m.classList.contains('hide')) _kkMDet = false; _kkMBas = baslik;
+  m.classList.toggle('kkDetAc', _kkMDet);
+  m.classList.remove('hide'); kkMDetDugme();
   return m;
 }
 function kkMKapat() { const m = $('kkM'); if (m) m.classList.add('hide'); _kkMTik = null; _ogAcik = false; }
@@ -157,6 +169,8 @@ function kimlikInit() {
   st.textContent = '#kkM{position:fixed;inset:0;z-index:190;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,12,.45)}#kkM.hide{display:none}' +
     '#kkM .kkmk{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;margin:0;padding:14px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}' +
     '.kkmh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.kkmh h3{margin:0}' +
+    '.kkmh .kkDetB{margin-left:auto;white-space:nowrap;padding:4px 10px;font-size:12.5px}.kkmh .kkDetB+[data-mx]{margin-left:0}#kkM:not(.kkDetAc) .kkDet,#kkM:not(.kkDetAc) .kdr.alt{display:none!important}' +
+    '#kkM{background:rgba(10,8,6,.6)}#kkM .kkmk{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);max-height:calc(100dvh - 32px)}' +
     '.kkad label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}.kkad input{font:inherit;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit}.kkads{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}' +
     '.kkduz{padding:0 6px!important;min-height:0!important;font-size:12px!important;line-height:1.5!important;vertical-align:middle;margin-left:2px}' +
     '.hansec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:8px 10px;border-radius:10px;border:1px dashed var(--acc);font-size:13px}' +

@@ -1,10 +1,10 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Simya atölyesi / kulesi (17.13, 17.166: Sv 20, büyüler)
+/* Küçük Krallık · Simya atölyesi / kulesi (17.13, 17.167: Sv 20, büyüler)
    Çanta sekmesinde "Simya atölyesi" kartı (Kasaba çağından). Atölye Sv 1–10 kendi kartında yükselir.
    · Tarifler seviyeyle açılır: şifa iksiri (1), enerji iksiri (2), bereket tılsımı (4), savaş borusu (6),
      yağma haritası (8), 1 saatlik hızlandırma (10). Ürün çantaya gelir.
    · Bir kazan; Sv 5'te ikinci kazan. Her atölye seviyesi demleme süresini %4 kısaltır. Bedel çağla artar.
-   · 17.166: en üst seviye 20, Sv 12'de üçüncü kazan. "Büyüler" sekmesi: büyü anında etki eder (S.kbuf geçici
+   · 17.167: en üst seviye 20, Sv 12'de üçüncü kazan. "Büyüler" sekmesi: büyü anında etki eder (S.kbuf geçici
      etkileri ya da kalkan), her büyünün kendi bekleme süresi var (S.sim.b = {id: hazır olduğu an}).
    Durum: S.sim = { lv, up: bitiş | 0, k: [{id, t1}], b: {} }. Yalnızca tanımlar; simInit icerikInit içinden çağrılır. */
 
@@ -16,7 +16,7 @@ const SIM_TARIF = [
   { id: 'yagma', lv: 8, c: { w: 500, i: 250, g: 130 }, dk: 120 },
   { id: 'hz60', lv: 10, c: { i: 300, s: 300, g: 250 }, dk: 180 }
 ];
-// 17.166 büyüler: e = [[S.kbuf anahtarı, çarpan], ...] ya da kalkan (dk); dk = etki süresi, bek = bekleme (dk)
+// 17.167 büyüler: e = [[S.kbuf anahtarı, çarpan], ...] ya da kalkan (dk); dk = etki süresi, bek = bekleme (dk)
 const SIM_BUYU = [
   { id: 'hasat', lv: 3, i: '🌾', n: ['Hasat büyüsü', 'Harvest spell'], e: [['f', 1.4], ['a', 1.4]], dk: 120, bek: 480, c: { w: 600, g: 30 } },
   { id: 'usta', lv: 5, i: '🔨', n: ['Usta eli', 'Master\'s hand'], e: [['insa', .85]], dk: 60, bek: 720, c: { s: 800, g: 50 } },
