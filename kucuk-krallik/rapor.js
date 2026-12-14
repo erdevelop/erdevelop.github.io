@@ -189,14 +189,14 @@ function kkRapOzet(r) {
       '<small>❤️ ' + fmt(hv.c2) + ' / ' + fmt(hv.can0) + (hv.c1 > hv.c2 ? ' <span class="rk">−' + fmt(hv.c1 - hv.c2) + '</span>' : '') + '</small>' +
       '<small>⚔️ ' + fmt(hv.vur) + ' · 🛡️ ' + (typeof hayYuz === 'function' ? hayYuz(hv.z) : '') + '</small>' +
       (typeof hayZyAd === 'function' && hv.zy ? '<small>🎯 ' + kkL('zayıf yanı: ', 'weak spot: ') + kkEsc(hayZyAd(hv)) + '</small>' : '') +
-      '<small class="' + (r.win ? 'rvok' : 'rk') + '">' + (r.win ? '☠ ' + kkL('avlandı', 'hunted') : '🩸 ' + kkL('yaralı kaçtı', 'fled wounded')) + '</small></div></div>';
+      '<small class="' + (r.win ? 'rvok' : 'rk') + '">' + (r.yer === 'canavar' ? (hv.c2 <= 0 ? '☠ ' + kkL('yıkıldı', 'slain') : '↩️ ' + kkL('ordun geri çekildi', 'your army pulled back')) : r.win ? '☠ ' + kkL('avlandı', 'hunted') : '🩸 ' + kkL('yaralı kaçtı', 'fled wounded')) + '</small></div></div>';
   } else if (ke.length) {
     sag = '<div class="rvcol e"' + (r.col ? ' style="border-color:' + r.col + '"' : '') + '><p class="rvch">🔴 ' + kkL('DÜŞMAN', 'ENEMY') + '</p>' + ke.map(function (k) { return kkRapBirlik(r.E1, r.E0, k, 1, r.col); }).join('') +
       '<p class="rvtot">' + fmt(kkTot(r.E1)) + ' / ' + fmt(kkTot(r.E0)) + (kkTot(r.E0) > kkTot(r.E1) ? ' <span class="rk">−' + fmt(kkTot(r.E0) - kkTot(r.E1)) + '</span>' : '') + (r.win && kkTot(r.E1) < .5 ? '<small class="rvok">☠ ' + kkL('yenildi', 'defeated') + '</small>' : '') + '</p></div>';
   }
   if (sol && sag) h += '<div class="rvvs">' + sol + '<span class="rvmid">VS</span>' + sag + '</div>';
   else if (sol || sag) h += '<div class="rvvs tek">' + sol + sag + '</div>';
-  if (r.hay && !r.win) h += '<p class="eff"><small>🩸 ' + kkL('Bir dahaki avda canı ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' olarak başlar (komşular önce avlamazsa).', 'Next hunt starts at ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' health (unless a neighbour gets it first).') + '</small></p>';
+  if (r.hay && !r.win && r.yer !== 'canavar') h += '<p class="eff"><small>🩸 ' + kkL('Bir dahaki avda canı ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' olarak başlar (komşular önce avlamazsa).', 'Next hunt starts at ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' health (unless a neighbour gets it first).') + '</small></p>';
   // ganimet: kaynak simgeleriyle, miktar hep yazılı
   const l = r.loot || {}, kut = [];
   for (const k in RAP_RAD) if (l[k]) kut.push('<span class="rvlt' + (l[k] < 0 ? ' eks' : '') + '"><img src="kucuk-krallik/ikon/k-' + k + '.webp" alt="" loading="lazy"><span>' + (l[k] > 0 ? '+' : '−') + fmt(Math.abs(l[k])) + '<small>' + kkEsc(kkT(RAP_RAD[k])) + '</small></span></span>');
