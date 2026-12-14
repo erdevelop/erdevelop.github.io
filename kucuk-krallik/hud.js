@@ -284,6 +284,8 @@ function hudInit() {
     '#kkBas .bsK{flex:1 0 auto;display:flex;justify-content:flex-end;gap:5px;padding:0;margin:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;font:inherit;min-width:0}' +
     '#kkBas .bsK>span{display:flex;flex-direction:column;align-items:center;min-width:22px}#kkBas .bsK img{width:20px;height:20px;object-fit:contain}#kkBas .bsK i{font-style:normal;font-size:15px;line-height:20px}#kkBas .bsK>span>b{font:800 10.5px/1.15 system-ui,sans-serif;color:#fff;white-space:nowrap}' +
     '@media (max-width:370px){#kkBas .bsK{gap:2px}#kkBas .bsK>span>b{font-size:9.5px}#kkBas .bsAd{font-size:13px}}' +
+    '@media (max-width:340px){#kkBas{gap:5px}#kkBas .bsEv{width:44px}#kkBas .bsK{flex-shrink:1;gap:1px}#kkBas .bsK>span{min-width:0}#kkBas .bsK img{width:17px;height:17px}#kkBas .bsK>span>b{font-size:8.5px;letter-spacing:-.2px}}' + // 17.184: 320 px'te kaynaklar başlıktan taşmasın
+
     'html.hudBol body #kkMini,html.hudBol body #kkSerit,html.hudBol body #kkGez{display:none!important}' +
     'html.hudBol body main{padding-top:calc(62px + env(safe-area-inset-top,0px))!important}html.hudBol main>.res{margin-top:0}' +
     'html.hudBol body.kkAlt #tabs{bottom:0!important;justify-content:space-around;gap:4px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(#3a2817,#24180e)!important;border-top:2px solid #c9a145!important;box-shadow:0 -3px 10px rgba(0,0,0,.4)!important}' +
