@@ -165,6 +165,7 @@ function komkOzelMetin(def, c) {
     if (t === 'hiz') return kkL('Seferler %' + yn(o[1], 50) + ' daha hızlı', 'Marches ' + yn(o[1], 50) + '% faster');
     if (t === 'taktik') return kkL('Taktik üstünlüğü +%' + yn(o[1], 20), 'Tactic edge +' + yn(o[1], 20) + '%');
     if (t === 'gor') return kkL('Düşmanın taktiğini kesin görür', 'Always sees the enemy tactic');
+    if (t === 'buyu') return typeof mstMetin === 'function' ? '✨ ' + mstMetin(o[2], c) : '';
     if (t === 'yarali') return kkL('Ölenlerin +%' + yn(o[1], 40) + '’i yaralı döner', '+' + yn(o[1], 40) + '% of the fallen return wounded');
     return '';
   }).filter(Boolean);
@@ -214,7 +215,7 @@ function komkCek(kaynak) {
   const K = komk(), r = komkNadirlik(kaynak);
   K.n = (K.n || 0) + 1;
   if (r === 0) { let x = Math.random(), i = 0; for (; i < KOMK_RUTBE.length - 1; i++) { if (x < KOMK_RUTBE[i].w) break; x -= KOMK_RUTBE[i].w; } K.ep = (K.ep || 0) + KOMK_RUTBE[i].ep; if (!Array.isArray(K.rt)) K.rt = [0, 0, 0, 0, 0]; K.rt[i] = (K.rt[i] || 0) + 1; return { rutbe: i, ep: KOMK_RUTBE[i].ep }; }
-  const L = KOMK.filter(function (k) { return k.r === r; }), def = L[(Math.random() * L.length) | 0];
+  const L = KOMK.filter(function (k) { return k.r === r && (!k.m || (typeof mstAcik === 'function' && mstAcik())); }), def = L[(Math.random() * L.length) | 0]; // 17.173: mistik kartlar Krallık çağından
   const c = K.k[def.id]; let sonuc;
   if (!c) { K.k[def.id] = { sv: 1, y: 1, t: Date.now() }; sonuc = { def: def, yeni: 1, y: 1 }; }
   else if ((c.y || 1) < KOMK_YMAX) { c.p = (c.p || 0) + 1; if (c.p >= (c.y || 1)) { c.y = (c.y || 1) + 1; c.p = 0; sonuc = { def: def, y: c.y }; } else sonuc = { def: def, parca: c.p, gerek: c.y || 1 }; }

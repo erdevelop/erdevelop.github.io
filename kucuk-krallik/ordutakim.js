@@ -250,7 +250,7 @@ function otkSeferOrdu() {
   const bas = otkBas(), bd = bas && otkDef(bas);
   return '<div class="otksec"><div class="otksh"><b>' + kkL('Birliğini seç', 'Pick a squad') + '</b>' + (bd ? '<small>👑 ' + kkEsc(komkAd(bd)) + kkL(' her sefere katılır', ' joins every march') + '</small>' : '') + '</div><div class="otkts">' + otkKartlar() + '</div></div>';
 }
-/* 17.170: takımı olmayan oyuncuya sefer kartında "takım kur" yönlendirmesi (ilk saldırıda) */
+/* 17.175: birliği olmayan oyuncuya sefer kartında "takım kur" yönlendirmesi (ilk saldırıda) */
 function otkKurIpucu() {
   if (!kahAcik() || otkTakimVar()) return '';
   return '<div class="otkkur"><span>⚔️</span><div><b>' + kkL('Birliğini kur', 'Build your squad') + '</b><small>' + kkL('Askerlerini ve komutanlarını bir birlikte topla; sonraki seferlerde tek dokunuşla gönder.', 'Group your troops and commanders into a squad; send them with one tap next time.') + '</small></div><button class="sm" data-otksf="n">＋ ' + kkL('Birlik oluştur', 'Create squad') + '</button></div>';
