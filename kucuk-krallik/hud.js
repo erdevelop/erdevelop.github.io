@@ -132,6 +132,7 @@ function hudCiz() {
   hud.querySelectorAll('#hudKay .hudK').forEach(function (k) { const v = hudKisa(say(+k.dataset.i)), b = k.querySelector(':scope>b'); if (b.textContent !== v) b.textContent = v; });
   const st = '⚡ ' + say(7) + '  😄 ' + say(8) + '  👥 ' + hudKisa(say(9)) + '  ⚔️ ' + hudKisa(say(10)), se = hud.querySelector('#hudDur');
   if (se.textContent !== st) se.textContent = st;
+  hudUstSigdir(hud);
   // mevsim çipleri sağ üstte, kaynakların altında
   const sr = document.getElementById('kkSerit'), ust = hud.querySelector('#hudUst');
   if (sr) H.style.setProperty('--hudSerit', Math.round(ust.getBoundingClientRect().bottom + 4) + 'px');
@@ -139,6 +140,24 @@ function hudCiz() {
   H.style.setProperty('--hudUstAlt', Math.round(Math.max(ust.getBoundingClientRect().bottom, sr && sr.offsetHeight ? sr.getBoundingClientRect().bottom : 0, hud.querySelector('#hudPorW').getBoundingClientRect().bottom)) + 'px');
   hudHedefCiz(hud);
   const zu = Math.round(hudZoomUst()); if (hud._zu !== zu) { hud._zu = zu; try { kzUygula(); } catch (e) { } }
+}
+// 17.174: dar ekranda üst şerit sığsın. Sol üstteki güç + ayar çarkı ile kaynak rozetleri
+// üst üste binmesin, sağdaki rozetler ve ⚡ satırı ekrandan taşmasın: rozet boyu (--ks) ve
+// ⚡ satırının yazı boyu kalan genişliğe göre küçülür (en çok 40 px / 11 px).
+function hudUstSigdir(hud) {
+  const ust = hud.querySelector('#hudUst'), kay = hud.querySelector('#hudKay'), dur = hud.querySelector('#hudDur'), sol = hud.querySelector('#hudPorW');
+  if (!ust || !kay || !ust.offsetWidth) return;
+  const W = document.documentElement.clientWidth || window.innerWidth, sr = sol.getBoundingClientRect();
+  const sag = Math.max(0, W - ust.getBoundingClientRect().right), solR = sr.width ? sr.right : 0;
+  const yer = Math.max(120, Math.floor(W - sag - solR - 8));
+  if (ust._yer !== yer) { ust._yer = yer; ust.style.maxWidth = yer + 'px'; }
+  const n = kay.querySelectorAll('.hudK').length || 7;
+  const ks = Math.max(24, Math.min(40, Math.floor((yer - (n - 1) * 4) / n)));
+  if (kay._ks !== ks) { kay._ks = ks; kay.style.setProperty('--ks', ks + 'px'); }
+  // ⚡ satırı: doğal genişliği ölçüp yazıyı sığdır (titreme olmasın diye yalnız değişince yaz)
+  const fs = parseFloat(dur.style.getPropertyValue('--durFs')) || 11, dogal = (dur.scrollWidth - 18) * 11 / fs + 18;
+  const yeni = dogal > yer ? Math.max(8, Math.floor(11 * (yer - 18) / (dogal - 18) * 2) / 2) : 11;
+  if (yeni !== fs) dur.style.setProperty('--durFs', yeni + 'px');
 }
 // 17.97: bölüm ekranının başlığı
 function hudBasCiz() {
@@ -239,8 +258,8 @@ function hudInit() {
     '#hudUst{top:calc(8px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:calc(100vw - 86px)}' +
     '#hudKay{display:flex;gap:4px;padding:0;margin:0;background:none;border:0;cursor:pointer;font:inherit}' +
     '#hudKay .hudK{display:flex;flex-direction:column;align-items:center;gap:1px;width:var(--ks,40px)}#hudKay .hudC{--hs:var(--ks,40px);border-width:2px}#hudKay .hudC b{font-size:calc(var(--ks,40px) * .5)}' +
-    '#hudKay .hudK>b{font-size:11.5px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}' +
-    '#hudDur{font-size:11px;font-weight:700;color:#fff;padding:2px 9px;border-radius:12px;background:rgba(36,24,14,.62);white-space:pre;cursor:pointer;border:0;font-family:inherit}' +
+    '#hudKay .hudK>b{font-size:max(9px,min(11.5px,calc(var(--ks,40px) * .29)));font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}' +
+    '#hudDur{font-size:var(--durFs,11px);max-width:100%;box-sizing:border-box;overflow:hidden;font-weight:700;color:#fff;padding:2px 9px;border-radius:12px;background:rgba(36,24,14,.62);white-space:pre;cursor:pointer;border:0;font-family:inherit}' +
     // sol sütun, sağ Komutan, alt köşeler
     '.hudSol{left:max(10px,env(safe-area-inset-left,0px));top:calc(var(--hudPorAlt,128px) + 10px);bottom:calc(118px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:9px 10px;--hs:46px}' +
     '.hudSag{right:max(10px,env(safe-area-inset-right,0px));top:calc(var(--hudUstAlt,110px) + 12px);bottom:calc(178px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:wrap-reverse;align-content:flex-start;align-items:center;gap:8px 10px;--hs:44px}.hudSag .hudSagB{--hs:60px}.hudSag .hudSagB .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 14px rgba(245,198,74,.6),inset 0 2px 4px rgba(255,255,255,.2)}' +
@@ -248,7 +267,7 @@ function hudInit() {
     '.hudAlt .hudD{--hs:54px}.hudAlt .hudD.hudB{--hs:72px}.hudAlt .hudB .hudC{border-width:3px}.hudAlt .hudBos{flex:1}.hudAlt .hudD.hudPos{--hs:48px}' +
     // kısa (yatay) ekranlar: daha küçük düğmeler, Komutan alt sıraya
     '@media (max-height:560px){.hudSol{--hs:40px;gap:6px 8px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}.hudSol .hudL{font-size:9.5px}.hudAlt .hudD{--hs:46px}.hudAlt .hudD.hudB{--hs:58px}#hudPor{--hs:48px}#kkHud .hudUstP{height:100px}.hudSag{bottom:calc(84px + env(safe-area-inset-bottom,0px));--hs:38px;gap:5px 8px}.hudSag .hudSagB{--hs:46px}.hudSag .hudL{font-size:9.5px}}' +
-    '@media (max-width:380px){#hudKay{--ks:34px}#hudKay .hudK>b{font-size:10.5px}.hudSol{--hs:42px}.hudAlt{gap:8px}}' +
+    '@media (max-width:380px){#hudKay{--ks:34px}.hudSol{--hs:42px}.hudAlt{gap:8px}}' +
     '@media (prefers-reduced-motion:reduce){#kkHud .hudYeni .hudC{animation:none}}' +
     '#hudHdf{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(178px + env(safe-area-inset-bottom,0px));--hs:52px;max-width:72px}#kkHud #hudHdf{position:fixed;z-index:61;pointer-events:auto}@media (max-height:560px){#hudHdf{--hs:44px}#hudHdf .hudC>b{font-size:22px}}#hudHdf .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 12px rgba(245,198,74,.55),inset 0 2px 4px rgba(255,255,255,.2)}#hudHdf .hudC>b{font-size:26px;line-height:1}' +
     'html.hudOn.hudHdfVar #hudIs{bottom:var(--hudHdfUst,240px)}' +
