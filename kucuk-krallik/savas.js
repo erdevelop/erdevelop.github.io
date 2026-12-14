@@ -60,7 +60,7 @@ function hedefHtml() {
   });
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'res'; }).forEach(function (e) {
     const o = e.o, calisan = (S.sefer || []).some(function (m) { return m.kind === 'obj' && m.target === o.id; });
-    g2.push(koy(e, hedefSatir(e, BIO[o.r] || '⛏️', kkEsc(kkT(RESAD[o.r] || 'Kaynak')) + kkL(' · Sv ', ' · Lv ') + o.lv, kkL('Kalan ', 'Remaining ') + fmt(o.amt) + ' ' + kkT(RNN[o.r]) + kkL(' · savaş yok, askerler toplar', ' · no battle, soldiers gather') + (calisan ? ' · ⛏️ ' + kkL('birlik orada', 'troops there') : ''), '<span class="hpill hpn">' + kkL('topla', 'gather') + '</span>')));
+    g2.push(koy(e, hedefSatir(e, BIO[o.r] || '⛏️', kkEsc(kkT(RESAD[o.r] || 'Kaynak')) + kkL(' · Sv ', ' · Lv ') + o.lv, kkL('Kalan ', 'Remaining ') + fmt(o.amt) + ' ' + kkT(RNN[o.r]) + kkL(' · savaş yok, askerler toplar', ' · no battle, soldiers gather') + (calisan ? ' · ⛏️ ' + kkL('askerler orada', 'troops there') : ''), '<span class="hpill hpn">' + kkL('topla', 'gather') + '</span>')));
   });
   if (!ac) h += grup(kkL('Fırsatlar', 'Opportunities'), g2) + '<div class="btns" style="margin:2px 0 4px"><button class="sm g" data-hara="1">🔍 ' + kkL('Kamp ya da kaynak ara', 'Search camps or resources') + '</button></div>';
 

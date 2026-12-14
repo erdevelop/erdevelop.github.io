@@ -119,7 +119,7 @@ function hayRapOzet(r) {
 function hayRapAyrinti(r) {
   const h = r.hay, ks = Object.keys(U).filter(function (k) { return (r.A0[k] || 0) > 0; });
   let s = '';
-  if (ks.length) s += '<div class="rt"><table class="rtab"><tr><th>' + kkL('Birlik', 'Unit') + '</th><th>' + kkL('Ordun', 'Yours') + '</th><th>' + (r.yer === 'canavar' ? kkL('Canavara hasar', 'Damage dealt') : kkL('Hayvana hasar', 'Damage dealt')) + '</th></tr>' + ks.map(function (k) {
+  if (ks.length) s += '<div class="rt"><table class="rtab"><tr><th>' + kkL('Asker', 'Unit') + '</th><th>' + kkL('Ordun', 'Yours') + '</th><th>' + (r.yer === 'canavar' ? kkL('Canavara hasar', 'Damage dealt') : kkL('Hayvana hasar', 'Damage dealt')) + '</th></tr>' + ks.map(function (k) {
     const a0 = r.A0[k] || 0, a1 = r.A1[k] || 0;
     return '<tr><td>' + kkEsc(kkT(U[k].n)) + (h.zy[0] === k ? ' 🎯' : '') + '</td><td>' + fmt(a0) + ' → ' + fmt(a1) + (a0 > a1 ? ' <small class="rk">−' + fmt(a0 - a1) + '</small>' : '') + '</td><td>' + fmt((h.h && h.h[k]) || 0) + '</td></tr>';
   }).join('') + '<tr class="rtop"><td>' + kkL('Toplam', 'Total') + '</td><td>' + fmt(kkTot(r.A0)) + ' → ' + fmt(kkTot(r.A1)) + '</td><td>' + fmt(Math.max(0, h.c1 - h.c2)) + '</td></tr></table></div>';

@@ -1,6 +1,6 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Birlik kademeleri (17.144)
-   Ordu › Birlikler'de "Birlik kademeleri" kartı. Her birlikte 4 kademe: K1 (eğitilen), K2, K3, K4.
+   Ordu › Askerler'de "Asker kademeleri" kartı. Her birlikte 4 kademe: K1 (eğitilen), K2, K3, K4.
    · Kademe kışla seviyesiyle açılır: K2 kışla Sv 10, K3 Sv 20, K4 Sv 30.
    · Terfi: askerler bir üst kademeye kaynakla geçer (anında). Bedel, asker başına eğitim bedelinin ×5 / ×10 / ×18'i
      (eğitim bedeli çağla zaten artar): birikmiş kaynağa anlamlı bir harcama yeri.
@@ -67,7 +67,7 @@ function kdmTerfi(k, t, n) {
 var kdmAdet = {};
 function kdmBedelYaz(b, n) { return Object.keys(b).filter(function (r) { return b[r] > 0; }).map(function (r) { return '<i class="ic ' + r + '"></i> ' + fmt(b[r] * n); }).join(' '); }
 function kdmHtml() {
-  let h = '<div class="top"><h3>' + kartIk('kademe', '⬆️') + ' ' + kkL('Birlik kademeleri', 'Troop tiers') + '</h3></div>';
+  let h = '<div class="top"><h3>' + kartIk('kademe', '⬆️') + ' ' + kkL('Asker kademeleri', 'Troop tiers') + '</h3></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kışla Sv 10, 20 ve 30’da yeni kademe açılır. Terfi eden asker daha sert vurur ve daha dayanıklıdır (K2 ×1,15 · K3 ×1,32 · K4 ×1,52). Yeni eğitilen asker K1 başlar.', 'Barracks Lv 10, 20 and 30 unlock a new tier. Promoted soldiers hit harder and last longer (K2 ×1.15 · K3 ×1.32 · K4 ×1.52). Newly trained soldiers start at K1.') + '</small></p>';
   h += kdmBirlikler().map(function (k) {
     const own = kdmSahip(k), a = kdmSay(k), n1 = Math.max(0, own - a[0] - a[1] - a[2]), en = kdmAcikEn(k), say = [n1, a[0], a[1], a[2]];

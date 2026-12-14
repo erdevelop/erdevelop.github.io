@@ -118,7 +118,7 @@ function zrlHtml() {
   const D = zrl().d, say = [0, 1, 2].filter(function (j) { return D[j]; }).length;
   const kalan = Math.max(0, (new Date(new Date().setHours(24, 0, 0, 0)) - Date.now()) / 1000);
   h += '<span class="lv">' + say + ' / 3 · ' + tm(kalan) + '</span></div>';
-  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Bu ordular senin dizilişine göre kurulur. Sefere ordunun en çok %40’ı (' + fmt(zrlSinir()) + ' asker) gider: o yeri düşmana üstün birliklerle doldur.', 'These armies are built against your line-up. At most 40% of your army (' + fmt(zrlSinir()) + ' soldiers) can go: fill that space with units that beat them.') + '</small></p>';
+  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Bu ordular senin dizilişine göre kurulur. Sefere ordunun en çok %40’ı (' + fmt(zrlSinir()) + ' asker) gider: o yeri düşmana üstün asker türleriyle doldur.', 'These armies are built against your line-up. At most 40% of your army (' + fmt(zrlSinir()) + ' soldiers) can go: fill that space with units that beat them.') + '</small></p>';
   h += '<div class="zrll">' + [0, 1, 2].map(function (i) {
     const acik = i === 0 || D[i - 1], T = zrlDusman(i);
     const dur = D[i] ? '✅' : !acik ? '🔒' : '';
@@ -128,7 +128,7 @@ function zrlHtml() {
     const i = zrlSec, T = zrlDusman(i), E = T[0], ust = zrlUstun(E);
     const ol = Object.keys(E).sort(function (a, b) { return E[b] - E[a]; }).map(function (k) { return fmt(E[k]) + ' ' + zrlBirAd(k); }).join(', ');
     h += '<div class="zrls"><p class="eff" style="margin:0 0 4px">' + kkL('Dizilişi: ', 'Line-up: ') + ol + '</p>';
-    h += '<p class="eff" style="margin:0 0 6px"><small>💡 ' + (ust.length ? kkL('Üstün birliklerin: ', 'Your units that beat it: ') + ust.map(zrlBirAd).join(', ') : kkL('Belirgin üstün birlik yok: dengeli git.', 'No clear counter: go balanced.')) + ((S.ar.cat || 0) > 0 ? kkL(' · Katapult her düşmana karşı güçlüdür.', ' · Catapults are strong against everyone.') : '') + '</small></p>';
+    h += '<p class="eff" style="margin:0 0 6px"><small>💡 ' + (ust.length ? kkL('Üstün asker türlerin: ', 'Your units that beat it: ') + ust.map(zrlBirAd).join(', ') : kkL('Belirgin üstün asker türü yok: dengeli git.', 'No clear counter: go balanced.')) + ((S.ar.cat || 0) > 0 ? kkL(' · Katapult her düşmana karşı güçlüdür.', ' · Catapults are strong against everyone.') : '') + '</small></p>';
     const ev = {}; for (const k in U) if ((S.ar[k] || 0) > 0) ev[k] = S.ar[k];
     const gid = zrlSecili();
     h += '<div class="zrlb">' + (Object.keys(ev).length ? Object.keys(ev).map(function (k) { const on = !zrlBir || zrlBir[k] !== 0; return '<button class="zrlc' + (on ? ' on' : '') + (ust.indexOf(k) >= 0 ? ' us' : '') + '" data-zrb="' + k + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + zrlBirAd(k) + ' <small>' + (on ? fmt(gid[k] || 0) + ' / ' : '') + fmt(ev[k]) + '</small></button>'; }).join('') : '<small style="color:var(--mute)">' + kkL('Evde asker yok', 'No soldiers at home') + '</small>') + '</div>';

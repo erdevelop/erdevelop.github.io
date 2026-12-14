@@ -26,7 +26,7 @@
         const o = (S.mobj || []).find(function (x) { return x.id === m.target; }); if (o && geri > 0) o.amt += geri;
       }
       m.ph = 'back'; m.t0 = now; m.t1 = now + (m.d || 15000);
-      toast('↩️ ' + kkL('Birlik toplamayı bıraktı', 'The troop stopped gathering') + (m.loot && m.loot.amt > 0 ? ' · +' + fmt(m.loot.amt) + ' ' + RNN[m.loot.r] : '') + kkL(' · eve varış ', ' · home in ') + tm(Math.max(1, (m.t1 - now) / 1000)));
+      toast('↩️ ' + kkL('Ordu toplamayı bıraktı', 'The troop stopped gathering') + (m.loot && m.loot.amt > 0 ? ' · +' + fmt(m.loot.amt) + ' ' + RNN[m.loot.r] : '') + kkL(' · eve varış ', ' · home in ') + tm(Math.max(1, (m.t1 - now) / 1000)));
     }
     m.tekrar = false; m.geri = 1; window._kgcOnay = null;
     try { sfx('tap'); } catch (e) { }

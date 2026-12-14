@@ -116,7 +116,7 @@ function rgHtml(r) {
     '<tr><td>' + kkL('Toplam saldırı gücü', 'Total attack power') + '</td><td' + ust(G.pa, G.pe) + '>' + fmt(Math.round(G.pa)) + '</td><td>' + fmt(Math.round(G.pe)) + '</td></tr>' +
     '<tr><td>' + kkL('Toplam dayanıklılık', 'Total toughness') + '</td><td' + ust(G.ta, G.te) + '>' + fmt(Math.round(G.ta)) + '</td><td>' + fmt(Math.round(G.te)) + '</td></tr>' +
     '<tr class="rtop"><td>' + kkL('Savaş gücü oranı', 'Battle power ratio') + '</td><td colspan="2">' + (G.oran >= 9 ? '—' : (Math.round(G.oran * 100) / 100).toString().replace('.', kkL(',', '.')) + kkL(' : 1 ', ' : 1 ') + (G.oran >= 1 ? kkL('(senin lehine)', '(in your favour)') : kkL('(düşman lehine)', '(in the enemy’s favour)'))) + '</td></tr></table></div>';
-  h += '<p class="rgnot">' + kkL('Saldırı gücü = asker × birlik vuruşu × çarpanlar; dayanıklılık = asker × can × çarpanlar. Birlik karşıtlıkları (×2 / ×½) bu sayılara dahil değil.', 'Attack power = soldiers × unit attack × multipliers; toughness = soldiers × HP × multipliers. Counters (×2 / ×½) are not included.') + '</p>';
+  h += '<p class="rgnot">' + kkL('Saldırı gücü = asker sayısı × vuruş × çarpanlar; dayanıklılık = asker × can × çarpanlar. Asker türü karşıtlıkları (×2 / ×½) bu sayılara dahil değil.', 'Attack power = soldiers × unit attack × multipliers; toughness = soldiers × HP × multipliers. Counters (×2 / ×½) are not included.') + '</p>';
   // kaynaklar
   h += '<p class="rbas">🧩 ' + kkL('Güç kaynakları', 'Sources of strength') + '</p><div class="rt"><table class="rtab rgt rgk2"><tr><th>' + kkL('Kaynak', 'Source') + '</th><th>' + kkL('Etki', 'Effect') + '</th><th>' + kkL('Neyi', 'On') + '</th></tr>';
   const aktif = g.f.filter(function (x) { return Math.abs(x[1] - 1) > .0005; }), bos = g.f.filter(function (x) { return Math.abs(x[1] - 1) <= .0005 && x[0] !== 'dig' && x[0] !== 'buf' && x[0] !== 'han' && x[0] !== 'tak'; });
@@ -125,11 +125,11 @@ function rgHtml(r) {
   h += rgDusmanKaynak(r).map(function (x) { return '<tr class="rgd"><td>🔴 ' + kkEsc(x[0]) + '</td><td class="' + (x[1] >= 1 ? 'rgi' : 'rgk') + '">' + rgYuzde(x[1]) + '</td><td>' + (x[2] === 'a' ? sa : sb) + '</td></tr>'; }).join('');
   h += '</table></div>';
   if (bos.length) h += '<p class="rgnot">' + kkL('Kullanılmayan kaynaklar: ', 'Unused sources: ') + kkEsc(bos.map(function (x) { const a = RG_AD[x[0]] || [x[0], x[0]]; return kkL(a[0], a[1]); }).join(', ')) + '</p>';
-  h += '<p class="rgnot">' + kkL('Düşman birliklerinin teçhizatı, araştırması ya da komutanı yoktur; gücü yalnızca seviyesinden (ve hava ile taktikten) gelir.', 'Enemy troops have no equipment, research or commander; their strength comes only from their level (plus weather and tactic).') + '</p>';
+  h += '<p class="rgnot">' + kkL('Düşman askerlerinin teçhizatı, araştırması ya da komutanı yoktur; gücü yalnızca seviyesinden (ve hava ile taktikten) gelir.', 'Enemy troops have no equipment, research or commander; their strength comes only from their level (plus weather and tactic).') + '</p>';
   // birlikler
   const bs = Object.keys(U).filter(function (b) { return g.u[b] || g.e[b]; });
   if (bs.length) {
-    h += '<p class="rbas">🛡️ ' + kkL('Birlik çarpanları', 'Unit multipliers') + '</p><div class="rt"><table class="rtab rgt"><tr><th>' + kkL('Birlik', 'Unit') + '</th><th>' + kkL('Teçhizat', 'Gear') + '</th><th>' + sw + ' 🔵/🔴</th><th>' + sa + ' 🔵/🔴</th></tr>';
+    h += '<p class="rbas">🛡️ ' + kkL('Asker çarpanları', 'Unit multipliers') + '</p><div class="rt"><table class="rtab rgt"><tr><th>' + kkL('Asker', 'Unit') + '</th><th>' + kkL('Teçhizat', 'Gear') + '</th><th>' + sw + ' 🔵/🔴</th><th>' + sa + ' 🔵/🔴</th></tr>';
     h += bs.map(function (b) {
       const u = g.u[b], e = g.e[b];
       const tc = u ? '<small>' + kkL('S', 'W') + u.w + ' · ' + kkL('Z', 'A') + u.a + (u.o ? ' · ' + kkL('U', 'S') + u.o : '') + (u.e ? ' · ' + kkL('Ş', 'E') + u.e : '') + (u.z ? '<br>🛡 ' + kkL('zırh ', 'armour ') + String(Math.round(u.z * 10) / 10).replace('.', kkL(',', '.')) + (e && e.z ? ' / ' + e.z : '') : '') + '</small>' : (e && e.z ? '<small>🛡 ' + kkL('zırh ', 'armour ') + e.z + '</small>' : '–');
@@ -160,11 +160,11 @@ function rgNedenler(r, G) {
   else if (cq < .9) neden.push(kkL('Düşmanın seviyesi, asker başına senden ', 'The enemy level made each of their soldiers ') + rgYuzde(1 / cq) + kkL(' güçlüydü.', ' stronger than yours.'));
   if (dusEn) {
     const kars = Object.keys(r.A0).filter(function (k) { return U[k] && r.A0[k] && mul(dusEn, k) > 1; });
-    if (kars.length) neden.push(kkL('Düşmanın ', 'The enemy’s ') + '<b>' + kkEsc(kkT(U[dusEn].n)) + '</b>' + kkL(' birliği ', ' got double damage against your ') + kkEsc(kars.map(function (k) { return kkT(U[k].n); }).join(', ')) + kkL(' birliğine iki kat vurdu.', '.'));
+    if (kars.length) neden.push(kkL('Düşmanın ', 'The enemy’s ') + '<b>' + kkEsc(kkT(U[dusEn].n)) + '</b>' + kkL(' askerleri ', ' got double damage against your ') + kkEsc(kars.map(function (k) { return kkT(U[k].n); }).join(', ')) + kkL(' askerlerine iki kat vurdu.', '.'));
   }
   if (benEn && r.win) neden.push(kkL('En çok hasarı ', 'Most of your damage came from ') + '<b>' + kkEsc(kkT(U[benEn].n)) + '</b>' + kkL(' verdi.', '.'));
   if (r.tak && r.dtak && typeof takSonuc === 'function') { const s = takSonuc(r.tak, r.dtak); if (s > 0) neden.push(kkL('Taktiğin düşmanınkini yendi.', 'Your tactic beat the enemy’s.')); else if (s < 0) neden.push(kkL('Düşmanın taktiği seninkini yendi.', 'The enemy’s tactic beat yours.')); }
-  let hvK = null; for (const b in g.u) if (g.u[b].hv < 1) hvK = b; if (hvK && !r.win) neden.push(kkL('Hava ', 'The weather weakened your ') + kkEsc(kkT(U[hvK].n)) + kkL(' birliğini zayıflattı.', '.'));
+  let hvK = null; for (const b in g.u) if (g.u[b].hv < 1) hvK = b; if (hvK && !r.win) neden.push(kkL('Hava ', 'The weather weakened your ') + kkEsc(kkT(U[hvK].n)) + kkL(' askerlerini zayıflattı.', '.'));
   if (!r.win) {
     // 1) karşıt birlik
     if (dusEn) { let iyi = null; for (const k in U) if (mul(k, dusEn) > 1 && (!iyi || (S.ar[k] || 0) > (S.ar[iyi] || 0))) iyi = k; if (iyi) oneri.push(kkL('En çok hasarı ', 'Most damage came from ') + '<b>' + kkEsc(kkT(U[dusEn].n)) + '</b>' + kkL(' verdi; ona karşı ', '; train more ') + '<b>' + kkEsc(kkT(U[iyi].n)) + '</b>' + kkL(' yetiştir (iki kat hasar).', ' (double damage against them).')); }
@@ -185,7 +185,7 @@ function rgNedenler(r, G) {
 }
 function rgAnalizHtml(r, neden, oneri) {
   let h = '<p class="rbas">' + (r.win ? '🏆 ' + kkL('Neden kazandın', 'Why you won') : '🔎 ' + kkL('Neden kaybettin', 'Why you lost')) + '</p>';
-  h += '<ul class="rl">' + (neden.length ? neden : [kkL('İki taraf yakın güçteydi; sonucu birlik karşıtlıkları belirledi.', 'Both sides were close; counters decided it.')]).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+  h += '<ul class="rl">' + (neden.length ? neden : [kkL('İki taraf yakın güçteydi; sonucu asker türü karşıtlıkları belirledi.', 'Both sides were close; counters decided it.')]).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
   if (oneri.length) h += '<p class="rbas">💡 ' + kkL('Bir dahaki sefere', 'Next time') + '</p><ul class="rl rone">' + oneri.slice(0, 3).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
   return h;
 }
