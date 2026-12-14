@@ -2,7 +2,12 @@
 /* Küçük Krallık · Lonca yoldaşları (17.146)
    Oyuncu azken lonca boş kalmasın diye yapay üyeler. Lonca bölümünde "Lonca yoldaşları" kartı.
    · Sayı: 4 − loncadaki öteki gerçek oyuncu sayısı (S.lh.n − 1). Loncan yoksa da 4 yoldaş vardır; gerçek oyuncu
-     sayısı 4'e ulaşınca hepsi ayrılır. Kartta "yapay üye" diye yazar; Firestore'a hiçbir şey yazılmaz (yalnız bu cihazda).
+     sayısı 4'e ulaşınca hepsi ayrılır. 17.151: Erdal'ın isteğiyle arayüzde "yapay" yazmaz, üye gibi görünürler.
+     Firestore'a hiçbir şey yazılmaz (yalnız bu cihazda).
+   · Sohbet (17.151): oyuncu lonca sohbetinde hazır mesaj seçince (tyMesajGonder sarılır) bir yoldaş birkaç saniye sonra
+     hazır bir cevapla yanıt verir. "Odun/Taş/Demir/Yemek/Su/Altın lazım" seçilince ~15 dakikalık üretim kadar (depodaki boş
+     yere göre) gönderir ve postayla miktarı yazar; her kaynak için 3 saatte bir. Loncası olmayan oyuncu aynı istekleri
+     yoldaş kartındaki düğmelerden yapar. Yoldaş mesajları S.lb.ak'ta tutulur, tyRender sarmalıyla sohbet akışına katılır.
    · Seviyeleri ve güçleri seninle büyür (Ana bina −2…+1).
    · İnşaat yardımı: her yoldaş 6–12 dakikada bir süren bir inşaatına (3 dakikadan uzun) yardım eder: kalan süre %3
      (en az 1 dk) kısalır; bir inşaata yoldaşlardan en çok 8 yardım.
@@ -88,12 +93,15 @@ function lbHediye() {
 /* ---------- kart ---------- */
 function lbHtml() {
   const L = lb(), U0 = lbUyeler(), now = Date.now();
-  let h = '<div class="top"><h3>🤝 ' + kkL('Lonca yoldaşları', 'Guild companions') + '</h3><span class="lv">' + U0.length + kkL(' yapay üye', ' AI members') + '</span></div>';
-  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Loncada az oyuncu varken sana eşlik ederler: inşaatlarına yardım eder, baskınlara takviye yollar, her gün hediye gönderirler. Loncada 4 gerçek oyuncu olunca ayrılırlar.', 'They keep you company while the guild is small: they help your builds, send reinforcements against raids and a gift every day. They leave once the guild has 4 real players.') + '</small></p>';
+  let h = '<div class="top"><h3>🤝 ' + kkL('Lonca yoldaşları', 'Guild companions') + '</h3><span class="lv">' + U0.length + kkL(' üye', ' members') + '</span></div>';
+  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('İnşaatlarına yardım eder, baskınlara takviye yollar, her gün hediye gönderirler. Kaynak lazım olunca sohbette söyle, ellerinde varsa yollarlar.', 'They help your builds, send reinforcements against raids and a gift every day. Tell them in chat when you need resources and they will send what they can.') + '</small></p>';
   h += U0.map(function (u) {
     const n = L.n[u.i], kal = n ? Math.max(0, (n - now) / 1000) : 0;
-    return '<div class="lbr"><span class="lba">' + u.arma + '</span><span class="lbm"><b>' + kkEsc(u.ad) + ' <em>' + kkL('yapay', 'AI') + '</em></b><small>Sv ' + u.sv + ' · ⚔ ' + fmt(u.guc) + '</small></span><small class="lbt">' + (kal > 0 ? '🔨 ' + tm(kal) : '🔨 ' + kkL('hazır', 'ready')) + '</small></div>';
+    return '<div class="lbr"><span class="lba">' + u.arma + '</span><span class="lbm"><b>' + kkEsc(u.ad) + '</b><small>Sv ' + u.sv + ' · ⚔ ' + fmt(u.guc) + '</small></span><small class="lbt">' + (kal > 0 ? '🔨 ' + tm(kal) : '🔨 ' + kkL('hazır', 'ready')) + '</small></div>';
   }).join('');
+  // loncası yoksa sohbet yok: aynı istekler buradan
+  let lonca = false; try { lonca = !!kAyar.lonca; } catch (e) { }
+  if (!lonca) h += '<div class="lbi">' + LB_IST.map(function (k) { return '<button class="sm g" data-lbi="' + k + '">' + kkEsc(tyHazirMetin(k)) + '</button>'; }).join('') + '</div>';
   if (L.m.length) h += '<div class="lbs">' + L.m.map(function (x) { const u = lbUye(x[1]); return '<p><b>' + kkEsc(u.ad) + ':</b> ' + kkEsc(kkL(x[2], x[3])) + '</p>'; }).join('') + '</div>';
   return h;
 }
@@ -103,13 +111,71 @@ function lbCiz(zorla) {
   const pane = el.closest('.pane'); if (!zorla && pane && pane.classList.contains('hide')) return;
   kkKartYaz('lbv', lbHtml(), true);
 }
+/* ---------- sohbet ve kaynak istekleri (17.151) ---------- */
+const LB_KAY = { odun: 'w', tas: 's', demir: 'i', yemek: 'f', su: 'a', altin: 'g' }, LB_IST = ['odun', 'tas', 'demir', 'yemek', 'su', 'altin'];
+const LB_CEVAP = { selam: 'selam', gunaydin: 'gunaydin', iyiaksam: 'iyiaksam', iyigece: 'iyigece', aktifvar: 'buradayim', tesekkur: 'rica', yardim: 'geliyorum', saldiri: 'geliyorum', dusman: 'hazir', saldiralim: 'hazir', birlikte: 'tamam', caga: 'tebrik', zafer: 'harika', kaybettim: 'birlik', bagis: 'tamam', hedef: 'tamam', siralama: 'harika', iyioyun: 'iyioyun', birlik: 'birlik', yardimettim: 'tesekkur', gidiyorum: 'iyioyun', nasil: 'yardimbak' };
+const LB_KT = 3 * 36e5;
+function lbSohbetYaz(i, k) {
+  if (typeof TY_HM === 'undefined' || !TY_HM[k]) return; const L = lb(); if (!Array.isArray(L.ak)) L.ak = [];
+  L.ak.push({ t: Date.now(), k: k, i: i }); if (L.ak.length > 12) L.ak.splice(0, L.ak.length - 12);
+  try { if (typeof ty === 'function') { const T = ty(); T._h = ''; if (typeof tyRender === 'function') tyRender(); } } catch (e) { }
+}
+function lbKaynakVer(i, k) {
+  const r = LB_KAY[k], L = lb(), now = Date.now(); if (!L.kt || typeof L.kt !== 'object') L.kt = {};
+  if ((L.kt[r] || 0) > now) return false;
+  const ko = typeof kkOdul === 'function' ? kkOdul : function (x, s) { return Math.round(s); };
+  let n = r === 'g' ? ko('g', 150, 4) : ko(r, 600, 15);
+  if (r !== 'g') try { n = Math.min(n, Math.floor(cap(S.lv) - (S[r] || 0))); } catch (e) { }
+  if (!(n > 0)) return false;
+  const o = r === 'g' ? { g: n } : { r: { [r]: n } };
+  kkMiniOdulVer(o, kkL('Lonca yoldaşı', 'Guild companion')); L.kt[r] = now + LB_KT; S.st.lbK = (S.st.lbK || 0) + 1;
+  const u = lbUye(i);
+  try { postaEkle('krallik', '📦 ' + kkL(u.ad + ' kaynak yolladı', u.ad + ' sent resources'), kkL('İsteğin üzerine ' + u.ad + ' yolladı: ', u.ad + ' answered your request and sent: ') + kkMiniOdulMetin(o), { ik: '📦' }); } catch (e) { }
+  try { toast('📦 ' + u.ad + ': ' + kkMiniOdulMetin(o)); } catch (e) { }
+  lbMesaj(i, '📦 İstediğin kaynağı yolladım', '📦 I sent the resources you asked for');
+  return true;
+}
+// oyuncunun hazır mesajına bir yoldaş cevap verir; kart düğmesinden gelirse (kart=true) beklemeden
+function lbIstek(k, kart) {
+  if (!lbAcik()) return; const U0 = lbUyeler(); if (!U0.length) return;
+  const i = U0[(Math.random() * U0.length) | 0].i;
+  if (LB_KAY[k]) {
+    if (kart) { const L = lb(); if (!L.kt) L.kt = {}; if ((L.kt[LB_KAY[k]] || 0) > Date.now()) return toast('⏳ ' + kkL('Bu kaynağı yine isteyebilmene: ', 'You can ask for this again in ') + tm(((L.kt[LB_KAY[k]]) - Date.now()) / 1000)); }
+    setTimeout(function () { try { const ok = lbKaynakVer(i, k); lbSohbetYaz(i, ok ? 'tamam' : 'kusura'); if (!ok && kart) toast(kkL('Şu an gönderecek kaynakları yok', 'They have nothing to spare right now')); save(); lbCiz(true); } catch (e) { } }, kart ? 600 : 2500 + Math.random() * 4000);
+    return;
+  }
+  const c = LB_CEVAP[k]; if (!c) return;
+  setTimeout(function () { try { lbSohbetYaz(i, c); if (k === 'yardim') { const L = lb(); L.n[i] = 1; lbYardimTick(); } save(); } catch (e) { } }, 2500 + Math.random() * 5000);
+}
+function lbSarSohbet() {
+  if (typeof tyMesajGonder === 'function' && !tyMesajGonder._lb) {
+    const o = tyMesajGonder;
+    tyMesajGonder = function (k) { const T = typeof ty === 'function' ? ty() : null, s0 = T ? T.sonG : 0, r = o.apply(this, arguments); try { if (T && T.sonG !== s0) lbIstek(k, false); } catch (e) { } return r; };
+    tyMesajGonder._lb = 1;
+  }
+  if (typeof tyRender === 'function' && !tyRender._lb) {
+    const o = tyRender;
+    tyRender = function () {
+      try {
+        const L = lb(), T = ty();
+        if (lbAcik() && Array.isArray(L.ak) && L.ak.length) {
+          const var_ = {}; (T.akis || []).forEach(function (x) { if (x.lb) var_[x.t + ':' + x.i] = 1; });
+          L.ak.forEach(function (x) { if (!var_[x.t + ':' + x.i]) T.akis.push({ t: x.t, k: x.k, ad: lbUye(x.i).ad, lb: 1, i: x.i }); });
+          T.akis.sort(function (a, b) { return a.t - b.t; }); if (T.akis.length > 30) T.akis.splice(0, T.akis.length - 30);
+        }
+      } catch (e) { }
+      return o.apply(this, arguments);
+    };
+    tyRender._lb = 1;
+  }
+}
 function lbInit() {
-  lbSarBaskin();
+  lbSarBaskin(); lbSarSohbet();
   const st = document.createElement('style');
-  st.textContent = '#lbv .lbr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}#lbv .lba{font-size:20px;width:28px;text-align:center}#lbv .lbm{flex:1;display:flex;flex-direction:column}#lbv .lbm em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:4px;color:var(--mute);border:1px solid var(--line)}#lbv .lbm small,#lbv .lbt{color:var(--mute);font-size:12px}#lbv .lbs{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}#lbv .lbs p{margin:2px 0;font-size:12.5px}';
+  st.textContent = '#lbv .lbr{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}#lbv .lba{font-size:20px;width:28px;text-align:center}#lbv .lbm{flex:1;display:flex;flex-direction:column}#lbv .lbm em{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:8px;margin-left:4px;color:var(--mute);border:1px solid var(--line)}#lbv .lbm small,#lbv .lbt{color:var(--mute);font-size:12px}#lbv .lbs{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}#lbv .lbs p{margin:2px 0;font-size:12.5px}#lbv .lbi{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}';
   document.head.appendChild(st);
   setTimeout(function () {
-    kkKartKur('lbv', function () { return $('loncav'); }, function (y, a) { y.before(a); }, function () { }, lbCiz, 0);
+    kkKartKur('lbv', function () { return $('loncav'); }, function (y, a) { y.before(a); }, function (b) { if (b.dataset.lbi) { lbIstek(b.dataset.lbi, true); lbCiz(true); } }, lbCiz, 0);
   }, 700);
   setInterval(function () { try { lbYardimTick(); lbHediye(); } catch (e) { } }, 15000);
   setInterval(function () { try { lbCiz(false); } catch (e) { } }, 3000);
