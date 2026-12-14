@@ -19,10 +19,66 @@
       const now = Date.now(), L = [];
       snap.forEach(function (d) { const x = d.data() || {}; if (d.id === h.uid) return; if (!(+x.t) || now - x.t > GUN30) return; L.push(Object.assign({ id: d.id }, x)); });
       C.uid = h.uid; C.L = L.slice(0, EN); C.t = Date.now();
+      try { gelenDuello(L, h.uid); } catch (e) { }
     } catch (e) { C.t = Date.now() - OKU + 6e4; }
     finally { C.mesgul = false; }
     try { const el = $('kmselBig'); if (el) el._h = ''; } catch (e) { }
   }
+
+  /* ---------- 17.132: düello postası ----------
+     Sıralamalı düello (spar) bitince yapanın postasına sonuç gelir. Karşı tarafa gitmesi için düello, yapanın krallık kaydına
+     (kingdoms/{uid}.dl, son 3 gün, en çok 12) yazılır; öteki oyuncu krallık listesini okurken kendisine yazılmış düelloları bulur
+     ve postasına "X seninle dostça düello yaptı" mektubu düşer. Kural ek alanı kabul etmezse kayıt eski biçimle yazılır (dl yok). */
+  const DL_SURE = 3 * 864e5, DL_EN = 12;
+  function dlTemiz(L) { const now = Date.now(); return (Array.isArray(L) ? L : []).filter(function (x) { return x && x.to && now - (+x.t || 0) < DL_SURE; }).slice(-DL_EN); }
+  function ordOzet(o) { const t = {}; for (const k in (o || {})) if (o[k] >= .5) t[k] = o[k]; if (!Object.keys(t).length) return kkL('kimse', 'none'); try { return typeof ordText === 'function' ? ordText(t) : ''; } catch (e) { return ''; } }
+  if (typeof spar === 'function') {
+    const eskiSp = spar;
+    window.spar = spar = function (opp, secili) {
+      const once = typeof arenaRep !== 'undefined' ? arenaRep : null, k0 = S.kupa || 0, g0 = S.g || 0;
+      const r = eskiSp.apply(this, arguments);
+      try {
+        const rp = typeof arenaRep !== 'undefined' ? arenaRep : null;
+        if (rp && rp !== once && opp && !opp.npc && String(opp.id || '').indexOf('npc_') !== 0) {
+          const dk = Math.round((S.kupa || 0) - k0), g = Math.round((S.g || 0) - g0), ad = opp.ad || 'Lord';
+          postaEkle('savas', '⚔️ ' + kkL('Dostça düello: ', 'Friendly duel: ') + ad + ' · ' + (rp.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')),
+            kkL('Gönderdiğin ordu: ', 'Your army: ') + ordOzet(rp.A0) + '\n' + kkL('Rakibin ordusu: ', 'Their army: ') + ordOzet(rp.E0) + '\n' +
+            kkL('Sağ kalanlar: ', 'Survivors: ') + ordOzet(rp.A1) + ' · ' + kkL('rakipte ', 'enemy ') + ordOzet(rp.E1) + '\n' +
+            '🏆 ' + (dk >= 0 ? '+' : '') + dk + (g > 0 ? ' · +' + fmt(g) + kkL(' altın', ' gold') : '') + ' · ' + kkL('Simülasyon: kimse asker kaybetmedi.', 'Simulation: nobody lost soldiers.'), { ik: '⚔️' });
+          if (opp.id && opp.id !== '_ben') { S.dl = dlTemiz(S.dl); S.dl.push({ to: String(opp.id), t: Date.now(), w: rp.win ? 1 : 0, n: Math.round(kkTot(rp.A0 || {})) }); try { save(); } catch (e) { } }
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof kYaz === 'function') {
+    const eskiK = kYaz;
+    window.kYaz = kYaz = async function (h) {
+      const dl = dlTemiz(S.dl);
+      if (!window._dlYok && dl.length) {
+        try { const d = kVeri(h.ad); if (!d.arma) delete d.arma; if (typeof szVeri === 'function' && window._szOk !== 0) d.sz = szVeri(); d.dl = dl; await h.kref.set(d); return; }
+        catch (e) { if (e && e.code === 'permission-denied') window._dlYok = 1; }
+      }
+      return eskiK.apply(this, arguments);
+    };
+  }
+  function gelenDuello(L, uid) {
+    if (!uid || typeof postaEkle !== 'function') return;
+    const gor = S.dlGor = S.dlGor || {}, now = Date.now(); let yeni = 0;
+    for (const k in gor) if (now - gor[k] > DL_SURE + 864e5) delete gor[k];
+    L.forEach(function (u) {
+      dlTemiz(u.dl).forEach(function (x) {
+        if (x.to !== uid) return; const key = u.id + ':' + x.t; if (gor[key]) return; gor[key] = +x.t || now; yeni++;
+        postaEkle('savunma', '⚔️ ' + kkL((u.ad || 'Lord') + ' seninle dostça düello yaptı · ' + (x.w ? 'o kazandı' : 'sen kazandın'), (u.ad || 'Lord') + ' fought you in a friendly duel · ' + (x.w ? 'they won' : 'you won')),
+          kkL('Ordusu: ', 'Their army: ') + ordOzet(u.ordu) + (x.n ? ' · ' + kkL('düelloya ' + x.n + ' asker getirdi', 'brought ' + x.n + ' soldiers') : '') + '\n' +
+          kkL('Simülasyon: kimse asker kaybetmedi, kupan değişmedi. Haritada kalesine dokunup sen de düelloya çağırabilirsin.', 'Simulation: nobody lost soldiers and your trophies did not change. Tap their castle on the map to challenge them back.'), { ik: '⚔️', t: +x.t || now });
+      });
+    });
+    if (yeni) { try { save(); if (typeof postaRozet === 'function') postaRozet(); } catch (e) { } }
+  }
+  window._oyhGelen = gelenDuello;
+  // harita kapalıyken de, girişliyse 10 dakikada bir bak
+  setInterval(function () { try { if (typeof fbH !== 'undefined' && fbH && !document.hidden && Date.now() - C.t > 10 * 6e4) oku(true); } catch (e) { } }, 60000);
   window.oyhOku = oku; window._oyhC = function () { return C; };
 
   function hash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
