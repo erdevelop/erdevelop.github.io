@@ -13,7 +13,7 @@ const BINA_RESIM = { ev: 1, main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 
 const BIRIM_RESIM = { inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
 // küçük asker simgesi (yakın kırpım): rapor tablosu, arena penceresi
 function birimIk(k, cls) { return BIRIM_RESIM[k] ? '<img class="' + (cls || 'uik') + '" src="kucuk-krallik/birim/' + k + '-k.webp" alt="" loading="lazy" decoding="async">' : ''; }
-const ESYA_RESIM = { hz5: 1, hz60: 1, hz480: 1, snd30: 1, snd120: 1, kese: 1, bereket: 1, boru: 1, yagma: 1, kalkan: 1, sifa: 1, kartc: 1, secp: 1, enerji: 1, eg15: 1, eg30: 1, eg60: 1 };
+const ESYA_RESIM = { hz5: 1, hz60: 1, hz480: 1, snd30: 1, snd120: 1, kese: 1, bereket: 1, boru: 1, yagma: 1, kalkan: 1, sifa: 1, kartc: 1, secp: 1, enerji: 1, eg15: 1, eg30: 1, eg60: 1, yr25: 1, yr50: 1, adm: 1 };
 /* 17.159: resmi henüz gelmemiş öğeler için yedekli yükleme. Dosya sunucuya konduğu an kod değişmeden devreye girer:
    ilk istenişte resim arka planda bir kez denenir; yüklenirse sayfa yeniden çizilir, yoksa emoji kalır (oturumda bir kez denenir).
    Resim geldiğinde anahtarı ESYA_RESIM / KART_IK listesine eklemek, ilk açılıştaki kısa emoji görünümünü de kaldırır. */
@@ -33,7 +33,7 @@ function kkResVar(yol) {
 // eşya simgesi: resmi varsa resim, yoksa emoji (listede olmayan eşyanın resmi de denenir)
 function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id]; return ESYA_RESIM[id] || (E && kkResVar('kucuk-krallik/esya/' + id + '.webp')) ? '<img class="eik" src="kucuk-krallik/esya/' + id + '.webp" alt="" loading="lazy" decoding="async">' : (E ? E.i : ''); }
 // kart başlığı simgesi (Simya atölyesi, Liman, Müze…): kucuk-krallik/ikon/b-<anahtar>.webp, 128×128 saydam; yoksa emoji
-const KART_IK = {};
+const KART_IK = { simya: 1, kazan: 1, liman: 1, muze: 1 };
 function kartIk(k, emo) { const y = 'kucuk-krallik/ikon/b-' + k + '.webp'; return KART_IK[k] || kkResVar(y) ? '<img class="kbi" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }
 // kahraman portreleri: tür + cinsiyet (cinsiyet ilk adından bir kez belirlenir, ad değişse de portre değişmez)
 const KAH_RESIM = { 'savasci-e': 1, 'savasci-k': 1, 'yagmaci-e': 1, 'yagmaci-k': 1, 'kasif-e': 1, 'kasif-k': 1, 'muhafiz-e': 1, 'muhafiz-k': 1, 'kusatmaci-e': 1, 'kusatmaci-k': 1 };
