@@ -66,8 +66,8 @@ function zrlUstun(E) {
 function zrlOdul(i) {
   const L = Math.max(ZRL_DALGA, S.wave || 1), g = typeof kkOdul === 'function' ? kkOdul('g', 60 * L * (i + 1), (10 + L / 3) * (i + 1)) : 60 * L * (i + 1);
   const o = { g: g, e: {} };
-  if (i === 0) o.e.hz60 = 1;
-  if (i === 1) { o.mc = 5; o.kt = 3; o.e.hz60 = 2; }
+  if (i === 0) o.e.eg60 = 1; // 17.185: türlü hızlandırma
+  if (i === 1) { o.mc = 5; o.kt = 3; o.e.in60 = 1; o.e.ar60 = 1; }
   if (i === 2) { o.mc = 15; o.rel = 1; o.e.secp = 1; }
   return o;
 }

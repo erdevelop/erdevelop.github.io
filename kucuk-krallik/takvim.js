@@ -23,13 +23,13 @@ const TK_GUN_ODUL = [
   { rel: 1, esya: { snd120: 1 } }
 ];
 const TK_HAFTA_ODUL = [
-  { g: [400, 60], esya: { hz480: 1, kese: 2, yr50: 1 } },
+  { g: [400, 60], esya: { in480: 1, kese: 2, yr50: 1 } },
   { rel: 2, esya: { snd120: 2, bereket: 1 } },
-  { g: [1000, 120], cr: 1, rel: 5, esya: { hz480: 2, yr50: 2 } }
+  { g: [1000, 120], cr: 1, rel: 5, esya: { in480: 1, ar480: 1, hz60: 1, yr50: 2 } }
 ];
 const TK_AY_ODUL = [
   { rel: 3, esya: { kese: 3 } },
-  { cr: 1, esya: { hz480: 3 } },
+  { cr: 1, esya: { in480: 2, ar480: 2 } },
   { rel: 5, esya: { bereket: 1, boru: 1, yagma: 1, kalkan: 1 } },
   { cr: 2, esya: { snd120: 3 }, sancak: 1 }
 ];
@@ -44,7 +44,7 @@ const TK_YIL_ODUL = [
 // saat pencereleri (yerel saat)
 const TK_PENCERE = [
   { id: 'sabah', i: '🌅', n: ['Sabah Hasadı', 'Morning Harvest'], b: 8, s: 10, d: ['2 saat bütün üretim +%20', 'All production +20% for 2 hours'], o: { buf: ['uretim', 1.2, 120] } },
-  { id: 'ogle', i: '🍖', n: ['Öğle Ziyafeti', 'Midday Feast'], b: 12, s: 14, d: ['Yemek, su ve 2 kısa hızlandırma', 'Food, water and 2 short speed-ups'], o: { fa: [150, 30], esya: { hz5: 2 } } },
+  { id: 'ogle', i: '🍖', n: ['Öğle Ziyafeti', 'Midday Feast'], b: 12, s: 14, d: ['Yemek, su ve 2 kısa hızlandırma', 'Food, water and 2 short speed-ups'], o: { fa: [150, 30], esya: { in15: 1, ar15: 1 } } },
   { id: 'aksam', i: '⚔️', n: ['Akşam Seferi', 'Evening Campaign'], b: 19, s: 21, d: ['90 dk ganimet +%30 ve güç +%10, 2 yürüyüş hızlandırma %25', 'Loot +30% and power +10% for 90 min, 2 march speed-ups 25%'], o: { buf: ['loot', 1.3, 90], buf2: ['guc', 1.1, 90], esya: { yr25: 2 } } },
   { id: 'gece', i: '🌙', n: ['Gece Nöbeti', 'Night Watch'], b: 21, s: 23, d: ['Nöbetçilere altın kesesi ve altın', 'A gold pouch and gold for the watch'], o: { g: [150, 20], esya: { kese: 1 } } }
 ];
@@ -60,7 +60,7 @@ const TK_OZEL = [
 const TK_OZEL_ESIK = [100, 250, 400];
 const TK_OZEL_ODUL = [
   { g: [300, 40], esya: { snd120: 1, yr50: 1 } },
-  { rel: 3, esya: { hz480: 2, bereket: 1 } },
+  { rel: 3, esya: { in480: 1, ar480: 1, bereket: 1 } },
   { cr: 2, rel: 5, esya: { snd120: 2, kalkan: 1 } }
 ];
 const TK_OZEL_CARP = 1.5; // özel etkinlikte ⭐ ×1,5

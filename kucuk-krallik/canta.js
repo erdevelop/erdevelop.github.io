@@ -6,13 +6,21 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. cantaInit, icerikInit içinden çağrılır. */
 
 const ESYA = {
-  hz5: { i: '⏩', n: ['Hızlandırma 5 dk', 'Speed-up 5 min'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 5 dakika kısaltır. İşin yanındaki ⏩ düğmesi gerektiği kadarını kullanır.', 'Cuts 5 minutes from a build, research or training you choose. The ⏩ button next to a job uses just enough.'], hz: 5, r: 1 },
-  hz60: { i: '⏩', n: ['Hızlandırma 1 saat', 'Speed-up 1 hour'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 1 saat kısaltır. Artan süre 5 dk olarak çantaya döner.', 'Cuts 1 hour from a build, research or training you choose. Leftover time returns as 5 min items.'], hz: 60, r: 2 },
-  hz480: { i: '⏩', n: ['Hızlandırma 8 saat', 'Speed-up 8 hours'], d: ['Seçtiğin inşaatı, araştırmayı ya da eğitimi 8 saat kısaltır. Artan süre 5 dk olarak çantaya döner.', 'Cuts 8 hours from a build, research or training you choose. Leftover time returns as 5 min items.'], hz: 480, r: 3 },
+  // 17.185: genel hızlandırma her işte (inşaat, araştırma, eğitim) çalışır; artık daha seyrek (günlük ödüller, dükkanda pahalı). Türlü olanlar aşağıda.
+  hz5: { i: '⏩', n: ['Genel hızlandırma 5 dk', 'General speed-up 5 min'], d: ['Her işi kısaltır: inşaat, araştırma ya da eğitim, 5 dakika. İşin yanındaki ⏩ düğmesi önce o işin kendi hızlandırmalarını, yetmezse bunu kullanır.', 'Works on any job: build, research or training, 5 minutes. The ⏩ button next to a job uses that job’s own speed-ups first, then this.'], hz: 5, r: 2 },
+  hz60: { i: '⏩', n: ['Genel hızlandırma 1 saat', 'General speed-up 1 hour'], d: ['Her işi 1 saat kısaltır: inşaat, araştırma ya da eğitim. Artan süre 5 dk genel hızlandırma olarak çantaya döner.', 'Cuts 1 hour from any job: build, research or training. Leftover time returns as 5 min general speed-ups.'], hz: 60, r: 3 },
+  hz480: { i: '⏩', n: ['Genel hızlandırma 8 saat', 'General speed-up 8 hours'], d: ['Her işi 8 saat kısaltır: inşaat, araştırma ya da eğitim. Artan süre 5 dk genel hızlandırma olarak çantaya döner.', 'Cuts 8 hours from any job: build, research or training. Leftover time returns as 5 min general speed-ups.'], hz: 480, r: 3 },
+  // 17.185: türlü hızlandırmalar yalnız kendi işinde çalışır (tur: in inşaat · ar araştırma ve teçhizat · eg eğitim). Artan süre 15 dk'lık parçalar hâlinde aynı türden döner.
+  in15: { i: '🔨', n: ['İnşaat hızlandırma 15 dk', 'Building speed-up 15 min'], d: ['Yalnız bina inşaatını 15 dakika kısaltır.', 'Cuts 15 minutes from a building upgrade only.'], hz: 15, tur: 'in', res: 'hz-insaat', r: 1 },
+  in60: { i: '🔨', n: ['İnşaat hızlandırma 1 saat', 'Building speed-up 1 hour'], d: ['Yalnız bina inşaatını 1 saat kısaltır. Artan süre 15 dk olarak döner.', 'Cuts 1 hour from a building upgrade only. Leftover returns as 15 min items.'], hz: 60, tur: 'in', res: 'hz-insaat', r: 2 },
+  in480: { i: '🔨', n: ['İnşaat hızlandırma 8 saat', 'Building speed-up 8 hours'], d: ['Yalnız bina inşaatını 8 saat kısaltır. Artan süre 15 dk olarak döner.', 'Cuts 8 hours from a building upgrade only. Leftover returns as 15 min items.'], hz: 480, tur: 'in', res: 'hz-insaat', r: 3 },
+  ar15: { i: '📖', n: ['Araştırma hızlandırma 15 dk', 'Research speed-up 15 min'], d: ['Yalnız araştırmayı ya da teçhizat yükseltmesini 15 dakika kısaltır.', 'Cuts 15 minutes from research or an equipment upgrade only.'], hz: 15, tur: 'ar', res: 'hz-arastirma', r: 1 },
+  ar60: { i: '📖', n: ['Araştırma hızlandırma 1 saat', 'Research speed-up 1 hour'], d: ['Yalnız araştırmayı ya da teçhizat yükseltmesini 1 saat kısaltır. Artan süre 15 dk olarak döner.', 'Cuts 1 hour from research or an equipment upgrade only. Leftover returns as 15 min items.'], hz: 60, tur: 'ar', res: 'hz-arastirma', r: 2 },
+  ar480: { i: '📖', n: ['Araştırma hızlandırma 8 saat', 'Research speed-up 8 hours'], d: ['Yalnız araştırmayı ya da teçhizat yükseltmesini 8 saat kısaltır. Artan süre 15 dk olarak döner.', 'Cuts 8 hours from research or an equipment upgrade only. Leftover returns as 15 min items.'], hz: 480, tur: 'ar', res: 'hz-arastirma', r: 3 },
   // 15.30: eğitim hızlandırma: yalnız asker / keşifçi eğitimini kısaltır; her zaferden gelir (dalga 15 dk, lord ve kamp 30 dk, boss ve ejder 1 saat)
-  eg15: { i: '🏋️', n: ['Eğitim hızlandırma 15 dk', 'Training speed-up 15 min'], d: ['Süren bir asker eğitimini 15 dakika kısaltır. Eğitim satırındaki 🏋️ düğmesiyle de kullanılır. Her zaferden gelir.', 'Cuts 15 minutes from a training in progress. Also used with the 🏋️ button on the training row. Comes from every victory.'], hz: 15, eg: 1 },
-  eg30: { i: '🏋️', n: ['Eğitim hızlandırma 30 dk', 'Training speed-up 30 min'], d: ['Süren bir asker eğitimini 30 dakika kısaltır. Lord ve kamp zaferlerinden gelir.', 'Cuts 30 minutes from a training in progress. Comes from lord and camp victories.'], hz: 30, eg: 1, r: 2 },
-  eg60: { i: '🏋️', n: ['Eğitim hızlandırma 1 saat', 'Training speed-up 1 hour'], d: ['Süren bir asker eğitimini 1 saat kısaltır. Boss ve ejder zaferlerinden gelir.', 'Cuts 1 hour from a training in progress. Comes from boss and dragon victories.'], hz: 60, eg: 1, r: 3 },
+  eg15: { i: '🏋️', n: ['Eğitim hızlandırma 15 dk', 'Training speed-up 15 min'], d: ['Süren bir asker eğitimini 15 dakika kısaltır. Eğitim satırındaki 🏋️ ya da ⏩ düğmesiyle kullanılır. Her zaferden gelir.', 'Cuts 15 minutes from a training in progress. Used with the 🏋️ or ⏩ button on the training row. Comes from every victory.'], tur: 'eg', hz: 15, eg: 1 },
+  eg30: { i: '🏋️', n: ['Eğitim hızlandırma 30 dk', 'Training speed-up 30 min'], d: ['Süren bir asker eğitimini 30 dakika kısaltır. Lord ve kamp zaferlerinden gelir.', 'Cuts 30 minutes from a training in progress. Comes from lord and camp victories.'], tur: 'eg', hz: 30, eg: 1, r: 2 },
+  eg60: { i: '🏋️', n: ['Eğitim hızlandırma 1 saat', 'Training speed-up 1 hour'], d: ['Süren bir asker eğitimini 1 saat kısaltır. Boss ve ejder zaferlerinden gelir.', 'Cuts 1 hour from a training in progress. Comes from boss and dragon victories.'], tur: 'eg', hz: 60, eg: 1, r: 3 },
   snd30: { i: '📦', n: ['Erzak sandığı', 'Supply crate'], d: ['10 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 10 minutes of your production.'], snd: 10, r: 1 },
   snd120: { i: '🎁', n: ['Büyük erzak sandığı', 'Large supply crate'], d: ['30 dakikalık üretimin kadar odun, taş, yemek, su ve demir.', 'Wood, stone, food, water and iron worth 30 minutes of your production.'], snd: 30, r: 2 },
   kese: { i: '💰', n: ['Altın kesesi', 'Gold pouch'], d: ['Krallığına göre büyüyen bir kese altın.', 'A pouch of gold that grows with your kingdom.'], kese: 1, r: 1 },
@@ -105,10 +113,12 @@ function cantaKullan(id, hedef) {
     const key = hedef.indexOf(':') < 0 ? 'b:' + hedef : hedef;
     if (typeof hzcIs === 'function') {
       const is = hzcIs(key); if (!is) return toast(kkL('Bu iş bitmiş', 'That job is already done'));
-      if (E.eg && key.slice(0, 2) !== 't:') return toast(kkL('Bu eşya yalnız asker eğitimini hızlandırır', 'This item only speeds up training'));
-      const geri = E.eg ? 0 : Math.min(E.hz / 5 - 1, Math.max(0, Math.ceil((E.hz * 60 - is.R) / 300))); // artan süre yukarı yuvarlanıp 5 dk olarak döner
-      hzcKisalt(key, E.hz * 60000); if (geri > 0) cantaEkle('hz5', geri, false, true);
-      toast('⏩ ' + is.ad + kkL(' hızlandı', ' sped up') + (geri > 0 ? kkL(' · ↩ ' + geri + '× 5 dk çantaya', ' · ↩ ' + geri + '× 5 min back to bag') : ''));
+      if (E.tur && typeof hzcTur === 'function' && hzcTur(key) !== E.tur) return toast(HZC_TUR_YANLIS[E.tur] ? kkL(HZC_TUR_YANLIS[E.tur][0], HZC_TUR_YANLIS[E.tur][1]) : kkL('Bu eşya bu işi hızlandırmaz', 'This item can’t speed up that job'));
+      const P = Math.min(E.hz / 5 - 1, Math.max(0, Math.ceil((E.hz * 60 - is.R) / 300))); // artan süre yukarı yuvarlanır (5 dk parça)
+      const gv = typeof hzcGeriHesap === 'function' ? hzcGeriHesap(id, P) : (P > 0 ? { hz5: P } : {});
+      hzcKisalt(key, E.hz * 60000); for (const g in gv) cantaEkle(g, gv[g], false, true);
+      const gy = typeof hzcKulYaz === 'function' ? hzcKulYaz(gv) : '';
+      toast('⏩ ' + is.ad + kkL(' hızlandı', ' sped up') + (gy ? kkL(' · ↩ ' + gy + ' çantaya', ' · ↩ ' + gy + ' back to bag') : ''));
     } else {
       if (!S.up || !S.up[hedef]) return toast(kkL('Bu iş bitmiş', 'That job is already done'));
       S.up[hedef] = Math.max(Date.now() - 1, S.up[hedef] - E.hz * 60000);
@@ -141,14 +151,16 @@ function cantaKullan(id, hedef) {
   _kkPG.t = 0; save(); render(); cantaRozet();
   if ($('kkM') && !$('kkM').classList.contains('hide') && $('cantaV')) cantaAc();
 }
+const HZC_TUR_YANLIS = { in: ['Bu eşya yalnız bina inşaatını hızlandırır', 'This item only speeds up building upgrades'], ar: ['Bu eşya yalnız araştırma ve teçhizatı hızlandırır', 'This item only speeds up research and equipment'], eg: ['Bu eşya yalnız asker eğitimini hızlandırır', 'This item only speeds up training'] };
 function cantaHizSec(id) {
-  const now = Date.now(), L = (ESYA[id] && ESYA[id].eg ? [] : Object.keys(S.up || {})).filter(function (k) { return D[k] && S.up[k] > now; }).sort(function (a, b) { return S.up[a] - S.up[b]; })
+  const now = Date.now(), tur = ESYA[id] && ESYA[id].tur, uy = function (key) { return !tur || typeof hzcTur !== 'function' || hzcTur(key) === tur; };
+  const L = Object.keys(S.up || {}).filter(function (k) { return D[k] && S.up[k] > now && uy('b:' + k); }).sort(function (a, b) { return S.up[a] - S.up[b]; })
     .map(function (k) { return { key: k, ad: kkT(D[k].n) + ' Sv ' + ((S.lv[k] || 0) + 1), kal: S.up[k] - now }; });
   if (typeof hzcIs === 'function') {
-    Object.keys(S.tr || {}).forEach(function (k) { const is = hzcIs('t:' + k); if (is) L.push({ key: 't:' + k, ad: '🏋️ ' + is.ad, kal: is.R * 1000 }); });
-    (S.ex || []).forEach(function (x) { const is = hzcIs('x:' + x.r); if (is) L.push({ key: 'x:' + x.r, ad: '🧭 ' + is.ad, kal: is.R * 1000 }); });
+    Object.keys(S.tr || {}).forEach(function (k) { const is = uy('t:' + k) && hzcIs('t:' + k); if (is) L.push({ key: 't:' + k, ad: '🏋️ ' + is.ad, kal: is.R * 1000 }); });
+    if (!tur) (S.ex || []).forEach(function (x) { const is = hzcIs('x:' + x.r); if (is) L.push({ key: 'x:' + x.r, ad: '🧭 ' + is.ad, kal: is.R * 1000 }); });
   }
-  if (!L.length) return toast(ESYA[id] && ESYA[id].eg ? kkL('Süren asker eğitimi yok', 'No training in progress') : kkL('Süren inşaat, araştırma ya da eğitim yok', 'No build, research or training in progress'));
+  if (!L.length) return toast(tur === 'eg' ? kkL('Süren asker eğitimi yok', 'No training in progress') : tur === 'in' ? kkL('Süren inşaat yok', 'No building upgrade in progress') : tur === 'ar' ? kkL('Süren araştırma ya da teçhizat yok', 'No research or equipment in progress') : kkL('Süren inşaat, araştırma ya da eğitim yok', 'No build, research or training in progress'));
   const E = ESYA[id];
   kkMAc(esyaAd(id), '<p class="eff" style="margin:0 0 8px">' + kkL('Hangi işi hızlandıracaksın?', 'Which job do you want to speed up?') + '</p><div class="cnth">' + L.map(function (x) {
     const bit = x.kal <= E.hz * 60000;
@@ -159,11 +171,12 @@ function cantaHizSec(id) {
    Çanta ve Dükkan'ın üstünde tür çipleri + arama kutusu. Seçim oturum boyunca hatırlanır (sessionStorage kkCntF),
    Çanta ve Dükkan'ın seçimi ayrıdır. Süzme DOM üzerinde yapılır (yazarken liste yeniden çizilmez, klavye kapanmaz);
    çizim de aynı durumu okuduğu için saniyelik yenileme seçimi bozmaz. */
-const CNT_KAT = [['h', '⏩', ['Hızlandırma', 'Speed-ups']], ['k', '📦', ['Kaynak', 'Resources']], ['g', '✨', ['Güçlendirme', 'Boosts']], ['d', '🎴', ['Diğer', 'Other']]];
+const CNT_KAT = [['hg', '⏩', ['Genel', 'General']], ['hin', '🔨', ['İnşaat', 'Building']], ['har', '📖', ['Araştırma', 'Research']], ['heg', '🏋️', ['Eğitim', 'Training']], ['hy', '🥾', ['Yürüyüş', 'March']], ['k', '📦', ['Kaynak', 'Resources']], ['g', '✨', ['Güçlendirme', 'Boosts']], ['d', '🎴', ['Diğer', 'Other']]];
 function cntKat(id) {
   if (id[0] === '_') return id === '_mc' || id === '_en' ? 'k' : 'd';
   const E = ESYA[id]; if (!E) return 'd';
-  if (E.hz || E.yr) return 'h';
+  if (E.yr) return 'hy';
+  if (E.hz) return E.tur ? 'h' + E.tur : 'hg';
   if (E.snd || E.kese || E.en) return 'k';
   if (E.buf || E.kalkan || E.sifa) return 'g';
   return 'd';
@@ -273,17 +286,17 @@ function cantaInit() {
   cantaRozet();
   // günlük çark: %40 ihtimalle ek eşya
   const ws = window.wheelSpin;
-  if (typeof ws === 'function' && !ws._canta) { const w = function () { const once = S.wheel; const r = ws.apply(this, arguments); if (S.wheel !== once && Math.random() < .4) cantaEkle(cantaRastgele(['hz5', 'hz60', 'snd30', 'kese', 'bereket', 'yagma']), 1, kkL('çarktan', 'from the wheel')); return r; }; w._canta = 1; window.wheelSpin = w; }
+  if (typeof ws === 'function' && !ws._canta) { const w = function () { const once = S.wheel; const r = ws.apply(this, arguments); if (S.wheel !== once && Math.random() < .4) cantaEkle(cantaRastgele(['in15', 'ar15', 'in60', 'ar60', 'snd30', 'kese', 'bereket', 'yagma']), 1, kkL('çarktan', 'from the wheel')); return r; }; w._canta = 1; window.wheelSpin = w; }
   // giriş serisi ödülleri kaldırıldı: 7 günlük giriş ödülü Günlük ritimde (ritim.js)
   // sezon ödül yolu: her basamak bir eşya
   const sy = window.syClaim;
   if (typeof sy === 'function' && !sy._canta) {
-    const w = function () { let a0 = 0; try { a0 = sySeason().al; } catch (e) { } const r = sy.apply(this, arguments); let a1 = a0; try { a1 = sySeason().al; } catch (e) { } for (let t = a0 + 1; t <= a1; t++) cantaEkle(t % 5 === 0 ? cantaRastgele(['hz480', 'snd120', 'kalkan', 'bereket']) : cantaRastgele(['hz5', 'hz60', 'snd30', 'kese', 'sifa']), 1, kkL('sezon yolu', 'season path')); return r; };
+    const w = function () { let a0 = 0; try { a0 = sySeason().al; } catch (e) { } const r = sy.apply(this, arguments); let a1 = a0; try { a1 = sySeason().al; } catch (e) { } for (let t = a0 + 1; t <= a1; t++) cantaEkle(t % 5 === 0 ? cantaRastgele(['in480', 'ar480', 'snd120', 'kalkan', 'bereket']) : cantaRastgele(['in15', 'ar15', 'in60', 'ar60', 'eg30', 'snd30', 'kese', 'sifa']), 1, kkL('sezon yolu', 'season path')); return r; };
     w._canta = 1; window.syClaim = w;
   }
   // Dünya Kuşatması kırılınca
   const br = window.bossReward;
-  if (typeof br === 'function' && !br._canta) { const w = function () { const r = br.apply(this, arguments); try { cantaEkle(cantaRastgele(['hz480', 'snd120', 'boru', 'kalkan']), 1, kkL('kuşatma ganimeti', 'siege spoils')); } catch (e) { } return r; }; w._canta = 1; window.bossReward = w; }
+  if (typeof br === 'function' && !br._canta) { const w = function () { const r = br.apply(this, arguments); try { cantaEkle(cantaRastgele(['in480', 'ar480', 'snd120', 'boru', 'kalkan']), 1, kkL('kuşatma ganimeti', 'siege spoils')); } catch (e) { } return r; }; w._canta = 1; window.bossReward = w; }
 }
 // lord ve ejder zaferleri (kkIcSonra'dan)
 const EG_IDS = ['eg15', 'eg30', 'eg60'];
@@ -295,6 +308,6 @@ function egDugmeYaz(k) { const id = egSec(egKalan(k)); return id ? '🏋️ −'
 function egKullan(k) { const id = egSec(egKalan(k)); if (!id) return toast(kkL('🏋️ Eğitim hızlandırman yok: her zaferden gelir', '🏋️ No training speed-ups: every victory gives one')); cantaKullan(id, 't:' + k); }
 function cantaSavasSonu(m, o, win) {
   if (win) { try { cantaEkle(m.kind === 'boss' || (o.kamp && o.kamp.ej) ? 'eg60' : (o.lord || o.kamp) ? 'eg30' : 'eg15', 1, kkL('zafer ödülü', 'victory reward')); } catch (e) { } }
-  if (o.lord && o.lord.beaten) { if (Math.random() < .5) cantaEkle(cantaRastgele(['hz60', 'snd30', 'boru', 'yagma', 'sifa', 'kese', 'yr50']), 1, kkL('lord ganimeti', 'lord spoils')); }
-  else if (o.kamp && o.kamp.ej && win) { if (Math.random() < .6) cantaEkle(cantaRastgele(['hz480', 'snd120', 'bereket', 'yagma']), 1, kkL('ejder ganimeti', 'dragon spoils')); }
+  if (o.lord && o.lord.beaten) { if (Math.random() < .5) cantaEkle(cantaRastgele(['in60', 'ar60', 'snd30', 'boru', 'yagma', 'sifa', 'kese', 'yr50']), 1, kkL('lord ganimeti', 'lord spoils')); }
+  else if (o.kamp && o.kamp.ej && win) { if (Math.random() < .6) cantaEkle(cantaRastgele(['in480', 'ar480', 'snd120', 'bereket', 'yagma']), 1, kkL('ejder ganimeti', 'dragon spoils')); }
 }

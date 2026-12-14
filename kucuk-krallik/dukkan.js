@@ -7,9 +7,18 @@
 
 // p: altın [sabit, dk] · rel: kalıntı · lim: günlük sınır
 const DUKKAN = [
-  { id: 'hz5', p: [40, 4], lim: 10 },
-  { id: 'hz60', p: [300, 40], lim: 5 },
-  { id: 'hz480', p: [1800, 240], lim: 2 },
+  // 17.185: türlü hızlandırmalar ucuz ve bol, genel hızlandırma pahalı ve az
+  { id: 'in15', p: [120, 12], lim: 8 },
+  { id: 'in60', p: [300, 40], lim: 5 },
+  { id: 'in480', p: [1800, 240], lim: 2 },
+  { id: 'ar15', p: [120, 12], lim: 8 },
+  { id: 'ar60', p: [300, 40], lim: 5 },
+  { id: 'ar480', p: [1800, 240], lim: 2 },
+  { id: 'eg30', p: [150, 20], lim: 6 },
+  { id: 'eg60', p: [300, 40], lim: 4 },
+  { id: 'hz5', p: [40, 4], lim: 5 },
+  { id: 'hz60', p: [300, 40], lim: 2 },
+  { id: 'hz480', p: [1800, 240], lim: 1 },
   { id: 'snd30', p: [150, 20], lim: 5 },
   { id: 'snd120', p: [500, 70], lim: 2 },
   { id: 'yr25', p: [80, 0], lim: 10 },
@@ -26,13 +35,13 @@ const DK_INDIRIM = .7;
 function dk() { const g = dayNo(); if (!S.dk || S.dk.g !== g) S.dk = { g: g, al: {}, gor: 0 }; return S.dk; }
 function dkFirsat() { if (stg(S.lv) < 2) return null; /* fırsatlar Kasaba çağında başlar */ const g = dayNo(), L = DUKKAN.filter(function (x) { return x.p; }); return L[((g * 7919) % L.length + L.length) % L.length].id; }
 /* Fiyatlar eşyanın karşılığına bağlı:
-   · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın), çantada saklanabildiği için %10 indirimli.
+   · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın). Türlü (inşaat/araştırma/eğitim) %20 indirimli, genel %35 pahalı (17.185).
    · Erzak sandığı: içindeki kaynağın Tüccar'daki altın karşılığının %70'i (1 altın = 15 odun; taş 1,4, demir 2, yemek ve su 0,6).
    · Yürüyüş hızlandırma (%25 / %50), şifa iksiri ve kalkan: çağa göre sabit (Köy ×1, Kasaba ×2, Şehir ×4, Krallık ×7, İmparatorluk ×12; taban fiyatın yarısı). */
 const DK_DEGER = { w: 1, s: 1.4, i: 2, f: .6, a: .6 };
 function dkTaban(x) {
   const E = typeof ESYA !== 'undefined' && ESYA[x.id];
-  if (E && E.hz) return (typeof spCost === 'function' ? spCost(E.hz * 60) : Math.ceil(E.hz * 2)) * .9;
+  if (E && E.hz) return (typeof spCost === 'function' ? spCost(E.hz * 60) : Math.ceil(E.hz * 2)) * (E.tur ? .8 : 1.35);
   if (E && E.snd) {
     let p = {}; try { p = prod(S.lv); } catch (e) { } const sn = E.snd * 60; let v = 0;
     for (const r in DK_DEGER) v += Math.max(50 * E.snd / 30, (p[r] || 0) * sn) * DK_DEGER[r]; // canta.js ile aynı miktar
@@ -95,6 +104,6 @@ function dkInit() {
 }
 function dkRender() {
   const a = $('dkKart'); if (!a) return; const fr = ESYA[dkFirsat()];
-  const h = '<span class="i">🛒</span><div><b>' + kkL('Dükkan', 'Shop') + (dkNokta() ? ' <em class="cnty">' + kkL('YENİ FIRSAT', 'NEW DEAL') + '</em>' : '') + '</b><small>' + kkL('Hızlandırma, yürüyüş hızlandırma, sandık, tılsım, kalkan, iksir. Günün fırsatı: ', 'Speed-ups, march speed-ups, crates, charms, shields, potions. Deal of the day: ') + (fr ? fr.i + ' ' + kkEsc(kkL(fr.n[0], fr.n[1])) : '') + '</small></div><span class="sm">›</span>';
+  const h = '<span class="i">🛒</span><div><b>' + kkL('Dükkan', 'Shop') + (dkNokta() ? ' <em class="cnty">' + kkL('YENİ FIRSAT', 'NEW DEAL') + '</em>' : '') + '</b><small>' + kkL('İnşaat, araştırma, eğitim ve genel hızlandırma, yürüyüş hızlandırma, sandık, tılsım, kalkan, iksir. Günün fırsatı: ', 'Building, research, training and general speed-ups, march speed-ups, crates, charms, shields, potions. Deal of the day: ') + (fr ? fr.i + ' ' + kkEsc(kkL(fr.n[0], fr.n[1])) : '') + '</small></div><span class="sm">›</span>';
   if (a._h !== h) { a._h = h; a.innerHTML = h; }
 }

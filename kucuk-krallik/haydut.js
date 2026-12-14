@@ -13,7 +13,7 @@ const HYD_AD = [
   ['Gölge Emeric', 'Shadow Emeric'], ['Çakal Tobias', 'Jackal Tobias'], ['Kanlı Sigrun', 'Bloody Sigrun'], ['Baltacı Osric', 'Osric the Axe']
 ];
 const HYD_MIX = [{ inf: 3, arch: 2 }, { cav: 3, inf: 2 }, { arch: 4, spear: 2 }, { spear: 3, cav: 2, inf: 2 }, { inf: 3, spear: 2, arch: 3, cav: 2, cat: 1 }];
-const HYD_ESYA = ['kese', 'yagma', 'boru', 'hz60', 'secp', 'yr25'];
+const HYD_ESYA = ['kese', 'yagma', 'boru', 'in60', 'secp', 'yr25'];
 const HYD_DALGA = 5, HYD_IZ_EN = 5, HYD_EN = 10, HYD_GECER = 3 * 3600e3;
 function hyd() { const k = typeof etkHafta === 'function' ? etkHafta() : 0; if (!S.hyd || S.hyd.k !== k) S.hyd = { k: k, d: {} }; return S.hyd; }
 function hydAcik() { return (S.wave || 1) >= HYD_DALGA; }
