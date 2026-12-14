@@ -516,6 +516,20 @@ function kzSuz(vx, vy) {
 // 17.57: parmak hareketi ekran yenilemesinden sık gelir (120 Hz); sahne karede en çok bir kez güncellenir
 let _kzKare = 0, _kzIs = null;
 function kzKare(f) { _kzIs = f; if (_kzKare) return; _kzKare = requestAnimationFrame(function () { _kzKare = 0; const g = _kzIs; _kzIs = null; if (g) g(); }); }
+// 17.154: (x, y) noktasında sahnenin üstünde duran, dokunulabilir bir arayüz öğesi varsa onu döner (en küçük alanlı olan); yoksa null
+const KZ_HUD = '#kkHud .hudP>*,#kkHud .hudP>* *,#hudHdf,#hudIsK,#kkSerit>*,main>.hbB,main>.hbB *,#olayv .olayb,#olayv .obuf,#skSerit,#haberv .hbs,#haberv,#kkPop,#kkPop *';
+function kzHudBul(x, y) {
+  const sv = kzSv(); let en = null, ea = Infinity;
+  const L = document.querySelectorAll(KZ_HUD);
+  for (let i = 0; i < L.length; i++) {
+    const el = L[i]; if (sv && sv.contains(el)) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height || x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+    const a = r.width * r.height; if (a >= ea) continue;
+    const cs = getComputedStyle(el); if (cs.pointerEvents === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+    en = el; ea = a;
+  }
+  return en;
+}
 function kzKur() {
   const sv = kzSv(); if (!sv || sv._kz) return; sv._kz = 1;
   const st = document.createElement('style');
@@ -523,7 +537,7 @@ function kzKur() {
     'svg.scene.kkzyat{cursor:grab}svg.scene.kkzyak{touch-action:none;cursor:grab}svg.scene.kkzyak.kkzsur,svg.scene.kkzyat.kkzsur{cursor:grabbing}' +
     'svg.scene.kkTam{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:150;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:#2b2116}' +
     'html.kkTamAcik,html.kkTamAcik body{overflow:hidden}' +
-    'svg.scene #kkZoom .kzb{cursor:pointer}svg.scene #kkZoom rect{fill:rgba(36,24,14,.82);stroke:#c9a145;stroke-width:1.4}' +
+    'svg.scene #kkZoom .kzb{cursor:pointer}svg.scene #kkZoom rect{fill:rgba(36,24,14,.96);stroke:#c9a145;stroke-width:1.4}' +
     'svg.scene #kkZoom text{fill:#f6ead0;font:800 20px Nunito,system-ui,sans-serif;pointer-events:none;user-select:none}' +
     'svg.scene #kkZoom .kzb:hover rect{fill:rgba(70,48,24,.92)}svg.scene #kkZoom .kzk{opacity:.45}svg.scene #kkZoom .kzb[data-kz=sifir] text,svg.scene #kkZoom .kzb[data-kz=tam] text{font-size:17px}' +
     'svg.scene .kiS1{fill:url(#kiSG)}svg.scene .kiS2{fill:#d8c7a8}svg.scene .kiS3{fill:#7e6c56}' +
@@ -588,6 +602,15 @@ function kzKur() {
   sv.addEventListener('pointerup', bitir); sv.addEventListener('pointercancel', bitir);
   // sürükleme ya da iki parmak hareketinden sonra gelen tık binayı açmasın
   sv.addEventListener('click', function (e) { if (KZ.yut) { KZ.yut = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  // 17.154: Erdal "alttaki karar bildirimine basınca altındaki binaya tıklıyor" dedi (iPhone). Sahnenin üstündeki arayüz öğelerinden
+  // (şeritler, düğmeler, iş sırası, Hedef, Lonca, haber) birinin alanına düşen dokunuş sahneye gelirse sahne onu işlemez; tıklama o öğeye aktarılır.
+  // Konum hesabıyla bakılır (tarayıcının isabet testine güvenilmez), böylece hangi tarayıcıda olursa olsun bina açılmaz.
+  const hudOlay = function (e) {
+    if (KZ.tam || !sv.contains(e.target) || document.documentElement.classList.contains('kkAcilis')) return;
+    const u = kzHudBul(e.clientX, e.clientY); if (!u) return;
+    e.stopImmediatePropagation(); if (e.type === 'click') { e.preventDefault(); if (!kzHudBul._ak) { kzHudBul._ak = 1; try { u.click(); } finally { kzHudBul._ak = 0; } } }
+  };
+  window.addEventListener('pointerdown', hudOlay, true); window.addEventListener('click', hudOlay, true);
   sv.addEventListener('wheel', function (e) {
     const ic = e.deltaY < 0; if (!KZ.tam && ((!ic && KZ.z <= 1) || (ic && KZ.z >= KZ_MAX))) return; // sınırda sayfa kaymaya devam etsin
     e.preventDefault(); KZ.at = 0; kzYak(KZ.z * Math.pow(1.0018, -e.deltaY * (e.deltaMode === 1 ? 33 : 1)), e.clientX, e.clientY);

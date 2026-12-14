@@ -224,7 +224,7 @@ function skInit() {
   const st = document.createElement('style');
   const P = '#skPan';
   st.textContent =
-    '#skSerit{display:none;position:fixed;z-index:59;left:calc(max(10px,env(safe-area-inset-left,0px)) + 66px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 64px);align-items:center;gap:7px;padding:5px 10px;min-height:30px;border-radius:14px;background:rgba(36,24,14,.86);border:1px solid rgba(217,178,92,.6);box-shadow:0 3px 10px rgba(0,0,0,.4);color:#f6ead0;font-size:12.5px;line-height:1.3;cursor:pointer;text-align:left;font-family:inherit;-webkit-tap-highlight-color:transparent}' +
+    '#skSerit{display:none;position:fixed;z-index:59;left:calc(max(10px,env(safe-area-inset-left,0px)) + 66px);right:calc(max(10px,env(safe-area-inset-right,0px)) + 64px);align-items:center;gap:7px;padding:5px 10px;min-height:30px;border-radius:14px;background:rgba(36,24,14,.95);border:1px solid rgba(217,178,92,.6);box-shadow:0 3px 10px rgba(0,0,0,.4);color:#f6ead0;font-size:12.5px;line-height:1.3;cursor:pointer;text-align:left;font-family:inherit;-webkit-tap-highlight-color:transparent}' +
     'html.hudOn body.kkEv #skSerit.on{display:flex}' +
     '#skSerit .si{font-size:15px;line-height:1}#skSerit .st{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#skSerit b{color:#f5d27a;font-weight:700}#skSerit b.l{color:#8fd0ff}#skSerit .sb{opacity:.85}' +
     '#skSerit .sn{background:#d8392f;color:#fff;border-radius:9px;font-size:11px;font-weight:800;padding:1px 6px;line-height:1.3}#skSerit .so{color:#f5d27a;font-size:11px}' +
