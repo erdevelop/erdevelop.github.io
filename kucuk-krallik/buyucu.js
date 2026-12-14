@@ -31,7 +31,7 @@ function bycHitSar() {
         let hed = ['inf', 'spear', 'cav'].filter(function (k) { return df[k] >= .5; });
         if (!hed.length) hed = Object.keys(df).filter(function (k) { return df[k] >= .5; });
         let top = 0; hed.forEach(function (k) { top += df[k]; });
-        if (top > 0) hed.forEach(function (k) { const x = vur * BYC_ALAN * df[k] / top; out[k] = (out[k] || 0) + x; mx[anah + k] = (mx[anah + k] || 0) + x; });
+        if (top > 0) hed.forEach(function (k) { const x = vur * BYC_ALAN * (p === 'A:' ? 1 + .03 * ((S.lv && S.lv.oMage) || 0) : 1) * df[k] / top; out[k] = (out[k] || 0) + x; mx[anah + k] = (mx[anah + k] || 0) + x; });
       }
     } catch (e) { }
     return res;
@@ -40,7 +40,7 @@ function bycHitSar() {
 }
 
 function bycInit() {
-  try { if (window.erDil && erDil.dict) erDil.dict({ 'Büyücü': 'Mage', 'Büyücü salonu': 'Mage hall', 'Güçlü: Piyade · zırh deler, alan büyüsü': 'Strong: Infantry · pierces armour, area spell', 'Zayıf: Süvari': 'Weak: Cavalry' }); } catch (e) { }
+  try { if (window.erDil && erDil.dict) erDil.dict({ 'Büyücü': 'Mage', 'Büyücü asası': 'Mage staff', 'Büyücü cüppesi': 'Mage robe', 'Büyü küresi': 'Spell orb', 'Seçkin büyücü': 'Elite mages', 'Büyücü salonu': 'Mage hall', 'Güçlü: Piyade · zırh deler, alan büyüsü': 'Strong: Infantry · pierces armour, area spell', 'Zayıf: Süvari': 'Weak: Cavalry' }); } catch (e) { }
   try { if (typeof BIRIM_RESIM !== 'undefined') BIRIM_RESIM.mage = 1; } catch (e) { }
   try { if (typeof OTK_RENK !== 'undefined') OTK_RENK.mage = '#8a5cf0'; } catch (e) { }
   try { if (typeof PW !== 'undefined' && PW.mage == null) PW.mage = 9; } catch (e) { }

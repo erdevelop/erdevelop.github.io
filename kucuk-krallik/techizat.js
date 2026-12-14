@@ -10,7 +10,7 @@
    Etkiler oyunun kendi çarpanlarına eklenir (kkYetW / kkYetA ve savaştaki hit → tczOzel).
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. tczInit icerikInit içinden çağrılır. */
 
-const TCZ_BIR = ['inf', 'spear', 'arch', 'cav', 'cat'];
+const TCZ_BIR = ['inf', 'spear', 'arch', 'cav', 'cat', 'mage'];
 const TCZ_KADEME = [
   { ad: ['Silah ve zırh', 'Weapons and armour'], kisla: 1, cag: 2 },
   { ad: ['Uzmanlık', 'Speciality'], kisla: 10, cag: 4 },
@@ -22,10 +22,12 @@ const TCZ = {
   wSpear: ['spear', 1], aSpear: ['spear', 1], oSpear: ['spear', 2, 'wSpear'], eSpear: ['spear', 3, 'aSpear'],
   wArch: ['arch', 1], aArch: ['arch', 1], oArch: ['arch', 2, 'wArch'], eArch: ['arch', 3, 'aArch'],
   wCav: ['cav', 1], aCav: ['cav', 1], oCav: ['cav', 2, 'wCav'], eCav: ['cav', 3, 'aCav'],
-  wCat: ['cat', 1], aCat: ['cat', 1], kSiege: ['cat', 2, 'wCat'], eCat: ['cat', 3, 'aCat']
+  wCat: ['cat', 1], aCat: ['cat', 1], kSiege: ['cat', 2, 'wCat'], eCat: ['cat', 3, 'aCat'],
+  // 17.178: Büyücü (asa / cüppe / Büyü küresi = alan büyüsü / Seçkin büyücü)
+  wMage: ['mage', 1], aMage: ['mage', 1], oMage: ['mage', 2, 'wMage'], eMage: ['mage', 3, 'aMage']
 };
-const TCZ_EN = { oInf: 'Shield wall', oSpear: 'Long spear', oArch: 'Fire arrows', oCav: 'Charge', eInf: 'Elite infantry', eSpear: 'Elite spearmen', eArch: 'Elite archers', eCav: 'Elite cavalry', eCat: 'Elite catapults' };
-const TCZ_RENK = { inf: '#b0805a', spear: '#9a8a4a', arch: '#6f9a4e', cav: '#b65a48', cat: '#6f7f95' };
+const TCZ_EN = { oInf: 'Shield wall', oSpear: 'Long spear', oArch: 'Fire arrows', oCav: 'Charge', eInf: 'Elite infantry', eSpear: 'Elite spearmen', eArch: 'Elite archers', eCav: 'Elite cavalry', eCat: 'Elite catapults', wMage: 'Mage staff', aMage: 'Mage robe', oMage: 'Spell orb', eMage: 'Elite mages' };
+const TCZ_RENK = { inf: '#b0805a', spear: '#9a8a4a', arch: '#6f9a4e', cav: '#b65a48', cat: '#6f7f95', mage: '#8a5cf0' };
 
 function tczKilit(k) {
   const a = TCZ[k]; if (!a || typeof S === 'undefined' || !S || !S.lv) return '';
@@ -44,7 +46,7 @@ function tczOzel(a, d) {
   if (a === 'cav' && (window._kkTur || 0) < 3) return 1 + .025 * (L.oCav || 0);
   return 1;
 }
-const TCZ_SEC = { inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat' };
+const TCZ_SEC = { inf: 'eInf', spear: 'eSpear', arch: 'eArch', cav: 'eCav', cat: 'eCat', mage: 'eMage' };
 function tczSec(u) { return 1 + .012 * ((S.lv && S.lv[TCZ_SEC[u]]) || 0); }
 
 function tczBirlik() { const b = (typeof kAyar !== 'undefined' && kAyar.tczB) || 'inf'; return TCZ_BIR.indexOf(b) >= 0 ? b : 'inf'; }
@@ -93,8 +95,11 @@ function tczCiz() {
    Erdal "burayı da araştırmalardaki gibi dallı" dedi. Her birliğin tepesinde kendi resmi (kök), ondan iki kol:
    Silah kolu (silah → Kademe II uzmanlık, uzmanlık silah Sv 5 ister) ve Zırh kolu (zırh → Kademe III seçkinler, zırh Sv 5 ister).
    Düğümler, çizgiler ve alttan açılan kart penceresi araştırma ağacının (arastirma.js 17.108) görünümünü kullanır. */
-const TCZ_IK = { oInf: '🧱', oSpear: '🔱', oArch: '🔥', oCav: '🐎', kSiege: '⚙️' };
-function tczIk(k) { return TCZ_IK[k] || (k[0] === 'w' ? '🗡️' : k[0] === 'a' ? '🛡️' : k[0] === 'e' ? '⭐' : '⚒️'); }
+const TCZ_IK = { oInf: '🧱', oSpear: '🔱', oArch: '🔥', oCav: '🐎', kSiege: '⚙️', wMage: '🪄', aMage: '🥻', oMage: '🔮', eMage: '🧙' };
+// resmi olan teçhizat (gelmezse emoji): esya/tc-*.webp
+const TCZ_RES = { wMage: 'asa', aMage: 'cuppe', oMage: 'kure', eMage: 'secme' };
+function tczResYol(k) { const r = TCZ_RES[k]; return r && typeof kkResVar === 'function' && kkResVar('kucuk-krallik/esya/tc-' + r + '.webp') ? 'kucuk-krallik/esya/tc-' + r + '.webp' : ''; }
+function tczIk(k) { const y = tczResYol(k); if (y) return '<img src="' + y + '" alt="" style="width:30px;height:30px;object-fit:contain">'; return TCZ_IK[k] || (k[0] === 'w' ? '🗡️' : k[0] === 'a' ? '🛡️' : k[0] === 'e' ? '⭐' : '⚒️'); }
 function tczAd(k) { return kkL(D[k].n, TCZ_EN[k] || D[k].n); }
 function tczKollar(u) {
   const ks = Object.keys(TCZ).filter(function (k) { return TCZ[k][0] === u && $('c-' + k); });
@@ -105,7 +110,8 @@ function tczKollar(u) {
 var tczSecim = null, tczSecKapali = {};
 function tczAgacYerles(tr, u) {
   const W = Math.max(300, Math.min(560, tr.clientWidth || (tr.parentNode && tr.parentNode.clientWidth) || 360));
-  if (tr._w === W) return; tr._w = W;
+  const rk = Object.keys(TCZ_RES).filter(function (k) { return TCZ[k][0] === u && tczResYol(k); }).join();
+  if (tr._w === W && tr._rk === rk) return; tr._w = W; tr._rk = rk;
   const K = tczKollar(u), cx = K.length > 1 ? [W * .27, W * .73] : [W / 2], satY = [0, 128, 230, 332], kok = { x: W / 2, y: 44 }, P = {}, E = [];
   K.forEach(function (kol, i) { let ons = null; kol.s.forEach(function (k) { const p = { x: cx[i], y: satY[TCZ[k][1]] }; P[k] = p; E.push({ a: ons ? P[ons] : { x: kok.x, y: kok.y + 36 }, b: p, k: k, egri: !ons }); ons = k; }); });
   const H = 412;
@@ -172,7 +178,7 @@ function tczInit() {
   try { if (window.erDil && erDil.lang === 'en') for (const k in TCZ_EN) { const h = document.querySelector('#c-' + k + ' h3'); if (h) h.textContent = TCZ_EN[k]; } } catch (e) { }
   const st = document.createElement('style');
   st.textContent =
-    '.tczn{grid-template-columns:repeat(5,minmax(0,1fr))!important}' +
+    '.tczn{grid-template-columns:repeat(' + TCZ_BIR.length + ',minmax(0,1fr))!important}@media(max-width:520px){.tczn{grid-template-columns:repeat(3,minmax(0,1fr))!important}}' +
     '#p-o .arsn button,:root #p-o .arsn button,#p-e .arsn button,:root #p-e .arsn button{min-width:0;width:100%;box-sizing:border-box;overflow:hidden;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none;background-image:none;text-shadow:none;transform:none}' +
     '#p-o .arsn button b,#p-e .arsn button b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#p-o .arsn button small,#p-e .arsn button small{font-size:10.5px;white-space:nowrap;color:var(--mute);font-weight:700;text-transform:none}' +
     ':root #p-o .arsn button.on,:root #p-e .arsn button.on{border:2px solid var(--ars);background:color-mix(in srgb,var(--ars) 26%,var(--card));box-shadow:0 0 0 1px var(--ars)}#p-o .arsn button.on small,#p-e .arsn button.on small{color:var(--ink)}' +
