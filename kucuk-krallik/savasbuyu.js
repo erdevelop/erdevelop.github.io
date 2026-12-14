@@ -26,7 +26,7 @@ function svbBul(id) { return SVB.find(function (x) { return x.id === id; }) || n
 function svbAd(id) { const B = svbBul(id); return B ? B.i + ' ' + kkL(B.n[0], B.n[1]) : id; }
 function svbStok() { const M = sim(); if (!M.sv || typeof M.sv !== 'object') M.sv = {}; return M.sv; }
 function svbKazanda(id) { return sim().k.filter(function (x) { return x.id === 'svb:' + id; }).length; }
-function svbBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return o; }
+function svbBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return typeof simUretOlc === 'function' ? simUretOlc(o, 3 + .25 * B.lv) : o; }
 function svbSure(B) { return Math.round(B.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1)) * (typeof arsByAz === 'function' ? arsByAz('rDemle') : 1)); }
 function svbSecili() { const M = sim(), id = M.sec; return id && svbBul(id) && (svbStok()[id] || 0) > 0 ? id : null; }
 function svbDemle(id) {
