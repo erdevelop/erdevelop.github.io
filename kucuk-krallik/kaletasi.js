@@ -2,12 +2,18 @@
 /* 17.35: Kaleyi taşı
    Haritada açık (sissiz), boş bir kara karosuna dokununca kartta "Kaleyi buraya taşı" düğmesi çıkar.
    İlk taşıma ücretsiz, sonrakiler 💎 50; iki taşıma arasında 24 saat beklenir; yolda ordu varken taşınamaz.
+   17.135: her gün (yerel gece yarısı yenilenir) 1 taşıma ücretsiz (S.kxyG = son ücretsiz taşımanın günü), sonrakiler 💎 50;
+   iki taşıma arası bekleme 1 dakika. Kartta bekleme ve ücretsiz hakkın yenilenmesine canlı geri sayım (data-kxys).
    Kalenin karosu S.kxy'de tutulur; bütün yol süreleri ve mesafeler KXY()'den hesaplanır (harita.js). */
 (function () {
-  const BEDEL = 50, BEKLE = 24 * 36e5, ENUZAK = WC - 5;
+  const BEDEL = 50, BEKLE = 60e3, ENUZAK = WC - 5;
 
   function kalan() { return Math.max(0, (S.kxyT || 0) + BEKLE - Date.now()); }
-  function bedel() { return (S.kxyN || 0) >= 1 ? BEDEL : 0; }
+  function gun(t) { const d = new Date(t || Date.now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function bedel() { return S.kxyG === gun() ? BEDEL : 0; }
+  function yarin() { const d = new Date(); d.setHours(24, 0, 0, 0); return d.getTime(); } // ücretsiz hakkın yenileneceği an
+  function sa(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+  function sayac(son, yen) { return '<b data-kxys="' + son + '"' + (yen ? ' data-kxyy="1"' : '') + '>' + sa(son - Date.now()) + '</b>'; }
   // karo uygun mu? uygunsa '' döner, değilse nedeni
   function engel(i, j) {
     wEnsure();
@@ -24,16 +30,16 @@
   function tasi(i, j) {
     const ne = engel(i, j); if (ne) return toast(ne);
     if ((S.sefer || []).length) return toast(kkL('Yolda ordu varken kale taşınamaz', 'You can’t move while armies are marching'));
-    const kl = kalan(); if (kl > 0) return toast(kkL('Yeniden taşımak için ' + tm(kl / 1000) + ' bekle', 'Wait ' + tm(kl / 1000) + ' to move again'));
+    const kl = kalan(); if (kl > 0) return toast(kkL('Yeniden taşımak için ' + sa(kl) + ' bekle', 'Wait ' + sa(kl) + ' to move again'));
     const b = bedel(); if (b && (S.mc || 0) < b) return toast('💎 ' + kkL(b + ' mücevher gerekli', b + ' gems needed'));
-    if (b) S.mc -= b;
+    if (b) S.mc -= b; else S.kxyG = gun();
     const eski = KXY().slice();
     S.kxy = [i, j]; S.kxyN = (S.kxyN || 0) + 1; S.kxyT = Date.now();
     try { if (typeof sisAc === 'function') sisAc(i, j, 8); } catch (e) { }
     WTERC = null; // arazi resmi yeniden çizilir (kalenin çevresinde ağaç olmasın)
     window.selKind = 'me'; try { wPanTo(i, j); } catch (e) { }
     const msg = '🏰 ' + kkL('Kale taşındı: ', 'Castle moved: ') + eski[0] + ':' + eski[1] + ' → ' + i + ':' + j;
-    toast(msg); try { sfx('win'); } catch (e) { } try { postaEkle('krallik', msg, '', { ik: '🏰' }); } catch (e) { }
+    toast(msg + ' · ' + kkL('yarınki ücretsiz taşımaya ', 'next free move in ') + sa(yarin() - Date.now())); try { sfx('win'); } catch (e) { } try { postaEkle('krallik', msg, '', { ik: '🏰' }); } catch (e) { }
     save(); const el = $('kmselBig'); if (el) el._h = ''; render();
   }
   window.kkKaleTasi = tasi;
@@ -46,9 +52,10 @@
       if (typeof sisAcik === 'function' && !sisAcik(t[0], t[1])) return h;
       const ne = engel(t[0], t[1]); if (ne === kkL('Kalen zaten burada.', 'Your castle is already here.')) return h;
       const b = bedel(), kl = kalan(), yolda = (S.sefer || []).length > 0;
-      const not = ne || (yolda ? kkL('Yolda ordu varken taşınamaz.', 'Can’t move while armies are marching.') : kl > 0 ? kkL('Yeniden taşımak için ' + tm(kl / 1000) + ' bekle.', 'Wait ' + tm(kl / 1000) + ' to move again.') : '');
+      const son = (S.kxyT || 0) + BEKLE, not = ne || (yolda ? kkL('Yolda ordu varken taşınamaz.', 'Can’t move while armies are marching.') : kl > 0 ? kkL('Yeniden taşımak için ', 'You can move again in ') + sayac(son, 1) + kkL(' bekle.', '.') : '');
+      const ucr = b ? '💎 ' + b + ' · ' + kkL('günlük ücretsiz taşıma ', 'daily free move in ') + sayac(yarin()) + kkL(' sonra yenilenir', '') : kkL('bugünkü ücretsiz taşıma hazır', 'today’s free move is ready');
       const k = window._kxyOnay, onay = k && k.i === t[0] && k.j === t[1] && Date.now() - k.t < 5000;
-      const blok = '<div class="foot kxyb" style="margin:8px 0 0;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px"><small style="color:var(--mute);flex:1;min-width:150px">🏰 ' + kkL('Kaleni buraya taşıyabilirsin', 'You can move your castle here') + ' · ' + (b ? '💎 ' + b : kkL('ilk taşıma ücretsiz', 'first move is free')) + (not ? '<br><span class="lack">' + not + '</span>' : '') + '</small><button class="sm' + (onay ? '' : ' g') + '" data-kxy="' + t[0] + ':' + t[1] + '"' + (not ? ' disabled' : '') + '>' + (onay ? '🏰 ' + kkL('Emin misin? Taşı', 'Sure? Move') : '🏰 ' + kkL('Kaleyi buraya taşı', 'Move castle here')) + '</button></div>';
+      const blok = '<div class="foot kxyb" style="margin:8px 0 0;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px"><small style="color:var(--mute);flex:1;min-width:150px">🏰 ' + kkL('Kaleni buraya taşıyabilirsin', 'You can move your castle here') + '<br>' + ucr + (not ? '<br><span class="lack">' + not + '</span>' : '') + '</small><button class="sm' + (onay ? '' : ' g') + '" data-kxy="' + t[0] + ':' + t[1] + '"' + (not ? ' disabled' : '') + '>' + (onay ? '🏰 ' + kkL('Emin misin? Taşı', 'Sure? Move') : '🏰 ' + kkL('Kaleyi buraya taşı', 'Move castle here')) + '</button></div>';
       return h.replace(/<\/article>\s*$/, blok + '</article>');
     };
   }
@@ -57,6 +64,13 @@
     const eskiD = wTerDeco;
     wTerDeco = function () { try { if (Array.isArray(S.kxy) && window._wUsed) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) window._wUsed[(S.kxy[0] + a) + ',' + (S.kxy[1] + b)] = 1; } catch (e) { } return eskiD.apply(this, arguments); };
   }
+  // canlı geri sayım: saniyede bir yazıyı güncelle; bekleme bitince (ya da gün dönünce) kartı yeniden çiz
+  setInterval(function () {
+    const L = document.querySelectorAll('[data-kxys]'); if (!L.length) return;
+    let yeni = false;
+    L.forEach(function (x) { const k = +x.dataset.kxys - Date.now(); x.textContent = sa(k); if (k <= 0) yeni = true; });
+    if (yeni) { const el = $('kmselBig'); if (el) el._h = ''; try { render(); } catch (e) { } }
+  }, 1000);
   document.addEventListener('click', function (e) {
     const b = e.target && e.target.closest ? e.target.closest('[data-kxy]') : null; if (!b) return;
     e.preventDefault(); e.stopPropagation();
