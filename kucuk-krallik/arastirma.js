@@ -176,13 +176,36 @@ function arsPencere(L4, k) {
     w.querySelector('.arsPx').addEventListener('click', function (e) { e.stopPropagation(); if (arsSecim) arsSecKapali[arsSecim] = 1; arsSecim = null; arsCiz(); });
   }
   const ic = w.querySelector('.arsPi'), c = k && $('c-' + k), kd = c && (c.closest('.arsk'));
-  if (!k || !kd) { if (ic.firstElementChild) arsPenBosalt(ic); w.classList.add('hide'); return; }
+  if (!k || !kd) { if (ic.firstElementChild) arsPenBosalt(ic); if (!w.classList.contains('hide')) { w.classList.add('hide'); arsToastYer(); } return; }
   if (ic.firstElementChild !== kd) { arsPenBosalt(ic); kd._ev = kd._ev || kd.parentNode; ic.appendChild(kd); }
   kd.querySelectorAll('.arski>article.card').forEach(function (x) { x.classList.toggle('arsSecK', x === c); });
   const ad = arsAd(k), b = w.querySelector('.arsPb b'); if (b.textContent !== ad) b.textContent = ad;
   w.style.setProperty('--ars', ARS_DAL[ARS[k][0]].renk);
-  w.classList.remove('hide');
+  // 17.155: kilitli araştırmada da ne işe yaradığı görünsün (kilit nedeni kartta kalır)
+  let ek = w.querySelector('.arsPk'); if (!ek) { ek = document.createElement('div'); ek.className = 'arsPk'; w.appendChild(ek); }
+  const eh = c.classList.contains('kilit') ? arsKilitEtki(k) : ''; if (ek._h !== eh) { ek._h = eh; ek.innerHTML = eh; }
+  w.classList.remove('hide'); arsToastYer();
 }
+// kilitli araştırmanın etkisi: ne işe yarar, Sv 1'de ve Sv 10'da ne verir (kilit nedeni kartın kendisinde görünür)
+function arsKilitEtki(k) {
+  const l = S.lv[k] || 0, sat = function (a, b) { return '<div class="arsPr"><span>' + a + '</span><b>' + kkEsc(kkT(String(b))) + '</b></div>'; };
+  const et = function (sv) { try { return String(effText(k, sv)); } catch (e) { return ''; } };
+  // "A 1 → 2 · B 3 → 4" metninin bir tarafı (0: şimdiki, 1: sonraki seviye)
+  const yan = function (x, i) { let ok = false; const r = x.split(' · ').map(function (p) { const t = typeof bdIkiTaraf === 'function' ? bdIkiTaraf(p) : null; if (t) ok = true; return t ? t[i] : p; }).join(' · '); return ok ? r : null; };
+  const t = et(l); if (!t) return '';
+  if (!yan(t, 1)) return sat(kkL('Ne işe yarar', 'What it does'), t);
+  if (l) return sat(kkL('Şu an', 'Now'), yan(t, 0)) + sat(kkL('Sonraki seviye', 'Next level'), yan(t, 1));
+  let h = sat(kkL('Sv 1', 'Lv 1'), yan(t, 1));
+  if (!D[k].tek) { const t10 = yan(et(9), 1); if (t10) h += sat(kkL('Sv 10', 'Lv 10'), t10); }
+  return h;
+}
+// bildirim (toast) açık araştırma/teçhizat penceresinin üstüne binmesin: pencerenin hemen üstüne çıkar
+function arsToastYer() {
+  const t = $('toast'); if (!t) return; let ust = 0;
+  ['arsPen', 'tczPen'].forEach(function (id) { const w = $(id); if (!w || w.classList.contains('hide')) return; const r = w.getBoundingClientRect(); if (r.height) ust = Math.max(ust, innerHeight - r.top); });
+  if (ust) t.style.setProperty('bottom', Math.round(ust + 10) + 'px', 'important'); else t.style.removeProperty('bottom');
+}
+function arsToastSar() { if (typeof toast !== 'function' || toast._ars) return; const eski = toast; toast = function () { arsToastYer(); return eski.apply(this, arguments); }; toast._ars = 1; }
 function arsPenBosalt(ic) { const kd = ic.firstElementChild; if (kd && kd._ev) kd._ev.appendChild(kd); }
 /* ---------- görünüm: dal düğmeleri + kademeler ---------- */
 function arsDal() { const d = (typeof kAyar !== 'undefined' && kAyar.arsDal) || 'e'; return ARS_DAL[d] ? d : 'e'; }
@@ -251,6 +274,7 @@ function arsCarpSar() {
   else if (typeof lncCarp !== 'function') { lncCarp = function (r) { return arsCarp(r); }; lncCarp._ars = 1; }
 }
 function arsInit() {
+  arsToastSar();
   // yeni araştırmaların etkisi oyunun ortak çarpan kancasına (lonca araştırmaları da burada) eklenir
   arsCarpSar();
   // üstat yuvası araştırmalarının etki yazısı ve İngilizce adları
@@ -294,6 +318,7 @@ function arsInit() {
     ':is(#arsPen,#tczPen){position:fixed;z-index:62;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--altH,80px) + 8px);max-width:560px;margin:0 auto;max-height:58vh;overflow:auto;padding:8px 10px 10px;border-radius:16px;background:var(--bg);border:2px solid var(--ars);box-shadow:0 -6px 24px rgba(0,0,0,.35)}:is(#arsPen,#tczPen).hide{display:none}' +
     ':is(#arsPen,#tczPen) .arsPb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}:is(#arsPen,#tczPen) .arsPb b{font:800 14px Cinzel,Georgia,serif;color:var(--ink)}' +
     ':root :is(#arsPen,#tczPen) .arsPx{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);font-size:14px}' +
+    '#arsPen .arsPk:not(:empty){margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}#arsPen .arsPr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;line-height:1.35;padding:2px 0}#arsPen .arsPr span{color:var(--mute);flex:none}#arsPen .arsPr b{color:var(--ink);text-align:right;font-weight:700}' +
     ':is(#arsPen,#tczPen) .arsk{display:block!important;padding:0;margin:0}:is(#arsPen,#tczPen) .arski{display:block;padding:0}:is(#arsPen,#tczPen) .arski>article.card{margin:0}:is(#arsPen,#tczPen) .arski>article.card:not(.arsSecK){display:none}';
   document.head.appendChild(st);
   arsKur();
