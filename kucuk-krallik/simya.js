@@ -100,10 +100,35 @@ function simHtml() {
   return h;
 }
 let _simSek = 0;
+/* 17.177: kale şehrinde Simya kulesi. Yer resim koordinatında (dünya = /2), genişlik öbür binalar gibi 72.
+   Görünüm seviyeyle değişir: simya-1 (Sv 1–6), simya-2 (7–13), simya-3 (14–20); oran = resimde taban ortasının yüksekliği.
+   Kule kurulunca (ya da ilk kuruluşu sürerken) görünür; dokununca Çanta'daki Simya kulesi kartına gider. */
+const SIM_ARSA = [330, 930], SIM_EN = 72, SIM_RES = [null, { o: .707, hw: .92 }, { o: .76, hw: 1.066 }, { o: .763, hw: 1.123 }];
+function simKademe(lv) { return lv >= 14 ? 3 : lv >= 7 ? 2 : 1; }
+function simSahne() {
+  const sv = document.querySelector('svg.scene.kkkoy'); if (!sv || typeof S === 'undefined' || !S) return;
+  const M = S.sim || {}, var_ = (M.lv || 0) >= 1 || !!M.up; let g = sv.querySelector('g.kiSim');
+  if (!var_) { if (g) g.remove(); return; }
+  const kd = simKademe(Math.max(1, M.lv || 0)), R = SIM_RES[kd], w = SIM_EN, h = w * R.hw, x = SIM_ARSA[0] / 2, y = SIM_ARSA[1] / 2;
+  if (!g) {
+    g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'kiSim'); g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+    g.innerHTML = '<ellipse class="kkgol" cx="' + (w * .05).toFixed(1) + '" cy="' + (-w * .07).toFixed(1) + '" rx="' + (w * .44).toFixed(1) + '" ry="' + (w * .13).toFixed(1) + '" filter="url(#kkGolF)"/><image class="kkres kiYeni kiSimR" preserveAspectRatio="none"/><g class="kiSimZ"><circle r="7.4"/><text y=".35" text-anchor="middle" dominant-baseline="middle"></text></g>';
+  }
+  const im = g.querySelector('.kiSimR'), yol = 'kucuk-krallik/sahne/simya-' + kd + '.webp?v=1';
+  if (im.getAttribute('href') !== yol) { im.setAttribute('href', yol); im.setAttribute('x', -w / 2); im.setAttribute('y', (-h * R.o).toFixed(1)); im.setAttribute('width', w); im.setAttribute('height', h.toFixed(1)); }
+  const z = g.querySelector('.kiSimZ'); z.setAttribute('transform', 'translate(' + (w * .36).toFixed(1) + ' ' + (-w * .04).toFixed(1) + ')');
+  const tx = (M.lv || 0) + (M.up ? '↑' : ''); if (z.lastChild.textContent !== tx) z.lastChild.textContent = tx;
+  // derinlik: tabanı daha aşağıda olan ilk binanın önüne
+  let hedef = null, en = 1e9;
+  if (typeof KI_ARSA !== 'undefined') for (const k in KI_ARSA) { const b = document.getElementById('g-' + k), by = KI_ARSA[k][1] / 2; if (b && b.parentNode === sv && by > y && by < en) { en = by; hedef = b; } }
+  if (!hedef) hedef = document.getElementById('kksus') || document.getElementById('kkhalk') || document.getElementById('fx') || null;
+  if (g.parentNode !== sv || g.nextElementSibling !== hedef) sv.insertBefore(g, hedef && hedef.parentNode === sv ? hedef : null);
+}
+function simAc() { if (typeof cantaGit === 'function') cantaGit('#simv'); }
 function simBuyuHtml() {
   const M = sim(), now = Date.now();
   return '<p class="eff" style="margin:0 0 4px"><small>' + kkL('Büyü anında etki eder; sonra kendi bekleme süresi dolana kadar yeniden yapılamaz. Kule yükseldikçe yeni büyüler açılır.', 'A spell takes effect at once, then must recharge. New spells open as the tower grows.') + '</small></p><div class="siml">' + SIM_BUYU.map(function (B) {
-    const ac = M.lv >= B.lv, c = simBuyuBedel(B), kal = Math.max(0, ((M.b[B.id] || 0) - now) / 1000), ik = typeof kkResVar === 'function' && kkResVar('kucuk-krallik/esya/by-' + B.id + '.webp') ? '<img class="eik" src="kucuk-krallik/esya/by-' + B.id + '.webp" alt="">' : B.i;
+    const ac = M.lv >= B.lv, c = simBuyuBedel(B), kal = Math.max(0, ((M.b[B.id] || 0) - now) / 1000), ik = '<img class="eik" src="kucuk-krallik/esya/by-' + B.id + '.webp?v=1" alt="' + B.i + '" loading="lazy" decoding="async">';
     let alt = !ac ? kkL('Kule Sv ' + B.lv + ' gerekir', 'Needs tower Lv ' + B.lv) : simBuyuMetin(B) + '<br>' + simBedelYaz(c) + ' · ' + kkL('bekleme ', 'recharge ') + tm(B.bek * 60);
     const dug = !ac ? '<span>🔒</span>' : kal > 0 ? '<span class="simbk">⏳ ' + tm(kal) + '</span>' : '<button class="sm" data-sbu="' + B.id + '"' + (simYeter(c) ? '' : ' disabled') + '>' + kkL('Yap', 'Cast') + '</button>';
     return '<div class="simr' + (ac ? '' : ' kap') + '"><span class="simi">' + ik + '</span><span class="simm"><b>' + kkL(B.n[0], B.n[1]) + '</b><small>' + alt + '</small></span>' + dug + '</div>';
@@ -118,10 +143,13 @@ function simCiz(zorla) {
 }
 function simInit() {
   const st = document.createElement('style');
-  st.textContent = '#simv .siml{display:grid;gap:5px}#simv .simr{display:flex;align-items:center;gap:10px;padding:6px 9px;border:1px solid var(--line);border-radius:10px}#simv .simr.kap{opacity:.55}#simv .simi{font-size:20px;flex:none}#simv .simi .eik{width:40px;height:40px;object-fit:cover;border-radius:8px;display:block}#simv .simr.kap .simi .eik{filter:grayscale(.6)}#simv p.eff .kbi{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em}#simv .simm{flex:1;display:flex;flex-direction:column}#simv .simm small{font-size:12px;color:var(--mute)}#simv .simsk{display:flex;gap:6px;margin:0 0 8px}#simv .simsk button{flex:1;opacity:.6}#simv .simsk button.on{opacity:1;outline:2px solid var(--gold,#d8b25a)}#simv .simbk{font-size:12px;color:var(--mute);white-space:nowrap}';
+  st.textContent = '#simv .siml{display:grid;gap:5px}#simv .simr{display:flex;align-items:center;gap:10px;padding:6px 9px;border:1px solid var(--line);border-radius:10px}#simv .simr.kap{opacity:.55}#simv .simi{font-size:20px;flex:none}#simv .simi .eik{width:40px;height:40px;object-fit:cover;border-radius:8px;display:block}#simv .simr.kap .simi .eik{filter:grayscale(.6)}#simv p.eff .kbi{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em}#simv .simm{flex:1;display:flex;flex-direction:column}#simv .simm small{font-size:12px;color:var(--mute)}#simv .simsk{display:flex;gap:6px;margin:0 0 8px}#simv .simsk button{flex:1;opacity:.6}#simv .simsk button.on{opacity:1;outline:2px solid var(--gold,#d8b25a)}#simv .simbk{font-size:12px;color:var(--mute);white-space:nowrap}' +
+    'svg.scene g.kiSim{cursor:pointer;pointer-events:auto}svg.scene .kiSimZ circle{fill:#3b2a17;stroke:#e9c84a;stroke-width:1.2}svg.scene .kiSimZ text{font:800 7px Nunito,system-ui,sans-serif;fill:#fff}html.kkBaslaBek svg.scene g.kiSim{display:none}';
   document.head.appendChild(st);
   setTimeout(function () {
     kkKartKur('simv', function () { return $('cantaKart'); }, function (y, a) { y.after(a); }, function (b) { if (b.dataset.siu) simYukselt(); else if (b.dataset.sid) simDemle(b.dataset.sid); else if (b.dataset.sbu) simBuyu(b.dataset.sbu); else if (b.dataset.svd) svbDemle(b.dataset.svd); else if (b.dataset.svs) svbSec(b.dataset.svs); else if (b.dataset.ssk) { _simSek = +b.dataset.ssk; simCiz(true); } }, simCiz, 0);
   }, 800);
-  setInterval(function () { try { simTick(); simCiz(false); } catch (e) { } }, 3000);
+  setInterval(function () { try { simTick(); simCiz(false); simSahne(); } catch (e) { } }, 3000);
+  setTimeout(function () { try { simSahne(); } catch (e) { } }, 1500);
+  document.addEventListener('click', function (e) { const g = e.target && e.target.closest && e.target.closest('g.kiSim'); if (!g) return; e.stopPropagation(); simAc(); });
 }

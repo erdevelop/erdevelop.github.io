@@ -45,7 +45,8 @@ const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
 // 17.73: konumlar ölçülerek hesaplandı (çim maskesi + taban elması, taşma/çakışma yok); bina genişliği 72
-const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [838, 1152], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [330, 930], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
+// 17.177: cav (Süvari ahırı) sur dışında kuzeybatı çayırda; eski yeri [330,930] Simya kulesinin (simya.js SIM_ARSA)
+const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [838, 1152], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [190, 470], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
 const KI_SUS = { cicek: [267, 286], fener: [428, 212], sancak: [575, 214], cesme: [767, 342], heykel: [690, 282], bahce: [241, 342], kemer: [645, 553], anit: [292, 517] }; // 17.86: sur/duvar kenarına en uzak noktaya ölçülerek alındı
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
@@ -432,7 +433,7 @@ function kiSuTik() {
 function kiSuBasla() { if (_kiSuT) return; try { if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return; } catch (e) { } _kiSuT = setInterval(kiSuTik, 125); }
 /* hayvanlar: [tür, x, y, sola bakar] dünya koordinatı. 17.92: Erdal'ın resimleri (kale-ici/hay-<tür>.webp, 200 px en, sağa dönük); w = dünya birimi en, o = boy/en */
 const KI_HAYT = { koyun: { w: 6.4, o: .76 }, inek: { w: 9.5, o: .705 }, geyik: { w: 7.6, o: 1.475 }, tavuk: { w: 2.7, o: 1.109 } };
-const KI_HAY = [['koyun', 902, 212, 0], ['koyun', 921, 224, 1], ['koyun', 889, 229, 0], ['koyun', 938, 208, 1], ['geyik', 118, 228, 0], ['geyik', 139, 241, 1], ['inek', 893, 675, 1], ['inek', 912, 694, 0], ['tavuk', 391, 591, 0], ['tavuk', 399, 598, 1], ['tavuk', 408, 603, 0], ['tavuk', 428, 604, 1]];
+const KI_HAY = [['koyun', 902, 212, 0], ['koyun', 921, 224, 1], ['koyun', 889, 229, 0], ['koyun', 938, 208, 1], ['geyik', 58, 196, 0], ['geyik', 76, 207, 1], ['inek', 893, 675, 1], ['inek', 912, 694, 0], ['tavuk', 391, 591, 0], ['tavuk', 399, 598, 1], ['tavuk', 408, 603, 0], ['tavuk', 428, 604, 1]];
 /* kuş sürüleri [x0, y0, x1, y1, döngü sn, gecikme sn] (döngünün ilk %38'inde geçer); kelebekler [x, y, renk] */
 /* 17.93: yol kenarı fenerleri [x, y] dünya birimi = direğin dibi. Taş yolların çim kenarında ~48 birim arayla; /mnt/project-files/kucuk-krallik/kale-ici-1762/yeni-1793/f.py (yol orta çizgisinden dışa ilk çim, bina/süs/tarla/meyve ağacı payı). Yol ya da arsa değişirse yeniden ölç */
 // 17.125: fenerler düzenli: alt yolda surun dibinde (y = sur tabanı) eşit aralıklı, merdiven arası yollarda ön kenarda ikişer. Güney kenar kullanılmaz (tarlalar, değirmen)
