@@ -4,7 +4,7 @@
      Simülasyonda asker kaybedilmez, ordu yorulmaz; sonuç, kayıpların ve hangi birliğin kime üstün olduğu gösterilir.
    · Aynı pencereden seçtiğin orduyla sıralamalı maç (kupa) yapılır; o da simülasyondur.
    · Komşu krallıklar (haritadaki NPC'ler) için "Gerçek saldırı": seçtiğin ordu haritadan sefere çıkar, kayıplar gerçektir.
-   · Gerçek oyunculara gerçek saldırı yoktur; onlarla yalnızca sparring yapılır.
+   · Gerçek oyunculara gerçek saldırı 17.157’den beri oyuncusaldiri.js ile (asmGovde sarılır).
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. */
 
 const ASM_IK = { inf: '🗡️', spear: '🔱', arch: '🏹', cav: '🐎', cat: '🪨' };
