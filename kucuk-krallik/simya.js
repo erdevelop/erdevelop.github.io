@@ -6,7 +6,8 @@
    · Bir kazan; Sv 5'te ikinci kazan. Her atölye seviyesi demleme süresini %4 kısaltır. Bedel çağla artar.
    · 17.167: en üst seviye 20, Sv 12'de üçüncü kazan. "Büyüler" sekmesi: büyü anında etki eder (S.kbuf geçici
      etkileri ya da kalkan), her büyünün kendi bekleme süresi var (S.sim.b = {id: hazır olduğu an}).
-   Durum: S.sim = { lv, up: bitiş | 0, k: [{id, t1}], b: {} }. Yalnızca tanımlar; simInit icerikInit içinden çağrılır. */
+   · 17.171: "⚔️ Savaş" sekmesi savaş büyüleri (savasbuyu.js); kazanda 'svb:<id>' girdisi stoğa (S.sim.sv) gider.
+   Durum: S.sim = { lv, up: bitiş | 0, k: [{id, t1}], b: {}, sv: {}, sec }. Yalnızca tanımlar; simInit icerikInit içinden çağrılır. */
 
 const SIM_TARIF = [
   { id: 'sifa', lv: 1, c: { f: 300, a: 300, g: 25 }, dk: 30 },
@@ -75,9 +76,11 @@ function simBuyu(id) {
 function simTick() {
   if (typeof S === 'undefined' || !S || !S.sim) return; const M = S.sim, now = Date.now(); let deg = false;
   if (M.up && now >= M.up) { M.up = 0; M.lv++; deg = true; try { bitti.push('⚗️ ' + kkL('Simya kulesi Sv ' + M.lv + ' hazır', 'Alchemy tower Lv ' + M.lv + ' ready')); } catch (e) { } }
-  const kal = []; M.k.forEach(function (x) { if (now >= x.t1) { cantaEkle(x.id, 1, kkL('Simya kulesi', 'Alchemy tower')); deg = true; try { bitti.push('⚗️ ' + esyaAd(x.id) + kkL(' hazır', ' ready')); } catch (e) { } } else kal.push(x); });
+  const kal = []; M.k.forEach(function (x) { if (now >= x.t1) { if (x.id.indexOf('svb:') === 0 && typeof svbHazir === 'function') svbHazir(x.id.slice(4)); else cantaEkle(x.id, 1, kkL('Simya kulesi', 'Alchemy tower')); deg = true; try { bitti.push('⚗️ ' + simKazanAd(x.id) + kkL(' hazır', ' ready')); } catch (e) { } } else kal.push(x); });
   M.k = kal; if (deg) { save(); simCiz(true); }
 }
+// 17.171: kazanda savaş büyüsü de demlenebilir ('svb:<id>')
+function simKazanAd(id) { return id.indexOf('svb:') === 0 && typeof svbAd === 'function' ? svbAd(id.slice(4)) : esyaAd(id); }
 function simHtml() {
   const M = sim(), now = Date.now();
   let h = '<div class="top"><h3>' + kartIk('simya', '⚗️') + ' ' + kkL('Simya kulesi', 'Alchemy tower') + '</h3><span class="lv">' + (M.lv ? kkL('Sv ', 'Lv ') + M.lv : kkL('kurulmadı', 'not built')) + '</span></div>';
@@ -85,9 +88,10 @@ function simHtml() {
   if (M.up) h += '<p class="eff" style="margin:0 0 6px">🔨 ' + kkL('Sv ' + (M.lv + 1) + ' yapılıyor · ', 'Lv ' + (M.lv + 1) + ' under way · ') + tm(Math.max(0, (M.up - now) / 1000)) + '</p>';
   else if (M.lv < SIM_MAX) { const c = simUpBedel(M.lv); h += '<div class="foot" style="gap:6px;align-items:center;margin-bottom:6px"><small style="color:var(--mute)">' + simBedelYaz(c) + ' · ' + tm(simUpSure(M.lv)) + '</small><button class="sm" data-siu="1"' + (simYeter(c) ? '' : ' disabled') + '>' + (M.lv ? kkL('Yükselt', 'Upgrade') : kkL('Kur', 'Build')) + '</button></div>'; }
   if (M.lv < 1) return h + '<p class="eff" style="margin:0"><small>' + kkL('İksirler, tılsımlar ve büyüler: kule yükseldikçe yeni tarifler ve büyüler açılır.', 'Potions, charms and spells: new recipes and spells open as the tower grows.') + '</small></p>';
-  h += '<div class="simsk"><button class="sm' + (_simSek ? '' : ' on') + '" data-ssk="0">🧪 ' + kkL('İksirler', 'Potions') + '</button><button class="sm' + (_simSek ? ' on' : '') + '" data-ssk="1">✨ ' + kkL('Büyüler', 'Spells') + '</button></div>';
+  h += '<div class="simsk"><button class="sm' + (_simSek === 0 ? ' on' : '') + '" data-ssk="0">🧪 ' + kkL('İksirler', 'Potions') + '</button><button class="sm' + (_simSek === 1 ? ' on' : '') + '" data-ssk="1">✨ ' + kkL('Büyüler', 'Spells') + '</button>' + (typeof svbHtml === 'function' ? '<button class="sm' + (_simSek === 2 ? ' on' : '') + '" data-ssk="2">⚔️ ' + kkL('Savaş', 'Battle') + '</button>' : '') + '</div>';
+  if (_simSek === 2 && typeof svbHtml === 'function') return h + svbHtml();
   if (_simSek) return h + simBuyuHtml();
-  h += '<p class="eff" style="margin:0 0 4px">' + kartIk('kazan', '🫕') + ' ' + kkL('Kazan ', 'Cauldrons ') + M.k.length + ' / ' + simKazan() + (M.k.length ? ': ' + M.k.map(function (x) { return esyaAd(x.id) + ' ' + tm(Math.max(0, (x.t1 - now) / 1000)); }).join(' · ') : '') + '</p>';
+  h += '<p class="eff" style="margin:0 0 4px">' + kartIk('kazan', '🫕') + ' ' + kkL('Kazan ', 'Cauldrons ') + M.k.length + ' / ' + simKazan() + (M.k.length ? ': ' + M.k.map(function (x) { return simKazanAd(x.id) + ' ' + tm(Math.max(0, (x.t1 - now) / 1000)); }).join(' · ') : '') + '</p>';
   const dolu = M.k.length >= simKazan();
   h += '<div class="siml">' + SIM_TARIF.map(function (T) {
     const ac = M.lv >= T.lv, c = simBedel(T), E = ESYA[T.id] || { i: '?', n: [T.id, T.id] };
@@ -117,7 +121,7 @@ function simInit() {
   st.textContent = '#simv .siml{display:grid;gap:5px}#simv .simr{display:flex;align-items:center;gap:10px;padding:6px 9px;border:1px solid var(--line);border-radius:10px}#simv .simr.kap{opacity:.55}#simv .simi{font-size:20px;flex:none}#simv .simi .eik{width:40px;height:40px;object-fit:cover;border-radius:8px;display:block}#simv .simr.kap .simi .eik{filter:grayscale(.6)}#simv p.eff .kbi{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em}#simv .simm{flex:1;display:flex;flex-direction:column}#simv .simm small{font-size:12px;color:var(--mute)}#simv .simsk{display:flex;gap:6px;margin:0 0 8px}#simv .simsk button{flex:1;opacity:.6}#simv .simsk button.on{opacity:1;outline:2px solid var(--gold,#d8b25a)}#simv .simbk{font-size:12px;color:var(--mute);white-space:nowrap}';
   document.head.appendChild(st);
   setTimeout(function () {
-    kkKartKur('simv', function () { return $('cantaKart'); }, function (y, a) { y.after(a); }, function (b) { if (b.dataset.siu) simYukselt(); else if (b.dataset.sid) simDemle(b.dataset.sid); else if (b.dataset.sbu) simBuyu(b.dataset.sbu); else if (b.dataset.ssk) { _simSek = +b.dataset.ssk; simCiz(true); } }, simCiz, 0);
+    kkKartKur('simv', function () { return $('cantaKart'); }, function (y, a) { y.after(a); }, function (b) { if (b.dataset.siu) simYukselt(); else if (b.dataset.sid) simDemle(b.dataset.sid); else if (b.dataset.sbu) simBuyu(b.dataset.sbu); else if (b.dataset.svd) svbDemle(b.dataset.svd); else if (b.dataset.svs) svbSec(b.dataset.svs); else if (b.dataset.ssk) { _simSek = +b.dataset.ssk; simCiz(true); } }, simCiz, 0);
   }, 800);
   setInterval(function () { try { simTick(); simCiz(false); } catch (e) { } }, 3000);
 }

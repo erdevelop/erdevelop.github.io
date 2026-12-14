@@ -190,11 +190,20 @@ const KVZ = [
     ]);
   } },
   // 17.168: Simya kulesi iksirleri ve büyüleri (tablolar simya.js tanımlarından)
-  { id: 'simya', t: 'c', b: ['Simya kulesi ve büyüler', 'Alchemy tower and spells'], k: ['y_simya'], h: function () {
+  { id: 'simya', t: 'c', b: ['Simya kulesi, büyüler ve savaş büyüleri', 'Alchemy tower, spells and battle spells'], k: ['y_simya'], h: function () {
     let h = kvP('Kasaba çağında Çanta sekmesinde açılır, Sv 1–20 yükselir. Her seviye demleme süresini %4 kısaltır; Sv 5’te ikinci, Sv 12’de üçüncü kazan açılır. Bedeller çağla artar.', 'Opens in the Town age in the Bag tab and grows from Lv 1 to 20. Each level brews 4% faster; a second cauldron at Lv 5, a third at Lv 12. Costs grow with the age.');
     if (typeof SIM_TARIF !== 'undefined') h += '<h4 style="margin:14px 0 4px;font-size:15px;color:var(--acc)">🧪 ' + kkL('İksirler (çantaya gelir)', 'Potions (go to the bag)') + '</h4>' + kvTablo([kkL('Sv', 'Lv'), kkL('İksir', 'Potion'), kkL('Ne yapar', 'Effect')], SIM_TARIF.map(function (T) { const E = ESYA[T.id] || { n: [T.id, T.id], d: ['', ''] }; return [T.lv, kkL(E.n[0], E.n[1]), kkL(E.d[0], E.d[1])]; }));
     if (typeof SIM_BUYU !== 'undefined') h += '<h4 style="margin:14px 0 4px;font-size:15px;color:var(--acc)">✨ ' + kkL('Büyüler (anında etki eder)', 'Spells (work at once)') + '</h4>' + kvTablo([kkL('Sv', 'Lv'), kkL('Büyü', 'Spell'), kkL('Ne yapar', 'Effect'), kkL('Bekleme', 'Recharge')], SIM_BUYU.map(function (B) { return [B.lv, B.i + ' ' + kkL(B.n[0], B.n[1]), simBuyuMetin(B), tm(B.bek * 60)]; }));
-    return h + kvP('Büyü yapınca kendi bekleme süresi başlar; farklı büyüler aynı anda etkin olabilir. Etkiler üst şeritteki geçici etkiler arasında görünür.', 'Casting starts that spell’s recharge; different spells can be active together. Effects show among the temporary boosts.');
+    h += kvP('Büyü yapınca kendi bekleme süresi başlar; farklı büyüler aynı anda etkin olabilir. Etkiler üst şeritteki geçici etkiler arasında görünür.', 'Casting starts that spell’s recharge; different spells can be active together. Effects show among the temporary boosts.');
+    // 17.171: savaş büyüleri (savasbuyu.js)
+    if (typeof SVB !== 'undefined') h += '<h4 style="margin:14px 0 4px;font-size:15px;color:var(--acc)">⚔️ ' + kkL('Savaş büyüleri (savaşın içinde çalışır)', 'Battle spells (work inside the battle)') + '</h4>' + kvTablo([kkL('Sv', 'Lv'), kkL('Büyü', 'Spell'), kkL('Ne yapar', 'Effect')], SVB.map(function (B) { return [B.lv, B.i + ' ' + kkL(B.n[0], B.n[1]), kkL(B.d[0], B.d[1])]; })) +
+      kvLi([
+        ['Savaş büyüsü kulenin <b>⚔️ Savaş</b> sekmesinde kazanda demlenir; her büyüden en çok ' + SVB_MAX + ' tane saklanır.', 'Battle spells brew in the cauldron in the tower’s <b>⚔️ Battle</b> tab; you keep up to ' + SVB_MAX + ' of each.'],
+        ['Seçili büyü (✓) ordunun bir sonraki <b>saldırısında</b> kendiliğinden kullanılır ve bir tane düşer: sefer, misilleme, küçük savaşlar, meydan okuma, oyuncu saldırısı ve Saray. Tahmin, savunma, sparring ve hayvan avı büyü harcamaz.', 'The chosen spell (✓) is used automatically in your army’s next <b>attack</b> and one is spent: expeditions, retaliation, small battles, challenges, player attacks and the Palace. Estimates, defence, sparring and hunts don’t use it.'],
+        ['Haritada sefer kartındaki mor <b>✨ Savaş büyüsü</b> çipine dokunarak büyüyü değiştirebilir ya da kapatabilirsin.', 'Tap the purple <b>✨ Battle spell</b> chip on the expedition card to switch the spell or turn it off.'],
+        ['Savaş raporunda sonuç bandının altındaki mor <b>✨ Büyü anları</b> şeridi büyünün hangi turda ne yaptığını gösterir.', 'In the battle report the purple <b>✨ Spell moments</b> strip under the result shows what the spell did in which round.']
+      ]);
+    return h;
   } },
   { id: 'arena', t: 'a', b: ['Arena ve lonca', 'Arena and guild'], k: ['arena', 'rakip', 'lonca', 'loncaars', 'loncayardim'] },
   { id: 'profil', t: 'p', b: ['Profil ve kayıt', 'Profile and save'], k: ['posta', 'skor', 'grafik', 'istatistik', 'hesap'] },
