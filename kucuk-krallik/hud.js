@@ -83,14 +83,14 @@ function hudDurum(ne) {
     const tb = document.querySelector('#tabs .tab[data-t="' + v + '"]'), ac = function (x) { return !!x && !x.classList.contains('kkGizli') && !x.classList.contains('hide'); };
     const L = (HUD_KAPSA[v] || [v]).map(function (t) { return document.querySelector('#tabs .tab[data-t="' + t + '"]'); }).filter(ac);
     // 17.121: birleşik düğme (Ordu = Ordu+Kışla+Komutan...) içindeki sekmelerden biri açıksa görünür; yoksa ilk açılan Kışla'da düğme gizli kalıyordu
-    return { var: ac(tb) || L.length > 0, nok: L.some(function (x) { return x.classList.contains('kknok'); }), yeni: L.some(function (x) { return x.classList.contains('kkYeniBek'); }) };
+    return { var: ac(tb) || L.length > 0, nok: L.some(function (x) { return x.classList.contains('kknok'); }), bil: L.some(function (x) { return x.classList.contains('kkbil'); }), yeni: L.some(function (x) { return x.classList.contains('kkYeniBek'); }) };
   }
-  if (k === 'g:') { let L = []; try { L = gezSekmeler(v); } catch (e) { } return { var: L.length > 0, nok: L.some(function (x) { return x.classList.contains('kknok'); }), yeni: L.some(function (x) { return x.classList.contains('kkYeniBek'); }) }; }
+  if (k === 'g:') { let L = []; try { L = gezSekmeler(v); } catch (e) { } return { var: L.length > 0, nok: L.some(function (x) { return x.classList.contains('kknok'); }), bil: L.some(function (x) { return x.classList.contains('kkbil'); }), yeni: L.some(function (x) { return x.classList.contains('kkYeniBek'); }) }; }
   if (ne === 'etk') { const c = document.querySelector('#kkSerit [data-sc="etk"]'), n = c && c.querySelector('.setkN'); return { var: !!c, say: n ? n.textContent.trim() : '' }; }
   if (k === 'b:') {
     const o = document.getElementById(v); if (!o) return { var: false };
     const pr = o.querySelector('.prz'), say = pr && !pr.classList.contains('hide') ? pr.textContent.trim() : '';
-    return { var: !o.classList.contains('kkGizliD') && !(v === 'mapBtn' && o.classList.contains('hide')), say: say };
+    return { var: !o.classList.contains('kkGizliD') && !(v === 'mapBtn' && o.classList.contains('hide')), say: say, sayBil: !!(say && pr.classList.contains('bil')) };
   }
   return { var: true };
 }
@@ -108,13 +108,14 @@ function hudCiz() {
   // düğmeler
   hud.querySelectorAll('.hudD[data-ne]').forEach(function (b) {
     const d = hudDurum(b.dataset.ne); b.classList.toggle('hide', !d.var);
-    const n = b.querySelector('.hudN'), y = d.say || (d.nok ? '!' : '');
-    if (n) { if (n.textContent !== y) n.textContent = y; n.classList.toggle('hide', !y); }
+    // 17.147: kırmızı rozet yalnız ödül / acil iş; okunmamış mektup ve yeni açılanlar sade (altın) rozet
+    const y = d.say || (d.nok ? '!' : ''), bil = d.say ? !!d.sayBil : !d.nok && !!d.bil, n = b.querySelector('.hudN');
+    if (n) { if (n.textContent !== y) n.textContent = y; n.classList.toggle('hide', !y && !bil); n.classList.toggle('bil', bil); }
     b.classList.toggle('hudYeni', !!d.yeni);
   });
   // 17.114: Krallık düğmesi: içindeki düğmelerden kaçında rozet varsa o sayı; yeni açılan varsa nabız
   { const mk = hud.querySelector('#hudMk'), ic = [].slice.call(hud.querySelectorAll('.hudSag .hudD:not(.hide)'));
-    const n = ic.filter(function (b) { const x = b.querySelector('.hudN'); return x && !x.classList.contains('hide'); }).length, nn = mk.querySelector('.hudN'), y = n ? String(n) : '';
+    const n = ic.filter(function (b) { const x = b.querySelector('.hudN'); return x && !x.classList.contains('hide') && !x.classList.contains('bil'); }).length, nn = mk.querySelector('.hudN'), y = n ? String(n) : '';
     if (nn.textContent !== y) nn.textContent = y; nn.classList.toggle('hide', !n);
     mk.classList.toggle('hudYeni', ic.some(function (b) { return b.classList.contains('hudYeni'); })); mk.classList.toggle('hide', !ic.length); }
   // portre, seviye, güç
@@ -225,7 +226,7 @@ function hudInit() {
     C + '>img{width:72%;height:72%;object-fit:contain;filter:drop-shadow(0 1px 1px #000)}' +
     '#kkHud .hudD:active .hudC{transform:scale(.93)}' +
     '#kkHud .hudL{font-size:10.5px;font-weight:800;line-height:1.1;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}' +
-    '#kkHud .hudN{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#C62828;border:1.5px solid #fff;color:#fff;font:800 10.5px/15px system-ui,sans-serif;font-style:normal;text-align:center}#kkHud .hudN.hide{display:none}' +
+    '#kkHud .hudN{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#C62828;border:1.5px solid #fff;color:#fff;font:800 10.5px/15px system-ui,sans-serif;font-style:normal;text-align:center}#kkHud .hudN.hide{display:none}#kkHud .hudN.bil{background:#D9A93C;color:#3a2a08}#kkHud .hudN.bil:empty{min-width:11px;width:11px;height:11px;padding:0;top:-1px;right:-1px}' +
     '#kkHud .hudYeni .hudC{animation:kkYeniNabiz 1.6s ease-in-out infinite}' +
     // üst: portre + kaynaklar
     '#kkHud .hudUstP{top:0;left:0;right:0;height:130px;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0));pointer-events:none!important}' +

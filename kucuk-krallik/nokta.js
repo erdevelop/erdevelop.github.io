@@ -25,12 +25,13 @@ function nkTick() {
     kart.forEach(function (c) { const k = c.id.slice(2), y = !S.gor[k]; c.classList.toggle('kkyeni', y); if (y) yeni++; });
     // aktif sekmede yeterince kalındıysa görüldü say (işaret o sekmeden çıkınca kalkar)
     if (t === ak && yeni && now - _nkT > NOKTA_SURE) { kart.forEach(function (c) { S.gor[c.id.slice(2)] = 1; }); _nkT = now + 1e9; }
-    let nok = yeni > 0 && t !== ak;
-    if (!nok && pane.querySelector(NOKTA_ODUL)) nok = true;
+    // 17.147: kırmızı yalnız alınacak ödül ya da gelen baskın; yeni kart, dükkan fırsatı, çantadaki yeni eşya sade (altın) nokta
+    let nok = !!pane.querySelector(NOKTA_ODUL);
     if (!nok && t === 's' && S.draid) nok = true;
-    if (!nok && t === (document.querySelector('.tab[data-t="c"]') ? 'c' : 't') && typeof dkNokta === 'function' && dkNokta()) nok = true;
-    if (!nok && t === 'c' && t !== ak && typeof skCantaYeni === 'function' && skCantaYeni()) nok = true;
-    tab.classList.toggle('kknok', nok);
+    let bil = !nok && yeni > 0 && t !== ak;
+    if (!nok && !bil && t === (document.querySelector('.tab[data-t="c"]') ? 'c' : 't') && typeof dkNokta === 'function' && dkNokta()) bil = true;
+    if (!nok && !bil && t === 'c' && t !== ak && typeof skCantaYeni === 'function' && skCantaYeni()) bil = true;
+    tab.classList.toggle('kknok', nok); tab.classList.toggle('kkbil', bil);
   });
   try { if (typeof dkRender === 'function') dkRender(); } catch (e) { }
 }
@@ -64,11 +65,11 @@ function noktaInit() {
   // noktalı sekmeye dokununca nedenine götür
   const nav = $('tabs');
   if (nav) nav.addEventListener('click', function (e) {
-    const tab = e.target.closest && e.target.closest('.tab'); if (!tab || !tab.classList.contains('kknok')) return;
+    const tab = e.target.closest && e.target.closest('.tab'); if (!tab || !(tab.classList.contains('kknok') || tab.classList.contains('kkbil'))) return;
     const L = nkNeden(tab.dataset.t); if (L.length) setTimeout(function () { nkVurgu(L); }, 120);
   }, true);
   const st = document.createElement('style');
-  st.textContent = '#tabs .tab{position:relative}#tabs .tab.kknok::after{content:"";position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 2px var(--bg)}' +
+  st.textContent = '#tabs .tab{position:relative}#tabs .tab.kknok::after{content:"";position:absolute;top:5px;right:6px;width:9px;height:9px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 2px var(--bg)}#tabs .tab.kkbil::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:#D9A93C;box-shadow:0 0 0 2px var(--bg)}html.hudBol body #tabs .tab.kkbil::after{top:-1px;right:calc(50% - 25px)}.prz.bil{background:#D9A93C!important;color:#3a2a08!important;animation:none!important}' +
     '.card.kkyeni .top h3::after{content:"YENİ";display:inline-block;margin-left:6px;padding:1px 5px;border-radius:6px;background:#E2574C;color:#fff;font:800 10px/1.4 Nunito,system-ui,sans-serif;letter-spacing:.03em;vertical-align:3px}html[lang^=en] .card.kkyeni .top h3::after{content:"NEW"}';
   st.textContent += '.kkVurgu{position:relative;z-index:2;box-shadow:0 0 0 3px rgba(233,190,70,.95),0 0 14px 4px rgba(233,190,70,.55)!important;animation:kkVurgu .8s ease-in-out 3}' +
     '@keyframes kkVurgu{50%{box-shadow:0 0 0 3px rgba(233,190,70,.15),0 0 2px 0 rgba(233,190,70,0)}}';

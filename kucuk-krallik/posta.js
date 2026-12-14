@@ -102,7 +102,9 @@ function postaBaslik(m) { return kkT((m.b || '').replace(/^\p{Extended_Pictograp
 /* ================= ROZET VE GİRİŞ NOKTALARI ================= */
 function postaRozet() {
   const n = postaOkunmamis(), b = $('postaBtn');
-  if (b) { const s = b.querySelector('.prz'); if (s) { s.textContent = n > 99 ? '99+' : String(n); s.classList.toggle('hide', !n); } b.title = kkL('Posta kutusu', 'Mailbox') + (n ? ' · ' + n + kkL(' okunmamış', ' unread') : ''); b.setAttribute('aria-label', b.title); }
+  // 17.147: alınmamış ödül varsa kırmızı ve o sayı; yoksa okunmamış sayısı sade (altın) rozette
+  let od = 0; try { od = postaListe().filter(postaBekliyor).length; } catch (e) { }
+  if (b) { const s = b.querySelector('.prz'), g = od || n; if (s) { s.textContent = g > 99 ? '99+' : String(g); s.classList.toggle('hide', !g); s.classList.toggle('bil', !od && !!n); } b.title = kkL('Posta kutusu', 'Mailbox') + (n ? ' · ' + n + kkL(' okunmamış', ' unread') : ''); b.setAttribute('aria-label', b.title); }
   const pm = $('postaOzet'); if (pm) { const t = n ? kkL(n + ' okunmamış mektup', n + ' unread letters') : kkL('Okunmamış mektup yok', 'No unread letters'); if (pm.textContent !== t) pm.textContent = t; }
 }
 
