@@ -25,13 +25,22 @@
     let E = []; try { E = wEnts(); } catch (e) { }
     if (E.some(function (e) { return e.k !== 'me' && Math.abs(e.i - i) <= 2 && Math.abs(e.j - j) <= 2; })) return kkL('Çok yakında başka bir yer var (kamp, kaynak, kale…).', 'Something else stands too close (camp, resource, castle…).');
     try { if ((WTERP || []).some(function (p) { return Math.abs(p[0] - i) <= 1 && Math.abs(p[1] - j) <= 1; })) return kkL('Bir bölgenin üstüne kurulamaz.', 'Cannot be built on a region.'); } catch (e) { }
+    // 17.148: ortak harita; başka oyuncunun kalesine 2 karodan yakın olamaz
+    if (typeof kkYerDolu === 'function' && kkYerDolu(i, j)) return kkL('Yakında başka bir oyuncunun kalesi var.', 'Another player’s castle is too close.');
     return '';
   }
-  function tasi(i, j) {
+  let _bekliyor = false;
+  function tasi(i, j, bulutOk) {
     const ne = engel(i, j); if (ne) return toast(ne);
     if ((S.sefer || []).length) return toast(kkL('Yolda ordu varken kale taşınamaz', 'You can’t move while armies are marching'));
     const kl = kalan(); if (kl > 0) return toast(kkL('Yeniden taşımak için ' + sa(kl) + ' bekle', 'Wait ' + sa(kl) + ' to move again'));
     const b = bedel(); if (b && (S.mc || 0) < b) return toast('💎 ' + kkL(b + ' mücevher gerekli', b + ' gems needed'));
+    // 17.148: girişliyse karo önce ortak haritada (bulutta) alınır
+    if (!bulutOk && typeof kkKaleTasiOnce === 'function') {
+      if (_bekliyor) return; _bekliyor = true; toast('🌍 ' + kkL('Ortak haritada yer ayrılıyor…', 'Reserving the tile on the shared map…'));
+      kkKaleTasiOnce(i, j).then(function (ok) { _bekliyor = false; if (ok) tasi(i, j, true); }, function () { _bekliyor = false; });
+      return;
+    }
     if (b) S.mc -= b; else S.kxyG = gun();
     const eski = KXY().slice();
     S.kxy = [i, j]; S.kxyN = (S.kxyN || 0) + 1; S.kxyT = Date.now();
