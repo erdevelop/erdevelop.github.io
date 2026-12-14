@@ -56,7 +56,7 @@ function hedefHtml() {
   });
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'hay'; }).sort(function (a, b) { return a.o.lv - b.o.lv; }).forEach(function (e) {
     const o = e.o, T = wTargetEnemy(e), H = HAYV[o.t] || HAYV.kurt;
-    g2.push(koy(e, hedefSatir(e, H.i, kkEsc(kkL(H.n[0], H.n[1])) + kkL(' · Sv ', ' · Lv ') + o.lv, kkL('Av · düşman ', 'Hunt · enemy ') + say(T[0]) + kkL(' · hediye eşya', ' · gift item') + yol('obj', o.id), hedefPil(e))));
+    g2.push(koy(e, hedefSatir(e, H.i, kkEsc(kkL(H.n[0], H.n[1])) + kkL(' · Sv ', ' · Lv ') + o.lv, kkL('Av · ', 'Hunt · ') + (T[0].__hv ? '❤️ ' + fmt(T[0].__hv.can) + ' ⚔️ ' + fmt(T[0].__hv.vur) + ' 🛡️ ' + hayYuz(T[0].__hv.z) : say(T[0])) + kkL(' · hediye eşya', ' · gift item') + yol('obj', o.id), hedefPil(e))));
   });
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'res'; }).forEach(function (e) {
     const o = e.o, calisan = (S.sefer || []).some(function (m) { return m.kind === 'obj' && m.target === o.id; });

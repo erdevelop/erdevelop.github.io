@@ -250,7 +250,7 @@ function otkSeferOrdu() {
   const bas = otkBas(), bd = bas && otkDef(bas);
   return '<div class="otksec"><div class="otksh"><b>' + kkL('Takımını seç', 'Pick a team') + '</b>' + (bd ? '<small>👑 ' + kkEsc(komkAd(bd)) + kkL(' her sefere katılır', ' joins every march') + '</small>' : '') + '</div><div class="otkts">' + otkKartlar() + '</div></div>';
 }
-function otkGucE(E, def) { let a = 0, h = 0; for (const k in E) { const n = E[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h) * (def || 1); }
+function otkGucE(E, def) { if (E && E.__hv && typeof hayGuc === 'function') return hayGuc(E.__hv); let a = 0, h = 0; for (const k in E) { const n = E[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h) * (def || 1); }
 function otkVsHtml(A, T) {
   if (!T || kkTot(A) < 1) return '<span id="w2es"></span><p class="eff" style="margin:0">' + kkL('Bir takım seç ya da elle asker ekle.', 'Pick a team or add soldiers by hand.') + '</p>';
   const d = tahminD(A, T[0], T[1]), kazan = d.r === 'kolay kazanırsın' || d.r === 'kazanırsın';

@@ -70,7 +70,7 @@ function npcSatirlar() {
 function npcKonum(n) { const i = +String(n.id).slice(1); return (WFIX.npc && WFIX.npc[i]) || [WC, WC]; }
 
 /* ---------- hayvanlar ---------- */
-function hayDusman(o) {
+function hayDusmanEski(o) { // 17.139: yalnız can/vuruş türetmek için (hayvansavas.js hayStat); savaşta asker birliği yok
   // 17.10: taban (oyuncu gücünün %20'si) seviye başına +%2 büyür; tabana takılan hayvanın gücü sayıyla artar (çarpan 1),
   // böylece yüksek seviye hem daha güçlü hem daha kalabalık görünür. Tabanı aşan doğal düşman eskisi gibi seviye çarpanıyla.
   const H = HAYV[o.t] || HAYV.kurt, mlt = 1 + .02 * (o.lv - 1), E0 = enemy(o.lv), E = kkTaban(E0, 1, .2 * mlt);
@@ -87,6 +87,7 @@ function hayOdul(o) {
   S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; S.f = kkTas(c, (S.f || 0) + f);
   const adet = 1 + (lv >= 10 ? 1 : 0) + (o.t === 'mamut' ? 1 : 0), es = [];
   for (let k = 0; k < adet; k++) { const id = H.es[Math.min(H.es.length - 1, Math.floor(Math.random() * Math.random() * H.es.length + (lv >= 12 && Math.random() < .35 ? 1 : 0)))]; try { cantaEkle(id, 1, false); es.push(esyaAd(id)); } catch (e) { } }
+  if (window.kkCap && window.kkCap.hay) window.kkCap.hay.es = es.slice(); // 17.139: rapora çanta eşyaları
   return '🎁 ' + hayAd(o) + kkL(' avlandı! ', ' hunted! ') + es.join(', ') + ' · +' + fmt(g) + kkL(' altın, +', ' gold, +') + fmt(f) + kkL(' yemek', ' food');
 }
 function hayEnsure() {

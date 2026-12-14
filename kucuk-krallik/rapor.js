@@ -97,6 +97,7 @@ function kkRaporSavas(m, cap, ad, ek) {
     loot: r0 ? kkRapFark(r0) : null, yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0,
     cesur: !!ek.cesur, tak: ek.tak || null, dtak: ek.dtak || null,
     hasar: ek.hasar != null ? ek.hasar : undefined, yikildi: ek.yikildi != null ? !!ek.yikildi : undefined, // 17.128: posta ve günlük kayıt anında doğru hasarı yazar
+    hay: cap.hay || undefined, // 17.139: hayvan savaşı (can, vuruş, zırh, tur tur)
     kah: (ek.kah || []).map(function (id) { const h = typeof kahBul === 'function' ? kahBul(id) : null; return h ? (KAHS[h.s] || {}).i + ' ' + h.ad + ' (' + kkL('Sv ', 'Lv ') + h.sv + ')' : ''; }).filter(Boolean), kmk: kkRapKomutan(ek.kah), guc: cap.guc || null, col: m && m.kind === 'lord' ? kkLordRenk(m) : null, hava: typeof havaNow === 'function' ? havaNow() : ''
   });
 }
@@ -112,6 +113,7 @@ function kkRapZaman(t) {
 function kkRapIkon(r) { return r.yer === 'siginma' ? '🏚️' : r.yer === 'kusatma' ? '🏯' : r.yer === 'canavar' ? '👹' : r.yer === 'savunma' ? (r.win ? '🛡️' : '🔥') : (r.win ? '🏆' : '💀'); }
 function kkRapSonuc(r) {
   if (r.yer === 'siginma') return kkL('sığındın', 'sheltered');
+  if (r.hay && typeof hayRapSonuc === 'function') return hayRapSonuc(r);
   if (r.yer === 'canavar') return r.yikildi ? kkL('canavar yıkıldı', 'monster slain') : fmt(r.hasar || 0) + kkL(' hasar', ' damage');
   if (r.yer === 'kusatma') return r.yikildi ? kkL('sur yıkıldı', 'walls fell') : kkL('sura hasar', 'wall damage');
   if (r.yer === 'savunma') return r.win ? kkL('püskürtüldü', 'repelled') : kkL('yağmalandı', 'plundered');
@@ -130,6 +132,7 @@ function kkRapKayip(r) { return Math.max(0, kkTot(r.A0) - kkTot(r.A1)); }
 function kkRapSatir(r, yeni) {
   const kay = kkRapKayip(r), lt = kkRapLoot(r.loot, true);
   const alt = [kkRapSonuc(r), kkRapZaman(r.t)];
+  if (r.hay && typeof hayRapKisa === 'function') alt.push(hayRapKisa(r));
   if (r.yer !== 'siginma') alt.push(kkL('kayıp ', 'losses ') + fmt(kay) + (r.yarali ? kkL(' (' + fmt(r.yarali) + ' yaralı)', ' (' + fmt(r.yarali) + ' wounded)') : ''));
   if (lt) alt.push(lt);
   const sinif = r.yer === 'siginma' || (!r.win && r.yer !== 'kusatma' && r.yer !== 'canavar') ? 'kotu' : 'iyi';
@@ -163,7 +166,8 @@ function kkRapOzet(r) {
   h += '<p class="rozs ' + (r.win ? 'rozi' : 'rozk') + '">' + ust.join(' · ') + '</p>';
   if (r.yer === 'canavar') h += '<p class="eff">' + kkL('Lonca canavarına ', 'You dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the guild monster') + (r.yikildi ? kkL('; canavar yıkıldı!', '; the monster fell!') : '') + '</p>';
   if (r.yer === 'kusatma') h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : '') + '</p>';
-  if (kkTot(r.A0) || kkTot(r.E0)) {
+  if (r.hay && typeof hayRapOzet === 'function') h += hayRapOzet(r);
+  else if (kkTot(r.A0) || kkTot(r.E0)) {
     const hc = function (x0, x1) { return fmt(x0) + ' → ' + fmt(x1) + (x0 > x1 ? ' <small class="rk">−' + fmt(x0 - x1) + '</small>' : ''); };
     h += '<p class="eff">🔵 ' + kkL('Ordun ', 'Your army ') + hc(kkTot(r.A0), kkTot(r.A1)) + (kkTot(r.E0) ? ' · 🔴 ' + kkL('Düşman ', 'Enemy ') + hc(kkTot(r.E0), kkTot(r.E1)) : '') + '</p>';
   }
@@ -195,6 +199,7 @@ function kkRapDetay(r) {
 }
 function kkRapAyrinti(r) {
   let h = '';
+  if (r.hay && typeof hayRapAyrinti === 'function') { h += hayRapAyrinti(r); if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + HAVA[r.hava].i + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>'; return h; }
   const ks = Object.keys(U).filter(function (k) { return (r.A0[k] || 0) || (r.E0[k] || 0); });
   if (ks.length && r.yer !== 'kusatma') {
     h += '<div class="rt"><table class="rtab"><tr><th>' + kkL('Birlik', 'Unit') + '</th><th>' + kkL('Ordun', 'Yours') + '</th><th>' + kkL('Düşman', 'Enemy') + '</th></tr>' + ks.map(function (k) {
@@ -266,7 +271,7 @@ function raporInit() {
     if (b.dataset.rposta) { postaAc('hep'); return; }
     if (b.dataset.rfil) { kkRapFiltre = b.dataset.rfil; kkRapAcik = null; el._h = ''; raporRender(); return; }
     if (b.dataset.rtum) { kkRapTum = !kkRapTum; el._h = ''; raporRender(); return; }
-    if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
+    if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn, hay: r.hay }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
     if (b.dataset.rhed) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rhed; }); const t = r && kkRapHedef(r); if (t) { wSelect(t); const hv = $('hedefv'); if (hv) { hv._h = ''; render(); const c = hv.querySelector('.hsel'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } return; }
   });
 }
