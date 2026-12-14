@@ -34,6 +34,7 @@ function zrlKarsiPuan(A) {
   const t = kkTot(A) || 1, P = {};
   for (const e in U) {
     if (e === 'cat') continue;
+    if (e === 'mage' && (function () { try { return stg(S.lv) < 3; } catch (x) { return true; } })()) continue; // 17.172: büyücü Şehir çağından
     let s = 0; for (const p in A) if (A[p] > 0) s += (A[p] / t) * (mul(e, p) - .6 * (mul(p, e) - 1));
     P[e] = s;
   }
