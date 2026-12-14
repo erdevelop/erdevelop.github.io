@@ -117,7 +117,7 @@ function ogHtml() {
     '<div><b>' + fmt(topEgt) + '</b><small>' + kkL('eğitimde', 'training') + '</small></div>' +
     '<div><b>' + fmt(topRev) + '</b><small>' + kkL('revirde', 'wounded') + '</small></div></div>';
   h += '<p class="eff ogbak"><small>' + kkL('Bakım: ', 'Upkeep: ') + '<i class="ic f"></i>' + fmt(Math.round(up.f * 10) / 10) + kkL('/sn', '/s') + ' · <i class="ic a"></i>' + fmt(Math.round(up.a * 10) / 10) + kkL('/sn', '/s') + ' · ⚔️ ' + fmt(pop) + '/' + fmt(cp) + kkL(' kışla sınırı', ' barracks cap') + '</small></p>';
-  h += '<h4 class="ogh">' + kkL('Birlikler', 'Units') + '</h4>';
+  h += '<h4 class="ogh">' + kkL('Askerler', 'Troops') + '</h4>';
   N.ks.forEach(function (k) {
     if (k === 'sc') { h += '<h4 class="ogh">' + kkL('Keşif', 'Scouting') + '</h4>'; }
     const u = k === 'sc' ? SC : U[k]; if (!u) return;
