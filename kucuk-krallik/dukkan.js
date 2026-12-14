@@ -7,7 +7,7 @@
 
 // p: altın [sabit, dk] · rel: kalıntı · lim: günlük sınır
 const DUKKAN = [
-  // 17.185: türlü hızlandırmalar ucuz ve bol, genel hızlandırma pahalı ve az
+  // 17.186: türlü hızlandırmalar ucuz ve bol, genel hızlandırma pahalı ve az
   { id: 'in15', p: [120, 12], lim: 8 },
   { id: 'in60', p: [300, 40], lim: 5 },
   { id: 'in480', p: [1800, 240], lim: 2 },
@@ -35,7 +35,7 @@ const DK_INDIRIM = .7;
 function dk() { const g = dayNo(); if (!S.dk || S.dk.g !== g) S.dk = { g: g, al: {}, gor: 0 }; return S.dk; }
 function dkFirsat() { if (stg(S.lv) < 2) return null; /* fırsatlar Kasaba çağında başlar */ const g = dayNo(), L = DUKKAN.filter(function (x) { return x.p; }); return L[((g * 7919) % L.length + L.length) % L.length].id; }
 /* Fiyatlar eşyanın karşılığına bağlı:
-   · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın). Türlü (inşaat/araştırma/eğitim) %20 indirimli, genel %35 pahalı (17.185).
+   · Hızlandırma: ⚡ altınla hızlandırma kuru (her 30 sn 1 altın). Türlü (inşaat/araştırma/eğitim) %20 indirimli, genel %35 pahalı (17.186).
    · Erzak sandığı: içindeki kaynağın Tüccar'daki altın karşılığının %70'i (1 altın = 15 odun; taş 1,4, demir 2, yemek ve su 0,6).
    · Yürüyüş hızlandırma (%25 / %50), şifa iksiri ve kalkan: çağa göre sabit (Köy ×1, Kasaba ×2, Şehir ×4, Krallık ×7, İmparatorluk ×12; taban fiyatın yarısı). */
 const DK_DEGER = { w: 1, s: 1.4, i: 2, f: .6, a: .6 };

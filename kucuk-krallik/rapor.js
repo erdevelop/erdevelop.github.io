@@ -233,7 +233,7 @@ function kkRapAyrinti(r) {
   if (r.hay && typeof hayRapAyrinti === 'function') { h += hayRapAyrinti(r); if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + HAVA[r.hava].i + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>'; return h; }
   const ks = Object.keys(U).filter(function (k) { return (r.A0[k] || 0) || (r.E0[k] || 0); });
   if (ks.length && r.yer !== 'kusatma') {
-    h += '<div class="rt"><table class="rtab"><tr><th>' + kkL('Birlik', 'Unit') + '</th><th>' + kkL('Ordun', 'Yours') + '</th><th>' + kkL('Düşman', 'Enemy') + '</th></tr>' + ks.map(function (k) {
+    h += '<div class="rt"><table class="rtab"><tr><th>' + kkL('Asker', 'Unit') + '</th><th>' + kkL('Ordun', 'Yours') + '</th><th>' + kkL('Düşman', 'Enemy') + '</th></tr>' + ks.map(function (k) {
       const a0 = r.A0[k] || 0, a1 = r.A1[k] || 0, e0 = r.E0[k] || 0, e1 = r.E1[k] || 0;
       const hc = function (x0, x1) { return x0 ? fmt(x0) + ' → ' + fmt(x1) + (x0 > x1 ? ' <small class="rk">−' + fmt(x0 - x1) + '</small>' : '') : '–'; };
       return '<tr><td>' + kkEsc(kkT(U[k].n)) + '</td><td>' + hc(a0, a1) + '</td><td>' + hc(e0, e1) + '</td></tr>';
@@ -349,8 +349,8 @@ function kkRapTurOlay(r) {
     });
     const tuk = function (P, C) { return K.filter(function (k, j) { return P[j] > 0 && !C[j]; }).map(ad); };
     const te = tuk(PE, CE), ta = tuk(PA, CA), sonA = !top(CA), sonE = !top(CE), son = i === n - 1;
-    if (te.length && !(son && sonE)) o.push('🔴 ' + (te.length > 1 ? kkL('Düşmanın tükenen birlikleri: ', 'Enemy units wiped out: ') : kkL('Düşmanın tükenen birliği: ', 'Enemy unit wiped out: ')) + te.join(', ') + '.');
-    if (ta.length && !(son && sonA)) o.push('🔵 ' + (ta.length > 1 ? kkL('Tükenen birliklerin: ', 'Your units wiped out: ') : kkL('Tükenen birliğin: ', 'Your unit wiped out: ')) + ta.join(', ') + '.');
+    if (te.length && !(son && sonE)) o.push('🔴 ' + (te.length > 1 ? kkL('Düşmanın tükenen asker türleri: ', 'Enemy units wiped out: ') : kkL('Düşmanın tükenen asker türü: ', 'Enemy unit wiped out: ')) + te.join(', ') + '.');
+    if (ta.length && !(son && sonA)) o.push('🔵 ' + (ta.length > 1 ? kkL('Tükenen asker türlerin: ', 'Your units wiped out: ') : kkL('Tükenen asker türün: ', 'Your unit wiped out: ')) + ta.join(', ') + '.');
     if (son) {
       if (sonA && sonE) o.push('☠️ ' + kkL('İki ordu da son askerine kadar düştü.', 'Both armies fell to the last soldier.'));
       else if (sonE) o.push('🏆 ' + kkL('Son düşman askeri düştü.', 'The last enemy soldier fell.'));
@@ -387,7 +387,7 @@ function kkRapTurSatir(r, g, K) {
   const aday = [vb, ve].filter(function (v) { return v && (g.sessiz || v.m > 1); }).sort(function (p, q) { return q.x - p.x; })[0];
   let metin = kkEsc(g.sessiz ? kkL('Karşılıklı yıpratma.', 'Trading blows.') : ilk.o.join(' '));
   if (aday) metin += ' <small class="rtv">' + kkL('En çok vuran: ', 'Top hitter: ') + kkRapVurMetin(aday) + '</small>';
-  let d = '<table class="rtab rttab"><tr><th>' + kkL('Birlik', 'Unit') + '</th><th>🔵 ' + kkL('Ordun', 'Yours') + '</th><th>🔴 ' + kkL('Düşman', 'Enemy') + '</th></tr>';
+  let d = '<table class="rtab rttab"><tr><th>' + kkL('Asker', 'Unit') + '</th><th>🔵 ' + kkL('Ordun', 'Yours') + '</th><th>🔴 ' + kkL('Düşman', 'Enemy') + '</th></tr>';
   K.forEach(function (k, j) {
     const a0 = ilk.PA[j], a1 = sonT.CA[j], e0 = ilk.PE[j], e1 = sonT.CE[j]; if (!a0 && !e0) return;
     const hc = function (x0, x1) { return x0 ? (x0 > x1 ? '<span class="rk">−' + fmt(x0 - x1) + '</span>' : '−0') + ' <small>(' + kkL('kalan ', 'left ') + fmt(x1) + ')</small>' : '–'; };

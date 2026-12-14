@@ -226,7 +226,7 @@ function kyNufHtml() {
   h += '<h4>' + kkL('Ordu (kışla sınırları)', 'Army (barracks caps)') + '</h4>';
   let var_ = false; Object.keys(U).forEach(function (k) { const c = kyAskCap(k); if (!c && !(S.ar[k] > 0)) return; var_ = true; const n = kyAskSay(k); h += kdSatir((typeof birimIk === 'function' ? birimIk(k) : '') + kkT(U[k].n), '<span class="' + (n >= c ? 'eks' : 'art') + '">' + fmt(n) + ' / ' + fmt(c) + '</span>', 'alt'); });
   if (!var_) h += '<p class="kdnot">' + kkL('Henüz kışlan yok.', 'No barracks yet.') + '</p>';
-  h += '<p class="kdnot">' + kkL('Köylü sayısını Ev belirler; Ana binada yemekle de yetiştirebilirsin. Asker sınırını her birliğin kendi kışlası belirler (seferdeki, eğitimdeki ve yaralılar dahil).', 'The House sets how many villagers you can have; you can also train them at the Town hall with food. Each unit’s own barracks sets its cap (marching, training and wounded included).') + '</p>';
+  h += '<p class="kdnot">' + kkL('Köylü sayısını Ev belirler; Ana binada yemekle de yetiştirebilirsin. Asker sınırını her asker türünün kendi kışlası belirler (seferdeki, eğitimdeki ve yaralılar dahil).', 'The House sets how many villagers you can have; you can also train them at the Town hall with food. Each unit’s own barracks sets its cap (marching, training and wounded included).') + '</p>';
   return h;
 }
 function kyGoc() {

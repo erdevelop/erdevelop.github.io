@@ -76,7 +76,7 @@ function gzOdul(z, i) {
     // Sv 20'de 4 milyon altın veriyordu. Ödül artık kademeye ve çağa bağlı, sınırlı.
     o.push({ t: 'g', n: Math.round((typeof kkOdul === 'function' ? kkOdul('g', 250 * t, 15 * t) : 250 * t) / 50) * 50 });
   } else if (z.k === 'kom') o.push({ t: 'cek', n: az(1 + Math.floor(i / 3)) });
-  else if (z.k === 'ars') o.push({ t: 'esya', id: 'ar60', n: az(1 + Math.floor(i / 2)) }); // 17.185: araştırma zinciri araştırma hızlandırması verir
+  else if (z.k === 'ars') o.push({ t: 'esya', id: 'ar60', n: az(1 + Math.floor(i / 2)) }); // 17.186: araştırma zinciri araştırma hızlandırması verir
   else if (z.k === 'sav') { o.push({ t: 'esya', id: 'kese', n: az(1 + Math.floor(i / 3)) }, { t: 'esya', id: 'eg60', n: 1 }); if (i >= 2) o.push({ t: 'esya', id: 'boru', n: 1 }); }
   else o.push({ t: 'esya', id: 'snd120', n: az(1 + Math.floor(i / 3)) }, { t: 'esya', id: 'kese', n: 1 });
   if (t % 5 === 0) o.push({ t: 'tac', n: 1 });

@@ -6,11 +6,11 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. cantaInit, icerikInit içinden çağrılır. */
 
 const ESYA = {
-  // 17.185: genel hızlandırma her işte (inşaat, araştırma, eğitim) çalışır; artık daha seyrek (günlük ödüller, dükkanda pahalı). Türlü olanlar aşağıda.
+  // 17.186: genel hızlandırma her işte (inşaat, araştırma, eğitim) çalışır; artık daha seyrek (günlük ödüller, dükkanda pahalı). Türlü olanlar aşağıda.
   hz5: { i: '⏩', n: ['Genel hızlandırma 5 dk', 'General speed-up 5 min'], d: ['Her işi kısaltır: inşaat, araştırma ya da eğitim, 5 dakika. İşin yanındaki ⏩ düğmesi önce o işin kendi hızlandırmalarını, yetmezse bunu kullanır.', 'Works on any job: build, research or training, 5 minutes. The ⏩ button next to a job uses that job’s own speed-ups first, then this.'], hz: 5, r: 2 },
   hz60: { i: '⏩', n: ['Genel hızlandırma 1 saat', 'General speed-up 1 hour'], d: ['Her işi 1 saat kısaltır: inşaat, araştırma ya da eğitim. Artan süre 5 dk genel hızlandırma olarak çantaya döner.', 'Cuts 1 hour from any job: build, research or training. Leftover time returns as 5 min general speed-ups.'], hz: 60, r: 3 },
   hz480: { i: '⏩', n: ['Genel hızlandırma 8 saat', 'General speed-up 8 hours'], d: ['Her işi 8 saat kısaltır: inşaat, araştırma ya da eğitim. Artan süre 5 dk genel hızlandırma olarak çantaya döner.', 'Cuts 8 hours from any job: build, research or training. Leftover time returns as 5 min general speed-ups.'], hz: 480, r: 3 },
-  // 17.185: türlü hızlandırmalar yalnız kendi işinde çalışır (tur: in inşaat · ar araştırma ve teçhizat · eg eğitim). Artan süre 15 dk'lık parçalar hâlinde aynı türden döner.
+  // 17.186: türlü hızlandırmalar yalnız kendi işinde çalışır (tur: in inşaat · ar araştırma ve teçhizat · eg eğitim). Artan süre 15 dk'lık parçalar hâlinde aynı türden döner.
   in15: { i: '🔨', n: ['İnşaat hızlandırma 15 dk', 'Building speed-up 15 min'], d: ['Yalnız bina inşaatını 15 dakika kısaltır.', 'Cuts 15 minutes from a building upgrade only.'], hz: 15, tur: 'in', res: 'hz-insaat', r: 1 },
   in60: { i: '🔨', n: ['İnşaat hızlandırma 1 saat', 'Building speed-up 1 hour'], d: ['Yalnız bina inşaatını 1 saat kısaltır. Artan süre 15 dk olarak döner.', 'Cuts 1 hour from a building upgrade only. Leftover returns as 15 min items.'], hz: 60, tur: 'in', res: 'hz-insaat', r: 2 },
   in480: { i: '🔨', n: ['İnşaat hızlandırma 8 saat', 'Building speed-up 8 hours'], d: ['Yalnız bina inşaatını 8 saat kısaltır. Artan süre 15 dk olarak döner.', 'Cuts 8 hours from a building upgrade only. Leftover returns as 15 min items.'], hz: 480, tur: 'in', res: 'hz-insaat', r: 3 },

@@ -19,7 +19,7 @@ const DST = [
     h: ['Kül Dağları’nın demircileri kuşatma makineleri döküyor; yakında ovalara inecekler. Ocakları sönmeden yollarını kes.', 'The smiths of the Ashen Peaks are casting siege engines; soon they will march on the plains. Cut them off before the forges cool.'],
     d: [['Kara cüruf yolu', 'Black slag road'], ['Ateş ocağı', 'Fire forge'], ['Mancınık sırtı', 'Catapult ridge'], ['Lav kapısı', 'Lava gate'], ['Demir ustası', 'The Iron Master']] },
   { i: '🌲', n: ['Gölge Ormanı', 'The Shadow Wood'], tb: 36, a: { inf: 3, spear: 3, arch: 3, cav: 3, cat: 1 },
-    h: ['Eski ormanın derinliklerinde bir gölge ordusu toplanıyor. Bütün birlikleri bir arada, en zorlu sınavın bu.', 'Deep in the old forest a shadow host is gathering. Every kind of troop marches with it; this is your hardest trial.'],
+    h: ['Eski ormanın derinliklerinde bir gölge ordusu toplanıyor. Bütün asker türleri bir arada, en zorlu sınavın bu.', 'Deep in the old forest a shadow host is gathering. Every kind of troop marches with it; this is your hardest trial.'],
     d: [['Yosunlu yol', 'Mossy path'], ['Örümcek vadisi', 'Spider hollow'], ['Taş halka', 'Stone ring'], ['Kara ağaç', 'The Black Tree'], ['Gölge kral', 'The Shadow King']] }
 ];
 const DST_EN = 5;

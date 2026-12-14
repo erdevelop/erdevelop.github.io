@@ -304,7 +304,7 @@ function kkIcSonra(m, o) {
 const ETK = [
   { id: 'ejder', i: '🐉', n: 'Ejder Haftası', ne: 'Dragon Week', d: 'Haritada bir Ejder İni belirdi. Ejderi yen: her zaferden sonra daha güçlü döner ve daha çok ganimet bırakır.', de: 'A Dragon’s Lair has appeared on the map. Defeat the dragon: after every victory it returns stronger and drops more loot.', h: 5, b: 'ejder yenildi', be: 'dragons defeated' },
   { id: 'haydut', i: '⛺', n: 'Haydut Avı', ne: 'Bandit Hunt', d: 'Bu hafta haydut kamplarını dağıt. Kamp bulamazsan haritada 🔍 ile ara.', de: 'Break up bandit camps this week. If you cannot find one, use 🔍 on the map.', h: 12, b: 'kamp dağıtıldı', be: 'camps broken' },
-  { id: 'hasat', i: '⛏️', n: 'Hasat Haftası', ne: 'Harvest Week', d: 'Haritadaki kaynak noktalarına birlik gönder; dolu dönen her birlik sayılır.', de: 'Send troops to resource sites on the map; every troop that returns loaded counts.', h: 15, b: 'yük getirildi', be: 'loads brought home' }
+  { id: 'hasat', i: '⛏️', n: 'Hasat Haftası', ne: 'Harvest Week', d: 'Haritadaki kaynak noktalarına ordu gönder; dolu dönen her sefer sayılır.', de: 'Send troops to resource sites on the map; every troop that returns loaded counts.', h: 15, b: 'yük getirildi', be: 'loads brought home' }
 ];
 function etkHafta() { return Math.floor((Date.now() / 864e5 + 3) / 7); } // pazartesi başlar
 function etkBitis() { return ((etkHafta() + 1) * 7 - 3) * 864e5; }

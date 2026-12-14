@@ -31,7 +31,7 @@ function kkResVar(yol) {
   return false;
 }
 // eşya simgesi: resmi varsa resim, yoksa emoji (listede olmayan eşyanın resmi de denenir)
-function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id], f = (E && E.res) || id; /* 17.185: E.res ortak resim (türlü hızlandırmalar) */ return ESYA_RESIM[id] || (E && kkResVar('kucuk-krallik/esya/' + f + '.webp')) ? '<img class="eik" src="kucuk-krallik/esya/' + f + '.webp" alt="" loading="lazy" decoding="async">' : (E ? E.i : ''); }
+function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id], f = (E && E.res) || id; /* 17.186: E.res ortak resim (türlü hızlandırmalar) */ return ESYA_RESIM[id] || (E && kkResVar('kucuk-krallik/esya/' + f + '.webp')) ? '<img class="eik" src="kucuk-krallik/esya/' + f + '.webp" alt="" loading="lazy" decoding="async">' : (E ? E.i : ''); }
 // kart başlığı simgesi (Simya atölyesi, Liman, Müze…): kucuk-krallik/ikon/b-<anahtar>.webp, 128×128 saydam; yoksa emoji
 const KART_IK = { simya: 1, kazan: 1, liman: 1, muze: 1, kule: 1, ferman: 1, destan: 1, felaket: 1, haydut: 1, kademe: 1, kervanyol: 1, loncakervan: 1, loncabot: 1, loncasavas: 1, rakip: 1, ralli: 1, loncabolge: 1, loncaars: 1, loncahedef: 1, binekyaris: 1, binek: 1, sus: 1, tarihsoru: 1, zorlu: 1, taht: 1, saray: 1, zindan: 1, tuzak: 1, turnuva: 1, kalegorunum: 1 };
 function kartIk(k, emo) { const y = 'kucuk-krallik/ikon/b-' + k + '.webp'; return KART_IK[k] || kkResVar(y) ? '<img class="kbi" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }

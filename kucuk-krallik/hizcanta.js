@@ -13,7 +13,7 @@
 const HZC_IDS = ['hz5', 'hz60', 'hz480'];   // genel, küçükten büyüğe
 const HZC_IK = '<img class="hzci" src="kucuk-krallik/esya/hz5.webp" alt="">';
 const HZC_PARCA = 300;                       // 5 dakika (sn): en küçük birim
-/* 17.185: türlü hızlandırmalar. İş önce kendi türündekilerle, yetmezse genelle hızlanır.
+/* 17.186: türlü hızlandırmalar. İş önce kendi türündekilerle, yetmezse genelle hızlanır.
    Türlü bir eşya bozulunca artan süre aynı türün en küçüğü (15 dk) olarak döner; 15 dk'yı doldurmayan artık (en çok 10 dk) düşer. */
 const HZC_AILE = { in: ['in15', 'in60', 'in480'], ar: ['ar15', 'ar60', 'ar480'], eg: ['eg15', 'eg30', 'eg60'] };
 function hzcBirim(id) { return ESYA[id].hz / 5; } // 5 dk parça sayısı: 1, 3, 6, 12, 96

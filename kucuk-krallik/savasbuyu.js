@@ -17,7 +17,7 @@ const SVB = [
   { id: 'buz', lv: 8, i: '❄️', n: ['Buz zinciri', 'Ice chains'], d: ['Düşman süvarisi ilk 2 tur donar: vuruşu −%60', 'Enemy cavalry is frozen for the first 2 rounds: −60% damage'], c: { f: 700, a: 700, g: 30 }, dk: 30 },
   { id: 'tas', lv: 12, i: '🪨', n: ['Taş kalkan', 'Stone shield'], d: ['İlk 2 tur ordunun aldığı hasar −%30', 'Your army takes −30% damage in the first 2 rounds'], c: { s: 1000, g: 40 }, dk: 40 },
   { id: 'dalga', lv: 16, i: '💚', n: ['Şifa dalgası', 'Healing wave'], d: ['Savaş bitince ölenlerin %15’i ayağa kalkar', 'After the battle 15% of the fallen get back up'], c: { f: 1300, a: 1300, g: 60 }, dk: 60 },
-  { id: 'yildirim', lv: 20, i: '⚡', n: ['Yıldırım', 'Lightning'], d: ['2. ve 4. turda en kalabalık düşman birliğine yıldırım düşer', 'In rounds 2 and 4 lightning strikes the largest enemy unit'], c: { i: 1300, g: 80 }, dk: 60 }
+  { id: 'yildirim', lv: 20, i: '⚡', n: ['Yıldırım', 'Lightning'], d: ['2. ve 4. turda en kalabalık düşman asker türüne yıldırım düşer', 'In rounds 2 and 4 lightning strikes the largest enemy unit'], c: { i: 1300, g: 80 }, dk: 60 }
 ];
 const SVB_MAX = 3, SVB_ATES = .8, SVB_YIL = .5, SVB_BUZ = .4, SVB_TAS = .7, SVB_SIFA = .15;
 // 17.179: büyü gücü çarpanı (Saray savaşlarında 0,5; saray.js window._kkBuyuCarp kurar)

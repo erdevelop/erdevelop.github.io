@@ -356,7 +356,7 @@ function otkOgHtml() {
   h += '<div class="otkog">' + Object.keys(U).filter(function (k) { return (S.lv[k] || 0) >= 1 || N.ev[k] + N.sef[k] + N.egt[k] > 0; }).map(function (k) {
     const u = U[k], tot = N.ev[k] + N.sef[k];
     return '<div class="ogrow" data-ogu="' + k + '" role="button" tabindex="0"><img src="kucuk-krallik/birim/' + k + '-k.webp" alt=""><b>' + fmt(tot) + '</b><small>' + kkEsc(kkT(u.n)) + '</small>' + (u.g && u.g.length ? '<small class="ogus">› ' + u.g.map(kkT).join(', ') + '</small>' : '<small class="ogus">&nbsp;</small>') + (N.sef[k] || N.egt[k] || N.rev[k] ? '<small class="ogek">' + (N.sef[k] ? '⚔️' + otkKisa(N.sef[k]) + ' ' : '') + (N.egt[k] ? '🏋️' + otkKisa(N.egt[k]) + ' ' : '') + (N.rev[k] ? '🩹' + otkKisa(N.rev[k]) : '') + '</small>' : '') + '</div>';
-  }).join('') + '</div><p class="eff" style="margin:4px 0 0"><small>' + kkL('“›” üstün olduğu birlik. Ayrıntı için birliğe dokun.', '“›” is what it beats. Tap a unit for details.') + '</small></p>';
+  }).join('') + '</div><p class="eff" style="margin:4px 0 0"><small>' + kkL('“›” üstün olduğu asker türü. Ayrıntı için asker türüne dokun.', '“›” is what it beats. Tap a unit for details.') + '</small></p>';
   // takımlar
   if (kahAcik()) {
     const T = otkVeri(); let r = '', top = 0;
