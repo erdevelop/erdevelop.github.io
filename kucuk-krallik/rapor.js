@@ -157,29 +157,60 @@ function kkRapOneri(r) {
 }
 /* rapor: önce özet (sonuç, kayıp, ganimet, komutanlar, neden), "Detaylar" ile bütün ayrıntılar */
 const kkRapDty = {}; // bu oturumda detayı açık raporlar
+/* 17.140: rapor özeti "karşı karşıya" düzeninde (Erdal A tasarımını seçti): sonuç bandı, solda ordun (birlik resimleri),
+   sağda düşman (birlikler ya da hayvan resmi, can çubuğu), simgeli ganimet kutuları, komutanlar, "neden" çipleri */
+const RAP_HAYR = { kurt: 1, domuz: 1, ayi: 1, kaplan: 1, mamut: 1 };
+function kkRapIyi(r) { return !(r.yer === 'siginma' || (!r.win && r.yer !== 'kusatma' && r.yer !== 'canavar')); }
+function kkRapBirlik(o1, o0, k, dus, col) {
+  const a0 = o0[k] || 0, a1 = o1[k] || 0;
+  return '<div class="rvu"><span class="rvth' + (dus ? ' e' : '') + '"' + (col ? ' style="border-color:' + col + '"' : '') + '><img src="kucuk-krallik/birim/' + k + '.webp" alt="" loading="lazy"></span><span><b>' + kkEsc(kkT(U[k].n)) + '</b><small>' + fmt(a1) + ' / ' + fmt(a0) + (a0 > a1 ? ' <span class="rk">−' + fmt(a0 - a1) + '</span>' : '') + '</small></span></div>';
+}
 function kkRapOzet(r) {
   let h = '';
-  const G = r.guc && typeof rgGuc === 'function' ? rgGuc(r) : null;
-  const ust = [kkRapIkon(r) + ' <b>' + kkEsc(kkRapSonuc(r).replace(/^./, function (c) { return c.toLocaleUpperCase(kkL('tr', 'en')); })) + '</b>'];
-  if (r.tur) ust.push(r.tur + kkL(' tur', ' rounds'));
-  if (G && G.oran < 9) ust.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1');
-  h += '<p class="rozs ' + (r.win ? 'rozi' : 'rozk') + '">' + ust.join(' · ') + '</p>';
+  const G = r.guc && typeof rgGuc === 'function' ? rgGuc(r) : null, iyi = kkRapIyi(r);
+  const alt = [];
+  if (r.tur) alt.push(r.tur + kkL(' tur', ' rounds'));
+  if (G && G.oran < 9) alt.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1' + (G.oran >= 1 ? kkL(' senin lehine', ' in your favour') : kkL(' düşman lehine', ' in the enemy’s favour')));
+  h += '<div class="rvband' + (iyi ? '' : ' kot') + '"><span class="rvbi">' + kkRapIkon(r) + '</span><div><b>' + kkEsc(kkRapSonuc(r).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
   if (r.yer === 'canavar') h += '<p class="eff">' + kkL('Lonca canavarına ', 'You dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the guild monster') + (r.yikildi ? kkL('; canavar yıkıldı!', '; the monster fell!') : '') + '</p>';
   if (r.yer === 'kusatma') h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : '') + '</p>';
-  if (r.hay && typeof hayRapOzet === 'function') h += hayRapOzet(r);
-  else if (kkTot(r.A0) || kkTot(r.E0)) {
-    const hc = function (x0, x1) { return fmt(x0) + ' → ' + fmt(x1) + (x0 > x1 ? ' <small class="rk">−' + fmt(x0 - x1) + '</small>' : ''); };
-    h += '<p class="eff">🔵 ' + kkL('Ordun ', 'Your army ') + hc(kkTot(r.A0), kkTot(r.A1)) + (kkTot(r.E0) ? ' · 🔴 ' + kkL('Düşman ', 'Enemy ') + hc(kkTot(r.E0), kkTot(r.E1)) : '') + '</p>';
+  // iki taraf karşı karşıya
+  const ka = Object.keys(U).filter(function (k) { return r.A0[k]; }), ke = Object.keys(U).filter(function (k) { return r.E0[k]; });
+  let sol = '', sag = '';
+  if (ka.length) {
+    sol = '<div class="rvcol"><p class="rvch">🔵 ' + kkL('ORDUN', 'YOUR ARMY') + '</p>' + ka.map(function (k) { return kkRapBirlik(r.A1, r.A0, k); }).join('') +
+      '<p class="rvtot">' + fmt(kkTot(r.A1)) + ' / ' + fmt(kkTot(r.A0)) + (kkRapKayip(r) ? ' <span class="rk">−' + fmt(kkRapKayip(r)) + '</span>' : '') + (r.yarali ? '<small class="ryel">⚕️ ' + fmt(r.yarali) + kkL(' yaralı revirde', ' wounded in the infirmary') + '</small>' : '') + '</p></div>';
   }
-  if (r.yarali) h += '<p class="eff">⚕️ ' + fmt(r.yarali) + kkL(' yaralı revirde', ' wounded in the infirmary') + '</p>';
-  const lt = kkRapLoot(r.loot); if (lt) h += '<p class="eff">' + (r.yer === 'savunma' && !r.win ? kkL('Yağmalanan: ', 'Plundered: ') : kkL('Ganimet: ', 'Loot: ')) + '<b>' + kkEsc(lt) + '</b></p>';
-  if (r.kmk && r.kmk.length) h += '<div class="rkmo">' + r.kmk.map(function (k) {
+  if (r.hay) {
+    const hv = r.hay, p = hv.can0 ? Math.max(0, Math.min(1, hv.c2 / hv.can0)) : 0, p1 = hv.can0 ? Math.max(0, Math.min(1, hv.c1 / hv.can0)) : 0;
+    const im = RAP_HAYR[hv.t] ? '<img src="kucuk-krallik/hedef/' + hv.t + '.webp" alt="" loading="lazy">' : '<span class="rvemo">' + hv.i + '</span>';
+    sag = '<div class="rvcol e"><p class="rvch">🔴 ' + kkL('DÜŞMAN', 'ENEMY') + '</p><div class="rvbig' + (r.win ? ' yen' : '') + '">' + im + '<b>' + kkEsc(kkL(hv.n[0], hv.n[1])) + '</b>' +
+      '<span class="rvcan" title="' + kkL('can', 'health') + '"><i class="d" style="width:' + (p1 * 100).toFixed(1) + '%"></i><i class="s" style="width:' + (p * 100).toFixed(1) + '%"></i></span>' +
+      '<small>❤️ ' + fmt(hv.c2) + ' / ' + fmt(hv.can0) + (hv.c1 > hv.c2 ? ' <span class="rk">−' + fmt(hv.c1 - hv.c2) + '</span>' : '') + '</small>' +
+      '<small>⚔️ ' + fmt(hv.vur) + ' · 🛡️ ' + (typeof hayYuz === 'function' ? hayYuz(hv.z) : '') + '</small>' +
+      (typeof hayZyAd === 'function' && hv.zy ? '<small>🎯 ' + kkL('zayıf yanı: ', 'weak spot: ') + kkEsc(hayZyAd(hv)) + '</small>' : '') +
+      '<small class="' + (r.win ? 'rvok' : 'rk') + '">' + (r.win ? '☠ ' + kkL('avlandı', 'hunted') : '🩸 ' + kkL('yaralı kaçtı', 'fled wounded')) + '</small></div></div>';
+  } else if (ke.length) {
+    sag = '<div class="rvcol e"' + (r.col ? ' style="border-color:' + r.col + '"' : '') + '><p class="rvch">🔴 ' + kkL('DÜŞMAN', 'ENEMY') + '</p>' + ke.map(function (k) { return kkRapBirlik(r.E1, r.E0, k, 1, r.col); }).join('') +
+      '<p class="rvtot">' + fmt(kkTot(r.E1)) + ' / ' + fmt(kkTot(r.E0)) + (kkTot(r.E0) > kkTot(r.E1) ? ' <span class="rk">−' + fmt(kkTot(r.E0) - kkTot(r.E1)) + '</span>' : '') + (r.win && kkTot(r.E1) < .5 ? '<small class="rvok">☠ ' + kkL('yenildi', 'defeated') + '</small>' : '') + '</p></div>';
+  }
+  if (sol && sag) h += '<div class="rvvs">' + sol + '<span class="rvmid">VS</span>' + sag + '</div>';
+  else if (sol || sag) h += '<div class="rvvs tek">' + sol + sag + '</div>';
+  if (r.hay && !r.win) h += '<p class="eff"><small>🩸 ' + kkL('Bir dahaki avda canı ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' olarak başlar (komşular önce avlamazsa).', 'Next hunt starts at ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' health (unless a neighbour gets it first).') + '</small></p>';
+  // ganimet: kaynak simgeleriyle, miktar hep yazılı
+  const l = r.loot || {}, kut = [];
+  for (const k in RAP_RAD) if (l[k]) kut.push('<span class="rvlt' + (l[k] < 0 ? ' eks' : '') + '"><img src="kucuk-krallik/ikon/k-' + k + '.webp" alt="" loading="lazy"><span>' + (l[k] > 0 ? '+' : '−') + fmt(Math.abs(l[k])) + '<small>' + kkEsc(kkT(RAP_RAD[k])) + '</small></span></span>');
+  if (l.rel) kut.push('<span class="rvlt"><span class="rvemo">🏺</span><span>+' + fmt(l.rel) + '<small>' + kkL('kalıntı', 'relic') + '</small></span></span>');
+  if (r.hay && r.hay.es && r.hay.es.length) r.hay.es.forEach(function (x) { kut.push('<span class="rvlt"><span class="rvemo">🎁</span><span>' + kkEsc(x) + '<small>' + kkL('çantana', 'to your bag') + '</small></span></span>'); });
+  if (kut.length) h += '<p class="rvsec">' + (r.yer === 'savunma' && !r.win ? kkL('Yağmalanan', 'Plundered') : kkL('Ganimet', 'Loot')) + '</p><div class="rvloot">' + kut.join('') + '</div>';
+  if (r.kmk && r.kmk.length) h += '<p class="rvsec">' + kkL('Komutanlar', 'Commanders') + '</p><div class="rkmo">' + r.kmk.map(function (k) {
     const im = k.kart && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[k.kart] ? '<img src="kucuk-krallik/komutan/' + k.kart + '.webp" alt="" loading="lazy">' : '<span>🎖️</span>';
     return '<span class="rkmc">' + im + '<span><b>' + kkEsc(k.ad) + ' <small>' + kkL('Sv ', 'Lv ') + k.sv + '</small></b><small>' + kkEsc(k.k || (k.e && k.e[0]) || '') + '</small></span></span>';
   }).join('') + '</div>';
   if (r.guc && G && typeof rgNedenler === 'function') {
-    const N = rgNedenler(r, G), L = N.neden.slice(0, 2).concat(r.win ? [] : N.oneri.slice(0, 1).map(function (x) { return '💡 ' + x; }));
-    if (L.length) h += '<ul class="rl roz">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    const N = rgNedenler(r, G), L = N.neden.slice(0, 2).concat(r.win ? [] : N.oneri.slice(0, 1).map(function (x) { return '💡' + x; }));
+    const ik = function (x) { return /^💡/.test(x) ? ['💡', x.slice(2)] : /Sayıca|kalabalık|more soldiers/.test(x) ? ['👥', x] : /Güçlendirme|boosts/.test(x) ? ['💪', x] : /hasar|damage/.test(x) ? ['⚔️', x] : ['✦', x]; };
+    if (L.length) h += '<p class="rvsec">' + (iyi ? kkL('Neden kazandın', 'Why you won') : kkL('Neden kaybettin', 'Why you lost')) + '</p><div class="rvchips">' + L.map(function (x) { const p = ik(x); return '<span class="rvchip"><i>' + p[0] + '</i><span>' + p[1] + '</span></span>'; }).join('') + '</div>';
   }
   return h;
 }
