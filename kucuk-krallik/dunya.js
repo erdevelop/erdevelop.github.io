@@ -20,11 +20,11 @@ const NPC_LISTE = [
 // oyuncunun Ana bina seviyesine göre fark: çoğu aşağıda, biri aynı seviyede (hırs için)
 const NPC_OFF = [-6, -5, -4, -3, -2, -2, -1, 0];
 const HAYV = {
-  kurt: { i: '🐺', n: ['Kurt sürüsü', 'Wolf pack'], min: 1, u: { cav: 1 }, m: .8, es: ['hz5', 'yr25', 'hz60', 'kese'] },
-  domuz: { i: '🐗', n: ['Yaban domuzu', 'Wild boar'], min: 1, u: { spear: 1 }, m: .7, es: ['snd30', 'kese', 'hz5'] },
-  ayi: { i: '🐻', n: ['Boz ayı', 'Brown bear'], min: 4, u: { inf: 1 }, m: 1.1, es: ['snd120', 'sifa', 'hz60'] },
-  kaplan: { i: '🐅', n: ['Kaplan', 'Tiger'], min: 8, u: { cav: .6, arch: .4 }, m: 1.3, es: ['boru', 'yagma', 'hz480'] },
-  mamut: { i: '🦣', n: ['Mamut', 'Mammoth'], min: 15, u: { inf: .5, cat: .5 }, m: 1.8, es: ['bereket', 'snd120', 'hz480'] }
+  kurt: { i: '🐺', n: ['Kurt sürüsü', 'Wolf pack'], min: 1, u: { cav: 1 }, m: .8, es: ['in15', 'yr25', 'ar60', 'kese'] },
+  domuz: { i: '🐗', n: ['Yaban domuzu', 'Wild boar'], min: 1, u: { spear: 1 }, m: .7, es: ['snd30', 'kese', 'ar15'] },
+  ayi: { i: '🐻', n: ['Boz ayı', 'Brown bear'], min: 4, u: { inf: 1 }, m: 1.1, es: ['snd120', 'sifa', 'in60'] },
+  kaplan: { i: '🐅', n: ['Kaplan', 'Tiger'], min: 8, u: { cav: .6, arch: .4 }, m: 1.3, es: ['boru', 'yagma', 'eg60'] },
+  mamut: { i: '🦣', n: ['Mamut', 'Mammoth'], min: 15, u: { inf: .5, cat: .5 }, m: 1.8, es: ['bereket', 'snd120', 'in480'] }
 };
 const HAY_SAYI = 8;
 
