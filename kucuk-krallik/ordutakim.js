@@ -13,7 +13,7 @@
 const OTK_N = 5, OTK_KMAX = 3, OTK_ROMA = ['I', 'II', 'III', 'IV', 'V'];
 const OTK_RENK = { inf: '#c9824a', spear: '#b8a83e', arch: '#6fa65a', cav: '#5a8fc4', cat: '#9a6fc8' };
 if (typeof ALTS !== 'undefined') ALTS.o = {
-  ad: [['tak', 'Takımlar', 'Teams', '⚔️'], ['bir', 'Birlikler', 'Units', '🛡️'], ['kes', 'Keşif', 'Scouting', '🔭']],
+  ad: [['tak', 'Birlikler', 'Squads', '⚔️'], ['bir', 'Askerler', 'Troops', '🛡️'], ['kes', 'Keşif', 'Scouting', '🔭']],
   bk: { takim: 'tak', ordu: 'bir', egitim: 'bir', techizat: 'bir', kislalar: 'bir', kesif: 'kes' },
   id: { otkmv: 'tak', scout: 'kes', ogBtn: 'bir', ast: 'bir', 'am-a': 'bir', army: 'bir' }
 };
@@ -25,7 +25,7 @@ function otkVeri() {
   S.takim.length = OTK_N;
   return S.takim;
 }
-function otkAd(i) { const t = otkVeri()[i]; return (t && t.ad) || kkL('Takım ', 'Team ') + OTK_ROMA[i]; }
+function otkAd(i) { const t = otkVeri()[i]; return (t && t.ad) || kkL('Birlik ', 'Squad ') + OTK_ROMA[i]; }
 function otkKart(id) { try { return komk().k[id] || null; } catch (e) { return null; } }
 function otkDef(id) { try { return komkDef(id); } catch (e) { return null; } }
 function otkBas() { try { return komk().ak || ''; } catch (e) { return ''; } }
@@ -95,12 +95,12 @@ function otkDurum(i, A, ks) {
 }
 function otkBar(A) { const n = otkTop(A); if (!n) return '<span class="otkbar"></span>'; return '<span class="otkbar">' + Object.keys(U).filter(function (k) { return A[k]; }).map(function (k) { return '<i style="width:' + (A[k] / n * 100) + '%;background:' + OTK_RENK[k] + '"></i>'; }).join('') + '</span>'; }
 function otkListeHtml() {
-  if (!kahAcik()) return '<article class="card otkbos"><p class="eff" style="margin:0">' + kkL('Takım kurmak için önce bir komutan işe al: Komutan sekmesi.', 'Hire a commander first to build teams: Commander tab.') + '</p></article>';
+  if (!kahAcik()) return '<article class="card otkbos"><p class="eff" style="margin:0">' + kkL('Birlik kurmak için önce bir komutan işe al: Komutan sekmesi.', 'Hire a commander first to build teams: Commander tab.') + '</p></article>';
   const T = otkVeri(), bos = otkBosta(), rv = Object.keys(S.revir || {}).reduce(function (a, k) { return a + Math.floor(S.revir[k] || 0); }, 0);
   let top = 0, ask = 0, dolu = 0, satir = '';
   for (let i = 0; i < OTK_N; i++) {
     const A = otkBirlik(i), ks = otkKomlar(T[i]), n = otkTop(A);
-    if (!n && !ks.length) { satir += '<div class="otkr otkyeni" data-tk="' + i + '" role="button" tabindex="0"><span class="otkno">' + OTK_ROMA[i] + '</span><span>＋ ' + kkL('Takım kur · ' + OTK_KMAX + ' komutan, istediğin birlikler', 'Build a team · ' + OTK_KMAX + ' commanders, any troops') + '</span></div>'; continue; }
+    if (!n && !ks.length) { satir += '<div class="otkr otkyeni" data-tk="' + i + '" role="button" tabindex="0"><span class="otkno">' + OTK_ROMA[i] + '</span><span>＋ ' + kkL('Birlik kur · ' + OTK_KMAX + ' komutan, istediğin askerler', 'Build a team · ' + OTK_KMAX + ' commanders, any troops') + '</span></div>'; continue; }
     dolu++; ask += n; const G = otkGuc(A, ks); top += G.v;
     const d = otkDurum(i, A, ks);
     let por = ''; for (let j = 0; j < OTK_KMAX; j++) por += ks[j] ? otkPor(ks[j], 'otkp' + (j ? '' : ' otkl')) : '<span class="otkp otkpe">+</span>';
@@ -108,10 +108,10 @@ function otkListeHtml() {
       '<small>' + Object.keys(U).filter(function (k) { return A[k]; }).map(function (k) { return kkT(U[k].n) + ' ' + otkKisa(A[k]); }).join(' · ') + '</small></span><span class="otkg"><b>' + otkKisa(G.v) + '</b>' + (G.b > .0005 ? '<small>+' + kkL('%', '') + otkYuz(G.b) + kkL('', '%') + '</small>' : '') + '</span></div>';
   }
   const bt = otkTop(bos);
-  let h = '<article class="card otkoz"><div><b>' + otkKisa(top) + '</b><small>' + kkL('birleşik güç · ' + dolu + '/' + OTK_N + ' takım', 'combined power · ' + dolu + '/' + OTK_N + ' teams') + '</small></div><div class="otkozs"><span><b>' + fmt(ask) + '</b> ' + kkL('asker takımlarda', 'in teams') + '</span><span><b>' + fmt(bt) + '</b> ' + kkL('boşta', 'free') + (rv ? ' · <b>' + fmt(rv) + '</b> ' + kkL('revirde', 'wounded') : '') + '</span></div></article>';
+  let h = '<article class="card otkoz"><div><b>' + otkKisa(top) + '</b><small>' + kkL('birleşik güç · ' + dolu + '/' + OTK_N + ' birlik', 'combined power · ' + dolu + '/' + OTK_N + ' squads') + '</small></div><div class="otkozs"><span><b>' + fmt(ask) + '</b> ' + kkL('asker birliklerde', 'in squads') + '</span><span><b>' + fmt(bt) + '</b> ' + kkL('boşta', 'free') + (rv ? ' · <b>' + fmt(rv) + '</b> ' + kkL('revirde', 'wounded') : '') + '</span></div></article>';
   h += satir;
   h += '<div class="otkleg">' + Object.keys(U).filter(otkBirlikAcik).map(function (k) { return '<span><i style="background:' + OTK_RENK[k] + '"></i>' + kkT(U[k].n) + '</span>'; }).join('') + '</div>';
-  h += '<p class="eff otknot"><small>' + kkL('Takıma dokun: komutanlarını ve birliklerini seç. Takım hazırsa “Bu takımla sefere” onu haritada hedefe gönderir.', 'Tap a team to pick its commanders and troops. When ready, “March with this team” sends it to a target on the map.') + '</small></p>';
+  h += '<p class="eff otknot"><small>' + kkL('Birliğe dokun: komutanlarını ve askerlerini seç. Birlik hazırsa “Bu birlikle sefere” onu haritada hedefe gönderir.', 'Tap a team to pick its commanders and troops. When ready, “March with this team” sends it to a target on the map.') + '</small></p>';
   return h;
 }
 let _otkH = '';
@@ -133,12 +133,12 @@ function otkPencereHtml(i) {
     if (j >= yer) { h += '<div class="otks kil"><span>🔒</span><small>' + kkL(j === 1 ? 'Krallık çağında açılır' : 'İmparatorluk çağında açılır', j === 1 ? 'Opens in the Kingdom age' : 'Opens in the Empire age') + '</small></div>'; continue; }
     if (!id) { h += '<div class="otks bos"><span>＋</span><small>' + kkL('Aşağıdan komutan seç', 'Pick a commander below') + '</small></div>'; continue; }
     const def = otkDef(id), y = otkYetKisa(id);
-    h += '<button class="otks" data-otkc="' + id + '" title="' + kkL('Takımdan çıkar', 'Remove from team') + '"><em>' + (j ? kkL('Yardımcı', 'Aide') : '👑 ' + kkL('Lider', 'Leader')) + '</em>' + otkPor(id, 'otksp') + '<b>' + kkEsc(komkAd(def)) + '</b><small>' + kkEsc(y.t) + '</small><i>✕</i></button>';
+    h += '<button class="otks" data-otkc="' + id + '" title="' + kkL('Birlikten çıkar', 'Remove from team') + '"><em>' + (j ? kkL('Yardımcı', 'Aide') : '👑 ' + kkL('Lider', 'Leader')) + '</em>' + otkPor(id, 'otksp') + '<b>' + kkEsc(komkAd(def)) + '</b><small>' + kkEsc(y.t) + '</small><i>✕</i></button>';
   }
   h += '</div>';
   // birlikler
   const n = otkTop(A), G = otkGuc(A, ks), U2 = otkUyum(A, ks);
-  h += '<div class="otkh"><b>' + kkL('Birlikler', 'Troops') + '</b><small>' + fmt(n) + kkL(' asker', ' soldiers') + '</small></div>';
+  h += '<div class="otkh"><b>' + kkL('Askerler', 'Troops') + '</b><small>' + fmt(n) + kkL(' asker', ' soldiers') + '</small></div>';
   const bonus = {}; ks.forEach(function (id) { const def = otkDef(id), c = otkKart(id); def.o.forEach(function (o) { if (o[0] === 'birlik') bonus[o[2]] = (bonus[o[2]] || 0) + otkYetX(def, c, o); }); });
   Object.keys(U).filter(otkBirlikAcik).forEach(function (k) {
     let dig = 0; for (let j = 0; j < OTK_N; j++) if (j !== i) dig += otkBirlik(j)[k] || 0;
@@ -146,8 +146,8 @@ function otkPencereHtml(i) {
     h += '<div class="otku"><img src="kucuk-krallik/birim/' + k + '-k.webp" alt=""><b>' + kkEsc(kkT(U[k].n)) + '</b><input type="range" min="0" max="' + mx + '" value="' + v + '" data-otku="' + k + '" aria-label="' + kkEsc(kkT(U[k].n)) + '" style="--otkr:' + OTK_RENK[k] + '"' + (mx ? '' : ' disabled') + '><span><b id="otkv-' + k + '">' + fmt(v) + '</b><small>/ ' + fmt(mx) + '</small></span><em>' + (bonus[k] ? '+' + kkL('%', '') + otkYuz(bonus[k]) + kkL('', '%') : '') + '</em></div>';
   });
   h += '<div class="btns otkhb"><button class="sm g" data-otka="bos">' + kkL('Boştakileri ekle', 'Add free troops') + '</button><button class="sm g" data-otka="uy">' + kkL('Komutanlara uygun', 'Match commanders') + '</button><button class="sm g" data-otka="sil">' + kkL('Temizle', 'Clear') + '</button></div>';
-  h += '<div class="otkgv"><div><small>' + kkL('Takım gücü', 'Team power') + '</small><b id="otkgv">' + otkKisa(G.v) + '</b></div><div><small id="otkgb">' + kkL('Komutan katkısı +%', 'Commander bonus +') + otkYuz(G.b) + kkL('', '%') + '</small><small id="otkgu">' + (U2.t ? kkL('Birlik uyumu ', 'Troop match ') + U2.n + '/' + U2.t + (U2.n === U2.t ? ' ✓' : '') : '') + '</small></div></div>';
-  if (ak && otkDef(ak)) h += '<p class="eff otknot"><small>👑 ' + kkEsc(komkAd(otkDef(ak))) + kkL(' baş komutan: her sefere zaten katılır, takıma ayrıca eklenmez.', ' is your commander-in-chief: joins every march already, not added to teams.') + '</small></p>';
+  h += '<div class="otkgv"><div><small>' + kkL('Birlik gücü', 'Squad power') + '</small><b id="otkgv">' + otkKisa(G.v) + '</b></div><div><small id="otkgb">' + kkL('Komutan katkısı +%', 'Commander bonus +') + otkYuz(G.b) + kkL('', '%') + '</small><small id="otkgu">' + (U2.t ? kkL('Asker uyumu ', 'Troop match ') + U2.n + '/' + U2.t + (U2.n === U2.t ? ' ✓' : '') : '') + '</small></div></div>';
+  if (ak && otkDef(ak)) h += '<p class="eff otknot"><small>👑 ' + kkEsc(komkAd(otkDef(ak))) + kkL(' baş komutan: her sefere zaten katılır, birliğe ayrıca eklenmez.', ' is your commander-in-chief: joins every march already, not added to teams.') + '</small></p>';
   // komutan seçimi
   const L = (typeof kahSirali === 'function' ? kahSirali() : kahListe()).filter(function (x) { return x.kart && x.kart !== ak && otkDef(x.kart); });
   const fil = _otkFil;
@@ -156,11 +156,11 @@ function otkPencereHtml(i) {
   const L2 = fil ? L.slice().sort(function (a, b) { return (otkYetKisa(b.kart).b === fil) - (otkYetKisa(a.kart).b === fil); }) : L;
   h += '<div class="otkpk">' + (L2.length ? L2.map(function (x) {
     const id = x.kart, def = otkDef(id), c = otkKart(id) || {}, y = otkYetKisa(id), on = ks.indexOf(id) >= 0, sah = otkKomSahip(id), bas = sah >= 0 && sah !== i;
-    return '<button class="otkc r' + (def.r || 1) + (on ? ' on' : '') + (bas ? ' dig' : '') + (fil && y.b === fil ? ' uy' : '') + '" data-otkk="' + id + '"><i class="otky">' + '★'.repeat(c.y || 1) + '</i><i class="otkv">' + kkL('Sv', 'Lv') + (c.sv || 1) + '</i>' + otkPor(id, 'otkcp') + '<b>' + kkEsc(komkAd(def)) + '</b><small>' + (y.b ? '<img src="kucuk-krallik/birim/' + y.b + '-k.webp" alt="">' : '') + kkEsc(y.t) + '</small>' + (bas ? '<em>' + kkL('Takım ', 'Team ') + OTK_ROMA[sah] + '</em>' : '') + '</button>';
+    return '<button class="otkc r' + (def.r || 1) + (on ? ' on' : '') + (bas ? ' dig' : '') + (fil && y.b === fil ? ' uy' : '') + '" data-otkk="' + id + '"><i class="otky">' + '★'.repeat(c.y || 1) + '</i><i class="otkv">' + kkL('Sv', 'Lv') + (c.sv || 1) + '</i>' + otkPor(id, 'otkcp') + '<b>' + kkEsc(komkAd(def)) + '</b><small>' + (y.b ? '<img src="kucuk-krallik/birim/' + y.b + '-k.webp" alt="">' : '') + kkEsc(y.t) + '</small>' + (bas ? '<em>' + kkL('Birlik ', 'Squad ') + OTK_ROMA[sah] + '</em>' : '') + '</button>';
   }).join('') : '<p class="eff">' + kkL('Başka komutan kartın yok: Komutan sekmesinden çağır.', 'No other commander cards: draw some in the Commander tab.') + '</p>') + '</div>';
   // sefer
   const m = otkSefer(i);
-  h += '<div class="btns otkalt"><button class="sm g" data-otkad="1">✎ ' + kkL('Adı değiştir', 'Rename') + '</button><button class="sm" data-otkgo="1"' + (n && !m ? '' : ' disabled') + '>🗺️ ' + (m ? kkL('Takım seferde', 'Team is marching') : kkL('Bu takımla sefere', 'March with this team')) + '</button></div>';
+  h += '<div class="btns otkalt"><button class="sm g" data-otkad="1">✎ ' + kkL('Adı değiştir', 'Rename') + '</button><button class="sm" data-otkgo="1"' + (n && !m ? '' : ' disabled') + '>🗺️ ' + (m ? kkL('Birlik seferde', 'Squad is marching') : kkL('Bu birlikle sefere', 'March with this squad')) + '</button></div>';
   return h;
 }
 function otkBaslik(i) { return '<span class="otkno">' + OTK_ROMA[i] + '</span> ' + kkEsc(otkAd(i)); }
@@ -174,7 +174,7 @@ function otkAc(i) {
       if (j >= 0) ks.splice(j, 1);
       else {
         const s = otkKomSahip(id); if (s >= 0 && s !== _otkI) { const T = otkVeri(); T[s].k = (T[s].k || []).filter(function (x) { return x !== id; }); }
-        if (ks.length >= otkYer()) { if (otkYer() <= 1) ks.length = 0; else return toast(kkL('Takım dolu: önce bir komutanı çıkar', 'Team is full: remove a commander first')); }
+        if (ks.length >= otkYer()) { if (otkYer() <= 1) ks.length = 0; else return toast(kkL('Birlik dolu: önce bir komutanı çıkar', 'Squad is full: remove a commander first')); }
         ks.push(id);
       }
       t.k = ks; try { sfx('tap'); } catch (x) { } return otkYenile();
@@ -184,10 +184,10 @@ function otkAc(i) {
       const a = b.dataset.otka, bos = otkBosta();
       if (a === 'sil') t.u = {};
       else if (a === 'bos') { const A = otkBirlik(_otkI); for (const k in U) if (bos[k] > 0) t.u[k] = (A[k] || 0) + bos[k]; }
-      else if (a === 'uy') { const A = otkBirlik(_otkI), ks = otkKomlar(t), tip = {}; ks.forEach(function (id) { const y = otkYetKisa(id); if (y.b) tip[y.b] = 1; }); if (!Object.keys(tip).length) return toast(kkL('Takımdaki komutanların birlik yeteneği yok', 'These commanders have no troop skill')); for (const k in tip) if (bos[k] > 0) t.u[k] = (A[k] || 0) + bos[k]; }
+      else if (a === 'uy') { const A = otkBirlik(_otkI), ks = otkKomlar(t), tip = {}; ks.forEach(function (id) { const y = otkYetKisa(id); if (y.b) tip[y.b] = 1; }); if (!Object.keys(tip).length) return toast(kkL('Birlikteki komutanların asker yeteneği yok', 'These commanders have no troop skill')); for (const k in tip) if (bos[k] > 0) t.u[k] = (A[k] || 0) + bos[k]; }
       return otkYenile();
     }
-    if (b.dataset.otkad) { const i0 = _otkI; return kkAdPencere({ baslik: kkL('Takım adı', 'Team name'), ad: t.ad || otkAd(i0), kaydet: function (ad) { t.ad = ad; setTimeout(function () { otkAc(i0); }, 30); } }); }
+    if (b.dataset.otkad) { const i0 = _otkI; return kkAdPencere({ baslik: kkL('Birlik adı', 'Squad name'), ad: t.ad || otkAd(i0), kaydet: function (ad) { t.ad = ad; setTimeout(function () { otkAc(i0); }, 30); } }); }
     if (b.dataset.otkgo) return otkSefereHazirla(_otkI, true);
   });
   m.classList.add('otkSh');
@@ -201,16 +201,16 @@ function otkKaydirma(e) {
   const A = otkBirlik(_otkI), ks = otkKomlar(t), G = otkGuc(A, ks), U2 = otkUyum(A, ks);
   const g = $('otkgv'); if (g) g.textContent = otkKisa(G.v);
   const gb = $('otkgb'); if (gb) gb.textContent = kkL('Komutan katkısı +%', 'Commander bonus +') + otkYuz(G.b) + kkL('', '%');
-  const gu = $('otkgu'); if (gu) gu.textContent = U2.t ? kkL('Birlik uyumu ', 'Troop match ') + U2.n + '/' + U2.t + (U2.n === U2.t ? ' ✓' : '') : '';
+  const gu = $('otkgu'); if (gu) gu.textContent = U2.t ? kkL('Asker uyumu ', 'Troop match ') + U2.n + '/' + U2.t + (U2.n === U2.t ? ' ✓' : '') : '';
   if (e.type === 'change') { _otkH = ''; save(); otkCiz(); const go = document.querySelector('#otkpv [data-otkgo]'); if (go) go.disabled = !otkTop(A) || !!otkSefer(_otkI); }
 }
 /* takımı sefer seçimine yükle; ac: haritayı aç */
 function otkSefereHazirla(i, ac, sessiz) {
   const t = otkVeri()[i]; if (!t) return false;
-  if (otkSefer(i)) { if (!sessiz) toast(kkL('Bu takım zaten seferde', 'This team is already marching')); return false; }
+  if (otkSefer(i)) { if (!sessiz) toast(kkL('Bu birlik zaten seferde', 'This team is already marching')); return false; }
   const A = otkBirlik(i); let n = 0;
   for (const k in U) n += Math.min(A[k] || 0, Math.floor(S.ar[k] || 0));
-  if (n < 1) { if (!sessiz) toast(kkL('Takımın askerleri evde değil', 'The team’s troops are not home')); return false; }
+  if (n < 1) { if (!sessiz) toast(kkL('Birliğin askerleri evde değil', 'The team’s troops are not home')); return false; }
   for (const k in U) sel[k] = Math.min(A[k] || 0, Math.floor(S.ar[k] || 0));
   window.otkElle = false;
   const ks = otkKomlar(t).map(function (id) { return 'k_' + id; }).filter(function (id) { return !kahMesgul(id); }).slice(0, otkYer());
@@ -242,17 +242,22 @@ function otkKartlar() {
     h += '<button class="otkt' + (on ? ' on' : '') + (hz ? '' : ' off') + '" data-otksf="' + i + '"' + (hz ? '' : ' disabled') + '><i class="otkt0">' + OTK_ROMA[i] + '</i><span class="otkps">' + por + '</span><b>' + kkEsc(otkAd(i)) + '</b><em>' + otkKisa(G.v) + '</em><small>' + (sf ? '⏳ ' + kkL('seferde', 'marching') : !hz ? kkL('asker evde yok', 'troops away') : fmt(ev) + kkL(' asker', ' soldiers') + (ev < n ? ' · ' + Math.round(ev / n * 100) + '%' : '')) + '</small></button>';
   }
   h += '<button class="otkt otke' + (el ? ' on' : '') + '" data-otksf="e"><span>✋</span><b>' + kkL('Elle seç', 'Pick by hand') + '</b><small>' + kkL('birlik ve komutan', 'troops & commanders') + '</small></button>';
-  h += '<button class="otkt otke otkk" data-otksf="o"><span>＋</span><b>' + kkL('Takımlar', 'Teams') + '</b><small>' + kkL('kur, düzenle', 'build, edit') + '</small></button>';
+  h += '<button class="otkt otke otkk" data-otksf="o"><span>＋</span><b>' + kkL('Birlikler', 'Squads') + '</b><small>' + kkL('kur, düzenle', 'build, edit') + '</small></button>';
   return h;
 }
 function otkSeferOrdu() {
   if (!otkTakimVar()) return null; // takım yoksa eski görünüm
   const bas = otkBas(), bd = bas && otkDef(bas);
-  return '<div class="otksec"><div class="otksh"><b>' + kkL('Takımını seç', 'Pick a team') + '</b>' + (bd ? '<small>👑 ' + kkEsc(komkAd(bd)) + kkL(' her sefere katılır', ' joins every march') + '</small>' : '') + '</div><div class="otkts">' + otkKartlar() + '</div></div>';
+  return '<div class="otksec"><div class="otksh"><b>' + kkL('Birliğini seç', 'Pick a squad') + '</b>' + (bd ? '<small>👑 ' + kkEsc(komkAd(bd)) + kkL(' her sefere katılır', ' joins every march') + '</small>' : '') + '</div><div class="otkts">' + otkKartlar() + '</div></div>';
+}
+/* 17.175: birliği olmayan oyuncuya sefer kartında "takım kur" yönlendirmesi (ilk saldırıda) */
+function otkKurIpucu() {
+  if (!kahAcik() || otkTakimVar()) return '';
+  return '<div class="otkkur"><span>⚔️</span><div><b>' + kkL('Birliğini kur', 'Build your squad') + '</b><small>' + kkL('Askerlerini ve komutanlarını bir birlikte topla; sonraki seferlerde tek dokunuşla gönder.', 'Group your troops and commanders into a squad; send them with one tap next time.') + '</small></div><button class="sm" data-otksf="n">＋ ' + kkL('Birlik oluştur', 'Create squad') + '</button></div>';
 }
 function otkGucE(E, def) { if (E && E.__hv && typeof hayGuc === 'function') return hayGuc(E.__hv); let a = 0, h = 0; for (const k in E) { const n = E[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h) * (def || 1); }
 function otkVsHtml(A, T) {
-  if (!T || kkTot(A) < 1) return '<span id="w2es"></span><p class="eff" style="margin:0">' + kkL('Bir takım seç ya da elle asker ekle.', 'Pick a team or add soldiers by hand.') + '</p>';
+  if (!T || kkTot(A) < 1) return '<span id="w2es"></span><p class="eff" style="margin:0">' + kkL('Bir birlik seç ya da elle asker ekle.', 'Pick a squad or add soldiers by hand.') + '</p>';
   const d = tahminD(A, T[0], T[1]), kazan = d.r === 'kolay kazanırsın' || d.r === 'kazanırsın';
   const ks = (window.w2Kahs || []).map(function (id) { return String(id).replace(/^k_/, ''); });
   const ben = otkGuc(A, ks).v, dus = otkGucE(T[0], T[1]), top = ben + dus || 1;
@@ -276,7 +281,7 @@ function otkSeferKartKur() {
     const o = w2Army; w2Army = function () {
       let h = o.apply(this, arguments);
       const i = h.indexOf('<div class="btns wrapb hdz"'); if (i >= 0) { const j = h.lastIndexOf('</div></div>'); if (j > i) h = h.slice(0, i) + h.slice(j + 6); } // eski Diziliş satırı
-      const t = otkSeferOrdu(); if (t == null) return h;
+      const t = otkSeferOrdu(); if (t == null) return otkKurIpucu() + h;
       return t + (otkElleMi() ? '<div class="otkel">' + h + '</div>' : '');
     }; w2Army._tk = 1;
   }
@@ -317,6 +322,7 @@ function otkSeferKartKur() {
     const b = e.target.closest('[data-otksf]'); if (b) {
       e.stopPropagation(); const v = b.dataset.otksf;
       if (v === 'o') { try { if (window.mapOpen) mapKapa(); } catch (x) { } try { hudSekme('o'); } catch (x) { const t = document.querySelector('.tab[data-t="o"]'); if (t) t.click(); } try { atSec('o', 'tak'); } catch (x) { } return; }
+      if (v === 'n') { try { if (window.mapOpen) mapKapa(); } catch (x) { } try { kkMKapat(); } catch (x) { } try { hudSekme('o'); } catch (x) { const t = document.querySelector('.tab[data-t="o"]'); if (t) t.click(); } try { atSec('o', 'tak'); } catch (x) { } setTimeout(function () { otkAc(0); }, 120); return; }
       if (v === 'e') { window.otkElle = true; window.otkSec = null; try { sfx('tap'); } catch (x) { } return otkKartYenile(); }
       otkSefereHazirla(+v, false); return;
     }
@@ -355,7 +361,7 @@ function otkOgHtml() {
   if (kahAcik()) {
     const T = otkVeri(); let r = '', top = 0;
     for (let i = 0; i < OTK_N; i++) { const A = otkBirlik(i), ks = otkKomlar(T[i]), n = otkTop(A); if (!n && !ks.length) continue; const G = otkGuc(A, ks); top += G.v; r += '<div class="ogsf" data-oga="tk' + i + '" role="button"><span><b>' + OTK_ROMA[i] + '</b> ' + ks.map(function (id) { return otkPor(id, 'ogpor'); }).join('') + kkEsc(otkAd(i)) + '</span><small>' + fmt(n) + ' · ' + otkKisa(G.v) + '</small></div>'; }
-    h += '<h4 class="ogh">' + kkL('Takımlar', 'Teams') + (r ? ' <small>' + otkKisa(top) + kkL(' birleşik güç', ' combined') + '</small>' : '') + '</h4>' + (r || '<p class="eff" style="margin:0"><small>' + kkL('Henüz takım yok: Ordu › Takımlar.', 'No teams yet: Army › Teams.') + '</small></p>');
+    h += '<h4 class="ogh">' + kkL('Birlikler', 'Squads') + (r ? ' <small>' + otkKisa(top) + kkL(' birleşik güç', ' combined') + '</small>' : '') + '</h4>' + (r || '<p class="eff" style="margin:0"><small>' + kkL('Henüz birlik yok: Ordu › Birlikler.', 'No teams yet: Army › Teams.') + '</small></p>');
   }
   const SF = (S.sefer || []).slice().sort(function (a, b) { return (a.t1 || 0) - (b.t1 || 0); });
   h += '<h4 class="ogh">' + kkL('Seferler', 'Marches') + ' <small>' + SF.length + '</small></h4>';
@@ -380,7 +386,7 @@ function otkOgHtml() {
 /* ---------- kurulum ---------- */
 function takimInit() {
   const p = $('p-o'); if (!p || $('otkmv')) return;
-  const h2 = document.createElement('h2'); h2.dataset.bk = 'takim'; h2.textContent = kkL('Takımlar', 'Teams');
+  const h2 = document.createElement('h2'); h2.dataset.bk = 'takim'; h2.textContent = kkL('Birlikler', 'Squads');
   const sec = document.createElement('section'); sec.id = 'otkmv';
   p.insertBefore(sec, p.firstChild); p.insertBefore(h2, sec);
   sec.addEventListener('click', function (e) { const r = e.target.closest('[data-tk]'); if (r) otkAc(+r.dataset.tk); });
@@ -399,10 +405,10 @@ function takimInit() {
   otkKesifKur();
   try {
     if (typeof BILGI !== 'undefined') BILGI.takim = function () {
-      return [['Takımlar', 'Teams'], [
-        [['Nasıl çalışır?', 'How does it work?'], ['5 takım kurabilirsin. Her takımda en çok 3 komutan (lider + 2 yardımcı) ve istediğin kadar birlik olur. Bir komutan yalnız bir takımda bulunur; birlikler takımlar arasında paylaşılır. Seferde açık komutan yeri çağa bağlıdır: önce 1, Krallık’ta 2, İmparatorluk’ta 3.', 'You can build 5 teams. Each has up to 3 commanders (leader + 2 aides) and any number of troops. A commander belongs to one team only; troops are shared out between teams. Open commander slots depend on the age: 1 at first, 2 in the Kingdom, 3 in the Empire.']],
-        [['Güç', 'Power'], ['Takım gücü birliklerin vuruş ve canından hesaplanır; komutanların sınıf etkisi ve birlik yetenekleri (ör. Süvari +%5) eklenir. Komutanın yeteneği takımdaki birliğe uyuyorsa "uyum" sayılır. Birleşik güç bütün takımların toplamıdır. Baş komutan her sefere zaten katılır.', 'Team power comes from the troops’ attack and health, plus the commanders’ class effects and troop skills (e.g. Cavalry +5%). A skill that fits a troop in the team counts as a "match". Combined power is the sum of all teams. Your commander-in-chief joins every march anyway.']],
-        [['Sefer', 'March'], ['Takımın penceresinde “Bu takımla sefere” takımın birliklerini ve komutanlarını seçer, haritayı açar; hedefe dokunup gönder. Haritadaki hedef kartında I–V düğmeleriyle de takım seçilir.', '“March with this team” in the team window picks its troops and commanders and opens the map; tap a target and send. The I–V buttons on the map target card pick a team too.']]]];
+      return [['Birlikler', 'Squads'], [
+        [['Nasıl çalışır?', 'How does it work?'], ['5 birlik kurabilirsin. Her birlikte en çok 3 komutan (lider + 2 yardımcı) ve istediğin kadar asker olur. Bir komutan yalnız bir birlikte bulunur; askerler birlikler arasında paylaşılır. Seferde açık komutan yeri çağa bağlıdır: önce 1, Krallık’ta 2, İmparatorluk’ta 3.', 'You can build 5 teams. Each has up to 3 commanders (leader + 2 aides) and any number of troops. A commander belongs to one team only; troops are shared out between teams. Open commander slots depend on the age: 1 at first, 2 in the Kingdom, 3 in the Empire.']],
+        [['Güç', 'Power'], ['Birlik gücü askerlerin vuruş ve canından hesaplanır; komutanların sınıf etkisi ve asker yetenekleri (ör. Süvari +%5) eklenir. Komutanın yeteneği birlikteki askere uyuyorsa "uyum" sayılır. Birleşik güç bütün birliklerin toplamıdır. Baş komutan her sefere zaten katılır.', 'Team power comes from the troops’ attack and health, plus the commanders’ class effects and troop skills (e.g. Cavalry +5%). A skill that fits a troop in the team counts as a "match". Combined power is the sum of all teams. Your commander-in-chief joins every march anyway.']],
+        [['Sefer', 'March'], ['Birliğin penceresinde “Bu birlikle sefere” birliğin askerlerini ve komutanlarını seçer, haritayı açar; hedefe dokunup gönder. Haritadaki hedef kartında I–V düğmeleriyle de birlik seçilir. Henüz birliğin yoksa sefer kartındaki “Birlik oluştur” düğmesi seni doğrudan ilk birliğin penceresine götürür.', '“March with this team” in the team window picks its troops and commanders and opens the map; tap a target and send. The I–V buttons on the map target card pick a team too.']]]];
     };
   } catch (e) { }
   const st = document.createElement('style');
@@ -441,6 +447,7 @@ function takimInit() {
     '.otkalt{gap:6px!important;margin-top:12px;position:sticky;bottom:-14px;padding:8px 0 4px;background:var(--card)}.otkalt button:last-child{flex:1}' +
     '.otksfr{margin:8px 0 0;gap:4px;align-items:center}.otksfr small{color:var(--mute)}' +
     /* 17.111 sefer kartı */
+    '.otkkur{display:flex;align-items:center;gap:9px;margin:8px 0 6px;padding:9px 10px;border-radius:12px;border:1px solid var(--gold,#C9A145);background:color-mix(in srgb,var(--gold,#C9A145) 13%,var(--card))}.otkkur>span{font-size:22px;flex:none}.otkkur>div{flex:1;min-width:0;display:flex;flex-direction:column}.otkkur b{font:700 13.5px Cinzel,Georgia,serif;color:var(--gold,#C9A145)}.otkkur small{font-size:11.5px;color:var(--mute);line-height:1.3}.otkkur button{flex:none;white-space:nowrap}' +
     '.otksec{margin:8px 0 4px}.otksh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}.otksh b{font:700 13px Cinzel,Georgia,serif;color:var(--gold,#C9A145)}.otksh small{font-size:11px;color:var(--mute);text-align:right}' +
     '.otkts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
     '.otkt{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:0;padding:6px 3px 5px!important;min-height:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;color:inherit!important;box-shadow:none!important;min-width:0}' +
