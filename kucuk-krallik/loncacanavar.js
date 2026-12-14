@@ -79,7 +79,7 @@ function lcSaldir(oran) {
   if (typeof lhEkle === 'function') try { lhEkle(2); } catch (e) { }
   const ad = Ad.ad;
   if (c && c.A0) {
-    try { kkSavasBitti(null, c, kkL('Lonca canavarı: ', 'Guild monster: ') + ad, { r0: r0, yer: 'canavar' }); } catch (e) { console.error('canavar', e); }
+    try { kkSavasBitti(null, c, kkL('Lonca canavarı: ', 'Guild monster: ') + ad, { r0: r0, yer: 'canavar', hasar: hasar, yikildi: yik }); } catch (e) { console.error('canavar', e); }
     try { const r = (S.raporlar || [])[0]; if (r && r.yer === 'canavar') { r.hasar = hasar; r.yikildi = yik; } } catch (e) { }
   }
   toast(Ad.i + ' ' + kkL(ad + ' · ' + fmt(hasar) + ' hasar', ad + ' · ' + fmt(hasar) + ' damage') + (yik ? kkL(' · yıkıldı!', ' · slain!') : ''));
