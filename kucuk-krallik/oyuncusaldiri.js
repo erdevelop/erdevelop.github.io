@@ -264,6 +264,43 @@
     const uid = _asm.opp.id; kkMKapat(); saldir(uid, A);
   }, true);
 
+  /* ---------- 17.169: haritada kalkan kubbesi ----------
+     Kalkanı süren (Barış kalkanı, Koruma kubbesi büyüsü ya da saldırı sonrası 4 sa) kalelerin üstünde yarı saydam kubbe.
+     Öteki oyuncular kingdoms.pv.kal'dan görür; kalkan açılınca kayıt hemen yazılır. */
+  let _oyn = [];
+  if (typeof wEnts === 'function') { const eskiE = wEnts; wEnts = function () { const R = eskiE.apply(this, arguments); try { _oyn = R.filter(function (e) { return e && e.k === 'oyn'; }); } catch (e) { } return R; }; }
+  function kubbe(c, x, y, r, now) {
+    const k = .5 + .5 * Math.sin(now / 700), cy = y + 4, ry = r * 1.45;
+    c.save();
+    const g = c.createRadialGradient(x - r * .3, cy - ry * .6, r * .08, x, cy - ry * .3, r * 1.1);
+    g.addColorStop(0, 'rgba(235,248,255,.30)'); g.addColorStop(.55, 'rgba(140,200,255,.12)'); g.addColorStop(1, 'rgba(110,180,255,.30)');
+    c.beginPath(); c.ellipse(x, cy, r, ry, 0, Math.PI, 0); c.ellipse(x, cy, r, r * .36, 0, 0, Math.PI); c.closePath(); c.fillStyle = g; c.fill();
+    c.lineWidth = 1.8; c.strokeStyle = 'rgba(170,220,255,' + (.55 + .3 * k).toFixed(2) + ')'; c.stroke();
+    c.beginPath(); c.ellipse(x, cy, r, r * .36, 0, Math.PI, 0); c.lineWidth = 1; c.strokeStyle = 'rgba(200,235,255,.35)'; c.stroke();
+    c.beginPath(); c.ellipse(x - r * .35, cy - ry * .55, r * .22, ry * .3, -.5, Math.PI * 1.1, Math.PI * 1.75); c.lineWidth = 2.2; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke();
+    c.restore();
+  }
+  if (typeof window.hrDunyaCiz === 'function') {
+    const eskiD = window.hrDunyaCiz;
+    window.hrDunyaCiz = function (c, now) {
+      const r = eskiD.apply(this, arguments);
+      try {
+        const t = Date.now();
+        if (kalSon() > t) { const k = KXY(), p = wIso(k[0], k[1]); kubbe(c, p[0], p[1], 54, now); }
+        _oyn.forEach(function (e) { const pv = e.u && e.u.pv; if (pv && (+pv.kal || 0) > t) { const p = wIso(e.i, e.j); kubbe(c, p[0], p[1], 46, now); } });
+      } catch (e) { }
+      return r;
+    };
+  }
+  // kalkan açılınca (eşya, büyü ya da saldırı sonrası) krallık kaydı hemen yazılsın
+  let _kalYaz = 0, _kalSonYaz = 0;
+  setInterval(function () {
+    try {
+      if (window._pvOk !== 1) return; const v = Math.round(kalSon());
+      if (v > Date.now() && Math.abs(v - _kalYaz) > 6e4 && Date.now() - _kalSonYaz > 15000) { _kalYaz = v; _kalSonYaz = Date.now(); yayinla(); }
+    } catch (e) { }
+  }, 3000);
+
   const st = document.createElement('style');
   st.textContent = '.oysat{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px;font-size:13px;color:var(--mute)}';
   document.head.appendChild(st);
