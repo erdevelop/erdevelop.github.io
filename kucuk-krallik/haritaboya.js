@@ -4,7 +4,7 @@
      üstüne fırça dokusu ve fırça izi eklenir. Parça parça işlenir, telefonu kilitlemez.
    · Resimler: kaleler, kale kapısı (kuşatma), köyler, kaynak noktaları, kamplar, ejder ve hayvanlar artık
      oyunun yağlı boya resimleriyle çizilir (resim yüklenmezse eski çizim kullanılır).
-   · Hareket: seferlerde ordu küçük asker resimleriyle yürür (toz bulutu, sancak), yol çizgisi akar;
+   · Hareket: seferlerde ordu küçük asker resimleriyle yürür (toz bulutu, sancak; 17.131: zıplama yok, adım salınımı), yol çizgisi akar;
      NPC yürüyüşleri de sancaklı askerlerle görünür; kamplardan ve kalelerden duman tüter; kuş sürüleri geçer.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. hbInit icerikInit içinden çağrılır. */
 
@@ -75,31 +75,40 @@ function hbKoy(c, x, y, r, own, dim) {
   if (own) hbSancak(c, x + 12, y - 6, y - 30, '#3f8a72', Date.now());
   c.restore();
 }
+/* yürüme: adım evresi alınan yola bağlı (ayak kaymaz), zıplama yok; gövde hafifçe iner-kalkar ve yana salınır */
+function hbAdim(c, im, x, y, w, ters, ev, hiz, salin, inis) {
+  const v = Math.max(0, Math.min(1, hiz)), bob = (1 - Math.cos(ev * 2)) * inis * v, ay = Math.sin(ev) * salin * v;
+  c.save(); c.translate(x, y - bob); if (ay) c.rotate(ay); hbCiz(c, im, 0, 0, w, 0, ters); c.restore();
+}
 function hbHayvan(c, e, x, y, z, now) {
   const o = e.o, im = hbIm('harita/' + o.t); if (!im) return _hbEski.hayCiz(c, e, x, y, z, now);
-  const sd = o.sd || 0, dx = Math.sin(now / 2300 + sd) * 9, dy = Math.cos(now / 3100 + sd * 1.7) * 4, sag = Math.cos(now / 2300 + sd) > 0, zip = Math.abs(Math.sin(now / 200 + sd)) * 1.4;
+  const sd = o.sd || 0, t = now / 2300 + sd, dx = Math.sin(t) * 9, dy = Math.cos(now / 3100 + sd * 1.7) * 4, sag = Math.cos(t) > 0;
+  // gidip gelirken alınan toplam yol (dönüşte yavaşlar, durur, döner)
+  const k = Math.floor((t + Math.PI / 2) / Math.PI), yol = (2 * k + (k % 2 ? 1 - Math.sin(t) : Math.sin(t) + 1)) * 9;
   const w = ({ kurt: 40, domuz: 34, ayi: 40, kaplan: 44, mamut: 54 }[o.t] || 40) * (1 + Math.min(.3, (o.lv || 1) * .012));
+  const adim = w * .16, hiz = Math.min(1, Math.abs(Math.cos(t)) * 1.6);
   hbGolge(c, x + dx, y + dy + 2, w * .36, w * .1, .26);
-  hbCiz(c, im, x + dx, y + dy + 3 - zip, w, 0, sag); // resimler sola bakıyor: sağa giderken çevir
+  hbAdim(c, im, x + dx, y + dy + 3, w, sag, yol / adim * Math.PI * 2, hiz, o.t === 'mamut' ? .02 : .032, o.t === 'mamut' ? .5 : .35); // resimler sola bakıyor: sağa giderken çevir
   if (z > .7) wLabel(c, x, y + 12, kkL(HAYV[o.t].n[0], HAYV[o.t].n[1]) + ' Sv ' + o.lv);
 }
 /* ---------- yürüyen ordular ---------- */
 function hbOrduTur(A) { const L = Object.keys(A || {}).filter(function (k) { return U[k] && A[k] > 0; }).sort(function (a, b) { return A[b] - A[a]; }); return L.length ? L.slice(0, 3) : ['inf']; }
-function hbBirlik(c, x, y, turler, sol, col, now, yuk) {
-  // toz bulutu
-  for (let k = 0; k < 4; k++) { const t = ((now / 700 + k * .25) % 1); c.fillStyle = 'rgba(196,170,128,' + (.32 * (1 - t)).toFixed(3) + ')'; c.beginPath(); c.arc(x + (sol ? 1 : -1) * (12 + t * 14), y + 1 - t * 4, 2 + t * 4, 0, 6.3); c.fill(); }
+function hbBirlik(c, x, y, turler, sol, col, now, yuk, dur) {
+  // toz bulutu (yalnız yürürken)
+  if (!dur) for (let k = 0; k < 4; k++) { const t = ((now / 700 + k * .25) % 1); c.fillStyle = 'rgba(196,170,128,' + (.32 * (1 - t)).toFixed(3) + ')'; c.beginPath(); c.arc(x + (sol ? 1 : -1) * (12 + t * 14), y + 1 - t * 4, 2 + t * 4, 0, 6.3); c.fill(); }
   const yer = [[0, 0], [-9, -3], [9, -3], [-4, 3], [5, 3]];
   hbGolge(c, x, y + 3, 22, 6, .22);
   for (let k = 0; k < Math.min(5, turler.length + 2); k++) {
-    const tur = turler[k % turler.length], im = hbIm('harita/b-' + tur), p = yer[k], zp = Math.abs(Math.sin(now / 170 + k * 1.7)) * 1.3;
-    if (im) hbCiz(c, im, x + p[0] * 1.3, y + p[1] - zp, tur === 'cav' || tur === 'cat' ? 30 : 23, 0, !sol);
+    const tur = turler[k % turler.length], im = hbIm('harita/b-' + tur), p = yer[k], atli = tur === 'cav' || tur === 'cat';
+    // tempolu yürüyüş: her asker kendi adımında, hafif iner-kalkar ve yana salınır; dururken yalnız hafif kıpırdar
+    if (im) hbAdim(c, im, x + p[0] * 1.3, y + p[1], atli ? 30 : 23, !sol, dur ? now / 1500 + k * 2.1 : now / (atli ? 150 : 210) + k * 1.9, dur ? .35 : 1, atli ? .028 : .05, atli ? .45 : .32);
   }
   hbSancak(c, x - 2, y - 6, y - 30, col, now);
   if (yuk) { c.font = '11px system-ui,"Apple Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(yuk, x + 13, y - 22); }
 }
 function hbSefer(c, m, x, y, a, b, now) {
   if (!hbIm('harita/b-inf')) return false;
-  if (m.ph === 'work') { hbBirlik(c, x, y + 6, hbOrduTur(m.A), false, '#3f8a72', now, '⛏️'); return true; }
+  if (m.ph === 'work') { hbBirlik(c, x, y + 6, hbOrduTur(m.A), false, '#3f8a72', now, '⛏️', true); return true; }
   const sol = b[0] < a[0];
   hbBirlik(c, x, y + 6, hbOrduTur(m.A), sol, m.ph === 'go' ? '#a8332a' : '#3f8a72', now, m.ph === 'go' ? (m.res ? '🛒' : '') : (m.loot ? '📦' : ''));
   return true;
