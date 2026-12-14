@@ -172,7 +172,7 @@ function npcCizKale(c, e, x, y, z) {
   if (z > .5) wLabel(c, x, y + 10, d.ad, n.yenik ? kkL('toparlanıyor', 'recovering') : 'Sv ' + n.lv);
 }
 function hayCiz(c, e, x, y, z, now) {
-  const o = e.o, sd = o.sd || 0, dx = Math.sin(now / 2300 + sd) * 9, dy = Math.cos(now / 3100 + sd * 1.7) * 4, yon = Math.cos(now / 2300 + sd) > 0 ? 1 : -1, zip = Math.abs(Math.sin(now / 180 + sd)) * 1.6;
+  const o = e.o, sd = o.sd || 0, dx = Math.sin(now / 2300 + sd) * 9, dy = Math.cos(now / 3100 + sd * 1.7) * 4, yon = Math.cos(now / 2300 + sd) > 0 ? 1 : -1, zip = (1 - Math.cos(now / 90 + sd)) * .3 * Math.min(1, Math.abs(Math.cos(now / 2300 + sd)) * 1.6); // 17.131: zıplama yerine hafif adım
   const H = HAYV[o.t] || HAYV.kurt, s = 20 + Math.min(10, (o.lv || 1) * .4);
   c.fillStyle = 'rgba(40,60,40,.22)'; c.beginPath(); c.ellipse(x + dx, y + dy + 1, s * .45, s * .16, 0, 0, 6.3); c.fill();
   c.fillStyle = '#3a3a2a'; c.save(); c.translate(x + dx, y + dy - zip); c.scale(-yon, 1); c.font = s + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(H.i, 0, 0); c.restore();
