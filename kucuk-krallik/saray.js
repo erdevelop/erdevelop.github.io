@@ -283,7 +283,7 @@
       if (benimMi(d)) btn = '<button data-srt="1"' + (sr().ty === new Date().toDateString() || C.mesgul ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye', 'Reinforce') + '</button>';
       else if (!thAcik()) btn = '<small style="color:var(--mute)">🔒 ' + kkL('İmparatorluk çağı', 'Empire age') + '</small>';
       else { const dis = gun().n >= HAK || (+d.kal || 0) > Date.now() || C.mesgul; btn = '<button class="g" data-srs="0.5"' + (dis ? ' disabled' : '') + '>' + kkL('Yarısıyla', 'Half') + '</button><button data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + ' (' + Math.max(0, HAK - gun().n) + '/' + HAK + ')</button>'; }
-      return '<article class="card"><div class="top"><h3>👑 ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + kkEsc(sahAd(d)) + '</span></div>' + bar(d) + bilgi(d) + odulSatir().replace('margin:6px 0 0', 'margin:0 0 6px') +
+      return '<article class="card"><div class="top"><h3>👑 ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + kkEsc(sahAd(d)) + '</span></div>' + bar(d) + bilgi(d) + // 17.158: ödül ve kurallar ⓘ penceresinde (kartbilgi.js)
         '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(WC, WC) : WC + ':' + WC) + '</small><span class="btns" style="gap:6px">' + btn + '</span></div></article>';
     };
   }
@@ -300,5 +300,28 @@
   setTimeout(function () { sarBuf(); oku(true); }, 7000);
   setInterval(function () { try { if (!document.hidden) oku(!!window.mapOpen && Date.now() - C.t > 60e3); } catch (e) { } }, 30000);
   setInterval(function () { try { if (C.d && !document.hidden) { isle(); ciz(); } } catch (e) { } }, 5 * 6e4);
+  // 17.158: harita kartındaki ⓘ penceresi için ayrıntılı kurallar
+  window.kkSarayBilgi = function () {
+    const li = function (a, b) { return '<li>' + kkL(a, b) + '</li>'; };
+    return '<p class="eff" style="margin:0 0 8px">' + kkL('Haritanın tam ortasındaki tek ortak saray. Herkes aynı sarayı görür; elinde tutan lonca bütün hafta ödül toplar.', 'The single shared palace in the very centre of the map. Everyone sees the same palace; the guild holding it collects rewards all week.') + '</p>' +
+      '<h4>' + kkL('Nasıl alınır?', 'How to take it') + '</h4><ul>' +
+      li('Saldırmak için <b>İmparatorluk çağı</b> gerekir. Günde <b>' + HAK + '</b> saldırı hakkın var, her biri <b>' + EN + ' enerji</b>.', 'Attacking needs the <b>Empire age</b>. You get <b>' + HAK + '</b> attacks a day, <b>' + EN + ' energy</b> each.') +
+      li('Ordun %' + Math.round(GERI * 100) + ' kayıp verince geri çekilir; garnizondan düşürdüğün asker kalıcıdır.', 'Your army withdraws after ' + Math.round(GERI * 100) + '% losses; the guards you fell stay fallen.') +
+      li('Garnizonu sıfırlayan oyuncu sarayı loncası adına alır (loncası yoksa kendi adına). Lonca üyelerinin saldırıları aynı garnizondan düşer.', 'Whoever empties the garrison takes the palace for their guild (or for themselves without one). Guild members’ attacks all wear down the same garrison.') +
+      li('“Yarısıyla” evdeki ordunun yarısıyla saldırır.', '“Half” attacks with half of your army at home.') +
+      '</ul><h4>' + kkL('Savunma', 'Defence') + '</h4><ul>' +
+      li('Saray alınınca garnizon, alanın evdeki ordusunun ' + CARP + ' katı olur (en az ' + fmt(MINI) + '), onun birlik karışımı ve savaş çarpanıyla. <b>1 saat</b> dokunulmazdır.', 'Once taken, the garrison becomes ' + CARP + '× the taker’s home army (at least ' + fmt(MINI) + '), with their unit mix and battle multiplier. It is <b>protected for 1 hour</b>.') +
+      li('Garnizon saatte %' + Math.round(REG * 100) + ' toparlanır.', 'The garrison recovers ' + Math.round(REG * 100) + '% an hour.') +
+      li('Sarayı tutan loncanın her üyesi günde bir kez 🛡️ Takviye gönderebilir: evdeki ordunun yarısı kadar garnizon eklenir, asker kaybetmezsin.', 'Every member of the holding guild can 🛡️ Reinforce once a day: half of your home army is added to the garrison, and you lose no soldiers.') +
+      '</ul><h4>' + kkL('Ödüller', 'Rewards') + '</h4><ul>' +
+      li('Ele geçirince: ' + kkEsc(odMetin(alOdul())) + '.', 'On capture: ' + kkEsc(odMetin(alOdul())) + '.') +
+      li('Tutarken saatte ~<b>' + fmt(vergiSa()) + '</b> altın vergi (en çok 12 saat geriye birikir).', 'About <b>' + fmt(vergiSa()) + '</b> gold tax an hour while holding it (up to 12 hours accumulate).') +
+      li('Pazar gecesi sarayı elinde tutan grubun her üyesine postayla: ' + kkEsc(odMetin(haftaOdul(false))) + '. Sarayı alan oyuncu kral olur ve fazladan taç alır.', 'At Sunday midnight every member of the holding group gets by post: ' + kkEsc(odMetin(haftaOdul(false))) + '. The player who took it becomes king and gets an extra crown.') +
+      li('Tutan loncanın üyelerine savaş gücü +%5.', 'Members of the holding guild get +5% battle power.') +
+      '</ul><h4>' + kkL('Haftalık döngü', 'Weekly cycle') + '</h4><ul>' +
+      li('Her pazartesi saray yeniden muhafızlara geçer. Geçen hafta alındıysa muhafızlar %15 güçlenir, alınmadıysa %10 zayıflar (en az ' + fmt(NPC0) + ').', 'Every Monday the guards take the palace back. If it was taken last week the guards grow 15% stronger, otherwise 10% weaker (at least ' + fmt(NPC0) + ').') +
+      li('Bu hafta ' + haftaSonu() + ' sonra biter.', 'This week ends in ' + haftaSonu() + '.') +
+      '</ul>';
+  };
   window.kkSaray = { C: C, oku: oku, saldir: saldir, takviye: takviye, aktif: aktif };
 })();
