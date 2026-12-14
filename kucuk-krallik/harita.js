@@ -100,7 +100,7 @@ function wMix(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[
 const WPAL={deep:[96,148,186],shal:[150,198,220],foam:[214,234,238],sand:[230,217,172],dry:[208,214,156],mid:[176,204,140],lush:[150,192,126],wood:[124,170,108],hill:[176,180,142],rock:[160,156,146],rock2:[186,182,170],snow:[244,244,238],lagun:[132,206,206],abis:[62,108,150],islak:[188,170,122],tac:[82,124,72],tac2:[66,104,62]};
 function wSm(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
 // 17.33: mevsimli harita; arazi resmi çizilirken mevsim alınır (WMEV), mevsim değişince resim yeniden çizilir
-var WMEV=2;function wMevAl(){try{WMEV=typeof kkSeason==='function'?kkSeason():2;}catch(e){WMEV=2;}return WMEV;}
+var WMEV=2;function wMevAl(){try{WMEV=typeof kkMevGor==='function'?kkMevGor():typeof kkSeason==='function'?kkSeason():2;}catch(e){WMEV=2;}return WMEV;}
 function wMevRenk(c,e,m,u,v){if(WMEV===0){const n=wNoise(u*.55+7,v*.55+3),k=Math.min(.92,(.5+.45*n)*wSm(.12,.2,e)+wSm(.5,.7,e)*.4);return wMix(c,[238,242,246],k);}
  if(WMEV===3){const k=wSm(.42,.62,m)*wSm(.62,.5,e)*.62+wSm(.3,.5,m)*.18,n=wNoise(u*.9+2,v*.9+9);return wMix(c,n>.5?[201,140,70]:[214,170,86],k);}
  if(WMEV===1){const k=wSm(.3,.55,m)*wSm(.6,.45,e)*.16;return wMix(c,[146,192,116],k);}return c;}
@@ -114,7 +114,7 @@ function wTerColor(u,v){const e=wField(WEL,u,v),m=wField(WMO,u,v);
  c=wMevRenk(c,e,m,u,v);
  /* 17.39: kabartma ışığı, güneş sol üstten; yüksek yerde daha belirgin, vadiler hafif gölgeli */
  const ex=(wField(WEL,u+.22,v)-wField(WEL,u-.22,v))/.44,ey=(wField(WEL,u,v+.22)-wField(WEL,u,v-.22))/.44,ll=ex*.8-ey*.25,amp=e>.14?.9+wSm(.3,.7,e)*1.6:.25,sh=Math.max(.6,Math.min(1.32,1+ll*amp*.95-Math.max(0,Math.abs(ex)+Math.abs(ey)-.35)*.12));return [c[0]*sh,c[1]*sh,c[2]*sh];}
-function wTerStart(){const B=wTerBox();if(WTERC&&wTerRow<0&&typeof kkSeason==='function'&&kkSeason()!==WMEV)WTERC=null;if(WTERC)return;wMevAl();WTERC=document.createElement('canvas');WTERC.width=Math.round(B.w*WTERS);WTERC.height=Math.round(B.h*WTERS);WTERX=WTERC.getContext('2d');wTerImg=WTERX.createImageData(WTERC.width,1);wTerRow=0;}
+function wTerStart(){const B=wTerBox();if(WTERC&&wTerRow<0&&typeof kkMevGor==='function'&&kkMevGor()!==WMEV)WTERC=null;if(WTERC)return;wMevAl();WTERC=document.createElement('canvas');WTERC.width=Math.round(B.w*WTERS);WTERC.height=Math.round(B.h*WTERS);WTERX=WTERC.getContext('2d');wTerImg=WTERX.createImageData(WTERC.width,1);wTerRow=0;}
 function wTerStep(ms){if(wTerRow<0||!WTERC)return;const B=wTerBox(),W=WTERC.width,t0=performance.now(),d=wTerImg.data;
  while(wTerRow<WTERC.height&&performance.now()-t0<ms){const y=B.y0+wTerRow/WTERS;for(let px=0;px<W;px++){const x=B.x0+px/WTERS,u=(x/(WTW/2)+y/(WTH/2))/2,v=(y/(WTH/2)-x/(WTW/2))/2,c0=wTerColor(u,v),c=wTerDetay?wTerDetay(c0,u,v,px,wTerRow):c0,g=(wHash(px,wTerRow)-.5)*7,o=px*4;d[o]=c[0]+g;d[o+1]=c[1]+g;d[o+2]=c[2]+g;d[o+3]=255;}WTERX.putImageData(wTerImg,0,wTerRow);wTerRow++;}
  if(wTerRow>=WTERC.height){wTerRow=-1;wTerDeco();}}
