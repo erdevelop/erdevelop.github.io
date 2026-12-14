@@ -187,13 +187,24 @@ function kyKislaIcerik(k) {
   const n = kyAskSay(k), c = kyAskCap(k);
   return '<div class="bdt" style="margin-top:6px">' + bdSatir('⚔️ ' + kkL('Asker sınırı', 'Army cap'), '<span class="' + (n >= c ? 'lack' : '') + '">' + fmt(n) + ' / ' + fmt(c) + '</span> <small>(' + kkL('sonraki seviyede ', 'next level ') + fmt(kyAskCap(k, Object.assign({}, S.lv, { [k]: (S.lv[k] || 0) + 1 }))) + ')</small>') + '</div>';
 }
-function kyBdEk(k) {
-  if (k === 'ev') return kyEvIcerik();
+// 17.165: kısa görünümde yalnız ana bilgi ve iş; Detay'da hepsi (cag.js bdHtml det)
+function kyBdEk(k, det) {
+  if (det === undefined) det = true;
+  if (k === 'ev') return det ? kyEvIcerik() : kyEvKisa();
   if (k === 'main') return kyEgitIcerik();
-  if (KY_IS[k]) return kyIsIcerik(k);
+  if (KY_IS[k]) return det ? kyIsIcerik(k) : kyIsKisa(k);
   if (k === 'store') return kyDepoIcerik();
-  if (U[k]) return kyKislaIcerik(k);
-  return '';
+  return ''; // kışlanın asker sınırı birimdetay.js buBdEk içinde
+}
+function kyEvKisa() {
+  const s = kyDurum();
+  return '<p class="bdh2">👨‍🌾 ' + kkL('Köylüler', 'Villagers') + ' <small>' + fmt(s.v) + ' / ' + fmt(s.cp) + '</small></p><div class="bdt">' +
+    bdSatir(kkL('Çalışan', 'Working'), fmt(s.cal) + ' / ' + fmt(s.yt) + kkL(' iş yeri', ' jobs') + (s.eksik ? ' · <span class="lack">' + fmt(s.eksik) + kkL(' boş', ' empty') + '</span>' : '')) + '</div>';
+}
+function kyIsKisa(k) {
+  if (!(S.lv[k] > 0)) return '';
+  const d = kyDagit(), y = kyYer(k), w = d[k] || 0, r = KY_IS[k], p = prod(S.lv)[r] || 0;
+  return '<p class="bdh2">👷 ' + kkL('İşçiler', 'Workers') + ' <small>' + w + ' / ' + y + '</small></p><div class="kyl">' + kyIsSatir(k, d) + '</div><div class="bdt">' + bdSatir(kkL('Üretim', 'Output'), fmtR(p) + ' /' + kkL('sn', 's')) + '</div>';
 }
 function kyTik(b) {
   if (b.dataset.kye) { kyEgit(+b.dataset.kye); return true; }
