@@ -192,6 +192,9 @@ function hudMenu(ac) {
 function hudIste() { if (hudBek) return; hudBek = 1; requestAnimationFrame(hudCiz); }
 // 17.104: ana ekranda zoom düğmeleri yatay, ekranın altında ortada (haber şeridinin üstünde); px, ekranın altından
 function hudZoomYer() {
+  // 17.138: Erdal zoom düğmelerini eski yerine, sağ üste (kaynak/mevsim çiplerinin altına) geri aldırdı; null = koy.js dikey sütun, ust0 = hudZoomUst()
+  return null;
+  // eslint-disable-next-line no-unreachable
   if (!document.documentElement.classList.contains('hudOn')) return null;
   // 17.107: haber şeridinin ve bildirimlerin üstü (iPhone alt boşluğu dahil; önceden sabit 142 px şeridin arkasında kalıyordu)
   if (typeof hbZoomAlt === 'function') return { alt: hbZoomAlt() + 4 };
@@ -278,6 +281,8 @@ function hudInit() {
     'html.hudOn body.kkEv main>#haberv:not(.hide){display:flex!important;position:fixed;z-index:60;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(106px + env(safe-area-inset-bottom,0px));height:24px;margin:0!important;border-radius:12px;background:rgba(36,24,14,.72)!important;border:1px solid rgba(217,178,92,.55);box-shadow:0 1px 4px rgba(0,0,0,.35)}' +
     'html.hudOn body.kkEv main>#haberv.hbBos:not(.hide){display:none!important}'+'html.hudOn body.kkEv main>#haberv .hbs{color:#f6ead0!important;font-size:12px}html.hudOn body.kkEv main>#haberv .hbe{font-size:9.5px;padding:0 7px}' +
     'html.hudOn .hudSol{bottom:calc(138px + env(safe-area-inset-bottom,0px))}html.hudOn body.kkGez #toast{bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}' +
+    // 17.138: ana ekranda bildirim (toast) karar/olay satırlarının ve güçlendirme çiplerinin üstünde çıkar (hudbil.js --hbUst), onları örtmesin
+    'html.hudOn.hudOn body.kkEv #toast{bottom:calc(var(--hbUst,180px) + 10px)!important}' +
     '@media (max-height:560px){html.hudOn body.kkEv main>#haberv:not(.hide){left:calc(max(10px,env(safe-area-inset-left,0px)) + 132px);right:calc(50% + 40px);bottom:calc(16px + env(safe-area-inset-bottom,0px))}html.hudOn .hudSol{bottom:calc(84px + env(safe-area-inset-bottom,0px))}html.hudOn body.kkGez #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}' +
     // 17.103: rehberin gösterdiği alt sekme seçili sekmeyle karışmasın: altın çerçeve yerine beyaz nabız halkası
     'html.hudBol body #tabs .tab.kkparla{outline:0!important;animation:none!important}html.hudBol body #tabs .tab.kkparla .tik{border-color:#fff;animation:hudRehber 1.3s ease-out infinite}' +
