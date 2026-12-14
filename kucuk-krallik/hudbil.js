@@ -19,6 +19,7 @@ function hbTaban() {
 function hbilCiz() {
   const on = document.documentElement.classList.contains('hudOn') && document.body.classList.contains('kkEv');
   let y = hbTaban();
+  if (typeof skYer === 'function') y = skYer(on, y); // 17.153: sohbet şeridi en altta, yığın onun üstünden başlar
   HB_SIRA.forEach(function (id) {
     const el = document.getElementById(id); if (!el) return;
     const gor = on && !el.classList.contains('hide') && el.innerHTML.trim() !== '';
