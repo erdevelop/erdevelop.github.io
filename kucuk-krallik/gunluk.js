@@ -46,9 +46,10 @@ function gnlOzet(neden) {
     const kay = GNL_R.map(function (r) { const v = Math.floor(S[r[0]] || 0); return r[1] + ' ' + fmt(v) + (r[0] !== 'g' && v >= c * .99 ? ' (DOLU)' : '') + (r[0] !== 'g' && r[0] !== 'i' && v < 1 ? ' (BİTTİ)' : ''); }).join(', ');
     const ur = ['w', 's', 'f', 'a', 'i'].map(function (r) { return sa(p[r]); }).join('/');
     let ky = ''; try { ky = ' · köylü ' + fmt(kySayi()) + '/' + fmt(kyKapasite()); } catch (e) { }
-    let ord = 0; for (const k in (S.ar || {})) ord += S.ar[k] || 0;
+    let ord = 0; for (const k in (S.ar || {})) if (k !== 'sc') ord += S.ar[k] || 0; // 17.128: keşif ekibi ordu sayılmaz, ayrı yazılır
+    const kes = Math.round((S.ar && S.ar.sc) || 0);
     const sira = Object.keys(S.upq || {}).reduce(function (a, k) { return a + (S.upq[k] || 0); }, 0);
-    kkGun('ozt', (neden ? neden + ' · ' : '') + kkT(SN[stg(S.lv) - 1]) + ' · Ana bina ' + (S.lv.main || 0) + ' · depo ' + fmt(c) + ' · ' + kay + ' · üretim/sa (odun/taş/yemek/su/demir) ' + ur + ky + ' · ordu ' + fmt(Math.round(ord)) + ' · ' + gnlSira() + (sira ? ' · +sıra ' + sira : '') + ' · 💎 ' + fmt(S.mc || 0) + ' · dalga ' + (S.wave || 1));
+    kkGun('ozt', (neden ? neden + ' · ' : '') + kkT(SN[stg(S.lv) - 1]) + ' · Ana bina ' + (S.lv.main || 0) + ' · depo ' + fmt(c) + ' · ' + kay + ' · üretim/sa (odun/taş/yemek/su/demir) ' + ur + ky + ' · ordu ' + fmt(Math.round(ord)) + (kes ? ' · keşif ' + fmt(kes) : '') + ' · ' + gnlSira() + (sira ? ' · +sıra ' + sira : '') + ' · 💎 ' + fmt(S.mc || 0) + ' · dalga ' + (S.wave || 1));
   } catch (e) { kkGun('hat', 'özet: ' + e.message); }
 }
 

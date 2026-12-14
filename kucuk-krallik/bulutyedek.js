@@ -35,8 +35,23 @@ function kyHesapVar() { try { return !!(fbH || kAyar.son || kAyar.bulutT || kAya
 function kyListe(d) { const L = d && Array.isArray(d.krallikYedek) ? d.krallikYedek : []; return L.filter(function (y) { return y && typeof y.z === 'string' && y.t && KY_AD[y.tur]; }); }
 
 /* yedek al: str = kaydın JSON metni (o anki durum alındıktan sonra iş arka planda yürür) */
+/* 17.128: zaman aşımında (oyun açıkken) bağlantı tazelenip bir kez yeniden denenir; günlük yedek alınamazsa 5 dk sonra yeniden denenir */
+let kyHataT = 0;
 async function kkYedekAl(tur, str, cid) {
-  try {
+  try { return await _kkYedekAl(tur, str, cid); }
+  catch (e) {
+    let e2 = e;
+    if (typeof kkZamanAsimiMi === 'function' && kkZamanAsimiMi(e) && !document.hidden && typeof kkFsCanlandir === 'function') {
+      try { if (typeof kkGun === 'function') kkGun('hat', '☁ Bulut yedeği gecikti (' + String(e.code || e.message).slice(0, 40) + '); bağlantı tazelenip yeniden deneniyor'); } catch (x) { }
+      try { await kkFsCanlandir(true); return await _kkYedekAl(tur, str, cid); } catch (e1) { e2 = e1; }
+    }
+    if (tur === 'gun') { kyGunT = ''; kyHataT = Date.now(); }
+    try { if (typeof kkGun === 'function') kkGun('hat', '☁ Bulut yedeği alınamadı: ' + (e2 && (e2.code || e2.message))); } catch (x) { }
+    return false;
+  }
+}
+async function _kkYedekAl(tur, str, cid) {
+  {
     if (!kyDestek() || !kyHesapVar() || !str) return false;
     const x = JSON.parse(str); if (!x || !x.lv) return false;
     if ((x.lv.main || 1) <= 1 && !((x.st && x.st.bu) || 0)) return false; // boş krallık yedeklenmez
@@ -57,12 +72,12 @@ async function kkYedekAl(tur, str, cid) {
     try { if (typeof kkGun === 'function') kkGun('ses', '☁ Bulut yedeği alındı: ' + kkL(KY_AD[tur][0], KY_AD[tur][1])); } catch (e) { }
     kyCiz();
     return true;
-  } catch (e) { try { if (typeof kkGun === 'function') kkGun('hat', '☁ Bulut yedeği alınamadı: ' + (e && (e.code || e.message))); } catch (x) { } return false; }
+  }
 }
 // baştan başlamadan önce: en çok 8 sn beklenir
 async function kkYedekAlBekle(tur) { try { await Promise.race([kkYedekAl(tur, JSON.stringify(S)), new Promise(function (r) { setTimeout(r, 8000); })]); } catch (e) { } }
 // günlük yedek: günün ilk başarılı bulut kaydından sonra
-function kyGunluk() { const g = kyGun(); if (kyGunT === g) return; kyGunT = g; kkYedekAl('gun', JSON.stringify(S)); }
+function kyGunluk() { const g = kyGun(); if (kyGunT === g || Date.now() - kyHataT < 300000) return; kyGunT = g; kkYedekAl('gun', JSON.stringify(S)); }
 
 /* ---- liste ve geri yükleme (Ayarlar → Kayıt ve bildirim) ---- */
 function kyZaman(t) { try { return new Date(t).toLocaleString(kkL('tr-TR', 'en-GB'), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
