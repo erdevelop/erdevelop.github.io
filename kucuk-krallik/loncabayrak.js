@@ -47,7 +47,7 @@ async function byrSenk(zorla) {
   finally { _byrMesgul = false; byrCiz(true); }
 }
 function byrHtml() {
-  let h = '<div class="top"><h3>🚩 ' + kkL('Lonca bölgesi', 'Guild territory') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('loncabolge', '🚩') + ' ' + kkL('Lonca bölgesi', 'Guild territory') + '</h3>';
   if (!kAyar.lonca) return h + '</div><p class="eff" style="margin:0">' + kkL('Loncanın bölgesine bayrak diken her üye, loncadaki herkesin kaynak toplama hızını artırır. Bir loncaya katılınca açılır.', 'Every member who plants a banner in the guild’s territory speeds up resource gathering for everyone in the guild. Join a guild to unlock it.') + '</p>';
   const B = byr(), n = byrSay(), now = Date.now(), benim = B.e > now, c = byrBedel();
   h += '<span class="lv">' + (B.ad ? kkEsc(B.ad) + ' · ' : '') + n + ' / ' + BYR_MAX + ' 🚩</span></div>';

@@ -101,7 +101,7 @@ function lmnTick() {
 var lmnSec = null;
 function lmnHtml() {
   const L = lmn(), now = Date.now();
-  let h = '<div class="top"><h3>⚓ ' + kkL('Liman ve donanma', 'Harbour and fleet') + '</h3><span class="lv">' + (L.lv ? kkL('Sv ', 'Lv ') + L.lv : kkL('kurulmadı', 'not built')) + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('liman', '⚓') + ' ' + kkL('Liman ve donanma', 'Harbour and fleet') + '</h3><span class="lv">' + (L.lv ? kkL('Sv ', 'Lv ') + L.lv : kkL('kurulmadı', 'not built')) + '</span></div>';
   if (!lmnAcik()) return h + '<p class="eff" style="margin:0">🔒 ' + kkL('Şehir çağında açılır: liman kur, kadırga yap, korsan adalarını yağmala.', 'Opens in the City age: build a harbour, launch galleys, raid pirate isles.') + '</p>';
   // liman
   if (L.up) h += '<p class="eff" style="margin:0 0 6px">🔨 ' + kkL('Liman Sv ' + (L.lv + 1) + ' yapılıyor · ', 'Harbour Lv ' + (L.lv + 1) + ' under way · ') + tm(Math.max(0, (L.up - now) / 1000)) + '</p>';

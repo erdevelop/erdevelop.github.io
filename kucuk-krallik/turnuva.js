@@ -67,7 +67,7 @@ function trnOyna() {
 function trnHtml() {
   const T = trn(), now = Date.now();
   const bitis = typeof etkSure === 'function' && typeof etkBitis === 'function' ? etkSure(Math.max(0, (etkBitis() - now) / 1000)) : '';
-  let h = '<div class="top"><h3>🏆 ' + kkL('Haftalık turnuva', 'Weekly tournament') + '</h3><span class="lv">' + (T.kup ? '🏆×' + T.kup + ' · ' : '') + bitis + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('turnuva', '🏆') + ' ' + kkL('Haftalık turnuva', 'Weekly tournament') + '</h3><span class="lv">' + (T.kup ? '🏆×' + T.kup + ' · ' : '') + bitis + '</span></div>';
   const kutu = function (id, kaz, el) { return '<span class="trk' + (id === 'me' ? ' ben' : '') + (kaz ? ' kz' : '') + (el ? ' el' : '') + '">' + trnArma(id) + ' ' + kkEsc(trnAd(id)) + '</span>'; };
   h += '<div class="trag">';
   for (let r = 0; r < 3; r++) {

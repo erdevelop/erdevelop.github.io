@@ -52,7 +52,7 @@ function ferSar() {
   try { happy = w; } catch (e) { window.happy = w; }
 }
 function ferHtml() {
-  let h = '<div class="top"><h3>📜 ' + kkL('Kraliyet fermanları', 'Royal edicts') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('ferman', '📜') + ' ' + kkL('Kraliyet fermanları', 'Royal edicts') + '</h3>';
   if (!ferAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Kasaba çağında açılır.', 'Opens in the Town age.') + '</p>';
   const F = fer(), et = ferEtkin();
   h += '<span class="lv">' + (et ? tm(Math.max(0, (F.e - Date.now()) / 1000)) : kkL('bugün seçilmedi', 'none today')) + '</span></div>';

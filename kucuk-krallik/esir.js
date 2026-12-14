@@ -58,7 +58,7 @@ function esirKarar(id, ne) {
 }
 function esirHtml() {
   const L = esirL(), now = Date.now();
-  let h = '<div class="top"><h3>⛓️ ' + kkL('Zindan', 'Dungeon') + '</h3><span class="lv">' + L.length + ' / ' + ESIR_MAX + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('zindan', '⛓️') + ' ' + kkL('Zindan', 'Dungeon') + '</h3><span class="lv">' + L.length + ' / ' + ESIR_MAX + '</span></div>';
   h += L.map(function (x) {
     const f = esirFidye(x);
     return '<div class="esr"><div class="esm"><b><span style="color:' + kkEsc(x.col || 'inherit') + '">' + kkEsc(x.cr || '👑') + '</span> ' + kkEsc(kkT(x.ad)) + '</b><small>' + kkL('Kademe ', 'Tier ') + x.tier + ' · ' + kkL('kaçmasına ', 'escapes in ') + tm(Math.max(0, (x.e - now) / 1000)) + '</small></div><span class="btns" style="gap:6px;flex:none"><button class="sm" data-esf="' + x.id + '" title="' + kkEsc(kkL('Altın ve mücevher al', 'Take gold and gems')) + '">💰 ' + fmt(f.g) + ' · 💎' + f.mc + '</button><button class="sm g" data-esb="' + x.id + '" title="' + kkEsc(kkL('Sıradaki anlaşma yarı fiyatına; anlaşma bozma cezası kalkar', 'Next pact at half price; clears the pact-breaking penalty')) + '">🕊️ ' + kkL('Bırak', 'Free') + '</button></span></div>';

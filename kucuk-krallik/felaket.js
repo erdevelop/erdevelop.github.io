@@ -75,7 +75,7 @@
   /* ---------- kart ---------- */
   function html() {
     const A = aktif(), now = Date.now();
-    let h = '<div class="top"><h3>🧯 ' + kkL('Felaketler ve önlemler', 'Disasters & precautions') + '</h3><span class="lv">' + (A ? TUR[A.t].i + ' ' + kkL(TUR[A.t].ad[0], TUR[A.t].ad[1]) : '✅ ' + kkL('güvende', 'safe')) + '</span></div>';
+    let h = '<div class="top"><h3>' + kartIk('felaket', '🧯') + ' ' + kkL('Felaketler ve önlemler', 'Disasters & precautions') + '</h3><span class="lv">' + (A ? TUR[A.t].i + ' ' + kkL(TUR[A.t].ad[0], TUR[A.t].ad[1]) : '✅ ' + kkL('güvende', 'safe')) + '</span></div>';
     if (A) {
       const T = TUR[A.t], c = muBedel();
       h += '<div class="felA"><b>' + T.i + ' ' + kkL(T.ad[0] + ' sürüyor', T.ad[1] + ' in progress') + '</b><small>' + kkL(T.d[0], T.d[1]) + ' ' + (typeof kkBufMetin === 'function' ? kkBufMetin(T.buf, A.x) : '') + ' · ' + kkL('kalan ', 'left ') + tm(Math.max(0, (A.son - now) / 1000)) + '</small><button class="sm" data-fmu="1"' + ((S.g || 0) >= c ? '' : ' disabled') + '>' + kkL(T.mu[0], T.mu[1]) + ' · <i class="ic g"></i> ' + fmt(c) + '</button></div>';

@@ -51,7 +51,7 @@ function byrsAnim() {
 }
 function byrsHtml(anim) {
   const L = byrsHayvan();
-  let h = '<div class="top"><h3>🏇 ' + kkL('Binek yarışı', 'Mount race') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('binekyaris', '🏇') + ' ' + kkL('Binek yarışı', 'Mount race') + '</h3>';
   if (!L.length) return h + '</div><p class="eff" style="margin:0">' + kkL('Bir binek evcilleştirince açılır: her gün 3 yarış, haftalık puanla mücevher.', 'Opens once you tame a mount: 3 races a day, gems for weekly points.') + '</p>';
   const B = byrs(), hak = Math.max(0, BYRS_GUN - B.g.n), id = L.indexOf(byrsSec) >= 0 ? byrsSec : (bnk().b && L.indexOf(bnk().b) >= 0 ? bnk().b : L[0]);
   h += '<span class="lv">' + kkL('Hafta: ', 'Week: ') + B.p + kkL(' puan', ' pts') + (S.nal ? ' · 🥇×' + S.nal : '') + '</span></div>';

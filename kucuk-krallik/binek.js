@@ -61,7 +61,7 @@ function bnResim(id) {
 }
 function bnHtml() {
   const H = bnk(), cg = bnCag();
-  let h = '<div class="top"><h3>🐎 ' + kkL('Binekler', 'Mounts') + '</h3><span class="lv">' + Object.keys(H.h).length + ' / ' + Object.keys(BNK).length + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('binek', '🐎') + ' ' + kkL('Binekler', 'Mounts') + '</h3><span class="lv">' + Object.keys(H.h).length + ' / ' + Object.keys(BNK).length + '</span></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Lord yalnızca bindiği hayvanın etkisini alır. Beslemek yemek ve zaman ister; aynı anda tek hayvan beslenir.', 'The lord gets the effect of the mount being ridden only. Feeding takes food and time; one animal at a time.') + '</small></p>';
   h += Object.keys(BNK).map(function (id) {
     const B = BNK[id], lv = H.h[id] || 0, ac = cg >= B.cag, bin = H.b === id, yem = H.y && H.y.id === id;

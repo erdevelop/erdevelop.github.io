@@ -94,7 +94,7 @@ function dstHtml() {
   let son = 0; for (let b = 0; b < DST.length; b++) if (dstAcik(b, 0) || dstY(b, 0)) son = b;
   const b = dstBol != null ? dstBol : son, B = DST[b], acik0 = dstAcik(b, 0) || dstY(b, 0) > 0;
   let topY = 0; for (let x = 0; x < DST.length; x++) for (let d = 0; d < 5; d++) topY += dstY(x, d);
-  let h = '<div class="top"><h3>📜 ' + kkL('Destan seferleri', 'Saga campaigns') + '</h3><span class="lv">' + topY + ' / ' + DST.length * 15 + ' ★</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('destan', '📜') + ' ' + kkL('Destan seferleri', 'Saga campaigns') + '</h3><span class="lv">' + topY + ' / ' + DST.length * 15 + ' ★</span></div>';
   h += '<div class="dstb">' + DST.map(function (x, i) { const ok = dstAcik(i, 0) || dstY(i, 0) > 0; return '<button class="sm' + (i === b ? '' : ' g') + '" data-dsb="' + i + '"' + (ok ? '' : ' title="' + kkEsc(kkL('Dalga ' + x.tb + ' ve önceki bölüm gerekir', 'Needs wave ' + x.tb + ' and the previous chapter')) + '"') + '>' + x.i + (ok ? '' : ' 🔒') + '</button>'; }).join('') + '</div>';
   h += '<p class="dstn"><b>' + B.i + ' ' + kkL(B.n[0], B.n[1]) + '</b> · ' + kkL('Sv ', 'Lv ') + dstLv(b, 0) + '–' + dstLv(b, 4) + '</p><p class="eff dsth">' + kkL(B.h[0], B.h[1]) + '</p>';
   if (!acik0) return h + '<p class="eff" style="margin:4px 0 0">🔒 ' + (b > 0 && !dstBolumBitti(b - 1) ? kkL('Önce ' + DST[b - 1].n[0] + ' bölümünü bitir.', 'Finish ' + DST[b - 1].n[1] + ' first.') : kkL('Dalga ' + B.tb + '’e ulaşınca açılır (şu an ' + (S.wave || 1) + ').', 'Opens at wave ' + B.tb + ' (now ' + (S.wave || 1) + ').')) + '</p>';

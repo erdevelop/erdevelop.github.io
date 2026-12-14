@@ -54,7 +54,7 @@ async function lsvSenk(zorla) {
   } catch (e) { L.tR = now; } finally { _lsvMesgul = false; lsvCiz(true); }
 }
 function lsvHtml() {
-  let h = '<div class="top"><h3>⚔️ ' + kkL('Lonca savaşı', 'Guild war') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('loncasavas', '⚔️') + ' ' + kkL('Lonca savaşı', 'Guild war') + '</h3>';
   if (!kAyar.lonca) return h + '</div><p class="eff" style="margin:0">' + kkL('Her hafta loncalar puan için yarışır: kazandığın her savaş ve düşürdüğün düşmanlar loncana puan getirir. Bir loncaya katılınca açılır.', 'Every week guilds race for points: each battle you win and every enemy you fell earns your guild points. Opens when you join a guild.') + '</p>';
   const L = lsv(), p = lsvPuan(), bitis = typeof etkSure === 'function' ? etkSure(Math.max(0, (etkBitis() - Date.now()) / 1000)) : '';
   h += '<span class="lv">' + (L.sira ? L.sira + kkL('. sıra', ' place') + ' · ' : '') + bitis + '</span></div>';

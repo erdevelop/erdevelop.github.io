@@ -54,7 +54,7 @@ function muzeSar() {
 var muzeAcikK = null;
 function muzeHtml() {
   const M = muze(), tamN = MUZE.filter(muzeTam).length;
-  let h = '<div class="top"><h3>🏛️ ' + kkL('Krallık müzesi', 'Royal museum') + '</h3><span class="lv">' + muzeSay() + ' / ' + MUZE.length * 4 + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('muze', '🏛️') + ' ' + kkL('Krallık müzesi', 'Royal museum') + '</h3><span class="lv">' + muzeSay() + ' / ' + MUZE.length * 4 + '</span></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kazandığın savaşlarda eser bulunabilir (günde en çok ' + MUZE_GUN + ', bugün ' + M.g.n + '). Koleksiyonu tamamla, kalıcı bonus kazan. Tekrar bulunan eser kalıntıya döner.', 'Artefacts can turn up after victories (at most ' + MUZE_GUN + ' a day, ' + M.g.n + ' today). Complete a collection for a permanent bonus. Duplicates become relics.') + '</small></p>';
   h += '<div class="muzl">' + MUZE.map(function (K) {
     const n = K.e.filter(function (x) { return M.e[K.id + '.' + x[0]]; }).length, tam = n === 4;

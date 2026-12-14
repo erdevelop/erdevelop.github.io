@@ -46,7 +46,7 @@ async function kuleSenk() {
   } catch (e) { } finally { _kuleMesgul = false; kuleCiz(true); }
 }
 function kuleHtml() {
-  let h = '<div class="top"><h3>🗼 ' + kkL('Sonsuz kule', 'Endless tower') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('kule', '🗼') + ' ' + kkL('Sonsuz kule', 'Endless tower') + '</h3>';
   if (!kuleAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Dalga ' + KULE_DALGA + '’de açılır: kat kat tırman, asker kaybetmeden ordunu sına.', 'Opens at wave ' + KULE_DALGA + ': climb floor by floor and test your army without losing troops.') + '</p>';
   const K = kule(), f = K.f + 1, T = kuleDusman(f), hak = Math.max(0, KULE_GUN - K.g.n);
   h += '<span class="lv">' + kkL('Kat ', 'Floor ') + K.f + kkL(' · rekor ', ' · best ') + (K.rek || 0) + '</span></div>';

@@ -112,7 +112,7 @@ function zrlSaldir(i) {
 }
 function zrlBirAd(k) { return kkT(U[k].n); }
 function zrlHtml() {
-  let h = '<div class="top"><h3>🔥 ' + kkL('Meydan okuma', 'Challenge') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('zorlu', '🔥') + ' ' + kkL('Meydan okuma', 'Challenge') + '</h3>';
   if (!zrlAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Dalga ' + ZRL_DALGA + '’te açılır: her gün senden güçlü 3 seçkin ordu.', 'Opens at wave ' + ZRL_DALGA + ': three elite armies stronger than you every day.') + '</p>';
   const D = zrl().d, say = [0, 1, 2].filter(function (j) { return D[j]; }).length;
   const kalan = Math.max(0, (new Date(new Date().setHours(24, 0, 0, 0)) - Date.now()) / 1000);

@@ -111,7 +111,7 @@ async function laSenk(zorla) {
 /* ---------- görünüm ---------- */
 function laHtml() {
   const bi = typeof bilgiDugme === 'function' ? bilgiDugme('loncaars') : '';
-  let s = '<div class="top"><h3>📚 ' + kkL('Lonca araştırmaları', 'Guild research') + bi + '</h3>';
+  let s = '<div class="top"><h3>' + kartIk('loncaars', '📚') + ' ' + kkL('Lonca araştırmaları', 'Guild research') + bi + '</h3>';
   if (!laKod()) return s + '</div><p class="eff" style="margin:0">' + kkL('Bir loncaya katılınca üyeler kaynak bağışlayıp ortak araştırmaları yükseltir: üretim, savaş gücü, inşaat ve eğitim hızı, depo ve ganimet herkese birden artar.', 'Join a guild: members donate resources to raise shared research — production, battle power, build and training speed, storage and loot grow for everyone.') + '</p>';
   const L = la(), G = laGSv(), tp = laToplam(), gA = laGEsik(G), gB = laGEsik(G + 1);
   s += '<span class="lv">' + kkL('Lonca Sv ', 'Guild Lv ') + G + '</span></div>';
