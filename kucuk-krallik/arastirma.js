@@ -13,7 +13,8 @@ const ARS_DAL = {
   e: { ad: ['Ekonomi', 'Economy'], renk: '#7fb35a' },
   o: { ad: ['Askeri', 'Military'], renk: '#c9604f' },
   y: { ad: ['Yapı', 'Building'], renk: '#c9a145' },
-  u: { ad: ['Üstatlar', 'Masters'], renk: '#a87fc9' }
+  u: { ad: ['Üstatlar', 'Masters'], renk: '#a87fc9' },
+  m: { ad: ['Büyü', 'Magic'], renk: '#8a5cf0' } // 17.180
 };
 const ARS_KADEME = [
   { ad: ['Temeller', 'Foundations'], uni: 1, cag: 2 },
@@ -25,7 +26,10 @@ const ARS_KADEME = [
 // k: [dal, kademe (1–5)] · 17.104: önkoşul zinciri yok
 const ARS = {
   rwood: ['e', 1], rstone: ['e', 1], rfarm: ['e', 1], rDem: ['e', 1], rtrade: ['e', 1], rSul: ['e', 2], rgold: ['e', 2], rDeg: ['e', 3], rOcak: ['e', 3], rLonca: ['e', 4], rBanka: ['e', 4], rAltin: ['e', 5], rDeniz: ['e', 5],
-  rtrain: ['o', 1], rTahk: ['o', 1], rLegion: ['o', 2], rCerrah: ['o', 2], rDuzen: ['o', 3], rKervan: ['o', 3], rAkad: ['o', 4], rAkin: ['o', 4], rEfs: ['o', 5], rBozma: ['o', 3],
+  rtrain: ['o', 1], rTahk: ['o', 1], rLegion: ['o', 2], rCerrah: ['o', 2], rDuzen: ['o', 3], rKervan: ['o', 3], rAkad: ['o', 4], rAkin: ['o', 4], rEfs: ['o', 5],
+  // 17.180 Büyü dalı: Savaş büyüsü kolu (Büyü bozma Askeri'den buraya taşındı, seviyesi aynı) ve Simya kolu
+  rBuyuG: ['m', 1], rAlan: ['m', 2], rBozma: ['m', 3], rMistik: ['m', 4], rKadim: ['m', 5],
+  rDemle: ['m', 1], rUzun: ['m', 2], rCember: ['m', 3], rOkul: ['m', 4],
   rbuild: ['y', 1], rstore: ['y', 2], rKemer: ['y', 3], rPlan: ['y', 4], rHarUs: ['y', 5]
 };
 /* üstat yuvası araştırmaları: kademe → binalar; bedel kademeye göre. Tek seviyedir (D[k].tek), bitince o binada üstat çalışabilir. */
@@ -44,7 +48,7 @@ function arsYuvaEkle(D, ORDER) {
 }
 function arsYuvaMetin(k, l) { const b = D[k].yuva; return l >= 1 ? '✓ ' + kkL(D[b].n + ' binasında üstat yuvası açık', 'Master slot open in the ' + kkT(D[b].n)) : kkL(D[b].n + ' binasında üstat çalıştırma yuvasını açar', 'Opens the master slot in the ' + kkT(D[b].n)); }
 const ARS_ROMA = ['I', 'II', 'III', 'IV', 'V'];
-const ARS_EN = { rBozma: 'Spellbreaking', rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill', rOcak: 'Deep quarries', rLonca: 'Guild system', rAltin: 'Golden age', rKemer: 'Arch and dome', rPlan: 'City planning', rHarUs: 'Wonder craft', rDuzen: 'Battle order', rAkad: 'War academy', rEfs: 'Legendary army', rKervan: 'Caravan roads', rBanka: 'Banking', rDeniz: 'Sea trade', rTahk: 'Fortification', rCerrah: 'Field surgery', rAkin: 'Raiders' };
+const ARS_EN = { rBozma: 'Spellbreaking', rBuyuG: 'Spell power', rAlan: 'Area magic', rMistik: 'Mystic bond', rKadim: 'Ancient magic', rDemle: 'Potion brewing', rUzun: 'Lasting spells', rCember: 'Spell circle', rOkul: 'Mage school', rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill', rOcak: 'Deep quarries', rLonca: 'Guild system', rAltin: 'Golden age', rKemer: 'Arch and dome', rPlan: 'City planning', rHarUs: 'Wonder craft', rDuzen: 'Battle order', rAkad: 'War academy', rEfs: 'Legendary army', rKervan: 'Caravan roads', rBanka: 'Banking', rDeniz: 'Sea trade', rTahk: 'Fortification', rCerrah: 'Field surgery', rAkin: 'Raiders' };
 
 /* kilit nedeni ('' = açık) */
 function arsKilit(k) {
@@ -53,11 +57,17 @@ function arsKilit(k) {
   const a = ARS[k]; if (!a) return typeof tczKilit === 'function' ? tczKilit(k) : ''; // teçhizat kademeleri: techizat.js
   if (typeof S === 'undefined' || !S || !S.lv) return '';
   if ((S.lv[k] || 0) > 0 || (S.up && S.up[k])) return ''; // başlanmış araştırma kilitlenmez
+  if (a[0] === 'm' && k !== 'rBozma' && !((S.sim && S.sim.lv) || 0)) return kkL('Büyü dalı: önce Simya kulesi kur', 'Magic branch: build the Alchemy tower first');
   const kd = ARS_KADEME[a[1] - 1], uni = S.lv.univ || 0;
   if (kd.cag && stg(S.lv) < kd.cag) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': ' + SN[kd.cag - 1] + ' çağında açılır', 'Tier ' + ARS_ROMA[a[1] - 1] + ': opens in the ' + kkT(SN[kd.cag - 1]) + ' age');
   if (uni < kd.uni) return kkL('Kademe ' + ARS_ROMA[a[1] - 1] + ': Üniversite Sv ' + kd.uni + ' gerekli', 'Tier ' + ARS_ROMA[a[1] - 1] + ': University Lv ' + kd.uni + ' needed');
   return '';
 }
+// 17.180: Büyü dalı etkileri (Sv 20'den sonra yarım artış). savasbuyu.js, buyucu.js, mistik.js, simya.js kullanır.
+function arsV(k) { try { return typeof kkLin === 'function' ? kkLin((S.lv && S.lv[k]) || 0) : ((S.lv && S.lv[k]) || 0); } catch (e) { return 0; } }
+const ARS_BY = { rBuyuG: .03, rAlan: .04, rMistik: .03, rKadim: .015, rDemle: .03, rUzun: .04, rCember: .03, rOkul: .04 };
+function arsBy(k) { return (ARS_BY[k] || 0) * arsV(k); }
+function arsByAz(k) { return Math.pow(1 - (ARS_BY[k] || 0), arsV(k)); } // süre kısaltanlar (rDemle, rCember)
 function arsAd(k) { return kkL(D[k].n, ARS_EN[k] || D[k].n); }
 /* yeni araştırmaların etkileri: lonca çarpanı kancasına (lncCarp) eklenir; r: w,s,f,a,i,loot,cap,guc,insa,aras,egit ya da g (altın) */
 function arsCarp(r) {
@@ -85,18 +95,20 @@ function arsCarp(r) {
    satır (y) kademeye göredir. Görsel bağlantıdır; açılma kuralı yine kademe (arsKilit). Düğüme dokununca kartı alttan bir pencerede açılır.
    Yeni araştırma eklenince ARS_AGAC'a (yoksa en yakın kademedeki kola yan dal olarak eklenir) ve ARS_IK'e simge ekle. */
 const ARS_IK = { rwood: '🪵', rstone: '🪨', rfarm: '🌾', rDem: '⚒️', rtrade: '⚖️', rSul: '💧', rgold: '🪙', rDeg: '⚙️', rOcak: '⛏️', rLonca: '🏛️', rBanka: '🏦', rAltin: '👑', rDeniz: '⚓',
-  rtrain: '🎯', rTahk: '🛡️', rLegion: '⚔️', rCerrah: '🩹', rDuzen: '🚩', rKervan: '🐪', rAkad: '🎓', rAkin: '🐎', rEfs: '🦅', rBozma: '🔮',
+  rtrain: '🎯', rTahk: '🛡️', rLegion: '⚔️', rCerrah: '🩹', rDuzen: '🚩', rKervan: '🐪', rAkad: '🎓', rAkin: '🐎', rEfs: '🦅', rBozma: '🧿', rBuyuG: '✨', rAlan: '💥', rMistik: '🌙', rKadim: '📖', rDemle: '⚗️', rUzun: '⏳', rCember: '🔯', rOkul: '🧙',
   rbuild: '🔨', rstore: '📦', rKemer: '🌉', rPlan: '📐', rHarUs: '🏰' };
-const ARS_KOK_IK = { e: '💰', o: '⚔️', y: '🏗️', u: '🎓' };
+const ARS_KOK_IK = { e: '💰', o: '⚔️', y: '🏗️', u: '🎓', m: '🔮' };
 const ARS_AGAC = {
   e: [[['Üretim', 'Production'], [['rfarm', ['rwood', 'rstone']], ['rSul', []], ['rDeg', []], ['rLonca', []], ['rAltin', []]]],
       [['Ticaret', 'Trade'], [['rtrade', ['rDem']], ['rgold', []], ['rOcak', []], ['rBanka', []], ['rDeniz', []]]]],
   o: [[['Saldırı', 'Offence'], [['rtrain', []], ['rLegion', []], ['rDuzen', []], ['rAkad', []], ['rEfs', []]]],
-      [['Savunma', 'Defence'], [['rTahk', []], ['rCerrah', []], ['rKervan', ['rBozma']], ['rAkin', []]]]],
+      [['Savunma', 'Defence'], [['rTahk', []], ['rCerrah', []], ['rKervan', []], ['rAkin', []]]]],
   y: [[['İnşaat', 'Construction'], [['rbuild', []], ['rKemer', []], ['rHarUs', []]]],
       [['Şehir', 'City'], [['rstore', []], ['rPlan', []]]]],
   u: [[['Ekonomi', 'Economy'], [['uy_farm', ['uy_wood', 'uy_stone']], ['uy_store', ['uy_well', 'uy_ev', 'uy_univ']], ['uy_saw', ['uy_mason']], ['uy_trader', ['uy_revir']], ['uy_vergi', []]]],
-      [['Ordu', 'Army'], [['uy_iron', []], ['uy_inf', ['uy_spear', 'uy_wall', 'uy_tower']], ['uy_cav', ['uy_arch', 'uy_cat']]]]]
+      [['Ordu', 'Army'], [['uy_iron', []], ['uy_inf', ['uy_spear', 'uy_wall', 'uy_tower']], ['uy_cav', ['uy_arch', 'uy_cat']]]]],
+  m: [[['Savaş büyüsü', 'Battle magic'], [['rBuyuG', []], ['rAlan', []], ['rBozma', []], ['rMistik', []], ['rKadim', []]]],
+      [['Simya', 'Alchemy'], [['rDemle', []], ['rUzun', []], ['rCember', []], ['rOkul', []]]]]
 };
 var arsSecim = null, arsSecKapali = {};
 function arsIkHtml(k) {
@@ -279,15 +291,21 @@ function arsInit() {
   arsCarpSar();
   // üstat yuvası araştırmalarının etki yazısı ve İngilizce adları
   try { arsYuvaKeys().forEach(function (k) { if (!D[k]) return; if (typeof EFX !== 'undefined') EFX[k] = function (l) { return arsYuvaMetin(k, l); }; ARS_EN[k] = kkT(D[D[k].yuva].n) + ' master'; }); } catch (e) { }
+  // 17.180 Büyü dalı etki yazıları
+  try {
+    const yz = function (x) { return typeof kkYzd === 'function' ? kkYzd(x) : Math.round(x * 1000) / 10; }, li = function (l) { return typeof kkLin === 'function' ? kkLin(l) : l; };
+    const ET = { rBuyuG: ['Ateş topu, Yıldırım ve Şifa dalgası', '+'], rAlan: ['Büyücü alan büyüsü', '+'], rMistik: ['Mistik komutan büyüsü', '+'], rKadim: ['Büyücü vuruşu ve canı', '+'], rDemle: ['Simya hazırlama süresi', '−'], rUzun: ['Simya büyülerinin süresi', '+'], rCember: ['Simya büyüsü bekleme süresi', '−'], rOkul: ['Büyücü salonu asker sınırı', '+'] };
+    if (typeof EFX !== 'undefined') Object.keys(ET).forEach(function (k) { const e = ET[k]; const f = function (l) { return e[1] === '−' ? 1 - Math.pow(1 - ARS_BY[k], li(l)) : ARS_BY[k] * li(l); }; EFX[k] = function (l) { return e[0] + ' ' + e[1] + '%' + yz(f(l)) + ' → ' + e[1] + '%' + yz(f(l + 1)); }; });
+  } catch (e) { }
   // İngilizce adlar
   try { if (window.erDil && erDil.lang === 'en') for (const k in ARS_EN) { const h = document.querySelector('#c-' + k + ' h3'); if (h) h.textContent = ARS_EN[k]; } } catch (e) { }
   const st = document.createElement('style');
   st.textContent =
-    '.arsn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px}' +
+    '.arsn{display:grid;grid-template-columns:repeat(' + Object.keys(ARS_DAL).length + ',minmax(0,1fr));gap:4px;margin:0 0 12px}' +
     '#p-r .arsn button,:root #p-r .arsn button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;min-width:0;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none;background-image:none;text-shadow:none;transform:none}' +
     '#p-r .arsn button b{font-size:12.5px}#p-r .arsn button small{font-size:10px;white-space:nowrap;color:var(--mute);font-weight:700;text-transform:none}' +
     ':root #p-r .arsn button.on{border:2px solid var(--ars);background:color-mix(in srgb,var(--ars) 26%,var(--card));box-shadow:0 0 0 1px var(--ars)}#p-r .arsn button.on small{color:var(--ink)}' +
-    '#list4.arsv{display:block}#list4.arsv .arsa{display:none}#list4[data-dal=e] .arsa[data-dal=e],#list4[data-dal=y] .arsa[data-dal=y],#list4[data-dal=o] .arsa[data-dal=o],#list4[data-dal=u] .arsa[data-dal=u]{display:block}' +
+    '#list4.arsv{display:block}#list4.arsv .arsa{display:none}' + Object.keys(ARS_DAL).map(function (d) { return '#list4[data-dal=' + d + '] .arsa[data-dal=' + d + ']'; }).join(',') + '{display:block}' +
     '.arsk{position:relative;padding-left:22px;margin:0}.arsk::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--ars) 55%,transparent)}.arsk:first-child::before{top:16px}.arsk:last-child::before{bottom:auto;height:16px}' +
     '.arskb{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 8px -22px;padding:4px 0}' +
     '.arsr{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font:700 11px Cinzel,Georgia,serif;color:var(--ink);background:var(--card);border:2px solid var(--ars);position:relative;z-index:1}' +

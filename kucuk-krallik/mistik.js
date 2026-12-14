@@ -24,7 +24,7 @@ const MST_CAG = 4, MST_DUS_CAG = 3, MST_LORD_P = .35, MST_DUS_PAY = .15, MST_BOZ
 const MST_E = { sifa: .2, ates: .45, doga: .2, kehanet: .2 }, MST_SIN = { sifa: .3, ates: .7, doga: .3, kehanet: .3 };
 function mstAcik() { try { return stg(S.lv) >= MST_CAG; } catch (e) { return false; } }
 function mstGuc(c) { return Math.min(1.6, (.6 + .01 * ((c && c.sv) || 1)) * (c && typeof komkYC === 'function' ? komkYC(c) : 1)); }
-function mstDeger(t, s) { return Math.min(MST_SIN[t] || 1, (MST_E[t] || 0) * s); }
+function mstDeger(t, s) { return Math.min(MST_SIN[t] || 1, (MST_E[t] || 0) * s * (1 + (typeof arsBy === 'function' ? arsBy('rMistik') : 0))); } // 17.180 Mistik bağ
 function mstYuz(x) { return String(Math.round(x * 100)); }
 function mstMetin(t, c) {
   const v = mstDeger(t, mstGuc(c));
