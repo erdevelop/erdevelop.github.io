@@ -287,8 +287,8 @@ function kahBinaPencere(k) {
     return '<button class="sm' + (bu ? '' : ' g') + '" data-ubs="' + u.id + '"' + (bu ? ' disabled' : '') + '><b>' + ustaSimge(u, 'ustmi') + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkL('Sv ', 'Lv ') + ustaSv(u) + ' · ' + '★'.repeat(ustaYildiz(u)) + ' · ' + (u.b === k ? kkL('kendi binası', 'home building') : kkL('yarım etki', 'half effect')) + '</small></b><small>' + kkEsc(ustaEtki(u, k)) + ' · ' + nerede + '</small></button>';
   }).join('');
   const kendi = ustaBinaL(k).map(function (u) { return '<li>' + ustaSimge(u, 'ustmi') + ' <b>' + kkEsc(ustaAd(u)) + '</b> · ' + kkEsc(kkL(u.d, u.de)) + ' · ' + (ustaVar(u) ? '✅' : '🔒 ' + kkL('çağrıyla gelir', 'comes from a call')) + '</li>'; }).join('');
-  const g = '<p class="eff" style="margin:0 0 8px">' + kkL('Bu binada bir üstat çalışırken ' + t[1] + ' artar. Üstat kendi binasında tam, başka binada yarım etki verir. Bu binanın üstatları:', 'While a master works here, ' + (KAHG_EN[t[0]] || t[1]) + ' increases. Full effect at home, half elsewhere. This building’s masters:') + '</p>' +
-    '<ul class="eff" style="margin:0 0 10px;padding-left:18px">' + kendi + '</ul>' +
+  const g = '<p class="eff kkDet" style="margin:0 0 8px">' + kkL('Bu binada bir üstat çalışırken ' + t[1] + ' artar. Üstat kendi binasında tam, başka binada yarım etki verir. Bu binanın üstatları:', 'While a master works here, ' + (KAHG_EN[t[0]] || t[1]) + ' increases. Full effect at home, half elsewhere. This building’s masters:') + '</p>' +
+    '<ul class="eff kkDet" style="margin:0 0 10px;padding-left:18px">' + kendi + '</ul>' +
     (satir ? '<div class="kgg">' + satir + '</div>' : '<p class="eff" style="margin:0">' + kkL('Henüz üstadın yok: Üstat sekmesinden çağır.', 'No masters yet: call one on the Masters tab.') + '</p>') +
     (simdi ? '<div class="btns" style="margin-top:10px;justify-content:flex-end"><button class="sm g" data-ubs="">' + kkL('Görevden al', 'Unassign') + '</button></div>' : '');
   kkMAc('🧑‍🎨 ' + kkEsc(kkT(D[k].n)) + ' · ' + kkL('Üstat', 'Master'), g, function (e, b) {
