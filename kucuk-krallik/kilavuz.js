@@ -178,6 +178,13 @@ const KVZ = [
       ['Eşyalar Dükkan’dan, günlük çarktan, giriş serisinden, sezon yolundan, lord, ejder ve kuşatma zaferlerinden gelir.', 'Items come from the Shop, daily wheel, login streak, season path and lord, dragon and siege victories.']
     ]);
   } },
+  // 17.168: Simya kulesi iksirleri ve büyüleri (tablolar simya.js tanımlarından)
+  { id: 'simya', t: 'c', b: ['Simya kulesi ve büyüler', 'Alchemy tower and spells'], k: ['y_simya'], h: function () {
+    let h = kvP('Kasaba çağında Çanta sekmesinde açılır, Sv 1–20 yükselir. Her seviye demleme süresini %4 kısaltır; Sv 5’te ikinci, Sv 12’de üçüncü kazan açılır. Bedeller çağla artar.', 'Opens in the Town age in the Bag tab and grows from Lv 1 to 20. Each level brews 4% faster; a second cauldron at Lv 5, a third at Lv 12. Costs grow with the age.');
+    if (typeof SIM_TARIF !== 'undefined') h += '<h4 style="margin:14px 0 4px;font-size:15px;color:var(--acc)">🧪 ' + kkL('İksirler (çantaya gelir)', 'Potions (go to the bag)') + '</h4>' + kvTablo([kkL('Sv', 'Lv'), kkL('İksir', 'Potion'), kkL('Ne yapar', 'Effect')], SIM_TARIF.map(function (T) { const E = ESYA[T.id] || { n: [T.id, T.id], d: ['', ''] }; return [T.lv, kkL(E.n[0], E.n[1]), kkL(E.d[0], E.d[1])]; }));
+    if (typeof SIM_BUYU !== 'undefined') h += '<h4 style="margin:14px 0 4px;font-size:15px;color:var(--acc)">✨ ' + kkL('Büyüler (anında etki eder)', 'Spells (work at once)') + '</h4>' + kvTablo([kkL('Sv', 'Lv'), kkL('Büyü', 'Spell'), kkL('Ne yapar', 'Effect'), kkL('Bekleme', 'Recharge')], SIM_BUYU.map(function (B) { return [B.lv, B.i + ' ' + kkL(B.n[0], B.n[1]), simBuyuMetin(B), tm(B.bek * 60)]; }));
+    return h + kvP('Büyü yapınca kendi bekleme süresi başlar; farklı büyüler aynı anda etkin olabilir. Etkiler üst şeritteki geçici etkiler arasında görünür.', 'Casting starts that spell’s recharge; different spells can be active together. Effects show among the temporary boosts.');
+  } },
   { id: 'arena', t: 'a', b: ['Arena ve lonca', 'Arena and guild'], k: ['arena', 'rakip', 'lonca', 'loncaars', 'loncayardim'] },
   { id: 'profil', t: 'p', b: ['Profil ve kayıt', 'Profile and save'], k: ['posta', 'skor', 'grafik', 'istatistik', 'hesap'] },
   { id: 'strateji', t: 's', b: ['Strateji ipuçları', 'Strategy tips'], h: function () {
