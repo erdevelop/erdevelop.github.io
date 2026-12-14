@@ -104,7 +104,7 @@ function atKisalt() {
 const ALTS_LONCA = [
   ['🎯', 'Haftalık lonca hedefi', 'Weekly guild goal', 'herkesin zaferleri aynı çubukta toplanır', 'everyone’s victories fill one bar'],
   ['🗿', 'Lonca canavarı', 'Guild monster', 'birlikte saldırıp ödül eşiklerini aşarsınız', 'attack together and pass reward thresholds'],
-  ['🐫', 'Lonca kervanı', 'Guild caravan', 'üyelere kaynak gönderirsin', 'send resources to members'],
+  ['🐎', 'Lonca kervanı', 'Guild caravan', 'üyelere kaynak gönderirsin', 'send resources to members'],
   ['🚩', 'Lonca bölgesi', 'Guild territory', 'bayraklar herkesin toplama hızını artırır', 'flags speed up everyone’s gathering'],
   ['⚔️', 'Lonca savaşı', 'Guild war', 'loncalar her hafta puan için yarışır', 'guilds race for points every week'],
   ['📚', 'Lonca araştırmaları', 'Guild research', 'bağışlarla ortak güçlendirmeler', 'shared boosts funded by donations'],
