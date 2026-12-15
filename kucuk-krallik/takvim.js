@@ -66,6 +66,9 @@ const TK_OZEL_ODUL = [
 const TK_OZEL_CARP = 1.5; // özel etkinlikte ⭐ ×1,5
 
 /* ---------- zaman anahtarları (yerel) ---------- */
+// 17.220: dilim ve günlük görev simgeleri resimli (ikon/*.webp, yoksa emoji)
+const TK_IK = { sabah: 'gun-sabah', ogle: 'gun-ogle', aksam: 'e-guc', gece: 'gun-gece', giris: 'b-kalegorunum', bu: 'e-insa', tn: 'e-savunma', bw: 'e-guc', kill: 'gg-kill', cark: 'gg-cark', dq: 'gg-dq', xc: 'gg-kesif' };
+function tkIk(x) { return x && TK_IK[x.id] && typeof ikRes === 'function' ? ikRes(TK_IK[x.id], x.i) : (x ? x.i : ''); }
 function tkGunNo(t) { const d = new Date(t || Date.now()); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
 function tkHaftaNo(t) { return Math.floor((tkGunNo(t) + 3) / 7); } // pazartesi başlar
 function tkAyNo(t) { const d = new Date(t || Date.now()); return d.getFullYear() * 12 + d.getMonth(); }
@@ -235,14 +238,14 @@ function tkGunHtml() {
   s += '<div class="tkh"><span>' + kkL('Bugünkü yıldız', 'Today’s stars') + '</span><b>' + T.g.p + ' ⭐</b></div>' + tkBar(T.g.p, 100, TK_GUN_ESIK, 'g', T.g.s);
   s += '<h4>' + kkL('Saat pencereleri', 'Time windows') + '</h4><div class="tkpl">' + TK_PENCERE.map(function (p) {
     const d = tkPencereDurum(p);
-    return '<div class="tkp ' + d + '"><span class="tki">' + p.i + '</span><span class="tkt"><b>' + kkEsc(kkL(p.n[0], p.n[1])) + ' <small>' + tkSaatYaz(p.b) + '–' + tkSaatYaz(p.s) + '</small></b><small>' + kkEsc(kkL(p.d[0], p.d[1])) + ' · +' + TK_PENCERE_Y + '⭐</small></span>' +
+    return '<div class="tkp ' + d + '"><span class="tki">' + tkIk(p) + '</span><span class="tkt"><b>' + kkEsc(kkL(p.n[0], p.n[1])) + ' <small>' + tkSaatYaz(p.b) + '–' + tkSaatYaz(p.s) + '</small></b><small>' + kkEsc(kkL(p.d[0], p.d[1])) + ' · +' + TK_PENCERE_Y + '⭐</small></span>' +
       (d === 'acik' ? '<button class="sm" data-tkp="' + p.id + '">' + kkL('Katıl', 'Join') + '</button>' : d === 'ok' ? '<em>✓</em>' : d === 'gelecek' ? '<em class="tkg">' + tkSaatYaz(p.b) + '</em>' : '<em class="tkg">' + kkL('kaçtı', 'missed') + '</em>') + '</div>';
   }).join('') + '</div>';
   // 17.115: Görevler'deki gibi tek satır: simge, ad, ince çubuk, ödül; sağda sayı ya da ✓. Bitenler alta iner.
   const LS = L.map(function (x, i) { return { x: x, i: i, ok: !!T.g.c[x.id] }; }).sort(function (a, b) { return (a.ok - b.ok) || (a.i - b.i); });
   s += '<h4>' + kkL('Günlük işler', 'Daily tasks') + ' <small>' + LS.filter(function (r) { return r.ok; }).length + '/' + LS.length + '</small></h4><div class="tkil">' + LS.map(function (r) {
     const x = r.x, ok = r.ok, pc = Math.round(100 * Math.min(1, x.h ? x.v / x.h : 0));
-    return '<div class="tki2' + (ok ? ' ok' : '') + '"><span class="tki">' + x.i + '</span><span class="tkt"><b>' + kkEsc(kkL(x.n[0], x.n[1])) + '</b>' + (ok ? '' : '<i class="tkpb"><i style="width:' + pc + '%"></i></i><small>+' + x.y + '⭐</small>') + '</span><em>' + (ok ? '✓' : fmt(Math.min(x.v, x.h)) + '/' + fmt(x.h)) + '</em></div>';
+    return '<div class="tki2' + (ok ? ' ok' : '') + '"><span class="tki">' + tkIk(x) + '</span><span class="tkt"><b>' + kkEsc(kkL(x.n[0], x.n[1])) + '</b>' + (ok ? '' : '<i class="tkpb"><i style="width:' + pc + '%"></i></i><small>+' + x.y + '⭐</small>') + '</span><em>' + (ok ? '✓' : fmt(Math.min(x.v, x.h)) + '/' + fmt(x.h)) + '</em></div>';
   }).join('') + '</div>';
   s += tkOdulListe(TK_GUN_ESIK, TK_GUN_ODUL, T.g.p, T.g.s, 'g', '⭐');
   return s;
@@ -308,7 +311,7 @@ function tkOzetHtml() {
   const T = tk(), hz = tkHazir(), p = tkAcikPencere(), oz = tkOzelAktif();
   let yan = '';
   if (hz) yan = '<b class="tkhz">🎁 ' + hz + kkL(' ödül hazır', ' ready') + '</b>';
-  else if (p) yan = '<b class="tkhz">' + p.i + ' ' + kkEsc(kkL(p.n[0], p.n[1])) + kkL(' açık', ' open') + '</b>';
+  else if (p) yan = '<b class="tkhz">' + tkIk(p) + ' ' + kkEsc(kkL(p.n[0], p.n[1])) + kkL(' açık', ' open') + '</b>';
   else { const s = tkSaat(), g = TK_PENCERE.find(function (x) { return x.b > s && !T.g.w[x.id]; }); if (g) yan = '<small>' + g.i + ' ' + tkSaatYaz(g.b) + '</small>'; }
   return '<span class="tki">📅</span><span class="tkt"><b>' + kkL('Etkinlikler', 'Events') + (oz ? ' · ' + oz.i + ' ' + kkEsc(kkL(oz.n[0], oz.n[1])) : '') + '</b><small>' + kkL('Bugün ', 'Today ') + T.g.p + '⭐ · ' + kkL('Hafta ', 'Week ') + T.h.p + '⭐ · ' + T.a.m + '📜 · ' + tkMadalya() + '🏅</small></span>' + yan + '<span class="tko2">›</span>';
 }

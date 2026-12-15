@@ -251,7 +251,7 @@ async function olmOku(zorla) {
   try { olmRender(); } catch (e) { }
 }
 function olmHtml() {
-  let s = '<div class="top"><h3>⚔️ ' + kkL('Bu ayın fatihleri', 'This month’s conquerors') + (typeof bilgiDugme === 'function' ? bilgiDugme('fatih') : '') + '</h3><span class="lv">' + kkL('sen: ', 'you: ') + fmt(olmBuAy()) + '</span></div>';
+  let s = '<div class="top"><h3>' + kartIk('fatih', '⚔️') + ' ' + kkL('Bu ayın fatihleri', 'This month’s conquerors') + (typeof bilgiDugme === 'function' ? bilgiDugme('fatih') : '') + '</h3><span class="lv">' + kkL('sen: ', 'you: ') + fmt(olmBuAy()) + '</span></div>';
   if (_olmL === 'giris') return s + '<p class="eff" style="margin:0"><small>' + kkL('Sıralama için giriş yap ve krallığını yayınla.', 'Sign in and publish your kingdom to be ranked.') + '</small></p>';
   if (_olmL === 'hata') return s + '<p class="eff" style="margin:0"><small>' + kkL('Sıralama alınamadı.', 'Could not load the ranking.') + '</small></p>';
   if (!_olmL) return s + '<p class="eff" style="margin:0"><small>' + kkL('Yükleniyor…', 'Loading…') + '</small></p>';
@@ -262,7 +262,7 @@ function olmRender() { const el = $('olmv'); if (!el) return; const h = olmHtml(
 /* ---------- görünüm ---------- */
 // 16.3: adı tyHtml idi; tacyolu.js'teki aynı adlı işlev bunu eziyor, sohbet kartında Taç yolu görünüyordu
 function tySohbetHtml() {
-  let s = '<div class="top"><h3>🤝 ' + kkL('Lonca yardımı ve sohbet', 'Guild help and chat') + (typeof bilgiDugme === 'function' ? bilgiDugme('loncayardim') : '') + '</h3>';
+  let s = '<div class="top"><h3>' + kartIk('loncayardim', '🤝') + ' ' + kkL('Lonca yardımı ve sohbet', 'Guild help and chat') + (typeof bilgiDugme === 'function' ? bilgiDugme('loncayardim') : '') + '</h3>';
   if (!tyKod()) return s + '</div><p class="eff" style="margin:0">' + kkL('Loncaya katılınca üyeler birbirinin inşaatına yardım eder ve burada sohbet edersiniz.', 'In a guild, members help each other’s builds and chat here.') + '</p>';
   const T = ty(), bek = (T.ist || []).filter(function (r) { return !r.ettim; }), now = Date.now();
   s += '<span class="lv">' + (T.gn || 0) + '/' + TY_GUN + kkL(' yardım bugün', ' helps today') + '</span></div>';

@@ -65,7 +65,7 @@ function snzTick() {
   try { save(); render(); } catch (e) { } snzCiz(true);
 }
 function snzHtml() {
-  let h = '<div class="top"><h3>♾️ ' + kkL('Sonsuz araştırma', 'Endless research') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('sonsuz', '♾️') + ' ' + kkL('Sonsuz araştırma', 'Endless research') + '</h3>';
   if (!snzAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Hanedanlık çağında açılır: dört sınırsız araştırma, her seviye +%1.', 'Opens in the Dynasty age: four endless researches, +1% per level.') + '</p>';
   const Z = snz();
   h += '<span class="lv">' + (Z.k ? '⏳ ' + tm(Math.max(0, ((Z.e || 0) - Date.now()) / 1000)) : kkL('boşta', 'idle')) + '</span></div>';
