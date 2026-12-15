@@ -15,6 +15,15 @@ const LA = [
   { k: 'egit', i: '🏹', n: ['Talim alanı', 'Drill ground'], d: ['Eğitim süresi', 'Training time'], x: -.02, acil: 3 },
   { k: 'loot', i: '💰', n: ['Ticaret ağı', 'Trade network'], d: ['Ganimet', 'Loot'], x: .03, acil: 4 }
 ];
+// 17.221: dal satırına dokununca açılan bilgi penceresindeki "ne işe yarar" açıklaması
+const LA_ACK = {
+  uretim: ['Odun, taş, yemek, su, demir ve altın üretimin artar (çevrimdışı üretim dahil).', 'Your wood, stone, food, water, iron and gold production rises (offline production too).'],
+  guc: ['Ordunun savaş gücü artar: seferlerde, baskınlarda ve kale savunmasında.', 'Your army’s battle power rises: on marches, raids and in castle defence.'],
+  insa: ['Bina yükseltmeleri daha kısa sürer.', 'Building upgrades take less time.'],
+  depo: ['Depolarının alabileceği kaynak artar.', 'Your storehouses hold more resources.'],
+  egit: ['Asker eğitimi daha kısa sürer.', 'Training soldiers takes less time.'],
+  loot: ['Savaşlardan ve baskınlardan gelen ganimet artar.', 'Loot from battles and raids increases.']
+};
 const LA_DEGER = { w: 1, s: 1, f: 1, a: 1, i: 2, g: 3 };   // bağış puanı / birim
 const LA_TABAN = 1e5, LA_GTABAN = 1e6, LA_KAT = 4, LA_GMAX = 15;
 const LA_OKU = 3 * 60 * 1000;
@@ -46,6 +55,23 @@ function lncCarp(r) {
 }
 function laEtkiDeger(d, L) { const v = d.x < 0 ? Math.round((1 - Math.pow(1 + d.x, L)) * 100) : Math.round(d.x * L * 100); return (d.x < 0 ? '−' : '+') + '%' + v; }
 function laEtkiMetin(d, L) { return kkL(d.d[0], d.d[1]) + ' ' + laEtkiDeger(d, L); }
+
+function laSvBasi(d) { return kkL(d.d[0], d.d[1]) + ' ' + (d.x < 0 ? '−' : '+') + '%' + Math.round(Math.abs(d.x) * 100) + kkL(' / seviye', ' / level'); }
+// 17.221: dala dokununca ne işe yaradığı (açılmamış ya da hiç bağış almamış dalda da)
+function laBilgi(k) {
+  const d = laDal(k); if (!d) return;
+  const acik = laKod() && laAcik(d), Lv = acik ? laSeviye(k) : 0, cap = laKod() ? laCap() : 2, mx = 2 * LA_GMAX;
+  const sat = function (a, b) { return '<div class="lais"><span>' + a + '</span><b>' + kkEsc(b) + '</b></div>'; };
+  let h = '<p class="eff" style="margin:0 0 8px">' + kkEsc(kkL(LA_ACK[k][0], LA_ACK[k][1])) + ' ' + kkL('Etkisi loncadaki herkese birden uygulanır.', 'It applies to everyone in the guild.') + '</p>';
+  h += sat(kkL('Her seviye', 'Each level'), laSvBasi(d));
+  if (acik) { h += sat(kkL('Şu an', 'Now'), 'Sv ' + Lv + ' · ' + laEtkiMetin(d, Lv)); if (Lv < mx) h += sat(kkL('Sonraki seviye', 'Next level'), 'Sv ' + (Lv + 1) + ' · ' + laEtkiMetin(d, Lv + 1)); }
+  else h += sat('Sv 1', laEtkiMetin(d, 1));
+  h += sat('Sv 10', laEtkiMetin(d, 10)) + sat(kkL('En üst (Sv ', 'Max (Lv ') + mx + ')', laEtkiMetin(d, mx));
+  h += sat(kkL('Açılma şartı', 'Unlocks at'), kkL('Lonca Sv ', 'Guild Lv ') + d.acil + (acik ? ' ✓' : ''));
+  h += sat(kkL('Seviye sınırı', 'Level cap'), kkL('Lonca Sv × 2 (şimdi Sv ' + cap + ')', 'Guild Lv × 2 (now Lv ' + cap + ')'));
+  h += '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Üyeler kaynak bağışladıkça dal puan toplar ve seviye atlar; her seviye bir öncekinin 4 katı puan ister.', 'The branch gains points and levels as members donate resources; each level needs 4 times the points of the previous one.') + '</small></p>';
+  kkMAc(ikEmo(d.i) + ' ' + kkEsc(kkL(d.n[0], d.n[1])), h, function () { });
+}
 
 /* ---------- bağış ---------- */
 function laBagis(dal, r, oran) {
@@ -118,9 +144,9 @@ function laHtml() {
   s += G < LA_GMAX ? '<div class="labar"><i style="width:' + Math.min(100, Math.round((tp - gA) / Math.max(1, gB - gA) * 100)) + '%"></i></div><p class="eff" style="margin:2px 0 8px"><small>' + kkL('Toplam bağış ' + fmt(tp) + ' · Lonca Sv ' + (G + 1) + ' için ' + fmt(gB) + ' · dal sınırı Sv ' + laCap(), 'Total donations ' + fmt(tp) + ' · Guild Lv ' + (G + 1) + ' at ' + fmt(gB) + ' · branch cap Lv ' + laCap()) + (L.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small></p>' : '<p class="eff" style="margin:2px 0 8px"><small>' + kkL('Lonca en üst seviyede.', 'Guild at max level.') + '</small></p>';
   LA.forEach(function (d) {
     const acik = laAcik(d), top = L.top[d.k] || 0, ham = laSv(top), Lv = Math.min(laCap(), ham), a = laEsik(ham), b = laEsik(ham + 1), sinir = ham >= laCap();
-    s += '<div class="larow' + (acik ? '' : ' kilit') + '"><span class="laic">' + ikEmo(d.i) + '</span><span class="lamid"><b>' + kkEsc(kkL(d.n[0], d.n[1])) + ' <small>Sv ' + Lv + '/' + laCap() + '</small></b>' +
+    s += '<div class="larow' + (acik ? '' : ' kilit') + '" data-lai="' + d.k + '" role="button" tabindex="0"><span class="laic">' + ikEmo(d.i) + '</span><span class="lamid"><b>' + kkEsc(kkL(d.n[0], d.n[1])) + ' <small>Sv ' + Lv + '/' + laCap() + '</small></b>' +
       (acik ? '<small>' + kkEsc(laEtkiMetin(d, Lv)) + (sinir ? ' · ' + kkL('sınırda — Lonca Sv yükselince devam eder', 'capped — continues when the guild levels up') : ' → ' + laEtkiDeger(d, Lv + 1)) + '</small><span class="labar k"><i style="width:' + Math.min(100, Math.round((top - a) / Math.max(1, b - a) * 100)) + '%"></i></span><small>' + fmt(top) + ' / ' + fmt(b) + kkL(' puan', ' pts') + ' · ' + kkL('senin ' + fmt(L.b[d.k] || 0), 'yours ' + fmt(L.b[d.k] || 0)) + '</small>'
-        : '<small>🔒 ' + kkL('Lonca Sv ' + d.acil + ' olunca açılır', 'Unlocks at Guild Lv ' + d.acil) + '</small>') + '</span>' +
+        : '<small>' + kkEsc(laSvBasi(d)) + '</small><small>🔒 ' + kkL('Lonca Sv ' + d.acil + ' olunca açılır', 'Unlocks at Guild Lv ' + d.acil) + '</small>') + '</span>' +
       (acik ? '<button class="sm" data-lab="' + d.k + '">' + kkL('Bağışla', 'Donate') + '</button>' : '') + '</div>';
   });
   if (L.uy && L.uy.length) s += '<p class="eff" style="margin:8px 0 2px"><small>' + kkL('En çok bağışlayanlar', 'Top donors') + '</small></p><div class="lhuy">' + L.uy.map(function (u) { return '<span' + (u.ben ? ' class="ben"' : '') + '>' + kkEsc(u.ad) + ' <b>' + fmt(u.p) + '</b></span>'; }).join('') + '</div>';
@@ -133,14 +159,15 @@ function laRender() {
 function loncaArsInit() {
   const st = document.createElement('style');
   st.textContent = '.labar{position:relative;height:8px;border-radius:6px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}.labar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--acc),var(--acc2,var(--acc)));border-radius:6px}.labar.k{display:block;height:5px;margin:3px 0 1px}' +
-    '.larow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.larow.kilit{opacity:.55}.laic{font-size:22px;width:28px;text-align:center}.lamid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.lamid small{color:var(--mute);font-size:12px}.lamid b small{color:var(--mute);font-weight:600}' +
+    '.larow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.larow{cursor:pointer}.larow.kilit{opacity:.7}.lais{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;line-height:1.4;padding:3px 0;border-top:1px solid var(--line)}.lais span{color:var(--mute);flex:none}.lais b{text-align:right}.laic{font-size:22px;width:28px;text-align:center}.lamid{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.lamid small{color:var(--mute);font-size:12px}.lamid b small{color:var(--mute);font-weight:600}' +
     '.lar{display:flex;flex-wrap:wrap;gap:6px}.lar .ic{margin-right:3px}.lao{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.lao button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px}.lao small{font-size:11px;opacity:.85;font-weight:500}';
   document.head.appendChild(st);
   const lh = $('lhv') || $('loncav');
   if (lh && !$('lav')) {
     const a = document.createElement('article'); a.className = 'card'; a.id = 'lav';
     lh.parentNode.insertBefore(a, lh.nextSibling);
-    a.addEventListener('click', function (e) { const b = e.target.closest('button[data-lab]'); if (b && !b.disabled) laBagisPencere(b.dataset.lab); });
+    a.addEventListener('click', function (e) { const b = e.target.closest('button[data-lab]'); if (b) { if (!b.disabled) laBagisPencere(b.dataset.lab); return; } const r = e.target.closest('[data-lai]'); if (r) laBilgi(r.dataset.lai); });
+    a.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest && e.target.closest('[data-lai]'); if (r && e.target === r) { e.preventDefault(); laBilgi(r.dataset.lai); } });
   }
   setInterval(function () { try { laSenk(false); } catch (e) { } try { laRender(); } catch (e) { } }, 20000);
   setTimeout(function () { try { laSenk(true); } catch (e) { } }, 5000);
