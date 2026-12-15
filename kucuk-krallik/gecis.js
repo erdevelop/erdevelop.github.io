@@ -99,9 +99,46 @@ function kzgKaleYakin() {
   } catch (e) { return false; }
 }
 let _kzgHar = 1;
+/* 17.227: harita → krallıklar haritası (krallikharita.js). En uzak ölçeğin (KZG_HAR_MIN) ötesine kısınca. */
+const KZG_HAR_MIN = .2, KZG_KRH_ESIK = .6;
+let _kzgKrh = 1, _kzgKrhTek = { t: 0, s: 0 };
+function kzgKrhVar() { return typeof krhAc === 'function' && !_kzgMesgul && !(typeof krhAcikMi === 'function' && krhAcikMi()); }
+function kzgKrhGoster(c) {
+  const haz = c < KZG_KRH_ESIK;
+  kzgBulut(Math.min(1, (1 - c) / (1 - KZG_KRH_ESIK)) * .5);
+  kzgIp(haz ? kkL('👑 Bırak: krallıklar haritası', '👑 Release: kingdoms map') : kkL('👑 Krallıklar haritası için biraz daha', '👑 A little more for the kingdoms map'), haz);
+}
+function kzHarKrallik() {
+  if (!kzgKrhVar()) return; _kzgMesgul = true;
+  try { if (typeof sfx === 'function') sfx('tap'); } catch (e) { }
+  const z0 = wcam.z, b0 = parseFloat(kzgEl().style.opacity) || 0;
+  kzgAnim(260, function (q) { kzgBulut(b0 + (1 - b0) * q); wcam.z = z0 + (.1 - z0) * q; window.mapZ = wcam.z; }, function () {
+    try { mapZoom(KZG_HAR_MIN); } catch (e) { }
+    try { krhAc(); } catch (e) { }
+    const m = document.getElementById('krhM');
+    kzgAnim(480, function (q) { if (m) m.style.transform = 'scale(' + (1.5 - .5 * q).toFixed(3) + ')'; kzgBulut(1 - q); }, function () { if (m) m.style.transform = ''; kzgBulut(0); _kzgMesgul = false; });
+  });
+}
+function kzHarTekerUz(e) {
+  if (!kzgKrhVar()) return false;
+  e.preventDefault(); const t = performance.now();
+  if (t - _kzgKrhTek.t > 450) _kzgKrhTek.s = 0; _kzgKrhTek.t = t;
+  _kzgKrhTek.s += Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
+  const c = 1 - Math.min(1, _kzgKrhTek.s / 700) * (1 - KZG_KRH_ESIK + .01);
+  kzgKrhGoster(c);
+  clearTimeout(_kzgKrhTek.z); _kzgKrhTek.z = setTimeout(function () { if (!_kzgMesgul) { kzgIp(''); kzgBulut(0); } _kzgKrhTek.s = 0; }, 500);
+  if (c < KZG_KRH_ESIK) { _kzgKrhTek.s = 0; kzgIp(''); kzHarKrallik(); }
+  return true;
+}
 // harita.js iki parmak hareketinde ham ölçekle çağırır (mapZoom sınırlamadan önce)
 function kzHarCek(zr) {
   if (_kzgMesgul) return;
+  if (zr < KZG_HAR_MIN && kzgKrhVar()) {
+    const ck = zr / KZG_HAR_MIN; _kzgKrh = ck; _kzgHar = 1;
+    wcam.z = KZG_HAR_MIN * Math.pow(ck, .3); window.mapZ = wcam.z; // lastik
+    kzgKrhGoster(ck); return;
+  }
+  _kzgKrh = 1;
   const c = zr / KZG_HAR_MAX;
   if (c <= 1 || typeof hudEve !== 'function') { _kzgHar = 1; kzgIp(''); kzgBulut(0); return; }
   wcam.z = KZG_HAR_MAX * Math.pow(c, .3); window.mapZ = wcam.z; // lastik
@@ -111,6 +148,14 @@ function kzHarCek(zr) {
   kzgIp(!yak ? kkL('🏰 Şehre girmek için kaleni ortala', '🏰 Center your castle to enter the city') : haz ? kkL('🏰 Bırak: şehrine gir', '🏰 Release: enter your city') : kkL('🏰 Şehre girmek için biraz daha', '🏰 A little more for the city'), haz);
 }
 function kzHarBirak(iptal) {
+  const ck = _kzgKrh; _kzgKrh = 1;
+  if (ck < 1) {
+    kzgIp(''); if (_kzgMesgul) return;
+    if (!iptal && ck < KZG_KRH_ESIK && kzgKrhVar()) { kzHarKrallik(); return; }
+    kzgBulut(0);
+    if (wcam.z < KZG_HAR_MIN) { const z0 = wcam.z; kzgAnim(220, function (q) { wcam.z = z0 + (KZG_HAR_MIN - z0) * q; window.mapZ = wcam.z; }); }
+    return;
+  }
   const c = _kzgHar; _kzgHar = 1; kzgIp('');
   if (_kzgMesgul) return;
   if (!iptal && c > KZG_HAR_ESIK && kzgKaleYakin()) { kzSehre(); return; }

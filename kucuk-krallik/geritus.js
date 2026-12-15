@@ -66,6 +66,8 @@
     hkM: { sec: '.hkb', kapat: function () { if (typeof hakkindaKapat === 'function') hakkindaKapat(); else document.getElementById('hkM').classList.add('hide'); } },
     // 17.103: Etkinlikler (küçük kkM penceresi; yalnız içinde etkinlik paneli varken)
     kkM: { kutu: function (m) { return m.querySelector('.kkmk'); }, goster: function (m) { return !!m.querySelector('#tkPanel'); }, kapat: function () { if (typeof kkMKapat === 'function') kkMKapat(); else document.getElementById('kkM').classList.add('hide'); } },
+    // 17.227: krallıklar haritası (krallikharita.js)
+    krhM: { kapat: function () { if (typeof krhKapat === 'function') krhKapat(); else document.getElementById('krhM').classList.add('hide'); } },
     kvM: { sec: '.kvg', kapat: function () { if (typeof kvzKapat === 'function') kvzKapat(); else document.getElementById('kvM').classList.add('hide'); } }
   };
   let katGecmis = null;
