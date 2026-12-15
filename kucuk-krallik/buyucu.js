@@ -75,7 +75,7 @@ function bycSahneKur() {
 }
 function bycInit() {
   try { if (window.erDil && erDil.dict) erDil.dict({ 'Büyücü': 'Mage', 'Büyücü asası': 'Mage staff', 'Büyücü cüppesi': 'Mage robe', 'Büyü küresi': 'Spell orb', 'Seçkin büyücü': 'Elite mages', 'Büyücü salonu': 'Mage hall', 'Güçlü: Piyade · zırh deler, alan büyüsü': 'Strong: Infantry · pierces armour, area spell', 'Zayıf: Süvari': 'Weak: Cavalry' }); } catch (e) { }
-  try { if (typeof BIRIM_RESIM !== 'undefined') BIRIM_RESIM.mage = 1; } catch (e) { }
+  try { if (typeof BIRIM_RESIM !== 'undefined') BIRIM_RESIM.mage = 1; const c = document.getElementById('u-mage'); if (c && !c.querySelector('.bimg')) { c.insertAdjacentHTML('afterbegin', '<img class="bimg" src="kucuk-krallik/birim/mage.webp?v=2" alt="" decoding="async">'); c.classList.add('bres'); } } catch (e) { }
   try { if (typeof OTK_RENK !== 'undefined') OTK_RENK.mage = '#8a5cf0'; } catch (e) { }
   try { if (typeof PW !== 'undefined' && PW.mage == null) PW.mage = 9; } catch (e) { }
   try { if (typeof OG_IC !== 'undefined') OG_IC.mage = '🧙'; } catch (e) { }
