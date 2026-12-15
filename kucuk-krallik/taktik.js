@@ -14,6 +14,9 @@ const TAK = {
 };
 const TAK_ARTI = .2, TAK_EKSI = .15;
 function takHash(s) { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+// 17.221: HTML'de resimli taktik simgesi (ikon/tkt-<k>.webp, yoksa emoji)
+function takIk(t) { return TAK[t] ? (typeof ikRes === 'function' ? ikRes('tkt-' + t, TAK[t].i) : TAK[t].i) : ''; }
+function takAdH(t) { return TAK[t] ? takIk(t) + ' ' + kkL(TAK[t].n[0], TAK[t].n[1]) : kkL('Taktiksiz', 'No tactic'); }
 function takAd(t) { return TAK[t] ? TAK[t].i + ' ' + kkL(TAK[t].n[0], TAK[t].n[1]) : kkL('Taktiksiz', 'No tactic'); }
 // her hedefin taktiği belirli: dalga numarası, lordun kademesi ya da güne göre
 function takAnahtar(kind, target) {
@@ -55,10 +58,10 @@ function takSecHtml(e) {
   const sec = takSecim(), ben = takCoz(sec, h[0], h[1]), g = takGorunen(h[0], h[1]);
   const dg = function (k, ic, ad) { return '<button class="sm' + (sec === k ? '' : ' g') + '" data-tak="' + k + '" title="' + kkEsc(ad) + '">' + ic + (k === 'oto' ? ' ' + kkL('Otomatik', 'Auto') : '') + '</button>'; };
   let s = '<div class="taksec"><b>' + kkL('Taktik', 'Tactic') + '</b><span class="btns" style="gap:4px;flex-wrap:wrap">' + dg('oto', '✨', kkL('Görünen düşman taktiğini yenen taktik', 'The tactic that beats the enemy tactic you can see')) +
-    Object.keys(TAK).map(function (k) { return dg(k, TAK[k].i, kkL(TAK[k].n[0], TAK[k].n[1])); }).join('') + '</span>';
-  s += '<small class="takd">' + kkL('Düşman: ', 'Enemy: ') + (g ? (g.b === 'muhtemel' ? kkL('muhtemelen ', 'probably ') : '') + takAd(g.t) + (g.b === 'muhtemel' ? kkL(' (Gözcü kulesi Sv 25 ile kesinleşir)', ' (certain from Watchtower Lv 25)') : '') : kkL('bilinmiyor — Gözcü kulesi Sv 10 ya da Kâşif kahraman gerekir', 'unknown — needs Watchtower Lv 10 or a Pathfinder hero')) + '</small>';
+    Object.keys(TAK).map(function (k) { return dg(k, takIk(k), kkL(TAK[k].n[0], TAK[k].n[1])); }).join('') + '</span>';
+  s += '<small class="takd">' + kkL('Düşman: ', 'Enemy: ') + (g ? (g.b === 'muhtemel' ? kkL('muhtemelen ', 'probably ') : '') + takAdH(g.t) + (g.b === 'muhtemel' ? kkL(' (Gözcü kulesi Sv 25 ile kesinleşir)', ' (certain from Watchtower Lv 25)') : '') : kkL('bilinmiyor — Gözcü kulesi Sv 10 ya da Kâşif kahraman gerekir', 'unknown — needs Watchtower Lv 10 or a Pathfinder hero')) + '</small>';
   const sn = g ? takSonuc(ben, g.t) : 0;
-  s += '<small class="takr ' + (sn > 0 ? 'iyi' : sn < 0 ? 'kot' : '') + '">' + kkL('Seçimin: ', 'Your pick: ') + takAd(ben) + (g ? ' · ' + (sn > 0 ? kkL('düşmanı yener, güç +%' + Math.round((takCarp(ben, g.t) - 1) * 100), 'beats the enemy, power +' + Math.round((takCarp(ben, g.t) - 1) * 100) + '%') : sn < 0 ? kkL('düşmana yenilir, güç −%15', 'loses to the enemy, power −15%') : kkL('üstünlük yok', 'no edge')) : '') + '</small>';
+  s += '<small class="takr ' + (sn > 0 ? 'iyi' : sn < 0 ? 'kot' : '') + '">' + kkL('Seçimin: ', 'Your pick: ') + takAdH(ben) + (g ? ' · ' + (sn > 0 ? kkL('düşmanı yener, güç +%' + Math.round((takCarp(ben, g.t) - 1) * 100), 'beats the enemy, power +' + Math.round((takCarp(ben, g.t) - 1) * 100) + '%') : sn < 0 ? kkL('düşmana yenilir, güç −%15', 'loses to the enemy, power −15%') : kkL('üstünlük yok', 'no edge')) : '') + '</small>';
   s += '<small class="takk">🛡️ › 🏹 › 🐎 › 🛡️</small></div>';
   return s;
 }
