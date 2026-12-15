@@ -23,17 +23,17 @@ const MST_KART = [
   { id: 'hekate', ad: 'Hekate', ne: 'Hecate', d: 'Yunan · efsane', de: 'Greek · legend', i: '🗝️', r: 2, g: .035, m: 1, res: 1, o: [['buyu', 1, 'bozu']] },
   { id: 'thoth', ad: 'Thoth', ne: 'Thoth', d: 'Mısır · efsane', de: 'Egyptian · legend', i: '📜', r: 2, g: .035, m: 1, res: 1, o: [['buyu', 1, 'bilgi']] },
   { id: 'sunwukong', ad: 'Sun Wukong', ne: 'Sun Wukong', d: 'Çin · Maymun Kral', de: 'Chinese · Monkey King', i: '🐒', r: 2, g: .035, m: 1, res: 1, o: [['buyu', 1, 'klon']] },
-  { id: 'freya', ad: 'Freya', ne: 'Freyja', d: 'İskandinav · Vanir', de: 'Norse · Vanir', i: '🌸', r: 2, g: .035, m: 1, o: [['buyu', 1, 'valkur']] },
-  { id: 'kirke', ad: 'Kirke', ne: 'Circe', d: 'Yunan · Odysseia', de: 'Greek · Odyssey', i: '🐗', r: 2, g: .035, m: 1, o: [['buyu', 1, 'donusum']] },
-  { id: 'dedekorkut', ad: 'Dede Korkut', ne: 'Dede Korkut', d: 'Oğuz · efsane', de: 'Oghuz · legend', i: '🪕', r: 2, g: .035, m: 1, o: [['buyu', 1, 'ilham']] },
-  { id: 'babayaga', ad: 'Baba Yaga', ne: 'Baba Yaga', d: 'Slav · masal', de: 'Slavic · folk tale', i: '🧹', r: 1, g: .03, m: 1, o: [['buyu', 1, 'lanet']] },
-  { id: 'louhi', ad: 'Väinämöinen', ne: 'Väinämöinen', d: 'Fin · Kalevala', de: 'Finnish · Kalevala', i: '❄️', r: 1, g: .03, m: 1, o: [['buyu', 1, 'buz']] },
-  { id: 'kamata', ad: 'Abe no Seimei', ne: 'Abe no Seimei', d: 'Japon · onmyōji', de: 'Japanese · onmyōji', i: '⛩️', r: 1, g: .03, m: 1, o: [['buyu', 1, 'ruh']] },
-  { id: 'loki', ad: 'Loki', ne: 'Loki', d: 'İskandinav · hilekâr', de: 'Norse · trickster', i: '🐍', r: 1, g: .03, m: 1, o: [['buyu', 1, 'hile']] },
-  { id: 'orfeus', ad: 'Orfeus', ne: 'Orpheus', d: 'Yunan · ozan', de: 'Greek · bard', i: '🎼', r: 1, g: .03, m: 1, o: [['buyu', 1, 'muzik']] },
-  { id: 'morrigan', ad: 'Morrigan', ne: 'The Morrígan', d: 'İrlanda · savaş cadısı', de: 'Irish · war witch', i: '🦅', r: 1, g: .03, m: 1, o: [['buyu', 1, 'kuzgun']] },
-  { id: 'lokman', ad: 'Lokman Hekim', ne: 'Luqman the Healer', d: 'Anadolu · efsane', de: 'Anatolian · legend', i: '🌿', r: 1, g: .03, m: 1, o: [['buyu', 1, 'iksir']] },
-  { id: 'faust', ad: 'Faust', ne: 'Faust', d: 'Alman · efsane', de: 'German · legend', i: '📕', r: 1, g: .03, m: 1, o: [['buyu', 1, 'pakt']] }
+  { id: 'freya', ad: 'Freya', ne: 'Freyja', d: 'İskandinav · Vanir', de: 'Norse · Vanir', i: '🌸', r: 2, g: .035, m: 1, res: 1, o: [['buyu', 1, 'valkur']] },
+  { id: 'kirke', ad: 'Kirke', ne: 'Circe', d: 'Yunan · Odysseia', de: 'Greek · Odyssey', i: '🐗', r: 2, g: .035, m: 1, res: 1, o: [['buyu', 1, 'donusum']] },
+  { id: 'dedekorkut', ad: 'Dede Korkut', ne: 'Dede Korkut', d: 'Oğuz · efsane', de: 'Oghuz · legend', i: '🪕', r: 2, g: .035, m: 1, res: 1, o: [['buyu', 1, 'ilham']] },
+  { id: 'babayaga', ad: 'Baba Yaga', ne: 'Baba Yaga', d: 'Slav · masal', de: 'Slavic · folk tale', i: '🧹', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'lanet']] },
+  { id: 'louhi', ad: 'Väinämöinen', ne: 'Väinämöinen', d: 'Fin · Kalevala', de: 'Finnish · Kalevala', i: '❄️', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'buz']] },
+  { id: 'kamata', ad: 'Abe no Seimei', ne: 'Abe no Seimei', d: 'Japon · onmyōji', de: 'Japanese · onmyōji', i: '⛩️', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'ruh']] },
+  { id: 'loki', ad: 'Loki', ne: 'Loki', d: 'İskandinav · hilekâr', de: 'Norse · trickster', i: '🐍', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'hile']] },
+  { id: 'orfeus', ad: 'Orfeus', ne: 'Orpheus', d: 'Yunan · ozan', de: 'Greek · bard', i: '🎼', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'muzik']] },
+  { id: 'morrigan', ad: 'Morrigan', ne: 'The Morrígan', d: 'İrlanda · savaş cadısı', de: 'Irish · war witch', i: '🦅', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'kuzgun']] },
+  { id: 'lokman', ad: 'Lokman Hekim', ne: 'Luqman the Healer', d: 'Anadolu · efsane', de: 'Anatolian · legend', i: '🌿', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'iksir']] },
+  { id: 'faust', ad: 'Faust', ne: 'Faust', d: 'Alman · efsane', de: 'German · legend', i: '📕', r: 1, g: .03, m: 1, res: 1, o: [['buyu', 1, 'pakt']] }
 ];
 if (typeof KOMK !== 'undefined') MST_KART.forEach(function (k) { const i = KOMK.findIndex(function (x) { return x.id === k.id; }); if (i < 0) KOMK.push(k); else KOMK[i] = k; });
 if (typeof KOMK_RESIM !== 'undefined') MST_KART.forEach(function (k) { if (k.res) KOMK_RESIM[k.id] = 1; }); // portreler: kucuk-krallik/komutan/<id>.webp; resmi gelince res: 1
