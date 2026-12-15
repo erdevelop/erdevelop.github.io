@@ -142,6 +142,7 @@ function postaMektup(m) {
   if (r) h += kkRapDetay(r).replace('<div class="rdet">', '<div class="rdet pkrd">');
   else if (m.rid) h += '<p class="eff">' + kkEsc(kkT(m.o || '')) + '</p><p class="eff"><small>' + kkL('Bu savaşın ayrıntıları eskidiği için silindi; en son 40 savaşın ve yıldızlı raporların ayrıntısı saklanır.', 'The details of this battle were removed because it is old; details of the last 40 battles and of starred reports are kept.') + '</small></p>';
   else h += '<p class="pkgov">' + kkEsc(kkT(m.o || m.b)) + '</p>';
+  if (m.xy && typeof kkKoordDugme === 'function') h += '<div class="btns wrapb pkact">' + kkKoordDugme(m.xy) + '</div>'; // 17.222: hedefin koordinatı
   h += postaOdHtml(m);
   h += '<div class="btns wrapb pkact"><button class="sm g" data-pmy="' + m.id + '">' + (m.y ? '⭐ ' + kkL('Yıldızı kaldır', 'Unstar') : '☆ ' + kkL('Yıldızla', 'Star')) + '</button><button class="sm g" data-pms="' + m.id + '">🗑️ ' + kkL('Sil', 'Delete') + '</button></div>';
   if (r && typeof RAP_YILDIZ !== 'undefined' && r.yer !== 'siginma') h += '<p class="eff pknot"><small>⭐ ' + kkL('Yıldızlı savaş raporları (en çok ' + RAP_YILDIZ + ', şu an ' + kkRapYildizlar().length + ') tur kaydıyla birlikte hiç silinmez.', 'Starred battle reports (up to ' + RAP_YILDIZ + ', now ' + kkRapYildizlar().length + ') are kept for good with their round log.') + '</small></p>';

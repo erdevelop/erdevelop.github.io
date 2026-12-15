@@ -65,6 +65,8 @@
     let d = 30; try { const p = typeof kkYerOf === 'function' && kkYerOf(uid), k = KXY(); if (p) d = Math.max(12, Math.hypot(p[0] - k[0], p[1] - k[1]) * 7); } catch (e) { }
     const m = typeof kkSeferMul === 'function' ? kkSeferMul() : 1; return Math.max(15, Math.round(d * m * .5)) * 1000;
   }
+  // 17.222: oyuncunun haritadaki karosu (ortak harita, yoksa haritada çizilen yer)
+  function oyYer(uid) { try { const g = typeof kkYerOf === 'function' && kkYerOf(uid); if (g) return [g[0], g[1]]; const e = _oyn.find(function (x) { return x.u && x.u.id === uid; }); return e ? [e.i, e.j] : null; } catch (e) { return null; } }
   function csRisk(u) { const ku = (u && u.pv && +u.pv.ku) || 0; return Math.max(.05, Math.min(.6, (30 + 1.5 * (ku - (S.lv.tower || 0))) / 100)); }
   function casusGonder(uid) {
     const u = bul(uid); if (!u) return toast(kkL('Oyuncu bulunamadı', 'Player not found'));
@@ -81,18 +83,18 @@
   let csMesgul = false;
   async function csTick() {
     const o = oy(), now = Date.now(); if (csMesgul || !o.cs.length) return;
-    const c = o.cs.find(function (x) { return x.t1 <= now; }); if (!c) return;
+    const c = o.cs.find(function (x) { return x.t1 <= now || (x.yk && now >= x.t0 + ((x.td || x.t1) - x.t0) / 2); }); if (!c) return; // 17.222: yakalanacak casus varınca yakalanır
     csMesgul = true;
     try {
       const h = await tut();
       if (c.yk) {
         if (h) { try { await h.db.collection(KOL).add({ f: h.uid, fa: benAd(), to: c.uid, t: Date.now(), tur: 'c' }); } catch (e) { } }
-        postaEkle('savas', '🕵️ ' + kkL('Casus yakalandı: ', 'Spy caught: ') + c.ad, kkL('Casusun ' + c.ad + ' krallığının nöbetçilerine yakalandı; bilgi gelmedi ve ' + c.ad + ' kimin gönderdiğini öğrendi. Gözcü kulen hedefinkinden yüksek oldukça risk düşer.', 'Your spy was caught by the guards of ' + c.ad + '; no report came back and they learned who sent it. A Watchtower higher than theirs lowers the risk.'), { ik: '🕵️' });
+        postaEkle('savas', '🕵️ ' + kkL('Casus yakalandı: ', 'Spy caught: ') + c.ad, kkL('Casusun ' + c.ad + ' krallığının nöbetçilerine yakalandı; bilgi gelmedi ve ' + c.ad + ' kimin gönderdiğini öğrendi. Gözcü kulen hedefinkinden yüksek oldukça risk düşer.', 'Your spy was caught by the guards of ' + c.ad + '; no report came back and they learned who sent it. A Watchtower higher than theirs lowers the risk.'), { ik: '🕵️', xy: oyYer(c.uid) });
         o.cs = o.cs.filter(function (x) { return x !== c; }); save(); kartYenile(); return;
       }
       let u = null;
       if (h) { try { const d = await kkSureli(h.db.collection('kingdoms').doc(c.uid).get(), 12000); if (d.exists) u = Object.assign({ id: c.uid }, d.data()); } catch (e) { } }
-      if (!u) { if (now - c.t1 > 30 * 6e4) { postaEkle('savas', '🕵️ ' + kkL('Casus eli boş döndü: ', 'Spy returned empty-handed: ') + c.ad, kkL('Bağlantı olmadığı için haber getiremedi.', 'No connection, so no report.'), { ik: '🕵️' }); o.cs = o.cs.filter(function (x) { return x !== c; }); save(); } else c.t1 = now + 30000; return; }
+      if (!u) { if (now - c.t1 > 30 * 6e4) { postaEkle('savas', '🕵️ ' + kkL('Casus eli boş döndü: ', 'Spy returned empty-handed: ') + c.ad, kkL('Bağlantı olmadığı için haber getiremedi.', 'No connection, so no report.'), { ik: '🕵️' }); o.cs = o.cs.filter(function (x) { return x !== c; }); save(); } else { if (!c.td) c.td = c.t1; c.t1 = now + 30000; } return; }
       const L = liste(), i = L.findIndex(function (x) { return x.id === u.id; }); if (i >= 0) L[i] = u;
       const pv = u.pv || {}, bon = typeof csBonus === 'function' ? csBonus() : .05, nowr = Date.now();
       o.ist[c.uid] = { e: nowr + IST, b: bon, u: 0 };
@@ -102,7 +104,7 @@
         (pv.v ? kkL('Depoda: ', 'Stored: ') + kaySatir(pv) + '\n' + kkL('Kazanırsan yağma (%' + Math.round(yp * 100) + '): ', 'Plunder if you win (' + Math.round(yp * 100) + '%): ') + kaySatir(ty) + '\n' : '') +
         (en ? kkL('Durum: ', 'Status: ') + en + '\n' : kkL('Durum: saldırıya açık', 'Status: open to attack') + '\n') +
         kkL('1 saat içinde bu oyuncuya ilk saldırında savaş gücün +%' + Math.round(bon * 100) + '.', 'Your first attack on this player within 1 hour gets +' + Math.round(bon * 100) + '% battle power.');
-      postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + (u.ad || c.ad), govde, { ik: '🕵️' });
+      postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + (u.ad || c.ad), govde, { ik: '🕵️', xy: oyYer(c.uid) });
       try { kkOlay('🕵️ ' + kkL('Casus raporu geldi: ', 'Spy report: ') + (u.ad || c.ad)); } catch (e) { }
       o.cs = o.cs.filter(function (x) { return x !== c; }); save(); kartYenile();
     } finally { csMesgul = false; }
@@ -197,7 +199,7 @@
       L.forEach(function (it) {
         const x = it.x; if (o.gor[it.id]) { try { it.ref.delete(); } catch (e) { } return; }
         o.gor[it.id] = now; yeni++; const ad = String(x.fa || 'Lord').slice(0, 24);
-        if (x.tur === 'c') { postaEkle('savunma', '🕵️ ' + kkL('Casus yakaladın: ', 'Spy caught: ') + ad, kkL(ad + ' krallığına casus göndermişti; nöbetçilerin yakaladı. Haritada kalesine dokunup sen de casus gönderebilirsin.', ad + ' sent a spy to your kingdom; your guards caught it. Tap their castle on the map to spy back.'), { ik: '🕵️', t: +x.t || now }); }
+        if (x.tur === 'c') { postaEkle('savunma', '🕵️ ' + kkL('Casus yakaladın: ', 'Spy caught: ') + ad, kkL(ad + ' krallığına casus göndermişti; nöbetçilerin yakaladı. Haritada kalesine dokunup sen de casus gönderebilirsin.', ad + ' sent a spy to your kingdom; your guards caught it. Tap their castle on the map to spy back.'), { ik: '🕵️', t: +x.t || now, xy: oyYer(x.f) }); }
         else if (x.tur === 's') isleSaldiri(x, ad);
         try { it.ref.delete(); } catch (e) { }
       });
@@ -307,5 +309,5 @@
   setTimeout(function () { pvDene(); gelen(true); }, 8000);
   setInterval(function () { try { if (!document.hidden) gelen(false); } catch (e) { } }, 30000);
   setInterval(function () { try { csTick(); } catch (e) { } }, 1000);
-  window._oys = { gelen: gelen, saldir: saldir, casusGonder: casusGonder, pvVeri: pvVeri, engel: engel, isleSaldiri: isleSaldiri, oy: oy };
+  window._oys = { yer: oyYer, gelen: gelen, saldir: saldir, casusGonder: casusGonder, pvVeri: pvVeri, engel: engel, isleSaldiri: isleSaldiri, oy: oy };
 })();
