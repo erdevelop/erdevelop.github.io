@@ -264,7 +264,7 @@ function bdSatir(a, b) { return '<div class="bdr"><span>' + a + '</span><b>' + b
    Kısa görünüm yalnız gerekli bilgiler: sonraki seviye, inşaat, bedel ve binaya özel ana iş (eğit, işçiler...).
    "Detay" bütün bilgileri açar: şu anki etki, çağ sınırı, kalan seviye, sınıra kadar toplam, üstat, yıldızlar,
    binaya özel ayrıntılar ve "Kartına git". Binaya özel bölümler kyBdEk(k, det) (koylu.js) ve buBdEk(k, det) (birimdetay.js). */
-// 17.243 (Erdal D seçti): iç mekândayken kısa pencere odayı kapatmaz: üstte levha, altta iri düğmeler. Detay normal pencere.
+// 17.245 (Erdal D seçti): iç mekândayken kısa pencere odayı kapatmaz: üstte levha, altta iri düğmeler. Detay normal pencere.
 function bdIcMi() { return !_bdDet && typeof icAcikMi === 'function' && icAcikMi(); }
 function bdHtml(k) {
   const l = S.lv[k] || 0, busy = !!S.up[k], q = (S.upq && S.upq[k]) || 0, now = Date.now(), det = _bdDet;
@@ -300,7 +300,7 @@ function bdHtml(k) {
     }
   }
   h += '</div>';
-  if (bdIcMi()) h += '</div><div class="bdIcAlt">'; // 17.243: iç mekânda binaya özel iş (eğit, işçiler) altta, odanın ortası açık kalır
+  if (bdIcMi()) h += '</div><div class="bdIcAlt">'; // 17.245: iç mekânda binaya özel iş (eğit, işçiler) altta, odanın ortası açık kalır
   if (!locked && typeof kyBdEk === 'function') { try { h += kyBdEk(k, det); } catch (e) { } } // binaya özel bölüm (köylüler, işçiler, depo)
   if (!locked && typeof buBdEk === 'function') { try { h += buBdEk(k, det); } catch (e) { } } // kışla: eğitim
   if (!locked && det && typeof ustaBdHtml === 'function') { try { h += ustaBdHtml(k, true); } catch (e) { } } // üstat (usta.js)

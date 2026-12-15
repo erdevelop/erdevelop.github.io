@@ -10,7 +10,7 @@ function kkSahneArkaGuncelle(si) { const bg = document.querySelector('svg.scene 
 
 
 const BINA_RESIM = { ev: 1, main: 1, wood: 1, stone: 1, iron: 1, farm: 1, well: 1, store: 1, saw: 1, mason: 1, wall: 1, tower: 1, revir: 1, trader: 1, univ: 1, inf: 1, spear: 1, arch: 1, cav: 1, cat: 1, vergi: 1 };
-const BIRIM_RESIM = { inf: 1, spear: 1, arch: 1, cav: 1, cat: 1 };
+const BIRIM_RESIM = { inf: 1, spear: 1, arch: 1, cav: 1, cat: 1, mage: 1 }; // 17.243: mage burada; bycInit gorselInit'ten sonra çalıştığı için Ordu kartına resim konmuyordu
 // küçük asker simgesi (yakın kırpım): rapor tablosu, arena penceresi
 function birimIk(k, cls) { return BIRIM_RESIM[k] ? '<img class="' + (cls || 'uik') + '" src="kucuk-krallik/birim/' + k + '-k.webp" alt="" loading="lazy" decoding="async">' : ''; }
 const ESYA_RESIM = { hz5: 1, hz60: 1, hz480: 1, snd30: 1, snd120: 1, kese: 1, bereket: 1, boru: 1, yagma: 1, kalkan: 1, sifa: 1, kartc: 1, secp: 1, enerji: 1, eg15: 1, eg30: 1, eg60: 1, yr25: 1, yr50: 1, adm: 1 };
