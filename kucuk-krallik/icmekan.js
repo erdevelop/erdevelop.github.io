@@ -246,7 +246,7 @@ function icOlaylar(m) {
   }, { passive: false });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && _icAcik && !document.querySelector('#kkM:not(.hide),#bdM:not(.hide)')) icCik(); });
   window.addEventListener('resize', function () { if (_icAcik) icBoyut(); });
-  window.addEventListener('popstate', function () { if (_icAcik && !_icMesgul && !(history.state && history.state.kkIc)) icCik(true); });
+  window.addEventListener('popstate', function () { if (_icSonra) { const f = _icSonra; _icSonra = null; setTimeout(f, 0); return; } if (_icAcik && !_icMesgul && !(history.state && history.state.kkIc)) icCik(true); });
 }
 
 /* ---------- noktalar ---------- */
@@ -291,7 +291,7 @@ function icHazine(b) {
 }
 
 /* ---------- giriş / çıkış ---------- */
-let _icTik = 0;
+let _icTik = 0, _icSonra = null;
 function icGir(k) {
   if (_icMesgul || _icAcik || !icVar(k)) return; _icMesgul = true;
   try { if (typeof sfx === 'function') sfx('tap'); } catch (e) { }
@@ -324,14 +324,15 @@ function icGir(k) {
 }
 function icCik(geriden, son) {
   const k = _icAcik; if (!k || (_icMesgul && !geriden)) return; _icMesgul = true;
-  if (!geriden && history.state && history.state.kkIc) { try { history.back(); } catch (e) { } }
+  // 17.237: geri adımı eşzamansız gelir; sonra açılacak katman (harita) o adıma kadar bekler, yoksa geritus.js onu geri tuşu sanıp kapatıyordu
+  let geri = false; if (!geriden && history.state && history.state.kkIc) { try { history.back(); geri = true; } catch (e) { } }
   const m = document.getElementById('icM'), sv = kzSv(), W = KOY_EN[k] || 80, bx = KOY_YER[k][0], by = KOY_YER[k][1] - W * .25, az = icAzHareket() || !!son;
   const k0 = IC_P.kis || 1;
   const kapa = function () {
     clearInterval(_icTik); _icAcik = null; m.classList.add('hide'); document.documentElement.classList.remove('icAcik');
     if (sv) { sv.classList.remove('icAc', 'icGiz'); if (!sv.classList.contains('kkDur')) try { sv.unpauseAnimations(); } catch (e) { } }
     IC_P.kis = 1; KZ.ilk = false; KZ.z = KZ_MAX; KZ.cx = bx; KZ.cy = by; try { kzUygula(); } catch (e) { }
-    if (son) { icKar(0); _icMesgul = false; try { son(); } catch (e) { } return; }
+    if (son) { icKar(0); _icMesgul = false; const f = function () { try { son(); } catch (e) { } }; if (geri) { _icSonra = f; setTimeout(function () { if (_icSonra === f) { _icSonra = null; f(); } }, 450); } else f(); return; }
     if (az) { icKar(0); _icMesgul = false; return; }
     KZ.yay = true; const zh = Math.max(kzMin(), 2.6);
     kzgAnim(480, function (q) { KZ.z = KZ_MAX + (zh - KZ_MAX) * q; kzUygula(); icKar(1 - q); }, function () { KZ.yay = false; kzUygula(); icKar(0); _icMesgul = false; });
