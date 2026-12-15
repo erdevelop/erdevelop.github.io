@@ -204,6 +204,10 @@ function koyKur() {
     const rz = document.createElementNS(NS, 'g'); rz.setAttribute('class', 'kkrz'); rz.setAttribute('pointer-events', 'none');
     rz.innerHTML = '<circle class="kkrzz" r="7.4"/><circle class="kkrzh" r="7.4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><text class="kkrzt" y=".35" text-anchor="middle" dominant-baseline="middle"></text>';
     g.appendChild(rz);
+    // 17.217: yeterince yakınlaşınca (KZ_AD_Z) rozetin altında bina adı (Erdal)
+    const ad = document.createElementNS(NS, 'g'); ad.setAttribute('class', 'kkad'); ad.setAttribute('pointer-events', 'none');
+    ad.innerHTML = '<rect class="kkadz" rx="5" height="11" y="-5.5"/><text class="kkadt" y=".4" text-anchor="middle" dominant-baseline="middle"></text>';
+    g.appendChild(ad);
   });
   // duman: kale avlusu ve demir madeni
   [['main', -.18, -.62], ['iron', .12, -.42], ['saw', -.2, -.55]].forEach(function (d) {
@@ -256,12 +260,22 @@ function koyRozet(g, k, l, dis) {
   const rz = g.querySelector('.kkrz'); if (!rz) return;
   const lv = (S.lv && S.lv[k]) || 0, gizli = lv < 1 && !(S.up && S.up[k]);
   if (rz.style.display !== (gizli ? 'none' : '')) rz.style.display = gizli ? 'none' : '';
+  const ad0 = g.querySelector('.kkad'); if (ad0 && ad0.style.display !== (gizli ? 'none' : '')) ad0.style.display = gizli ? 'none' : '';
   if (gizli) return;
   const w = KOY_EN[k] || 60, si = (kiYeni(k) ? 1 : koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10))) / dis;
   let bx = w * .36 * si, by = -w * .1 * si; const P = KOY_YER[k];
   const sinX = (KI.X0 + KI.W - 8 - P[0]) / dis, sinY = (KI.Y0 + KI.H - 8 - P[1]) / dis; if (bx > sinX) bx = sinX; if (by > sinY) by = sinY; // rozet sahnenin kenarından taşmasın
-  const t = 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') scale(' + (1 / dis).toFixed(3) + ')';
+  // 17.217: yakınlaştıkça rozet büyümesin: açılış ölçeğinin (KZ_AC.z) ötesinde ekranda aynı boyda kalır
+  const zk = typeof KZ !== 'undefined' && KZ.z > KZ_AC.z ? KZ_AC.z / KZ.z : 1;
+  const t = 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') scale(' + (zk / dis).toFixed(4) + ')';
   if (rz.getAttribute('transform') !== t) rz.setAttribute('transform', t);
+  const ad = g.querySelector('.kkad');
+  if (ad) {
+    const at = ad.querySelector('text'); let ay = k; try { ay = kkT(D[k].n); } catch (e) { }
+    if (at.textContent !== ay) { at.textContent = ay; const gw = Math.max(24, ay.length * 4.3 + 10); const r = ad.querySelector('rect'); r.setAttribute('width', gw.toFixed(1)); r.setAttribute('x', (-gw / 2).toFixed(1)); }
+    const ta = 'translate(' + bx.toFixed(1) + ' ' + (by + 12.5 * zk / dis).toFixed(2) + ') scale(' + (zk / dis).toFixed(4) + ')';
+    if (ad.getAttribute('transform') !== ta) ad.setAttribute('transform', ta);
+  }
   const tx = rz.querySelector('text'), yz = String(lv); if (tx.textContent !== yz) tx.textContent = yz;
   let sin = Infinity; try { sin = kkSinir(k); } catch (e) { }
   rz.classList.toggle('max', lv >= sin);
@@ -367,6 +381,7 @@ function koyInit() {
     'svg.scene .kkrzt{fill:#f6ead0;font:800 8.4px Nunito,system-ui,sans-serif;letter-spacing:-.2px}' +
     'svg.scene .kkrz.max .kkrzz{fill:#c9a145;stroke:#fff3c4}svg.scene .kkrz.max .kkrzt{fill:#3a2508}' +
     'svg.scene g.ghost .kkrz{display:none}' +
+    'svg.scene .kkad{display:none}svg.scene.kzAd g:not(.ghost)>.kkad{display:inline}svg.scene .kkadz{fill:rgba(36,24,14,.86);stroke:#c9a145;stroke-width:.8}svg.scene .kkadt{fill:#f6ead0;font:800 7.2px Nunito,system-ui,sans-serif}' +
     'svg.scene.kkkoy .kkscaf{display:none}svg.scene .kkisk{display:none}svg.scene g.busy .kkisk{display:inline}' +
     'svg.scene .kktoz circle{fill:rgba(214,190,150,.6);transform-box:fill-box;transform-origin:center;animation:kkToz 2.2s ease-out infinite}@keyframes kkToz{0%{transform:scale(.4);opacity:0}30%{opacity:.8}100%{transform:translate(0,-6px) scale(1.8);opacity:0}}' +
     'svg.scene .kkdum circle{fill:rgba(225,218,205,.55);transform-box:fill-box;transform-origin:center;animation:kkDum 4.2s ease-out infinite}' +
@@ -402,7 +417,7 @@ function koyInit() {
    (z = 1) dünya kutusunun kısa kenarı tam sığar, öbür yönde parmakla/fareyle kaydırılır. İki parmak ve fare tekeriyle
    yakınlaştırma (en çok ×KZ_MAX), bırakınca süzülme (atalet), ⛶ ile tam ekran. Sürükleme sonrası gelen tık yutulur,
    böylece bina penceresi yanlışlıkla açılmaz; kısa dokunuşlar eskisi gibi binayı açar. */
-const KZ_MAX = 4;
+const KZ_MAX = 4, KZ_AD_Z = 2.4; // KZ_AD_Z: bina adlarının göründüğü yakınlık
 const KZ_AC = { z: 1.7, zy: 1.35, cx: 500, cy: 190 }; // 17.59: açılış görünümü ana kaleye yakın
 const KZ = { z: KZ_AC.z, cx: null, cy: null, w: KI.W, h: KI.H, p: {}, drag: null, pinch: null, yut: 0, iz: [], at: 0, tam: false };
 function kzSv() { return document.querySelector('svg.scene'); }
@@ -465,6 +480,9 @@ function kzUygula() {
   if (sv.getAttribute('viewBox') !== vb) sv.setAttribute('viewBox', vb);
   // yatay kaydırılabiliyorsa ve yakın değilse dikey kaydırma sayfaya kalsın (pan-y); yakınken ya da tam ekranda hepsi sahnenin
   sv.classList.toggle('kkzyak', Math.abs(KZ.z - 1) > .001 || KZ.tam);
+  // 17.217: bina adları eşikten sonra; rozetler ekranda sabit boy için ölçek değişince yeniden yerleşir
+  sv.classList.toggle('kzAd', KZ.z >= KZ_AD_Z);
+  if (Math.abs((KZ._rzZ || 0) - KZ.z) > KZ.z * .01) { KZ._rzZ = KZ.z; try { koyYerles(); } catch (e) { } }
   sv.classList.toggle('kkzyat', !(Math.abs(KZ.z - 1) > .001 || KZ.tam) && w < KI.W - 1);
   kzDugme();
 }
