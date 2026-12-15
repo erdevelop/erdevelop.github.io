@@ -56,7 +56,10 @@ function otkYetKisa(id) {
   const def = otkDef(id), c = otkKart(id); if (!def || !def.o || !def.o.length) return { t: '', b: null };
   const o = def.o.find(function (x) { return x[0] === 'birlik'; }) || def.o[0], x = otkYetX(def, c, o);
   const ad = { agir: ['Kuşatma', 'Siege'], guc: ['Güç', 'Power'], loot: ['Ganimet', 'Loot'], hiz: ['Hız', 'Speed'], taktik: ['Taktik', 'Tactics'], yarali: ['Yaralı', 'Wounded'], gor: ['Görüş', 'Sight'] }[o[0]];
+  // 17.196: mistik komutanların yeteneği 'buyu' (ad tablosunda yoktu, pencere hata verip açılmıyordu)
+  if (o[0] === 'buyu') { const by = { sifa: ['Şifa büyüsü', 'Healing magic'], ates: ['Ateş büyüsü', 'Fire magic'], doga: ['Doğa büyüsü', 'Nature magic'], kehanet: ['Kehanet', 'Prophecy'] }[o[2]] || ['Büyü', 'Magic']; return { t: kkL(by[0], by[1]), b: null }; }
   if (o[0] === 'birlik') return { t: kkT(U[o[2]] ? U[o[2]].n : o[2]) + ' +' + kkL('%', '') + otkYuz(x) + kkL('', '%'), b: o[2] };
+  if (!ad) return { t: '', b: null };
   if (o[0] === 'gor') return { t: kkL(ad[0], ad[1]), b: null };
   return { t: kkL(ad[0], ad[1]) + ' +' + kkL('%', '') + otkYuz(x) + kkL('', '%'), b: null };
 }
