@@ -375,7 +375,7 @@ const KK_ALTIN_SN = [0, .5, 1, 2, 4, 7, 10, 14, 20];
 function kkAltinSn() { const c = typeof kkCag === 'function' ? kkCag() : 1; return KK_ALTIN_SN[c] || 20; }
 function kkOdulHiz(r) {
   let p; try { p = prod(S.lv); } catch (e) { return 0; }
-  if (r === 'g') { let t = 0; try { t = tb('g'); } catch (e) { } return Math.max(t, kkAltinSn()); } // altın: çağa göre sabit
+  if (r === 'g') { let t = 0, v = 0; try { t = tb('g'); } catch (e) { } try { if (typeof hznSn === 'function') v = hznSn(); } catch (e) { } return Math.max(t, kkAltinSn(), v); } // altın: çağa göre taban; 17.216b: Vergi dairesinin gerçek geliri daha yüksekse o (Erdal: geç oyunda ödüller vergiyle büyüsün)
   if (r === 'res') return ((p.w || 0) + (p.s || 0) + (p.f || 0)) / 3;
   return p[r] || 0;
 }
