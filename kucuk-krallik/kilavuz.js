@@ -190,6 +190,24 @@ const KVZ = [
       ['Sv 20’den sonra her seviye yarım etki verir (öbür araştırmalar gibi).', 'After Lv 20 each level gives half effect (like other research).']
     ]);
   }, k: [] },
+  // 17.215: Meclis ve Kanunname (meclis.js), Sonsuz araştırma (sonsuz.js)
+  { id: 'meclis', t: 'b', b: ['Hanedanlık: Meclis ve Sonsuz araştırma', 'Dynasty: Council and Endless research'], h: function () {
+    let h = kvP('<b>Meclis</b> Hanedanlık çağında açılan bir binadır (Binalar listesinde). Meclis kanun çıkarır: her kanun kalıcıdır, bir kazancı ve bir bedeli vardır. Kartındaki yuvaya dokunup kanun seçersin. Kanunlar güçten çok oyun tarzını değiştirir: savaşçı, tüccar ya da kurucu olmayı seçersin.',
+      'The <b>Council</b> is a building that opens in the Dynasty age (in the Buildings list). It passes laws: each is permanent and has a gain and a price. Tap a seat on its card to choose a law. Laws change your play style more than your power: you choose to be a warrior, a trader or a builder.');
+    h += kvLi([
+      ['Kanun yuvaları Meclis Sv 1, 5, 10 ve 15’te açılır (en çok 4). Bir kanun yalnız bir yuvada olabilir.', 'Law seats open at Council Lv 1, 5, 10 and 15 (up to 4). A law can sit in one seat only.'],
+      ['Boş yuvaya kanun koymak serbest. Yürürlükteki kanunu değiştirince ya da kaldırınca o yuva bekler: Sv 1’de 24 saat, her seviye 1 saat kısalır, en az 6 saat.', 'Filling an empty seat is free. Changing or repealing a law in force locks that seat: 24 hours at Lv 1, 1 hour shorter per level, at least 6 hours.'],
+      ['Kanun etkileri fermanlar, olaylar ve öbür bonuslarla çarpılarak birleşir.', 'Law effects multiply with edicts, events and other bonuses.']
+    ]);
+    if (typeof MCL !== 'undefined' && typeof mclMetin === 'function') h += kvTablo([kkL('Kanun', 'Law'), kkL('Kazanç · bedel', 'Gain · price')], Object.keys(MCL).map(function (k) { const K = MCL[k]; return [K.i + ' ' + kkL(K.n[0], K.n[1]), mclMetin(K)]; }));
+    h += kvP('<b>Sonsuz araştırma</b> da Hanedanlık çağında Araştırma sekmesinin sonunda açılır. Dört satırın seviye sınırı yoktur: Bereket (üretim), Savaş sanatı (savaş gücü), Mimari ustalık (yapım hızı), Yağma bilgisi (ganimet). Her seviye +%1 verir, bedeli her seviyede ×1,15 artar.',
+      '<b>Endless research</b> also opens in the Dynasty age, at the end of the Research tab. Its four rows have no level cap: Abundance (output), Art of war (battle power), Master architecture (building speed), Plunder lore (loot). Each level gives +1% and its cost rises ×1.15 per level.');
+    return h + kvLi([
+      ['Bedel üretimine göre ölçülür: altın 5 dakikalık üretimin altın değeri, odun/taş/demir 1 saatlik üretim (en çok deponun %60’ı), ikisi de her seviyede ×1,15.', 'The cost follows your output: gold is 5 minutes of output in gold value, wood/stone/iron 1 hour of output (at most 60% of storage), both ×1.15 per level.'],
+      ['Süre 4 saatten başlar, her seviye ×1,08 uzar (en çok 48 saat); araştırma hızı etkileri geçerlidir.', 'Time starts at 4 hours and grows ×1.08 per level (at most 48 hours); research speed bonuses apply.'],
+      ['Aynı anda bir sonsuz araştırma yürür; normal araştırma sırasını kullanmaz.', 'One endless research runs at a time; it does not use the normal research queue.']
+    ]);
+  }, k: ['meclis'] },
   // 17.156 / 17.179: haritanın ortasındaki ortak Saray (saray.js)
   { id: 'saray', t: 's', b: ['Saray (haritanın ortası)', 'The Palace (map centre)'], h: function () {
     return kvP('Dünya haritasının tam ortasında herkesin gördüğü tek bir <b>Saray</b> var; Savaş sekmesindeki Saray kartından ya da haritada saraya dokunarak saldırırsın (İmparatorluk çağı). Her pazartesi saray muhafızlara (NPC garnizon) döner.', 'There is a single <b>Palace</b> at the very centre of the world map that everyone sees; attack it from the Palace card in the War tab or by tapping it on the map (Empire age). Every Monday it returns to its guards (an NPC garrison).') + kvLi([

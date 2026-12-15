@@ -90,6 +90,8 @@ function kodGun(d) {
     const Mz = sim(), sl = Math.min(SIM_MAX, Math.max(1, Math.round(M * .6)));
     if (sl > (Mz.lv || 0)) { Mz.lv = sl; Mz.up = 0; }
   }
+  // 17.215: Meclis (Hanedanlık çağı): Ana bina 40'ta Sv 1, sonra her 1,5 seviyede bir
+  if (D.meclis && !(D.meclis.lock && A < D.meclis.lock)) ata('meclis', Math.max(1, 1 + (M - 40) / 1.5));
   if (D.mage && !(D.mage.lock && A < D.mage.lock) && !(typeof arsKilit === 'function' && arsKilit('mage'))) ata('mage', M * .8);
   // 4) dalga, bölgeler, lordlar, harikalar
   let dalga = 1 + Math.round(M * 1.5); for (let n = 2; n <= A; n++) (CAG_SART[n] || []).forEach(function (x) { if (x[0] === 'dalga') dalga = Math.max(dalga, x[1] + 1); });
