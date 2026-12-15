@@ -193,6 +193,8 @@ erDil.dict({
 "Okçu zırhı": "Archer armour",
 "Olmadı": "Didn't work",
 "Ordu": "Army",
+"Birlikler": "Squads",
+"Cephe": "Front",
 "Ormancılık": "Forestry",
 "Oyun ilerlemen bu tarayıcıda saklanır.": "Your game progress is stored in this browser.",
 "Oyun istatistikleri": "Game statistics",

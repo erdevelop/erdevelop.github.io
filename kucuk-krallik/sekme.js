@@ -11,8 +11,9 @@
 
 // 15.18: 16 sekme (4'lü dört satır). Yeni dört sekme: Savunma (v), Teçhizat (e), Üstat (u), Lonca (n); simgeleri ikon/t-<sekme>.webp.
 const SEKME = [
-  ['b', 'Binalar', 'Buildings'], ['k', 'Kışla', 'Barracks'], ['h', 'Komutan', 'Heroes'], ['v', 'Savunma', 'Defence'], ['o', 'Ordu', 'Army'],
-  ['e', 'Teçhizat', 'Gear'], ['s', 'Savaş', 'War'], ['u', 'Üstat', 'Masters'],
+  // 17.205: Ordu bölümünün ilk sekmesi Birlikler (eski adı Ordu: "Ordu › Ordu" çifti kalktı), Savaş bölümünün ilk sekmesi Cephe (eski adı Savaş)
+  ['b', 'Binalar', 'Buildings'], ['o', 'Birlikler', 'Squads'], ['k', 'Kışla', 'Barracks'], ['h', 'Komutan', 'Heroes'], ['e', 'Teçhizat', 'Gear'], ['v', 'Savunma', 'Defence'],
+  ['s', 'Cephe', 'Front'], ['u', 'Üstat', 'Masters'],
   ['l', 'Lord', 'Lord'], ['r', 'Araştırma', 'Research'], ['t', 'Tüccar', 'Merchant'], ['n', 'Lonca', 'Guild'],
   ['g', 'Görevler', 'Quests'], ['c', 'Çanta', 'Bag'], ['a', 'Arena', 'Arena'], ['p', 'Profil', 'Profile']
 ];

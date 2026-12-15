@@ -18,7 +18,7 @@ const HUD_SOL = [
   ['etk', 'u-etkinlik', 'Etkinlik', 'Events', 'etk'],
   ['g', 't-g', 'Görevler', 'Quests', 't:g'],
   ['l', 't-l', 'Lord', 'Lord', 't:l'],
-  ['t', 't-t', 'Tüccar', 'Trader', 't:t'],
+  // 17.205: Tüccar menüden çıktı (Binalar bölümünde), Arena menüden çıktı (Savaş bölümünde): her sekme tek düğmeden açılır (Erdal, "B: Tekrarsız")
   // 17.134: Çanta Krallık menüsünde en üstte (Erdal); önceden yalnız Görevler bölümünden açılıyordu. Sütun ters dizildiği için sondaki en üstte
   ['c', 't-c', 'Çanta', 'Bag', 't:c']
 ];
@@ -27,8 +27,8 @@ const HUD_SOL = [
 const HUD_SAG = ['a', 't-a', 'Arena', 'Arena', 't:a'];
 // 17.118: sağ kenarda tek başına Lonca (Erdal); rozeti artık Lord'da değil burada
 const HUD_LON = ['n', 't-n', 'Lonca', 'Guild', 't:n'];
-const HUD_KAPSA = { b: ['b', 'r', 'u'], g: ['g', 'p'], l: ['l'], o: ['o', 'k', 'h', 'v', 'e'], s: ['s'] };
-const HUD_GRUP_NE = { koy: 't:b', krl: 't:l', ben: 't:g', ordu: 't:o', savas: 't:s' };
+const HUD_KAPSA = { b: ['b', 'r', 'u', 't'], g: ['g'], l: ['l'], o: ['o', 'k', 'h', 'v', 'e'], s: ['s', 'a'] };
+const HUD_GRUP_NE = { koy: 't:b', krl: 't:l', lonca: 't:n', gorev: 't:g', ben: 't:p', ordu: 't:o', savas: 't:s' };
 // 17.123: Posta Krallık menüsünden çıktı, alt sırada Ordu ile Krallık arasında (Erdal)
 const HUD_POS = ['posta', 'u-posta', 'Posta', 'Mail', 'b:postaBtn'];
 const HUD_ALT = [
@@ -162,11 +162,25 @@ function hudUstSigdir(hud) {
 // 17.97: bölüm ekranının başlığı
 function hudBasCiz() {
   const b = document.getElementById('kkBas'); if (!b) return;
-  const on = document.querySelector('#tabs .tab.on'), ad = on ? on.textContent.trim() : '';
+  const on = document.querySelector('#tabs .tab.on');
+  // 17.205: başlıkta bölümü açan düğmenin adı (Ordu, Savaş, Binalar...); alttaki seçili sekme ayrıca parlar. Önceden sekme adıydı: "Ordu" düğmesi → "Ordu" sekmesi çifti
+  let ad = on ? on.textContent.trim() : '';
+  try { const ne = on && HUD_GRUP_NE[gezGrup(on.dataset.t)], l = ne && document.querySelector('#kkHud [data-ne="' + ne + '"] .hudL'); if (l && l.textContent.trim()) ad = l.textContent.trim(); } catch (e) { }
   const ae = b.querySelector('.bsAd'); if (ae.textContent !== ad) ae.textContent = ad;
   const mini = document.getElementById('kkMini');
   b.querySelectorAll('.bsK>span').forEach(function (k) { const e = mini && mini.querySelector('[data-chx="' + k.dataset.i + '"] .kmv'), v = e ? hudKisa(e.textContent) : '', x = k.querySelector(':scope>b'); if (x.textContent !== v) x.textContent = v; });
   b.querySelector('.bsK').setAttribute('aria-expanded', document.documentElement.classList.contains('kkResK') ? 'false' : 'true');
+  hudBasSigdir(b);
+}
+// 17.205: bölüm adı telefonda "O.." diye kesiliyordu; ad tam yazılır, sığmazsa kaynak rozetleri iki adımda küçülür (yalnız ad/sayılar/genişlik değişince ölçülür)
+var _hbsAnah = '';
+function hudBasSigdir(b) {
+  if (!b.offsetWidth) return;
+  const anah = b.textContent + '|' + b.offsetWidth; if (anah === _hbsAnah) return; _hbsAnah = anah;
+  // sayılar kendi kutusundan taşıyorsa (yan yana binerler) ya da başlık satırı taşıyorsa sığmıyor demektir
+  const asti = function () { const a = b.querySelector('.bsAd'); return b.scrollWidth > b.clientWidth + 1 || (a && a.scrollWidth > a.clientWidth + 1) || Array.prototype.some.call(b.querySelectorAll('.bsK>span'), function (k) { const x = k.querySelector('b'); return x && x.scrollWidth > k.clientWidth + 1; }); };
+  b.classList.remove('bsS1', 'bsS2', 'bsS3');
+  if (asti()) { b.classList.add('bsS1'); if (asti()) { b.classList.add('bsS2'); if (asti()) b.classList.add('bsS3'); } }
 }
 function hudEve() {
   try { sfx('tap'); } catch (e) { }
@@ -280,10 +294,10 @@ function hudInit() {
     '#kkBas{display:none}html.hudBol #kkBas{display:flex}' +
     '#kkBas{position:fixed;top:0;left:0;right:0;z-index:63;height:calc(54px + env(safe-area-inset-top,0px));box-sizing:border-box;align-items:center;gap:8px;padding:env(safe-area-inset-top,0px) max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px));background:linear-gradient(#3a2817,#24180e);border-bottom:2px solid #c9a145;box-shadow:0 3px 10px rgba(0,0,0,.4)}' +
     '#kkBas .bsEv{flex:none;width:54px;height:40px;min-width:0!important;min-height:0!important;padding:0!important;margin:0;display:grid;place-items:center;border-radius:20px!important;background:radial-gradient(circle at 40% 35%,#5a4330,#2a1d13 75%)!important;border:2px solid #d9b25c!important;box-shadow:0 2px 5px rgba(0,0,0,.5)!important;cursor:pointer;overflow:hidden}#kkBas .bsEv svg{width:34px;height:24px}#kkBas .bsEv:active{transform:scale(.93)}' +
-    '#kkBas .bsAd{flex:0 1 auto;min-width:0;font:800 15px/1.1 Cinzel,Georgia,serif;letter-spacing:.5px;color:#f6ead0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#kkBas .bsAd{flex:0 0 auto;max-width:46%;min-width:0;font:800 15px/1.1 Cinzel,Georgia,serif;letter-spacing:.5px;color:#f6ead0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#kkBas .bsK{flex:1 0 auto;display:flex;justify-content:flex-end;gap:5px;padding:0;margin:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;font:inherit;min-width:0}' +
     '#kkBas .bsK>span{display:flex;flex-direction:column;align-items:center;min-width:22px}#kkBas .bsK img{width:20px;height:20px;object-fit:contain}#kkBas .bsK i{font-style:normal;font-size:15px;line-height:20px}#kkBas .bsK>span>b{font:800 10.5px/1.15 system-ui,sans-serif;color:#fff;white-space:nowrap}' +
-    '@media (max-width:370px){#kkBas .bsK{gap:2px}#kkBas .bsK>span>b{font-size:9.5px}#kkBas .bsAd{font-size:13px}}' +
+    '@media (max-width:370px){#kkBas .bsK{gap:2px}#kkBas .bsK>span>b{font-size:9.5px}#kkBas .bsAd{font-size:13px}}#kkBas.bsS1 .bsK{gap:2px}#kkBas.bsS1 .bsK>span{min-width:19px}#kkBas.bsS1 .bsK img{width:17px;height:17px}#kkBas.bsS1 .bsK>span>b{font-size:9.5px}#kkBas.bsS2 .bsK>span>b{font-size:8.5px;letter-spacing:-.2px}#kkBas.bsS2 .bsK img{width:15px;height:15px}#kkBas.bsS2 .bsAd{font-size:13px}#kkBas.bsS3 .bsAd{font-size:12px;letter-spacing:0;max-width:30%}#kkBas.bsS3 .bsK{gap:1px}#kkBas.bsS3 .bsK>span{min-width:0}#kkBas.bsS3 .bsK>span>b{font-size:8px;letter-spacing:-.3px}' +
     '@media (max-width:340px){#kkBas{gap:5px}#kkBas .bsEv{width:44px}#kkBas .bsK{flex-shrink:1;gap:1px}#kkBas .bsK>span{min-width:0}#kkBas .bsK img{width:17px;height:17px}#kkBas .bsK>span>b{font-size:8.5px;letter-spacing:-.2px}}' + // 17.184: 320 px'te kaynaklar başlıktan taşmasın
 
     'html.hudBol body #kkMini,html.hudBol body #kkSerit,html.hudBol body #kkGez{display:none!important}' +
@@ -329,9 +343,9 @@ function hudInit() {
     HUD_KAY.map(function (r) { return '<span class="hudK" data-i="' + r[2] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt=""></span><b></b></span>'; }).join('') +
     '<span class="hudK" data-i="6"><span class="hudC"><b>💎</b></span><b></b></span></button><button type="button" id="hudDur"></button></div>' +
     // 17.104: sol sütun iş sırasına kaldı (hudis.js); düğmeler sağda Arena'nın altında
-    '<div class="hudP" id="hudLonW">' + hudDugme(HUD_LON, 'hudSagB') + '</div>' + '<div class="hudP" id="hudMkP"></div><div class="hudP hudSag">' + hudDugme(HUD_SAG, 'hudSagB') + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
+    '<div class="hudP" id="hudLonW">' + hudDugme(HUD_LON, 'hudSagB') + '</div>' + '<div class="hudP" id="hudMkP"></div><div class="hudP hudSag">' + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
     '<button type="button" class="hudP hudD hide" id="hudHdf"><span class="hudC"><b></b></span><span class="hudL">' + kkL('Hedef', 'Goal') + '</span></button>' +
-    '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span>' + hudDugme(HUD_POS, 'hudPos') + '<span class="hudBos"></span><button type="button" class="hudD" id="hudMk" aria-expanded="false" aria-label="' + kkL('Krallık menüsü', 'Kingdom menu') + '"><span class="hudC"><span class="mk4"><img src="kucuk-krallik/ikon/t-a.webp" alt=""><img src="kucuk-krallik/ikon/u-etkinlik.webp" alt=""><img src="kucuk-krallik/ikon/t-g.webp" alt=""><img src="kucuk-krallik/ikon/t-t.webp" alt=""></span><i class="hudN hide"></i></span><span class="hudL">' + kkL('Krallık', 'Kingdom') + '</span></button><span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
+    '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span>' + hudDugme(HUD_POS, 'hudPos') + '<span class="hudBos"></span><button type="button" class="hudD" id="hudMk" aria-expanded="false" aria-label="' + kkL('Krallık menüsü', 'Kingdom menu') + '"><span class="hudC"><span class="mk4"><img src="kucuk-krallik/ikon/t-c.webp" alt=""><img src="kucuk-krallik/ikon/u-etkinlik.webp" alt=""><img src="kucuk-krallik/ikon/t-g.webp" alt=""><img src="kucuk-krallik/ikon/t-l.webp" alt=""></span><i class="hudN hide"></i></span><span class="hudL">' + kkL('Krallık', 'Kingdom') + '</span></button><span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
   document.body.appendChild(hud);
   const bas = document.createElement('div'); bas.id = 'kkBas';
   bas.innerHTML = '<button type="button" class="bsEv" aria-label="' + kkL('Kaleye dön', 'Back to the castle') + '" title="' + kkL('Kaleye dön', 'Back to the castle') + '"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M7 8 2 14l5 6" fill="none" stroke="#f5d27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 26V9h3v3h3V9h3v3h3V9h3v3h3V9h3v17h-8v-6a2.5 2.5 0 0 0-5 0v6z" fill="#f5d27a"/></svg></button><div class="bsAd"></div>' +

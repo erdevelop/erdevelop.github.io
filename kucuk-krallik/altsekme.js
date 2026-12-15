@@ -12,20 +12,20 @@
 
 const ALTS = {
   l: {
-    ad: [['lord', 'Lord', 'Lord', '🛡️'], ['han', 'Hanedan', 'Dynasty', '🌳'], ['binek', 'Binek', 'Mounts', '🐎'], ['kale', 'Kale', 'Castle', '🏰'], ['tac', 'Taç', 'Crown', '👑']],
+    ad: [['lord', 'Güç', 'Power', '🛡️'], ['han', 'Hanedan', 'Dynasty', '🌳'], ['binek', 'Binek', 'Mounts', '🐎'], ['kale', 'Kale', 'Castle', '🏰'], ['tac', 'Taç', 'Crown', '👑']],
     bk: { lordguc: 'lord', askerguc: 'lord', yetenek: 'lord', hanedan: 'han', harika: 'kale', tacyolu: 'tac', tacagaci: 'tac', valhalla: 'tac' },
     id: { ferv: 'han', hanv: 'han', bnv: 'binek', byrsv: 'binek', klv: 'kale', muzv: 'kale' }, duz: ['hanedan']
   },
   g: {
-    ad: [['gun', 'Günlük', 'Daily', '📅'], ['gorev', 'Görevler', 'Quests', '📜'], ['sezon', 'Sezon', 'Season', '🏆'], ['bas', 'Başarımlar', 'Achievements', '🏅']],
+    ad: [['gun', 'Günlük', 'Daily', '📅'], ['gorev', 'Ana görevler', 'Main quests', '📜'], ['sezon', 'Sezon', 'Season', '🏆'], ['bas', 'Başarımlar', 'Achievements', '🏅']],
     bk: { gorev: 'gun', cark: 'gun', gorevler: 'gorev', zincir: 'gorev', sezon: 'sezon', basarim: 'bas' }, id: { rtH: 'gun', tsrv: 'gun', rtK: 'gun', adwrap: '*' }
   },
   s: {
     ad: [['hedef', 'Hedefler', 'Targets', '🎯'], ['sefer', 'Seferler', 'Expeditions', '🚩']],
     bk: { savas: 'hedef', hedefsec: 'hedef' }, id: { seferv: '*', dstv: 'sefer', esv: 'sefer', thv: 'sefer', lmnv: 'sefer', hydv: 'sefer', zrlv: 'hedef', kulv: 'sefer', kyolv: 'sefer', hedefv: 'hedef', kkAcemiNot: 'hedef', raporv: 'hedef', rep: 'hedef' }
   },
-  h: { ad: [['kom', 'Komutan', 'Commander', '🎖️'], ['kart', 'Kartlar', 'Cards', '🃏']], bk: { komutan: 'kom', komutankart: 'kart', kahraman: 'kom' } },
-  a: { ad: [['arena', 'Arena', 'Arena', '⚔️'], ['trn', 'Turnuva', 'Tournament', '🏟️'], ['sira', 'Sıralama', 'Rankings', '📊']], bk: { arena: 'arena', rakip: 'sira' }, id: { trnv: 'trn' }, sec: { 'Skor tablosu (online)': 'sira' } }
+  h: { ad: [['kom', 'Baş komutan', 'Chief', '🎖️'], ['kart', 'Kartlar', 'Cards', '🃏']], bk: { komutan: 'kom', komutankart: 'kart', kahraman: 'kom' } },
+  a: { ad: [['arena', 'Maçlar', 'Matches', '⚔️'], ['trn', 'Turnuva', 'Tournament', '🏟️'], ['sira', 'Sıralama', 'Rankings', '📊']], bk: { arena: 'arena', rakip: 'sira' }, id: { trnv: 'trn' }, sec: { 'Skor tablosu (online)': 'sira' } }
 };
 var atSecili = {}, atAcikYazi = {};
 

@@ -61,6 +61,18 @@ const KVZ = [
         ['<b>Taçlar</b> çağ atladıkça ve lord gücü rekorun büyüdükçe gelir; üretimi, asker gücünü ve yetenek puanını kalıcı artırır.', '<b>Crowns</b> come as you advance ages and your lord power record grows; they permanently raise production, army power and skill points.']
       ]);
   } },
+  // 17.205: düğme yerleşimi (Erdal, "B: Tekrarsız"): her sekme tek düğmeden açılır
+  { id: 'ekran', t: 'b', b: ['Ana ekran ve düğmeler', 'Main screen and buttons'], h: function () {
+    return kvP('Ana ekranda kalen ortadadır. Her bölüm tek bir düğmeden açılır; bölümün kendi sekmeleri ekranın altında, Geri düğmesinin yanında durur. Üstteki başlıkta bölümün adı yazar.',
+      'Your castle sits in the middle of the main screen. Each section opens from one button; its own tabs sit at the bottom next to the Back button. The header shows the section name.') +
+      kvLi([
+        ['<b>Alt sıra:</b> Binalar (Binalar, Üstat, Araştırma, Tüccar) · Ordu (Birlikler, Kışla, Komutan, Teçhizat, Savunma) · Posta · Krallık menüsü · Savaş (Cephe, Arena) · Harita.', '<b>Bottom row:</b> Buildings (Buildings, Masters, Research, Merchant) · Army (Squads, Barracks, Heroes, Gear, Defence) · Mail · Kingdom menu · War (Front, Arena) · Map.'],
+        ['<b>Krallık menüsü:</b> Çanta, Lord, Görevler (Çanta da bu bölümde) ve Etkinlik.', '<b>Kingdom menu:</b> Bag, Lord, Quests (the Bag is in this section too) and Events.'],
+        ['<b>Kenarlar:</b> sol üstte Profil, sağ altta Lonca, solda İş sırası ve Sıradaki hedef. Her biri kendi bölümünü açar.', '<b>Edges:</b> Profile top left, Guild bottom right, Work queue and Next goal on the left. Each opens its own section.'],
+        ['Bazı sekmelerin üstünde küçük bölüm düğmeleri vardır: Birlikler (Birlik I–V, Askerler, Keşif), Cephe (Hedefler, Seferler), Lord (Güç, Hanedan, Binek, Kale, Taç), Görevler (Günlük, Ana görevler, Sezon, Başarımlar), Komutan (Baş komutan, Kartlar), Arena (Maçlar, Turnuva, Sıralama).', 'Some tabs have small section buttons on top: Squads (Squads I–V, Troops, Scouting), Front (Targets, Expeditions), Lord (Power, Dynasty, Mounts, Castle, Crown), Quests (Daily, Main quests, Season, Achievements), Heroes (Chief, Cards), Arena (Matches, Tournament, Rankings).'],
+        ['Kaleye dönmek için sol alttaki Geri’ye ya da başlıktaki kale düğmesine dokun.', 'To return to the castle tap Back at the bottom left or the castle button in the header.']
+      ]);
+  } },
   { id: 'kaynak', t: 'b', b: ['Kaynaklar ve üretim', 'Resources and production'], h: function () {
     const L = S.lv, cr = S.cr || 0;
     const ab = (L.main >= 7 ? 1.2 : L.main >= 4 ? 1.1 : 1) + .03 * Math.max(0, L.main - 10);
