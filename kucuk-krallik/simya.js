@@ -165,7 +165,7 @@ function simDetHtml() {
   if (typeof SVB !== 'undefined') SVB.forEach(function (B) { if (B.lv > lv) L.push([B.lv, B.i + ' ' + kkL(B.n[0], B.n[1])]); });
   if (lv < 10) L.push([10, '🧙 ' + kkL('Büyücü salonu', 'Mage hall')]);
   L.sort(function (a, b) { return a[0] - b[0]; });
-  if (L.length) { const n = L[0][0]; h += sat(kkL('Sv ' + n + '’te açılır', 'Opens at Lv ' + n), L.filter(function (x) { return x[0] === n; }).map(function (x) { return x[1]; }).join(', ')); if (L.some(function (x) { return x[0] > n; })) h += sat(kkL('Sonra', 'Later'), L.filter(function (x) { return x[0] > n; }).slice(0, 4).map(function (x) { return kkL('Sv ', 'Lv ') + x[0] + ' ' + x[1]; }).join(' · ')); }
+  if (L.length) { const n = L[0][0]; h += sat(kkL('Sv ' + kkDe(n) + ' açılır', 'Opens at Lv ' + n), L.filter(function (x) { return x[0] === n; }).map(function (x) { return x[1]; }).join(', ')); if (L.some(function (x) { return x[0] > n; })) h += sat(kkL('Sonra', 'Later'), L.filter(function (x) { return x[0] > n; }).slice(0, 4).map(function (x) { return kkL('Sv ', 'Lv ') + x[0] + ' ' + x[1]; }).join(' · ')); }
   else h += sat(kkL('Açılacak', 'To unlock'), kkL('Hepsi açık', 'All open'));
   h += sat(kkL('Şehirdeki yeri', 'In the city'), kkL('Sol alt sur dibi (Sv 7 ve 14’te büyür)', 'Lower-left wall (grows at Lv 7 and 14)'));
   return h + '</div></div>';

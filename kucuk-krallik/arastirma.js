@@ -259,7 +259,7 @@ function arsCiz() {
   });
   L4.querySelectorAll('.arsk').forEach(function (kd) {
     const t = +kd.dataset.t, gerek = ARS_KADEME[t - 1].uni, cg = ARS_KADEME[t - 1].cag || 1, cagOk = stg(S.lv) >= cg, acik = uni >= gerek && cagOk, u = kd.querySelector('.arsku');
-    const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Üniversite Sv ' + gerek, kkT(SN[cg - 1]) + ' age · University Lv ' + gerek) : kkL('Üniversite Sv ' + gerek + '’te açılır', 'Opens at University Lv ' + gerek));
+    const tx = acik ? kkL('Üniversite Sv ' + gerek + ' ✓', 'University Lv ' + gerek + ' ✓') : '🔒 ' + (!cagOk ? kkL(SN[cg - 1] + ' çağı · Üniversite Sv ' + gerek, kkT(SN[cg - 1]) + ' age · University Lv ' + gerek) : kkL('Üniversite Sv ' + kkDe(gerek) + ' açılır', 'Opens at University Lv ' + gerek));
     if (u.textContent !== tx) u.textContent = tx; kd.classList.toggle('kapali', !acik);
     const ts = L4.querySelector('.arsa[data-dal="' + (kd._ev || kd.parentNode).dataset.dal + '"] .arsTr[data-t="' + t + '"]'); if (ts) { ts.classList.toggle('kapali', !acik); ts.title = tx; }
   });

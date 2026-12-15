@@ -51,7 +51,7 @@ function hydSaldir(i, oran) {
 var hydSec = null;
 function hydHtml() {
   let h = '<div class="top"><h3>' + kartIk('haydut', '🎯') + ' ' + kkL('Aranıyor', 'Wanted') + '</h3>';
-  if (!hydAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Dalga ' + HYD_DALGA + '’te açılır: her hafta 5 haydut reisi için başlık parası.', 'Opens at wave ' + HYD_DALGA + ': bounties on 5 bandit chiefs every week.') + '</p>';
+  if (!hydAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Dalga ' + kkDe(HYD_DALGA) + ' açılır: her hafta 5 haydut reisi için başlık parası.', 'Opens at wave ' + HYD_DALGA + ': bounties on 5 bandit chiefs every week.') + '</p>';
   const now = Date.now(), say = [0, 1, 2, 3, 4].filter(function (j) { return hydDurum(j).y; }).length;
   h += '<span class="lv">' + say + ' / 5 · ' + (typeof etkSure === 'function' ? etkSure(Math.max(0, (etkBitis() - now) / 1000)) : '') + '</span></div>';
   h += '<div class="hydl">' + [0, 1, 2, 3, 4].map(function (i) {
