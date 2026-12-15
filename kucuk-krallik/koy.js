@@ -472,7 +472,7 @@ let _kiSuT = 0, _kiSuK = 0, _kiSuS = 0;
 function kiSuTik() {
   const sv = kzSv(), g = $('kiSu'); if (!sv || !g) return;
   if (document.hidden || document.documentElement.classList.contains('kkDusuk')) return;
-  const c = sv.classList; if (c.contains('kzHar') || c.contains('aeDur') || c.contains('kkDur') || c.contains('kkzsur')) return;
+  const c = sv.classList; if (c.contains('kzHar') || c.contains('aeDur') || c.contains('kkDur') || c.contains('kkzsur') || c.contains('icAc')) return;
   if (!sv.getClientRects().length) return;
   try { if (typeof kkDokun !== 'undefined' && Date.now() < kkDokun) return; } catch (e) { } // 17.90: parmak ekrandayken (ve hemen sonrasında) kare değiştirme; dokunuşlar gecikmesin
   _kiSuK = (_kiSuK + 1) % KI_SU_N;
@@ -499,7 +499,7 @@ function kzUygula() {
   if (!sv.classList.contains('kzHar')) sv.classList.add('kzHar'); clearTimeout(_kzHarT); _kzHarT = setTimeout(function () { sv.classList.remove('kzHar'); }, 240); // 17.78: gezinirken su ve hayvan hareketi durur
   // açılış / ⟲: dik ekranda kaleye yakın, yatay ekranda (görünen yükseklik az) biraz daha uzak ki kale sığsın
   if (KZ.cx == null || KZ.ilk) { KZ.ilk = true; const b0 = kzBaz(); KZ.z = b0[0] > b0[1] ? KZ_AC.zy : KZ_AC.z; KZ.cx = KZ_AC.cx; KZ.cy = KZ_AC.cy; }
-  const zm = kzMin(); KZ.z = Math.max(KZ.pinch || KZ.yay ? zm * .55 : zm, Math.min(KZ_MAX, KZ.z));
+  const zm = kzMin(); KZ.z = Math.max(KZ.pinch || KZ.yay ? zm * .55 : zm, Math.min(KZ.pinch || KZ.yay ? KZ_MAX * 1.6 : KZ_MAX, KZ.z)); // 17.236: en yakının ötesi lastik (içeri girme, icmekan.js)
   const b = kzBaz(), w = b[0] / KZ.z, h = b[1] / KZ.z;
   // görünüm şehirden genişse şehir o yönde ortada durur
   KZ.cx = w >= KI.W ? KI.X0 + KI.W / 2 : Math.max(KI.X0 + w / 2, Math.min(KI.X0 + KI.W - w / 2, KZ.cx));
@@ -521,7 +521,7 @@ function kzYak(z, px, py) {
   const fx = px == null ? .5 : (px - r.left) / r.width, fy = py == null ? .5 : (py - r.top) / r.height;
   KZ.ilk = false;
   const sx = KZ.cx + (fx - .5) * KZ.w, sy = KZ.cy + (fy - .5) * KZ.h, b = kzBaz();
-  KZ.z = Math.max(KZ.pinch || KZ.yay ? kzMin() * .55 : kzMin(), Math.min(KZ_MAX, z));
+  KZ.z = Math.max(KZ.pinch || KZ.yay ? kzMin() * .55 : kzMin(), Math.min(KZ.pinch || KZ.yay ? KZ_MAX * 1.6 : KZ_MAX, z));
   const w = b[0] / KZ.z, h = b[1] / KZ.z;
   KZ.cx = sx - (fx - .5) * w; KZ.cy = sy - (fy - .5) * h;
   kzUygula();
@@ -635,7 +635,7 @@ function kzKur() {
     if (KZ.pinch) {
       const ids = Object.keys(KZ.p); if (ids.length < 2) return;
       const a = KZ.p[ids[0]], b = KZ.p[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const P = KZ.pinch; kzKare(function () { if (!KZ.pinch) return; let z = P.z * d / P.d; const zm = kzMin(); KZ.cek = z < zm ? z / zm : 1; if (z < zm) z = zm * Math.pow(z / zm, .35); /* 17.213: sınırın altında lastik gibi direnir */ kzYak(z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (typeof kzCekGoster === 'function') kzCekGoster(KZ.cek); }); KZ.yut = 1; e.preventDefault(); return; // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu (17.76: yorum satırın sonuna alındı, return yutulmuştu)
+      const P = KZ.pinch; kzKare(function () { if (!KZ.pinch) return; let z = P.z * d / P.d; const zm = kzMin(); KZ.cek = z < zm ? z / zm : 1; if (z < zm) z = zm * Math.pow(z / zm, .35); /* 17.213: sınırın altında lastik gibi direnir */ KZ.icc = z > KZ_MAX && typeof icCekGoster === 'function' ? z / KZ_MAX : 1; if (KZ.icc > 1) z = KZ_MAX * Math.pow(KZ.icc, .35); /* 17.236: en yakının ötesinde de lastik; ortadaki binaya girilir (icmekan.js) */ kzYak(z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (typeof kzCekGoster === 'function') kzCekGoster(KZ.cek); if (typeof icCekGoster === 'function') icCekGoster(KZ.icc, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }); KZ.yut = 1; e.preventDefault(); return; // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu (17.76: yorum satırın sonuna alındı, return yutulmuştu)
     }
     const dr = KZ.drag; if (!dr || dr.id !== e.pointerId) return;
     if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok (z < 1: ortada durur)
@@ -652,7 +652,7 @@ function kzKur() {
       if (dt > 10 && performance.now() - b[0] < 60) { const vx = (b[1] - a[1]) / dt * b[3], vy = (b[2] - a[2]) / dt * b[3]; if (Math.hypot(vx, vy) > .02) kzSuz(vx, vy); }
     }
     delete KZ.p[e.pointerId];
-    if (KZ.pinch && Object.keys(KZ.p).length < 2) { KZ.pinch = null; KZ.drag = null; const c = KZ.cek || 1; KZ.cek = 1; if (typeof kzCekBirak === 'function') kzCekBirak(c); else if (KZ.z < kzMin()) kzUygula(); }
+    if (KZ.pinch && Object.keys(KZ.p).length < 2) { KZ.pinch = null; KZ.drag = null; const c = KZ.cek || 1, ic = KZ.icc || 1; KZ.cek = 1; KZ.icc = 1; if (ic > 1 && typeof icCekBirak === 'function') icCekBirak(ic); else if (typeof kzCekBirak === 'function') kzCekBirak(c); else if (KZ.z < kzMin()) kzUygula(); }
     if (KZ.drag && KZ.drag.id === e.pointerId) KZ.drag = null;
     sv.classList.remove('kkzsur');
     if (KZ.yut) setTimeout(function () { if (!Object.keys(KZ.p).length) KZ.yut = 0; }, 60);
@@ -672,6 +672,7 @@ function kzKur() {
   sv.addEventListener('wheel', function (e) {
     const ic = e.deltaY < 0;
     if (!ic && KZ.z <= kzMin() + .001 && typeof kzTekerCek === 'function' && kzTekerCek(e)) return; // 17.213: en uzakta tekeri çevirmeyi sürdürünce haritaya
+    if (ic && KZ.z >= KZ_MAX - .001 && typeof icTeker === 'function' && icTeker(e)) return; // 17.236: en yakında tekeri çevirmeyi sürdürünce ortadaki binaya gir
     if (!KZ.tam && ((!ic && KZ.z <= kzMin() + .001) || (ic && KZ.z >= KZ_MAX))) return; // sınırda sayfa kaymaya devam etsin
     e.preventDefault(); KZ.at = 0; kzYak(KZ.z * Math.pow(1.0018, -e.deltaY * (e.deltaMode === 1 ? 33 : 1)), e.clientX, e.clientY);
   }, { passive: false });
