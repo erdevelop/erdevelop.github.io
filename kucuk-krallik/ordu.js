@@ -31,7 +31,7 @@ function renderMil(){
   if(q){$('ug-'+k).style.width=Math.max(0,100-(q.e-now)/1000/utime(k)*100)+'%'}
   {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),t2=egDugmeYaz(k);if(sb.textContent!==t2)sb.textContent=t2;sb.disabled=!egSay()}}
  }
- $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':kkL(`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn · Bu çağda asker bedeli ×${String(kkAskBedel()).replace('.',',')}, eğitim süresi ×${String(kkAskSure()).replace('.',',')}`,`${fmt(tot)} soldiers in total. Consumption: food ${fmtR(u.f)}/s, water ${fmtR(u.a)}/s · In this age soldier cost ×${kkAskBedel()}, training time ×${kkAskSure()}`);
+ $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':kkL(`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn · Bu çağda asker bedeli ×${ordBedelX()}, eğitim süresi ×${String(kkAskSure()).replace('.',',')}`,`${fmt(tot)} soldiers in total. Consumption: food ${fmtR(u.f)}/s, water ${fmtR(u.a)}/s · In this age soldier cost ×${ordBedelX()}, training time ×${kkAskSure()}`);
 }
 function egitMaks(k){const u=U[k];if(!u)return 0;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);if(typeof kyAskBos==='function')m=Math.min(m,kyAskBos(k));for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/u.c[r]));return Math.max(0,m)}
 // seçilen adet kışlada kalan yeri ve eğitim sırasını aşamaz: düğme ve bedel gerçekten eğitilecek kadarını gösterir (train de aynı sınırı uygular)
@@ -71,3 +71,5 @@ function repHTML(R){
 }
 function renderRep(){const e=$('rep'),on=repOpen&&S.rep;e.classList.toggle('hide',!on);if(!on)return;if(S.rep.id!==lastRepKey){e.innerHTML=repHTML(S.rep);lastRepKey=S.rep.id}}
 function enemyW(w){const E=enemy(w);if(w%5===0)for(const k in E)E[k]=Math.ceil(E[k]*1.5);return kkTaban(E,(1+.04*(w-1))*(w%5===0?1.3:1),kkDalgaTaban(w))}
+/* 17.211: gösterilen asker bedeli çarpanı geç oyun ek bedelini de (kkAskGec, 17.202) içerir; önce yalnız çağ çarpanı yazılıyordu */
+function ordBedelX() { const v = kkAskBedel() * (typeof kkAskGec === 'function' ? kkAskGec() : 1); return v < 100 ? String(Math.round(v * 10) / 10).replace('.', kkL(',', '.')) : fmt(Math.round(v)); }

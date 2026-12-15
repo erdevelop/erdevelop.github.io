@@ -119,7 +119,7 @@ function kiKur(sv) {
   zem.setAttribute('href', kiZeminYol(kiMevsim()));
   const bg = sv.querySelector('image.kkarka'); if (bg) bg.style.display = 'none';
   sv.insertBefore(zem, df.nextSibling);
-  // 17.211: uzaklaşınca şehir resminin dışı boş kalmasın: aynalanmış bulanık manzara, dışa doğru kalınlaşan bulut (kale-ici/dis-<mevsim>.webp, /tmp/gen/dis.py)
+  // 17.213: uzaklaşınca şehir resminin dışı boş kalmasın: aynalanmış bulanık manzara, dışa doğru kalınlaşan bulut (kale-ici/dis-<mevsim>.webp, /tmp/gen/dis.py)
   const dis = document.createElementNS(NS, 'image'); dis.id = 'kiDis'; dis.setAttribute('pointer-events', 'none');
   dis.setAttribute('x', KI.X0 - 1.5 * KI.W); dis.setAttribute('y', KI.Y0 - 1.5 * KI.H); dis.setAttribute('width', KI.W * 4); dis.setAttribute('height', KI.H * 4); dis.setAttribute('preserveAspectRatio', 'none');
   dis.setAttribute('href', kiDisYol(kiMevsim())); // su şeritlerinin üstüne konur (içi saydam, kenarda yumuşak geçiş)
@@ -149,7 +149,7 @@ function kiKur(sv) {
   }).join('');
   sv.insertBefore(uc, $('fx') || null);
   kiSuBasla();
-  const gc = sv.querySelector('rect.kkgece'); if (gc) { gc.setAttribute('x', KI.X0 - 1.5 * KI.W); gc.setAttribute('y', KI.Y0 - 1.5 * KI.H); gc.setAttribute('width', KI.W * 4); gc.setAttribute('height', KI.H * 4); } // 17.211: gece şehrin dışını da kaplar
+  const gc = sv.querySelector('rect.kkgece'); if (gc) { gc.setAttribute('x', KI.X0 - 1.5 * KI.W); gc.setAttribute('y', KI.Y0 - 1.5 * KI.H); gc.setAttribute('width', KI.W * 4); gc.setAttribute('height', KI.H * 4); } // 17.213: gece şehrin dışını da kaplar
   if (KI_SUR) {
     const c = kiSurCiz(), a = document.createElementNS(NS, 'g'), o = document.createElementNS(NS, 'g');
     a.id = 'kiSurA'; o.id = 'kiSurO'; a.setAttribute('pointer-events', 'none'); o.setAttribute('pointer-events', 'none');
@@ -413,7 +413,7 @@ function kzBoy(sv) {
   if (sv && !KZ._ro && 'ResizeObserver' in window) { KZ._ro = new ResizeObserver(function (en) { const c = en[0].contentRect; KZ.rw = c.width; KZ.rh = c.height; try { kzUygula(); } catch (e) { } }); KZ._ro.observe(sv); }
   const r = sv ? sv.getBoundingClientRect() : null; if (r && r.width) { KZ.rw = r.width; KZ.rh = r.height; } return r;
 }
-/* 17.211: en uzak ölçek: bütün şehir ekrana sığar, çevresinde biraz bulut görünür (z < 1). Parmaklar daha da kısılırsa
+/* 17.213: en uzak ölçek: bütün şehir ekrana sığar, çevresinde biraz bulut görünür (z < 1). Parmaklar daha da kısılırsa
    (lastik gibi direnir) bırakınca dünya haritasına geçilir (gecis.js) */
 function kzMin() { const b = kzBaz(); return Math.min(1, Math.min(b[0] / KI.W, b[1] / KI.H) * .88); }
 function kzBaz() {
@@ -588,7 +588,7 @@ function kzKur() {
     if (KZ.pinch) {
       const ids = Object.keys(KZ.p); if (ids.length < 2) return;
       const a = KZ.p[ids[0]], b = KZ.p[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const P = KZ.pinch; kzKare(function () { if (!KZ.pinch) return; let z = P.z * d / P.d; const zm = kzMin(); KZ.cek = z < zm ? z / zm : 1; if (z < zm) z = zm * Math.pow(z / zm, .35); /* 17.211: sınırın altında lastik gibi direnir */ kzYak(z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (typeof kzCekGoster === 'function') kzCekGoster(KZ.cek); }); KZ.yut = 1; e.preventDefault(); return; // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu (17.76: yorum satırın sonuna alındı, return yutulmuştu)
+      const P = KZ.pinch; kzKare(function () { if (!KZ.pinch) return; let z = P.z * d / P.d; const zm = kzMin(); KZ.cek = z < zm ? z / zm : 1; if (z < zm) z = zm * Math.pow(z / zm, .35); /* 17.213: sınırın altında lastik gibi direnir */ kzYak(z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (typeof kzCekGoster === 'function') kzCekGoster(KZ.cek); }); KZ.yut = 1; e.preventDefault(); return; // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu (17.76: yorum satırın sonuna alındı, return yutulmuştu)
     }
     const dr = KZ.drag; if (!dr || dr.id !== e.pointerId) return;
     if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok (z < 1: ortada durur)
@@ -624,7 +624,7 @@ function kzKur() {
   window.addEventListener('pointerdown', hudOlay, true); window.addEventListener('click', hudOlay, true);
   sv.addEventListener('wheel', function (e) {
     const ic = e.deltaY < 0;
-    if (!ic && KZ.z <= kzMin() + .001 && typeof kzTekerCek === 'function' && kzTekerCek(e)) return; // 17.211: en uzakta tekeri çevirmeyi sürdürünce haritaya
+    if (!ic && KZ.z <= kzMin() + .001 && typeof kzTekerCek === 'function' && kzTekerCek(e)) return; // 17.213: en uzakta tekeri çevirmeyi sürdürünce haritaya
     if (!KZ.tam && ((!ic && KZ.z <= kzMin() + .001) || (ic && KZ.z >= KZ_MAX))) return; // sınırda sayfa kaymaya devam etsin
     e.preventDefault(); KZ.at = 0; kzYak(KZ.z * Math.pow(1.0018, -e.deltaY * (e.deltaMode === 1 ? 33 : 1)), e.clientX, e.clientY);
   }, { passive: false });

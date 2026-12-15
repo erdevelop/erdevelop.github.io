@@ -25,7 +25,7 @@ function geceSahne() {
   if (g) {
     if (!u) { u = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); u.id = 'kkGeceUst'; u.setAttribute('pointer-events', 'none'); u.setAttribute('fill', 'rgba(14,22,52,.4)'); }
     const kt = typeof KI !== 'undefined' ? KI : { X0: 0, Y0: 0, W: 460, H: 330 };
-    const dk = typeof KI !== 'undefined' ? 1.5 : 0; // 17.211: şehrin dışındaki bulutlu manzara da kararır
+    const dk = typeof KI !== 'undefined' ? 1.5 : 0; // 17.213: şehrin dışındaki bulutlu manzara da kararır
     u.setAttribute('x', kt.X0 - dk * kt.W); u.setAttribute('y', kt.Y0 - dk * kt.H); u.setAttribute('width', kt.W * (1 + 2 * dk)); u.setAttribute('height', kt.H * (1 + 2 * dk));
     const ref = document.getElementById('kkZoom');
     if (ref && ref.parentNode === sv) { if (u.nextSibling !== ref) sv.insertBefore(u, ref); } else if (u.parentNode !== sv || sv.lastChild !== u) sv.appendChild(u);
