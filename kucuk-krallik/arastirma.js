@@ -195,7 +195,8 @@ function arsPencere(L4, k) {
   w.style.setProperty('--ars', ARS_DAL[ARS[k][0]].renk);
   // 17.155: kilitli araştırmada da ne işe yaradığı görünsün (kilit nedeni kartta kalır)
   let ek = w.querySelector('.arsPk'); if (!ek) { ek = document.createElement('div'); ek.className = 'arsPk'; w.appendChild(ek); }
-  const eh = c.classList.contains('kilit') ? arsKilitEtki(k) : ''; if (ek._h !== eh) { ek._h = eh; ek.innerHTML = eh; }
+  // 17.221: henüz araştırılmamış (Sv 0) olanda da
+  const eh = (c.classList.contains('kilit') || (!(S.lv[k] || 0) && !S.up[k])) ? arsKilitEtki(k) : ''; if (ek._h !== eh) { ek._h = eh; ek.innerHTML = eh; }
   w.classList.remove('hide'); arsToastYer();
 }
 // kilitli araştırmanın etkisi: ne işe yarar, Sv 1'de ve Sv 10'da ne verir (kilit nedeni kartın kendisinde görünür)
@@ -336,7 +337,7 @@ function arsInit() {
     ':is(#arsPen,#tczPen){position:fixed;z-index:62;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--altH,80px) + 8px);max-width:560px;margin:0 auto;max-height:58vh;overflow:auto;padding:8px 10px 10px;border-radius:16px;background:var(--bg);border:2px solid var(--ars);box-shadow:0 -6px 24px rgba(0,0,0,.35)}:is(#arsPen,#tczPen).hide{display:none}' +
     ':is(#arsPen,#tczPen) .arsPb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}:is(#arsPen,#tczPen) .arsPb b{font:800 14px Cinzel,Georgia,serif;color:var(--ink)}' +
     ':root :is(#arsPen,#tczPen) .arsPx{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);font-size:14px}' +
-    '#arsPen .arsPk:not(:empty){margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}#arsPen .arsPr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;line-height:1.35;padding:2px 0}#arsPen .arsPr span{color:var(--mute);flex:none}#arsPen .arsPr b{color:var(--ink);text-align:right;font-weight:700}' +
+    ':is(#arsPen,#tczPen) .arsPk:not(:empty){margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}:is(#arsPen,#tczPen) .arsPr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;line-height:1.35;padding:2px 0}:is(#arsPen,#tczPen) .arsPr span{color:var(--mute);flex:none}:is(#arsPen,#tczPen) .arsPr b{color:var(--ink);text-align:right;font-weight:700}' +
     ':is(#arsPen,#tczPen) .arsk{display:block!important;padding:0;margin:0}:is(#arsPen,#tczPen) .arski{display:block;padding:0}:is(#arsPen,#tczPen) .arski>article.card{margin:0}:is(#arsPen,#tczPen) .arski>article.card:not(.arsSecK){display:none}';
   document.head.appendChild(st);
   arsKur();

@@ -1,4 +1,4 @@
-/* 17.222: Casusun haritada gidiş-dönüşü
+/* 17.223: Casusun haritada gidiş-dönüşü
    Casuslar (casus.js: S.casus, NPC/köy/lord/dalga hedefleri; oyuncusaldiri.js: S.oy.cs, gerçek oyuncular)
    sefer sayılmaz, bu yüzden önceden haritada hiç çizilmiyordu. Burada askerlerin ve kervanın yolu gibi
    kesikli akan bir çizgi ve yürüyen pelerinli bir figür çizilir, üstünde kalan süre yazar.
@@ -69,7 +69,7 @@ function cyCiz(c, now) {
     c.restore();
   });
 }
-/* 17.222: koordinat bağlantısı — casus raporu (posta) ve sohbette "12:34" gibi koordinatlar tıklanınca haritada o kareye gider,
+/* 17.223: koordinat bağlantısı — casus raporu (posta) ve sohbette "12:34" gibi koordinatlar tıklanınca haritada o kareye gider,
    orada bir hedef varsa kartı açılır (hrGit). */
 function kkKoordGit(i, j) {
   i = +i; j = +j; if (!isFinite(i) || !isFinite(j)) return;

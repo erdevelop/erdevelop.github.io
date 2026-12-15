@@ -48,7 +48,7 @@ function csTick() {
   if (typeof S === 'undefined' || !S || !Array.isArray(S.casus) || !S.casus.length) { csTemizle(); return; }
   const now = Date.now(); let deg = false;
   S.casus = S.casus.filter(function (c) {
-    // 17.222: yakalanacak casus hedefe varınca (yolun yarısında) yakalanır, dönmez
+    // 17.223: yakalanacak casus hedefe varınca (yolun yarısında) yakalanır, dönmez
     if (c.t1 > now && !(c.yk && now >= c.t0 + (c.t1 - c.t0) / 2)) return true; deg = true;
     let xy = null; try { const p = seferPos(c.kind, c.target); if (p) xy = [p[0], p[1]]; } catch (e) { }
     if (c.yk) {

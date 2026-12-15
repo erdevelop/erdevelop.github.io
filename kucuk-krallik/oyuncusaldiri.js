@@ -65,7 +65,7 @@
     let d = 30; try { const p = typeof kkYerOf === 'function' && kkYerOf(uid), k = KXY(); if (p) d = Math.max(12, Math.hypot(p[0] - k[0], p[1] - k[1]) * 7); } catch (e) { }
     const m = typeof kkSeferMul === 'function' ? kkSeferMul() : 1; return Math.max(15, Math.round(d * m * .5)) * 1000;
   }
-  // 17.222: oyuncunun haritadaki karosu (ortak harita, yoksa haritada çizilen yer)
+  // 17.223: oyuncunun haritadaki karosu (ortak harita, yoksa haritada çizilen yer)
   function oyYer(uid) { try { const g = typeof kkYerOf === 'function' && kkYerOf(uid); if (g) return [g[0], g[1]]; const e = _oyn.find(function (x) { return x.u && x.u.id === uid; }); return e ? [e.i, e.j] : null; } catch (e) { return null; } }
   function csRisk(u) { const ku = (u && u.pv && +u.pv.ku) || 0; return Math.max(.05, Math.min(.6, (30 + 1.5 * (ku - (S.lv.tower || 0))) / 100)); }
   function casusGonder(uid) {
@@ -83,7 +83,7 @@
   let csMesgul = false;
   async function csTick() {
     const o = oy(), now = Date.now(); if (csMesgul || !o.cs.length) return;
-    const c = o.cs.find(function (x) { return x.t1 <= now || (x.yk && now >= x.t0 + ((x.td || x.t1) - x.t0) / 2); }); if (!c) return; // 17.222: yakalanacak casus varınca yakalanır
+    const c = o.cs.find(function (x) { return x.t1 <= now || (x.yk && now >= x.t0 + ((x.td || x.t1) - x.t0) / 2); }); if (!c) return; // 17.223: yakalanacak casus varınca yakalanır
     csMesgul = true;
     try {
       const h = await tut();
