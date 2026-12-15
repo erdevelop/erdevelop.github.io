@@ -101,7 +101,7 @@ function otkGuc(A, ks) {
   let g = 1;
   (ks || []).forEach(function (id) {
     const def = otkDef(id), c = otkKart(id); if (!def) return;
-    def.o.forEach(function (o) { const x = otkYetX(def, c, o); if (o[0] === 'birlik' && ma[o[2]]) { ma[o[2]] *= 1 + x; if (o[3] === 'wa') mh[o[2]] *= 1 + x; } else if (o[0] === 'guc') g *= 1 + x; });
+    (typeof komkO === 'function' ? komkO(def, c) : def.o).forEach(function (o) { const x = otkYetX(def, c, o); if (o[0] === 'birlik' && ma[o[2]]) { ma[o[2]] *= 1 + x; if (o[3] === 'wa') mh[o[2]] *= 1 + x; } else if (o[0] === 'guc') g *= 1 + x; });
     try { const h1 = kahListe().find(function (x) { return x.kart === id; }); if (h1) g *= kahGuc1(h1, false); } catch (e) { }
   });
   for (const k in A) { const n = A[k] || 0; if (n > 0 && AT[k]) { let w = 1, d = 1; try { w = tW(k) * (k === 'cat' ? 1.5 : 1); d = tA(k); } catch (e) { } a0 += n * AT[k] * w; h0 += n * HP[k] * d; a += n * AT[k] * w * ma[k]; h += n * HP[k] * d * mh[k]; } }
@@ -184,7 +184,7 @@ function otkPencereHtml(i) {
   const sn = otkSinir(i, ks), skal = Math.max(0, sn - n);
   h += '<div class="otkh"><b>' + kkL('Askerler', 'Troops') + '</b><small id="otksn"' + (n >= sn ? ' class="dol"' : '') + '>' + fmt(n) + ' / ' + fmt(sn) + kkL(' asker sınırı', ' troop limit') + '</small></div>';
   h += '<p class="eff otksnb"><small>👥 ' + (ks.length ? kkL('Sınırı komutanlar belirler: lider tam, yardımcılar %' + Math.round(OTK_YARD * 100) + ' katar', 'Commanders set the limit: leader in full, aides add ' + Math.round(OTK_YARD * 100) + '%') + (otkZincir() > 0 ? kkL(' · Komuta zinciri +%' + otkYuz(otkZincir()), ' · Chain of command +' + otkYuz(otkZincir()) + '%') : '') : kkL('Komutansız birliğe en çok ' + OTK_TABAN + ' asker girer: komutan ekle', 'A squad without commanders holds ' + OTK_TABAN + ' troops: add a commander')) + '</small></p>';
-  const bonus = {}; ks.forEach(function (id) { const def = otkDef(id), c = otkKart(id); def.o.forEach(function (o) { if (o[0] === 'birlik') bonus[o[2]] = (bonus[o[2]] || 0) + otkYetX(def, c, o); }); });
+  const bonus = {}; ks.forEach(function (id) { const def = otkDef(id), c = otkKart(id); (typeof komkO === 'function' ? komkO(def, c) : def.o).forEach(function (o) { if (o[0] === 'birlik') bonus[o[2]] = (bonus[o[2]] || 0) + otkYetX(def, c, o); }); });
   Object.keys(U).filter(otkBirlikAcik).forEach(function (k) {
     let dig = 0; for (let j = 0; j < OTK_N; j++) if (j !== i) dig += otkBirlik(j)[k] || 0;
     const v0 = A[k] || 0, mx = Math.max(0, Math.min((sahip[k] || 0) - dig, v0 + skal)), v = Math.min(v0, mx);
