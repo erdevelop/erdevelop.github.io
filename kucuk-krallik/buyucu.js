@@ -54,9 +54,12 @@ function bycSahne() {
     const h = w * BYC_RES.hw;
     g.innerHTML = '<ellipse class="kkgol" cx="' + (w * .05).toFixed(1) + '" cy="' + (-w * .07).toFixed(1) + '" rx="' + (w * .44).toFixed(1) + '" ry="' + (w * .13).toFixed(1) + '" filter="url(#kkGolF)"/>' +
       '<image class="kkres kiYeni" preserveAspectRatio="none" href="' + BYC_RES.yol + '?v=1" x="' + (-w / 2) + '" y="' + (-h * BYC_RES.o).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>' +
-      '<g class="kiBycZ" transform="translate(' + (w * .36).toFixed(1) + ' ' + (-w * .04).toFixed(1) + ')"><circle r="7.4"/><text y=".35" text-anchor="middle" dominant-baseline="middle"></text></g>';
+      '<g class="kiBycZ kzRz" data-rx="' + (w * .36).toFixed(1) + '" data-ry="' + (-w * .04).toFixed(1) + '" transform="translate(' + (w * .36).toFixed(1) + ' ' + (-w * .04).toFixed(1) + ')"><circle r="7.4"/><text y=".35" text-anchor="middle" dominant-baseline="middle"></text></g>';
   }
   const z = g.querySelector('.kiBycZ'), tx = lv + (S.up && S.up.mage ? '↑' : ''); if (z.lastChild.textContent !== tx) z.lastChild.textContent = tx;
+  // 17.232: yakınlaşınca ad etiketi ve sabit boy rozet (koy.js kzEtiket)
+  let ay = kkL('Büyücü salonu', 'Mage hall'); try { if (typeof D !== 'undefined' && D.mage) ay = kkT(D.mage.n); } catch (e) { }
+  g.setAttribute('data-kzad', ay); if (typeof kzEtiket === 'function') kzEtiket(g);
   let hedef = null, en = 1e9;
   if (typeof KI_ARSA !== 'undefined') for (const k in KI_ARSA) { const b = document.getElementById('g-' + k), by = KI_ARSA[k][1] / 2; if (b && b.parentNode === sv && by > y && by < en) { en = by; hedef = b; } }
   if (!hedef) hedef = document.getElementById('kksus') || document.getElementById('kkhalk') || document.getElementById('fx') || null;

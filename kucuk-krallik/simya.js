@@ -130,8 +130,10 @@ function simSahne() {
   }
   const im = g.querySelector('.kiSimR'), yol = 'kucuk-krallik/sahne/simya-' + kd + '.webp?v=1';
   if (im.getAttribute('href') !== yol) { im.setAttribute('href', yol); im.setAttribute('x', -w / 2); im.setAttribute('y', (-h * R.o).toFixed(1)); im.setAttribute('width', w); im.setAttribute('height', h.toFixed(1)); }
-  const z = g.querySelector('.kiSimZ'); z.setAttribute('transform', 'translate(' + (w * .36).toFixed(1) + ' ' + (-w * .04).toFixed(1) + ')');
+  const z = g.querySelector('.kiSimZ'); z.classList.add('kzRz'); z.setAttribute('data-rx', (w * .36).toFixed(1)); z.setAttribute('data-ry', (-w * .04).toFixed(1));
   const tx = (M.lv || 0) + (M.up ? '↑' : ''); if (z.lastChild.textContent !== tx) z.lastChild.textContent = tx;
+  // 17.232: yakınlaşınca ad etiketi ve sabit boy rozet (koy.js kzEtiket)
+  g.setAttribute('data-kzad', kkL('Simya kulesi', 'Alchemy tower')); if (typeof kzEtiket === 'function') kzEtiket(g);
   // derinlik: tabanı daha aşağıda olan ilk binanın önüne
   let hedef = null, en = 1e9;
   if (typeof KI_ARSA !== 'undefined') for (const k in KI_ARSA) { const b = document.getElementById('g-' + k), by = KI_ARSA[k][1] / 2; if (b && b.parentNode === sv && by > y && by < en) { en = by; hedef = b; } }
