@@ -1,7 +1,7 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Ordu takımları (17.109)
    · Ordu sekmesi üç alt bölüm: Takımlar · Birlikler · Keşif (altsekme.js ALTS.o).
-   · 5 takım (S.takim). Her takımda en çok 3 komutan (kart kahramanı, kart id'si saklanır) ve istenen sayıda birlik.
+   · 5 takım (S.takim). Her takımda en çok 4 komutan (kart kahramanı, kart id'si saklanır) ve istenen sayıda birlik.
      Bir komutan yalnız bir takımda olur. Birlik sayıları takımlar arasında paylaşılır: hiçbir birlikte takımların toplamı
      sahip olunan askeri (evde + seferde) aşamaz. Seferde açık komutan yeri çağa bağlıdır (kahSlot: 1–3).
    · Takım gücü: birliklerin vuruş/can gücü (kkOyuncuGuc ile aynı formül) × komutanların sınıf ve birlik yetenekleri.
@@ -10,7 +10,7 @@
    · Keşif ve "Ordunun tamamı" penceresi sadeleşti (aynı kimlikler korunur).
    Ana oyun betiğinden ÖNCE yüklenir; takimInit, icerikInit içinden çağrılır (atInit'ten önce). */
 
-const OTK_N = 6, OTK_KMAX = 3, OTK_ROMA = ['I', 'II', 'III', 'IV', 'V', 'VI']; // 17.209: 6 birlik (her asker türüne bir birlik kurulabilsin)
+const OTK_N = 6, OTK_KMAX = 4, OTK_ROMA = ['I', 'II', 'III', 'IV', 'V', 'VI']; // 17.209: 6 birlik (her asker türüne bir birlik kurulabilsin)
 const OTK_RENK = { inf: '#c9824a', spear: '#b8a83e', arch: '#6fa65a', cav: '#5a8fc4', cat: '#9a6fc8' };
 if (typeof ALTS !== 'undefined') ALTS.o = {
   ad: [['tak', 'Birlik I–VI', 'Squads I–VI', '⚔️'], ['bir', 'Askerler', 'Troops', '🛡️'], ['kes', 'Keşif', 'Scouting', '🔭']],
@@ -134,10 +134,10 @@ function otkListeHtml() {
   let top = 0, ask = 0, dolu = 0, satir = '';
   for (let i = 0; i < OTK_N; i++) {
     const A = otkBirlik(i), ks = otkKomlar(T[i]), n = otkTop(A);
-    if (!n && !ks.length) { satir += '<div class="otkr otkyeni" data-tk="' + i + '" role="button" tabindex="0"><span class="otkno">' + OTK_ROMA[i] + '</span><span>＋ ' + kkL('Birlik kur · ' + OTK_KMAX + ' komutan, istediğin askerler', 'Build a squad · ' + OTK_KMAX + ' commanders, any troops') + '</span></div>'; continue; }
+    if (!n && !ks.length) { satir += '<div class="otkr otkyeni" data-tk="' + i + '" role="button" tabindex="0"><span class="otkno">' + OTK_ROMA[i] + '</span><span>＋ ' + kkL('Birlik kur · ' + Math.max(1, otkYer()) + ' komutan, istediğin askerler', 'Build a squad · ' + Math.max(1, otkYer()) + ' commander' + (otkYer() > 1 ? 's' : '') + ', any troops') + '</span></div>'; continue; }
     dolu++; ask += n; const G = otkGuc(A, ks); top += G.v;
     const d = otkDurum(i, A, ks);
-    let por = ''; for (let j = 0; j < OTK_KMAX; j++) por += ks[j] ? otkPor(ks[j], 'otkp' + (j ? '' : ' otkl')) : '<span class="otkp otkpe">+</span>';
+    let por = ''; for (let j = 0; j < Math.max(1, otkYer(), ks.length); j++) por += ks[j] ? otkPor(ks[j], 'otkp' + (j ? '' : ' otkl')) : '<span class="otkp otkpe">+</span>'; // 17.217: yalnız açık komutan yerleri
     satir += '<div class="otkr" data-tk="' + i + '" role="button" tabindex="0"><span class="otkno">' + OTK_ROMA[i] + '</span><span class="otkps">' + por + '</span><span class="otkm"><b><span class="otkad">' + kkEsc(otkAd(i)) + '</span>' + (d ? '<i class="otkd ' + d[0] + '">' + d[1] + '</i>' : '') + '</b>' + otkBar(A) +
       '<small>' + Object.keys(U).filter(function (k) { return A[k]; }).map(function (k) { return kkT(U[k].n) + ' ' + otkKisa(A[k]); }).join(' · ') + '</small></span><span class="otkg"><b>' + otkKisa(G.v) + '</b>' + (G.b > .0005 ? '<small>+' + kkL('%', '') + otkYuz(G.b) + kkL('', '%') + '</small>' : '') + '</span></div>';
   }
@@ -173,7 +173,7 @@ function otkPencereHtml(i) {
   h += '<div class="otksl">';
   for (let j = 0; j < OTK_KMAX; j++) {
     const id = ks[j];
-    if (j >= yer) { h += '<div class="otks kil"><span>🔒</span><small>' + kkL(j === 1 ? 'Krallık çağında açılır' : 'İmparatorluk çağında açılır', j === 1 ? 'Opens in the Kingdom age' : 'Opens in the Empire age') + '</small></div>'; continue; }
+    if (j >= yer) { h += '<div class="otks kil"><span>🔒</span><small>' + kkL(j === 1 ? 'Krallık çağında açılır' : j === 2 ? 'İmparatorluk çağında açılır' : 'Hanedanlık çağında açılır', j === 1 ? 'Opens in the Kingdom age' : j === 2 ? 'Opens in the Empire age' : 'Opens in the Dynasty age') + '</small></div>'; continue; }
     if (!id) { h += '<div class="otks bos"><span>＋</span><small>' + kkL('Aşağıdan komutan seç', 'Pick a commander below') + '</small></div>'; continue; }
     const def = otkDef(id), y = otkYetKisa(id);
     h += '<button class="otks" data-otkc="' + id + '" title="' + kkL('Birlikten çıkar', 'Remove from squad') + '"><em>' + (j ? kkL('Yardımcı', 'Aide') : '👑 ' + kkL('Lider', 'Leader')) + '</em>' + otkPor(id, 'otksp') + '<b>' + kkEsc(komkAd(def)) + '</b><small>' + kkEsc(y.t) + '</small><small class="otkkp">👥 ' + otkKisa(otkKap(id) * (j ? OTK_YARD : 1)) + '</small><i>✕</i></button>';
@@ -473,7 +473,7 @@ function takimInit() {
   try {
     if (typeof BILGI !== 'undefined') BILGI.takim = function () {
       return [['Birlikler', 'Squads'], [
-        [['Nasıl çalışır?', 'How does it work?'], ['6 birlik kurabilirsin (her asker türüne bir birlik de olur). Her birlikte en çok 3 komutan (lider + 2 yardımcı) ve istediğin kadar asker olur. Bir komutan yalnız bir birlikte bulunur; askerler birlikler arasında paylaşılır. Seferde açık komutan yeri çağa bağlıdır: önce 1, Krallık’ta 2, İmparatorluk’ta 3.', 'You can build 6 squads (one per troop type if you like). Each has up to 3 commanders (leader + 2 aides) and any number of troops. A commander belongs to one squad only; troops are shared out between squads. Open commander slots depend on the age: 1 at first, 2 in the Kingdom, 3 in the Empire.']],
+        [['Nasıl çalışır?', 'How does it work?'], ['6 birlik kurabilirsin (her asker türüne bir birlik de olur). Her birlikte en çok 4 komutan (lider + 3 yardımcı; 2., 3. ve 4. yer Krallık, İmparatorluk ve Hanedanlık çağında açılır) ve istediğin kadar asker olur. Bir komutan yalnız bir birlikte bulunur; askerler birlikler arasında paylaşılır. Seferde açık komutan yeri çağa bağlıdır: önce 1, Krallık’ta 2, İmparatorluk’ta 3.', 'You can build 6 squads (one per troop type if you like). Each has up to 4 commanders (leader + 3 aides; seats 2, 3 and 4 open in the Kingdom, Empire and Dynasty ages) and any number of troops. A commander belongs to one squad only; troops are shared out between squads. Open commander slots depend on the age: 1 at first, 2 in the Kingdom, 3 in the Empire.']],
         [['Güç', 'Power'], ['Birlik gücü askerlerin vuruş ve canından hesaplanır; komutanların sınıf etkisi ve asker yetenekleri (ör. Süvari +%5) eklenir. Komutanın yeteneği birlikteki askere uyuyorsa "uyum" sayılır. Birleşik güç bütün birliklerin toplamıdır. Baş komutan her sefere zaten katılır.', 'Squad power comes from the troops’ attack and health, plus the commanders’ class effects and troop skills (e.g. Cavalry +5%). A skill that fits a troop in the squad counts as a "match". Combined power is the sum of all squads. Your commander-in-chief joins every march anyway.']],
         [['Sefer', 'March'], ['Birliğin penceresinde “Bu birlikle sefere” birliğin askerlerini ve komutanlarını seçer, haritayı açar; hedefe dokunup gönder. Haritadaki hedef kartında birlik düğmeleriyle de birlik seçilir. Henüz birliğin yoksa sefer kartındaki “Birlik oluştur” düğmesi seni doğrudan ilk birliğin penceresine götürür.', '“March with this squad” in the squad window picks its troops and commanders and opens the map; tap a target and send. The squad buttons on the map target card pick a squad too.']]]];
     };
@@ -519,6 +519,7 @@ function takimInit() {
     '.otkkur{display:flex;align-items:center;gap:9px;margin:8px 0 6px;padding:9px 10px;border-radius:12px;border:1px solid var(--gold,#C9A145);background:color-mix(in srgb,var(--gold,#C9A145) 13%,var(--card))}.otkkur>span{font-size:22px;flex:none}.otkkur>div{flex:1;min-width:0;display:flex;flex-direction:column}.otkkur b{font:700 13.5px Cinzel,Georgia,serif;color:var(--gold,#C9A145)}.otkkur small{font-size:11.5px;color:var(--mute);line-height:1.3}.otkkur button{flex:none;white-space:nowrap}' +
     '.otksec{margin:8px 0 4px}.otksh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}.otksh b{font:700 13px Cinzel,Georgia,serif;color:var(--gold,#C9A145)}.otksh small{font-size:11px;color:var(--mute);text-align:right}' +
     '.otkts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
+    '@media (max-width:360px){.otkr{gap:6px;padding:8px}.otkr .otkp{width:28px;height:28px;margin-left:-13px}.otkr .otkp:first-child{margin-left:0}}' +
     '.otkt{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:0;padding:6px 3px 5px!important;min-height:0!important;border-radius:12px!important;background:var(--card)!important;border:1px solid var(--line)!important;color:inherit!important;box-shadow:none!important;min-width:0}' +
     '.otkt.on{border-color:var(--gold,#C9A145)!important;box-shadow:inset 0 0 0 1px var(--gold,#C9A145)!important;background:color-mix(in srgb,var(--gold,#C9A145) 14%,var(--card))!important}.otkt.off{opacity:.45}' +
     '.otkt0{position:absolute;top:3px;left:6px;font:700 10px Cinzel,Georgia,serif;font-style:normal;color:var(--gold,#C9A145)}.otkt .otkps{margin:1px 0 2px}.otkt .otkp{width:28px;height:28px;margin-left:-8px}.otkt .otkp.otkl{width:32px;height:32px}.otkt .otkps>:first-child{margin-left:0}' +
