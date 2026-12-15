@@ -11,25 +11,61 @@
 
 const IC_ESIK = 1.3;           // KZ_MAX'ın bu katına açılınca "Bırak: içeri gir"
 const IC_HAZ_SA = 8, IC_HAZ_DK = 3;
+// nokta türleri (t): bina = bina penceresi (Yükselt/Eğit), usta = üstat, harita, sekme (s: sekme harfi), ferman, sandik, sim, mcl.
+// l: yazı [tr, en], e: simge. Koordinatlar resim pikseli (1600×1200). 17.238: 16 bina daha (Erdal'ın resimleri).
+const IC_EGIT = ['⚔️', 'Eğit', 'Train'], IC_BIR = ['🛡️', 'Birlikler', 'Squads'];
+function icN(t, x, y, o) { return Object.assign({ t: t, x: x, y: y }, o || {}); }
+function icK(ad, dosya, bak, isik, n) { return { ad: ad, r: 'kucuk-krallik/ic/' + dosya + '.webp?v=1', w: 1600, h: 1200, bak: bak, isik: isik, n: n }; }
+function icKisla(ad, dosya, bak, isik, egit, bir, usta) { return icK(ad, dosya, bak, isik, [icN('bina', egit[0], egit[1], { l: IC_EGIT }), icN('sekme', bir[0], bir[1], { s: 'o', l: IC_BIR }), icN('usta', usta[0], usta[1])]); }
 const IC = {
-  main: {
-    ad: ['Taht salonu', 'Throne hall'], r: 'kucuk-krallik/ic/taht.webp?v=1', w: 1600, h: 1200, bak: [900, 640],
-    // ışıklar: [x, y, yarıçap] (ocak, avize, mumlar) hafifçe titrer
-    isik: [[392, 760, 120], [715, 205, 95], [905, 330, 60], [1200, 950, 45]],
-    n: [
-      { id: 'taht', x: 917, y: 585 },
-      { id: 'masa', x: 1255, y: 745 },
-      { id: 'kursu', x: 212, y: 745 },
-      { id: 'sandik', x: 1405, y: 1005 },
-      { id: 'usta', x: 612, y: 880 }
-    ]
-  }
+  main: icK(['Taht salonu', 'Throne hall'], 'taht', [900, 640], [[392, 760, 120], [715, 205, 95], [905, 330, 60], [1200, 950, 45]],
+    [icN('bina', 917, 585), icN('harita', 1255, 745), icN('ferman', 212, 745), icN('sandik', 1405, 1005), icN('usta', 612, 880)]),
+  inf: icKisla(['Piyade kışlası', 'Infantry barracks'], 'kisla', [800, 650], [[1575, 690, 90], [1080, 260, 70]], [270, 700], [1300, 780], [1240, 625]),
+  spear: icKisla(['Mızrakçı kışlası', 'Spearmen barracks'], 'mizrakci', [800, 650], [[1320, 710, 70], [930, 300, 70]], [270, 690], [1300, 850], [770, 740]),
+  arch: icKisla(['Okçu menzili', 'Archery range'], 'okcu', [760, 650], [[440, 470, 50], [310, 400, 45]], [220, 790], [800, 600], [1440, 870]),
+  cav: icKisla(['Ahır', 'Stable'], 'ahir', [800, 650], [[1270, 340, 50], [180, 560, 45]], [300, 660], [460, 840], [1290, 660]),
+  cat: icKisla(['Kuşatma atölyesi', 'Siege workshop'], 'kusatma', [820, 650], [[1420, 560, 55], [430, 500, 45]], [880, 620], [300, 800], [1280, 820]),
+  mage: icKisla(['Büyücü salonu', 'Mage hall'], 'buyucu', [800, 650], [[940, 340, 70], [1420, 640, 90]], [720, 880], [160, 700], [1420, 640]),
+  univ: icK(['Üniversite', 'University'], 'universite', [850, 650], [[780, 740, 50], [790, 330, 70]],
+    [icN('sekme', 910, 790, { s: 'r', l: ['📜', 'Araştırma', 'Research'] }), icN('bina', 1400, 690), icN('usta', 270, 950)]),
+  trader: icK(['Tüccar', 'Merchant'], 'tuccar', [700, 650], [[770, 320, 60], [1160, 660, 50]],
+    [icN('sekme', 170, 720, { s: 't', l: ['⚖️', 'Takas', 'Trade'] }), icN('harita', 940, 640, { l: ['🐎', 'Kervan', 'Caravan'] }), icN('bina', 470, 770), icN('usta', 1200, 800)]),
+  simya: icK(['Simya kulesi', 'Alchemy tower'], 'simya', [800, 650], [[780, 1000, 120], [1480, 720, 40]],
+    [icN('sim', 780, 820, { l: ['🔮', 'Büyüler', 'Spells'] }), icN('sim', 1380, 540, { l: ['⚗️', 'Simya', 'Alchemy'] }), icN('sim', 220, 650, { l: ['🧪', 'Demle', 'Brew'] })]),
+  revir: icK(['Revir', 'Infirmary'], 'revir', [800, 650], [[1000, 660, 70], [1520, 870, 40]],
+    [icN('sekme', 360, 760, { s: 'o', l: ['🩹', 'Yaralılar', 'Wounded'] }), icN('bina', 1460, 620), icN('usta', 1120, 600)]),
+  meclis: icK(['Meclis', 'Council'], 'meclis', [800, 650], [[1180, 230, 70], [980, 830, 40]],
+    [icN('mcl', 1180, 880, { l: ['🏛️', 'Kanunname', 'Statute book'] }), icN('bina', 1130, 690), icN('usta', 400, 700)]),
+  iron: icK(['Demir dökümhanesi', 'Iron foundry'], 'dokumhane', [760, 650], [[340, 570, 130], [380, 800, 90], [1000, 650, 50]],
+    [icN('bina', 340, 560, { l: ['🔥', 'Yükselt', 'Upgrade'] }), icN('sekme', 780, 840, { s: 'o', l: ['🛡️', 'Teçhizat', 'Equipment'] }), icN('usta', 1160, 880)]),
+  saw: icK(['Marangozhane', 'Sawmill'], 'marangoz', [800, 650], [[880, 560, 50], [740, 360, 50]],
+    [icN('bina', 840, 660), icN('usta', 1400, 840)]),
+  store: icK(['Depo', 'Storehouse'], 'depo', [800, 650], [[950, 860, 40], [820, 330, 70]],
+    [icN('bina', 1120, 930), icN('usta', 160, 720)]),
+  ev: icK(['Ev', 'House'], 'ev', [800, 650], [[350, 640, 110], [740, 330, 60]],
+    [icN('bina', 820, 720), icN('usta', 1240, 640)]),
+  farm: icK(['Çiftlik', 'Farm'], 'ciftlik', [800, 650], [[460, 320, 50], [1180, 280, 50]],
+    [icN('bina', 240, 820), icN('usta', 1440, 920)]),
+  wall: icK(['Kapı kulesi', 'Gatehouse'], 'kapi', [800, 650], [[580, 750, 80], [40, 520, 45]],
+    [icN('bina', 900, 740), icN('usta', 1440, 760)]),
+  mason: icK(['Taşçı atölyesi', 'Masonry'], 'tasci', [800, 650], [[620, 190, 60], [1470, 670, 45]],
+    [icN('bina', 820, 760), icN('usta', 260, 560)]),
+  tower: icK(['Gözcü kulesi', 'Watchtower'], 'gozcu', [700, 650], [[470, 930, 50], [840, 520, 50]],
+    [icN('harita', 360, 560, { l: ['🔭', 'Harita', 'Map'] }), icN('bina', 660, 620), icN('usta', 1300, 880)]),
+  vergi: icK(['Vergi dairesi', 'Tax office'], 'vergi', [700, 650], [[920, 300, 70], [600, 640, 40]],
+    [icN('bina', 600, 700, { l: ['💰', 'Vergi', 'Taxes'] }), icN('usta', 320, 560)])
 };
+// şehirde ayrı çizilen binaların yeri (koy.js KOY_YER dışında) ve "kurulu mu"
+function icYer(k) {
+  if (k === 'simya' && typeof SIM_ARSA !== 'undefined') return [SIM_ARSA[0] / 2, SIM_ARSA[1] / 2, SIM_EN];
+  if (k === 'mage' && typeof BYC_ARSA !== 'undefined') return [BYC_ARSA[0] / 2, BYC_ARSA[1] / 2, BYC_EN];
+  return KOY_YER[k] ? [KOY_YER[k][0], KOY_YER[k][1], KOY_EN[k] || 80] : null;
+}
 
 /* ---------- şehirde: hangi binanın önündeyiz ---------- */
 let _icSon = null, _icMesgul = false, _icAcik = null, _icTek = { t: 0, s: 0 };
 function icL(a) { return kkL(a[0], a[1]); }
-function icVar(k) { try { return !!IC[k] && (S.lv[k] || 0) > 0; } catch (e) { return false; } }
+function icVar(k) { try { if (!IC[k]) return false; if (k === 'simya') return ((S.sim && S.sim.lv) || 0) >= 1; return (S.lv[k] || 0) > 0; } catch (e) { return false; } }
 // ekran noktasının (yoksa ekran ortası) altındaki iç mekânlı bina
 function icMerkez(px, py) {
   const sv = typeof kzSv === 'function' ? kzSv() : null; if (!sv) return null; const r = sv.getBoundingClientRect(); if (!r.width) return null;
@@ -37,8 +73,8 @@ function icMerkez(px, py) {
   const wx = KZ.cx + (fx - .5) * KZ.w, wy = KZ.cy + (fy - .5) * KZ.h;
   let en = null, ed = 1e9;
   for (const k in IC) {
-    if (!icVar(k) || !KOY_YER[k]) continue;
-    const W = KOY_EN[k] || 80, dx = wx - KOY_YER[k][0], dy = wy - KOY_YER[k][1];
+    const Y = icVar(k) && icYer(k); if (!Y) continue;
+    const W = Y[2], dx = wx - Y[0], dy = wy - Y[1];
     // resim arsa merkezinin üstünde ~0.7, altında ~0.25 genişlik kadar uzanır
     if (Math.abs(dx) > W * .5 || dy < -W * .75 || dy > W * .28) continue;
     const d = Math.hypot(dx, dy + W * .3); if (d < ed) { ed = d; en = k; }
@@ -126,27 +162,28 @@ function icKur() {
   icOlaylar(m);
   return m;
 }
+function icUstaVar(k) { return typeof kahBinaPencere === 'function' && typeof KAHG !== 'undefined' && !!KAHG[k] && typeof D !== 'undefined' && !!D[k]; }
 function icNoktaYazi(k, n) {
-  const L = S.lv[k] || 0;
-  if (n.id === 'taht') return S.up && S.up[k] ? '🔨 ' + kkL('İnşaat', 'Building') : '👑 ' + kkL('Yükselt', 'Upgrade');
-  if (n.id === 'masa') return '🗺️ ' + kkL('Harita', 'Map');
-  if (n.id === 'kursu') { const ac = typeof ferAcik === 'function' && ferAcik(); return (ac ? '📜 ' : '🔒 ') + kkL('Fermanlar', 'Edicts'); }
-  if (n.id === 'sandik') { const kal = icHazKalan(); return kal > 0 ? '🗝️ ' + tm(kal / 1000) : '🎁 ' + kkL('Hazine', 'Treasury'); }
-  if (n.id === 'usta') { const u = typeof ustaBina === 'function' ? ustaBina(k) : null; return u ? ustaAd(u) : kkL('Üstat ata', 'Assign master'); }
-  return L;
+  const ek = function (d) { const l = n.l || d; return l[0] + ' ' + kkL(l[1], l[2]); };
+  if (n.t === 'bina') return S.up && S.up[k] ? '🔨 ' + kkL('İnşaat', 'Building') : ek(['👑', 'Yükselt', 'Upgrade']);
+  if (n.t === 'harita') return ek(['🗺️', 'Harita', 'Map']);
+  if (n.t === 'ferman') { const ac = typeof ferAcik === 'function' && ferAcik(); return (ac ? '📜 ' : '🔒 ') + kkL('Fermanlar', 'Edicts'); }
+  if (n.t === 'sandik') { const kal = icHazKalan(); return kal > 0 ? '🗝️ ' + tm(kal / 1000) : '🎁 ' + kkL('Hazine', 'Treasury'); }
+  if (n.t === 'usta') { const u = typeof ustaBina === 'function' ? ustaBina(k) : null; return u ? ustaAd(u) : kkL('Üstat ata', 'Assign master'); }
+  return ek(['✨', '', '']);
 }
 function icNoktaHazir(k, n) {
-  if (n.id === 'sandik') return icHazKalan() <= 0;
-  if (n.id === 'kursu') { try { return ferAcik() && !fer().k; } catch (e) { return false; } }
-  if (n.id === 'taht') { try { const bt = $('bt-' + k); return !S.up[k] && bt && !bt.disabled; } catch (e) { return false; } }
-  if (n.id === 'usta') { try { return !ustaBina(k) && ustaBinaL(k).some(function (u) { return ustaVar(u) && !ustaNerede(u); }); } catch (e) { return false; } }
+  if (n.t === 'sandik') return icHazKalan() <= 0;
+  if (n.t === 'ferman') { try { return ferAcik() && !fer().k; } catch (e) { return false; } }
+  if (n.t === 'bina') { try { const bt = $('bt-' + k); return !S.up[k] && bt && !bt.disabled; } catch (e) { return false; } }
+  if (n.t === 'usta') { try { return !ustaBina(k) && ustaBinaL(k).some(function (u) { return ustaVar(u) && !ustaNerede(u); }); } catch (e) { return false; } }
   return false;
 }
 function icCiz(k) {
   const m = icKur(), D0 = IC[k], sah = m.querySelector('.icSah');
   let h = '<img alt="" decoding="async" src="' + D0.r + '">';
   (D0.isik || []).forEach(function (q) { h += '<i class="icIs" style="left:' + (q[0] / D0.w * 100).toFixed(2) + '%;top:' + (q[1] / D0.h * 100).toFixed(2) + '%;width:' + (q[2] * 2 / D0.w * 100).toFixed(2) + '%;height:' + (q[2] * 2 / D0.h * 100).toFixed(2) + '%"></i>'; });
-  D0.n.forEach(function (n) { h += '<button type="button" class="icN" data-n="' + n.id + '" style="left:' + (n.x / D0.w * 100).toFixed(2) + '%;top:' + (n.y / D0.h * 100).toFixed(2) + '%"><i></i><span></span></button>'; });
+  D0.n.forEach(function (n, i) { if (n.t === 'usta' && !icUstaVar(k)) return; h += '<button type="button" class="icN" data-n="' + i + '" style="left:' + (n.x / D0.w * 100).toFixed(2) + '%;top:' + (n.y / D0.h * 100).toFixed(2) + '%"><i></i><span></span></button>'; });
   sah.innerHTML = h;
   const gb = m.querySelector('#icGeri span'); gb.textContent = kkL('Geri', 'Back'); m.querySelector('#icGeri').setAttribute('aria-label', kkL('Şehre dön', 'Back to the city'));
   m.setAttribute('aria-label', icL(D0.ad));
@@ -155,13 +192,13 @@ function icCiz(k) {
 // noktaların yazısı, parlaması, başlık (açıkken saniyede bir)
 function icYaz() {
   const k = _icAcik, m = document.getElementById('icM'); if (!k || !m) return; const D0 = IC[k];
-  const bas = m.querySelector('.icBas'), bh = kkEsc(icL(D0.ad)) + '<small>' + kkL('Sv ', 'Lv ') + (S.lv[k] || 0) + '</small>';
+  const bas = m.querySelector('.icBas'), bh = kkEsc(icL(D0.ad)) + '<small>' + kkL('Sv ', 'Lv ') + (k === 'simya' ? ((S.sim && S.sim.lv) || 0) : (S.lv[k] || 0)) + '</small>';
   if (bas._h !== bh) { bas.innerHTML = bh; bas._h = bh; }
-  D0.n.forEach(function (n) {
-    const b = m.querySelector('.icN[data-n="' + n.id + '"]'); if (!b) return;
+  D0.n.forEach(function (n, i) {
+    const b = m.querySelector('.icN[data-n="' + i + '"]'); if (!b) return;
     const t = icNoktaYazi(k, n), sp = b.querySelector('span'); if (sp.textContent !== t) sp.textContent = t;
     b.setAttribute('aria-label', t); b.classList.toggle('haz', !!icNoktaHazir(k, n));
-    if (n.id === 'usta') {
+    if (n.t === 'usta') {
       const u = typeof ustaBina === 'function' ? ustaBina(k) : null, i = b.querySelector('i'), res = u && typeof USTA_RESIM !== 'undefined' && USTA_RESIM[u.id] ? 'url("kucuk-krallik/usta/' + u.id + '.webp")' : '';
       b.classList.toggle('us', !!res); if (i.style.backgroundImage !== res) i.style.backgroundImage = res;
     }
@@ -250,14 +287,17 @@ function icOlaylar(m) {
 }
 
 /* ---------- noktalar ---------- */
-function icNokta(id, b) {
-  const k = _icAcik; if (!k) return;
+function icNokta(i, b) {
+  const k = _icAcik; if (!k) return; const n = IC[k].n[+i]; if (!n) return;
   try { if (typeof sfx === 'function') sfx('tap'); } catch (e) { }
-  if (id === 'taht') { if (typeof binaDetayAc === 'function') binaDetayAc(k); }
-  else if (id === 'masa') icCik(false, function () { try { if (typeof mapAc === 'function') mapAc(); } catch (e) { } });
-  else if (id === 'kursu') icFerman();
-  else if (id === 'sandik') icHazine(b);
-  else if (id === 'usta') { if (typeof kahBinaPencere === 'function') kahBinaPencere(k); }
+  if (n.t === 'bina') { if (typeof binaDetayAc === 'function') binaDetayAc(k); }
+  else if (n.t === 'harita') icCik(false, function () { try { if (typeof mapAc === 'function') mapAc(); } catch (e) { } });
+  else if (n.t === 'sekme') icCik(false, function () { const tb = document.querySelector('#tabs .tab[data-t="' + n.s + '"]') || document.querySelector('.tab[data-t="' + n.s + '"]'); if (tb && !tb.classList.contains('kkGizli')) tb.click(); else try { toast(kkL('Bu bölüm henüz açılmadı', 'This section is not open yet')); } catch (e) { } });
+  else if (n.t === 'ferman') icFerman();
+  else if (n.t === 'sandik') icHazine(b);
+  else if (n.t === 'sim') { if (typeof simAc === 'function') simAc(); }
+  else if (n.t === 'mcl') { try { if (mclAcik() && mclLv() >= 1) { const M = mcl(); let y = M.y.indexOf(null); if (y < 0 || y >= mclYuvaSay()) y = 0; mclSecAc(y); } else binaDetayAc(k); } catch (e) { } }
+  else if (n.t === 'usta') { if (icUstaVar(k)) kahBinaPencere(k); }
   setTimeout(icYaz, 50);
 }
 function icFerman() {
@@ -297,7 +337,7 @@ function icGir(k) {
   try { if (typeof sfx === 'function') sfx('tap'); } catch (e) { }
   try { if (typeof kkPopKapat === 'function') kkPopKapat(); } catch (e) { }
   const D0 = IC[k], im = new Image(); im.decoding = 'async'; im.src = D0.r;
-  const sv = kzSv(), W = KOY_EN[k] || 80, bx = KOY_YER[k][0], by = KOY_YER[k][1] - W * .25;
+  const sv = kzSv(), Y = icYer(k) || [500, 200, 80], W = Y[2], bx = Y[0], by = Y[1] - W * .25;
   const z0 = KZ.z, x0 = KZ.cx, y0 = KZ.cy, k0 = parseFloat(icKarEl().style.opacity) || 0, az = icAzHareket();
   const ac = function () {
     KZ.yay = false; KZ.z = KZ_MAX; KZ.ilk = false; KZ.cx = bx; KZ.cy = by; try { kzUygula(); } catch (e) { }
@@ -326,7 +366,7 @@ function icCik(geriden, son) {
   const k = _icAcik; if (!k || (_icMesgul && !geriden)) return; _icMesgul = true;
   // 17.237: geri adımı eşzamansız gelir; sonra açılacak katman (harita) o adıma kadar bekler, yoksa geritus.js onu geri tuşu sanıp kapatıyordu
   let geri = false; if (!geriden && history.state && history.state.kkIc) { try { history.back(); geri = true; } catch (e) { } }
-  const m = document.getElementById('icM'), sv = kzSv(), W = KOY_EN[k] || 80, bx = KOY_YER[k][0], by = KOY_YER[k][1] - W * .25, az = icAzHareket() || !!son;
+  const m = document.getElementById('icM'), sv = kzSv(), Y = icYer(k) || [500, 200, 80], W = Y[2], bx = Y[0], by = Y[1] - W * .25, az = icAzHareket() || !!son;
   const k0 = IC_P.kis || 1;
   const kapa = function () {
     clearInterval(_icTik); _icAcik = null; m.classList.add('hide'); document.documentElement.classList.remove('icAcik');
