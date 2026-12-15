@@ -6,6 +6,10 @@
 
 var kkBoot = Date.now() + 7000;          // açılıştan sonraki bu süre "sen yokken" sayılır
 var kkSahneBekleyen = null;              // sekme gizliyken biten savaş sahnesi
+/* 17.194: yeni oyun (Baştan başla, sürüm sıfırlaması ya da hiç kaydı olmayan ilk açılış) "sen yokken" penceresi göstermez;
+   açılıştaki hediye/keşif olayları özete yazılmaz (hediye çantaya ve postaya yine gider). Ana betikteki load() da işaretler. */
+var kkYeniOyun = false;
+try { const y = +localStorage.getItem('kk-yeni') || 0; if (y) { localStorage.removeItem('kk-yeni'); if (Date.now() - y < 10 * 60e3) kkYeniOyun = true; } } catch (e) { }
 
 function kkEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 /* dil: İngilizce seçiliyse ikinci metin */
@@ -199,7 +203,7 @@ function dipTick() {
   const c = cap(S.lv); let any = false;
   ['w', 's', 'f'].forEach(function (r) { const v = Math.floor(top[r]); if (v > 0) { S[r] = kkTas(c, (S[r] || 0) + v); any = true; } });
   S.dipG = (S.dipG || 0) + top.g; if (S.dipG >= 1) { const g = Math.floor(S.dipG); S.dipG -= g; S.g = (S.g || 0) + g; any = true; }
-  if (any && Date.now() < kkBoot) { const o = kkOffSum(); o.tic = o.tic || { w: 0, s: 0, f: 0, g: 0 }; for (const r in top) o.tic[r] += top[r]; }
+  if (any && Date.now() < kkBoot && !kkYeniOyun) { const o = kkOffSum(); o.tic = o.tic || { w: 0, s: 0, f: 0, g: 0 }; for (const r in top) o.tic[r] += top[r]; }
   bit.forEach(function (n) { const t = '🤝 ' + kkL(n + ' ile anlaşma sona erdi', 'Pact with ' + n + ' has ended'); kkOlay(t); try { postaEkle('krallik', t, kkL('Yeniden anlaşmak için lordun kartından ticaret anlaşması yapabilirsin.', 'You can make a new trade pact from the lord’s card.')); } catch (e) { } });
   return any;
 }
@@ -261,6 +265,7 @@ function kkSiraHtml() {
 function kkOffSum() { window.offSummary = window.offSummary || {}; return window.offSummary; }
 /* önemli bir olay: açılışta "sen yokken" kartına, sekme gizliyse bildirime gider */
 function kkOlay(msg) {
+  if (Date.now() < kkBoot && kkYeniOyun) return 'yeni';
   if (Date.now() < kkBoot) { const o = kkOffSum(); (o.ev = o.ev || []).push(msg); return 'boot'; }
   if (document.hidden && typeof bitti !== 'undefined') { bitti.push(msg); return 'hidden'; }
   return 'live';
