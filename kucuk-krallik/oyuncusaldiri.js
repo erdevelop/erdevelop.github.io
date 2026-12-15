@@ -271,15 +271,78 @@
      Öteki oyuncular kingdoms.pv.kal'dan görür; kalkan açılınca kayıt hemen yazılır. */
   let _oyn = [];
   if (typeof wEnts === 'function') { const eskiE = wEnts; wEnts = function () { const R = eskiE.apply(this, arguments); try { _oyn = R.filter(function (e) { return e && e.k === 'oyn'; }); } catch (e) { } return R; }; }
+  /* 17.235: kubbe "enerji kalkanı" görünümü. Pahalı kısım (altıgen ağ, fresnel kenar, taban halkası, parıltı)
+     her yarıçap için bir kez ekran dışı tuvale çizilir; karede yalnız drawImage + ucuz nabız / ışık şeridi.
+     kkGucOrta: şerit yok; kkGucDusuk: tamamen durağan. */
+  const _kbOn = {}, KB_S = 3;
+  function kbYol(c, x, cy, r, ry, rb) { c.beginPath(); c.ellipse(x, cy, r, ry, 0, Math.PI, 0); c.ellipse(x, cy, r, rb, 0, 0, Math.PI); c.closePath(); }
+  function kbHazir(r) {
+    if (_kbOn[r]) return _kbOn[r];
+    const ry = r * 1.45, rb = r * .36, pad = 14, W = Math.ceil((r * 2 + pad * 2) * KB_S), H = Math.ceil((ry + rb + pad * 2) * KB_S);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d'); c.scale(KB_S, KB_S);
+    const x = r + pad, cy = ry + pad;
+    // 1) zemin ışığı
+    let g = c.createRadialGradient(x, cy, 0, x, cy, r * 1.15); c.save(); c.translate(0, cy); c.scale(1, rb / r * 1.1); c.translate(0, -cy);
+    g.addColorStop(0, 'rgba(120,200,255,.16)'); g.addColorStop(.75, 'rgba(110,190,255,.10)'); g.addColorStop(1, 'rgba(110,190,255,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, cy, r * 1.15, 0, 7); c.fill(); c.restore();
+    // 2) gövde: ortası saydam, kenara doğru yoğunlaşan (fresnel)
+    c.save(); kbYol(c, x, cy, r, ry, rb); c.clip();
+    c.save(); c.translate(x, cy); c.scale(1, ry / r); g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(150,215,255,.05)'); g.addColorStop(.62, 'rgba(130,205,255,.08)'); g.addColorStop(.86, 'rgba(110,190,255,.22)'); g.addColorStop(1, 'rgba(170,230,255,.55)');
+    c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+    // 3) altıgen ağ: küreye sarılmış (balık gözü), kenarda belirgin, ortada silik
+    const hx = document.createElement('canvas'); hx.width = W; hx.height = H; const h = hx.getContext('2d'); h.scale(KB_S, KB_S);
+    function P(u, v) { const d = Math.hypot(u, v), f = d > 1e-6 ? Math.sin(Math.min(d, 1) * Math.PI / 2) / d : 1, a = u * f, b = v * f; return [x + a * r, cy - (b >= 0 ? b * ry : b * rb * 2.2)]; }
+    const s = .085, hw = s * Math.sqrt(3); h.beginPath();
+    for (let row = -18; row <= 18; row++) for (let col = -11; col <= 11; col++) {
+      const cx0 = col * hw + (row & 1 ? hw / 2 : 0), cy0 = row * s * 1.5;
+      if (Math.hypot(cx0, cy0) > 1.25) continue;
+      for (let k = 0; k < 6; k++) {
+        const a0 = Math.PI / 6 + k * Math.PI / 3, a1 = a0 + Math.PI / 3, N = 3;
+        for (let n = 0; n <= N; n++) { const t = n / N, aa = a0 + (a1 - a0) * t, q = P(cx0 + Math.cos(aa) * s * .97, cy0 + Math.sin(aa) * s * .97); n ? h.lineTo(q[0], q[1]) : h.moveTo(q[0], q[1]); }
+      }
+    }
+    h.lineWidth = .7; h.strokeStyle = 'rgba(200,240,255,.9)'; h.stroke();
+    h.globalCompositeOperation = 'destination-in'; h.save(); h.translate(x, cy); h.scale(1, ry / r); g = h.createRadialGradient(0, -r * .1, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(0,0,0,.07)'); g.addColorStop(.55, 'rgba(0,0,0,.16)'); g.addColorStop(.85, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,.8)');
+    h.fillStyle = g; h.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4); h.restore();
+    g = h.createLinearGradient(0, cy - ry * .25, 0, cy + rb); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,.15)'); h.fillStyle = g; h.fillRect(0, 0, x * 2, cy + rb + pad);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(hx, 0, 0); c.scale(KB_S, KB_S);
+    // 4) üst-sol yumuşak parıltı
+    c.save(); c.translate(x - r * .38, cy - ry * .62); c.rotate(-.55); c.scale(1, .45); g = c.createRadialGradient(0, 0, 0, 0, 0, r * .42);
+    g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, r * .42, 0, 7); c.fill(); c.restore();
+    c.restore();
+    // 5) arka taban halkası (silik) + kenar ışıması + ön taban halkası
+    c.beginPath(); c.ellipse(x, cy, r, rb, 0, Math.PI, 0); c.lineWidth = 1.2; c.strokeStyle = 'rgba(180,230,255,.35)'; c.stroke();
+    c.beginPath(); c.ellipse(x, cy, r, ry, 0, Math.PI, 0); c.lineCap = 'round';
+    c.lineWidth = 7; c.strokeStyle = 'rgba(110,195,255,.14)'; c.stroke(); c.lineWidth = 3.5; c.strokeStyle = 'rgba(140,215,255,.30)'; c.stroke();
+    g = c.createLinearGradient(0, cy - ry, 0, cy); g.addColorStop(0, 'rgba(235,250,255,.95)'); g.addColorStop(1, 'rgba(150,215,255,.55)');
+    c.lineWidth = 1.3; c.strokeStyle = g; c.stroke();
+    c.beginPath(); c.ellipse(x, cy, r, rb, 0, 0, Math.PI); c.lineWidth = 6; c.strokeStyle = 'rgba(110,200,255,.22)'; c.stroke();
+    c.lineWidth = 1.8; c.strokeStyle = 'rgba(210,245,255,.9)'; c.stroke();
+    // ışık şeridi (karede kırpılarak kaydırılır)
+    const sw = Math.ceil(r * .5 * KB_S), sh = Math.ceil((ry + rb) * KB_S), sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+    const sx = sc.getContext('2d'); g = sx.createLinearGradient(0, 0, sw, 0);
+    g.addColorStop(0, 'rgba(200,240,255,0)'); g.addColorStop(.5, 'rgba(220,248,255,.4)'); g.addColorStop(1, 'rgba(200,240,255,0)'); sx.fillStyle = g; sx.fillRect(0, 0, sw, sh);
+    return (_kbOn[r] = { cv: cv, sc: sc, pad: pad, ry: ry, rb: rb });
+  }
   function kubbe(c, x, y, r, now) {
-    const k = .5 + .5 * Math.sin(now / 700), cy = y + 4, ry = r * 1.45;
+    const o = kbHazir(r), cy = y + 4, de = document.documentElement.classList, dus = de.contains('kkGucDusuk'), ort = de.contains('kkGucOrta');
+    const k = dus ? .5 : .5 + .5 * Math.sin(now / 900);
     c.save();
-    const g = c.createRadialGradient(x - r * .3, cy - ry * .6, r * .08, x, cy - ry * .3, r * 1.1);
-    g.addColorStop(0, 'rgba(235,248,255,.30)'); g.addColorStop(.55, 'rgba(140,200,255,.12)'); g.addColorStop(1, 'rgba(110,180,255,.30)');
-    c.beginPath(); c.ellipse(x, cy, r, ry, 0, Math.PI, 0); c.ellipse(x, cy, r, r * .36, 0, 0, Math.PI); c.closePath(); c.fillStyle = g; c.fill();
-    c.lineWidth = 1.8; c.strokeStyle = 'rgba(170,220,255,' + (.55 + .3 * k).toFixed(2) + ')'; c.stroke();
-    c.beginPath(); c.ellipse(x, cy, r, r * .36, 0, Math.PI, 0); c.lineWidth = 1; c.strokeStyle = 'rgba(200,235,255,.35)'; c.stroke();
-    c.beginPath(); c.ellipse(x - r * .35, cy - ry * .55, r * .22, ry * .3, -.5, Math.PI * 1.1, Math.PI * 1.75); c.lineWidth = 2.2; c.strokeStyle = 'rgba(255,255,255,.55)'; c.stroke();
+    c.globalAlpha = .82 + .18 * k;
+    c.drawImage(o.cv, x - r - o.pad, cy - o.ry - o.pad, o.cv.width / KB_S, o.cv.height / KB_S);
+    if (!dus) {
+      // tabandan yayılan halka
+      const q = (now / 2600) % 1; c.globalAlpha = (1 - q) * .55;
+      c.beginPath(); c.ellipse(x, cy, r * (1 + q * .25), o.rb * (1 + q * .25), 0, 0, 7); c.lineWidth = 1.6; c.strokeStyle = 'rgb(170,230,255)'; c.stroke();
+      if (!ort) {
+        // kubbe üzerinde yavaşça kayan ışık şeridi
+        const p = (now / 4200) % 1.6 - .3, bx = x - r + p * r * 2;
+        if (p > -.3 && p < 1.3) { c.globalAlpha = 1; kbYol(c, x, cy, r, o.ry, o.rb); c.clip(); c.translate(bx, cy - o.ry); c.rotate(.28); c.drawImage(o.sc, -r * .25, -r * .2, r * .5, o.ry + o.rb + r * .4); }
+      }
+    }
     c.restore();
   }
   if (typeof window.hrDunyaCiz === 'function') {
