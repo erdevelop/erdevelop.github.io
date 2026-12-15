@@ -11,10 +11,13 @@
 
 const GEZ_GRUP = [
   ['koy', 'Köy', 'Village', ['b', 'r', 't', 'u'], 'b'],
-  ['ordu', 'Ordu', 'Army', ['k', 'h', 'o', 'e', 'v'], 'o'], // 17.117: Komutan Ordu bölümünde (Kışla ile Savunma arası); takımlar komutanla kurulur
+  ['ordu', 'Ordu', 'Army', ['o', 'k', 'h', 'e', 'v'], 'o'], // 17.117: Komutan Ordu bölümünde (Kışla ile Savunma arası); takımlar komutanla kurulur
   ['savas', 'Savaş', 'War', ['s', 'a'], 's'],
-  ['krl', 'Krallık', 'Kingdom', ['l', 'n'], 'l'],
-  ['ben', 'Ben', 'Me', ['g', 'c', 'p'], 'p']
+  // 17.205 (Erdal, "B: Tekrarsız"): her sekme tek düğmeden açılır; Lord, Lonca, Görevler (+Çanta) ve Profil ayrı bölüm
+  ['krl', 'Lord', 'Lord', ['l'], 'l'],
+  ['lonca', 'Lonca', 'Guild', ['n'], 'n'],
+  ['gorev', 'Görevler', 'Quests', ['g', 'c'], 'g'],
+  ['ben', 'Profil', 'Profile', ['p'], 'p']
 ];
 var gezSon = {}, gezIstek = null, gezIstekT = 0, gezBek = 0;
 
@@ -156,7 +159,7 @@ function gezInit() {
     '#kkGez .gzb.yeni{animation:kkYeniNabiz 1.6s ease-in-out infinite}' +
     // 17.20: üst simge satırı kalktı; Harita, Posta ve Ayarlar alt çubuğun sağında
     '.clk{display:none!important}' +
-    'html body #kkGez{gap:2px;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}html body #kkGez .gzb{font-size:10.5px;padding:4px 0;max-width:110px}html body #kkGez .gzb img{width:24px;height:24px}' +
+    'html body #kkGez{gap:2px;padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px))}html body #kkGez .gzb{font-size:10.5px;padding:4px 0;max-width:110px}html body #kkGez .gzb img{width:24px;height:24px}html body #kkGez .gzb>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:440px){html body #kkGez .gzb{font-size:9.5px;letter-spacing:-.2px}html body #kkGez .gzb img{width:22px;height:22px}}' +
     '#kkGez .gzu{flex:.82 1 0}#kkGez .gzu img{opacity:.95}#kkGez .gzb:not(.gzu)+.gzu{margin-left:3px}#kkGez .gzb:not(.gzu)+.gzu::before{content:"";position:absolute;left:-3px;top:10px;bottom:10px;width:1px;background:color-mix(in srgb,var(--frame,#8a6a3a) 40%,transparent)}' +
     '.gzn{position:absolute;top:1px;left:calc(50% + 4px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#E2574C;color:#fff;font:800 10.5px/16px system-ui,sans-serif;font-style:normal;text-align:center}.gzn.hide{display:none}' +
     '.gzak{display:flex;gap:6px}html body .gzak .gzab{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;background:var(--card)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important;border-radius:12px}.gzak .gzab img{width:30px;height:30px}.gzak .gzab img.soluk{opacity:.4;filter:grayscale(1)}.gzak .gzn{left:auto;right:4px;top:3px}' +

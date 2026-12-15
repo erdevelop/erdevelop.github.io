@@ -13,7 +13,7 @@
 const OTK_N = 5, OTK_KMAX = 3, OTK_ROMA = ['I', 'II', 'III', 'IV', 'V'];
 const OTK_RENK = { inf: '#c9824a', spear: '#b8a83e', arch: '#6fa65a', cav: '#5a8fc4', cat: '#9a6fc8' };
 if (typeof ALTS !== 'undefined') ALTS.o = {
-  ad: [['tak', 'Birlikler', 'Squads', '⚔️'], ['bir', 'Askerler', 'Troops', '🛡️'], ['kes', 'Keşif', 'Scouting', '🔭']],
+  ad: [['tak', 'Birlik I–V', 'Squads I–V', '⚔️'], ['bir', 'Askerler', 'Troops', '🛡️'], ['kes', 'Keşif', 'Scouting', '🔭']],
   bk: { takim: 'tak', ordu: 'bir', egitim: 'bir', techizat: 'bir', kislalar: 'bir', kesif: 'kes' },
   id: { otkmv: 'tak', scout: 'kes', ogBtn: 'bir', ast: 'bir', 'am-a': 'bir', army: 'bir' }
 };
