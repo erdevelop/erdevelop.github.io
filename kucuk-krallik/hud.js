@@ -301,6 +301,8 @@ function hudInit() {
     '#hudCek::before{content:"";position:absolute;inset:-6px -6px -6px -10px}' + // dokunma alanı biraz büyük
     '#hudCek svg{width:10px;height:16px;transition:transform .25s}html.hudCekik #hudCek svg{transform:scaleX(-1)}' +
     '#hudKay.kyAn{overflow:hidden;transition:max-width .28s ease,opacity .22s ease}html.hudCekik #hudKay{max-width:0;opacity:0;overflow:hidden;pointer-events:none}' +
+    // 17.234: çekmece bütün sağ üst bloğu kapsar (Erdal): ⚡ satırı ve mevsim/hava/gün çipleri de gizlenir
+    'html.hudCekik #hudDur,html.hudOn.hudCekik body.kkEv #kkSerit{display:none!important}' +
     '#hudKay .hudK[hidden],#kkBas .bsK>span[hidden]{display:none!important}' +
     '#hudKay .hudK{display:flex;flex-direction:column;align-items:center;gap:1px;width:var(--ks,40px)}#hudKay .hudC{--hs:var(--ks,40px);border-width:2px}#hudKay .hudC b{font-size:calc(var(--ks,40px) * .5)}' +
     '#hudKay .hudK>b{font-size:max(9px,min(11.5px,calc(var(--ks,40px) * .29)));font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}' +
