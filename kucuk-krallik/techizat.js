@@ -153,6 +153,9 @@ function tczPencere(L5, k) {
   kd.querySelectorAll('.arski>article.card').forEach(function (x) { x.classList.toggle('arsSecK', x === c); });
   const ad = tczAd(k), b = w.querySelector('.arsPb b'); if (b.textContent !== ad) b.textContent = ad;
   w.style.setProperty('--ars', TCZ_RENK[TCZ[k][0]]);
+  // 17.221: kilitli ya da henüz araştırılmamış teçhizatta da ne işe yaradığı görünsün
+  let ek = w.querySelector('.arsPk'); if (!ek) { ek = document.createElement('div'); ek.className = 'arsPk'; w.appendChild(ek); }
+  const eh = (typeof arsKilitEtki === 'function' && (c.classList.contains('kilit') || (!(S.lv[k] || 0) && !S.up[k]))) ? arsKilitEtki(k) : ''; if (ek._h !== eh) { ek._h = eh; ek.innerHTML = eh; }
   w.classList.remove('hide'); if (typeof arsToastYer === 'function') arsToastYer();
 }
 function tczAgacCiz(L5, u0) {
