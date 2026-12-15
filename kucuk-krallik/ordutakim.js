@@ -123,7 +123,7 @@ function otkDurum(i, A, ks) {
   if (ks.some(function (id) { return kahMesgul('k_' + id); })) return ['sf', kkL('Komutan seferde', 'Commander away')];
   let ev = 0, n = 0; for (const k in A) { n += A[k]; ev += Math.min(A[k], Math.floor(S.ar[k] || 0)); }
   if (!n && !ks.length) return null;
-  if (!n) return ['bos', kkL('Birlik yok', 'No troops')];
+  if (!n) return ['bos', kkL('Asker yok', 'No troops')];
   if (ev < n) return ['eks', kkL('Evde ', 'Home ') + Math.round(ev / n * 100) + '%'];
   return ['ok', kkL('Hazır', 'Ready')];
 }
@@ -349,7 +349,9 @@ function otkSeferKartKur() {
   }
   if (typeof w2Card === 'function' && !w2Card._tk) {
     const o = w2Card; w2Card = function () {
-      let h = o.apply(this, arguments); if (!h || !otkTakimVar()) return h;
+      let h = o.apply(this, arguments); if (!h) return h;
+      // 17.216: komutan açıldı ama hiç birlik yok: eski "Seçtiğin orduyla: asker seç · tüm ordunla …" satırı yanıltıyordu (Sefer gönder kapalı)
+      if (!otkTakimVar()) { if (kahAcik()) h = h.replace(/<p class="eff" style="margin:6px 0">(?:Seçtiğin orduyla|With your selected army)[\s\S]*?<\/p>/, '<p class="eff" style="margin:6px 0">' + kkL('Sefere birlikle çıkılır: önce yukarıdaki “Birlik oluştur” ile askerlerini bir birliğe topla.', 'Marches go out as squads: first gather your troops with “Create squad” above.') + '</p>'); return h; }
       // "Seçtiğin orduyla: …" ve kayıp satırı yerine güç çubuğu (w2EkHtml sarmalı içeriği verir; w2EstLive #w2ek'i yeniler)
       { const a = h.search(/<p class="eff" style="margin:6px 0">(?:Seçtiğin orduyla|With your selected army)/), m = '<p class="eff" id="w2ek" style="margin:0 0 6px">', b = h.indexOf(m, a);
         if (a >= 0 && b > a) { const c = h.indexOf('<!--otk--></p>', b); if (c > b) h = h.slice(0, a) + '<div class="otkvs" id="w2ek">' + h.slice(b + m.length, c) + '</div>' + h.slice(c + 14); } }

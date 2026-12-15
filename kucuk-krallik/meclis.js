@@ -76,7 +76,7 @@ function mclKartHtml() {
   const l = mclLv(), n = mclYuvaSay(l), M = mcl();
   let h = '';
   for (let i = 0; i < MCL_YUVA.length; i++) {
-    if (i >= n) { h += '<div class="mcly kap">🔒 <small>' + kkL('Meclis Sv ' + MCL_YUVA[i] + '’te açılır', 'Opens at Council Lv ' + MCL_YUVA[i]) + '</small></div>'; continue; }
+    if (i >= n) { h += '<div class="mcly kap">🔒 <small>' + kkL('Meclis Sv ' + kkDe(MCL_YUVA[i]) + ' açılır', 'Opens at Council Lv ' + MCL_YUVA[i]) + '</small></div>'; continue; }
     const id = M.y[i], K = id && MCL[id], kal = mclKalan(i);
     h += '<div class="mcly" role="button" tabindex="0" data-mcy="' + i + '">' + (K ? '<span class="mcli">' + K.i + '</span><span class="mclm"><b>' + kkL(K.n[0], K.n[1]) + '</b><small>' + mclMetin(K) + '</small></span>' : '<span class="mcli">➕</span><span class="mclm"><b>' + kkL('Boş yuva', 'Empty seat') + '</b><small>' + kkL('Kanun seç', 'Choose a law') + '</small></span>') + (K && kal > 0 ? '<small class="mclt">⏳ ' + mclSure(kal) + '</small>' : '') + '</div>';
   }

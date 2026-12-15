@@ -14,6 +14,8 @@ try { const y = +localStorage.getItem('kk-yeni') || 0; if (y) { localStorage.rem
 function kkEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 /* dil: İngilizce seçiliyse ikinci metin */
 function kkL(tr, en) { return window.erDil && erDil.lang === 'en' ? en : tr; }
+// 17.216: sayıya Türkçe bulunma eki: kkDe(10) → "10’da", kkDe(5) → "5’te" (son okunan sözcüğe göre)
+function kkDe(n) { n = Math.abs(Math.floor(+n || 0)); const b = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'], o = ['', 'da', 'de', 'da', 'ta', 'de', 'ta', 'te', 'de', 'da']; const e = n % 10 ? b[n % 10] : n % 100 ? o[(n % 100) / 10] : n === 0 ? 'da' : n % 1e6 ? 'de' : 'da'; return n + '’' + e; }
 function kkT(s) { return window.erDil && s != null ? erDil.tr(String(s)) : s; }
 function kkTot(X) { let t = 0; for (const k in X) t += X[k] || 0; return t; }
 
@@ -144,7 +146,7 @@ function yetHtml(k) {
   let h = '<div style="margin-top:10px"><b style="font-size:13px">' + kkL('Komutan ustalıkları', 'Commander masteries') + '</b><p class="eff" style="margin:2px 0 6px">' + kkL('Komutan belirli seviyelerde yeni bir ustalık yuvası açar. Bir kez seçilir; değiştirmek 100 altın.', 'The commander unlocks a new mastery slot at certain levels. Chosen once; changing costs 100 gold.') + '</p>';
   YET_SV.forEach(function (lv, i) {
     const id = my[i];
-    if (sv < lv) { h += '<p class="eff" style="margin:4px 0">🔒 ' + kkL((i + 1) + '. yuva · Sv ' + lv + '\'te açılır', 'Slot ' + (i + 1) + ' · opens at Lv ' + lv) + '</p>'; return; }
+    if (sv < lv) { h += '<p class="eff" style="margin:4px 0">🔒 ' + kkL((i + 1) + '. yuva · Sv ' + kkDe(lv) + ' açılır', 'Slot ' + (i + 1) + ' · opens at Lv ' + lv) + '</p>'; return; }
     if (id && YET[id]) { h += '<div class="foot" style="margin:4px 0"><span>' + YET[id].i + ' <b>' + yn(id) + '</b> <small style="color:var(--mute)">' + yd(id) + '</small></span><button class="sm g" data-yetsil="' + i + '">' + kkL('Değiştir', 'Change') + '</button></div>'; return; }
     h += '<p class="eff" style="margin:6px 0 4px">' + kkL((i + 1) + '. yuva boş — bir ustalık seç:', 'Slot ' + (i + 1) + ' is empty — pick a mastery:') + '</p><div class="btns wrapb" style="gap:4px">' + Object.keys(YET).filter(function (x) { return my.indexOf(x) < 0; }).map(function (x) { return '<button class="sm g" data-yet="' + x + '" data-yi="' + i + '" title="' + kkEsc(yd(x)) + '">' + YET[x].i + ' ' + yn(x) + '</button>'; }).join('') + '</div>';
   });
