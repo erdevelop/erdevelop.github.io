@@ -11,7 +11,7 @@
 
 const IC_ESIK = 1.3;           // KZ_MAX'ın bu katına açılınca "Bırak: içeri gir"
 const IC_HAZ_SA = 8, IC_HAZ_DK = 3;
-// nokta türleri (t): bina = bina penceresi (Yükselt/Eğit), usta = üstat, harita, sekme (s: sekme harfi), ferman, sandik, sim, mcl.
+// nokta türleri (t): vergi = biriken vergi altınını topla (vergi.js hznTopla), bina = bina penceresi (Yükselt/Eğit), usta = üstat, harita, sekme (s: sekme harfi), ferman, sandik, sim, mcl.
 // l: yazı [tr, en], e: simge. Koordinatlar resim pikseli (1600×1200). 17.238: 16 bina daha (Erdal'ın resimleri).
 const IC_EGIT = ['⚔️', 'Eğit', 'Train'], IC_BIR = ['🛡️', 'Birlikler', 'Squads'];
 function icN(t, x, y, o) { return Object.assign({ t: t, x: x, y: y }, o || {}); }
@@ -53,7 +53,7 @@ const IC = {
   tower: icK(['Gözcü kulesi', 'Watchtower'], 'gozcu', [700, 650], [[470, 930, 50], [840, 520, 50]],
     [icN('harita', 360, 560, { l: ['🔭', 'Harita', 'Map'] }), icN('bina', 660, 620), icN('usta', 1300, 880)]),
   vergi: icK(['Vergi dairesi', 'Tax office'], 'vergi', [700, 650], [[920, 300, 70], [600, 640, 40]],
-    [icN('bina', 600, 700, { l: ['💰', 'Vergi', 'Taxes'] }), icN('usta', 320, 560)])
+    [icN('vergi', 390, 805), icN('bina', 640, 640, { l: ['💰', 'Vergi', 'Taxes'] }), icN('usta', 320, 560)])
 };
 // şehirde ayrı çizilen binaların yeri (koy.js KOY_YER dışında) ve "kurulu mu"
 function icYer(k) {
@@ -169,11 +169,13 @@ function icNoktaYazi(k, n) {
   if (n.t === 'harita') return ek(['🗺️', 'Harita', 'Map']);
   if (n.t === 'ferman') { const ac = typeof ferAcik === 'function' && ferAcik(); return (ac ? '📜 ' : '🔒 ') + kkL('Fermanlar', 'Edicts'); }
   if (n.t === 'sandik') { const kal = icHazKalan(); return kal > 0 ? '🗝️ ' + tm(kal / 1000) : '🎁 ' + kkL('Hazine', 'Treasury'); }
+  if (n.t === 'vergi') { const g = typeof hznGuncel === 'function' ? Math.floor(hznGuncel()) : 0; return '🪙 ' + kkL('Topla ', 'Collect ') + fmt(g); }
   if (n.t === 'usta') { const u = typeof ustaBina === 'function' ? ustaBina(k) : null; return u ? ustaAd(u) : kkL('Üstat ata', 'Assign master'); }
   return ek(['✨', '', '']);
 }
 function icNoktaHazir(k, n) {
   if (n.t === 'sandik') return icHazKalan() <= 0;
+  if (n.t === 'vergi') { try { const k0 = hznKasa(); return k0 > 0 && hznGuncel() >= Math.max(1, k0 * .25); } catch (e) { return false; } }
   if (n.t === 'ferman') { try { return ferAcik() && !fer().k; } catch (e) { return false; } }
   if (n.t === 'bina') { try { const bt = $('bt-' + k); return !S.up[k] && bt && !bt.disabled; } catch (e) { return false; } }
   if (n.t === 'usta') { try { return !ustaBina(k) && ustaBinaL(k).some(function (u) { return ustaVar(u) && !ustaNerede(u); }); } catch (e) { return false; } }
@@ -295,6 +297,7 @@ function icNokta(i, b) {
   else if (n.t === 'sekme') icCik(false, function () { const tb = document.querySelector('#tabs .tab[data-t="' + n.s + '"]') || document.querySelector('.tab[data-t="' + n.s + '"]'); if (tb && !tb.classList.contains('kkGizli')) tb.click(); else try { toast(kkL('Bu bölüm henüz açılmadı', 'This section is not open yet')); } catch (e) { } });
   else if (n.t === 'ferman') icFerman();
   else if (n.t === 'sandik') icHazine(b);
+  else if (n.t === 'vergi') icVergi(b);
   else if (n.t === 'sim') { if (typeof simAc === 'function') simAc(); }
   else if (n.t === 'mcl') { try { if (mclAcik() && mclLv() >= 1) { const M = mcl(); let y = M.y.indexOf(null); if (y < 0 || y >= mclYuvaSay()) y = 0; mclSecAc(y); } else binaDetayAc(k); } catch (e) { } }
   else if (n.t === 'usta') { if (icUstaVar(k)) kahBinaPencere(k); }
@@ -311,6 +314,17 @@ function icHazOdul() {
   const p = prod(S.lv), o = {};
   ['w', 's', 'f', 'a', 'i'].forEach(function (r) { o[r] = Math.max(30, Math.round(Math.max(0, p[r] || 0) * 60 * IC_HAZ_DK)); });
   return o;
+}
+// Vergi dairesi: paraların üstündeki nokta kasadaki altını toplar
+function icVergi(b) {
+  if (typeof hznTopla !== 'function') return;
+  const g = Math.floor(hznGuncel()); hznTopla();
+  if (b && g >= 1) {
+    const sah = document.querySelector('#icM .icSah'), p = document.createElement('div');
+    p.className = 'icPar'; p.style.left = b.style.left; p.style.top = b.style.top; p.textContent = '+' + fmt(g) + ' 🪙'; sah.appendChild(p);
+    setTimeout(function () { p.remove(); }, 1500);
+  }
+  try { hznCiz(); } catch (e) { } icYaz();
 }
 function icHazine(b) {
   const kal = icHazKalan();
