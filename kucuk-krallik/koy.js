@@ -72,6 +72,7 @@ function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 
   window.KOY_YB = R.map(function (d) { const q = d.match(/-?[\d.]+/g).map(Number); let u = 0; for (let j = 2; j < q.length; j += 2) u += Math.hypot(q[j] - q[j - 2], q[j + 1] - q[j - 1]); return u / 2; });
 })();
 function kiZeminYol(si) { return 'kucuk-krallik/kale-ici/zemin-' + (KI_ZEMIN[si] || 'yaz') + '.webp?v=' + KI_ZV; } // 17.94: dört mevsim de Erdal'ın resmi (yaz zemininden düzenleme; hiza <1 px). Asıllar /mnt/project-files/kucuk-krallik/kale-sehri-3[-mevsim].jpeg
+function kiDisYol(si) { return 'kucuk-krallik/kale-ici/dis-' + (KI_ZEMIN[si] || 'yaz') + '.webp?v=1'; }
 function kiSuYol(ad, si) { const m = KI_ZEMIN[si] || 'yaz'; return 'kucuk-krallik/kale-ici/su-' + (m === 'yaz' ? '' : m + '-') + ad + '.webp?v=3'; } // su şeritleri mevsim zemininin pikselleriyle (su/gen.py <resim> <mevsim>)
 function kiMevsim() { const sv = document.querySelector('svg.scene'); if (sv) for (let i = 0; i < 4; i++) if (sv.classList.contains('s' + i)) return i; try { return seaIdx(); } catch (e) { return 2; } }
 /* surlar: yüz (dikey bant), üst yürüyüş yolu, mazgallar; köşelerde ve yan surların ortasında kare burçlar */
@@ -117,14 +118,19 @@ function kiKur(sv) {
   zem.setAttribute('x', KI.X0); zem.setAttribute('y', KI.Y0); zem.setAttribute('width', KI.W); zem.setAttribute('height', KI.H); zem.setAttribute('preserveAspectRatio', 'none');
   zem.setAttribute('href', kiZeminYol(kiMevsim()));
   const bg = sv.querySelector('image.kkarka'); if (bg) bg.style.display = 'none';
-  sv.insertBefore(zem, df.nextSibling); kiZeminGuncelle();
+  sv.insertBefore(zem, df.nextSibling);
+  // 17.211: uzaklaşınca şehir resminin dışı boş kalmasın: aynalanmış bulanık manzara, dışa doğru kalınlaşan bulut (kale-ici/dis-<mevsim>.webp, /tmp/gen/dis.py)
+  const dis = document.createElementNS(NS, 'image'); dis.id = 'kiDis'; dis.setAttribute('pointer-events', 'none');
+  dis.setAttribute('x', KI.X0 - 1.5 * KI.W); dis.setAttribute('y', KI.Y0 - 1.5 * KI.H); dis.setAttribute('width', KI.W * 4); dis.setAttribute('height', KI.H * 4); dis.setAttribute('preserveAspectRatio', 'none');
+  dis.setAttribute('href', kiDisYol(kiMevsim())); // su şeritlerinin üstüne konur (içi saydam, kenarda yumuşak geçiş)
+  kiZeminGuncelle();
   // 17.79: su hareketi resmin kendi dokusundan (şelale/nehir pikselleri akış yönünde kaydırılıp 10 karelik şeritlere pişirildi: kale-ici/su-*.webp).
   // Her bölge küçük bir iç svg; kare değişimi kiSuTik'te (saniyede ~8 kez, yalnız görünen bölgeler). Gezinirken ve düşük güç modunda durur
   const su = document.createElementNS(NS, 'g'); su.id = 'kiSu'; su.setAttribute('pointer-events', 'none');
   su.innerHTML = KI_SU.map(function (r) {
     return '<svg x="' + r[1] / 2 + '" y="' + r[2] / 2 + '" width="' + r[3] / 2 + '" height="' + r[4] / 2 + '" viewBox="0 0 ' + r[3] + ' ' + r[4] + '" overflow="hidden" preserveAspectRatio="none"><image href="' + kiSuYol(r[0], kiMevsim()) + '" x="0" y="0" width="' + r[3] * KI_SU_N + '" height="' + r[4] + '" preserveAspectRatio="none"/></svg>';
   }).join('');
-  sv.insertBefore(su, zem.nextSibling);
+  sv.insertBefore(su, zem.nextSibling); sv.insertBefore(dis, su.nextSibling);
   // 17.79: otlayan hayvanlar (sur dışındaki çayırlarda), ara sıra geçen küçük kuşlar ve kelebekler
   const hy = document.createElementNS(NS, 'g'); hy.id = 'kiHay'; hy.setAttribute('pointer-events', 'none');
   hy.innerHTML = KI_HAY.map(function (h, i) {
@@ -143,7 +149,7 @@ function kiKur(sv) {
   }).join('');
   sv.insertBefore(uc, $('fx') || null);
   kiSuBasla();
-  const gc = sv.querySelector('rect.kkgece'); if (gc) { gc.setAttribute('x', KI.X0); gc.setAttribute('y', KI.Y0); gc.setAttribute('width', KI.W); gc.setAttribute('height', KI.H); }
+  const gc = sv.querySelector('rect.kkgece'); if (gc) { gc.setAttribute('x', KI.X0 - 1.5 * KI.W); gc.setAttribute('y', KI.Y0 - 1.5 * KI.H); gc.setAttribute('width', KI.W * 4); gc.setAttribute('height', KI.H * 4); } // 17.211: gece şehrin dışını da kaplar
   if (KI_SUR) {
     const c = kiSurCiz(), a = document.createElementNS(NS, 'g'), o = document.createElementNS(NS, 'g');
     a.id = 'kiSurA'; o.id = 'kiSurO'; a.setAttribute('pointer-events', 'none'); o.setAttribute('pointer-events', 'none');
@@ -154,7 +160,7 @@ function kiKur(sv) {
   const gw = $('g-wall'); if (gw) { const hr = document.createElementNS(NS, 'rect'); hr.setAttribute('class', 'kiKapi'); hr.setAttribute('x', -45); hr.setAttribute('y', -95); hr.setAttribute('width', 90); hr.setAttribute('height', 95); hr.setAttribute('fill', 'transparent'); gw.appendChild(hr); }
   const fx = $('fx'); if (fx) fx.setAttribute('transform', 'translate(' + KI.X0 + ' ' + KI.Y0 + ') scale(' + (KI.W / 460).toFixed(4) + ' ' + (KI.H / 330).toFixed(4) + ')');
 }
-function kiZeminGuncelle() { const z = $('kiZemin'); if (!z) return; const si = kiMevsim(), u = kiZeminYol(si); if (z.getAttribute('href') !== u) { z.setAttribute('href', u); const g = $('kiSu'); if (g) for (let i = 0; i < KI_SU.length; i++) { const im = g.children[i] && g.children[i].firstChild; if (im) im.setAttribute('href', kiSuYol(KI_SU[i][0], si)); } } z.classList.toggle('kiBoya', !KI_VAR[KI_ZEMIN[si]]); }
+function kiZeminGuncelle() { const z = $('kiZemin'); if (!z) return; const si = kiMevsim(), u = kiZeminYol(si); if (z.getAttribute('href') !== u) { z.setAttribute('href', u); const d = $('kiDis'); if (d) d.setAttribute('href', kiDisYol(si)); const g = $('kiSu'); if (g) for (let i = 0; i < KI_SU.length; i++) { const im = g.children[i] && g.children[i].firstChild; if (im) im.setAttribute('href', kiSuYol(KI_SU[i][0], si)); } } z.classList.toggle('kiBoya', !KI_VAR[KI_ZEMIN[si]]); }
 function koyKur() {
   const sv = document.querySelector('svg.scene'); if (!sv || !sv._res || sv._koy) return; sv._koy = 1;
   const NS = 'http://www.w3.org/2000/svg', df = sv.querySelector('defs') || sv.insertBefore(document.createElementNS(NS, 'defs'), sv.firstChild);
@@ -407,6 +413,9 @@ function kzBoy(sv) {
   if (sv && !KZ._ro && 'ResizeObserver' in window) { KZ._ro = new ResizeObserver(function (en) { const c = en[0].contentRect; KZ.rw = c.width; KZ.rh = c.height; try { kzUygula(); } catch (e) { } }); KZ._ro.observe(sv); }
   const r = sv ? sv.getBoundingClientRect() : null; if (r && r.width) { KZ.rw = r.width; KZ.rh = r.height; } return r;
 }
+/* 17.211: en uzak ölçek: bütün şehir ekrana sığar, çevresinde biraz bulut görünür (z < 1). Parmaklar daha da kısılırsa
+   (lastik gibi direnir) bırakınca dünya haritasına geçilir (gecis.js) */
+function kzMin() { const b = kzBaz(); return Math.min(1, Math.min(b[0] / KI.W, b[1] / KI.H) * .88); }
 function kzBaz() {
   const sv = kzSv(), r = kzBoy(sv);
   const A = r && r.width && r.height ? r.width / r.height : KI.W / KI.H;
@@ -446,16 +455,17 @@ function kzUygula() {
   if (!sv.classList.contains('kzHar')) sv.classList.add('kzHar'); clearTimeout(_kzHarT); _kzHarT = setTimeout(function () { sv.classList.remove('kzHar'); }, 240); // 17.78: gezinirken su ve hayvan hareketi durur
   // açılış / ⟲: dik ekranda kaleye yakın, yatay ekranda (görünen yükseklik az) biraz daha uzak ki kale sığsın
   if (KZ.cx == null || KZ.ilk) { KZ.ilk = true; const b0 = kzBaz(); KZ.z = b0[0] > b0[1] ? KZ_AC.zy : KZ_AC.z; KZ.cx = KZ_AC.cx; KZ.cy = KZ_AC.cy; }
-  KZ.z = Math.max(1, Math.min(KZ_MAX, KZ.z));
+  const zm = kzMin(); KZ.z = Math.max(KZ.pinch || KZ.yay ? zm * .55 : zm, Math.min(KZ_MAX, KZ.z));
   const b = kzBaz(), w = b[0] / KZ.z, h = b[1] / KZ.z;
-  KZ.cx = Math.max(KI.X0 + w / 2, Math.min(KI.X0 + KI.W - w / 2, KZ.cx));
-  KZ.cy = Math.max(KI.Y0 + h / 2, Math.min(KI.Y0 + KI.H - h / 2, KZ.cy));
+  // görünüm şehirden genişse şehir o yönde ortada durur
+  KZ.cx = w >= KI.W ? KI.X0 + KI.W / 2 : Math.max(KI.X0 + w / 2, Math.min(KI.X0 + KI.W - w / 2, KZ.cx));
+  KZ.cy = h >= KI.H ? KI.Y0 + KI.H / 2 : Math.max(KI.Y0 + h / 2, Math.min(KI.Y0 + KI.H - h / 2, KZ.cy));
   KZ.w = w; KZ.h = h;
   const vb = (KZ.cx - w / 2).toFixed(2) + ' ' + (KZ.cy - h / 2).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2);
   if (sv.getAttribute('viewBox') !== vb) sv.setAttribute('viewBox', vb);
   // yatay kaydırılabiliyorsa ve yakın değilse dikey kaydırma sayfaya kalsın (pan-y); yakınken ya da tam ekranda hepsi sahnenin
-  sv.classList.toggle('kkzyak', KZ.z > 1.001 || KZ.tam);
-  sv.classList.toggle('kkzyat', !(KZ.z > 1.001 || KZ.tam) && w < KI.W - 1);
+  sv.classList.toggle('kkzyak', Math.abs(KZ.z - 1) > .001 || KZ.tam);
+  sv.classList.toggle('kkzyat', !(Math.abs(KZ.z - 1) > .001 || KZ.tam) && w < KI.W - 1);
   kzDugme();
 }
 /* sahnedeki bir noktayı (px, py: ekran koordinatı) yerinde tutarak yakınlaştır */
@@ -464,7 +474,7 @@ function kzYak(z, px, py) {
   const fx = px == null ? .5 : (px - r.left) / r.width, fy = py == null ? .5 : (py - r.top) / r.height;
   KZ.ilk = false;
   const sx = KZ.cx + (fx - .5) * KZ.w, sy = KZ.cy + (fy - .5) * KZ.h, b = kzBaz();
-  KZ.z = Math.max(1, Math.min(KZ_MAX, z));
+  KZ.z = Math.max(KZ.pinch || KZ.yay ? kzMin() * .55 : kzMin(), Math.min(KZ_MAX, z));
   const w = b[0] / KZ.z, h = b[1] / KZ.z;
   KZ.cx = sx - (fx - .5) * w; KZ.cy = sy - (fy - .5) * h;
   kzUygula();
@@ -500,7 +510,7 @@ function kzDugme() {
   const yer = !KZ.tam && typeof hudZoomYer === 'function' ? hudZoomYer() : null; // 17.104: ana ekranda yatay sıra, altta ortada
   if (yer) { const y = KZ.cy + KZ.h / 2 - (yer.alt / ek) - 15 * s; for (let i = 0; i < B.length; i++) B[i].setAttribute('transform', 'translate(' + (KZ.cx + (i - 1.5) * ara).toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + s.toFixed(3) + ')'); }
   else for (let i = 0; i < B.length; i++) B[i].setAttribute('transform', 'translate(' + sag.toFixed(2) + ' ' + (ust + i * ara).toFixed(2) + ') scale(' + s.toFixed(3) + ')');
-  B[0].classList.toggle('kzk', KZ.z >= KZ_MAX - .001); B[1].classList.toggle('kzk', KZ.z <= 1);
+  B[0].classList.toggle('kzk', KZ.z >= KZ_MAX - .001); B[1].classList.toggle('kzk', KZ.z <= kzMin() + .001);
   const tx = B[3].querySelector('text'), yz = KZ.tam ? '✕' : '⛶'; if (tx.textContent !== yz) tx.textContent = yz;
   const ti = B[3].querySelector('title'), tiy = KZ.tam ? kkL('Tam ekrandan çık', 'Exit full screen') : kkL('Tam ekran', 'Full screen'); if (ti.textContent !== tiy) ti.textContent = tiy;
 }
@@ -578,10 +588,10 @@ function kzKur() {
     if (KZ.pinch) {
       const ids = Object.keys(KZ.p); if (ids.length < 2) return;
       const a = KZ.p[ids[0]], b = KZ.p[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      const P = KZ.pinch; kzKare(function () { kzYak(P.z * d / P.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }); KZ.yut = 1; e.preventDefault(); return; // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu (17.76: yorum satırın sonuna alındı, return yutulmuştu)
+      const P = KZ.pinch; kzKare(function () { if (!KZ.pinch) return; let z = P.z * d / P.d; const zm = kzMin(); KZ.cek = z < zm ? z / zm : 1; if (z < zm) z = zm * Math.pow(z / zm, .35); /* 17.211: sınırın altında lastik gibi direnir */ kzYak(z, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); if (typeof kzCekGoster === 'function') kzCekGoster(KZ.cek); }); KZ.yut = 1; e.preventDefault(); return; // 17.74: parmak kalkınca KZ.pinch sonraki karede null olabiliyordu (17.76: yorum satırın sonuna alındı, return yutulmuştu)
     }
     const dr = KZ.drag; if (!dr || dr.id !== e.pointerId) return;
-    if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok
+    if (KZ.z <= 1.001 && !KZ.tam && KZ.w >= KI.W - 1 && KZ.h >= KI.H - 1) return; // kaydıracak yer yok (z < 1: ortada durur)
     const dx = e.clientX - dr.x, dy = e.clientY - dr.y;
     if (!dr.on) { if (Math.hypot(dx, dy) < 6) return; dr.on = true; KZ.ilk = false; KZ.yut = 1; sv.classList.add('kkzsur'); try { sv.setPointerCapture(e.pointerId); } catch (er) { } try { kkPopKapat(); } catch (er) { } }
     const k = KZ.w / (KZ.rw || sv.getBoundingClientRect().width || 460);
@@ -595,7 +605,7 @@ function kzKur() {
       if (dt > 10 && performance.now() - b[0] < 60) { const vx = (b[1] - a[1]) / dt * b[3], vy = (b[2] - a[2]) / dt * b[3]; if (Math.hypot(vx, vy) > .02) kzSuz(vx, vy); }
     }
     delete KZ.p[e.pointerId];
-    if (KZ.pinch && Object.keys(KZ.p).length < 2) { KZ.pinch = null; KZ.drag = null; }
+    if (KZ.pinch && Object.keys(KZ.p).length < 2) { KZ.pinch = null; KZ.drag = null; const c = KZ.cek || 1; KZ.cek = 1; if (typeof kzCekBirak === 'function') kzCekBirak(c); else if (KZ.z < kzMin()) kzUygula(); }
     if (KZ.drag && KZ.drag.id === e.pointerId) KZ.drag = null;
     sv.classList.remove('kkzsur');
     if (KZ.yut) setTimeout(function () { if (!Object.keys(KZ.p).length) KZ.yut = 0; }, 60);
@@ -613,7 +623,9 @@ function kzKur() {
   };
   window.addEventListener('pointerdown', hudOlay, true); window.addEventListener('click', hudOlay, true);
   sv.addEventListener('wheel', function (e) {
-    const ic = e.deltaY < 0; if (!KZ.tam && ((!ic && KZ.z <= 1) || (ic && KZ.z >= KZ_MAX))) return; // sınırda sayfa kaymaya devam etsin
+    const ic = e.deltaY < 0;
+    if (!ic && KZ.z <= kzMin() + .001 && typeof kzTekerCek === 'function' && kzTekerCek(e)) return; // 17.211: en uzakta tekeri çevirmeyi sürdürünce haritaya
+    if (!KZ.tam && ((!ic && KZ.z <= kzMin() + .001) || (ic && KZ.z >= KZ_MAX))) return; // sınırda sayfa kaymaya devam etsin
     e.preventDefault(); KZ.at = 0; kzYak(KZ.z * Math.pow(1.0018, -e.deltaY * (e.deltaMode === 1 ? 33 : 1)), e.clientX, e.clientY);
   }, { passive: false });
   window.addEventListener('resize', function () { kzUygula(); });
