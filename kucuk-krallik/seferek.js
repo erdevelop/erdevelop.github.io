@@ -50,6 +50,11 @@
     const q = S.sonSefer; if (!q) return;
     if (!sonHedefVar(q)) return toast(kkL('Son seferin hedefi artık yok', 'The last march’s target is gone'));
     const old = Object.assign({}, sel);
+    if (!q.ky && typeof otkHazirBul === 'function' && kahAcik()) { // 17.208: tekrar aynı birlikle (yoksa ilk hazır birlik)
+      const i = otkHazirBul(q.tk); if (i < 0 || !otkSefereHazirla(i, false, true)) return toast(kkL('Hazır birlik yok: Ordu › Birlikler', 'No squad ready: Army › Squads'));
+      try { seferGonder(q.kind, q.target); } finally { for (const k in U) sel[k] = old[k] || 0; window.otkSec = null; }
+      kkSeferTaze(); render(); return;
+    }
     if (!q.ky) { let n = 0; for (const k in U) { sel[k] = Math.min((q.A || {})[k] || 0, S.ar[k] || 0); n += sel[k]; } if (n < 1) { for (const k in U) sel[k] = old[k] || 0; return toast(kkL('Evde bu sefer için asker yok', 'No soldiers at home for this march')); } }
     try { seferGonder(q.kind, q.target); } finally { for (const k in U) sel[k] = old[k] || 0; }
     kkSeferTaze(); render();
