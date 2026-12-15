@@ -39,10 +39,11 @@ function bycHitSar() {
   hit._byc = 1;
 }
 
-/* 17.188: kale şehrinde Büyücü salonu. Yer resim koordinatında (dünya = /2): Simya kulesinin sağ altı, alt teraste
-   yol ile sur arasındaki çimen (farm'ın solu). Resim sahne/buyucu.webp (512 geniş, taban tam genişlik; o = taban ortasının yüksekliği, hw = boy/en).
+/* 17.188: kale şehrinde Büyücü salonu. Yer resim koordinatında (dünya = /2). 17.193: eski yer [610,1050] değirmen ve
+   tarlaların (koy.js KI_TARLA) üstüne biniyordu; şimdi alt terasın doğu ucunda, vergi dairesinin sağı, yol ile
+   güney sur arasındaki boş çimen (köşe kulesi ile kapı kulesinin arası). Resim tek kademe, boyu seviyeyle değişmez. Resim sahne/buyucu.webp (512 geniş, taban tam genişlik; o = taban ortasının yüksekliği, hw = boy/en).
    Salon kurulunca (ya da kuruluşu sürerken) görünür; dokununca bina penceresi (binaDetayAc('mage')) açılır. */
-const BYC_ARSA = [610, 1050], BYC_EN = 72, BYC_RES = { yol: 'kucuk-krallik/sahne/buyucu.webp', o: .673, hw: .837 };
+const BYC_ARSA = [1298, 1100], BYC_EN = 72, BYC_RES = { yol: 'kucuk-krallik/sahne/buyucu.webp', o: .673, hw: .837 };
 function bycSahne() {
   const sv = document.querySelector('svg.scene.kkkoy'); if (!sv || typeof S === 'undefined' || !S || !S.lv) return;
   const lv = S.lv.mage || 0, var_ = lv >= 1 || !!(S.up && S.up.mage); let g = sv.querySelector('g.kiByc');
