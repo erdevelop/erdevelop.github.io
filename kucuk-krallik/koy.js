@@ -45,8 +45,9 @@ const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // arsa merkezleri (resim koordinatı, 2000×1500); binanın tabanı arsa merkezinin biraz önüne oturur
 // 17.62: arsasız zemin (her kademe tek parça çim), binalar teraslara dağıtıldı
 // 17.73: konumlar ölçülerek hesaplandı (çim maskesi + taban elması, taşma/çakışma yok); bina genişliği 72
-// 17.177: cav (Süvari ahırı) sur dışında kuzeybatı çayırda; eski yeri [330,930] Simya kulesinin (simya.js SIM_ARSA)
-const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [838, 1152], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [190, 470], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
+// 17.177: cav (Süvari ahırı) sur dışında kuzeybatı çayırdaydı; eski yeri [330,930] Simya kulesinin (simya.js SIM_ARSA)
+// 17.222: Erdal isteğiyle cav orta halkadaki boş arsaya (Okçu menzilinin sağı, alt surun önü) taşındı
+const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [838, 1152], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [1110, 940], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
 const KI_SUS = { cicek: [267, 286], fener: [428, 212], sancak: [575, 214], cesme: [767, 342], heykel: [690, 282], bahce: [241, 342], kemer: [590, 571], anit: [292, 517] }; // 17.193: kemer [645,553] → [590,571], eski yerine Büyücü salonu (buyucu.js BYC_ARSA) geldi // 17.86: sur/duvar kenarına en uzak noktaya ölçülerek alındı
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
