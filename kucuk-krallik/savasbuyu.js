@@ -51,7 +51,7 @@ function svbHtml() {
     const ac = M.lv >= B.lv, n = st[B.id] || 0, kz = svbKazanda(B.id), c = svbBedel(B), sec = M.sec === B.id;
     const alt = !ac ? kkL('Kule Sv ' + B.lv + ' gerekir', 'Needs tower Lv ' + B.lv) : kkL(B.d[0], B.d[1]) + '<br>' + simBedelYaz(c) + ' · ' + tm(svbSure(B)) + ' · ' + kkL('elde ', 'held ') + n + '/' + SVB_MAX + (kz ? kkL(' (+' + kz + ' kazanda)', ' (+' + kz + ' brewing)') : '');
     const dug = !ac ? '<span>🔒</span>' : '<span class="svbdg">' + (n > 0 ? '<button class="sm' + (sec ? ' on' : '') + '" data-svs="' + B.id + '" title="' + kkL('Sefere hazır seç', 'Choose for battle') + '">' + (sec ? '✓' : kkL('Seç', 'Pick')) + '</button>' : '') + '<button class="sm" data-svd="' + B.id + '"' + (dolu || n + kz >= SVB_MAX || !simYeter(c) ? ' disabled' : '') + '>' + kkL('Demle', 'Brew') + '</button></span>';
-    return '<div class="simr' + (ac ? '' : ' kap') + (sec && n > 0 ? ' svbon' : '') + '"><span class="simi">' + B.i + '</span><span class="simm"><b>' + kkL(B.n[0], B.n[1]) + (n > 0 ? ' <span class="svbn">×' + n + '</span>' : '') + '</b><small>' + alt + '</small></span>' + dug + '</div>';
+    return '<div class="simr' + (ac ? '' : ' kap') + (sec && n > 0 ? ' svbon' : '') + '"><span class="simi">' + (typeof ikRes === 'function' ? ikRes('svb-' + B.id, B.i) : B.i) + '</span><span class="simm"><b>' + kkL(B.n[0], B.n[1]) + (n > 0 ? ' <span class="svbn">×' + n + '</span>' : '') + '</b><small>' + alt + '</small></span>' + dug + '</div>';
   }).join('') + '</div>';
 }
 
