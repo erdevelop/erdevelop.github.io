@@ -147,7 +147,7 @@ function hudCiz() {
   hudHedefCiz(hud);
   const zu = Math.round(hudZoomUst()); if (hud._zu !== zu) { hud._zu = zu; try { kzUygula(); } catch (e) { } }
 }
-// 17.232: kaynak çekmecesi. Açık/kapalı kAyar.kayGiz'de saklanır (html.hudCekik).
+// 17.233: kaynak çekmecesi. Açık/kapalı kAyar.kayGiz'de saklanır (html.hudCekik).
 function hudCekKapali() { try { return !!(kAyar && kAyar.kayGiz); } catch (e) { return false; } }
 function hudCekmece(ac) {
   const H = document.documentElement, kay = document.getElementById('hudKay'), b = document.getElementById('hudCek');
@@ -176,7 +176,7 @@ function hudUstSigdir(hud) {
   const yer = Math.max(120, Math.floor(W - sag - solR - 8));
   if (ust._yer !== yer) { ust._yer = yer; ust.style.maxWidth = yer + 'px'; }
   const n = kay.querySelectorAll('.hudK:not([hidden])').length || 7;
-  const ks = Math.max(24, Math.min(40, Math.floor((yer - 23 - (n - 1) * 4) / n))); // 23: çekmece oku (17.232)
+  const ks = Math.max(24, Math.min(40, Math.floor((yer - 23 - (n - 1) * 4) / n))); // 23: çekmece oku (17.233)
   if (kay._ks !== ks) { kay._ks = ks; kay.style.setProperty('--ks', ks + 'px'); }
   // ⚡ satırı: doğal genişliği ölçüp yazıyı sığdır (titreme olmasın diye yalnız değişince yaz)
   const fs = parseFloat(dur.style.getPropertyValue('--durFs')) || 11, dogal = (dur.scrollWidth - 18) * 11 / fs + 18;
@@ -295,7 +295,7 @@ function hudInit() {
     '#hudAyar{--hs:30px}#hudAyar .hudC{border-width:1.5px;box-shadow:0 0 0 1.5px #3b2a17,0 2px 5px rgba(0,0,0,.5)}' +
     '#hudUst{top:calc(8px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:calc(100vw - 86px)}' +
     '#hudKay{display:flex;gap:4px;padding:0;margin:0;background:none;border:0;cursor:pointer;font:inherit}' +
-    // 17.232: kaynak çekmecesi (Erdal): soldaki ok kaynak rozetlerini sağa kaydırıp gizler / açar
+    // 17.233: kaynak çekmecesi (Erdal): soldaki ok kaynak rozetlerini sağa kaydırıp gizler / açar
     '#hudKayS{display:flex;align-items:flex-start;gap:3px}#kkHud #hudKay{min-width:0}' +
     '#kkHud #hudCek{flex:0 0 auto;width:20px;min-width:0;max-width:20px;box-sizing:border-box;height:var(--ks,40px);margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(36,24,14,.72);border:1px solid rgba(217,178,92,.6);box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}' +
     '#hudCek::before{content:"";position:absolute;inset:-6px -6px -6px -10px}' + // dokunma alanı biraz büyük
