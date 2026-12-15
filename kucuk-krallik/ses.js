@@ -2,7 +2,11 @@
 /* Küçük Krallık · Ses: efektler ve müzik.
    Ana oyun betiğinden ayrıldı; ana betikten ÖNCE yüklenir ve yalnızca tanımlar içerir. */
 
-function beep(f,d,ty,v,sl){const a=ac();if(!a||!sesOn())return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,(v||.2)*(kAyar.sesVol==null?1:kAyar.sesVol)),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+/* 17.195: efektler yumuşadı. Hepsi ortak alçak geçiren süzgeçten (2 kHz) geçer; giriş 20 ms'de yumuşak açılır,
+   çıkış biraz uzar. Frekanslar ve dalga türleri SFX tanımında (GameKingdom10.html) inceltildi. */
+let sfxOut=null;
+function sfxCikis(a){if(!sfxOut){try{const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2000;lp.Q.value=.5;const g=a.createGain();g.gain.value=.8;lp.connect(g);g.connect(a.destination);sfxOut=lp}catch(e){return a.destination}}return sfxOut}
+function beep(f,d,ty,v,sl){const a=ac();if(!a||!sesOn())return;if(a.state==='suspended')try{a.resume()}catch(e){}const t=a.currentTime,o=a.createOscillator(),g=a.createGain(),pk=Math.max(.0001,(v||.12)*(kAyar.sesVol==null?1:kAyar.sesVol));o.type=ty||'sine';o.frequency.setValueAtTime(f,t);if(sl)o.frequency.exponentialRampToValueAtTime(sl,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(pk,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.06);o.connect(g);g.connect(sfxCikis(a));o.start(t);o.stop(t+d+.1)}
 function sfx(n){try{if(sesOn()&&SFX[n])SFX[n]()}catch(e){}}
 function sfxIcon(){const b=$('sfxBtn');if(b){b.textContent=sesIkon();b.title=kkL('Ses','Sound');b.setAttribute('aria-label',b.title)}}
 /* ---- Müzik: ortaçağ havasında, akorlu ve tekrar eden ezgili 4 parça ----
@@ -17,12 +21,12 @@ const MUS=[
 ];
 function musHz(m){return 440*Math.pow(2,(m-69)/12)}
 function musRng(x){return function(){x=(x*1664525+1013904223)>>>0;return x/4294967296}}
-function musInit(){const a=ac();if(!a)return null;if(!musGain){musFilt=a.createBiquadFilter();musFilt.type='lowpass';musFilt.frequency.value=1500;musFilt.Q.value=.2;musGain=a.createGain();musGain.gain.value=.0001;musGain.connect(musFilt);musFilt.connect(a.destination);
+function musInit(){const a=ac();if(!a)return null;if(!musGain){musFilt=a.createBiquadFilter();musFilt.type='lowpass';musFilt.frequency.value=1250;musFilt.Q.value=.2;musGain=a.createGain();musGain.gain.value=.0001;musGain.connect(musFilt);musFilt.connect(a.destination);
  try{musRev=a.createConvolver();const n=Math.floor(a.sampleRate*2.4),bf=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=bf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}musRev.buffer=bf;const w=a.createGain();w.gain.value=.36;musFilt.connect(musRev);musRev.connect(w);w.connect(a.destination)}catch(e){}}return a}
 // telli çalgı (arp/lavta): hızlı vuruş, yumuşak sönüm, parlaklığı azalan filtre
 function musPluck(t,m,v,len){const a=AC,f=musHz(m),o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain(),g2=a.createGain();
  o.type='triangle';o.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.1;lp.type='lowpass';lp.Q.value=.3;
- lp.frequency.setValueAtTime(Math.min(2400,f*4),t);lp.frequency.exponentialRampToValueAtTime(Math.max(220,f*1.2),t+len*.6);
+ lp.frequency.setValueAtTime(Math.min(1800,f*4),t);lp.frequency.exponentialRampToValueAtTime(Math.max(220,f*1.2),t+len*.6);
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.028);g.gain.exponentialRampToValueAtTime(.0001,t+len);
  o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(musGain);o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05)}
 // flüt: yumuşak giriş, hafif titreşim
