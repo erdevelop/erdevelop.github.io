@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Şehir ⇄ dünya haritası yakınlaştırma geçişi (17.211, Erdal)
+/* Küçük Krallık · Şehir ⇄ dünya haritası yakınlaştırma geçişi (17.213, Erdal)
    · Kale şehrinde parmaklar en uzak ölçeğin (kzMin, koy.js) ötesine kısılırsa sahne lastik gibi direnir, kenarlardan bulut
      gelir ve "Bırak: dünya haritası" yazar. O anda bırakılırsa bulutun içinden haritaya geçilir; harita kalenin üstünden
      yakından açılıp geriye çekilir. Yeterince kısılmadan bırakılırsa ya da parmaklar geri açılırsa hiçbir şey olmaz.
