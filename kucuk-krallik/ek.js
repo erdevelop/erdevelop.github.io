@@ -134,6 +134,8 @@ const YET = {
 };
 const YET_SV = [3, 6, 10, 15]; // yetenek yuvalarının açıldığı komutan seviyeleri
 function yetVar(id) { const k = typeof S !== 'undefined' && S && S.komutan; return !!(k && Array.isArray(k.yet) && k.yet.indexOf(id) >= 0); }
+const YET_IK = { suvari: 'e-suvari', kusatma: 'e-kusatma', yagma: 'e-loot', kalkan: 'tkt-kalkan', ok: 'tkt-ok' };
+function yetIk(x) { return typeof ikRes === 'function' && YET_IK[x] ? ikRes(YET_IK[x], YET[x].i) : YET[x].i; }
 function kkYetW(u) { return (typeof komkBirlik === 'function' ? komkBirlik(u, 'w') : 1) * (u === 'cav' && yetVar('suvari') ? 1.2 : 1) * (u === 'arch' && yetVar('ok') ? 1.2 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1) * (u === 'cat' && yetVar('kusatma') ? 1.25 : 1); }
 function kkYetA(u) { return (typeof komkBirlik === 'function' ? komkBirlik(u, 'a') : 1) * (u === 'inf' && yetVar('kalkan') ? 1.25 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1); }
 function kkLootMul() { return (yetVar('yagma') ? 1.1 : 1) * kkIcLoot(); }
@@ -147,8 +149,8 @@ function yetHtml(k) {
   YET_SV.forEach(function (lv, i) {
     const id = my[i];
     if (sv < lv) { h += '<p class="eff" style="margin:4px 0">🔒 ' + kkL((i + 1) + '. yuva · Sv ' + kkDe(lv) + ' açılır', 'Slot ' + (i + 1) + ' · opens at Lv ' + lv) + '</p>'; return; }
-    if (id && YET[id]) { h += '<div class="foot" style="margin:4px 0"><span>' + YET[id].i + ' <b>' + yn(id) + '</b> <small style="color:var(--mute)">' + yd(id) + '</small></span><button class="sm g" data-yetsil="' + i + '">' + kkL('Değiştir', 'Change') + '</button></div>'; return; }
-    h += '<p class="eff" style="margin:6px 0 4px">' + kkL((i + 1) + '. yuva boş — bir ustalık seç:', 'Slot ' + (i + 1) + ' is empty — pick a mastery:') + '</p><div class="btns wrapb" style="gap:4px">' + Object.keys(YET).filter(function (x) { return my.indexOf(x) < 0; }).map(function (x) { return '<button class="sm g" data-yet="' + x + '" data-yi="' + i + '" title="' + kkEsc(yd(x)) + '">' + YET[x].i + ' ' + yn(x) + '</button>'; }).join('') + '</div>';
+    if (id && YET[id]) { h += '<div class="foot" style="margin:4px 0"><span>' + yetIk(id) + ' <b>' + yn(id) + '</b> <small style="color:var(--mute)">' + yd(id) + '</small></span><button class="sm g" data-yetsil="' + i + '">' + kkL('Değiştir', 'Change') + '</button></div>'; return; }
+    h += '<p class="eff" style="margin:6px 0 4px">' + kkL((i + 1) + '. yuva boş — bir ustalık seç:', 'Slot ' + (i + 1) + ' is empty — pick a mastery:') + '</p><div class="btns wrapb" style="gap:4px">' + Object.keys(YET).filter(function (x) { return my.indexOf(x) < 0; }).map(function (x) { return '<button class="sm g" data-yet="' + x + '" data-yi="' + i + '" title="' + kkEsc(yd(x)) + '">' + yetIk(x) + ' ' + yn(x) + '</button>'; }).join('') + '</div>';
   });
   return h + '</div>';
 }
