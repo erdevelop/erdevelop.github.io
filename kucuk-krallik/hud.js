@@ -42,7 +42,11 @@ var hudBek = 0;
 
 // 17.100: kaynak sayıları kısa (6.184 · 59,9K · 312K · 1,2M); şeritte "312.099" gibi uzun yazılar üstte çok yer kaplıyordu
 function hudKisa(v) {
-  v = String(v || '').trim(); if (!/^[\d.,]+$/.test(v)) return v;
+  v = String(v || '').trim();
+  // 17.207: fmt ile kısaltılmış sayılar ("71,6Mr", "1,94Mn") en çok 5 karaktere iner; 320 px'te üst şeritteki sayılar birbirine değiyordu
+  const m = /^(\d+)([.,]\d+)?\s?(Mn|Mr|Tn|Kd|Kn|Sk|M|B|T|Qa|Qi|Sx)$/.exec(v);
+  if (m) return m[1] + (m[2] && m[1].length < 2 ? m[2].slice(0, 2) : '') + m[3];
+  if (!/^[\d.,]+$/.test(v)) return v;
   const n = parseInt(v.replace(/[.,]/g, ''), 10); if (!isFinite(n)) return v;
   const k = function (x, d) { return (Math.floor(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',').replace(/,0+$/, ''); };
   if (n >= 1e9) return k(n / 1e9, n >= 1e10 ? 0 : 1) + 'B';
@@ -282,6 +286,7 @@ function hudInit() {
     // kısa (yatay) ekranlar: daha küçük düğmeler, Komutan alt sıraya
     '@media (max-height:560px){.hudSol{--hs:40px;gap:6px 8px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}.hudSol .hudL{font-size:9.5px}.hudAlt .hudD{--hs:46px}.hudAlt .hudD.hudB{--hs:58px}#hudPor{--hs:48px}#kkHud .hudUstP{height:100px}.hudSag{bottom:calc(84px + env(safe-area-inset-bottom,0px));--hs:38px;gap:5px 8px}.hudSag .hudSagB{--hs:46px}.hudSag .hudL{font-size:9.5px}}' +
     '@media (max-width:380px){#hudKay{--ks:34px}.hudSol{--hs:42px}.hudAlt{gap:8px}}' +
+    '@media (max-width:340px){#hudKay .hudK>b{font-size:9px;letter-spacing:-.4px}}' + // 17.207: 5 karakterlik sayılar (101Mr) yan yana değmesin
     '@media (prefers-reduced-motion:reduce){#kkHud .hudYeni .hudC{animation:none}}' +
     '#hudHdf{left:max(10px,env(safe-area-inset-left,0px));bottom:calc(178px + env(safe-area-inset-bottom,0px));--hs:52px;max-width:72px}#kkHud #hudHdf{position:fixed;z-index:61;pointer-events:auto}@media (max-height:560px){#hudHdf{--hs:44px}#hudHdf .hudC>b{font-size:22px}}#hudHdf .hudC{border-color:#f5d27a;box-shadow:0 0 0 2px #3b2a17,0 0 12px rgba(245,198,74,.55),inset 0 2px 4px rgba(255,255,255,.2)}#hudHdf .hudC>b{font-size:26px;line-height:1}' +
     'html.hudOn.hudHdfVar #hudIs{bottom:var(--hudHdfUst,240px)}' +
