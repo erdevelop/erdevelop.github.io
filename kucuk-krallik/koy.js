@@ -206,9 +206,7 @@ function koyKur() {
     rz.innerHTML = '<circle class="kkrzz" r="7.4"/><circle class="kkrzh" r="7.4" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90)"/><text class="kkrzt" y=".35" text-anchor="middle" dominant-baseline="middle"></text>';
     g.appendChild(rz);
     // 17.217: yeterince yakınlaşınca (KZ_AD_Z) rozetin altında bina adı (Erdal)
-    const ad = document.createElementNS(NS, 'g'); ad.setAttribute('class', 'kkad'); ad.setAttribute('pointer-events', 'none');
-    ad.innerHTML = '<rect class="kkadz" rx="5" height="11" y="-5.5"/><text class="kkadt" y=".4" text-anchor="middle" dominant-baseline="middle"></text>';
-    g.appendChild(ad);
+    g.appendChild(kzAdYeni());
   });
   // duman: kale avlusu ve demir madeni
   [['main', -.18, -.62], ['iron', .12, -.42], ['saw', -.2, -.55]].forEach(function (d) {
@@ -255,6 +253,7 @@ function koyYerles() {
     if (ic.getAttribute('transform') !== t) ic.setAttribute('transform', t);
     koyRozet(g, k, l, dis);
   }
+  kzEtiketler();
 }
 /* Rozet her zaman aynı boyda görünsün diye dış ölçeğin tersiyle ölçeklenir; konumu binanın sağ alt köşesi */
 function koyRozet(g, k, l, dis) {
@@ -272,8 +271,8 @@ function koyRozet(g, k, l, dis) {
   if (rz.getAttribute('transform') !== t) rz.setAttribute('transform', t);
   const ad = g.querySelector('.kkad');
   if (ad) {
-    const at = ad.querySelector('text'); let ay = k; try { ay = kkT(D[k].n); } catch (e) { }
-    if (at.textContent !== ay) { at.textContent = ay; const gw = Math.max(24, ay.length * 4.3 + 10); const r = ad.querySelector('rect'); r.setAttribute('width', gw.toFixed(1)); r.setAttribute('x', (-gw / 2).toFixed(1)); }
+    let ay = k; try { ay = kkT(D[k].n); } catch (e) { }
+    kzAdYaz(ad, ay);
     const ta = 'translate(' + bx.toFixed(1) + ' ' + (by + 12.5 * zk / dis).toFixed(2) + ') scale(' + (zk / dis).toFixed(4) + ')';
     if (ad.getAttribute('transform') !== ta) ad.setAttribute('transform', ta);
   }
@@ -285,6 +284,35 @@ function koyRozet(g, k, l, dis) {
   rz.classList.toggle('yap', !!p);
   const da = (p * 100).toFixed(1) + ' 100'; if (h.getAttribute('stroke-dasharray') !== da) h.setAttribute('stroke-dasharray', da);
 }
+/* 17.232: ortak bina adı etiketi. KOY_YER binaları etiketi koyRozet'te alır; sahneye ayrı çizilen binalar
+   (simya.js kiSim, buyucu.js kiByc ve ileride eklenecekler) şunu yapar:
+     · bina grubuna data-kzad="<görünen ad>" (dil değişince yeniden yazılabilir),
+     · seviye rozeti grubuna class "kzRz" ve data-rx / data-ry (grubun içinde rozetin dünya birimi konumu),
+     · çizdikten sonra kzEtiket(g) çağırır.
+   Böylece ad, yakınlaşınca (KZ_AD_Z) rozetin altında çıkar; rozet ve ad açılış ölçeğinin ötesinde ekranda aynı boyda kalır.
+   kzUygula ölçek değişince koyYerles → kzEtiketler ile hepsi yeniden ölçeklenir. Grubun dış ölçeği (scale) olmamalı. */
+function kzAdYeni() {
+  const ad = document.createElementNS('http://www.w3.org/2000/svg', 'g'); ad.setAttribute('class', 'kkad'); ad.setAttribute('pointer-events', 'none');
+  ad.innerHTML = '<rect class="kkadz" rx="5" height="11" y="-5.5"/><text class="kkadt" y=".4" text-anchor="middle" dominant-baseline="middle"></text>';
+  return ad;
+}
+function kzAdYaz(ad, ay) {
+  const at = ad.querySelector('text'); if (!at || at.textContent === ay) return;
+  at.textContent = ay; const gw = Math.max(24, ay.length * 4.3 + 10), r = ad.querySelector('rect');
+  r.setAttribute('width', gw.toFixed(1)); r.setAttribute('x', (-gw / 2).toFixed(1));
+}
+function kzEtiket(g) {
+  if (!g) return; const rz = g.querySelector('.kzRz'); if (!rz) return;
+  const bx = +rz.getAttribute('data-rx') || 0, by = +rz.getAttribute('data-ry') || 0;
+  const zk = typeof KZ !== 'undefined' && KZ.z > KZ_AC.z ? KZ_AC.z / KZ.z : 1;
+  const t = 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') scale(' + zk.toFixed(4) + ')';
+  if (rz.getAttribute('transform') !== t) rz.setAttribute('transform', t);
+  let ad = g.querySelector(':scope > .kkad'); if (!ad) { ad = kzAdYeni(); g.appendChild(ad); }
+  kzAdYaz(ad, g.getAttribute('data-kzad') || '');
+  const ta = 'translate(' + bx.toFixed(1) + ' ' + (by + 12.5 * zk).toFixed(2) + ') scale(' + zk.toFixed(4) + ')';
+  if (ad.getAttribute('transform') !== ta) ad.setAttribute('transform', ta);
+}
+function kzEtiketler() { Array.prototype.forEach.call(document.querySelectorAll('svg.scene [data-kzad]'), kzEtiket); }
 /* Köylüler: kurulu bina sayısına göre yollarda yürür; ordu varsa kışla önünde nöbetçiler */
 let _koyHalkN = -1;
 function koyHalk() {
