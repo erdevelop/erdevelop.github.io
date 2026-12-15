@@ -5,7 +5,7 @@
    · Üretim binaları (Oduncu, Taş ocağı, Çiftlik, Kuyu, Demir madeni) seviye başına 2 işçi yeri açar;
      üretim, dolu işçi yeri oranındadır. Köylüler boş yerlere kendiliğinden dağılır; isteyen her binada elle ayarlar.
    · Köylü, askerin dörtte biri kadar yemek ve su tüketir.
-   · Asker sınırı: her kışla kendi birliği için 10 + 15 × seviye (seferdeki, eğitimdeki ve yaralılar dahil).
+   · Asker sınırı: her kışla kendi birliği için 10 + 15 × seviye, Sv 20'den sonra her seviye ×1,07 (seferdeki, eğitimdeki ve yaralılar dahil).
    Ana betikten ÖNCE ya da SONRA yüklenebilir; yalnızca tanımlar içerir. kyInit ana betiğin sonunda çağrılır. */
 const KY = { kcTaban: 5, kcSv: 10, yerSv: 2, dogum: 90, egitF: 25, egitSn: 12, yF: .005, yA: .00375, askTaban: 10, askSv: 15, bedava: 10 };
 const KY_IS = { wood: 'w', stone: 's', farm: 'f', well: 'a', iron: 'i' };
@@ -82,7 +82,9 @@ function kyEl(k, d) {
   save(); render();
 }
 /* ===== asker sınırı: kışla başına ===== */
-function kyAskCap(k, L) { L = L || S.lv; const l = L[k] || 0; return l > 0 ? Math.round(KY.askTaban + KY.askSv * kyLin(l)) : 0; }
+// 17.202: Sv 20'ye kadar 10 + 15 × Sv; sonrası her seviye ×1,07 (Erdal seçti: geç oyunda ordu üretimle birlikte büyüsün; Sv 50 ≈ 2.500)
+const KY_ASK_KAT = 1.07, KK_YUM_ASK = 20;
+function kyAskCap(k, L) { L = L || S.lv; const l = L[k] || 0; if (!(l > 0)) return 0; const t = KY.askTaban + KY.askSv * Math.min(l, KK_YUM_ASK); return Math.round(l > KK_YUM_ASK ? t * Math.pow(KY_ASK_KAT, l - KK_YUM_ASK) : t); }
 function kyAskSay(k) {
   let n = (S.ar && S.ar[k]) || 0;
   if (S.tr && S.tr[k]) n += S.tr[k].n || 0;
