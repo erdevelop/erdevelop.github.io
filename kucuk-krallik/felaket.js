@@ -75,15 +75,15 @@
   /* ---------- kart ---------- */
   function html() {
     const A = aktif(), now = Date.now();
-    let h = '<div class="top"><h3>' + kartIk('felaket', '🧯') + ' ' + kkL('Felaketler ve önlemler', 'Disasters & precautions') + '</h3><span class="lv">' + (A ? TUR[A.t].i + ' ' + kkL(TUR[A.t].ad[0], TUR[A.t].ad[1]) : '✅ ' + kkL('güvende', 'safe')) + '</span></div>';
+    let h = '<div class="top"><h3>' + kartIk('felaket', '🧯') + ' ' + kkL('Felaketler ve önlemler', 'Disasters & precautions') + '</h3><span class="lv">' + (A ? ikRes('fel-' + A.t, TUR[A.t].i) + ' ' + kkL(TUR[A.t].ad[0], TUR[A.t].ad[1]) : '✅ ' + kkL('güvende', 'safe')) + '</span></div>';
     if (A) {
       const T = TUR[A.t], c = muBedel();
-      h += '<div class="felA"><b>' + T.i + ' ' + kkL(T.ad[0] + ' sürüyor', T.ad[1] + ' in progress') + '</b><small>' + kkL(T.d[0], T.d[1]) + ' ' + (typeof kkBufMetin === 'function' ? kkBufMetin(T.buf, A.x) : '') + ' · ' + kkL('kalan ', 'left ') + tm(Math.max(0, (A.son - now) / 1000)) + '</small><button class="sm" data-fmu="1"' + ((S.g || 0) >= c ? '' : ' disabled') + '>' + kkL(T.mu[0], T.mu[1]) + ' · <i class="ic g"></i> ' + fmt(c) + '</button></div>';
+      h += '<div class="felA"><b>' + ikRes('fel-' + A.t, T.i) + ' ' + kkL(T.ad[0] + ' sürüyor', T.ad[1] + ' in progress') + '</b><small>' + kkL(T.d[0], T.d[1]) + ' ' + (typeof kkBufMetin === 'function' ? kkBufMetin(T.buf, A.x) : '') + ' · ' + kkL('kalan ', 'left ') + tm(Math.max(0, (A.son - now) / 1000)) + '</small><button class="sm" data-fmu="1"' + ((S.g || 0) >= c ? '' : ' disabled') + '>' + kkL(T.mu[0], T.mu[1]) + ' · <i class="ic g"></i> ' + fmt(c) + '</button></div>';
     } else if (stg0() < 2) h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kasaba çağından sonra köye ara sıra yangın, salgın ya da kıtlık gelebilir. Önlemleri şimdiden kurabilirsin.', 'From the Town age on, fire, plague or famine may strike now and then. You can prepare already.') + '</small></p>';
     else h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Ara sıra yangın, salgın ya da kıtlık gelir. Her önlem seviyesi kendi felaketini %10 olasılıkla önler, zararı %15 ve süreyi %10 azaltır.', 'Fire, plague or famine strike now and then. Each precaution level prevents its disaster with a 10% chance and cuts the damage by 15% and the duration by 10%.') + '</small></p>';
     h += '<div class="fell">' + ONLEM.map(function (o) {
       const l = lv(o.id), T = TUR[o.f], c = l < OMAX ? bedel(o) : null;
-      return '<div class="felr"><span class="feli">' + o.i + '</span><span class="felm"><b>' + kkL(o.ad[0], o.ad[1]) + ' · ' + kkL('Sv ', 'Lv ') + l + '/' + OMAX + '</b><small>' + T.i + ' ' + kkL(T.ad[0], T.ad[1]) + (l ? ' · ' + kkL('önleme %', 'prevent ') + (10 * l) + kkL('', '%') + ' · ' + kkL('zarar −%', 'damage −') + (15 * l) + kkL('', '%') : '') + (c ? ' · ' + Object.keys(c).map(function (r) { return '<i class="ic ' + r + '"></i>' + fmt(c[r]); }).join(' ') : '') + '</small></span>' +
+      return '<div class="felr"><span class="feli">' + ikRes('onl-' + o.id, o.i) + '</span><span class="felm"><b>' + kkL(o.ad[0], o.ad[1]) + ' · ' + kkL('Sv ', 'Lv ') + l + '/' + OMAX + '</b><small>' + ikRes('fel-' + o.f, T.i) + ' ' + kkL(T.ad[0], T.ad[1]) + (l ? ' · ' + kkL('önleme %', 'prevent ') + (10 * l) + kkL('', '%') + ' · ' + kkL('zarar −%', 'damage −') + (15 * l) + kkL('', '%') : '') + (c ? ' · ' + Object.keys(c).map(function (r) { return '<i class="ic ' + r + '"></i>' + fmt(c[r]); }).join(' ') : '') + '</small></span>' +
         (c ? '<button class="sm" data-fon="' + o.id + '"' + (yeter(c) ? '' : ' disabled') + '>' + (l ? '⬆️' : kkL('Kur', 'Build')) + '</button>' : '<span class="felmax">✓</span>') + '</div>';
     }).join('') + '</div>';
     return h;

@@ -78,7 +78,7 @@ function revirRender(){
  if(acik){if(el.previousElementSibling!==kart)kart.after(el)}else{const a=$('army');if(a&&el.nextElementSibling!==a)a.before(el)}
  el.classList.remove('hide');
  const kur=Math.round(Math.min(.9,Math.min(.5,.12+(L.revir||0)*.06)+(typeof kkWoundAdd==='function'?kkWoundAdd():0))*100),hz=revirHiz(),bug=S.revG&&S.revG.d===new Date().toDateString()?S.revG.n:0;
- let h='<div class="top"><h3>🩹 '+kkL('Revir','Infirmary')+'</h3><span class="lv">'+(n?fmt(n)+kkL(' yaralı',' wounded'):kkL('boş','empty'))+'</span></div>';
+ let h='<div class="top"><h3>'+kartIk('revir','🩹')+' '+kkL('Revir','Infirmary')+'</h3><span class="lv">'+(n?fmt(n)+kkL(' yaralı',' wounded'):kkL('boş','empty'))+'</span></div>';
  if(n){
   const ilk=REV_SIRA.concat(Object.keys(S.revir)).find(k=>(S.revir[k]||0)>=1),c=ilk?revirSn(ilk):1,pr=Math.min(100,(S.revP||0)/c*100),kal=revirKalanSn(),sf=(S.canta&&S.canta.sifa)||0,ad=revirAltinDk(),b10=Math.ceil(Math.min(kal,600)/60*ad),bH=Math.ceil(kal/60*ad);
   h+='<div class="revl">'+REV_SIRA.concat(Object.keys(S.revir).filter(x=>REV_SIRA.indexOf(x)<0)).filter(k=>U[k]&&(S.revir[k]||0)>=1).map(k=>'<span>'+kkT(U[k].n)+' <b>'+fmt(Math.floor(S.revir[k]))+'</b></span>').join('')+'</div>';

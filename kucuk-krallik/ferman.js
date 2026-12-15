@@ -56,11 +56,11 @@ function ferHtml() {
   if (!ferAcik()) return h + '</div><p class="eff" style="margin:0">🔒 ' + kkL('Kasaba çağında açılır.', 'Opens in the Town age.') + '</p>';
   const F = fer(), et = ferEtkin();
   h += '<span class="lv">' + (et ? tm(Math.max(0, (F.e - Date.now()) / 1000)) : kkL('bugün seçilmedi', 'none today')) + '</span></div>';
-  if (et) h += '<p class="eff fera"><b>' + FER[et].i + ' ' + kkL(FER[et].n[0], FER[et].n[1]) + '</b><br>' + ferMetin(FER[et]) + '</p>';
+  if (et) h += '<p class="eff fera"><b>' + ikEmo(FER[et].i) + ' ' + kkL(FER[et].n[0], FER[et].n[1]) + '</b><br>' + ferMetin(FER[et]) + '</p>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + (F.k ? kkL('Yarın üç yeni ferman önerilecek.', 'Three new edicts tomorrow.') : kkL('Günde bir ferman yayımlarsın; 8 saat geçerli. Her fermanın bir kazancı, bir bedeli var.', 'Issue one edict a day; it lasts 8 hours. Every edict has a gain and a price.')) + '</small></p>';
   h += '<div class="ferl">' + ferGunluk().map(function (k) {
     const f = FER[k], on = F.k === k;
-    return '<div class="ferr' + (on ? ' on' : '') + '"><span class="feri">' + f.i + '</span><span class="ferm"><b>' + kkL(f.n[0], f.n[1]) + '</b><small>' + ferMetin(f) + '</small></span>' + (F.k ? (on ? '<span class="ferok">✓</span>' : '') : '<button class="sm" data-fer="' + k + '">' + kkL('Yayımla', 'Issue') + '</button>') + '</div>';
+    return '<div class="ferr' + (on ? ' on' : '') + '"><span class="feri">' + ikEmo(f.i) + '</span><span class="ferm"><b>' + kkL(f.n[0], f.n[1]) + '</b><small>' + ferMetin(f) + '</small></span>' + (F.k ? (on ? '<span class="ferok">✓</span>' : '') : '<button class="sm" data-fer="' + k + '">' + kkL('Yayımla', 'Issue') + '</button>') + '</div>';
   }).join('') + '</div>';
   return h;
 }

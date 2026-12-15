@@ -71,7 +71,7 @@ function laBagisPencere(dal) {
     return '<p class="eff" style="margin:0 0 8px">' + kkL('Hangi kaynağı bağışlayacaksın? Odun, taş, yemek ve su 1, demir 2, altın 3 puan değerinde.', 'Which resource will you donate? Wood, stone, food and water are worth 1 point, iron 2, gold 3.') + '</p>' +
       '<div class="lar">' + ['w', 's', 'f', 'a', 'i', 'g'].map(function (r) { return '<button class="sm' + (r === sec ? '' : ' g') + '" data-lar="' + r + '"' + ((S[r] || 0) < 1 ? ' disabled' : '') + '><i class="ic ' + r + '"></i>' + fmt(Math.floor(S[r] || 0)) + '</button>'; }).join('') + '</div>' +
       '<div class="lao">' + satir + '</div>' +
-      '<p class="eff" style="margin:8px 0 0"><small>' + d.i + ' ' + kkEsc(kkL(d.n[0], d.n[1])) + ' · Sv ' + L + '/' + laCap() + ' · ' + kkEsc(laEtkiMetin(d, L)) + '</small></p>';
+      '<p class="eff" style="margin:8px 0 0"><small>' + ikEmo(d.i) + ' ' + kkEsc(kkL(d.n[0], d.n[1])) + ' · Sv ' + L + '/' + laCap() + ' · ' + kkEsc(laEtkiMetin(d, L)) + '</small></p>';
   };
   const ac = function () {
     kkMAc(d.i + ' ' + kkEsc(kkL(d.n[0], d.n[1])) + ' · ' + kkL('Bağış', 'Donate'), ciz(), function (e, b) {
@@ -118,7 +118,7 @@ function laHtml() {
   s += G < LA_GMAX ? '<div class="labar"><i style="width:' + Math.min(100, Math.round((tp - gA) / Math.max(1, gB - gA) * 100)) + '%"></i></div><p class="eff" style="margin:2px 0 8px"><small>' + kkL('Toplam bağış ' + fmt(tp) + ' · Lonca Sv ' + (G + 1) + ' için ' + fmt(gB) + ' · dal sınırı Sv ' + laCap(), 'Total donations ' + fmt(tp) + ' · Guild Lv ' + (G + 1) + ' at ' + fmt(gB) + ' · branch cap Lv ' + laCap()) + (L.hata ? ' · ⚠️ ' + kkL('bağlantı yok', 'offline') : '') + '</small></p>' : '<p class="eff" style="margin:2px 0 8px"><small>' + kkL('Lonca en üst seviyede.', 'Guild at max level.') + '</small></p>';
   LA.forEach(function (d) {
     const acik = laAcik(d), top = L.top[d.k] || 0, ham = laSv(top), Lv = Math.min(laCap(), ham), a = laEsik(ham), b = laEsik(ham + 1), sinir = ham >= laCap();
-    s += '<div class="larow' + (acik ? '' : ' kilit') + '"><span class="laic">' + d.i + '</span><span class="lamid"><b>' + kkEsc(kkL(d.n[0], d.n[1])) + ' <small>Sv ' + Lv + '/' + laCap() + '</small></b>' +
+    s += '<div class="larow' + (acik ? '' : ' kilit') + '"><span class="laic">' + ikEmo(d.i) + '</span><span class="lamid"><b>' + kkEsc(kkL(d.n[0], d.n[1])) + ' <small>Sv ' + Lv + '/' + laCap() + '</small></b>' +
       (acik ? '<small>' + kkEsc(laEtkiMetin(d, Lv)) + (sinir ? ' · ' + kkL('sınırda — Lonca Sv yükselince devam eder', 'capped — continues when the guild levels up') : ' → ' + laEtkiDeger(d, Lv + 1)) + '</small><span class="labar k"><i style="width:' + Math.min(100, Math.round((top - a) / Math.max(1, b - a) * 100)) + '%"></i></span><small>' + fmt(top) + ' / ' + fmt(b) + kkL(' puan', ' pts') + ' · ' + kkL('senin ' + fmt(L.b[d.k] || 0), 'yours ' + fmt(L.b[d.k] || 0)) + '</small>'
         : '<small>🔒 ' + kkL('Lonca Sv ' + d.acil + ' olunca açılır', 'Unlocks at Guild Lv ' + d.acil) + '</small>') + '</span>' +
       (acik ? '<button class="sm" data-lab="' + d.k + '">' + kkL('Bağışla', 'Donate') + '</button>' : '') + '</div>';
