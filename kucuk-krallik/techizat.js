@@ -97,7 +97,7 @@ function tczCiz() {
    Düğümler, çizgiler ve alttan açılan kart penceresi araştırma ağacının (arastirma.js 17.108) görünümünü kullanır. */
 const TCZ_IK = { oInf: '🧱', oSpear: '🔱', oArch: '🔥', oCav: '🐎', kSiege: '⚙️', wMage: '🪄', aMage: '🥻', oMage: '🔮', eMage: '🧙' };
 // resmi olan teçhizat (gelmezse emoji): esya/tc-*.webp
-const TCZ_RES = { wMage: 'asa', aMage: 'cuppe', oMage: 'kure', eMage: 'secme' };
+const TCZ_RES = { wMage: 'asa', aMage: 'cuppe', oMage: 'kure', eMage: 'secme', wInf: 'inf-w', wSpear: 'spear-w', wArch: 'arch-w', aArch: 'arch-a', wCav: 'cav-w', wCat: 'cat-w' };
 function tczResYol(k) { const r = TCZ_RES[k]; return r && typeof kkResVar === 'function' && kkResVar('kucuk-krallik/esya/tc-' + r + '.webp') ? 'kucuk-krallik/esya/tc-' + r + '.webp' : ''; }
 function tczIk(k) { const y = tczResYol(k); if (y) return '<img src="' + y + '" alt="" style="width:30px;height:30px;object-fit:contain">'; return TCZ_IK[k] || (k[0] === 'w' ? '🗡️' : k[0] === 'a' ? '🛡️' : k[0] === 'e' ? '⭐' : '⚒️'); }
 function tczAd(k) { return kkL(D[k].n, TCZ_EN[k] || D[k].n); }
