@@ -4,7 +4,7 @@
 (function () {
   const HARIC = ['tik', 'ogti', 'kkbyR'];
   function uygun(t) {
-    if (!t || t.tagName !== 'IMG' || !t.closest('body') || t.closest('#hkM,#kkByt,svg')) return false;
+    if (!t || t.tagName !== 'IMG' || !t.closest('body') || t.closest('#hkM,#kkByt,svg,#otkpv .otkc,#otkpv .otks')) return false;
     for (let i = 0; i < HARIC.length; i++) if (t.classList.contains(HARIC[i])) return false;
     return !!t.getAttribute('src');
   }

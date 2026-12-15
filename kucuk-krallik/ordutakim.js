@@ -196,7 +196,7 @@ function otkPencereHtml(i) {
   // komutan seçimi
   const L = (typeof kahSirali === 'function' ? kahSirali() : kahListe()).filter(function (x) { return x.kart && x.kart !== ak && otkDef(x.kart); });
   const fil = _otkFil;
-  h += '<div class="otkh"><b>' + kkL('Komutan seç', 'Pick commanders') + '</b><small>' + kkL('dokun: ekle / çıkar', 'tap: add / remove') + '</small></div>';
+  h += '<div class="otkh"><b>' + kkL('Komutan seç', 'Pick commanders') + '</b><small>' + kkL('dokun: ekle / çıkar · basılı tut: kart', 'tap: add / remove · hold: card') + '</small></div>';
   h += '<div class="otkfl"><button class="' + (fil ? '' : 'on') + '" data-otkf="">' + kkL('Hepsi', 'All') + '</button>' + Object.keys(U).filter(otkBirlikAcik).map(function (k) { return '<button class="' + (fil === k ? 'on' : '') + '" data-otkf="' + k + '"><img src="kucuk-krallik/birim/' + k + '-k.webp" alt="">' + kkEsc(kkT(U[k].n)) + '</button>'; }).join('') + '</div>';
   const L2 = fil ? L.slice().sort(function (a, b) { return (otkYetKisa(b.kart).b === fil) - (otkYetKisa(a.kart).b === fil); }) : L;
   h += '<div class="otkpk">' + (L2.length ? L2.map(function (x) {
@@ -548,3 +548,49 @@ function takimInit() {
   setInterval(function () { try { otkCiz(); } catch (e) { } }, 1000);
   setTimeout(function () { try { otkCiz(); } catch (e) { } }, 50);
 }
+
+/* 17.222: birlik penceresinde komutana basılı tutunca kartı (arka yüz: biyografi, istatistik, yetenekler) açılır; seçim değişmez */
+(function () {
+  let zm = null, x0 = 0, y0 = 0, yut = 0;
+  function iptal() { if (zm) { clearTimeout(zm); zm = null; } }
+  function kapat() { const m = document.getElementById('otkKD'); if (m) m.classList.remove('on'); }
+  function ac(id) {
+    const def = typeof komkDef === 'function' ? komkDef(id) : null; if (!def) return;
+    const c = (komk().k || {})[id] || {};
+    let m = document.getElementById('otkKD');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'otkKD'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+      m.addEventListener('click', function (e) {
+        if (e.target.closest('.kmkf') && !e.target.closest('[data-otkkx]')) return; // kartı çevir (komutanbio.js)
+        e.stopPropagation(); kapat();
+      });
+      document.body.appendChild(m);
+    }
+    const kart = typeof komkCevirHtml === 'function' ? komkCevirHtml(def, c, { arka: 1 }) : komkKartHtml(def, c, { buyuk: 1 });
+    m.innerHTML = '<div class="otkkdk"><div class="kmkdt">' + kart + '</div><small>' + kkL('Kartı çevirmek için dokun · kapatmak için dışarı dokun', 'Tap the card to flip · tap outside to close') + '</small></div><button class="otkkdx" data-otkkx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button>';
+    m.classList.add('on');
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) { }
+    try { sfx('tap'); } catch (x) { }
+  }
+  window.otkKartGoster = ac;
+  function hedef(t) { return t && t.closest ? t.closest('#otkpv [data-otkk],#otkpv [data-otkc]') : null; }
+  document.addEventListener('pointerdown', function (e) {
+    iptal(); const b = hedef(e.target); if (!b || (e.button && e.button !== 0)) return;
+    x0 = e.clientX; y0 = e.clientY;
+    const id = b.dataset.otkk || b.dataset.otkc;
+    zm = setTimeout(function () { zm = null; yut = Date.now(); ac(id); }, 420);
+  }, true);
+  document.addEventListener('pointermove', function (e) { if (zm && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 10) iptal(); }, true);
+  ['pointerup', 'pointercancel', 'scroll'].forEach(function (ev) { document.addEventListener(ev, iptal, true); });
+  // uzun basıştan sonra gelen tıklama seçimi değiştirmesin (ve açılan pencereyi hemen kapatmasın)
+  window.addEventListener('click', function (e) { if (yut && Date.now() - yut < 1500) { yut = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('contextmenu', function (e) { if (hedef(e.target)) e.preventDefault(); }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kapat(); });
+  const st = document.createElement('style');
+  st.textContent = '#otkpv .otkc,#otkpv .otks{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#otkpv .otkc *,#otkpv .otks *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
+    '#otkKD{position:fixed;inset:0;z-index:320;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,10,9,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +
+    '#otkKD.on{display:flex;animation:kbyf .18s ease-out}' +
+    '#otkKD .otkkdk{width:min(92vw,340px);max-height:calc(100dvh - 32px);overflow:auto;display:flex;flex-direction:column;gap:8px}#otkKD .otkkdk>small{text-align:center;color:#ddd;font-size:11.5px}' +
+    '#otkKD .otkkdx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:40px!important;min-width:0!important;height:40px;min-height:0;padding:0!important;border-radius:50%!important;box-shadow:none;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:18px}';
+  document.head.appendChild(st);
+})();
