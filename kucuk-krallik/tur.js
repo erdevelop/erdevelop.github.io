@@ -143,7 +143,7 @@ function turCiz() {
     // 3) yeni açılan sekme
     const yeni = document.querySelector('#tabs .tab.kkYeniBek');
     if (yeni && turGorunur(yeni) && !turEkranda(yeni) && !turKatman() && Date.now() - (window._turYeniKay || 0) > 2500) { window._turYeniKay = Date.now(); try { yeni.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } } // yeni sekme düğmesi ekran dışındaysa oraya kaydır
-    if (yeni && turGorunur(yeni)) { turGoster(yeni, kkL('Yeni: ' + (yeni.textContent || '').trim() + ' · dokun', 'New: ' + (yeni.textContent || '').trim() + ' · tap')); return; }
+    if (yeni && turGorunur(yeni)) { const sn = document.getElementById('kkSonraki'); if (sn && sn.offsetParent && /^✨/.test(sn.textContent || '') && (turGez(yeni) || yeni).getBoundingClientRect().top > window.innerHeight * .7) { turGoster(yeni, null); return; } /* 17.204: alt şeritte zaten "✨ … sekmesine dokun" yazıyor; içeriğin üstüne binen baloncuk yerine yalnız parmak */ turGoster(yeni, kkL('Yeni: ' + (yeni.textContent || '').trim() + ' · dokun', 'New: ' + (yeni.textContent || '').trim() + ' · tap')); return; }
     // 4) başlangıç rehberinin hedefi. Sıra: hedef başka sekmedeyse o sekme düğmesi → hedefin kendisi → ekran dışındaysa "Sıradaki hedef" kartı ya da yön notu
     const rk = window._kkRehKart, rt = window._kkRehT || ''; let rb = window._kkRehB;
     if (rk && !turModal()) {

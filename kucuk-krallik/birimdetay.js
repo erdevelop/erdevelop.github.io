@@ -29,7 +29,7 @@ function buSaldiri(k) {
   const L = [];
   const ek = function (ad, x) { if (x && Math.abs(x - 1) > 1e-6) L.push([ad, x]); };
   if (D[KW[k]]) ek(kkT(D[KW[k]].n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv[KW[k]] || 0), 1 + .1 * (S.lv[KW[k]] || 0));
-  try { ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetW(k)); } catch (e) { }
+  try { const kc = typeof kdmCarpan === 'function' ? kdmCarpan(k) : 1; ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetW(k) / kc); ek('⬆️ ' + kkL('Kademe', 'Tier'), kc); } catch (e) { }
   ek(kkT(D.tatk.n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv.tatk || 0), 1 + .08 * (S.lv.tatk || 0));
   if (k === 'cat') ek(kkL('Katapult saldırı payı', 'Catapult siege bonus'), 1.5);
   try { const h = HAVA[havaNow()]; ek(kkL('Hava: ', 'Weather: ') + kkL(h.n, h.ne), hvU(k)); } catch (e) { }
@@ -39,9 +39,15 @@ function buCan(k) {
   const L = [];
   const ek = function (ad, x) { if (x && Math.abs(x - 1) > 1e-6) L.push([ad, x]); };
   if (D[KA[k]]) ek(kkT(D[KA[k]].n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv[KA[k]] || 0), 1 + .1 * (S.lv[KA[k]] || 0));
-  try { ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetA(k)); } catch (e) { }
+  try { const kc = typeof kdmCarpan === 'function' ? kdmCarpan(k) : 1; ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetA(k) / kc); ek('⬆️ ' + kkL('Kademe', 'Tier'), kc); } catch (e) { }
   ek(kkT(D.tdef.n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv.tdef || 0), 1 + .08 * (S.lv.tdef || 0));
   return L.concat(buOrtak());
+}
+// 17.204: kısa görünümde kademe satırı (K2+ asker varsa); dokununca Terfi penceresi
+function buKdm(k) {
+  try { if (typeof kdmDag !== 'function' || !(kdmAcikEn(k) > 0 || kdmSay(k).some(function (x) { return x > 0; }))) return ''; const say = kdmDag(k), y = kdmYuz(kdmOrtSay(say)), en = kdmAcikEn(k);
+    const u = say[1] + say[2] + say[3], t = u > 0 ? 'K2+ ' + fmt(u) : kkL('Terfi', 'Promote');
+    return buSat('⬆️ ' + kkL('Kademe', 'Tier'), '<button class="mini kdmBu" data-kdmp="' + k + '">' + kkEsc(t) + (y > 0 ? ' · <span class="art">+%' + y + '</span>' : '') + ' ›</button>'); } catch (e) { return ''; }
 }
 function buCarp(L) { let x = 1; L.forEach(function (a) { x *= a[1]; }); return x; }
 function buDokum(L) { return L.map(function (a) { return buSat(kkEsc(a[0]), '<span class="' + (a[1] >= 1 ? 'art' : 'eks') + '">' + buYuz(a[1]) + '</span>', 'alt'); }).join(''); }
@@ -97,7 +103,7 @@ function buHtml(k) {
   const u = U[k], y = buYerler(k), at = buSaldiri(k), cn = buCan(k), xa = buCarp(at), xc = buCarp(cn), det = _buDet;
   const sa = AT[k] * xa, ca = HP[k] * xc;
   let h = '<div class="buUst"><img class="bdimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt=""><div class="bdt">' + buSat(kkL('Evde', 'At home'), fmt(y.ev)) + (y.egit && det ? buSat(kkL('Eğitimde', 'Training'), fmt(y.egit)) : '') + (y.sefer ? buSat(kkL('Seferde', 'On a march'), fmt(y.sefer)) : '') + (y.revir ? buSat(kkL('Revirde (yaralı)', 'In the infirmary'), fmt(y.revir)) : '') +
-    (det ? '' : buSat('⚔️ ' + kkL('Saldırı', 'Attack'), fmtR(sa)) + buSat('🛡️ ' + kkL('Can', 'Health'), fmtR(ca))) + '</div></div>';
+    (det ? '' : buSat('⚔️ ' + kkL('Saldırı', 'Attack'), fmtR(sa)) + buSat('🛡️ ' + kkL('Can', 'Health'), fmtR(ca)) + buKdm(k)) + '</div></div>';
   if (!det) {
     const g = (u.g || []).map(function (n) { return kkT(n); }), z = (u.z || []).map(function (n) { return kkT(n); });
     h += '<div class="bdt">' + buSat('🎯 ' + kkL('Üstün / zayıf', 'Strong / weak'), kkEsc((g.join(', ') || '—') + ' / ' + (z.join(', ') || '—'))) + '</div>';
@@ -133,16 +139,18 @@ function bdInit2() {
   const st = document.createElement('style');
   st.textContent = '#army>article.card>.top{cursor:pointer}#army>article.card>.top h3::after{content:" ⓘ";font-size:.75em;opacity:.45;font-family:system-ui,sans-serif}' +
     '.card.bres>.bimg{pointer-events:auto!important;cursor:pointer}.bueg{gap:6px;margin-top:8px}.bueg button{flex:1 1 28%}.bueg.buk{flex-wrap:nowrap;align-items:center}.bueg.buk button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}.bueg.buk .buel{font-weight:800;font-size:13px;color:var(--mute);flex:0 0 auto}.bueg.buh{margin-top:6px}.bueg.buh button{flex:1 1 0}'+'.buUst{display:flex;align-items:center;gap:12px}.buUst .bdt{flex:1;min-width:0}.bumk .bdimg{width:96px;height:96px;margin:0;flex:0 0 96px}.bumk .bdb{margin-top:12px}.bdt .lack{color:var(--lack)}';
+  st.textContent += '.kdmBu{font-size:12.5px;padding:2px 8px}';
   document.head.appendChild(st);
   // dokunma: ordu kartı başlığı/resmi → asker ayrıntısı; bina kartı resmi → bina ayrıntısı
   document.addEventListener('click', function (e) {
     const t = e.target; if (!t || !t.closest) return;
-    const b = t.closest('button[data-bue],button[data-bus],button[data-buk],button[data-budet]');
+    const b = t.closest('button[data-bue],button[data-bus],button[data-buk],button[data-budet],#buP button[data-kdmp]');
     if (b) {
       if (b.disabled) return;
       if (b.dataset.bue) { train(b.dataset.bue, +b.dataset.n); try { sfx('tap'); } catch (x) { } setTimeout(function () { birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }, 30); }
       else if (b.dataset.bus) { speedTrain(b.dataset.bus); try { sfx('coin'); } catch (x) { } setTimeout(function () { birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }, 30); }
       else if (b.dataset.buk) { kkMKapat(); binaDetayAc(b.dataset.buk); }
+      else if (b.dataset.kdmp) { _buK = null; clearInterval(_buT); kdmPAc(b.dataset.kdmp); }
       else if (b.dataset.budet) { _buDet = !_buDet; try { sfx('tap'); } catch (x) { } birimDetayCiz(); }
       return;
     }

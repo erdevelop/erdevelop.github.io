@@ -1,6 +1,6 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Birlik kademeleri (17.144)
-   Ordu › Askerler'de "Asker kademeleri" kartı. Her birlikte 4 kademe: K1 (eğitilen), K2, K3, K4.
+   Ordu › Askerler: her asker kartında kademe şeridi + Terfi penceresi (17.204; önce ayrı "Asker kademeleri" kartı). Her birlikte 4 kademe: K1 (eğitilen), K2, K3, K4.
    · Kademe kışla seviyesiyle açılır: K2 kışla Sv 10, K3 Sv 20, K4 Sv 30.
    · Terfi: askerler bir üst kademeye kaynakla geçer (anında). Bedel, asker başına eğitim bedelinin ×5 / ×10 / ×18'i
      (eğitim bedeli çağla zaten artar): birikmiş kaynağa anlamlı bir harcama yeri.
@@ -115,53 +115,94 @@ function kdmTerfi(k, t, n) {
   const K = kdmVeri(), a = kdmSay(k); if (t > 0) a[t - 1] -= n; a[t] += n; K[k] = a;
   S.st.kdm = (S.st.kdm || 0) + n; _kdmC = { t: 0 };
   toast('⬆️ ' + fmt(n) + ' ' + kkT(U[k].n) + ' → ' + KDM_AD[t + 1]); if (typeof sfx === 'function') sfx('win');
-  save(); render(); kdmCiz(true);
+  save(); render(); kdmCiz(true); if (_kdmPk === k && kdmPAcik()) kdmPAc(k);
 }
-var kdmAdet = {};
+var kdmAdet = {}, _kdmPk = null, _kdmPt = {};
+/* 17.204: kademe asker kartında (Erdal'ın seçimi A). Alttaki ayrı "Asker kademeleri" kartı kalktı:
+   her asker kartında K1–K4 renkli çubuk + sayılar + ⚔️ +%, "⬆️ Terfi" düğmesi küçük pencere açar
+   (kademe tablosu, hangi kademeden terfi, kaç asker, bedel, güç önce → sonra). Kademe resimleri birim/<tür>-k1..k4.webp,
+   yoksa birim/<tür>-k.webp görünür. */
+const KDM_RENK = ['#8d8270', '#5fa04a', '#3f86d1', '#c79a2c'];
 function kdmBedelYaz(b, n) { return Object.keys(b).filter(function (r) { return b[r] > 0; }).map(function (r) { return '<i class="ic ' + r + '"></i> ' + fmt(b[r] * n); }).join(' '); }
-function kdmHtml() {
-  let h = '<div class="top"><h3>' + kartIk('kademe', '⬆️') + ' ' + kkL('Asker kademeleri', 'Troop tiers') + '</h3></div>';
-  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kışla Sv 10, 20 ve 30’da yeni kademe açılır. Terfi eden asker daha sert vurur ve daha dayanıklıdır (K2 ×1,15 · K3 ×1,32 · K4 ×1,52). Yeni eğitilen asker K1 başlar.', 'Barracks Lv 10, 20 and 30 unlock a new tier. Promoted soldiers hit harder and last longer (K2 ×1.15 · K3 ×1.32 · K4 ×1.52). Newly trained soldiers start at K1.') + '</small></p>';
-  h += kdmBirlikler().map(function (k) {
-    const own = kdmSahip(k), a = kdmSay(k), n1 = Math.max(0, own - a[0] - a[1] - a[2]), en = kdmAcikEn(k), say = [n1, a[0], a[1], a[2]];
-    const cp = kdmCarpan(k), bon = Math.round((cp - 1) * 100);
-    let r = '<div class="kdmr"><div class="kdmu"><b>' + kkT(U[k].n) + '</b><small>' + fmt(own) + kkL(' asker', ' soldiers') + (bon > 0 ? ' · ⚔️ +%' + bon : '') + '</small></div><div class="kdmk">';
-    r += say.map(function (n, i) { return '<span class="kdmt' + (i > en ? ' kil' : '') + (n > 0 ? ' var' : '') + '" title="' + (i > en ? kkL('Kışla Sv ' + KDM_ESIK[i], 'Barracks Lv ' + KDM_ESIK[i]) : '') + '">' + KDM_AD[i] + ' <b>' + (i > en ? '🔒' : fmt(n)) + '</b></span>'; }).join('') + '</div>';
-    // en düşük kademeden, açık bir üst kademeye terfi
-    let t = -1; for (let i = 0; i < en; i++) if (say[i] > 0) { t = i; break; }
-    if (en === 0) r += '<p class="kdmn">🔒 ' + kkL('K2 için ' + kkT(D[k] ? D[k].n : U[k].n) + ' Sv ' + KDM_ESIK[1] + ' (şimdi Sv ' + (S.lv[k] || 0) + ')', 'K2 needs ' + kkT(D[k] ? D[k].n : U[k].n) + ' Lv ' + KDM_ESIK[1] + ' (now Lv ' + (S.lv[k] || 0) + ')') + '</p>';
-    else if (t >= 0) {
-      const mx = kdmEnCok(k, t), ad = kdmAdet[k] || 0, n = ad > 0 ? Math.min(ad, Math.max(1, mx)) : Math.max(1, mx), b = kdmBedel(k, t);
-      r += '<div class="kdmf"><span class="btns" style="gap:4px">' + [10, 100, 0].map(function (x) { return '<button class="sm g' + ((kdmAdet[k] || 0) === x ? ' on' : '') + '" data-kdma="' + k + ':' + x + '">' + (x ? '×' + x : kkL('En çok', 'Max')) + '</button>'; }).join('') + '</span>';
-      r += '<button class="sm" data-kdmt="' + k + ':' + t + ':' + n + '"' + (mx < 1 ? ' disabled' : '') + '>⬆️ ' + KDM_AD[t] + '→' + KDM_AD[t + 1] + ' ×' + fmt(n) + '</button></div>';
-      r += '<p class="kdmn">' + kdmBedelYaz(b, n) + (mx < 1 ? ' · ' + kkL('kaynak yetmiyor', 'not enough resources') : '') + '</p>';
-    } else if (own > 0) r += '<p class="kdmn">✅ ' + kkL('Bütün askerler açık en üst kademede', 'All soldiers are at the highest open tier') + (en < 3 ? kkL(' · K' + (en + 2) + ' için kışla Sv ' + KDM_ESIK[en + 1], ' · K' + (en + 2) + ' needs barracks Lv ' + KDM_ESIK[en + 1]) : '') + '</p>';
-    return r + '</div>';
-  }).join('');
-  return h;
+function kdmDag(k) { const own = kdmSahip(k), a = kdmSay(k); return [Math.max(0, own - a[0] - a[1] - a[2]), a[0], a[1], a[2]]; }
+function kdmOrtSay(say) { const n = say[0] + say[1] + say[2] + say[3]; if (!(n > 0)) return 1; return (say[0] * KDM_GUC[0] + say[1] * KDM_GUC[1] + say[2] * KDM_GUC[2] + say[3] * KDM_GUC[3]) / n; }
+function kdmYuz(x) { return Math.round((x - 1) * 100); }
+function kdmX(x) { return '×' + x.toFixed(2).replace('.', kkL(',', '.')); }
+function kdmResim(k, i) { return '<img class="kdmIm" src="kucuk-krallik/birim/' + k + '-k' + (i + 1) + '.webp" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'kucuk-krallik/birim/' + k + '-k.webp\'">'; }
+function kdmCubuk(say) { return '<div class="kdmBar">' + say.map(function (n, i) { return n > 0 ? '<i style="flex:' + n + ';background:' + KDM_RENK[i] + '"></i>' : ''; }).join('') + '</div>'; }
+// asker kartındaki kademe şeridi
+function kdmSerit(k) {
+  const say = kdmDag(k), en = kdmAcikEn(k), bon = kdmYuz(kdmOrtSay(say));
+  return kdmCubuk(say) + '<div class="kdmL">' + say.map(function (n, i) { return i > en ? '<span class="kil">' + KDM_AD[i] + ' 🔒</span>' : '<span><i style="background:' + KDM_RENK[i] + '"></i>' + KDM_AD[i] + ' <b>' + fmt(n) + '</b></span>'; }).join('') + (bon > 0 ? '<span class="pl">⚔️ +%' + bon + '</span>' : '') + '</div>';
 }
-function kdmCiz(zorla) {
-  const el = $('kdmv'); if (!el) return;
-  const gizle = !Object.keys(U).some(function (k) { return (S.lv[k] || 0) > 0; }); el.classList.toggle('hide', gizle); if (gizle) return;
-  const pane = el.closest('.pane'); if (!zorla && pane && pane.classList.contains('hide')) return;
-  kkKartYaz('kdmv', kdmHtml(), true);
+function kdmKartCiz() {
+  kdmBirlikler().forEach(function (k) {
+    const c = $('u-' + k); if (!c) return;
+    const en = kdmAcikEn(k), own = kdmSahip(k), a = kdmSay(k), var_ = en > 0 || a[0] + a[1] + a[2] > 0;
+    let sr = c.querySelector('.kdmS'), tb = c.querySelector('.kdmTb');
+    if (!var_ || !(own > 0 || en > 0)) { if (sr) sr.remove(); if (tb) tb.remove(); return; }
+    if (!sr) { sr = document.createElement('div'); sr.className = 'kdmS'; const f = c.querySelector('.foot'); if (f) f.before(sr); else c.appendChild(sr); }
+    const h = kdmSerit(k); if (sr._h !== h) { sr.innerHTML = h; sr._h = h; }
+    if (!tb) { const bt = c.querySelector('.foot .btns'); if (bt) { tb = document.createElement('button'); tb.type = 'button'; tb.className = 'sm g kdmTb'; tb.dataset.kdmp = k; tb.textContent = '⬆️ ' + kkL('Terfi', 'Promote'); bt.insertBefore(tb, bt.firstChild); } }
+  });
 }
+function kdmPAcik() { const m = $('kkM'); return !!(m && !m.classList.contains('hide') && m.querySelector('#kdmP')); }
+function kdmPHtml(k) {
+  const say = kdmDag(k), en = kdmAcikEn(k), own = say[0] + say[1] + say[2] + say[3], ort = kdmOrtSay(say);
+  const ad = kkT(D[k] ? D[k].n : U[k].n);
+  let h = '<div id="kdmP"><p class="eff kdmA">' + kkL('Terfi eden asker daha sert vurur ve daha dayanıklıdır. Yeni eğitilen asker K1 başlar. Kademeler ' + kkEsc(ad) + ' Sv 10, 20 ve 30’da açılır.', 'Promoted soldiers hit harder and last longer. Newly trained soldiers start at K1. Tiers open at ' + kkEsc(ad) + ' Lv 10, 20 and 30.') + '</p>';
+  h += '<div class="kdmLad"><span class="h">' + kkL('Kademe', 'Tier') + '</span><span class="h">' + kkL('Güç (vuruş ve can)', 'Power (attack and health)') + '</span><span class="h">' + kkL('Asker', 'Soldiers') + '</span>';
+  say.forEach(function (n, i) { const kil = i > en; h += '<span class="' + (kil ? 'kil' : '') + '">' + kdmResim(k, i) + '<em style="background:' + KDM_RENK[i] + '">' + KDM_AD[i] + '</em></span><span class="' + (kil ? 'kil' : '') + '">' + kdmX(KDM_GUC[i]) + (i ? ' <small>+%' + kdmYuz(KDM_GUC[i]) + '</small>' : '') + '</span><span>' + (kil ? '<small>🔒 Sv ' + KDM_ESIK[i] + '</small>' : '<b>' + fmt(n) + '</b>') + '</span>'; });
+  h += '</div><p class="kdmOrt">' + kkL('Ortalama: ', 'Average: ') + '<b>' + kdmX(ort) + '</b> · ' + fmt(own) + kkL(' asker', ' soldiers') + '</p>';
+  if (en === 0) h += '<p class="kdmn">🔒 ' + kkL('K2 için ' + kkEsc(ad) + ' Sv ' + KDM_ESIK[1] + ' gerekir (şimdi Sv ' + (S.lv[k] || 0) + ').', 'K2 needs ' + kkEsc(ad) + ' Lv ' + KDM_ESIK[1] + ' (now Lv ' + (S.lv[k] || 0) + ').') + '</p>';
+  else {
+    const L = []; for (let i = 0; i < en; i++) L.push(i);
+    let t = _kdmPt[k]; if (!(t >= 0 && t < en && say[t] > 0)) { t = L.find(function (i) { return say[i] > 0; }); if (t == null) t = -1; _kdmPt[k] = t; }
+    if (t < 0) h += '<p class="kdmn">✅ ' + kkL('Bütün askerler açık en üst kademede', 'All soldiers are at the highest open tier') + (en < 3 ? kkL(' · K' + (en + 2) + ' için ' + kkEsc(ad) + ' Sv ' + KDM_ESIK[en + 1], ' · K' + (en + 2) + ' needs ' + kkEsc(ad) + ' Lv ' + KDM_ESIK[en + 1]) : '') + '</p>';
+    else {
+      h += '<div class="kdmSec">' + L.map(function (i) { return '<button class="sm g' + (i === t ? ' on' : '') + '" data-kdpt="' + i + '"' + (say[i] > 0 ? '' : ' disabled') + '>' + KDM_AD[i] + ' → ' + KDM_AD[i + 1] + '</button>'; }).join('') + '</div>';
+      const mx = kdmEnCok(k, t), sec = kdmAdet[k] || 0, n = sec > 0 ? Math.min(sec, Math.max(1, mx)) : Math.max(1, mx), b = kdmBedel(k, t);
+      h += '<div class="kdmSec">' + [10, 100, 0].map(function (x) { return '<button class="sm g' + (sec === x ? ' on' : '') + '" data-kdma="' + x + '">' + (x ? '×' + x : kkL('En çok', 'Max') + ' (' + fmt(mx) + ')') + '</button>'; }).join('') + '</div>';
+      const s2 = say.slice(); const m = Math.min(n, say[t]); s2[t] -= m; s2[t + 1] += m;
+      h += '<div class="kdmOz">' + kkL('Bedel: ', 'Cost: ') + kdmBedelYaz(b, n) + '<br>' + kkL('Ortalama güç: ', 'Average power: ') + '<b>+%' + kdmYuz(ort) + ' → +%' + kdmYuz(kdmOrtSay(s2)) + '</b>' + (mx < 1 ? '<br><span class="eks">' + kkL('Kaynak ya da asker yetmiyor', 'Not enough resources or soldiers') + '</span>' : '') + '</div>';
+      h += '<button class="kdmBig" data-kdmt="' + k + ':' + t + ':' + n + '"' + (mx < 1 ? ' disabled' : '') + '>⬆️ ' + kkL(fmt(n) + ' askeri ' + KDM_AD[t + 1] + ' yap', 'Promote ' + fmt(n) + ' to ' + KDM_AD[t + 1]) + '</button>';
+    }
+  }
+  return h + '<div class="btns bdb"><button class="sm g" data-mx="1">' + kkL('Kapat', 'Close') + '</button></div></div>';
+}
+function kdmPAc(k) {
+  if (!U[k]) return; _kdmPk = k;
+  kdmNorm();
+  const m = kkMAc('⬆️ ' + kkEsc(kkT(U[k].n)) + ' · ' + kkL('Kademe', 'Tiers'), kdmPHtml(k), function (e, b) {
+    if (!b || b.disabled) return;
+    if (b.dataset.kdpt != null) { _kdmPt[k] = +b.dataset.kdpt; }
+    else if (b.dataset.kdma != null) { kdmAdet[k] = +b.dataset.kdma; }
+    else if (b.dataset.kdmt) { const p = b.dataset.kdmt.split(':'); return kdmTerfi(p[0], +p[1], +p[2]); }
+    else return;
+    if (typeof sfx === 'function') sfx('tap'); kdmPAc(k);
+  });
+  if (m) m.querySelector('.kkmk').classList.add('kdmMk');
+}
+function kdmCiz() { try { kdmKartCiz(); } catch (e) { } }
 function kdmSar() {
   if (typeof kkYetW === 'function' && !kkYetW._kdm) { const w = kkYetW; kkYetW = function (u) { return w.apply(this, arguments) * kdmCarpan(u); }; kkYetW._kdm = 1; for (const p in w) if (p.charAt(0) === '_') kkYetW[p] = w[p]; }
   if (typeof kkYetA === 'function' && !kkYetA._kdm) { const w = kkYetA; kkYetA = function (u) { return w.apply(this, arguments) * kdmCarpan(u); }; kkYetA._kdm = 1; for (const p in w) if (p.charAt(0) === '_') kkYetA[p] = w[p]; }
 }
 function kdmInit() {
   kdmSar(); kdmSeferSar(); // tczInit (teçhizat sarmalı) bundan önce çalışır; kademe çarpanı en dışta
-  try { if (typeof ALTS !== 'undefined' && ALTS.o && ALTS.o.id) ALTS.o.id.kdmv = 'bir'; } catch (e) { }
   const st = document.createElement('style');
-  st.textContent = '#kdmv .kdmr{padding:7px 0;border-top:1px solid var(--line)}#kdmv .kdmu{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#kdmv .kdmu small{color:var(--mute);font-size:12px}#kdmv .kdmk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:5px 0}#kdmv .kdmt{font-size:12px;text-align:center;padding:4px 2px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}#kdmv .kdmt.var{color:var(--ink);border-color:var(--acc)}#kdmv .kdmt.kil{opacity:.5}#kdmv .kdmf{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}#kdmv .kdmf .on{border-color:var(--acc)}#kdmv .kdmn{margin:4px 0 0;font-size:12px;color:var(--mute)}';
+  st.textContent = '#army .kdmS{order:4;flex:1 0 100%;margin:3px 0 2px}.kdmBar{display:flex;height:6px;border-radius:4px;overflow:hidden;background:rgba(127,127,127,.18)}.kdmBar i{display:block}' +
+    '.kdmL{display:flex;flex-wrap:wrap;gap:2px 9px;align-items:center;font-size:11.5px;color:var(--mute);margin-top:3px}.kdmL b{color:var(--ink)}.kdmL span>i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:3px}.kdmL .kil{opacity:.55}.kdmL .pl{margin-left:auto;color:#5fa04a;font-weight:700}' +
+    '.kdmMk .kdmA{margin:0 0 6px;font-size:12.5px}.kdmLad{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:13px}.kdmLad .h{color:var(--mute);font-size:11px}.kdmLad .kil{opacity:.45}.kdmLad small{color:var(--mute)}' +
+    '.kdmLad span:first-child,.kdmLad>span:nth-child(3n+1){display:flex;align-items:center;gap:6px}.kdmLad .kdmIm{width:30px;height:30px;object-fit:contain}.kdmLad em{font-style:normal;color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:1px 6px}' +
+    '.kdmOrt{margin:6px 0;font-size:12.5px;color:var(--mute)}.kdmOrt b{color:var(--ink)}.kdmSec{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.kdmSec .on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}' +
+    '.kdmOz{border:1px solid rgba(95,160,74,.45);background:rgba(95,160,74,.10);border-radius:10px;padding:7px 10px;font-size:13px;margin:8px 0}.kdmOz b{color:#5fa04a}.kdmOz .eks{color:#c0573f}.kdmBig{width:100%;padding:10px;font-size:15px;margin-top:2px}.kdmMk .kdmn{font-size:13px;color:var(--mute)}.kdmMk .bdb{margin-top:8px}';
   document.head.appendChild(st);
+  // Terfi düğmesi: ordunun eğit dinleyicisinden önce yakala (data-u yok, eğitim sanılmasın)
   setTimeout(function () {
-    kkKartKur('kdmv', function () { return $('army'); }, function (y, a) { y.after(a); }, function (b) {
-      if (b.dataset.kdma) { const p = b.dataset.kdma.split(':'); kdmAdet[p[0]] = +p[1]; }
-      else if (b.dataset.kdmt) { const p = b.dataset.kdmt.split(':'); return kdmTerfi(p[0], +p[1], +p[2]); }
-      if (typeof sfx === 'function') sfx('tap'); kdmCiz(true);
-    }, kdmCiz, 0);
+    const a = $('army'); if (!a) return;
+    a.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('button[data-kdmp]'); if (!b) return; e.stopImmediatePropagation(); e.stopPropagation(); if (typeof sfx === 'function') sfx('tap'); kdmPAc(b.dataset.kdmp); }, true);
+    kdmCiz();
   }, 500);
-  setInterval(function () { try { kdmAyir(); kdmNorm(); kdmCiz(false); } catch (e) { } }, 2000);
+  setInterval(function () { try { kdmAyir(); kdmNorm(); kdmCiz(); } catch (e) { } }, 2000);
 }
