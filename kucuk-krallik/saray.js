@@ -152,6 +152,8 @@
       if (!thAcik()) return toast(kkL('Saraya İmparatorluk çağında sefer gönderebilirsin', 'You can march on the palace from the Empire age'));
       const d = C.d; if (!aktif()) { oku(true); return toast(kkL('Saray şu an okunamıyor (bağlantı yok)', 'The palace cannot be reached right now (offline)')); }
       const ben = benimMi(d);
+      // 17.231 (Erdal seçti: kişi başına 1 birlik): sarayda her oyuncunun en çok bir birliği konuşlu olabilir
+      if (ben && (konTop() > 0 || yolda().some(function (m) { return m.ph === 'go' && m.tkv; }))) return toast('🏰 ' + kkL('Sarayda zaten bir birliğin var (ya da yolda); kişi başına 1 birlik. Değiştirmek için önce Geri çağır.', 'You already have a squad in the palace (or on the way); one squad per player. Recall it first to swap.'));
       if (!ben) {
         if ((+d.kal || 0) > Date.now()) return toast('🛡️ ' + kkL('Saray yeni el değiştirdi: ' + sure(d.kal - Date.now()) + ' dokunulmaz', 'The palace just changed hands: protected for ' + sure(d.kal - Date.now())));
         if (gun().n >= HAK) return toast(kkL('Bugünkü ' + HAK + ' saray saldırısı hakkını kullandın', 'You used today’s ' + HAK + ' palace attacks'));
@@ -252,6 +254,7 @@
   async function konus(m) {
     const A = {}; for (const k in m.A) { const n = Math.round(m.A[k] || 0); if (n > 0 && U[k]) A[k] = n; }
     const n = kkTot(A); if (n < 1) return;
+    if (konTop() > 0) return toast('🏰 ' + kkL('Sarayda zaten bir birliğin var; bu birlik geri dönüyor', 'You already have a squad in the palace; this one is returning'));
     let x = null;
     try {
       const h = await tutamak(); if (!h) throw 0;
@@ -356,7 +359,7 @@
   function islemHtml(d) {
     if (!thAcik()) return '<p class="eff" style="margin:0">🔒 ' + kkL('Saraya İmparatorluk çağında sefer gönderebilirsin.', 'You can march on the palace from the Empire age.') + '</p>';
     const yok = kkTot(saldiriOrdu(secTk())) < 1;
-    if (benimMi(d)) return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Takviye: seçtiğin birlik saraya yürür ve garnizonda konuşlanır · ⚡ ' + EN, 'Reinforce: the chosen squad marches to the palace and joins the garrison · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px">' + (konTop() > 0 ? '<button class="sm g" data-srg="1"' + (C.cg ? ' disabled' : '') + '>↩️ ' + kkL('Geri çağır', 'Recall') + ' (' + fmt(konTop()) + ')</button>' : '') + '<button class="sm" data-srt="1"' + (yok ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye gönder', 'Reinforce') + '</button></span></div>' + birlikSecHtml();
+    if (benimMi(d)) return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Takviye: seçtiğin birlik saraya yürür ve garnizonda konuşlanır · kişi başına 1 birlik · ⚡ ' + EN, 'Reinforce: the chosen squad marches to the palace and joins the garrison · one squad per player · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px">' + (konTop() > 0 ? '<button class="sm g" data-srg="1"' + (C.cg ? ' disabled' : '') + '>↩️ ' + kkL('Geri çağır', 'Recall') + ' (' + fmt(konTop()) + ')</button>' : '') + '<button class="sm" data-srt="1"' + (yok || konTop() > 0 ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye gönder', 'Reinforce') + '</button></span></div>' + birlikSecHtml();
     const hak = Math.max(0, HAK - gun().n), dis = hak < 1 || yok || (+d.kal || 0) > Date.now(), cy = casusYolda();
     return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Bugün ' + hak + '/' + HAK + ' · ⚡ ' + EN, hak + '/' + HAK + ' today · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px"><button class="sm g" data-srk="1"' + (cy ? ' disabled' : '') + '>🕵️ ' + (cy ? kkL('Casus yolda', 'Spy en route') : kkL('Casus', 'Spy')) + '</button><button class="sm" data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + '</button></span></div>' + birlikSecHtml();
   }
@@ -460,7 +463,7 @@
       '</ul><h4>' + kkL('Savunma', 'Defence') + '</h4><ul>' +
       li('Garnizonu sıfırlayan birliğin sağ kalan askerleri sarayda <b>konuşlanır</b> ve yeni garnizon onlar olur (sayıları, türleri, savaş güçleri); eve dönmezler. Saray <b>1 saat</b> dokunulmazdır.', 'The surviving soldiers of the squad that breaks the garrison are <b>stationed</b> in the palace and become the new garrison (their number, types and battle power); they do not go home. The palace is <b>protected for 1 hour</b>.') +
       li('Garnizon saatte %' + Math.round(REG * 100) + ' toparlanır.', 'The garrison recovers ' + Math.round(REG * 100) + '% an hour.') +
-      li('Sarayı tutan loncanın üyeleri 🛡️ Takviye ile birlik gönderir: birlik yürür ve garnizonda konuşlanır.', 'Members of the holding guild send squads with 🛡️ Reinforce: the squad marches there and joins the garrison.') +
+      li('Sarayı tutan loncanın üyeleri 🛡️ Takviye ile birlik gönderir: birlik yürür ve garnizonda konuşlanır. Her oyuncunun sarayda en çok <b>1 birliği</b> olabilir (sarayı alan birlik de sayılır); garnizonun büyüklüğü loncanın üye sayısına ve komutanlara bağlıdır.', 'Members of the holding guild send squads with 🛡️ Reinforce: the squad marches there and joins the garrison. Each player can have at most <b>1 squad</b> in the palace (the capturing squad counts); the garrison’s size depends on how many members the guild has and on their commanders.') +
       li('Konuşlu askerlerini ↩️ <b>Geri çağır</b> ile istediğin an eve yürütebilirsin: garnizonun ayakta kalan oranı kadarı eve yürür, garnizondan düşer. Garnizon 0’a inerse saray sizde kalır ama savunmasızdır.', 'You can ↩️ <b>Recall</b> your stationed soldiers at any time: as many as the garrison’s standing share march home and leave the garrison. If the garrison drops to 0 the palace stays yours but is undefended.') +
       li('Saray elden çıkarsa konuşlu askerler düşer (yaralı payı revire). Pazar gecesi saray hâlâ sizdeyse garnizonun ayakta kalan oranı kadarı eve döner.', 'If the palace falls, the stationed soldiers fall with it (the wounded share goes to the infirmary). If you still hold it at Sunday midnight, they come home in proportion to how much of the garrison is still standing.') +
       '</ul><h4>' + kkL('Ödüller', 'Rewards') + '</h4><ul>' +
