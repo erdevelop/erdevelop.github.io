@@ -289,7 +289,7 @@ const KVZ = [
       '<b>Cost:</b> in the Town and City ages spell costs are as listed (times the army age multiplier). From the Kingdom age each resource costs at least a few minutes of your production: Alchemy spells 2.6–6 minutes, battle spells 4–8 minutes (more for higher spells; half in the Kingdom age), at most 30% of storage. Gold cost does not change.');
     return h;
   } },
-  { id: 'arena', t: 'a', b: ['Arena ve lonca', 'Arena and guild'], k: ['arena', 'rakip', 'lonca', 'loncaars', 'loncayardim'] },
+  { id: 'arena', t: 'a', b: ['Arena ve lonca', 'Arena and guild'], k: ['arena', 'rakip', 'lonca', 'loncaars', 'loncasandik', 'loncayardim'] },
   { id: 'profil', t: 'p', b: ['Profil ve kayıt', 'Profile and save'], k: ['posta', 'skor', 'grafik', 'istatistik', 'hesap'] },
   { id: 'strateji', t: 's', b: ['Strateji ipuçları', 'Strategy tips'], h: function () {
     return kvLi([
