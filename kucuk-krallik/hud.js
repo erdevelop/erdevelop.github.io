@@ -133,7 +133,9 @@ function hudCiz() {
   // kaynaklar: kaynak şeridindeki sayılar (oyun onları zaten güncel tutar)
   const mini = document.getElementById('kkMini');
   const say = function (i) { const e = mini && mini.querySelector('[data-chx="' + i + '"] .kmv'); return e ? e.textContent : ''; };
-  hud.querySelectorAll('#hudKay .hudK').forEach(function (k) { const v = hudKisa(say(+k.dataset.i)), b = k.querySelector(':scope>b'); if (b.textContent !== v) b.textContent = v; });
+  // 17.213: oyun başında kilitli kaynaklar (#kkMini'de yoklar) üst şeritte sayısız boş simge olarak görünmesin
+  const varm = function (i) { return !mini || !mini.children.length || !!mini.querySelector('[data-chx="' + i + '"]'); };
+  hud.querySelectorAll('#hudKay .hudK').forEach(function (k) { const yok = !varm(+k.dataset.i); if (k.hidden !== yok) k.hidden = yok; const v = hudKisa(say(+k.dataset.i)), b = k.querySelector(':scope>b'); if (b.textContent !== v) b.textContent = v; });
   const st = '⚡ ' + say(7) + '  😄 ' + say(8) + '  👥 ' + hudKisa(say(9)) + '  ⚔️ ' + hudKisa(say(10)), se = hud.querySelector('#hudDur');
   if (se.textContent !== st) se.textContent = st;
   hudUstSigdir(hud);
@@ -155,7 +157,7 @@ function hudUstSigdir(hud) {
   const sag = Math.max(0, W - ust.getBoundingClientRect().right), solR = sr.width ? sr.right : 0;
   const yer = Math.max(120, Math.floor(W - sag - solR - 8));
   if (ust._yer !== yer) { ust._yer = yer; ust.style.maxWidth = yer + 'px'; }
-  const n = kay.querySelectorAll('.hudK').length || 7;
+  const n = kay.querySelectorAll('.hudK:not([hidden])').length || 7;
   const ks = Math.max(24, Math.min(40, Math.floor((yer - (n - 1) * 4) / n)));
   if (kay._ks !== ks) { kay._ks = ks; kay.style.setProperty('--ks', ks + 'px'); }
   // ⚡ satırı: doğal genişliği ölçüp yazıyı sığdır (titreme olmasın diye yalnız değişince yaz)
@@ -172,7 +174,7 @@ function hudBasCiz() {
   try { const ne = on && HUD_GRUP_NE[gezGrup(on.dataset.t)], l = ne && document.querySelector('#kkHud [data-ne="' + ne + '"] .hudL'); if (l && l.textContent.trim()) ad = l.textContent.trim(); } catch (e) { }
   const ae = b.querySelector('.bsAd'); if (ae.textContent !== ad) ae.textContent = ad;
   const mini = document.getElementById('kkMini');
-  b.querySelectorAll('.bsK>span').forEach(function (k) { const e = mini && mini.querySelector('[data-chx="' + k.dataset.i + '"] .kmv'), v = e ? hudKisa(e.textContent) : '', x = k.querySelector(':scope>b'); if (x.textContent !== v) x.textContent = v; });
+  b.querySelectorAll('.bsK>span').forEach(function (k) { const yok = !!mini && mini.children.length > 0 && !mini.querySelector('[data-chx="' + k.dataset.i + '"]'); if (k.hidden !== yok) k.hidden = yok; const e = mini && mini.querySelector('[data-chx="' + k.dataset.i + '"] .kmv'), v = e ? hudKisa(e.textContent) : '', x = k.querySelector(':scope>b'); if (x.textContent !== v) x.textContent = v; });
   b.querySelector('.bsK').setAttribute('aria-expanded', document.documentElement.classList.contains('kkResK') ? 'false' : 'true');
   hudBasSigdir(b);
 }
@@ -275,6 +277,7 @@ function hudInit() {
     '#hudAyar{--hs:30px}#hudAyar .hudC{border-width:1.5px;box-shadow:0 0 0 1.5px #3b2a17,0 2px 5px rgba(0,0,0,.5)}' +
     '#hudUst{top:calc(8px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:calc(100vw - 86px)}' +
     '#hudKay{display:flex;gap:4px;padding:0;margin:0;background:none;border:0;cursor:pointer;font:inherit}' +
+    '#hudKay .hudK[hidden],#kkBas .bsK>span[hidden]{display:none!important}' +
     '#hudKay .hudK{display:flex;flex-direction:column;align-items:center;gap:1px;width:var(--ks,40px)}#hudKay .hudC{--hs:var(--ks,40px);border-width:2px}#hudKay .hudC b{font-size:calc(var(--ks,40px) * .5)}' +
     '#hudKay .hudK>b{font-size:max(9px,min(11.5px,calc(var(--ks,40px) * .29)));font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}' +
     '#hudDur{font-size:var(--durFs,11px);max-width:100%;box-sizing:border-box;overflow:hidden;font-weight:700;color:#fff;padding:2px 9px;border-radius:12px;background:rgba(36,24,14,.62);white-space:pre;cursor:pointer;border:0;font-family:inherit}' +

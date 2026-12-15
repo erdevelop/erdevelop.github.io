@@ -105,8 +105,24 @@ function turGoster(hedef, metin) {
     const sk = hedef.closest && hedef.closest('#tabs'); if (sk) { const sr = sk.getBoundingClientRect(); y = sr.bottom + 8 + nh <= H - 8 ? sr.bottom + 8 : sr.top - nh - 8; }
     { const alt = hedef.closest && hedef.closest('#kkGez,#tabs'), tb = document.getElementById('tabs'); if (alt && tb && getComputedStyle(tb).position === 'fixed') y = Math.min(alt.getBoundingClientRect().top, tb.getBoundingClientRect().top) - nh - 8; } // 17.19: alttaki sekme satırı ve bölüm çubuğu örtülmez
     y = Math.min(H - nh - 8, Math.max(8, y));
+    y = turNotBosY(hedef, y, nh, r, H);
     turNot.style.top = y + 'px';
   } else turNot.style.display = 'none';
+}
+// 17.213: not (pointer-events:none) ana ekran düğmelerinin (ör. Krallık menüsünde Etkinlik) üstüne binmesin:
+// önerilen y bir HUD düğmesiyle çakışıyorsa hedefin altı/üstü, sonra ekranın boş bir satırı denenir
+function turNotBosY(hedef, y, nh, r, H) {
+  const hud = document.getElementById('kkHud'); if (!hud) return y;
+  const nr = turNot.getBoundingClientRect(), x0 = nr.left, x1 = nr.right;
+  const D = Array.prototype.filter.call(hud.querySelectorAll('.hudD,.hudB,.hudSol button,.hudSag button'), function (e) { return e !== hedef && !e.contains(hedef) && !hedef.contains(e) && e.offsetWidth; }).map(function (e) { return e.getBoundingClientRect(); });
+  if (!D.length) return y;
+  const carp = function (yy) { return D.some(function (d) { return d.right > x0 && d.left < x1 && d.bottom > yy && d.top < yy + nh; }); };
+  if (!carp(y)) return y;
+  // önce çakışan düğmenin hemen üstü (not hedefe yakın kalsın), sonra hedefin altı
+  const A = D.filter(function (d) { return d.right > x0 && d.left < x1 && d.top < r.top; }).map(function (d) { return d.top - nh - 8; }).sort(function (p, q) { return q - p; }).concat([r.bottom + 30, r.top - nh - 8, r.bottom + 8]);
+  for (let t = 60; t < H - nh - 8; t += 24) A.push(t);
+  for (let i = 0; i < A.length; i++) { const yy = Math.min(H - nh - 8, Math.max(8, A[i])); if (!carp(yy) && !(yy < r.bottom && yy + nh > r.top)) return yy; }
+  return y;
 }
 function turYon(metin, ust) {
   turGoster(null); turKur();
