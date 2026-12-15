@@ -9,7 +9,7 @@
    Yeni bina eklemek: kucuk-krallik/ic/<ad>.webp (1600×1200) koy, IC'ye resim, ad, ilk bakış noktası ve noktaları yaz.
    koy.js pinch/teker sırasında icCekGoster, icCekBirak, icTeker işlevlerini varsa çağırır. */
 
-const IC_ESIK = 1.7;           // 17.240: 1.3 erken giriyordu · KZ_MAX'ın bu katına açılınca "Bırak: içeri gir"
+const IC_ESIK = 1.7;           // 17.244: 1.3 erken giriyordu · KZ_MAX'ın bu katına açılınca "Bırak: içeri gir"
 const IC_HAZ_SA = 8, IC_HAZ_DK = 3;
 // nokta türleri (t): vergi = biriken vergi altınını topla (vergi.js hznTopla), bina = bina penceresi (Yükselt/Eğit), usta = üstat, harita, sekme (s: sekme harfi), ferman, sandik, sim, mcl.
 // l: yazı [tr, en], e: simge. Koordinatlar resim pikseli (1600×1200). 17.238: 16 bina daha (Erdal'ın resimleri).
