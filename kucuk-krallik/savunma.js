@@ -43,7 +43,7 @@ function raidTick(){const now=Date.now();
  if(now>=S.raidT){S.raidT=now;const warn=60000+(S.lv.tower||0)*15000;S.draid={E:raidForce(),dl:now+warn,id:now}}}
 function renderRaidAlert(){const el=$('draidc');if(!el)return;const R=S.draid;el.classList.toggle('hide',!R);if(!R){lastRaid=0;return}
  const E=R.E,now=Date.now(),rem=Math.max(0,(R.dl-now)/1000);
- if(lastRaid!==R.id){el.innerHTML='<div class="top"><h3>⚔️ Baskın geliyor!</h3><span class="lv" id="draidr"></span></div><p class="eff" id="draide"></p><div class="foot"><span class="eff" id="draidd"></span><span class="btns" style="gap:6px;flex:none"><button class="sm g" id="draids">'+kkL('Sığın','Shelter')+'</button><button id="draidb">Şimdi savun</button></span></div>';lastRaid=R.id;$('draidb').onclick=()=>{if(S.draid)defend(S.draid.E,false)};$('draids').onclick=()=>{if(S.draid)kkSigin(false)}}
+ if(lastRaid!==R.id){el.innerHTML='<div class="top"><h3>'+kartIk('baskin','⚔️')+' Baskın geliyor!</h3><span class="lv" id="draidr"></span></div><p class="eff" id="draide"></p><div class="foot"><span class="eff" id="draidd"></span><span class="btns" style="gap:6px;flex:none"><button class="sm g" id="draids">'+kkL('Sığın','Shelter')+'</button><button id="draidb">Şimdi savun</button></span></div>';lastRaid=R.id;$('draidb').onclick=()=>{if(S.draid)defend(S.draid.E,false)};$('draids').onclick=()=>{if(S.draid)kkSigin(false)}}
  $('draidr').textContent=tm(rem);
  $('draide').textContent='Düşman: '+Object.entries(E).map(([k,n])=>Math.round(n)+' '+U[k].n).join(', ')+'. Ordun ve surların köyü savunacak.';
  $('draidd').textContent='Hazırlan: asker eğit, surları yükselt. Süre bitince otomatik savunulur.';}
