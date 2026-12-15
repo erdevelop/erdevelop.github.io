@@ -13,11 +13,22 @@
 (function () {
   const KOL = 'kk_saray', BEL = 'durum', HAK = 3, EN = 10, GERI = .25, REG = .02, KAL = 3600e3, NPC0 = 1500, MINI = 600, CARP = 3, BUYU = .5, RL_CARP = 1.5;
   const NPC_MIX = { inf: 4, spear: 3, arch: 3, cav: 2, cat: 1 };
-  const C = { d: null, t: 0, ok: 0, uid: '', mesgul: false, hata: 0 };
+  const C = { d: null, t: 0, ok: 0, uid: '', mesgul: false, hata: 0, tk: null };
 
   function hafta() { return typeof thHafta === 'function' ? thHafta() : Math.floor((Date.now() / 864e5 + 3) / 7); }
   function sr() { if (!S.sry) S.sry = { g: null, ty: '', vt: 0, vb: 0, al: [], ben: 0 }; return S.sry; }
   function gun() { const R = sr(), d = new Date().toDateString(); if (!R.g || R.g.d !== d) R.g = { d: d, n: 0 }; return R.g; }
+  // 17.226: saraya hangi birlikle (Birlik I–VI) ya da tüm evdeki orduyla saldırılacağı. C.tk: sayı = birlik, 'h' = tüm ordu, null = ilk hazır birlik
+  function birlikVar() { return typeof otkHazirBul === 'function' && typeof otkBirlik === 'function' && typeof kahAcik === 'function' && kahAcik(); }
+  function secTk() { if (C.tk === 'h' || !birlikVar()) return 'h'; const i = otkHazirBul(C.tk == null ? null : C.tk); return i >= 0 ? i : 'h'; }
+  function saldiriOrdu(tk) { if (tk === 'h') return evOrdu(); const B = otkBirlik(tk), A = {}; for (const k in B) { const n = Math.min(B[k] || 0, Math.floor(S.ar[k] || 0)); if (n > 0 && U[k]) A[k] = n; } return A; }
+  function birlikSecHtml() {
+    if (!birlikVar()) return '';
+    const sec = secTk(); let h = '';
+    for (let i = 0; i < OTK_N; i++) { if (!otkHazir(i)) continue; h += '<button class="sm' + (sec === i ? '' : ' g') + '" data-srb="' + i + '" title="' + kkEsc(otkAd(i)) + '">' + OTK_ROMA[i] + ' · ' + fmt(kkTot(saldiriOrdu(i))) + '</button>'; }
+    h += '<button class="sm' + (sec === 'h' ? '' : ' g') + '" data-srb="h">' + kkL('Tüm ordu', 'Whole army') + ' · ' + fmt(kkTot(evOrdu())) + '</button>';
+    return '<div style="margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center"><small style="color:var(--mute)">' + kkL('Saldıran:', 'Attack with:') + '</small>' + h + '</div>';
+  }
   function evOrdu() { const A = {}; for (const k in U) { const n = Math.floor(S.ar[k] || 0); if (n > 0) A[k] = n; } return A; }
   function lonca() { return (typeof kAyar !== 'undefined' && kAyar.lonca) || ''; }
   function benimKey() { const l = lonca(); return l ? 'L:' + l : (C.uid ? 'U:' + C.uid : ''); }
@@ -107,7 +118,7 @@
   }
 
   /* ---------- saldırı ---------- */
-  async function saldir(oran) {
+  async function saldir() {
     if (!thAcik()) return toast(kkL('Saraya İmparatorluk çağında saldırabilirsin', 'You can attack the palace from the Empire age'));
     if (C.mesgul) return;
     await oku(true);
@@ -115,11 +126,11 @@
     if (benimMi(d)) return toast(kkL('Saray zaten sizin', 'The palace is already yours'));
     if ((+d.kal || 0) > Date.now()) return toast('🛡️ ' + kkL('Saray yeni el değiştirdi: ' + sure(d.kal - Date.now()) + ' dokunulmaz', 'The palace just changed hands: protected for ' + sure(d.kal - Date.now())));
     if (gun().n >= HAK) return toast(kkL('Bugünkü 3 saldırı hakkını kullandın', 'You used today’s 3 attacks'));
-    const ev = evOrdu(), A = {}; for (const k in ev) { const n = Math.floor(ev[k] * oran); if (n > 0) A[k] = n; }
-    if (kkTot(A) < 1) return toast(kkL('Evde asker yok', 'No soldiers at home'));
+    const ev = evOrdu(), tk = secTk(), A = saldiriOrdu(tk);
+    if (kkTot(A) < 1) return toast(tk === 'h' ? kkL('Evde asker yok', 'No soldiers at home') : kkL('Birliğin askerleri evde değil', 'The squad’s troops are not home'));
     try { if (typeof enDurum === 'function' && enDurum().v < EN) return enHarca(EN); } catch (e) { }
     const hp0 = hpNow(d), mix = d.mix && Object.keys(d.mix).length ? d.mix : NPC_MIX, mt = Object.keys(mix).reduce(function (s, k) { return s + (U[k] ? +mix[k] || 0 : 0); }, 0) || 1;
-    const n = Math.max(10, Math.min(Math.ceil(hp0), Math.round(kkTot(ev) * 1.3))), B = {};
+    const n = Math.max(10, Math.min(Math.ceil(hp0), Math.round(kkTot(A) * 1.3))), B = {};
     for (const k in mix) if (U[k] && mix[k] > 0) B[k] = Math.max(1, Math.round(n * mix[k] / mt));
     const r0 = typeof kkRap0 === 'function' ? kkRap0() : null, dm = Math.max(1, Math.min(4, +d.m || 1.3));
     const oA = mA, oB = mB, oHA = hA, oHB = hB, eski = window.kkCap; window.kkCap = {}; let a, b, c, benM = 1;
@@ -223,8 +234,8 @@
     } else if (!thAcik()) {
       h += '<p class="eff" style="margin:0">🔒 ' + kkL('Saraya İmparatorluk çağında saldırabilirsin.', 'You can attack the palace from the Empire age.') + '</p>';
     } else {
-      const hak = Math.max(0, HAK - gun().n), dis = hak < 1 || kkTot(evOrdu()) < 1 || (+d.kal || 0) > Date.now() || C.mesgul;
-      h += '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Bugün ' + hak + '/' + HAK + ' · ⚡ ' + EN, hak + '/' + HAK + ' today · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px"><button class="sm g" data-srs="0.5"' + (dis ? ' disabled' : '') + '>' + kkL('Yarısıyla', 'Half army') + '</button><button class="sm" data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + '</button></span></div>';
+      const hak = Math.max(0, HAK - gun().n), dis = hak < 1 || kkTot(saldiriOrdu(secTk())) < 1 || (+d.kal || 0) > Date.now() || C.mesgul;
+      h += '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Bugün ' + hak + '/' + HAK + ' · ⚡ ' + EN, hak + '/' + HAK + ' today · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px"><button class="sm" data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + '</button></span></div>' + birlikSecHtml();
       h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Ordun %25 kayıpta geri çekilir, düşenlerin en az %75’i revire gider. Lonca arkadaşlarının saldırıları da aynı garnizondan düşer; Lonca sekmesindeki toplu saldırıyla birlikte de kuşatabilirsiniz. Savaş büyüleri, büyücülerin alan büyüsü ve mistik komutan büyüleri sarayda yarım etkiyle çalışır.', 'Your army retreats at 25% losses; at least 75% of the fallen go to the infirmary. Your guildmates’ attacks wear down the same garrison, and you can besiege it together with a rally from the Guild tab. Battle spells, mages’ area spell and mystic commander spells work at half strength at the palace.') + '</small></p>';
     }
     h += odulSatir() + haritaDug();
@@ -244,7 +255,7 @@
   }
   if (typeof thSaldir === 'function') {
     const eskiS = thSaldir;
-    window.thSaldir = thSaldir = function (oran) { if (aktif()) return saldir(oran); return eskiS.apply(this, arguments); };
+    window.thSaldir = thSaldir = function (oran) { if (aktif()) return saldir(); return eskiS.apply(this, arguments); };
   }
   function ciz() { try { if (typeof thCiz === 'function') thCiz(true); } catch (e) { } try { const el = $('kmselBig'); if (el) el._h = ''; } catch (e) { } }
 
@@ -285,16 +296,18 @@
       const d = C.d; let btn = '';
       if (benimMi(d)) btn = '<button data-srt="1"' + (sr().ty === new Date().toDateString() || C.mesgul ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye', 'Reinforce') + '</button>';
       else if (!thAcik()) btn = '<small style="color:var(--mute)">🔒 ' + kkL('İmparatorluk çağı', 'Empire age') + '</small>';
-      else { const dis = gun().n >= HAK || (+d.kal || 0) > Date.now() || C.mesgul; btn = '<button class="g" data-srs="0.5"' + (dis ? ' disabled' : '') + '>' + kkL('Yarısıyla', 'Half') + '</button><button data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + ' (' + Math.max(0, HAK - gun().n) + '/' + HAK + ')</button>'; }
+      let sec = '';
+      if (!benimMi(d) && thAcik()) { sec = birlikSecHtml(); const dis = gun().n >= HAK || (+d.kal || 0) > Date.now() || C.mesgul || kkTot(saldiriOrdu(secTk())) < 1; btn = '<button data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + ' (' + Math.max(0, HAK - gun().n) + '/' + HAK + ')</button>'; }
       return '<article class="card"><div class="top"><h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + kkEsc(sahAd(d)) + '</span></div>' + bar(d) + bilgi(d) + // 17.158: ödül ve kurallar ⓘ penceresinde (kartbilgi.js)
-        '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(WC, WC) : WC + ':' + WC) + '</small><span class="btns" style="gap:6px">' + btn + '</span></div></article>';
+        '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(WC, WC) : WC + ':' + WC) + '</small><span class="btns" style="gap:6px">' + btn + '</span></div>' + sec + '</article>';
     };
   }
   if (typeof mapAc === 'function') { const eskiA = mapAc; mapAc = function () { const r = eskiA.apply(this, arguments); oku(); return r; }; }
   document.addEventListener('click', function (e) {
-    const b = e.target && e.target.closest ? e.target.closest('[data-srs],[data-srt],[data-srh]') : null; if (!b || b.disabled) return;
+    const b = e.target && e.target.closest ? e.target.closest('[data-srs],[data-srt],[data-srh],[data-srb]') : null; if (!b || b.disabled) return;
     e.preventDefault(); e.stopPropagation();
-    if (b.dataset.srs) return saldir(+b.dataset.srs).then(function () { try { const el = $('kmselBig'); if (el) el._h = ''; render(); } catch (x) { } });
+    if (b.dataset.srb) { C.tk = b.dataset.srb === 'h' ? 'h' : +b.dataset.srb; try { sfx('tap'); } catch (x) { } ciz(); try { render(); } catch (x) { } return; }
+    if (b.dataset.srs) return saldir().then(function () { try { const el = $('kmselBig'); if (el) el._h = ''; render(); } catch (x) { } });
     if (b.dataset.srt) return takviye().then(function () { try { const el = $('kmselBig'); if (el) el._h = ''; render(); } catch (x) { } });
     if (b.dataset.srh) { try { mapAc(); setTimeout(function () { try { wcam.z = Math.min(Math.max(wcam.z, .7), 1); window.selKind = 'saray'; wPanTo(WC, WC); render(); } catch (x) { } }, 350); } catch (x) { } }
   }, true);
@@ -311,7 +324,7 @@
       li('Saldırmak için <b>İmparatorluk çağı</b> gerekir. Günde <b>' + HAK + '</b> saldırı hakkın var, her biri <b>' + EN + ' enerji</b>.', 'Attacking needs the <b>Empire age</b>. You get <b>' + HAK + '</b> attacks a day, <b>' + EN + ' energy</b> each.') +
       li('Ordun %' + Math.round(GERI * 100) + ' kayıp verince geri çekilir; garnizondan düşürdüğün asker kalıcıdır.', 'Your army withdraws after ' + Math.round(GERI * 100) + '% losses; the guards you fell stay fallen.') +
       li('Garnizonu sıfırlayan oyuncu sarayı loncası adına alır (loncası yoksa kendi adına). Lonca üyelerinin saldırıları aynı garnizondan düşer.', 'Whoever empties the garrison takes the palace for their guild (or for themselves without one). Guild members’ attacks all wear down the same garrison.') +
-      li('“Yarısıyla” evdeki ordunun yarısıyla saldırır.', '“Half” attacks with half of your army at home.') +
+      li('“Saldıran” satırından hangi birliğinle (Birlik I–VI) ya da tüm evdeki ordunla saldıracağını seçersin; garnizondan gönderdiğin askerin 1,3 katına kadar bölük karşına çıkar.', 'Use the “Attack with” row to pick a squad (Squad I–VI) or your whole home army; up to 1.3× the soldiers you send come out of the garrison to meet you.') +
       '</ul><h4>' + kkL('Savunma', 'Defence') + '</h4><ul>' +
       li('Saray alınınca garnizon, alanın evdeki ordusunun ' + CARP + ' katı olur (en az ' + fmt(MINI) + '), onun asker karışımı ve savaş çarpanıyla. <b>1 saat</b> dokunulmazdır.', 'Once taken, the garrison becomes ' + CARP + '× the taker’s home army (at least ' + fmt(MINI) + '), with their unit mix and battle multiplier. It is <b>protected for 1 hour</b>.') +
       li('Garnizon saatte %' + Math.round(REG * 100) + ' toparlanır.', 'The garrison recovers ' + Math.round(REG * 100) + '% an hour.') +
