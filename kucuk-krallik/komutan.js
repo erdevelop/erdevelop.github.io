@@ -155,7 +155,7 @@ function komkGor() { return komkOz('gor').length > 0; }
 function komkYarali() { return Math.min(.4, komkOz('yarali').reduce(function (a, o) { return a + o.x; }, 0)); }
 function komkOzelMetin(def, c) {
   const sv = (c && c.sv) || 1, yc = c ? komkYC(c) : 1, yn = function (x, mx) { const v = Math.round(KOMK_OZK * x * sv * yc * 1000) / 10; return String(mx ? Math.min(mx, v) : v).replace('.', kkL(',', '.')); }, y = function (x) { return yn(x); };
-  const BN = { cav: ['süvari', 'cavalry'], arch: ['okçu', 'archer'], inf: ['piyade', 'infantry'], spear: ['mızrakçı', 'spearman'], cat: ['katapult', 'catapult'] };
+  const BN = { cav: ['süvari', 'cavalry'], arch: ['okçu', 'archer'], inf: ['piyade', 'infantry'], spear: ['mızrakçı', 'spearman'], cat: ['katapult', 'catapult'], mage: ['büyücü', 'mage'] };
   return def.o.map(function (o) {
     const t = o[0];
     if (t === 'agir') return kkL('Lord, ejder ve kuşatmaya karşı güç +%' + y(o[1]), 'Power vs lords, dragons and siege +' + y(o[1]) + '%');
@@ -400,8 +400,8 @@ function komkSavasSonu(m, o, win) {
 }
 function komkPosta(s, neden) { const m = '🎴 ' + komkSonucMetin(s); try { kkOlay(m); postaEkle('krallik', m, neden, { ik: '🎴' }); } catch (e) { } }
 /* 16.5: komutanın desteklediği asker tipi (özel yeteneğinde 'birlik' varsa o birlik; yoksa genel). Kartta rozet, listede süzgeç. */
-const KOMK_TIP = { inf: ['🗡️', 'Piyade', 'Infantry'], spear: ['🔱', 'Mızrakçı', 'Spearman'], arch: ['🏹', 'Okçu', 'Archer'], cav: ['🐎', 'Süvari', 'Cavalry'], cat: ['🪨', 'Katapult', 'Catapult'], genel: ['⭐', 'Genel', 'General'] };
-function komkTip(def) { const b = def && def.o && def.o.filter(function (x) { return x[0] === 'birlik'; })[0]; return b && KOMK_TIP[b[2]] ? b[2] : 'genel'; }
+const KOMK_TIP = { inf: ['🗡️', 'Piyade', 'Infantry'], spear: ['🔱', 'Mızrakçı', 'Spearman'], arch: ['🏹', 'Okçu', 'Archer'], cav: ['🐎', 'Süvari', 'Cavalry'], cat: ['🪨', 'Katapult', 'Catapult'], mage: ['🧙', 'Büyücü', 'Mage'], genel: ['⭐', 'Genel', 'General'] };
+function komkTip(def) { const b = def && def.o && def.o.filter(function (x) { return x[0] === 'birlik'; })[0]; if (b && KOMK_TIP[b[2]]) return b[2]; return def && (def.m || (def.o && def.o.some(function (x) { return x[0] === 'buyu'; }))) ? 'mage' : 'genel'; }
 function komkTipRozet(def) { if (!def || def.id === 'eski') return ''; const t = KOMK_TIP[komkTip(def)]; return '<span class="kmkt" title="' + kkEsc(kkL(t[1] + ' desteği', t[2] + ' support')) + '">' + t[0] + '</span>'; }
 function komkSuzHtml() {
   const s = window._kmkSuz || '', say = {}; KOMK.forEach(function (d) { const t = komkTip(d); say[t] = (say[t] || 0) + 1; });
