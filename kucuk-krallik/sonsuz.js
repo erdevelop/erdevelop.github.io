@@ -72,7 +72,7 @@ function snzHtml() {
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Seviye sınırı yok; her seviye +%1, bedeli her seviyede ×1,15 artar. Aynı anda bir sonsuz araştırma, normal araştırma sırasından ayrı.', 'No level cap; each level is +1% and its cost rises ×1.15 per level. One endless research at a time, separate from the normal research queue.') + '</small></p>';
   h += '<div class="snzl">' + SNZ.map(function (R) {
     const l = Z.lv[R.k] || 0, sur = Z.k === R.k, c = snzBedel(R.k);
-    return '<div class="snzr' + (sur ? ' on' : '') + '"><span class="snzi">' + R.i + '</span><span class="snzm"><b>' + kkL(R.n[0], R.n[1]) + ' <em>' + kkL('Sv ', 'Lv ') + l + '</em></b><small>' + kkL(R.d[0], R.d[1]) + ' +%' + l + ' → +%' + (l + 1) + '</small>' +
+    return '<div class="snzr' + (sur ? ' on' : '') + '"><span class="snzi">' + ikEmo(R.i) + '</span><span class="snzm"><b>' + kkL(R.n[0], R.n[1]) + ' <em>' + kkL('Sv ', 'Lv ') + l + '</em></b><small>' + kkL(R.d[0], R.d[1]) + ' +%' + l + ' → +%' + (l + 1) + '</small>' +
       (sur ? '' : '<small class="snzc">' + snzBedelYaz(c) + ' <span>⏱ ' + tm(snzSure(R.k)) + '</span></small>') + '</span>' +
       (sur ? '<span class="snzok">⏳</span>' : '<button class="sm" data-snz="' + R.k + '"' + (Z.k || !snzYeter(c) ? ' disabled' : '') + '>' + kkL('Araştır', 'Research') + '</button>') + '</div>';
   }).join('') + '</div>';

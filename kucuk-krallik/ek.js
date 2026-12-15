@@ -400,7 +400,7 @@ function kkIsHtml() {
   const ac = (typeof kAyar !== 'undefined' && kAyar.isAc) || {};
   const sat = function (r) { return '<div class="kkisr"' + (r.id ? ' data-sodak="' + kkEsc(String(r.id)) + '" title="' + kkEsc(kkL('Haritada göster', 'Show on map')) + '" style="cursor:pointer"' : '') + '><span class="eff">' + r.h + '</span><small>' + tm(Math.max(0, (r.t - now) / 1000)) + '</small></div>'; };
   let nb = 0; for (const c in B) if (B[c].n > 0) nb++;
-  let h = '<div class="top"><h3>⏳ ' + kkL('İş sırası', 'Work queue') + '</h3><span class="lv">' + n + kkL(' iş', ' jobs') + (nb ? ' · <b class="kkisbt">' + nb + kkL(' boşta', ' idle') + '</b>' : '') + '</span></div>';
+  let h = '<div class="top"><h3>' + kartIk('issira', '⏳') + ' ' + kkL('İş sırası', 'Work queue') + '</h3><span class="lv">' + n + kkL(' iş', ' jobs') + (nb ? ' · <b class="kkisbt">' + nb + kkL(' boşta', ' idle') + '</b>' : '') + '</span></div>';
   KK_IS_KAT.forEach(function (c) {
     const L = G[c[0]], bo = B[c[0]]; if (!L.length && !bo) return; const acik = !!ac[c[0]] && L.length > 1;
     const bos = bo && bo.n > 0;

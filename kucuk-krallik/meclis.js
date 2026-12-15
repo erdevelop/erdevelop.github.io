@@ -14,7 +14,7 @@ const MCL_CAG = 6, MCL_YUVA = [1, 5, 10, 15];
 const MCL = {
   seferberlik: { i: '⚔️', n: ['Seferberlik kanunu', 'Mobilisation law'], b: [['guc', 1.08]], m: [['uretim', .95]] },
   timar: { i: '🐎', n: ['Tımar kanunu', 'Fief law'], b: [['egit', .88], ['guc', 1.03]], m: [['uretim', .94]] },
-  akinci: { i: '🏹', n: ['Akıncı kanunu', 'Raider law'], b: [['loot', 1.2]], m: [], h: -5 },
+  akinci: { i: '💰', n: ['Akıncı kanunu', 'Raider law'], b: [['loot', 1.2]], m: [], h: -5 },
   bayindirlik: { i: '🏗️', n: ['Bayındırlık kanunu', 'Public works law'], b: [['insa', .9]], m: [['loot', .9]] },
   ilim: { i: '📚', n: ['İlim kanunu', 'Law of learning'], b: [['aras', .9]], m: [['guc', .96]] },
   toprak: { i: '🌾', n: ['Toprak kanunu', 'Land law'], b: [['f', 1.15], ['a', 1.15]], m: [['egit', 1.08]] },
@@ -78,7 +78,7 @@ function mclKartHtml() {
   for (let i = 0; i < MCL_YUVA.length; i++) {
     if (i >= n) { h += '<div class="mcly kap">🔒 <small>' + kkL('Meclis Sv ' + kkDe(MCL_YUVA[i]) + ' açılır', 'Opens at Council Lv ' + MCL_YUVA[i]) + '</small></div>'; continue; }
     const id = M.y[i], K = id && MCL[id], kal = mclKalan(i);
-    h += '<div class="mcly" role="button" tabindex="0" data-mcy="' + i + '">' + (K ? '<span class="mcli">' + K.i + '</span><span class="mclm"><b>' + kkL(K.n[0], K.n[1]) + '</b><small>' + mclMetin(K) + '</small></span>' : '<span class="mcli">➕</span><span class="mclm"><b>' + kkL('Boş yuva', 'Empty seat') + '</b><small>' + kkL('Kanun seç', 'Choose a law') + '</small></span>') + (K && kal > 0 ? '<small class="mclt">⏳ ' + mclSure(kal) + '</small>' : '') + '</div>';
+    h += '<div class="mcly" role="button" tabindex="0" data-mcy="' + i + '">' + (K ? '<span class="mcli">' + ikEmo(K.i) + '</span><span class="mclm"><b>' + kkL(K.n[0], K.n[1]) + '</b><small>' + mclMetin(K) + '</small></span>' : '<span class="mcli">➕</span><span class="mclm"><b>' + kkL('Boş yuva', 'Empty seat') + '</b><small>' + kkL('Kanun seç', 'Choose a law') + '</small></span>') + (K && kal > 0 ? '<small class="mclt">⏳ ' + mclSure(kal) + '</small>' : '') + '</div>';
   }
   return h;
 }
@@ -98,7 +98,7 @@ function mclSecHtml(i) {
   h += '<div class="mcll">' + Object.keys(MCL).map(function (id) {
     const K = MCL[id], on = su === id, baska = !on && M.y.indexOf(id) >= 0 && M.y.indexOf(id) < mclYuvaSay();
     const dis = on || baska || kal > 0;
-    return '<div class="mclr' + (on ? ' on' : '') + '"><span class="mcli">' + K.i + '</span><span class="mclm"><b>' + kkL(K.n[0], K.n[1]) + '</b><small>' + mclMetin(K) + '</small></span>' + (on ? '<span class="mclok">✓</span>' : '<button class="sm" data-mck="' + id + '"' + (dis ? ' disabled' : '') + '>' + (baska ? kkL('Yürürlükte', 'In force') : su ? kkL('Değiştir', 'Replace') : kkL('Çıkar', 'Pass')) + '</button>') + '</div>';
+    return '<div class="mclr' + (on ? ' on' : '') + '"><span class="mcli">' + ikEmo(K.i) + '</span><span class="mclm"><b>' + kkL(K.n[0], K.n[1]) + '</b><small>' + mclMetin(K) + '</small></span>' + (on ? '<span class="mclok">✓</span>' : '<button class="sm" data-mck="' + id + '"' + (dis ? ' disabled' : '') + '>' + (baska ? kkL('Yürürlükte', 'In force') : su ? kkL('Değiştir', 'Replace') : kkL('Çıkar', 'Pass')) + '</button>') + '</div>';
   }).join('') + '</div>';
   if (su) h += '<div class="btns" style="margin-top:10px;justify-content:flex-end"><button class="sm g" data-mck="-"' + (kal > 0 ? ' disabled' : '') + '>' + kkL('Kanunu kaldır', 'Repeal the law') + '</button></div>';
   return h;

@@ -173,7 +173,7 @@ function arsAgacYerles(tr, d) {
   }).join('');
   let h = '<svg class="arsS" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + cizgi + '</svg>';
   for (let t = 1; t <= 5; t++) if (K.some(function (kol) { return kol.s.some(function (s) { return ARS[s.k][1] === t; }); })) h += '<span class="arsTr" data-t="' + t + '" style="top:' + (satY[t] - 9) + 'px">' + ARS_ROMA[t - 1] + '</span>';
-  h += '<div class="arsKok" style="left:' + (kok.x - 40) + 'px;top:' + (kok.y - 30) + 'px"><span class="arsKc">' + ARS_KOK_IK[d] + '</span><b>' + kkEsc(kkL(ARS_DAL[d].ad[0], ARS_DAL[d].ad[1])) + '</b></div>';
+  h += '<div class="arsKok" style="left:' + (kok.x - 40) + 'px;top:' + (kok.y - 30) + 'px"><span class="arsKc">' + ikRes('dal-' + d, ARS_KOK_IK[d]) + '</span><b>' + kkEsc(kkL(ARS_DAL[d].ad[0], ARS_DAL[d].ad[1])) + '</b></div>';
   K.forEach(function (kol, i) { if (kol.ad[0]) h += '<span class="arsKa" style="left:' + (cx[i] - 50) + 'px;top:' + (satY[1] - 52) + 'px">' + kkEsc(kkL(kol.ad[0], kol.ad[1])) + '</span>'; });
   Object.keys(P).forEach(function (k) { h += '<div class="arsNw" style="left:' + (P[k].x - 32) + 'px;top:' + (P[k].y - 24) + 'px">' + arsDugum(k) + '</div>'; });
   tr.style.height = H + 'px'; tr.innerHTML = h;

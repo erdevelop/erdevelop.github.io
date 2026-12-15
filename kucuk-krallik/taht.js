@@ -134,8 +134,8 @@ function thHtml() {
     h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Ordun %25 kayıpta geri çekilir, düşenlerin en az %75’i revire gider. Garnizonu sıfırlayan hafta sonuna kadar kral olur: güç +%5 ve unvanlar.', 'Your army retreats at 25% losses; at least 75% of the fallen go to the infirmary. Whoever breaks the garrison is king until the week ends: +5% power and titles.') + '</small></p>';
   } else {
     h += '<p class="eff" style="margin:0 0 6px">' + kkL('Hafta sonuna kadar kralsın (' + bitis + '): savaş gücü +%5. Kendi unvanın:', 'You are king until the week ends (' + bitis + '): +5% battle power. Your title:') + '</p>';
-    h += '<div class="thu">' + Object.keys(TH_UNV).map(function (k) { const u = TH_UNV[k]; return '<button class="sm' + (T.unv === k ? '' : ' g') + '" data-thu="' + k + '" title="' + kkEsc(kkL(u.d[0], u.d[1])) + '">' + u.i + ' ' + kkL(u.n[0], u.n[1]) + '</button>'; }).join('') + '</div>';
-    if (T.unv) h += '<p class="eff" style="margin:4px 0 0"><small>' + TH_UNV[T.unv].i + ' ' + kkL(TH_UNV[T.unv].d[0], TH_UNV[T.unv].d[1]) + '</small></p>';
+    h += '<div class="thu">' + Object.keys(TH_UNV).map(function (k) { const u = TH_UNV[k]; return '<button class="sm' + (T.unv === k ? '' : ' g') + '" data-thu="' + k + '" title="' + kkEsc(kkL(u.d[0], u.d[1])) + '">' + ikEmo(u.i) + ' ' + kkL(u.n[0], u.n[1]) + '</button>'; }).join('') + '</div>';
+    if (T.unv) h += '<p class="eff" style="margin:4px 0 0"><small>' + ikEmo(TH_UNV[T.unv].i) + ' ' + kkL(TH_UNV[T.unv].d[0], TH_UNV[T.unv].d[1]) + '</small></p>';
     if (kAyar.lonca) {
       const uy = (S.kv && Array.isArray(S.kv.uy)) ? S.kv.uy : [];
       h += '<p class="eff" style="margin:8px 0 4px">' + kkL('Lonca üyesine unvan ver:', 'Grant a title to a guild member:') + (T.ver ? ' <b>' + TH_UNV[T.ver.t].i + ' ' + kkEsc((uy.find(function (u) { return u.uid === T.ver.to; }) || {}).ad || '') + '</b>' : '') + '</p>';

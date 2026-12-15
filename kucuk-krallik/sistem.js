@@ -87,7 +87,7 @@ function seritRender() {
   const ik = ['❄️', '🌱', '☀️', '🍂'][kkSeason()] || '🍃';
   const ms = typeof kkMevSecili === 'function' ? kkMevSecili() : null;
   const c = function (id, ic, yazi) { return '<button class="schip' + (kkSeritAcik === id ? ' on' : '') + '" data-sc="' + id + '" aria-expanded="' + (kkSeritAcik === id) + '">' + ic + ' ' + yazi + '</button>'; };
-  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n)) + (ms == null ? '' : ' · 👁 ' + ['❄️', '🌱', '☀️', '🍂'][ms])) + c('hava', H.i, kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', kkL(n + '. gün', 'Day ' + n) + (typeof rtGirisAlabilir === 'function' && rtGirisAlabilir() ? ' 🎁' : '')) : '') + seritEtk() + (kkSeritAcik === 'sea' ? kkMevSecHtml(si, w, ms) : '');
+  const h = c('sea', ik, kkEsc(kkT(SEA[si].n)) + ' · ' + kkEsc(kkT(w.n)) + (ms == null ? '' : ' · 👁 ' + ['❄️', '🌱', '☀️', '🍂'][ms])) + c('hava', ikRes('hava-' + hk, H.i), kkL(H.n, H.ne)) + (n > 0 ? c('seri', '🔥', kkL(n + '. gün', 'Day ' + n) + (typeof rtGirisAlabilir === 'function' && rtGirisAlabilir() ? ' 🎁' : '')) : '') + seritEtk() + (kkSeritAcik === 'sea' ? kkMevSecHtml(si, w, ms) : '');
   if (el._h !== h) { el._h = h; el.innerHTML = h; }
   const sea = $('sea'), hv = $('kkHava'), sk = $('strk');
   if (sea) sea.classList.add('hide'); // 17.137: metin artık çipin altındaki pencerede (kkMevSecHtml)

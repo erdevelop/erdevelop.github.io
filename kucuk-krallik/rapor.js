@@ -230,7 +230,7 @@ function kkRapDetay(r) {
 }
 function kkRapAyrinti(r) {
   let h = '';
-  if (r.hay && typeof hayRapAyrinti === 'function') { h += hayRapAyrinti(r); if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + HAVA[r.hava].i + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>'; return h; }
+  if (r.hay && typeof hayRapAyrinti === 'function') { h += hayRapAyrinti(r); if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + ikRes('hava-' + r.hava, HAVA[r.hava].i) + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>'; return h; }
   const ks = Object.keys(U).filter(function (k) { return (r.A0[k] || 0) || (r.E0[k] || 0); });
   if (ks.length && r.yer !== 'kusatma') {
     h += '<div class="rt"><table class="rtab"><tr><th>' + kkL('Asker', 'Unit') + '</th><th>' + kkL('Ordun', 'Yours') + '</th><th>' + kkL('Düşman', 'Enemy') + '</th></tr>' + ks.map(function (k) {
@@ -254,7 +254,7 @@ function kkRapAyrinti(r) {
     if (mv.length) h += '<p class="rbas">' + kkL('En çok hasar verenler', 'Biggest hitters') + '</p><ul class="rl">' + mv.map(function (v) { return '<li>' + (v.ben ? '🔵 ' : '🔴 ') + kkEsc(kkT(U[v.a].n)) + ' → ' + kkEsc(kkT(U[v.d].n)) + ': ' + fmt(v.x) + kkL(' hasar', ' dmg') + (v.m > 1 ? ' <small class="rust">' + kkL('üstün ×2', 'strong ×2') + '</small>' : v.m < 1 ? ' <small class="rk">' + kkL('zayıf ×½', 'weak ×½') + '</small>' : '') + '</li>'; }).join('') + '</ul>';
   }
   h += r.guc && typeof rgHtml === 'function' ? rgHtml(r) : kkRapOneri(r);
-  if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + HAVA[r.hava].i + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>';
+  if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + ikRes('hava-' + r.hava, HAVA[r.hava].i) + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>';
   h += kkRapTurHtml(r);
   return h;
 }
@@ -275,7 +275,7 @@ function kkRapPosta(r) { return postaListe().find(function (m) { return m.rid ==
 /* Savaş sekmesinde son 3 savaş; tamamı posta kutusunda */
 function raporHtml() {
   const L = Array.isArray(S.raporlar) ? S.raporlar : [];
-  let h = '<div class="top"><h3>📜 ' + kkL('Son savaşlar', 'Recent battles') + '</h3>';
+  let h = '<div class="top"><h3>' + kartIk('sonsavas', '📜') + ' ' + kkL('Son savaşlar', 'Recent battles') + '</h3>';
   if (!L.length) return h + '</div><p class="eff" style="margin:6px 0 0">' + kkL('Henüz savaş yok. Bir hedefe sefer gönderdiğinde ya da bir baskını savunduğunda raporu posta kutuna gelir.', 'No battles yet. Reports arrive in your mailbox once you send a march or defend a raid.') + '</p>';
   const son = L.slice(0, 10), z = son.filter(function (r) { return r.win && r.yer !== 'siginma'; }).length, y = son.length - z;
   h += '<span class="lv">' + kkL('son ' + son.length + ': ', 'last ' + son.length + ': ') + z + ' ✓ · ' + y + ' ✗</span></div>';
