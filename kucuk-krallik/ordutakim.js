@@ -281,6 +281,9 @@ function otkKartYenile() { ['kmselBig', 'hedefv'].forEach(function (id) { const 
 // 17.207: "Elle seç" kalktı (Erdal). Elle seçim yalnız komutan sistemi açılmadan önce (kahAcik değilken) kalır.
 function otkElleMi() { return !kahAcik(); }
 function otkHazir(i) { const t = otkVeri()[i]; if (!t || otkSefer(i)) return false; const A = otkBirlik(i); for (const k in A) if (Math.floor(S.ar[k] || 0) > 0) return true; return false; }
+// 17.208: hazır birlik bul (önce tercih edilen, sonra I→V); yoksa -1
+function otkHazirBul(t) { if (t != null && otkHazir(t)) return t; for (let i = 0; i < OTK_N; i++) if (otkHazir(i)) return i; return -1; }
+function otkResMi(kind, target) { return kind === 'obj' && (S.mobj || []).some(function (x) { return x.id === target && x.k === 'res'; }); }
 function otkTakimVar() { if (!kahAcik()) return false; const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if (otkTop(otkBirlik(i)) || otkKomlar(T[i]).length) return true; return false; }
 function otkKartlar() {
   const T = otkVeri(), el = otkElleMi(); let h = '';
@@ -452,7 +455,17 @@ function takimInit() {
   document.addEventListener('click', function (e) { const b = e.target.closest('#ogv [data-oga^="tk"]'); if (b) { e.stopPropagation(); otkAc(+b.dataset.oga.slice(2)); } }, true);
   otkSeferKartKur();
   if (typeof seferGonder === 'function' && !seferGonder._tk) {
-    const o = seferGonder; seferGonder = function (kind, target) { if (kahAcik() && window.otkSec == null && kkTot(sel) < 1 && !(kind === 'obj' && (S.mobj || []).some(function (x) { return x.id === target && x.k === 'res'; }))) return toast(kkL('Önce bir birlik seç', 'Pick a squad first')); const n0 = (S.sefer || []).length, i = window.otkSec; const r = o.apply(this, arguments); if (i != null && (S.sefer || []).length > n0) { S.sefer[S.sefer.length - 1].tk = i; window.otkSec = null; save(); } return r; }; seferGonder._tk = 1;
+    const o = seferGonder; seferGonder = function (kind, target) {
+      // 17.208: komutanı olan oyuncunun her ordu seferi bir birlikle çıkar; askerler birliğin (sınırlı) askerleriyle kırpılır
+      if (kahAcik() && !otkResMi(kind, target)) {
+        let si = window.otkSec; if (si != null && (!otkVeri()[si] || otkSefer(si))) si = window.otkSec = null;
+        if (si == null) { const h = otkHazirBul(null); if (h < 0 || !otkSefereHazirla(h, false, true)) return toast(otkTakimVar() ? kkL('Hazır birlik yok: hepsi seferde ya da askerleri evde değil', 'No squad ready: all marching or troops away') : kkL('Önce bir birlik kur: Ordu › Birlikler', 'Build a squad first: Army › Squads')); si = h; }
+        const B = otkBirlik(si); for (const k in U) sel[k] = Math.min(sel[k] || 0, B[k] || 0, Math.floor(S.ar[k] || 0));
+      }
+      const n0 = (S.sefer || []).length, i = window.otkSec; const r = o.apply(this, arguments);
+      if (i != null && (S.sefer || []).length > n0) { S.sefer[S.sefer.length - 1].tk = i; if (S.sonSefer) S.sonSefer.tk = i; window.otkSec = null; save(); }
+      return r;
+    }; seferGonder._tk = 1;
   }
   otkKesifKur();
   try {

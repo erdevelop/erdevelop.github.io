@@ -77,7 +77,7 @@ function asmGovde() {
     '<p class="asmt" id="asmT"></p>' +
     '<div id="asmR">' + asmSonucHtml(_asm.son) + '</div>' +
     '<div class="btns asmb"><button data-as="sim"' + (sat ? '' : ' disabled') + '>▶ ' + kkL('Simüle et', 'Simulate') + '</button><button class="g" data-as="rank"' + (sat ? '' : ' disabled') + '>🏆 ' + kkL('Sıralamalı maç', 'Ranked match') + '</button>' +
-    (npc ? '<button class="asmg" data-as="gercek"' + (sat ? '' : ' disabled') + '>⚔️ ' + kkL('Gerçek saldırı', 'Real attack') + '</button>' : '') + '</div>' +
+    (npc ? '<button class="asmg" data-as="gercek"' + (sat || (typeof otkHazirBul === 'function' && kahAcik()) ? '' : ' disabled') + '>⚔️ ' + (typeof otkHazirBul === 'function' && kahAcik() ? kkL('Gerçek saldırı · birlikle', 'Real attack · with a squad') : kkL('Gerçek saldırı', 'Real attack')) + '</button>' : '') + '</div>' +
     '<small class="asmn">' + kkL('Simülasyon ve sıralamalı maçta asker kaybetmezsin. ', 'You lose no soldiers in simulations and ranked matches. ') + (npc ? kkL('Gerçek saldırıda seçtiğin ordu haritadan sefere çıkar; kayıplar gerçektir.', 'In a real attack the chosen army marches on the map; losses are real.') : kkL('Gerçek oyunculara saldırılamaz.', 'Real players cannot be attacked.')) + kkL(' Kahraman ve taktik etkileri simülasyona dahil değil.', ' Hero and tactic effects are not included in the simulation.') + '</small></div>';
 }
 function asmCiz() { const m = $('kkM'), k = m && m.querySelector('.asm'); if (!k) return; k.outerHTML = asmGovde(); asmTahminYaz(); }
@@ -108,7 +108,13 @@ function arenaDene(opp) {
     else if (a === 'sim') { _asm.son = asmSimule(_asm.opp, _asm.A); const r = $('asmR'); if (r) r.innerHTML = asmSonucHtml(_asm.son); try { sfx(_asm.son && _asm.son.win ? 'win' : 'lose'); } catch (x) { } if (r) r.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     else if (a === 'rank') { const A = asmTemiz(_asm.A); if (tot(A) < 1) return toast(kkL('Asker seç', 'Pick soldiers')); kkMKapat(); spar(_asm.opp, A); }
     else if (a === 'gercek') {
-      const id = asmNpcId(_asm.opp), A = asmTemiz(_asm.A); if (!id) return; if (tot(A) < 1) return toast(kkL('Asker seç', 'Pick soldiers'));
+      const id = asmNpcId(_asm.opp), A = asmTemiz(_asm.A); if (!id) return; if (tot(A) < 1 && !(typeof otkHazirBul === 'function' && kahAcik())) return toast(kkL('Asker seç', 'Pick soldiers'));
+      if (typeof otkHazirBul === 'function' && kahAcik()) { // 17.208: gerçek saldırı birlikle çıkar
+        const i = otkHazirBul(window.otkSec); if (i < 0) return toast(kkL('Hazır birlik yok: Ordu › Birlikler', 'No squad ready: Army › Squads'));
+        if (b.dataset.onay !== '1') { b.dataset.onay = '1'; b.textContent = '⚔️ ' + kkL(otkAd(i) + ' gider · emin misin?', otkAd(i) + ' marches · sure?'); return; }
+        const yd = Object.assign({}, sel); otkSefereHazirla(i, false, true); const n1 = (S.sefer || []).length; seferGonder('npc', id); const git = (S.sefer || []).length > n1;
+        if (!git) { for (const k in sel) sel[k] = yd[k]; window.otkSec = null; } else kkMKapat(); return;
+      }
       if (b.dataset.onay !== '1') { b.dataset.onay = '1'; b.textContent = '⚔️ ' + kkL('Emin misin? Kayıplar gerçek', 'Sure? Losses are real'); return; }
       const yedek = Object.assign({}, sel); for (const k in U) sel[k] = A[k] || 0;
       const n0 = (S.sefer || []).length; seferGonder('npc', id); const gitti = (S.sefer || []).length > n0;
