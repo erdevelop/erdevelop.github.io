@@ -8,7 +8,7 @@
 
 function tsrHavuz() {
   const L = [];
-  try { KOMK.forEach(function (k) { const b = KOMK_BIO[k.id]; if (b && b.b) L.push({ id: 'k.' + k.id, ad: [k.ad, k.ne || k.ad], b: b.b, yil: b.yil, t: 'k' }); }); } catch (e) { }
+  try { KOMK.forEach(function (k) { const b = KOMK_BIO[k.id]; if (b && b.b && !k.m) L.push({ id: 'k.' + k.id, ad: [k.ad, k.ne || k.ad], b: b.b, yil: b.yil, t: 'k' }); }); } catch (e) { }
   try { KK_USTA.forEach(function (u) { const b = USTA_BIO[u.id]; if (b) L.push({ id: 'u.' + u.id, ad: [u.ad, u.ne || u.ad], b: [b[1], b[2]], yil: b[0], t: 'u' }); }); } catch (e) { }
   return L;
 }
