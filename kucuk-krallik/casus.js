@@ -48,9 +48,11 @@ function csTick() {
   if (typeof S === 'undefined' || !S || !Array.isArray(S.casus) || !S.casus.length) { csTemizle(); return; }
   const now = Date.now(); let deg = false;
   S.casus = S.casus.filter(function (c) {
-    if (c.t1 > now) return true; deg = true;
+    // 17.223: yakalanacak casus hedefe varınca (yolun yarısında) yakalanır, dönmez
+    if (c.t1 > now && !(c.yk && now >= c.t0 + (c.t1 - c.t0) / 2)) return true; deg = true;
+    let xy = null; try { const p = seferPos(c.kind, c.target); if (p) xy = [p[0], p[1]]; } catch (e) { }
     if (c.yk) {
-      try { postaEkle('savas', '🕵️ ' + kkL('Casus yakalandı: ', 'Spy caught: ') + c.ad, kkL('Casusun düşmanın nöbetçilerine yakalandı; bilgi gelmedi. Gözcü kulesini yükselttikçe yakalanma olasılığı düşer (şu an %' + Math.round(csYakalanma() * 100) + ').', 'Your spy was caught by the enemy guards; no report came back. A higher Watchtower lowers the risk (now ' + Math.round(csYakalanma() * 100) + '%).'), { ik: '🕵️' }); } catch (e) { }
+      try { postaEkle('savas', '🕵️ ' + kkL('Casus yakalandı: ', 'Spy caught: ') + c.ad, kkL('Casusun düşmanın nöbetçilerine yakalandı; bilgi gelmedi. Gözcü kulesini yükselttikçe yakalanma olasılığı düşer (şu an %' + Math.round(csYakalanma() * 100) + ').', 'Your spy was caught by the enemy guards; no report came back. A higher Watchtower lowers the risk (now ' + Math.round(csYakalanma() * 100) + '%).'), { ik: '🕵️', xy: xy }); } catch (e) { }
       try { kkOlay('🕵️ ' + kkL('Casus yakalandı: ', 'Spy caught: ') + c.ad); } catch (e) { }
       return false;
     }
@@ -62,7 +64,7 @@ function csTick() {
       (d ? kkL('Düşmanın taktiği kesin: ', 'The enemy tactic is certain: ') + takAd(d) + '. ' : '') +
       (ordu ? kkL('Ordu: ', 'Army: ') + ordu + '. ' : '') +
       kkL('1 saat içinde bu hedefe gönderdiğin ilk seferde savaş gücün +%' + Math.round(bon * 100) + '.', 'Your first march to this target within 1 hour gets +' + Math.round(bon * 100) + '% battle power.');
-    try { postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + c.ad, govde, { ik: '🕵️' }); } catch (e) { }
+    try { postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + c.ad, govde, { ik: '🕵️', xy: xy }); } catch (e) { }
     try { kkOlay('🕵️ ' + kkL('Casus raporu geldi: ', 'Spy report: ') + c.ad); } catch (e) { }
     if (typeof sfx === 'function') try { sfx('coin'); } catch (e) { }
     return false;
