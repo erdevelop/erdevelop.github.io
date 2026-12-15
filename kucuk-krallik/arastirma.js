@@ -26,7 +26,7 @@ const ARS_KADEME = [
 // k: [dal, kademe (1–5)] · 17.104: önkoşul zinciri yok
 const ARS = {
   rwood: ['e', 1], rstone: ['e', 1], rfarm: ['e', 1], rDem: ['e', 1], rtrade: ['e', 1], rSul: ['e', 2], rgold: ['e', 2], rDeg: ['e', 3], rOcak: ['e', 3], rLonca: ['e', 4], rBanka: ['e', 4], rAltin: ['e', 5], rDeniz: ['e', 5],
-  rtrain: ['o', 1], rTahk: ['o', 1], rLegion: ['o', 2], rCerrah: ['o', 2], rDuzen: ['o', 3], rKervan: ['o', 3], rAkad: ['o', 4], rAkin: ['o', 4], rEfs: ['o', 5],
+  rtrain: ['o', 1], rTahk: ['o', 1], rLegion: ['o', 2], rZincir: ['o', 2], rCerrah: ['o', 2], rDuzen: ['o', 3], rKervan: ['o', 3], rAkad: ['o', 4], rAkin: ['o', 4], rEfs: ['o', 5],
   // 17.180 Büyü dalı: Savaş büyüsü kolu (Büyü bozma Askeri'den buraya taşındı, seviyesi aynı) ve Simya kolu
   rBuyuG: ['m', 1], rAlan: ['m', 2], rBozma: ['m', 3], rMistik: ['m', 4], rKadim: ['m', 5],
   rDemle: ['m', 1], rUzun: ['m', 2], rCember: ['m', 3], rOkul: ['m', 4],
@@ -48,7 +48,7 @@ function arsYuvaEkle(D, ORDER) {
 }
 function arsYuvaMetin(k, l) { const b = D[k].yuva; return l >= 1 ? '✓ ' + kkL(D[b].n + ' binasında üstat yuvası açık', 'Master slot open in the ' + kkT(D[b].n)) : kkL(D[b].n + ' binasında üstat çalıştırma yuvasını açar', 'Opens the master slot in the ' + kkT(D[b].n)); }
 const ARS_ROMA = ['I', 'II', 'III', 'IV', 'V'];
-const ARS_EN = { rBozma: 'Spellbreaking', rBuyuG: 'Spell power', rAlan: 'Area magic', rMistik: 'Mystic bond', rKadim: 'Ancient magic', rDemle: 'Potion brewing', rUzun: 'Lasting spells', rCember: 'Spell circle', rOkul: 'Mage school', rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill', rOcak: 'Deep quarries', rLonca: 'Guild system', rAltin: 'Golden age', rKemer: 'Arch and dome', rPlan: 'City planning', rHarUs: 'Wonder craft', rDuzen: 'Battle order', rAkad: 'War academy', rEfs: 'Legendary army', rKervan: 'Caravan roads', rBanka: 'Banking', rDeniz: 'Sea trade', rTahk: 'Fortification', rCerrah: 'Field surgery', rAkin: 'Raiders' };
+const ARS_EN = { rZincir: 'Chain of command', rBozma: 'Spellbreaking', rBuyuG: 'Spell power', rAlan: 'Area magic', rMistik: 'Mystic bond', rKadim: 'Ancient magic', rDemle: 'Potion brewing', rUzun: 'Lasting spells', rCember: 'Spell circle', rOkul: 'Mage school', rSul: 'Water channels', rDem: 'Iron casting', rDeg: 'Water mill', rOcak: 'Deep quarries', rLonca: 'Guild system', rAltin: 'Golden age', rKemer: 'Arch and dome', rPlan: 'City planning', rHarUs: 'Wonder craft', rDuzen: 'Battle order', rAkad: 'War academy', rEfs: 'Legendary army', rKervan: 'Caravan roads', rBanka: 'Banking', rDeniz: 'Sea trade', rTahk: 'Fortification', rCerrah: 'Field surgery', rAkin: 'Raiders' };
 
 /* kilit nedeni ('' = açık) */
 function arsKilit(k) {
@@ -65,7 +65,7 @@ function arsKilit(k) {
 }
 // 17.180: Büyü dalı etkileri (Sv 20'den sonra yarım artış). savasbuyu.js, buyucu.js, mistik.js, simya.js kullanır.
 function arsV(k) { try { return typeof kkLin === 'function' ? kkLin((S.lv && S.lv[k]) || 0) : ((S.lv && S.lv[k]) || 0); } catch (e) { return 0; } }
-const ARS_BY = { rBuyuG: .03, rAlan: .04, rMistik: .03, rKadim: .015, rDemle: .03, rUzun: .04, rCember: .03, rOkul: .04 };
+const ARS_BY = { rBuyuG: .03, rAlan: .04, rMistik: .03, rKadim: .015, rDemle: .03, rUzun: .04, rCember: .03, rOkul: .04, rZincir: .01 };
 function arsBy(k) { return (ARS_BY[k] || 0) * arsV(k); }
 function arsByAz(k) { return Math.pow(1 - (ARS_BY[k] || 0), arsV(k)); } // süre kısaltanlar (rDemle, rCember)
 function arsAd(k) { return kkL(D[k].n, ARS_EN[k] || D[k].n); }
@@ -95,13 +95,13 @@ function arsCarp(r) {
    satır (y) kademeye göredir. Görsel bağlantıdır; açılma kuralı yine kademe (arsKilit). Düğüme dokununca kartı alttan bir pencerede açılır.
    Yeni araştırma eklenince ARS_AGAC'a (yoksa en yakın kademedeki kola yan dal olarak eklenir) ve ARS_IK'e simge ekle. */
 const ARS_IK = { rwood: '🪵', rstone: '🪨', rfarm: '🌾', rDem: '⚒️', rtrade: '⚖️', rSul: '💧', rgold: '🪙', rDeg: '⚙️', rOcak: '⛏️', rLonca: '🏛️', rBanka: '🏦', rAltin: '👑', rDeniz: '⚓',
-  rtrain: '🎯', rTahk: '🛡️', rLegion: '⚔️', rCerrah: '🩹', rDuzen: '🚩', rKervan: '🐪', rAkad: '🎓', rAkin: '🐎', rEfs: '🦅', rBozma: '🧿', rBuyuG: '✨', rAlan: '💥', rMistik: '🌙', rKadim: '📖', rDemle: '⚗️', rUzun: '⏳', rCember: '🔯', rOkul: '🧙',
+  rtrain: '🎯', rTahk: '🛡️', rLegion: '⚔️', rCerrah: '🩹', rDuzen: '🚩', rZincir: '📯', rKervan: '🐪', rAkad: '🎓', rAkin: '🐎', rEfs: '🦅', rBozma: '🧿', rBuyuG: '✨', rAlan: '💥', rMistik: '🌙', rKadim: '📖', rDemle: '⚗️', rUzun: '⏳', rCember: '🔯', rOkul: '🧙',
   rbuild: '🔨', rstore: '📦', rKemer: '🌉', rPlan: '📐', rHarUs: '🏰' };
 const ARS_KOK_IK = { e: '💰', o: '⚔️', y: '🏗️', u: '🎓', m: '🔮' };
 const ARS_AGAC = {
   e: [[['Üretim', 'Production'], [['rfarm', ['rwood', 'rstone']], ['rSul', []], ['rDeg', []], ['rLonca', []], ['rAltin', []]]],
       [['Ticaret', 'Trade'], [['rtrade', ['rDem']], ['rgold', []], ['rOcak', []], ['rBanka', []], ['rDeniz', []]]]],
-  o: [[['Saldırı', 'Offence'], [['rtrain', []], ['rLegion', []], ['rDuzen', []], ['rAkad', []], ['rEfs', []]]],
+  o: [[['Saldırı', 'Offence'], [['rtrain', []], ['rLegion', []], ['rZincir', []], ['rDuzen', []], ['rAkad', []], ['rEfs', []]]],
       [['Savunma', 'Defence'], [['rTahk', []], ['rCerrah', []], ['rKervan', []], ['rAkin', []]]]],
   y: [[['İnşaat', 'Construction'], [['rbuild', []], ['rKemer', []], ['rHarUs', []]]],
       [['Şehir', 'City'], [['rstore', []], ['rPlan', []]]]],
@@ -294,7 +294,7 @@ function arsInit() {
   // 17.180 Büyü dalı etki yazıları
   try {
     const yz = function (x) { return typeof kkYzd === 'function' ? kkYzd(x) : Math.round(x * 1000) / 10; }, li = function (l) { return typeof kkLin === 'function' ? kkLin(l) : l; };
-    const ET = { rBuyuG: ['Ateş topu, Yıldırım ve Şifa dalgası', '+'], rAlan: ['Büyücü alan büyüsü', '+'], rMistik: ['Mistik komutan büyüsü', '+'], rKadim: ['Büyücü vuruşu ve canı', '+'], rDemle: ['Simya hazırlama süresi', '−'], rUzun: ['Simya büyülerinin süresi', '+'], rCember: ['Simya büyüsü bekleme süresi', '−'], rOkul: ['Büyücü salonu asker sınırı', '+'] };
+    const ET = { rBuyuG: ['Ateş topu, Yıldırım ve Şifa dalgası', '+'], rAlan: ['Büyücü alan büyüsü', '+'], rMistik: ['Mistik komutan büyüsü', '+'], rKadim: ['Büyücü vuruşu ve canı', '+'], rDemle: ['Simya hazırlama süresi', '−'], rUzun: ['Simya büyülerinin süresi', '+'], rCember: ['Simya büyüsü bekleme süresi', '−'], rOkul: ['Büyücü salonu asker sınırı', '+'], rZincir: ['Birlik asker sınırı', '+'] };
     if (typeof EFX !== 'undefined') Object.keys(ET).forEach(function (k) { const e = ET[k]; const f = function (l) { return e[1] === '−' ? 1 - Math.pow(1 - ARS_BY[k], li(l)) : ARS_BY[k] * li(l); }; EFX[k] = function (l) { return e[0] + ' ' + e[1] + '%' + yz(f(l)) + ' → ' + e[1] + '%' + yz(f(l + 1)); }; });
   } catch (e) { }
   // İngilizce adlar

@@ -71,5 +71,5 @@ function repHTML(R){
 }
 function renderRep(){const e=$('rep'),on=repOpen&&S.rep;e.classList.toggle('hide',!on);if(!on)return;if(S.rep.id!==lastRepKey){e.innerHTML=repHTML(S.rep);lastRepKey=S.rep.id}}
 function enemyW(w){const E=enemy(w);if(w%5===0)for(const k in E)E[k]=Math.ceil(E[k]*1.5);return kkTaban(E,(1+.04*(w-1))*(w%5===0?1.3:1),kkDalgaTaban(w))}
-/* 17.207: gösterilen asker bedeli çarpanı geç oyun ek bedelini de (kkAskGec, 17.202) içerir; önce yalnız çağ çarpanı yazılıyordu */
+/* 17.211: gösterilen asker bedeli çarpanı geç oyun ek bedelini de (kkAskGec, 17.202) içerir; önce yalnız çağ çarpanı yazılıyordu */
 function ordBedelX() { const v = kkAskBedel() * (typeof kkAskGec === 'function' ? kkAskGec() : 1); return v < 100 ? String(Math.round(v * 10) / 10).replace('.', kkL(',', '.')) : fmt(Math.round(v)); }

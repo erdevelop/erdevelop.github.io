@@ -228,17 +228,19 @@ function kkSiraEkle(kind, target, A) {
   if (S.seferQ.length >= 6) return toast(kkL('Sırada en fazla 6 hedef olabilir', 'At most 6 targets can be queued'));
   if (S.seferQ.some(function (q) { return q.kind === kind && q.target === target; })) return toast(kkL('Bu hedef zaten sırada', 'This target is already queued'));
   const res = kind === 'obj' && ((S.mobj || []).find(function (x) { return x.id === target; }) || {}).k === 'res';
-  S.seferQ.push({ kind: kind, target: target, A: res ? Object.assign({}, A || {}) : null, ky: res && typeof kyKafileGonder === 'function' ? 1 : undefined, ad: seferAd({ kind: kind, target: target }) });
+  S.seferQ.push({ kind: kind, target: target, tk: !res && window.otkSec != null ? window.otkSec : undefined, A: res ? Object.assign({}, A || {}) : null, ky: res && typeof kyKafileGonder === 'function' ? 1 : undefined, ad: seferAd({ kind: kind, target: target }) });
   toast('➕ ' + kkL('Sıraya eklendi: ', 'Queued: ') + kkT(seferAd({ kind: kind, target: target })) + (res ? '' : kkL(' · ordu yola çıkarken düşmana göre ayarlanır', ' · the army is sized to the enemy when it sets off'))); save(); render();
 }
 function kkSiraTick() {
   const Q = S.seferQ; if (!Array.isArray(Q) || !Q.length) return;
-  if ((S.sefer || []).length >= sefMax()) return;
+  if (sefOrdu() >= sefMax()) return;
   const q = Q[0];
   if (!kkHedefGecerli(q)) { Q.shift(); toast(kkL('Sıradaki hedef artık yok: ', 'Queued target is gone: ') + kkT(q.ad)); save(); render(); return; }
   const old = Object.assign({}, sel), home = wHomeArmy(), busy = (S.sefer || []).length;
   let ok = true;
   if (q.ky) { const o = (S.mobj || []).find(function (x) { return x.id === q.target; }); if (!o || kyKafileSayi(o) < kyKafileMin(o.lv)) ok = false; }
+  // 17.208: komutanı olan oyuncuda sıradaki hedefe birlik gider (sıraya eklerken seçili olan, yoksa ilk hazır birlik); hazır birlik yoksa bekler
+  else if (typeof otkHazirBul === 'function' && kahAcik()) { const i = otkHazirBul(q.tk); if (i < 0 || !otkSefereHazirla(i, false, true)) ok = false; }
   else if (q.A) { for (const k in U) sel[k] = Math.min(q.A[k] || 0, S.ar[k] || 0); if (kkTot(sel) < 1) ok = false; }
   else {
     const T = kkHedefDusman(q.kind, q.target);
@@ -247,6 +249,7 @@ function kkSiraTick() {
   }
   if (ok) { const n0 = (S.sefer || []).length; seferGonder(q.kind, q.target); if ((S.sefer || []).length > n0) { Q.shift(); save(); } }
   for (const k in U) sel[k] = old[k] || 0;
+  if (typeof otkHazirBul === 'function') { window.otkSec = null; window.w2Kahs = []; window.w2Kah = null; }
 }
 /* kaynak seferi dönünce tekrar gönderilir */
 function kkTekrarDonus(m) {
@@ -361,7 +364,7 @@ function kkIsBos() {
     let e = 0; for (const k in U) { if ((S.lv[k] || 0) < 1 || (S.tr && S.tr[k] && S.tr[k].n > 0)) continue; let bos = 1; try { if (typeof kyAskBos === 'function') bos = kyAskBos(k); } catch (x) { } if (bos > 0) e++; }
     B.egit = { n: e, git: '#army' };
   }
-  if (ac('s') && typeof sefMax === 'function') B.sefer = { n: Math.max(0, sefMax() - (S.sefer || []).length), git: 'h2[data-bk="savas"]' };
+  if (ac('s') && typeof sefMax === 'function') B.sefer = { n: Math.max(0, sefMax() - sefOrdu()), git: 'h2[data-bk="savas"]' };
   return B;
 }
 /* boştaki sıranın yerine git: sekmesini aç, kapalı bölümü aç, oraya kaydır ve kısa parlat */
