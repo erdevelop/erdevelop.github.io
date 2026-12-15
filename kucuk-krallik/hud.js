@@ -147,6 +147,24 @@ function hudCiz() {
   hudHedefCiz(hud);
   const zu = Math.round(hudZoomUst()); if (hud._zu !== zu) { hud._zu = zu; try { kzUygula(); } catch (e) { } }
 }
+// 17.233: kaynak çekmecesi. Açık/kapalı kAyar.kayGiz'de saklanır (html.hudCekik).
+function hudCekKapali() { try { return !!(kAyar && kAyar.kayGiz); } catch (e) { return false; } }
+function hudCekmece(ac) {
+  const H = document.documentElement, kay = document.getElementById('hudKay'), b = document.getElementById('hudCek');
+  if (ac === undefined) ac = H.classList.contains('hudCekik');
+  try { kAyar.kayGiz = !ac; kSak(); } catch (e) { }
+  if (!kay) { H.classList.toggle('hudCekik', !ac); return; }
+  const w = kay.scrollWidth;
+  kay.classList.add('kyAn');
+  if (ac) { // 0 → doğal genişlik, sonra serbest bırak
+    kay.style.maxWidth = '0px'; H.classList.remove('hudCekik'); void kay.offsetWidth; kay.style.maxWidth = w + 'px';
+  } else { // doğal genişlik → 0
+    kay.style.maxWidth = w + 'px'; void kay.offsetWidth; kay.style.maxWidth = ''; H.classList.add('hudCekik');
+  }
+  clearTimeout(kay._ct); kay._ct = setTimeout(function () { kay.classList.remove('kyAn'); if (!H.classList.contains('hudCekik')) kay.style.maxWidth = ''; }, 320);
+  if (b) b.setAttribute('aria-expanded', ac ? 'true' : 'false');
+  hudIste();
+}
 // 17.174: dar ekranda üst şerit sığsın. Sol üstteki güç + ayar çarkı ile kaynak rozetleri
 // üst üste binmesin, sağdaki rozetler ve ⚡ satırı ekrandan taşmasın: rozet boyu (--ks) ve
 // ⚡ satırının yazı boyu kalan genişliğe göre küçülür (en çok 40 px / 11 px).
@@ -158,7 +176,7 @@ function hudUstSigdir(hud) {
   const yer = Math.max(120, Math.floor(W - sag - solR - 8));
   if (ust._yer !== yer) { ust._yer = yer; ust.style.maxWidth = yer + 'px'; }
   const n = kay.querySelectorAll('.hudK:not([hidden])').length || 7;
-  const ks = Math.max(24, Math.min(40, Math.floor((yer - (n - 1) * 4) / n)));
+  const ks = Math.max(24, Math.min(40, Math.floor((yer - 23 - (n - 1) * 4) / n))); // 23: çekmece oku (17.233)
   if (kay._ks !== ks) { kay._ks = ks; kay.style.setProperty('--ks', ks + 'px'); }
   // ⚡ satırı: doğal genişliği ölçüp yazıyı sığdır (titreme olmasın diye yalnız değişince yaz)
   const fs = parseFloat(dur.style.getPropertyValue('--durFs')) || 11, dogal = (dur.scrollWidth - 18) * 11 / fs + 18;
@@ -277,6 +295,12 @@ function hudInit() {
     '#hudAyar{--hs:30px}#hudAyar .hudC{border-width:1.5px;box-shadow:0 0 0 1.5px #3b2a17,0 2px 5px rgba(0,0,0,.5)}' +
     '#hudUst{top:calc(8px + env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:calc(100vw - 86px)}' +
     '#hudKay{display:flex;gap:4px;padding:0;margin:0;background:none;border:0;cursor:pointer;font:inherit}' +
+    // 17.233: kaynak çekmecesi (Erdal): soldaki ok kaynak rozetlerini sağa kaydırıp gizler / açar
+    '#hudKayS{display:flex;align-items:flex-start;gap:3px}#kkHud #hudKay{min-width:0}' +
+    '#kkHud #hudCek{flex:0 0 auto;width:20px;min-width:0;max-width:20px;box-sizing:border-box;height:var(--ks,40px);margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px;background:rgba(36,24,14,.72);border:1px solid rgba(217,178,92,.6);box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative}' +
+    '#hudCek::before{content:"";position:absolute;inset:-6px -6px -6px -10px}' + // dokunma alanı biraz büyük
+    '#hudCek svg{width:10px;height:16px;transition:transform .25s}html.hudCekik #hudCek svg{transform:scaleX(-1)}' +
+    '#hudKay.kyAn{overflow:hidden;transition:max-width .28s ease,opacity .22s ease}html.hudCekik #hudKay{max-width:0;opacity:0;overflow:hidden;pointer-events:none}' +
     '#hudKay .hudK[hidden],#kkBas .bsK>span[hidden]{display:none!important}' +
     '#hudKay .hudK{display:flex;flex-direction:column;align-items:center;gap:1px;width:var(--ks,40px)}#hudKay .hudC{--hs:var(--ks,40px);border-width:2px}#hudKay .hudC b{font-size:calc(var(--ks,40px) * .5)}' +
     '#hudKay .hudK>b{font-size:max(9px,min(11.5px,calc(var(--ks,40px) * .29)));font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}' +
@@ -347,14 +371,15 @@ function hudInit() {
     '<div class="hudP hudUstP"></div><div class="hudP hudAltP"></div>' +
     '<div class="hudP" id="hudPorW"><button type="button" class="hudD" id="hudPor" data-ne="t:p" aria-label="' + kkL('Profil', 'Profile') + '"><span class="hudC"></span><i id="hudSv"></i><span class="hudL">' + kkL('Profil', 'Profile') + '</span></button>' +
     '<div id="hudGucS"><span id="hudGuc">⚔ <b></b></span>' + '<button type="button" class="hudD" id="hudAyar" data-ne="b:ayarBtn" aria-label="' + kkL('Ayarlar', 'Settings') + '"><span class="hudC"><img src="kucuk-krallik/ikon/u-ayar.webp" alt=""></span></button></div></div>' +
-    '<div class="hudP" id="hudUst"><button type="button" id="hudKay" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' +
+    '<div class="hudP" id="hudUst"><div id="hudKayS"><button type="button" id="hudCek" aria-expanded="true" aria-label="' + kkL('Kaynakları gizle / göster', 'Hide / show resources') + '"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M3 3l6 7-6 7" fill="none" stroke="#f5d27a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="hudKay" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' +
     HUD_KAY.map(function (r) { return '<span class="hudK" data-i="' + r[2] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt=""></span><b></b></span>'; }).join('') +
-    '<span class="hudK" data-i="6"><span class="hudC"><b>💎</b></span><b></b></span></button><button type="button" id="hudDur"></button></div>' +
+    '<span class="hudK" data-i="6"><span class="hudC"><b>💎</b></span><b></b></span></button></div><button type="button" id="hudDur"></button></div>' +
     // 17.104: sol sütun iş sırasına kaldı (hudis.js); düğmeler sağda Arena'nın altında
     '<div class="hudP" id="hudLonW">' + hudDugme(HUD_LON, 'hudSagB') + '</div>' + '<div class="hudP" id="hudMkP"></div><div class="hudP hudSag">' + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
     '<button type="button" class="hudP hudD hide" id="hudHdf"><span class="hudC"><b></b></span><span class="hudL">' + kkL('Hedef', 'Goal') + '</span></button>' +
     '<div class="hudP hudAlt">' + hudDugme(HUD_ALT[0], 'hudB') + hudDugme(HUD_ALT[1]) + '<span class="hudBos"></span>' + hudDugme(HUD_POS, 'hudPos') + '<span class="hudBos"></span><button type="button" class="hudD" id="hudMk" aria-expanded="false" aria-label="' + kkL('Krallık menüsü', 'Kingdom menu') + '"><span class="hudC"><span class="mk4"><img src="kucuk-krallik/ikon/t-c.webp" alt=""><img src="kucuk-krallik/ikon/u-etkinlik.webp" alt=""><img src="kucuk-krallik/ikon/t-g.webp" alt=""><img src="kucuk-krallik/ikon/t-l.webp" alt=""></span><i class="hudN hide"></i></span><span class="hudL">' + kkL('Krallık', 'Kingdom') + '</span></button><span class="hudBos"></span>' + hudDugme(HUD_ALT[2]) + hudDugme(HUD_ALT[3], 'hudB') + '</div>';
   document.body.appendChild(hud);
+  if (hudCekKapali()) { document.documentElement.classList.add('hudCekik'); hud.querySelector('#hudCek').setAttribute('aria-expanded', 'false'); }
   const bas = document.createElement('div'); bas.id = 'kkBas';
   bas.innerHTML = '<button type="button" class="bsEv" aria-label="' + kkL('Kaleye dön', 'Back to the castle') + '" title="' + kkL('Kaleye dön', 'Back to the castle') + '"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M7 8 2 14l5 6" fill="none" stroke="#f5d27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 26V9h3v3h3V9h3v3h3V9h3v3h3V9h3v17h-8v-6a2.5 2.5 0 0 0-5 0v6z" fill="#f5d27a"/></svg></button><div class="bsAd"></div>' +
     '<button type="button" class="bsK" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' + HUD_KAY.map(function (r) { return '<span data-i="' + r[2] + '"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt=""><b></b></span>'; }).join('') + '<span data-i="6"><i>💎</i><b></b></span></button>';
@@ -366,6 +391,7 @@ function hudInit() {
   hud.querySelector('#hudMkP').addEventListener('click', function () { hudMenu(false); });
   hud.addEventListener('click', function (e) {
     const t = e.target.closest && e.target.closest('button'); if (!t) return;
+    if (t.id === 'hudCek') { try { sfx('tap'); } catch (x) { } return hudCekmece(); }
     if (t.id === 'hudKay' || t.id === 'hudDur') { try { sfx('tap'); } catch (x) { } hudKlasik(true); return; }
     if (t.id === 'hudHdf') return hudHedefGit();
     if (t.id === 'hudMk') { try { sfx('tap'); } catch (x) { } return hudMenu(); }
