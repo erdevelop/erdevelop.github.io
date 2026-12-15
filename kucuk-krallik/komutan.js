@@ -460,6 +460,10 @@ function komkInit() {
     '.kmk.buyuk{min-height:0;padding:20px 14px 12px;cursor:default}.kmk.buyuk .kmki{font-size:54px}.kmk.buyuk .kmka{font-size:18px}.kmk.buyuk .kmkd{font-size:12.5px}.kmk.buyuk .kmky{font-size:16px}.kmke{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;font-weight:600}' +
     '.kmkdt{max-width:300px;margin:6px auto 0}.kmkc{display:flex;flex-direction:column;gap:4px;align-items:stretch}.kmkr{text-align:center;font-weight:800;color:var(--mute)}.kmkr.yeni{color:var(--acc2,var(--acc))}' +
     '.kmkust{font-size:13px}.kmkbz{font-variant-numeric:tabular-nums}#komv .kmk.buyuk{margin:4px auto 8px;max-width:320px}';
+  // 17.x: nadirlik çerçeveleri (kucuk-krallik/cerceve/*.webp), 9 parçalı border-image; köşeler sabit, kenarlar esner
+  st.textContent += '.kmk.r0,.kmk.r1,.kmk.r2,.kmk.r3{--fw:24px;border-color:transparent;border-radius:6px;padding:20px 14px 14px}.kmk.r0{--fr:url(kucuk-krallik/cerceve/siradan.webp)}.kmk.r1{--fr:url(kucuk-krallik/cerceve/nadir.webp)}.kmk.r2{--fr:url(kucuk-krallik/cerceve/destansi.webp)}.kmk.r3{--fr:url(kucuk-krallik/cerceve/efsanevi.webp);box-shadow:0 3px 12px rgba(214,163,58,.45)}' +
+    '.kmk.r0::after,.kmk.r1::after,.kmk.r2::after,.kmk.r3::after{content:"";position:absolute;inset:-2px;pointer-events:none;z-index:2;border:var(--fw) solid transparent;border-image:var(--fr) 140 stretch}' +
+    '.kmk .kmkn{z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.4)}.kmk .kmkt{z-index:3;top:calc(var(--fw,0px) * .7);right:calc(var(--fw,0px) * .7)}.kmk .kmkb{position:relative;z-index:3}.kmk.r0:not(.buyuk) .kmka,.kmk.r1:not(.buyuk) .kmka,.kmk.r2:not(.buyuk) .kmka,.kmk.r3:not(.buyuk) .kmka{font-size:11.5px;overflow-wrap:anywhere}.kmk.buyuk{--fw:60px;padding:46px 36px 34px}.kmk.buyuk.r0,.kmk.buyuk.r1,.kmk.buyuk.r2,.kmk.buyuk.r3{padding:46px 36px 34px}.kmk.buyuk.r3{padding:56px 40px 70px}';
   document.head.appendChild(st);
   // Dünya Kuşatması kırılınca kart, kuşatma hasarında Kuşatma yeteneği
   const br = window.bossReward;
