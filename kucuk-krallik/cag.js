@@ -264,6 +264,8 @@ function bdSatir(a, b) { return '<div class="bdr"><span>' + a + '</span><b>' + b
    Kısa görünüm yalnız gerekli bilgiler: sonraki seviye, inşaat, bedel ve binaya özel ana iş (eğit, işçiler...).
    "Detay" bütün bilgileri açar: şu anki etki, çağ sınırı, kalan seviye, sınıra kadar toplam, üstat, yıldızlar,
    binaya özel ayrıntılar ve "Kartına git". Binaya özel bölümler kyBdEk(k, det) (koylu.js) ve buBdEk(k, det) (birimdetay.js). */
+// 17.245 (Erdal D seçti): iç mekândayken kısa pencere odayı kapatmaz: üstte levha, altta iri düğmeler. Detay normal pencere.
+function bdIcMi() { return !_bdDet && typeof icAcikMi === 'function' && icAcikMi(); }
 function bdHtml(k) {
   const l = S.lv[k] || 0, busy = !!S.up[k], q = (S.upq && S.upq[k]) || 0, now = Date.now(), det = _bdDet;
   const locked = (D[k].lock && stg(S.lv) < D[k].lock) || (D[k].req && !S.lv[D[k].req]) || !!(typeof arsKilit === 'function' && arsKilit(k));
@@ -298,6 +300,7 @@ function bdHtml(k) {
     }
   }
   h += '</div>';
+  if (bdIcMi()) h += '</div><div class="bdIcAlt">'; // 17.245: iç mekânda binaya özel iş (eğit, işçiler) altta, odanın ortası açık kalır
   if (!locked && typeof kyBdEk === 'function') { try { h += kyBdEk(k, det); } catch (e) { } } // binaya özel bölüm (köylüler, işçiler, depo)
   if (!locked && typeof buBdEk === 'function') { try { h += buBdEk(k, det); } catch (e) { } } // kışla: eğitim
   if (!locked && det && typeof ustaBdHtml === 'function') { try { h += ustaBdHtml(k, true); } catch (e) { } } // üstat (usta.js)
@@ -323,7 +326,7 @@ function kkSiraIptal(k) {
   try { sfx('tap'); } catch (e) { }
   toast('↩️ ' + kkT(D[k].n) + kkL(': sıradan 1 seviye çıkarıldı, bedeli iade edildi', ': 1 queued level removed, cost refunded')); save(); render();
 }
-function binaDetayCiz() { const m = $('bdM'); if (!m || m.classList.contains('hide') || !_bdK) return; const k = m.querySelector('.bdk'), h = bdHtml(_bdK); if (k._h !== h) { if (typeof kkYaz === 'function') kkYaz(k, h); else { k._h = h; k.innerHTML = h; } } }
+function binaDetayCiz() { const m = $('bdM'); if (!m || m.classList.contains('hide') || !_bdK) return; m.classList.toggle('bdIc', bdIcMi()); const k = m.querySelector('.bdk'), h = bdHtml(_bdK); if (k._h !== h) { if (typeof kkYaz === 'function') kkYaz(k, h); else { k._h = h; k.innerHTML = h; } } }
 function binaDetayAc(k) {
   if (!D[k]) return; _bdK = k; _bdDet = false; let m = $('bdM');
   if (!m) {
@@ -359,6 +362,15 @@ function binaDetayInit() {
     '.bdt{display:flex;flex-direction:column}.bdr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.bdr:first-child{border-top:0}.bdr>span{color:var(--mute);flex:0 0 auto;max-width:45%}.bdr>b{text-align:right;font-weight:600}.bdr b span{white-space:nowrap}.bdr .lack{color:var(--lack)}' +
     '.bdh2{margin:10px 0 2px;font-weight:800;font-size:14px;color:#a77a1c}.bdh2 small{color:var(--mute);font-weight:700}' +
     '#bdM .bdb{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:6px;margin:0;padding:10px 12px 12px;border-top:1px solid var(--line)}#bdM .bdb>button{margin:0;white-space:nowrap}#bdM .bdb .bdUp{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.bdLnk{margin-top:10px;gap:6px}' +
+    '#bdM.bdIc{background:linear-gradient(rgba(10,8,6,.35),transparent 30%,transparent 55%,rgba(10,8,6,.5));align-items:stretch;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px))}' +
+    '#bdM.bdIc .bdk{height:100%;max-height:none;margin:0 auto;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:none;gap:8px}#bdM.bdIc .bdk>*{pointer-events:auto}' +
+    '#bdM.bdIc .bdUst,#bdM.bdIc .bdGov,#bdM.bdIc .bdIcAlt{background:linear-gradient(rgba(54,40,26,.92),rgba(34,26,18,.92));color:#f3e7cf;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
+    '#bdM.bdIc .bdUst{border:2px solid #9a7840;border-bottom:0;border-radius:16px 16px 0 0;padding:9px 12px 4px;box-shadow:inset 0 0 0 2px rgba(232,199,122,.12)}#bdM.bdIc .bdUst .bdimg{width:44px;height:44px;flex-basis:44px}' +
+    '#bdM.bdIc .bdGov{flex:0 1 auto;max-height:30vh;border:2px solid #9a7840;border-top:1px solid rgba(232,199,122,.25);border-radius:0 0 16px 16px;margin-top:-8px;padding:0 12px 6px;box-shadow:0 8px 22px rgba(0,0,0,.5)}' +
+    '#bdM.bdIc .bdIcAlt{margin-top:auto;max-height:36vh;overflow-y:auto;overscroll-behavior:contain;border:1.5px solid rgba(154,120,64,.8);border-radius:16px;padding:2px 12px 8px;box-shadow:0 6px 18px rgba(0,0,0,.5)}#bdM.bdIc .bdIcAlt:empty{display:none}' +
+    '#bdM.bdIc .bdh .lv,#bdM.bdIc .bdr>span,#bdM.bdIc .bdIns small,#bdM.bdIc .bdh2 small{color:#c8b38a}#bdM.bdIc .bdh2{color:#f0c96a}#bdM.bdIc .bdr{border-top-color:rgba(232,199,122,.18)}#bdM.bdIc .bdbar{background:rgba(0,0,0,.4)}' +
+    '#bdM.bdIc .bdb{border:0;padding:0;gap:8px}#bdM.bdIc .bdb>button{min-height:58px;border-radius:16px;font-size:16.5px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.45)}#bdM.bdIc .bdb>button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.45)}#bdM.bdIc .bdb .bdDet{flex:0 0 auto;min-width:74px;background:linear-gradient(#55473a,#2f271f);color:#f3e7cf;border:1.5px solid #9a7840}' +
+    '#bdM.bdIc .bueg.buk{flex-wrap:nowrap}#bdM.bdIc .bueg.buk button:last-child{flex-grow:1.6}#bdM.bdIc .bueg.buk button{min-height:44px;font-size:clamp(12px,3.9vw,15px);overflow:hidden;text-overflow:ellipsis;font-weight:800;flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}' +
     'article.card[id^="c-"]>.top{cursor:pointer}article.card[id^="c-"]>.top h3::after{content:" ⓘ";font-size:.75em;opacity:.45;font-family:system-ui,sans-serif}';
   document.head.appendChild(st);
   // kartın başlığına dokununca (düğmelere değil)
