@@ -152,7 +152,7 @@ function ogHtml() {
     const K = KAHS[x.s] || {}, un = typeof kahUnvanAd === 'function' ? kahUnvanAd(x) : '';
     h += '<div class="ogsf"><span>' + (typeof kahIk === 'function' ? kahIk(x, 'ogpor') : (K.i || '') + ' ') + '<b>' + kkEsc(x.ad) + '</b> · ' + kkL(K.n, K.ne) + ' ' + kkL('Sv ', 'Lv ') + x.sv + (un ? ' · ' + un : '') + '</span><small>' + (kahMesgul(x.id) ? '⏳ ' + kkL('seferde', 'on a march') : '🏠 ' + kkL('hazır', 'ready')) + '</small></div>';
   });
-  h += '<div class="btns" style="margin-top:12px;justify-content:flex-end"><button class="sm g" data-oga="o">' + kkL('Ordu sekmesi', 'Army tab') + '</button><button class="sm g" data-oga="s">' + kkL('Savaş sekmesi', 'War tab') + '</button></div>';
+  h += '<div class="btns" style="margin-top:12px;justify-content:flex-end"><button class="sm g" data-oga="o">' + kkL('Birlikler', 'Squads') + '</button><button class="sm g" data-oga="s">' + kkL('Cephe', 'Front') + '</button></div>';
   return h;
 }
 function orduGenelAc() {

@@ -434,7 +434,7 @@ function otkOgHtml() {
     const s = x.kart ? otkKomSahip(x.kart) : -1, mg = kahMesgul(x.id);
     return '<span title="' + kkEsc(x.ad) + '">' + (x.kart ? otkPor(x.kart, 'otkcp') : '') + '<b>' + kkEsc(x.ad) + '</b><small>' + (x.kart === ak ? '👑' : s >= 0 ? OTK_ROMA[s] : '') + ' ' + kkL('Sv', 'Lv') + x.sv + (mg ? ' ⏳' : '') + '</small></span>';
   }).join('') + '</div>';
-  h += '<div class="btns" style="margin-top:12px;justify-content:flex-end"><button class="sm g" data-oga="o">' + kkL('Ordu sekmesi', 'Army tab') + '</button><button class="sm g" data-oga="s">' + kkL('Savaş sekmesi', 'War tab') + '</button></div>';
+  h += '<div class="btns" style="margin-top:12px;justify-content:flex-end"><button class="sm g" data-oga="o">' + kkL('Birlikler', 'Squads') + '</button><button class="sm g" data-oga="s">' + kkL('Cephe', 'Front') + '</button></div>';
   return h;
 }
 
