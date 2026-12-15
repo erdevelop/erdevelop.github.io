@@ -79,7 +79,7 @@
       if (window.selKind !== 'gez') return eskiC.apply(this, arguments);
       const g = bul(window.selGez); if (!g) { window.selKind = 'none'; return eskiC.apply(this, arguments); }
       const T = TUR[g.t], now = Date.now(), dur = w2Travel(g.i, g.j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1), A = {}; for (const k in U) { const n = Math.min(sel[k] || 0, S.ar[k] || 0); if (n > 0) A[k] = n; }
-      const varis = now + dur * 1000, gec = varis > g.r, kalan = Math.max(0, g.r - now), dolu = (S.sefer || []).length >= sefMax(), yol = yolda(g);
+      const varis = now + dur * 1000, gec = varis > g.r, kalan = Math.max(0, g.r - now), dolu = sefOrdu() >= sefMax(), yol = yolda(g);
       let body = '';
       if (g.t === 'yildiz') body = kkL('Gökten düşen parlak bir taş. Herhangi bir ordu onu alıp getirebilir.', 'A bright stone fallen from the sky. Any troop can bring it home.');
       else if (g.t === 'kervan') { const D = dusman(g); body = kkL('Yolunu kaybetmiş bir tüccar kervanı; haydutlar başına çökmüş. Haydutları dağıt, yükü al.', 'A lost merchant caravan, set upon by bandits. Drive them off and take the cargo.') + '<br>' + kkL('Düşman: ', 'Enemy: ') + Object.keys(D[0]).map(function (k) { return fmt(D[0][k]) + ' ' + kkT(U[k].n); }).join(', '); }
@@ -104,7 +104,7 @@
   function gonder(id) {
     const g = bul(id); if (!g) return toast(kkL('Bu olay artık yok', 'This event is gone'));
     if (!Array.isArray(S.sefer)) S.sefer = [];
-    if (S.sefer.length >= sefMax()) return toast(kkL('Aynı anda en fazla ' + sefMax() + ' sefer', 'At most ' + sefMax() + ' marches at once'));
+    if (sefOrdu() >= sefMax()) return toast(kkL('Aynı anda en fazla ' + sefMax() + ' sefer', 'At most ' + sefMax() + ' marches at once'));
     if (yolda(g)) return toast(kkL('Bu olaya zaten ordu gidiyor', 'A troop is already heading there'));
     const A = {}; for (const k in U) { const n = Math.min(sel[k] || 0, S.ar[k] || 0); if (n > 0) A[k] = n; }
     if (kkTot(A) < TUR[g.t].min) return toast(kkL('En az ' + TUR[g.t].min + ' asker seç', 'Select at least ' + TUR[g.t].min + ' soldiers'));
