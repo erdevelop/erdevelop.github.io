@@ -10,10 +10,10 @@
    · Keşif ve "Ordunun tamamı" penceresi sadeleşti (aynı kimlikler korunur).
    Ana oyun betiğinden ÖNCE yüklenir; takimInit, icerikInit içinden çağrılır (atInit'ten önce). */
 
-const OTK_N = 5, OTK_KMAX = 3, OTK_ROMA = ['I', 'II', 'III', 'IV', 'V'];
+const OTK_N = 6, OTK_KMAX = 3, OTK_ROMA = ['I', 'II', 'III', 'IV', 'V', 'VI']; // 17.209: 6 birlik (her asker türüne bir birlik kurulabilsin)
 const OTK_RENK = { inf: '#c9824a', spear: '#b8a83e', arch: '#6fa65a', cav: '#5a8fc4', cat: '#9a6fc8' };
 if (typeof ALTS !== 'undefined') ALTS.o = {
-  ad: [['tak', 'Birlik I–V', 'Squads I–V', '⚔️'], ['bir', 'Askerler', 'Troops', '🛡️'], ['kes', 'Keşif', 'Scouting', '🔭']],
+  ad: [['tak', 'Birlik I–VI', 'Squads I–VI', '⚔️'], ['bir', 'Askerler', 'Troops', '🛡️'], ['kes', 'Keşif', 'Scouting', '🔭']],
   bk: { takim: 'tak', ordu: 'bir', egitim: 'bir', techizat: 'bir', kislalar: 'bir', kesif: 'kes' },
   id: { otkmv: 'tak', scout: 'kes', ogBtn: 'bir', ast: 'bir', 'am-a': 'bir', army: 'bir' }
 };
@@ -56,7 +56,7 @@ function otkBirlik(i) { return otkDagit()[i] || {}; }
    Komutan kapasitesi = kışla sınırıyla aynı eğri (Sv ≤20: 10+15·Sv, sonra seviye başına ×1,07) × yıldız/uyanış (komkYC)
    × nadirlik (Nadir 1, Destansı 1,15, Efsanevi 1,3) × Liderlik (5 puan ×1, her puan ±%4).
    Birlik sınırı = lider (1. yer) + yardımcıların %40'ı, × (1 + Komuta zinciri araştırması %1/sv). Komutansız birlik: 100.
-   Komutanı olan oyuncu sefere yalnız Birlik I–V ile çıkar (17.207: "Elle seç" kalktı), sınır her ordu seferinde geçerlidir. Baş komutan birliğe girmez, sınırı etkilemez. */
+   Komutanı olan oyuncu sefere yalnız Birlik I–VI ile çıkar (17.207: "Elle seç" kalktı), sınır her ordu seferinde geçerlidir. Baş komutan birliğe girmez, sınırı etkilemez. */
 const OTK_YARD = .4, OTK_TABAN = 100, OTK_NADK = { 1: 1, 2: 1.15, 3: 1.3 };
 function otkEgri(sv) {
   sv = Math.max(1, Math.floor(sv || 1));
@@ -471,9 +471,9 @@ function takimInit() {
   try {
     if (typeof BILGI !== 'undefined') BILGI.takim = function () {
       return [['Birlikler', 'Squads'], [
-        [['Nasıl çalışır?', 'How does it work?'], ['5 birlik kurabilirsin. Her birlikte en çok 3 komutan (lider + 2 yardımcı) ve istediğin kadar asker olur. Bir komutan yalnız bir birlikte bulunur; askerler birlikler arasında paylaşılır. Seferde açık komutan yeri çağa bağlıdır: önce 1, Krallık’ta 2, İmparatorluk’ta 3.', 'You can build 5 squads. Each has up to 3 commanders (leader + 2 aides) and any number of troops. A commander belongs to one squad only; troops are shared out between squads. Open commander slots depend on the age: 1 at first, 2 in the Kingdom, 3 in the Empire.']],
+        [['Nasıl çalışır?', 'How does it work?'], ['6 birlik kurabilirsin (her asker türüne bir birlik de olur). Her birlikte en çok 3 komutan (lider + 2 yardımcı) ve istediğin kadar asker olur. Bir komutan yalnız bir birlikte bulunur; askerler birlikler arasında paylaşılır. Seferde açık komutan yeri çağa bağlıdır: önce 1, Krallık’ta 2, İmparatorluk’ta 3.', 'You can build 6 squads (one per troop type if you like). Each has up to 3 commanders (leader + 2 aides) and any number of troops. A commander belongs to one squad only; troops are shared out between squads. Open commander slots depend on the age: 1 at first, 2 in the Kingdom, 3 in the Empire.']],
         [['Güç', 'Power'], ['Birlik gücü askerlerin vuruş ve canından hesaplanır; komutanların sınıf etkisi ve asker yetenekleri (ör. Süvari +%5) eklenir. Komutanın yeteneği birlikteki askere uyuyorsa "uyum" sayılır. Birleşik güç bütün birliklerin toplamıdır. Baş komutan her sefere zaten katılır.', 'Squad power comes from the troops’ attack and health, plus the commanders’ class effects and troop skills (e.g. Cavalry +5%). A skill that fits a troop in the squad counts as a "match". Combined power is the sum of all squads. Your commander-in-chief joins every march anyway.']],
-        [['Sefer', 'March'], ['Birliğin penceresinde “Bu birlikle sefere” birliğin askerlerini ve komutanlarını seçer, haritayı açar; hedefe dokunup gönder. Haritadaki hedef kartında I–V düğmeleriyle de birlik seçilir. Henüz birliğin yoksa sefer kartındaki “Birlik oluştur” düğmesi seni doğrudan ilk birliğin penceresine götürür.', '“March with this squad” in the squad window picks its troops and commanders and opens the map; tap a target and send. The I–V buttons on the map target card pick a squad too.']]]];
+        [['Sefer', 'March'], ['Birliğin penceresinde “Bu birlikle sefere” birliğin askerlerini ve komutanlarını seçer, haritayı açar; hedefe dokunup gönder. Haritadaki hedef kartında birlik düğmeleriyle de birlik seçilir. Henüz birliğin yoksa sefer kartındaki “Birlik oluştur” düğmesi seni doğrudan ilk birliğin penceresine götürür.', '“March with this squad” in the squad window picks its troops and commanders and opens the map; tap a target and send. The squad buttons on the map target card pick a squad too.']]]];
     };
   } catch (e) { }
   const st = document.createElement('style');
