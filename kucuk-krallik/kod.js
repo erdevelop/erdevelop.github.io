@@ -61,7 +61,8 @@ function kodBitir() {
    Simülasyon değil, hedef tablosu: oyunun amaçlanan temposundan (Şehir 1–2 sa, Krallık 1–2 gün, İmparatorluk +1 hafta,
    Hanedanlık +2 hafta, Cihan Devleti +4 hafta, Altın Çağ +6 hafta) Ana bina seviyesi çıkar; diğer her şey ona oranlanır.
    Hiçbir değeri düşürmez (yalnızca yükseltir); süren inşaat ve sıraları değişen binalarda iptal eder. */
-const KOD_GUN_ANA = [[0, 1], [.02, 5], [.06, 8], [1.5, 10], [8.5, 20], [22.5, 30], [50.5, 40], [92.5, 50], [180, 60], [270, 70], [365, 80]];
+// 17.259: 500 günlük bot testinden (günde 4 giriş, İnşaat araştırması en çok %50, altınlı yükseltme) ölçülen tempo
+const KOD_GUN_ANA = [[0, 1], [.02, 5], [.06, 8], [.5, 10], [3, 20], [20, 30], [45, 40], [62, 50], [95, 60], [175, 70], [365, 80]];
 function kodGunAna(d) {
   const T = KOD_GUN_ANA; if (d >= T[T.length - 1][0]) return 80;
   for (let i = 1; i < T.length; i++) if (d <= T[i][0]) { const a = T[i - 1], b = T[i]; return Math.floor(a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]) + 1e-9); }

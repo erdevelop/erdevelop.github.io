@@ -26,9 +26,10 @@ function lmn() {
   return L;
 }
 function lmnAcik() { try { return stg(S.lv) >= LMN_CAG; } catch (e) { return false; } }
-function lmnBedel(lv) { const m = Math.pow(1.55, lv), c = typeof kkAskBedel === 'function' ? kkAskBedel() : 1; return { w: Math.round(600 * m * c), s: Math.round(450 * m * c), g: Math.round(40 * Math.pow(1.45, lv) * c) }; }
+// 17.259: süsler gibi üretime bağlı (Erdal seçti): liman Sv L en az 10·(L+1) dk, gemi 5 dk üretim; altın eski hesap
+function lmnBedel(lv) { const m = Math.pow(1.55, lv), c = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = { w: Math.round(600 * m * c), s: Math.round(450 * m * c), g: Math.round(40 * Math.pow(1.45, lv) * c) }; if (typeof kkUretBedel === 'function') { const u = kkUretBedel({ w: 600 * m, s: 450 * m }, 10 * (lv + 1)); o.w = Math.max(o.w, u.w); o.s = Math.max(o.s, u.s); } return o; }
 function lmnSure(lv) { return Math.round(300 * Math.pow(lv + 1, 1.35) * (typeof kkSureCarp === 'function' ? kkSureCarp('insa') : 1)); }
-function lmnGemiBedel() { const c = typeof kkAskBedel === 'function' ? kkAskBedel() : 1; return { w: Math.round(160 * c), i: Math.round(60 * c), g: Math.round(15 * c) }; }
+function lmnGemiBedel() { const c = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = { w: Math.round(160 * c), i: Math.round(60 * c), g: Math.round(15 * c) }; if (typeof kkUretBedel === 'function') { const u = kkUretBedel({ w: 160, i: 60 }, 5); o.w = u.w; o.i = u.i; } return o; }
 function lmnYer() { return lmn().lv * 2; }
 function lmnTasi() { return 50 + 5 * lmn().lv; }
 function lmnGemiBonus(n) { return Math.min(.3, .02 * n); }

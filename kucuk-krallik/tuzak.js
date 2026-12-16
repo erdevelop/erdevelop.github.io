@@ -21,7 +21,8 @@ function tz() { if (!S.tz || typeof S.tz !== 'object') S.tz = { n: {}, q: null }
 function tzSur() { return (S.lv && S.lv.wall) || 0; }
 function tzSiga() { return tzSur() * TZ_SIGA; }
 function tzToplam() { const T = tz(); let n = 0; for (const k in TZ) n += T.n[k] || 0; if (T.q) n += T.q.n; return n; }
-function tzBedel(k, n) { const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, c = TZ[k].c, o = {}; for (const r in c) o[r] = Math.round(c[r] * m) * n; return o; }
+// 17.259: süsler gibi üretime bağlı: tuzak başına en az 12 saniyelik (0,2 dk) üretim (Erdal seçti)
+function tzBedel(k, n) { const c = TZ[k].c, o = {}; let b; if (typeof kkUretBedel === 'function') b = kkUretBedel(c, .2); else { const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1; b = {}; for (const r in c) b[r] = Math.round(c[r] * m); } for (const r in b) o[r] = b[r] * n; return o; }
 function tzSure(k, n) { const m = typeof kkAskSure === 'function' ? kkAskSure() : 1; return Math.max(5, Math.round(TZ[k].t * m * n)); }
 function tzYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
 function tzKad(k) { return TZ[k].i + ' ' + kkL(TZ[k].n[0], TZ[k].n[1]); }
