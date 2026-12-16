@@ -26,7 +26,6 @@ function cyKazanc(n) {
   if (n === 8) L.push('🌾 ' + kkL('Bütün üretim ve vergi geliri kalıcı olarak +%15', 'All production and tax income permanently +15%'));
   const pay = [0, 0, .25, .6, 1, 1, 1, 1][n - 1];
   if (pay && (n === 3 || n === 4 || n === 5)) L.push('🎁 ' + kkL('Görev ve olay ödülleri tam ölçeğin %' + Math.round(pay * 100) + '’i', 'Quest and event rewards at ' + Math.round(pay * 100) + '% scale'));
-  if (typeof KK_ALTIN_SN !== 'undefined') L.push('🪙 ' + kkL('Ödül altını: saniyede ' + String(KK_ALTIN_SN[n]).replace('.', ',') + ' değerinde', 'Reward gold: worth ' + KK_ALTIN_SN[n] + ' per second'));
   return L;
 }
 function cyCiz() {

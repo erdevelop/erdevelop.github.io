@@ -382,12 +382,14 @@ function binaDetayInit() {
 
 /* Ödüller ekonomiyle büyür: sabit ödüller (günlük çark, giriş serisi, günlük görev, başarım, sezon yolu, arena)
    ilk günlerde olduğu gibi kalır; krallık büyüyünce "en az şu kadar dakikalık üretim" olarak verilir. */
-/* altın düzenli üretilmediği için ödül ve olaylardaki altın, çağa bağlı sabit bir 'saniyede altın' değerinden hesaplanır */
-const KK_ALTIN_SN = [0, .5, 1, 2, 4, 7, 10, 14, 20];
-function kkAltinSn() { const c = typeof kkCag === 'function' ? kkCag() : 1; return KK_ALTIN_SN[c] || 20; }
+/* 17.261 (Erdal: altının değeri oyun boyunca sabit, milyon/milyar olmasın): ödüllerdeki ve küçük bedellerdeki altın
+   Vergi dairesinin sabit gelirinden (saatte 800 + Sv × 10) hesaplanır; Vergi dairesi yoksa saatte 800 sayılır.
+   KK_ALTIN_SN yalnız olay seçeneklerindeki altın için hafif artan bir ölçektir. */
+const KK_ALTIN_SN = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 4], KK_ALTIN_TABAN = 800;
+function kkAltinSn() { const c = typeof kkCag === 'function' ? kkCag() : 1; return KK_ALTIN_SN[c] || 4; }
 function kkOdulHiz(r) {
   let p; try { p = prod(S.lv); } catch (e) { return 0; }
-  if (r === 'g') { let t = 0, v = 0; try { t = tb('g'); } catch (e) { } try { if (typeof hznSn === 'function') v = hznSn(); } catch (e) { } return Math.max(t, kkAltinSn(), v); } // altın: çağa göre taban; 17.216b: Vergi dairesinin gerçek geliri daha yüksekse o (Erdal: geç oyunda ödüller vergiyle büyüsün)
+  if (r === 'g') { let v = 0; try { if (typeof hznSn === 'function') v = hznSn(); } catch (e) { } return Math.max(KK_ALTIN_TABAN / 3600, v); } // altın: Vergi dairesinin sabit geliri (17.261)
   if (r === 'res') return ((p.w || 0) + (p.s || 0) + (p.f || 0)) / 3;
   return p[r] || 0;
 }
@@ -399,7 +401,7 @@ function kkOdul(r, sabit, dk) { return Math.max(Math.round(sabit || 0), Math.rou
 function kkUretBedel(c, dk) { const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = {}; for (const r in c) { let h = 0; if (r !== 'g') try { h = kkOdulHiz(r); } catch (e) { } o[r] = Math.max(Math.round(c[r] * m), Math.round(h * 60 * dk / 10) * 10); } return o; }
 
 /* Harikalar: seviye başına etki ve her 5 seviyede kilometre taşı. wonV('tapinak_m') gibi ekli anahtarlar aynı harikanın ikinci etkisidir. */
-const WON_ETK = { tapinak: [20, 50], tapinak_m: [3, 5], cesme: [.015, .05], ambar: [.04, .1], saray: [.02, .05], kale: [.02, .05], zafer: [.01, .03], hazine: [.0005, .001], dunya: [.01, .05] };
+const WON_ETK = { tapinak: [20, 50], tapinak_m: [3, 5], cesme: [.015, .05], ambar: [.04, .1], saray: [.02, .05], kale: [.02, .05], zafer: [.01, .03], hazine: [.01, .02], dunya: [.01, .05] };
 function wonV(k) { const e = WON_ETK[k]; if (!e || typeof S === 'undefined' || !S || !S.won) return 0; const L = S.won[k.split('_')[0]] || 0; return e[0] * L + e[1] * Math.floor(L / 5); }
 
 /* Çağ desteği (acemi desteğinin yerini aldı): erken çağlarda inşaat, araştırma ve teçhizat süreleri kısadır.

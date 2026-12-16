@@ -2,21 +2,22 @@
 /* Küçük Krallık · Vergi dairesi
    Kasaba çağında açılan bina. Krallığın üretiminden vergi toplar: altın binanın kasasında birikir,
    kartındaki "Topla" düğmesiyle alınır. Kasa 8 saatlik geliri alır; dolunca birikim durur.
-   · Gelir = üretimin altın değeri (Tüccar oranıyla) × seviye başına %0,5 (en çok %20)
+   · 17.261 (Erdal: altının değeri oyun boyunca sabit): gelir üretime bağlı değil, saatte 800 + Sv × 10 altın
             × mutluluk çarpanı × ustalık yıldızları (+%5/yıldız) × Altın Çağ +%15 × olaylardaki üretim etkileri
    · Durum: S.hzn = { g: kasadaki altın, t: son hesap zamanı }.
    Ana betikte D.vergi, ORDER ve fresh/load kayıtları vardır; bu dosya yalnızca tanımlar içerir, hznInit icerikInit içinden çağrılır. */
 
 const HZN_SAAT = 8;
-function hznOran(l) { return Math.min(.2, .005 * (l || 0)); }
+function hznSaat(l) { l = l || 0; return l < 1 ? 0 : 800 + 10 * l; }
+function hznOran(l) { return 1; } // üstat çarpanı buraya sarılır (usta.js)
 function hznSn(l) {
   l = l == null ? (S.lv.vergi || 0) : l; if (l < 1) return 0;
-  let p = 0; try { p = olayAltinSn(prod(S.lv)); } catch (e) { p = 0; }
   const mut = typeof mutMul === 'function' ? mutMul() : 1;
   const yl = typeof yldCarp === 'function' ? yldCarp('hzn') : 1;
   const cg = typeof kkCag === 'function' && kkCag() >= 8 ? 1.15 : 1;
   const bf = typeof kkBuf === 'function' ? kkBuf('uretim') : 1;
-  return p * hznOran(l) * mut * yl * cg * bf;
+  const hz = typeof wonV === 'function' ? 1 + wonV('hazine') : 1; // Merkez Banka harikası (17.261: faiz yerine)
+  return hznSaat(l) / 3600 * hznOran(l) * mut * yl * cg * bf * hz;
 }
 function hznKasa() { return hznSn() * HZN_SAAT * 3600; }
 function hznGuncel() {
@@ -45,9 +46,9 @@ function hznCiz() {
   if (d._h !== h) { d.innerHTML = h; d._h = h; } d.classList.toggle('dolu', dolu);
 }
 function hznInit() {
-  if (typeof EFX !== 'undefined') EFX.vergi = function (l) { const a = (hznOran(l) * 100).toFixed(1), b = (hznOran(l + 1) * 100).toFixed(1); return kkL('Vergi: üretim değerinin %' + a.replace('.', ',').replace(',0', '') + ' → %' + b.replace('.', ',').replace(',0', '') + ' kadarı altın · kasa ' + HZN_SAAT + ' saat', 'Tax: ' + a.replace('.0', '') + '% → ' + b.replace('.0', '') + '% of production value as gold · vault ' + HZN_SAAT + ' h'); };
+  if (typeof EFX !== 'undefined') EFX.vergi = function (l) { const a = fmt(hznSaat(Math.max(1, l))), b = fmt(hznSaat(l + 1)); return kkL('Vergi: saatte ' + a + ' → ' + b + ' altın · kasa ' + HZN_SAAT + ' saat', 'Tax: ' + a + ' → ' + b + ' gold per hour · vault ' + HZN_SAAT + ' h'); };
   if (typeof YLD !== 'undefined' && !YLD.vergi) YLD.vergi = { e: { hzn: .05 }, d: ['vergi geliri +%5', 'tax income +5%'] };
-  try { if (typeof BILGI !== 'undefined' && !BILGI.vergi) BILGI.vergi = function () { return [['Vergi dairesi', 'Tax office'], [[['Nasıl çalışır?', 'How does it work?'], ['Krallığının üretiminden vergi toplar. Altın binanın kasasında birikir; kartındaki “Topla” ile alırsın. Kasa ' + HZN_SAAT + ' saatlik geliri alır, dolunca birikim durur.', 'Taxes your kingdom’s production. Gold piles up in the vault; take it with “Collect” on its card. The vault holds ' + HZN_SAAT + ' hours of income and stops when full.']], [['Gelir', 'Income'], ['Üretiminin altın değeri (Tüccar oranıyla) × seviye başına %0,5 (en çok %20). Mutluluk, ustalık yıldızları (+%5/yıldız), Altın Çağ (+%15) ve olaylardaki üretim etkileri artırır.', 'Your production’s gold value (at the Trader’s rate) × 0.5% per level (up to 20%). Raised by happiness, mastery stars (+5% each), the Golden Age (+15%) and production events.']]]]; }; } catch (e) { }
+  try { if (typeof BILGI !== 'undefined' && !BILGI.vergi) BILGI.vergi = function () { return [['Vergi dairesi', 'Tax office'], [[['Nasıl çalışır?', 'How does it work?'], ['Krallığının üretiminden vergi toplar. Altın binanın kasasında birikir; kartındaki “Topla” ile alırsın. Kasa ' + HZN_SAAT + ' saatlik geliri alır, dolunca birikim durur.', 'Taxes your kingdom’s production. Gold piles up in the vault; take it with “Collect” on its card. The vault holds ' + HZN_SAAT + ' hours of income and stops when full.']], [['Gelir', 'Income'], ['Saatte 800 + seviye × 10 altın (Sv 1: 810, Sv 20: 1.000, Sv 40: 1.200). Altının değeri oyun boyunca sabittir: gelir üretimle katlanmaz. Mutluluk, ustalık yıldızları (+%5/yıldız), Altın Çağ (+%15) ve olaylardaki üretim etkileri artırır.', '800 + level × 10 gold per hour (Lv 1: 810, Lv 20: 1,000, Lv 40: 1,200). Gold keeps the same value all game: income does not multiply with production. Raised by happiness, mastery stars (+5% each), the Golden Age (+15%) and production events.']]]]; }; } catch (e) { }
   if (!S.hzn) S.hzn = { g: 0, t: Date.now() };
   const st = document.createElement('style');
   st.textContent = ':root #c-vergi>.hznd{order:3;flex:1 0 100%;margin:4px 0 2px}#c-vergi .hznd small{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-top:3px}' +
@@ -56,4 +57,9 @@ function hznInit() {
   document.head.appendChild(st);
   if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { hznCiz(); } catch (e) { } return r; }; }
   hznCiz();
+  // 17.261: eski kayıttaki büyük altın stoğu küçültüldüyse bir kez haber ver
+  if (window._kkAltin261) { const a = window._kkAltin261; window._kkAltin261 = null;
+    const m = '🪙 ' + kkL('Altın artık sabit değerde: ' + fmt(Math.round(a[0])) + ' altının ' + fmt(Math.round(a[1])) + ' altına çevrildi', 'Gold now keeps a fixed value: your ' + fmt(Math.round(a[0])) + ' gold became ' + fmt(Math.round(a[1])));
+    try { postaEkle('krallik', m, kkL('Vergi geliri artık üretimle katlanmıyor (saatte 800 + Sv × 10). Ödüller, bedeller ve hızlandırma da bu ölçüye göre yeniden ayarlandı; hazine faizi kalktı. Ayrıntı: Kılavuz › Altın.', 'Tax income no longer multiplies with production (800 + Lv × 10 per hour). Rewards, prices and speed-ups were rescaled to match; treasury interest was removed. Details: Guide › Gold.'), { ik: '🪙' }); } catch (e) { }
+    setTimeout(function () { try { toast(m); } catch (e) { } }, 2000); }
 }

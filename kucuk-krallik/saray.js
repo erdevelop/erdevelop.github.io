@@ -42,7 +42,7 @@
   function kralMi(d) { d = d || C.d; return benimMi(d) && d.u === C.uid; }
   function sahAd(d) { d = d || C.d; return d && d.sah ? String(d.ad || 'Lord') : kkL('Saray muhafızları', 'Palace guards'); }
   // 17.247: ödüller sabit (Erdal: çağa/gelire göre büyümesin). Önce oyuncunun kendi vergi gelirine bağlıydı (kkOdul).
-  const SRY_OD = { al: 25e5, vergi: 3e5, hG: 2e7, hR: 4e8 };
+  const SRY_OD = { al: 25000, vergi: 1000, hG: 1e5, hR: 4e8 }; // 17.261: altın sabit değerde (önce 2,5 Mn / 300 Bin / 20 Mn)
   function vergiSa() { return SRY_OD.vergi; }
   function haftaOdul(kral) {
     const od = { g: SRY_OD.hG, rel: 3, cr: kral ? 3 : 2 };

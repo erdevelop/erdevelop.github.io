@@ -2,14 +2,19 @@
 /* Küçük Krallık · Tüccar ve ekonomi: takas, keşif seferleri, hazine, harikalar, kervan, pazar, günlük çark ve nüfus.
    Ana oyun betiğinden ayrıldı; ana betikten ÖNCE yüklenir ve yalnızca tanımlar içerir. */
 
-function tcalc(){const l=S.lv.trader,rate=l<1?0:trate(l),give0=Math.floor(S[tG]*tP),q=VAL[tG]*mkt(tG)/(VAL[tR]*mkt(tR))*rate;let get=Math.floor(give0*q),give=give0;const sp=tR==='g'?1e12:Math.floor(cap(S.lv)-S[tR]);if(get>sp){get=Math.max(0,sp);give=q?Math.ceil(get/q):0}return{give,get,rate}}
+/* 17.261: kaynak üretimi katlandığı için kaynaktan altına (takas + kervan) günde en çok KK_TAKAS_ALTIN altın alınır; altından kaynağa sınırsız */
+const KK_TAKAS_ALTIN=2500;
+function kkTakasAltin(){const d=dayNo();if(!S.tkg||S.tkg.d!==d)S.tkg={d:d,g:0};return S.tkg}
+function kkTakasAltinKalan(){return Math.max(0,KK_TAKAS_ALTIN-kkTakasAltin().g)}
+function kkTakasAltinYaz(n){kkTakasAltin().g+=Math.max(0,n||0)}
+function tcalc(){const l=S.lv.trader,rate=l<1?0:trate(l),give0=Math.floor(S[tG]*tP),q=VAL[tG]*mkt(tG)/(VAL[tR]*mkt(tR))*rate;let get=Math.floor(give0*q),give=give0;const sp=tR==='g'?kkTakasAltinKalan():Math.floor(cap(S.lv)-S[tR]);if(get>sp){get=Math.max(0,sp);give=q?Math.ceil(get/q):0}return{give,get,rate}}
 function renderTrade(){
  const c=tcalc(),ok=S.lv.trader>=1;
  $('tl').textContent=ok?`Takas oranı %${Math.round(c.rate*100)} (Tüccar Sv ${S.lv.trader})`:'Önce Binalar sekmesinden Tüccar inşa et (Kasaba aşaması).';
  [['tgv',tG],['trv',tR]].forEach(([id,cur])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('g',b.dataset.r!==cur)));
  $('tpv').querySelectorAll('button').forEach(b=>b.classList.toggle('g',+b.dataset.p!==tP));
  {const r=$('tps'),v=Math.round(tP*100);if(r&&+r.value!==v&&document.activeElement!==r)r.value=v;const l=$('tpsv');if(l)l.textContent='%'+v;}
- $('tpr').textContent=tG===tR?'Aynı kaynağı seçtin.':`${c.give} ${RN[tG]} → ${c.get} ${RN[tR]}`;
+ $('tpr').textContent=tG===tR?'Aynı kaynağı seçtin.':`${c.give} ${RN[tG]} → ${c.get} ${RN[tR]}`+(tR==='g'?' · bugün alınabilecek altın: '+fmt(kkTakasAltinKalan())+' / '+fmt(KK_TAKAS_ALTIN):'');
  $('tbt').disabled=!ok||tG===tR||c.give<1||c.get<1
 }
 function sendEx(i){const r=RU[i],q=Math.min(Q3.x,Math.floor((S.ar.sc||0)/r.need));if(q<1||S.ex.some(x=>x.r===i))return;S.ar.sc-=q*r.need;S.ex.push({r:i,n:q*r.need,q,e:Date.now()+r.t*1000});save();render()}
@@ -40,12 +45,12 @@ function resolveEx(){
   S.rl[x.r]=t;pend.push(t);return false});
 }
 function renderBank(){const el=$('bnk');if(!el)return;S.bank=S.bank||{g:0};
- el.innerHTML=kkL('Hazinedeki altın: <b>'+fmt(S.bank.g)+'</b> · faiz %1,5/saat (bileşik). Cebindeki: '+fmt(S.g)+' altın. Hazinedeki altın savaş/olaylarda güvende ve kendiliğinden büyür.','Gold in the treasury: <b>'+fmt(S.bank.g)+'</b> · interest 1.5%/h (compound). In your pocket: '+fmt(S.g)+' gold. Treasury gold is safe from battles and events and grows by itself.');}
+ el.innerHTML=kkL('Hazinedeki altın: <b>'+fmt(S.bank.g)+'</b>. Cebindeki: '+fmt(S.g)+' altın. Hazinedeki altın savaşta, yağmada ve olaylarda güvendedir (faiz yoktur).','Gold in the treasury: <b>'+fmt(S.bank.g)+'</b>. In your pocket: '+fmt(S.g)+' gold. Treasury gold is safe from battles, raids and events (it earns no interest).');}
 /* Harikalar: her biri bir çağda açılır, en çok Sv 10. Aynı anda tek harika inşa edilir; süre Sv 1 için 1 gün, her seviye ×1,35. */
 function wonCag(W){return W[4]||3}
 // 17.8: bedel üretime bağlı (en ucuz harika Sv1 = 10 dk odun üretimi); odun/taş/demir deponun %90'ını geçmez
 function wonX(){let p=0;try{p=prod(S.lv).w||0}catch(e){}return Math.max(1,p*600/4000)}
-function wcost(c,L,W){const m=Math.pow(1.5,L)*Math.pow(2,Math.max(0,wonCag(W||[])-3))*wonX(),o={};let tv=Infinity;try{tv=Math.floor(cap(S.lv)*.9)}catch(e){}['w','s','g','i'].forEach(r=>{if(c[r])o[r]=Math.round(r==='g'?c[r]*m:Math.min(tv,c[r]*m))});return o}
+function wcost(c,L,W){const m=Math.pow(1.5,L)*Math.pow(2,Math.max(0,wonCag(W||[])-3))*wonX(),o={};let tv=Infinity;try{tv=Math.floor(cap(S.lv)*.9)}catch(e){}const mg=Math.pow(1.5,L)*Math.pow(2,Math.max(0,wonCag(W||[])-3));['w','s','g','i'].forEach(r=>{if(c[r])o[r]=Math.round(r==='g'?c[r]*mg:Math.min(tv,c[r]*m))});/* 17.261: altın üretime bağlı değil */return o}
 function wonSure(L){return Math.round(86400*Math.pow(1.35,L))}
 function wonAd(W){return kkL(W[1],W[6]||W[1])}
 function wonTick(){const q=S.wonQ;if(!q||!q.k)return;if(Date.now()<q.e)return;S.won=S.won||{};S.won[q.k]=Math.max(S.won[q.k]||0,q.L);const W=WON.find(x=>x[0]===q.k);S.wonQ=null;const m='🏛️ '+(W?wonAd(W):q.k)+kkL(' tamamlandı: Sv ',' completed: Lv ')+q.L;try{kkOlay(m)}catch(e){}try{toast(m);sfx('win')}catch(e){}save();}
@@ -59,11 +64,11 @@ function renderWonders(){const el=$('won');if(!el||typeof WON==='undefined'||!WO
   const cagAd=typeof SN!=='undefined'?SN[cg-1]:'';
   const ilerle=bu?'<div class="bar" style="margin:6px 0 2px"><i style="width:'+Math.min(100,(now-q.t0)/(q.e-q.t0)*100)+'%"></i></div><small style="color:var(--mute)">'+kkL('Sv '+q.L+' inşa ediliyor · kalan ','Building Lv '+q.L+' · left ')+tm(Math.max(0,Math.round((q.e-now)/1000)))+'</small>':'';
   const btn=mx?kkL('Maks','Max'):bu?kkL('İnşa ediliyor','Building'):(L>0?kkL('Yükselt','Upgrade'):kkL('İnşa et','Build'))+' · '+tm(wonSure(L));
-  return '<article class="card'+(lock?' kapali':'')+'"><div class="top"><h3>'+nm+'</h3><span class="lv">'+(L>0?kkL('Sv ','Lv ')+L+'/'+WMAX:lock?'🔒 '+kkL(cagAd+(/Çağ$/.test(cagAd)?'’da':' çağında')+' açılır','Opens in the '+kkT(cagAd)+(/Age$|Çağ$/.test(cagAd)?'':' age')):'')+'</span></div><p class="eff">'+ef+(L>0?' · <b>'+kkL('şu an ','now ')+(k==='tapinak'?'+'+fmt(wonV('tapinak'))+kkL(' nüfus',' pop'):'+%'+String(Math.round(wonV(k)*(k==='hazine'?10000:1000))/(k==='hazine'?100:10)).replace('.',kkL(',','.')))+'</b>':'')+'</p>'+ilerle+'<div class="foot"><span class="cost">'+(mx||bu||lock?'':cost)+'</span><button data-won="'+k+'"'+((lock||mx||!yeter||!!q)?' disabled':'')+'>'+btn+'</button></div></article>';}).join('');
+  return '<article class="card'+(lock?' kapali':'')+'"><div class="top"><h3>'+nm+'</h3><span class="lv">'+(L>0?kkL('Sv ','Lv ')+L+'/'+WMAX:lock?'🔒 '+kkL(cagAd+(/Çağ$/.test(cagAd)?'’da':' çağında')+' açılır','Opens in the '+kkT(cagAd)+(/Age$|Çağ$/.test(cagAd)?'':' age')):'')+'</span></div><p class="eff">'+ef+(L>0?' · <b>'+kkL('şu an ','now ')+(k==='tapinak'?'+'+fmt(wonV('tapinak'))+kkL(' nüfus',' pop'):'+%'+String(Math.round(wonV(k)*1000)/10).replace('.',kkL(',','.')))+'</b>':'')+'</p>'+ilerle+'<div class="foot"><span class="cost">'+(mx||bu||lock?'':cost)+'</span><button data-won="'+k+'"'+((lock||mx||!yeter||!!q)?' disabled':'')+'>'+btn+'</button></div></article>';}).join('');
  if(el._h!==h){el._h=h;el.innerHTML=h;}}
 function mkt(r){const t=Math.floor(Date.now()/216e5),seed=t*13+({w:3,s:7,i:11,g:5,f:2,a:9}[r]||1),x=Math.sin(seed*1.3)*0.5+Math.sin(seed*0.7)*0.3;return 1+Math.max(-.3,Math.min(.3,x*.6))}
 function renderCaravan(){const i=$('krvi');if(!i)return;const c=S.caravan,now=Date.now(),krvv=$('krvv');if(!krvv)return;
- if(!c){i.innerHTML='Seçili “Ver” kaynağını ('+(typeof RN!=='undefined'?RN[tG]:tG)+') kervanla gönder; ~8 dk sonra %25 kârla altın döner. Piyasa yüksekken daha kârlı.';[...krvv.children].forEach(b=>{b.hidden=!b.dataset.kv})}
+ if(!c){i.innerHTML='Seçili “Ver” kaynağını ('+(typeof RN!=='undefined'?RN[tG]:tG)+') kervanla gönder; ~8 dk sonra %25 kârla altın döner. Piyasa yüksekken daha kârlı. Kaynaktan altına günde en çok '+fmt(KK_TAKAS_ALTIN)+' altın (bugün kalan '+fmt(kkTakasAltinKalan())+').';[...krvv.children].forEach(b=>{b.hidden=!b.dataset.kv})}
  else{const rem=Math.max(0,(c.e-now)/1000),ready=rem<=0;i.innerHTML=ready?('🐎 Kervan döndü! '+fmt(c.gold)+' altın hazır.'):('🐎 Kervanda: '+fmt(c.amt)+' '+RN[c.r]+' · dönüş '+tm(rem)+' · ~'+fmt(c.gold)+' altın');[...krvv.children].forEach(b=>{if(b.dataset.kv)b.hidden=true});const cb=$('krvc');if(cb){cb.hidden=!ready;cb.textContent='Teslim al ('+fmt(c.gold)+' altın)'}}}
 function renderBazaar(){const tm2=$('tmkt');if(tm2){const ar=v=>v>1.08?'↑':v<0.92?'↓':'→';tm2.innerHTML='Piyasa: '+['w','s','i','g'].map(r=>RN[r]+' '+ar(mkt(r))).join(' · ')+' (6 saatte bir değişir)'}renderCaravan()}
 function wheelSpin(){const td=dayNo();if(S.wheel===td)return;const L=S.lv.main||1,c=cap(S.lv),base=Math.round(30+L*20);

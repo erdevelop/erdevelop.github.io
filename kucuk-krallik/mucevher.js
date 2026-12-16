@@ -27,11 +27,9 @@ function kitapVer(n, neden, sessiz) {
   const m = '📜 +' + fmt(n) + kkL(' bilgi kitabı', ' knowledge books') + (neden ? ' · ' + neden : '');
   try { kkOlay(m); } catch (e) { } if (!sessiz) try { toast(m); } catch (e) { }
 }
-/* altınla mücevher: çağın altın hızına göre ~20 dakikalık gelir, her alımda +%50 */
-function mcAltinFiyat() {
-  const g = mcGun(); let h = .5; try { h = kkOdulHiz('g'); } catch (e) { }
-  return Math.round(Math.max(300, h * 1200) * (1 + .5 * g.al) / 10) * 10;
-}
+/* altınla mücevher (17.261, Erdal: alınabilsin ama ucuz olmasın): sabit fiyat, ilk paket 5.000, her alımda +2.500 (günde 5 paket = 50.000) */
+const MC_ALTIN = 5000, MC_ALTIN_ART = 2500;
+function mcAltinFiyat() { const g = mcGun(); return MC_ALTIN + MC_ALTIN_ART * (g.al || 0); }
 function mcAl() {
   const g = mcGun(); if (g.al >= MC_GUNLUK) return toast(kkL('Bugünkü mücevher alımı doldu, yarın yenilenir', 'Today’s gem purchases are used up; they renew tomorrow'));
   const f = mcAltinFiyat(); if ((S.g || 0) < f) return toast(kkL(fmt(f) + ' altın gerek', fmt(f) + ' gold needed'));
