@@ -110,9 +110,13 @@ const ARS_AGAC = {
   m: [[['Savaş büyüsü', 'Battle magic'], [['rBuyuG', []], ['rAlan', []], ['rBozma', []], ['rMistik', []], ['rKadim', []]]],
       [['Simya', 'Alchemy'], [['rDemle', []], ['rUzun', []], ['rCember', []], ['rOkul', []]]]]
 };
+// resimli simge: ortak etki simgesi (e-*) ya da ikon/ars-<k>.webp; yalnız IK_VAR'da olanlar (gorsel.js)
+const ARS_RES = { rwood: 'e-orman', rtrade: 'e-esnaf', rOcak: 'e-maden', rLegion: 'e-guc', rTahk: 'e-savunma', rAkin: 'e-suvari', rbuild: 'e-insa', rstore: 'e-depo', rKervan: 'b-kervanyol' };
 var arsSecim = null, arsSecKapali = {};
 function arsIkHtml(k) {
   if (D[k] && D[k].yuva) return '<img src="kucuk-krallik/bina/' + D[k].yuva + '.webp" alt="" loading="lazy">';
+  const r = ARS_RES[k] || 'ars-' + k;
+  if (typeof IK_VAR !== 'undefined' && IK_VAR[r]) return '<img src="kucuk-krallik/ikon/' + r + '.webp" alt="' + (ARS_IK[k] || '') + '" loading="lazy">';
   return '<b>' + (ARS_IK[k] || '📜') + '</b>';
 }
 // dalın kolları: tanımda olmayan araştırmalar en yakın kademedeki omurga düğümüne yan dal olarak eklenir

@@ -137,7 +137,7 @@ const YET = {
 };
 const YET_SV = [3, 6, 10, 15]; // yetenek yuvalarının açıldığı komutan seviyeleri
 function yetVar(id) { const k = typeof S !== 'undefined' && S && S.komutan; return !!(k && Array.isArray(k.yet) && k.yet.indexOf(id) >= 0); }
-const YET_IK = { suvari: 'e-suvari', kusatma: 'e-kusatma', yagma: 'e-loot', kalkan: 'tkt-kalkan', ok: 'tkt-ok' };
+const YET_IK = { suvari: 'e-suvari', kusatma: 'e-kusatma', yagma: 'e-loot', kalkan: 'tkt-kalkan', ok: 'tkt-ok', mizrak: 'yet-mizrak', yuruyus: 'yet-yuruyus', hekim: 'yet-hekim', hava: 'yet-hava' };
 function yetIk(x) { return typeof ikRes === 'function' && YET_IK[x] ? ikRes(YET_IK[x], YET[x].i) : YET[x].i; }
 function kkYetW(u) { return (typeof komkBirlik === 'function' ? komkBirlik(u, 'w') : 1) * (u === 'cav' && yetVar('suvari') ? 1.2 : 1) * (u === 'arch' && yetVar('ok') ? 1.2 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1) * (u === 'cat' && yetVar('kusatma') ? 1.25 : 1); }
 function kkYetA(u) { return (typeof komkBirlik === 'function' ? komkBirlik(u, 'a') : 1) * (u === 'inf' && yetVar('kalkan') ? 1.25 : 1) * (u === 'spear' && yetVar('mizrak') ? 1.12 : 1); }

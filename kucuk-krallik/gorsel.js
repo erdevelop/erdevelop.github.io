@@ -35,7 +35,7 @@ function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id], f = (E 
 // kart başlığı simgesi (Simya atölyesi, Liman, Müze…): kucuk-krallik/ikon/b-<anahtar>.webp, 128×128 saydam; yoksa emoji
 const KART_IK = { baskin: 1, sonsuz: 1, fatih: 1, loncayardim: 1, issira: 1, seferler: 1, revir: 1, sonsavas: 1, simya: 1, kazan: 1, liman: 1, muze: 1, kule: 1, ferman: 1, destan: 1, felaket: 1, haydut: 1, kademe: 1, kervanyol: 1, loncakervan: 1, loncabot: 1, loncasavas: 1, rakip: 1, ralli: 1, loncabolge: 1, loncaars: 1, loncahedef: 1, binekyaris: 1, binek: 1, sus: 1, tarihsoru: 1, zorlu: 1, taht: 1, saray: 1, zindan: 1, tuzak: 1, turnuva: 1, kalegorunum: 1 };
 // 17.218: emoji yerine ikon/<k>.webp (yoksa emoji). IK_VAR: sunucuda olduğu bilinenler (ilk çizimde de resim). EMO_IK: ortak etki simgeleri.
-const IK_VAR = { 'onl-kuyu': 1, 'onl-sifa': 1, 'onl-ambar': 1, 'fel-yangin': 1, 'fel-salgin': 1, 'fel-kitlik': 1, 'e-guc': 1, 'e-uretim': 1, 'e-insa': 1, 'e-aras': 1, 'e-egit': 1, 'e-loot': 1, 'hava-acik': 1, 'hava-yagmur': 1, 'hava-kar': 1, 'hava-sis': 1, 'hava-firtina': 1, 'hava-sicak': 1, 'dal-e': 1, 'dal-o': 1, 'dal-y': 1, 'dal-u': 1, 'dal-m': 1, 'svb-ates': 1, 'svb-buz': 1, 'svb-tas': 1, 'svb-dalga': 1, 'svb-yildirim': 1, 'gun-sabah': 1, 'gun-ogle': 1, 'gun-gece': 1, 'gg-cark': 1, 'gg-dq': 1, 'gg-kill': 1, 'gg-kesif': 1, 'e-depo': 1, 'e-orman': 1, 'e-maden': 1, 'e-savunma': 1, 'b-kalegorunum': 1, 'tkt-kalkan': 1, 'tkt-kanat': 1, 'tkt-ok': 1, 'e-esnaf': 1, 'e-kesif': 1, 'e-baris': 1, 'e-adalet': 1, 'e-senlik': 1, 'e-suvari': 1, 'e-kusatma': 1 };
+const IK_VAR = { 'onl-kuyu': 1, 'onl-sifa': 1, 'onl-ambar': 1, 'fel-yangin': 1, 'fel-salgin': 1, 'fel-kitlik': 1, 'e-guc': 1, 'e-uretim': 1, 'e-insa': 1, 'e-aras': 1, 'e-egit': 1, 'e-loot': 1, 'hava-acik': 1, 'hava-yagmur': 1, 'hava-kar': 1, 'hava-sis': 1, 'hava-firtina': 1, 'hava-sicak': 1, 'dal-e': 1, 'dal-o': 1, 'dal-y': 1, 'dal-u': 1, 'dal-m': 1, 'svb-ates': 1, 'svb-buz': 1, 'svb-tas': 1, 'svb-dalga': 1, 'svb-yildirim': 1, 'gun-sabah': 1, 'gun-ogle': 1, 'gun-gece': 1, 'gg-cark': 1, 'gg-dq': 1, 'gg-kill': 1, 'gg-kesif': 1, 'e-depo': 1, 'e-orman': 1, 'e-maden': 1, 'e-savunma': 1, 'b-kalegorunum': 1, 'tkt-kalkan': 1, 'tkt-kanat': 1, 'tkt-ok': 1, 'e-esnaf': 1, 'e-kesif': 1, 'e-baris': 1, 'e-adalet': 1, 'e-senlik': 1, 'e-suvari': 1, 'e-kusatma': 1, 'ars-rDeg': 1, 'yet-hava': 1, 'yet-hekim': 1, 'ars-rSul': 1, 'ars-rtrain': 1, 'yet-mizrak': 1, 'ars-rstone': 1, 'ars-rfarm': 1, 'yet-yuruyus': 1, 'ars-rDem': 1, 'b-kervanyol': 1, 'ars-rLonca': 1, 'ars-rBanka': 1, 'ars-rAltin': 1, 'ars-rDeniz': 1, 'ars-rZincir': 1, 'ars-rCerrah': 1, 'ars-rDuzen': 1, 'ars-rAkad': 1, 'ars-rEfs': 1, 'ars-rKemer': 1 };
 function ikRes(k, emo) { const y = 'kucuk-krallik/ikon/' + k + '.webp'; return k && (IK_VAR[k] || kkResVar(y)) ? '<img class="kei" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }
 const EMO_IK = { '⚔️': 'e-guc', '🌾': 'e-uretim', '🏗️': 'e-insa', '🔨': 'e-insa', '📚': 'e-aras', '🏹': 'e-egit', '💰': 'e-loot', '📦': 'e-depo', '🪵': 'e-orman', '🌲': 'e-orman', '⛏️': 'e-maden', '⛓️': 'e-maden', '🛡️': 'e-savunma', '⚖️': 'e-esnaf', '🧭': 'e-kesif', '🕊️': 'e-baris', '🎉': 'e-senlik', '🐎': 'e-suvari' };
 function ikEmo(emo, k) { k = k || EMO_IK[emo]; return k ? ikRes(k, emo) : (emo || ''); }
@@ -178,7 +178,7 @@ function gorselInit() {
     '#rg{background:var(--altinM);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}' +
     '.kkAltin,:not(button)>span:not(.lack):has(>i.ic.g),:not(button)>b:has(>i.ic.g),td:has(>i.ic.g),.dkust .kkAltin{color:var(--altin)!important;font-weight:700}' +
     'button .kkAltin,button span:has(>i.ic.g){color:inherit!important}' +
-    // 17.262: koyu zeminli üst şeritte (HUD) altın sayısı parlak altın; metin içindeki altın miktarları da sarılır (kkAltinSar)
+    // 17.266: koyu zeminli üst şeritte (HUD) altın sayısı parlak altın; metin içindeki altın miktarları da sarılır (kkAltinSar)
     ':root{--altinP:#f7cf57}#kkHud #hudKay .hudK[data-i="4"]>b,#kkBas .bsK>span[data-i="4"]>b{color:var(--altinP)!important;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.85)}' +
     '.lack .kkAltin,.lack.kkAltin,.az .kkAltin{color:inherit!important}' +
     '#kkHud .kkAltin,#kkBas .kkAltin,#toast .kkAltin,#kkSerit .kkAltin{color:var(--altinP)!important}';
@@ -197,7 +197,7 @@ function gorselInit() {
   });
 }
 
-// 17.262: oyunun her yerinde altın miktarı altın rengi. Altın simgesinden (i.ic.g, k-g resmi, 🪙) hemen sonra gelen sayıyı
+// 17.266: oyunun her yerinde altın miktarı altın rengi. Altın simgesinden (i.ic.g, k-g resmi, 🪙) hemen sonra gelen sayıyı
 // <span class="kkAltin"> içine alır; yeni eklenen içerik MutationObserver ile izlenir. Metin (textContent) değişmez.
 const KK_ALTIN_SAYI = /^(\s*)([+\-\u2212]?\d[\d.,]*(?:\s?(?:Mn|Mr|Tn|Kd|Kn|Sk|Qa|Qi|Sx|[KMBT]))?(?![A-Za-z\u00c0-\u024f])(?:\s?\/\s?(?:sa|saat|h|hr|gün|day))?)/;
 function kkAltinMetin(tn, ofs) {
