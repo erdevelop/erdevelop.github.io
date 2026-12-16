@@ -41,9 +41,9 @@
         bas('⚔️ Gerçek saldırı', '⚔️ Real attack') + '<ul>' +
         li('Ana bina Sv 10 gerekir. Her saldırı 8 enerji; günde en çok 5 saldırı, aynı oyuncuya günde 1.', 'Needs Town hall Lv 10. Each attack costs 8 energy; at most 5 a day, and 1 a day against the same player.') +
         li('Kayıplar gerçektir. Kazanırsan depodaki kaynağın %25 − sur seviyesi × 4’ünü (en az %5) yağmalarsın.', 'Losses are real. Win and you plunder 25% − wall level × 4 (at least 5%) of their stored resources.') +
-        li('Korunan oyuncular: Ana binası Sv 10 altında olan, ilk 3 gününde olan, kalkanı açık olan ya da son 4 saatte saldırı yemiş olan.', 'Protected players: Town hall below Lv 10, in their first 3 days, with an active shield, or attacked in the last 4 hours.') +
+        li('Korunan oyuncular: Ana binası Sv 10 altında olan, ilk 3 gününde olan, ya da kalkanı açık olan (Barış kalkanı, Koruma kubbesi). Günlük saldırı sınırı yoktur.', 'Protected players: Town hall below Lv 10, in their first 3 days, or with an active shield (Peace shield, Warding dome). There is no daily attack limit.') +
         li('Saldırmak kendi Barış kalkanını ve yeni oyuncu korumanı bitirir.', 'Attacking ends your own Peace shield and new-player protection.') +
-        li('Saldırıya uğrayan 4 saat kalkan alır; yenildiyse 6 saat ↩️ Misilleme hakkı olur. Misilleme kalkanı ve günlük kişi sınırını yok sayar.', 'The defender gets a 4-hour shield; if they lost, they get 6 hours to ↩️ Retaliate. Retaliation ignores shields and the daily per-player limit.') + '</ul>' +
+        li('Saldırıya uğramak kalkan vermez; yenildiyse 6 saat ↩️ Misilleme hakkı olur. Misilleme kalkanı yok sayar.', 'Being attacked gives no shield; if they lost, they get 6 hours to ↩️ Retaliate. Retaliation ignores shields.') + '</ul>' +
         bas('🕵️ Casus', '🕵️ Spy') + '<ul>' + li('Gözcü kulesi gerekir, bedeli altın, yolu seferin yarısı kadar sürer. Dönünce ordu, sur, kule, kaynak, tahmini yağma ve kalkanı getirir; 1 saat ilk saldırına güç +%5–10. Yakalanırsa hedefe haber gider.', 'Needs a Watchtower, costs gold, travels half as long as a march. It brings back army, wall, tower, resources, estimated plunder and shield; +5–10% power on your first attack within 1 hour. If caught, the target is told.') + '</ul>'
     };
     if (k === 'uye') return {
