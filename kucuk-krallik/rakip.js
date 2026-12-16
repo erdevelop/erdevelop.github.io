@@ -142,7 +142,9 @@ function rkpSarKale() {
 function rkpGoster(id) {
   try {
     if (typeof mapAc !== 'function') return; mapAc();
-    const e = (typeof wEnts === 'function' ? wEnts() : []).find(function (x) { return x.k === 'npc' && x.id === id; });
+    let e = (typeof wEnts === 'function' ? wEnts() : []).find(function (x) { return x.k === 'npc' && x.id === id; });
+    // 17.252: sis.js keşfedilmemiş karodaki hedefi wEnts'ten süzer; rakibi doğrudan kur (wSelect yerini açar)
+    if (!e) { const n = rkpNpc(id); if (n && typeof npcKonum === 'function') { const p = npcKonum(n); e = { k: 'npc', id: n.id, n: n, i: p[0], j: p[1], label: npcDef(n).ad }; } }
     if (e) { wSelect(e); if (typeof wPanTo === 'function') wPanTo(e.i, e.j); render(); }
   } catch (x) { }
 }
