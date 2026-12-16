@@ -65,7 +65,7 @@
       const ucr = b ? '💎 ' + b + ' · ' + kkL('günlük ücretsiz taşıma ', 'daily free move in ') + sayac(yarin()) + kkL(' sonra yenilenir', '') : kkL('bugünkü ücretsiz taşıma hazır', 'today’s free move is ready');
       const k = window._kxyOnay, onay = k && k.i === t[0] && k.j === t[1] && Date.now() - k.t < 5000;
       const blok = '<div class="foot kxyb" style="margin:8px 0 0;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px"><small style="color:var(--mute);flex:1;min-width:150px">🏰 ' + kkL('Kaleni buraya taşıyabilirsin', 'You can move your castle here') + '<br>' + ucr + (not ? '<br><span class="lack">' + not + '</span>' : '') + '</small><button class="sm' + (onay ? '' : ' g') + '" data-kxy="' + t[0] + ':' + t[1] + '"' + (not ? ' disabled' : '') + '>' + (onay ? '🏰 ' + kkL('Emin misin? Taşı', 'Sure? Move') : '🏰 ' + kkL('Kaleyi buraya taşı', 'Move castle here')) + '</button></div>';
-      return h.replace(/<\/article>\s*$/, blok + '</article>');
+      return h.replace(/<\/article>((?:\s*<\/div>)*)\s*$/, function (m0, d) { return blok + '</article>' + d; }); // 17.253: birlik sarmalı (.otkskt) sonda </div> bırakır
     };
   }
   // kalenin çevresine ağaç çizilmesin

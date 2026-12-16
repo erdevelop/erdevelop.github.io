@@ -128,7 +128,7 @@
       try {
         let sat = bolgeSatir(p[0], p[1], kaynak);
         if (window.selKind === 'me' && sat && sahip(p[0], p[1]).ben) sat += kkL(' · baskın savunması +%' + Math.round(SAV * 100), ' · raid defence +' + Math.round(SAV * 100) + '%');
-        if (sat && h) h = h.replace(/<\/article>\s*$/, '<p class="eff" style="margin:6px 0 0">' + sat + '</p></article>');
+        if (sat && h) h = h.replace(/<\/article>((?:\s*<\/div>)*)\s*$/, function (m0, d) { return '<p class="eff" style="margin:6px 0 0">' + sat + '</p></article>' + d; });
       } catch (e) { }
       return h;
     };
