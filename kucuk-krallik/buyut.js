@@ -2,7 +2,7 @@
 // Tek başına duran resim (çanta simgesi, ayrıntı penceresindeki resim, portre…) → dokununca açılır.
 // Bir düğmenin/kartın içindeki resim → o düğmenin işi bozulmasın diye basılı tutunca açılır.
 (function () {
-  const HARIC = ['tik', 'ogti', 'kkbyR'];
+  const HARIC = ['tik', 'ogti', 'kkbyR', 'kemo'];
   function uygun(t) {
     if (!t || t.tagName !== 'IMG' || !t.closest('body') || t.closest('#hkM,#kkByt,svg,#otkpv .otkc,#otkpv .otks')) return false;
     for (let i = 0; i < HARIC.length; i++) if (t.classList.contains(HARIC[i])) return false;
