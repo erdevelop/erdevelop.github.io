@@ -15,7 +15,7 @@ const KOY_YER = {
   farm: [90, 272], well: [194, 264], trader: [322, 274], iron: [406, 262],
   inf: [44, 322], spear: [142, 322], wall: [250, 320], arch: [350, 326], cav: [422, 322]
 };
-const KOY_EN = { ev: 56, main: 96, wall: 82, tower: 54, store: 60, saw: 62, mason: 60, wood: 58, stone: 62, farm: 66, well: 40, iron: 60, trader: 60, univ: 66, inf: 68, spear: 68, arch: 66, cav: 56, cat: 60, revir: 60, vergi: 60 };
+const KOY_EN = { ev: 56, main: 96, wall: 82, tower: 54, store: 60, saw: 62, mason: 60, wood: 58, stone: 62, farm: 66, well: 40, iron: 60, trader: 60, univ: 66, inf: 68, spear: 68, arch: 66, cav: 56, cat: 60, revir: 60, vergi: 60, meclis: 60 };
 function koyDerin(y) { return .9 + .1 * Math.max(0, Math.min(1, (y - 200) / 400)); } // 17.46: y kale içi dünya koordinatı
 /* Yollar: [kalınlık, yol] — ana yol arka plandaki boyalı yolu izler */
 const KOY_YOL = [
@@ -47,11 +47,11 @@ const KI_DUVAR = [[300, 80], [760, 80], [900, 600], [100, 560]];
 // 17.73: konumlar ölçülerek hesaplandı (çim maskesi + taban elması, taşma/çakışma yok); bina genişliği 72
 // 17.177: cav (Süvari ahırı) sur dışında kuzeybatı çayırdaydı; eski yeri [330,930] Simya kulesinin (simya.js SIM_ARSA)
 // 17.222: Erdal isteğiyle cav orta halkadaki boş arsaya (Okçu menzilinin sağı, alt surun önü) taşındı
-const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [838, 1152], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [1110, 940], vergi: [980, 1150], wall: [1530, 1175], main: [1000, 330] };
-const KI_SUS = { cicek: [267, 286], fener: [428, 212], sancak: [575, 214], cesme: [767, 342], heykel: [690, 282], bahce: [241, 342], kemer: [590, 571], anit: [292, 517] }; // 17.193: kemer [645,553] → [590,571], eski yerine Büyücü salonu (buyucu.js BYC_ARSA) geldi // 17.86: sur/duvar kenarına en uzak noktaya ölçülerek alındı
+const KI_ARSA = { ev: [480, 520], well: [632, 545], tower: [1702, 818], univ: [1490, 515], store: [764, 654], mason: [910, 710], stone: [1070, 710], saw: [1220, 641], wood: [370, 680], iron: [1640, 655], inf: [620, 800], spear: [775, 875], arch: [930, 930], farm: [838, 1152], trader: [1260, 850], revir: [1400, 790], cat: [1640, 915], cav: [1110, 940], vergi: [980, 1150], wall: [1530, 1175], meclis: [1360, 560], main: [1000, 330] };
+const KI_SUS = { cicek: [267, 286], fener: [428, 212], sancak: [575, 214], cesme: [767, 342], heykel: [225, 470], bahce: [241, 342], kemer: [590, 571], anit: [292, 517] }; // 17.193: kemer [645,553] → [590,571], eski yerine Büyücü salonu (buyucu.js BYC_ARSA) geldi // 17.86: sur/duvar kenarına en uzak noktaya ölçülerek alındı
 // 17.47: yeni (şehre uygun, kendi taş arsalı) bina resimleri: resimdeki arsa merkezinin yüksekliği (resim boyuna oranı);
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
-const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721 };
+const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721, meclis: .75 };
 const KI_GEN = { main: 250, well: 55, tower: 69 }, KI_KALE_BAS = .76;
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir

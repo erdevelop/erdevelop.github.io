@@ -24,6 +24,7 @@ const HAY_YT = {
   pence: { i: '🐾', n: ['Pençe', 'Claw'], d: ['Her 3. turda ×2,2 vurur.', 'Every 3rd round it hits ×2.2.'] },
   ezme: { i: '🦶', n: ['Ağır adım', 'Heavy step'], d: ['İki turda bir vurur ama iki kat sert.', 'Strikes every other round, but twice as hard.'] }
 };
+function hytIk(k) { const Y = HAY_YT[k] || {}; return typeof IK_VAR !== 'undefined' && IK_VAR['hyt-' + k] && typeof ikRes === 'function' ? ikRes('hyt-' + k, Y.i || '✨') : (Y.i || '✨'); }
 function hayOz(t) { return HAY_OZ[t] || HAY_OZ.kurt; }
 /* hayvanın savaş değerleri */
 function hayStat(o) {
@@ -93,7 +94,7 @@ function hayStatHtml(hv, uzun) {
   const Y = HAY_YT[hv.yt] || {}, yar = hv.can < hv.can0;
   let h = '<span class="hyst"><span>❤️ ' + kkL('Can ', 'Health ') + '<b>' + fmt(hv.can) + '</b>' + (yar ? ' / ' + fmt(hv.can0) + ' <small>🩸 ' + kkL('yaralı', 'wounded') + '</small>' : '') + '</span><span>⚔️ ' + kkL('Vuruş ', 'Attack ') + '<b>' + fmt(hv.vur) + '</b></span><span>🛡️ ' + kkL('Zırh ', 'Armour ') + '<b>' + hayYuz(hv.z) + '</b></span></span>';
   if (uzun) h += '<br>🎯 ' + kkL('Zayıf yanı: <b>' + kkEsc(hayZyAd(hv)) + '</b> (×' + String(hv.zy[1]).replace('.', ',') + ' hasar)', 'Weak spot: <b>' + kkEsc(hayZyAd(hv)) + '</b> (×' + hv.zy[1] + ' damage)') +
-    '<br>' + (Y.i || '✨') + ' <b>' + kkEsc(kkL(Y.n[0], Y.n[1])) + ':</b> ' + kkEsc(kkL(Y.d[0], Y.d[1]));
+    '<br>' + hytIk(hv.yt) + ' <b>' + kkEsc(kkL(Y.n[0], Y.n[1])) + ':</b> ' + kkEsc(kkL(Y.d[0], Y.d[1]));
   return h;
 }
 /* av savaşı (seferCamp içinden): çarpanlar kurulmuş, kkCap açık. Ordunun kalanını döner. */
@@ -109,7 +110,7 @@ function hayRapOzet(r) {
   const h = r.hay, Y = HAY_YT[h.yt] || {}, hc = function (x0, x1) { return fmt(x0) + ' → ' + fmt(x1) + (x0 > x1 ? ' <small class="rk">−' + fmt(x0 - x1) + '</small>' : ''); };
   let s = '<p class="eff">' + h.i + ' <b>' + kkEsc(kkL(h.n[0], h.n[1])) + '</b> ' + kkL('Sv ', 'Lv ') + h.lv + ': ❤️ ' + kkL('can ', 'health ') + hc(h.c1, h.c2) + ' · ⚔️ ' + kkL('vuruş ', 'attack ') + fmt(h.vur) + ' · 🛡️ ' + kkL('zırh ', 'armour ') + hayYuz(h.z) + '</p>';
   const ust = h.tur.filter(function (t) { return t[3] > 0; }).length;
-  s += '<p class="eff"><small>' + (Y.i || '✨') + ' ' + kkEsc(kkL(Y.n[0], Y.n[1])) + ': ' + kkEsc(kkL(Y.d[0], Y.d[1]).replace(/\.$/, '')) + (ust ? kkL(' · bu savaşta ' + ust + ' kez', ' · ' + ust + ' times in this fight') : '') + ' · 🎯 ' + kkL('zayıf yanı ', 'weak spot ') + kkEsc(hayZyAd(h)) + '</small></p>';
+  s += '<p class="eff"><small>' + hytIk(h.yt) + ' ' + kkEsc(kkL(Y.n[0], Y.n[1])) + ': ' + kkEsc(kkL(Y.d[0], Y.d[1]).replace(/\.$/, '')) + (ust ? kkL(' · bu savaşta ' + ust + ' kez', ' · ' + ust + ' times in this fight') : '') + ' · 🎯 ' + kkL('zayıf yanı ', 'weak spot ') + kkEsc(hayZyAd(h)) + '</small></p>';
   s += '<p class="eff">🔵 ' + kkL('Ordun ', 'Your army ') + hc(kkTot(r.A0), kkTot(r.A1)) + '</p>';
   if (r.yer === 'canavar') { if (kkTot(r.A0) - kkTot(r.A1) >= kkTot(r.A0) * .19 && h.c2 > 0) s += '<p class="eff">↩️ ' + kkL('Ordun %20 kayıpta geri çekildi.', 'Your army pulled back at 20% losses.') + '</p>'; }
   else if (!r.win) s += '<p class="eff">🩸 ' + kkL('Hayvan yaralı kaçtı; bir dahaki avda canı ' + fmt(h.c2) + ' / ' + fmt(h.can0) + ' olarak başlar (komşular önce avlamazsa).', 'The beast fled wounded; next hunt starts at ' + fmt(h.c2) + ' / ' + fmt(h.can0) + ' health (unless a neighbour gets it first).') + '</p>';
@@ -128,7 +129,7 @@ function hayRapAyrinti(r) {
   const Y = HAY_YT[h.yt] || {};
   if (L.length) s += '<p class="rbas">' + kkL('Tur tur av', 'The hunt, round by round') + '</p><ul class="rl">' + L.map(function (x) {
     if (!x) return '<li>…</li>';
-    const t = x[1], not = t[3] > 0 ? ' <small class="rk">' + (Y.i || '✨') + ' ' + kkEsc(kkL(Y.n[0], Y.n[1])) + '</small>' : t[3] < 0 ? ' <small>' + kkL('vurmadı', 'no strike') + '</small>' : '';
+    const t = x[1], not = t[3] > 0 ? ' <small class="rk">' + hytIk(h.yt) + ' ' + kkEsc(kkL(Y.n[0], Y.n[1])) + '</small>' : t[3] < 0 ? ' <small>' + kkL('vurmadı', 'no strike') + '</small>' : '';
     return '<li>' + (x[0] + 1) + kkL('. tur: ', '. round: ') + '⚔️ ' + fmt(t[0]) + kkL(' hasar verdin', ' damage dealt') + ' · ' + h.i + ' ' + fmt(t[1]) + kkL(' asker düşürdü', ' soldiers fell') + not + ' · ❤️ ' + fmt(t[2]) + '</li>';
   }).join('') + '</ul>';
   if (!r.win && r.yer !== 'canavar') s += '<p class="eff rone">💡 ' + kkL('Daha çok <b>' + kkEsc(hayZyAd(h)) + '</b> götür (×' + String(h.zy[1]).replace('.', ',') + ' hasar) ya da ordunu büyütüp tekrar dene.', 'Bring more <b>' + kkEsc(hayZyAd(h)) + '</b> (×' + h.zy[1] + ' damage) or grow your army and try again.') + '</p>';

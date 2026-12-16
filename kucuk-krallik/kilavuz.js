@@ -235,6 +235,7 @@ const KVZ = [
     h += kvLi([
       ['Kanun yuvaları Meclis Sv 1, 5, 10 ve 15’te açılır (en çok 4). Bir kanun yalnız bir yuvada olabilir.', 'Law seats open at Council Lv 1, 5, 10 and 15 (up to 4). A law can sit in one seat only.'],
       ['Boş yuvaya kanun koymak serbest. Yürürlükteki kanunu değiştirince ya da kaldırınca o yuva bekler: Sv 1’de 24 saat, her seviye 1 saat kısalır, en az 6 saat.', 'Filling an empty seat is free. Changing or repealing a law in force locks that seat: 24 hours at Lv 1, 1 hour shorter per level, at least 6 hours.'],
+      ['Meclis kurulunca şehirde Üniversite’nin yanındaki terasta görünür; dokunup “İçeri gir” dersen meclis salonuna girersin.', 'Once built, the Council stands in the city on the terrace beside the University; tap it and choose “Enter” to walk into the council hall.'],
       ['Kanun etkileri fermanlar, olaylar ve öbür bonuslarla çarpılarak birleşir.', 'Law effects multiply with edicts, events and other bonuses.']
     ]);
     if (typeof MCL !== 'undefined' && typeof mclMetin === 'function') h += kvTablo([kkL('Kanun', 'Law'), kkL('Kazanç · bedel', 'Gain · price')], Object.keys(MCL).map(function (k) { const K = MCL[k]; return [K.i + ' ' + kkL(K.n[0], K.n[1]), mclMetin(K)]; }));

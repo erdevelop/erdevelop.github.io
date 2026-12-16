@@ -13,6 +13,7 @@ const GZ_KAT = {
   sav: { i: '⚔️', ad: ['Savaş', 'Battle'], renk: '#c0504a' },
   kra: { i: '🏰', ad: ['Krallık', 'Kingdom'], renk: '#4f9a5a' }
 };
+function gzKatIk(k) { const e = GZ_KAT[k].i; return k === 'kah' && typeof IK_VAR !== 'undefined' && IK_VAR['gz-kah'] && typeof ikRes === 'function' ? ikRes('gz-kah', e) : e; }
 function gzKahL() { return typeof kahListe === 'function' ? kahListe() : []; }
 function gzKomk() { return typeof komk === 'function' && S.komutan ? komk() : null; }
 function gzKartlar() { const K = gzKomk(); return K ? Object.keys(K.k || {}).map(function (id) { return { id: id, c: K.k[id], d: (typeof KOMK !== 'undefined' ? KOMK : []).find(function (x) { return x.id === id; }) }; }) : []; }
@@ -117,9 +118,9 @@ function gzCiz() {
   const hazir = L.filter(function (x) { return x.ok; }).length, tum = el.dataset.tum === '1', gos = tum ? L : L.slice(0, Math.max(4, hazir));
   let h = gos.map(function (x) {
     const z = x.z, kt = GZ_KAT[z.k], kad = x.i + 1, ad = kkEsc(kkL(kt.ad[0], kt.ad[1]));
-    if (x.n == null) return '<article class="card q gsr gzc bitti" style="--gz:' + kt.renk + '" title="' + ad + '"><span class="gsi">' + kt.i + '</span><p>' + kkEsc(z.y(Math.min(gzHam(z, x.i - 1) || z.t[z.t.length - 1], gzSinir(z) || Infinity))) + '<small>' + (z.dyn ? kkL('Şimdilik tamam · sınır yükselince devam eder', 'Done for now · continues when the cap rises') : kkL('Zincir tamamlandı', 'Chain complete')) + '</small></p><em class="gsn">✓</em></article>';
+    if (x.n == null) return '<article class="card q gsr gzc bitti" style="--gz:' + kt.renk + '" title="' + ad + '"><span class="gsi">' + gzKatIk(z.k) + '</span><p>' + kkEsc(z.y(Math.min(gzHam(z, x.i - 1) || z.t[z.t.length - 1], gzSinir(z) || Infinity))) + '<small>' + (z.dyn ? kkL('Şimdilik tamam · sınır yükselince devam eder', 'Done for now · continues when the cap rises') : kkL('Zincir tamamlandı', 'Chain complete')) + '</small></p><em class="gsn">✓</em></article>';
     const vs = z.yil ? x.v + '★' : fmt(Math.min(x.v, x.n)), ns = z.yil ? x.n + '★' : fmt(x.n);
-    return '<article class="card q gsr gzc' + (x.ok ? ' hazir' : '') + '" style="--gz:' + kt.renk + '" title="' + ad + ' · ' + kkL('Kademe ', 'Tier ') + kad + '"><span class="gsi">' + kt.i + '<em class="gsk">' + kkL('K', 'T') + kad + '</em></span>' +
+    return '<article class="card q gsr gzc' + (x.ok ? ' hazir' : '') + '" style="--gz:' + kt.renk + '" title="' + ad + ' · ' + kkL('Kademe ', 'Tier ') + kad + '"><span class="gsi">' + gzKatIk(z.k) + '<em class="gsk">' + kkL('K', 'T') + kad + '</em></span>' +
       '<p>' + kkEsc(z.y(x.n)) + '<i class="gsb"><b style="width:' + Math.round(x.p * 100) + '%"></b></i><small>' + gzOdulMetin(gzOdul(z, x.i)) + '</small></p>' +
       (x.ok ? '<button type="button" data-gz="' + z.id + '">' + kkL('Al', 'Claim') + '</button>' : '<em class="gsn">' + vs + '/' + ns + '</em>') + '</article>';
   }).join('');
