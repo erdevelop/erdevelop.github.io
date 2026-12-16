@@ -55,7 +55,7 @@
     let P = 0; for (const k in U) P += (S.ar && S.ar[k]) || 0;
     return Math.min(.5, n / Math.max(10, P) * .8);
   }
-  window.lhrBonus = bonus;
+  window.lhrBonus = bonus; window.lhrGelen = function () { try { return gelen(); } catch (e) { return []; } };
 
   /* ---------- savunmaya etki ---------- */
   if (typeof defend0 === 'function') {
@@ -82,7 +82,7 @@
     const eskiC = w2Card;
     w2Card = function () {
       const k = window.selKind;
-      if (k === 'me') { const h = eskiC.apply(this, arguments), G = gelen(); if (!G.length) return h; return h.replace(/<\/article>\s*$/, '<p class="eff" style="margin:6px 0 0">🛡️ ' + kkL('Lonca takviyesi: ', 'Guild reinforcements: ') + G.map(function (x) { return kkEsc(x.ad) + ' · ' + fmt(x.n) + kkL(' asker', ' soldiers') + ' (' + tm(Math.max(0, (x.son - Date.now()) / 1000)) + ')'; }).join(', ') + kkL(' · baskında savunma +%', ' · raid defence +') + Math.round(bonus() * 100) + kkL('', '%') + '</p></article>'); }
+      if (k === 'me') { const h = eskiC.apply(this, arguments), G = gelen(); if (!G.length) return h; return h.replace(/<\/article>((?:\s*<\/div>)*)\s*$/, function (m0, d) { return '<p class="eff" style="margin:6px 0 0">🛡️ ' + kkL('Lonca takviyesi: ', 'Guild reinforcements: ') + G.map(function (x) { return kkEsc(x.ad) + ' · ' + fmt(x.n) + kkL(' asker', ' soldiers') + ' (' + tm(Math.max(0, (x.son - Date.now()) / 1000)) + ')'; }).join(', ') + kkL(' · baskında savunma +%', ' · raid defence +') + Math.round(bonus() * 100) + kkL('', '%') + '</p></article>' + d; }); }
       if (k !== 'uye') return eskiC.apply(this, arguments);
       const e = uyeler().find(function (x) { return x.id === window.selUye; }); if (!e) { window.selKind = 'none'; return eskiC.apply(this, arguments); }
       const u = e.u, now = Date.now(), dur = w2Travel(e.i, e.j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1), A = {}; for (const kk in U) { const n = Math.min(sel[kk] || 0, S.ar[kk] || 0); if (n > 0) A[kk] = n; }
