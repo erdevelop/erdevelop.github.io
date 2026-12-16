@@ -17,7 +17,7 @@ const SUS = [
 ];
 function sus() { if (!S.sus || typeof S.sus !== 'object') S.sus = { v: {}, g: {} }; if (!S.sus.v) S.sus.v = {}; if (!S.sus.g) S.sus.g = {}; return S.sus; }
 function susMutlu() { if (typeof S === 'undefined' || !S || !S.sus) return 0; let h = 0; SUS.forEach(function (x) { if (S.sus.v[x.id]) h += x.h; }); return Math.min(14, h); }
-function susBedel(x) { const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = {}; for (const r in x.c) o[r] = Math.round(x.c[r] * m); return o; }
+function susBedel(x) { if (typeof kkUretBedel === 'function') return kkUretBedel(x.c, Math.round(x.c.g / 8)); const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = {}; for (const r in x.c) o[r] = Math.round(x.c[r] * m); return o; } // 17.249: g/8 dakikalık üretim (Çiçek 5 dk … Anıt 75 dk)
 function susYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
 function susAl(id) {
   const x = SUS.find(function (y) { return y.id === id; }), M = sus(); if (!x || M.v[id]) return;

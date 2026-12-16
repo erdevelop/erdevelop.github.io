@@ -25,7 +25,7 @@
   function lv(id) { return Math.min(OMAX, F().o[id] || 0); }
   function stg0() { try { return stg(S.lv) || 1; } catch (e) { return 1; } }
   function carp() { return typeof kkAskBedel === 'function' ? kkAskBedel() : 1; }
-  function bedel(o) { const L = lv(o.id) + 1, m = carp() * L * L, c = {}; for (const r in o.c) c[r] = Math.round(o.c[r] * m); return c; }
+  function bedel(o) { const L = lv(o.id) + 1; if (typeof kkUretBedel === 'function') { const b = {}; for (const r in o.c) b[r] = o.c[r] * L * L; return kkUretBedel(b, 10 * L * L); } const m = carp() * L * L, c = {}; for (const r in o.c) c[r] = Math.round(o.c[r] * m); return c; } // 17.249: Sv L = 10·L² dakikalık üretim (Sv5 ~4 sa)
   function yeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
   function muBedel() { let hz = .5; try { hz = kkOdulHiz('g'); } catch (e) { } return Math.round(Math.max(80, hz * 600) / 10) * 10; }
   function aktif() { const A = F().a; if (A && A.son > Date.now()) return A; if (A) { F().a = null; bufSil(); } return null; }
