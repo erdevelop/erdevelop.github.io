@@ -218,7 +218,7 @@ function kkDavetKur() {
   const pp = $('p-p');
   if (pp && !$('kkDavetK')) {
     const k = document.createElement('article'); k.className = 'card'; k.id = 'kkDavetK';
-    k.innerHTML = '<div class="top"><h3>📨 ' + kkL('Arkadaşını davet et', 'Invite a friend') + '</h3></div><p class="eff">' + kkL('Bağlantıyı WhatsApp, mesaj ya da e-postayla gönder. Lonca üyesiysen bağlantı lonca kodunu da taşır; arkadaşın tek dokunuşla loncana katılır.', 'Send the link by WhatsApp, message or email. If you are in a guild the link carries your guild code so your friend can join in one tap.') + '</p><div class="btns" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="sm" data-davet="1">📨 ' + kkL('Davet gönder', 'Send invite') + '</button></div>';
+    k.innerHTML = '<div class="top"><h3>' + (typeof kartIk === 'function' ? kartIk('davet', '📨') : '📨') + ' ' + kkL('Arkadaşını davet et', 'Invite a friend') + '</h3></div><p class="eff">' + kkL('Bağlantıyı WhatsApp, mesaj ya da e-postayla gönder. Lonca üyesiysen bağlantı lonca kodunu da taşır; arkadaşın tek dokunuşla loncana katılır.', 'Send the link by WhatsApp, message or email. If you are in a guild the link carries your guild code so your friend can join in one tap.') + '</p><div class="btns" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="sm" data-davet="1">📨 ' + kkL('Davet gönder', 'Send invite') + '</button></div>';
     k.addEventListener('click', function (e) { if (e.target.closest('[data-davet]')) kkDavet(true); });
     pp.insertBefore(k, pp.firstChild);
   }

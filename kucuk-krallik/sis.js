@@ -111,7 +111,7 @@
       const ne = sc >= 1 ? '🔭 ' + kkL('1 kâşif', '1 scout') : pi >= 5 ? '⚔️ ' + kkL('5 piyade (kâşifin yok)', '5 infantry (no scouts)') : '';
       const dolu = sefYanSay() >= sefYanMax(), yolda = (S.sefer || []).some(function (m) { return m.kind === 'sis' && m.target === i + ':' + j; });
       const say = Object.keys(S.sisB || {}).length;
-      return '<article class="card"><div class="top"><h3>🌫️ ' + kkL('Sisli bölge', 'Fogged area') + ' ' + i + ':' + j + '</h3><span class="lv">' + kkL('keşfedilmedi', 'unexplored') + '</span></div>' +
+      return '<article class="card"><div class="top"><h3>' + (typeof kartIk === 'function' ? kartIk('sis', '🌫️') : '🌫️') + ' ' + kkL('Sisli bölge', 'Fogged area') + ' ' + i + ':' + j + '</h3><span class="lv">' + kkL('keşfedilmedi', 'unexplored') + '</span></div>' +
         '<p class="eff">' + kkL('Burayı henüz kimse görmedi. Sisin altında kamplar, kaynaklar, av hayvanları ve komşu krallıklar olabilir. Bir kâşif gönder: vardığı yerin çevresindeki geniş alan açılır. Ordular da yürüdükleri yolu açar.', 'No one has seen this place yet. Camps, resources, animals and neighbouring kingdoms may hide under the fog. Send a scout: the wide area around where it arrives is revealed. Armies also reveal the road they march on.') +
         '<br>' + kkL('Keşfedilen bölge: <b>' + say + '</b> / ' + (NB * NB) + ' · her yeni bölge küçük bir ödül verir.', 'Regions explored: <b>' + say + '</b> / ' + (NB * NB) + ' · each new region gives a small reward.') + '</p>' +
         (ne ? '' : '<p class="eff lack">' + kkL('Gönderecek kâşifin ya da en az 5 piyaden yok. Kışladan kâşif eğit.', 'You have no scouts and fewer than 5 infantry. Train scouts at the barracks.') + '</p>') +
