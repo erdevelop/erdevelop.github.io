@@ -177,8 +177,13 @@ function gorselInit() {
     '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="dark"]){--altin:#e6c25a;--altinM:linear-gradient(180deg,#fff3b5 0%,#f2cd5c 40%,#c9971c 62%,#f7dc84 85%)}}' +
     '#rg{background:var(--altinM);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}' +
     '.kkAltin,:not(button)>span:not(.lack):has(>i.ic.g),:not(button)>b:has(>i.ic.g),td:has(>i.ic.g),.dkust .kkAltin{color:var(--altin)!important;font-weight:700}' +
-    'button .kkAltin,button span:has(>i.ic.g){color:inherit!important}';
+    'button .kkAltin,button span:has(>i.ic.g){color:inherit!important}' +
+    // 17.266: koyu zeminli üst şeritte (HUD) altın sayısı parlak altın; metin içindeki altın miktarları da sarılır (kkAltinSar)
+    ':root{--altinP:#f7cf57}#kkHud #hudKay .hudK[data-i="4"]>b,#kkBas .bsK>span[data-i="4"]>b{color:var(--altinP)!important;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.85)}' +
+    '.lack .kkAltin,.lack.kkAltin,.az .kkAltin{color:inherit!important}' +
+    '#kkHud .kkAltin,#kkBas .kkAltin,#toast .kkAltin,#kkSerit .kkAltin{color:var(--altinP)!important}';
   document.head.appendChild(st);
+  try { kkAltinIzle(); } catch (e) { console.error('altin', e); }
   // Ordu sekmesindeki birlik kartları
   Object.keys(BIRIM_RESIM).forEach(function (k) {
     const c = $('u-' + k); if (!c || c.querySelector('.bimg')) return;
@@ -190,4 +195,65 @@ function gorselInit() {
     const c = $('c-' + k); if (!c || c.querySelector('.bimg')) return;
     c.insertAdjacentHTML('afterbegin', binaResim(k, 'bimg')); c.classList.add('bres');
   });
+}
+
+// 17.266: oyunun her yerinde altın miktarı altın rengi. Altın simgesinden (i.ic.g, k-g resmi, 🪙) hemen sonra gelen sayıyı
+// <span class="kkAltin"> içine alır; yeni eklenen içerik MutationObserver ile izlenir. Metin (textContent) değişmez.
+const KK_ALTIN_SAYI = /^(\s*)([+\-\u2212]?\d[\d.,]*(?:\s?(?:Mn|Mr|Tn|Kd|Kn|Sk|Qa|Qi|Sx|[KMBT]))?(?![A-Za-z\u00c0-\u024f])(?:\s?\/\s?(?:sa|saat|h|hr|gün|day))?)/;
+function kkAltinMetin(tn, ofs) {
+  // tn metninin ofs konumundan başlayan sayıyı sarar; sarılan parçadan sonraki metin düğümünü döndürür
+  if (!tn || tn.nodeType !== 3) return null;
+  const pe = tn.parentNode; if (!pe || pe.nodeType !== 1) return null;
+  if (pe.classList && pe.classList.contains('kkAltin')) return null;
+  if (pe.closest && pe.closest('svg,textarea,input,script,style,.kkAltinYok')) return null;
+  ofs = ofs || 0;
+  const m = KK_ALTIN_SAYI.exec(tn.nodeValue.slice(ofs)); if (!m) return null;
+  const bas = ofs + m[1].length, uz = m[2].length;
+  const hedef = bas ? tn.splitText(bas) : tn;
+  const geri = hedef.nodeValue.length > uz ? hedef.splitText(uz) : null;
+  const sp = document.createElement('span'); sp.className = 'kkAltin';
+  pe.insertBefore(sp, hedef); sp.appendChild(hedef);
+  return geri;
+}
+function kkAltinSonraki(el) {
+  // simgeden sonraki ilk anlamlı kardeş: metin ya da <b>/<span> içindeki metin
+  let n = el.nextSibling;
+  while (n && n.nodeType === 3 && !n.nodeValue.trim()) n = n.nextSibling;
+  if (!n) return;
+  if (n.nodeType === 3) { kkAltinMetin(n); return; }
+  if (n.nodeType === 1 && /^(B|SPAN|STRONG|EM|SMALL)$/.test(n.tagName) && !n.classList.contains('kkAltin') && !n.querySelector('i,img') && n.firstChild && n.firstChild.nodeType === 3 && KK_ALTIN_SAYI.test(n.textContent)) n.classList.add('kkAltin');
+}
+function kkAltinEmoji(tn) {
+  let n = 0;
+  while (tn && n++ < 20) {
+    const v = tn.nodeValue; let i = v.indexOf('\ud83e\ude99'), yeni = null;
+    while (i >= 0) { if (KK_ALTIN_SAYI.test(v.slice(i + 2))) { yeni = kkAltinMetin(tn, i + 2); break; } i = v.indexOf('\ud83e\ude99', i + 2); }
+    tn = yeni;
+  }
+}
+function kkAltinSar(kok) {
+  if (!kok || kok.nodeType !== 1) { if (kok && kok.nodeType === 3 && kok.nodeValue.indexOf('\ud83e\ude99') >= 0) kkAltinEmoji(kok); return; }
+  if (kok.closest && kok.closest('svg')) return;
+  const ikon = kok.querySelectorAll('i.ic.g,span.ic.g,img[src*="ikon/k-g."]');
+  for (let i = 0; i < ikon.length; i++) { if (!ikon[i].closest('#kkHud,#kkBas')) kkAltinSonraki(ikon[i]); }
+  if (kok.matches && kok.matches('i.ic.g,span.ic.g')) kkAltinSonraki(kok);
+  if (kok.textContent.indexOf('\ud83e\ude99') < 0) return;
+  const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, null); const tl = []; let t;
+  while ((t = w.nextNode())) if (t.nodeValue.indexOf('\ud83e\ude99') >= 0) tl.push(t);
+  tl.forEach(kkAltinEmoji);
+}
+function kkAltinIzle() {
+  if (kkAltinIzle._on || typeof MutationObserver === 'undefined') return; kkAltinIzle._on = 1;
+  kkAltinSar(document.body);
+  let bek = [], zam = 0;
+  const isle = function () { zam = 0; const l = bek; bek = []; for (let i = 0; i < l.length; i++) { const n = l[i]; if (n.isConnected) try { kkAltinSar(n); } catch (e) { } } };
+  new MutationObserver(function (ml) {
+    for (let i = 0; i < ml.length; i++) {
+      const m = ml[i];
+      if (m.type === 'characterData') { const tn = m.target; const ps = tn.previousSibling; if (tn.nodeValue.indexOf('\ud83e\ude99') >= 0 || (ps && ps.nodeType === 1 && ps.matches && ps.matches('i.ic.g,img[src*="ikon/k-g."]'))) bek.push(tn.parentNode || tn); continue; }
+      if (m.target && m.target.classList && m.target.classList.contains('kkAltin')) continue;
+      const an = m.addedNodes; for (let j = 0; j < an.length; j++) { const n = an[j]; if (n.nodeType === 1 && n.classList.contains('kkAltin')) continue; bek.push(n.nodeType === 3 ? (n.parentNode || n) : n); }
+    }
+    if (bek.length && !zam) zam = (window.requestAnimationFrame || setTimeout)(isle);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
