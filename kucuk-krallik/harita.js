@@ -1,4 +1,4 @@
-// 17.284: haritadaki küçük işaretler (ilişki, ordu durumu) resimli; resim yüklenene dek emoji
+// 17.285: haritadaki küçük işaretler (ilişki, ordu durumu) resimli; resim yüklenene dek emoji
 const HR_EMO = { '😠': 'hr-kin', '🛡️': 'hr-ittifak', '🤝': 'hr-dost', '⛏️': 'hr-topla', '🛒': 'hr-kervan', '⚔️': 'hr-saldir', '📦': 'hr-ganimet', '🚩': 'hr-donus', '👑': 'hr-arma' }, HR_IM = {};
 function hrEmoCiz(c, emo, x, y, w, dy) {
   const k = HR_EMO[emo]; let im = k && HR_IM[k];

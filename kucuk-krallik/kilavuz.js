@@ -300,6 +300,12 @@ const KVZ = [
         'You have <b>' + cr + '</b> crowns: ' + etki(cr) + '.' + (sonraki ? ' Next crown: lord power ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (now ' + fmt(tyLord()) + ').' : ''));
   }, k: ['tacyolu', 'tacagaci'] },
   { id: 'gorev', t: 'g', b: ['Görevler ve ödüller', 'Quests and rewards'], k: ['gorev', 'cark', 'gorevler', 'zincir', 'sezon', 'basarim'] },
+  // 17.284: yılın özel günleri herkese uyan mevsim şenlikleri
+  { id: 'senlik', t: 'g', b: ['Yılın şenlikleri', 'Festivals of the year'], h: function () {
+    return kvP('📅 Etkinlikler penceresinin Yıl sekmesinde yılın şenlikleri listelenir; bir şenlik başlayınca ayrıca Şenlik sekmesi açılır. Şenlik açıkken kazandığın her ⭐ ×1,5 sayılır ve şenlik puanı olur; 100, 250 ve 400 puanda ödül sandığı açılır. Tarihler cihazının yerel takvimine göredir.',
+      'The 📅 Events window lists the year’s festivals on its Year tab; when a festival starts a Festival tab appears too. While a festival runs every ⭐ you earn counts ×1.5 and becomes festival points; reward chests open at 100, 250 and 400 points. Dates follow your device’s local calendar.') +
+      kvLi(TK_OZEL.map(function (e) { const t = function (x) { return x[1] + '.' + x[0]; }; return [e.i + ' <b>' + e.n[0] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[0], e.i + ' <b>' + e.n[1] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[1]]; }));
+  } },
   { id: 'canta', t: 'c', b: ['Çanta ve eşyalar', 'Bag and items'], h: function () {
     return kvLi([
       ['⏳ <b>Hızlandırmalar</b> dört türdür: 🔨 <b>İnşaat</b> (yalnız bina yükseltmesi), 📖 <b>Araştırma</b> (araştırma, üstat yuvası ve teçhizat), 🏋️ <b>Eğitim</b> (asker eğitimi) ve ⏩ <b>Genel</b> (her iş). Türlüler 15 dk, 1 sa, 8 sa (eğitim 15/30 dk, 1 sa); genel 5 dk, 1 sa, 8 sa.', '⏳ <b>Speed-ups</b> come in four types: 🔨 <b>Building</b> (building upgrades only), 📖 <b>Research</b> (research, master slots and equipment), 🏋️ <b>Training</b> (troop training) and ⏩ <b>General</b> (any job). Typed ones are 15 min, 1 h, 8 h (training 15/30 min, 1 h); general ones 5 min, 1 h, 8 h.'],
