@@ -394,7 +394,7 @@ function kkOdulHiz(r) {
 // Köy ve Kasaba'da ödüller değişmez; Şehir'den itibaren üretime bağlı pay devreye girer, İmparatorluk'ta tamdır
 function kkOdulPay() { const c = kkCag(); return c >= 5 ? 1 : c === 4 ? .6 : c === 3 ? .25 : 0; }
 function kkOdul(r, sabit, dk) { return Math.max(Math.round(sabit || 0), Math.round(kkOdulHiz(r) * (dk || 0) * 60 * kkOdulPay())); }
-/* 17.248: sabit fiyatlı satın almalar (köy süsü, felaket önlemi) üretime bağlı: her kaynak en az o kaynağın dk dakikalık üretimi
+/* 17.249: sabit fiyatlı satın almalar (köy süsü, felaket önlemi) üretime bağlı: her kaynak en az o kaynağın dk dakikalık üretimi
    kadar tutar. Altın üretime bağlanmaz (çağ çarpanlı eski fiyat). Taban = eski çağ çarpanlı fiyat. */
 function kkUretBedel(c, dk) { const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = {}; for (const r in c) { let h = 0; if (r !== 'g') try { h = kkOdulHiz(r); } catch (e) { } o[r] = Math.max(Math.round(c[r] * m), Math.round(h * 60 * dk / 10) * 10); } return o; }
 

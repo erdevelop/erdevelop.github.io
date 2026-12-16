@@ -13,6 +13,15 @@
 (function () {
   const KOL = 'kk_saldiri', EN = 8, GUN_HAK = 5, KAL = 4 * 36e5, MIS = 6 * 36e5, YENI = 3 * 864e5, SV_MIN = 10, KUPA_W = 8, KUPA_L = 4, IST = 36e5;
   function yagmaOran(sur) { return Math.max(5, 25 - (sur || 0) * 4) / 100; }
+  /* 17.246: yağma sağ kalan askerlerin taşıyabildiğiyle sınırlı. Bir asker kendi eğitim bedeli (U[k].c toplamı, çağ ve geç oyun çarpanı dahil) × TASI_ORAN kadar taşır. */
+  const TASI_ORAN = 1;
+  function tasima(a) { let t = 0; for (const k in (a || {})) { const n = Math.floor(+a[k] || 0); if (!U[k] || n < 1) continue; let c = 0; try { const b = U[k].c; for (const r in b) c += +b[r] || 0; } catch (e) { c = 50; } t += n * c * TASI_ORAN; } return Math.floor(t); }
+  function yagmaHesap(pv, yp, a) {
+    const y = { w: Math.floor((pv.w || 0) * yp), s: Math.floor((pv.s || 0) * yp), g: 0 }, top = y.w + y.s, kap = tasima(a); // 17.246: altın yağmalanmaz (Erdal)
+    if (top > kap) { const o = top ? kap / top : 0; y.w = Math.floor(y.w * o); y.s = Math.floor(y.s * o); }
+    return y;
+  }
+  function lootYap(y, isr) { const l = {}; let v = 0; ['w', 's', 'g'].forEach(function (r) { const n = Math.floor(+(y && y[r]) || 0); if (n > 0) { l[r] = isr * n; v = 1; } }); return v ? l : null; }
   function oy() { if (!S.oy || typeof S.oy !== 'object') S.oy = {}; const o = S.oy; if (!o.mis) o.mis = {}; if (!o.gor) o.gor = {}; if (!Array.isArray(o.cs)) o.cs = []; if (!o.ist) o.ist = {}; if (!o.ilk) o.ilk = (S.lv && (S.lv.main || 1) >= SV_MIN) ? Date.now() - YENI : Date.now(); return o; }
   function gun() { const o = oy(), d = new Date().toDateString(); if (!o.gun || o.gun.d !== d) o.gun = { d: d, n: 0, h: {} }; return o.gun; }
   function r2(x) { return Math.round((+x || 0) * 100) / 100; }
@@ -98,10 +107,10 @@
       const L = liste(), i = L.findIndex(function (x) { return x.id === u.id; }); if (i >= 0) L[i] = u;
       const pv = u.pv || {}, bon = typeof csBonus === 'function' ? csBonus() : .05, nowr = Date.now();
       o.ist[c.uid] = { e: nowr + IST, b: bon, u: 0 };
-      const en = engel(u, misVar(c.uid)), yp = yagmaOran(pv.sur), ty = { w: Math.floor((pv.w || 0) * yp), s: Math.floor((pv.s || 0) * yp), g: Math.floor((pv.g || 0) * yp) };
+      const en = engel(u, misVar(c.uid)), yp = yagmaOran(pv.sur), ty = { w: Math.floor((pv.w || 0) * yp), s: Math.floor((pv.s || 0) * yp), g: 0 };
       const govde = kkL('Ordu: ', 'Army: ') + ordYazi(u.ordu) + '\n' +
         kkL('Ana bina Sv ', 'Town hall Lv ') + (+u.sv || 1) + (pv.v ? ' · ' + kkL('Sur Sv ', 'Wall Lv ') + (pv.sur || 0) + ' · ' + kkL('Gözcü kulesi Sv ', 'Watchtower Lv ') + (pv.ku || 0) : '') + '\n' +
-        (pv.v ? kkL('Depoda: ', 'Stored: ') + kaySatir(pv) + '\n' + kkL('Kazanırsan yağma (%' + Math.round(yp * 100) + '): ', 'Plunder if you win (' + Math.round(yp * 100) + '%): ') + kaySatir(ty) + '\n' : '') +
+        (pv.v ? kkL('Depoda: ', 'Stored: ') + kaySatir(pv) + '\n' + kkL('Kazanırsan yağma (%' + Math.round(yp * 100) + ', en çok sağ kalan askerlerinin taşıyabildiği kadar; altın yağmalanmaz): ', 'Plunder if you win (' + Math.round(yp * 100) + '%, at most what your surviving soldiers can carry; gold is never plundered): ') + kaySatir(ty) + '\n' : '') +
         (en ? kkL('Durum: ', 'Status: ') + en + '\n' : kkL('Durum: saldırıya açık', 'Status: open to attack') + '\n') +
         kkL('1 saat içinde bu oyuncuya ilk saldırında savaş gücün +%' + Math.round(bon * 100) + '.', 'Your first attack on this player within 1 hour gets +' + Math.round(bon * 100) + '% battle power.');
       postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + (u.ad || c.ad), govde, { ik: '🕵️', xy: oyYer(c.uid) });
@@ -125,7 +134,7 @@
         if (!_asm || !_asm.opp || !_asm.opp.oyn) return h;
         const uid = _asm.opp.id, mis = misVar(uid), u = bul(uid), pv = (u && u.pv) || {}, yp = yagmaOran(pv.sur), ist = oy().ist[uid];
         h = h.replace(kkL('Oyuncu · yalnızca sparring', 'Player · sparring only'), (mis ? kkL('Oyuncu · ↩️ misilleme hakkın var', 'Player · ↩️ you may retaliate') : kkL('Oyuncu · gerçek saldırıya açık', 'Player · open to real attack')))
-          .replace(kkL('Gerçek oyunculara saldırılamaz.', 'Real players cannot be attacked.'), kkL('Gerçek saldırıda kayıplar gerçektir; kazanırsan kaynağının %' + Math.round(yp * 100) + '’ini yağmalarsın. Saldırmak Barış kalkanını ve yeni oyuncu korumanı bitirir. ', 'In a real attack losses are real; win and you plunder ' + Math.round(yp * 100) + '% of their resources. Attacking ends your Peace shield and new player protection. ') + (ist && ist.e > Date.now() && !ist.u ? kkL('Casus istihbaratı: güç +%' + Math.round(ist.b * 100) + '. ', 'Spy intel: +' + Math.round(ist.b * 100) + '% power. ') : ''));
+          .replace(kkL('Gerçek oyunculara saldırılamaz.', 'Real players cannot be attacked.'), kkL('Gerçek saldırıda kayıplar gerçektir; kazanırsan odun ve taşının %' + Math.round(yp * 100) + '’ini yağmalarsın, ama en çok sağ kalan askerlerinin taşıyabildiği kadar (asker başına eğitim bedeli). Altın yağmalanmaz. Saldırmak Barış kalkanını ve yeni oyuncu korumanı bitirir. ', 'In a real attack losses are real; win and you plunder ' + Math.round(yp * 100) + '% of their wood and stone, up to what your surviving soldiers can carry (each carries its training cost). Gold is never plundered. Attacking ends your Peace shield and new player protection. ') + (ist && ist.e > Date.now() && !ist.u ? kkL('Casus istihbaratı: güç +%' + Math.round(ist.b * 100) + '. ', 'Spy intel: +' + Math.round(ist.b * 100) + '% power. ') : ''));
         const at = h.lastIndexOf('</div><small class="asmn">');
         const btn = '<button class="asmg" data-as="oysal">' + (mis ? '↩️ ' + kkL('Misilleme', 'Retaliate') : '⚔️ ' + kkL('Gerçek saldırı', 'Real attack')) + ' · ⚡' + EN + '</button>';
         if (at > 0) h = h.slice(0, at) + btn + h.slice(at);
@@ -160,9 +169,12 @@
       try { if (typeof enDurum === 'function' && enDurum().v < EN) return enHarca(EN); } catch (e) { }
       const ist = oy().ist[uid], bon = ist && ist.e > Date.now() && !ist.u ? ist.b : 0;
       const r0 = typeof kkRap0 === 'function' ? kkRap0() : null, R = simule(u, A, bon), pv = u.pv || {};
-      const yp = yagmaOran(pv.sur), y = R.win ? { w: Math.floor((pv.w || 0) * yp), s: Math.floor((pv.s || 0) * yp), g: Math.floor((pv.g || 0) * yp) } : { w: 0, s: 0, g: 0 };
+      const yp = yagmaOran(pv.sur), y = R.win ? yagmaHesap(pv, yp, R.a) : { w: 0, s: 0, g: 0 };
       const E1 = ordKisa(R.b), A1 = ordKisa(R.a);
-      try { await kkSureli(h.db.collection(KOL).add({ f: h.uid, fa: benAd(), to: uid, t: Date.now(), tur: 's', w: R.win ? 1 : 0, m: mis ? 1 : 0, A: ordKisa(A), A1: A1, E0: ordKisa(R.B), E1: E1, y: y }), 12000); }
+      // 17.246: savunanın görsel raporu için tur sayısı ve sahne anları (tek alan: kural 14 anahtar sınırı içinde)
+      let rx = null; try { rx = { tur: (R.c && R.c.sn || []).length, sn: typeof kkRapSn === 'function' && R.c ? kkRapSn(R.c.sn) : [] }; } catch (e) { rx = null; }
+      const kayit = { f: h.uid, fa: benAd(), to: uid, t: Date.now(), tur: 's', w: R.win ? 1 : 0, m: mis ? 1 : 0, A: ordKisa(A), A1: A1, E0: ordKisa(R.B), E1: E1, y: y }; if (rx) kayit.r = rx;
+      try { await kkSureli(h.db.collection(KOL).add(kayit), 12000); }
       catch (e) { if (e && e.code === 'permission-denied') return toast(kkL('Saldırılar henüz açılmadı (veritabanı kuralı eksik)', 'Attacks are not enabled yet (database rule missing)')); return toast(kkL('Saldırı gönderilemedi (bağlantı yok)', 'The attack could not be sent (offline)')); }
       // gönderildi: kendi tarafını uygula
       try { enHarca(EN); } catch (e) { }
@@ -174,7 +186,7 @@
       const g = gun(), o = oy(); if (!mis) { g.n++; g.h[uid] = 1; } else delete o.mis[uid];
       if (ist) ist.u = 1; o.sal = 1; if (S.kalkan && S.kalkan > Date.now()) { S.kalkan = 0; toast('🛡️ ' + kkL('Saldırdığın için Barış kalkanın kalktı', 'Your Peace shield ended because you attacked')); }
       const ad = u.ad || 'Lord';
-      if (R.c && R.c.A0) try { kkSavasBitti(null, R.c, (mis ? '↩️ ' : '⚔️ ') + ad, { r0: r0, yer: mis ? 'misilleme' : 'oyuncu' }); } catch (e) { console.error('oyuncu saldırı', e); }
+      if (R.c && R.c.A0) try { kkSavasBitti(null, R.c, (mis ? '↩️ ' : '⚔️ ') + ad, { r0: r0, yer: mis ? 'misilleme' : 'oyuncu', loot: R.win ? lootYap(y, 1) : null }); } catch (e) { console.error('oyuncu saldırı', e); }
       postaEkle('savas', (mis ? '↩️ ' + kkL('Misilleme: ', 'Retaliation: ') : '⚔️ ' + kkL('Saldırı: ', 'Attack: ')) + ad + ' · ' + (R.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')),
         kkL('Gönderdiğin ordu: ', 'Your army: ') + ordYazi(A) + '\n' + kkL('Savunan ordu: ', 'Defending army: ') + ordYazi(R.B) + '\n' +
         kkL('Sağ kalanlar: ', 'Survivors: ') + ordYazi(R.a) + ' · ' + kkL('rakipte ', 'enemy ') + ordYazi(R.b) + '\n' +
@@ -215,12 +227,24 @@
     }
     S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd;
     const p = yagmaOran(S.lv.wall), al = { w: 0, s: 0, g: 0 };
-    if (x.w) { ['w', 's', 'g'].forEach(function (r) { const v = Math.max(0, Math.min(Math.floor(+(x.y && x.y[r]) || 0), Math.floor((S[r] || 0) * p))); if (v > 0) { S[r] -= v; al[r] = v; } }); S.kupa = Math.max(0, (S.kupa || 0) - KUPA_W); S.st.rl = (S.st.rl || 0) + 1; }
+    if (x.w) { ['w', 's'].forEach(function (r) { const v = Math.max(0, Math.min(Math.floor(+(x.y && x.y[r]) || 0), Math.floor((S[r] || 0) * p))); if (v > 0) { S[r] -= v; al[r] = v; } }); S.kupa = Math.max(0, (S.kupa || 0) - KUPA_W); S.st.rl = (S.st.rl || 0) + 1; }
     else { S.kupa = (S.kupa || 0) + KUPA_L; S.st.rd = (S.st.rd || 0) + 1; }
     o.kal = Math.max(o.kal || 0, t + KAL);
     if (x.w && !x.m && x.f) o.mis[x.f] = { ad: ad, e: t + MIS };
     const misYazi = x.w && !x.m ? kkL('Misilleme hakkın var (' + kkSure(Math.max(6e4, t + MIS - Date.now())) + '): haritada kalesine dokun, kalkanını ve günlük sınırı yok sayar.', 'You may retaliate (' + kkSure(Math.max(6e4, t + MIS - Date.now())) + '): tap their castle on the map; it ignores their shield and the daily limit.') : '';
-    postaEkle('savunma', (x.w ? '🔥 ' : '🛡️ ') + (x.m ? kkL('Misilleme: ', 'Retaliation: ') : kkL('Saldırı: ', 'Attack: ')) + ad + ' · ' + (x.w ? kkL('yağmalandın', 'plundered') : kkL('püskürttün', 'repelled')),
+    // 17.246: savunana da görsel savaş raporu (kendi bakış açısıyla: solda kendi ordusu, sağda saldıran)
+    let rap = null;
+    try {
+      if (typeof kkRaporKaydet === 'function' && kkTot(E0) + kkTot(x.A || {}) > 0) {
+        const tam = function (o) { const r = {}; for (const k in (o || {})) { const v = Math.round(+o[k] || 0); if (U[k] && v > 0) r[k] = v; } return r; };
+        const rx = x.r || {}, sn = Array.isArray(rx.sn) ? rx.sn.filter(function (z) { return Array.isArray(z) && z.length === 2; }).map(function (z) { return [tam(z[1]), tam(z[0])]; }) : [];
+        const yar = top - dd, not = ['🛡️ ' + kkL('4 saat başka oyuncu saldıramaz.', 'No other player can attack you for 4 hours.')];
+        if (misYazi) not.push('↩️ ' + misYazi);
+        rap = kkRaporKaydet({ yer: 'savunma', kind: 'oyuncu', hedef: x.f || null, ad: (x.m ? kkL('Misilleme: ', 'Retaliation: ') : '') + ad, win: !x.w, t: t,
+          A0: tam(E0), A1: tam(E1), E0: tam(x.A), E1: tam(x.A1), sn: sn, tur: +rx.tur || sn.length || 0, loot: x.w ? lootYap(al, -1) : null, yarali: yar, not: not, kupa: x.w ? -KUPA_W : KUPA_L });
+      }
+    } catch (e) { console.error('savunma raporu', e); rap = null; }
+    if (!rap) postaEkle('savunma', (x.w ? '🔥 ' : '🛡️ ') + (x.m ? kkL('Misilleme: ', 'Retaliation: ') : kkL('Saldırı: ', 'Attack: ')) + ad + ' · ' + (x.w ? kkL('yağmalandın', 'plundered') : kkL('püskürttün', 'repelled')),
       kkL('Saldıran ordu: ', 'Attacking army: ') + ordYazi(x.A) + (x.A1 ? ' → ' + kkL('kalan ', 'left ') + ordYazi(x.A1) : '') + '\n' +
       kkL('Asker kaybın: ', 'Your losses: ') + (kay.join(', ') || kkL('yok', 'none')) + '\n' +
       (x.w ? kkL('Yağmalanan: ', 'Plundered: ') + kaySatir(al) + ' · 🏆 −' + KUPA_W : kkL('Saldırıyı püskürttün · 🏆 +', 'You repelled the attack · 🏆 +') + KUPA_L) + '\n' +
@@ -372,5 +396,5 @@
   setTimeout(function () { pvDene(); gelen(true); }, 8000);
   setInterval(function () { try { if (!document.hidden) gelen(false); } catch (e) { } }, 30000);
   setInterval(function () { try { csTick(); } catch (e) { } }, 1000);
-  window._oys = { yer: oyYer, gelen: gelen, saldir: saldir, casusGonder: casusGonder, pvVeri: pvVeri, engel: engel, isleSaldiri: isleSaldiri, oy: oy };
+  window._oys = { tasima: tasima, yagmaHesap: yagmaHesap, yer: oyYer, gelen: gelen, saldir: saldir, casusGonder: casusGonder, pvVeri: pvVeri, engel: engel, isleSaldiri: isleSaldiri, oy: oy };
 })();
