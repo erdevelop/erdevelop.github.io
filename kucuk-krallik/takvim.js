@@ -67,7 +67,8 @@ const TK_OZEL_CARP = 1.5; // özel etkinlikte ⭐ ×1,5
 
 /* ---------- zaman anahtarları (yerel) ---------- */
 // 17.220: dilim ve günlük görev simgeleri resimli (ikon/*.webp, yoksa emoji)
-const TK_IK = { sabah: 'gun-sabah', ogle: 'gun-ogle', aksam: 'e-guc', gece: 'gun-gece', giris: 'b-kalegorunum', bu: 'e-insa', tn: 'e-savunma', bw: 'e-guc', kill: 'gg-kill', cark: 'gg-cark', dq: 'gg-dq', xc: 'gg-kesif' };
+const TK_IK = { sabah: 'gun-sabah', ogle: 'gun-ogle', aksam: 'e-guc', gece: 'gun-gece', giris: 'b-kalegorunum', bu: 'e-insa', tn: 'e-savunma', bw: 'e-guc', kill: 'gg-kill', tc: 'gg-takas', cark: 'gg-cark', dq: 'gg-dq', xc: 'gg-kesif' };
+function tkOzIk(e) { const k = e && (e.id === 'hasat' ? 'etk-hasat' : 'bay-' + e.id); return e && typeof IK_VAR !== 'undefined' && IK_VAR[k] && typeof ikRes === 'function' ? ikRes(k, e.i) : (e ? e.i : ''); }
 function tkIk(x) { return x && TK_IK[x.id] && typeof ikRes === 'function' ? ikRes(TK_IK[x.id], x.i) : (x ? x.i : ''); }
 function tkGunNo(t) { const d = new Date(t || Date.now()); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
 function tkHaftaNo(t) { return Math.floor((tkGunNo(t) + 3) / 7); } // pazartesi başlar
@@ -234,7 +235,7 @@ function tkOdulListe(esik, odul, v, alinan, tur, birim) {
 }
 function tkGunHtml() {
   const T = tk(), L = tkIsler(), oz = tkOzelAktif();
-  let s = (oz ? '<div class="tkoz">' + oz.i + ' <b>' + kkEsc(kkL(oz.n[0], oz.n[1])) + '</b> · ' + kkL('⭐ ×1,5', '⭐ ×1.5') + ' <a href="#" data-tks="o">' + kkL('ayrıntı', 'details') + ' ›</a></div>' : '');
+  let s = (oz ? '<div class="tkoz">' + tkOzIk(oz) + ' <b>' + kkEsc(kkL(oz.n[0], oz.n[1])) + '</b> · ' + kkL('⭐ ×1,5', '⭐ ×1.5') + ' <a href="#" data-tks="o">' + kkL('ayrıntı', 'details') + ' ›</a></div>' : '');
   s += '<div class="tkh"><span>' + kkL('Bugünkü yıldız', 'Today’s stars') + '</span><b>' + T.g.p + ' ⭐</b></div>' + tkBar(T.g.p, 100, TK_GUN_ESIK, 'g', T.g.s);
   s += '<h4>' + kkL('Saat pencereleri', 'Time windows') + '</h4><div class="tkpl">' + TK_PENCERE.map(function (p) {
     const d = tkPencereDurum(p);
@@ -278,12 +279,12 @@ function tkYilHtml() {
 function tkTarih(md) { return new Date(2026, md[0] - 1, md[1]).toLocaleDateString(kkL('tr-TR', 'en-GB'), { day: 'numeric', month: 'short' }); }
 function tkOzelListe() {
   const ak = tkOzelAktif();
-  return '<div class="tkpl">' + TK_OZEL.map(function (e) { const a = ak && ak.id === e.id; return '<div class="tkp ' + (a ? 'acik' : '') + '"><span class="tki">' + e.i + '</span><span class="tkt"><b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><small>' + tkTarih(e.b) + ' – ' + tkTarih(e.s) + '</small></span>' + (a ? '<button class="sm" data-tks="o">' + kkL('Şimdi', 'Now') + '</button>' : '') + '</div>'; }).join('') + '</div>';
+  return '<div class="tkpl">' + TK_OZEL.map(function (e) { const a = ak && ak.id === e.id; return '<div class="tkp ' + (a ? 'acik' : '') + '"><span class="tki">' + tkOzIk(e) + '</span><span class="tkt"><b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><small>' + tkTarih(e.b) + ' – ' + tkTarih(e.s) + '</small></span>' + (a ? '<button class="sm" data-tks="o">' + kkL('Şimdi', 'Now') + '</button>' : '') + '</div>'; }).join('') + '</div>';
 }
 function tkOzelHtml() {
   const e = tkOzelAktif(); if (!e) return '<p class="eff">' + kkL('Şu an özel etkinlik yok.', 'No special event right now.') + '</p>' + tkOzelListe();
   const O = tkOzelDurum(e);
-  return '<div class="tkoz big">' + e.i + ' <b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><br><small>' + kkEsc(kkL(e.d[0], e.d[1])) + ' ' + kkL('Bu sürede kazandığın her ⭐ ×1,5 sayılır.', 'Every ⭐ you earn now counts ×1.5.') + '</small></div>' +
+  return '<div class="tkoz big">' + tkOzIk(e) + ' <b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><br><small>' + kkEsc(kkL(e.d[0], e.d[1])) + ' ' + kkL('Bu sürede kazandığın her ⭐ ×1,5 sayılır.', 'Every ⭐ you earn now counts ×1.5.') + '</small></div>' +
     '<div class="tkh"><span>' + kkL('Şenlik puanı', 'Festival points') + '</span><b>' + O.p + ' ⭐</b></div>' + tkBar(O.p, 400, TK_OZEL_ESIK, 'o', O.s) + tkOdulListe(TK_OZEL_ESIK, TK_OZEL_ODUL, O.p, O.s, 'o', '⭐');
 }
 function tkCiz() {
@@ -292,7 +293,7 @@ function tkCiz() {
 }
 function tkPanelIc() {
   const T = tk(), oz = tkOzelAktif(), sek = [['g', kkL('Gün', 'Day'), T.g.p + '⭐'], ['h', kkL('Hafta', 'Week'), T.h.p + '⭐'], ['a', kkL('Ay', 'Month'), T.a.m + '📜'], ['y', kkL('Yıl', 'Year'), tkMadalya() + '🏅']];
-  if (oz) sek.push(['o', oz.i, kkL('Şenlik', 'Festival')]);
+  if (oz) sek.push(['o', tkOzIk(oz), kkL('Şenlik', 'Festival')]);
   if (tkSekme === 'o' && !oz) tkSekme = 'g';
   return '<div class="tksk">' + sek.map(function (x) { return '<button class="' + (tkSekme === x[0] ? 'on' : '') + '" data-tks="' + x[0] + '">' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
     '<div class="tkic">' + (tkSekme === 'h' ? tkHaftaHtml() : tkSekme === 'a' ? tkAyHtml() : tkSekme === 'y' ? tkYilHtml() : tkSekme === 'o' ? tkOzelHtml() : tkGunHtml()) + '</div>';
@@ -313,7 +314,7 @@ function tkOzetHtml() {
   if (hz) yan = '<b class="tkhz">🎁 ' + hz + kkL(' ödül hazır', ' ready') + '</b>';
   else if (p) yan = '<b class="tkhz">' + tkIk(p) + ' ' + kkEsc(kkL(p.n[0], p.n[1])) + kkL(' açık', ' open') + '</b>';
   else { const s = tkSaat(), g = TK_PENCERE.find(function (x) { return x.b > s && !T.g.w[x.id]; }); if (g) yan = '<small>' + g.i + ' ' + tkSaatYaz(g.b) + '</small>'; }
-  return '<span class="tki">📅</span><span class="tkt"><b>' + kkL('Etkinlikler', 'Events') + (oz ? ' · ' + oz.i + ' ' + kkEsc(kkL(oz.n[0], oz.n[1])) : '') + '</b><small>' + kkL('Bugün ', 'Today ') + T.g.p + '⭐ · ' + kkL('Hafta ', 'Week ') + T.h.p + '⭐ · ' + T.a.m + '📜 · ' + tkMadalya() + '🏅</small></span>' + yan + '<span class="tko2">›</span>';
+  return '<span class="tki">📅</span><span class="tkt"><b>' + kkL('Etkinlikler', 'Events') + (oz ? ' · ' + tkOzIk(oz) + ' ' + kkEsc(kkL(oz.n[0], oz.n[1])) : '') + '</b><small>' + kkL('Bugün ', 'Today ') + T.g.p + '⭐ · ' + kkL('Hafta ', 'Week ') + T.h.p + '⭐ · ' + T.a.m + '📜 · ' + tkMadalya() + '🏅</small></span>' + yan + '<span class="tko2">›</span>';
 }
 let _tkT = 0;
 function tkRender() {

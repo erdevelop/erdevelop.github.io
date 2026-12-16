@@ -11,6 +11,7 @@ const SB_TUR = {
   lord: { i: '👑', ad: ['Lord savaşları', 'Lord battles'] },
   savunma: { i: '🛡️', ad: ['Savunma', 'Defence'], alt: ['baskın ve misilleme', 'raids and retaliation'] }
 };
+function sbIk(t) { return typeof IK_VAR !== 'undefined' && IK_VAR['sbl-' + t] && typeof ikRes === 'function' ? ikRes('sbl-' + t, SB_TUR[t].i) : SB_TUR[t].i; }
 function sbTur(d) {
   if (!d) return 'sefer';
   if (d.yer === 'savunma' || !d.kind) return 'savunma';
@@ -51,7 +52,7 @@ function sbKartKur() {
   const body = document.querySelector('#ayarModal .amodal-body'); if (!body || $('sbKart')) return;
   const a = document.createElement('article'); a.className = 'card'; a.id = 'sbKart';
   a.innerHTML = '<p style="margin:0 0 4px;font-weight:800">⚔️ ' + kkL('Savaş bildirimleri', 'Battle notifications') + '</p><p class="eff" style="margin:0 0 8px;font-size:12.5px;color:var(--mute)">' + kkL('Savaş bitince sahne kendiliğinden açılsın mı? Kapalıysa yalnızca kısa bir bildirim ve “Raporu aç” düğmesi çıkar.', 'Should the battle scene open by itself? If off, only a short notice with an “Open report” button appears.') + '</p>' +
-    Object.keys(SB_TUR).map(function (t) { return '<div class="kch sbs"><span>' + SB_TUR[t].i + ' ' + kkEsc(kkL(SB_TUR[t].ad[0], SB_TUR[t].ad[1])) + (SB_TUR[t].alt ? '<small>' + kkEsc(kkL(SB_TUR[t].alt[0], SB_TUR[t].alt[1])) + '</small>' : '') + '</span><button class="sm" type="button" data-sbt="' + t + '"></button></div>'; }).join('');
+    Object.keys(SB_TUR).map(function (t) { return '<div class="kch sbs"><span>' + sbIk(t) + ' ' + kkEsc(kkL(SB_TUR[t].ad[0], SB_TUR[t].ad[1])) + (SB_TUR[t].alt ? '<small>' + kkEsc(kkL(SB_TUR[t].alt[0], SB_TUR[t].alt[1])) + '</small>' : '') + '</span><button class="sm" type="button" data-sbt="' + t + '"></button></div>'; }).join('');
   const hb = $('hbKart'), dp = $('dpKart'); if (hb) hb.after(a); else if (dp) dp.after(a); else body.appendChild(a);
   a.addEventListener('click', function (e) { const b = e.target.closest('[data-sbt]'); if (b) sbAyarla(b.dataset.sbt, !sbAcik(b.dataset.sbt)); });
   // eski tek anahtar bu karta taşındı
