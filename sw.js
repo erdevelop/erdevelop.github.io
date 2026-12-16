@@ -20,7 +20,9 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin === location.origin) {
     if (SKIP.some(x => x.test(u.pathname))) return;
-    const net = r.mode === 'navigate' ? fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : FRESH.test(u.pathname) ? fetch(r, { cache: 'no-cache' }) : fetch(r);
+    const al = () => r.mode === 'navigate' ? fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : FRESH.test(u.pathname) ? fetch(r, { cache: 'no-cache' }) : fetch(r);
+    /* zayıf bağlantıda tek bir istek düşebilir; önbellekte kopyası olmayan bir betik gelmezse oyun yarım açılıyordu: bir kez daha denenir */
+    const net = al().catch(() => new Promise(ok => setTimeout(ok, 400)).then(al));
     e.respondWith(net.then(res => { if (small(res, u.pathname) && res.type === 'basic') { const cp = res.clone(); caches.open(PAGES).then(c => c.put(r, cp)); } return res; })
       .catch(() => caches.match(r, { ignoreSearch: r.mode === 'navigate' }).then(m => m || (r.mode === 'navigate' ? caches.match('/') : Response.error()))));
     return;
