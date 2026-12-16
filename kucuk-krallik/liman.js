@@ -29,6 +29,8 @@ function lmnAcik() { try { return stg(S.lv) >= LMN_CAG; } catch (e) { return fal
 // 17.259: süsler gibi üretime bağlı (Erdal seçti): liman Sv L en az 10·(L+1) dk, gemi 5 dk üretim; altın eski hesap
 function lmnBedel(lv) { const m = Math.pow(1.55, lv), c = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = { w: Math.round(600 * m * c), s: Math.round(450 * m * c), g: Math.round(40 * Math.pow(1.45, lv) * c) }; if (typeof kkUretBedel === 'function') { const u = kkUretBedel({ w: 600 * m, s: 450 * m }, 10 * (lv + 1)); o.w = Math.max(o.w, u.w); o.s = Math.max(o.s, u.s); } return o; }
 function lmnSure(lv) { return Math.round(300 * Math.pow(lv + 1, 1.35) * (typeof kkSureCarp === 'function' ? kkSureCarp('insa') : 1)); }
+// ada simgesi: ikon/lim-<sıra>.webp (gorsel.js IK_VAR'da varsa)
+function lmnIk(A) { const n = LMN_ADA.indexOf(A); return n >= 0 && typeof IK_VAR !== 'undefined' && IK_VAR['lim-' + n] && typeof ikRes === 'function' ? ikRes('lim-' + n, A.i) : A.i; }
 function lmnGemiBedel() { const c = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = { w: Math.round(160 * c), i: Math.round(60 * c), g: Math.round(15 * c) }; if (typeof kkUretBedel === 'function') { const u = kkUretBedel({ w: 160, i: 60 }, 5); o.w = u.w; o.i = u.i; } return o; }
 function lmnYer() { return lmn().lv * 2; }
 function lmnTasi() { return 50 + 5 * lmn().lv; }
@@ -115,17 +117,17 @@ function lmnHtml() {
   // sefer
   if (L.sf) {
     const F = L.sf, A = LMN_ADA[F.ada];
-    h += '<p class="eff lmnsf">' + A.i + ' ' + kkL(A.n[0], A.n[1]) + ': ' + (F.win ? '🏆 ' + kkL('zafer', 'victory') : '💀 ' + kkL('geri çekildi', 'retreated')) + kkL(' · dönüş ', ' · back in ') + tm(Math.max(0, (F.t1 - now) / 1000)) + '</p>';
+    h += '<p class="eff lmnsf">' + lmnIk(A) + ' ' + kkL(A.n[0], A.n[1]) + ': ' + (F.win ? '🏆 ' + kkL('zafer', 'victory') : '💀 ' + kkL('geri çekildi', 'retreated')) + kkL(' · dönüş ', ' · back in ') + tm(Math.max(0, (F.t1 - now) / 1000)) + '</p>';
   }
   h += '<div class="lmna">' + LMN_ADA.map(function (A, i) {
     const acik = i <= L.en + 1, bugun = L.y.a.indexOf(i) >= 0;
-    return '<button class="sm' + (lmnSec === i ? '' : ' g') + '" data-lma="' + i + '"' + (acik ? '' : ' disabled') + ' title="' + kkEsc(kkL(A.n[0], A.n[1])) + '">' + A.i + (bugun ? '✓' : acik ? '' : '🔒') + '</button>';
+    return '<button class="sm' + (lmnSec === i ? '' : ' g') + '" data-lma="' + i + '"' + (acik ? '' : ' disabled') + ' title="' + kkEsc(kkL(A.n[0], A.n[1])) + '">' + lmnIk(A) + (bugun ? '✓' : acik ? '' : '🔒') + '</button>';
   }).join('') + '</div>';
   if (lmnSec != null && LMN_ADA[lmnSec]) {
     const i = lmnSec, A = LMN_ADA[i], T = lmnDusman(i), bugun = L.y.a.indexOf(i) >= 0;
     const ol = Object.keys(T[0]).map(function (k) { return fmt(T[0][k]) + ' ' + kkT(U[k].n); }).join(', ');
     const dis = !!L.sf || bugun || L.gm < 1;
-    h += '<div class="lmns"><p class="eff" style="margin:0 0 4px"><b>' + A.i + ' ' + kkL(A.n[0], A.n[1]) + '</b> · ' + kkL('Sv ', 'Lv ') + lmnAdaLv(i) + kkL(' · gidiş ', ' · sail ') + tm(lmnSefSure(i)) + '</p><p class="eff" style="margin:0 0 4px">' + kkL('Korsanlar: ', 'Pirates: ') + ol + '</p><p class="eff" style="margin:0 0 6px"><small>' + kkL('Ganimet: ', 'Spoils: ') + kkMiniOdulYaz(lmnOdul(i, i > L.en)) + '</small></p>' +
+    h += '<div class="lmns"><p class="eff" style="margin:0 0 4px"><b>' + lmnIk(A) + ' ' + kkL(A.n[0], A.n[1]) + '</b> · ' + kkL('Sv ', 'Lv ') + lmnAdaLv(i) + kkL(' · gidiş ', ' · sail ') + tm(lmnSefSure(i)) + '</p><p class="eff" style="margin:0 0 4px">' + kkL('Korsanlar: ', 'Pirates: ') + ol + '</p><p class="eff" style="margin:0 0 6px"><small>' + kkL('Ganimet: ', 'Spoils: ') + kkMiniOdulYaz(lmnOdul(i, i > L.en)) + '</small></p>' +
       '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">⚡ 8' + (bugun ? kkL(' · bugün yağmalandı', ' · raided today') : '') + '</small><span class="btns" style="gap:6px"><button class="sm g" data-lms="0.5"' + (dis ? ' disabled' : '') + '>½</button><button class="sm" data-lms="1"' + (dis ? ' disabled' : '') + '>⛵ ' + kkL('Yelken aç', 'Set sail') + '</button></span></div></div>';
   }
   return h;
