@@ -50,12 +50,13 @@ const TK_PENCERE = [
 ];
 const TK_PENCERE_Y = 10;
 // takvim günlerine bağlı yıllık özel etkinlikler (ay 1-12, gün; bitiş dahil)
+// 17.284: oyun tüm dünyada oynanacağı için yerel bayramlar (23 Nisan, Hıdırellez, Cumhuriyet) herkese uyan mevsim şenliklerine çevrildi
 const TK_OZEL = [
   { id: 'yilbasi', i: '🎆', n: ['Yılbaşı Şenliği', 'New Year Festival'], b: [12, 28], s: [1, 3], d: ['Yeni yılı kutla: kazandığın her ⭐ şenlik puanı olur.', 'Celebrate the new year: every ⭐ you earn becomes festival points.'] },
-  { id: 'nisan23', i: '🎈', n: ['23 Nisan Şenliği', 'April 23 Festival'], b: [4, 21], s: [4, 25], d: ['Çocuk Bayramı: krallıkta şenlik var.', 'Children’s Day: the kingdom celebrates.'] },
-  { id: 'hidirellez', i: '🌹', n: ['Hıdırellez', 'Hıdırellez'], b: [5, 4], s: [5, 7], d: ['Baharın gelişi: dileğini dile, ödülünü al.', 'Spring arrives: make a wish, earn a reward.'] },
-  { id: 'hasat', i: '🌾', n: ['Hasat Bayramı', 'Harvest Festival'], b: [9, 15], s: [9, 21], d: ['Ambarlar dolsun: bereket haftası.', 'Fill the granaries: a week of plenty.'] },
-  { id: 'cumhuriyet', i: '🇹🇷', n: ['Cumhuriyet Bayramı', 'Republic Day'], b: [10, 27], s: [11, 1], d: ['29 Ekim coşkusu krallıkta.', 'October 29 celebrations in the kingdom.'] }
+  { id: 'bahar', i: '🎈', n: ['Bahar Şenliği', 'Spring Fair'], b: [4, 21], s: [4, 25], d: ['Kış bitti: krallıkta balonlar uçuyor, panayır kuruldu.', 'Winter is over: balloons fly and the fair opens in the kingdom.'] },
+  { id: 'cicek', i: '🌹', n: ['Çiçek Şenliği', 'Blossom Festival'], b: [5, 4], s: [5, 7], d: ['Bahçeler çiçek açtı: dileğini çiçeğe bağla, ödülünü al.', 'The gardens bloom: tie a wish to a flower, earn a reward.'] },
+  { id: 'yazortasi', i: '☀️', n: ['Yaz Ortası Şenliği', 'Midsummer Festival'], b: [6, 19], s: [6, 23], d: ['Yılın en uzun günü: şenlik ateşleri gece boyu yanar.', 'The longest day of the year: bonfires burn all night.'] },
+  { id: 'hasat', i: '🌾', n: ['Hasat Şenliği', 'Harvest Festival'], b: [9, 15], s: [9, 21], d: ['Ambarlar dolsun: bereket haftası.', 'Fill the granaries: a week of plenty.'] }
 ];
 const TK_OZEL_ESIK = [100, 250, 400];
 const TK_OZEL_ODUL = [

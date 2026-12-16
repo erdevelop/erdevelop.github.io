@@ -313,7 +313,7 @@ function kodYardim() {
     ['doldur · iyileştir · baskın', kkL('depoyu doldur, yaralıları iyileştir, baskını yakınlaştır', 'fill storage, heal wounded, bring a raid closer')],
     ['5 hızlandırma 1 saat · 3 kalkan', kkL('çantaya eşya ekler', 'adds bag items')],
     ['100 yıldız · 3 mühür · 6 madalya', kkL('etkinlik takvimini dener', 'tests the event calendar')],
-    ['etkinlik yılbaşı · etkinlik kapat', kkL('özel etkinliği 3 gün açar (nisan23, hidirellez, hasat, cumhuriyet)', 'opens a special event for 3 days')],
+    ['etkinlik yılbaşı · etkinlik kapat', kkL('özel etkinliği 3 gün açar (bahar, cicek, yazortasi, hasat)', 'opens a special event for 3 days')],
     ['özet KODADI', kkL('yeni hediye kodu için özet üretir', 'hash for a new gift code')],
     ['geliştirici kapat', kkL('modu kapatır', 'turns the mode off')]
   ];
