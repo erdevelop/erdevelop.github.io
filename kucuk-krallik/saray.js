@@ -41,13 +41,15 @@
   function benimMi(d) { d = d || C.d; return !!(d && d.sah && d.sah === benimKey()); }
   function kralMi(d) { d = d || C.d; return benimMi(d) && d.u === C.uid; }
   function sahAd(d) { d = d || C.d; return d && d.sah ? String(d.ad || 'Lord') : kkL('Saray muhafızları', 'Palace guards'); }
-  function vergiSa() { return typeof kkOdul === 'function' ? kkOdul('g', 150, 8) : 150; }
+  // 17.247: ödüller sabit (Erdal: çağa/gelire göre büyümesin). Önce oyuncunun kendi vergi gelirine bağlıydı (kkOdul).
+  const SRY_OD = { al: 25e6, vergi: 3e6, hG: 2e8, hR: 2e9 };
+  function vergiSa() { return SRY_OD.vergi; }
   function haftaOdul(kral) {
-    const od = { g: typeof kkOdul === 'function' ? kkOdul('g', 5000, 480) : 5000, rel: 3, cr: kral ? 3 : 2 };
-    const r = typeof kkOdul === 'function' ? kkOdul('res', 3000, 240) : 3000; od.w = r; od.s = r; od.f = r;
+    const od = { g: SRY_OD.hG, rel: 3, cr: kral ? 3 : 2 };
+    od.w = SRY_OD.hR; od.s = SRY_OD.hR; od.f = SRY_OD.hR;
     return od;
   }
-  function alOdul() { return { g: typeof kkOdul === 'function' ? kkOdul('g', 1000, 60) : 1000, rel: 1 }; }
+  function alOdul() { return { g: SRY_OD.al, rel: 1 }; }
   function odMetin(od) { try { return postaOdMetin({ od: od }); } catch (e) { return ''; } }
   function sure(ms) { try { return kkSure(ms); } catch (e) { return Math.round(ms / 6e4) + ' dk'; } }
   function haftaSonu() { try { return etkSure(Math.max(0, (etkBitis() - Date.now()) / 1000)); } catch (e) { return ''; } }
