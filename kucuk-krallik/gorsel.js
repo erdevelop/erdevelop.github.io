@@ -169,7 +169,7 @@ function gorselInit() {
   const st = document.createElement('style');
   st.textContent = 'article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{position:relative;padding-left:90px;min-height:88px}.card.bres>.bimg{position:absolute;left:6px;top:6px;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none}.card.bres.kilit>.bimg{display:none}' +
     '@media (max-width:360px){article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{padding-left:78px}.card.bres>.bimg{width:58px;height:58px}}' +
-    '.kei{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em}h3 .kei{width:1.4em;height:1.4em}' +
+    '.kei{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em}.kemo{width:1.15em;height:1.15em;vertical-align:-.22em}h3 .kei{width:1.4em;height:1.4em}' +
     '.vhK{display:flex;align-items:center;gap:12px}.vhK .vhR{width:96px;height:96px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(120,190,255,.35))}@media(max-width:360px){.vhK .vhR{width:72px;height:72px}}' +
     'h3 .kbi{width:1.55em;height:1.55em;object-fit:contain;vertical-align:-.42em;margin:-.2em .1em -.2em 0}' +
     '.cnti{width:46px!important;height:46px!important}.cnti .eik{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}.kahp{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 1px 4px rgba(0,0,0,.3)}.kahic{width:auto!important;min-width:28px;flex:none}.kahbn .kahp{width:36px;height:36px}.uik{width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:-7px;margin-right:5px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}#tabs .tab.tikli{display:flex;align-items:center;justify-content:center;gap:2px;padding-left:2px;padding-right:2px}#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:12px}#tabs .tab .tik{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}@media (max-width:340px){#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:10.5px;gap:1px}#tabs .tab .tik{width:14px!important;height:14px!important}}@media (max-width:375px){#tabs .tab.tikli,:root:not([data-ui=sade]) #tabs .tab.tikli{font-size:11px}#tabs .tab .tik{width:16px;height:16px}}#tabs .tab[data-t=o] .tik{transform:scale(1.25)}#tabs .tab .tyz{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clk .hdr .mini.uik2{position:relative;font-size:0!important;color:transparent;width:32px;height:28px;padding:0!important;min-width:0}.clk .hdr .mini.uik2::before{content:"";position:absolute;inset:2px 3px;background:var(--uik) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}.clk .hdr .mini.uik2.sessiz::before{opacity:.45;filter:grayscale(1)}.clk .hdr .mini.uik2.sessiz::after{content:"";position:absolute;left:6px;right:6px;top:50%;height:3px;border-radius:2px;background:#C0392B;transform:rotate(-40deg)}@media (max-width:370px){.clk .hdr .mini.uik2{width:29px;height:26px}}' + KAYNAK_IKON.map(function (k) { return ':root:not([data-ui=sade]) i.ic.' + k + ',:root i.ic.' + k + ',:root span.ic.' + k + '{background-image:url(kucuk-krallik/ikon/k-' + k + '.webp' + (k === 's' ? '?v=2' : '') + ')!important}'; }).join('') + '.hic .hik2{width:40px;height:40px;border-radius:9px;object-fit:cover;display:block;box-shadow:0 1px 4px rgba(0,0,0,.3)}.hrow .hic:has(.hik2){width:40px}svg.scene .kkesk{display:none}svg.scene .kkgece{fill:transparent}:root[data-theme=dark] svg.scene .kkgece{fill:rgba(12,22,48,.5)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene .kkgece{fill:rgba(12,22,48,.5)}}:root[data-theme=dark] svg.scene image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(.78) saturate(.85)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) svg.scene image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) brightness(.78) saturate(.85)}}svg.scene.kkboya g[id^="g-"],svg.scene.kkboya g.t1,svg.scene.kkboya g.t2{filter:none}svg.scene.kkboya g.t3 image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)) drop-shadow(0 0 3px rgba(233,200,74,.55))}svg.scene image.kkres{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}svg.scene g.ghost image.kkres{opacity:.35;filter:grayscale(.6)}.bdimg{display:block;width:190px;height:190px;margin:0 auto 6px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}';
@@ -185,6 +185,7 @@ function gorselInit() {
     '#kkHud .kkAltin,#kkBas .kkAltin,#toast .kkAltin,#kkSerit .kkAltin{color:var(--altinP)!important}';
   document.head.appendChild(st);
   try { kkAltinIzle(); } catch (e) { console.error('altin', e); }
+  try { kkEmoIzle(); } catch (e) { console.error('emo', e); }
   // Ordu sekmesindeki birlik kartları
   Object.keys(BIRIM_RESIM).forEach(function (k) {
     const c = $('u-' + k); if (!c || c.querySelector('.bimg')) return;
@@ -242,6 +243,44 @@ function kkAltinSar(kok) {
   const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, null); const tl = []; let t;
   while ((t = w.nextNode())) if (t.nodeValue.indexOf('\ud83e\ude99') >= 0) tl.push(t);
   tl.forEach(kkAltinEmoji);
+}
+/* 17.285: yazının içindeki değer ve durum emojileri (💎 ⚔️ ⭐ 📜 …) küçük resim olur. Bütün sayfadaki metin düğümleri izlenir;
+   resmin alt'ı emojidir (kopyalanınca emoji çıkar). Giriş kutuları, seçim listeleri, svg ve canvas'a dokunulmaz; .kemoYok içinde de yapılmaz. */
+const EMO_GENEL = { '💎': 'd-elmas', '⚔': 'd-guc', '⭐': 'd-yildiz', '📜': 'd-bilgi', '🎴': 'd-kart', '🪙': 'k-g', '🥉': 'lig-bronz', '🥈': 'lig-gumus', '🥇': 'lig-altin', '💠': 'lig-platin',
+  '🐉': 'hr-ejder', '📍': 'hr-pin', '⛺': 'hr-kamp', '🤝': 'hr-dost', '😠': 'hr-kin', '⛏': 'hr-topla', '🛒': 'hr-kervan', '🏯': 'rp-kusatma', '🏘': 'rp-koy', '👹': 'rp-canavar', '🏚': 'rp-siginma', '💀': 'rp-yenilgi', '🏆': 'rp-kupa', '📬': 'ps-hepsi', '🧪': 'sv-test' };
+const EMO_GENEL_RE = new RegExp('(' + Object.keys(EMO_GENEL).join('|') + ')\ufe0f?', 'g'), EMO_GENEL_T = new RegExp('(' + Object.keys(EMO_GENEL).join('|') + ')');
+function kkEmoMetin(tn) {
+  const v = tn.nodeValue; if (!v || !EMO_GENEL_T.test(v)) return;
+  const pe = tn.parentNode; if (!pe || pe.nodeType !== 1 || pe.closest('svg,textarea,input,select,option,script,style,title,canvas,[contenteditable],.kemoYok')) return;
+  const fr = document.createDocumentFragment(); let son = 0; EMO_GENEL_RE.lastIndex = 0; let m;
+  while ((m = EMO_GENEL_RE.exec(v))) {
+    if (m.index > son) fr.appendChild(document.createTextNode(v.slice(son, m.index)));
+    const im = document.createElement('img'); im.className = 'kei kemo'; im.alt = m[0]; im.decoding = 'async'; im.draggable = false; im.src = 'kucuk-krallik/ikon/' + EMO_GENEL[m[1]] + '.webp';
+    fr.appendChild(im); son = m.index + m[0].length;
+  }
+  if (son < v.length) fr.appendChild(document.createTextNode(v.slice(son)));
+  pe.replaceChild(fr, tn);
+}
+function kkEmoSar(kok) {
+  if (!kok) return; if (kok.nodeType === 3) { kkEmoMetin(kok); return; } if (kok.nodeType !== 1) return;
+  if (!EMO_GENEL_T.test(kok.textContent || '')) return;
+  const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT, null), tl = []; let t;
+  while ((t = w.nextNode())) if (EMO_GENEL_T.test(t.nodeValue)) tl.push(t);
+  tl.forEach(kkEmoMetin);
+}
+function kkEmoIzle() {
+  if (kkEmoIzle._on || typeof MutationObserver === 'undefined') return; kkEmoIzle._on = 1;
+  kkEmoSar(document.body);
+  let bek = [], zam = 0;
+  const isle = function () { zam = 0; const l = bek; bek = []; for (let i = 0; i < l.length; i++) if (l[i].isConnected) try { kkEmoSar(l[i]); } catch (e) { } };
+  new MutationObserver(function (ml) {
+    for (let i = 0; i < ml.length; i++) {
+      const m = ml[i];
+      if (m.type === 'characterData') { if (EMO_GENEL_T.test(m.target.nodeValue || '')) bek.push(m.target); continue; }
+      const an = m.addedNodes; for (let j = 0; j < an.length; j++) { const n = an[j]; if (n.nodeType === 3 ? EMO_GENEL_T.test(n.nodeValue) : n.nodeType === 1 && n.tagName !== 'IMG') bek.push(n); }
+    }
+    if (bek.length && !zam) zam = (window.requestAnimationFrame || setTimeout)(isle);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 function kkAltinIzle() {
   if (kkAltinIzle._on || typeof MutationObserver === 'undefined') return; kkAltinIzle._on = 1;
