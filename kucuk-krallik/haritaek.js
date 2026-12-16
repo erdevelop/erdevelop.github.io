@@ -16,8 +16,23 @@
 
   window.hrKonumYazi = function (i, j) {
     const var0 = hrYerBul(i, j) >= 0;
-    return '📍 <b>' + i + ':' + j + '</b> · ' + kkL(hrMesafe(i, j) + ' karo', hrMesafe(i, j) + ' tiles') + ' <button class="mini" data-hrb="yer" title="' + kkL('Yer imi', 'Bookmark') + '" aria-label="' + kkL('Yer imi', 'Bookmark') + '" style="padding:0 5px;min-height:0;line-height:1.4">' + (var0 ? '⭐' : '☆') + '</button> · ';
+    return '📍 <b>' + i + ':' + j + '</b> · ' + kkL(hrMesafe(i, j) + ' karo', hrMesafe(i, j) + ' tiles') + ' <button class="mini" data-hrb="yer" title="' + kkL('Yer imi', 'Bookmark') + '" aria-label="' + kkL('Yer imi', 'Bookmark') + '" style="padding:0 5px;min-height:0;line-height:1.4">' + (var0 ? '⭐' : '☆') + '</button>' + hrPayDugme(i, j, 1) + ' · ';
   };
+
+  /* 17.246: koordinatı sohbette paylaş (sohbet.js kkKoordPaylas) */
+  function hrPayDugme(i, j, mini) {
+    if (typeof kkKoordPaylas !== 'function') return '';
+    const t = kkL('Sohbette paylaş', 'Share in chat');
+    return mini ? ' <button class="mini" data-hrp="' + i + ':' + j + '" title="' + t + '" aria-label="' + t + '" style="padding:0 5px;min-height:0;line-height:1.4">💬</button>'
+      : '<button class="sm g" data-hrp="' + i + ':' + j + '" title="' + t + '" aria-label="' + t + '">💬 ' + kkL('Paylaş', 'Share') + '</button>';
+  }
+  function hrPaylas(i, j) {
+    if (typeof kkKoordPaylas !== 'function') return;
+    const s = hrSecili(); let ad = '';
+    if (s && s.i === i && s.j === j) ad = String(s.ad || '').replace(/\s*\d{1,3}:\d{1,3}\s*$/, '').trim();
+    if (!ad) ad = hrArazi(i, j).ad;
+    kkKoordPaylas((ad ? ad.slice(0, 40) + ' ' : '') + i + ':' + j);
+  }
 
   /* boş karoya dokunma */
   window.hrKaroSec = function (wx, wy) {
@@ -33,7 +48,7 @@
     return '<article class="card"><div class="top"><h3>📍 ' + kkL('Karo', 'Tile') + ' ' + i + ':' + j + '</h3><span class="lv">' + a.i + ' ' + a.ad + '</span></div>' +
       '<p class="eff">' + (d < 1 ? kkL('Kalenin bulunduğu yer.', 'Your castle stands here.') : kkL('Kalene <b>' + d + '</b> karo uzakta. Bir ordu buraya yaklaşık <b>' + tm(yol) + '</b> yürür.', '<b>' + d + '</b> tiles from your castle. An army walks here in about <b>' + tm(yol) + '</b>.')) +
       '<br>' + (su ? kkL('Su karosu: burada hedef çıkmaz.', 'Water tile: no targets appear here.') : kkL('Burada şu an hedef yok. Kamplar, kaynaklar ve av hayvanları zamanla haritanın farklı yerlerinde belirir.', 'Nothing here right now. Camps, resources and game animals appear across the map over time.')) + '</p>' +
-      '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + kkL('Kalen', 'Your castle') + ': ' + KXY()[0] + ':' + KXY()[1] + '</small><span class="btns" style="gap:6px"><button class="sm g" data-hrb="yer">' + (hrYerBul(i, j) >= 0 ? '⭐ ' + kkL('Yer iminden çıkar', 'Remove bookmark') : '☆ ' + kkL('Yer imi ekle', 'Add bookmark')) + '</button><button class="sm g" data-hrb="kapa">✕</button></span></div></article>';
+      '<div class="foot" style="gap:8px;align-items:center;flex-wrap:wrap"><small style="color:var(--mute);white-space:nowrap">' + kkL('Kalen', 'Your castle') + ': ' + KXY()[0] + ':' + KXY()[1] + '</small><span class="btns" style="gap:6px;margin-left:auto;flex-wrap:nowrap;white-space:nowrap"><button class="sm g" data-hrb="yer">' + (hrYerBul(i, j) >= 0 ? '⭐ ' + kkL('Yer iminden çıkar', 'Remove bookmark') : '☆ ' + kkL('Yer imi ekle', 'Add bookmark')) + '</button>' + hrPayDugme(i, j) + '<button class="sm g" data-hrb="kapa">✕</button></span></div></article>';
   };
 
   /* seçili hedefin koordinatı ve adı */
@@ -95,7 +110,8 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && (e.target.id === 'hrX' || e.target.id === 'hrY')) { e.preventDefault(); hrGit(+$('hrX').value || 0, +$('hrY').value || 0); } });
   document.addEventListener('click', function (e) {
-    const b = e.target && e.target.closest ? e.target.closest('[data-hrb],[data-hrg],[data-hrs]') : null; if (!b) return;
+    const b = e.target && e.target.closest ? e.target.closest('[data-hrb],[data-hrg],[data-hrs],[data-hrp]') : null; if (!b) return;
+    if (b.dataset.hrp) { const q = b.dataset.hrp.split(':'); return hrPaylas(+q[0], +q[1]); }
     if (b.dataset.hrg != null) { if (b.dataset.hrg === 'ev') return hrGit(KXY()[0], KXY()[1]); const y = hrYer()[+b.dataset.hrg]; if (y) hrGit(y.i, y.j); return; }
     if (b.dataset.hrs != null) { hrYer().splice(+b.dataset.hrs, 1); save(); hrYerRender(); const el = $('kmselBig'); if (el) el._h = ''; render(); return; }
     const k = b.dataset.hrb;

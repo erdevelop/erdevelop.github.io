@@ -49,6 +49,8 @@
   }
   window.addEventListener('popstate', function () {
     if (yut) { yut--; return; }
+    // 17.246: sohbet penceresi kendi geçmiş kaydını açar/kapatır (sohbet.js); haritanın üstünde açıkken geri haritayı kapatmasın
+    if ((typeof sk !== 'undefined' && sk.acik) || Date.now() - (window._skPop || 0) < 700) { window._skPop = 0; return; }
     const k = yigin.pop(); if (!k) return;
     if (window.kkSahneAkt) { it(k); return; } // savaş sahnesi oynarken dokunma
     if (k === 'posta' && acik('postaKutu')) {
