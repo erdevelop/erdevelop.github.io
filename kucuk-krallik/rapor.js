@@ -94,7 +94,7 @@ function kkRaporSavas(m, cap, ad, ek) {
     yer: ek.yer || 'saldiri', kind: m ? m.kind : '', hedef: m ? m.target : null, ad: ad, win: win,
     A0: kkRapTam(cap.A0), A1: kkRapTam(cap.A1), E0: kkRapTam(cap.B0), E1: kkRapTam(cap.B1),
     sn: kkRapSn(cap.sn), tl: kkRapTurKayit(cap), tur: (cap.sn || []).length, mx: cap.mx ? Object.fromEntries(Object.entries(cap.mx).map(function (e) { return [e[0], Math.round(e[1])]; })) : null,
-    loot: r0 ? kkRapFark(r0) : null, yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0,
+    loot: ek.loot !== undefined ? ek.loot : r0 ? kkRapFark(r0) : null, // 17.246: oyuncu saldırısında gerçek yağma (bekleme sırasındaki üretim karışmasın) yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0,
     cesur: !!ek.cesur, tak: ek.tak || null, dtak: ek.dtak || null,
     hasar: ek.hasar != null ? ek.hasar : undefined, yikildi: ek.yikildi != null ? !!ek.yikildi : undefined, // 17.128: posta ve günlük kayıt anında doğru hasarı yazar
     hay: cap.hay || undefined, // 17.139: hayvan savaşı (can, vuruş, zırh, tur tur)
@@ -172,6 +172,7 @@ function kkRapOzet(r) {
   if (r.tur) alt.push(r.tur + kkL(' tur', ' rounds'));
   if (G && G.oran < 9) alt.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1' + (G.oran >= 1 ? kkL(' senin lehine', ' in your favour') : kkL(' düşman lehine', ' in the enemy’s favour')));
   h += '<div class="rvband' + (iyi ? '' : ' kot') + '"><span class="rvbi">' + kkRapIkon(r) + '</span><div><b>' + kkEsc(kkRapSonuc(r).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
+  if (Array.isArray(r.not) && r.not.length) h += r.not.map(function (x) { return '<p class="eff" style="margin:0 0 6px"><small>' + kkEsc(String(x)) + '</small></p>'; }).join('');
   if (r.yer === 'canavar') h += '<p class="eff">' + kkL('Lonca canavarına ', 'You dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the guild monster') + (r.yikildi ? kkL('; canavar yıkıldı!', '; the monster fell!') : '') + '</p>';
   if (r.yer === 'kusatma') h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : '') + '</p>';
   // iki taraf karşı karşıya
