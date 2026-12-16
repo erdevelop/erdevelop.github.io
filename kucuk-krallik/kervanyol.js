@@ -16,6 +16,8 @@ const KYOL_TUR = [
   { i: '🐪', n: ['İpek kervanı', 'Silk caravan'], r: { g: 1 }, mix: { arch: 2, cav: 2, inf: 1 } }
 ];
 function kyol() { if (!S.kyol || typeof S.kyol !== 'object') S.kyol = { d: -1, esk: null }; return S.kyol; }
+// kervan simgesi: ikon/kvy-<sıra>.webp (IK_VAR'da varsa)
+function kyolIk(T) { const n = KYOL_TUR.indexOf(T); return n >= 0 && typeof IK_VAR !== 'undefined' && IK_VAR['kvy-' + n] && typeof ikRes === 'function' ? ikRes('kvy-' + n, T.i) : T.i; }
 function kyolAcik() { try { return stg(S.lv) >= KYOL_CAG; } catch (e) { return false; } }
 function kyolDilim() { return Math.floor(Date.now() / KYOL_DILIM); }
 function kyolSimdi() { const d = kyolDilim(), t = Date.now() - d * KYOL_DILIM; return { d: d, var_: t < KYOL_ACIK && kyol().d !== d, kalan: KYOL_ACIK - t, sonraki: (d + 1) * KYOL_DILIM - Date.now(), tur: KYOL_TUR[(d * 7 + 3) % KYOL_TUR.length] }; }
@@ -64,7 +66,7 @@ function kyolHtml() {
   h += '<span class="lv">' + (N.var_ ? '⏳ ' + tm(N.kalan / 1000) : kkL('sonraki ', 'next in ') + tm(N.sonraki / 1000)) + '</span></div>';
   if (N.var_) {
     const D = kyolDusman(T), ol = Object.keys(D[0]).map(function (k) { return fmt(D[0][k]) + ' ' + kkT(U[k].n); }).join(', ');
-    h += '<p class="eff" style="margin:0 0 4px"><b>' + T.i + ' ' + kkL(T.n[0] + ' geçiyor', T.n[1] + ' passing') + '</b></p><p class="eff" style="margin:0 0 4px">' + kkL('Muhafızlar: ', 'Guards: ') + ol + '</p><p class="eff" style="margin:0 0 6px"><small>' + kkL('Yük: ', 'Cargo: ') + kkMiniOdulYaz(kyolYuk(T)) + '</small></p>';
+    h += '<p class="eff" style="margin:0 0 4px"><b>' + kyolIk(T) + ' ' + kkL(T.n[0] + ' geçiyor', T.n[1] + ' passing') + '</b></p><p class="eff" style="margin:0 0 4px">' + kkL('Muhafızlar: ', 'Guards: ') + ol + '</p><p class="eff" style="margin:0 0 6px"><small>' + kkL('Yük: ', 'Cargo: ') + kkMiniOdulYaz(kyolYuk(T)) + '</small></p>';
     h += '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">⚡ ' + KYOL_EN + ' · ' + kkL('%30 kayıpta geri çekil', 'retreat at 30% losses') + '</small><span class="btns" style="gap:6px"><button class="sm g" data-kyb="0.5">½</button><button class="sm" data-kyb="1">⚔️ ' + kkL('Baskın', 'Raid') + '</button></span></div>';
   } else h += '<p class="eff" style="margin:0 0 6px">' + (kyol().d === N.d ? kkL('Bu kervanı vurdun. ', 'You hit this caravan. ') : kkL('Yol şimdilik boş. ', 'The road is empty for now. ')) + kkL('Her 2 saatte bir kervan geçer ve 50 dakika yolda kalır.', 'A caravan passes every 2 hours and stays on the road for 50 minutes.') + '</p>';
   const c = S.caravan, K = kyol();
