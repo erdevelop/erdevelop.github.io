@@ -10,7 +10,7 @@
   const ONAY = 5000;
   let daha = false, onay = null;
 
-  function kalSon() { const o = S.oy || {}; return Math.max(S.kalkan || 0, o.kal || 0); }
+  function kalSon() { return S.kalkan || 0; } // 17.251: saldırı sonrası kalkan kalktı
   function sure(ms) { return typeof kkSure === 'function' ? kkSure(ms) : Math.ceil(ms / 60000) + kkL(' dk', ' min'); }
   function kubbe() { try { return SIM_BUYU.find(function (x) { return x.id === 'kubbe'; }) || null; } catch (e) { return null; } }
   function kubbeAcik() { const B = kubbe(); try { return !!(B && simAcik() && sim().lv >= B.lv); } catch (e) { return false; } }

@@ -4,14 +4,14 @@
      Kural bu alanı kabul etmezse (permission-denied) hiç yazılmaz, oyun eskisi gibi sürer.
    · Casus: haritada oyuncu kalesinin kartından. Gözcü kulesi gerekir, bedel altın, yol sefer süresinin yarısı. Dönünce güncel kaydı okur:
      ordu, sur, kule, kaynak, tahmini yağma, kalkan. Yakalanırsa hedefe "casus yakaladın" mektubu gider. 1 saat ilk saldırıya güç +%5–10.
-   · Saldırı: Ana bina Sv 10+, 8 enerji, günde 5, aynı kişiye günde 1. Hedef Sv 10 altındaysa, ilk 3 günündeyse, kalkanı varsa ya da son
-     4 saatte saldırı yediyse korunur. Savaş saldıranın cihazında hedefin son kaydıyla çözülür; sonuç kk_saldiri koleksiyonuna yazılır.
+   · Saldırı: Ana bina Sv 10+, 8 enerji, günlük sınır yok (17.251). Hedef Sv 10 altındaysa, ilk 3 günündeyse ya da kalkanı (Barış kalkanı,
+     Koruma kubbesi) varsa korunur; saldırı sonrası otomatik 4 saat kalkan 17.251'de kalktı (Erdal). Savaş saldıranın cihazında hedefin son kaydıyla çözülür; sonuç kk_saldiri koleksiyonuna yazılır.
      Kazanırsa yağma köy baskınıyla aynı: kaynağın %25 − sur × 4'ü (en az %5). Saldırmak kendi Barış kalkanını ve yeni oyuncu korumanı bitirir.
    · Savunan: oyunu açınca kendisine yazılmış kayıtları okur; savaşta düşen kadar asker kaybını (elindekinden fazla değil), yağmayı kendi sur sınırıyla uygular,
-     4 saat kalkan ve (yenildiyse) 6 saat misilleme hakkı alır. Misilleme kalkanı ve günlük kişi sınırını yok sayar.
+     (yenildiyse) 6 saat misilleme hakkı alır. Misilleme kalkanı yok sayar.
    Durum: S.oy = {ilk, sal, kal, gun:{d,n,h}, mis:{uid:{ad,e}}, gor:{id:t}, cs:[], ist:{uid:{e,b,u}}} */
 (function () {
-  const KOL = 'kk_saldiri', EN = 8, GUN_HAK = 5, KAL = 4 * 36e5, MIS = 6 * 36e5, YENI = 3 * 864e5, SV_MIN = 10, KUPA_W = 8, KUPA_L = 4, IST = 36e5;
+  const KOL = 'kk_saldiri', EN = 8, MIS = 6 * 36e5, YENI = 3 * 864e5, SV_MIN = 10, KUPA_W = 8, KUPA_L = 4, IST = 36e5;
   function yagmaOran(sur) { return Math.max(5, 25 - (sur || 0) * 4) / 100; }
   /* 17.246: yağma sağ kalan askerlerin taşıyabildiğiyle sınırlı. Bir asker kendi eğitim bedeli (U[k].c toplamı, çağ ve geç oyun çarpanı dahil) × TASI_ORAN kadar taşır. */
   const TASI_ORAN = 1;
@@ -33,7 +33,7 @@
 
   /* ---------- savunma özeti (kingdoms/{uid}.pv) ---------- */
   function korSon() { const o = oy(); if (o.sal) return 0; return (o.ilk || 0) + YENI; }
-  function kalSon() { return Math.max(S.kalkan || 0, oy().kal || 0); }
+  function kalSon() { return S.kalkan || 0; } // 17.251: saldırı sonrası S.oy.kal kalkanı artık sayılmaz
   function pvVeri() {
     let ma = 1, ha = 1;
     try { const cm = typeof savCarpan === 'function' ? savCarpan() : komMul(); ma = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; ha = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * 0.12) * (1 + wonV('kale')); } catch (e) { }
@@ -61,10 +61,8 @@
     return '';
   }
   function benEngel(uid, mis) {
-    const g = gun();
     if ((S.lv.main || 1) < SV_MIN) return kkL('Oyunculara saldırmak için Ana bina Sv ' + SV_MIN + ' gerekir', 'Attacking players needs Town hall Lv ' + SV_MIN);
-    if (!mis && g.n >= GUN_HAK) return kkL('Bugünkü ' + GUN_HAK + ' saldırı hakkını kullandın', 'You used today’s ' + GUN_HAK + ' attacks');
-    if (!mis && g.h[uid]) return kkL('Bu oyuncuya bugün saldırdın (günde 1)', 'You already attacked this player today (1 a day)');
+    // 17.251: günde 5 / aynı kişiye günde 1 sınırı kalktı (Erdal); sayaç (g) yalnız istatistik için tutulur
     return '';
   }
 
@@ -162,10 +160,7 @@
       try { const d = await kkSureli(h.db.collection('kingdoms').doc(uid).get(), 12000); if (d.exists) u = Object.assign({ id: uid }, d.data()); } catch (e) { }
       if (!u) return toast(kkL('Oyuncu okunamadı (bağlantı yok)', 'Could not reach the player (offline)'));
       const mis = misVar(uid), e1 = engel(u, mis) || benEngel(uid, mis); if (e1) return toast(e1);
-      if (!mis) {
-        try { const q = await kkSureli(h.db.collection(KOL).where('to', '==', uid).limit(40).get(), 12000); let son = 0; q.forEach(function (d) { const x = d.data() || {}; if (x.tur === 's' && !x.m) son = Math.max(son, +x.t || 0); }); if (Date.now() - son < KAL) return toast('🛡️ ' + kkL('Yakın zamanda saldırıya uğradı: ', 'Recently attacked: ') + kkSure(son + KAL - Date.now()) + kkL(' kalkan', ' shield')); }
-        catch (e) { if (e && e.code === 'permission-denied') return toast(kkL('Saldırılar henüz açılmadı (veritabanı kuralı eksik)', 'Attacks are not enabled yet (database rule missing)')); return toast(kkL('Bağlantı yok', 'Offline')); }
-      }
+      // 17.251: "son 4 saatte saldırı yediyse korunur" denetimi kalktı (Erdal)
       try { if (typeof enDurum === 'function' && enDurum().v < EN) return enHarca(EN); } catch (e) { }
       const ist = oy().ist[uid], bon = ist && ist.e > Date.now() && !ist.u ? ist.b : 0;
       const r0 = typeof kkRap0 === 'function' ? kkRap0() : null, R = simule(u, A, bon), pv = u.pv || {};
@@ -229,16 +224,16 @@
     const p = yagmaOran(S.lv.wall), al = { w: 0, s: 0, g: 0 };
     if (x.w) { ['w', 's'].forEach(function (r) { const v = Math.max(0, Math.min(Math.floor(+(x.y && x.y[r]) || 0), Math.floor((S[r] || 0) * p))); if (v > 0) { S[r] -= v; al[r] = v; } }); S.kupa = Math.max(0, (S.kupa || 0) - KUPA_W); S.st.rl = (S.st.rl || 0) + 1; }
     else { S.kupa = (S.kupa || 0) + KUPA_L; S.st.rd = (S.st.rd || 0) + 1; }
-    o.kal = Math.max(o.kal || 0, t + KAL);
+    if (o.kal) o.kal = 0; // 17.251: saldırı sonrası otomatik kalkan yok
     if (x.w && !x.m && x.f) o.mis[x.f] = { ad: ad, e: t + MIS };
-    const misYazi = x.w && !x.m ? kkL('Misilleme hakkın var (' + kkSure(Math.max(6e4, t + MIS - Date.now())) + '): haritada kalesine dokun, kalkanını ve günlük sınırı yok sayar.', 'You may retaliate (' + kkSure(Math.max(6e4, t + MIS - Date.now())) + '): tap their castle on the map; it ignores their shield and the daily limit.') : '';
+    const misYazi = x.w && !x.m ? kkL('Misilleme hakkın var (' + kkSure(Math.max(6e4, t + MIS - Date.now())) + '): haritada kalesine dokun, kalkanını yok sayar.', 'You may retaliate (' + kkSure(Math.max(6e4, t + MIS - Date.now())) + '): tap their castle on the map; it ignores their shield.') : '';
     // 17.246: savunana da görsel savaş raporu (kendi bakış açısıyla: solda kendi ordusu, sağda saldıran)
     let rap = null;
     try {
       if (typeof kkRaporKaydet === 'function' && kkTot(E0) + kkTot(x.A || {}) > 0) {
         const tam = function (o) { const r = {}; for (const k in (o || {})) { const v = Math.round(+o[k] || 0); if (U[k] && v > 0) r[k] = v; } return r; };
         const rx = x.r || {}, sn = Array.isArray(rx.sn) ? rx.sn.filter(function (z) { return Array.isArray(z) && z.length === 2; }).map(function (z) { return [tam(z[1]), tam(z[0])]; }) : [];
-        const yar = top - dd, not = ['🛡️ ' + kkL('4 saat başka oyuncu saldıramaz.', 'No other player can attack you for 4 hours.')];
+        const yar = top - dd, not = [];
         if (misYazi) not.push('↩️ ' + misYazi);
         rap = kkRaporKaydet({ yer: 'savunma', kind: 'oyuncu', hedef: x.f || null, ad: (x.m ? kkL('Misilleme: ', 'Retaliation: ') : '') + ad, win: !x.w, t: t,
           A0: tam(E0), A1: tam(E1), E0: tam(x.A), E1: tam(x.A1), sn: sn, tur: +rx.tur || sn.length || 0, loot: x.w ? lootYap(al, -1) : null, yarali: yar, not: not, kupa: x.w ? -KUPA_W : KUPA_L });
@@ -248,7 +243,7 @@
       kkL('Saldıran ordu: ', 'Attacking army: ') + ordYazi(x.A) + (x.A1 ? ' → ' + kkL('kalan ', 'left ') + ordYazi(x.A1) : '') + '\n' +
       kkL('Asker kaybın: ', 'Your losses: ') + (kay.join(', ') || kkL('yok', 'none')) + '\n' +
       (x.w ? kkL('Yağmalanan: ', 'Plundered: ') + kaySatir(al) + ' · 🏆 −' + KUPA_W : kkL('Saldırıyı püskürttün · 🏆 +', 'You repelled the attack · 🏆 +') + KUPA_L) + '\n' +
-      '🛡️ ' + kkL('4 saat başka oyuncu saldıramaz.', 'No other player can attack you for 4 hours.') + (misYazi ? '\n' + misYazi : ''), { ik: x.w ? '🔥' : '🛡️', t: t });
+      (misYazi ? misYazi : ''), { ik: x.w ? '🔥' : '🛡️', t: t });
     try { kkOlay((x.w ? '🔥 ' : '🛡️ ') + ad + kkL(x.w ? ' krallığını yağmaladı' : ' saldırısını püskürttün', x.w ? ' plundered your kingdom' : ' — attack repelled')); } catch (e) { }
   }
 
@@ -291,7 +286,7 @@
   }, true);
 
   /* ---------- 17.169: haritada kalkan kubbesi ----------
-     Kalkanı süren (Barış kalkanı, Koruma kubbesi büyüsü ya da saldırı sonrası 4 sa) kalelerin üstünde yarı saydam kubbe.
+     Kalkanı süren (Barış kalkanı, Koruma kubbesi büyüsü) kalelerin üstünde yarı saydam kubbe.
      Öteki oyuncular kingdoms.pv.kal'dan görür; kalkan açılınca kayıt hemen yazılır. */
   let _oyn = [];
   if (typeof wEnts === 'function') { const eskiE = wEnts; wEnts = function () { const R = eskiE.apply(this, arguments); try { _oyn = R.filter(function (e) { return e && e.k === 'oyn'; }); } catch (e) { } return R; }; }
