@@ -309,6 +309,8 @@ const ETK = [
 function etkHafta() { return Math.floor((Date.now() / 864e5 + 3) / 7); } // pazartesi başlar
 function etkBitis() { return ((etkHafta() + 1) * 7 - 3) * 864e5; }
 function etk() { const k = etkHafta(); if (!S.etk || S.etk.k !== k) S.etk = { k: k, t: ETK[k % ETK.length].id, p: 0, al: [0, 0, 0], ej: 0 }; return S.etk; }
+// etkinlik simgesi: ikon/etk-<id>.webp (gorsel.js IK_VAR'da varsa)
+function etkIk(T) { return typeof IK_VAR !== 'undefined' && IK_VAR['etk-' + T.id] && typeof ikRes === 'function' ? ikRes('etk-' + T.id, T.i) : T.i; }
 function etkTanim() { const e = etk(); return ETK.find(function (x) { return x.id === e.t; }) || ETK[0]; }
 function etkAcik() { return stg(S.lv) >= 2; }
 function etkEsik(T) { return [Math.ceil(T.h / 3), Math.ceil(T.h * 2 / 3), T.h]; }
@@ -355,7 +357,7 @@ function etkHtml() {
     const ok = e.p >= x, al = e.al[i];
     return '<div class="etkod' + (al ? ' al' : ok ? ' hazir' : '') + '"><span>' + (al ? '✓' : ok ? '🎁' : '🔒') + ' <b>' + x + '</b> · ' + etkOdulMetin(i) + '</span>' + (ok && !al ? '<button class="sm" data-etka="' + i + '">' + kkL('Al', 'Claim') + '</button>' : '') + '</div>';
   }).join('');
-  return '<article class="card etk"><div class="top"><h3>' + T.i + ' ' + kkL(T.n, T.ne) + '</h3><span class="lv">' + etkSure(kal) + '</span></div><p class="eff" style="margin:0 0 6px">' + kkL(T.d, T.de) + '</p>' +
+  return '<article class="card etk"><div class="top"><h3>' + etkIk(T) + ' ' + kkL(T.n, T.ne) + '</h3><span class="lv">' + etkSure(kal) + '</span></div><p class="eff" style="margin:0 0 6px">' + kkL(T.d, T.de) + '</p>' +
     '<div class="etkbar"><i style="width:' + Math.round(e.p / T.h * 100) + '%"></i>' + es.map(function (x) { return '<b style="left:' + (x / T.h * 100) + '%"></b>'; }).join('') + '</div><p class="eff" style="margin:4px 0 6px"><small>' + e.p + ' / ' + T.h + ' ' + kkL(T.b, T.be) + kkL(' · her hafta yeni etkinlik', ' · a new event every week') + '</small></p>' + btn + '</article>';
 }
 

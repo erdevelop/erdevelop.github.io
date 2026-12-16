@@ -255,7 +255,7 @@ function tkHaftaHtml() {
   let s = '<div class="tkh"><span>' + kkL('Bu hafta', 'This week') + '</span><b>' + T.h.p + ' ⭐</b></div>' + tkBar(T.h.p, 700, TK_HAFTA_ESIK, 'h', T.h.s);
   s += '<div class="tkgun">' + gn.map(function (n, i) { const k = g0 + i, v = T.h.gl[k] || 0; return '<div class="' + (k === bug ? 'bug' : k > bug ? 'ile' : '') + '"><small>' + kkL(n, gne[i]) + '</small><b>' + (k > bug ? '·' : v) + '</b></div>'; }).join('') + '</div>';
   s += '<p class="eff tkn2">' + kkL('Her haftalık kademe 1 📜 mühür ve sezon yolu puanı verir. 700 ⭐ için her gün kusursuz oynaman gerekmez: 5 iyi gün yeter.', 'Each weekly tier gives 1 📜 seal and season-path points. You don’t need 7 perfect days for 700 ⭐: 5 good days are enough.') + '</p>';
-  try { const e = etkTanim(); if (etkAcik()) s += '<p class="eff tkn2">' + e.i + ' ' + kkL('Bu haftanın etkinliği: ', 'This week’s event: ') + '<b>' + kkEsc(kkL(e.n, e.ne)) + '</b> · ' + kkL('kademe ödüllerini aldıkça +30⭐', '+30⭐ for each tier reward you claim') + '</p>'; } catch (e) { }
+  try { const e = etkTanim(); if (etkAcik()) s += '<p class="eff tkn2">' + (typeof etkIk === 'function' ? etkIk(e) : e.i) + ' ' + kkL('Bu haftanın etkinliği: ', 'This week’s event: ') + '<b>' + kkEsc(kkL(e.n, e.ne)) + '</b> · ' + kkL('kademe ödüllerini aldıkça +30⭐', '+30⭐ for each tier reward you claim') + '</p>'; } catch (e) { }
   s += tkOdulListe(TK_HAFTA_ESIK, TK_HAFTA_ODUL, T.h.p, T.h.s, 'h', '⭐');
   return s;
 }
