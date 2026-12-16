@@ -217,6 +217,9 @@ function turCiz() {
   } catch (e) { }
 }
 /* Karşılama hediyesi: Başla'dan hemen sonra komşu krallıktan bir erzak sandığı gelir; açınca ilk inşaatlar için kaynak beklemek gerekmez. */
+// 17.256: hediyenin içeriği (Erdal: ilk çağ kaynak ve hızlandırmayla rahat geçilsin, sonra oyun yavaşlasın)
+const KK_HOS_KAY = { w: 3500, s: 1500, f: 1000, a: 1000 };
+const KK_HOS_HZ = [['in15', 4], ['hz5', 10]];
 function kkHosgeldin() {
   if (typeof S === 'undefined' || !S || S.hosG || S.basla !== 1 || (S.lv.main || 1) > 2) return;
   const m0 = document.getElementById('kkM'); if (m0 && !m0.classList.contains('hide')) { setTimeout(kkHosgeldin, 3000); return; }
@@ -226,7 +229,7 @@ function kkHosgeldin() {
   kkMAc('🎁 ' + kkL('Komşu krallıktan hediye', 'A gift from a neighbour'),
     '<div class="kkHos"><div class="kkFis" aria-hidden="true">' + fis + '</div>' + res +
     '<p class="kkHosY"><b>' + kkL('Komşu krallık, yeni krallığının şerefine bir erzak sandığı gönderdi!', 'A neighbouring kingdom sent a supply crate in honour of your new realm!') + '</b></p>' +
-    '<p class="eff" style="margin:4px 0 12px">' + kkL('İçinde odun, taş, yemek ve su var: ilk binalarını beklemeden kurabilirsin.', 'Wood, stone, food and water inside: build your first buildings without waiting.') + '</p>' +
+    '<p class="eff" style="margin:4px 0 12px">' + kkL('İçinde odun, taş, yemek, su ve inşaat hızlandırmaları var: ilk binalarını beklemeden kurup Kasaba çağına rahatça ulaşırsın. Hızlandırmalar çantana konur.', 'Wood, stone, food, water and building speed-ups inside: build your first buildings without waiting and reach the Town age with ease. The speed-ups go into your bag.') + '</p>' +
     '<div class="btns" style="justify-content:center"><button class="g" data-hos="1" style="min-width:60%">📦 ' + kkL('Sandığı aç', 'Open the crate') + '</button></div></div>',
     function (e, b) { if (b && b.dataset.hos) kkHosAc(); });
   try { sfx('win'); } catch (e) { }
@@ -237,12 +240,15 @@ function kkHosAc() {
   const once = { w: S.w || 0, s: S.s || 0, f: S.f || 0, a: S.a || 0 };
   try { cantaEkle('snd30', 1, false, true); cantaKullan('snd30'); } catch (e) { }
   // posta kutusu boş kalmasın: hediyenin mektubu (ödül zaten alındı)
-  // 17.123: depoyu doldurmak yerine en çok 3.000'e tamamlar. 17.77'de depo 24 saatlik üretime büyüyünce (Sv 1'de 107.000) bu hediye oyunun başında 107.000 kaynak veriyordu
-  try { const c = Math.min(cap(S.lv), 3000); ['w', 's', 'f', 'a'].forEach(function (r) { if ((S[r] || 0) < c) S[r] = c; }); } catch (e) { }
+  // 17.123: depoyu doldurmak yerine sabit miktara tamamlar. 17.256: yeni oyun yalnız Ana binayla başlar; hediye Kasaba çağına
+  // (6 bina + Oduncu/Taş ocağı/Depo Sv 2 + Ana bina Sv 5 ≈ 3.300 odun, 1.350 taş) yetecek kaynak + çantaya inşaat hızlandırmaları getirir
+  try { const H = KK_HOS_KAY; ['w', 's', 'f', 'a'].forEach(function (r) { if ((S[r] || 0) < H[r]) S[r] = H[r]; }); } catch (e) { }
+  try { KK_HOS_HZ.forEach(function (x) { cantaEkle(x[0], x[1], false); }); } catch (e) { }
   // 17.122: mektupta gelen miktarlar yazar
   const AD = { w: ['odun', 'wood'], s: ['taş', 'stone'], f: ['yemek', 'food'], a: ['su', 'water'] };
   const mk = Object.keys(AD).map(function (r) { const d = Math.round((S[r] || 0) - once[r]); return d > 0 ? '+' + fmt(d) + ' ' + kkL(AD[r][0], AD[r][1]) : ''; }).filter(Boolean).join(', ');
-  try { if (typeof postaEkle === 'function') postaEkle('krallik', kkL('Komşu krallıktan hediye', 'A gift from a neighbour'), kkL('Yeni krallığının şerefine bir erzak sandığı gönderdiler. Depolarına kondu: ', 'They sent a supply crate in honour of your new realm. Added to your stores: ') + (mk || kkL('depoların zaten doluydu', 'your stores were already full')) + '.', { ik: '🎁' }); } catch (e) { }
+  let hz = ''; try { hz = KK_HOS_HZ.map(function (x) { return esyaAd(x[0]) + ' ×' + x[1]; }).join(', '); } catch (e) { }
+  try { if (typeof postaEkle === 'function') postaEkle('krallik', kkL('Komşu krallıktan hediye', 'A gift from a neighbour'), kkL('Yeni krallığının şerefine bir erzak sandığı gönderdiler. Depolarına kondu: ', 'They sent a supply crate in honour of your new realm. Added to your stores: ') + (mk || kkL('depoların zaten doluydu', 'your stores were already full')) + '.' + (hz ? kkL(' Çantana: ', ' In your bag: ') + hz + kkL('. Süren inşaatın yanındaki ⏩ düğmesi bunları kullanır.', '. The ⏩ button next to a running build uses them.') : ''), { ik: '🎁' }); } catch (e) { }
   kkMKapat(); try { sfx('coin'); } catch (e) { } try { save(); render(); } catch (e) { }
 }
 function kkTurInit() {
