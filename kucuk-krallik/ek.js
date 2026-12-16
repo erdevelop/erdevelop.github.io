@@ -9,7 +9,10 @@ var kkSahneBekleyen = null;              // sekme gizliyken biten savaş sahnesi
 /* 17.194: yeni oyun (Baştan başla, sürüm sıfırlaması ya da hiç kaydı olmayan ilk açılış) "sen yokken" penceresi göstermez;
    açılıştaki hediye/keşif olayları özete yazılmaz (hediye çantaya ve postaya yine gider). Ana betikteki load() da işaretler. */
 var kkYeniOyun = false;
-try { const y = +localStorage.getItem('kk-yeni') || 0; if (y) { localStorage.removeItem('kk-yeni'); if (Date.now() - y < 10 * 60e3) kkYeniOyun = true; } } catch (e) { }
+/* 17.254: işaret kayıtta (S.yeni, fresh() koyar). Önceden localStorage 'kk-yeni' ilk yüklemede siliniyordu; 17.250 kendiliğinden
+   yenilemesi (eksik betik) ikinci yüklemeyi yaptığında işaret gitmiş oluyor, pencere yine çıkıyordu. Açılış penceresi bitince silinir. */
+try { localStorage.removeItem('kk-yeni'); } catch (e) { }
+setTimeout(function () { try { if (typeof S !== 'undefined' && S && S.yeni && window.kkAcildi && !window._kkSaveDur) { delete S.yeni; if (typeof save === 'function') save(); } } catch (e) { } }, 9000);
 
 function kkEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 /* dil: İngilizce seçiliyse ikinci metin */
