@@ -19,6 +19,8 @@ const MUZE = [
     e: [['usturlap', '🔭', 'Usturlap', 'Astrolabe'], ['elyazma', '📖', 'Elyazması', 'Manuscript'], ['kumsaati', '⏳', 'Kum saati', 'Hourglass'], ['hokka', '🖋️', 'Mürekkep hokkası', 'Inkwell']] }
 ];
 const MUZE_OLAS = .06, MUZE_GUN = 3;
+// koleksiyon simgesi: ikon/muz-<id>.webp (gorsel.js IK_VAR'da varsa)
+function muzIk(K) { return typeof IK_VAR !== 'undefined' && IK_VAR['muz-' + K.id] && typeof ikRes === 'function' ? ikRes('muz-' + K.id, K.i) : K.i; }
 function muze() { if (!S.muze || typeof S.muze !== 'object') S.muze = { e: {}, g: null }; if (!S.muze.e) S.muze.e = {}; const d = new Date().toDateString(); if (!S.muze.g || S.muze.g.d !== d) S.muze.g = { d: d, n: 0 }; return S.muze; }
 function muzeTam(K) { const M = (S.muze && S.muze.e) || {}; return K.e.every(function (x) { return M[K.id + '.' + x[0]]; }); }
 function muzeSay() { const M = muze().e; return Object.keys(M).length; }
@@ -58,7 +60,7 @@ function muzeHtml() {
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kazandığın savaşlarda eser bulunabilir (günde en çok ' + MUZE_GUN + ', bugün ' + M.g.n + '). Koleksiyonu tamamla, kalıcı bonus kazan. Tekrar bulunan eser kalıntıya döner.', 'Artefacts can turn up after victories (at most ' + MUZE_GUN + ' a day, ' + M.g.n + ' today). Complete a collection for a permanent bonus. Duplicates become relics.') + '</small></p>';
   h += '<div class="muzl">' + MUZE.map(function (K) {
     const n = K.e.filter(function (x) { return M.e[K.id + '.' + x[0]]; }).length, tam = n === 4;
-    return '<div class="muzr' + (tam ? ' tam' : '') + '"><div class="muzh"><b>' + K.i + ' ' + kkL(K.n[0], K.n[1]) + '</b><small>' + n + '/4 · ' + (tam ? '✓ ' : '') + kkL(K.bd[0], K.bd[1]) + '</small></div><div class="muze">' +
+    return '<div class="muzr' + (tam ? ' tam' : '') + '"><div class="muzh"><b>' + muzIk(K) + ' ' + kkL(K.n[0], K.n[1]) + '</b><small>' + n + '/4 · ' + (tam ? '✓ ' : '') + kkL(K.bd[0], K.bd[1]) + '</small></div><div class="muze">' +
       K.e.map(function (x) { const var_ = M.e[K.id + '.' + x[0]]; return '<span class="' + (var_ ? 'var' : 'yok') + '" title="' + kkEsc(var_ ? kkL(x[2], x[3]) : '?') + '">' + (var_ ? x[1] : '❔') + '<small>' + (var_ ? kkEsc(kkL(x[2], x[3])) : '???') + '</small></span>'; }).join('') + '</div></div>';
   }).join('') + '</div>';
   if (tamN) h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Tamamlanan koleksiyon: ', 'Completed collections: ') + tamN + '</small></p>';
