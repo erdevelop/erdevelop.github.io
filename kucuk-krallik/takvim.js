@@ -69,7 +69,7 @@ const TK_OZEL_CARP = 1.5; // özel etkinlikte ⭐ ×1,5
 /* ---------- zaman anahtarları (yerel) ---------- */
 // 17.220: dilim ve günlük görev simgeleri resimli (ikon/*.webp, yoksa emoji)
 const TK_IK = { sabah: 'gun-sabah', ogle: 'gun-ogle', aksam: 'e-guc', gece: 'gun-gece', giris: 'b-kalegorunum', bu: 'e-insa', tn: 'e-savunma', bw: 'e-guc', kill: 'gg-kill', tc: 'gg-takas', cark: 'gg-cark', dq: 'gg-dq', xc: 'gg-kesif' };
-function tkOzIk(e) { const k = e && (e.id === 'hasat' ? 'etk-hasat' : 'bay-' + e.id); return e && typeof IK_VAR !== 'undefined' && IK_VAR[k] && typeof ikRes === 'function' ? ikRes(k, e.i) : (e ? e.i : ''); }
+function tkOzIk(e) { const k = e && ({ hasat: 'etk-hasat', bahar: 'bay-nisan23', cicek: 'bay-hidirellez' }[e.id] || 'bay-' + e.id); return e && typeof IK_VAR !== 'undefined' && IK_VAR[k] && typeof ikRes === 'function' ? ikRes(k, e.i) : (e ? e.i : ''); }
 function tkIk(x) { return x && TK_IK[x.id] && typeof ikRes === 'function' ? ikRes(TK_IK[x.id], x.i) : (x ? x.i : ''); }
 function tkGunNo(t) { const d = new Date(t || Date.now()); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
 function tkHaftaNo(t) { return Math.floor((tkGunNo(t) + 3) / 7); } // pazartesi başlar
