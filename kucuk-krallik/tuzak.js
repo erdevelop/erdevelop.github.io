@@ -25,6 +25,7 @@ function tzToplam() { const T = tz(); let n = 0; for (const k in TZ) n += T.n[k]
 function tzBedel(k, n) { const c = TZ[k].c, o = {}; let b; if (typeof kkUretBedel === 'function') b = kkUretBedel(c, .2); else { const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1; b = {}; for (const r in c) b[r] = Math.round(c[r] * m); } for (const r in b) o[r] = b[r] * n; return o; }
 function tzSure(k, n) { const m = typeof kkAskSure === 'function' ? kkAskSure() : 1; return Math.max(5, Math.round(TZ[k].t * m * n)); }
 function tzYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
+function tzIk(k) { return typeof ikRes === 'function' && typeof IK_VAR !== 'undefined' && IK_VAR['tzk-' + k] ? ikRes('tzk-' + k, TZ[k].i) : TZ[k].i; }
 function tzKad(k) { return TZ[k].i + ' ' + kkL(TZ[k].n[0], TZ[k].n[1]); }
 function tzHedefAd(k) { return TZ[k].h.map(function (u) { return U[u] ? kkT(U[u].n) : u; }).join(kkL(' ve ', ' and ')); }
 function tzYap(k, n) {
@@ -91,13 +92,13 @@ function tzHtml() {
   let h = '<div class="top"><h3>' + kartIk('tuzak', '🪤') + ' ' + kkL('Tuzaklar', 'Traps') + '</h3><span class="lv">' + fmt(top) + ' / ' + fmt(siga) + '</span></div>';
   if (sur < 1) return h + '<p class="eff">' + kkL('Surlar kurulunca tuzak yapabilirsin. Baskın gelince tuzaklar savaştan önce düşmanın bir kısmını durdurur.', 'Once you build Walls you can lay traps. When a raid comes, traps stop part of the enemy before the battle.') + '</p>';
   h += '<p class="eff" style="margin:0 0 6px">' + kkL('Baskında savaştan önce çalışır: her tuzak bir düşmanı durdurur (bir türün en çok %' + Math.round(TZ_PAY * 100) + '’i). Çalışan tuzakların yarısı kırılır. Sığa: Surlar Sv ' + sur + ' × ' + TZ_SIGA + '.', 'Sprung before the raid battle: each trap stops one enemy (up to ' + Math.round(TZ_PAY * 100) + '% of a troop type). Half of the traps that fire break. Room: Walls Lv ' + sur + ' × ' + TZ_SIGA + '.') + '</p>';
-  if (T.q) { const q = T.q, p = Math.min(100, (now - q.t0) / Math.max(1, q.t1 - q.t0) * 100); h += '<div class="tzq"><span>' + TZ[q.k].i + ' ' + kkL(q.n + ' tuzak yapılıyor', q.n + ' traps under way') + '</span><span>' + tm(Math.max(0, (q.t1 - now) / 1000)) + '</span></div><div class="tzb"><i style="width:' + p.toFixed(0) + '%"></i></div>'; }
+  if (T.q) { const q = T.q, p = Math.min(100, (now - q.t0) / Math.max(1, q.t1 - q.t0) * 100); h += '<div class="tzq"><span>' + tzIk(q.k) + ' ' + kkL(q.n + ' tuzak yapılıyor', q.n + ' traps under way') + '</span><span>' + tm(Math.max(0, (q.t1 - now) / 1000)) + '</span></div><div class="tzb"><i style="width:' + p.toFixed(0) + '%"></i></div>'; }
   const bos = Math.max(0, siga - top), n = Math.max(1, Math.min(tzSecim, bos || 1));
   h += '<div class="tzs">' + [10, 50, 100].map(function (x) { return '<button class="sm' + (tzSecim === x ? '' : ' g') + '" data-tzn="' + x + '">×' + x + '</button>'; }).join('') + '<small>' + kkL('Boş yer: ', 'Free room: ') + fmt(bos) + '</small></div>';
   h += Object.keys(TZ).map(function (k) {
     const c = tzBedel(k, n), ok = !T.q && bos > 0 && tzYeter(c);
     const cs = Object.keys(c).map(function (r) { return '<span' + ((S[r] || 0) < c[r] ? ' class="lack"' : '') + '><i class="ic ' + r + '"></i> ' + fmt(c[r]) + '</span>'; }).join(' ');
-    return '<div class="tzr"><div class="tzm"><b>' + tzKad(k) + ' <span class="tzv">' + fmt(T.n[k] || 0) + '</span></b><small>' + kkL('→ ', '→ ') + tzHedefAd(k) + ' · ' + cs + ' · ' + tm(tzSure(k, n)) + '</small></div><button class="sm" data-tzy="' + k + '"' + (ok ? '' : ' disabled') + '>' + kkL('Yap', 'Build') + ' ×' + n + '</button></div>';
+    return '<div class="tzr"><div class="tzm"><b>' + tzIk(k) + ' ' + kkL(TZ[k].n[0], TZ[k].n[1]) + ' <span class="tzv">' + fmt(T.n[k] || 0) + '</span></b><small>' + kkL('→ ', '→ ') + tzHedefAd(k) + ' · ' + cs + ' · ' + tm(tzSure(k, n)) + '</small></div><button class="sm" data-tzy="' + k + '"' + (ok ? '' : ' disabled') + '>' + kkL('Yap', 'Build') + ' ×' + n + '</button></div>';
   }).join('');
   if (T.son) h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Son baskın: ', 'Last raid: ') + kkL(fmt(T.son.top) + ' düşman tuzakta kaldı', fmt(T.son.top) + ' enemies caught') + '</small></p>';
   return h;
