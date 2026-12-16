@@ -69,6 +69,8 @@ const OLAYLAR = [
     s: [{ t: ['Talime çıkar', 'Hold the drill'], e: { n: ['Askerler talim yapar, eğitim hızlanır', 'The soldiers drill and training speeds up'], ode: { f: 150 }, buf: ['egit', .8, 40] } }, { t: ['Dinlensinler', 'Let them rest'], e: { n: ['Askerler dinlenir', 'The soldiers rest'] } }] }
 ];
 
+// olay simgesi: ikon/olay-<id>.webp (gorsel.js IK_VAR'da varsa), yoksa emoji
+function olayIk(o) { return typeof IK_VAR !== 'undefined' && IK_VAR['olay-' + o.id] ? ikRes('olay-' + o.id, o.i) : o.i; }
 function olayAcik() { return stg(S.lv) >= 2 && !(S.rehber && !S.rehber.hide && (S.lv.main || 1) < 3); }
 // toplam üretimin saniyelik değeri (odun cinsinden) ve altın karşılığı (Tüccar: 1 altın = 15 odun)
 const OLAY_DEGER = { w: 1, s: 1.4, i: 2, f: .6, a: .6, g: 15 };
@@ -172,7 +174,7 @@ function olaySec(i) {
 function olayBannerHtml() {
   const o = olayBul(), b = kkBufHtml();
   if (!o && !b) return '';
-  return (o ? '<button class="olayb" data-olay="1"><span class="olayi">' + o.i + '</span><span><b>' + kkL('Bir karar bekliyor', 'A decision awaits') + '</b><small>' + kkEsc(kkL(o.b[0], o.b[1])) + '</small></span><span class="hch">›</span></button>' : '') + (b ? '<div class="obufs">' + b + '</div>' : '');
+  return (o ? '<button class="olayb" data-olay="1"><span class="olayi">' + olayIk(o) + '</span><span><b>' + kkL('Bir karar bekliyor', 'A decision awaits') + '</b><small>' + kkEsc(kkL(o.b[0], o.b[1])) + '</small></span><span class="hch">›</span></button>' : '') + (b ? '<div class="obufs">' + b + '</div>' : '');
 }
 function olayModalAc() {
   const o = olayBul(); if (!o) return; let m = $('olayM');
@@ -186,14 +188,14 @@ function olayModalAc() {
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') olayModalKapat(); });
   }
-  m.innerHTML = '<div class="olayk"><div class="olayh"><span class="olayi">' + o.i + '</span><b>' + kkEsc(kkL(o.b[0], o.b[1])) + '</b><button class="mini" data-ox="1" aria-label="' + kkL('Sonra', 'Later') + '">✕</button></div><p>' + kkEsc(kkL(o.m[0], o.m[1])) + '</p>' +
+  m.innerHTML = '<div class="olayk"><div class="olayh"><span class="olayi">' + olayIk(o) + '</span><b>' + kkEsc(kkL(o.b[0], o.b[1])) + '</b><button class="mini" data-ox="1" aria-label="' + kkL('Sonra', 'Later') + '">✕</button></div><p>' + kkEsc(kkL(o.m[0], o.m[1])) + '</p>' +
     o.s.map(function (s, i) { const ok = olaySecebilir(s.e), et = olayEtkiMetin(s.e); return '<button class="olays' + (i ? ' g' : '') + '" data-osec="' + i + '"' + (ok ? '' : ' disabled') + '><b>' + kkEsc(kkL(s.t[0], s.t[1])) + '</b><small>' + kkEsc(et || kkL('Bir şey değişmez', 'Nothing changes')) + (ok ? '' : ' · ' + kkL('kaynak yetmiyor', 'not enough resources')) + '</small></button>'; }).join('') +
     '<p class="olayn">' + kkL('Karar vermek zorunda değilsin; olay seni bekler.', 'You don’t have to decide now; the event will wait.') + '</p></div>';
   m.classList.remove('hide');
 }
 function olayModalSonuc(o, s, r) {
   const m = $('olayM'); if (!m) return;
-  m.innerHTML = '<div class="olayk"><div class="olayh"><span class="olayi">' + o.i + '</span><b>' + kkEsc(kkL(s.t[0], s.t[1])) + '</b></div><p class="olayr">' + kkEsc(r || kkL('Hayat olağan akışında sürüyor.', 'Life goes on as usual.')) + '</p><div class="btns"><button data-ox="1">' + kkL('Tamam', 'OK') + '</button></div></div>';
+  m.innerHTML = '<div class="olayk"><div class="olayh"><span class="olayi">' + olayIk(o) + '</span><b>' + kkEsc(kkL(s.t[0], s.t[1])) + '</b></div><p class="olayr">' + kkEsc(r || kkL('Hayat olağan akışında sürüyor.', 'Life goes on as usual.')) + '</p><div class="btns"><button data-ox="1">' + kkL('Tamam', 'OK') + '</button></div></div>';
   m.classList.remove('hide');
 }
 function olayModalKapat() { const m = $('olayM'); if (m) m.classList.add('hide'); }
@@ -204,7 +206,7 @@ function olayRender() {
 }
 function olayInit() {
   const st = document.createElement('style');
-  st.textContent = '#olayv{margin:0 0 10px}#olayv .olayb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink);font:inherit;cursor:pointer;animation:olayn 2.4s ease-in-out infinite}#olayv .olayb>span:nth-child(2){flex:1;display:flex;flex-direction:column}#olayv .olayb small{color:var(--mute)}.olayi{font-size:24px;line-height:1}' +
+  st.textContent = '#olayv{margin:0 0 10px}#olayv .olayb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink);font:inherit;cursor:pointer;animation:olayn 2.4s ease-in-out infinite}#olayv .olayb>span:nth-child(2){flex:1;display:flex;flex-direction:column}#olayv .olayb small{color:var(--mute)}.olayi{font-size:24px;line-height:1}.olayi .kei{width:1.6em;height:1.6em;vertical-align:middle}' +
     '@keyframes olayn{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}}@media (prefers-reduced-motion:reduce){#olayv .olayb{animation:none}}' +
     '.obufs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.obuf{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2,var(--acc))}.obuf.kot{background:color-mix(in srgb,var(--lack) 16%,transparent);color:var(--lack)}' +
     '#olayM{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,12,.5)}#olayM.hide{display:none}.olayk{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);border:1px solid var(--line)}' +
