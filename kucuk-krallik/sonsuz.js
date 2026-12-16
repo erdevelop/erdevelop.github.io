@@ -36,7 +36,7 @@ function snzBuf(k) {
 let _snzUrt = null;
 function snzUrt() {
   const now = Date.now();
-  if (!_snzUrt || now - _snzUrt.t > 3000) { let P = {}, C = 0, G = 0; try { P = prod(S.lv); C = cap(S.lv); G = olayAltinSn(P); } catch (e) { } _snzUrt = { t: now, P: P, C: C, G: G }; }
+  if (!_snzUrt || now - _snzUrt.t > 3000) { let P = {}, C = 0, G = 0; try { P = prod(S.lv); C = cap(S.lv); G = kkOdulHiz('g'); } catch (e) { } _snzUrt = { t: now, P: P, C: C, G: G }; }
   return _snzUrt;
 }
 function snzBedel(k) {
