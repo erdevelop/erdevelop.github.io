@@ -104,10 +104,32 @@ function turGoster(hedef, metin) {
     // 17.17: hedef bir sekme düğmesiyse not öbür sekmelerin üstünü örtmesin; sekme ızgarasının altına (sığmazsa üstüne) konur
     const sk = hedef.closest && hedef.closest('#tabs'); if (sk) { const sr = sk.getBoundingClientRect(); y = sr.bottom + 8 + nh <= H - 8 ? sr.bottom + 8 : sr.top - nh - 8; }
     { const alt = hedef.closest && hedef.closest('#kkGez,#tabs'), tb = document.getElementById('tabs'); if (alt && tb && getComputedStyle(tb).position === 'fixed') y = Math.min(alt.getBoundingClientRect().top, tb.getBoundingClientRect().top) - nh - 8; } // 17.19: alttaki sekme satırı ve bölüm çubuğu örtülmez
+    y = turKartY(hedef, y, nh, r, H); // 17.255: kartın içindeki düğmede not kartın bilgilerini örtmesin
     y = Math.min(H - nh - 8, Math.max(8, y));
     y = turNotBosY(hedef, y, nh, r, H);
     turNot.style.top = y + 'px';
   } else turNot.style.display = 'none';
+}
+// 17.255: hedef bir kartın (bina kartı, liste satırı) içindeki düğmeyse not kartın başlığını/bilgi satırlarını kapatmasın:
+// kartın hemen üstüne, sığmazsa (yapışkan başlık ya da ekran üstü) hemen altına konur
+function turUstteSabit(yy) { // ekranın bu satırında yapışkan/sabit bir çubuk var mı (not pointer-events:none olduğu için görülmez)
+  try { let u = document.elementFromPoint(window.innerWidth / 2, yy); for (; u && u !== document.body && u !== document.documentElement; u = u.parentElement) { const c = getComputedStyle(u).position; if (c === 'fixed' || c === 'sticky') return true; } } catch (e) { }
+  return false;
+}
+function turKartY(hedef, y, nh, r, H) {
+  if (!hedef.closest || hedef.closest('#tabs,#kkGez,#kkHud')) return y;
+  const W = window.innerWidth; let k = null;
+  for (let u = hedef.parentElement; u && u !== document.body; u = u.parentElement) {
+    const kr = u.getBoundingClientRect();
+    if (kr.height > H * .45) break;
+    if (kr.width >= W * .6 && kr.height > r.height + 16) { k = kr; break; }
+  }
+  if (!k) return y;
+  const bos = function (yy) { return yy >= 8 && yy + nh <= H - 8 && !turUstteSabit(yy + 2) && !turUstteSabit(yy + nh - 2); };
+  const ust = k.top - nh - 6, alt = k.bottom + 6;
+  if (bos(ust)) return ust;
+  if (bos(alt)) return alt;
+  return y;
 }
 // 17.213: not (pointer-events:none) ana ekran düğmelerinin (ör. Krallık menüsünde Etkinlik) üstüne binmesin:
 // önerilen y bir HUD düğmesiyle çakışıyorsa hedefin altı/üstü, sonra ekranın boş bir satırı denenir
