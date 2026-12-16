@@ -16,6 +16,10 @@
   function L() { if (!Array.isArray(S.gez)) S.gez = []; return S.gez; }
   function bul(id) { return L().find(function (g) { return g.id === id; }); }
   function ad(g) { const T = TUR[g.t] || TUR.yildiz; return T.i + ' ' + kkL(T.ad[0], T.ad[1]); }
+  // resimli: kart başlığı (HTML) ve haritada çizim (ikon/gez-<tür>.webp yüklendiyse)
+  function adH(g) { const t = TUR[g.t] ? g.t : 'yildiz', T = TUR[t]; return (typeof IK_VAR !== 'undefined' && IK_VAR['gez-' + t] && typeof ikRes === 'function' ? ikRes('gez-' + t, T.i) : T.i) + ' ' + kkL(T.ad[0], T.ad[1]); }
+  const GEZ_IM = {};
+  function gezIm(t) { let im = GEZ_IM[t]; if (!im) { im = new Image(); im.decoding = 'async'; im.src = 'kucuk-krallik/ikon/gez-' + t + '.webp'; GEZ_IM[t] = im; } return im.complete && im.naturalWidth ? im : null; }
   function stg0() { try { return stg(S.lv) || 1; } catch (e) { return 1; } }
   function yolda(g) { return (S.sefer || []).some(function (m) { return m.kind === 'gez' && m.target === g.id && m.ph === 'go'; }); }
 
@@ -93,7 +97,7 @@
       const can = !yol && !dolu && !gec;
       const est = g.t === 'kervan' && kkTot(A) > 0 ? (function () { const D = dusman(g), r = tahminA(A, D[0], D[1]); return '<p class="eff" style="margin:6px 0">' + kkL('Seçtiğin orduyla: ', 'With your selected army: ') + '<span class="w2est" id="w2es" style="background:' + wEstCol(r) + '">' + r + '</span></p>'; })() : '';
       const az = kkTot(A) < T.min;
-      return '<article class="card"><div class="top"><h3>' + ad(g) + '</h3><span class="lv">' + (g.t === 'kervan' ? kkL('Seviye ', 'Level ') + g.lv : kkL('olay', 'event')) + '</span></div><p class="eff">' + body + '</p>' + (why ? '<p class="eff" style="margin:6px 0">' + why + '</p>' : '') +
+      return '<article class="card"><div class="top"><h3>' + adH(g) + '</h3><span class="lv">' + (g.t === 'kervan' ? kkL('Seviye ', 'Level ') + g.lv : kkL('olay', 'event')) + '</span></div><p class="eff">' + body + '</p>' + (why ? '<p class="eff" style="margin:6px 0">' + why + '</p>' : '') +
         (can ? w2Army() + est : '') +
         '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(g.i, g.j) : '') + kkL('Yol: ', 'Trip: ') + tm(dur) + kkL(' gidiş', ' one way') + '</small><span class="btns" style="gap:6px">' + (can ? '<button data-gez="' + g.id + '"' + (az ? ' disabled' : '') + '>' + T.i + ' ' + kkL('Ordu gönder', 'Send troop') + '</button>' : '') + '</span></div>' +
         (can && az && T.min > 1 ? '<p class="eff lack" style="margin:6px 0 0">' + kkL('En az ' + T.min + ' asker seç.', 'Select at least ' + T.min + ' soldiers.') + '</p>' : '') + '</article>';
@@ -157,10 +161,14 @@
           const nab = .5 + .5 * Math.sin(now / 380);
           c.beginPath(); c.ellipse(x, y, 26 + nab * 4, 11 + nab * 2, 0, 0, 6.3); c.fillStyle = g.t === 'yildiz' ? 'rgba(255,214,102,.28)' : g.t === 'kervan' ? 'rgba(192,86,63,.2)' : 'rgba(94,156,138,.22)'; c.fill();
           if (g.t === 'yildiz') { const gr = c.createRadialGradient(x, y - 14, 2, x, y - 14, 30); gr.addColorStop(0, 'rgba(255,250,220,.95)'); gr.addColorStop(.4, 'rgba(255,214,102,' + (.45 + nab * .3).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(255,214,102,0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y - 14, 30, 0, 6.3); c.fill(); }
-          else if (g.t === 'gocebe' && typeof wTent === 'function') { try { wTent(c, x - 8, y - 2, 18, '#C9A46A'); } catch (e) { } }
+          const gim = gezIm(g.t);
+          if (gim) { const gs = 52; c.drawImage(gim, x - gs / 2, y - gs + 8 - (g.t === 'yildiz' ? nab * 4 : 0), gs, gs); }
+          else {
+          if (g.t === 'gocebe' && typeof wTent === 'function') { try { wTent(c, x - 8, y - 2, 18, '#C9A46A'); } catch (e) { } }
           c.font = (g.t === 'yildiz' ? 24 : 26) + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
           c.fillText(g.t === 'yildiz' ? '☄️' : g.t === 'kervan' ? '🐪' : '🧳', x + (g.t === 'gocebe' ? 12 : 0), y - 4 - (g.t === 'yildiz' ? nab * 4 : 0));
           if (g.t === 'kervan') { c.font = '14px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.fillText('📦', x + 16, y + 2); c.fillText('🗡️', x - 16, y - 18); }
+          }
           if (z > .55) wLabel(c, x, y + 8, kkL(TUR[g.t].ad[0], TUR[g.t].ad[1]), '⏳ ' + tm(Math.max(0, (g.r - now) / 1000)));
           c.restore();
         });
