@@ -205,12 +205,22 @@ function skAc(sek) {
   skUyar(''); skPanCiz(true); skCiz(); skBaslat();
   if (typeof tySenk === 'function') tySenk(true);
 }
+/* 17.246: haritadaki karo/hedef kartından koordinat paylaşma. Sohbet açılır, yazı kutusuna "Çayır 77:89 " yazılır;
+   oyuncu Dünya ya da Lonca sekmesini seçip istediğini ekler ve gönderir. Gelen mesajdaki koordinat kkKoordLink ile bağlantıdır. */
+function kkKoordPaylas(metin) {
+  let sek = skAyar().skSek || 'd';
+  if (sek === 'l' && !(typeof tyKod === 'function' && tyKod())) sek = 'd';
+  skAc(sek);
+  const i = document.querySelector('#skPan input'); if (!i) return;
+  i.value = (typeof skHazirla === 'function' ? skHazirla(metin) : String(metin)).slice(0, 120) + ' ';
+  setTimeout(function () { try { i.focus(); const n = i.value.length; i.setSelectionRange(n, n); } catch (e) { } }, 60);
+}
 function skKapat(gecmisten) {
   if (!sk.acik) return;
   sk.acik = 0; const m = document.getElementById('skPan'); m.classList.add('hide'); m.style.bottom = ''; m.style.height = '';
   document.getElementById('skPerde').classList.add('hide'); document.documentElement.classList.remove('skAcik');
   const i = m.querySelector('input'); if (i) i.blur();
-  if (gecmisten !== true && history.state && history.state.skPan) { try { history.back(); } catch (e) { } }
+  if (gecmisten !== true && history.state && history.state.skPan) { window._skPop = Date.now(); try { history.back(); } catch (e) { } }
   skCiz(); try { hbilCiz(); } catch (e) { }
 }
 function skCiz() {
@@ -257,7 +267,7 @@ function skInit() {
   // lonca akışı pencere açıkken de hızlı eşitlensin
   if (typeof tyAcik === 'function' && !tyAcik._sk) { const o = tyAcik; tyAcik = function () { return o() || (sk.acik && sk.sek === 'l'); }; tyAcik._sk = 1; }
   if (typeof tyRender === 'function' && !tyRender._sk) { const o = tyRender; tyRender = function () { const r = o.apply(this, arguments); try { skCiz(); } catch (e) { } return r; }; tyRender._sk = 1; }
-  window.addEventListener('popstate', function () { if (sk.acik) skKapat(true); });
+  window.addEventListener('popstate', function () { if (sk.acik) { window._skPop = Date.now(); skKapat(true); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sk.acik) skKapat(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) skDurdur(); else if (sk.giris) skBaslat(); });
   skCiz();
