@@ -198,18 +198,16 @@ function iceKonus(k, i) {
   const L = iceSoz(k); if (!L.length) return; const s = L[((i % L.length) + L.length) % L.length]; _iceSoz = s;
   const bl = m.querySelector('.iceBal'); if (!bl) return;
   bl.innerHTML = '<b>' + kkEsc(iceL(E.gor[2])) + '</b>' + kkEsc(s.t) + (s.b && s.f ? '<button type="button" class="iceBb">' + s.b[0] + ' ' + kkL(s.b[1], s.b[2]) + '</button>' : '');
-  bl.classList.remove('on'); void bl.offsetWidth; bl.classList.add('on'); iceSigdir(m);
+  bl.classList.remove('on'); void bl.offsetWidth; bl.style.setProperty('--dx', '0px'); bl.classList.add('on'); iceSigdir(m, bl);
   clearTimeout(_iceSozT); _iceSozT = setTimeout(function () { bl.classList.remove('on'); }, 7000);
 }
 
-// balon ve iş kartı ekrandan taşmasın (sahne kaydıkça icUygula çağırır)
-function iceSigdir(m) {
-  m = m || document.getElementById('icM'); if (!m) return; const W = m.clientWidth || window.innerWidth;
-  m.querySelectorAll('.iceBal.on,.iceIs:not([hidden])').forEach(function (el) {
-    const o = parseFloat(el.style.getPropertyValue('--dx')) || 0, r = el.getBoundingClientRect(), l = r.left - o, rr = r.right - o;
-    const dx = l < 8 ? 8 - l : rr > W - 8 ? Math.max(8 - l, W - 8 - rr) : 0;
-    if (Math.abs(dx - o) > .5) el.style.setProperty('--dx', dx.toFixed(1) + 'px');
-  });
+// 17.292 (Erdal): balon söyleyenin yanında kalır, sahneyle birlikte kayar. Yalnız açıldığı anda ekrana sığacak kadar yana kaydırılır (kart da içeriği değişince).
+function iceSigdir(m, el) {
+  m = m || document.getElementById('icM'); if (!m || !el || el.hidden) return; const W = m.clientWidth || window.innerWidth;
+  const o = parseFloat(el.style.getPropertyValue('--dx')) || 0, r = el.getBoundingClientRect(), w = el.offsetWidth, c = (r.left + r.right) / 2 - o, l = c - w / 2, rr = c + w / 2;
+  const dx = l < 8 ? 8 - l : rr > W - 8 ? Math.max(8 - l, W - 8 - rr) : 0;
+  el.style.setProperty('--dx', dx.toFixed(1) + 'px');
 }
 
 /* ---------- çizim ---------- */
@@ -230,15 +228,14 @@ function iceYaz(k, m) {
   const ik = m.querySelector('.iceIs');
   if (ik) {
     const L = iceIsler(k), imza = L.map(function (j) { return j.key + j.ad; }).join('|');
-    if (ik._i !== imza) { ik._i = imza; ik.innerHTML = iceIsHtml(L); ik._L = L; }
-    ik.hidden = !L.length;
+    if (ik._i !== imza) { ik._i = imza; ik.innerHTML = iceIsHtml(L); ik._L = L; ik.hidden = !L.length; ik.style.setProperty('--dx', '0px'); iceSigdir(m, ik); }
+    if (ik.hidden !== !L.length) { ik.hidden = !L.length; ik._i = ''; }
     L.forEach(function (j, i) {
       const r = ik.querySelector('.iceIr[data-i="' + i + '"]'); if (!r) return;
       const sm = r.querySelector('small'), t = ' · ' + tm(Math.max(0, j.R)); if (sm.textContent !== t) sm.textContent = t;
       const hb = r.querySelector('button[data-hzc]'); if (hb && typeof hzcBtnYaz === 'function') hzcBtnYaz(hb, j.key);
     });
   }
-  iceSigdir(m);
   const isk = m.querySelector('.iceIsk'); if (isk) { const v = !!(S.up && S.up[k] > Date.now()); if (isk.hidden === v) { isk.hidden = !v; iceSesInsaat(v); } }
   const tb = m.querySelector('.iceT');
   if (tb && E.top) { const t = iceTopYazi(k), sp = tb.querySelector('span'); if (sp.textContent !== t) sp.textContent = t; tb.setAttribute('aria-label', iceL(E.top[4]) + ': ' + t); tb.classList.toggle('haz', iceTopKalan(k) <= 0); }

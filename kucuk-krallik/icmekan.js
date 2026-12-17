@@ -231,7 +231,6 @@ function icUygula() {
   m.querySelector('.icSah').style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + ks.toFixed(4) + ')';
   m.querySelector('.icOk.sol').classList.toggle('on', IC_P.ox < -8);
   m.querySelector('.icOk.sag').classList.toggle('on', IC_P.ox > IC_P.W - D0.w * IC_P.s + 8);
-  try { if (typeof iceSigdir === 'function') iceSigdir(m); } catch (e) { }
 }
 function icOlaylar(m) {
   const sah = function () { return m.querySelector('.icSah'); };
