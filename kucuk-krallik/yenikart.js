@@ -1,5 +1,6 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Yeni açılanlar tanıtım kartı (17.305)
+   17.306: dört özel simge (b-ruh, b-mistik, b-birlikyeri, b-arskademe).
    Erdal: "örneğin Revir açıldı; bunu oyun başındaki komşu krallık hediyesi gibi ekranda gösterelim, ne işe yaradığıyla".
    · Yeni bir bina ya da özellik açılınca ortada bir kart çıkar: resim, ad, ne işe yaradığı, nerede olduğu ve "Git" düğmesi.
    · Aynı anda birkaç şey açılırsa (çağ atlayınca) tek kartta sırayla gösterilir (1/5, Sonraki ›). Görülen bir daha çıkmaz.
@@ -64,11 +65,11 @@ const YNK_OZ = [
     d: ['Her gün 3 seçkin düşman çıkar; ordunun bir payıyla saldırıp büyük ödüller kazanırsın.', 'Every day 3 elite enemies appear; attack with part of your army for big rewards.'] },
   { id: 'kule', r: 'ikon/b-kule.webp', e: '🗼', t: 's', el: 'kulv', ad: ['Sonsuz kule', 'Endless tower'], ac: function () { return typeof kuleAcik === 'function' && kuleAcik(); },
     d: ['Kat kat tırman: her kat daha güçlü. Kule savaşları alıştırmadır, asker kaybetmezsin.', 'Climb floor by floor, each stronger. Tower fights are practice: you lose no soldiers.'] },
-  { id: 'mistik', r: 'ikon/ars-rMistik.webp', e: '🔮', t: 'h', ad: ['Mistik komutanlar', 'Mystic commanders'], ac: function () { return typeof mstAcik === 'function' && mstAcik() && ynkKmk(); },
+  { id: 'mistik', r: 'ikon/b-mistik.webp', e: '🔮', t: 'h', ad: ['Mistik komutanlar', 'Mystic commanders'], ac: function () { return typeof mstAcik === 'function' && mstAcik() && ynkKmk(); },
     d: ['Komutan çağrısından artık efsanevi büyücü komutanlar da çıkar; savaşta kendi büyülerini yaparlar.', 'Commander calls can now bring legendary mystic commanders who cast their own spells in battle.'] },
   { id: 'taht', r: 'ikon/b-taht.webp', e: '👑', t: 's', el: 'thv', ad: ['Taht kalesi', 'Throne Keep'], ac: function () { return typeof thAcik === 'function' && thAcik(); },
     d: ['Her hafta komşu krallıklarla taht için yarışırsın; tahtı alan kral olur ve unvan dağıtır.', 'Each week you compete with neighbours for the throne; whoever takes it becomes king and grants titles.'] },
-  { id: 'ruh', r: '', e: '☯️', t: 'h', ad: ['Ruh uyanışı', 'Soul awakening'], ac: function () { return typeof komkY2CagOk === 'function' && komkY2CagOk(); },
+  { id: 'ruh', r: 'ikon/b-ruh.webp', e: '☯️', t: 'h', ad: ['Ruh uyanışı', 'Soul awakening'], ac: function () { return typeof komkY2CagOk === 'function' && komkY2CagOk(); },
     d: ['5 yıldızlı ve en az bir kez uyanmış komutanlar ikinci bir yetenek kazanabilir. Komutan kartından açılır.', '5-star commanders with at least one awakening can gain a second ability. Open it from the commander card.'] },
   { id: 'sonsuz', r: 'ikon/b-sonsuz.webp', e: '♾️', t: 'r', el: 'snzv', ad: ['Sonsuz araştırma', 'Endless research'], ac: function () { return typeof snzAcik === 'function' && snzAcik(); },
     d: ['Dört sınırsız araştırma: üretim, güç, yapım hızı ve ganimet; her seviye +%1.', 'Four endless research lines: output, power, build speed and loot; +1% per level.'] }
@@ -77,13 +78,13 @@ const YNK_OZ = [
 function ynkEkOz() {
   const L = [];
   for (let n = 2; n <= 6; n++) (function (n) {
-    L.push({ id: 'otk' + n, r: 'ikon/b-seferler.webp', e: '⚔️', t: 'o', el: 'otkmv', ad: [n + '. birlik yeri', 'Squad slot ' + n],
+    L.push({ id: 'otk' + n, r: 'ikon/b-birlikyeri.webp', e: '⚔️', t: 'o', el: 'otkmv', ad: [n + '. birlik yeri', 'Squad slot ' + n],
       ac: function () { return typeof otkAcikN === 'function' && otkAcikN() >= n; },
       d: ['Bir birlik daha kurabilirsin: komutan ata, asker koy ve aynı anda bir sefer daha gönder.', 'You can form one more squad: assign commanders, add troops and send another march at once.'] });
   })(n);
   if (typeof ARS_KADEME !== 'undefined') ARS_KADEME.forEach(function (kd, i) {
     if (!i || !kd.cag) return; const R = ['I', 'II', 'III', 'IV', 'V'][i] || (i + 1);
-    L.push({ id: 'ars' + (i + 1), r: 'ikon/t-r.webp', e: '📚', t: 'r', ad: [kkL('Araştırma kademesi ' + R, 'Research tier ' + R) + ' · ' + kkL(kd.ad[0], kd.ad[1]), null],
+    L.push({ id: 'ars' + (i + 1), r: 'ikon/b-arskademe.webp', e: '📚', t: 'r', ad: [kkL('Araştırma kademesi ' + R, 'Research tier ' + R) + ' · ' + kkL(kd.ad[0], kd.ad[1]), null],
       ac: function () { return stg(S.lv) >= kd.cag && (S.lv.univ || 0) > 0; },
       d: ['Araştırma ağacında yeni araştırmalar açıldı. Bu kademe Üniversite Sv ' + kd.uni + ' ister.', 'New research opened in the research tree. This tier needs University Lv ' + kd.uni + '.'] });
   });
