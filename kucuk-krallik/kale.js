@@ -32,6 +32,7 @@ const KL = {
   ay: { i: '🌙', n: ['Ay kalesi', 'Moon citadel'], k: ['insa'], m: -.04, d: ['yapım süresi', 'building time'], ac: ['💎 400', '💎 400'], mc: 400, f: '' },
   kristal: { i: '💠', n: ['Kristal kalesi', 'Crystal castle'], k: ['uretim'], m: .02, d: ['tüm üretim', 'all output'], ac: ['💎 600', '💎 600'], mc: 600, f: '' }
 };
+function klIk(id) { const B = KL[id] || {}; return typeof IK_VAR !== 'undefined' && IK_VAR['kl-' + id] && typeof ikRes === 'function' ? ikRes('kl-' + id, B.i) : (B.i || ''); }
 function kale() { if (!S.kale || typeof S.kale !== 'object') S.kale = { s: 'tas', a: { tas: 1 }, kr: 0 }; if (!S.kale.a) S.kale.a = { tas: 1 }; return S.kale; }
 function klCag() { try { return stg(S.lv); } catch (e) { return 1; } }
 // otomatik açılanlar (para gerektirmeyenler)
@@ -100,7 +101,7 @@ function klHtml() {
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Köydeki ana kalenin görünümünü değiştirir. Etkiyi yalnız seçili görünüm verir.', 'Changes how the castle looks in your village. Only the selected look gives its effect.') + '</small></p><div class="klg">';
   h += Object.keys(KL).map(function (id) {
     const B = KL[id], ac = !!K.a[id], sec = K.s === id;
-    return '<button class="klk' + (sec ? ' kls' : '') + (ac ? '' : ' klz') + '" data-kls="' + id + '"><span class="klo">' + klOnizle(id) + '</span><b>' + B.i + ' ' + kkL(B.n[0], B.n[1]) + '</b><small>' + (B.d ? kkL(B.d[0], B.d[1]) + ' ' + klYuzde(B.m) : kkL('etki yok', 'no effect')) + '</small><small class="kla">' + (sec ? '✓ ' + kkL('Seçili', 'Selected') : ac ? kkL('Seç', 'Select') : '🔒 ' + kkL(B.ac[0], B.ac[1])) + '</small></button>';
+    return '<button class="klk' + (sec ? ' kls' : '') + (ac ? '' : ' klz') + '" data-kls="' + id + '"><span class="klo">' + klOnizle(id) + '</span><b>' + klIk(id) + ' ' + kkL(B.n[0], B.n[1]) + '</b><small>' + (B.d ? kkL(B.d[0], B.d[1]) + ' ' + klYuzde(B.m) : kkL('etki yok', 'no effect')) + '</small><small class="kla">' + (sec ? '✓ ' + kkL('Seçili', 'Selected') : ac ? kkL('Seç', 'Select') : '🔒 ' + kkL(B.ac[0], B.ac[1])) + '</small></button>';
   }).join('');
   return h + '</div>';
 }
