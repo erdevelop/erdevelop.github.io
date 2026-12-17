@@ -32,6 +32,12 @@ function otkBas() { return ''; } // 17.302: baş komutan kalktı; kale komutanı
 // takımda gerçekten kullanılabilir komutan kartları (sahip olunan, baş komutan değil)
 function otkKomlar(t) { const ak = otkBas(); return (t.k || []).filter(function (id, j, a) { return id && id !== ak && otkKart(id) && otkDef(id) && a.indexOf(id) === j; }).slice(0, OTK_KMAX); }
 function otkKomSahip(id) { const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if ((T[i].k || []).indexOf(id) >= 0) return i; return -1; }
+// 17.304: birlik yuvaları çağla açılır (Köy 1, her çağda +1, en çok OTK_N); eski kayıtlarda kurulu birlikler korunur
+function otkAcikN() { let c = 1; try { c = kkCag(); } catch (e) { } return Math.max(1, Math.min(OTK_N, c || 1)); }
+function otkKurulu(i) { const t = (S.takim || [])[i]; if (!t) return false; if ((t.k || []).some(function (x) { return x; })) return true; const u = t.u || {}; for (const k in u) if (u[k] > 0) return true; return false; }
+function otkKilitli(i) { return i >= otkAcikN() && !otkKurulu(i); }
+function otkCagAd(i) { const a = (typeof CAG_AD !== 'undefined' && CAG_AD[i]) || ['?', '?']; return kkL(a[0], a[1]); }
+function otkKilitYazi(i) { return kkL(otkCagAd(i) + ' çağında açılır', 'Unlocks in the ' + otkCagAd(i) + ' age'); }
 function otkYer() { try { return Math.min(OTK_KMAX, kahSlot()); } catch (e) { return 1; } }
 function otkSahip() { // sahip olunan her birlik: evde + seferde
   const A = {}; for (const k in U) A[k] = Math.floor(S.ar[k] || 0);
@@ -138,6 +144,7 @@ function otkListeHtml() {
   let top = 0, ask = 0, dolu = 0, satir = '';
   for (let i = 0; i < OTK_N; i++) {
     const A = otkBirlik(i), ks = otkKomlar(T[i]), n = otkTop(A);
+    if (otkKilitli(i)) { satir += '<div class="otkr otkyeni otkkil" aria-disabled="true"><span class="otkno">' + OTK_ROMA[i] + '</span><span>🔒 ' + otkKilitYazi(i) + '</span></div>'; continue; }
     if (!n && !ks.length) { satir += '<div class="otkr otkyeni" data-tk="' + i + '" role="button" tabindex="0"><span class="otkno">' + OTK_ROMA[i] + '</span><span>＋ ' + kkL('Birlik kur · ' + Math.max(1, otkYer()) + ' komutan, istediğin askerler', 'Build a squad · ' + Math.max(1, otkYer()) + ' commander' + (otkYer() > 1 ? 's' : '') + ', any troops') + '</span></div>'; continue; }
     dolu++; ask += n; const G = otkGuc(A, ks); top += G.v;
     const d = otkDurum(i, A, ks);
@@ -146,7 +153,7 @@ function otkListeHtml() {
       '<small>' + Object.keys(U).filter(function (k) { return A[k]; }).map(function (k) { return kkT(U[k].n) + ' ' + otkKisa(A[k]); }).join(' · ') + '</small></span><span class="otkg"><b>' + otkKisa(G.v) + '</b>' + (G.b > .0005 ? '<small>+' + kkL('%', '') + otkYuz(G.b) + kkL('', '%') + '</small>' : '') + '</span></div>';
   }
   const bt = otkTop(bos);
-  let h = '<article class="card otkoz"><div><b>' + otkKisa(top) + '</b><small>' + kkL('birleşik güç · ' + dolu + '/' + OTK_N + ' birlik', 'combined power · ' + dolu + '/' + OTK_N + ' squads') + '</small></div><div class="otkozs"><span><b>' + fmt(ask) + '</b> ' + kkL('asker birliklerde', 'in squads') + '</span><span><b>' + fmt(bt) + '</b> ' + kkL('boşta', 'free') + (rv ? ' · <b>' + fmt(rv) + '</b> ' + kkL('revirde', 'wounded') : '') + '</span></div></article>';
+  let h = '<article class="card otkoz"><div><b>' + otkKisa(top) + '</b><small>' + kkL('birleşik güç · ' + dolu + '/' + Math.max(dolu, otkAcikN()) + ' birlik', 'combined power · ' + dolu + '/' + Math.max(dolu, otkAcikN()) + ' squads') + '</small></div><div class="otkozs"><span><b>' + fmt(ask) + '</b> ' + kkL('asker birliklerde', 'in squads') + '</span><span><b>' + fmt(bt) + '</b> ' + kkL('boşta', 'free') + (rv ? ' · <b>' + fmt(rv) + '</b> ' + kkL('revirde', 'wounded') : '') + '</span></div></article>';
   h += satir;
   h += '<div class="otkleg">' + Object.keys(U).filter(otkBirlikAcik).map(function (k) { return '<span><i style="background:' + OTK_RENK[k] + '"></i>' + kkT(U[k].n) + '</span>'; }).join('') + '</div>';
   h += '<p class="eff otknot"><small>' + kkL('Birliğe dokun: komutanlarını ve askerlerini seç. Birlik hazırsa “Bu birlikle sefere” onu haritada hedefe gönderir.', 'Tap a squad to pick its commanders and troops. When ready, “March with this squad” sends it to a target on the map.') + '</small></p>';
@@ -214,7 +221,8 @@ function otkPencereHtml(i) {
 }
 function otkBaslik(i) { return '<span class="otkno">' + OTK_ROMA[i] + '</span> ' + kkEsc(otkAd(i)); }
 function otkAc(i) {
-  _otkI = i; otkVeri();
+  otkVeri(); if (otkKilitli(i)) { try { toast('🔒 ' + kkL('Birlik ' + OTK_ROMA[i] + ': ', 'Squad ' + OTK_ROMA[i] + ': ') + otkKilitYazi(i)); } catch (e) { } return null; }
+  _otkI = i;
   const m = kkMAc(otkBaslik(i), '<div id="otkpv">' + otkPencereHtml(i) + '</div>', function (e, b) {
     if (!b) return; const t = otkVeri()[_otkI]; if (!t) return;
     if (b.dataset.otkc) { t.k = otkKomlar(t).filter(function (x) { return x !== b.dataset.otkc; }); return otkYenile(); }
@@ -506,6 +514,7 @@ function takimInit() {
     '.otkbar{display:flex;height:6px;border-radius:4px;overflow:hidden;margin:4px 0 2px;background:color-mix(in srgb,var(--line) 70%,transparent)}.otkbar i{display:block;height:100%}' +
     '.otkg{text-align:right;flex:none;display:flex;flex-direction:column}.otkg b{font:700 16px Cinzel,Georgia,serif;color:var(--gold,#C9A145)}.otkg small{font-size:10.5px;color:#7fae4a;font-weight:800}' +
     '.otkyeni{justify-content:flex-start;border-style:dashed;color:var(--mute);font-weight:800;font-size:13px;min-height:54px}' +
+    '.otkkil{opacity:.55;cursor:default;font-weight:700}' +
     '.otkleg{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11px;color:var(--mute);padding:0 4px}.otkleg span{display:flex;align-items:center;gap:4px}.otkleg i{width:9px;height:9px;border-radius:3px;display:block}.otknot{margin:2px 4px!important}' +
     /* pencere */
     '#kkM.otkSh{align-items:flex-end;padding:0}#kkM.otkSh .kkmk{width:min(520px,100%);max-height:min(92vh,92dvh);border-radius:22px 22px 0 0;border-top:2px solid var(--gold,#C9A145);padding:12px 12px calc(14px + env(safe-area-inset-bottom))}' +
