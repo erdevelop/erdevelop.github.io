@@ -42,7 +42,7 @@ function kkRapYildizlar() {
   const L = typeof postaListe === 'function' ? postaListe() : (S.posta || []);
   return L.filter(function (m) { return m.y && m.rid; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, RAP_YILDIZ).map(function (m) { return m.rid; });
 }
-function kkRapYildizli(r) { return kkRapYildizlar().indexOf(r.id) >= 0; }
+function kkRapYildizli(r) { return !r._pay && kkRapYildizlar().indexOf(r.id) >= 0; }
 function kkRapBuda() {
   const L = S.raporlar; if (!Array.isArray(L)) return;
   const kor = new Set(kkRapYildizlar());
@@ -258,7 +258,7 @@ function kkRapAyrinti(r) {
     const mv = Object.keys(r.mx).map(function (key) { const ben = key[0] === 'A', p = key.slice(2).split('>'), a = p[0], d = p[1]; return { x: r.mx[key], ben: ben, a: a, d: d, m: U[a] && U[d] ? mul(a, d) : 1 }; }).filter(function (v) { return v.x > 0 && U[v.a] && U[v.d]; }).sort(function (p, q) { return q.x - p.x; }).slice(0, 4);
     if (mv.length) h += '<p class="rbas">' + kkL('En çok hasar verenler', 'Biggest hitters') + '</p><ul class="rl">' + mv.map(function (v) { return '<li>' + (v.ben ? '🔵 ' : '🔴 ') + kkEsc(kkT(U[v.a].n)) + ' → ' + kkEsc(kkT(U[v.d].n)) + ': ' + fmt(v.x) + kkL(' hasar', ' dmg') + (v.m > 1 ? ' <small class="rust">' + kkL('üstün ×2', 'strong ×2') + '</small>' : v.m < 1 ? ' <small class="rk">' + kkL('zayıf ×½', 'weak ×½') + '</small>' : '') + '</li>'; }).join('') + '</ul>';
   }
-  h += r.guc && typeof rgHtml === 'function' ? rgHtml(r) : kkRapOneri(r);
+  h += r._pay ? '' : r.guc && typeof rgHtml === 'function' ? rgHtml(r) : kkRapOneri(r); // paylaşılan raporda bakanın ordusuna göre öneri yok
   if (r.hava && r.hava !== 'acik' && typeof HAVA !== 'undefined' && HAVA[r.hava]) h += '<p class="eff"><small>' + ikRes('hava-' + r.hava, HAVA[r.hava].i) + ' ' + kkL('Savaş sırasında hava: ' + HAVA[r.hava].n, 'Weather during the battle: ' + HAVA[r.hava].ne) + '</small></p>';
   h += kkRapTurHtml(r);
   return h;
@@ -411,7 +411,7 @@ function kkRapTurHtml(r) {
   if (ac) {
     let L = []; try { L = kkRapTurOlay(r); } catch (e) { console.error('tur', e); }
     h += '<div class="rtur">' + kkRapTurGrup(L).map(function (g) { return kkRapTurSatir(r, g, r.tl.k); }).join('') +
-      '<p class="eff rtnot"><small>' + (kkRapYildizli(r) ? '⭐ ' + kkL('Yıldızlı rapor: tur kaydı ve ayrıntıları silinmez.', 'Starred report: its round log and details are never deleted.') : kkL('Tur kaydı son ' + RAP_TUR + ' savaşta saklanır. Posta kutusunda yıldızlarsan (en çok ' + RAP_YILDIZ + ' savaş raporu) hiç silinmez.', 'Round logs are kept for the last ' + RAP_TUR + ' battles. Star it in your mailbox (up to ' + RAP_YILDIZ + ' battle reports) to keep it for good.')) + '</small></p></div>';
+      (r._pay ? '' : '<p class="eff rtnot"><small>') + (r._pay ? '' : kkRapYildizli(r) ? '⭐ ' + kkL('Yıldızlı rapor: tur kaydı ve ayrıntıları silinmez.', 'Starred report: its round log and details are never deleted.') : kkL('Tur kaydı son ' + RAP_TUR + ' savaşta saklanır. Posta kutusunda yıldızlarsan (en çok ' + RAP_YILDIZ + ' savaş raporu) hiç silinmez.', 'Round logs are kept for the last ' + RAP_TUR + ' battles. Star it in your mailbox (up to ' + RAP_YILDIZ + ' battle reports) to keep it for good.')) + (r._pay ? '' : '</small></p>') + '</div>';
   }
   return h + '</div>';
 }
@@ -421,7 +421,7 @@ function kkRapTurHtml(r) {
     const b = e.target.closest && e.target.closest('button[data-rtur],button[data-rtr]'); if (!b) return;
     e.stopPropagation();
     if (b.dataset.rtur) {
-      const id = +b.dataset.rtur, r = (S.raporlar || []).find(function (x) { return x.id === id; }); if (!r) return;
+      const id = +b.dataset.rtur, r = (S.raporlar || []).find(function (x) { return x.id === id; }) || (window.kkRapPayL || {})[id]; if (!r) return; // 17.312: paylaşılan rapor da
       if (kkRapTurA[id]) delete kkRapTurA[id]; else kkRapTurA[id] = 1;
       const w = b.closest('.rtw'); if (w) w.outerHTML = kkRapTurHtml(r);
       return;

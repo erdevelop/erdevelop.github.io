@@ -1,6 +1,8 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · savaş raporu paylaşma (17.311)
-   Erdal: savaş raporlarına Paylaş düğmesi; sohbete raporun kendi görünümüyle, WhatsApp vb. için resim olarak.
+   Erdal: savaş raporlarına Paylaş düğmesi; sohbete raporun kendi görünümüyle, dışarıya resim olarak.
+   17.312: tam rapor (detaylar + tur tur) Firestore kk_rapor/{id} belgesine yüklenir (herkes okur, giriş gerekmez).
+   Bağlantı GameKingdom10.html?rapor=ID oyunu açmadan tam raporu gösterir; sohbet kartı da tam raporu açar (paketteki rid).
    · Rapor detayında (Savaş sekmesi ve posta kutusu) 📤 Paylaş: pencerede raporun resmi hazırlanır (önizleme),
      🌍 Dünya / 🛡️ Lonca sohbetine gönder, 🖼️ Resim olarak paylaş (Web Share API, dosya), ⬇️ İndir.
    · Sohbete giden mesaj: m = kısa başlık (eski sürümler bunu yazı olarak görür), r = raporun sıkıştırılmış JSON'u (≤ RP_MAX harf).
@@ -8,18 +10,21 @@
    · Gelen rapor başka oyuncudan gelir: kkRapTemiz her alanı süzer (yalnız bilinen asker türleri, sayılar, renk biçimi, kısa yazılar).
    · Resim canvas ile çizilir (foreignObject kullanılmaz; iPhone Safari'de tuvali kirletiyordu). */
 
-const RP_MAX = 3000, RP_YER = { saldiri: 1, savunma: 1, kusatma: 1, canavar: 1, siginma: 1, misilleme: 1 };
+var kkRapPayN = 0;
+const RP_MAX = 3000, RP_TAM = 40000, RP_YER = { saldiri: 1, savunma: 1, kusatma: 1, canavar: 1, siginma: 1, misilleme: 1 };
 
 /* ---------- paket: raporu sohbete sığacak hale getir ---------- */
 function kkRapDuz(t) { return String(t || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim(); }
-function kkRapPaket(r) {
+function kkRapPaket(r, tam) {
   const p = { v: 1, yer: r.yer, kind: r.kind || '', ad: kkT(r.ad || ''), win: r.win ? 1 : 0, A0: r.A0 || {}, A1: r.A1 || {}, E0: r.E0 || {}, E1: r.E1 || {}, t: r.t || Date.now() };
   ['tur', 'hasar', 'yarali'].forEach(function (k) { if (r[k]) p[k] = Math.round(r[k]); });
   ['yikildi', 'ali', 'cesur'].forEach(function (k) { if (r[k]) p[k] = 1; });
   if (r.loot) p.loot = r.loot;
   if (r.col) p.col = r.col;
   if (r.hay) { const h = r.hay; p.hay = { t: h.t, i: h.i, n: h.n, can0: h.can0, c1: h.c1, c2: h.c2, vur: h.vur, z: h.z, zy: h.zy ? [h.zy[0]] : undefined }; }
-  if (r.kmk && r.kmk.length) p.kmk = r.kmk.slice(0, 5).map(function (k) { return { kart: k.kart, ad: k.ad, sv: k.sv, y: k.y, k: String(k.k || (k.e && k.e[0]) || '').slice(0, 60) }; });
+  if (r.kmk && r.kmk.length) p.kmk = r.kmk.slice(0, 5).map(function (k) { const o = { kart: k.kart, ad: k.ad, sv: k.sv, y: k.y, k: String(k.k || (k.e && k.e[0]) || '').slice(0, 60) }; if (tam) { o.e = (k.e || []).slice(0, 8).map(function (x) { return String(x).slice(0, 120); }); if (k.bas) o.bas = 1; if (k.sef) o.sef = 1; } return o; });
+  if (tam) { if (r.mx) p.mx = r.mx; if (r.tl) p.tl = r.tl; if (r.hava) p.hava = r.hava; if (r.tak) p.tak = r.tak; if (r.dtak) p.dtak = r.dtak; }
+  if (r.pid && !tam) p.rid = r.pid;
   try {
     const G = r.guc && typeof rgGuc === 'function' ? rgGuc(r) : null;
     if (G && G.oran < 9) p.go = Math.round(G.oran * 100) / 100;
@@ -28,6 +33,7 @@ function kkRapPaket(r) {
   const ad = typeof benimAd === 'function' ? benimAd('') : ''; if (ad) p.kim = String(ad).slice(0, 24);
   if (r.sn && r.sn.length) p.sn = r.sn;
   let s = JSON.stringify(p);
+  if (tam) { if (s.length > RP_TAM) { delete p.tl; s = JSON.stringify(p); } return s.length > RP_TAM ? '' : s; }
   if (s.length > RP_MAX) { delete p.sn; s = JSON.stringify(p); }
   if (s.length > RP_MAX) { delete p.nd; (p.kmk || []).forEach(function (k) { delete k.k; }); s = JSON.stringify(p); }
   if (s.length > RP_MAX) { delete p.kmk; s = JSON.stringify(p); }
@@ -60,7 +66,20 @@ function kkRapTemiz(s) {
   const go = +p.go; if (isFinite(go) && go > 0 && go < 9) r.go = go;
   if (Array.isArray(p.nd)) { r.nd = p.nd.slice(0, 2).map(function (x) { return kkRapYazi(x, 140); }).filter(Boolean); if (!r.nd.length) delete r.nd; }
   if (Array.isArray(p.sn)) { r.sn = p.sn.slice(0, 20).filter(Array.isArray).map(function (x) { return [kkRapOrdu(x[0]), kkRapOrdu(x[1])]; }); if (!r.sn.length) delete r.sn; }
+  if (r.kmk) r.kmk.forEach(function (k, i) { const q = p.kmk[i] || {}; if (Array.isArray(q.e)) k.e = q.e.slice(0, 8).map(function (x) { return kkRapYazi(x, 120); }).filter(Boolean); if (q.bas) k.bas = 1; if (q.sef) k.sef = 1; });
+  if (p.mx && typeof p.mx === 'object') { const m = {}; let v_ = 0; for (const key in p.mx) { const q = /^([AB]):([a-z]+)>([a-z]+)$/.exec(key); if (q && U[q[2]] && U[q[3]]) { const v = kkRapSay(p.mx[key]); if (v) { m[key] = v; v_ = 1; } } } if (v_) r.mx = m; }
+  if (p.tl && typeof p.tl === 'object' && Array.isArray(p.tl.k) && Array.isArray(p.tl.s) && p.tl.k.length <= 20 && p.tl.k.every(function (k) { return typeof k === 'string' && U[k]; })) {
+    const n = p.tl.k.length, dz = function (a) { a = Array.isArray(a) ? a : []; const o = []; for (let j = 0; j < n; j++) o.push(kkRapSay(a[j])); return o; };
+    const vk = function (x) { return typeof x === 'string' && /^([a-z]+)>([a-z]+)$/.test(x) && U[x.split('>')[0]] && U[x.split('>')[1]] ? x : ''; };
+    const s_ = p.tl.s.slice(0, 61).map(function (x) { x = Array.isArray(x) ? x : []; return [dz(x[0]), dz(x[1])]; });
+    const h_ = (Array.isArray(p.tl.h) ? p.tl.h : []).slice(0, 61).map(function (x) { x = Array.isArray(x) ? x : []; return [vk(x[0]), kkRapSay(x[1]), vk(x[2]), kkRapSay(x[3])]; });
+    if (s_.length) r.tl = { k: p.tl.k.slice(), s: s_, h: h_ };
+  }
+  if (typeof p.hava === 'string' && typeof HAVA !== 'undefined' && HAVA[p.hava]) r.hava = p.hava;
+  if (typeof TAK !== 'undefined' && TAK[p.tak] && TAK[p.dtak]) { r.tak = p.tak; r.dtak = p.dtak; }
+  if (typeof p.rid === 'string' && /^[A-Za-z0-9]{10,40}$/.test(p.rid)) r.rid = p.rid;
   r._kim = kkRapYazi(p.kim, 24) || 'Lord';
+  r.id = -(++kkRapPayN); (window.kkRapPayL = window.kkRapPayL || {})[r.id] = r; // tur tur düğmeleri bu kimlikle bulur
   return r;
 }
 function kkRapBaslik(r) { return '⚔️ ' + kkT(r.ad || '') + ' · ' + kkRapSonuc(r); }
@@ -73,56 +92,131 @@ function kkRapSohbetKart(x, i) {
   const iyi = kkRapIyi(r);
   return '<button type="button" class="skRk' + (iyi ? '' : ' kot') + '" data-skr="' + i + '"><span class="skRi">' + kkRapIkon(r) + '</span><span class="skRt"><b>' + kkEsc(r.ad) + '</b><small>' + kkEsc(kkRapSonuc(r)) + (kkRapToplam(r) ? ' · ' + kkEsc(kkRapToplam(r)) : '') + '</small></span><span class="skRa">📜 ' + kkL('Aç', 'Open') + '</span></button>';
 }
+/* rapor penceresi içeriği: özet + (tam raporsa) detaylar ve tur tur + düğmeler */
+function kkRapPayHtml(r, durum) {
+  let h = '<div class="rdet rppan">' + kkRapOzet(r);
+  if (r._tam) h += '<div class="rdty">' + kkRapAyrinti(r) + '</div>';
+  else if (durum) h += '<p class="eff rpyuk"><small>' + durum + '</small></p>';
+  h += '<p class="eff" style="margin:8px 0 0"><small>' + kkEsc(kkRapZaman(r.t)) + '</small></p>' +
+    '<div class="btns wrapb" style="gap:6px;margin-top:8px">' + (r.sn && r.sn.length ? '<button class="sm g" data-rpsah="1">▶ ' + kkL('Sahneyi izle', 'Watch the battle') + '</button>' : '') +
+    '<button class="sm g" data-rpres="1">📤 ' + kkL('Paylaş', 'Share') + '</button></div></div>';
+  return h;
+}
+function kkRapPayTik(r) {
+  return function (e, b) {
+    if (!b) return;
+    if (b.dataset.rpsah) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn, hay: r.hay }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col });
+    if (b.dataset.rpres) kkRapPaylasAc(r);
+  };
+}
 function kkRapPaylasGoster(x) {
   let r = x._rp; if (r === undefined) r = x._rp = kkRapTemiz(x.r);
   if (!r) return toast(kkL('Bu rapor açılamadı', 'This report could not be opened'));
   if (x.ben) r._kim = '';
   const bas = '📜 ' + kkL('Savaş raporu', 'Battle report') + (r._kim ? ' · ' + kkEsc(r._kim) : '');
-  const h = '<div class="rdet rppan">' + kkRapOzet(r) + '<p class="eff" style="margin:8px 0 0"><small>' + kkEsc(kkRapZaman(r.t)) + '</small></p>' +
-    '<div class="btns wrapb" style="gap:6px;margin-top:8px">' + (r.sn && r.sn.length ? '<button class="sm g" data-rpsah="1">▶ ' + kkL('Sahneyi izle', 'Watch the battle') + '</button>' : '') +
-    '<button class="sm g" data-rpres="1">🖼️ ' + kkL('Resim olarak paylaş', 'Share as image') + '</button></div></div>';
-  kkMAc(bas, h, function (e, b) {
-    if (!b) return;
-    if (b.dataset.rpsah) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn, hay: r.hay }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col });
-    if (b.dataset.rpres) kkRapPaylasAc(r);
+  if (x._tam) { const t = x._tam; t._kim = r._kim; kkMAc(bas, kkRapPayHtml(t), kkRapPayTik(t)); return; }
+  const m = kkMAc(bas, kkRapPayHtml(r, r.rid ? '⏳ ' + kkL('Detaylar ve turlar yükleniyor…', 'Loading details and rounds…') : ''), kkRapPayTik(r));
+  if (!r.rid) return;
+  kkRapGetir(r.rid).then(function (t) {
+    if (!t) { const y = m.querySelector('.rpyuk'); if (y) y.innerHTML = '<small>' + kkL('Detaylar açılamadı; özet gösteriliyor.', 'Details could not be loaded; showing the summary.') + '</small>'; return; }
+    t._kim = r._kim; x._tam = t; kkRapTurA[t.id] = 0;
+    if (m.classList.contains('hide') || !m.querySelector('.rppan')) return;
+    kkMAc(bas, kkRapPayHtml(t), kkRapPayTik(t));
   });
 }
 
+/* ---------- tam rapor: Firestore kk_rapor ---------- */
+// giriş yapmış oyuncu raporu yükler; kimliği r.pid'de saklanır (aynı rapor ikinci kez yüklenmez)
+function kkRapYukle(r) {
+  if (r._pay) return Promise.resolve(r.rid || '');
+  if (r.pid) return Promise.resolve(r.pid);
+  if (r._yuk) return r._yuk;
+  const p = (async function () {
+    try {
+      const h = typeof bulut === 'function' ? await bulut() : null; if (!h) return '';
+      const pk = kkRapPaket(r, true); if (!pk) return '';
+      const d = await kkSureli(h.db.collection('kk_rapor').add({ u: h.uid, ad: String((typeof benimAd === 'function' ? benimAd('') : '') || 'Lord').slice(0, 24), r: pk, t: firebase.firestore.FieldValue.serverTimestamp() }), 20000);
+      r.pid = d.id; try { save(); } catch (e) { }
+      return d.id;
+    } catch (e) { console.error('rapor yükle', e); return ''; }
+    finally { delete r._yuk; }
+  })();
+  Object.defineProperty(r, '_yuk', { value: p, configurable: true, enumerable: false, writable: true });
+  return p;
+}
+// giriş gerekmez: kural herkese okuma izni verir
+async function kkRapDb() {
+  if (window.firebase && firebase.apps && firebase.apps.length && firebase.firestore) return firebase.firestore();
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  if (!window.firebase) await yJs(V + 'firebase-app-compat.js');
+  for (const n of ['auth', 'firestore']) if (!firebase[n]) await yJs(V + 'firebase-' + n + '-compat.js');
+  if (!firebase.apps.length) firebase.initializeApp(FBC);
+  return firebase.firestore();
+}
+async function kkRapGetir(id) {
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id || '')) return null;
+  try {
+    const db = await kkSureli(kkRapDb(), 20000), d = await kkSureli(db.collection('kk_rapor').doc(id).get(), 20000);
+    if (!d.exists) return null;
+    const x = d.data() || {}, r = kkRapTemiz(x.r); if (!r) return null;
+    r._tam = 1; r.rid = id; if (!r._kim || r._kim === 'Lord') r._kim = kkRapYazi(x.ad, 24) || 'Lord';
+    return r;
+  } catch (e) { console.error('rapor getir', e); return null; }
+}
+function kkRapBag(id) { return location.origin + location.pathname + '?rapor=' + id; }
+
 /* ---------- paylaş penceresi ---------- */
-var kkRpDurum = null; // { r, blob, url, dosya }
+var kkRpDurum = null; // { r, blob, url, dosya, bag }
 function kkRapPaylasAc(r) {
   if (kkRpDurum && kkRpDurum.url) try { URL.revokeObjectURL(kkRpDurum.url); } catch (e) { }
   const D = kkRpDurum = { r: r };
   const yab = !!r._pay, lon = typeof tyKod === 'function' && !!tyKod();
   const h = '<div class="rpw"><div class="rpon"><span>' + kkL('Resim hazırlanıyor…', 'Preparing image…') + '</span></div>' +
     (yab ? '' : '<p class="rvsec">' + kkL('Sohbete gönder', 'Send to chat') + '</p><div class="btns wrapb" style="gap:6px"><button class="sm" data-rps="d">🌍 ' + kkL('Dünya', 'World') + '</button><button class="sm" data-rps="l"' + (lon ? '' : ' disabled title="' + kkL('Loncan yok', 'No guild') + '"') + '>🛡️ ' + kkL('Lonca', 'Guild') + '</button></div>') +
-    '<p class="rvsec">' + kkL('Resim olarak', 'As an image') + '</p><div class="btns wrapb" style="gap:6px"><button class="sm" data-rpr="1" disabled>📤 ' + kkL('Paylaş (WhatsApp…)', 'Share (WhatsApp…)') + '</button><button class="sm g" data-rpi="1" disabled>⬇️ ' + kkL('İndir', 'Download') + '</button></div>' +
-    '<p class="eff" style="margin:8px 0 0"><small>' + (yab ? kkL('Resim, raporu WhatsApp gibi uygulamalarda paylaşmak içindir.', 'The image is for sharing the report in apps like WhatsApp.')
-      : kkL('Sohbette rapor kartı olarak görünür; dokunan herkes bu özeti açar. Resim WhatsApp gibi uygulamalar içindir.', 'It shows in chat as a report card that anyone can tap to open this summary. The image is for apps like WhatsApp.')) + '</small></p></div>';
+    '<p class="rvsec">' + kkL('Dışarıya', 'Outside the game') + '</p><div class="btns wrapb" style="gap:6px"><button class="sm" data-rpr="1" disabled>📤 ' + kkL('Paylaş', 'Share') + '</button><button class="sm g" data-rpk="1" disabled>🔗 ' + kkL('Bağlantıyı kopyala', 'Copy link') + '</button><button class="sm g" data-rpi="1" disabled>⬇️ ' + kkL('Resmi indir', 'Download image') + '</button></div>' +
+    '<p class="eff rpbil" style="margin:8px 0 0"><small>' + kkL('Bağlantı hazırlanıyor…', 'Preparing link…') + '</small></p></div>';
   const m = kkMAc('📤 ' + kkL('Raporu paylaş', 'Share report'), h, function (e, b) {
     if (!b || b.disabled) return;
     if (b.dataset.rps) return kkRapSohbeteGonder(r, b.dataset.rps, b);
     if (b.dataset.rpr) return kkRapResimPaylas(D);
+    if (b.dataset.rpk) return kkRapBagKopyala(D);
     if (b.dataset.rpi) return kkRapResimIndir(D);
   });
+  const hazir = function () {
+    if (kkRpDurum !== D) return;
+    const bil = m.querySelector('.rpbil');
+    if (D.bagBitti && bil) bil.innerHTML = '<small>' + (D.bag ? kkL('Paylaş, raporun resmini ve bağlantısını gönderir. Bağlantıyı açan herkes oyunu açmadan tam raporu (detaylar ve tur tur savaş) görür.', 'Share sends the report image and its link. Anyone who opens the link sees the full report (details and round by round) without opening the game.')
+      : kkL('Bağlantı için Ayarlar’dan hesabına giriş yap; şimdilik yalnız resim paylaşılır.', 'Sign in from Settings to get a link; for now only the image is shared.')) + (yab ? '' : ' ' + kkL('Sohbette rapor kartı olarak görünür, dokunan herkes tam raporu açar.', 'In chat it shows as a report card that opens the full report.')) + '</small>';
+    const k = m.querySelector('[data-rpk]'); if (k) { k.disabled = !D.bag; k.classList.toggle('hide', D.bagBitti && !D.bag); }
+    const ok = D.blob || (D.bagBitti && D.bag);
+    m.querySelectorAll('[data-rpr]').forEach(function (x) { x.disabled = !ok; });
+    const i = m.querySelector('[data-rpi]'); if (i) i.disabled = !D.blob;
+  };
+  kkRapYukle(r).then(function (id) { D.bag = id ? kkRapBag(id) : ''; D.bagBitti = 1; hazir(); });
   kkRapResim(r).then(function (blob) {
     if (kkRpDurum !== D) return;
     D.blob = blob; D.url = URL.createObjectURL(blob);
     try { D.dosya = new File([blob], kkRapDosyaAd(r), { type: 'image/png' }); } catch (e) { D.dosya = null; }
     const on = m.querySelector('.rpon'); if (on) on.innerHTML = '<img src="' + D.url + '" alt="' + kkL('Rapor resmi', 'Report image') + '">';
-    m.querySelectorAll('[data-rpr],[data-rpi]').forEach(function (x) { x.disabled = false; });
-    if (!kkRapPaylasVar(D)) { const p = m.querySelector('[data-rpr]'); if (p) p.classList.add('hide'); const i = m.querySelector('[data-rpi]'); if (i) i.classList.remove('g'); }
+    hazir();
   }).catch(function (e) { console.error('rapor resmi', e); const on = m.querySelector('.rpon'); if (on && kkRpDurum === D) on.innerHTML = '<span>' + kkL('Resim hazırlanamadı', 'The image could not be prepared') + '</span>'; });
 }
 function kkRapDosyaAd(r) { const d = new Date(r.t || Date.now()), z = function (n) { return (n < 10 ? '0' : '') + n; }; return 'kucuk-krallik-rapor-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + '.png'; }
 function kkRapPaylasVar(D) { try { return !!(D.dosya && navigator.canShare && navigator.share && navigator.canShare({ files: [D.dosya] })); } catch (e) { return false; } }
 function kkRapResimPaylas(D) {
-  if (!D.blob) return;
-  if (!kkRapPaylasVar(D)) return kkRapResimIndir(D);
+  const metin = kkRapBaslik(D.r) + (D.bag ? '\n' + D.bag : ' · erdevelop.com/GameKingdom10.html');
   // dosya önceden hazır: iPhone'da paylaşım dokunuşun içinde çağrılmalı (await sonrası izin düşer)
-  navigator.share({ files: [D.dosya], title: kkL('Küçük Krallık savaş raporu', 'Little Kingdom battle report'), text: kkRapBaslik(D.r) + ' · erdevelop.com/GameKingdom10.html' })
-    .then(function () { try { sfx('tap'); } catch (e) { } })
-    .catch(function (e) { if (e && e.name === 'AbortError') return; kkRapResimIndir(D); });
+  let veri = null;
+  if (kkRapPaylasVar(D)) veri = { files: [D.dosya], title: kkL('Küçük Krallık savaş raporu', 'Little Kingdom battle report'), text: metin };
+  else if (navigator.share && D.bag) veri = { title: kkL('Küçük Krallık savaş raporu', 'Little Kingdom battle report'), text: kkRapBaslik(D.r), url: D.bag };
+  if (!veri) { if (D.bag) kkRapBagKopyala(D); if (D.blob) kkRapResimIndir(D); return; }
+  navigator.share(veri).then(function () { try { sfx('tap'); } catch (e) { } })
+    .catch(function (e) { if (e && e.name === 'AbortError') return; if (D.bag) kkRapBagKopyala(D); else kkRapResimIndir(D); });
+}
+function kkRapBagKopyala(D) {
+  if (!D.bag) return;
+  const bitti = function () { toast('🔗 ' + kkL('Bağlantı kopyalandı', 'Link copied')); };
+  try { navigator.clipboard.writeText(D.bag).then(bitti, function () { prompt(kkL('Bağlantı', 'Link'), D.bag); }); } catch (e) { prompt(kkL('Bağlantı', 'Link'), D.bag); }
 }
 function kkRapResimIndir(D) {
   if (!D.url) return;
@@ -131,9 +225,10 @@ function kkRapResimIndir(D) {
   toast('⬇️ ' + kkL('Rapor resmi indirildi', 'Report image downloaded'));
 }
 async function kkRapSohbeteGonder(r, sek, b) {
-  const pk = kkRapPaket(r); if (!pk) return toast(kkL('Bu rapor sohbete sığmadı', 'This report is too large for chat'));
-  let m = kkRapBaslik(r); m = (typeof skHazirla === 'function' ? skHazirla(m) : m).slice(0, 140);
   if (b) b.disabled = true;
+  try { await kkRapYukle(r); } catch (e) { } // rid pakete girsin: sohbetteki kart tam raporu açar
+  const pk = kkRapPaket(r); if (!pk) { if (b) b.disabled = false; return toast(kkL('Bu rapor sohbete sığmadı', 'This report is too large for chat')); }
+  let m = kkRapBaslik(r); m = (typeof skHazirla === 'function' ? skHazirla(m) : m).slice(0, 140);
   let hata = '';
   try {
     if (sek === 'l') hata = typeof tyYaziGonder === 'function' ? tyYaziGonder(m, pk) : 'x';
@@ -145,6 +240,29 @@ async function kkRapSohbeteGonder(r, sek, b) {
   if (typeof skAc === 'function') skAc(sek); // posta kutusu açıksa altta kalır (kapatmak history.back ile sohbeti de kapatırdı)
 }
 
+/* ---------- bağlantıyla açılış: GameKingdom10.html?rapor=ID ---------- */
+function kkRapBagAc() {
+  let id = ''; try { id = new URLSearchParams(location.search).get('rapor') || ''; } catch (e) { }
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return;
+  const ov = document.createElement('div'); ov.id = 'rpBag';
+  ov.innerHTML = '<div class="rpbk card"><div class="kkmh"><h3>📜 ' + kkL('Savaş raporu', 'Battle report') + '</h3><button class="mini" data-rbx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div><div class="rpbi"><p class="eff">⏳ ' + kkL('Rapor yükleniyor…', 'Loading report…') + '</p></div>' +
+    '<div class="btns" style="margin-top:10px"><button data-rbx="1">🎮 ' + kkL('Küçük Krallık’ı oyna', 'Play Little Kingdom') + '</button></div></div>';
+  document.body.appendChild(ov); document.body.classList.add('rpBagAcik'); // açılış ekranının (#acilis z 9999) da üstünde
+  const kapat = function () { ov.remove(); document.body.classList.remove('rpBagAcik'); try { history.replaceState(history.state, '', location.pathname + location.hash); } catch (e) { } };
+  ov.addEventListener('click', function (e) {
+    if (e.target === ov) return kapat();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rbx) return kapat();
+    if (ov._r) kkRapPayTik(ov._r)(e, b);
+  });
+  kkRapGetir(id).then(function (r) {
+    const ic = ov.querySelector('.rpbi');
+    if (!r) { ic.innerHTML = '<p class="eff">' + kkL('Bu rapor bulunamadı ya da silinmiş.', 'This report was not found or has been deleted.') + '</p>'; return; }
+    ov._r = r; kkRapTurA[r.id] = 1;
+    ov.querySelector('h3').innerHTML = '📜 ' + kkL('Savaş raporu', 'Battle report') + ' · ' + kkEsc(r._kim);
+    ic.innerHTML = kkRapPayHtml(r);
+  });
+}
 /* ---------- resim: raporu canvas'a çiz ---------- */
 function kkRpImg(src) {
   return new Promise(function (ok) {
@@ -309,5 +427,10 @@ async function kkRapResim(r) {
     '#skPan .skRk.kot{border-color:rgba(230,110,95,.6)!important;background:linear-gradient(100deg,rgba(210,80,70,.32),rgba(210,80,70,.06))!important}' +
     '#skPan .skRi{font-size:22px;line-height:1}#skPan .skRt{flex:1;min-width:0}#skPan .skRt b{display:block;color:#f6ead0!important;margin:0!important;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#skPan .skRt small{display:block;margin:0!important;color:#d8c69c!important;font-size:11.5px}' +
     '#skPan .skRa{font-size:11.5px;font-weight:700;color:#f5d27a;white-space:nowrap}#skPan .skM.skRm{cursor:default}';
+  st.textContent += 'body.rpBagAcik #kkSah{z-index:10003}body.rpBagAcik #kkM{z-index:10002!important}' +
+    'html.acAcik body>#rpBag#rpBag,html.acAcik body.rpBagAcik>#kkM#kkM,html.acAcik body.rpBagAcik>#kkSah#kkSah{visibility:visible!important}' +
+    '#rpBag{position:fixed;inset:0;z-index:10001;background:rgba(10,8,5,.72);display:flex;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 10px 12px;overflow:auto}' +
+    '#rpBag .rpbk{width:min(560px,100%);margin:auto 0;padding:12px 14px}';
   document.head.appendChild(st);
+  if (/[?&]rapor=/.test(location.search)) { const f = function () { setTimeout(kkRapBagAc, 300); }; if (document.readyState === 'complete') f(); else window.addEventListener('load', f); }
 })();
