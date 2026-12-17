@@ -53,6 +53,13 @@
     if ((typeof sk !== 'undefined' && sk.acik) || Date.now() - (window._skPop || 0) < 700) { window._skPop = 0; return; }
     const k = yigin.pop(); if (!k) return;
     if (window.kkSahneAkt) { it(k); return; } // savaş sahnesi oynarken dokunma
+    if (k.indexOf('atla') === 0) { // 17.308: bir düğme başka ekrana atlatmıştı: geldiğin ekrana dön
+      const s = ATLA[k]; delete ATLA[k];
+      if (s) geriDon(s);
+      else if (yigin.length) { try { history.back(); } catch (e) { } } // eskimiş kayıt: bir adım daha
+      else if (document.documentElement.classList.contains('hudBol') && typeof hudEve === 'function') hudEve();
+      return;
+    }
     if (k === 'posta' && acik('postaKutu')) {
       if (typeof kkPostaAcikId !== 'undefined' && kkPostaAcikId && typeof postaCiz === 'function') { kkPostaAcikId = null; postaCiz(); it('posta'); return; }
       kapatPosta(true);
@@ -136,11 +143,81 @@
     const x = document.getElementById('mapClose'); if (x && x.onclick === hKapat) x.onclick = window.mapKapa;
   }
 
+  /* ---- 17.308: atlama yığını (Erdal: "geri tuşları bir önceki ekranı göstersin")
+     Bir düğme oyuncuyu başka bir bölüme atlatırsa (Birlik oluştur, kartlardaki Git, yeni açılan kartı, çağ şartı, rapordan hedefe...)
+     atlamadan önceki ekran (bölüm, alt sekme, seçili hedef, harita açık mı, kaydırma) saklanır. Sol alttaki Geri ve telefonun
+     geri tuşu önce oraya döndürür. Genel kural: kullanıcının dokunuşundan kısa süre sonra kodla (isTrusted değil) yapılan bölüm
+     değişikliği atlamadır; ana ekran düğmeleri, alt çubuk, sekme şeridi ve Geri'nin kendisi normal gezinmedir ve yığını temizler. */
+  const ATLA = {}; let atlaN = 0, atlaIc = 0, sonEkran = null;
+  const NORMAL = '#kkHud,#kkGez,#kkBas,#kkGeriB,.kkAltGeri,#hudHdf';
+  function ekranAl() {
+    const on = document.querySelector('#tabs .tab.on'), t = on ? on.dataset.t : null, B = document.body.classList;
+    return {
+      z: Date.now(), t: t, ev: B.contains('kkEv'), odak: B.contains('kkOdak'), harita: !!window.mapOpen,
+      at: t && typeof atSecili !== 'undefined' ? atSecili[t] : null, y: window.scrollY,
+      sel: { selKind: window.selKind, selTer: window.selTer, selLord: window.selLord, selObj: window.selObj, selNpc: window.selNpc }
+    };
+  }
+  function atlaTemizle() { for (const k in ATLA) delete ATLA[k]; } // geçmişteki adımlar kalır; geri tuşu onları atlar
+  window.addEventListener('click', function (e) {
+    if (!e.isTrusted || atlaIc) return;
+    const t = e.target;
+    if (t.closest && t.closest(NORMAL)) { sonEkran = null; if (!t.closest('#kkGeriB,.kkAltGeri')) atlaTemizle(); return; }
+    if (t.closest && t.closest('#tabs .tab')) { sonEkran = null; return; } // bölüm içinde sekme değiştirmek atlama değil
+    sonEkran = ekranAl();
+  }, true);
+  function itBekle(k, n) { // kapanan bir pencerenin history.back'i bitmeden yeni adım eklenmesin
+    if (yut && (n || 0) < 40) { setTimeout(function () { itBekle(k, (n || 0) + 1); }, 25); return; }
+    it(k);
+  }
+  document.addEventListener('click', function (e) {
+    if (e.isTrusted || atlaIc) return;
+    const tb = e.target.closest && e.target.closest('#tabs .tab[data-t]'); if (!tb) return;
+    const s = sonEkran; if (!s || Date.now() - s.z > 1500) return;
+    if (!s.ev && !s.harita && s.t === tb.dataset.t) return; // aynı bölümde kaldı
+    sonEkran = null;
+    const k = 'atla' + (++atlaN); ATLA[k] = s; itBekle(k);
+  }, true);
+  function geriDon(s) {
+    atlaIc++;
+    try {
+      try { const m = document.getElementById('kkM'); if (m && !m.classList.contains('hide') && typeof kkMKapat === 'function') kkMKapat(); } catch (e) { }
+      if (s.ev || !s.t) { if (typeof hudEve === 'function') hudEve(); }
+      else {
+        if (typeof hudSekme === 'function') hudSekme(s.t);
+        else { const tb = document.querySelector('#tabs .tab[data-t="' + s.t + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); }
+        try { if (s.at && typeof atSec === 'function') atSec(s.t, s.at); } catch (e) { }
+      }
+      const S0 = s.sel; let e0 = null;
+      if (S0 && S0.selKind && S0.selKind !== 'none') {
+        for (const a in S0) window[a] = S0[a];
+        try { e0 = wEnts().find(wSelIs); if (e0 && typeof w2AutoSel === 'function') w2AutoSel(e0); } catch (e) { } // yeni kurulan birlik seçilsin
+      }
+      ['hedefv', 'kmselBig'].forEach(function (id) { const el = document.getElementById(id); if (el) el._h = ''; });
+      if (s.harita && !window.mapOpen && typeof window.mapAc === 'function') {
+        window.mapAc();
+        try { if (e0 && typeof wPanTo === 'function') wPanTo(e0.i, e0.j); } catch (e) { }
+      }
+      try { render(); } catch (e) { }
+      if (!s.harita && !s.ev) setTimeout(function () { window.scrollTo(0, s.y || 0); }, 60);
+    } finally { atlaIc--; }
+  }
+  // Geri düğmesi: üstte bekleyen bir atlama varsa ona döner
+  function atlaGeri() {
+    const k = yigin[yigin.length - 1]; if (!k || k.indexOf('atla') !== 0) return false;
+    const s = ATLA[k]; delete ATLA[k]; cek(k);
+    if (!s) return false;
+    // cek'in history.back'i bitmeden harita gibi bir pencere yeni adım eklerse geri adımı onu siler: önce bitmesini bekle
+    (function bekle(n) { if (yut && n < 40) { setTimeout(function () { bekle(n + 1); }, 25); return; } geriDon(s); })(0);
+    return true;
+  }
+  window.kkAtlaGeri = atlaGeri;
+
   /* ---- 17.99: bölüm ekranları: sol altta Geri → kale ekranı ---- */
   if (!document.getElementById('kkGeriB')) {
     const g = document.createElement('button'); g.type = 'button'; g.id = 'kkGeriB';
     g.innerHTML = '<b>‹</b><span></span>'; yaz(g);
-    g.addEventListener('click', function () { if (typeof hudEve === 'function') hudEve(); });
+    g.addEventListener('click', function () { if (atlaGeri()) { try { sfx('tap'); } catch (e) { } return; } if (typeof hudEve === 'function') hudEve(); });
     document.body.appendChild(g);
     setInterval(function () { yaz(g); }, 3000);
   }
