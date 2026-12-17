@@ -127,6 +127,8 @@ function hzcOnayla(key, b) {
     kkMKapat(); hzcKullan(key);
     if (pop && typeof kkPopYaz === 'function') try { kkPopYaz(); } catch (x) { }
   });
+  // 17.295: rehber parmağı onay penceresindeki ⏩ Kullan'a hemen geçsin (düğmenin tıklaması yakalama evresinde durdurulduğu için rehber ~1,5 sn sonra fark ediyordu)
+  setTimeout(function () { try { _hdfT = 0; kkHedefRender(); turCiz(); } catch (x) { } }, 60);
 }
 /* Düğme */
 // bina işi ücretsiz Bitir süresine girdiyse çanta kullanılmaz
