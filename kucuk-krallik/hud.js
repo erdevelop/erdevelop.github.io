@@ -16,7 +16,7 @@
 // [kimlik, simge, Türkçe ad, İngilizce ad, ne yapar: 't:x' sekme, 'g:x' alt çubuk grubu, 'b:id' düğme, 'etk' etkinlik çipi]
 const HUD_SOL = [
   // 17.287: Ansiklopedi (ansiklopedi.js); sütun ters dizildiği için ilk satır menünün en altında
-  ['ans', 'b-destan', 'Ansiklopedi', 'Encyclopedia', 'f:ansAc'],
+  ['ans', 'u-ansiklopedi', 'Ansiklopedi', 'Encyclopedia', 'f:ansAc'],
   ['etk', 'u-etkinlik', 'Etkinlik', 'Events', 'etk'],
   ['g', 't-g', 'Görevler', 'Quests', 't:g'],
   ['l', 't-l', 'Lord', 'Lord', 't:l'],

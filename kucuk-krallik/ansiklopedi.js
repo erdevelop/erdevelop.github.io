@@ -57,6 +57,12 @@ function ansBilgi(src, B) {
     B.ack = kkL('Kaleye saldıran düşmanın ', 'Hits attacking enemy ') + (X.h || []).map(function (k) { return typeof U !== 'undefined' && U[k] ? kkT(U[k].n).toLocaleLowerCase(kkL('tr', 'en')) : k; }).join(kkL(' ve ', ' and ')) + kkL(' askerlerini vurur. Savunma bölümünde kurulur; kırılan tuzaklar yeniden kurulmalı.', ' soldiers. Built in the Defence section; broken traps must be rebuilt.');
     return true;
   }
+  if ((m = /ikon\/won-([a-z]+)\.webp/i.exec(src)) && typeof WON !== 'undefined') {
+    const w = WON.find(function (x) { return x[0] === m[1]; }); if (!w) return false;
+    const l = (S.won && S.won[w[0]]) || 0;
+    B.ad = kkL(w[1], w[6] || w[1]); B.satir = kkL('Harika · ', 'Wonder · ') + (l ? kkL('Seviye ', 'Level ') + l : kkL('Açılış: ', 'Opens: ') + ansCagAd(w[4])); B.ack = kkL(w[2], w[5] || w[2]);
+    return true;
+  }
   if ((m = /cag\/cag(\d)\.webp/i.exec(src))) {
     const n = +m[1]; B.ad = ansCagAd(n); B.satir = n === 1 ? kkL('Başlangıç çağı', 'Starting age') : kkL('Ana bina Sv ', 'Main hall Lv ') + (typeof CAG_ESIK !== 'undefined' ? CAG_ESIK[n] : '');
     B.ack = typeof cyKazanc === 'function' ? cyKazanc(n).join(' · ') : ''; return true;
@@ -90,7 +96,7 @@ const ANS_KAT = [
   } },
   { id: 'harika', e: '🏛️', b: ['Harikalar', 'Wonders'], f: function () {
     if (typeof WON === 'undefined') return [];
-    return WON.map(function (w) { const l = (S.won && S.won[w[0]]) || 0; return ansSatir('', '🏛️', { ad: kkL(w[1], w[6] || w[1]), satir: (l ? kkL('Seviye ', 'Level ') + l : kkL('Açılış: ', 'Opens: ') + ansCagAd(w[4])) + ' · ' + kkL('en çok Sv ', 'max Lv ') + (typeof WMAX !== 'undefined' ? WMAX : 10), ack: kkL(w[2], w[5] || w[2]) }); });
+    return WON.map(function (w) { const l = (S.won && S.won[w[0]]) || 0; return ansSatir('kucuk-krallik/ikon/won-' + w[0] + '.webp', '🏛️', { ad: kkL(w[1], w[6] || w[1]), satir: (l ? kkL('Seviye ', 'Level ') + l : kkL('Açılış: ', 'Opens: ') + ansCagAd(w[4])) + ' · ' + kkL('en çok Sv ', 'max Lv ') + (typeof WMAX !== 'undefined' ? WMAX : 10), ack: kkL(w[2], w[5] || w[2]) }); });
   } },
   { id: 'asker', ik: 't-k', b: ['Askerler', 'Troops'], f: function () { return Object.keys(U).map(function (k) { return ansP('birim/' + k + '-k.webp', '⚔️'); }); } },
   { id: 'kademe', ik: 'b-kademe', b: ['Asker kademeleri', 'Troop tiers'], f: function () { const o = []; Object.keys(U).forEach(function (k) { for (let i = 1; i <= 4; i++) o.push(ansP('birim/' + k + '-k' + i + '.webp', '⚔️')); }); return o; } },
@@ -188,6 +194,7 @@ function ansInit() {
     '#ansM .ansR{flex:0 0 56px;width:56px;height:56px;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.12);cursor:zoom-in}#ansM .ansRe{display:flex;align-items:center;justify-content:center;font-size:30px;cursor:default}' +
     '#ansM .ansB{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#ansM .ansB b{font-size:15px}#ansM .ansB small{font-size:12px;font-weight:700;color:var(--gold,#9a6a06)}#ansM .ansB p{margin:2px 0 0;font-size:13.5px;line-height:1.45}#ansM .ansB .ansZ{font-weight:700}' +
     '#ansM .ansYok{text-align:center;color:var(--mute);margin-top:30px}' +
+    '.card.bres.wonk{position:relative;padding-left:90px;min-height:88px}@media (max-width:360px){.card.bres.wonk{padding-left:78px}}' + // 17.290: Harikalar kartı resmi (tuccar.js)
     '#ansKart{display:flex;align-items:center;gap:10px;cursor:pointer}#ansKart .i{font-size:22px}#ansKart div{flex:1}#ansKart b{display:block}#ansKart small{color:var(--mute)}';
   document.head.appendChild(st);
   // Ayarlar: Kılavuz kartının altına
