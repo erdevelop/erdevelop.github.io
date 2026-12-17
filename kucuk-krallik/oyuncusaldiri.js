@@ -116,7 +116,10 @@
         (pv.v ? kkL('Depoda: ', 'Stored: ') + kaySatir(pv) + '\n' + kkL('Kazanırsan yağma (%' + Math.round(yp * 100) + ', en çok sağ kalan askerlerinin taşıyabildiği kadar; altın yağmalanmaz): ', 'Plunder if you win (' + Math.round(yp * 100) + '%, at most what your surviving soldiers can carry; gold is never plundered): ') + kaySatir(ty) + '\n' : '') +
         (en ? kkL('Durum: ', 'Status: ') + en + '\n' : kkL('Durum: saldırıya açık', 'Status: open to attack') + '\n') +
         kkL('1 saat içinde bu oyuncuya ilk saldırında savaş gücün +%' + Math.round(bon * 100) + '.', 'Your first attack on this player within 1 hour gets +' + Math.round(bon * 100) + '% battle power.');
-      postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + (u.ad || c.ad), govde, { ik: '🕵️', xy: oyYer(c.uid) });
+      // 17.310: görsel rapor için yapılı veri (casusrapor.js kkCasusRap)
+      let cs = null;
+      try { const ben = typeof kkCsBen === 'function' ? kkCsBen() : { A: {}, P: 0 }, mB = Math.max(.5, Math.min(20, +pv.ma || 1)), hB = Math.max(.5, Math.min(30, +pv.ha || 1)), E = ordKisa(u.ordu); cs = { k: 'oy', ad: u.ad || c.ad, A: ben.A, P: ben.P, E: E, Q: Math.round(kkOrduGuc(E) * Math.sqrt(mB * hB)), sv: +u.sv || 1, en: en || '', bon: bon, ist: nowr + IST }; if (pv.v) { cs.sur = pv.sur || 0; cs.ku = pv.ku || 0; cs.dep = { w: Math.floor(pv.w || 0), s: Math.floor(pv.s || 0), g: Math.floor(pv.g || 0) }; cs.yag = { w: ty.w, s: ty.s }; cs.yp = yp; } } catch (e) { }
+      postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + (u.ad || c.ad), govde, { ik: '🕵️', xy: oyYer(c.uid), cs: cs || undefined });
       try { kkOlay('🕵️ ' + kkL('Casus raporu geldi: ', 'Spy report: ') + (u.ad || c.ad)); } catch (e) { }
       o.cs = o.cs.filter(function (x) { return x !== c; }); save(); kartYenile();
     } finally { csMesgul = false; }
