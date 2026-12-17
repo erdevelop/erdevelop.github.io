@@ -35,9 +35,14 @@
   function korSon() { const o = oy(); if (o.sal) return 0; return (o.ilk || 0) + YENI; }
   function kalSon() { return S.kalkan || 0; } // 17.251: saldırı sonrası S.oy.kal kalkanı artık sayılmaz
   function pvVeri() {
-    let ma = 1, ha = 1;
-    try { const cm = typeof savCarpan === 'function' ? savCarpan() : komMul(); ma = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; ha = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * 0.12) * (1 + wonV('kale')); } catch (e) { }
-    return { w: Math.floor(S.w || 0), s: Math.floor(S.s || 0), g: Math.floor(S.g || 0), sur: S.lv.wall || 0, ku: S.lv.tower || 0, ma: r2(ma), ha: r2(ha), kal: Math.round(kalSon()), ko: Math.round(korSon()), v: 1 };
+    let ma = 1, ha = 1, tb = null;
+    const sav = typeof kmkKaleSav === 'function' ? kmkKaleSav : function (f) { return f(); };
+    try { if (typeof kmkKaleBirlik === 'function') tb = kmkKaleBirlik(); } catch (e) { }
+    sav(function () { try { const cm = typeof savCarpan === 'function' ? savCarpan() : komMul(); ma = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; ha = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * 0.12) * (1 + wonV('kale')); } catch (e) { } });
+    // 17.301: birlik türü çarpanları (komutan yetenekleri, yetenek ağacı, teçhizat, kademe); pv en çok 12 alan
+    const o = { w: Math.floor(S.w || 0), s: Math.floor(S.s || 0), g: Math.floor(S.g || 0), sur: S.lv.wall || 0, ku: S.lv.tower || 0, ma: r2(ma), ha: r2(ha), kal: Math.round(kalSon()), ko: Math.round(korSon()), v: 1 };
+    if (tb) { o.tw = tb.w; o.ta = tb.a; }
+    return o;
   }
   if (typeof kVeri === 'function') { const eskiV = kVeri; window.kVeri = kVeri = function () { const d = eskiV.apply(this, arguments); try { if (window._pvOk === 1) d.pv = pvVeri(); } catch (e) { } return d; }; }
   async function pvDene() {
@@ -142,13 +147,14 @@
   }
   function simule(u, A, bon) {
     const pv = u.pv || {}, B = {}; for (const k in (u.ordu || {})) if (U[k] && u.ordu[k] > 0) B[k] = Math.floor(u.ordu[k]);
-    const oA = mA, oB = mB, oHA = hA, oHB = hB, eski = window.kkCap; window.kkCap = {}; let a, b, c;
+    const oA = mA, oB = mB, oHA = hA, oHB = hB, eski = window.kkCap, bw0 = window._kkBW, ba0 = window._kkBA; window.kkCap = {}; let a, b, c;
+    window._kkBW = pv.tw && typeof pv.tw === 'object' ? pv.tw : null; window._kkBA = pv.ta && typeof pv.ta === 'object' ? pv.ta : null;
     try {
       const cm = typeof savCarpan === 'function' ? savCarpan() : komMul(), tv = Math.min(.4, (pv.ku || 0) * .05);
       mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm * (1 - tv) * (1 + bon); hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + bon);
       mB = Math.max(.5, Math.min(20, +pv.ma || 1)); hB = Math.max(.5, Math.min(30, +pv.ha || 1));
       const fr = fight(Object.assign({}, A), Object.assign({}, B), {}); a = fr[0]; b = fr[1];
-    } finally { mA = oA; mB = oB; hA = oHA; hB = oHB; c = window.kkCap; window.kkCap = eski; }
+    } finally { mA = oA; mB = oB; hA = oHA; hB = oHB; c = window.kkCap; window.kkCap = eski; window._kkBW = bw0; window._kkBA = ba0; }
     return { a: a, b: b, B: B, c: c, win: kkTot(b) < .5 && kkTot(a) >= .5 };
   }
   let salMesgul = false;
@@ -217,7 +223,7 @@
     const o = oy(), E0 = x.E0 || {}, E1 = x.E1 || {}, kay = [], t = +x.t || Date.now(); let dd = 0, top = 0;
     for (const k in E0) {
       if (!U[k] || !(E0[k] > 0)) continue; const n = Math.floor(S.ar[k] || 0), ls = Math.min(n, Math.max(0, Math.round(E0[k] - (+E1[k] || 0)))); if (ls < 1) continue;
-      const wd = Math.floor(ls * woundFrac()); S.ar[k] = n - ls; dd += ls - wd; top += ls; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; }
+      const wd = Math.floor(ls * (typeof kmkKaleSav === 'function' ? kmkKaleSav(woundFrac) : woundFrac())); S.ar[k] = n - ls; dd += ls - wd; top += ls; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; }
       kay.push(fmt(ls) + ' ' + kkT(U[k].n) + (wd ? kkL(' (' + fmt(wd) + ' yaralı)', ' (' + fmt(wd) + ' wounded)') : ''));
     }
     S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd;
@@ -388,8 +394,9 @@
   const st = document.createElement('style');
   st.textContent = '.oysat{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px;font-size:13px;color:var(--mute)}';
   document.head.appendChild(st);
+  window._kmkPvYaz = function () { if (window._pvOk === 1) pvDene(); }; // 17.301: kale komutanı değişince savunma özeti yenilenir
   setTimeout(function () { pvDene(); gelen(true); }, 8000);
   setInterval(function () { try { if (!document.hidden) gelen(false); } catch (e) { } }, 30000);
   setInterval(function () { try { csTick(); } catch (e) { } }, 1000);
-  window._oys = { tasima: tasima, yagmaHesap: yagmaHesap, yer: oyYer, gelen: gelen, saldir: saldir, casusGonder: casusGonder, pvVeri: pvVeri, engel: engel, isleSaldiri: isleSaldiri, oy: oy };
+  window._oys = { tasima: tasima, yagmaHesap: yagmaHesap, yer: oyYer, gelen: gelen, saldir: saldir, casusGonder: casusGonder, pvVeri: pvVeri, simule: simule, engel: engel, isleSaldiri: isleSaldiri, oy: oy };
 })();

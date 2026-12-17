@@ -295,14 +295,14 @@ function komkDetay(id) {
   const h = komkOk(-1) + '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, c, { ak: ak }) : komkKartHtml(def, c, { buyuk: 1, ak: ak })) + '</div>' + komkOk(1) + '</div>' +
     ((c.y || 1) >= KOMK_YMAX ? '<p class="eff kkDet" style="margin:8px 0 0"><small><b>✦ ' + kkL('Uyanış ' + (c.u || 0) + '/' + KOMK_UMAX, 'Awakening ' + (c.u || 0) + '/' + KOMK_UMAX) + '.</b> ' + kkL('5 yıldızdan sonra gelişme uyanışla sürer: her uyanış en yüksek seviyeyi 10 artırır ve bütün etkileri %8 güçlendirir. Aynı kart yeniden gelince uyanış parçası verir; parça yerine taç da kullanabilirsin.', 'After 5 stars, growth continues with awakening: each raises the level cap by 10 and strengthens every effect by 8%. Duplicates give awakening shards; you can use crowns instead.') + '</small></p>' : '') +
     (typeof komkY2Html === 'function' ? komkY2Html(def, c) : '') +
-    (typeof kyaDetayHtml === 'function' ? kyaDetayHtml(def, c) : '') +
+    (typeof kyaDetayHtml === 'function' ? kyaDetayHtml(def, c) : '') + (typeof kmkKaleNot === 'function' ? kmkKaleNot(id) : '') +
     '<p class="eff kkDet" style="margin:8px 0 0"><small>' + kkL('Yıldız en yüksek seviyeyi 10 artırır ve bütün etkileri %10 güçlendirir. Aynı kart yeniden gelince yıldız parçası verir: 2★ için 1, 3★ için 2, 4★ için 3, 5★ için 4 parça.', 'Each star raises the level cap by 10 and strengthens every effect by 10%. Duplicates give star shards: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★.') + '</small></p>' +
     epSat + (typeof ktzDetayNot === 'function' ? ktzDetayNot(id, c, def) : '') + '<div class="btns" style="margin-top:10px;justify-content:flex-end;flex-wrap:wrap;gap:6px">' + (ak ? '' : '<button class="sm" data-kmkak="' + id + '">🎖️ ' + kkL('Baş komutan yap', 'Make commander') + '</button>') +
     (!mx ? (function () { const ep = komkEpGerek((c.sv || 1) + 1); return '<button class="sm g" data-kmkup="' + id + '"' + ((K.ep || 0) < ep ? ' disabled' : '') + '>' + kkL('Yükselt · ', 'Upgrade · ') + '📜 ' + fmt(ep) + ' / ' + fmt(K.ep || 0) + '</button>'; })()
       : (c.y || 1) < KOMK_YMAX ? '<button class="sm g" disabled>' + kkL('Sv sınırı · yıldız gerek', 'Level cap · needs a star') + '</button>'
       : (c.u || 0) >= KOMK_UMAX ? '<button class="sm g" disabled>✦ ' + kkL('Tam ustalaştı', 'Fully mastered') + '</button>'
       : (function () { const G = komkUyanGerek(c), pOk = (c.up || 0) >= G.p && (K.ep || 0) >= G.g, cOk = (S.cr || 0) >= G.cr && (K.ep || 0) >= G.g; return '<button class="sm" data-kmkuy="p"' + (pOk ? '' : ' disabled') + '>✦ ' + kkL('Uyandır', 'Awaken') + ' · ' + (c.up || 0) + '/' + G.p + kkL(' parça', ' shards') + ' · 📜 ' + fmt(G.g) + '</button><button class="sm g" data-kmkuy="cr"' + (cOk ? '' : ' disabled') + '>👑 ' + G.cr + kkL(' taç', ' crowns') + ' · 📜 ' + fmt(G.g) + '</button>'; })()) +
-    ((typeof secpSay === 'function' && secpSay() > 0 && ((c.y || 1) < KOMK_YMAX || (c.u || 0) < KOMK_UMAX)) ? '<button class="sm" data-kmksp="1">⭐ ' + kkL('Seçmeli parça kullan', 'Use selectable shard') + ' (' + secpSay() + ')</button>' : '') + (typeof ktzDugme === 'function' ? ktzDugme(id, c, def) : '') + '<button class="sm kmkkov" data-kmkkov="1">🚪 ' + kkL('Kov', 'Dismiss') + '</button></div>';
+    ((typeof secpSay === 'function' && secpSay() > 0 && ((c.y || 1) < KOMK_YMAX || (c.u || 0) < KOMK_UMAX)) ? '<button class="sm" data-kmksp="1">⭐ ' + kkL('Seçmeli parça kullan', 'Use selectable shard') + ' (' + secpSay() + ')</button>' : '') + (typeof ktzDugme === 'function' ? ktzDugme(id, c, def) : '') + (typeof kmkKaleDugme === 'function' ? kmkKaleDugme(id) : '') + '<button class="sm kmkkov" data-kmkkov="1">🚪 ' + kkL('Kov', 'Dismiss') + '</button></div>';
   setTimeout(function () { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f && !komkDetay._ac) f.classList.add('dn'); komkDetay._ac = 0; }, 120);
   kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function (e, b) {
     if (!b) return;
@@ -312,6 +312,7 @@ function komkDetay(id) {
     if (b.dataset.kmksp) { secpKullan(id); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmkkov) { komkKovSor(id); return; }
     if (b.dataset.kya) { kyaAc(id); return; }
+    if (b.dataset.kmkkale) { kmkKaleYap(id); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } return; }
     if (b.dataset.ktz) { ktzIs(id, b.dataset.ktz); return; }
     if (b.dataset.kmkruh) { komkRuhUyandir(id, b.dataset.kmkruh); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmkuy) { komkUyandir(id, b.dataset.kmkuy); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }

@@ -131,9 +131,9 @@ function kyaDugMetin(D, sv) {
     const L = o.apply(this, arguments).slice();
     try {
       const ek = function (id, k) { const c = kyaKart(id), def = c && komkDef(id); if (!def) return; kyaEtki(def, c, k).forEach(function (x) { if (x[0] === tur) L.push({ x: x[1], b: x[2], w: x[3] }); }); };
-      const K = komk(); if (K.ak) ek(K.ak, 1);
+      const K = komk(), A0 = komkAktif(); if (A0) ek(A0.id, 1);
       const A = window._kahAktif; let j = 0;
-      (Array.isArray(A) ? A : A ? [A] : []).forEach(function (h) { if (!h || !h.kart || h.kart === K.ak) return; ek(h.kart, j ? KYA_YARD : 1); j++; });
+      (Array.isArray(A) ? A : A ? [A] : []).forEach(function (h) { if (!h || !h.kart || h.kart === K.ak || (A0 && h.kart === A0.id)) return; ek(h.kart, j ? KYA_YARD : 1); j++; });
     } catch (e) { }
     return L;
   };

@@ -34,7 +34,7 @@ function hit(at, df, out, mx, p) {
     }
     if (wt <= 0) { wt = 0; for (const d in df) { wd[d] = df[d] || 0; wt += wd[d]; } }
     if (wt <= 0) continue;
-    const taban = at[a] * AT[a] * (ben ? mA * tW(a) * (a === 'cat' ? 1.5 : 1) : mB) * hvU(a) * szIlkTur(a, r);
+    const taban = at[a] * AT[a] * (ben ? mA * tW(a) * (a === 'cat' ? 1.5 : 1) : mB * (window._kkBW && typeof kmkBW === 'function' ? kmkBW(a) : 1)) * hvU(a) * szIlkTur(a, r);
     for (const d in df) {
       if (!wd[d]) continue;
       const x = taban * (ben && typeof tczOzel === 'function' ? tczOzel(a, d) : 1) * (wd[d] / wt) * mul(a, d) * szZirhCarp(a, d, !ben);
