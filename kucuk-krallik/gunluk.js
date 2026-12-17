@@ -128,7 +128,7 @@ function gnlDokun(e) {
     if (t.classList && t.classList.contains('tab') && t.dataset.t) { kkGun('sek', '📑 Sekme: ' + (t.textContent || '').trim()); return; }
     if (t.tagName === 'BUTTON' && t.disabled) {
       const now = Date.now(); if (now - gnlSonDok < 600) return; gnlSonDok = now;
-      const kart = t.closest('article,.card,.bdk,[data-k]'), ad = kart && (kart.dataset.k ? gnlAd(kart.dataset.k) : ((kart.querySelector('h3,b') || {}).textContent || ''));
+      const kart = t.closest('article,.card,.bdk,[data-k]'), bas = kart && kart.querySelector('h3,b'), ad = kart && (kart.dataset.k ? gnlAd(kart.dataset.k) : bas ? [].map.call(bas.childNodes, function (n) { return n.nodeType === 3 || (n.tagName !== 'BUTTON' && !(n.classList && n.classList.contains('kbil'))) ? n.textContent : ''; }).join('') : ''); // 17.317: başlıktaki ⓘ düğmesinin "i"si ada eklenmesin
       kkGun('tak', '🚫 Basılamayan düğme: "' + (t.textContent || '').trim().slice(0, 50) + '"' + (ad ? ' · ' + ad.trim().slice(0, 50) : '') + (t.title ? ' · ' + t.title.slice(0, 160) : ''));
       if (t.dataset.kilit && typeof toast === 'function') toast('🔒 ' + t.dataset.kilit); // 17.292: kilitli düğmeye dokununca nedenini söyle
     }
@@ -190,7 +190,7 @@ function kkGunlukInit() {
   let gizT = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { gizT = Date.now(); kkGun('ses', '⏸ Oyun arka planda'); gnlKaydet(); }
-    else { kkGun('ses', '▶️ Oyuna dönüldü' + (gizT ? ' · ' + gnlSure((Date.now() - gizT) / 1000) + ' sonra' : '')); setTimeout(function () { gnlOzet('dönüş'); }, 1500); }
+    else { kkGun('ses', '▶️ Oyuna dönüldü' + (gizT ? ' · ' + gnlSure((Date.now() - gizT) / 1000) + ' sonra' : '')); gnlOzetT = Date.now(); setTimeout(function () { gnlOzet('dönüş'); }, 1500); } // 17.317: dönüşte 5 dk özeti ayrıca yazılmaz (aynı saniyede iki özet satırı)
   });
   window.addEventListener('pagehide', gnlKaydet);
   window.addEventListener('error', function (e) { if (/ResizeObserver loop/.test(e.message || '')) return; /* 17.120: tarayıcının zararsız uyarısı, günlüğü dolduruyordu */ kkGun('hat', '❗ ' + (e.message || 'hata') + (e.filename ? ' @ ' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); });

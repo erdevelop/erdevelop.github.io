@@ -61,7 +61,7 @@ function byrsHtml(anim) {
   }
   if (L.length > 1) h += '<div class="byrsh">' + L.map(function (x) { return '<button class="sm' + (x === id ? '' : ' g') + '" data-bys="' + x + '">' + BNK[x].i + ' ' + byrsHiz(x).toFixed(1) + '</button>'; }).join('') + '</div>';
   h += '<p class="eff" style="margin:4px 0 6px"><small>' + BNK[id].i + ' ' + kkL(BNK[id].n[0], BNK[id].n[1]) + kkL(' · hız ', ' · speed ') + byrsHiz(id).toFixed(1) + kkL(' · 1. 5 puan, 2. 3, 3. 2, 4. 1 · hafta sonunda her 5 puana 💎 1', ' · 1st 5 pts, 2nd 3, 3rd 2, 4th 1 · 💎 1 per 5 points at week end') + '</small></p>';
-  h += '<div class="foot" style="gap:6px;align-items:center"><label class="byrsy"><input type="checkbox" data-byy="1"' + (byrsYem ? ' checked' : '') + '> ' + kkL('Yem ver (+2 hız) · ', 'Feed (+2 speed) · ') + '<i class="ic f"></i> ' + fmt(byrsYemBedel()) + '</label><button class="sm" data-byk="1"' + (hak < 1 ? ' disabled' : '') + '>🏁 ' + kkL('Koş', 'Race') + ' (' + hak + '/' + BYRS_GUN + ')</button></div>';
+  h += '<div class="foot" style="gap:6px;align-items:center"><label class="byrsy"><input type="checkbox" data-byy="1"' + (byrsYem ? ' checked' : '') + '> ' + kkL('Yem ver (+2 hız) · ', 'Feed (+2 speed) · ') + '<i class="ic f"></i> ' + fmt(byrsYemBedel()) + '</label><button class="sm" data-byk="1"' + (hak < 1 ? ' disabled data-kilit="' + kkEsc(kkL('Bugünkü ' + BYRS_GUN + ' yarış bitti; yarın yenilenir', 'Today\'s ' + BYRS_GUN + ' races are done; they reset tomorrow')) + '"' : '') + '>🏁 ' + kkL('Koş', 'Race') + ' (' + hak + '/' + BYRS_GUN + ')</button></div>';
   return h;
 }
 function byrsCiz(zorla, anim) {
