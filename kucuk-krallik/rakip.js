@@ -54,8 +54,9 @@ function rkpSarNpc() {
 function rkpSecBaskin() {
   const R = rkp(), L = RKP_ID.filter(function (id) { const n = rkpNpc(id); return n && !n.yenik; });
   if (!L.length) return null;
-  L.sort(function (a, b) { return (R.h[b] || 0) - (R.h[a] || 0); });
-  const id = L[0], p = .25 + (R.h[id] || 0) / 200;
+  // 17.298: iki rakip de saldırır; düşmanlığı yüksek olan daha sık (önce hep en düşman olan geliyordu, 2 yılda 390 baskının hepsi Lord Torvin)
+  const w = L.map(function (x) { return 10 + (R.h[x] || 0); }), top = w.reduce(function (a, b) { return a + b; }, 0); let r = Math.random() * top, k = 0; while (k < L.length - 1 && r >= w[k]) { r -= w[k]; k++; }
+  const id = L[k], p = .25 + (R.h[id] || 0) / 200;
   return Math.random() < p ? id : null;
 }
 function rkpBaskinKur(D, id) {
