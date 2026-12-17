@@ -74,13 +74,13 @@ const YNK_OZ = [
   { id: 'sonsuz', r: 'ikon/b-sonsuz.webp', e: '♾️', t: 'r', el: 'snzv', ad: ['Sonsuz araştırma', 'Endless research'], ac: function () { return typeof snzAcik === 'function' && snzAcik(); },
     d: ['Dört sınırsız araştırma: üretim, güç, yapım hızı ve ganimet; her seviye +%1.', 'Four endless research lines: output, power, build speed and loot; +1% per level.'] }
 ];
-// birlik yerleri (Köy 1, her çağda +1), araştırma kademeleri (II–V), binekler ve harikalar listeye eklenir
+// birlik yerleri (Köy/Kasaba 1, Şehir'den her çağda +1; otkAcikN), araştırma kademeleri (II–V), binekler ve harikalar listeye eklenir
 function ynkEkOz() {
   const L = [];
   for (let n = 2; n <= 6; n++) (function (n) {
     L.push({ id: 'otk' + n, r: 'ikon/b-birlikyeri.webp', e: '⚔️', t: 'o', el: 'otkmv', ad: [n + '. birlik yeri', 'Squad slot ' + n],
       ac: function () { return typeof otkAcikN === 'function' && otkAcikN() >= n; },
-      d: ['Bir birlik daha kurabilirsin: komutan ata, asker koy ve aynı anda bir sefer daha gönder.', 'You can form one more squad: assign commanders, add troops and send another march at once.'] });
+      d: ['Bir birlik daha kurabilirsin: komutan ata, asker koy ve onu ayrı bir orduyla sefere gönder.', 'You can form one more squad: assign commanders, add troops and send it out as a separate army.'] });
   })(n);
   if (typeof ARS_KADEME !== 'undefined') ARS_KADEME.forEach(function (kd, i) {
     if (!i || !kd.cag) return; const R = ['I', 'II', 'III', 'IV', 'V'][i] || (i + 1);
