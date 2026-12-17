@@ -15,6 +15,8 @@
 
 // [kimlik, simge, Türkçe ad, İngilizce ad, ne yapar: 't:x' sekme, 'g:x' alt çubuk grubu, 'b:id' düğme, 'etk' etkinlik çipi]
 const HUD_SOL = [
+  // 17.287: Ansiklopedi (ansiklopedi.js); sütun ters dizildiği için ilk satır menünün en altında
+  ['ans', 'b-destan', 'Ansiklopedi', 'Encyclopedia', 'f:ansAc'],
   ['etk', 'u-etkinlik', 'Etkinlik', 'Events', 'etk'],
   ['g', 't-g', 'Görevler', 'Quests', 't:g'],
   ['l', 't-l', 'Lord', 'Lord', 't:l'],
@@ -69,6 +71,7 @@ function hudYap(ne) {
   if (ne === 'etk') { const c = document.querySelector('#kkSerit [data-sc="etk"]'); if (c) c.click(); return; }
   if (k === 't:') return hudSekme(v);
   if (k === 'g:') { try { gezBas(v); } catch (e) { } return; }
+  if (k === 'f:') { try { if (typeof window[v] === 'function') window[v](); } catch (e) { } return; }
   if (k === 'b:') { const o = document.getElementById(v); if (o) o.click(); if (v === 'ayarBtn') setTimeout(function () { try { gezAyarKoy(); } catch (e) { } }, 60); }
 }
 function hudKlasik(on) {

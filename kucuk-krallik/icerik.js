@@ -587,6 +587,7 @@ function icerikInit() {
   try { if (typeof komkBioInit === 'function') komkBioInit(); } catch (e) { console.error('komkBioInit', e); }
   try { if (typeof hzcInit === 'function') hzcInit(); } catch (e) { console.error('hzcInit', e); }
   try { if (typeof kvzInit === 'function') kvzInit(); } catch (e) { console.error('kvzInit', e); }
+  try { if (typeof ansInit === 'function') ansInit(); } catch (e) { console.error('ansInit', e); }
   try { if (typeof tyInit === 'function') tyInit(); } catch (e) { console.error('tyInit', e); }
   try { if (typeof koyInit === 'function') koyInit(); } catch (e) { console.error('koyInit', e); }
   try { if (typeof hbInit === 'function') hbInit(); } catch (e) { console.error('hbInit', e); }

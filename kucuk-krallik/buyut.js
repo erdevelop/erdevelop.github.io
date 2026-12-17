@@ -184,6 +184,7 @@
         const K = KAHS[m[1]]; B.satir = (K.i || '') + ' ' + L(K.n, K.ne); if (!B.ad) B.ad = L(K.n, K.ne); B.ack = L(K.d, K.de);
       } else ek(src, B);
     } catch (x) { }
+    if (!B.ack && typeof ansBilgi === 'function') try { ansBilgi(src, B); } catch (x) { } // 17.287: kale görünümü, müze eseri, olay, destan, liman, tuzak, çağ
     if (!B.ack) try { baglam(t, B); } catch (x) { }
     return B;
   }
