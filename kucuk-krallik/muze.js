@@ -20,6 +20,7 @@ const MUZE = [
 ];
 const MUZE_OLAS = .06, MUZE_GUN = 3;
 // koleksiyon simgesi: ikon/muz-<id>.webp (gorsel.js IK_VAR'da varsa)
+function meIk(x) { return typeof IK_VAR !== 'undefined' && IK_VAR['me-' + x[0]] && typeof ikRes === 'function' ? ikRes('me-' + x[0], x[1]) : x[1]; }
 function muzIk(K) { return typeof IK_VAR !== 'undefined' && IK_VAR['muz-' + K.id] && typeof ikRes === 'function' ? ikRes('muz-' + K.id, K.i) : K.i; }
 function muze() { if (!S.muze || typeof S.muze !== 'object') S.muze = { e: {}, g: null }; if (!S.muze.e) S.muze.e = {}; const d = new Date().toDateString(); if (!S.muze.g || S.muze.g.d !== d) S.muze.g = { d: d, n: 0 }; return S.muze; }
 function muzeTam(K) { const M = (S.muze && S.muze.e) || {}; return K.e.every(function (x) { return M[K.id + '.' + x[0]]; }); }
@@ -61,7 +62,7 @@ function muzeHtml() {
   h += '<div class="muzl">' + MUZE.map(function (K) {
     const n = K.e.filter(function (x) { return M.e[K.id + '.' + x[0]]; }).length, tam = n === 4;
     return '<div class="muzr' + (tam ? ' tam' : '') + '"><div class="muzh"><b>' + muzIk(K) + ' ' + kkL(K.n[0], K.n[1]) + '</b><small>' + n + '/4 · ' + (tam ? '✓ ' : '') + kkL(K.bd[0], K.bd[1]) + '</small></div><div class="muze">' +
-      K.e.map(function (x) { const var_ = M.e[K.id + '.' + x[0]]; return '<span class="' + (var_ ? 'var' : 'yok') + '" title="' + kkEsc(var_ ? kkL(x[2], x[3]) : '?') + '">' + (var_ ? x[1] : '❔') + '<small>' + (var_ ? kkEsc(kkL(x[2], x[3])) : '???') + '</small></span>'; }).join('') + '</div></div>';
+      K.e.map(function (x) { const var_ = M.e[K.id + '.' + x[0]]; return '<span class="' + (var_ ? 'var' : 'yok') + '" title="' + kkEsc(var_ ? kkL(x[2], x[3]) : '?') + '">' + (var_ ? meIk(x) : '❔') + '<small>' + (var_ ? kkEsc(kkL(x[2], x[3])) : '???') + '</small></span>'; }).join('') + '</div></div>';
   }).join('') + '</div>';
   if (tamN) h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Tamamlanan koleksiyon: ', 'Completed collections: ') + tamN + '</small></p>';
   return h;
