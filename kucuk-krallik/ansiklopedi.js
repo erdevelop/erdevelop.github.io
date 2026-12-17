@@ -194,7 +194,7 @@ function ansInit() {
     '#ansM .ansR{flex:0 0 56px;width:56px;height:56px;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.12);cursor:zoom-in}#ansM .ansRe{display:flex;align-items:center;justify-content:center;font-size:30px;cursor:default}' +
     '#ansM .ansB{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#ansM .ansB b{font-size:15px}#ansM .ansB small{font-size:12px;font-weight:700;color:var(--gold,#9a6a06)}#ansM .ansB p{margin:2px 0 0;font-size:13.5px;line-height:1.45}#ansM .ansB .ansZ{font-weight:700}' +
     '#ansM .ansYok{text-align:center;color:var(--mute);margin-top:30px}' +
-    '.card.bres.wonk{position:relative;padding-left:90px;min-height:88px}@media (max-width:360px){.card.bres.wonk{padding-left:78px}}' + // 17.289: Harikalar kartı resmi (tuccar.js)
+    '.card.bres.wonk{position:relative;padding-left:90px;min-height:88px}@media (max-width:360px){.card.bres.wonk{padding-left:78px}}' + // 17.290: Harikalar kartı resmi (tuccar.js)
     '#ansKart{display:flex;align-items:center;gap:10px;cursor:pointer}#ansKart .i{font-size:22px}#ansKart div{flex:1}#ansKart b{display:block}#ansKart small{color:var(--mute)}';
   document.head.appendChild(st);
   // Ayarlar: Kılavuz kartının altına

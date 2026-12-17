@@ -81,7 +81,7 @@ function hudKlasik(on) {
   setTimeout(function () { try { aeBoy(); kzUygula(); gezCiz(); } catch (e) { } }, 30);
 }
 function hudDugme(r, cls) {
-  return '<button type="button" class="hudD ' + (cls || '') + '" data-h="' + r[0] + '" data-ne="' + r[4] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt="" decoding="async"><i class="hudN hide"></i></span><span class="hudL">' + kkL(r[2], r[3]) + '</span></button>';
+  return '<button type="button" class="hudD ' + (cls || '') + '" data-h="' + r[0] + '" data-ne="' + r[4] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + r[1] + '.webp' + (r[0] === 'g' ? '?v=3' : '') + '" alt="" decoding="async"><i class="hudN hide"></i></span><span class="hudL">' + kkL(r[2], r[3]) + '</span></button>';
 }
 // sekme (ya da grup) açık mı, rozeti ne
 function hudDurum(ne) {
@@ -377,7 +377,7 @@ function hudInit() {
     '<div class="hudP" id="hudPorW"><button type="button" class="hudD" id="hudPor" data-ne="t:p" aria-label="' + kkL('Profil', 'Profile') + '"><span class="hudC"></span><i id="hudSv"></i><span class="hudL">' + kkL('Profil', 'Profile') + '</span></button>' +
     '<div id="hudGucS"><span id="hudGuc">⚔ <b></b></span>' + '<button type="button" class="hudD" id="hudAyar" data-ne="b:ayarBtn" aria-label="' + kkL('Ayarlar', 'Settings') + '"><span class="hudC"><img src="kucuk-krallik/ikon/u-ayar.webp" alt=""></span></button></div></div>' +
     '<div class="hudP" id="hudUst"><div id="hudKayS"><button type="button" id="hudCek" aria-expanded="true" aria-label="' + kkL('Kaynakları gizle / göster', 'Hide / show resources') + '"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M3 3l6 7-6 7" fill="none" stroke="#f5d27a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="hudKay" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' +
-    HUD_KAY.map(function (r) { return '<span class="hudK" data-i="' + r[2] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt=""></span><b></b></span>'; }).join('') +
+    HUD_KAY.map(function (r) { return '<span class="hudK" data-i="' + r[2] + '"><span class="hudC"><img src="kucuk-krallik/ikon/' + r[1] + '.webp' + (r[0] === 'g' ? '?v=3' : '') + '" alt=""></span><b></b></span>'; }).join('') +
     '<span class="hudK" data-i="6"><span class="hudC"><b>💎</b></span><b></b></span></button></div><button type="button" id="hudDur"></button></div>' +
     // 17.104: sol sütun iş sırasına kaldı (hudis.js); düğmeler sağda Arena'nın altında
     '<div class="hudP" id="hudLonW">' + hudDugme(HUD_LON, 'hudSagB') + '</div>' + '<div class="hudP" id="hudMkP"></div><div class="hudP hudSag">' + HUD_SOL.map(function (r) { return hudDugme(r); }).join('') + '</div>' +
@@ -387,7 +387,7 @@ function hudInit() {
   if (hudCekKapali()) { document.documentElement.classList.add('hudCekik'); hud.querySelector('#hudCek').setAttribute('aria-expanded', 'false'); }
   const bas = document.createElement('div'); bas.id = 'kkBas';
   bas.innerHTML = '<button type="button" class="bsEv" aria-label="' + kkL('Kaleye dön', 'Back to the castle') + '" title="' + kkL('Kaleye dön', 'Back to the castle') + '"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M7 8 2 14l5 6" fill="none" stroke="#f5d27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 26V9h3v3h3V9h3v3h3V9h3v3h3V9h3v17h-8v-6a2.5 2.5 0 0 0-5 0v6z" fill="#f5d27a"/></svg></button><div class="bsAd"></div>' +
-    '<button type="button" class="bsK" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' + HUD_KAY.map(function (r) { return '<span data-i="' + r[2] + '"><img src="kucuk-krallik/ikon/' + r[1] + '.webp" alt=""><b></b></span>'; }).join('') + '<span data-i="6"><i>💎</i><b></b></span></button>';
+    '<button type="button" class="bsK" aria-label="' + kkL('Kaynaklar', 'Resources') + '">' + HUD_KAY.map(function (r) { return '<span data-i="' + r[2] + '"><img src="kucuk-krallik/ikon/' + r[1] + '.webp' + (r[0] === 'g' ? '?v=3' : '') + '" alt=""><b></b></span>'; }).join('') + '<span data-i="6"><i>💎</i><b></b></span></button>';
   document.body.appendChild(bas);
   bas.querySelector('.bsEv').addEventListener('click', hudEve);
   bas.querySelector('.bsK').addEventListener('click', function () { try { sfx('tap'); } catch (e) { } try { const k = document.documentElement.classList.contains('kkResK'); gezResKoy(k); if (k) window.scrollTo(0, 0); } catch (e) { } });
