@@ -53,7 +53,7 @@
     if ((typeof sk !== 'undefined' && sk.acik) || Date.now() - (window._skPop || 0) < 700) { window._skPop = 0; return; }
     const k = yigin.pop(); if (!k) return;
     if (window.kkSahneAkt) { it(k); return; } // savaş sahnesi oynarken dokunma
-    if (k.indexOf('atla') === 0) { // 17.308: bir düğme başka ekrana atlatmıştı: geldiğin ekrana dön
+    if (k.indexOf('atla') === 0) { // 17.309: bir düğme başka ekrana atlatmıştı: geldiğin ekrana dön
       const s = ATLA[k]; delete ATLA[k];
       if (s) geriDon(s);
       else if (yigin.length) { try { history.back(); } catch (e) { } } // eskimiş kayıt: bir adım daha
@@ -143,7 +143,7 @@
     const x = document.getElementById('mapClose'); if (x && x.onclick === hKapat) x.onclick = window.mapKapa;
   }
 
-  /* ---- 17.308: atlama yığını (Erdal: "geri tuşları bir önceki ekranı göstersin")
+  /* ---- 17.309: atlama yığını (Erdal: "geri tuşları bir önceki ekranı göstersin")
      Bir düğme oyuncuyu başka bir bölüme atlatırsa (Birlik oluştur, kartlardaki Git, yeni açılan kartı, çağ şartı, rapordan hedefe...)
      atlamadan önceki ekran (bölüm, alt sekme, seçili hedef, harita açık mı, kaydırma) saklanır. Sol alttaki Geri ve telefonun
      geri tuşu önce oraya döndürür. Genel kural: kullanıcının dokunuşundan kısa süre sonra kodla (isTrusted değil) yapılan bölüm
