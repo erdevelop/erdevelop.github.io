@@ -11,7 +11,10 @@
    - Bulut okunamazsa (giriş yok, kural yok, kale hâlâ merkezde) eski kişisel Taht kalesi aynen çalışır.
    Durum: S.sry = {g:{d,n}, ty, vt, vb, al, ben}. */
 (function () {
-  const KOL = 'kk_saray', BEL = 'durum', HAK = 3, EN = 10, GERI = .25, REG = .02, KAL = 3600e3, NPC0 = 1500, MINI = 600, CARP = 3, BUYU = .5, RL_CARP = 1.5;
+  const OX = typeof KK_OLC !== 'undefined' ? KK_OLC : 1; // 17.293: asker ×10; belgede hp/max/nmax eski birimde (÷OX) durur, kural (max ≤ 1 Mn) değişmez
+  const KOL = 'kk_saray', BEL = 'durum', HAK = 3, EN = 10, GERI = .25, REG = .02, KAL = 3600e3, NPC0 = 1500 * OX, MINI = 600 * OX, CARP = 3, BUYU = .5, RL_CARP = 1.5;
+  function ic(d) { if (!d) return d; const o = Object.assign({}, d); ['hp', 'max', 'nmax'].forEach(function (k) { if (typeof o[k] === 'number') o[k] = o[k] * OX; }); if (o.sl && typeof o.sl.n === 'number') o.sl = Object.assign({}, o.sl, { n: o.sl.n * OX }); return o; }
+  function dis(d) { if (!d) return d; const o = Object.assign({}, d); ['hp', 'max', 'nmax'].forEach(function (k) { if (typeof o[k] === 'number') o[k] = Math.round(o[k] / OX); }); if (o.sl && typeof o.sl.n === 'number') o.sl = Object.assign({}, o.sl, { n: Math.round(o.sl.n / OX) }); return o; }
   const NPC_MIX = { inf: 4, spear: 3, arch: 3, cav: 2, cat: 1 };
   const C = { d: null, t: 0, ok: 0, uid: '', mesgul: false, hata: 0, tk: null };
 
@@ -57,7 +60,7 @@
   /* ---------- bulut ---------- */
   async function tutamak() { if (typeof bulut !== 'function') return null; const h = await kkSureli(bulut(), 12000); if (h) C.uid = h.uid; return h; }
   function yeniHafta(x, H) {
-    const nmax = x ? Math.max(NPC0, Math.min(60000, Math.round((+x.nmax || NPC0) * (x.sah ? 1.15 : .9)))) : NPC0;
+    const nmax = x ? Math.max(NPC0, Math.min(60000 * OX, Math.round((+x.nmax || NPC0) * (x.sah ? 1.15 : .9)))) : NPC0;
     return { h: H, sah: '', ad: '', u: '', ua: '', hp: nmax, max: nmax, nmax: nmax, th: Date.now(), ts: Date.now(), kal: 0, mix: NPC_MIX, m: 1.3, sl: null,
       son: x && x.sah ? { h: x.h, ts: x.ts || 0, sah: x.sah, ad: String(x.ad || ''), u: x.u || '', ua: String(x.ua || '') } : (x && x.son) || null };
   }
@@ -67,14 +70,14 @@
     try {
       const h = await tutamak(); if (!h) { C.ok = 0; C.t = Date.now(); return; }
       const ref = h.db.collection(KOL).doc(BEL), H = hafta();
-      let snap = await kkSureli(ref.get(), 12000), d = snap.exists ? snap.data() : null;
+      let snap = await kkSureli(ref.get(), 12000), d = snap.exists ? ic(snap.data()) : null;
       if (d && d.son && d.son.h != null) odulKontrol(d.son);
       if (d && d.h !== H && d.sah) odulKontrol({ h: d.h, sah: d.sah, u: d.u });
       if (!d || d.h !== H) {
         d = await h.db.runTransaction(async function (tx) {
-          const s = await tx.get(ref), x = s.exists ? s.data() : null;
+          const s = await tx.get(ref), x = s.exists ? ic(s.data()) : null;
           if (x && x.h === H) return x;
-          const y = yeniHafta(x, H); tx.set(ref, y); return y;
+          const y = yeniHafta(x, H); tx.set(ref, dis(y)); return y;
         });
       }
       C.d = d; C.ok = 1; C.hata = 0; C.t = Date.now();
@@ -226,15 +229,15 @@
       const h = await tutamak(); if (!h) throw 0;
       const ref = h.db.collection(KOL).doc(BEL);
       sonuc = await h.db.runTransaction(async function (tx) {
-        const s = await tx.get(ref), x = s.exists ? s.data() : null;
+        const s = await tx.get(ref), x = s.exists ? ic(s.data()) : null;
         if (!x || x.h !== d.h || x.sah !== d.sah || (+x.kal || 0) > Date.now()) return { degisti: 1, x: x };
         const kalan = hpNow(x) - olen, now = Date.now(), n = kkTot(surv), sl = { ad: benAd(), n: Math.round(olen), t: now };
         if (kalan < 1 && n >= 1) {
           const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), hp: n, max: n, th: now, ts: now, kal: now + KAL, mix: Object.assign({}, surv), m: Math.round(Math.max(1, Math.min(4, benM)) * 100) / 100, sl: sl });
-          tx.set(ref, y); return { al: 1, x: y };
+          tx.set(ref, dis(y)); return { al: 1, x: y };
         }
         const y = Object.assign({}, x, { hp: Math.max(0, Math.round(kalan)), th: now, sl: sl });
-        tx.set(ref, y); return { x: y };
+        tx.set(ref, dis(y)); return { x: y };
       });
     } catch (e) { toast(kkL('Saray sonucu yazılamadı (bağlantı yok); birlik geri dönüyor', 'The palace result could not be saved (offline); the squad is returning')); return; }
     if (sonuc.x) { C.d = sonuc.x; C.t = Date.now(); }
@@ -262,11 +265,11 @@
       const h = await tutamak(); if (!h) throw 0;
       const ref = h.db.collection(KOL).doc(BEL), key = benimKey();
       x = await h.db.runTransaction(async function (tx) {
-        const s = await tx.get(ref), y = s.exists ? s.data() : null;
+        const s = await tx.get(ref), y = s.exists ? ic(s.data()) : null;
         if (!y || y.h !== hafta() || y.sah !== key) return null;
         const mix = Object.assign({}, y.mix || {}); for (const k in A) mix[k] = (+mix[k] || 0) + A[k];
-        const mx = Math.min(500000, (+y.max || 0) + n), z = Object.assign({}, y, { hp: Math.min(mx, Math.round(hpNow(y)) + n), max: mx, th: Date.now(), mix: mix });
-        tx.set(ref, z); return z;
+        const mx = Math.min(500000 * OX, (+y.max || 0) + n), z = Object.assign({}, y, { hp: Math.min(mx, Math.round(hpNow(y)) + n), max: mx, th: Date.now(), mix: mix });
+        tx.set(ref, dis(z)); return z;
       });
     } catch (e) { toast(kkL('Takviye yazılamadı (bağlantı yok); birlik geri dönüyor', 'Could not reinforce (offline); the squad is returning')); return; }
     if (!x) { oku(true); return toast(kkL('Saray artık sizde değil; birlik geri dönüyor', 'The palace is no longer yours; the squad is returning')); }
@@ -289,13 +292,13 @@
       const h = await tutamak(); if (!h) throw 0;
       const ref = h.db.collection(KOL).doc(BEL);
       x = await h.db.runTransaction(async function (tx) {
-        const s = await tx.get(ref), y = s.exists ? s.data() : null;
+        const s = await tx.get(ref), y = s.exists ? ic(s.data()) : null;
         if (!y || y.h !== K.h || y.ts !== K.ts || y.sah !== K.sah) return null;
         const r = y.max ? Math.max(0, Math.min(1, hpNow(y) / y.max)) : 0, g = {}, mix = Object.assign({}, y.mix || {}); let n = 0, top = 0;
         for (const k in K.A) { const v = Math.round(K.A[k] || 0); if (!U[k] || v < 1) continue; top += v; const a = Math.round(v * r); if (a > 0) { g[k] = a; n += a; } mix[k] = Math.max(0, (+mix[k] || 0) - v); if (!mix[k]) delete mix[k]; }
         const mx = Math.max(1, Math.round((+y.max || 0) - top)), hp = Math.max(0, Math.min(mx, Math.round(hpNow(y) - n)));
         G = g; const z = Object.assign({}, y, { hp: hp, max: mx, th: Date.now(), mix: Object.keys(mix).length ? mix : y.mix });
-        tx.set(ref, z); return z;
+        tx.set(ref, dis(z)); return z;
       });
     } catch (e) { toast(kkL('Geri çağrılamadı (bağlantı yok)', 'Could not recall (offline)')); return; }
     finally { C.cg = 0; }
@@ -525,15 +528,15 @@
       const h = await tutamak(); if (!h) throw 0;
       const ref = h.db.collection(KOL).doc(BEL);
       son = await h.db.runTransaction(async function (tx) {
-        const g = await tx.get(ref), x = g.exists ? g.data() : null, now = Date.now();
+        const g = await tx.get(ref), x = g.exists ? ic(g.data()) : null, now = Date.now();
         if (!x || x.h !== P.sh || String(x.sah || '') !== String(P.sk || '') || (+x.kal || 0) > now) return { degisti: 1 };
         if (s.win) {
           const mx = Math.max(MINI, Math.round(s.top * RL_CARP));
           const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), hp: mx, max: mx, th: now, ts: now, kal: now + KAL, mix: mix, m: 1.5, sl: { ad: benAd(), n: Math.round(olen), t: now } });
-          tx.set(ref, y); return { al: 1, x: y };
+          tx.set(ref, dis(y)); return { al: 1, x: y };
         }
         const y = Object.assign({}, x, { hp: Math.max(1, Math.round(hpNow(x) - olen)), th: now, sl: { ad: benAd(), n: Math.round(olen), t: now } });
-        tx.set(ref, y); return { x: y };
+        tx.set(ref, dis(y)); return { x: y };
       });
     } catch (e) { r.sryH = (r.sryH || 0) + 1; return false; }
     r.sryOk = 1;

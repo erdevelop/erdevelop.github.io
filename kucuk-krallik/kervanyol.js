@@ -40,7 +40,7 @@ function kyolBaskin(oran) {
   else toast('💀 ' + kkL('Muhafızlar seni püskürttü, kervan kaçtı', 'The guards drove you off and the caravan got away'));
   save(); render(); kyolCiz(true);
 }
-function kyolMuhSay() { return 10 + 2 * ((S.lv && S.lv.trader) || 0); }
+function kyolMuhSay() { return (10 + 2 * ((S.lv && S.lv.trader) || 0)) * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1); } // 17.293: asker ×10
 function kyolMuhafiz() {
   const c = S.caravan, K = kyol(); if (!c || !(c.e > Date.now())) return toast(kkL('Yolda kervanın yok', 'You have no caravan on the road'));
   if (K.esk) return toast(kkL('Kervanın zaten korunuyor', 'Your caravan is already guarded'));

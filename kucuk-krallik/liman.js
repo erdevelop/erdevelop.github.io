@@ -2,7 +2,7 @@
 /* Küçük Krallık · Liman ve donanma (17.12)
    Şehir çağında Savaş sekmesinde "Liman" kartı açılır.
    · Liman Sv 1–20: odun, taş, altın ve süreyle yükselir (bedel çağla artar). Her seviye 2 gemi yeri açar.
-   · Kadırga: odun + demir + altın, tanesi 10 dk. Her gemi 50 + 5 × liman Sv asker taşır ve sefere +%2 güç verir (en çok +%30).
+   · Kadırga: odun + demir + altın, tanesi 10 dk. Her gemi (50 + 5 × liman Sv) × 10 asker taşır (17.293) ve sefere +%2 güç verir (en çok +%30).
    · Korsan adaları (8 ada): her ada günde bir kez yağmalanır; sıradaki ada öncekini bir kez yenince açılır.
      Sefer gidiş süresi 10 + 5 × ada dk; savaş varışta değil çıkışta hesaplanır, ordu ve ödül dönüşte gelir.
      Ordu %30 kayıpta geri çekilir. Kayıp oranının yarısı kadar gemi batar. İlk zaferde seçmeli parça.
@@ -33,7 +33,7 @@ function lmnSure(lv) { return Math.round(300 * Math.pow(lv + 1, 1.35) * (typeof 
 function lmnIk(A) { const n = LMN_ADA.indexOf(A); return n >= 0 && typeof IK_VAR !== 'undefined' && IK_VAR['lim-' + n] && typeof ikRes === 'function' ? ikRes('lim-' + n, A.i) : A.i; }
 function lmnGemiBedel() { const c = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = { w: Math.round(160 * c), i: Math.round(60 * c), g: Math.round(15 * c) }; if (typeof kkUretBedel === 'function') { const u = kkUretBedel({ w: 160, i: 60 }, 5); o.w = u.w; o.i = u.i; } return o; }
 function lmnYer() { return lmn().lv * 2; }
-function lmnTasi() { return 50 + 5 * lmn().lv; }
+function lmnTasi() { return (50 + 5 * lmn().lv) * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1); } // 17.293: asker ×10
 function lmnGemiBonus(n) { return Math.min(.3, .02 * n); }
 function lmnAdaLv(i) { return Math.max(4, (S.wave || 1)) + 2 + i * 4; }
 function lmnDusman(i) { return kkMiniDusman(lmnAdaLv(i), LMN_ADA[i].mix, 1.15 + i * .05, 0); }

@@ -25,7 +25,7 @@ function lcKalanHak() { return Math.max(0, LC_HAK - lcGun().n); }
 function lcEv() { const A = {}; for (const k in U) { const n = Math.floor(S.ar[k] || 0); if (n > 0) A[k] = n; } return A; }
 // canavarın ordusu: dalga dağılımında, evdeki ordunun 1,5 katı
 function lcDusman() {
-  const P = kkTot(lcEv()), base = enemy(Math.max(1, S.wave || 1)), bt = kkTot(base) || 1, hedef = Math.max(10, Math.round(P * LC_KAT)), E = {};
+  const P = kkTot(lcEv()), base = enemy(Math.max(1, S.wave || 1)), bt = kkTot(base) || 1, hedef = Math.max(10 * KK_OLC, Math.round(P * LC_KAT)), E = {};
   for (const k in base) E[k] = Math.max(1, Math.round(base[k] * hedef / bt));
   return E;
 }

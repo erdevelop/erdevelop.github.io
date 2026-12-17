@@ -112,8 +112,8 @@ function kdHtml(r) {
     if (top > 0) {
       h += '<h4>' + kkL('Ordunun tüketimi', 'Army upkeep') + '</h4>';
       let e = 1; try { e = sm('eat'); } catch (x) { }
-      Object.keys(U).forEach(function (k) { const n = S.ar[k] || 0; if (!n) return; const v = n * U[k][r] * e; h += kdSatir((typeof birimIk === 'function' ? birimIk(k) : '') + fmt(n) + ' ' + kkT(U[k].n), '−' + fmtR(v) + ' /' + kkL('sn', 's'), 'alt'); });
-      const sc = S.ar.sc || 0; if (sc) h += kdSatir('🔭 ' + fmt(sc) + ' ' + kkL('kâşif', 'scouts'), '−' + fmtR(sc * (r === 'f' ? .02 : .015) * e) + ' /' + kkL('sn', 's'), 'alt');
+      Object.keys(U).forEach(function (k) { const n = S.ar[k] || 0; if (!n) return; const v = n / (typeof KK_OLC !== 'undefined' ? KK_OLC : 1) * U[k][r] * e; /* 17.293 */ h += kdSatir((typeof birimIk === 'function' ? birimIk(k) : '') + fmt(n) + ' ' + kkT(U[k].n), '−' + fmtR(v) + ' /' + kkL('sn', 's'), 'alt'); });
+      const sc = S.ar.sc || 0; if (sc) h += kdSatir('🔭 ' + fmt(sc) + ' ' + kkL('kâşif', 'scouts'), '−' + fmtR(sc * (r === 'f' ? .005 : .00375) * e) + ' /' + kkL('sn', 's'), 'alt');
       if (Math.abs(e - 1) > 1e-6) h += kdSatir(kkL('Mevsim etkisi (yukarıdakilere dahil)', 'Season effect (included above)'), '<span class="eks">' + kdYuzde(e) + '</span>', 'alt');
       h += kdSatir(kkL('Toplam tüketim', 'Total upkeep'), '−' + fmtR(top) + ' /' + kkL('sn', 's'));
       h += '<p class="kdnot kkDet">' + kkL('Seferdeki ve revirdeki askerler tüketmez.', 'Soldiers on a march or in the infirmary do not eat.') + '</p>';

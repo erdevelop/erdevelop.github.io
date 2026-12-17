@@ -116,6 +116,7 @@ function buHtml(k) {
       buSat(kkL('Zayıf olduğu (×0,5 hasar)', 'Weak against (×0.5 damage)'), z.length ? kkEsc(z.join(', ')) : '—') +
       (k === 'cat' ? buSat(kkL('Uzmanlık', 'Speciality'), kkL('Dünya Kuşatması surları', 'World Siege walls')) : '') + '</div>';
     let e = 1; try { e = sm('eat'); } catch (x) { }
+    e /= (typeof KK_OLC !== 'undefined' ? KK_OLC : 1); // 17.293: asker ×10, asker başı tüketim ÷10
     h += '<p class="bdh2">🍞 ' + kkL('Tüketim', 'Upkeep') + '</p><div class="bdt">' +
       buSat(kkL('Asker başı', 'Per soldier'), '<i class="ic f"></i>' + fmtR(u.f * e) + ' · <i class="ic a"></i>' + fmtR(u.a * e) + ' /' + kkL('sn', 's')) +
       (y.ev ? buSat(kkL('Evdeki ' + fmt(y.ev) + ' asker', 'Your ' + fmt(y.ev) + ' at home'), '<i class="ic f"></i>' + fmtR(u.f * e * y.ev) + ' · <i class="ic a"></i>' + fmtR(u.a * e * y.ev) + ' /' + kkL('sn', 's')) : '') + '</div>';

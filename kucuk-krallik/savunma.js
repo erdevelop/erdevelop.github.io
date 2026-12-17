@@ -58,7 +58,7 @@ function woundFrac(){return Math.min(.9,Math.min(.5,.12+(S.lv.revir||0)*.06)+kkW
 // Hızlandırma: Şifa iksiri (hepsi anında) ya da altın (10 dakika ya da tamamı).
 const REV_SIRA=['inf','spear','arch','cav','cat'];
 function revirHiz(){return (1+.25*(S.lv.revir||0))*(1+.05*kkLin(S.lv.rCerrah||0))}
-function revirSn(k){let u=8;try{u=utime(k)}catch(e){u=(U[k]||{}).t||8}return Math.max(1,u*.75)/revirHiz()}
+function revirSn(k){let u=8;try{u=utime(k)}catch(e){u=(U[k]||{}).t||8}return Math.max(.1,u*.75)/revirHiz()}/* 17.293: asker ×10, süre ÷10 */
 function revirToplam(){let n=0;for(const k in (S.revir||{}))n+=Math.floor(S.revir[k]||0);return n}
 function revirKalanSn(){let t=0;for(const k in (S.revir||{})){const n=Math.floor(S.revir[k]||0);if(n>0)t+=n*revirSn(k)}return Math.max(0,t-(S.revP||0))}
 function revirSay(n){const d=new Date().toDateString();if(!S.revG||S.revG.d!==d)S.revG={d:d,n:0};S.revG.n+=n}

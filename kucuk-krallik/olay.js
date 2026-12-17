@@ -89,7 +89,7 @@ function olayMiktarMetin(m, isaret) { return Object.keys(m).map(function (k) { r
 function olayYeter(m) { for (const k in m) if ((S[k] || 0) < m[k]) return false; return true; }
 // paralı asker: verilen değer kadar asker (anında geldiği için eğitimden biraz pahalı: verim < 1)
 function olayBirimDeger(k) { const c = (U[k] && U[k].c) || {}; let v = 0; for (const r in c) v += c[r] * (OLAY_DEGER[r] || 1); return Math.max(1, v); }
-function olayAskerSay(e) { const a = e.asker; if (!a) return 0; return Math.max(10, Math.round(a[1] * olayDegerSn(olayP()) * a[2] / olayBirimDeger(a[0]))); }
+function olayAskerSay(e) { const a = e.asker; if (!a) return 0; return Math.max(10 * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1), Math.round(a[1] * olayDegerSn(olayP()) * a[2] / olayBirimDeger(a[0]))); }
 // seçeneğin kısa açıklaması
 function olayEtkiMetin(e, ic) {
   const p = [];

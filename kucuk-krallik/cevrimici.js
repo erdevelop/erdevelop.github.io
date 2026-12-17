@@ -95,7 +95,7 @@ async function bulutaKaydet(sessiz,zorla){if(sessiz&&_kkKayitSur){_kkKayitSonra=
 async function kYaz(h){const d=kVeri(h.ad);if(!d.arma)delete d.arma;try{await h.kref.set(d)}catch(e){if(d.arma&&String(d.arma).indexOf('|')>0){try{await h.kref.set(Object.assign({},d,{arma:String(d.arma).split('|')[0]}));return}catch(e1){}}const d2=Object.assign({},d);delete d2.arma;try{await h.kref.set(d2)}catch(e2){delete d2.kupa;await h.kref.set(d2)}}}
 function benimAd(email){return (kAyar.ad&&kAyar.ad.trim())||(email?String(email).split('@')[0]:'')||'Lord'}
 function benimOrdu(){const o={};for(const k in U){const n=S.ar[k]||0;if(n>0)o[k]=n}return o}
-function kVeri(email){return{ad:benimAd(email).slice(0,24),skor:Math.round(score().t),ordu:benimOrdu(),sv:S.lv.main,t:Date.now(),val:Math.round(S.val||0),kupa:Math.round(S.kupa||0),arma:kkArmaBen(),ol:(typeof olmBuAy==='function'?olmBuAy():0),olAy:(typeof olmAy==='function'?olmAy():'')}}
+function kVeri(email){return{ad:benimAd(email).slice(0,24),skor:Math.round(score().t),ordu:(typeof kkOrduYaz==='function'?kkOrduYaz(benimOrdu()):benimOrdu()),sv:S.lv.main,t:Date.now(),val:Math.round(S.val||0),kupa:Math.round(S.kupa||0),arma:kkArmaBen(),ol:(typeof olmBuAy==='function'?olmBuAy():0),olAy:(typeof olmAy==='function'?olmAy():'')}}
 async function yayinla(sessiz){try{const h=await bulut();if(!h){if(!sessiz)girisYok();return null}await kYaz(h);kAyar.ad=benimAd(h.ad);kSak();
  if(!sessiz){toast('Krallığın yayınlandı');$('aBd').textContent='Yayında: '+benimAd(h.ad)+' · '+fmt(Math.round(score().t))+' puan'}return h}
  catch(e){if(!sessiz)toast('Yayınlanamadı: '+(e&&(e.code||e.message)||'bağlantı'));return null}}
@@ -115,7 +115,7 @@ async function arenaYenile(yerel){const no=++_arenaNo;if(!yerel)$('albn').textCo
  if(no!==_arenaNo)return;
  let rows0=null;
  if(!h){rows0=[];h={uid:'_ben'};}
- try{const rows=[];if(rows0){rows.push({id:'_ben',ad:kAyar.ad||'Lord',arma:kkArmaBen(),sv:S.lv.main||1,kupa:Math.round(S.kupa||0)});}else{const snap=await kkSureli(h.db.collection('kingdoms').orderBy('skor','desc').limit(25).get(),12000);if(no!==_arenaNo)return;snap.forEach(d=>rows.push(Object.assign({id:d.id},d.data())));}
+ try{const rows=[];if(rows0){rows.push({id:'_ben',ad:kAyar.ad||'Lord',arma:kkArmaBen(),sv:S.lv.main||1,kupa:Math.round(S.kupa||0)});}else{const snap=await kkSureli(h.db.collection('kingdoms').orderBy('skor','desc').limit(25).get(),12000);if(no!==_arenaNo)return;snap.forEach(d=>rows.push(kkKrDoc(Object.assign({id:d.id},d.data()))));}
   if(typeof npcSatirlar==='function')npcSatirlar().forEach(r=>rows.push(r));
   rows.sort((a,b)=>((b.kupa||0)-(a.kupa||0))||((b.skor||0)-(a.skor||0)));const me=rows.findIndex(r=>r.id===h.uid);const myL=lig(S.kupa||0);
   window._arKupaH=null;$('albo').innerHTML=rows.length?rows.map((r,i)=>{const L=lig(r.kupa||0);return '<tr'+(r.id===h.uid?' style="font-weight:800;color:var(--acc2)"':'')+'><td>'+(i+1)+'.</td><td>'+L[2]+' '+kkArma(r.arma)+esc(r.ad||'Lord')+'</td><td>Sv '+(r.sv||1)+'</td><td>'+fmt(r.kupa||0)+' 🏆</td></tr>'}).join(''):'<tr><td>Henüz kimse yok</td></tr>';

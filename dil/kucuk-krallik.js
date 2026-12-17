@@ -260,6 +260,7 @@ erDil.dict({
 "Yeterli kaynak yok": "Not enough resources",
 "Yükselt": "Upgrade",
 "Yüz asker": "A hundred soldiers",
+"Bin asker": "A thousand soldiers",
 "Zayıf: Mızrakçı": "Weak vs: Spearmen",
 "Zayıf: Okçu": "Weak vs: Archers",
 "Zayıf: Piyade": "Weak vs: Infantry",

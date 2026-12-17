@@ -55,14 +55,14 @@ function otkBirlik(i) { return otkDagit()[i] || {}; }
 /* ---------- 17.207: birlik asker sınırı ----------
    Komutan kapasitesi = kışla sınırıyla aynı eğri (Sv ≤20: 10+15·Sv, sonra seviye başına ×1,10) × yıldız/uyanış (komkYC)
    × nadirlik (Nadir 1, Destansı 1,15, Efsanevi 1,3) × Liderlik (5 puan ×1, her puan ±%4).
-   Birlik sınırı = lider (1. yer) + yardımcıların %40'ı, × (1 + Komuta zinciri araştırması %1/sv). Komutansız birlik: 100.
+   Birlik sınırı = lider (1. yer) + yardımcıların %40'ı, × (1 + Komuta zinciri araştırması %1/sv). Komutansız birlik: 1.000 (17.293: asker ×10).
    Komutanı olan oyuncu sefere yalnız Birlik I–VI ile çıkar (17.207: "Elle seç" kalktı), sınır her ordu seferinde geçerlidir. Baş komutan birliğe girmez, sınırı etkilemez. */
-const OTK_YARD = .4, OTK_TABAN = 100, OTK_NADK = { 1: 1, 2: 1.15, 3: 1.3 };
+const OTK_YARD = .4, OTK_TABAN = 1000, /* 17.293: asker ×10 */ OTK_NADK = { 1: 1, 2: 1.15, 3: 1.3 };
 function otkEgri(sv) {
   sv = Math.max(1, Math.floor(sv || 1));
   const ta = typeof KY !== 'undefined' && KY.askTaban != null ? KY.askTaban : 10, ad = typeof KY !== 'undefined' && KY.askSv != null ? KY.askSv : 15;
   const yu = typeof KK_YUM_ASK !== 'undefined' ? KK_YUM_ASK : 20, kt = typeof KY_ASK_KAT !== 'undefined' ? KY_ASK_KAT : 1.10;
-  const t = ta + ad * Math.min(sv, yu); return sv > yu ? t * Math.pow(kt, sv - yu) : t;
+  const t = (ta + ad * Math.min(sv, yu)) * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1); return sv > yu ? t * Math.pow(kt, sv - yu) : t; // 17.293: ×10
 }
 function otkKap(id) {
   const def = otkDef(id), c = otkKart(id); if (!def || !c) return 0;
