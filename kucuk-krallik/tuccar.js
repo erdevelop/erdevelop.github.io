@@ -40,7 +40,7 @@ function resolveEx(){
  S.ex=S.ex.filter(x=>{if(x.e>now)return true;const r=RU[x.r],q=x.q||1,dim=1/(1+.03*(q-1));let g=0,ok=0,bad=0,tr=0;
   for(let j=0;j<q;j++){if(Math.random()<r.ok){let v=r.g[0]+Math.floor(Math.random()*(r.g[1]-r.g[0]+1));if(Math.random()<r.tr){v*=3;tr++}g+=v;ok++}else bad++}
   g=Math.round(g*dim*(1+.1*kkLin(S.lv.rgold))*sm('exp'));const lost=bad*Math.max(1,Math.floor(r.need/2));
-  S.g+=g;S.st.g+=g;S.xc=(S.xc||0)+ok;S.st.xf+=bad;S.st.dead+=lost;S.val+=lost;S.ar.sc=(S.ar.sc||0)+x.n-lost;
+  S.g+=g;S.st.g+=g;S.xc=(S.xc||0)+ok;S.st.xf+=bad;S.st.dead+=lost;S.val+=lost*(typeof KK_OLC!=='undefined'?KK_OLC:1);S.ar.sc=(S.ar.sc||0)+x.n-lost;
   const t=`${r.n}: +${fmt(g)} altın (${ok} başarılı, ${bad} başarısız ekip${tr?', '+tr+' hazine':''})${lost?', '+lost+' keşifçi kayıp':''}`;
   S.rl[x.r]=t;pend.push(t);return false});
 }

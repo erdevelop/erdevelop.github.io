@@ -49,12 +49,12 @@ function npcGuncelle(zorla) {
     if (n.lv < hedef && now - (n.tl || 0) > 40 * 60000) { n.lv++; n.tl = now; } // seviyesini yavaşça yakalar
     if (n.lv < hedef - 3) n.lv = hedef - 3;
     // ordu: oyuncunun ordusunun bir kısmı kadar (yakın seviyedekiler daha güçlü)
-    const f = Math.min(.95, .3 + .1 * (6 + off)), hedefOrdu = Math.max(12 * n.lv, Math.round(ord * f));
+    const f = Math.min(.95, .3 + .1 * (6 + off)), hedefOrdu = Math.max(12 * n.lv * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1), Math.round(ord * f)); // 17.293: asker ×10
     const mx = npcDef(n).mix, ts = Object.keys(mx).reduce(function (a, k) { return a + mx[k]; }, 0);
     let top = 0; for (const k in (n.ordu || {})) top += n.ordu[k] || 0;
     if (n.yenik && n.yenik < now) n.yenik = 0;
     if (!n.yenik && (zorla || top < hedefOrdu * .98 || top > hedefOrdu * 1.6)) {
-      const yeni = zorla || top > hedefOrdu * 1.6 || !top ? hedefOrdu : Math.min(hedefOrdu, top + Math.max(5, hedefOrdu * .25));
+      const yeni = zorla || top > hedefOrdu * 1.6 || !top ? hedefOrdu : Math.min(hedefOrdu, top + Math.max(5 * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1), hedefOrdu * .25));
       n.ordu = {}; for (const k in mx) { const v = Math.round(yeni * mx[k] / ts); if (v > 0) n.ordu[k] = v; }
     }
     const kh = Math.max(0, Math.round(pk * Math.min(1.05, .5 + .09 * (6 + off)) + (i * 37) % 60));

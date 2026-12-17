@@ -17,7 +17,7 @@
       const h = await kkSureli(bulut(), 12000); if (!h) { C.L = []; C.t = Date.now(); return; }
       const snap = await kkSureli(h.db.collection('kingdoms').orderBy('t', 'desc').limit(EN + 1).get(), 12000);
       const now = Date.now(), L = [];
-      snap.forEach(function (d) { const x = d.data() || {}; if (d.id === h.uid) return; if (!(+x.t) || now - x.t > GUN30) return; L.push(Object.assign({ id: d.id }, x)); });
+      snap.forEach(function (d) { const x = d.data() || {}; if (d.id === h.uid) return; if (!(+x.t) || now - x.t > GUN30) return; L.push(kkKrDoc(Object.assign({ id: d.id }, x))); });
       C.uid = h.uid; C.L = L.slice(0, EN); C.t = Date.now();
       try { gelenDuello(L, h.uid); } catch (e) { }
     } catch (e) { C.t = Date.now() - OKU + 6e4; }

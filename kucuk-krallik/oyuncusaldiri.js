@@ -100,7 +100,7 @@
         o.cs = o.cs.filter(function (x) { return x !== c; }); save(); kartYenile(); return;
       }
       let u = null;
-      if (h) { try { const d = await kkSureli(h.db.collection('kingdoms').doc(c.uid).get(), 12000); if (d.exists) u = Object.assign({ id: c.uid }, d.data()); } catch (e) { } }
+      if (h) { try { const d = await kkSureli(h.db.collection('kingdoms').doc(c.uid).get(), 12000); if (d.exists) u = kkKrDoc(Object.assign({ id: c.uid }, d.data())); } catch (e) { } }
       if (!u) { if (now - c.t1 > 30 * 6e4) { postaEkle('savas', '🕵️ ' + kkL('Casus eli boş döndü: ', 'Spy returned empty-handed: ') + c.ad, kkL('Bağlantı olmadığı için haber getiremedi.', 'No connection, so no report.'), { ik: '🕵️' }); o.cs = o.cs.filter(function (x) { return x !== c; }); save(); } else { if (!c.td) c.td = c.t1; c.t1 = now + 30000; } return; }
       const L = liste(), i = L.findIndex(function (x) { return x.id === u.id; }); if (i >= 0) L[i] = u;
       const pv = u.pv || {}, bon = typeof csBonus === 'function' ? csBonus() : .05, nowr = Date.now();
@@ -157,7 +157,7 @@
     try {
       const h = await tut(); if (!h) return toast(kkL('Saldırı için hesabınla giriş yapmalısın', 'Sign in to attack players'));
       let u = null;
-      try { const d = await kkSureli(h.db.collection('kingdoms').doc(uid).get(), 12000); if (d.exists) u = Object.assign({ id: uid }, d.data()); } catch (e) { }
+      try { const d = await kkSureli(h.db.collection('kingdoms').doc(uid).get(), 12000); if (d.exists) u = kkKrDoc(Object.assign({ id: uid }, d.data())); } catch (e) { }
       if (!u) return toast(kkL('Oyuncu okunamadı (bağlantı yok)', 'Could not reach the player (offline)'));
       const mis = misVar(uid), e1 = engel(u, mis) || benEngel(uid, mis); if (e1) return toast(e1);
       // 17.251: "son 4 saatte saldırı yediyse korunur" denetimi kalktı (Erdal)

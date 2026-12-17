@@ -86,7 +86,7 @@ function kyEl(k, d) {
 // 17.202: Sv 20'ye kadar 10 + 15 × Sv; sonrası her seviye ×1,07 (Erdal seçti: geç oyunda ordu üretimle birlikte büyüsün; Sv 50 ≈ 2.500)
 // 17.259: ×1,07 → ×1,10 (Erdal: geç oyunda asker az; Sv 50 ≈ 5.400, Sv 80 ≈ 94.000)
 const KY_ASK_KAT = 1.10, KK_YUM_ASK = 20;
-function kyAskCap(k, L) { L = L || S.lv; const l = L[k] || 0; if (!(l > 0)) return 0; const t = KY.askTaban + KY.askSv * Math.min(l, KK_YUM_ASK); return Math.round(l > KK_YUM_ASK ? t * Math.pow(KY_ASK_KAT, l - KK_YUM_ASK) : t); }
+function kyAskCap(k, L) { L = L || S.lv; const l = L[k] || 0; if (!(l > 0)) return 0; const t = (KY.askTaban + KY.askSv * Math.min(l, KK_YUM_ASK)) * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1); /* 17.293: asker ×10 */ return Math.round(l > KK_YUM_ASK ? t * Math.pow(KY_ASK_KAT, l - KK_YUM_ASK) : t); }
 function kyAskSay(k) {
   let n = (S.ar && S.ar[k]) || 0;
   if (S.tr && S.tr[k]) n += S.tr[k].n || 0;
@@ -96,7 +96,7 @@ function kyAskSay(k) {
 }
 function kyAskBos(k) { return U[k] ? Math.max(0, kyAskCap(k) - kyAskSay(k)) : Infinity; }
 /* ===== köylü kafileleri: haritadaki kaynak alanlarına askerler değil köylüler gider ===== */
-const KY_KAF = 4; // bir köylü, taşıma ve toplamada 4 asker kadar iş görür
+const KY_KAF = 40; // bir köylü, taşıma ve toplamada 40 asker kadar iş görür (17.293: asker ×10; önce 4)
 function kyKafileMin(lv) { return 2 + 2 * Math.max(1, lv || 1); }
 function kyKafileTasi(lv) { return (typeof resTasi === 'function' ? resTasi(lv) : 12) * KY_KAF; }
 // gönderilecek köylü: hepsini taşımaya yetecek kadar (en az alt sınır), elindekinden fazla değil

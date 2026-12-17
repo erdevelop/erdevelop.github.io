@@ -144,9 +144,9 @@ function tkIsler() {
   const st = stg(S.lv), sc = typeof dqScale === 'function' ? dqScale() : 1, L = [
     { id: 'giris', i: '🏰', n: ['Krallığına uğra', 'Visit your kingdom'], y: 10, v: 1, h: 1 },
     { id: 'bu', i: '🔨', n: ['3 yükseltme başlat', 'Start 3 upgrades'], y: 15, f: 'bu', h: 3 },
-    { id: 'tn', i: '🛡️', n: ['Asker eğit', 'Train soldiers'], y: 15, f: 'tn', h: 20 * sc },
+    { id: 'tn', i: '🛡️', n: ['Asker eğit', 'Train soldiers'], y: 15, f: 'tn', h: 200 * sc }, // 17.293: asker ×10
     { id: 'bw', i: '⚔️', n: ['2 savaş kazan', 'Win 2 battles'], y: 20, f: 'bw', h: 2 },
-    { id: 'kill', i: '💀', n: ['Düşman yen', 'Defeat enemies'], y: 10, f: 'kill', h: 30 * sc },
+    { id: 'kill', i: '💀', n: ['Düşman yen', 'Defeat enemies'], y: 10, f: 'kill', h: 300 * sc },
     { id: 'cark', i: '🎡', n: ['Günlük çarkı çevir', 'Spin the daily wheel'], y: 10, v: S.wheel === dayNo() ? 1 : 0, h: 1 },
     { id: 'dq', i: '📋', n: ['3 günlük görevi bitir', 'Finish the 3 daily quests'], y: 20, v: S.dq && S.dq.d === dqKey() ? Object.keys(S.dq.c || {}).length : 0, h: 3 }
   ];

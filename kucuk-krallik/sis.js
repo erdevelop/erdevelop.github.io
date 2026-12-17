@@ -4,10 +4,11 @@
    - Listeden ya da aramadan seçilen hedefin yeri (küçük bir alan) açılır
    - Kalenin çevresi açık başlar (eski kayıtlarda çağa göre daha geniş)
    - Yürüyen ordular çevrelerini açar, vardıkları yerin çevresi açılır
-   - Sisli karoya dokununca 🔭 kâşif gönderilebilir (kâşif yoksa 5 piyade); varınca geniş bir alan açılır
+   - Sisli karoya dokununca 🔭 kâşif gönderilebilir (kâşif yoksa 50 piyade); varınca geniş bir alan açılır
    - 13×13 karoluk her bölge büyük ölçüde açılınca küçük bir keşif ödülü gelir (17.130: 127×127 haritada 10×10 = 100 bölge; önce 7×7, 361 bölge)
    Kayıt: S.sis (karo bitleri, base64), S.sisB (ödülü alınmış bölgeler) */
 (function () {
+  var SIS_P = 50; // 17.293: kâşif yoksa giden piyade (asker ×10; önce 5)
   const BOL = 13, NB = Math.ceil(WN / BOL), FS = .125;
   let B = null, kirli = true, FOGC = null, sonCiz = 0, kayitT = 0;
 
@@ -108,13 +109,13 @@
     hrKaroKart = function () {
       const t = window.selTile || KXY(); if (acik(t[0], t[1])) return eskiK.apply(this, arguments);
       const i = t[0], j = t[1], yol = w2Travel(i, j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1), sc = Math.floor((S.ar && S.ar.sc) || 0), pi = Math.floor((S.ar && S.ar.inf) || 0);
-      const ne = sc >= 1 ? '🔭 ' + kkL('1 kâşif', '1 scout') : pi >= 5 ? '⚔️ ' + kkL('5 piyade (kâşifin yok)', '5 infantry (no scouts)') : '';
+      const ne = sc >= 1 ? '🔭 ' + kkL('1 kâşif', '1 scout') : pi >= SIS_P ? '⚔️ ' + kkL(SIS_P + ' piyade (kâşifin yok)', SIS_P + ' infantry (no scouts)') : '';
       const dolu = sefYanSay() >= sefYanMax(), yolda = (S.sefer || []).some(function (m) { return m.kind === 'sis' && m.target === i + ':' + j; });
       const say = Object.keys(S.sisB || {}).length;
       return '<article class="card"><div class="top"><h3>' + (typeof kartIk === 'function' ? kartIk('sis', '🌫️') : '🌫️') + ' ' + kkL('Sisli bölge', 'Fogged area') + ' ' + i + ':' + j + '</h3><span class="lv">' + kkL('keşfedilmedi', 'unexplored') + '</span></div>' +
         '<p class="eff">' + kkL('Burayı henüz kimse görmedi. Sisin altında kamplar, kaynaklar, av hayvanları ve komşu krallıklar olabilir. Bir kâşif gönder: vardığı yerin çevresindeki geniş alan açılır. Ordular da yürüdükleri yolu açar.', 'No one has seen this place yet. Camps, resources, animals and neighbouring kingdoms may hide under the fog. Send a scout: the wide area around where it arrives is revealed. Armies also reveal the road they march on.') +
         '<br>' + kkL('Keşfedilen bölge: <b>' + say + '</b> / ' + (NB * NB) + ' · her yeni bölge küçük bir ödül verir.', 'Regions explored: <b>' + say + '</b> / ' + (NB * NB) + ' · each new region gives a small reward.') + '</p>' +
-        (ne ? '' : '<p class="eff lack">' + kkL('Gönderecek kâşifin ya da en az 5 piyaden yok. Kışladan kâşif eğit.', 'You have no scouts and fewer than 5 infantry. Train scouts at the barracks.') + '</p>') +
+        (ne ? '' : '<p class="eff lack">' + kkL('Gönderecek kâşifin ya da en az ' + SIS_P + ' piyaden yok. Kışladan kâşif eğit.', 'You have no scouts and fewer than ' + SIS_P + ' infantry. Train scouts at the barracks.') + '</p>') +
         (dolu ? '<p class="eff">' + kkL('Bütün sefer yerleri dolu.', 'All march slots are busy.') + '</p>' : '') +
         '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(i, j) : '') + kkL('Yol: ', 'Trip: ') + tm(yol) + '</small><span class="btns" style="gap:6px"><button data-sisg="' + i + ':' + j + '"' + (!ne || dolu || yolda ? ' disabled' : '') + '>' + (yolda ? kkL('Kâşif yolda', 'Scout on the way') : '🔭 ' + kkL('Keşfe gönder', 'Send to explore')) + '</button></span></div>' +
         (ne ? '<p class="eff" style="margin:6px 0 0;color:var(--mute)">' + kkL('Gidecek: ', 'Goes: ') + ne + '</p>' : '') + '</article>';
@@ -128,7 +129,7 @@
     const p = hedef.split(':').map(Number), sc = Math.floor((S.ar && S.ar.sc) || 0);
     let A = {}, nsc = 0;
     if (sc >= 1) { nsc = 1; S.ar.sc = sc - 1; }
-    else if ((S.ar.inf || 0) >= 5) { A = { inf: 5 }; S.ar.inf -= 5; }
+    else if ((S.ar.inf || 0) >= SIS_P) { A = { inf: SIS_P }; S.ar.inf -= SIS_P; }
     else return toast(kkL('Gönderecek kâşifin yok', 'You have no scout to send'));
     const now = Date.now(), dur = Math.round(Math.max(12, Math.hypot(p[0] - KXY()[0], p[1] - KXY()[1]) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1) * (nsc ? .6 : 1)) * 1000;
     S.sefer.push({ id: 's' + now.toString(36) + ((Math.random() * 999) | 0), kind: 'sis', target: hedef, res: false, sc: nsc, A: A, A0: Object.assign({}, A), x: p[0], y: p[1], t0: now, t1: now + dur, ph: 'go' });
