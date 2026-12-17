@@ -4,10 +4,10 @@
 
 function renderLord(){
  const sc=score(),t=sc.t;let i=0;while(i+1<TT.length&&t>=TT[i+1][0])i++;
- const nx=TT[i+1]?TT[i+1][0]:(Math.floor(t/15000)+1)*15000,lo=TT[i+1]?TT[i][0]:nx-15000;
+ const son=!TT[i+1],nx=son?t:TT[i+1][0],lo=TT[i][0];
  $('lt').textContent=TT[i][1];$('ls').textContent=fmt(t)+' puan';
- $('lg').style.width=Math.min(100,(t-lo)/(nx-lo)*100)+'%';
- $('ln').textContent=`Sonraki ünvan için ${fmt(nx-t)} puan daha${TT[i+1]?` (${TT[i+1][1]})`:''}`;
+ $('lg').style.width=(son?100:Math.min(100,(t-lo)/(nx-lo)*100))+'%';
+ $('ln').textContent=son?kkL('En yüksek unvan','Highest title'):`Sonraki unvan için ${fmt(nx-t)} puan daha (${TT[i+1][1]})`;
  $('lr').innerHTML=[['Binalar',sc.b],['Ordu',sc.a],['Araştırma ve eğitim',sc.r],['Savaş (dalgalar)',sc.w],['Keşif',sc.x]].map(([n,v])=>`<tr><td>${n}</td><td>${fmt(v)}</td></tr>`).join('');
  const u=S.lv.univ;$('rn').textContent=u<1?'Önce Binalar sekmesinden Üniversite inşa et (Kasaba aşaması).':`Üniversite Sv ${u}: araştırma süresi %${Math.round(100*Math.pow(.97,u))}`
 }
