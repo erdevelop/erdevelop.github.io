@@ -245,7 +245,7 @@ function kkRapAyrinti(r) {
   }
   if (r.kmk && r.kmk.length) h += '<p class="rbas">🎖️ ' + kkL('Komutanlar', 'Commanders') + '</p><div class="rkm">' + r.kmk.map(function (k) {
     const im = k.kart && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[k.kart] ? '<img src="kucuk-krallik/komutan/' + k.kart + '.webp" alt="" loading="lazy">' : '<span>🎖️</span>';
-    const rol = [k.bas ? kkL('Baş komutan', 'Lead commander') : '', k.sef ? kkL('Seferde', 'On the march') : ''].filter(Boolean).join(' · ');
+    const rol = [k.bas ? kkL('Lider komutan', 'Lead commander') : '', k.sef ? kkL('Seferde', 'On the march') : ''].filter(Boolean).join(' · ');
     return '<div class="rkmk">' + im + '<div><b>' + kkEsc(k.ad) + ' <small>' + kkL('Sv ', 'Lv ') + k.sv + (k.y ? ' · ' + '★'.repeat(Math.min(5, k.y)) : '') + '</small></b><small class="rkmr">' + kkEsc(rol) + '</small><ul>' + (k.e || []).map(function (x) { return '<li>' + kkEsc(x) + '</li>'; }).join('') + '</ul></div></div>';
   }).join('') + '</div>';
   else if (r.kah && r.kah.length) h += '<p class="eff">' + kkL('Komutanlar: ', 'Commanders: ') + kkEsc(r.kah.join(', ')) + '</p>';

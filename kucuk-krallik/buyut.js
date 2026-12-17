@@ -165,7 +165,7 @@
           const K = komk(), c = K.k[def.id], bio = (typeof KOMK_BIO !== 'undefined' && KOMK_BIO[def.id]) || {};
           B.ad = komkAd(def);
           const nad = (typeof KOMK_NAD !== 'undefined' && KOMK_NAD[def.r]) || null;
-          B.satir = (c ? '★'.repeat(c.y || 1) + ' · ' + L('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + (K.ak === def.id ? ' · ' + L('Baş komutan', 'Commander') : '') : L('Henüz sende değil', 'Not yours yet')) + ' · ' + (nad ? L(nad[0], nad[1]) + ' · ' : '') + L(def.d, def.de);
+          B.satir = (c ? '★'.repeat(c.y || 1) + ' · ' + L('Sv ', 'Lv ') + c.sv + '/' + komkCap(c) + (K.ak === def.id ? ' · ' + L('Kale komutanı', 'Castle commander') : '') : L('Henüz sende değil', 'Not yours yet')) + ' · ' + (nad ? L(nad[0], nad[1]) + ' · ' : '') + L(def.d, def.de);
           B.ack = bio.b ? L(bio.b[0], bio.b[1]) : '';
         }
       } else if ((m = /rutbe\/r(\d)\.webp/i.exec(src)) && typeof KOMK_RUTBE !== 'undefined') {
