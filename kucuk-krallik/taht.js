@@ -73,7 +73,7 @@ function thSaldir(oran) {
   const at = kkTot(A), lf = at > 0 ? Math.max(0, at - kkTot(a)) / at : 0, olc = lf > TH_GERI ? TH_GERI / lf : 1;
   if (olc < 1) { for (const k in A) a[k] = A[k] - (A[k] - (a[k] || 0)) * olc; for (const k in B) b[k] = B[k] - (B[k] - (b[k] || 0)) * olc; if (c && c.A1) { c.A1 = Object.assign({}, a); c.B1 = Object.assign({}, b); } }
   let dd = 0;
-  for (const k in A) { const nn = A[k], m = a[k] >= .5 ? Math.round(a[k]) : 0; if (nn > m) { const ls = nn - m, wd = Math.floor(ls * Math.max(.75, woundFrac())); dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } } S.ar[k] = (S.ar[k] || 0) - nn + m; }
+  for (const k in A) { const nn = A[k], m = a[k] >= .5 ? Math.round(a[k]) : 0; if (nn > m) { const ls = nn - m, wd = revirAl(k, Math.floor(ls * Math.max(.75, woundFrac()))); dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } } S.ar[k] = (S.ar[k] || 0) - nn + m; }
   S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd;
   const olen = Math.max(0, kkTot(B) - kkTot(b)); S.st.kill = (S.st.kill || 0) + Math.round(olen);
   T.hp = Math.max(0, T.hp - olen); thGun().n++;

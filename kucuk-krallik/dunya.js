@@ -149,7 +149,7 @@ function npcSavas(m) {
   mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; mB = hB = 1 + .02 * (n.lv - 1);
   const lg = {}, fr = fight(Object.assign({}, A), Object.assign({}, E), lg), a = fr[0], b = fr[1], win = tot(b) < .5 && tot(a) >= .5; mA = oA; mB = oB; hA = oHA; hB = oHB;
   let dd = 0; const surv = {};
-  for (const k in U) { const c = A[k] || 0; if (!c) continue; const r = a[k] >= .5 ? Math.round(a[k]) : 0; if (c > r) { const ls = c - r, wd = Math.floor(ls * woundFrac()); dd += ls - wd; if (wd > 0) { S.revir = S.revir || {}; S.revir[k] = (S.revir[k] || 0) + wd; } } if (r > 0) surv[k] = r; }
+  for (const k in U) { const c = A[k] || 0; if (!c) continue; const r = a[k] >= .5 ? Math.round(a[k]) : 0; if (c > r) { const ls = c - r, wd = revirAl(k, Math.floor(ls * woundFrac())); dd += ls - wd; if (wd > 0) { S.revir = S.revir || {}; S.revir[k] = (S.revir[k] || 0) + wd; } } if (r > 0) surv[k] = r; }
   S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.max(0, tot(E) - tot(b));
   const kalan = {}; for (const k in E) { const v = b[k] >= .5 ? Math.round(b[k]) : 0; if (v > 0) kalan[k] = v; } n.ordu = kalan;
   if (win) {

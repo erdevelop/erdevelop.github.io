@@ -207,7 +207,7 @@ function rlUygula(r) {
   const r0 = typeof kkRap0 === 'function' ? kkRap0() : null, wf = Math.max(RL_YARALI, typeof woundFrac === 'function' ? woundFrac() : 0);
   let don = 0, yar = 0, ol = 0, gon = 0;
   for (const k in r.A) {
-    const n = r.A[k] || 0, m = Math.min(n, Math.round(n * (s.kal[k] || 0))), ls = n - m, wd = Math.floor(ls * wf);
+    const n = r.A[k] || 0, m = Math.min(n, Math.round(n * (s.kal[k] || 0))), ls = n - m, wd = revirAl(k, Math.floor(ls * wf));
     gon += n; don += m; yar += wd; ol += ls - wd;
     S.ar[k] = (S.ar[k] || 0) + m;
     if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; }

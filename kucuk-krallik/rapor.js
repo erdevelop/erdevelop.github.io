@@ -52,6 +52,7 @@ function kkRapBuda() {
 function kkRaporKaydet(r) {
   S.raporlar = Array.isArray(S.raporlar) ? S.raporlar : [];
   r.id = r.id || Date.now() + Math.floor(Math.random() * 1000); r.t = r.t || Date.now();
+  if (r.tas === undefined && window._revTasB > 0) { r.tas = window._revTasB; window._revTasB = 0; } // 17.315: revir dolu olduğu için ölenler
   S.raporlar.unshift(r);
   try { postaRapor(r); } catch (e) { console.error('posta', e); }
   kkRapBuda();
@@ -94,7 +95,8 @@ function kkRaporSavas(m, cap, ad, ek) {
     yer: ek.yer || 'saldiri', kind: m ? m.kind : '', hedef: m ? m.target : null, ad: ad, win: win,
     A0: kkRapTam(cap.A0), A1: kkRapTam(cap.A1), E0: kkRapTam(cap.B0), E1: kkRapTam(cap.B1),
     sn: kkRapSn(cap.sn), tl: kkRapTurKayit(cap), tur: (cap.sn || []).length, mx: cap.mx ? Object.fromEntries(Object.entries(cap.mx).map(function (e) { return [e[0], Math.round(e[1])]; })) : null,
-    loot: ek.loot !== undefined ? ek.loot : r0 ? kkRapFark(r0) : null, // 17.246: oyuncu saldırısında gerçek yağma (bekleme sırasındaki üretim karışmasın) yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0,
+    loot: ek.loot !== undefined ? ek.loot : r0 ? kkRapFark(r0) : null, // 17.246: oyuncu saldırısında gerçek yağma (bekleme sırasındaki üretim karışmasın)
+    yarali: r0 ? Math.max(0, kkTot(S.revir || {}) - r0.rv) : 0, // 17.315: önce yorumun içinde kalmıştı, raporda yaralı hiç yazmıyordu
     cesur: !!ek.cesur, tak: ek.tak || null, dtak: ek.dtak || null, ali: ek.ali ? 1 : undefined, // 17.292: alıştırma (kule): asker ölmez
     hasar: ek.hasar != null ? ek.hasar : undefined, yikildi: ek.yikildi != null ? !!ek.yikildi : undefined, // 17.128: posta ve günlük kayıt anında doğru hasarı yazar
     hay: cap.hay || undefined, // 17.139: hayvan savaşı (can, vuruş, zırh, tur tur)
@@ -134,7 +136,7 @@ function kkRapSatir(r, yeni) {
   const alt = [kkRapSonuc(r), kkRapZaman(r.t)];
   if (r.hay && typeof hayRapKisa === 'function') alt.push(hayRapKisa(r));
   if (r.ali) alt.push(kkL('alıştırma, kayıp yok', 'practice, no losses'));
-  else if (r.yer !== 'siginma') alt.push(kkL('kayıp ', 'losses ') + fmt(kay) + (r.yarali ? kkL(' (' + fmt(r.yarali) + ' yaralı)', ' (' + fmt(r.yarali) + ' wounded)') : ''));
+  else if (r.yer !== 'siginma') alt.push(kkL('kayıp ', 'losses ') + fmt(kay) + (r.yarali ? kkL(' (' + fmt(r.yarali) + ' yaralı)', ' (' + fmt(r.yarali) + ' wounded)') : '') + (r.tas ? kkL(' · 🛏️ revir dolu: ' + fmt(r.tas) + ' öldü', ' · 🛏️ infirmary full: ' + fmt(r.tas) + ' died') : ''));
   if (lt) alt.push(lt);
   const sinif = r.yer === 'siginma' || (!r.win && r.yer !== 'kusatma' && r.yer !== 'canavar') ? 'kotu' : 'iyi';
   return '<button class="rrow ' + sinif + (kkRapAcik === r.id ? ' acik' : '') + '" data-rap="' + r.id + '" aria-expanded="' + (kkRapAcik === r.id) + '"><span class="ric">' + kkRapIkon(r) + '</span><span class="rmid"><b>' + kkEsc(kkT(r.ad)) + (r.cesur ? ' <small title="' + kkL('Cesur sefer', 'Bold march') + '">🎲</small>' : '') + (yeni ? ' <i class="ryeni">' + kkL('yeni', 'new') + '</i>' : '') + '</b><small>' + alt.map(kkEsc).join(' · ') + '</small></span><span class="hch" aria-hidden="true">' + (kkRapAcik === r.id ? '▴' : '▾') + '</span></button>';
@@ -182,7 +184,7 @@ function kkRapOzet(r) {
   let sol = '', sag = '';
   if (ka.length) {
     sol = '<div class="rvcol"><p class="rvch">🔵 ' + (r._kim ? kkEsc(r._kim.toLocaleUpperCase(kkL('tr', 'en'))) : kkL('ORDUN', 'YOUR ARMY')) + '</p>' + ka.map(function (k) { return kkRapBirlik(r.A1, r.A0, k); }).join('') +
-      '<p class="rvtot">' + fmt(kkTot(r.A1)) + ' / ' + fmt(kkTot(r.A0)) + (kkRapKayip(r) ? ' <span class="rk">−' + fmt(kkRapKayip(r)) + '</span>' : '') + (r.yarali ? '<small class="ryel">⚕️ ' + fmt(r.yarali) + kkL(' yaralı revirde', ' wounded in the infirmary') + '</small>' : '') + '</p></div>';
+      '<p class="rvtot">' + fmt(kkTot(r.A1)) + ' / ' + fmt(kkTot(r.A0)) + (kkRapKayip(r) ? ' <span class="rk">−' + fmt(kkRapKayip(r)) + '</span>' : '') + (r.yarali ? '<small class="ryel">⚕️ ' + fmt(r.yarali) + kkL(' yaralı revirde', ' wounded in the infirmary') + '</small>' : '') + (r.tas ? '<small class="rk">🛏️ ' + kkL('Revir dolu olduğu için ', 'Infirmary full, ') + fmt(r.tas) + kkL(' asker öldü', ' soldiers died') + '</small>' : '') + '</p></div>';
   }
   if (r.hay) {
     const hv = r.hay, p = hv.can0 ? Math.max(0, Math.min(1, hv.c2 / hv.can0)) : 0, p1 = hv.can0 ? Math.max(0, Math.min(1, hv.c1 / hv.can0)) : 0;

@@ -183,7 +183,7 @@
       // gönderildi: kendi tarafını uygula
       try { enHarca(EN); } catch (e) { }
       let dd = 0, kay = 0;
-      for (const k in A) { const n = A[k], m = R.a[k] >= .5 ? Math.round(R.a[k]) : 0; if (n > m) { const ls = n - m, wd = Math.floor(ls * woundFrac()); kay += ls; dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } } S.ar[k] = (S.ar[k] || 0) - n + m; }
+      for (const k in A) { const n = A[k], m = R.a[k] >= .5 ? Math.round(R.a[k]) : 0; if (n > m) { const ls = n - m, wd = revirAl(k, Math.floor(ls * woundFrac())); kay += ls; dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } } S.ar[k] = (S.ar[k] || 0) - n + m; }
       S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.max(0, Math.round(kkTot(R.B) - kkTot(R.b)));
       if (R.win) { const c = cap(S.lv); if (y.w) S.w = kkTas(c, (S.w || 0) + y.w); if (y.s) S.s = kkTas(c, (S.s || 0) + y.s); if (y.g) { S.g = (S.g || 0) + y.g; S.st.g = (S.st.g || 0) + y.g; } S.kupa = (S.kupa || 0) + KUPA_W; S.st.oyz = (S.st.oyz || 0) + 1; }
       else S.kupa = Math.max(0, (S.kupa || 0) - KUPA_L);
@@ -226,7 +226,7 @@
     const o = oy(), E0 = x.E0 || {}, E1 = x.E1 || {}, kay = [], t = +x.t || Date.now(); let dd = 0, top = 0;
     for (const k in E0) {
       if (!U[k] || !(E0[k] > 0)) continue; const n = Math.floor(S.ar[k] || 0), ls = Math.min(n, Math.max(0, Math.round(E0[k] - (+E1[k] || 0)))); if (ls < 1) continue;
-      const wd = Math.floor(ls * (typeof kmkKaleSav === 'function' ? kmkKaleSav(woundFrac) : woundFrac())); S.ar[k] = n - ls; dd += ls - wd; top += ls; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; }
+      const wd = revirAl(k, Math.floor(ls * (typeof kmkKaleSav === 'function' ? kmkKaleSav(woundFrac) : woundFrac()))); S.ar[k] = n - ls; dd += ls - wd; top += ls; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; }
       kay.push(fmt(ls) + ' ' + kkT(U[k].n) + (wd ? kkL(' (' + fmt(wd) + ' yaralı)', ' (' + fmt(wd) + ' wounded)') : ''));
     }
     S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd;
