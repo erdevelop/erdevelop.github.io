@@ -187,6 +187,7 @@ function icCiz(k) {
   (D0.isik || []).forEach(function (q) { h += '<i class="icIs" style="left:' + (q[0] / D0.w * 100).toFixed(2) + '%;top:' + (q[1] / D0.h * 100).toFixed(2) + '%;width:' + (q[2] * 2 / D0.w * 100).toFixed(2) + '%;height:' + (q[2] * 2 / D0.h * 100).toFixed(2) + '%"></i>'; });
   D0.n.forEach(function (n, i) { if (n.t === 'usta' && !icUstaVar(k)) return; h += '<button type="button" class="icN" data-n="' + i + '" style="left:' + (n.x / D0.w * 100).toFixed(2) + '%;top:' + (n.y / D0.h * 100).toFixed(2) + '%"><i></i><span></span></button>'; });
   sah.innerHTML = h;
+  try { if (typeof iceCiz === 'function') iceCiz(k, sah, D0); } catch (e) { } // 17.291: canlı oda, görevli, iş kartı, toplanacak eşya (icetkin.js)
   const gb = m.querySelector('#icGeri span'); gb.textContent = kkL('Geri', 'Back'); m.querySelector('#icGeri').setAttribute('aria-label', kkL('Şehre dön', 'Back to the city'));
   m.setAttribute('aria-label', icL(D0.ad));
   icYaz();
@@ -206,6 +207,7 @@ function icYaz() {
     }
   });
   try { const sv = kzSv(); m.classList.toggle('icGece', !!(sv && sv.classList.contains('kkgeceV'))); } catch (e) { }
+  try { if (typeof iceYaz === 'function') iceYaz(k, m); } catch (e) { }
 }
 // ekrana göre ölçek (resim ekranı kaplar) ve kaydırma sınırları
 function icBoyut(odak) {
@@ -229,6 +231,7 @@ function icUygula() {
   m.querySelector('.icSah').style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + ks.toFixed(4) + ')';
   m.querySelector('.icOk.sol').classList.toggle('on', IC_P.ox < -8);
   m.querySelector('.icOk.sag').classList.toggle('on', IC_P.ox > IC_P.W - D0.w * IC_P.s + 8);
+  try { if (typeof iceSigdir === 'function') iceSigdir(m); } catch (e) { }
 }
 function icOlaylar(m) {
   const sah = function () { return m.querySelector('.icSah'); };
@@ -271,6 +274,7 @@ function icOlaylar(m) {
   m.addEventListener('click', function (e) {
     if (e.target.closest('#icGeri')) { icCik(); return; }
     if (IC_P.yut) { IC_P.yut = 0; return; }
+    if (typeof iceTik === 'function' && iceTik(e)) { setTimeout(icYaz, 50); return; }
     const b = e.target.closest('.icN'); if (b) icNokta(b.dataset.n, b);
   });
   // masaüstü: teker uzaklaştırınca şehre, yatay teker/shift ile kaydırma
@@ -364,6 +368,7 @@ function icGir(k) {
     const sah = m.querySelector('.icSah');
     const bitti = function () {
       sah.style.opacity = ''; icKar(0); if (sv) sv.classList.add('icGiz'); _icMesgul = false;
+      try { if (typeof iceAcildi === 'function') iceAcildi(k); } catch (e) { }
       try { if (!localStorage.getItem('kkIcIp')) { localStorage.setItem('kkIcIp', '1'); toast(kkL('Parlayan yerlere dokun. Çıkmak için parmaklarını kıs ya da Geri’ye bas.', 'Tap the glowing spots. Pinch or press Back to leave.')); } } catch (e) { }
     };
     if (az) { bitti(); return; }
@@ -383,7 +388,7 @@ function icCik(geriden, son) {
   const m = document.getElementById('icM'), sv = kzSv(), Y = icYer(k) || [500, 200, 80], W = Y[2], bx = Y[0], by = Y[1] - W * .25, az = icAzHareket() || !!son;
   const k0 = IC_P.kis || 1;
   const kapa = function () {
-    clearInterval(_icTik); _icAcik = null; m.classList.add('hide'); document.documentElement.classList.remove('icAcik');
+    clearInterval(_icTik); _icAcik = null; m.classList.add('hide'); try { if (typeof iceKapandi === 'function') iceKapandi(); } catch (e) { } document.documentElement.classList.remove('icAcik');
     if (sv) { sv.classList.remove('icAc', 'icGiz'); if (!sv.classList.contains('kkDur')) try { sv.unpauseAnimations(); } catch (e) { } }
     IC_P.kis = 1; KZ.ilk = false; KZ.z = KZ_MAX; KZ.cx = bx; KZ.cy = by; try { kzUygula(); } catch (e) { }
     if (son) { icKar(0); _icMesgul = false; const f = function () { try { son(); } catch (e) { } }; if (geri) { _icSonra = f; setTimeout(function () { if (_icSonra === f) { _icSonra = null; f(); } }, 450); } else f(); return; }
