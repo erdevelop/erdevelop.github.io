@@ -220,9 +220,14 @@ function kkHedefRender() {
 function kkHedefGit() {
   const h = _hdfSon; if (!h) return;
   if (h.fn) return h.fn();
+  // 17.317: ana ekrandan (kale şehri) sekmeye tıklamak bölüm ekranını açmıyordu; "İnşaatçılar boşta: Çiftlik" iki kez basılıp hiçbir şey olmadı (günlük 17 Ara).
+  // Rehber bitmişse bina hedefi doğrudan binanın penceresini açar (Yükselt orada); sekme hedefleri hudSekme ile bölüm ekranına geçer.
+  const R = S.rehber, rb = !!(R && R.v === 4 && !R.fin && !R.hide);
+  if (h.k && !rb && D[h.k] && typeof binaDetayAc === 'function') return binaDetayAc(h.k);
   if (h.k && typeof gitGorev === 'function') return gitGorev(h.k);
   const he = h.el ? $(h.el) : null, hp = he && he.closest('.pane'); // öğe hangi sekmedeyse oraya
-  const tb = document.querySelector('.tab[data-t="' + (hp ? hp.id.slice(2) : (h.tab || 'b')) + '"]'); if (tb) tb.click();
+  const tt = hp ? hp.id.slice(2) : (h.tab || 'b');
+  if (typeof hudSekme === 'function') hudSekme(tt); else { const tb = document.querySelector('.tab[data-t="' + tt + '"]'); if (tb) tb.click(); }
   setTimeout(function () { const el = h.el ? $(h.el) : null; if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } else { const ts = $('tabs'); if (ts) ts.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 70);
 }
 
