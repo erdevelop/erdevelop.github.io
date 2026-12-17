@@ -200,7 +200,8 @@ function postaTik(e) {
 /* savaş raporu kaydedildiğinde mektup da gelsin */
 function postaRapor(r) {
   const kay = kkRapKayip(r), lt = kkRapLoot(r.loot, true), parca = [kkRapSonuc(r)];
-  if (r.yer !== 'siginma') parca.push(kkL('kayıp ', 'losses ') + fmt(kay));
+  if (r.ali) parca.push(kkL('alıştırma, kayıp yok', 'practice, no losses'));
+  else if (r.yer !== 'siginma') parca.push(kkL('kayıp ', 'losses ') + fmt(kay));
   if (lt) parca.push(lt);
   if (r.hay) { parca.splice(1, 0, r.hay.i + ' ' + kkL('can ', 'health ') + fmt(r.hay.c1) + ' → ' + fmt(r.hay.c2)); if (r.hay.es && r.hay.es.length) parca.push('🎁 ' + r.hay.es.join(', ')); }
   postaEkle(r.yer === 'savunma' || r.yer === 'siginma' ? 'savunma' : 'savas', r.ad, parca.join(' · '), { rid: r.id });

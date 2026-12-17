@@ -283,8 +283,8 @@ function kkOlay(msg) {
 /* sefer savaşı bitti: sahne, rapor ya da bildirim */
 function kkSavasBitti(m, cap, ad, ek) {
   let rap = null; try { rap = kkRaporSavas(m, cap, ad, ek); } catch (e) { console.error('rapor', e); }
-  const win = kkTot(cap.B1) < .5 && kkTot(cap.A1) >= .5, lost = Math.max(0, Math.round(kkTot(cap.A0) - kkTot(cap.A1)));
-  const msg = (win ? '🏆 ' : '💀 ') + kkT(ad) + ': ' + (win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')) + kkL(' · kayıp ', ' · losses ') + fmt(lost);
+  const win = kkTot(cap.B1) < .5 && kkTot(cap.A1) >= .5, lost = ek && ek.ali ? 0 : Math.max(0, Math.round(kkTot(cap.A0) - kkTot(cap.A1)));
+  const msg = (win ? '🏆 ' : '💀 ') + kkT(ad) + ': ' + (win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')) + (ek && ek.ali ? kkL(' · alıştırma, kayıp yok', ' · practice, no losses') : kkL(' · kayıp ', ' · losses ') + fmt(lost)); // 17.292: kule alıştırmasında kimse ölmez
   const w = kkOlay(msg);
   const data = { ad: ad, kind: m ? m.kind : '', yer: ek && ek.yer, cap: cap, win: win, rep: !!rap, rid: rap && rap.id, col: kkLordRenk(m) };
   if (w === 'hidden') kkSahneBekleyen = data;

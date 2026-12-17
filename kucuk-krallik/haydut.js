@@ -57,7 +57,7 @@ function hydHtml() {
   h += '<div class="hydl">' + [0, 1, 2, 3, 4].map(function (i) {
     const D = hydDurum(i), acik = i === 0 || hydDurum(i - 1).y;
     const dur = D.y ? '✅' : !acik ? '🔒' : D.iz && D.iz > now ? '🔍 ' + tm((D.iz - now) / 1000) : D.iz && D.son > now ? '📍 ' + tm((D.son - now) / 1000) : '';
-    return '<button class="hydr' + (hydSec === i ? ' on' : '') + (D.y ? ' yak' : '') + '" data-hys="' + i + '"' + (acik || D.y ? '' : ' disabled') + '><span class="hydp">' + ['🗡️', '🐎', '🏹', '🔱', '👹'][i] + '</span><span class="hydm"><b>' + kkEsc(hydAd(i)) + '</b><small>' + kkL('Sv ', 'Lv ') + hydLv(i) + ' · <i class="ic g"></i> ' + fmt(hydOdul(i).g) + '</small></span><span class="hydd">' + dur + '</span></button>';
+    return '<button class="hydr' + (hydSec === i ? ' on' : '') + (D.y ? ' yak' : '') + '" data-hys="' + i + '"' + (acik || D.y ? '' : ' disabled data-kilit="' + kkEsc(kkL('Önce ' + hydAd(i - 1) + ' yakalanmalı', 'Capture ' + hydAd(i - 1) + ' first')) + '"') + '><span class="hydp">' + ['🗡️', '🐎', '🏹', '🔱', '👹'][i] + '</span><span class="hydm"><b>' + kkEsc(hydAd(i)) + '</b><small>' + kkL('Sv ', 'Lv ') + hydLv(i) + ' · <i class="ic g"></i> ' + fmt(hydOdul(i).g) + '</small></span><span class="hydd">' + dur + '</span></button>';
   }).join('') + '</div>';
   if (hydSec != null && !hydDurum(hydSec).y) {
     const i = hydSec, D = hydDurum(i), T = hydDusman(i), ol = Object.keys(T[0]).map(function (k) { return fmt(T[0][k]) + ' ' + kkT(U[k].n); }).join(', ');

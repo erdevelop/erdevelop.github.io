@@ -19,6 +19,9 @@ function sus() { if (!S.sus || typeof S.sus !== 'object') S.sus = { v: {}, g: {}
 function susMutlu() { if (typeof S === 'undefined' || !S || !S.sus) return 0; let h = 0; SUS.forEach(function (x) { if (S.sus.v[x.id]) h += x.h; }); return Math.min(14, h); }
 function susBedel(x) { if (typeof kkUretBedel === 'function') return kkUretBedel(x.c, Math.round(x.c.g / 8)); const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = {}; for (const r in x.c) o[r] = Math.round(x.c[r] * m); return o; } // 17.249: g/8 dakikalık üretim (Çiçek 5 dk … Anıt 75 dk)
 function susYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
+// 17.292: "Al" basılamıyorsa dokununca ne kadar eksik olduğu söylenir (data-kilit)
+const SUS_RN = { w: ['odun', 'wood'], s: ['taş', 'stone'], i: ['demir', 'iron'], f: ['yemek', 'food'], a: ['su', 'water'], g: ['altın', 'gold'] };
+function susEksik(c) { const L = []; for (const r in c) { const e = Math.ceil(c[r] - (S[r] || 0)); if (e > 0) L.push(fmt(e) + ' ' + kkL((SUS_RN[r] || [r])[0], (SUS_RN[r] || [r, r])[1])); } return kkL('Yetmiyor: ', 'Not enough: ') + L.join(', ') + kkL(' eksik', ' missing'); }
 function susAl(id) {
   const x = SUS.find(function (y) { return y.id === id; }), M = sus(); if (!x || M.v[id]) return;
   const c = susBedel(x); if (!susYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
@@ -49,7 +52,7 @@ function susHtml() {
   h += '<div class="susl">' + SUS.map(function (x) {
     const var_ = M.v[x.id], c = susBedel(x);
     return '<div class="susr' + (var_ ? ' var' : '') + '"><img class="susi" src="' + susRes(x) + '" alt="' + x.i + '" width="38" height="38" loading="lazy"><span class="susm"><b>' + kkL(x.n[0], x.n[1]) + '</b><small>🙂 +' + x.h + (var_ ? '' : ' · ' + Object.keys(c).map(function (r) { return '<i class="ic ' + r + '"></i> ' + fmt(c[r]); }).join(' · ')) + '</small></span>' +
-      (var_ ? '<button class="sm g" data-sug="' + x.id + '" title="' + kkEsc(kkL('Sahnede göster / gizle', 'Show / hide in the scene')) + '">' + (M.g[x.id] ? '👁️‍🗨️' : '👁️') + '</button>' : '<button class="sm" data-sua="' + x.id + '"' + (susYeter(c) ? '' : ' disabled') + '>' + kkL('Al', 'Buy') + '</button>') + '</div>';
+      (var_ ? '<button class="sm g" data-sug="' + x.id + '" title="' + kkEsc(kkL('Sahnede göster / gizle', 'Show / hide in the scene')) + '">' + (M.g[x.id] ? '👁️‍🗨️' : '👁️') + '</button>' : '<button class="sm" data-sua="' + x.id + '"' + (susYeter(c) ? '' : ' disabled data-kilit="' + kkEsc(susEksik(c)) + '"') + '>' + kkL('Al', 'Buy') + '</button>') + '</div>';
   }).join('') + '</div>';
   return h;
 }
