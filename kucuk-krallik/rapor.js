@@ -70,7 +70,7 @@ function kkRapKomutan(ids) {
       const o = kart(A.id, A.c), st = typeof komkSt === 'function' ? komkSt(A.def) : [7, 7, 7], k = S.komutan || {};
       const sdw = typeof komkSDTek === 'function' ? komkSDTek(A.def, A.c, 'w') : komkSDCarp('w'), sda = typeof komkSDTek === 'function' ? komkSDTek(A.def, A.c, 'a') : komkSDCarp('a');
       o.bas = 1; o.k = kkL('vuruş ', 'attack ') + yz(sdw) + ' · ' + kkL('can ', 'health ') + yz(sda);
-      o.e = [kkL('Savaş gücü ', 'Battle power ') + yz(1 + komkGucOran(k) * (k.sv || 1)),
+      o.e = [kkL('Savaş gücü ', 'Battle power ') + yz(1 + komkGucOran(k) * (A.c.sv || 1)), // 17.308: liderin seviyesi (S.komutan kale komutanıdır)
         '⚔️ ' + kkL('Saldırı ' + st[0] + '/10: bütün askerlerin vuruşu ', 'Attack ' + st[0] + '/10: all troops’ attack ') + yz(sdw),
         '🛡️ ' + kkL('Savunma ' + st[1] + '/10: bütün askerlerin canı ', 'Defence ' + st[1] + '/10: all troops’ health ') + yz(sda)].concat(komkOzelMetin(A.def, A.c).map(function (x) { return '✦ ' + x; }));
       L.push(o);

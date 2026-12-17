@@ -25,7 +25,10 @@ function rgAl(A, B) {
     const k = S.komutan;
     if (k) {
       const e = k.eq || {}, g = typeof komkGucOran === 'function' ? komkGucOran(k) : (k.tip === 'hazine' ? .004 : .01);
-      ekle('kom', 1 + g * (k.sv || 1) + .005 * ((e.kilic || 0) + (e.zirh || 0)), 'b', String(k.ad || '').replace(/\|/g, ' ') + '|' + (k.sv || 1) + '|' + (e.kilic || 0) + '|' + (e.zirh || 0));
+      // 17.308: seferde birlik lideri (kale komutanı değil); komutansızsa yalnız donanım
+      let A = null; try { A = typeof komkAktif === 'function' ? komkAktif() : null; } catch (x) { }
+      const kad = A ? komkAd(A.def) : (Array.isArray(window._kahAktif) ? kkL('Komutansız', 'No commander') : k.ad), ksv = A ? (A.c.sv || 1) : (Array.isArray(window._kahAktif) ? 0 : (k.sv || 1));
+      ekle('kom', 1 + g * ksv + .005 * ((e.kilic || 0) + (e.zirh || 0)), 'b', String(kad || '').replace(/\|/g, ' ') + '|' + ksv + '|' + (e.kilic || 0) + '|' + (e.zirh || 0));
       ekle('kart', rgDene(function () { return komkOzelGuc(); }, 1), 'b', typeof komk === 'function' ? Object.keys(komk().k || {}).length : '');
     }
     ekle('mut', 1 + .06 * rgDene(kkMuttefikSay, 0), 'b', rgDene(kkMuttefikSay, 0));
