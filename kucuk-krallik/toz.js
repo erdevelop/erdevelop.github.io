@@ -95,6 +95,8 @@ function ktzDugme(id, c, def) {
   if (def.eski) return '';
   return '<button class="sm ktzcv" data-ktz="c">✨ ' + kkL('Toza dönüştür', 'Turn to dust') + '</button>';
 }
+// sıradaki seviye için eksik kitap (tozla karşılanabilen kadarı); seviye sınırındaysa 0
+function ktzKitapEksik(c) { if ((c.sv || 1) >= komkCap(c)) return 0; const K = komk(); return Math.max(0, Math.min(ktz(), komkEpGerek((c.sv || 1) + 1) - (K.ep || 0))); }
 function ktzCubuk(a, b) { const o = Math.max(0, Math.min(100, b ? a / b * 100 : 100)); return '<i class="ktzbar"><i style="width:' + o + '%"></i></i>'; }
 // 17.262: kartın gelişim kutusu: yıldız/uyanış için kaç parça var, kaç gerek, tozla parça bedeli, bu karta harcanan toz
 function ktzDetayNot(id, c, def) {
@@ -118,6 +120,8 @@ function ktzDetayNot(id, c, def) {
   if (y >= KOMK_YMAX) h += '<small>' + (ih ? kkL('Kalan bütün uyanışlar' + (!c.y2 && typeof KOMK_Y2 !== 'undefined' && KOMK_Y2[id] ? ' ve ruh uyanışı' : '') + ' için <b>' + ih + '</b> parça daha gerek.', '<b>' + ih + '</b> more shards for every remaining awakening' + (!c.y2 && typeof KOMK_Y2 !== 'undefined' && KOMK_Y2[id] ? ' and soul awakening' : '') + '.') : kkL('Kalan her şeye yetecek parçan var.', 'You have enough shards for everything left.')) + '</small>';
   // toz
   h += '<div class="ktzs ktzt"><span>✨ ' + kkL('Tozun', 'Your dust') + ' <b>' + fmt(ktz()) + '</b></span><span>' + kkL('1 parça = ', '1 shard = ') + fmt(f) + kkL(' toz', ' dust') + '</span></div>';
+  // 17.297 (Erdal: ikisi birden): fazla toz bilgi kitabına çevrilir, 1 toz = 1 kitap
+  if (ktz() > 0) { const kb = ktzKitapEksik(c); h += '<div class="ktzs ktzt"><span>📜 ' + kkL('Kitabın', 'Your books') + ' <b>' + fmt(K.ep || 0) + '</b></span><span>' + kkL('1 toz = 1 kitap', '1 dust = 1 book') + '</span></div><span class="ktzsec">' + (kb > 0 ? '<button class="mini" data-ktz="b1">📜 +' + fmt(kb) + kkL(' (Sv ', ' (Lv ') + ((c.sv || 1) + 1) + ') · −' + fmt(kb) + kkL(' toz', ' dust') + '</button>' : '') + '<button class="mini" data-ktz="b2">📜 ' + kkL('Bütün tozu kitaba çevir', 'Turn all dust into books') + ' (' + fmt(ktz()) + ')</button></span>'; }
   const gerek = ktzParcaGerekli(id, c);
   h += '<button class="sm g ktzal" data-ktz="p"' + (!gerek || ktz() < f ? ' disabled' : '') + '>' + (!gerek ? kkL('Parça gerekmiyor', 'No shard needed') : '✨ ' + kkL('1 parça al', 'Get 1 shard') + ' · −' + fmt(f) + kkL(' toz', ' dust') + (ktz() < f ? kkL(' (yetmiyor)', ' (not enough)') : '')) + '</button>';
   if (ktzSon && ktzSon.id === id) h += '<small class="ktzson">' + kkEsc(ktzSon.m) + '</small>';
@@ -137,6 +141,7 @@ function ktzStil() {
 function ktzIs(id, t) {
   if (t === 'c') return ktzCevirSor(id);
   if (t === 'p') ktzParcaAl(id);
+  else if (t === 'b1' || t === 'b2') { const K = komk(), c = K.k[id]; let n = t === 'b2' ? ktz() : (c ? ktzKitapEksik(c) : 0); n = Math.floor(n); if (n > 0) { K.tz = ktz() - n; K.ep = (K.ep || 0) + n; ktzSon = { id: id, m: kkL(fmt(n) + ' toz ' + fmt(n) + ' bilgi kitabına çevrildi.', fmt(n) + ' dust turned into ' + fmt(n) + ' knowledge books.') }; save(); render(); } }
   else if (t === 'k1' || t === 'k2') { const c = komk().k[id]; if (c) { if (t === 'k2') c.tzk = 1; else delete c.tzk; ktzSon = { id: id, m: t === 'k2' ? kkL('Tekrar gelen kopyalar artık toz olacak.', 'Repeats will now become dust.') : kkL('Tekrar gelen kopyalar yine parça verecek.', 'Repeats give shards again.') }; save(); render(); } }
   komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); }
   setTimeout(function () { const k = document.querySelector('#kkM .ktzk'); if (k && k.scrollIntoView) k.scrollIntoView({ block: 'nearest' }); }, 60);

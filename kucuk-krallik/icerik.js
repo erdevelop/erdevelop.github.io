@@ -320,9 +320,11 @@ function etkIlerle(t, n) {
   const es = etkEsik(T), i = es.findIndex(function (x) { return p0 < x && e.p >= x; });
   if (i >= 0) { const m = T.i + ' ' + kkL(T.n + ': ' + (i + 1) + '. ödül hazır', T.ne + ': reward ' + (i + 1) + ' is ready'); kkOlay(m); try { postaEkle('krallik', m, kkL('Ödülü buradan ya da Savaş sekmesindeki etkinlik kartından alabilirsin.', 'Claim it here or on the event card in the War tab.'), { ik: T.i, od: { etk: i, k: e.k } }); } catch (x) { } }
 }
+// 17.297: 1. ödülün altını sabit altın düzenine bağlı (1 saatlik vergi geliri); önce 10 dk odun üretimi kadardı, geç oyunda milyarlarca altın yazıyordu
+function etkAltin() { try { return typeof kkOdul === 'function' ? Math.round(kkOdul('g', 500, 60)) : 500; } catch (e) { return 500; } }
 function etkOdulMetin(i) {
   let p = {}; try { p = prod(S.lv); } catch (e) { }
-  const g = fmt(Math.max(500, Math.round((p.w || 0) * 600))), u = function (r) { return fmt(Math.round((p[r] || 0) * 900)); };
+  const g = fmt(etkAltin()), u = function (r) { return fmt(Math.round((p[r] || 0) * 900)); };
   return [kkL('💰 ' + g + ' altın + 2 × 🥾 %25 yürüyüş hızlandırma', '💰 ' + g + ' gold + 2 × 🥾 25% march speed-up'),
   [['w', 'odun', 'wood'], ['s', 'taş', 'stone'], ['f', 'yemek', 'food'], ['a', 'su', 'water'], ['i', 'demir', 'iron']].filter(function (x) { return (p[x[0]] || 0) * 900 >= 1; }).map(function (x) { return u(x[0]) + ' ' + kkL(x[1], x[2]); }).concat([kkL('1 kalıntı', '1 relic'), kkL('1 × 🥾 %50 yürüyüş hızlandırma', '1 × 🥾 50% march speed-up')]).join(' + '),
   kkL('2 kalıntı + 1 taç + 1 lord sancağı + 2 × 🥾 %50 yürüyüş hızlandırma', '2 relics + 1 crown + 1 lord banner + 2 × 🥾 50% march speed-up')][i];
@@ -330,7 +332,7 @@ function etkOdulMetin(i) {
 function etkAl(i) {
   const e = etk(), T = etkTanim(), es = etkEsik(T); if (e.al[i] || e.p < es[i]) return;
   const p = prod(S.lv), c = cap(S.lv); e.al[i] = 1; let m = '';
-  if (i === 0) { const g = Math.max(500, Math.round(p.w * 600)); S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; m = '+' + fmt(g) + kkL(' altın', ' gold'); }
+  if (i === 0) { const g = etkAltin(); S.g = (S.g || 0) + g; S.st.g = (S.st.g || 0) + g; m = '+' + fmt(g) + kkL(' altın', ' gold'); }
   if (i === 1) { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = kkTas(c, (S[r] || 0) + p[r] * 900); }); S.rel = (S.rel || 0) + 1; m = kkL('15 dk üretim + 1 kalıntı', '15 min output + 1 relic'); }
   if (i === 2) { S.rel = (S.rel || 0) + 2; S.cr = (S.cr || 0) + 1; S.sancak = Math.min(30, (S.sancak || 0) + 1); S.st.etk = (S.st.etk || 0) + 1; m = kkL('2 kalıntı, 1 taç, 1 sancak', '2 relics, 1 crown, 1 banner'); }
   // 17.136: yürüyüş hızlandırma (1. ödül 2 × %25, 2. ödül 1 × %50, 3. ödül 2 × %50)
