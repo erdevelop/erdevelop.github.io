@@ -23,6 +23,7 @@ function renderStats(){
  $('lst').innerHTML=rows.map(([n,x])=>`<tr><td>${n}</td><td>${x}</td></tr>`).join('')
 }
 function renderLb(){
+ try{const t=score().t;if(t>(S.ms||0))S.ms=t}catch(e){} // 17.297: rekor yalnız Yetenekler çizilince güncelleniyordu, tablo eski puanı (ör. 25) gösteriyordu
  const rows=NPC.map((n,i)=>[n,npcScore(i),0]);rows.push(['Sen ('+titleName()+')',S.ms||0,1]);rows.sort((a,b)=>b[1]-a[1]);
  $('lbn').textContent=`Sıran: ${rows.findIndex(r=>r[2])+1} / ${rows.length}. Rakip lordlar zamanla güçlenir.`;
  $('lb').innerHTML=rows.map((r,i)=>`<tr${r[2]?' style="font-weight:800;color:var(--acc2)"':''}><td>${i+1}.</td><td>${r[0]}</td><td>${fmt(r[1])}</td></tr>`).join('');

@@ -10,7 +10,7 @@
 
 const KOMK_NAD = { 0: ['Sıradan', 'Common'], 1: ['Nadir', 'Rare'], 2: ['Destansı', 'Epic'], 3: ['Efsanevi', 'Legendary'] };
 /* Sıradan kademe: rütbe kartları. Komutan değildir; bilgi kitabı (📜) verir. Komutan kartının seviyesini
-   yükseltmek yalnızca bilgi kitabı ister: Sv n'ye çıkmak ⌈1,5·n + 0,5·n²⌉ kitap (17.124). */
+   yükseltmek yalnızca bilgi kitabı ister: Sv n'ye çıkmak ⌈(1,5·n + 0,5·n²) / 2⌉ kitap (17.124; 17.297 yarıya). */
 const KOMK_RUTBE = [
   { ad: ['Er', 'Private'], ep: 10, w: .40, c: 1 },
   { ad: ['Onbaşı', 'Corporal'], ep: 25, w: .28, c: 2 },
@@ -21,8 +21,8 @@ const KOMK_RUTBE = [
 // çağrı olasılıkları (normal çağrı)
 const KOMK_OLAS = { 3: .04, 2: .16, 1: .35, 0: .45 }, KOMK_PITY2 = 10, KOMK_PITY3 = 60, KOMK_TAC3 = .15, KOMK_BOSS3 = .2;
 // 17.124: seviye bedeli 1,5·Sv'den 1,5·Sv + 0,5·Sv²'ye çıktı (Erdal: erken oyunda komutan çok hızlı yükseliyordu; ilk çağrılarla 28. dakikada Sv 14).
-// Sv 2→3 bedeli; toplamda Sv 10 ≈ 250, Sv 20 ≈ 1.750, Sv 60 ≈ 37.000 kitap. Eski bedel (kov iadesi için) komkEpEski.
-function komkEpGerek(sv) { return Math.ceil(1.5 * sv + 0.5 * sv * sv); }
+// Sv 2→3 bedeli; toplamda Sv 10 ≈ 125, Sv 20 ≈ 875, Sv 60 ≈ 18.500 kitap (17.297 yarıya indi). Eski bedel (kov iadesi için) komkEpEski.
+function komkEpGerek(sv) { return Math.ceil((1.5 * sv + 0.5 * sv * sv) / 2); } // 17.297 (Erdal: ikisi birden): seviye bedeli yarıya; harcanan kitap c.kh'de tutulduğu için Kov/toz iadesi bozulmaz
 function komkEpEski(sv) { return Math.ceil(1.5 * sv); }
 function komkRutbeSvg(c) {
   // rütbe görseli: kademeye göre (Er → Teğmen); yüzler miğferle gizli
