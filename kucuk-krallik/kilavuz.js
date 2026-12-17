@@ -277,7 +277,7 @@ const KVZ = [
         ['<b>Komutan</b>: bütün askerlerin vuruş ve canı +%1/sv.', '<b>Commander</b>: attack and health of every soldier +1%/lv.'],
         ['<b>Çalışkan eller</b>: inşaat ve eğitim süresi seviye başına ×0,97 (bileşik: Sv 23’te süre yarıya iner, Sv 46’da dörtte bire).', '<b>Hard workers</b>: build and training time ×0.97 per level (compounding: half at Lv 23, a quarter at Lv 46).'],
         ['<b>Tüccar ruhu</b>: takas oranı +%1/sv.', '<b>Merchant spirit</b>: exchange rate +1%/lv.']
-      ]) + kvP('Unvanlar: 0 Köy ağası · 400 Kasaba beyi · 1.500 Şehir lordu · 5.000 Büyük lord · 15.000 Kral.', 'Titles: 0 Village headman · 400 Town lord · 1,500 City lord · 5,000 Great lord · 15,000 King.');
+      ]) + kvP('Unvanlar: 0 Köy ağası · 3.000 Kasaba beyi · 12.000 Şehir lordu · 40.000 Büyük lord · 120.000 Kral · 400.000 İmparator · 1.200.000 Cihan hükümdarı.', 'Titles: 0 Village headman · 3,000 Town lord · 12,000 City lord · 40,000 Great lord · 120,000 King · 400,000 Emperor · 1,200,000 World ruler.');
   }, k: ['lordguc', 'yetenek', 'harika', 'hanedan', 'devret'] },
   { id: 'tac', t: 'l', b: ['Taçlar ve taç yolu', 'Crowns and the crown path'], h: function () {
     const cr = S.cr || 0, L = typeof tyListe === 'function' ? tyListe() : [], T = typeof tyDurum === 'function' ? tyDurum() : { a: {}, o: {} };
