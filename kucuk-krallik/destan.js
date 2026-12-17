@@ -78,7 +78,7 @@ function dstSaldir(b, d, oran) {
   let dd = 0, kay = 0;
   for (const k in A) {
     const n = A[k], m = a[k] >= .5 ? Math.round(a[k]) : 0;
-    if (n > m) { const ls = n - m, wd = Math.floor(ls * woundFrac()); kay += ls; dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } }
+    if (n > m) { const ls = n - m, wd = revirAl(k, Math.floor(ls * woundFrac())); kay += ls; dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } }
     S.ar[k] = (S.ar[k] || 0) - n + m;
   }
   S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.round(c._olen || 0);

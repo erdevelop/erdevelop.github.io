@@ -30,7 +30,7 @@ function kkMiniSavas(A, B, m, o) {
     const n = A[k], mm = a[k] >= .5 ? Math.round(a[k]) : 0; kalan[k] = mm;
     if (o.kayipsiz) continue;
     if (n > mm) {
-      const ls = n - mm, wd = Math.floor(ls * Math.max(o.yara || 0, woundFrac())); kay += ls; dd += ls - wd;
+      const ls = n - mm, wd = revirAl(k, Math.floor(ls * Math.max(o.yara || 0, woundFrac()))); kay += ls; dd += ls - wd;
       if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; }
     }
     if (o.evden !== false) S.ar[k] = (S.ar[k] || 0) - n + mm;

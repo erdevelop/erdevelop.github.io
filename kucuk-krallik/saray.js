@@ -217,7 +217,7 @@
     const at = kkTot(A), lf = at > 0 ? Math.max(0, at - kkTot(a)) / at : 0, olc = lf > GERI ? GERI / lf : 1;
     if (olc < 1) { for (const k in A) a[k] = A[k] - (A[k] - (a[k] || 0)) * olc; for (const k in B) b[k] = B[k] - (B[k] - (b[k] || 0)) * olc; if (c && c.A1) { c.A1 = Object.assign({}, a); c.B1 = Object.assign({}, b); } }
     const olen = Math.max(0, kkTot(B) - kkTot(b)), surv = {}; let dd = 0;
-    for (const k in A) { const nn = A[k], kal = a[k] >= .5 ? Math.round(a[k]) : 0; if (nn > kal) { const ls = nn - kal, wd = Math.floor(ls * Math.max(.75, woundFrac())); dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } } if (kal > 0) surv[k] = kal; }
+    for (const k in A) { const nn = A[k], kal = a[k] >= .5 ? Math.round(a[k]) : 0; if (nn > kal) { const ls = nn - kal, wd = revirAl(k, Math.floor(ls * Math.max(.75, woundFrac()))); dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } } if (kal > 0) surv[k] = kal; }
     m.A = surv;
     S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.round(olen);
     if (c && c.A0) try { kkSavasBitti(m, c, '👑 ' + kkL('Saray', 'Palace') + ' · ' + sahAd(d), { r0: r0, yer: 'taht', kah: typeof kahSeferIds === 'function' ? kahSeferIds(m) : undefined }); } catch (e) { console.error('saray', e); }
@@ -307,7 +307,7 @@
     const top0 = kkTot(K.A), n = kkTot(G || {}), yr = Math.max(0, top0 - n); R.kon = null;
     if (yr > 0) { // garnizonun eksik kısmı: yaralı payı revire
       const wf = Math.max(.5, woundFrac()); let wt = 0; if (!S.revir) S.revir = {};
-      for (const k in K.A) { const ls = Math.max(0, Math.round(K.A[k] || 0) - ((G || {})[k] || 0)), wd = Math.floor(ls * wf); if (U[k] && wd > 0) { S.revir[k] = (S.revir[k] || 0) + wd; wt += wd; } }
+      for (const k in K.A) { const ls = Math.max(0, Math.round(K.A[k] || 0) - ((G || {})[k] || 0)), wd = revirAl(k, Math.floor(ls * wf)); if (U[k] && wd > 0) { S.revir[k] = (S.revir[k] || 0) + wd; wt += wd; } }
       S.st.dead = (S.st.dead || 0) + Math.max(0, yr - wt);
     }
     if (n > 0) {
@@ -326,7 +326,7 @@
     const r = tuttu ? (K.r == null ? 1 : K.r) : 0; let don = 0, yr = 0, dd = 0;
     for (const k in (K.A || {})) {
       const n = Math.round(K.A[k] || 0); if (!U[k] || n < 1) continue;
-      const g = Math.round(n * r), ls = n - g, wd = Math.floor(ls * Math.max(.5, woundFrac()));
+      const g = Math.round(n * r), ls = n - g, wd = revirAl(k, Math.floor(ls * Math.max(.5, woundFrac())));
       if (g > 0) S.ar[k] = (S.ar[k] || 0) + g; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; }
       don += g; yr += wd; dd += ls - wd;
     }
