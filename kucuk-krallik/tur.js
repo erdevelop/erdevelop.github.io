@@ -18,8 +18,8 @@ const KK_TUR = {
       ['#p-h button[data-kom]:not([disabled])', 'Komutan çağır: savaşta ordunu güçlendirir', 'Summon a commander: strengthens your army in battle']],
   l: [['#p-l button[data-sk]:not([disabled])', 'Yetenek puanını harca', 'Spend your skill point'],
       ['#p-l h2[data-bk="tacyolu"]', 'Taç yolu: çağ atladıkça taç kazanırsın', 'Crown path: earn crowns as you advance']],
-  o: [['#am-a button[data-v="10"]', 'Önce adedi seç: 10', 'First pick the amount: 10', function () { return !turDalgaHazir() && (typeof Q3 === 'undefined' || Q3.a !== 10); }],
-      ['#p-o button[data-u="inf"]:not([disabled])', 'Asker eğit: ilk dalga için en az 6 piyade gerek', 'Train soldiers: the first wave needs at least 6 infantry']],
+  o: [['#am-a button[data-v="100"]', 'Önce adedi seç: 100', 'First pick the amount: 100', function () { return !turDalgaHazir() && (typeof Q3 === 'undefined' || Q3.a !== 100); }],
+      ['#p-o button[data-u="inf"]:not([disabled])', function () { return kkL('Asker eğit: ilk dalga için en az ' + turDalgaGerek() + ' piyade gerek', 'Train soldiers: the first wave needs at least ' + turDalgaGerek() + ' infantry'); }]],
   e: [['#p-e button[id^="bt-t"]:not([disabled])', 'Askeri eğitim: bütün ordunu güçlendirir', 'Military training: strengthens your whole army']],
   v: [['#p-v h2[data-bk="savunma"]', 'Baskınlara karşı savunman burada', 'Your defence against raids is here']],
   u: [['#p-u button[data-uhed]', 'İlk üstatlarını çağır: 3 hediye çağrı', 'Call your first masters: 3 free calls'],
@@ -27,6 +27,7 @@ const KK_TUR = {
   n: [['#p-n h2[data-bk="lonca"]', 'Lonca: diğer oyuncularla güçlerini birleştir', 'Guild: team up with other players']],
   s: [['#tabs .tab[data-t="o"]', 'Önce ordunu büyüt: bu dalga için askerin yetmiyor', 'Grow your army first: you do not have enough soldiers for this wave', function () { return !turDalgaHazir() && !turSeferde() && !turEgitimde(); }],
       ['#p-s .hrow[data-hk="wave"]', 'İlk dalgayı seç', 'Pick the first wave', function () { return turDalgaHazir(); }],
+      ['#p-s button.otkt[data-otksf]:not(.otke):not(.on):not([disabled])', 'Birliğini seç: askerlerin bu birlikle gider', 'Pick your squad: your troops march with it', function () { return turDalgaHazir(); }], // 17.295
       ['#p-s button[data-kw]:not([disabled])', 'Seferi gönder: kazanınca ganimet ve yeni sekme gelir', 'Send the expedition: winning brings loot and a new tab', function () { return turDalgaHazir(); }]],
   a: [['#aYayin', 'Krallığını yayınla: diğer oyuncular seni görsün', 'Publish your kingdom so other players can see you']],
   p: [['#postaAcBtn', 'Posta kutun: raporlar ve hediyeler burada', 'Your mailbox: reports and gifts are here', function () { return (S.posta || []).length > 0; }]],
@@ -39,7 +40,7 @@ const KK_TUR = {
 // rehber adımının binası yoksa (asker eğit, dalgayı kazan…) o sekmede gösterilecek yer; ikinci öğe: iş zaten sürüyorsa gösterme
 const KK_TUR_REH = {
   o: ['#p-o button[data-u="inf"]:not([disabled])', function () { return turEgitimde(); }], // eğitim sürerken gösterme
-  s: ['#p-s button[data-kw]:not([disabled]), #p-s .hrow[data-hk="wave"]', function () { return Array.isArray(S.sefer) && S.sefer.length > 0; }], // ordu yoldayken gösterme
+  s: ['#p-s button[data-kw]:not([disabled]), #p-s button.otkt[data-otksf]:not(.otke):not(.on):not([disabled]), #p-s .hrow[data-hk="wave"]', function () { return Array.isArray(S.sefer) && S.sefer.length > 0; }], // ordu yoldayken gösterme
   a: ['#aYayin'], p: ['#aYayin']
 };
 // 15.32: ilk dalgaya yetecek ordu var mı? (savaş tahmini "kazanırsın" diyorsa). Tek askerle saldırıya yönlendirmemek için.
@@ -48,7 +49,14 @@ function turEgitimde() { try { for (const k in (S.tr || {})) if (S.tr[k] && S.tr
 function turDalgaHazir() {
   if (turEgitimde()) return false; // eğitim bitmeden savaşa yönlendirme
   let n = 0; for (const k in (S.ar || {})) n += S.ar[k] || 0; if (n < 1) return false;
-  try { const r = tahminA(wHomeArmy(), wTargetEnemy({ k: 'wave' })[0], wTargetEnemy({ k: 'wave' })[1]); return r === 'kolay kazanırsın' || r === 'kazanırsın'; } catch (e) { return n >= 6; }
+  try { const r = tahminA(wHomeArmy(), wTargetEnemy({ k: 'wave' })[0], wTargetEnemy({ k: 'wave' })[1]); return r === 'kolay kazanırsın' || r === 'kazanırsın'; } catch (e) { return n >= turDalgaGerek(); }
+}
+// 17.295: ilk dalgayı kazanmaya yeten piyade sayısı (17.293'te ordular ×10 oldu; yazılar hâlâ "6 piyade" diyordu). Onluk adımla tahminA'dan bulunur
+let _turDG = null;
+function turDalgaGerek() {
+  if (_turDG) return _turDG;
+  try { const E = wTargetEnemy({ k: 'wave' }); for (let n = 10; n <= 5000; n += 10) { const r = tahminA({ inf: n }, E[0], E[1]); if (r === 'kolay kazanırsın' || r === 'kazanırsın') return _turDG = n; } } catch (e) { }
+  return 6 * (typeof KK_OLC !== 'undefined' ? KK_OLC : 1);
 }
 let turAkt = null, turEl = null, turNot = null, turHedef = null, turT = 0; let turSonT = 0;
 // sekme tanıtımı sürerken (ve bittikten sonraki birkaç saniye) sıradaki sekme açılmaz: oyun adım adım ilerlesin
@@ -171,7 +179,7 @@ function turCiz() {
           if (turAkt.kay !== turAkt.i) { turAkt.kay = turAkt.i; turT = Date.now(); turAkt.kt = 0; }
           if (!turEkranda(e) && Date.now() - (turAkt.kt || 0) > 2500) { turAkt.kt = Date.now(); try { e.scrollIntoView({ block: 'center' }); } catch (x) { } }
           if (Date.now() - turT > 45000) { turAkt.i++; continue; } // dokunulmadıysa sıradaki adım
-          turGoster(e, kkL(a[1], a[2])); return;
+          turGoster(e, typeof a[1] === 'function' ? a[1]() : kkL(a[1], a[2])); return;
         }
         if (Date.now() - (turAkt.t0 || 0) < 2000 && !(a[3] && !a[3]())) { turGoster(null); return; } // sekme içeriği henüz çizilmemiş olabilir: adımı hemen atlama
         turAkt.i++;
@@ -193,8 +201,8 @@ function turCiz() {
       else if (rb) hT = onT;
       let rtx = rt;
       if (hT === 's' && (S.wave || 1) <= 1 && !turSeferde() && !turDalgaHazir()) { // ilk dalga için ordu yetmiyor: Savaş yerine Ordu'ya yönlendir
-        hT = 'o'; rb = null; rtx = kkL('İlk dalga için ordunu büyüt: en az 6 piyade', 'Grow your army for the first wave: at least 6 infantry');
-        if (onT === 'o' && typeof Q3 !== 'undefined' && Q3.a < 5 && !(KK_TUR_REH.o[1] && KK_TUR_REH.o[1]())) { const c10 = turBul('#am-a button[data-v="10"]'); if (c10) { if (turEkranda(c10)) turGoster(c10, kkL('Önce adedi seç: 10', 'First pick the amount: 10')); else { try { c10.scrollIntoView({ block: 'center' }); } catch (x) { } turGoster(null); } return; } }
+        hT = 'o'; rb = null; rtx = kkL('İlk dalga için ordunu büyüt: en az ' + turDalgaGerek() + ' piyade', 'Grow your army for the first wave: at least ' + turDalgaGerek() + ' infantry');
+        if (onT === 'o' && typeof Q3 !== 'undefined' && Q3.a < 50 && !(KK_TUR_REH.o[1] && KK_TUR_REH.o[1]())) { const c10 = turBul('#am-a button[data-v="100"]'); if (c10) { if (turEkranda(c10)) turGoster(c10, kkL('Önce adedi seç: 100', 'First pick the amount: 100')); else { try { c10.scrollIntoView({ block: 'center' }); } catch (x) { } turGoster(null); } return; } }
       }
       if (hT && hT !== onT) { // başka sekme: açıksa sekme düğmesini göster, kilitliyse bekle (sekme açılınca kendi parmağı gelir)
         { const bk = KK_TUR_REH[hT] && KK_TUR_REH[hT][1]; if (bk && bk()) { turGoster(null); return; } } // 16.2: o sekmedeki iş zaten sürüyorsa (ordu seferde, eğitim sürüyor) sekmeyi gösterme

@@ -117,7 +117,10 @@ function seritEtk() {
 /* ================= İLK ADIMLAR: sıradaki adımı parlat ================= */
 function rbSira() { const d = (S.rehber && S.rehber.d) || {}; let i = 0; while (i < REHBER.length && d[i]) i++; return i; }
 // adımın binası: 'kaynak' → Oduncu/Taş ocağından düşük olanı
-function rbBina(i) { const k = REHBER[i] && REHBER[i][4]; if (k === 'kaynak') return (S.lv.wood || 0) <= (S.lv.stone || 0) ? 'wood' : 'stone'; return k || null; }
+function rbBina(i) { const k = REHBER[i] && REHBER[i][4]; if (k === 'kaynak') return (S.lv.wood || 0) <= (S.lv.stone || 0) ? 'wood' : 'stone';
+  // 17.295: Ana bina çağ kapısında kilitliyse (ör. Kasaba için Depo Sv 2 eksik) parmak kilitli Ana binayı değil eksik binayı gösterir
+  if (k === 'main') { try { const n = typeof kkAnaKapi === 'function' ? kkAnaKapi() : 0; if (n) { const e = kkCagSartListe(n).find(function (o) { return !o.ok && o.x[0] === 'b' && o.x[1] !== 'main' && D[o.x[1]]; }); if (e) return e.x[1]; } } catch (e) { } }
+  return k || null; }
 function ilkAdimHedef() {
   if (!S.rehber || S.rehber.fin || S.rehber.hide || S.rehber.v !== 4) return null;
   const i = rbSira(); if (i >= REHBER.length) return null;
@@ -126,7 +129,7 @@ function ilkAdimHedef() {
   let el = null; const k = rbBina(i);
   if (k) el = $('bt-' + k);
   else if (tab === 'o') el = document.querySelector('#p-o #mil button:not([disabled])') || document.querySelector('#p-o button[data-u]:not([disabled])') || document.querySelector('#p-o button[data-k]:not([disabled])');
-  else if (tab === 's') el = document.querySelector('#hedefv .hsel .foot button:not(.g):not([disabled])') || document.querySelector('#hedefv .hrow[data-hk="wave"]');
+  else if (tab === 's') el = document.querySelector('#hedefv .hsel button[data-kw]:not([disabled])') || document.querySelector('#hedefv .hsel button.otkt[data-otksf]:not(.otke):not(.on):not([disabled])') || document.querySelector('#hedefv .hrow[data-hk="wave"]'); // 17.295: önce ☆ yer imi düğmesi parlıyordu; birlik seçilmediyse birlik kartı
   else if (tab === 'a') el = document.querySelector('#p-a input, #p-a button:not([disabled])');
   return { el: el, i: i };
 }
