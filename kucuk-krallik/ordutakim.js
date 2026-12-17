@@ -33,10 +33,10 @@ function otkBas() { return ''; } // 17.302: baş komutan kalktı; kale komutanı
 function otkKomlar(t) { const ak = otkBas(); return (t.k || []).filter(function (id, j, a) { return id && id !== ak && otkKart(id) && otkDef(id) && a.indexOf(id) === j; }).slice(0, OTK_KMAX); }
 function otkKomSahip(id) { const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if ((T[i].k || []).indexOf(id) >= 0) return i; return -1; }
 // 17.304: birlik yuvaları çağla açılır (Köy 1, her çağda +1, en çok OTK_N); eski kayıtlarda kurulu birlikler korunur
-function otkAcikN() { let c = 1; try { c = kkCag(); } catch (e) { } return Math.max(1, Math.min(OTK_N, c || 1)); }
+function otkAcikN() { let c = 1; try { c = kkCag(); } catch (e) { } return Math.max(1, Math.min(OTK_N, (c || 1) - 1)); } // 17.307: bir çağ geç (Erdal): Köy/Kasaba 1, Şehir 2 … Cihan Devleti 6
 function otkKurulu(i) { const t = (S.takim || [])[i]; if (!t) return false; if ((t.k || []).some(function (x) { return x; })) return true; const u = t.u || {}; for (const k in u) if (u[k] > 0) return true; return false; }
 function otkKilitli(i) { return i >= otkAcikN() && !otkKurulu(i); }
-function otkCagAd(i) { const a = (typeof CAG_AD !== 'undefined' && CAG_AD[i]) || ['?', '?']; return kkL(a[0], a[1]); }
+function otkCagAd(i) { const a = (typeof CAG_AD !== 'undefined' && CAG_AD[i + 1]) || ['?', '?']; return kkL(a[0], a[1]); }
 function otkKilitYazi(i) { return kkL(otkCagAd(i) + ' çağında açılır', 'Unlocks in the ' + otkCagAd(i) + ' age'); }
 function otkYer() { try { return Math.min(OTK_KMAX, kahSlot()); } catch (e) { return 1; } }
 function otkSahip() { // sahip olunan her birlik: evde + seferde
