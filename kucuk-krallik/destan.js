@@ -102,7 +102,7 @@ function dstHtml() {
   if (!acik0) return h + '<p class="eff" style="margin:4px 0 0">🔒 ' + (b > 0 && !dstBolumBitti(b - 1) ? kkL('Önce ' + DST[b - 1].n[0] + ' bölümünü bitir.', 'Finish ' + DST[b - 1].n[1] + ' first.') : kkL('Dalga ' + B.tb + '’e ulaşınca açılır (şu an ' + (S.wave || 1) + ').', 'Opens at wave ' + B.tb + ' (now ' + (S.wave || 1) + ').')) + '</p>';
   h += '<div class="dstd">' + B.d.map(function (dd, d) {
     const y = dstY(b, d), ok = dstAcik(b, d) || y > 0, sec = dstSec === d;
-    return '<button class="dstr' + (sec ? ' on' : '') + (ok ? '' : ' kap') + '" data-dsd="' + d + '"' + (ok ? '' : ' disabled') + '><span class="dsti">' + (d === 4 ? '👑' : (d + 1)) + '</span><span class="dstm"><b>' + kkEsc(kkL(dd[0], dd[1])) + '</b><small>' + kkL('Sv ', 'Lv ') + dstLv(b, d) + '</small></span><span class="dsty">' + (ok ? '<b>' + '★'.repeat(y) + '</b>' + '☆'.repeat(3 - y) : '🔒') + '</span></button>';
+    return '<button class="dstr' + (sec ? ' on' : '') + (ok ? '' : ' kap') + '" data-dsd="' + d + '"' + (ok ? '' : ' disabled data-kilit="' + kkEsc(kkL('Önce ' + d + '. durağı geç', 'Clear stage ' + d + ' first')) + '"') + '><span class="dsti">' + (d === 4 ? '👑' : (d + 1)) + '</span><span class="dstm"><b>' + kkEsc(kkL(dd[0], dd[1])) + '</b><small>' + kkL('Sv ', 'Lv ') + dstLv(b, d) + '</small></span><span class="dsty">' + (ok ? '<b>' + '★'.repeat(y) + '</b>' + '☆'.repeat(3 - y) : '🔒') + '</span></button>';
   }).join('') + '</div>';
   if (dstSec != null && (dstAcik(b, dstSec) || dstY(b, dstSec) > 0)) {
     const d = dstSec, T = dstDusman(b, d), y = dstY(b, d), ev = {}; for (const k in U) if ((S.ar[k] || 0) >= 1) ev[k] = Math.floor(S.ar[k]);

@@ -130,6 +130,7 @@ function gnlDokun(e) {
       const now = Date.now(); if (now - gnlSonDok < 600) return; gnlSonDok = now;
       const kart = t.closest('article,.card,.bdk,[data-k]'), ad = kart && (kart.dataset.k ? gnlAd(kart.dataset.k) : ((kart.querySelector('h3,b') || {}).textContent || ''));
       kkGun('tak', '🚫 Basılamayan düğme: "' + (t.textContent || '').trim().slice(0, 50) + '"' + (ad ? ' · ' + ad.trim().slice(0, 50) : '') + (t.title ? ' · ' + t.title.slice(0, 160) : ''));
+      if (t.dataset.kilit && typeof toast === 'function') toast('🔒 ' + t.dataset.kilit); // 17.292: kilitli düğmeye dokununca nedenini söyle
     }
   } catch (x) { }
 }
