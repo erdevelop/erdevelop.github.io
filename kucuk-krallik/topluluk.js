@@ -126,7 +126,13 @@ const TY_HAZIR = [
 ];
 const TY_HM = {}; TY_HAZIR.forEach(function (g) { g[1].forEach(function (x) { TY_HM[x[0]] = x; }); });
 function tyHazirMetin(k) { const x = TY_HM[k]; return x ? kkL(x[1], x[2]) : ''; }
-function tyMsjTemiz(L) { return (Array.isArray(L) ? L : []).filter(function (x) { return x && (TY_HM[x.k] || (typeof x.m === 'string' && x.m)); }).map(function (x) { return TY_HM[x.k] ? { t: +x.t || 0, k: x.k } : { t: +x.t || 0, m: String(x.m).slice(0, 140) }; }); }
+function tyMsjTemiz(L) {
+  L = (Array.isArray(L) ? L : []).filter(function (x) { return x && (TY_HM[x.k] || (typeof x.m === 'string' && x.m)); });
+  let rn = 0; // 17.311: paylaşılan savaş raporu (r) yalnız son 2 mesajda kalır, lonca belgesi şişmesin
+  const O = L.map(function (x) { return TY_HM[x.k] ? { t: +x.t || 0, k: x.k } : { t: +x.t || 0, m: String(x.m).slice(0, 140) }; });
+  for (let i = L.length - 1; i >= 0; i--) if (O[i].m && typeof L[i].r === 'string' && L[i].r.length <= 3000 && rn < 2) { O[i].r = L[i].r; rn++; }
+  return O;
+}
 // akıştaki bir mesajın görünen metni; süzgece takılan serbest yazı için '' (gösterilmez)
 function tyMetin(x) { if (!x) return ''; if (x.m != null) { const m = String(x.m).slice(0, 140); return typeof skKotu === 'function' && skKotu(m) ? '' : m; } return tyHazirMetin(x.k); }
 function tyGorunur(x) { const M = tySus(); return x.ben || (!M[x.u] && !x.bb && (x.bn || 0) < TY_GIZLE); }
@@ -139,15 +145,16 @@ function tyHazirPencere() {
 /* ---------- sohbet ---------- */
 const TY_ARA = 4000; // iki mesaj arası en az süre (art arda basmayı önler)
 // 17.153: serbest yazı. Döner: '' gönderildi, yoksa kullanıcıya gösterilecek uyarı
-function tyYaziGonder(ham) {
+function tyYaziGonder(ham, rap) {
   const m = typeof skHazirla === 'function' ? skHazirla(ham) : String(ham || '').trim().slice(0, 140); if (!m) return kkL('Önce bir şey yaz.', 'Type something first.');
   if (!tyKod()) return kkL('Lonca sohbeti için önce bir loncaya katıl.', 'Join a guild first to use guild chat.');
   const kt = typeof skKotu === 'function' ? skKotu(m) : ''; if (kt) return skUyari(kt);
   const T = ty(), now = Date.now();
   if (now - (T.sonG || 0) < TY_ARA) return kkL('Biraz bekle, sonra yeni mesaj gönderebilirsin.', 'Wait a moment before sending another message.');
   if ((T.msj || []).filter(function (x) { return x.m === m; }).length >= 2) return kkL('Aynı mesajı tekrar tekrar gönderme.', 'Do not send the same message over and over.');
-  T.sonG = now; T.msj = tyMsjTemiz(T.msj); T.msj.push({ t: now, m: m }); if (T.msj.length > TY_MSJ) T.msj.splice(0, T.msj.length - TY_MSJ);
-  T.akis.push({ t: now, m: m, ad: kkL('Sen', 'You'), ben: 1 }); T.gor = now; T.yazB = 1;
+  T.sonG = now; T.msj = tyMsjTemiz(T.msj); const o = { t: now, m: m }; if (typeof rap === 'string' && rap.length <= 3000) o.r = rap; // 17.311: paylaşılan savaş raporu
+  T.msj.push(o); if (T.msj.length > TY_MSJ) T.msj.splice(0, T.msj.length - TY_MSJ);
+  T.akis.push(Object.assign({ ad: kkL('Sen', 'You'), ben: 1 }, o)); T.gor = now; T.yazB = 1;
   save(); tyRender(); tySenk(true); try { if (typeof skCiz === 'function') skCiz(); } catch (e) { }
   return '';
 }
@@ -210,7 +217,7 @@ async function tySenk(zorla) {
     const benimIst = {}; ist.forEach(function (r) { benimIst[r.id] = 1; });
     Object.keys(uy).forEach(function (id) {
       const u = uy[id] || {}, ad = id === h.uid ? kkL('Sen', 'You') : String(u.ad || 'Lord').slice(0, 24);
-      (Array.isArray(u.msj) ? u.msj : []).forEach(function (x) { if (x && (TY_HM[x.k] || typeof x.m === 'string')) { const t = +x.t || 0, br = bl[id + ':' + t] || {}, o = { t: t, u: id, ad: ad, ben: id === h.uid ? 1 : 0, bn: Object.keys(br).length, bb: br[h.uid] ? 1 : 0 }; if (TY_HM[x.k]) o.k = x.k; else o.m = String(x.m).slice(0, 140); akis.push(o); } });
+      (Array.isArray(u.msj) ? u.msj : []).forEach(function (x) { if (x && (TY_HM[x.k] || typeof x.m === 'string')) { const t = +x.t || 0, br = bl[id + ':' + t] || {}, o = { t: t, u: id, ad: ad, ben: id === h.uid ? 1 : 0, bn: Object.keys(br).length, bb: br[h.uid] ? 1 : 0 }; if (TY_HM[x.k]) o.k = x.k; else { o.m = String(x.m).slice(0, 140); if (typeof x.r === 'string' && x.r.length <= 3000) o.r = x.r; } akis.push(o); } });
       if (id === h.uid) return;
       ((u.yv || {})[h.uid] || []).forEach(function (rid) { if (benimIst[rid]) gelen[rid] = (gelen[rid] || 0) + 1; });
       (Array.isArray(u.yi) ? u.yi : []).forEach(function (r) {
