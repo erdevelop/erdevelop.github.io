@@ -64,7 +64,10 @@ function csTick() {
       (d ? kkL('Düşmanın taktiği kesin: ', 'The enemy tactic is certain: ') + takAd(d) + '. ' : '') +
       (ordu ? kkL('Ordu: ', 'Army: ') + ordu + '. ' : '') +
       kkL('1 saat içinde bu hedefe gönderdiğin ilk seferde savaş gücün +%' + Math.round(bon * 100) + '.', 'Your first march to this target within 1 hour gets +' + Math.round(bon * 100) + '% battle power.');
-    try { postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + c.ad, govde, { ik: '🕵️', xy: xy }); } catch (e) { }
+    // 17.310: görsel rapor için yapılı veri (casusrapor.js kkCasusRap)
+    let cs = null;
+    try { const T = typeof kkHedefDusman === 'function' ? kkHedefDusman(c.kind, c.target) : null, ben = kkCsBen(); cs = { k: 'npc', ad: c.ad, A: ben.A, P: ben.P, E: T && T[0] ? kkCsOrdu(T[0]) : {}, Q: T && T[0] ? Math.round(kkOrduGuc(T[0]) * (T[1] || 1)) : 0, tak: d || '', bon: bon, ist: now + CS_SURE }; } catch (e) { }
+    try { postaEkle('savas', '🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + c.ad, govde, { ik: '🕵️', xy: xy, cs: cs || undefined }); } catch (e) { }
     try { kkOlay('🕵️ ' + kkL('Casus raporu geldi: ', 'Spy report: ') + c.ad); } catch (e) { }
     if (typeof sfx === 'function') try { sfx('coin'); } catch (e) { }
     return false;

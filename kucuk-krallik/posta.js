@@ -141,6 +141,7 @@ function postaMektup(m) {
   const r = m.rid ? (S.raporlar || []).find(function (x) { return x.id === m.rid; }) : null;
   if (r) h += kkRapDetay(r).replace('<div class="rdet">', '<div class="rdet pkrd">');
   else if (m.rid) h += '<p class="eff">' + kkEsc(kkT(m.o || '')) + '</p><p class="eff"><small>' + kkL('Bu savaşın ayrıntıları eskidiği için silindi; en son 40 savaşın ve yıldızlı raporların ayrıntısı saklanır.', 'The details of this battle were removed because it is old; details of the last 40 battles and of starred reports are kept.') + '</small></p>';
+  else if (m.cs && typeof kkCasusRap === 'function') h += kkCasusRap(m.cs); // 17.310: görsel casus raporu
   else h += '<p class="pkgov">' + kkEsc(kkT(m.o || m.b)) + '</p>';
   if (m.xy && typeof kkKoordDugme === 'function') h += '<div class="btns wrapb pkact">' + kkKoordDugme(m.xy) + '</div>'; // 17.223: hedefin koordinatı
   h += postaOdHtml(m);
