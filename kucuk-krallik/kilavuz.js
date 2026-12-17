@@ -123,6 +123,18 @@ const KVZ = [
         ['<b>Hızlandırma:</b> altınla bitirmenin bedeli işin kendi maliyetine bağlıdır (kaynak bedelinin altın karşılığı × kalan sürenin oranı; en az 30 saniyeye 1 altın). Çantadaki ⏳ hızlandırmalar işi bitirecek kadar kullanılır (önce işin kendi türü, sonra genel).', '<b>Speeding up:</b> finishing with gold costs in proportion to the job (gold value of its resource cost × share of time left; at least 1 gold per 30 s). Bag ⏳ speed-ups use just enough to finish (the job’s own type first, then general).']
       ]);
   }, k: ['binalar', 'universite'] },
+  // 17.305: yeni açılanlar tanıtım kartı (yenikart.js)
+  { id: 'yenikart', t: 'b', b: ['Yeni açılanlar kartı', 'Newly unlocked card'], h: function () {
+    return kvP('Oyunda yeni bir bina ya da özellik açılınca ekranın ortasında bir <b>✨ Yeni açıldı</b> kartı çıkar: resmi, adı, ne işe yaradığı ve nerede olduğu yazar.',
+      'When a new building or feature unlocks, a <b>✨ Newly unlocked</b> card appears in the middle of the screen with its picture, name, what it does and where to find it.') +
+      kvLi([
+        ['<b>Git ›</b> seni hemen oraya götürür: bina ise bina penceresini açar, bir özellikse sekmesine gidip kartını parlatır.', '<b>Go ›</b> takes you straight there: for a building it opens the building window, for a feature it opens its tab and highlights its card.'],
+        ['Çağ atlayınca birkaç şey birden açılır; hepsi tek kartta sırayla gelir (1/5, <b>Sonraki</b>). ✕ ya da Tamam ile kapatınca kalanlar da görülmüş sayılır.', 'Several things unlock at once when you reach a new age; they come one by one on a single card (1/5, <b>Next</b>). Closing with ✕ or OK counts the rest as seen too.'],
+        ['Görülen kart bir daha çıkmaz. Açılanların adları posta kutuna da tek mektupla yazılır; ayrıntısı Ansiklopedi’de.', 'A card you have seen never shows again. The names also go to your mailbox in one letter; details are in the Encyclopedia.'],
+        ['Kartta neler çıkar: yeni binalar (Revir, Surlar, kışlalar…), Simya kulesi, fermanlar, kervan yolu, liman, haydutlar, meydan okumalar, sonsuz kule, ezeli rakipler, mistik komutanlar, Taht kalesi, ruh uyanışı, sonsuz araştırma, yeni birlik yerleri, araştırma kademeleri, binekler ve harikalar.', 'What shows up: new buildings (Infirmary, Walls, barracks…), the Alchemy tower, decrees, the caravan road, the harbour, bandits, challenges, the endless tower, arch rivals, mystic commanders, the Throne Keep, soul awakening, endless research, new squad slots, research tiers, mounts and wonders.'],
+        ['Başka bir pencere açıkken ya da bir sekmenin tanıtımı sürerken kart beklemede kalır. Bir sekmedeki özellik, o sekme açılmadan gösterilmez.', 'The card waits while another window is open or a tab tour is running. A feature inside a tab is not shown before that tab opens.']
+      ]);
+  }, k: [] },
   { id: 'ordu', t: 'o', b: ['Ordu ve askerler', 'Army and units'], h: function () {
     const R = Object.keys(U).map(function (k) {
       const u = U[k], g = (u.g || []).map(kkT).join(', ') || '—', z = (u.z || []).map(kkT).join(', ') || '—';
