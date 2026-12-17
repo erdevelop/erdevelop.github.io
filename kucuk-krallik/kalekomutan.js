@@ -9,11 +9,20 @@
 
 function kmkKaleGoc() { try { const K = komk(); if (K.kk) { if (K.k[K.kk]) K.ak = K.kk; delete K.kk; try { komkSenk(); } catch (e) { } } } catch (e) { } }
 function kmkKaleId() { try { kmkKaleGoc(); const K = komk(), id = K.ak; return id && K.k[id] && komkDef(id) ? id : ''; } catch (e) { return ''; } }
+// 17.303 (Erdal: "Kalan en güçlü komutan"): kale komutanı seferdeyse kaleyi evde kalan en güçlü komutan savunur
+function kmkSeferde(id) { try { const h = kahListe().find(function (x) { return x.kart === id; }); return !!(h && typeof kahMesgul === 'function' && kahMesgul(h.id)); } catch (e) { return false; } }
+function kmkKomGuc(id) { const K = komk(), c = K.k[id], def = c && komkDef(id); if (!def || def.eski) return -1; return KOMK_OZK * def.g * (typeof komkLidCarp === 'function' ? komkLidCarp(def) : 1) * komkYC(c) * (c.sv || 1); }
+function kmkSavunanId() {
+  const id = kmkKaleId(); if (id && !kmkSeferde(id)) return id;
+  let en = '', eg = -1; try { const K = komk(); for (const k in K.k) { if (k === id || kmkSeferde(k)) continue; const g = kmkKomGuc(k); if (g > eg) { eg = g; en = k; } } } catch (e) { }
+  return en || '';
+}
 function kmkKaleSav(fn, ctx, args) { const e = window._kkSav, a = window._kahAktif; window._kkSav = 1; window._kahAktif = null; try { return fn.apply(ctx || this, args || []); } finally { window._kkSav = e; window._kahAktif = a; } }
 // kart penceresindeki açıklama (yalnız kale komutanında)
 function kmkKaleNot(id) {
   if (kmkKaleId() !== id) return '';
-  return '<p class="eff kkDet" style="margin:8px 0 0"><small>' + kkL('🏰 <b>Kale komutanı.</b> Kalene baskın ya da oyuncu saldırısı gelince savunmayı o yönetir: genel gücü, saldırı/savunma puanı, yeteneği, ikinci yeteneği ve yetenek ağacı savunmada çalışır. Seferde ise yalnız birlikteki komutanlar çalışır; kale komutanını da birliğe koyabilirsin.', '🏰 <b>Castle commander.</b> When a raid or a player attacks your castle, they lead the defence: power, attack/defence scores, ability, second ability and talent tree work in defence. On marches only squad commanders work; you can also put the castle commander in a squad.') + '</small></p>';
+  if (kmkSeferde(id)) { const s = kmkSavunanId(), d = s && komkDef(s); return '<p class="eff" style="margin:8px 0 0"><small>🏰 ' + kkL('<b>Kale komutanı seferde.</b> Dönene kadar kaleyi ' + (d ? '<b>' + kkEsc(komkAd(d)) + '</b> (evdeki en güçlü komutan)' : 'komutansız savunma') + ' savunur.', '<b>Castle commander is marching.</b> Until they return, ' + (d ? '<b>' + kkEsc(komkAd(d)) + '</b> (strongest commander at home)' : 'a defence without a commander') + ' holds the castle.') + '</small></p>'; }
+  return '<p class="eff kkDet" style="margin:8px 0 0"><small>' + kkL('🏰 <b>Kale komutanı.</b> Kalene baskın ya da oyuncu saldırısı gelince savunmayı o yönetir: genel gücü, saldırı/savunma puanı, yeteneği, ikinci yeteneği ve yetenek ağacı savunmada çalışır. Seferde ise yalnız birlikteki komutanlar çalışır; kale komutanını da birliğe koyabilirsin. O seferdeyken kaleyi evde kalan en güçlü komutan savunur.', '🏰 <b>Castle commander.</b> When a raid or a player attacks your castle, they lead the defence: power, attack/defence scores, ability, second ability and talent tree work in defence. On marches only squad commanders work; you can also put the castle commander in a squad. While it marches, the strongest commander at home defends.') + '</small></p>';
 }
 (function () {
   if (typeof komkAktif === 'function' && !komkAktif._kale) {
@@ -24,7 +33,9 @@ function kmkKaleNot(id) {
         try { const K = komk(); for (let i = 0; i < A.length; i++) { const h = A[i], id = h && h.kart, c = id && K.k[id], def = c && komkDef(id); if (def) return { id: id, c: c, def: def }; } } catch (e) { }
         return null;
       }
-      kmkKaleGoc(); return o.apply(this, arguments);
+      kmkKaleGoc();
+      if (window._kkSav) { const sid = kmkSavunanId(); if (!sid) return null; const K = komk(); return { id: sid, c: K.k[sid], def: komkDef(sid) }; }
+      return o.apply(this, arguments);
     };
     komkAktif._kale = 1;
   }
