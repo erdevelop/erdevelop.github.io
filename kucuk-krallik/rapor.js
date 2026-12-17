@@ -171,6 +171,7 @@ function kkRapOzet(r) {
   const G = r.guc && typeof rgGuc === 'function' ? rgGuc(r) : null, iyi = kkRapIyi(r);
   const alt = [];
   if (r.tur) alt.push(r.tur + kkL(' tur', ' rounds'));
+  if (!G && r.go) alt.push(kkL('güç ', 'power ') + String(r.go).replace('.', kkL(',', '.')) + ' : 1' + (r.go >= 1 ? kkL(' ' + r._kim + ' lehine', ' in ' + r._kim + '’s favour') : kkL(' düşman lehine', ' in the enemy’s favour'))); // 17.311: paylaşılan rapor
   if (G && G.oran < 9) alt.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1' + (G.oran >= 1 ? kkL(' senin lehine', ' in your favour') : kkL(' düşman lehine', ' in the enemy’s favour')));
   h += '<div class="rvband' + (iyi ? '' : ' kot') + '"><span class="rvbi">' + kkRapIkon(r) + '</span><div><b>' + kkEsc(kkRapSonuc(r).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
   if (Array.isArray(r.not) && r.not.length) h += r.not.map(function (x) { return '<p class="eff" style="margin:0 0 6px"><small>' + kkEsc(String(x)) + '</small></p>'; }).join('');
@@ -180,7 +181,7 @@ function kkRapOzet(r) {
   const ka = Object.keys(U).filter(function (k) { return r.A0[k]; }), ke = Object.keys(U).filter(function (k) { return r.E0[k]; });
   let sol = '', sag = '';
   if (ka.length) {
-    sol = '<div class="rvcol"><p class="rvch">🔵 ' + kkL('ORDUN', 'YOUR ARMY') + '</p>' + ka.map(function (k) { return kkRapBirlik(r.A1, r.A0, k); }).join('') +
+    sol = '<div class="rvcol"><p class="rvch">🔵 ' + (r._kim ? kkEsc(r._kim.toLocaleUpperCase(kkL('tr', 'en'))) : kkL('ORDUN', 'YOUR ARMY')) + '</p>' + ka.map(function (k) { return kkRapBirlik(r.A1, r.A0, k); }).join('') +
       '<p class="rvtot">' + fmt(kkTot(r.A1)) + ' / ' + fmt(kkTot(r.A0)) + (kkRapKayip(r) ? ' <span class="rk">−' + fmt(kkRapKayip(r)) + '</span>' : '') + (r.yarali ? '<small class="ryel">⚕️ ' + fmt(r.yarali) + kkL(' yaralı revirde', ' wounded in the infirmary') + '</small>' : '') + '</p></div>';
   }
   if (r.hay) {
@@ -214,6 +215,7 @@ function kkRapOzet(r) {
     const ik = function (x) { return /^💡/.test(x) ? ['💡', x.slice(2)] : /Sayıca|kalabalık|more soldiers/.test(x) ? ['👥', x] : /Güçlendirme|boosts/.test(x) ? ['💪', x] : /hasar|damage/.test(x) ? ['⚔️', x] : ['✦', x]; };
     if (L.length) h += '<p class="rvsec">' + (iyi ? kkL('Neden kazandın', 'Why you won') : kkL('Neden kaybettin', 'Why you lost')) + '</p><div class="rvchips">' + L.map(function (x) { const p = ik(x); return '<span class="rvchip"><i>' + p[0] + '</i><span>' + p[1] + '</span></span>'; }).join('') + '</div>';
   }
+  else if (!r.guc && r.nd && r.nd.length) h += '<p class="rvsec">' + (iyi ? kkL('Neden kazandı', 'Why they won') : kkL('Neden kaybetti', 'Why they lost')) + '</p><div class="rvchips">' + r.nd.map(function (x) { return '<span class="rvchip"><i>✦</i><span>' + kkEsc(x) + '</span></span>'; }).join('') + '</div>'; // 17.311: paylaşılan rapor (düz yazı)
   return h;
 }
 function kkRapDetay(r) {
@@ -227,6 +229,7 @@ function kkRapDetay(r) {
   h += kkRapOzet(r);
   h += '<div class="rdty' + (ac ? '' : ' hide') + '" data-rdtyb="' + r.id + '">' + kkRapAyrinti(r) + '</div>';
   h += '<div class="btns wrapb" style="gap:6px;margin-top:8px">' + (r.sn && r.sn.length ? '<button class="sm g" data-rsah="' + r.id + '">▶ ' + kkL('Sahneyi izle', 'Watch the battle') + '</button>' : '') + (kkRapHedefVar(r) ? '<button class="sm g" data-rhed="' + r.id + '">🎯 ' + kkL('Hedefi aç', 'Open target') + '</button>' : '') +
+    (typeof kkRapPaylasAc === 'function' ? '<button class="sm g" data-rpay="' + r.id + '">📤 ' + kkL('Paylaş', 'Share') + '</button>' : '') +
     '<button class="sm g" data-rdty="' + r.id + '">' + (ac ? '▴ ' + kkL('Özete dön', 'Back to summary') : '📋 ' + kkL('Detaylar', 'Details')) + '</button></div>';
   return h + '</div>';
 }
