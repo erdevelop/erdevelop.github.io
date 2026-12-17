@@ -633,6 +633,8 @@ function kkSekmeKilitCiz() {
   const nav = $('tabs'); if (!nav || typeof S === 'undefined' || !S.lv) return;
   kkBaslaDurum(); kkSekmeIlerle();
   const tabs = Array.prototype.slice.call(nav.querySelectorAll('.tab[data-t]')), ac = {}, yeni = [];
+  // 17.295: yeni sekme alt çubuktan/menüden (koddan tıklama) açıldıysa da bakılmış sayılır; önce tanıtım bitince parmak açık sekmenin düğmesini yeniden gösteriyordu
+  { const on = nav.querySelector('.tab.on[data-t]'); if (on && S.sekYeni && on.dataset.t === S.sekYeni && !document.body.classList.contains('kkEv') && !(typeof turAkt !== 'undefined' && turAkt && turAkt.t === S.sekYeni)) { S.sekYeni = null; try { save(); } catch (x) { } setTimeout(kkSekmeKilitCiz, 1200); } }
   tabs.forEach(function (b) { const t = b.dataset.t, a = kkSekmeAcik(t); ac[t] = a; if (a && kkSekmeOnc && !kkSekmeOnc[t]) yeni.push(b); b.classList.toggle('kkYeniBek', !!(a && S.sekYeni === t)); });
   const bekle = S.basla === 0;
   let bas = $('kkBasla');
