@@ -15,7 +15,7 @@
     '#postaKutu{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}#postaKutu .pk-ic{flex:1 1 auto;min-height:0}#postaKutu .kkAltGeri{padding-bottom:8px}' +
     '#mapFull #kmselBig{padding-bottom:10px}#mapFull #kmselBig:empty{display:none}' +
     '#ayarModal .amodal-box>.kkAltGeri{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));margin:14px -16px calc(-16px - env(safe-area-inset-bottom,0px));z-index:2}' +
-    '#hkM>.kkAltGeri,#kvM>.kkAltGeri{margin-top:auto}' +
+    '#hkM>.kkAltGeri,#kvM>.kkAltGeri,#ansM>.kkAltGeri{margin-top:auto}' +
     ':root:not([data-ui="sade"]) .kkAltGeri{background:linear-gradient(180deg,var(--woodA,#6b4a2b),var(--woodB,#4a321c));border-top:2px solid var(--woodE,#2e1f12)}' +
     // 17.99: sol altta yuvarlak Geri (şerit yok)
     'html body .kkAltGeri{position:fixed!important;left:max(12px,env(safe-area-inset-left,0px));right:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;top:auto;margin:0!important;padding:0!important;border:0!important;background:none!important;z-index:30;pointer-events:none;display:block}' +
@@ -70,7 +70,9 @@
     kkM: { kutu: function (m) { return m.querySelector('.kkmk'); }, goster: function (m) { return !!m.querySelector('#tkPanel'); }, kapat: function () { if (typeof kkMKapat === 'function') kkMKapat(); else document.getElementById('kkM').classList.add('hide'); } },
     // 17.227: krallıklar haritası (krallikharita.js)
     krhM: { kapat: function () { if (typeof krhKapat === 'function') krhKapat(); else document.getElementById('krhM').classList.add('hide'); } },
-    kvM: { sec: '.kvg', kapat: function () { if (typeof kvzKapat === 'function') kvzKapat(); else document.getElementById('kvM').classList.add('hide'); } }
+    kvM: { sec: '.kvg', kapat: function () { if (typeof kvzKapat === 'function') kvzKapat(); else document.getElementById('kvM').classList.add('hide'); } },
+    // 17.287: Ansiklopedi (ansiklopedi.js)
+    ansM: { sec: '.ansG', kapat: function () { if (typeof ansKapat === 'function') ansKapat(); else document.getElementById('ansM').classList.add('hide'); } }
   };
   let katGecmis = null;
   function katKur(id) {

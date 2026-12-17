@@ -73,7 +73,8 @@ const KVZ = [
       'Your castle sits in the middle of the main screen. Each section opens from one button; its own tabs sit at the bottom next to the Back button. The header shows the section name.') +
       kvLi([
         ['<b>Alt sıra:</b> Binalar (Binalar, Üstat, Araştırma, Tüccar) · Ordu (Birlikler, Kışla, Komutan, Teçhizat, Savunma) · Posta · Krallık menüsü · Savaş (Cephe, Arena) · Harita.', '<b>Bottom row:</b> Buildings (Buildings, Masters, Research, Merchant) · Army (Squads, Barracks, Heroes, Gear, Defence) · Mail · Kingdom menu · War (Front, Arena) · Map.'],
-        ['<b>Krallık menüsü:</b> Çanta, Lord, Görevler (Çanta da bu bölümde) ve Etkinlik.', '<b>Kingdom menu:</b> Bag, Lord, Quests (the Bag is in this section too) and Events.'],
+        ['<b>Krallık menüsü:</b> Çanta, Lord, Görevler (Çanta da bu bölümde), Etkinlik ve Ansiklopedi.', '<b>Kingdom menu:</b> Bag, Lord, Quests (the Bag is in this section too), Events and the Encyclopedia.'],
+        ['<b>📚 Ansiklopedi:</b> oyundaki her şey tek listede: binalar, harikalar, askerler ve kademeleri, komutanlar, rütbe kartları, lord kahramanları, binekler, üstatlar, eşyalar, teçhizat, araştırmalar, büyüler, taktikler, hayvanlar, tuzaklar, hava, felaketler, süsler, kale görünümleri, müze eserleri, olaylar, destan seferleri, liman adaları, çağlar ve kaynaklar. Solda resim, sağda ad, durum (ör. seviyen ya da “Henüz sende değil”) ve açıklama; üstte arama ve kategori çipleri. Resme dokununca büyür. Krallık menüsünden, Ayarlar’dan ve bu kılavuzun başındaki düğmeden açılır.', '<b>📚 Encyclopedia:</b> everything in the game in one list: buildings, wonders, troops and tiers, commanders, rank cards, lord heroes, mounts, masters, items, equipment, research, spells, tactics, animals, traps, weather, disasters, decorations, castle looks, museum pieces, events, saga campaigns, harbour isles, ages and resources. Picture on the left; name, status (e.g. your level or “Not yours yet”) and description on the right; search and category chips on top. Tap a picture to enlarge it. Opens from the Kingdom menu, Settings and the button at the top of this guide.'],
         ['<b>Kaynak çekmecesi:</b> sağ üstteki kaynak rozetlerinin solundaki oka dokununca kaynaklar, altındaki ⚡ 😄 👥 ⚔️ satırı ve mevsim/hava/gün çipleri birlikte gizlenir; yeniden dokununca açılır. Seçimin hatırlanır.', '<b>Top-right drawer:</b> tap the arrow to the left of the resource icons at the top right to hide the resources, the ⚡ 😄 👥 ⚔️ row and the season/weather/day chips together; tap again to bring them back. Your choice is remembered.'],
         ['<b>Kenarlar:</b> sol üstte Profil, sağ altta Lonca, solda İş sırası ve Sıradaki hedef. Her biri kendi bölümünü açar.', '<b>Edges:</b> Profile top left, Guild bottom right, Work queue and Next goal on the left. Each opens its own section.'],
         ['Bazı sekmelerin üstünde küçük bölüm düğmeleri vardır: Birlikler (Birlik I–VI, Askerler, Keşif), Cephe (Hedefler, Seferler), Lord (Güç, Hanedan, Binek, Kale, Taç), Görevler (Günlük, Ana görevler, Sezon, Başarımlar), Komutan (Baş komutan, Kartlar), Arena (Maçlar, Turnuva, Sıralama).', 'Some tabs have small section buttons on top: Squads (Squads I–VI, Troops, Scouting), Front (Targets, Expeditions), Lord (Power, Dynasty, Mounts, Castle, Crown), Quests (Daily, Main quests, Season, Achievements), Heroes (Chief, Cards), Arena (Matches, Tournament, Rankings).'],
@@ -364,7 +365,8 @@ function kvzIc() {
     const ek = (B.k || []).map(function (k) { try { return kvzBilgiHtml(k); } catch (e) { return ''; } }).join('');
     return '<section class="kvs" id="kv-' + B.id + '"><h3>' + ik(B.t) + kkEsc(kkL(B.b[0], B.b[1])) + '</h3>' + h + ek + '</section>';
   }).join('');
-  return nav + '<div class="kvara"><input type="search" id="kvAra" placeholder="' + kkL('Kılavuzda ara… (ör. taç, depo, süvari)', 'Search the guide… (e.g. crown, storage, cavalry)') + '" autocomplete="off"></div><p class="kvyok hide">' + kkL('Sonuç yok.', 'No results.') + '</p>' + govde;
+  const ans = typeof ansAc === 'function' ? '<p style="margin:0 0 10px"><button type="button" class="sm" data-kvans="1">📚 ' + kkL('Ansiklopedi: oyundaki her şey', 'Encyclopedia: everything in the game') + '</button></p>' : '';
+  return ans + nav + '<div class="kvara"><input type="search" id="kvAra" placeholder="' + kkL('Kılavuzda ara… (ör. taç, depo, süvari)', 'Search the guide… (e.g. crown, storage, cavalry)') + '" autocomplete="off"></div><p class="kvyok hide">' + kkL('Sonuç yok.', 'No results.') + '</p>' + govde;
 }
 function kvzAra(q) {
   const m = $('kvM'); if (!m) return; q = (q || '').trim().toLocaleLowerCase(kkL('tr', 'en'));
@@ -385,6 +387,7 @@ function kvzAc(bolum) {
     document.body.appendChild(m);
     m.addEventListener('click', function (e) {
       if (e.target.closest('[data-kvx]')) return kvzKapat();
+      if (e.target.closest('[data-kvans]')) { kvzKapat(); return ansAc(); }
       const g = e.target.closest('[data-kvg]'); if (g) { const s = $('kv-' + g.dataset.kvg); if (s) m.querySelector('.kvg').scrollTo({ top: s.offsetTop - 62, behavior: 'smooth' }); }
     });
     m.addEventListener('input', function (e) { if (e.target.id === 'kvAra') kvzAra(e.target.value); });
