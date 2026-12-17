@@ -100,7 +100,7 @@ const BILGI = {
   askerguc: () => [bS('Asker gücü', 'Soldier power'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Her asker türünden bir askerin vuruş ve canını, bütün bonuslar dahil gösterir.', 'Shows one soldier’s attack and health per unit, all bonuses included.')]]],
   komutan: () => [bS('Komutan', 'Commander'), [
-    [bS('Ne işe yarar?', 'What is it for?'), bS('Baş komutan bütün savaşlarda güç verir; kartının kendine özgü yeteneği de devreye girer.', 'The commander adds power in every battle and its card’s unique ability applies.')],
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Kale komutanı kalende savunmayı yönetir: gücü, yeteneği ve yetenek ağacı savunmada çalışır. Seferde ise birlikteki komutanlar çalışır.', 'The castle commander leads your castle’s defence: its power, ability and talent tree work in defence. On marches, squad commanders work.')],
     [bS('Nasıl çalışır?', 'How does it work?'), bS('Komutan bilgi kitabıyla (📜) yükselir. Kılıç ve zırh +%0,5, sancak ganimet +%3 / seviye verir. Belirli seviyelerde ustalık yuvası açılır. Kılıç, zırh, sancak ve ustalıklar karargâhındır; baş komutan değişince yerinde kalır.', 'Upgrade the commander with knowledge books (📜). Sword and armour give +0.5%, banner +3% loot per level. Mastery slots open at set levels. Sword, armour, banner and masteries belong to your headquarters and stay when you switch commanders.')]]],
   komutankart: () => [bS('Komutan kartları', 'Commander cards'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Tarihin ünlü komutanlarını toplarsın; her biri farklı yetenek getirir.', 'Collect history’s famous commanders; each brings a different ability.')],

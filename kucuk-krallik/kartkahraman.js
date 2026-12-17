@@ -75,9 +75,9 @@ function kahGorevCarp(r, u) {
   } catch (e) { return 1; }
 }
 // baş komutan her savaşta zaten etkin: sefere ayrıca seçilmez
-function kahBasKom(h) { try { return !!(h && h.kart && h.kart === (komk().ak || '')); } catch (e) { return false; } }
+function kahBasKom(h) { return false; } // 17.302: baş komutan kalktı (RoK düzeni); komk().ak artık kale komutanı, sefere kendiliğinden katılmaz
 // baş komutanın kahraman kaydı; seçili listeye eklenmiş hali (sınıf etkisi her seferde etkin)
-function kahBasKomH() { try { const ak = komk().ak; return ak ? kahListe().find(function (h) { return h.kart === ak; }) || null : null; } catch (e) { return null; } }
+function kahBasKomH() { return null; }
 function kahIleBas(L) { L = (L || []).slice(); const b = kahBasKomH(); if (b && L.indexOf(b) < 0) L.push(b); return L; }
 function kahSecHtml() {
   const L = kahSirali(); if (!L.length) return '';
@@ -115,7 +115,7 @@ function kkhInit() {
     komkOz = function (tur) {
       const L = o.apply(this, arguments).slice();
       try {
-        const A = window._kahAktif, ak = komk().ak;
+        const A = window._kahAktif, ak = (komkAktif() || {}).id; // 17.302: lider komkAktif'ten gelir, iki kez sayılmasın
         (Array.isArray(A) ? A : A ? [A] : []).forEach(function (h) {
           if (!h || !h.kart || h.kart === ak) return; const def = komkDef(h.kart), c = kkhKart(h.kart); if (!def || !c) return;
           (typeof komkO === 'function' ? komkO(def, c) : def.o).forEach(function (x) { if (x[0] === tur) L.push({ x: KOMK_OZK * x[1] * (c.sv || 1) * komkYC(c), b: x[2], w: x[3] }); });

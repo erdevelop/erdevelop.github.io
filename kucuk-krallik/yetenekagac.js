@@ -133,7 +133,7 @@ function kyaDugMetin(D, sv) {
       const ek = function (id, k) { const c = kyaKart(id), def = c && komkDef(id); if (!def) return; kyaEtki(def, c, k).forEach(function (x) { if (x[0] === tur) L.push({ x: x[1], b: x[2], w: x[3] }); }); };
       const K = komk(), A0 = komkAktif(); if (A0) ek(A0.id, 1);
       const A = window._kahAktif; let j = 0;
-      (Array.isArray(A) ? A : A ? [A] : []).forEach(function (h) { if (!h || !h.kart || h.kart === K.ak || (A0 && h.kart === A0.id)) return; ek(h.kart, j ? KYA_YARD : 1); j++; });
+      (Array.isArray(A) ? A : A ? [A] : []).forEach(function (h) { if (!h || !h.kart || (A0 && h.kart === A0.id)) return; ek(h.kart, A0 ? KYA_YARD : (j ? KYA_YARD : 1)); j++; }); // 17.302: lider komkAktif, diğerleri %40
     } catch (e) { }
     return L;
   };
@@ -178,7 +178,7 @@ function kyaAgacHtml(id) {
       '<span>' + kkL('Şimdi: ', 'Now: ') + (sv ? kkEsc(kyaDugMetin(D, sv)) : '—') + (sv < D.mx ? ' · ' + kkL('Sonraki: ', 'Next: ') + kkEsc(kyaDugMetin(D, sv + 1)) : '') + '</span>' +
       (sv >= D.mx ? '<small>✅ ' + kkL('En yüksek seviyede', 'At max level') + '</small>' : e ? '<small class="kyak">🔒 ' + kkEsc(e) + '</small>' : '') + '</div>';
     h += '<div class="btns kyabt"><button class="sm" data-kyag="1">‹ ' + kkL('Komutan', 'Commander') + '</button><button class="sm g" data-kyav="1"' + (e ? ' disabled' : '') + '>➕ ' + kkL('Puanı ver', 'Spend point') + '</button></div>';
-  } else h += '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Bir düğüme dokun: ne yaptığı ve puan verme düğmesi çıkar. Üstteki düğüm dolmadan alttaki açılmaz; dalın sonundaki anahtar yetenek o dalda ' + KYA_ANAHTAR + ' puan ister. Baş komutanın ve birlik liderinin ağacı tam, birlikteki yardımcı komutanlarınki %40 sayılır.', 'Tap a node to see what it does and spend points. A node opens once the one above is full; the key talent at the end needs ' + KYA_ANAHTAR + ' points in that branch. The commander-in-chief and squad leader count fully, squad helpers at 40%.') + '</small></p><div class="btns kyabt"><button class="sm" data-kyag="1">‹ ' + kkL('Komutan', 'Commander') + '</button></div>';
+  } else h += '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Bir düğüme dokun: ne yaptığı ve puan verme düğmesi çıkar. Üstteki düğüm dolmadan alttaki açılmaz; dalın sonundaki anahtar yetenek o dalda ' + KYA_ANAHTAR + ' puan ister. Birlik liderinin ve kale komutanının ağacı tam, birlikteki yardımcılarınki %40 sayılır.', 'Tap a node to see what it does and spend points. A node opens once the one above is full; the key talent at the end needs ' + KYA_ANAHTAR + ' points in that branch. The squad leader and castle commander count fully, squad helpers at 40%.') + '</small></p><div class="btns kyabt"><button class="sm" data-kyag="1">‹ ' + kkL('Komutan', 'Commander') + '</button></div>';
   return '<div class="kyap">' + h + '</div>';
 }
 function kyaAc(id) {

@@ -28,7 +28,7 @@ function otkVeri() {
 function otkAd(i) { const t = otkVeri()[i]; return (t && t.ad) || kkL('Birlik ', 'Squad ') + OTK_ROMA[i]; }
 function otkKart(id) { try { return komk().k[id] || null; } catch (e) { return null; } }
 function otkDef(id) { try { return komkDef(id); } catch (e) { return null; } }
-function otkBas() { try { return komk().ak || ''; } catch (e) { return ''; } }
+function otkBas() { return ''; } // 17.302: baş komutan kalktı; kale komutanı da birliğe girebilir
 // takımda gerçekten kullanılabilir komutan kartları (sahip olunan, baş komutan değil)
 function otkKomlar(t) { const ak = otkBas(); return (t.k || []).filter(function (id, j, a) { return id && id !== ak && otkKart(id) && otkDef(id) && a.indexOf(id) === j; }).slice(0, OTK_KMAX); }
 function otkKomSahip(id) { const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if ((T[i].k || []).indexOf(id) >= 0) return i; return -1; }
@@ -103,6 +103,8 @@ function otkGuc(A, ks) {
     const def = otkDef(id), c = otkKart(id); if (!def) return;
     (typeof komkO === 'function' ? komkO(def, c) : def.o).forEach(function (o) { const x = otkYetX(def, c, o); if (o[0] === 'birlik' && ma[o[2]]) { ma[o[2]] *= 1 + x; if (o[3] === 'wa') mh[o[2]] *= 1 + x; } else if (o[0] === 'guc') g *= 1 + x; });
     try { const h1 = kahListe().find(function (x) { return x.kart === id; }); if (h1) g *= kahGuc1(h1, false); } catch (e) { }
+    // 17.302: birlik liderinin genel savaş gücü (eskiden baş komutanınki her savaşa ekleniyordu)
+    if (!j) g *= 1 + KOMK_OZK * def.g * (typeof komkLidCarp === 'function' ? komkLidCarp(def) : 1) * (c ? komkYC(c) * (c.sv || 1) : 1);
     // 17.300: yetenek ağacı (lider tam, yardımcılar %40)
     if (typeof kyaEtki === 'function') kyaEtki(def, c, j ? KYA_YARD : 1).forEach(function (o) { if (o[0] === 'birlik' && ma[o[2]]) { if (o[3].indexOf('w') >= 0) ma[o[2]] *= 1 + o[1]; if (o[3].indexOf('a') >= 0) mh[o[2]] *= 1 + o[1]; } else if (o[0] === 'guc') g *= 1 + o[1]; });
   });
