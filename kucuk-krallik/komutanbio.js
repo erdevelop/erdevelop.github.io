@@ -70,7 +70,7 @@ function komkArkaHtml(def, c) {
     '<p class="kbbio">' + kkEsc(B.b ? kkL(B.b[0], B.b[1]) : '') + '</p>' +
     '<div class="kbsts">' + bar + '</div>' +
     '<div class="kbyet"><b>' + kkL('Yetenekler', 'Abilities') + (c ? ' <small>' + kkL('Sv ', 'Lv ') + (c.sv || 1) + '</small>' : '') + '</b><span>⚔️ ' + kkL('Savaş gücü +%', 'Battle power +') + gc + kkL('', '%') + '</span>' + oz.map(function (x) { return '<span>✦ ' + kkEsc(x) + '</span>'; }).join('') + (typeof komkY2Def === 'function' && komkY2Def(def) && !(c && c.y2) ? '<span class="y2k">🔒 ☯ ' + kkEsc(komkY2Ad(def) + ': ' + komkY2Metin(def, c)) + ' <small>(' + kkL('Ruh uyanışıyla açılır', 'opens with Soul awakening') + ')</small></span>' : '') + '</div>' +
-    '<small class="kbalt">' + kkL('Saldırı, savunma ve yetenekler baş komutanken ya da sefere katılınca geçerlidir; “Savaş gücü” yalnız baş komutanken · karta dokun: çevir', 'Attack, defence and abilities apply as commander or when added to a march; “Battle power” only as commander · tap card to flip') + '</small></div>';
+    '<small class="kbalt">' + kkL('Saldırı, savunma ve yetenekler sefere katılınca ya da kale komutanıyken geçerlidir; “Savaş gücü” birlik lideriyken ya da kale komutanıyken · karta dokun: çevir', 'Attack, defence and abilities apply on a march or as castle commander; “Battle power” as squad leader or castle commander · tap card to flip') + '</small></div>';
 }
 // dönen kart: ön yüz (portre) + arka yüz (biyografi)
 function komkCevirHtml(def, c, o) {
