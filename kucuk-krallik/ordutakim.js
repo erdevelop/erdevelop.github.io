@@ -284,7 +284,16 @@ function otkHazir(i) { const t = otkVeri()[i]; if (!t || otkSefer(i)) return fal
 // 17.208: hazır birlik bul (önce tercih edilen, sonra I→V); yoksa -1
 function otkHazirBul(t) { if (t != null && otkHazir(t)) return t; for (let i = 0; i < OTK_N; i++) if (otkHazir(i)) return i; return -1; }
 function otkResMi(kind, target) { return kind === 'obj' && (S.mobj || []).some(function (x) { return x.id === target && x.k === 'res'; }); }
-function otkTakimVar() { if (!kahAcik()) return false; const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if (otkTop(otkBirlik(i)) || otkKomlar(T[i]).length) return true; return false; }
+/* 17.295: komutan sistemi açılınca (Kasaba) sefere yalnız birlikle çıkılıyor; yeni oyuncu ilk dalgada "Birlik oluştur" penceresinde takılıyordu
+   (rehber parmağı oraya gitmiyordu, saldır düğmesi kapalı kalıyordu). Hiç birliği olmayana bir kez Birlik I kendiliğinden kurulur:
+   bütün asker türlerini ister (t.u büyük sayı), otkDagit sahip olunanla ve birlik sınırıyla keser; yeni eğitilen askerler de birliğe girer. */
+function otkOtoKur() {
+  if (S.takimOto || !kahAcik()) return; const T = otkVeri();
+  for (let i = 0; i < OTK_N; i++) if (Object.keys(T[i].u || {}).length || (T[i].k || []).length) { S.takimOto = 1; return; }
+  const A = otkSahip(); if (!otkTop(A)) return;
+  const u = {}; for (const k in U) u[k] = 1e9; T[0].u = u; S.takimOto = 1;
+}
+function otkTakimVar() { if (!kahAcik()) return false; try { otkOtoKur(); } catch (e) { } const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if (otkTop(otkBirlik(i)) || otkKomlar(T[i]).length) return true; return false; }
 function otkKartlar() {
   const T = otkVeri(), el = otkElleMi(); let h = '';
   for (let i = 0; i < OTK_N; i++) {
