@@ -702,7 +702,7 @@ function mutMul(){return .85+happy()/100*.3}
 const pm=L=>((L.main>=7?1.2:L.main>=4?1.1:1)+.03*Math.max(0,L.main-10))*(1+.05*Math.min(S.cr||0,40))*(1+.05*S.sk.eco)*(1+.01*(S.rel||0))*mutMul()*(1+wonV('cesme'))*(1+wonV('dunya'))*(1+crB('uretim'));
 const prod0=L=>({w:sm('w')*(1+.1*kkLin(L.rwood))*pm(L)*L.wood*kkUs(1.12,L.wood-1)*(1+.08*kkLin(L.saw))+tb('w'),s:sm('s')*(1+.1*kkLin(L.rstone))*pm(L)*.7*L.stone*kkUs(1.12,L.stone-1)*(1+.08*kkLin(L.mason))+tb('s'),f:sm('f')*(1+.1*kkLin(L.rfarm))*pm(L)*1.2*L.farm*kkUs(1.12,Math.max(L.farm-1,0))+tb('f'),a:sm('a')*(1+.1*kkLin(L.rfarm))*pm(L)*L.well*kkUs(1.12,Math.max(L.well-1,0))+tb('a'),i:sm('i')*(1+.1*kkLin(L.rstone))*pm(L)*.5*L.iron*kkUs(1.12,Math.max(L.iron-1,0))+tb('i')});
 const prod=L=>typeof kyUret==='function'?kyUret(prod0(L),L):prod0(L);
-const upk=()=>{let f=0,a=0;for(const k in U){const n=S.ar[k]||0;f+=n*U[k].f;a+=n*U[k].a}f+=(S.ar.sc||0)*.02;a+=(S.ar.sc||0)*.015;if(typeof kyTuketim==='function'){const y=kyTuketim();f+=y.f;a+=y.a}const e=sm('eat');return{f:f*e,a:a*e}};
+const upk=()=>{let f=0,a=0;for(const k in U){const n=S.ar[k]||0;f+=n*U[k].f;a+=n*U[k].a}f+=(S.ar.sc||0)*.005;a+=(S.ar.sc||0)*.00375;/* 17.292: keşif ekibi askerin 1/4'ü kadar yer (Erdal seçti) */if(typeof kyTuketim==='function'){const y=kyTuketim();f+=y.f;a+=y.a}const e=sm('eat');return{f:f*e,a:a*e}};
 const utime=k=>(U[k]||SC).t*(U[k]?kkAskSure():1)*Math.pow(.95,S.lv.rtrain)*Math.pow(.97,S.sk.spd)/kkKislaHiz(S.lv[k]??1)*(1-crB('hiz'))*kkSureCarp('egit',k);
 const need=()=>{const p=prod(S.lv),u=upk();return{f:S.f<=.01&&p.f<u.f,a:S.a<=.01&&p.a<u.a}};
 // 17.77: depo tabanı üretime bağlı tablo (Erdal seçti: her seviyede ~24 saatlik üretim; önceden 1,6^Sv büyüyordu, Sv80'de 460.000 saatlik üretim alıyordu)
