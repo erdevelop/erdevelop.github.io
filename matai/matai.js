@@ -1230,7 +1230,8 @@
     if (gecmis && u.href !== location.href) history.pushState({ q: v }, '', u);
     D.title = (v ? v + ' · ' : '') + 'Matai · erdevelop';
     temizle.hidden = !v;
-    coz(v);
+    paylasBar.hidden = true;
+    const p = coz(v); if (v) Promise.resolve(p).finally(() => { if (q.value.trim() === v) paylasBar.hidden = false; });
     if (v && matchMedia('(max-width: 700px)').matches) q.blur();
   }
   form.addEventListener('submit', e => { e.preventDefault(); gonder(); });
@@ -1246,6 +1247,34 @@
     const ek = b.dataset.k || b.textContent, a = q.selectionStart ?? q.value.length, z = q.selectionEnd ?? a;
     q.value = q.value.slice(0, a) + ek + q.value.slice(z); const p = a + ek.length - (ek.endsWith('()') ? 1 : 0);
     q.focus(); q.setSelectionRange(p, p); temizle.hidden = false;
+  });
+  /* paylaş: bağlantı, PNG, PDF */
+  const paylasBar = $('#paylas');
+  let h2i = null;
+  const h2iYukle = () => h2i || (h2i = new Promise((ok, no) => { const sc = D.createElement('script'); sc.src = 'lib/html-to-image.js?v=1.11.13'; sc.onload = () => ok(window.htmlToImage); sc.onerror = no; D.head.appendChild(sc); }));
+  const dosyaAdi = uz => 'matai-' + (q.value.trim().replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'sonuc') + '.' + uz;
+  const bildir = (b, m) => { const e = b.innerHTML; b.textContent = m; setTimeout(() => b.innerHTML = e, 1600); };
+  paylasBar.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const url = location.href, baslik = 'Matai: ' + q.value.trim();
+    if (b.dataset.p === 'link') {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: baslik, url }); } catch (x) { } return; }
+      try { await navigator.clipboard.writeText(url); bildir(b, '✓ Bağlantı kopyalandı'); } catch (x) { prompt('Bağlantı', url); }
+    } else if (b.dataset.p === 'png') {
+      bildir(b, 'Hazırlanıyor…');
+      try {
+        const H = await h2iYukle(), alan = $('#rapor');
+        D.body.classList.add('cekim');
+        const bg = getComputedStyle(D.documentElement).getPropertyValue('--m-bg').trim() || '#fff';
+        const blob = await H.toBlob(alan, { pixelRatio: 2, backgroundColor: bg, width: alan.offsetWidth, height: alan.offsetHeight, style: { margin: '0' }, filter: n => !(n.classList && (n.classList.contains('kopya') || n.classList.contains('gr-dg') || n.id === 'paylas' || n.id === 'klavye' || n.id === 'ornek' || n.id === 'temizle' || n.id === 'kl-ac' || n.id === 'git')) });
+        D.body.classList.remove('cekim');
+        const dosya = new File([blob], dosyaAdi('png'), { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [dosya] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [dosya], title: baslik }); } catch (x) { } }
+        else { const a = D.createElement('a'); a.href = URL.createObjectURL(blob); a.download = dosya.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+      } catch (x) { D.body.classList.remove('cekim'); bildir(b, 'Resim oluşturulamadı'); console.warn(x); }
+    } else if (b.dataset.p === 'pdf') {
+      const t = D.title; D.title = dosyaAdi('pdf').replace(/\.pdf$/, ''); print(); setTimeout(() => D.title = t, 500);
+    }
   });
   const ilk = new URLSearchParams(location.search).get('q');
   if (ilk) { q.value = ilk; gonder(false); } else ornekGoster(true);
