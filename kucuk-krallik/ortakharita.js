@@ -158,7 +158,7 @@
   setInterval(function () { try { if (!document.hidden) esitle(); } catch (e) { } }, 60000);
 
   window.kkYerOf = function (uid) { const p = R.ok === true && R.m[uid]; return p ? [p[0], p[1]] : null; };
-  window.kkOrtakHarita = { R: R, oku: oku, talep: talep, uygun: uygun, yerAra: yerAra, esitle: esitle, yakin: baskasiYakin };
+  window.kkOrtakHarita = { R: R, oku: oku, talep: talep, uygun: uygun, yerAra: yerAra, esitle: esitle, yakin: baskasiYakin, yerler: function () { return yerler(); } };
 
   /* ---------- kale taşımada bulut kontrolü (kaletasi.js kkKaleTasiOnce'yi çağırır) ---------- */
   // ok → taşı; false → durdur (nedeni toast)
