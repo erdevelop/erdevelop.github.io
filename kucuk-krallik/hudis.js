@@ -41,7 +41,7 @@ function hisVeri() {
     (S.sefer || []).forEach(function (m) {
       if (!m || !m.t1) return; let ad = ''; try { ad = typeof seferAd === 'function' ? seferAd(m) : ''; } catch (e) { }
       const kal = Math.max(0, (m.t1 - now) / 1000), d = m.t0 ? Math.max(1, m.t1 - m.t0) / 1000 : kal;
-      G.sefer.push({ t: m.t1, kal: kal, p: d ? 1 - kal / d : 0, h: (ad || kkL('Sefer', 'March')) + (m.ph === 'go' ? kkL(' · varış', ' · arrival') : kkL(' · dönüş', ' · return')) });
+      G.sefer.push({ id: m.id, t: m.t1, kal: kal, p: d ? 1 - kal / d : 0, h: (ad || kkL('Sefer', 'March')) + (m.ph === 'go' ? kkL(' · varış', ' · arrival') : kkL(' · dönüş', ' · return')) });
     });
   } catch (e) { }
   for (const c in G) G[c].sort(function (a, b) { return a.t - b.t; });
@@ -94,10 +94,23 @@ function hisBaslat(kat) {
     hisCiz(true);
   }, 60);
 }
+function hisSeferOdak(id) {
+  hisSec = null;
+  const m = (S.sefer || []).find(function (x) { return String(x.id) === String(id); });
+  if (!m || typeof kkSeferOdak !== 'function') { try { mapAc(); } catch (e) { } return; }
+  kkSeferOdak(m.id);
+  window.selKind = 'sefer'; window.selSefer = m.id;
+  try { render(); } catch (e) { }
+}
 function hisGit(kat) {
   try { sfx('tap'); } catch (e) { }
   hisSec = null;
-  if (kat === 'sefer' && typeof mapAc === 'function') { mapAc(); hisCiz(true); return; }
+  if (kat === 'sefer' && typeof mapAc === 'function') {
+    // 17.327: Erdal "haritayı açıp giden askeri odaklasa iyi olur": yolda ordu varsa haritadaki seferler listesi gibi ona kayar, kartını açar
+    let L = []; try { L = hisVeri().G.sefer; } catch (e) { }
+    if (L.length) { hisSeferOdak(L[0].id); hisCiz(true); return; }
+    mapAc(); hisCiz(true); return;
+  }
   let bo = null; try { bo = kkIsBos()[kat]; } catch (e) { }
   const T0 = { insa: 'b', aras: 'r', tecz: 'e', egit: 'o', sefer: 's' };
   let t = T0[kat];
@@ -110,8 +123,9 @@ function hisKart(kat, V) {
   const c = HIS_KAT.find(function (x) { return x[0] === kat; }), L = V.G[kat], bo = V.B[kat], bos = bo ? bo.n : 0;
   let h = '<div class="hisKb"><b>' + c[4] + ' ' + kkL(c[2], c[3]) + '</b><small>' + L.length + kkL(' iş', ' jobs') + (bos ? ' · <em>' + bos + kkL(' boş', ' idle') + '</em>' : '') + '</small></div>';
   if (L.length) {
-    h += '<div class="hisKs"><span>' + kkEsc(L[0].h) + '</span><b>' + tm(L[0].kal) + '</b></div><div class="hisBar"><i style="width:' + Math.round(Math.max(0, Math.min(1, L[0].p)) * 100) + '%"></i></div>';
-    L.slice(1, 5).forEach(function (r) { h += '<div class="hisKs hisKn"><span>' + kkEsc(r.h) + '</span><b>' + tm(r.kal) + '</b></div>'; });
+    const sf = kat === 'sefer', ac = function (r, ek) { return sf && r.id != null ? '<button type="button" class="hisKs hisSf' + ek + '" data-hisod="' + kkEsc(String(r.id)) + '">' : '<div class="hisKs' + ek + '">'; }, kp = sf ? '</button>' : '</div>';
+    h += ac(L[0], '') + '<span>' + kkEsc(L[0].h) + '</span><b>' + tm(L[0].kal) + '</b>' + kp + '<div class="hisBar"><i style="width:' + Math.round(Math.max(0, Math.min(1, L[0].p)) * 100) + '%"></i></div>';
+    L.slice(1, 5).forEach(function (r) { h += ac(r, ' hisKn') + '<span>' + kkEsc(r.h) + '</span><b>' + tm(r.kal) + '</b>' + kp; });
     if (L.length > 5) h += '<div class="hisKs hisKn"><span>+' + (L.length - 5) + '</span></div>';
   }
   let dg = '';
@@ -121,7 +135,7 @@ function hisKart(kat, V) {
     else if (kat === 'sefer') h += '<div class="hisOn">' + kkL('Haritadan bir hedef seç.', 'Pick a target on the map.') + '</div>';
     else h += '<div class="hisOn hisYok">' + kkL('Şu an başlatılabilecek iş yok (kaynak ya da yer yetmiyor).', 'Nothing can be started right now (not enough resources or room).') + '</div>';
   }
-  dg += '<button type="button" class="hisBt k" data-hisg="' + kat + '">' + (kat === 'sefer' ? kkL('Harita', 'Map') : kkL(c[2], c[3])) + ' ›</button>';
+  dg += '<button type="button" class="hisBt k" data-hisg="' + kat + '">' + (kat === 'sefer' ? (L.length ? kkL('Orduya git', 'Go to army') : kkL('Harita', 'Map')) : kkL(c[2], c[3])) + ' ›</button>';
   return h + '<div class="hisBtr">' + dg + '</div>';
 }
 function hisCiz(zorla) {
@@ -185,7 +199,7 @@ function hudIsInit() {
     '@keyframes hisNb{0%{box-shadow:0 0 0 0 rgba(255,214,102,.75)}70%,100%{box-shadow:0 0 0 8px rgba(255,214,102,0)}}@media (prefers-reduced-motion:reduce){#hudIs .hisBos.hisS .hudC{animation:none}}' +
     '#hudIsK{position:fixed;z-index:62;width:min(250px,calc(100vw - 150px));box-sizing:border-box;padding:10px 12px;border-radius:14px;background:rgba(36,24,14,.95);border:1.5px solid #d9b25c;box-shadow:0 6px 20px rgba(0,0,0,.6);color:#f6ead0;font-size:12.5px;line-height:1.35}#hudIsK.hide{display:none}' +
     '#hudIsK .hisKb{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px}#hudIsK .hisKb b{font:800 14px Cinzel,Georgia,serif;color:#f5d27a}#hudIsK .hisKb small{opacity:.85;white-space:nowrap}#hudIsK em{font-style:normal;color:#ffd666;font-weight:800}' +
-    '#hudIsK .hisKs{display:flex;justify-content:space-between;gap:8px}#hudIsK .hisKs span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hudIsK .hisKs b{font-variant-numeric:tabular-nums;white-space:nowrap}' +
+    '#hudIsK .hisKs{display:flex;justify-content:space-between;gap:8px}#hudIsK button.hisSf{width:100%;font:inherit;color:inherit;background:none;border:0;padding:3px 0;margin:0;text-align:left;cursor:pointer;border-radius:6px}#hudIsK button.hisSf:active{background:rgba(255,215,120,.12)}#hudIsK button.hisSf span::before{content:"📍 "}#hudIsK .hisKs span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hudIsK .hisKs b{font-variant-numeric:tabular-nums;white-space:nowrap}' +
     '#hudIsK .hisKn{padding:3px 0;border-top:1px solid rgba(217,178,92,.25);opacity:.88}#hudIsK .hisBar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin:4px 0 6px}#hudIsK .hisBar i{display:block;height:100%;background:#7fd36b}' +
     '#hudIsK .hisOn{margin-top:6px;padding-top:6px;border-top:1px solid rgba(217,178,92,.35)}#hudIsK .hisYok{opacity:.8;font-size:12px}' +
     '#hudIsK .hisBtr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}' +
@@ -203,7 +217,7 @@ function hudIsInit() {
   });
   document.getElementById('kkHud').addEventListener('click', function (e) {
     const b = e.target.closest('#hudIsK button'); if (!b) return; e.stopPropagation();
-    if (b.dataset.hisb) hisBaslat(b.dataset.hisb); else if (b.dataset.hisg) hisGit(b.dataset.hisg);
+    if (b.dataset.hisod) { try { sfx('tap'); } catch (x) { } hisSeferOdak(b.dataset.hisod); hisCiz(true); } else if (b.dataset.hisb) hisBaslat(b.dataset.hisb); else if (b.dataset.hisg) hisGit(b.dataset.hisg);
   });
   // kartın dışına dokununca kart kapanır
   document.addEventListener('pointerdown', function (e) { if (!hisSec) return; if (e.target.closest && (e.target.closest('#hudIsK') || e.target.closest('#hudIs'))) return; hisSec = null; hisCiz(true); }, true);
