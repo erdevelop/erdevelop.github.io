@@ -58,11 +58,15 @@
     try { save(); render(); } catch (e) { } ciz(true); sahne();
   }
   window.felBaslat = function (t) { baslat(t || 'yangin'); ciz(true); sahne(); };
-  function mudahale() {
-    const A = aktif(); if (!A) return; const c = muBedel();
-    if ((S.g || 0) < c) return toast(kkL('Altın yetmiyor', 'Not enough gold'));
-    S.g -= c; F().a = null; bufSil();
-    const T = TUR[A.t]; toast('✅ ' + kkL(T.ad[0] + ' bitti: ', T.ad[1] + ' is over: ') + kkL(T.mu[0], T.mu[1]).toLowerCase() + ' · −' + fmt(c) + kkL(' altın', ' gold'));
+  // 17.324: yangın su ile de söndürülebilir (≈30 dk'lık su üretimi); altın yolu her felakette durur
+  function suBedel() { if (typeof kkUretBedel === 'function') return kkUretBedel({ a: 150 }, 30).a; return Math.round(150 * carp()); }
+  function mudahale(su) {
+    const A = aktif(); if (!A) return; su = su && A.t === 'yangin';
+    const c = su ? suBedel() : muBedel();
+    if (su ? (S.a || 0) < c : (S.g || 0) < c) return toast(su ? kkL('Su yetmiyor', 'Not enough water') : kkL('Altın yetmiyor', 'Not enough gold'));
+    if (su) S.a -= c; else S.g -= c; F().a = null; bufSil(); felPencereKapat();
+    const T = TUR[A.t]; toast('✅ ' + kkL(T.ad[0] + ' bitti: ', T.ad[1] + ' is over: ') + (su ? kkL('kovalarla söndürüldü', 'put out with buckets') : kkL(T.mu[0], T.mu[1]).toLowerCase()) + ' · −' + fmt(c) + (su ? kkL(' su', ' water') : kkL(' altın', ' gold')));
+    try { olayRender(); } catch (e) { }
     try { sfx('coin'); } catch (e) { } save(); render(); ciz(true); sahne();
   }
   function yukselt(id) {
@@ -78,7 +82,7 @@
     let h = '<div class="top"><h3>' + kartIk('felaket', '🧯') + ' ' + kkL('Felaketler ve önlemler', 'Disasters & precautions') + '</h3><span class="lv">' + (A ? ikRes('fel-' + A.t, TUR[A.t].i) + ' ' + kkL(TUR[A.t].ad[0], TUR[A.t].ad[1]) : '✅ ' + kkL('güvende', 'safe')) + '</span></div>';
     if (A) {
       const T = TUR[A.t], c = muBedel();
-      h += '<div class="felA"><b>' + ikRes('fel-' + A.t, T.i) + ' ' + kkL(T.ad[0] + ' sürüyor', T.ad[1] + ' in progress') + '</b><small>' + kkL(T.d[0], T.d[1]) + ' ' + (typeof kkBufMetin === 'function' ? kkBufMetin(T.buf, A.x) : '') + ' · ' + kkL('kalan ', 'left ') + tm(Math.max(0, (A.son - now) / 1000)) + '</small><button class="sm" data-fmu="1"' + ((S.g || 0) >= c ? '' : ' disabled') + '>' + kkL(T.mu[0], T.mu[1]) + ' · <i class="ic g"></i> ' + fmt(c) + '</button></div>';
+      h += '<div class="felA"><b>' + ikRes('fel-' + A.t, T.i) + ' ' + kkL(T.ad[0] + ' sürüyor', T.ad[1] + ' in progress') + '</b><small>' + kkL(T.d[0], T.d[1]) + ' ' + (typeof kkBufMetin === 'function' ? kkBufMetin(T.buf, A.x) : '') + ' · ' + kkL('kalan ', 'left ') + tm(Math.max(0, (A.son - now) / 1000)) + '</small><button class="sm" data-fmu="1"' + ((S.g || 0) >= c ? '' : ' disabled') + '>' + kkL(T.mu[0], T.mu[1]) + ' · <i class="ic g"></i> ' + fmt(c) + '</button>' + (A.t === 'yangin' ? suDugme('data-fmu="su"') : '') + '</div>';
     } else if (stg0() < 2) h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kasaba çağından sonra köye ara sıra yangın, salgın ya da kıtlık gelebilir. Önlemleri şimdiden kurabilirsin.', 'From the Town age on, fire, plague or famine may strike now and then. You can prepare already.') + '</small></p>';
     else h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Ara sıra yangın, salgın ya da kıtlık gelir. Her önlem seviyesi kendi felaketini %10 olasılıkla önler, zararı %15 ve süreyi %10 azaltır.', 'Fire, plague or famine strike now and then. Each precaution level prevents its disaster with a 10% chance and cuts the damage by 15% and the duration by 10%.') + '</small></p>';
     h += '<div class="fell">' + ONLEM.map(function (o) {
@@ -90,16 +94,58 @@
   }
   function ciz(zorla) { if (typeof kkKartYaz === 'function') kkKartYaz('felv', html(), zorla); }
 
+  function suDugme(at) { const c = suBedel(); return '<button class="sm" ' + at + ((S.a || 0) >= c ? '' : ' disabled') + '>🪣 ' + kkL('Su ile söndür', 'Put out with water') + ' · <i class="ic a"></i> ' + fmt(c) + '</button>'; }
+  /* ---------- 17.324: ana ekranda kırmızı şerit ve pencere (Erdal: "köy yanıyor ama pek anlaşılmıyor") ---------- */
+  function etkiMetin(A) { const T = TUR[A.t]; return (typeof kkBufMetin === 'function' ? kkBufMetin(T.buf, A.x) : '') + ' · ' + kkL('kalan ', 'left ') + kkSure(Math.max(0, A.son - Date.now())); }
+  window.felBanner = function () {
+    const A = aktif(); if (!A) return ''; const T = TUR[A.t];
+    return '<button class="olayb felb" data-felb="1"><span class="olayi">' + ikRes('fel-' + A.t, T.i) + '</span><span><b>' + kkL('Köyde ' + T.ad[0].toLowerCase() + '!', T.ad[1] + ' in the village!') + '</b><small>' + kkEsc(etkiMetin(A)) + '</small></span><span class="felbd">' + kkL(A.t === 'yangin' ? 'Söndür' : T.mu[0], A.t === 'yangin' ? 'Put out' : T.mu[1]) + ' ›</span></button>';
+  };
+  function pencereHtml() {
+    const A = aktif(); if (!A) return ''; const T = TUR[A.t], o = ONLEM.find(function (x) { return x.id === T.on; }), l = lv(o.id), c = muBedel();
+    return '<div class="olayk"><div class="olayh"><span class="olayi">' + ikRes('fel-' + A.t, T.i) + '</span><b>' + kkL(T.ad[0] + ' sürüyor', T.ad[1] + ' in progress') + '</b><button class="mini" data-fx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>' +
+      '<p>' + kkL(T.d[0], T.d[1]) + (A.kay ? ' <b>−' + fmt(A.kay) + ' ' + (typeof RNN !== 'undefined' ? RNN[T.kay[0]] : '') + '</b>' : '') + '</p>' +
+      '<p class="felE"><b>' + kkEsc(etkiMetin(A)) + '</b><br><small>' + kkL('Söndürmezsen süre bitince kendiliğinden geçer.', 'If you leave it, it ends by itself when the time runs out.') + '</small></p>' +
+      (A.t === 'yangin' ? suDugme('data-fmu="su"') : '') +
+      '<button class="sm' + (A.t === 'yangin' ? ' g' : '') + '" data-fmu="1"' + ((S.g || 0) >= c ? '' : ' disabled') + '>' + kkL(T.mu[0], T.mu[1]) + ' · <i class="ic g"></i> ' + fmt(c) + '</button>' +
+      '<button class="sm g" data-fon2="1">' + ikRes('onl-' + o.id, o.i) + ' ' + kkL(o.ad[0] + ' (Sv ' + l + '/' + OMAX + ')', o.ad[1] + ' (Lv ' + l + '/' + OMAX + ')') + ' ›</button>' +
+      '<p class="olayn">' + kkL(o.ad[0] + ' her seviyede ' + T.ad[0].toLowerCase() + ' çıkmasını %10 önler, zararı %15 azaltır.', 'Each level of ' + o.ad[1] + ' prevents ' + T.ad[1].toLowerCase() + ' by 10% and cuts damage by 15%.') + '</p></div>';
+  }
+  let pTim = 0;
+  function felPencereKapat() { const m = $('felM'); if (m) m.classList.add('hide'); clearInterval(pTim); pTim = 0; }
+  window.felPencere = function () {
+    if (!aktif()) return; let m = $('felM');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'felM'; m.className = 'hide'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        if (e.target === m) return felPencereKapat();
+        const b = e.target.closest('button'); if (!b || b.disabled) return;
+        if (b.dataset.fx) felPencereKapat();
+        else if (b.dataset.fmu) mudahale(b.dataset.fmu === 'su');
+        else if (b.dataset.fon2) { felPencereKapat(); onlemeGit(); }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.classList.contains('hide')) felPencereKapat(); });
+    }
+    const yaz = function () { const h = pencereHtml(); if (!h) return felPencereKapat(); if (m._h !== h) { m._h = h; m.innerHTML = h; } };
+    yaz(); m.classList.remove('hide'); clearInterval(pTim); pTim = setInterval(yaz, 1000);
+    try { sfx('tap'); } catch (e) { }
+  };
+  function onlemeGit() {
+    const tb = document.querySelector('.tab[data-t="b"]'); if (tb && !tb.classList.contains('on')) tb.click();
+    try { if (typeof gezOdak === 'function') gezOdak(true); } catch (e) { }
+    setTimeout(function () { const c = $('felv'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 120);
+  }
+
   /* ---------- köy sahnesi ---------- */
   function sahne() {
     const sv = document.querySelector('svg.scene'); if (!sv) return;
     let g = $('kkfel'); const NS = 'http://www.w3.org/2000/svg';
-    if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'kkfel'; g.setAttribute('pointer-events', 'none'); sv.appendChild(g); }
+    if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'kkfel'; sv.appendChild(g); g.addEventListener('click', function (e) { if (!e.target.closest('[data-felt]')) return; e.stopPropagation(); felPencere(); }); }
     const A = aktif(); let h = '';
     if (A) {
       const P = A.t === 'yangin' ? [[150, 175], [312, 196], [228, 228]] : A.t === 'salgin' ? [[200, 210], [270, 230]] : [[320, 250], [170, 260]];
       const ik = A.t === 'yangin' ? '🔥' : A.t === 'salgin' ? '🤒' : '🥀';
-      h = P.map(function (p0, k) { const p = typeof kiOl === 'function' ? kiOl(p0) : p0; return '<g transform="translate(' + p[0] + ' ' + p[1] + ')">' + (A.t === 'yangin' ? '<circle r="16" fill="rgba(90,80,70,.28)" cy="-22"><animate attributeName="cy" values="-18;-40;-18" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/></circle>' : '') + '<text font-size="' + (A.t === 'yangin' ? 22 : 16) + '" text-anchor="middle">' + ik + '<animate attributeName="opacity" values="1;.55;1" dur="' + (1.1 + k * .3) + 's" repeatCount="indefinite"/></text></g>'; }).join('');
+      h = P.map(function (p0, k) { const p = typeof kiOl === 'function' ? kiOl(p0) : p0; return '<g data-felt="1" style="cursor:pointer" transform="translate(' + p[0] + ' ' + p[1] + ')"><circle r="24" cy="-8" fill="transparent" pointer-events="all"/>' + (A.t === 'yangin' ? '<circle r="16" fill="rgba(90,80,70,.28)" cy="-22"><animate attributeName="cy" values="-18;-40;-18" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0;.6" dur="' + (2.4 + k * .4) + 's" repeatCount="indefinite"/></circle>' : '') + '<text font-size="' + (A.t === 'yangin' ? 22 : 16) + '" text-anchor="middle">' + ik + '<animate attributeName="opacity" values="1;.55;1" dur="' + (1.1 + k * .3) + 's" repeatCount="indefinite"/></text></g>'; }).join('');
     }
     if (g._h !== h) { g._h = h; g.innerHTML = h; }
   }
@@ -107,8 +153,11 @@
   function kur() {
     const st = document.createElement('style');
     st.textContent = '#felv .felA{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:8px 9px;margin:0 0 8px;border:1px solid #C0563F;border-radius:10px;background:rgba(192,86,63,.08)}#felv .felA b{flex-basis:100%}#felv .felA small{flex:1;min-width:150px;color:var(--mute)}#felv .fell{display:grid;gap:5px}#felv .felr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:10px}#felv .feli{font-size:22px;width:28px;text-align:center}#felv .felm{flex:1;display:flex;flex-direction:column;min-width:0}#felv .felm small{color:var(--mute)}#felv .felmax{color:#3C8A5A;font-weight:800;padding:0 8px}';
+    st.textContent += '#olayv .felb{border-color:#C0563F;background:color-mix(in srgb,#C0563F 18%,var(--card));animation:felbn 1.6s ease-in-out infinite}#olayv .felb .felbd{font-weight:800;color:#C0563F;white-space:nowrap}@keyframes felbn{50%{box-shadow:0 0 0 4px rgba(192,86,63,.3)}}@media (prefers-reduced-motion:reduce){#olayv .felb{animation:none}}html.hudOn body.kkEv main>#olayv:not(.hide).hbB button.olayb.felb>span:nth-child(2),#olayv .felb>span:nth-child(2){flex:1;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;white-space:normal!important}#olayv .felb small{white-space:normal}html.hudOn body.kkEv main>#olayv:not(.hide) button.olayb.felb{border-color:#e0674c!important;background:rgba(92,26,14,.95)!important}html.hudOn body.kkEv main>#olayv:not(.hide) button.olayb.felb b{color:#ffb39e!important}body.kkEv main>#olayv .felb .felbd{color:#ffd0c2}' +
+      'body.kkEv main>#olayv .obuf{pointer-events:auto}.obuf[data-obuf]{cursor:pointer}' +
+      '#felM{position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,12,.5)}#felM.hide{display:none}#felM .olayk>button{display:block;width:100%;margin:0 0 8px}#felM .felE{margin:0 0 12px;padding:8px 10px;border-radius:10px;background:rgba(192,86,63,.1);border:1px solid rgba(192,86,63,.4)}#felM .felE small{color:var(--mute)}#felM .olayn{font-size:12px;color:var(--mute);margin:4px 0 0}';
     document.head.appendChild(st);
-    if (typeof kkKartKur === 'function') kkKartKur('felv', function () { return $('p-b'); }, function (y, a) { const s = $('susv'); if (s && s.parentNode === y) y.insertBefore(a, s.nextSibling); else y.appendChild(a); }, function (b) { if (b.dataset.fmu) mudahale(); else if (b.dataset.fon) yukselt(b.dataset.fon); }, ciz, 0);
+    if (typeof kkKartKur === 'function') kkKartKur('felv', function () { return $('p-b'); }, function (y, a) { const s = $('susv'); if (s && s.parentNode === y) y.insertBefore(a, s.nextSibling); else y.appendChild(a); }, function (b) { if (b.dataset.fmu) mudahale(b.dataset.fmu === 'su'); else if (b.dataset.fon) yukselt(b.dataset.fon); }, ciz, 0);
     setInterval(function () { try { tik(); ciz(false); sahne(); } catch (e) { } }, 5000);
     setTimeout(sahne, 1500);
   }

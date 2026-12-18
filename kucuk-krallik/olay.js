@@ -16,12 +16,24 @@ function kkCarp(r) { if (r === 'eat') return 1; return (typeof kahGorevCarp === 
 // süre çarpanı: insa (yapım), aras (araştırma), egit (eğitim)
 // (adı kkSure değil: ek.js'teki kkSure süreyi yazıya çevirir)
 function kkSureCarp(k, u) { return (typeof kahGorevCarp === 'function' ? kahGorevCarp(k, u) : 1) * (typeof lncCarp === 'function' ? lncCarp(k) : 1) * kkBuf(k) * (typeof hanCarp === 'function' ? hanCarp(k) : 1) * (typeof yldCarp === 'function' ? yldCarp(k, u) : 1); }
-function kkBufEkle(k, x, dk) { if (!Array.isArray(S.kbuf)) S.kbuf = []; const now = Date.now(); S.kbuf = S.kbuf.filter(function (b) { return b.e > now; }); S.kbuf.push({ k: k, x: x, e: now + dk * 60000 }); _kkPG.t = 0; }
+// 17.324: n = [simge, ad TR, ad EN]: etkinin nereden geldiği (şeritte simgesi, dokununca adı görünür)
+function kkBufEkle(k, x, dk, n) { if (!Array.isArray(S.kbuf)) S.kbuf = []; const now = Date.now(); S.kbuf = S.kbuf.filter(function (b) { return b.e > now; }); const o = { k: k, x: x, e: now + dk * 60000 }; if (n) o.n = n; S.kbuf.push(o); _kkPG.t = 0; }
 const BUFAD = { w: ['🪵 odun', '🪵 wood'], s: ['🪨 taş', '🪨 stone'], f: ['🍞 yemek', '🍞 food'], a: ['💧 su', '💧 water'], i: ['⛓️ demir', '⛓️ iron'], uretim: ['📈 üretim', '📈 output'], loot: ['💰 ganimet', '💰 loot'], insa: ['🔨 yapım', '🔨 building'], aras: ['📚 araştırma', '📚 research'], egit: ['🏹 eğitim', '🏹 training'], guc: ['⚔️ güç', '⚔️ power'] };
 function kkBufMetin(k, x) { const a = BUFAD[k] || [k, k], p = Math.round((x - 1) * 100); return kkL(a[0], a[1]) + ' ' + (p >= 0 ? '+' : '−') + '%' + Math.abs(p); }
 function kkBufHtml() {
   const L = (S.kbuf || []).filter(function (b) { return b.e > Date.now(); }); if (!L.length) return '';
-  return L.map(function (b) { const iyi = (b.k === 'insa' || b.k === 'aras' || b.k === 'egit') ? b.x < 1 : b.x > 1; return '<span class="obuf' + (iyi ? '' : ' kot') + '">' + kkEsc(kkBufMetin(b.k, b.x)) + ' · ' + Math.ceil((b.e - Date.now()) / 60000) + kkL(' dk', ' min') + '</span>'; }).join('');
+  // felaket etkisi ayrı kırmızı şeritte (felaket.js felBanner) gösterilir; burada tekrar etmez
+  return L.map(function (b) { if (b.fel && typeof felBanner === 'function') return ''; const i = (S.kbuf || []).indexOf(b), iyi = (b.k === 'insa' || b.k === 'aras' || b.k === 'egit') ? b.x < 1 : b.x > 1; return '<span class="obuf' + (iyi ? '' : ' kot') + '" data-obuf="' + i + '" role="button" title="' + kkEsc(kkBufKaynak(b)) + '">' + (b.n ? kkEsc(b.n[0]) + ' ' : '') + kkEsc(kkBufMetin(b.k, b.x)) + ' · ' + Math.ceil((b.e - Date.now()) / 60000) + kkL(' dk', ' min') + '</span>'; }).join('');
+}
+// etkinin kaynağı, yazıyla: "🐻 Ayı ormanda: odun −%30 · 24 dk sonra biter"
+function kkBufKaynak(b) {
+  const ad = b.n ? b.n[0] + ' ' + kkL(b.n[1], b.n[2] || b.n[1]) : b.fel ? '🔥 ' + kkL('Felaket', 'Disaster') : kkL('Geçici etki', 'Temporary effect');
+  return ad + ': ' + kkBufMetin(b.k, b.x) + ' · ' + kkL(Math.ceil((b.e - Date.now()) / 60000) + ' dk sonra biter', 'ends in ' + Math.ceil((b.e - Date.now()) / 60000) + ' min');
+}
+function kkBufTik(i) {
+  const b = (S.kbuf || [])[i]; if (!b) return;
+  if (b.fel && typeof felPencere === 'function') return felPencere();
+  try { sfx('tap'); } catch (e) { } toast(kkBufKaynak(b));
 }
 
 /* ================= OLAYLAR ================= */
@@ -110,11 +122,12 @@ function olayEtkiMetin(e, ic) {
   return t;
 }
 // etkiyi uygula; sonucu metin olarak döndür
+var _olayKay = null;
 function olayUygula(e) {
   const c = cap(S.lv), out = [];
   if (e.ode) { const m = olayMiktar(e.ode); for (const k in m) S[k] = Math.max(0, (S[k] || 0) - m[k]); out.push(olayMiktarMetin(m, '−')); }
   if (e.ver) { const m = olayMiktar(e.ver); for (const k in m) { if (k === 'g') { S.g = (S.g || 0) + m.g; S.st.g = (S.st.g || 0) + m.g; } else S[k] = kkTas(c, (S[k] || 0) + m[k]); } out.push(olayMiktarMetin(m, '+')); }
-  if (e.buf) { kkBufEkle(e.buf[0], e.buf[1], e.buf[2]); out.push(kkBufMetin(e.buf[0], e.buf[1]) + ' · ' + e.buf[2] + kkL(' dk', ' min')); }
+  if (e.buf) { kkBufEkle(e.buf[0], e.buf[1], e.buf[2], _olayKay); out.push(kkBufMetin(e.buf[0], e.buf[1]) + ' · ' + e.buf[2] + kkL(' dk', ' min')); }
   if (e.rel) { S.rel = (S.rel || 0) + e.rel; out.push('+' + e.rel + kkL(' kalıntı', ' relic')); }
   if (e.asker) { const n = olayAskerSay(e); S.ar[e.asker[0]] = (S.ar[e.asker[0]] || 0) + n; out.push('+' + fmt(n) + ' ' + kkL('mızrakçı', 'spearmen')); }
   if (e.kayip) { let n = 0; for (const k in U) { const d = Math.floor((S.ar[k] || 0) * e.kayip); S.ar[k] = (S.ar[k] || 0) - d; n += d; } if (n) out.push('−' + fmt(n) + ' ' + kkL('asker', 'soldiers')); }
@@ -162,7 +175,7 @@ function olayTick() {
 function olayBul() { return S.olayP ? OLAYLAR.find(function (o) { return o.id === S.olayP.id; }) : null; }
 function olaySec(i) {
   const o = olayBul(); if (!o) return; const s = o.s[i]; if (!s || !olaySecebilir(s.e)) return;
-  const r = olayUygula(s.e);
+  _olayKay = [o.i, o.b[0], o.b[1]]; let r; try { r = olayUygula(s.e); } finally { _olayKay = null; }
   S.olayP = null; S.olayN = Date.now() + (10 + Math.random() * 8) * 60000; S.st.olay = (S.st.olay || 0) + 1;
   try { postaEkle('krallik', o.i + ' ' + kkL(o.b[0], o.b[1]), kkL('Kararın: ', 'Your choice: ') + kkL(s.t[0], s.t[1]) + (r ? ' — ' + r.replace(/\n/g, ' · ') : ''), { ik: o.i }); } catch (e) { }
   try { sfx('coin'); } catch (e) { }
@@ -172,9 +185,9 @@ function olaySec(i) {
 
 /* ================= GÖRÜNÜM ================= */
 function olayBannerHtml() {
-  const o = olayBul(), b = kkBufHtml();
-  if (!o && !b) return '';
-  return (o ? '<button class="olayb" data-olay="1"><span class="olayi">' + olayIk(o) + '</span><span><b>' + kkL('Bir karar bekliyor', 'A decision awaits') + '</b><small>' + kkEsc(kkL(o.b[0], o.b[1])) + '</small></span><span class="hch">›</span></button>' : '') + (b ? '<div class="obufs">' + b + '</div>' : '');
+  const o = olayBul(), b = kkBufHtml(), f = typeof felBanner === 'function' ? felBanner() : '';
+  if (!o && !b && !f) return '';
+  return f + (o ? '<button class="olayb" data-olay="1"><span class="olayi">' + olayIk(o) + '</span><span><b>' + kkL('Bir karar bekliyor', 'A decision awaits') + '</b><small>' + kkEsc(kkL(o.b[0], o.b[1])) + '</small></span><span class="hch">›</span></button>' : '') + (b ? '<div class="obufs">' + b + '</div>' : '');
 }
 function olayModalAc() {
   const o = olayBul(); if (!o) return; let m = $('olayM');
@@ -213,7 +226,7 @@ function olayInit() {
     '.olayh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.olayh b{flex:1;font-size:17px}.olayk>p{margin:4px 0 12px;line-height:1.45}.olays{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.olays small{font-weight:600;opacity:.85;line-height:1.35;white-space:pre-line}.olayk>p.olayr{white-space:pre-line}.olayk>p.olayr::first-line{font-weight:700}.olayn{font-size:12px;color:var(--mute);margin:6px 0 0!important}';
   document.head.appendChild(st);
   // sekmelerin hemen üstünde
-  const tabs = $('tabs'); if (tabs && !$('olayv')) { const d = document.createElement('div'); d.id = 'olayv'; d.className = 'hide'; tabs.parentNode.insertBefore(d, tabs); d.addEventListener('click', function (e) { if (e.target.closest('[data-olay]')) olayModalAc(); }); }
+  const tabs = $('tabs'); if (tabs && !$('olayv')) { const d = document.createElement('div'); d.id = 'olayv'; d.className = 'hide'; tabs.parentNode.insertBefore(d, tabs); d.addEventListener('click', function (e) { if (e.target.closest('[data-olay]')) olayModalAc(); else if (e.target.closest('[data-felb]') && typeof felPencere === 'function') felPencere(); else { const u = e.target.closest('[data-obuf]'); if (u) kkBufTik(+u.dataset.obuf); } }); }
   setInterval(function () { try { olayTick(); olayRender(); } catch (e) { } }, 5000);
   try { olayTick(); } catch (e) { }
 }

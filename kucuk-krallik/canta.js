@@ -134,7 +134,7 @@ function cantaKullan(id, hedef) {
     const g = typeof kkOdul === 'function' ? kkOdul('g', 400, 30) : 400; S.g = (S.g || 0) + g; if (S.st) S.st.g = (S.st.g || 0) + g;
     toast('💰 +' + fmt(g) + kkL(' altın', ' gold'));
   } else if (E.buf) {
-    kkBufEkle(E.buf[0], E.buf[1], E.buf[2]);
+    kkBufEkle(E.buf[0], E.buf[1], E.buf[2], [E.i, E.n[0], E.n[1]]);
     toast(E.i + ' ' + kkL(E.n[0] + ' etkin', E.n[1] + ' active'));
   } else if (E.kalkan) {
     S.kalkan = Math.max(Date.now(), S.kalkan || 0) + E.kalkan * 60000;
