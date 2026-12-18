@@ -335,7 +335,10 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
   let onceki = null;
   function ac(q) {
     kur(); onceki = D.activeElement; dlg.hidden = false; D.documentElement.style.overflow = 'hidden';
-    const i = dlg.querySelector('input'); if (q != null) i.value = q; i.focus(); i.select(); sec = 0; ara();
+    const i = dlg.querySelector('input'); i.focus();
+    /* yazarak gelen metin (ana sayfa kutusu) seçili kalmasın: seçiliyse sonraki harf ilkini siler; imleç sona */
+    if (q != null) { i.value = q; const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { } } else i.select();
+    sec = 0; ara();
   }
   function kapat() { if (!dlg || dlg.hidden) return; dlg.hidden = true; D.documentElement.style.overflow = ''; try { onceki && onceki.focus && onceki.focus(); } catch (e) { } }
   window.erArama = { ac, kapat };
