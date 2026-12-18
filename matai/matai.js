@@ -7,8 +7,8 @@
   const D = document, $ = s => D.querySelector(s);
   const M = window.math;
   if (!M) return;
-  const MB = M.create(M.all); MB.config({ number: 'BigNumber', precision: 64 });
-  [['knot', '1.852 km/h', ['knots', 'kn']], ['nmi', '1852 m', ['nauticalMile']], ['kcal', '4184 J', []], ['mph', '1 mile/h', []], ['donum', '1000 m^2', ['dekar']]]
+  const MB = M.create(M.all); MB.config({ number: 'BigNumber', precision: 220 });
+  [['knot', '1.852 km/h', ['knots', 'kn']], ['nmi', '1852 m', ['nauticalMile']], ['kcal', '4184 J', []], ['mph', '1 mile/h', []], ['donum', '1000 m^2', ['dekar']], ['cal', '4.184 J', ['calorie']], ['lightyear', '9460730472580800 m', ['ly']]]
     .forEach(([a, d, al]) => { try { M.createUnit(a, { definition: d, aliases: al }); } catch (e) { } });
 
   /* ---------------- yardımcılar ---------------- */
@@ -458,11 +458,12 @@
     const ad = [['karekök|karekok|kök|kok', 'sqrt'], ['küpkök|kupkok', 'cbrt'], ['ebob', 'gcd'], ['ekok', 'lcm'], ['mutlak', 'abs'], ['arcsin', 'asin'], ['arccos', 'acos'], ['arctan|arctg', 'atan'], ['tg', 'tan'], ['cotg|cotan', 'cot'], ['mod', 'mod']];
     ad.forEach(([a, b]) => { s = s.replace(kelime(a), b); });
     /* log → 10 tabanı, ln → doğal (math.js'te log doğaldır) */
-    s = s.replace(/(?<![\w.])log\s*\(/g, 'log10(').replace(/(?<![\w.])lg\s*\(/g, 'log10(').replace(/(?<![\w.])ln\s*\(/g, 'log(');
+    s = s.replace(/(?<![\w.])log\s*\(/g, (m0, i) => { let d = 0; for (let j = i + m0.length; j < s.length; j++) { const c = s[j]; if (c === '(' || c === '[') d++; else if (c === ')' || c === ']') { if (!d) break; d--; } else if (c === ',' && !d) return 'log('; } return 'log10('; }).replace(/(?<![\w.])lg\s*\(/g, 'log10(').replace(/(?<![\w.])ln\s*\(/g, 'log(');
     /* 3 x 4 → 3*4 */
     s = s.replace(/(\d)\s+x\s+(\d)/g, '$1*$2');
     /* tek virgül ondalık: 3,5 + 2 → 3.5 + 2 (ama ebob(12,18) ve listeler değil) */
     if (ustBol(s).length === 2 && /^[^(\[]*\d,\d/.test(s) && !/,\s/.test(s)) s = s.replace(/(\d),(\d)/, '$1.$2');
+    else if (ustBol(s).length > 2 && !/,\s/.test(s) && /[+\-*/^]/.test(s) && ustBol(s).every((p, i, a) => i === a.length - 1 || /\d$/.test(p) && /^\d/.test(a[i + 1]))) s = ustBol(s).reduce((t, p, i) => i ? t + '.' + p : p, '');
     return s;
   }
   /* Türkçe eklerin kesmesi: 250'nin → 250 */
@@ -475,11 +476,11 @@
     ['deniz mili', 'nmi'], ['mil', 'mile'], ['inç|inc|inch|parmak', 'inch'], ['ayak|fit|feet|foot', 'ft'], ['yarda|yard', 'yd'], ['ışık yılı|isik yili', 'lightyear'],
     ['kilogram|kilo', 'kg'], ['miligram', 'mg'], ['gram', 'g'], ['ton', 'tonne'], ['libre|pound|pounds|lbs', 'lb'], ['ons|ounce', 'oz'],
     ['mililitre', 'mL'], ['litre|lt', 'L'], ['galon|gallon', 'gal'], ['bardak', 'cup'],
-    ['milisaniye', 'ms'], ['saniye|sn', 's'], ['dakika|dk', 'min'], ['saat|sa', 'h'], ['gün', 'day'], ['hafta', 'week'], ['yıl|sene', 'year'],
+    ['milisaniye', 'ms'], ['saniye|sn', 's'], ['dakika|dk|min', 'minute'], ['saat|sa', 'h'], ['gün', 'day'], ['hafta', 'week'], ['yıl|sene', 'year'],
     ['santigrat|celsius|selsiyus', 'degC'], ['fahrenayt|fahrenhayt|fahrenheit', 'degF'], ['kelvin', 'K'], ['derece', 'deg'], ['radyan', 'rad'],
     ['hektar', 'hectare'], ['dönüm|donum|dekar', 'donum'], ['akre|acre', 'acre'],
-    ['terabayt', 'TB'], ['gigabayt', 'GB'], ['megabayt', 'MB'], ['kilobayt', 'kB'], ['bayt', 'byte'], ['bit', 'bit'],
-    ['beygir|beygirgücü|bg', 'hp'], ['kilovat|kilowatt', 'kW'], ['vat|watt', 'W'], ['kilokalori', 'kcal'], ['kalori', 'cal'], ['jul|joule', 'J'],
+    ['terabayt|tb', 'TB'], ['gigabayt|gb', 'GB'], ['megabayt|mb', 'MB'], ['kilobayt|kb', 'kB'], ['bayt', 'byte'], ['bit', 'bit'],
+    ['beygir|beygirgücü|bg', 'hp'], ['kilovat|kilowatt|kw', 'kW'], ['vat|watt', 'W'], ['kilokalori', 'kcal'], ['kalori', 'cal'], ['jul|joule', 'J'],
     ['kilovatsaat|kwh', 'kWh'], ['atmosfer', 'atm'], ['paskal|pascal', 'Pa'], ['newton', 'N'], ['volt', 'V'], ['amper', 'A'], ['ohm', 'ohm'],
     ['km/sa|km/saat|kmh', 'km/h'], ['mil/sa|mph', 'mph'], ['knot|knots|deniz mili/saat|kn', 'knot']
   ];
@@ -541,7 +542,7 @@
     }
     return z.map(r => C(Math.abs(r.re) < 1e-10 ? 0 : r.re, Math.abs(r.im) < 1e-9 * Math.max(1, Math.abs(r.re)) ? 0 : r.im)).sort((p, q) => (p.im !== 0) - (q.im !== 0) || p.re - q.re || p.im - q.im);
   }
-  const kmpH = r => r.im === 0 ? fmtH(r.re) : r.re === 0 ? (r.im === 1 ? '' : r.im === -1 ? '−' : fmtH(r.im)) + ' <i>i</i>' : fmtH(r.re) + (r.im < 0 ? ' − ' : ' + ') + fmtH(Math.abs(r.im)) + ' <i>i</i>';
+  const kmpH = r => r.im === 0 ? fmtH(r.re) : r.re === 0 ? (r.im === 1 ? '' : r.im === -1 ? '−' : fmtH(r.im)) + ' <i>i</i>' : Math.abs(r.im) === 1 ? fmtH(r.re) + (r.im < 0 ? ' − ' : ' + ') + '<i>i</i>' : fmtH(r.re) + (r.im < 0 ? ' − ' : ' + ') + fmtH(Math.abs(r.im)) + ' <i>i</i>';
   function polKatsayi(node, v) {
     try { const r = M.rationalize(node, {}, true); if (r.coefficients && r.coefficients.length && r.variables.length === 1 && r.variables[0] === v && ac(r.denominator || M.parse('1')).toString() === '1') return r.coefficients.map(Number); } catch (e) { }
     return null;
@@ -560,7 +561,7 @@
   function renkDene(s) {
     let r, gg, b; const t = s.trim();
     let m = t.match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
-    if (m && (t.startsWith('#') || /[a-f]/i.test(m[1]) && m[1].length === 6)) { let h = m[1]; if (h.length === 3) h = h.replace(/./g, c => c + c); [r, gg, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+    if (m && (t.startsWith('#') || /[a-f]/i.test(m[1]) && m[1].length === 6 && !/^0[bx]/i.test(t))) { let h = m[1]; if (h.length === 3) h = h.replace(/./g, c => c + c); [r, gg, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
     else if ((m = t.match(/^rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i))) [r, gg, b] = m.slice(1).map(Number);
     else return false;
     if ([r, gg, b].some(x => x > 255)) return false;
@@ -705,12 +706,12 @@
 
   /* ---------- 4. birimler ---------- */
   const ADAY = {
-    length: ['mm', 'cm', 'm', 'km', 'inch', 'ft', 'yd', 'mile', 'nmi'], mass: ['mg', 'g', 'kg', 'tonne', 'oz', 'lb'], time: ['s', 'min', 'h', 'day', 'week', 'year'],
+    length: ['mm', 'cm', 'm', 'km', 'inch', 'ft', 'yd', 'mile', 'nmi'], mass: ['mg', 'g', 'kg', 'tonne', 'oz', 'lb'], time: ['s', 'minute', 'h', 'day', 'week', 'year'],
     temperature: ['degC', 'degF', 'K'], area: ['cm^2', 'm^2', 'donum', 'hectare', 'km^2', 'ft^2', 'acre'], volume: ['mL', 'L', 'm^3', 'cup', 'gal'],
     speed: ['m/s', 'km/h', 'mph', 'knot'], energy: ['J', 'kJ', 'cal', 'kcal', 'Wh', 'kWh'], power: ['W', 'kW', 'hp'], pressure: ['Pa', 'kPa', 'bar', 'atm', 'psi', 'mmHg'],
     data: ['bit', 'byte', 'kB', 'MB', 'GB', 'TB'], angle: ['deg', 'rad', 'grad'], force: ['N', 'kN', 'lbf'], acceleration: ['m/s^2', 'ft/s^2']
   };
-  const BAD = { degC: '°C', degF: '°F', deg: '°', inch: 'inç', ft: 'ft (ayak)', yd: 'yarda', mile: 'mil', nmi: 'deniz mili', tonne: 'ton', lb: 'libre (lb)', oz: 'ons', cup: 'bardak (ABD)', gal: 'galon (ABD)', donum: 'dönüm', hectare: 'hektar', acre: 'akre', h: 'saat', min: 'dakika', s: 'saniye', day: 'gün', week: 'hafta', year: 'yıl', knot: 'knot (deniz mili/saat)', mph: 'mil/saat', hp: 'beygir (hp)', byte: 'bayt', grad: 'grad' };
+  const BAD = { degC: '°C', degF: '°F', deg: '°', inch: 'inç', ft: 'ft (ayak)', yd: 'yarda', mile: 'mil', nmi: 'deniz mili', tonne: 'ton', lb: 'libre (lb)', oz: 'ons', cup: 'bardak (ABD)', gal: 'galon (ABD)', donum: 'dönüm', hectare: 'hektar', acre: 'akre', h: 'saat', minute: 'dakika', lightyear: 'ışık yılı', s: 'saniye', day: 'gün', week: 'hafta', year: 'yıl', knot: 'knot (deniz mili/saat)', mph: 'mil/saat', hp: 'beygir (hp)', byte: 'bayt', grad: 'grad' };
   const birimAd = u => BAD[u] || u.replace(/\^2/g, '²').replace(/\^3/g, '³');
   function birimKarti(sonuc, hedefYok) {
     const kat = Object.values(ADAY).find(l => { try { return sonuc.equalBase(M.unit(l[0])); } catch (e) { return false; } });
@@ -721,20 +722,21 @@
   }
   function birimYaz(u) {
     try {
-      if (u && u.clone) { u = u.clone(); u.skipAutomaticSimplification = true; }
+      if (u && u.clone) { u = u.clone(); u.skipAutomaticSimplification = true; u.fixPrefix = true; }
       const s = u.format({ precision: 12, lowerExp: -6, upperExp: 15 });
       const m = s.match(/^(\S+)\s+(.*)$/);
-      return m ? fmtH(+m[1] || m[1]) + ' ' + esc(birimAd(m[2].trim())) : esc(s);
+      const sy = +m?.[1].replace(/"/g, '');
+      return m ? (isFinite(sy) ? (sy !== 0 && Math.abs(sy) < 1e-6 ? esc(sy.toExponential(8).replace(/\.?0+e/, 'e')).replace(/e([-+]?\d+)/, (z, e) => ' × 10<sup>' + (+e) + '</sup>') : fmtH(sy)) : esc(m[1])) + ' ' + esc(birimAd(m[2].trim())) : esc(s);
     } catch (e) { return esc(String(u)); }
   }
   function birimDene(ham) {
-    const t0 = ekSil(kucuk(ham)).replace(/\s+/g, ' ').trim().replace(/\s*(\?|eder|yapar|kaçtır|kactir|nedir)+\s*$/g, '').trim();
-    let m = t0.match(/^(.+?)\s+(?:to|in|into|->|→|=>|kaç|kac|ne kadar|=\s*\?|=)\s+(.+?)$/) || t0.match(/^(.+?)\s+(.+?)\s+(?:çevir|cevir|dönüştür|donustur)$/);
+    const t0 = ekSil(ham).replace(/\s+/g, ' ').trim().replace(/\s*(\?|eder|yapar|kaçtır|kactir|nedir)+\s*$/g, '').trim();
+    let m = t0.match(/^(.+?)\s+(?:to|in|into|->|→|=>|kaç|kac|KAÇ|ne kadar|=\s*\?|=)\s+(.+?)$/i) || t0.match(/^(.+?)\s+(.+?)\s+(?:çevir|cevir|dönüştür|donustur)$/i);
     let a, b;
     if (m) { a = birimCevir(m[1]); b = birimCevir(m[2]); }
     else { a = birimCevir(t0); if (a === t0) return false; }
     a = a.replace(/(\d),(\d)/g, '$1.$2');
-    if (b && /^(degC|degF|K)$/.test(b)) a = a.replace(/\bdeg\b/, 'degC');
+    if (b && /^(degC|degF|K)$/.test(b) && /\bdeg\b/.test(a) && !/rad/.test(a)) a = a.replace(/\bdeg\b/, 'degC');
     if (b === 'deg' && /deg[CF]|\bK\b/.test(a)) b = 'degC';
     try {
       const deger = M.evaluate(a);
@@ -802,6 +804,11 @@
   async function sayiKartlari(s, node, deger) {
     const no = tur;
     if (deger && deger.type === 'Complex') {
+      const bz = Math.hypot(deger.re, deger.im) * 1e-12;
+      deger = M.complex(Math.abs(deger.re) < bz ? 0 : deger.re, Math.abs(deger.im) < bz ? 0 : deger.im);
+      if (deger.im === 0) deger = deger.re;
+    }
+    if (deger && deger.type === 'Complex') {
       kart('Sonuç', `<div class="buyuk">${kmpH(deger)}</div>`, { duz: M.format(deger, { precision: 14 }) });
       kart('Kutupsal biçim', satirlar([['Büyüklük |z|', fmtH(M.abs(deger))], ['Açı (radyan)', fmtH(M.arg(deger))], ['Açı (derece)', fmtH(M.arg(deger) * 180 / Math.PI) + '°'], ['Eşleniği', kmpH({ re: deger.re, im: -deger.im })]]));
       return;
@@ -812,7 +819,7 @@
     /* büyük tam sayılar için kesin değer */
     let b = null; try { b = MB.evaluate(s); } catch (e) { }
     let tam = null;
-    if (b && b.isBigNumber && b.isInteger() && b.abs().lt('1e60')) tam = BigInt(b.toFixed());
+    if (b && b.isBigNumber && b.isInteger() && b.abs().lt('1e200')) tam = BigInt(b.toFixed());
     else if (Number.isSafeInteger(v)) tam = BigInt(v);
     if (tam !== null) { tamSayiKartlari(tam); return; }
     const kesin = bekKart('Kesin sonuç');
@@ -886,12 +893,13 @@
     else intK.doldur('Kapalı biçimde bulunamadı.');
     const alt = [];
     const iz = x => [...String(x).replace(/[\s*()]/g, '')].sort().join('');
-    const ayni = a => a && iz(a) !== iz(ifade);
+    const ayni = a => a && iz(a) !== iz(ifade) && guzel(a) !== guzel(node);
     if (sad && ayni(sad) && sad.length < ifade.length) alt.push(['Sadeleşmiş', guzel(sad)]);
-    if (ayni(fak) && fak.length < 200) alt.push(['Çarpanlara ayrılmış', guzel(fak)]);
+    let carpim = false; try { const fn = ac(M.parse(casTers(fak))); carpim = fn.type === 'OperatorNode' && (fn.op === '*' || fn.op === '^' || (fn.op === '/' && ac(fn.args[0]).type === 'OperatorNode' && ac(fn.args[0]).op === '*')); } catch (e) { }
+    if (carpim && ayni(fak) && fak.length < 200) alt.push(['Çarpanlara ayrılmış', guzel(fak)]);
     if (ayni(ack) && iz(ack) !== iz(fak) && ack.length < 300) alt.push(['Açılmış', guzel(ack)]);
     if (alt.length) kart('Başka biçimler', satirlar(alt), { once: kokK });
-    if (kokS && kokS.length < 200 && !/\.\.\./.test(kokS) && kokS !== '0') {
+    if (kokS && kokS.length < 200 && !/\.\.\./.test(kokS) && !/\(-1\)\^/.test(kokS) && kokS !== '0') {
       const l = listeAc(kokS);
       if (l.some(x => /[\^/]|sqrt|i\b/.test(x)) && !l.every(x => /^-?\d+$/.test(x))) kokK.querySelector('.ic').insertAdjacentHTML('beforeend', '<div class="kesin">Kesin: ' + l.map(x => guzel(x)).join(', ') + '</div>');
     }
@@ -944,13 +952,14 @@
     let kokler, karmasik = [];
     if (kat && kat.length > 1) { const z = polKok(kat); kokler = z.filter(r => r.im === 0).map(r => r.re); karmasik = z.filter(r => r.im !== 0); }
     else kokler = kokBul(f, -50, 50, 8000);
-    const cK = kart('Çözüm', (kokler.length ? kokler.map(x => Math.abs(x - Math.round(x)) < 1e-9 ? `<i>${esc(v)}</i> = ${fmtH(Math.round(x))}` : `<i>${esc(v)}</i> ≈ ${fmtH(x, 12)}`).join('<br>') : (karmasik.length ? 'Gerçek çözüm yok. Karmaşık çözümler:' : 'Gerçek çözüm bulunamadı.')) + (karmasik.length ? '<br>' + karmasik.map(r => `<i>${esc(v)}</i> ≈ ${kmpH(r)}`).join('<br>') : '') + (!kat ? not('−50 ile 50 arasında sayısal olarak arandı.') : ''), { duz: kokler.map(x => v + ' = ' + fmt(x, 12)).join(', ') });
+    const cokKok = kokler.length > 10; if (cokKok) kokler = kokler.slice().sort((p, q) => Math.abs(p) - Math.abs(q)).slice(0, 10).sort((p, q) => p - q);
+    const cK = kart('Çözüm', (kokler.length ? kokler.map(x => Math.abs(x - Math.round(x)) < 1e-9 ? `<i>${esc(v)}</i> = ${fmtH(Math.round(x))}` : `<i>${esc(v)}</i> ≈ ${fmtH(x, 12)}`).join('<br>') : (karmasik.length ? 'Gerçek çözüm yok. Karmaşık çözümler:' : 'Gerçek çözüm bulunamadı.')) + (karmasik.length ? '<br>' + karmasik.map(r => `<i>${esc(v)}</i> ≈ ${kmpH(r)}`).join('<br>') : '') + (!kat ? not(cokKok ? 'Çok sayıda çözüm var; sıfıra en yakın 10 tanesi.' : '−50 ile 50 arasında sayısal olarak arandı.') : ''), { duz: kokler.map(x => v + ' = ' + fmt(x, 12)).join(', ') });
     const fa = derle(a, v), fb = derle(b, v);
     const [xa, xb] = aralik(kokler.filter(x => Math.abs(x) < 1e6));
     grafik([{ f: fa, ad: 'sol taraf: ' + guzel(a), kisa: 'sol' }, { f: fb, ad: 'sağ taraf: ' + guzel(b), kisa: 'sağ' }], { x: [xa, xb], noktalar: kokler.map(x => [x, fa(x), RENK[2]]), baslik: 'Grafik (kesişim = çözüm)' });
     if (kat && kat.length <= 5) {
       const [r] = await cas([`roots(${casYaz(fark)},${v})`]);
-      if (r && r.length < 220 && !/\.\.\./.test(r)) {
+      if (r && r.length < 220 && !/\.\.\./.test(r) && !/\(-1\)\^/.test(r)) {
         const l = listeAc(r);
         const ust2 = '<div class="kesin buyuk2">' + l.map(x => `<i>${esc(v)}</i> = ${guzel(x)}`).join(', &nbsp; ') + '</div>';
         if (l.every(x => /^-?\d+$/.test(x)) && !karmasik.length) cK.querySelector('.ic').innerHTML = ust2;
@@ -1087,7 +1096,9 @@
       let sag, sol;
       if (isFinite(a)) { sag = deger(yakin(1)); sol = deger(yakin(-1)); } else { sag = sol = deger(yakin(a > 0 ? 1 : -1)); }
       const tem = x => { if (!isFinite(x)) return isNaN(x) ? 'belirsiz' : (x > 0 ? '∞' : '−∞'); const r = Math.round(x * 1e6) / 1e6; return kesirYaz(Math.abs(r - Math.round(r)) < 1e-9 ? Math.round(r) : r); };
-      if (isFinite(a) && (sag !== sol && !(Math.abs(sag - sol) < 1e-6))) kart('Sonuç', 'Limit yok: sağdan ve soldan farklı.' + satirlar([['Sağdan', tem(sag)], ['Soldan', tem(sol)]]));
+      if (isFinite(a) && isNaN(sol) && !isNaN(sag)) kart('Sonuç', `<div class="buyuk">${tem(sag)}</div>` + not('Fonksiyon yalnız sağ tarafta tanımlı; sağdan limit.'));
+      else if (isFinite(a) && isNaN(sag) && !isNaN(sol)) kart('Sonuç', `<div class="buyuk">${tem(sol)}</div>` + not('Fonksiyon yalnız sol tarafta tanımlı; soldan limit.'));
+      else if (isFinite(a) && (sag !== sol && !(Math.abs(sag - sol) < 1e-6))) kart('Sonuç', 'Limit yok: sağdan ve soldan farklı.' + satirlar([['Sağdan', tem(sag)], ['Soldan', tem(sol)]]));
       else kart('Sonuç', `<div class="buyuk">${tem(sag)}</div>` + not('Sayısal yaklaşımla bulundu.'));
       if (isFinite(a)) grafik([{ f, ad: guzel(n) }], { x: [a - 5, a + 5], noktalar: isFinite(sag) ? [[a, sag, RENK[1]]] : [] });
       return true;
@@ -1146,8 +1157,8 @@
       kart('Sonuç', `<div class="buyuk"><code>${esc(r || 'yok (1–3999)')}</code></div>`, { duz: r || '' });
       tamSayiKartlari(n, false); return true;
     }
-    if ((m = t.match(/^([01]+)\s*(?:ikilikten|binary|\(2\)|_2)$/i))) { tamSayiKartlari(BigInt('0b' + m[1])); return true; }
-    if ((m = t.match(/^([0-9a-f]+)\s*(?:onaltılıktan|hex|\(16\)|_16)$/i))) { tamSayiKartlari(BigInt('0x' + m[1])); return true; }
+    if ((m = t.match(/^([01]+)\s*(?:ikilikten|binary|\(2\)|_2)$/i))) { kart('Girdi yorumu', `ikilik ${m[1]} → onluk`); tamSayiKartlari(BigInt('0b' + m[1])); return true; }
+    if ((m = t.match(/^([0-9a-f]+)\s*(?:onaltılıktan|hex|\(16\)|_16)$/i))) { kart('Girdi yorumu', `on altılık ${esc(m[1].toUpperCase())} → onluk`); tamSayiKartlari(BigInt('0x' + m[1])); return true; }
     /* Roma rakamı */
     if (/^[MDCLXVI]+$/.test(t)) { const v = romaOku(t); if (v) { kart('Girdi yorumu', `Roma rakamı ${esc(t)}`); tamSayiKartlari(BigInt(v)); return true; } }
     /* sabitler */
@@ -1221,9 +1232,32 @@
   const form = $('#form'), q = $('#q'), temizle = $('#temizle');
   const ORNEK = ['x^2 - 5x + 6', 'türev sin(x)^2', 'integral x^2 0 ile 3', 'x + y = 10, x - y = 2', '5 km kaç mil', '97 asal mı', '12.03.1990 ile bugün', '1500 + %20', '[[2,1],[1,3]]', 'lim x->0 sin(x)/x', '1, 4, 4, 7, 9, 12', '#5b4ee6'];
   const ornekKap = $('#ornek');
-  ornekKap.innerHTML = '<span data-en="Try:">Dene:</span> ' + ORNEK.map(o => `<button type="button">${esc(o)}</button>`).join('');
-  ornekKap.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { q.value = b.textContent; gonder(); } });
-  function ornekGoster(a) { ornekKap.hidden = !a; }
+  ornekKap.innerHTML = '<span data-en="Try:">Dene:</span> ' + ORNEK.map(o => `<button type="button" class="orn">${esc(o)}</button>`).join('') + '<button type="button" id="tum-ac" aria-expanded="false" aria-controls="tum">Tüm örnekler <span class="ok">▾</span></button>';
+  /* kategorili tüm örnekler */
+  const tum = $('#tum'), KAT = window.MATAI_ORNEK || [];
+  const toplamOrn = KAT.reduce((t, k) => t + k[2].length, 0);
+  tum.innerHTML = `<div class="tum-ust"><input id="tum-ara" type="search" placeholder="${toplamOrn} örnekte ara…" aria-label="Örneklerde ara"><div class="tum-kat">${KAT.map((k, i) => `<button type="button" data-k="${i}">${k[0]} ${esc(k[1])}</button>`).join('')}</div></div>` +
+    KAT.map((k, i) => `<section class="kat" id="kat-${i}"><h3>${k[0]} ${esc(k[1])} <small>${k[2].length}</small></h3><div>${k[2].map(o => `<button type="button" class="orn">${esc(o)}</button>`).join('')}</div></section>`).join('') + '<p class="tum-yok" hidden>Eşleşen örnek yok; aradığını doğrudan kutuya yazmayı dene.</p>';
+  const tumAc = $('#tum-ac');
+  const tumGoster = a => { tum.hidden = !a; tumAc.setAttribute('aria-expanded', a); tumAc.classList.toggle('acik', a); };
+  tumAc.addEventListener('click', () => tumGoster(tum.hidden));
+  const calis = b => { q.value = b.textContent; tumGoster(false); gonder(); scrollTo({ top: 0, behavior: 'smooth' }); };
+  ornekKap.addEventListener('click', e => { const b = e.target.closest('button.orn'); if (b) calis(b); });
+  tum.addEventListener('click', e => {
+    const b = e.target.closest('button.orn'); if (b) return calis(b);
+    const k = e.target.closest('.tum-kat button'); if (k) { const h = $('#kat-' + k.dataset.k); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  const tumAra = $('#tum-ara');
+  tumAra.addEventListener('input', () => {
+    const t = kucuk(tumAra.value.trim()); let hic = true;
+    tum.querySelectorAll('.kat').forEach(sec => {
+      const baslikUy = kucuk(sec.querySelector('h3').textContent).includes(t); let gor = 0;
+      sec.querySelectorAll('button.orn').forEach(b => { const u = !t || baslikUy || kucuk(b.textContent).includes(t); b.hidden = !u; if (u) gor++; });
+      sec.hidden = !gor; if (gor) hic = false;
+    });
+    tum.querySelector('.tum-yok').hidden = !hic;
+  });
+  function ornekGoster() { ornekKap.hidden = false; }
   function gonder(gecmis = true) {
     const v = q.value.trim();
     const u = new URL(location.href); if (v) u.searchParams.set('q', v); else u.searchParams.delete('q');
@@ -1266,7 +1300,7 @@
         const H = await h2iYukle(), alan = $('#rapor');
         D.body.classList.add('cekim');
         const bg = getComputedStyle(D.documentElement).getPropertyValue('--m-bg').trim() || '#fff';
-        const blob = await H.toBlob(alan, { pixelRatio: 2, backgroundColor: bg, width: alan.offsetWidth, height: alan.offsetHeight, style: { margin: '0' }, filter: n => !(n.classList && (n.classList.contains('kopya') || n.classList.contains('gr-dg') || n.id === 'paylas' || n.id === 'klavye' || n.id === 'ornek' || n.id === 'temizle' || n.id === 'kl-ac' || n.id === 'git')) });
+        const blob = await H.toBlob(alan, { pixelRatio: 2, backgroundColor: bg, width: alan.offsetWidth, height: alan.offsetHeight, style: { margin: '0' }, filter: n => !(n.classList && (n.classList.contains('kopya') || n.classList.contains('gr-dg') || n.id === 'paylas' || n.id === 'klavye' || n.id === 'ornek' || n.id === 'tum' || n.id === 'temizle' || n.id === 'kl-ac' || n.id === 'git')) });
         D.body.classList.remove('cekim');
         const dosya = new File([blob], dosyaAdi('png'), { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [dosya] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [dosya], title: baslik }); } catch (x) { } }
@@ -1278,5 +1312,5 @@
   });
   const ilk = new URLSearchParams(location.search).get('q');
   if (ilk) { q.value = ilk; gonder(false); } else ornekGoster(true);
-  window.__matai = { coz };
+  window.__matai = { coz, birimCevir, duzelt };
 })();
