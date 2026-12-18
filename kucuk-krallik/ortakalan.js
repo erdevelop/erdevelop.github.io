@@ -3,7 +3,7 @@
    Haritadaki kaynak alanları (Kereste alanı, Taş ocağı, Demir madeni, Altın madeni) artık bütün oyuncular için aynıdır
    ve başka oyuncular topladıkça azalır.
    · Nerede, ne: ortak haritanın sabit yerlerinden (ortakharita.js yerler, her 3×3 blokta bir yer) hangilerinde alan olduğu ve
-     alanın türü yalnız yerin karosundan ve saat diliminden hesaplanır (OAL_SURE = 1 saat). Yani aynı saatte herkes aynı karoda
+     alanın türü yalnız yerin karosundan ve saat diliminden hesaplanır (OAL_SURE = 3 saat; 17.326). Yani aynı saatte herkes aynı karoda
      aynı alanı görür; hiçbir şey yazmaya gerek kalmaz. Oyuncu kalesine en yakın OAL_EN (8) alanı görür. Saat dilimi bitince
      alanlar yenilenir (yoldaki kafilenin alanı dönene kadar kalır).
    · Seviye ve miktar oyuncuya göredir (dalgana göre, eskisi gibi): yeni oyuncu ile eski oyuncu aynı alandan kendi ölçüsünde toplar.
@@ -14,7 +14,7 @@
    · "Kaynak ara" ile bulunan alanlar (harita.js w2Find) eskisi gibi kişiseldir.
    harita.js ensureMapObj artık kendisi kaynak alanı üretmez (oalAktif). Kimlik: 'a' + i + '_' + j + '_' + dilim. Önek oal / OAL_. */
 (function () {
-  const KOL = 'kk_alan', OAL_SURE = 36e5, OAL_EN = 8, OAL_R0 = 4, OAL_R1 = 17, OAL_P = .3, OAL_BOLGE = 32, OKU = 2 * 6e4, ESKI = 3 * 36e5;
+  const KOL = 'kk_alan', OAL_SURE = 3 * 36e5, OAL_EN = 8, OAL_R0 = 4, OAL_R1 = 17, OAL_P = .3, OAL_BOLGE = 32, OKU = 2 * 6e4, ESKI = 6 * 36e5;
   const C = { f: {}, t: 0, ok: null, mesgul: 0, sil: 0 };
 
   function hash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
@@ -64,9 +64,9 @@
       if (say >= OAL_EN) return;
       const id = kimlik(p[0], p[1], d); if (var_[id] || S.oalB.b[id]) return;
       if (S.mobj.some(function (o) { return o.tx != null && Math.abs(o.tx - p[0]) < 2 && Math.abs(o.ty - p[1]) < 2; })) return; // kamp / hayvan / kişisel alan
-      const lv = Math.max(1, Math.round(w * (.5 + .6 * hash('l' + id)))), r = tur(p[0], p[1], d, p[3]), mx = resMiktar(r, lv), amt = Math.round(mx * kalanOran(id));
+      const r = tur(p[0], p[1], d, p[3]), o = resYeni({ r: r }, 1 + Math.floor(hash('l' + id) * resSvMax())), amt = Math.round(o.max * kalanOran(id));
       if (amt < 1) return;
-      S.mobj.push({ id: id, k: 'res', lv: lv, r: r, e: (d + 1) * OAL_SURE, amt: amt, max: mx, v: 2, tx: p[0], ty: p[1], oal: 1 }); say++;
+      S.mobj.push({ id: id, k: 'res', lv: o.lv, r: r, e: (d + 1) * OAL_SURE, amt: amt, max: o.max, mn: o.mn, v: 3, tx: p[0], ty: p[1], oal: 1 }); say++; // 17.326: Sv 1–4, üretime bağlı
     });
     // ortak tükenme: başkalarının topladığı kadar azalt
     S.mobj.forEach(function (o) {
