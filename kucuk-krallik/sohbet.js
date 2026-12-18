@@ -7,11 +7,14 @@
    · Dünya sohbeti Firestore kk_sohbet koleksiyonunda: her mesaj ayrı belge { u, ad, m | k, t (sunucu saati) }. Son 40 mesaj
      onSnapshot ile dinlenir (sayfa gizlenince dinleme durur). Kural: herkes yalnız kendi adına, en çok 140 harf yazar; kural
      snippet'i PR açıklamasında, Firebase konsoluna elle eklenir.
+   · 17.319: lonca sohbeti gibi her oyuncunun yalnız son SK_TUT (6) dünya mesajı tutulur; mesaj gönderince oyuncunun eskileri
+     Firestore'dan silinir (skEskiSil, kural sahibine delete izni veriyordu, yeni kural yok). Bileşik dizin gerekmesin diye
+     yalnız u == uid sorgulanır, sıralama istemcide yapılır.
    · Lonca sekmesi topluluk.js'teki lonca akışını kullanır (tyYaziGonder, tyMesajGonder, tyBildir, tySus).
    · Süzgeç suzgec.js skKotu: gönderirken engeller, gösterirken de süzer (kurcalanmış istemciden geleni gizler).
    · Susturma ortak (kAyar.sus), dünya sohbetinde bildirilen mesaj bu cihazda gizlenir (kAyar.skBld). */
 
-const SK_ARA = 5000, SK_N = 40;
+const SK_ARA = 5000, SK_N = 40, SK_TUT = 6; // 17.319: lonca gibi her oyuncunun son 6 dünya mesajı tutulur
 const SK_CIP = ['selam', 'tesekkur', 'yardim', 'hazir', 'iyiaksam', 'gunaydin'];
 var sk = { L: [], dinle: null, giris: null, hata: 0, sonG: 0, son: [], sek: 'd', acik: 0, _bas: 0 };
 
@@ -62,9 +65,20 @@ async function skDunyaGonder(o) {
   const d = { u: h.uid, ad: String((typeof benimAd === 'function' ? benimAd('') : '') || 'Lord').slice(0, 24), t: firebase.firestore.FieldValue.serverTimestamp() };
   if (o.m) d.m = o.m; else d.k = o.k;
   if (o.m && typeof o.r === 'string' && o.r.length <= 3000) d.r = o.r; // 17.311: paylaşılan savaş raporu
-  try { await h.db.collection('kk_sohbet').add(d); if (!sk.dinle) skBaslat(); }
+  try { await h.db.collection('kk_sohbet').add(d); if (!sk.dinle) skBaslat(); skEskiSil(h); }
   catch (e) { sk.sonG = 0; return kkL('Mesaj gönderilemedi. Bağlantını kontrol et.', 'Message could not be sent. Check your connection.'); }
   return '';
+}
+
+/* 17.319: oyuncunun son SK_TUT mesajı dışındaki dünya mesajlarını sil (lonca gibi) */
+function skEskiSil(h) {
+  try {
+    h.db.collection('kk_sohbet').where('u', '==', h.uid).get().then(function (snap) {
+      const L = snap.docs.map(function (dc) { const t = dc.get('t'); return { r: dc.ref, t: t && t.toMillis ? t.toMillis() : Date.now() }; });
+      L.sort(function (a, b) { return b.t - a.t; });
+      L.slice(SK_TUT).forEach(function (x) { x.r.delete().catch(function () {}); });
+    }).catch(function () {});
+  } catch (e) {}
 }
 
 /* ---------- okunmamış ---------- */
