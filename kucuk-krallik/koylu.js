@@ -98,13 +98,14 @@ function kyAskBos(k) { return U[k] ? Math.max(0, kyAskCap(k) - kyAskSay(k)) : In
 /* ===== köylü kafileleri: haritadaki kaynak alanlarına askerler değil köylüler gider ===== */
 const KY_KAF = 40; // bir köylü, taşıma ve toplamada 40 asker kadar iş görür (17.293: asker ×10; önce 4)
 function kyKafileMin(lv) { return 2 + 2 * Math.max(1, lv || 1); }
-function kyKafileTasi(lv) { return (typeof resTasi === 'function' ? resTasi(lv) : 12) * KY_KAF; }
+// 17.326: Sv 1–4 alanlarında köylü başı taşıma alana göre: en az köylü alanın üçte ikisini, bir buçuk katı hepsini taşır
+function kyKafileTasi(lv, o) { if (o && o.v === 3 && o.max) return Math.max(1, o.max / (1.5 * kyKafileMin(o.lv))); return (typeof resTasi === 'function' ? resTasi(lv, o) : 12) * KY_KAF; }
 // gönderilecek köylü: hepsini taşımaya yetecek kadar (en az alt sınır), elindekinden fazla değil
-function kyKafileSayi(o) { const gerek = Math.max(kyKafileMin(o.lv), Math.ceil((o.amt || 0) / kyKafileTasi(o.lv))); return Math.min(kyCalisabilir(), gerek); }
+function kyKafileSayi(o) { const gerek = Math.max(kyKafileMin(o.lv), Math.ceil((o.amt || 0) / kyKafileTasi(o.lv, o))); return Math.min(kyCalisabilir(), gerek); }
 function kyKafileKart(o) {
-  const mn = kyKafileMin(o.lv), n = kyKafileSayi(o), cv = kyKafileTasi(o.lv), take = Math.min(o.amt, Math.floor(n * cv)), rate = (typeof RESRATE !== 'undefined' && RESRATE[o.r]) || .3, wk = n > 0 ? Math.max(10, take / (n * KY_KAF * rate)) : 0;
+  const mn = kyKafileMin(o.lv), n = kyKafileSayi(o), cv = kyKafileTasi(o.lv, o), take = Math.min(o.amt, Math.floor(n * cv)), wk = n > 0 ? (typeof resSure === 'function' ? resSure(o, take) : 60) : 0;
   const az = n < mn, rn = typeof RNN !== 'undefined' ? RNN[o.r] : '';
-  let body = kkL('Kalan: ', 'Left: ') + '<b>' + fmt(o.amt) + '</b> ' + rn + '.<br>🐫 ' + kkL('Köylü kafilesi gider: en az <b>' + mn + '</b> köylü; her köylü ' + Math.round(cv) + ' birim taşır.', 'A villager caravan goes: at least <b>' + mn + '</b> villagers; each carries ' + Math.round(cv) + '.');
+  let body = kkL('Kalan: ', 'Left: ') + '<b>' + fmt(o.amt) + '</b> ' + rn + '.<br>🐫 ' + kkL('Köylü kafilesi gider: en az <b>' + mn + '</b> köylü; her köylü ' + fmt(Math.round(cv)) + ' birim taşır.', 'A villager caravan goes: at least <b>' + mn + '</b> villagers; each carries ' + fmt(Math.round(cv)) + '.');
   if (!az) body += '<br>' + kkL('Gidecek <b>' + n + '</b> köylü <b>' + fmt(take) + '</b> ' + rn + ' getirir · toplama ' + tm(wk) + '. Yoldayken işlerinden ayrılırlar (üretim geçici düşer).', '<b>' + n + '</b> villagers will bring <b>' + fmt(take) + '</b> · gathering ' + tm(wk) + '. They leave their jobs while away (production dips for a while).');
   else body += ' <span class="lack">(' + kkL('elinde ' + kyCalisabilir(), 'you have ' + kyCalisabilir()) + ')</span>';
   return { body: body, az: az, why: kkL('Bu alan için en az ' + mn + ' köylü gerekli. Ev’i yükselt ya da kafilelerin dönmesini bekle.', 'This site needs at least ' + mn + ' villagers. Upgrade the House or wait for caravans to return.') };
