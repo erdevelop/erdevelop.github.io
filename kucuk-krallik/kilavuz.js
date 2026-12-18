@@ -136,6 +136,16 @@ const KVZ = [
         ['Başka bir pencere açıkken ya da bir sekmenin tanıtımı sürerken kart beklemede kalır. Bir sekmedeki özellik, o sekme açılmadan gösterilmez.', 'The card waits while another window is open or a tab tour is running. A feature inside a tab is not shown before that tab opens.']
       ]);
   }, k: [] },
+  { id: 'felaket', t: 'b', b: ['Felaketler: yangın, salgın, kıtlık', 'Disasters: fire, plague, famine'], h: function () {
+    return kvP('Kasaba çağından sonra köye 18–36 saatte bir rastgele bir felaket gelir. Felaket sürerken şehrin üstünde kırmızı bir şerit çıkar (ör. <b>🔥 Köyde yangın! · odun −%40 · kalan 59 dk</b>) ve binaların üstünde alevler görünür.',
+      'From the Town age on, a random disaster strikes the village every 18–36 hours. While it lasts a red strip appears over the city (e.g. <b>🔥 Fire in the village! · wood −40% · 59 min left</b>) and flames show over the buildings.') +
+      kvLi([
+        ['<b>🔥 Yangın:</b> odunun %8’i hemen yanar, 1 saat odun üretimi %40 düşer. <b>🦠 Salgın:</b> 2 saat bütün üretim %22 düşer. <b>🌾 Kıtlık:</b> yemeğin %12’si bozulur, 2 saat yemek üretimi %40 düşer.', '<b>🔥 Fire:</b> 8% of your wood burns at once and wood output drops 40% for 1 hour. <b>🦠 Plague:</b> all output drops 22% for 2 hours. <b>🌾 Famine:</b> 12% of your food spoils and food output drops 40% for 2 hours.'],
+        ['<b>Söndürmek:</b> kırmızı şeride ya da alevlere dokun. Yangını <b>🪣 Su ile söndür</b> (yaklaşık 30 dakikalık su üretimin) ya da altınla söndürebilirsin; salgın ve kıtlık altınla biter. Dokunmazsan süre bitince kendiliğinden geçer.', '<b>Putting it out:</b> tap the red strip or the flames. Put a fire out <b>🪣 with water</b> (about 30 minutes of your water output) or with gold; plague and famine end with gold. If you do nothing it ends by itself when the time runs out.'],
+        ['<b>Önlemler</b> (Binalar sekmesinin sonundaki Felaketler ve önlemler kartı): 🪣 Kuyular yangına, 🌿 Şifahane salgına, 🏚️ Ambar kıtlığa karşı. Her seviye felaketi %10 olasılıkla hiç başlatmaz, zararı %15, süreyi %10 azaltır (en çok Sv 5).', '<b>Precautions</b> (Disasters & precautions card at the end of the Buildings tab): 🪣 Wells against fire, 🌿 House of healing against plague, 🏚️ Granary against famine. Each level prevents the disaster with a 10% chance and cuts damage by 15% and duration by 10% (up to Lv 5).'],
+        ['Şehirdeki küçük şeritler (ör. 🐻 odun −%30 · 24 dk) olaylardan, fermanlardan, büyülerden ya da eşyalardan gelen geçici etkilerdir; başında nereden geldiğinin simgesi durur, dokununca adı ve kalan süresi yazar.', 'The small strips over the city (e.g. 🐻 wood −30% · 24 min) are temporary effects from events, edicts, spells or items; the icon in front shows where they came from, and tapping one shows its name and time left.']
+      ]);
+  }, k: [] },
   { id: 'ordu', t: 'o', b: ['Ordu ve askerler', 'Army and units'], h: function () {
     const R = Object.keys(U).map(function (k) {
       const u = U[k], g = (u.g || []).map(kkT).join(', ') || '—', z = (u.z || []).map(kkT).join(', ') || '—';

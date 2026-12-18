@@ -39,7 +39,7 @@ function ferSec(k) {
   const F = fer(), f = FER[k]; if (!f || !ferAcik()) return;
   if (F.k) return toast(kkL('Bugünkü fermanını zaten yayımladın', 'You already issued today’s edict'));
   if (ferGunluk().indexOf(k) < 0) return;
-  f.b.concat(f.m).forEach(function (x) { kkBufEkle(x[0], x[1], FER_DK); });
+  f.b.concat(f.m).forEach(function (x) { kkBufEkle(x[0], x[1], FER_DK, [f.i, 'Ferman: ' + f.n[0], 'Edict: ' + f.n[1]]); });
   F.k = k; F.ak = k; F.e = Date.now() + FER_DK * 60000;
   try { kkOlay(f.i + ' ' + kkL('Ferman yayımlandı: ' + f.n[0], 'Edict issued: ' + f.n[1])); } catch (e) { }
   if (typeof sfx === 'function') sfx('tap');
