@@ -109,13 +109,34 @@
       const g = gid && h.g[gid], sb = !g && SABIT.find(x => x[0].test(sayfa));
       const yolEl = D.createElement('div'); yolEl.id = 'er-yol';
       const kutu = D.createElement('section'); kutu.id = 'er-benzer';
+      const p = [['/', ['Ana sayfa', 'Home']]];
+      if (g) { const k = h.k[g.k]; p.push([k.u, k.t]); if (g.u !== k.u) p.push([g.u, g.t]); }
+      else if (sb) { const k = h.k[sb[3] || 'ogren']; p.push([k.u, k.t]); p.push([sb[2], sb[1]]); }
+      const burasi = '/' + sayfa;
+      /* favoriler: yol çubuğundaki yıldız sayfayı bu tarayıcıda saklar (erdevelop-fav); ana sayfadaki "Favorilerin" satırı bunu okur (js/portal.js) */
+      const favAd = h.s[sayfa] ? sayfa : h.s[kok] ? kok : null;
+      const favOku = () => { try { const L = JSON.parse(localStorage.getItem('erdevelop-fav') || '[]'); return Array.isArray(L) ? L.filter(x => x && x[0]) : []; } catch (e) { return []; } };
+      yolEl.addEventListener('click', e => {
+        if (!e.target.closest || !e.target.closest('#er-fav')) return;
+        const L = favOku(), var_ = L.some(x => x[0] === favAd);
+        try { localStorage.setItem('erdevelop-fav', JSON.stringify(var_ ? L.filter(x => x[0] !== favAd) : [[favAd, Date.now()]].concat(L).slice(0, 24))); } catch (x) { return; }
+        ciz(); const d = D.getElementById('er-fav'); if (d) d.focus();
+      });
+      /* arama motorları için yol bilgisi (BreadcrumbList); sayfa kendi verisini taşıyorsa eklenmez */
+      try {
+        if (p.length > 1 && ![...D.querySelectorAll('script[type="application/ld+json"]')].some(x => /BreadcrumbList/.test(x.textContent))) {
+          const KOK = 'https://erdevelop.com', i = en ? 1 : 0, L = p.map(x => [x[0], x[1][i]]);
+          if (!p.some(x => x[0] === burasi)) { const b1 = D.querySelector('h1'); L.push([location.pathname, ((b1 && b1.textContent) || D.title || '').replace(/\s+/g, ' ').trim().slice(0, 110)]); }
+          const j = D.createElement('script'); j.type = 'application/ld+json';
+          j.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: L.filter(x => x[1]).map((x, n) => ({ '@type': 'ListItem', position: n + 1, name: x[1], item: KOK + x[0] })) });
+          D.head.appendChild(j);
+        }
+      } catch (e) { }
       const ciz = () => {
         const E = ing(), L = t => esc(t[E ? 1 : 0]);
-        const p = [['/', ['Ana sayfa', 'Home']]];
-        if (g) { const k = h.k[g.k]; p.push([k.u, k.t]); if (g.u !== k.u) p.push([g.u, g.t]); }
-        else if (sb) { const k = h.k[sb[3] || 'ogren']; p.push([k.u, k.t]); p.push([sb[2], sb[1]]); }
-        const burasi = '/' + sayfa;
+        const fv = favAd && favOku().some(x => x[0] === favAd);
         yolEl.innerHTML = '<div><ol>' + p.map(x => x[0] === burasi ? '<li aria-current="page">' + L(x[1]) + '</li>' : '<li><a href="' + x[0] + '">' + L(x[1]) + '</a></li>').join('') + '</ol>'
+          + (favAd ? '<button type="button" id="er-fav" aria-pressed="' + (fv ? 'true' : 'false') + '" title="' + (fv ? (E ? 'Remove from favourites' : 'Favorilerden çıkar') : (E ? 'Add to favourites: shown on the home page' : 'Favorilere ekle: ana sayfada görünür')) + '">' + (fv ? '★' : '☆') + ' <span>' + (fv ? (E ? 'Favourite' : 'Favorilerde') : (E ? 'Favourite' : 'Favori')) + '</span></button>' : '')
           + '<nav aria-label="' + (E ? 'Sections' : 'Bölümler') + '">' + Object.keys(h.k).map(id => '<a href="' + h.k[id].u + '">' + L(h.k[id].t) + '</a>').join('') + '</nav></div>';
         let ic = '';
         const liste = g ? (h.o[gid] || []) : [];
@@ -127,7 +148,7 @@
             + '<div class="er-b">' + sira.map(x => '<a href="/' + esc(x[0]) + '">' + esc(x[E ? 2 : 1]) + '</a>').join('') + '</div>';
         }
         kutu.innerHTML = ic + '<div class="er-k">' + Object.keys(h.k).map(id => '<a href="' + h.k[id].u + '">' + L(h.k[id].t) + '</a>').join('') + '<a href="/Tools.html">' + (E ? 'All tools' : 'Tüm araçlar') + '</a></div>'
-          + (D.getElementById('p-alt') ? '' : '<p class="er-y"><a href="/hakkinda.html">' + (E ? 'About' : 'Hakkında') + '</a> · <a href="/hakkinda.html#iletisim">' + (E ? 'Contact' : 'İletişim') + '</a> · <a href="/gizlilik.html">' + (E ? 'Privacy' : 'Gizlilik') + '</a> · <a href="/kullanim.html">' + (E ? 'Terms of use' : 'Kullanım şartları') + '</a></p>');
+          + (D.getElementById('p-alt') ? '' : '<p class="er-y"><a href="/hakkinda.html">' + (E ? 'About' : 'Hakkında') + '</a> · <a href="/hakkinda.html#iletisim">' + (E ? 'Contact' : 'İletişim') + '</a> · <a href="#geri-bildirim">' + (E ? 'Feedback' : 'Geri bildirim') + '</a> · <a href="/gizlilik.html">' + (E ? 'Privacy' : 'Gizlilik') + '</a> · <a href="/kullanim.html">' + (E ? 'Terms of use' : 'Kullanım şartları') + '</a></p>');
       };
       ciz();
       (bar || basB).insertAdjacentElement('afterend', yolEl);
@@ -135,6 +156,54 @@
       if (alt) alt.insertAdjacentElement('beforebegin', kutu); else if (ana) ana.insertAdjacentElement('afterend', kutu); else D.body.appendChild(kutu);
       if (window.erDil && window.erDil.on) window.erDil.on(ciz);
     }).catch(() => { });
+  })();
+
+  /* ---------------- geri bildirim: "#geri-bildirim" bağlantıları küçük bir form açar ----------------
+     İleti hata raporlarıyla aynı yere yazılır (site/hata, k: 'g') ve yönetim panelinin Hatalar sekmesinde "Geri bildirim" olarak görünür.
+     Gönderilenler: yazılan ileti, (yazıldıysa) e-posta, sayfa yolu, tarayıcı türü, ekran boyutu ve dil. Sayfa başına en fazla 3 ileti. */
+  (function () {
+    let dlg = null, sayi = 0;
+    const T = (a, b) => ((window.erDil ? window.erDil.lang === 'en' : en) ? b : a);
+    const yolla = b => fetch('https://mesaj1-fc2c5-default-rtdb.firebaseio.com/site.json', { method: 'PATCH', body: JSON.stringify(b) }).then(r => r.ok).catch(() => false);
+    function ac() {
+      if (dlg) dlg.remove();
+      dlg = D.createElement('dialog'); dlg.id = 'er-gb';
+      dlg.innerHTML = '<style>#er-gb{border:1px solid var(--line,#dde4f1);border-radius:16px;padding:0;width:min(440px,calc(100vw - 24px));background:var(--panel,var(--card,#fff));color:var(--fg,var(--ink,#0c1533));font:500 14.5px/1.45 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.3)}#er-gb::backdrop{background:rgba(8,12,24,.55)}#er-gb form{display:grid;gap:10px;padding:18px}#er-gb h2{margin:0;font:800 18px/1.2 inherit;font-family:inherit;display:flex;justify-content:space-between;align-items:center;text-transform:none;letter-spacing:0;color:inherit}#er-gb label{display:grid;gap:4px;font-weight:600;font-size:13px}#er-gb select,#er-gb textarea,#er-gb input{font:500 16px/1.4 inherit;font-family:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#cfd8e6);background:var(--bg,#fff);color:inherit;width:100%;box-sizing:border-box}#er-gb textarea{min-height:120px;resize:vertical}#er-gb small{color:var(--muted,#74838f);font-weight:500;font-size:12px}#er-gb .gbd{display:flex;gap:8px;justify-content:flex-end;align-items:center}#er-gb .gbd span{margin-right:auto;font-size:13px}#er-gb button{font:700 14px/1 inherit;font-family:inherit;padding:11px 16px;border-radius:10px;border:1px solid var(--line,#cfd8e6);background:transparent;color:inherit;cursor:pointer}#er-gb button.gbg{background:var(--accent,var(--acc,#2563eb));border-color:transparent;color:#fff}#er-gb button:disabled{opacity:.55;cursor:default}#er-gb .gbx{border:0;padding:6px 8px;font-size:16px}</style>'
+        + '<form method="dialog"><h2>' + T('Geri bildirim', 'Feedback') + '<button type="button" class="gbx" aria-label="' + T('Kapat', 'Close') + '">✕</button></h2>'
+        + '<label>' + T('Konu', 'Topic') + '<select name="tur"><option value="Hata">' + T('Bir hata buldum', 'I found a bug') + '</option><option value="Öneri">' + T('Önerim var', 'I have a suggestion') + '</option><option value="İstek">' + T('Yeni araç ya da oyun isteği', 'Request a new tool or game') + '</option><option value="Diğer">' + T('Diğer', 'Other') + '</option></select></label>'
+        + '<label>' + T('İletin', 'Your message') + '<textarea name="ileti" maxlength="380" required placeholder="' + T('Ne oldu ya da ne olsun istersin?', 'What happened, or what would you like to see?') + '"></textarea></label>'
+        + '<label>' + T('E-posta (isteğe bağlı, yanıt istersen)', 'Email (optional, if you want a reply)') + '<input name="eposta" type="email" maxlength="60" autocomplete="email"></label>'
+        + '<small>' + T('İletinle birlikte bu sayfanın adresi, tarayıcı türü ve ekran boyutu gönderilir.', 'The address of this page, your browser type and screen size are sent with your message.') + '</small>'
+        + '<div class="gbd"><span role="status"></span><button type="button" class="gbk">' + T('Vazgeç', 'Cancel') + '</button><button type="submit" class="gbg">' + T('Gönder', 'Send') + '</button></div></form>';
+      D.body.appendChild(dlg);
+      const f = dlg.querySelector('form'), durum = dlg.querySelector('[role=status]'), gon = dlg.querySelector('.gbg');
+      const kapat = () => { const d = dlg; dlg = null; if (d) { try { d.close(); } catch (e) { } d.remove(); } };
+      dlg.querySelector('.gbx').onclick = kapat; dlg.querySelector('.gbk').onclick = kapat;
+      dlg.addEventListener('click', e => { if (e.target === dlg) kapat(); });
+      dlg.addEventListener('close', kapat);
+      f.addEventListener('submit', async e => {
+        e.preventDefault();
+        const ileti = f.ileti.value.replace(/\s+/g, ' ').trim(), ep = f.eposta.value.trim(), tur = f.tur.value;
+        if (ileti.length < 5) { durum.textContent = T('Birkaç kelime yazar mısın?', 'Please write a few words.'); f.ileti.focus(); return; }
+        if (sayi >= 3) { durum.textContent = T('Çok sayıda ileti gönderildi, sonra yine dene.', 'Too many messages, please try later.'); return; }
+        gon.disabled = true; durum.textContent = T('Gönderiliyor…', 'Sending…');
+        const kur = () => { const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), b = {};
+          b['hata/' + id] = { m: ('[' + tur + '] ' + ileti + (ep ? ' · ' + ep : '')).slice(0, 480), p: (yol + location.search).slice(0, 200), t: { '.sv': 'timestamp' }, u: navigator.userAgent.slice(0, 160), e: (innerWidth + 'x' + innerHeight).slice(0, 20), d: (D.documentElement.lang || '').slice(0, 5), k: 'g' };
+          b.hataS = { '.sv': 'timestamp' }; return b; };
+        let ok = await yolla(kur());
+        for (let i = 0; i < 2 && !ok; i++) { await new Promise(r => setTimeout(r, 3300)); ok = await yolla(kur()); }   /* veritabanı 3 saniyede bir kayda izin verir */
+        if (!dlg) return;
+        if (ok) { sayi++; f.innerHTML = '<h2>' + T('Teşekkürler!', 'Thank you!') + '</h2><p style="margin:0">' + T('İletin ulaştı. Okuyup değerlendireceğim.', 'Your message arrived. I will read it.') + '</p><div class="gbd"><button type="button" class="gbg">' + T('Kapat', 'Close') + '</button></div>'; const k = f.querySelector('.gbg'); k.onclick = kapat; k.focus(); }
+        else { gon.disabled = false; durum.innerHTML = T('Gönderilemedi. Tekrar dene ya da ', 'Could not send. Try again or ') + '<a href="/hakkinda.html#iletisim">' + T('e-posta yaz', 'write an email') + '</a>.'; }
+      });
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      f.ileti.focus();
+    }
+    D.addEventListener('click', e => {
+      const a = e.target && e.target.closest && e.target.closest('a[href$="#geri-bildirim"],[data-geri-bildirim]');
+      if (!a) return; e.preventDefault(); ac();
+    });
+    window.erGeriBildirim = ac;
   })();
 
   /* ---------------- reklam alanları (AdSense onayından sonra açılır) ----------------

@@ -81,7 +81,7 @@
       + '<div><a class="p-logo" href="/"><i>e</i><b><span>er</span>develop</b></a><p data-en="Free calculators, engineering tools, courses and browser games. No sign-up, nothing to install.">Ücretsiz hesaplama araçları, mühendislik hesapları, eğitimler ve tarayıcı oyunları. Üyelik yok, kurulum yok.</p></div>'
       + sut(MENU[0]) + sut(MENU[1]) + sut(MENU[2]) + sut(MENU[3]) + sut(MENU[5])
       + '<div><h3>erdevelop</h3>'
-      + '<a class="l" href="/tarayici-oyunlari/" data-en="Games">Oyunlar</a><a class="l" href="/yenilikler.html" data-en="What\'s new">Yenilikler</a><a class="l" href="/hakkinda.html" data-en="About">Hakkında</a><a class="l" href="/hakkinda.html#iletisim" data-en="Contact">İletişim</a>'
+      + '<a class="l" href="/tarayici-oyunlari/" data-en="Games">Oyunlar</a><a class="l" href="/yenilikler.html" data-en="What\'s new">Yenilikler</a><a class="l" href="/hakkinda.html" data-en="About">Hakkında</a><a class="l" href="/hakkinda.html#iletisim" data-en="Contact">İletişim</a><a class="l" href="#geri-bildirim" data-en="Feedback">Geri bildirim</a>'
       + '<a class="l" href="/gizlilik.html" data-en="Privacy">Gizlilik</a><a class="l" href="/kullanim.html" data-en="Terms of use">Kullanım koşulları</a></div>'
       + '</div><div class="wrap p-telif"><span>© ' + new Date().getFullYear() + ' erdevelop</span><span data-en="Calculations are for educational and preliminary purposes only.">Hesaplar eğitim ve ön bilgi amaçlıdır.</span><span id="p-surum" style="margin-left:auto"></span><a href="/feed.xml">RSS</a></div>';
     /* sürüm: GitHub Actions her yayından sonra /surum.json yazar (tarih saat · commit).
@@ -134,6 +134,24 @@
           out.push('<a href="/' + e(x[0]) + '" style="--ton:var(--' + (oy ? 'violet' : g.k === 'muhendislik' ? 'green' : g.k === 'mimari' ? 'teal' : g.k === 'muzik' ? 'coral' : g.k === 'para' ? 'gold' : g.k === 'diller' ? 'sky' : 'blue') + ')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (oy ? '<path d="M8 5.500v13l11-6.500z"/>' : '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>') + '</svg></i><span>' + e(a[E ? 1 : 0]) + '<small>' + e(g.t[E ? 1 : 0]) + '</small></span></a>'); });
         if (!out.length) { kutu.hidden = true; return; }
         kutu.querySelector('.hizli').innerHTML = out.join(''); kutu.hidden = false;
+      };
+      ciz(); if (window.erDil && window.erDil.on) window.erDil.on(ciz);
+    }).catch(function () { });
+  }
+  /* ---- "Favorilerin": araç sayfalarındaki yıldızla eklenenler (erdevelop-fav, js/site.js yazar) ----
+     Sayfada <section id="p-fav" hidden> varsa doldurur; favori yoksa bölüm gizli kalır. */
+  var fkutu = D.getElementById('p-fav');
+  if (fkutu && window.fetch) {
+    var fav = []; try { fav = JSON.parse(localStorage.getItem('erdevelop-fav') || '[]'); } catch (x) { }
+    if (Array.isArray(fav) && fav.length) fetch('/js/harita.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
+      if (!h) return;
+      var ad = {}; Object.keys(h.o).forEach(function (g) { h.o[g].forEach(function (x) { if (!ad[x[0]]) ad[x[0]] = [x[1], x[2], g]; }); });
+      var ciz = function () {
+        var E = window.erDil && window.erDil.lang === 'en';
+        var out = fav.filter(function (x) { return x && ad[x[0]]; }).slice(0, 12).map(function (x) { var a = ad[x[0]], g = h.g[a[2]];
+          return '<a href="/' + e(x[0]) + '" style="--ton:var(--gold)"><i><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1.050 5.800L12 16.800 6.750 19.600 7.800 13.800 3.500 9.700l5.900-.800z"/></svg></i><span>' + e(a[E ? 1 : 0]) + '<small>' + e(g ? g.t[E ? 1 : 0] : '') + '</small></span></a>'; });
+        if (!out.length) { fkutu.hidden = true; return; }
+        fkutu.querySelector('.hizli').innerHTML = out.join(''); fkutu.hidden = false;
       };
       ciz(); if (window.erDil && window.erDil.on) window.erDil.on(ciz);
     }).catch(function () { });
