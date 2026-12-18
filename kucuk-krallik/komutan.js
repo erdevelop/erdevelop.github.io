@@ -295,7 +295,7 @@ function komkDetay(id) {
   const h = komkOk(-1) + '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, c, { ak: ak }) : komkKartHtml(def, c, { buyuk: 1, ak: ak })) + '</div>' + komkOk(1) + '</div>' +
     ((c.y || 1) >= KOMK_YMAX ? '<p class="eff kkDet" style="margin:8px 0 0"><small><b>✦ ' + kkL('Uyanış ' + (c.u || 0) + '/' + KOMK_UMAX, 'Awakening ' + (c.u || 0) + '/' + KOMK_UMAX) + '.</b> ' + kkL('5 yıldızdan sonra gelişme uyanışla sürer: her uyanış en yüksek seviyeyi 10 artırır ve bütün etkileri %8 güçlendirir. Aynı kart yeniden gelince uyanış parçası verir; parça yerine taç da kullanabilirsin.', 'After 5 stars, growth continues with awakening: each raises the level cap by 10 and strengthens every effect by 8%. Duplicates give awakening shards; you can use crowns instead.') + '</small></p>' : '') +
     (typeof komkY2Html === 'function' ? komkY2Html(def, c) : '') +
-    (typeof kyaDetayHtml === 'function' ? kyaDetayHtml(def, c) : '') + (typeof kmkKaleNot === 'function' ? kmkKaleNot(id) : '') +
+    (typeof kyaDetayHtml === 'function' ? kyaDetayHtml(def, c) : '') + (typeof kesDetayHtml === 'function' ? kesDetayHtml(def, c, id) : '') + (typeof kmkKaleNot === 'function' ? kmkKaleNot(id) : '') +
     '<p class="eff kkDet" style="margin:8px 0 0"><small>' + kkL('Yıldız en yüksek seviyeyi 10 artırır ve bütün etkileri %10 güçlendirir. Aynı kart yeniden gelince yıldız parçası verir: 2★ için 1, 3★ için 2, 4★ için 3, 5★ için 4 parça.', 'Each star raises the level cap by 10 and strengthens every effect by 10%. Duplicates give star shards: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★.') + '</small></p>' +
     epSat + (typeof ktzDetayNot === 'function' ? ktzDetayNot(id, c, def) : '') + '<div class="btns" style="margin-top:10px;justify-content:flex-end;flex-wrap:wrap;gap:6px">' + (ak ? '' : '<button class="sm" data-kmkak="' + id + '">🏰 ' + kkL('Kale komutanı yap', 'Make castle commander') + '</button>') +
     (!mx ? (function () { const ep = komkEpGerek((c.sv || 1) + 1); return '<button class="sm g" data-kmkup="' + id + '"' + ((K.ep || 0) < ep ? ' disabled' : '') + '>' + kkL('Yükselt · ', 'Upgrade · ') + '📜 ' + fmt(ep) + ' / ' + fmt(K.ep || 0) + '</button>'; })()
@@ -312,6 +312,7 @@ function komkDetay(id) {
     if (b.dataset.kmksp) { secpKullan(id); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmkkov) { komkKovSor(id); return; }
     if (b.dataset.kya) { kyaAc(id); return; }
+    if (b.dataset.kes) { kesAc(id); return; }
     if (b.dataset.ktz) { ktzIs(id, b.dataset.ktz); return; }
     if (b.dataset.kmkruh) { komkRuhUyandir(id, b.dataset.kmkruh); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
     if (b.dataset.kmkuy) { komkUyandir(id, b.dataset.kmkuy); komkDetay._ac = 1; komkDetay(id); { const f = document.querySelector('#kkM .kmkdt .kmkf'); if (f) f.classList.add('dn'); } }
