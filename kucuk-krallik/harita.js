@@ -310,7 +310,7 @@ function ensureMapObj(){const now=Date.now();if(!Array.isArray(S.mobj))S.mobj=[]
 if(S.wmv!==5)kkHaritaTasi(S);
 S.mobj.forEach(function(o){if(o.k==='res'&&o.v!==2){const n=resMiktar(o.r,o.lv),f=o.max?Math.min(1,o.amt/o.max):1;o.max=n;o.amt=Math.round(n*f);o.v=2}});
 const kmin=kkKampMin();S.mobj=S.mobj.filter(function(o){return busy[o.id]||(o.e>now&&(o.k!=='res'||(o.amt>0&&o.r!=='f'))&&!(o.k==='camp'&&!o.ej&&o.lv<kmin))});if(now<(S.mobjT||0))return;
-const camps=S.mobj.filter(function(o){return o.k==='camp'}).length,ress=S.mobj.length-camps;if(camps>=4&&ress>=8)return;
+const camps=S.mobj.filter(function(o){return o.k==='camp'}).length,ress=(typeof oalAktif==='function'&&oalAktif())?8:S.mobj.length-camps;/* 17.323: kaynak alanları ortak (ortakalan.js) */if(camps>=4&&ress>=8)return;
 const k=(camps<4&&camps*2<=ress)?'camp':(ress<8?'res':'camp'),lv=Math.max(k==='camp'?kmin:1,Math.round((S.wave||1)*(0.5+Math.random()*0.6)));
 const o={id:'o'+now.toString(36)+((Math.random()*999)|0),k:k,lv:lv,e:now+18e5};
 if(k==='res'){const types=stg(S.lv)>=2?['w','s','i','g']:['w','s','g'],cnt={};S.mobj.forEach(function(x){if(x.k==='res')cnt[x.r]=(cnt[x.r]||0)+1});types.sort(function(a,b){return (cnt[a]||0)-(cnt[b]||0)+(Math.random()-.5)*.5});o.r=types[0];o.amt=resMiktar(o.r,lv);o.v=2;o.max=o.amt;}

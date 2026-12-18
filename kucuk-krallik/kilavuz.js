@@ -379,6 +379,17 @@ const KVZ = [
   } },
   // 17.168: Simya kulesi iksirleri ve büyüleri (tablolar simya.js tanımlarından)
   // 17.322: oyuncu pazarı (pazar.js)
+  { id: 'ortakalan', t: 's', b: ['Ortak kaynak alanları', 'Shared resource sites'], h: function () {
+      return kvP('Haritadaki kaynak alanları (Kereste alanı, Taş ocağı, Demir madeni, Altın madeni) bütün oyuncular için <b>ortaktır</b>: yakınındaki oyuncular aynı karoda aynı alanı görür ve biri topladıkça alan herkes için azalır.',
+        'Resource sites on the map (Lumber site, Quarry, Iron mine, Gold mine) are <b>shared</b> by all players: players near you see the same site on the same tile, and it shrinks for everyone as someone gathers.') +
+        kvLi([
+          ['Alanlar <b>saat başı</b> yenilenir; kalenin çevresindeki en yakın 8 alanı görürsün. Yoldaki kafilenin alanı, kafile dönene kadar kalır.', 'Sites renew <b>every hour</b>; you see the 8 nearest to your castle. A site your caravan is heading to stays until it returns.'],
+          ['Tür araziye bağlıdır: ormanda kereste, dağda taş, demir ya da altın, kumda altın ya da taş.', 'The type follows the terrain: lumber in forests, stone, iron or gold in mountains, gold or stone on sand.'],
+          ['Seviye ve miktar sana göredir (dalgana göre). Ortak olan <b>tükenme oranıdır</b>: başka biri alanın yarısını topladıysa senin için de yarısı kalır. Alan kartında ne kadarının toplandığı yazar.', 'Level and amount are scaled to you (by your wave). What is shared is the <b>depleted share</b>: if someone gathered half, half is left for you too. The site card shows how much has been gathered.'],
+          ['Toplama eskisi gibidir: alana dokun, köylü kafilesi gönder. Erken giden daha çok alır.', 'Gathering works as before: tap the site and send a villager caravan. Whoever goes first gets more.'],
+          ['“Kaynak ara” ile bulduğun alanlar yalnız sana aittir. Giriş yapmadıysan alanlar yine aynı yerde çıkar ama yalnız senin topladığın kadar azalır.', 'Sites you find with “Find resource” are yours alone. If you are not signed in, sites still appear in the same places but only shrink by what you gather.']
+        ]);
+    }, k: [] },
   { id: 'pazar', t: 'k', b: ['Oyuncu pazarı', 'Player market'], h: function () {
     return kvP('Tüccar sekmesinde, takasın altındaki <b>Oyuncu pazarı</b> kartı Tüccar binasını kurunca açılır. Burada kaynaklarını tüccarla değil <b>diğer oyuncularla</b> takas edersin. Pazar için hesabına giriş yapmış olman gerekir.', 'The <b>Player market</b> card under the trade on the Trader tab opens once you build the Trader. Here you swap resources with <b>other players</b> instead of the trader. You need to be signed in.') +
       kvLi([
