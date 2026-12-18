@@ -106,7 +106,7 @@ function hisGit(kat) {
   try { sfx('tap'); } catch (e) { }
   hisSec = null;
   if (kat === 'sefer' && typeof mapAc === 'function') {
-    // 17.326: Erdal "haritayı açıp giden askeri odaklasa iyi olur": yolda ordu varsa haritadaki seferler listesi gibi ona kayar, kartını açar
+    // 17.327: Erdal "haritayı açıp giden askeri odaklasa iyi olur": yolda ordu varsa haritadaki seferler listesi gibi ona kayar, kartını açar
     let L = []; try { L = hisVeri().G.sefer; } catch (e) { }
     if (L.length) { hisSeferOdak(L[0].id); hisCiz(true); return; }
     mapAc(); hisCiz(true); return;
