@@ -12,7 +12,7 @@
    Kayıt: S.ynk = { id: 1 }, S.ynkV = sürüm. Ana oyun betiğinden ÖNCE yüklenir; ynkInit icerikInit içinden çağrılır.
    Yeni bir bina eklenince YNK_BINA'ya açıklamasını, yeni bir özellik eklenince YNK_OZ'e satırını ekle ve YNK_SURUM'u artır. */
 
-const YNK_SURUM = 1, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
+const YNK_SURUM = 2, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
 // binaların "ne işe yarar" metni (bina D'den, resim bina/<k>.webp)
 const YNK_BINA = {
   ev: ['Köylülerin yaşadığı yer. Nüfusu artırır; daha çok köylü binalarda çalışır ve üretim büyür.', 'Where your villagers live. Raises population, so more villagers work in your buildings and output grows.'],
@@ -63,6 +63,8 @@ const YNK_OZ = [
     d: ['Her hafta 5 haydut reisi aranır: izini sür, yakala, ödülü al.', 'Each week 5 bandit chiefs are wanted: track them, catch them, claim the bounty.'] },
   { id: 'zorlu', r: 'ikon/b-zorlu.webp', e: '🔥', t: 's', el: 'zrlv', ad: ['Günün meydan okumaları', 'Daily challenges'], ac: function () { return typeof zrlAcik === 'function' && zrlAcik(); },
     d: ['Her gün 3 seçkin düşman çıkar; ordunun bir payıyla saldırıp büyük ödüller kazanırsın.', 'Every day 3 elite enemies appear; attack with part of your army for big rewards.'] },
+  { id: 'zindan', r: 'ikon/b-zindan.webp', e: '🕳️', t: 's', el: 'zndv', ad: ['Zindan', 'Dungeon'], ac: function () { return typeof zndAcik === 'function' && zndAcik(); },
+    d: ['12 katlı zindana in: her katta üç kapıdan birini seç, kutsama topla. Alıştırmadır, gerçek askerin ölmez; bekçiler komutan eşyası verir.', 'Descend the 12-floor dungeon: pick one of three doors on each floor and gather blessings. It is practice, no real troops die; wardens drop commander gear.'] },
   { id: 'kule', r: 'ikon/b-kule.webp', e: '🗼', t: 's', el: 'kulv', ad: ['Sonsuz kule', 'Endless tower'], ac: function () { return typeof kuleAcik === 'function' && kuleAcik(); },
     d: ['Kat kat tırman: her kat daha güçlü. Kule savaşları alıştırmadır, asker kaybetmezsin.', 'Climb floor by floor, each stronger. Tower fights are practice: you lose no soldiers.'] },
   { id: 'mistik', r: 'ikon/b-mistik.webp', e: '🔮', t: 'h', ad: ['Mistik komutanlar', 'Mystic commanders'], ac: function () { return typeof mstAcik === 'function' && mstAcik() && ynkKmk(); },
