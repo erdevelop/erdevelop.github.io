@@ -185,6 +185,8 @@ function kkGunlukInit() {
   let cev = ''; try { const L = gnlYukle(), son = L[L.length - 1]; if (son) { const g = (Date.now() - son[0]) / 1000; if (g > 120) cev = ' · son günlük satırından ' + gnlSure(g) + ' sonra'; } } catch (e) { }
   kkGun('ses', '▶️ Oyun açıldı' + cev + ' · ' + window.innerWidth + '×' + window.innerHeight);
   gnlOnc = gnlAnlik(); gnlOzetT = Date.now(); gnlOzet('açılış');
+  // 17.318: oyun kapalıyken biten işler açılış hesabında biter; günlükte görünmüyordu, bitenler 'bit' satırı olarak yazılır
+  try { const o = window.offSummary; if (o && o.done && o.done.length) kkGun('bit', '🌙 Sen yokken bitti: ' + o.done.join(', ')); } catch (e) { }
   setInterval(gnlIzle, 2000);
   document.addEventListener('pointerdown', gnlDokun, true);
   let gizT = 0;
