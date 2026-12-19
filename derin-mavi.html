@@ -5,7 +5,9 @@
 <meta name="copyright" content="© 2022–2026 erdevelop · erdevelop.com · Tüm hakları saklıdır">
 <script src="/dil.js?v=2"></script>
 <script>/* 3D açıksa: modülleri ve modelleri sayfa açılırken paralel indir (zincirleme bekleme olmasın) */
-(function () { try { var q = new URLSearchParams(location.search).get('gorunum'), g = q || localStorage.getItem('derin-gorunum'); if (g !== '3d') return;
+(function () { try { /* açılış artık 3D: tercih yoksa 3D; eski 2D kaydı bir kez 3D'ye çevrilir, sonra oyuncunun seçimi geçerli */
+  if (!localStorage.getItem('derin-3d-acilis')) { localStorage.setItem('derin-3d-acilis', '1'); localStorage.setItem('derin-gorunum', '3d'); }
+  var q = new URLSearchParams(location.search).get('gorunum'), g = q || localStorage.getItem('derin-gorunum') || '3d'; if (g !== '3d') return;
   var K = '/derin-mavi/3d/', ek = function (rel, h, as) { var l = document.createElement('link'); l.rel = rel; l.href = K + h; if (as) { l.as = as; l.crossOrigin = 'anonymous'; } document.head.appendChild(l); };
   ['sahne3d.js', 'three.module.min.js', 'uretec.js', 'yukleyici.js', 'addons/loaders/GLTFLoader.js', 'addons/libs/meshopt_decoder.module.js', 'addons/utils/BufferGeometryUtils.js', 'addons/postprocessing/EffectComposer.js', 'addons/postprocessing/RenderPass.js', 'addons/postprocessing/ShaderPass.js', 'addons/postprocessing/UnrealBloomPass.js', 'addons/postprocessing/OutputPass.js'].forEach(function (h) { ek('modulepreload', h); });
   /* balık modelleri tür tür ayrı dosyada: yalnızca sardalya (yavru ve yer tutucu) ile kayıttaki balığın türü önden iner */
@@ -1143,7 +1145,7 @@ function g3Canlilar() {
   if (surprizVar()) { const p = surprizYeri(); L.push({ id: 'surpriz', tur: 'istiridye', x: p.x, y: p.y, s: 16 * OL, zemin: 1, nab: 1 + Math.sin(zaman * 3) * 0.05 }); }
   return L;
 }
-const g3Tercih = (() => { const q = new URLSearchParams(location.search).get('gorunum'); if (q === '3d' || q === '2d') { try { localStorage.setItem('derin-gorunum', q); } catch (e) { } } try { return localStorage.getItem('derin-gorunum') || '2d'; } catch (e) { return '2d'; } })();
+const g3Tercih = (() => { const q = new URLSearchParams(location.search).get('gorunum'); if (q === '3d' || q === '2d') { try { localStorage.setItem('derin-gorunum', q); } catch (e) { } } try { return localStorage.getItem('derin-gorunum') || '3d'; } catch (e) { return '3d'; } })();
 async function g3Baslat() {
   const t3 = document.createElement('canvas'); t3.id = 'c3'; t3.setAttribute('aria-hidden', 'true'); t3.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none';
   cv.parentNode.insertBefore(t3, cv);
