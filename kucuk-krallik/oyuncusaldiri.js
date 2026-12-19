@@ -217,6 +217,7 @@
         o.gor[it.id] = now; yeni++; const ad = String(x.fa || 'Lord').slice(0, 24);
         if (x.tur === 'c') { postaEkle('savunma', '🕵️ ' + kkL('Casus yakaladın: ', 'Spy caught: ') + ad, kkL(ad + ' krallığına casus göndermişti; nöbetçilerin yakaladı. Haritada kalesine dokunup sen de casus gönderebilirsin.', ad + ' sent a spy to your kingdom; your guards caught it. Tap their castle on the map to spy back.'), { ik: '🕵️', t: +x.t || now, xy: oyYer(x.f) }); }
         else if (x.tur === 's') isleSaldiri(x, ad);
+        else if (x.tur === 'a' && typeof ksOyuncuIsle === 'function') ksOyuncuIsle(x, ad); // 17.330: kaynak alanında toplayan birliğine saldırı
         try { it.ref.delete(); } catch (e) { }
       });
       if (yeni) { save(); try { render(); postaRozet(); } catch (e) { } yayinla(); }

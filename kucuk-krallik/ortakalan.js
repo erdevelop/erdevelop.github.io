@@ -15,7 +15,7 @@
    harita.js ensureMapObj artık kendisi kaynak alanı üretmez (oalAktif). Kimlik: 'a' + i + '_' + j + '_' + dilim. Önek oal / OAL_. */
 (function () {
   const KOL = 'kk_alan', OAL_SURE = 3 * 36e5, OAL_EN = 8, OAL_R0 = 4, OAL_R1 = 17, OAL_P = .3, OAL_BOLGE = 32, OKU = 2 * 6e4, ESKI = 6 * 36e5;
-  const C = { f: {}, t: 0, ok: null, mesgul: 0, sil: 0 };
+  const C = { f: {}, o: {}, uid: '', t: 0, ok: null, mesgul: 0, sil: 0 }; // 17.330: o = alanda toplayan oyuncu (kaynaksavas.js)
 
   function hash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
   function dilim(t) { return Math.floor((t || Date.now()) / OAL_SURE); }
@@ -88,8 +88,10 @@
     C.mesgul = 1;
     try {
       const h = await baglan(); if (!h) return; const d = dilim();
-      const snap = await kkSureli(h.db.collection(KOL).where('k', 'in', bolgeler(d)).get(), 12000), F = {};
-      snap.forEach(function (x) { const v = x.data() || {}, c = /^(\d+)_(\d+)_(\d+)$/.exec(x.id); if (c && +v.f > 0) F[kimlik(+c[1], +c[2], +c[3])] = Math.min(1, +v.f); });
+      const snap = await kkSureli(h.db.collection(KOL).where('k', 'in', bolgeler(d)).get(), 12000), F = {}, O = {};
+      C.uid = h.uid || C.uid;
+      snap.forEach(function (x) { const v = x.data() || {}, c = /^(\d+)_(\d+)_(\d+)$/.exec(x.id); if (!c) return; const id = kimlik(+c[1], +c[2], +c[3]); if (+v.f > 0) F[id] = Math.min(1, +v.f); if (v.o && typeof v.o === 'object' && v.o.u && +v.o.t1 > Date.now()) O[id] = v.o; });
+      C.o = O;
       // yerelde bilinen (az önce yazılan) daha büyük oranı koru
       for (const id in C.f) { const c = coz(id); if (c && c.d === d && C.f[id] > (F[id] || 0)) F[id] = C.f[id]; }
       C.f = F; C.t = Date.now(); C.ok = true; esitle();
@@ -112,12 +114,29 @@
       const ref = h.db.collection(KOL).doc(c.i + '_' + c.j + '_' + c.d), k = c.d + ':' + bolge(c.i, c.j);
       await kkSureli(h.db.runTransaction(async function (tx) {
         const x = await tx.get(ref), f0 = x.exists ? Math.max(0, +(x.data() || {}).f || 0) : 0, f1 = Math.min(1, Math.round((f0 + pay) * 1e4) / 1e4);
-        tx.set(ref, { k: k, f: Math.max(f0, f1), t: firebase.firestore.FieldValue.serverTimestamp() });
+        tx.set(ref, { k: k, f: Math.max(f0, f1), t: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); // 17.330: toplayan oyuncu (o) korunur
         C.f[id] = Math.max(C.f[id] || 0, f1);
       }), 12000);
     } catch (e) { if (/permission/i.test(String(e && (e.code || e.message)))) C.ok = false; }
   }
-  window._oal = { C: C, adaylar: adaylar, dilim: dilim, kimlik: kimlik, tur: tur, oku: oku, yaz: yaz, hash: hash };
+  // 17.330: alanda toplayan oyuncuyu yaz (kosul(eskiO) false ise yazmaz). Kural 'o'yu kabul etmezse sessizce geçer.
+  async function isgal(id, occ, kosul) {
+    const c = coz(id); if (!c) return false;
+    try {
+      const h = await baglan(); if (!h) return false; C.uid = h.uid || C.uid; if (occ && !occ.u) occ.u = h.uid;
+      const ref = h.db.collection(KOL).doc(c.i + '_' + c.j + '_' + c.d), k = c.d + ':' + bolge(c.i, c.j);
+      let ok = false;
+      await kkSureli(h.db.runTransaction(async function (tx) {
+        const x = await tx.get(ref), v = x.exists ? (x.data() || {}) : {}, eo = v.o && +v.o.t1 > Date.now() ? v.o : null;
+        if (kosul && !kosul(eo)) return;
+        tx.set(ref, { k: k, f: Math.max(0, Math.min(1, +v.f || 0)), t: firebase.firestore.FieldValue.serverTimestamp(), o: occ || null });
+        ok = true;
+      }), 12000);
+      if (ok) { if (occ) C.o[id] = occ; else delete C.o[id]; }
+      return ok;
+    } catch (e) { return false; }
+  }
+  window._oal = { C: C, adaylar: adaylar, dilim: dilim, kimlik: kimlik, tur: tur, oku: oku, yaz: yaz, hash: hash, isgal: isgal };
 
   /* ---------- oyuna bağlantı ---------- */
   if (typeof ensureMapObj === 'function') {
@@ -132,6 +151,7 @@
       try { if (m && m.kind === 'obj') { o = (S.mobj || []).find(function (x) { return x.id === m.target; }); if (o && o.oal) { esitle(); a0 = o.amt; } else o = null; } } catch (e) { o = null; }
       const r = eski.apply(this, arguments);
       try { if (o && o.max > 0) { const al = Math.max(0, a0 - o.amt); if (al > 0) yaz(o.id, al / o.max); if (o.amt < 1 && S.oalB) S.oalB.b[o.id] = 1; } } catch (e) { }
+      try { if (o && m.res && !m.ky && m.loot && m.work > 0 && typeof ksIsgalYaz === 'function') ksIsgalYaz(m, o); } catch (e) { } // 17.330: herkes toplayan birliği görsün
       return r;
     };
   }
