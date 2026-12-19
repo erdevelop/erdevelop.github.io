@@ -98,7 +98,7 @@ function csSeferSar() {
   const o = window.seferGonder; if (typeof o !== 'function' || o._cs) return;
   const w = function (kind, target) {
     const n0 = Array.isArray(S.sefer) ? S.sefer.length : 0, r = o.apply(this, arguments);
-    try { if (Array.isArray(S.sefer) && S.sefer.length > n0) { const m = S.sefer[S.sefer.length - 1], i = csGecerli(m.kind, m.target); if (i && !i.u && !m.res) { i.u = 1; m.casus = i.b; } } } catch (e) { }
+    try { if (Array.isArray(S.sefer) && S.sefer.length > n0) { const m = S.sefer[S.sefer.length - 1], i = csGecerli(m.kind, m.target); if (i && !i.u && (!m.res || (typeof ksIsgalObj === 'function' && ksIsgalObj(m.target)))) { i.u = 1; m.casus = i.b; } } } catch (e) { }
     return r;
   };
   w._cs = 1; window.seferGonder = w;

@@ -95,30 +95,14 @@ function kyAskSay(k) {
   return n;
 }
 function kyAskBos(k) { return U[k] ? Math.max(0, kyAskCap(k) - kyAskSay(k)) : Infinity; }
-/* ===== köylü kafileleri: haritadaki kaynak alanlarına askerler değil köylüler gider ===== */
+/* ===== köylü kafileleri (17.329'dan önce): eski kayıtlarda yolda kalanlar için ===== */
 const KY_KAF = 40; // bir köylü, taşıma ve toplamada 40 asker kadar iş görür (17.293: asker ×10; önce 4)
 function kyKafileMin(lv) { return 2 + 2 * Math.max(1, lv || 1); }
 // 17.326: Sv 1–4 alanlarında köylü başı taşıma alana göre: en az köylü alanın üçte ikisini, bir buçuk katı hepsini taşır
 function kyKafileTasi(lv, o) { if (o && o.v === 3 && o.max) return Math.max(1, o.max / (1.5 * kyKafileMin(o.lv))); return (typeof resTasi === 'function' ? resTasi(lv, o) : 12) * KY_KAF; }
 // gönderilecek köylü: hepsini taşımaya yetecek kadar (en az alt sınır), elindekinden fazla değil
 function kyKafileSayi(o) { const gerek = Math.max(kyKafileMin(o.lv), Math.ceil((o.amt || 0) / kyKafileTasi(o.lv, o))); return Math.min(kyCalisabilir(), gerek); }
-function kyKafileKart(o) {
-  const mn = kyKafileMin(o.lv), n = kyKafileSayi(o), cv = kyKafileTasi(o.lv, o), take = Math.min(o.amt, Math.floor(n * cv)), wk = n > 0 ? (typeof resSure === 'function' ? resSure(o, take) : 60) : 0;
-  const az = n < mn, rn = typeof RNN !== 'undefined' ? RNN[o.r] : '';
-  let body = kkL('Kalan: ', 'Left: ') + '<b>' + fmt(o.amt) + '</b> ' + rn + '.<br>🐫 ' + kkL('Köylü kafilesi gider: en az <b>' + mn + '</b> köylü; her köylü ' + fmt(Math.round(cv)) + ' birim taşır.', 'A villager caravan goes: at least <b>' + mn + '</b> villagers; each carries ' + fmt(Math.round(cv)) + '.');
-  if (!az) body += '<br>' + kkL('Gidecek <b>' + n + '</b> köylü <b>' + fmt(take) + '</b> ' + rn + ' getirir · toplama ' + tm(wk) + '. Yoldayken işlerinden ayrılırlar (üretim geçici düşer).', '<b>' + n + '</b> villagers will bring <b>' + fmt(take) + '</b> · gathering ' + tm(wk) + '. They leave their jobs while away (production dips for a while).');
-  else body += ' <span class="lack">(' + kkL('elinde ' + kyCalisabilir(), 'you have ' + kyCalisabilir()) + ')</span>';
-  return { body: body, az: az, why: kkL('Bu alan için en az ' + mn + ' köylü gerekli. Ev’i yükselt ya da kafilelerin dönmesini bekle.', 'This site needs at least ' + mn + ' villagers. Upgrade the House or wait for caravans to return.') };
-}
-function kyKafileGonder(o) {
-  if (!Array.isArray(S.sefer)) S.sefer = [];
-  if (sefYanSay() >= sefYanMax()) return toast(kkL('Aynı anda en fazla ' + sefYanMax() + ' yan iş (keşif, köylü kafilesi, kervan)', 'At most ' + sefYanMax() + ' side jobs at once (scouting, villager caravans, guild caravans)'));
-  if (S.sefer.some(function (m) { return m.kind === 'obj' && m.target === o.id && m.ph !== 'back'; })) return toast(kkL('Bu alana zaten kafile var', 'A caravan is already on this site'));
-  const n = kyKafileSayi(o); if (n < kyKafileMin(o.lv)) return toast(kkL('Bu alan için en az ' + kyKafileMin(o.lv) + ' köylü gerekli', 'This site needs at least ' + kyKafileMin(o.lv) + ' villagers'));
-  const p = seferPos('obj', o.id), dur = Math.round(Math.max(12, Math.hypot(p[0] - KXY()[0], p[1] - KXY()[1]) * 7) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1)) * 1000, now = Date.now();
-  S.sefer.push({ id: 's' + now.toString(36) + ((Math.random() * 999) | 0), kind: 'obj', target: o.id, res: true, ky: n, A: {}, A0: {}, tekrar: !!S.kkTekrar, x: p[0], y: p[1], t0: now, t1: now + dur, ph: 'go' });
-  toast('🐫 ' + kkL('Kafile yola çıktı: ' + n + ' köylü · varış ', 'Caravan set off: ' + n + ' villagers · arrives in ') + tm(dur / 1000)); try { sfx('tap'); } catch (e) { } save(); render();
-}
+// 17.329: kaynak alanlarına artık köylü kafilesi değil birlik gider (kaynaksavas.js). Eski kayıtlardaki yoldaki kafileler (m.ky) yukarıdaki taşıma hesabıyla döner.
 /* ===== yükseltme metni (Ev) ===== */
 function kyEvMetin(l) { const L2 = Object.assign({}, S.lv, { ev: l + 1 }); return kkL('Köylü sınırı ', 'Villager cap ') + fmt(kyKapasite(S.lv)) + ' → ' + fmt(Math.round(kyKapasite(L2) * (typeof ustaCarp === 'function' ? ustaCarp('koylu') : 1))); } // 17.297: üstat payı sonraki seviyeye de katılır (önce 727 → 580 gibi düşüyor görünüyordu)
 function kyYerMetin(k, l) { const L2 = Object.assign({}, S.lv); L2[k] = l + 1; return ' · 👷 ' + kkL('işçi yeri ', 'jobs ') + kyYer(k, S.lv) + ' → ' + kyYer(k, L2); }
