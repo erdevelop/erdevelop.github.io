@@ -9,8 +9,8 @@ function kkKorumaKalan(){return Math.max(0,(S.t0||0)+KK_KORUMA_MS-Date.now())}
 function raidActive(){return kkKorumaKalan()<=0&&stg(S.lv)>=2&&(S.wave||1)>1&&((S.lv.inf||0)||(S.lv.spear||0)||(S.lv.arch||0)||(S.lv.cav||0))}
 function raidInterval(){return (7+Math.random()*6)*60000}
 function raidThreat(){return Math.max(1,Math.round((S.wave||1)*0.6+(S.lv.main||1)*0.5+Object.keys(S.ter||{}).length))}
-function raidForce(){const P=Object.keys(U).reduce((a,k)=>a+(S.ar[k]||0),0),w=raidThreat(),base=enemy(w),bt=tot(base)||1;
- const target=Math.max(4,Math.round((P*0.7+w*3)*(0.8+Math.random()*0.4))),scale=target/bt,E={};
+function raidForce(f){const P=Object.keys(U).reduce((a,k)=>a+(S.ar[k]||0),0),w=raidThreat(),base=enemy(w),bt=tot(base)||1;
+ const target=Math.max(4,Math.round((P*(f||0.7)+w*3)*(0.8+Math.random()*0.4))),scale=target/bt,E={};
  for(const k in base)E[k]=Math.max(1,Math.round(base[k]*scale));return E}
 function sparTahmin(opp){const A={};for(const k in U){const n=S.ar[k]||0;if(n>0)A[k]=n}if(tot(A)<1)return 'ordun yok';const B={};for(const k in (opp.ordu||{}))if(U[k]&&opp.ordu[k]>0)B[k]=opp.ordu[k];if(tot(B)<1)return 'rakip zay\u0131f';const oA=mA,oB=mB,oHA=hA,oHB=hB;const cm=(1+.005*Math.min(S.cr||0,60))*(1+.01*S.sk.war)*(1+.01*(S.rel||0))*(1+wonV('zafer'))*(1+crB('savas'))*komMul();mA=(1+kkEgitBon(S.lv.tatk))*(1+vb())*cm;hA=(1+kkEgitBon(S.lv.tdef))*(1+vb())*cm;const ob=1+.03*Math.max(0,(opp.sv||1)-1);mB=ob;hB=ob;const lg={},fr=fight(Object.assign({},A),Object.assign({},B),lg),a=fr[0],b=fr[1];mA=oA;mB=oB;hA=oHA;hB=oHB;const sa=tot(a),sb=tot(b),win=sb<.5&&sa>=.5;if(win){const keep=sa/tot(A);return keep>.65?'kolay kazan\u0131rs\u0131n':'kazan\u0131rs\u0131n';}return sb<tot(B)*.35?'\u00e7ok zorlu':'kaybedersin';}
 function misilleme(){const _r0=kkRap0();window.kkCap={};const _nm=(S.misilleme||{}).nm;try{misilleme0()}finally{const c=window.kkCap;window.kkCap=null;if(c&&c.A0)kkSavasBitti(null,c,kkL('Misilleme','Retaliation')+(_nm?': '+kkT(_nm):''),{r0:_r0,yer:'misilleme'});}}
