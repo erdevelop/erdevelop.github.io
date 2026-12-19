@@ -84,7 +84,7 @@ function otkSinir(i, ks) {
 }
 function otkTop(A) { let n = 0; for (const k in A) n += A[k] || 0; return n; }
 function otkBosta() { const A = otkSahip(), B = {}; for (const k in U) B[k] = A[k] || 0; for (let i = 0; i < OTK_N; i++) { const X = otkBirlik(i); for (const k in X) B[k] -= X[k]; } return B; }
-function otkSefer(i) { return (S.sefer || []).find(function (m) { return m.tk === i; }) || null; }
+function otkSefer(i) { return (S.sefer || []).find(function (m) { return m.tk === i && !m.ky; }) || null; } // 17.328: köylü kafilesi birliği meşgul etmez
 
 /* ---------- komutan yetenekleri ---------- */
 function otkYetX(def, c, o) { return KOMK_OZK * o[1] * ((c && c.sv) || 1) * (c ? komkYC(c) : 1); }
@@ -485,7 +485,7 @@ function takimInit() {
         if (si == null) { const h = otkHazirBul(null); if (h < 0 || !otkSefereHazirla(h, false, true)) return toast(otkTakimVar() ? kkL('Hazır birlik yok: hepsi seferde ya da askerleri evde değil', 'No squad ready: all marching or troops away') : kkL('Önce bir birlik kur: Ordu › Birlikler', 'Build a squad first: Army › Squads')); si = h; }
         const B = otkBirlik(si); for (const k in U) sel[k] = Math.min(sel[k] || 0, B[k] || 0, Math.floor(S.ar[k] || 0));
       }
-      const n0 = (S.sefer || []).length, i = window.otkSec; const r = o.apply(this, arguments);
+      const n0 = (S.sefer || []).length, i = otkResMi(kind, target) ? null : window.otkSec; const r = o.apply(this, arguments); // 17.328: kaynak alanına köylü gider, seçili birlik "seferde" sayılmaz
       if (i != null && (S.sefer || []).length > n0) { S.sefer[S.sefer.length - 1].tk = i; if (S.sonSefer) S.sonSefer.tk = i; window.otkSec = null; save(); }
       return r;
     }; seferGonder._tk = 1;
