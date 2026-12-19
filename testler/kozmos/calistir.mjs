@@ -593,6 +593,19 @@ for (const ek of [TEL, YATAY, MASA]) test('ekran: paneller birbirinin üstüne b
   esit(cak, [], 'çakışan paneller');
 });
 
+test('3D gök cisimleri: yüklenir, gezegen yanında 3D çizer, 2D seçeneği kapatır', async () => {
+  const pg = await sayfa(MASA); await basla(pg);
+  await pg.waitForFunction(() => KOZ.G3.durum !== 'bos' && KOZ.G3.durum !== 'yukleniyor', null, { timeout: 15000 });
+  esit(await pg.evaluate(() => KOZ.G3.durum), 'hazir', '3D katmanı');
+  await pg.evaluate(() => { const s = KOZ.sistem(0, 0), p = s.gez.find(g => g.halka) || s.gez[0]; KOZ.zoom = 1; window.__tk = setInterval(() => { const [x, y] = KOZ.gezPos(p, Date.now() / 1000 - 1.79e9); KOZ.SH.x = x - p.r * 1.5; KOZ.SH.y = y; KOZ.SH.vx = KOZ.SH.vy = 0; }, 30); });
+  await bekle(pg, 1200);
+  const d = await pg.evaluate(() => ({ gez: KOZ.G3.liste.filter(o => o.k === 'gez').length, nesne: KOZ.G3.api.bilgi().nesne, cagri: KOZ.G3.api.bilgi().calls }));
+  dogru(d.gez >= 1 && d.nesne >= 1 && d.cagri >= 1, '3D gezegen çizilmedi: ' + JSON.stringify(d));
+  await pg.evaluate(() => { const e = document.getElementById('g3Sec'); e.value = '2d'; e.dispatchEvent(new Event('change')); }); await bekle(pg, 300);
+  esit(await pg.evaluate(() => [KOZ.G3.liste.length, localStorage.getItem('kozmos-gorunum')]), [0, '"2d"'], '2D seçilince 3D listesi boş');
+  await pg.evaluate(() => clearInterval(window.__tk));
+});
+
 for (const ek of [MASA, TEL]) test('rastgele kullanım: hata ve bozuk değer çıkmıyor (' + ek.w + ')', async () => {
   const pg = await sayfa(ek); pg.on('dialog', d => d.dismiss().catch(() => { })); await basla(pg);
   await pg.evaluate(() => { dev.run('kilit ac'); KOZ.kredi = 2e6; KOZ.can = 9000; Object.assign(KOZ.KARGO, { metal: 40, elek: 20, gida: 20, su: 20, alasim: 10 }); });

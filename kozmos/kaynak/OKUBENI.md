@@ -46,6 +46,14 @@ kendisinden sonra **çalışan** kod tarafından kullanılabilir. Açılışta �
 Yeni bir parça eklenecekse `kozmos/derle.py` içindeki `PARCALAR` listesine, o parçanın ilk satırındaki
 `/* ================= başlık ================= */` ile birlikte eklenir.
 
+## 3D gök cisimleri (`kozmos/3d/sahne3d.js`)
+
+Yıldız, kara delik, gezegen, halka ve büyük uydular three.js ile ayrı bir tuvale çizilir; bu dosya derlemeye girmez, oyun onu
+`import()` ile yükler (three.js, Derin Mavi'nin `derin-mavi/3d/three.module.min.js` dosyasından gelir). Oyun tarafı `04-cizim.js`
+başındaki `G3` bölümüdür: `dunya()` iki geçiş yapar (faz 1: yörünge/kuşak/ışıma + 3D listesi, 3D resim tek `drawImage` ile konur,
+faz 2: etiket, istasyon, küçük uydular). Ayar: Ayarlar › Gök cisimleri görünümü (`kozmos-gorunum`, `?gorunum=2d`). Kalite
+`tasarruf` ile başlar, 3D çizilirken FPS akıcıysa yükselir, ilk yavaşlamada iner; en düşükte de yavaşsa oturum boyunca 2D'ye döner.
+
 ## Hata raporundaki satır numarası
 
 Yönetim sayfasındaki raporlar `@satır:sütun` biçiminde `kozmos.html` satırını verir.
