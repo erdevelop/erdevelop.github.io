@@ -275,6 +275,7 @@ function kokpitCiz(t) {
 }
 $('kokSec').checked = kokAcik;
 $('kokSec').addEventListener('change', e => { kokpitAc(e.target.checked); SES.tik(); });
+$('g3Sec').value = G3.sec; $('g3Sec').addEventListener('change', e => { G3.sec = e.target.value === '2d' ? '2d' : '3d'; ls.set('kozmos-gorunum', G3.sec); G3.oto2d = false; G3.dip = 0; G3.tirman = true; if (G3.sec === '3d') g3Yukle(); SES.tik(); });
 $('grafSec').value = grafSec; $('grafSec').addEventListener('change', e => { grafSec = e.target.value; ls.set('kozmos-graf', grafSec); if (grafSec === 'oto') { grafOto = 'yuksek'; ls.set('kozmos-graf-oto', grafOto); } FPS.pen.length = 0; FPS.bas = 0; boyutla(); SES.tik(); });
 $('pilSec').checked = PIL.acik; $('pilSec').addEventListener('change', e => { PIL.acik = e.target.checked; ls.set('kozmos-pil', PIL.acik); boyutla(); SES.tik(); duyur('🔋 ' + (PIL.acik ? T('Pil tasarrufu açık', 'Battery saver on') : T('Pil tasarrufu kapalı', 'Battery saver off')), 'kesif', PIL.acik ? T('30 FPS, hafif grafik; menüdeyken daha da yavaşlar', '30 FPS, lighter graphics; slower still while a menu is open') : ''); });
 $('fpsSec').checked = !!ls.get('kozmos-fps', false); $('fpsSec').addEventListener('change', e => { ls.set('kozmos-fps', e.target.checked); $('fpsG').hidden = !e.target.checked; SES.tik(); });

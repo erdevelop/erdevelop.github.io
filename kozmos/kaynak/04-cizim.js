@@ -1,5 +1,51 @@
 /* ================= çizim ================= */
 const W2S = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
+/* 3D gök cisimleri: yıldız, kara delik, gezegen, halka ve büyük uydular three.js ile ayrı bir tuvale çizilir (kozmos/3d/sahne3d.js),
+   sonuç çizim sırasındaki yerine tek drawImage ile konur. Oyun kuralları ve kamera 2D'de kalır. WebGL yoksa ya da yavaşsa 2D çizim sürer.
+   Kalite en düşükten (tasarruf) başlar, 3D çizilirken FPS akıcıysa basamak basamak çıkar; ilk yavaşlamada iner ve tırmanma biter. */
+const G3_YIL = 8, G3_GEZ = 6, G3_AY = 2.5, G3_SIRA = ['tasarruf', 'dusuk', 'orta', 'yuksek'];
+const G3 = (() => {
+  const q = new URLSearchParams(location.search).get('gorunum'); if (q === '3d' || q === '2d') ls.set('kozmos-gorunum', q);
+  return { sec: ls.get('kozmos-gorunum', '3d') === '2d' ? '2d' : '3d', durum: 'bos', api: null, liste: [], kal: 'tasarruf', tirman: true, iyi: 0, kotu: 0, dip: 0, cizKare: 0, kareSay: 0, oto2d: false };
+})();
+const g3Acik = () => G3.sec === '3d' && G3.durum === 'hazir' && !G3.oto2d;
+function g3Yukle() {
+  if (G3.durum !== 'bos') return; G3.durum = 'yukleniyor';
+  import('./kozmos/3d/sahne3d.js?v=1').then(m => { const a = m.kur(); if (!a) { G3.durum = 'hata'; return; } G3.api = a; G3.durum = 'hazir'; })
+    .catch(e => { console.warn('3D yüklenemedi', e); G3.durum = 'hata'; });
+}
+function g3Tavan() { /* tırmanma sınırı: cihaz sınıfının bir üstü, telefonda en çok Orta, elle seçilen grafik kalitesini de geçmez */
+  const c = G3_SIRA.indexOf(G3.api ? G3.api.cihaz.seviye : 'dusuk'); let s = Math.min(3, c + 1); if (G3.api && G3.api.cihaz.mobil) s = Math.min(s, 2);
+  return Math.min(s, { yuksek: 3, orta: 2, dusuk: 1 }[grafAd()] ?? 3);
+}
+function g3Saniye(f, ham) {
+  const ciz = G3.cizKare, n = G3.kareSay; G3.cizKare = 0; G3.kareSay = 0;
+  if (!g3Acik() || PIL.acik || document.hidden || !oyunda || ham > 400 || n < 10 || ciz < n * 0.5) { G3.iyi = 0; return; }  /* 3D bu saniye pek çizmediyse ölçme */
+  const i = G3_SIRA.indexOf(G3.kal), tav = g3Tavan();
+  if (i > tav) { G3.kal = G3_SIRA[tav]; return; }
+  if (f < 40) {
+    G3.iyi = 0; if (++G3.kotu < 3) return; G3.kotu = 0; G3.tirman = false;
+    if (i > 0) G3.kal = G3_SIRA[i - 1];
+    else if (++G3.dip >= 3) { G3.oto2d = true; duyur('🪐 ' + T('3D görünüm bu cihazda yavaş kaldı, 2D çizime geçildi', '3D view was too slow on this device, switched to 2D'), 'kesif', T('Ayarlar › Gök cisimleri görünümü', 'Settings › Celestial view')); }
+  } else { G3.kotu = 0; if (G3.tirman && f > 56 && i < tav && ++G3.iyi >= 4) { G3.iyi = 0; G3.kal = G3_SIRA[i + 1]; } }
+}
+function g3Gez(p, t, X, Y, sr, lx, ly) {
+  const h = p.halka, sd = p.seed >>> 0, z = cam.z, ay = [];
+  for (const m of p.ay) { const a = m.a0 + m.w * t, mr = m.r * z; if (mr >= G3_AY) ay.push({ X: X + Math.cos(a) * m.R * z, Y: Y + Math.sin(a) * m.R * z, r: mr, c: m.c }); }
+  const bt = p.P.atm && !['gaz', 'buzdevi', 'lav'].includes(p.tip) ? p.tip : null;
+  G3.liste.push({ k: 'gez', id: p.id, tip: p.tip, c: p.P.c, atm: p.P.atm, kol: p.kol && p.kol.isik.length ? (yabanciMi(p) ? IRK[p.kol.irk].isik : '255,200,120') : null, ton: p.ton,
+    yon: sd & 1 ? 1 : -1, off: (sd % 997) / 997, egim: h ? Math.acos(Math.min(0.999, h.tilt)) : 1.12 + ((sd >>> 10) % 100) / 100 * 0.38, rot: h ? h.rot : gezEgim(p),
+    don: (p.a0 + t * (0.045 + Math.abs(p.spin) * 0.6) * (p.spin < 0 ? -1 : 1)) % TAU, X, Y, sr, lx, ly, halka: h,
+    bulut: !!bt && sr >= 40 && (!!GK().bul || sr >= 90), bulutTip: bt, bulutA: Math.min(0.85, (sr - 40) / 90 + 0.3), ay });
+}
+function g3Ciz(t) {
+  G3.kareSay++; if (!G3.liste.length) return;
+  try {
+    const r = G3.api.ciz(G3.liste, W, H, t, G3.kal, DPR); if (!r) return;
+    const [x, y, w, h, pr] = r; ctx.drawImage(G3.api.tuval, x * pr, y * pr, w * pr, h * pr, x, y, w, h); G3.cizKare++;
+  } catch (e) { console.warn('3D çizim hatası, 2D çizime dönülüyor', e); G3.durum = 'hata'; }
+}
+if (G3.sec === '3d') setTimeout(g3Yukle, 600);
 /* çizilmiş arka plan katmanları: yıldız alanı + galaksi tipine göre karışan bulutsular */
 const BGP = {}, BGMIX = { sarmal: [['nebula-mor', 0.5], ['nebula-yesil', 0.32]], eliptik: [['nebula-sicak', 0.34], ['nebula-mor', 0.18]], carpisan: [['nebula-sicak', 0.6], ['nebula-mor', 0.45]], cuce: [['nebula-yesil', 0.3], ['nebula-mor', 0.15]], halkali: [['nebula-yesil', 0.5], ['nebula-mor', 0.3]], duzensiz: [['nebula-yesil', 0.42], ['nebula-sicak', 0.38]], patlama: [['nebula-sicak', 0.62], ['nebula-yesil', 0.4]] };
 for (const ad of ['yildiz', 'nebula-mor', 'nebula-sicak', 'nebula-yesil']) { const im = new Image(); im.onload = () => { try { const P = BGX.createPattern(im, 'repeat'); if (P && P.setTransform) { P.w = im.naturalWidth; BGP[ad] = P; } } catch (e) { } }; im.src = 'kozmos/arka/' + ad + '.webp?v=1'; }
@@ -49,33 +95,38 @@ function tileSprite(p, ts, seed, sans, ciz, pay) {
 function dunya(t) {
   const z = cam.z, vw = W / 2 / z, vh = H / 2 / z, M = 5200;
   const sx0 = Math.floor((cam.x - vw - M) / SEK), sx1 = Math.floor((cam.x + vw + M) / SEK), sy0 = Math.floor((cam.y - vh - M) / SEK), sy1 = Math.floor((cam.y + vh + M) / SEK);
-  const etiket = [];
+  const etiket = [], gor = [];
   for (let sy = sy0; sy <= sy1; sy++) for (let sx = sx0; sx <= sx1; sx++) {
     const tm = temel(sx, sy); if (!tm) continue;
     const [X, Y] = W2S(tm.x, tm.y), Rs = 4800 * z; if (X + Rs < 0 || X - Rs > W || Y + Rs < 0 || Y - Rs > H) continue;
-    sistemCiz(sistem(sx, sy), t, X, Y, etiket);
+    gor.push([sistem(sx, sy), X, Y]);
   }
+  /* 3D açıksa iki geçiş: önce yörünge/kuşak/ışıma çizilir ve gök cisimleri 3D listesine alınır, 3D resim konur, sonra üstündekiler (etiket, istasyon, uydu) */
+  if (g3Acik()) { G3.liste.length = 0; for (const [s, X, Y] of gor) sistemCiz(s, t, X, Y, etiket, 1); g3Ciz(t); for (const [s, X, Y] of gor) sistemCiz(s, t, X, Y, etiket, 2); }
+  else { G3.liste.length = 0; for (const [s, X, Y] of gor) sistemCiz(s, t, X, Y, etiket, 0); }
   ctx.font = '800 12px Nunito, system-ui, sans-serif'; ctx.textAlign = 'center';
   for (const e of etiket) { ctx.fillStyle = 'rgba(2,3,10,.65)'; const w = ctx.measureText(e[0]).width; ctx.fillRect(e[1] - w / 2 - 5, e[2] - 11, w + 10, 16); ctx.fillStyle = e[3]; ctx.fillText(e[0], e[1], e[2] + 1); }
 }
 
-function sistemCiz(s, t, X, Y, etiket) {
+function sistemCiz(s, t, X, Y, etiket, faz = 0) {   // faz 0: hepsi 2D · 1: 3D'nin altı + 3D listesi · 2: 3D'nin üstü
   const z = cam.z, tm = s.t, bilinen = KESIF.has('s:' + tm.k);
   // yörüngeler
-  if (z > 0.018) {
+  if (faz !== 2 && z > 0.018) {
     ctx.lineWidth = 1; ctx.strokeStyle = `rgba(140,170,255,${kis(z * 0.5, 0.035, 0.08)})`;
     for (const p of s.gez) { const r = p.R * z; if (r < 18) continue; ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.stroke(); }
   }
   // asteroit kuşağı
-  if (s.kusak) kusakCiz(s, t, X, Y);
+  if (s.kusak && faz !== 2) kusakCiz(s, t, X, Y);
   // yıldız
-  if (s.Y.kd) karaDelikCiz(s, t, X, Y); else yildizCiz(s, t, X, Y);
+  if (s.Y.kd) karaDelikCiz(s, t, X, Y, faz); else yildizCiz(s, t, X, Y, faz);
   // gezegenler
   for (const p of s.gez) {
     const [px, py] = gezPos(p, t), [GX, GY] = W2S(px, py), sr = p.r * z, ext = Math.max(sr * 2.6, (p.ay.length ? p.ay[p.ay.length - 1].R * z : 0) + 10, p.kol && p.kol.ist ? p.r * 3 * z + 20 : 0);
     if (GX + ext < -20 || GX - ext > W + 20 || GY + ext < -20 || GY - ext > H + 20) continue;
     let lx = px - s.x, ly = py - s.y; const ld = Math.hypot(lx, ly) || 1; lx /= ld; ly /= ld;
-    gezegenCiz(p, t, GX, GY, sr, lx, ly); if (sr > 3.5) ozlCiz(p, t, GX, GY, sr, lx, ly);
+    const uc = faz && sr >= G3_GEZ;
+    if (faz === 1) { if (uc) g3Gez(p, t, GX, GY, sr, lx, ly); continue; }
+    gezegenCiz(p, t, GX, GY, sr, lx, ly, uc); if (sr > 3.5) ozlCiz(p, t, GX, GY, sr, lx, ly);
     if (KOL && p.id === KOL.id) kolOrtu(p, t, GX, GY, sr, lx, ly);
     if (sr > 2.5 && z > 0.035) {
       const pb = KESIF.has('p:' + p.id);
@@ -85,14 +136,17 @@ function sistemCiz(s, t, X, Y, etiket) {
       else if (pb) etiket.push([(p.kalinti && !KESIF.has('r:' + p.id) ? '🏛 ' : '') + p.ad, GX, GY + Math.max(sr, 4) + 18, '#C9D4F5']);
     }
   }
+  if (faz === 1) return;
   // trafik
   if (s.trafik.length && z > 0.03) trafikCiz(s, t);
   // sistem etiketi
   if (z < 0.16) etiket.push([bilinen ? tm.ad + (tm.ev ? ' ⌂' : '') : T('Bilinmeyen yıldız', 'Unknown star'), X, Y + Math.max(tm.yr * z * 2.2, 10) + 16, bilinen ? '#E8EEFF' : 'rgba(170,185,230,.7)']);
 }
 
-function yildizCiz(s, t, X, Y) {
+function yildizCiz(s, t, X, Y, faz = 0) {
   const z = cam.z, Y_ = s.Y, R = Math.max(s.t.yr * z, 2.2), fl = 1 + Math.sin(t * 1.7 + s.t.sx) * 0.02 + Math.sin(t * 4.3 + s.t.sy) * 0.012;
+  const uc = faz && R >= G3_YIL; if (faz === 2 && !uc) return;
+  if (faz !== 2) {
   ctx.globalCompositeOperation = 'lighter';
   const gR = Math.max(R * 8 * fl, 26);
   let g = ctx.createRadialGradient(X, Y, 0, X, Y, gR);
@@ -106,27 +160,31 @@ function yildizCiz(s, t, X, Y) {
   if (R > 10) { ctx.save(); ctx.translate(X, Y); ctx.rotate(t * 0.015 + s.t.sx); for (let i = 0; i < 36; i++) { const a0 = i * TAU / 36 + Math.sin(t * 0.3 + i) * 0.04, L1 = R * (1.22 + 0.22 * Math.sin(i * 7.3 + t * 0.4) + 0.1 * Math.sin(i * 3.1)), gc = ctx.createLinearGradient(Math.cos(a0) * R * 0.9, Math.sin(a0) * R * 0.9, Math.cos(a0) * L1, Math.sin(a0) * L1); gc.addColorStop(0, `rgba(${Y_.g},.1)`); gc.addColorStop(1, `rgba(${Y_.g},0)`); ctx.fillStyle = gc; ctx.beginPath(); ctx.moveTo(Math.cos(a0 - 0.06) * R * 0.95, Math.sin(a0 - 0.06) * R * 0.95); ctx.lineTo(Math.cos(a0) * L1, Math.sin(a0) * L1); ctx.lineTo(Math.cos(a0 + 0.06) * R * 0.95, Math.sin(a0 + 0.06) * R * 0.95); ctx.closePath(); ctx.fill(); } ctx.restore(); }
   if (X > -R && X < W + R && Y > -R && Y < H + R && (!FLARE || R > FLARE.R)) FLARE = { X, Y, R, g: Y_.g };
   ctx.globalCompositeOperation = 'source-over';
+  if (uc) { G3.liste.push({ k: 'yil', id: 'y:' + s.t.k, X, Y, R, c: Y_.c, kc: Y_.k, seed: s.t.sx * 31 + s.t.sy }); return; }
   g = ctx.createRadialGradient(X, Y, 0, X, Y, R);
   g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.55, Y_.c); g.addColorStop(0.92, Y_.k); g.addColorStop(1, `rgba(${Y_.g},.6)`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, R, 0, TAU); ctx.fill();
+  }
   if (R > 40) { // püskürmeler
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const r2 = rng(h32(s.t.sx, s.t.sy, 77)); ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) { const a0 = r2() * TAU + t * 0.01, w0 = 0.08 + r2() * 0.08, hh = R * (0.15 + r2() * 0.2) * (0.85 + 0.15 * Math.sin(t * 0.7 + i)); ctx.strokeStyle = `rgba(255,${(140 + r2() * 60) | 0},90,.2)`; ctx.lineWidth = Math.max(1.5, R * 0.025); ctx.beginPath(); const ax = X + Math.cos(a0 - w0) * R, ay = Y + Math.sin(a0 - w0) * R, bx = X + Math.cos(a0 + w0) * R, by = Y + Math.sin(a0 + w0) * R, cx = X + Math.cos(a0) * (R + hh * 2), cy = Y + Math.sin(a0) * (R + hh * 2); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(cx, cy, bx, by); ctx.stroke(); }
     ctx.restore();
   }
-  if (R > 30) { // yüzey kaynaması
+  if (R > 30 && !uc) { // yüzey kaynaması (3D'de gölgelendirici yapar)
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.07; const r = rng(h32(s.t.sx, s.t.sy, 5));
     for (let i = 0; i < 70; i++) { const a = r() * TAU + t * 0.02 * (r() - 0.5), d = Math.sqrt(r()) * R * 0.88, rr = R * (0.03 + r() * 0.05) * (0.8 + 0.2 * Math.sin(t * (1 + r() * 2) + i)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X + Math.cos(a) * d, Y + Math.sin(a) * d, rr, 0, TAU); ctx.fill(); }
     ctx.restore();
   }
 }
-function karaDelikCiz(s, t, X, Y) {
-  const z = cam.z, R = Math.max(s.t.yr * z, 3), D = s.disk;
+function karaDelikCiz(s, t, X, Y, faz = 0) {
+  const z = cam.z, R = Math.max(s.t.yr * z, 3), D = s.disk, uc = faz && R >= G3_YIL;
+  if (faz === 2) { if (uc) { ctx.strokeStyle = 'rgba(255,225,180,.85)'; ctx.lineWidth = Math.max(1, R * 0.08); ctx.beginPath(); ctx.arc(X, Y, R * 1.12, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(255,200,140,.3)'; ctx.lineWidth = Math.max(1, R * 0.25); ctx.beginPath(); ctx.arc(X, Y, R * 1.3, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); } return; }
   ctx.globalCompositeOperation = 'lighter';
   let g = ctx.createRadialGradient(X, Y, R, X, Y, Math.max(D.dis * z * 1.6, 30));
   g.addColorStop(0, 'rgba(255,170,90,.25)'); g.addColorStop(0.4, 'rgba(180,90,255,.06)'); g.addColorStop(1, 'rgba(120,60,255,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X, Y, Math.max(D.dis * z * 1.6, 30), 0, TAU); ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
+  if (uc) { G3.liste.push({ k: 'kd', id: 'k:' + s.t.k, X, Y, R, ic: D.ic * z, dis: D.dis * z, tilt: D.tilt, rot: D.rot, w: D.w }); return; }
   const disk = yarim => {
     ctx.save(); ctx.translate(X, Y); ctx.rotate(D.rot); ctx.beginPath(); const m = D.dis * z * 1.2 + 4; if (yarim < 0) ctx.rect(-m, -m, m * 2, m); else ctx.rect(-m, 0, m * 2, m); ctx.clip(); ctx.scale(1, D.tilt);
     ctx.globalCompositeOperation = 'lighter';
@@ -234,8 +292,9 @@ function bulutCiz(p, X, Y, sr, t) {
   if (sr < 40 || !p.P.atm || ['gaz', 'buzdevi', 'lav'].includes(p.tip) || !GK().bul && sr < 90) return;
   const c = bulutTuval(p); ctx.save(); ctx.beginPath(); ctx.arc(X, Y, sr, 0, TAU); ctx.clip(); ctx.translate(X, Y); ctx.rotate(p.a0 * 1.3 + t * p.spin * 0.35); ctx.globalAlpha = Math.min(0.75, (sr - 40) / 90 + 0.25); ctx.drawImage(c, -sr, -sr, sr * 2, sr * 2); ctx.restore();
 }
-function gezegenCiz(p, t, X, Y, sr, lx, ly) {
+function gezegenCiz(p, t, X, Y, sr, lx, ly, uc) {   // uc: gövde, halka ve büyük uydular 3D katmanında çizildi
   if (sr < 1.3) { ctx.fillStyle = p.P.c; ctx.fillRect(X - 1, Y - 1, 2, 2); return; }
+  if (!uc) {
   if (p.halka) halkaCiz(p.halka, X, Y, sr, -1);
   const don = gezEgim(p);
   if (sr < 6) { ctx.fillStyle = p.P.c; ctx.beginPath(); ctx.arc(X, Y, sr, 0, TAU); ctx.fill(); }
@@ -274,10 +333,12 @@ function gezegenCiz(p, t, X, Y, sr, lx, ly) {
   }
   ctx.restore();
   if (p.halka) halkaCiz(p.halka, X, Y, sr, 1);
+  }
   // uydular
   const z = cam.z;
   for (const m of p.ay) {
     const a = m.a0 + m.w * t, mx = X + Math.cos(a) * m.R * z, my = Y + Math.sin(a) * m.R * z, mr = m.r * z;
+    if (uc && mr >= G3_AY) continue;
     if (mr < 0.7) { if (z > 0.03) { ctx.fillStyle = 'rgba(210,205,195,.8)'; ctx.fillRect(mx - 0.6, my - 0.6, 1.2, 1.2); } continue; }
     const g2 = ctx.createLinearGradient(mx - lx * mr, my - ly * mr, mx + lx * mr, my + ly * mr); g2.addColorStop(0, m.c); g2.addColorStop(0.48, '#7C776F'); g2.addColorStop(0.62, '#15161E'); g2.addColorStop(1, '#0A0B12');
     ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
