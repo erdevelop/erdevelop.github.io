@@ -108,10 +108,39 @@ function hbBirlik(c, x, y, turler, sol, col, now, yuk, dur) {
 }
 function hbSefer(c, m, x, y, a, b, now) {
   if (!hbIm('harita/b-inf')) return false;
-  if (m.ph === 'work') { hbBirlik(c, x, y + 6, hbOrduTur(m.A), false, '#3f8a72', now, '⛏️', true); return true; }
+  if (m.ph === 'work') {
+    const o = (S.mobj || []).find(function (q) { return q.id === m.target; }), r = (m.loot && m.loot.r) || (o && o.r) || 'w';
+    hbToplama(c, x, y, r, (now - m.t0) / Math.max(1, m.t1 - m.t0), now, '#5fb36f', m.id);
+    hbBirlik(c, x, y + 6, hbOrduTur(m.A), false, '#3f8a72', now, '', true); return true;
+  }
   const sol = b[0] < a[0];
   hbBirlik(c, x, y + 6, hbOrduTur(m.A), sol, m.ph === 'go' ? '#a8332a' : '#3f8a72', now, m.ph === 'go' ? (m.res ? '🛒' : '') : (m.loot ? '📦' : ''));
   return true;
+}
+/* 17.332 (Erdal): "toplama yapılan yerde toplama yapıldığı anlaşılan bir şey olsun"
+   Toplayan birliğin altında ilerleme halkası, üstünde yükselen kaynak simgeleri ve iş kıvılcımları. */
+const HB_TOP_EMO = { w: '🪵', s: '🪨', i: '⛓️', g: '🪙', f: '🌾' };
+function hbToplama(c, x, y, r, f, now, col, tohum) {
+  f = Math.max(0, Math.min(1, f || 0)); let sd = 0; for (const ch of String(tohum || '')) sd = (sd * 31 + ch.charCodeAt(0)) % 997;
+  c.save();
+  // zemin halkası + ilerleme yayı
+  c.beginPath(); c.ellipse(x, y + 8, 30, 13, 0, 0, 6.3); c.fillStyle = 'rgba(30,40,30,.18)'; c.fill();
+  c.lineWidth = 4; c.strokeStyle = 'rgba(20,20,20,.35)'; c.stroke();
+  c.beginPath(); c.ellipse(x, y + 8, 30, 13, 0, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); c.lineWidth = 4; c.lineCap = 'round'; c.strokeStyle = col || '#5fb36f'; c.stroke();
+  // iş kıvılcımları / talaş
+  for (let k = 0; k < 5; k++) { const t = ((now / 650 + k * .2 + sd * .01) % 1), a = (k * 1.3 + sd) % 6.28; c.fillStyle = r === 'w' ? 'rgba(196,150,90,' + (.8 * (1 - t)).toFixed(2) + ')' : r === 'g' ? 'rgba(255,214,102,' + (.85 * (1 - t)).toFixed(2) + ')' : 'rgba(200,200,190,' + (.8 * (1 - t)).toFixed(2) + ')'; c.beginPath(); c.arc(x + Math.cos(a) * (6 + t * 16), y - 4 - t * 14 + t * t * 10, 1.6 + (1 - t) * 1.4, 0, 6.3); c.fill(); }
+  // yükselen kaynak simgeleri
+  const im = hbIm('ikon/k-' + r);
+  for (let k = 0; k < 3; k++) {
+    const t = ((now / 1800 + k / 3 + sd * .003) % 1), al = t < .15 ? t / .15 : 1 - (t - .15) / .85, px = x + (k - 1) * 12 + Math.sin(now / 500 + k) * 2, py = y - 30 - t * 26;
+    c.globalAlpha = Math.max(0, al) * .95;
+    if (im) c.drawImage(im, px - 8, py - 8, 16, 16);
+    else { c.font = '13px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(HB_TOP_EMO[r] || '⛏️', px, py); }
+  }
+  c.globalAlpha = 1;
+  // sallanan kazma
+  c.translate(x + 20, y - 18); c.rotate(Math.sin(now / 160 + sd) * .6); c.font = '14px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(r === 'w' ? '🪓' : '⛏️', 0, 0);
+  c.restore();
 }
 function hbYuruyus(c, x, y, a, b, col, now, ph, yuk) {
   if (!hbIm('harita/b-inf')) return false;

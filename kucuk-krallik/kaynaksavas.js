@@ -160,6 +160,7 @@
   // haritada alanın yanında NPC birliği
   window.ksCizIsgal = function (c, y, n, d, B, now) {
     const x = B[0] + 18, yy = B[1] - 4;
+    try { if (typeof hbToplama === 'function') { const o = (S.mobj || []).find(function (q) { return y && q.id === y.o; }); hbToplama(c, x, yy, (o && o.r) || (y && y.r) || 'w', y && y.w0 ? (now - y.w0) / Math.max(1, y.t1 - y.w0) : .5, now, d.col, y && (y.id || y.o)); } } catch (e) { }
     try { if (typeof hbBirlik === 'function' && hbIm('harita/b-inf')) hbBirlik(c, x, yy + 6, ['inf', 'spear', 'arch'], false, d.col, now, '⛏️', true); else throw 0; }
     catch (e) { c.beginPath(); c.arc(x, yy, 9, 0, 6.3); c.fillStyle = '#FAFCF8'; c.fill(); c.lineWidth = 2; c.strokeStyle = d.col; c.stroke(); c.font = '10px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d.arma, x, yy + 1); }
     try { wLabel(c, x, yy - 34, d.arma + ' ' + tm(Math.max(0, (y.t1 - now) / 1000))); } catch (e) { }
