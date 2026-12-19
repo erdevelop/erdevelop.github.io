@@ -45,7 +45,9 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     return { gpu, cek, bel, mobil, seviye: sira[s] };
   })();
   /* kalite tercihi: 'oto' (önerilen) ya da sabit bir seviye */
-  let oto = !KAL[kalite]; kalite = KAL[kalite] ? kalite : cihaz.seviye;
+  let oto = !KAL[kalite]; kalite = KAL[kalite] ? kalite : 'tasarruf';
+  /* otomatikte en düşük (pil dostu) seviyeyle hızlı açılır, kare hızı ölçüldükçe cihazın kaldırdığı seviyeye tırmanır */
+  let tirman = oto;
   let dprCarp = 1; /* otomatikte önce çözünürlük kısılır, yetmezse seviye iner */
   R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.12;
   R.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -674,7 +676,7 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
     kalite: () => kalite, degisince: f => { FG.degisti = f; },
     /* sıra: Otomatik → Pil dostu → Düşük → Orta → Yüksek → Otomatik */
     kaliteDegis() {
-      if (oto) { oto = false; kalite = 'tasarruf'; } else if (kalite === 'yuksek') { oto = true; kalite = cihaz.seviye; } else kalite = { tasarruf: 'dusuk', dusuk: 'orta', orta: 'yuksek' }[kalite];
+      if (oto) { oto = false; kalite = 'tasarruf'; } else if (kalite === 'yuksek') { oto = true; kalite = 'tasarruf'; tirman = true; } else kalite = { tasarruf: 'dusuk', dusuk: 'orta', orta: 'yuksek' }[kalite];
       dprCarp = 1; FG.ust = null; kaliteUygula(); return oto ? 'oto' : kalite;
     },
     oto: () => oto, cihaz: () => cihaz, fps: () => FG.son,
@@ -688,8 +690,8 @@ export async function kur3D({ tuval, kalite, ilk = [] }) {
           if (oto && !document.hidden) {
             const sira = ['tasarruf', 'dusuk', 'orta', 'yuksek'], i = sira.indexOf(kalite);
             if (f < 40) { FG.yavas++; FG.hizli = 0; } else if (f > 56) { FG.hizli++; FG.yavas = 0; } else { FG.yavas = 0; FG.hizli = 0; }
-            if (FG.yavas >= 2) { FG.yavas = 0; if (dprCarp > 0.72) { dprCarp = Math.max(0.7, dprCarp - 0.15); boyut(M.W, M.H, M.kumY, { x: M.magX / M.k + M.W / 2 }); } else if (i > 0) { FG.ust = { s: kalite, t: simd }; kalite = sira[i - 1]; dprCarp = 1; kaliteUygula(); FG.degisti && FG.degisti(); } }
-            else if (FG.hizli >= 6) { FG.hizli = 0;
+            if (FG.yavas >= 2) { FG.yavas = 0; tirman = false; if (dprCarp > 0.72) { dprCarp = Math.max(0.7, dprCarp - 0.15); boyut(M.W, M.H, M.kumY, { x: M.magX / M.k + M.W / 2 }); } else if (i > 0) { FG.ust = { s: kalite, t: simd }; kalite = sira[i - 1]; dprCarp = 1; kaliteUygula(); FG.degisti && FG.degisti(); } }
+            else if (FG.hizli >= (tirman ? 2 : 6)) { FG.hizli = 0;
               if (dprCarp < 1) { dprCarp = Math.min(1, dprCarp + 0.15); boyut(M.W, M.H, M.kumY, { x: M.magX / M.k + M.W / 2 }); }
               else if (i < sira.length - 1 && i < sira.indexOf(cihaz.seviye) + 1 && !(FG.ust && sira.indexOf(FG.ust.s) <= i + 1 && simd - FG.ust.t < 90000)) { kalite = sira[i + 1]; kaliteUygula(); FG.degisti && FG.degisti(); } }
           } } }
