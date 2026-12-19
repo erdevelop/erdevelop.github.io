@@ -102,6 +102,7 @@ function hayEnsure() {
 
 /* ---------- NPC yürüyüşleri ---------- */
 function npcHedefSec(n) {
+  if (typeof ksNpcSaldiriHedef === 'function') { const h = ksNpcSaldiriHedef(n); if (h) return h; } // 17.329: toplayan oyuncunun birliğine saldırı
   const p = npcKonum(n), mesgul = {};
   (S.sefer || []).forEach(function (m) { mesgul[m.target] = 1; }); (S.npcY || []).forEach(function (y) { mesgul[y.o] = 1; });
   const L = (S.mobj || []).filter(function (o) { return !mesgul[o.id] && !o.ej && (o.k === 'hay' || o.k === 'camp' || (o.k === 'res' && o.amt > 0)) && (o.lv || 1) <= n.lv + 3; });
@@ -117,12 +118,14 @@ function npcYurut() {
       const o = (S.mobj || []).find(function (x) { return x.id === y.o; }), n = npcBul(y.n), d = n ? npcDef(n) : null;
       if (o && n) {
         let msg = '';
-        if (o.k === 'res') { const al = Math.round(o.amt * .5); o.amt -= al; y.yuk = al; msg = d.arma + ' ' + d.ad + kkL(': ' + (RESAD[o.r] || 'kaynak') + ' alanından ' + fmt(al) + ' topladı', ' gathered ' + fmt(al) + ' at a ' + (RESAD[o.r] || 'resource site')); }
+        if (o.k === 'res' && typeof ksNpcVaris === 'function') { msg = ksNpcVaris(y, o, n, d, now); if (y.ph === 'work' || !S.npcY.includes(y)) { if (msg) { if (window.mapOpen) { try { toast(msg); } catch (e) { } } S.npcLog = (S.npcLog || []).concat([{ t: now, m: msg }]).slice(-12); } return; } } // 17.329: alanda kalıp toplar ya da toplayan oyuncuya saldırır
+        else if (o.k === 'res') { const al = Math.round(o.amt * .5); o.amt -= al; y.yuk = al; msg = d.arma + ' ' + d.ad + kkL(': ' + (RESAD[o.r] || 'kaynak') + ' alanından ' + fmt(al) + ' topladı', ' gathered ' + fmt(al) + ' at a ' + (RESAD[o.r] || 'resource site')); }
         else { S.mobj = S.mobj.filter(function (x) { return x.id !== o.id; }); msg = d.arma + ' ' + d.ad + ': ' + (o.k === 'hay' ? hayAd(o) + kkL(' Sv ' + o.lv + ' avladı', ' Lv ' + o.lv + ' hunted') : kkL('Haydut kampı Sv ' + o.lv + ' dağıttı', 'cleared a bandit camp Lv ' + o.lv)); n.kupa = (n.kupa || 0) + 2; }
         if (window.mapOpen) { try { toast(msg); } catch (e) { } }
         S.npcLog = (S.npcLog || []).concat([{ t: now, m: msg }]).slice(-12);
       }
-      y.ph = 'back'; const d0 = y.t1 - y.t0; y.t0 = now; y.t1 = now + d0;
+      y.ph = 'back'; const d0 = y.d || (y.t1 - y.t0); y.t0 = now; y.t1 = now + d0;
+    } else if (y.ph === 'work') { y.yuk = y.al || 0; y.ph = 'back'; y.t0 = now; y.t1 = now + (y.d || 60000); // 17.329: toplama bitti, yükle döner
     } else S.npcY = S.npcY.filter(function (x) { return x !== y; });
   });
   if (S.npcY.length < 3 && now > (S.npcYT || 0)) {
@@ -131,7 +134,7 @@ function npcYurut() {
     if (!L.length) return;
     const n = L[(Math.random() * L.length) | 0], o = npcHedefSec(n); if (!o) return;
     const a = npcKonum(n), b = wObjPos(o), dur = Math.max(25, Math.hypot(a[0] - b[0], a[1] - b[1]) * 5) * 1000;
-    S.npcY.push({ id: 'y' + now.toString(36), n: n.id, o: o.id, ax: a[0], ay: a[1], bx: b[0], by: b[1], t0: now, t1: now + dur, ph: 'go' });
+    S.npcY.push({ id: 'y' + now.toString(36), n: n.id, o: o.id, ax: a[0], ay: a[1], bx: b[0], by: b[1], t0: now, t1: now + dur, d: dur, ph: 'go' });
   }
 }
 function npcTick() {
@@ -182,7 +185,9 @@ function hayCiz(c, e, x, y, z, now) {
 }
 function npcCizYuruyus(c, now) {
   (S.npcY || []).forEach(function (y) {
-    const n = npcBul(y.n); if (!n) return; const d = npcDef(n), A = wIso(y.ax, y.ay), B = wIso(y.bx, y.by), f = Math.max(0, Math.min(1, (now - y.t0) / Math.max(1, y.t1 - y.t0))), a = y.ph === 'back' ? B : A, b = y.ph === 'back' ? A : B;
+    const n = npcBul(y.n); if (!n) return; const d = npcDef(n), A = wIso(y.ax, y.ay), B = wIso(y.bx, y.by);
+    if (y.ph === 'work') { if (typeof ksCizIsgal === 'function') ksCizIsgal(c, y, n, d, B, now); return; } // 17.329: alanda toplayan NPC birliği
+    const f = Math.max(0, Math.min(1, (now - y.t0) / Math.max(1, y.t1 - y.t0))), a = y.ph === 'back' ? B : A, b = y.ph === 'back' ? A : B;
     c.save(); c.setLineDash([4, 6]); c.lineDashOffset = -(now / 60) % 10; c.lineWidth = 1.6; c.strokeStyle = d.col + '99'; c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.stroke(); c.restore();
     const x = a[0] + (b[0] - a[0]) * f, yy = a[1] + (b[1] - a[1]) * f - 6;
     if (typeof hbYuruyus === 'function' && hbYuruyus(c, x, yy, a, b, d.col, now, y.ph, y.yuk)) return; // resimli yürüyüş (haritaboya.js)

@@ -388,8 +388,7 @@ function otkSeferKartKur() {
   // takım yüklüyken hedefe dokunmak orduyu düşmana göre yeniden ayarlamaz; takım seçili değilse ilk hazır takım gelir
   if (typeof w2AutoSel === 'function' && !w2AutoSel._tk) {
     const o = w2AutoSel; w2AutoSel = function (e, risk) {
-      const res = e && e.k === 'obj' && e.o && e.o.k === 'res';
-      if (arguments.length < 2 && !res && kahAcik()) {
+      if (arguments.length < 2 && kahAcik()) { // 17.329: kaynak alanına da birlik
         if (window.otkSec != null && otkHazir(window.otkSec) && otkSefereHazirla(window.otkSec, false, true)) return;
         for (let i = 0; i < OTK_N; i++) if (otkHazir(i) && otkSefereHazirla(i, false, true)) return;
         window.otkSec = null; window.w2Kahs = []; window.w2Kah = null; for (const k in U) sel[k] = 0; // hazır birlik yok: elle ordu kurulmaz
@@ -480,12 +479,12 @@ function takimInit() {
   if (typeof seferGonder === 'function' && !seferGonder._tk) {
     const o = seferGonder; seferGonder = function (kind, target) {
       // 17.208: komutanı olan oyuncunun her ordu seferi bir birlikle çıkar; askerler birliğin (sınırlı) askerleriyle kırpılır
-      if (kahAcik() && !otkResMi(kind, target)) {
+      if (kahAcik()) { // 17.329: kaynak alanına da birlik gider
         let si = window.otkSec; if (si != null && (!otkVeri()[si] || otkSefer(si))) si = window.otkSec = null;
         if (si == null) { const h = otkHazirBul(null); if (h < 0 || !otkSefereHazirla(h, false, true)) return toast(otkTakimVar() ? kkL('Hazır birlik yok: hepsi seferde ya da askerleri evde değil', 'No squad ready: all marching or troops away') : kkL('Önce bir birlik kur: Ordu › Birlikler', 'Build a squad first: Army › Squads')); si = h; }
         const B = otkBirlik(si); for (const k in U) sel[k] = Math.min(sel[k] || 0, B[k] || 0, Math.floor(S.ar[k] || 0));
       }
-      const n0 = (S.sefer || []).length, i = otkResMi(kind, target) ? null : window.otkSec; const r = o.apply(this, arguments); // 17.328: kaynak alanına köylü gider, seçili birlik "seferde" sayılmaz
+      const n0 = (S.sefer || []).length, i = window.otkSec; const r = o.apply(this, arguments);
       if (i != null && (S.sefer || []).length > n0) { S.sefer[S.sefer.length - 1].tk = i; if (S.sonSefer) S.sonSefer.tk = i; window.otkSec = null; save(); }
       return r;
     }; seferGonder._tk = 1;
