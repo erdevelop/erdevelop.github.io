@@ -26,6 +26,7 @@ function kkGun(tip, metin) {
 }
 
 /* ---- yardımcılar ---- */
+function gnlSav(x, on) { try { kkGun('sav', (on || '') + (x.win ? '🏆 ' : '💀 ') + kkT(x.ad || '') + ' · ' + kkRapSonuc(x) + (x.tur ? ' · ' + x.tur + ' tur' : '') + ' · kayıp ' + fmt(kkRapKayip(x)) + (x.yarali ? ' (' + fmt(x.yarali) + ' yaralı)' : '') + (x.loot ? ' · ' + kkRapLoot(x.loot) : '')); } catch (e) { } }
 function gnlBirlik(k) { try { return k === 'sc' ? 'Keşif ekibi' : kkT(U[k] ? U[k].n : k); } catch (e) { return k; } }
 function gnlAd(k) { try { return kkT(D[k] ? D[k].n : U[k] ? U[k].n : k); } catch (e) { return k; } }
 function gnlSure(sn) { try { return tm(Math.round(sn)); } catch (e) { return Math.round(sn) + ' sn'; } }
@@ -114,7 +115,7 @@ function gnlBagla() {
   });
   gnlSar('kkRaporKaydet', function (o, a) {
     const r = o.apply(this, a);
-    try { const x = a[0]; kkGun('sav', (x.win ? '🏆 ' : '💀 ') + kkT(x.ad || '') + ' · ' + kkRapSonuc(x) + (x.tur ? ' · ' + x.tur + ' tur' : '') + ' · kayıp ' + fmt(kkRapKayip(x)) + (x.yarali ? ' (' + fmt(x.yarali) + ' yaralı)' : '') + (x.loot ? ' · ' + kkRapLoot(x.loot) : '')); } catch (e) { }
+    gnlSav(a[0]);
     return r;
   });
   gnlSar('toast', function (o, a) { try { if (!/ sıraya eklendi \(\+\d+\)$| Sv \d+ tamamlandı$| eğitimi tamamlandı$/.test(String(a[0]))) kkGun('uyr', '💬 ' + a[0]); } catch (e) { } return o.apply(this, a); }); // 15.26: 'is'/'bit' satırı zaten yazılanlar ikinci kez yazılmaz
@@ -187,6 +188,8 @@ function kkGunlukInit() {
   gnlOnc = gnlAnlik(); gnlOzetT = Date.now(); gnlOzet('açılış');
   // 17.318: oyun kapalıyken biten işler açılış hesabında biter; günlükte görünmüyordu, bitenler 'bit' satırı olarak yazılır
   try { const o = window.offSummary; if (o && o.done && o.done.length) kkGun('bit', '🌙 Sen yokken bitti: ' + o.done.join(', ')); } catch (e) { }
+  // 17.332: kapalıyken gelen baskınlar açılış hesabında savaşılır (günlük kancası henüz kurulmamıştı); her biri 'sav' satırı olarak yazılır
+  try { const o = window.offSummary; if (o && o.raidR && o.raidR.length) o.raidR.forEach(function (x) { gnlSav(x, '🌙 '); }); } catch (e) { }
   setInterval(gnlIzle, 2000);
   document.addEventListener('pointerdown', gnlDokun, true);
   let gizT = 0;
