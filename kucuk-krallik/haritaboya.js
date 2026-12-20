@@ -117,7 +117,7 @@ function hbSefer(c, m, x, y, a, b, now) {
   hbBirlik(c, x, y + 6, hbOrduTur(m.A), sol, m.ph === 'go' ? '#a8332a' : '#3f8a72', now, m.ph === 'go' ? (m.res ? '🛒' : '') : (m.loot ? '📦' : ''));
   return true;
 }
-/* 17.332 (Erdal): "toplama yapılan yerde toplama yapıldığı anlaşılan bir şey olsun"
+/* 17.334 (Erdal): "toplama yapılan yerde toplama yapıldığı anlaşılan bir şey olsun"
    Toplayan birliğin altında ilerleme halkası, üstünde yükselen kaynak simgeleri ve iş kıvılcımları. */
 const HB_TOP_EMO = { w: '🪵', s: '🪨', i: '⛓️', g: '🪙', f: '🌾' };
 function hbToplama(c, x, y, r, f, now, col, tohum) {
