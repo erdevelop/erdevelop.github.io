@@ -275,7 +275,9 @@
         else if (ist && ist.e > now && !ist.u) sat += '<span>🕵️ ' + kkL('İstihbarat: güç +%', 'Intel: power +') + Math.round(ist.b * 100) + (kkL('', '%')) + ' · ' + kkSure(ist.e - now) + '</span>';
         sat += '</div>';
         const btn = (cs ? '' : '<button class="g" data-oyc="' + kkEsc(uid) + '"' + ((S.lv.tower || 0) < 1 ? ' title="' + kkEsc(kkL('Gözcü kulesi gerekir', 'Needs a Watchtower')) + '"' : '') + '>🕵️ ' + kkL('Casus', 'Spy') + '</button>') +
-          ((!en && !be) ? '<button class="asmg" data-oys="' + kkEsc(uid) + '">' + (mis ? '↩️ ' + kkL('Misilleme', 'Retaliate') : '⚔️ ' + kkL('Saldır', 'Attack')) + '</button>' : '');
+          ((!en && !be) ? '<button class="asmg" data-oys="' + kkEsc(uid) + '">' + (mis ? '↩️ ' + kkL('Misilleme', 'Retaliate') : '⚔️ ' + kkL('Saldır', 'Attack')) + '</button>'
+            // 17.335: saldırı kapalıyken de düğme görünür (kilitli), dokununca nedenini söyler
+            : '<button class="g oykil" data-oyk="' + kkEsc(en || be) + '" style="opacity:.6">🔒 ' + kkL('Saldır', 'Attack') + '</button>');
         const at = h.lastIndexOf('<div class="foot"'); if (at > 0) h = h.slice(0, at) + sat + h.slice(at);
         const bt = h.lastIndexOf('<span class="btns" style="gap:6px">'); if (bt > 0) { const p = bt + '<span class="btns" style="gap:6px">'.length; h = h.slice(0, p) + btn + h.slice(p); }
         h = h.replace(kkL('Dostça düello bir simülasyondur: kimse asker ya da kaynak kaybetmez, kazanırsan kupa ve biraz altın alırsın.', 'A friendly duel is a simulation: nobody loses soldiers or resources; win and you gain trophies and a little gold.'),
@@ -285,8 +287,9 @@
     };
   }
   document.addEventListener('click', function (e) {
-    const b = e.target && e.target.closest ? e.target.closest('[data-oyc],[data-oys],[data-as="oysal"]') : null; if (!b || b.disabled) return;
+    const b = e.target && e.target.closest ? e.target.closest('[data-oyc],[data-oys],[data-oyk],[data-as="oysal"]') : null; if (!b || b.disabled) return;
     e.preventDefault(); e.stopPropagation();
+    if (b.dataset.oyk) { toast(b.dataset.oyk); return; }
     if (b.dataset.oyc) { casusGonder(b.dataset.oyc); try { render(); } catch (x) { } return; }
     if (b.dataset.oys) { saldiriAc(b.dataset.oys); return; }
     if (!_asm || !_asm.opp || !_asm.opp.oyn) return;
