@@ -55,14 +55,14 @@ function cyCiz(c, now) {
     c.strokeStyle = d.git ? 'rgba(112,72,160,.9)' : 'rgba(74,133,116,.85)';
     c.beginPath(); c.moveTo(me[0], me[1]); c.lineTo(hd[0], hd[1]); c.stroke(); c.setLineDash([]);
     // gölge + figür
-    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, y + 1, 11, 3.4, 0, 0, 6.3); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, y + 1, 7, 2.4, 0, 0, 6.3); c.fill();
     const im = typeof hbIm === 'function' ? hbIm('harita/casus') : null;
-    if (im && typeof hbAdim === 'function') hbAdim(c, im, x, y + 2, 25, !sol, now / 200, 1, .05, .32); // 17.310: resim 228×384, sola bakar
-    else { c.save(); c.translate(x, y); c.scale(1.45, 1.45); if (!sol) c.scale(-1, 1); cyTutucu(c, now, true); c.restore(); }
+    if (im && typeof hbAdim === 'function') hbAdim(c, im, x, y + 2, 15, !sol, now / 200, 1, .05, .32); // 17.310: resim 228×384, sola bakar; 17.335: 25→15 (kale kadar görünüyordu)
+    else { c.save(); c.translate(x, y); c.scale(.95, .95); if (!sol) c.scale(-1, 1); cyTutucu(c, now, true); c.restore(); }
     // kalan süre etiketi
     const yazi = '🕵️ ' + (typeof tm === 'function' ? tm(Math.ceil(d.kalan)) : Math.ceil(d.kalan) + 's');
     c.font = '700 9.5px Inter,system-ui,"Apple Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const w = c.measureText(yazi).width + 10, yy = y - (im ? 52 : 44);
+    const w = c.measureText(yazi).width + 10, yy = y - (im ? 34 : 30);
     c.fillStyle = d.git ? 'rgba(74,46,110,.88)' : 'rgba(46,100,84,.88)';
     c.beginPath(); if (c.roundRect) c.roundRect(x - w / 2, yy - 7, w, 14, 7); else c.rect(x - w / 2, yy - 7, w, 14); c.fill();
     c.fillStyle = '#fff'; c.fillText(yazi, x, yy + .5);
