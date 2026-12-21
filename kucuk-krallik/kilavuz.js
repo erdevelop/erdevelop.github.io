@@ -449,6 +449,15 @@ const KVZ = [
     return h;
   } },
   { id: 'arena', t: 'a', b: ['Arena ve lonca', 'Arena and guild'], k: ['arena', 'rakip', 'lonca', 'loncaars', 'loncasandik', 'loncayardim'] },
+  { id: 'oneri', t: 'p', b: ['Öneri ve hata bildirme', 'Suggestions and bug reports'], h: function () {
+    return kvP('Krallık menüsündeki <b>Öneri</b> düğmesi (hokka simgesi) ya da Ayarlar’daki <b>💡 Öneri / Hata bildir</b> kartı, yazdıklarını doğrudan oyunun yapımcısına gönderir. Göndermek için hesabına giriş yapmış olman gerekir.', 'The <b>Feedback</b> button in the Kingdom menu (inkwell icon) or the <b>💡 Suggestion / Bug report</b> card in Settings sends what you write straight to the game’s maker. You must be signed in to send.') +
+      kvLi([
+        ['<b>Konu seç:</b> Yeni özellik, Denge, Hata ya da Görünüm. Sonra ne düşündüğünü yaz (en az 10, en çok 1.000 harf). Hata bildirirken ne yaptığını, ne beklediğini ve ne olduğunu yazman çok işe yarar.', '<b>Pick a topic:</b> New feature, Balance, Bug or Look. Then write what you think (10 to 1,000 characters). For a bug, saying what you did, what you expected and what happened helps a lot.'],
+        ['<b>Kendiliğinden eklenenler:</b> krallık adın, Ana bina seviyen, oyun sürümü ve cihaz türün (işletim sistemi, tarayıcı, ekran boyu). Başka kişisel bilgi gönderilmez.', '<b>Added automatically:</b> your kingdom name, Town hall level, game version and device type (system, browser, screen size). No other personal data is sent.'],
+        ['<b>Sınır:</b> günde en çok 3 gönderim (gün Türkiye saatiyle gece yarısı yenilenir). Bağlantı, telefon numarası ve uygun olmayan sözler sohbetteki süzgeçle engellenir.', '<b>Limit:</b> up to 3 a day (the day resets at midnight Turkey time). Links, phone numbers and inappropriate words are blocked by the same filter as chat.'],
+        ['<b>Durum:</b> pencerenin altındaki <b>Gönderdiklerim</b> listesinde her birinin durumu görünür: 🕓 Gönderildi, 🤔 Düşünülüyor, ✅ Yapıldı, ✖️ Yapılmayacak. Durum değişince postana mektup gelir; yapımcı kısa bir not yazdıysa o da görünür.', '<b>Status:</b> the <b>My reports</b> list at the bottom of the window shows each one’s status: 🕓 Sent, 🤔 Under consideration, ✅ Done, ✖️ Not planned. A letter arrives in your post when the status changes; a short note from the maker is shown too.']
+      ]);
+  }, k: [] },
   { id: 'profil', t: 'p', b: ['Profil ve kayıt', 'Profile and save'], k: ['posta', 'skor', 'grafik', 'istatistik', 'hesap'] },
   { id: 'strateji', t: 's', b: ['Strateji ipuçları', 'Strategy tips'], h: function () {
     return kvLi([

@@ -60,6 +60,15 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
 .msg{font-size:13.5px;color:var(--kir);word-break:break-word;margin-top:12px}
 .uid{font:13px ui-monospace,monospace;background:var(--accd);padding:6px 9px;border-radius:7px;display:inline-block;margin-top:6px;user-select:all}
 [hidden]{display:none!important}
+.onr{border:1px solid var(--cizgi);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.onr.yeni{border-left:4px solid var(--acc)}.onr.yapildi{opacity:.75}.onr.reddedildi{opacity:.6}
+.onr .ust{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--alt)}
+.onr .ust b{color:var(--ink);font-size:13.5px}
+.onr .m{white-space:pre-wrap;word-break:break-word;margin:6px 0;font-size:14px}
+.onr .yn{font-size:13px;color:var(--alt);font-style:italic;margin:0 0 6px}
+.onr .dg{display:flex;flex-wrap:wrap;gap:6px}.onr .dg button{padding:4px 9px;font-size:12px}.onr .dg button.on{background:var(--accd);border-color:var(--acc);color:var(--acc)}
+.etk.s{background:color-mix(in srgb,var(--sar) 16%,transparent);color:var(--sar)}
+.nsay{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--kir);color:#fff;font-size:11px;line-height:18px;text-align:center}
 </style>
 </head>
 <body>
@@ -108,6 +117,7 @@ iframe{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:12px;b
   <!-- KÜÇÜK KRALLIK -->
   <div data-b="krallik" hidden>
     <section class="kart"><h2>👑 Küçük Krallık oyuncuları <small id="kkOz"></small></h2><p class="alt">Hesabıyla giriş yapmış oyuncular, son görülmeye göre. Oyun açıkken 5 dakikada bir sunucu saatiyle çevrim içi sinyali gelir; sıralamaya yazılmayan oyunlar (geliştirici komutu kullanılmış, otomatik kaydı kapalı) da listelenir. Girişsiz oynayanlar görünmez.</p><p class="msg" id="kkNot" style="margin:0 0 10px"></p><div class="ozet" id="kkOzet"></div></section>
+    <section class="kart" style="margin-top:16px"><h2>💡 Öneri ve hata bildirimleri <small id="onrOz"></small><span class="sag"><select id="onrKonu"><option value="">Bütün konular</option><option value="ozellik">✨ Yeni özellik</option><option value="denge">⚖️ Denge</option><option value="hata">🐞 Hata</option><option value="gorunum">🎨 Görünüm</option></select><select id="onrDur"><option value="acik">Yeni + düşünülüyor</option><option value="">Hepsi</option><option value="yeni">🕓 Yeni</option><option value="dusunuluyor">🤔 Düşünülüyor</option><option value="yapildi">✅ Yapıldı</option><option value="reddedildi">✖️ Reddedildi</option></select></span></h2><p class="alt">Oyuncuların oyundaki 💡 Öneri / Hata bildir düğmesinden gönderdikleri (kişi başı günde en çok 3). Durumu değiştirince oyuncunun postasına mektup düşer (oyunu açtığında, en geç 6 saat içinde); Not ile kısa bir cevap da yazabilirsin, oyuncu onu görür.</p><div id="onrT"></div></section>
     <section class="kart" style="margin-top:16px"><h2>Oyuncular <span class="sag"><input id="kkAra" type="search" placeholder="Ad ara…" style="font:inherit;padding:6px 9px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:inherit"></span></h2><div class="tablo" id="kkT"></div></section>
   </div>
   <!-- KOZMOS -->
@@ -175,6 +185,7 @@ auth.onAuthStateChanged(async u => {
   $('kim').textContent = u && !u.isAnonymous ? u.email : '';
   if (u && !u.isAnonymous && !ok) $('girMsj').innerHTML = 'Bu hesap yönetici olarak tanımlı değil. Firebase konsolunda Realtime Database › Data bölümüne <b>yoneticiler › (kimlik) = true</b> kaydını ekle. Hesap kimliği (UID):<br><span class="uid">' + esc(u.uid) + '</span>';
   if (ok) { const s = (location.hash || '#genel').slice(1); sekme(document.querySelector(`#sekmeler [data-s="${s}"]`) ? s : 'genel'); }
+  if (ok) setTimeout(() => { if (!yuklendi.krallik) oneriler().catch(() => { }); }, 1500); // yeni öneri sayısı Küçük Krallık sekmesinde rozet
 });
 
 /* ---------- sekmeler ---------- */
@@ -212,8 +223,53 @@ async function krallik() {
     $('kkOzet').innerHTML = [['Şu an çevrim içi', say(5 * 60000)], ['Son 1 saat', say(3600e3)], ['Son 24 saat', say(864e5)], ['Son 7 gün', say(7 * 864e5)], ['7 günden eski', n - say(7 * 864e5)]].map(x => `<div class="oz"><span>${x[0]}</span><b>${x[1]}</b><small></small></div>`).join('');
     kkCiz();
   } catch (e) { $('kkT').innerHTML = `<div class="bos">Okunamadı: ${esc(e.code || e.message)}</div>`; }
+  oneriler();
 }
 document.addEventListener('input', e => { if (e.target.id === 'kkAra') kkCiz(); });
+/* ---------- Küçük Krallık: öneri ve hata bildirimleri (Firestore kk_oneri, oyundaki oneri.js) ---------- */
+const ONR_KONU = { ozellik: ['✨', 'Yeni özellik'], denge: ['⚖️', 'Denge'], hata: ['🐞', 'Hata'], gorunum: ['🎨', 'Görünüm'] };
+const ONR_DUR = { yeni: ['🕓', 'Yeni', ''], dusunuluyor: ['🤔', 'Düşünülüyor', 's'], yapildi: ['✅', 'Yapıldı', 'y'], reddedildi: ['✖️', 'Reddedildi', 'k'] };
+let ONR = [];
+async function oneriler() {
+  $('onrT').innerHTML = '<div class="bos">Yükleniyor…</div>';
+  const u = await istHazir();
+  if (!u || u.isAnonymous) { $('onrT').innerHTML = '<div class="bos">Önce <b>📄 Sayfalar</b> sekmesindeki girişle oyun-bahcesi projesine giriş yap, sonra ↻ Yenile.</div>'; return; }
+  try {
+    const snap = await istDb.collection('kk_oneri').orderBy('t', 'desc').limit(500).get();
+    ONR = []; snap.forEach(d => { const x = d.data() || {}; ONR.push({ id: d.id, ...x, t: x.t && x.t.toMillis ? x.t.toMillis() : 0 }); });
+    onrRozet(); onrCiz();
+  } catch (e) {
+    $('onrT').innerHTML = `<div class="bos">Okunamadı: ${esc(e.code || e.message)}${e.code === 'permission-denied' ? ' · Firestore kuralına <code>kk_oneri</code> bloğu henüz eklenmemiş olabilir (firebase/firestore.rules).' : ''}</div>`;
+  }
+}
+function onrRozet() {
+  const n = ONR.filter(x => (x.d || 'yeni') === 'yeni').length, b = document.querySelector('#sekmeler [data-s="krallik"]');
+  if (b) b.innerHTML = '👑 Küçük Krallık' + (n ? `<span class="nsay" title="Yeni öneri">${n}</span>` : '');
+}
+function onrCiz() {
+  const k = $('onrKonu').value, d = $('onrDur').value;
+  const L = ONR.filter(x => (!k || x.k === k) && (!d || (d === 'acik' ? ['yeni', 'dusunuluyor'].includes(x.d || 'yeni') : (x.d || 'yeni') === d)));
+  const say = {}; ONR.forEach(x => { const v = x.d || 'yeni'; say[v] = (say[v] || 0) + 1; });
+  $('onrOz').textContent = ONR.length ? `${ONR.length} kayıt · ${say.yeni || 0} yeni · ${say.dusunuluyor || 0} düşünülüyor · ${say.yapildi || 0} yapıldı` : '';
+  $('onrT').innerHTML = L.length ? L.map(x => {
+    const K = ONR_KONU[x.k] || ['💬', x.k || '?'], D = ONR_DUR[x.d] || ONR_DUR.yeni, v = x.d || 'yeni';
+    return `<div class="onr ${esc(v)}" data-id="${esc(x.id)}"><div class="ust"><span class="etk">${K[0]} ${esc(K[1])}</span><span class="etk ${D[2]}">${D[0]} ${D[1]}</span><b>${esc(x.ad || 'Lord')}</b><span>Sv ${+x.sv || 1}</span><span>· ${once(x.t)}</span><span>· ${esc(x.c || '')}</span><span>· sürüm ${esc(x.v || '?')}${x.dl === 'en' ? ' · EN' : ''}</span></div>`
+      + `<div class="m">${esc(x.m || '')}</div>${x.yn ? `<div class="yn">💬 Notun: ${esc(x.yn)}</div>` : ''}`
+      + `<div class="dg">${Object.entries(ONR_DUR).map(([kk, y]) => `<button type="button" data-d="${kk}"${kk === v ? ' class="on"' : ''}>${y[0]} ${y[1]}</button>`).join('')}<button type="button" data-not="1">💬 Not</button><button type="button" class="sil" data-sil="1">Sil</button></div></div>`;
+  }).join('') : `<div class="bos">${ONR.length ? 'Bu süzgece uyan kayıt yok.' : 'Henüz öneri ya da hata bildirimi yok.'}</div>`;
+}
+$('onrKonu').onchange = onrCiz; $('onrDur').onchange = onrCiz;
+$('onrT').onclick = async e => {
+  const b = e.target.closest('button'), kart = e.target.closest('.onr'); if (!b || !kart) return;
+  const x = ONR.find(o => o.id === kart.dataset.id); if (!x) return;
+  const ref = istDb.collection('kk_oneri').doc(x.id);
+  try {
+    if (b.dataset.d) { if ((x.d || 'yeni') === b.dataset.d) return; await ref.update({ d: b.dataset.d, dt: firebase.firestore.FieldValue.serverTimestamp() }); x.d = b.dataset.d; }
+    else if (b.dataset.not) { const n = prompt('Oyuncuya kısa not (en çok 300 harf, boş bırakırsan silinir):', x.yn || ''); if (n == null) return; const yn = n.trim().slice(0, 300); await ref.update({ yn: yn, dt: firebase.firestore.FieldValue.serverTimestamp() }); x.yn = yn; }
+    else if (b.dataset.sil) { if (!confirm('Bu kayıt silinsin mi? Bu geri alınamaz.')) return; await ref.delete(); ONR = ONR.filter(o => o !== x); }
+    onrRozet(); onrCiz();
+  } catch (err) { alert('Kaydedilemedi: ' + (err.code || err.message)); }
+};
 function iframeAc(s, zorla) { const f = document.querySelector(`[data-b="${s}"] iframe`); if (!f.src || zorla) f.src = f.dataset.src; }
 
 /* ---------- genel ---------- */
