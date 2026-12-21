@@ -79,7 +79,9 @@
     krhM: { kapat: function () { if (typeof krhKapat === 'function') krhKapat(); else document.getElementById('krhM').classList.add('hide'); } },
     kvM: { sec: '.kvg', kapat: function () { if (typeof kvzKapat === 'function') kvzKapat(); else document.getElementById('kvM').classList.add('hide'); } },
     // 17.287: Ansiklopedi (ansiklopedi.js)
-    ansM: { sec: '.ansG', kapat: function () { if (typeof ansKapat === 'function') ansKapat(); else document.getElementById('ansM').classList.add('hide'); } }
+    ansM: { sec: '.ansG', kapat: function () { if (typeof ansKapat === 'function') ansKapat(); else document.getElementById('ansM').classList.add('hide'); } },
+    // 17.336: Öneri / Hata bildir (oneri.js)
+    onrM: { sec: '.onrB', kapat: function () { if (typeof onrKapat === 'function') onrKapat(); else document.getElementById('onrM').classList.add('hide'); } }
   };
   let katGecmis = null;
   function katKur(id) {

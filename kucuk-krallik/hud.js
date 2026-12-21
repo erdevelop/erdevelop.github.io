@@ -15,6 +15,8 @@
 
 // [kimlik, simge, Türkçe ad, İngilizce ad, ne yapar: 't:x' sekme, 'g:x' alt çubuk grubu, 'b:id' düğme, 'etk' etkinlik çipi]
 const HUD_SOL = [
+  // 17.336: Öneri / Hata bildir (oneri.js); ilk satır menünün en altında
+  ['onr', 'me-hokka', 'Öneri', 'Feedback', 'f:onrAc'],
   // 17.287: Ansiklopedi (ansiklopedi.js); sütun ters dizildiği için ilk satır menünün en altında
   ['ans', 'u-ansiklopedi', 'Ansiklopedi', 'Encyclopedia', 'f:ansAc'],
   ['etk', 'u-etkinlik', 'Etkinlik', 'Events', 'etk'],
