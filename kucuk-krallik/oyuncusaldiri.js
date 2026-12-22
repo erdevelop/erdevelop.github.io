@@ -182,10 +182,11 @@
       const yp = yagmaOran(pv.sur), y = R.win ? yagmaHesap(pv, yp, R.a) : { w: 0, s: 0, g: 0 };
       const E1 = ordKisa(R.b), A1 = ordKisa(R.a);
       // 17.246: savunanın görsel raporu için tur sayısı ve sahne anları (tek alan: kural 14 anahtar sınırı içinde)
-      let rx = null; try { rx = { tur: (R.c && R.c.sn || []).length, sn: typeof kkRapSn === 'function' && R.c ? kkRapSn(R.c.sn) : [] }; } catch (e) { rx = null; }
+      let rx = null; try { rx = { tur: (R.c && R.c.sn || []).length, sn: (typeof kkRapSn === 'function' && R.c ? kkRapSn(R.c.sn) : []).map(function (z) { return { a: z[0], b: z[1] }; }) }; // 17.338: Firestore iç içe dizi kabul etmez (invalid-argument); [[a, b]] yazılınca hiçbir saldırı gönderilemiyordu
+      } catch (e) { rx = null; }
       const kayit = { f: h.uid, fa: benAd(), to: uid, t: Date.now(), tur: 's', w: R.win ? 1 : 0, m: mis ? 1 : 0, A: ordKisa(A), A1: A1, E0: ordKisa(R.B), E1: E1, y: y }; if (rx) kayit.r = rx;
       try { await kkSureli(h.db.collection(KOL).add(kayit), 12000); }
-      catch (e) { if (e && e.code === 'permission-denied') return toast(kkL('Saldırılar henüz açılmadı (veritabanı kuralı eksik)', 'Attacks are not enabled yet (database rule missing)')); return toast(kkL('Saldırı gönderilemedi (bağlantı yok)', 'The attack could not be sent (offline)')); }
+      catch (e) { if (e && e.code === 'permission-denied') return toast(kkL('Saldırılar henüz açılmadı (veritabanı kuralı eksik)', 'Attacks are not enabled yet (database rule missing)')); const kod = String((e && e.code) || '').replace('firestore/', ''); console.error('saldırı yazılamadı', e); return toast(!kod || kod === 'zaman-asimi' || kod === 'unavailable' || kod === 'deadline-exceeded' ? kkL('Saldırı gönderilemedi (bağlantı yok)', 'The attack could not be sent (offline)') : kkL('Saldırı gönderilemedi (oyun hatası: ' + kod + '). Askerlerin yerinde; Öneri / Hata bildir’den yazabilirsin', 'The attack could not be sent (game error: ' + kod + '). Your troops are safe; please report it')); }
       // gönderildi: kendi tarafını uygula
       try { enHarca(EN); } catch (e) { }
       let dd = 0, kay = 0; const yarPay = bag(woundFrac);
@@ -249,7 +250,7 @@
     try {
       if (typeof kkRaporKaydet === 'function' && kkTot(E0) + kkTot(x.A || {}) > 0) {
         const tam = function (o) { const r = {}; for (const k in (o || {})) { const v = Math.round(+o[k] || 0); if (U[k] && v > 0) r[k] = v; } return r; };
-        const rx = x.r || {}, sn = Array.isArray(rx.sn) ? rx.sn.filter(function (z) { return Array.isArray(z) && z.length === 2; }).map(function (z) { return [tam(z[1]), tam(z[0])]; }) : [];
+        const rx = x.r || {}, sn = Array.isArray(rx.sn) ? rx.sn.filter(function (z) { return z && typeof z === 'object'; }).map(function (z) { return Array.isArray(z) ? [tam(z[1]), tam(z[0])] : [tam(z.b), tam(z.a)]; }) : [];
         const yar = top - dd, not = [];
         if (misYazi) not.push('↩️ ' + misYazi);
         rap = kkRaporKaydet({ yer: 'savunma', kind: 'oyuncu', hedef: x.f || null, ad: (x.m ? kkL('Misilleme: ', 'Retaliation: ') : '') + ad, win: !x.w, t: t,
