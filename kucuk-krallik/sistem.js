@@ -49,7 +49,7 @@ function kkSigin(auto, E0) {
   S.misilleme = { nm: raidName(), w: w, pl: pl, plt: (st.join(', ') || 'yok'), force: Object.assign({}, R.E), e: Date.now() + 1800000 };
   S.lr2 = 'Sığındın, asker kaybı yok. Köy yağmalandı: ' + (st.join(', ') || 'yok') + '. Peşlerine düş: Savaş sekmesinde Misilleme yap.';
   S.draidRep = null; S.draid = null; S.raidT = Date.now() + raidInterval();
-  try { kkRaporKaydet({ yer: 'siginma', kind: 'raid', ad: ad, win: false, A0: {}, A1: {}, E0: kkRapTam(R.E), E1: {}, loot: kkRapFark(r0), yarali: 0 }); } catch (e) { }
+  try { kkRaporKaydet({ yer: 'siginma', kind: 'raid', xy: kkRapSavasYeri(null, 'siginma') || undefined, ad: ad, win: false, A0: {}, A1: {}, E0: kkRapTam(R.E), E1: {}, loot: kkRapFark(r0), yarali: 0 }); } catch (e) { }
   if (!auto) { toast(kkL('🏚️ Sığındın: asker kaybı yok, köy yağmalandı', '🏚️ You took shelter: no soldiers lost, the village was plundered')); if (typeof sfx === 'function') sfx('lose'); save(); render(); }
   else kkOlay(kkL('🏚️ Baskında sığındın: asker kaybı yok, köy yağmalandı', '🏚️ You sheltered during a raid: no soldiers lost, village plundered'));
 }

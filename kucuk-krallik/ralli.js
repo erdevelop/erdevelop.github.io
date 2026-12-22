@@ -225,7 +225,7 @@ function rlUygula(r) {
   S.st.kill = (S.st.kill || 0) + Math.round(Math.max(0, kkTot(r.E) - kkTot(s.cap.B1)) * pay);
   r.ok = 1; r.son = { win: s.win ? 1 : 0, n: s.n, yol: s.yol, top: s.top, gon: gon, don: don, yar: yar, ol: ol, pay: Math.round(pay * 100), od: od };
   let rid = null;
-  try { kkSavasBitti(null, s.cap, ad, { r0: r0, yer: 'ralli' }); const rp = (S.raporlar || [])[0]; if (rp && rp.yer === 'ralli') rid = rp.id; } catch (e) { console.error('ralli rapor', e); }
+  try { kkSavasBitti(null, s.cap, ad, { r0: r0, yer: 'ralli', xy: r.hd === 'sry' ? [WC, WC] : null }); const rp = (S.raporlar || [])[0]; if (rp && rp.yer === 'ralli') rid = rp.id; } catch (e) { console.error('ralli rapor', e); }
   const kim = kkL(s.n + ' lord' + (s.yol ? ' ve ' + s.yol + ' yoldaş' : ''), s.n + ' lord' + (s.n > 1 ? 's' : '') + (s.yol ? ' and ' + s.yol + ' companion' + (s.yol > 1 ? 's' : '') : ''));
   const kay = kkL('Senin ' + fmt(gon) + ' askerinden ' + fmt(don) + ' döndü, ' + fmt(yar) + ' yaralı revirde, ' + fmt(ol) + ' öldü.', 'Of your ' + fmt(gon) + ' soldiers ' + fmt(don) + ' came back, ' + fmt(yar) + ' wounded in the infirmary, ' + fmt(ol) + ' died.');
   const odm = s.win && typeof postaOdMetin === 'function' ? postaOdMetin({ od: od }) : '';

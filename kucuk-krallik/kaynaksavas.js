@@ -68,6 +68,7 @@
     const A0 = ordTemiz(m.A), E0 = ordTemiz(x.A), r = dovus(m.A, E0, null, Math.max(.5, Math.min(20, +x.m || 1))), ad = String(x.a || 'Lord').slice(0, 24);
     m.A = r.surv;
     const kay = { f: oc().uid, fa: benAd(), to: x.u, t: Date.now(), tur: 'a', w: r.win ? 1 : 0, s: String(x.s || ''), A: A0, A1: ordTemiz(r.surv), E0: E0, E1: ordTemiz(r.kalan), y: { r: o.r, k: o.lv } };
+    try { const p = kkRapKaro(wObjPos(o)); if (p) kay.y.xy = p; } catch (e) { } // 17.339: savunanın raporunda savaş yeri
     gonder(kay);
     if (r.win) {
       m.ksGan = Math.min(Math.round((+x.p || 0) * (o.max || 0)), o.max || 0); m.ksYen = x.s; delete oc().o[o.id];
@@ -87,6 +88,7 @@
   window.ksOyuncuIsle = function (x, ad) {
     const m = (S.sefer || []).find(function (q) { return q.id === x.s; }), E0 = ordTemiz(x.E0), E1 = ordTemiz(x.E1), rad = (typeof RESAD !== 'undefined' && x.y && RESAD[x.y.r]) || kkL('Kaynak alanı', 'Resource site');
     let dd = 0, yar = 0, cal = 0;
+    const yeri = kkRapKaro(x.y && x.y.xy) || (m ? kkRapSavasYeri(m) : null);
     if (m) {
       for (const k in E0) { const ls = Math.min(Math.floor(m.A[k] || 0), Math.max(0, E0[k] - (E1[k] || 0))); if (ls < 1) continue; const wd = revirAl(k, Math.floor(ls * woundFrac())); m.A[k] -= ls; if (m.A[k] < 1) delete m.A[k]; dd += ls - wd; yar += wd; if (wd > 0) { S.revir = S.revir || {}; S.revir[k] = (S.revir[k] || 0) + wd; } }
       S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd;
@@ -95,7 +97,7 @@
     }
     if (x.w) S.st.bl = (S.st.bl || 0) + 1; else S.st.bw = (S.st.bw || 0) + 1;
     let rap = null;
-    try { rap = kkRaporKaydet({ yer: 'savunma', kind: 'oyuncu', hedef: x.f || null, ad: ad + ' · ' + kkT(rad), win: !x.w, t: +x.t || Date.now(), A0: E0, A1: E1, E0: ordTemiz(x.A), E1: ordTemiz(x.A1), loot: cal && x.y ? (function () { const l = {}; l[x.y.r] = -cal; return l; })() : null, yarali: yar, not: [kkL('Kaynak alanında toplayan birliğine saldırı', 'Attack on your gathering squad')] }); } catch (e) { rap = null; }
+    try { rap = kkRaporKaydet({ yer: 'savunma', kind: 'oyuncu', xy: yeri || undefined, hedef: x.f || null, ad: ad + ' · ' + kkT(rad), win: !x.w, t: +x.t || Date.now(), A0: E0, A1: E1, E0: ordTemiz(x.A), E1: ordTemiz(x.A1), loot: cal && x.y ? (function () { const l = {}; l[x.y.r] = -cal; return l; })() : null, yarali: yar, not: [kkL('Kaynak alanında toplayan birliğine saldırı', 'Attack on your gathering squad')] }); } catch (e) { rap = null; }
     if (!rap) try { postaEkle('savunma', (x.w ? '💀 ' : '🛡️ ') + ad + ' · ' + kkT(rad), kkL(x.w ? 'Toplayan birliğin yenildi' + (cal ? ', ' + fmt(cal) + ' yük kaybedildi' : '') : 'Toplayan birliğin saldırıyı püskürttü', x.w ? 'Your gatherers were beaten' + (cal ? ', ' + fmt(cal) + ' load lost' : '') : 'Your gatherers held the site'), { ik: '⚔️' }); } catch (e) { }
     try { kkOlay((x.w ? '💀 ' : '🛡️ ') + ad + kkL(x.w ? ' toplayan birliğini yendi' : ' saldırısını toplayan birliğin püskürttü', x.w ? ' beat your gatherers' : ' — your gatherers held')); } catch (e) { }
   };

@@ -59,6 +59,28 @@ function kkRaporKaydet(r) {
   const el = $('raporv'); if (el) el._h = '';
   return r;
 }
+/* 17.339: savaşın yapıldığı karo. kkRapKaro geçerli [i, j] ya da null verir; kkRapSavasYeri rapor yazılırken yeri bulur:
+   verilen yer (ek.xy) → seferin vardığı karo → harita hedefi → baskında kendi kalen. Haritada yeri olmayan savaşta (kule, destan…) null */
+function kkRapKaro(p) {
+  if (!Array.isArray(p) || p.length < 2) return null;
+  const N = typeof WN === 'number' ? WN : 127, i = Number(p[0]), j = Number(p[1]);
+  return Number.isInteger(i) && Number.isInteger(j) && i >= 0 && j >= 0 && i < N && j < N ? [i, j] : null;
+}
+function kkRapSavasYeri(m, yer, xy) {
+  try {
+    if (xy !== undefined) return kkRapKaro(xy);
+    if (m && m.x != null && m.y != null) return kkRapKaro([m.x, m.y]);
+    if (m && m.kind) return kkRapKaro(seferPos(m.kind, m.target));
+    if (yer === 'savunma' || yer === 'siginma') return kkRapKaro(KXY());
+  } catch (e) { }
+  return null;
+}
+/* rapordaki 📍 bağlantısı (tıklamayı casusyol.js dinler). r._duz: oyun dışı bağlantı sayfasında düz yazı */
+function kkRapYerHtml(r) {
+  const p = kkRapKaro(r.xy); if (!p) return '';
+  const t = '📍 ' + p[0] + ':' + p[1];
+  return r._duz ? '<span class="rvxy">' + t + '</span>' : '<a href="#" class="rvxy" data-kxyg="' + p[0] + ':' + p[1] + '" aria-label="' + kkL('Savaşın yeri ' + p[0] + ':' + p[1] + ', haritada aç', 'Battle location ' + p[0] + ':' + p[1] + ', open on map') + '">' + t + '</a>';
+}
 /* savaş yakalandıktan sonra çağrılır (kkSavasBitti içinden) */
 // savaştaki komutanlar: baş komutan (saldırı, savunma, güç, yetenekler) ve sefere katılanlar (sınıf etkisi, yetenek)
 function kkRapKomutan(ids) {
@@ -92,7 +114,7 @@ function kkRaporSavas(m, cap, ad, ek) {
   try { if (typeof olmEkle === 'function') olmEkle(Math.max(0, kkTot(cap.B0) - kkTot(cap.B1))); } catch (e) { }
   if (m && m.kind === 'wave' && r0) ad = 'Dalga ' + r0.dalga + (r0.dalga % 5 === 0 ? ' · Boss' : '');
   return kkRaporKaydet({
-    yer: ek.yer || 'saldiri', kind: m ? m.kind : '', hedef: m ? m.target : null, ad: ad, win: win,
+    yer: ek.yer || 'saldiri', kind: m ? m.kind : '', hedef: m ? m.target : null, ad: ad, win: win, xy: kkRapSavasYeri(m, ek.yer, ek.xy) || undefined,
     A0: kkRapTam(cap.A0), A1: kkRapTam(cap.A1), E0: kkRapTam(cap.B0), E1: kkRapTam(cap.B1),
     sn: kkRapSn(cap.sn), tl: kkRapTurKayit(cap), tur: (cap.sn || []).length, mx: cap.mx ? Object.fromEntries(Object.entries(cap.mx).map(function (e) { return [e[0], Math.round(e[1])]; })) : null,
     loot: ek.loot !== undefined ? ek.loot : r0 ? kkRapFark(r0) : null, // 17.246: oyuncu saldırısında gerçek yağma (bekleme sırasındaki üretim karışmasın)
@@ -175,7 +197,7 @@ function kkRapOzet(r) {
   if (r.tur) alt.push(r.tur + kkL(' tur', ' rounds'));
   if (!G && r.go) alt.push(kkL('güç ', 'power ') + String(r.go).replace('.', kkL(',', '.')) + ' : 1' + (r.go >= 1 ? kkL(' ' + r._kim + ' lehine', ' in ' + r._kim + '’s favour') : kkL(' düşman lehine', ' in the enemy’s favour'))); // 17.311: paylaşılan rapor
   if (G && G.oran < 9) alt.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1' + (G.oran >= 1 ? kkL(' senin lehine', ' in your favour') : kkL(' düşman lehine', ' in the enemy’s favour')));
-  h += '<div class="rvband' + (iyi ? '' : ' kot') + '"><span class="rvbi">' + kkRapIkon(r) + '</span><div><b>' + kkEsc(kkRapSonuc(r).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
+  h += '<div class="rvband' + (iyi ? '' : ' kot') + '"><span class="rvbi">' + kkRapIkon(r) + '</span>' + kkRapYerHtml(r) + '<div><b>' + kkEsc(kkRapSonuc(r).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
   if (Array.isArray(r.not) && r.not.length) h += r.not.map(function (x) { return '<p class="eff" style="margin:0 0 6px"><small>' + kkEsc(String(x)) + '</small></p>'; }).join('');
   if (r.yer === 'canavar') h += '<p class="eff">' + kkL('Lonca canavarına ', 'You dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the guild monster') + (r.yikildi ? kkL('; canavar yıkıldı!', '; the monster fell!') : '') + '</p>';
   if (r.yer === 'kusatma') h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : '') + '</p>';
@@ -223,7 +245,7 @@ function kkRapOzet(r) {
 function kkRapDetay(r) {
   let h = '<div class="rdet">';
   if (r.yer === 'siginma') {
-    h += '<p class="eff">' + kkL('Baskın geldiğinde askerlerin savaşmadı, kimse ölmedi. Haydutlar köyü yağmaladı: ', 'Your soldiers did not fight when the raid came, nobody died. The raiders plundered the village: ') + '<b>' + kkEsc(kkRapLoot(r.loot) || kkL('hiçbir şey', 'nothing')) + '</b>.</p>';
+    h += '<p class="eff">' + kkL('Baskın geldiğinde askerlerin savaşmadı, kimse ölmedi. Haydutlar köyü yağmaladı: ', 'Your soldiers did not fight when the raid came, nobody died. The raiders plundered the village: ') + '<b>' + kkEsc(kkRapLoot(r.loot) || kkL('hiçbir şey', 'nothing')) + '</b>.</p>' + (r.xy ? '<p class="eff">' + kkRapYerHtml(r) + '</p>' : '');
     if (kkTot(r.E0)) h += '<p class="eff">' + kkL('Düşman: ', 'Enemy: ') + kkEsc(Object.keys(r.E0).map(function (k) { return fmt(r.E0[k]) + ' ' + kkT(U[k] ? U[k].n : k); }).join(', ')) + '</p>';
     return h + '</div>';
   }

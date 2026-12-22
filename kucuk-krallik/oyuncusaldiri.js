@@ -184,6 +184,7 @@
       // 17.246: savunanın görsel raporu için tur sayısı ve sahne anları (tek alan: kural 14 anahtar sınırı içinde)
       let rx = null; try { rx = { tur: (R.c && R.c.sn || []).length, sn: (typeof kkRapSn === 'function' && R.c ? kkRapSn(R.c.sn) : []).map(function (z) { return { a: z[0], b: z[1] }; }) }; // 17.338: Firestore iç içe dizi kabul etmez (invalid-argument); [[a, b]] yazılınca hiçbir saldırı gönderilemiyordu
       } catch (e) { rx = null; }
+      const yeri = kkRapKaro(oyYer(uid)); if (yeri && rx) rx.xy = yeri; // 17.339: savaş yeri (düz sayı dizisi, Firestore kabul eder)
       const kayit = { f: h.uid, fa: benAd(), to: uid, t: Date.now(), tur: 's', w: R.win ? 1 : 0, m: mis ? 1 : 0, A: ordKisa(A), A1: A1, E0: ordKisa(R.B), E1: E1, y: y }; if (rx) kayit.r = rx;
       try { await kkSureli(h.db.collection(KOL).add(kayit), 12000); }
       catch (e) { if (e && e.code === 'permission-denied') return toast(kkL('Saldırılar henüz açılmadı (veritabanı kuralı eksik)', 'Attacks are not enabled yet (database rule missing)')); const kod = String((e && e.code) || '').replace('firestore/', ''); console.error('saldırı yazılamadı', e); return toast(!kod || kod === 'zaman-asimi' || kod === 'unavailable' || kod === 'deadline-exceeded' ? kkL('Saldırı gönderilemedi (bağlantı yok)', 'The attack could not be sent (offline)') : kkL('Saldırı gönderilemedi (oyun hatası: ' + kod + '). Askerlerin yerinde; Öneri / Hata bildir’den yazabilirsin', 'The attack could not be sent (game error: ' + kod + '). Your troops are safe; please report it')); }
@@ -198,11 +199,11 @@
       const g = gun(), o = oy(); if (!mis) { g.n++; g.h[uid] = 1; } else delete o.mis[uid];
       if (ist) ist.u = 1; o.sal = 1; if (S.kalkan && S.kalkan > Date.now()) { S.kalkan = 0; toast('🛡️ ' + kkL('Saldırdığın için Barış kalkanın kalktı', 'Your Peace shield ended because you attacked')); }
       const ad = u.ad || 'Lord';
-      if (R.c && R.c.A0) try { kkSavasBitti(null, R.c, (mis ? '↩️ ' : '⚔️ ') + ad, { r0: r0, kah: kahs, yer: mis ? 'misilleme' : 'oyuncu', loot: R.win ? lootYap(y, 1) : null }); } catch (e) { console.error('oyuncu saldırı', e); }
+      if (R.c && R.c.A0) try { kkSavasBitti(null, R.c, (mis ? '↩️ ' : '⚔️ ') + ad, { r0: r0, kah: kahs, yer: mis ? 'misilleme' : 'oyuncu', xy: yeri, loot: R.win ? lootYap(y, 1) : null }); } catch (e) { console.error('oyuncu saldırı', e); }
       postaEkle('savas', (mis ? '↩️ ' + kkL('Misilleme: ', 'Retaliation: ') : '⚔️ ' + kkL('Saldırı: ', 'Attack: ')) + ad + ' · ' + (R.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')),
         (tk != null ? kkL('Birlik: ', 'Squad: ') + otkAd(tk) + '\n' : '') + kkL('Gönderdiğin ordu: ', 'Your army: ') + ordYazi(A) + '\n' + kkL('Savunan ordu: ', 'Defending army: ') + ordYazi(R.B) + '\n' +
         kkL('Sağ kalanlar: ', 'Survivors: ') + ordYazi(R.a) + ' · ' + kkL('rakipte ', 'enemy ') + ordYazi(R.b) + '\n' +
-        (R.win ? kkL('Yağma: ', 'Plunder: ') + kaySatir(y) + ' · 🏆 +' + KUPA_W : '🏆 −' + KUPA_L) + (kay ? ' · ' + kkL('kayıp ', 'losses ') + fmt(kay) : ''), { ik: mis ? '↩️' : '⚔️' });
+        (R.win ? kkL('Yağma: ', 'Plunder: ') + kaySatir(y) + ' · 🏆 +' + KUPA_W : '🏆 −' + KUPA_L) + (kay ? ' · ' + kkL('kayıp ', 'losses ') + fmt(kay) : ''), { ik: mis ? '↩️' : '⚔️', xy: yeri || undefined });
       try { sfx(R.win ? 'win' : 'lose'); } catch (e) { }
       save(); render(); kartYenile(); yayinla();
     } finally { salMesgul = false; }
@@ -253,7 +254,7 @@
         const rx = x.r || {}, sn = Array.isArray(rx.sn) ? rx.sn.filter(function (z) { return z && typeof z === 'object'; }).map(function (z) { return Array.isArray(z) ? [tam(z[1]), tam(z[0])] : [tam(z.b), tam(z.a)]; }) : [];
         const yar = top - dd, not = [];
         if (misYazi) not.push('↩️ ' + misYazi);
-        rap = kkRaporKaydet({ yer: 'savunma', kind: 'oyuncu', hedef: x.f || null, ad: (x.m ? kkL('Misilleme: ', 'Retaliation: ') : '') + ad, win: !x.w, t: t,
+        rap = kkRaporKaydet({ yer: 'savunma', kind: 'oyuncu', xy: kkRapKaro(rx.xy) || kkRapSavasYeri(null, 'savunma') || undefined, hedef: x.f || null, ad: (x.m ? kkL('Misilleme: ', 'Retaliation: ') : '') + ad, win: !x.w, t: t,
           A0: tam(E0), A1: tam(E1), E0: tam(x.A), E1: tam(x.A1), sn: sn, tur: +rx.tur || sn.length || 0, loot: x.w ? lootYap(al, -1) : null, yarali: yar, not: not, kupa: x.w ? -KUPA_W : KUPA_L });
       }
     } catch (e) { console.error('savunma raporu', e); rap = null; }
