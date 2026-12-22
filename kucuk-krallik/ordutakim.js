@@ -306,17 +306,29 @@ function otkOtoKur() {
   const u = {}; for (const k in U) u[k] = 1e9; T[0].u = u; S.takimOto = 1;
 }
 function otkTakimVar() { if (!kahAcik()) return false; try { otkOtoKur(); } catch (e) { } const T = otkVeri(); for (let i = 0; i < OTK_N; i++) if (otkTop(otkBirlik(i)) || otkKomlar(T[i]).length) return true; return false; }
-function otkKartlar() {
+// sc: arena / oyuncu saldırısı penceresinde (17.337) seçili birlik; verilirse kartlar data-asb taşır ve harita seçimine dokunmaz
+function otkKartlar(sc) {
+  const as = sc !== undefined;
   const T = otkVeri(), el = otkElleMi(); let h = '';
   for (let i = 0; i < OTK_N; i++) {
     const A = otkBirlik(i), ks = otkKomlar(T[i]), n = otkTop(A); if (!n && !ks.length) continue;
     const sf = otkSefer(i), hz = otkHazir(i); let ev = 0; for (const k in A) ev += Math.min(A[k], Math.floor(S.ar[k] || 0));
-    const G = otkGuc(A, ks), on = !el && window.otkSec === i;
+    const G = otkGuc(A, ks), on = as ? sc === i : !el && window.otkSec === i;
     let por = ''; for (let j = 0; j < Math.min(OTK_KMAX, Math.max(1, otkYer())); j++) por += ks[j] ? otkPor(ks[j], 'otkp' + (j ? '' : ' otkl')) : '<span class="otkp otkpe">+</span>';
-    h += '<button class="otkt' + (on ? ' on' : '') + (hz ? '' : ' off') + '" data-otksf="' + i + '"' + (hz ? '' : ' disabled') + '><i class="otkt0">' + OTK_ROMA[i] + '</i><span class="otkps">' + por + '</span><b>' + kkEsc(otkAd(i)) + '</b><em>' + otkKisa(G.v) + '</em><small>' + (sf ? '⏳ ' + kkL('seferde', 'marching') : !hz ? kkL('asker evde yok', 'troops away') : fmt(ev) + kkL(' asker', ' soldiers') + (ev < n ? ' · ' + Math.round(ev / n * 100) + '%' : '')) + '</small></button>';
+    h += '<button class="otkt' + (on ? ' on' : '') + (hz ? '' : ' off') + '" data-' + (as ? 'asb' : 'otksf') + '="' + i + '"' + (hz ? '' : ' disabled') + '><i class="otkt0">' + OTK_ROMA[i] + '</i><span class="otkps">' + por + '</span><b>' + kkEsc(otkAd(i)) + '</b><em>' + otkKisa(G.v) + '</em><small>' + (sf ? '⏳ ' + kkL('seferde', 'marching') : !hz ? kkL('asker evde yok', 'troops away') : fmt(ev) + kkL(' asker', ' soldiers') + (ev < n ? ' · ' + Math.round(ev / n * 100) + '%' : '')) + '</small></button>';
   }
   h += '<button class="otkt otke otkk" data-otksf="o"><span>＋</span><b>' + kkL('Birlikler', 'Squads') + '</b><small>' + kkL('kur, düzenle', 'build, edit') + '</small></button>';
   return h;
+}
+/* 17.337: birliğin sefere katılacak komutanları ve birlik bağlamı (arena, oyuncuya saldırı: sefer kaydı olmadan savaşılır).
+   fn, seferdeki gibi birliğin komutanları (_kahAktif) ve "Önce üst kademe" dağılımıyla (_kdmM) çalışır. */
+function otkKahs(i) { const t = otkVeri()[i]; if (!t) return []; return otkKomlar(t).map(function (id) { return 'k_' + id; }).filter(function (id) { return !kahMesgul(id) && kahBul(id); }).slice(0, otkYer()); }
+function otkEvde(i) { const A = otkBirlik(i), o = {}; for (const k in A) { const n = Math.min(A[k], Math.floor(S.ar[k] || 0)); if (n > 0) o[k] = n; } return o; }
+function otkBaglam(i, A, fn, kd) {
+  if (i == null) return fn();
+  const k0 = window._kahAktif, m0 = window._kdmM, sf = function () { try { _kdmC = { t: 0 }; } catch (e) { } };
+  window._kahAktif = otkKahs(i).map(kahBul); window._kdmM = { A: A, kd: kd || otkKdPlan(i, A) }; sf();
+  try { return fn(); } finally { window._kahAktif = k0; window._kdmM = m0; sf(); }
 }
 function otkSeferOrdu() {
   if (!otkTakimVar()) return null; // takım yoksa eski görünüm
@@ -400,7 +412,7 @@ function otkSeferKartKur() {
   document.addEventListener('click', function (e) {
     const b = e.target.closest('[data-otksf]'); if (b) {
       e.stopPropagation(); const v = b.dataset.otksf;
-      if (v === 'o') { try { if (window.mapOpen) mapKapa(); } catch (x) { } try { hudSekme('o'); } catch (x) { const t = document.querySelector('.tab[data-t="o"]'); if (t) t.click(); } try { atSec('o', 'tak'); } catch (x) { } return; }
+      if (v === 'o') { try { if (window.mapOpen) mapKapa(); } catch (x) { } try { kkMKapat(); } catch (x) { } try { hudSekme('o'); } catch (x) { const t = document.querySelector('.tab[data-t="o"]'); if (t) t.click(); } try { atSec('o', 'tak'); } catch (x) { } return; }
       if (v === 'n') { try { if (window.mapOpen) mapKapa(); } catch (x) { } try { kkMKapat(); } catch (x) { } try { hudSekme('o'); } catch (x) { const t = document.querySelector('.tab[data-t="o"]'); if (t) t.click(); } try { atSec('o', 'tak'); } catch (x) { } setTimeout(function () { otkAc(0); }, 120); return; }
       otkSefereHazirla(+v, false); return;
     }

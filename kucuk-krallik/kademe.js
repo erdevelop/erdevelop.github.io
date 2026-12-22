@@ -71,6 +71,15 @@ function kdmCarpan(k) {
   const v = kdmOrt(Math.max(0, own - y.n), a);
   _kdmC[k] = v; return v;
 }
+// 17.337: sefer kaydı olmayan savaşta (oyuncuya saldırı) ölenler, savaşa giden kademelerden düşer.
+// kd: savaşa giden plan, n0 → n1: giden ve sağ dönen, olu: ölen (revire gitmeyen). S.ar ve S.revir güncellendikten sonra çağrılır.
+function kdmOlenDus(k, kd, n0, n1, olu) {
+  if (!kd || !(n0 > n1)) return;
+  const KD = kdmVeri(), kay = n0 - n1, a = kdmSay(k);
+  for (let i = 0; i < 3; i++) { const v = kd[i] || 0, d = v - Math.floor(v * n1 / n0); a[i] = Math.max(0, a[i] - Math.round(d * Math.min(1, olu / kay))); }
+  if (a[0] + a[1] + a[2] > 0) KD[k] = a; else delete KD[k];
+  S.kdT[k] = kdmSahip(k); _kdmC = { t: 0 };
+}
 // sefer çözülürken o seferin kademeleri; kayıplar o kademelerden düşer
 function kdmSeferSar() {
   if (typeof seferCoz !== 'function' || seferCoz._kdm) return;
