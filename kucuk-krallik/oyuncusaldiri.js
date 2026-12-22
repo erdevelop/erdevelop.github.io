@@ -130,7 +130,7 @@
   function saldiriAc(uid) {
     const u = bul(uid); if (!u) return toast(kkL('Oyuncu bulunamadı', 'Player not found'));
     const mis = misVar(uid), e1 = engel(u, mis) || benEngel(uid, mis); if (e1) return toast(e1);
-    if (typeof arenaDene === 'function') arenaDene(opp(u));
+    if (typeof arenaDene === 'function') arenaDene(opp(u), true); // 17.337: birlik seçili açılır
   }
   if (typeof asmGovde === 'function') {
     const eskiG = asmGovde;
@@ -142,7 +142,7 @@
         h = h.replace(kkL('Oyuncu · yalnızca sparring', 'Player · sparring only'), (mis ? kkL('Oyuncu · ↩️ misilleme hakkın var', 'Player · ↩️ you may retaliate') : kkL('Oyuncu · gerçek saldırıya açık', 'Player · open to real attack')))
           .replace(kkL('Gerçek oyunculara saldırılamaz.', 'Real players cannot be attacked.'), kkL('Gerçek saldırıda kayıplar gerçektir; kazanırsan odun ve taşının %' + Math.round(yp * 100) + '’ini yağmalarsın, ama en çok sağ kalan askerlerinin taşıyabildiği kadar (asker başına eğitim bedeli). Altın yağmalanmaz. Saldırmak Barış kalkanını ve yeni oyuncu korumanı bitirir. ', 'In a real attack losses are real; win and you plunder ' + Math.round(yp * 100) + '% of their wood and stone, up to what your surviving soldiers can carry (each carries its training cost). Gold is never plundered. Attacking ends your Peace shield and new player protection. ') + (ist && ist.e > Date.now() && !ist.u ? kkL('Casus istihbaratı: güç +%' + Math.round(ist.b * 100) + '. ', 'Spy intel: +' + Math.round(ist.b * 100) + '% power. ') : ''));
         const at = h.lastIndexOf('</div><small class="asmn">');
-        const btn = '<button class="asmg" data-as="oysal">' + (mis ? '↩️ ' + kkL('Misilleme', 'Retaliate') : '⚔️ ' + kkL('Gerçek saldırı', 'Real attack')) + ' · ⚡' + EN + '</button>';
+        const btn = '<button class="asmg" data-as="oysal">' + (mis ? '↩️ ' + kkL('Misilleme', 'Retaliate') : '⚔️ ' + kkL('Gerçek saldırı', 'Real attack')) + (_asm.tk != null ? ' · ' + kkEsc(otkAd(_asm.tk)) : '') + ' · ⚡' + EN + '</button>';
         if (at > 0) h = h.slice(0, at) + btn + h.slice(at);
       } catch (e) { }
       return h;
@@ -161,7 +161,8 @@
     return { a: a, b: b, B: B, c: c, win: kkTot(b) < .5 && kkTot(a) >= .5 };
   }
   let salMesgul = false;
-  async function saldir(uid, A) {
+  // tk: saldıran birlik (17.337). Birliğin komutanları savaşa katılır, kazanınca deneyim alır; askerler birliğin evdekiyle sınırlıdır.
+  async function saldir(uid, A, tk) {
     if (salMesgul) return; salMesgul = true;
     try {
       const h = await tut(); if (!h) return toast(kkL('Saldırı için hesabınla giriş yapmalısın', 'Sign in to attack players'));
@@ -171,8 +172,13 @@
       const mis = misVar(uid), e1 = engel(u, mis) || benEngel(uid, mis); if (e1) return toast(e1);
       // 17.251: "son 4 saatte saldırı yediyse korunur" denetimi kalktı (Erdal)
       try { if (typeof enDurum === 'function' && enDurum().v < EN) return enHarca(EN); } catch (e) { }
+      // bağlantı beklenirken birlik sefere çıkmış ya da askerler azalmış olabilir
+      if (tk != null && !otkHazir(tk)) return toast(kkL('Bu birlik şu an hazır değil', 'This squad is not ready right now'));
+      const elde = tk != null ? otkEvde(tk) : S.ar, A0 = A; A = {}; for (const k in A0) { const n = Math.min(Math.floor(A0[k] || 0), Math.floor(elde[k] || 0)); if (n > 0) A[k] = n; }
+      if (tot(A) < 1) return toast(kkL('Asker seç', 'Pick soldiers'));
+      const kahs = tk != null ? otkKahs(tk) : [], kd = tk != null ? otkKdPlan(tk, A) : null, bag = function (fn) { return tk != null ? otkBaglam(tk, A, fn, kd) : fn(); };
       const ist = oy().ist[uid], bon = ist && ist.e > Date.now() && !ist.u ? ist.b : 0;
-      const r0 = typeof kkRap0 === 'function' ? kkRap0() : null, R = simule(u, A, bon), pv = u.pv || {};
+      const r0 = typeof kkRap0 === 'function' ? kkRap0() : null, R = bag(function () { return simule(u, A, bon); }), pv = u.pv || {};
       const yp = yagmaOran(pv.sur), y = R.win ? yagmaHesap(pv, yp, R.a) : { w: 0, s: 0, g: 0 };
       const E1 = ordKisa(R.b), A1 = ordKisa(R.a);
       // 17.246: savunanın görsel raporu için tur sayısı ve sahne anları (tek alan: kural 14 anahtar sınırı içinde)
@@ -182,17 +188,18 @@
       catch (e) { if (e && e.code === 'permission-denied') return toast(kkL('Saldırılar henüz açılmadı (veritabanı kuralı eksik)', 'Attacks are not enabled yet (database rule missing)')); return toast(kkL('Saldırı gönderilemedi (bağlantı yok)', 'The attack could not be sent (offline)')); }
       // gönderildi: kendi tarafını uygula
       try { enHarca(EN); } catch (e) { }
-      let dd = 0, kay = 0;
-      for (const k in A) { const n = A[k], m = R.a[k] >= .5 ? Math.round(R.a[k]) : 0; if (n > m) { const ls = n - m, wd = revirAl(k, Math.floor(ls * woundFrac())); kay += ls; dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } } S.ar[k] = (S.ar[k] || 0) - n + m; }
+      let dd = 0, kay = 0; const yarPay = bag(woundFrac);
+      for (const k in A) { const n = A[k], m = R.a[k] >= .5 ? Math.round(R.a[k]) : 0; if (n > m) { const ls = n - m, wd = revirAl(k, Math.floor(ls * yarPay)); kay += ls; dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } S.ar[k] = (S.ar[k] || 0) - ls; if (kd && kd[k] && typeof kdmOlenDus === 'function') kdmOlenDus(k, kd[k], n, m, ls - wd); } }
+      if (R.win) kahs.forEach(function (id) { try { kahXp(kahBul(id), 1); } catch (e) { } });
       S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.max(0, Math.round(kkTot(R.B) - kkTot(R.b)));
       if (R.win) { const c = cap(S.lv); if (y.w) S.w = kkTas(c, (S.w || 0) + y.w); if (y.s) S.s = kkTas(c, (S.s || 0) + y.s); if (y.g) { S.g = (S.g || 0) + y.g; S.st.g = (S.st.g || 0) + y.g; } S.kupa = (S.kupa || 0) + KUPA_W; S.st.oyz = (S.st.oyz || 0) + 1; }
       else S.kupa = Math.max(0, (S.kupa || 0) - KUPA_L);
       const g = gun(), o = oy(); if (!mis) { g.n++; g.h[uid] = 1; } else delete o.mis[uid];
       if (ist) ist.u = 1; o.sal = 1; if (S.kalkan && S.kalkan > Date.now()) { S.kalkan = 0; toast('🛡️ ' + kkL('Saldırdığın için Barış kalkanın kalktı', 'Your Peace shield ended because you attacked')); }
       const ad = u.ad || 'Lord';
-      if (R.c && R.c.A0) try { kkSavasBitti(null, R.c, (mis ? '↩️ ' : '⚔️ ') + ad, { r0: r0, yer: mis ? 'misilleme' : 'oyuncu', loot: R.win ? lootYap(y, 1) : null }); } catch (e) { console.error('oyuncu saldırı', e); }
+      if (R.c && R.c.A0) try { kkSavasBitti(null, R.c, (mis ? '↩️ ' : '⚔️ ') + ad, { r0: r0, kah: kahs, yer: mis ? 'misilleme' : 'oyuncu', loot: R.win ? lootYap(y, 1) : null }); } catch (e) { console.error('oyuncu saldırı', e); }
       postaEkle('savas', (mis ? '↩️ ' + kkL('Misilleme: ', 'Retaliation: ') : '⚔️ ' + kkL('Saldırı: ', 'Attack: ')) + ad + ' · ' + (R.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')),
-        kkL('Gönderdiğin ordu: ', 'Your army: ') + ordYazi(A) + '\n' + kkL('Savunan ordu: ', 'Defending army: ') + ordYazi(R.B) + '\n' +
+        (tk != null ? kkL('Birlik: ', 'Squad: ') + otkAd(tk) + '\n' : '') + kkL('Gönderdiğin ordu: ', 'Your army: ') + ordYazi(A) + '\n' + kkL('Savunan ordu: ', 'Defending army: ') + ordYazi(R.B) + '\n' +
         kkL('Sağ kalanlar: ', 'Survivors: ') + ordYazi(R.a) + ' · ' + kkL('rakipte ', 'enemy ') + ordYazi(R.b) + '\n' +
         (R.win ? kkL('Yağma: ', 'Plunder: ') + kaySatir(y) + ' · 🏆 +' + KUPA_W : '🏆 −' + KUPA_L) + (kay ? ' · ' + kkL('kayıp ', 'losses ') + fmt(kay) : ''), { ik: mis ? '↩️' : '⚔️' });
       try { sfx(R.win ? 'win' : 'lose'); } catch (e) { }
@@ -293,9 +300,10 @@
     if (b.dataset.oyc) { casusGonder(b.dataset.oyc); try { render(); } catch (x) { } return; }
     if (b.dataset.oys) { saldiriAc(b.dataset.oys); return; }
     if (!_asm || !_asm.opp || !_asm.opp.oyn) return;
-    const A = asmTemiz(_asm.A); if (tot(A) < 1) return toast(kkL('Asker seç', 'Pick soldiers'));
+    const A = asmTemiz(_asm.A), tk = _asm.tk; if (tot(A) < 1) return toast(kkL('Asker seç', 'Pick soldiers'));
+    if (tk == null && kahAcik()) return toast(otkHazirBul(null) < 0 ? kkL('Hazır birlik yok: Ordu › Birlikler', 'No squad ready: Army › Squads') : kkL('Önce yukarıdan bir birlik seç', 'Pick a squad above first'));
     if (b.dataset.onay !== '1') { b.dataset.onay = '1'; b.textContent = '⚔️ ' + kkL('Emin misin? Kayıplar gerçek', 'Sure? Losses are real'); return; }
-    const uid = _asm.opp.id; kkMKapat(); saldir(uid, A);
+    const uid = _asm.opp.id; kkMKapat(); saldir(uid, A, tk);
   }, true);
 
   /* ---------- 17.169: haritada kalkan kubbesi ----------
