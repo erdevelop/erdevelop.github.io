@@ -21,6 +21,7 @@ function kkRapPaket(r, tam) {
   ['yikildi', 'ali', 'cesur'].forEach(function (k) { if (r[k]) p[k] = 1; });
   if (r.loot) p.loot = r.loot;
   if (r.col) p.col = r.col;
+  if (kkRapKaro(r.xy)) p.xy = kkRapKaro(r.xy); // 17.339
   if (r.hay) { const h = r.hay; p.hay = { t: h.t, i: h.i, n: h.n, can0: h.can0, c1: h.c1, c2: h.c2, vur: h.vur, z: h.z, zy: h.zy ? [h.zy[0]] : undefined }; }
   if (r.kmk && r.kmk.length) p.kmk = r.kmk.slice(0, 5).map(function (k) { const o = { kart: k.kart, ad: k.ad, sv: k.sv, y: k.y, k: String(k.k || (k.e && k.e[0]) || '').slice(0, 60) }; if (tam) { o.e = (k.e || []).slice(0, 8).map(function (x) { return String(x).slice(0, 120); }); if (k.bas) o.bas = 1; if (k.sef) o.sef = 1; } return o; });
   if (tam) { if (r.mx) p.mx = r.mx; if (r.tl) p.tl = r.tl; if (r.hava) p.hava = r.hava; if (r.tak) p.tak = r.tak; if (r.dtak) p.dtak = r.dtak; }
@@ -53,6 +54,7 @@ function kkRapTemiz(s) {
   ['yikildi', 'ali', 'cesur'].forEach(function (k) { if (p[k]) r[k] = true; });
   if (p.loot && typeof p.loot === 'object') { const l = {}; let v_ = 0; for (const k in RAP_RAD) { const v = +p.loot[k]; if (isFinite(v) && v) { l[k] = Math.max(-1e12, Math.min(1e12, Math.round(v))); v_ = 1; } } const rl = kkRapSay(p.loot.rel, 1e6); if (rl) { l.rel = rl; v_ = 1; } if (v_) r.loot = l; }
   if (typeof p.col === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(p.col)) r.col = p.col;
+  if (kkRapKaro(p.xy)) r.xy = kkRapKaro(p.xy);
   if (p.hay && typeof p.hay === 'object') {
     const h = p.hay, n = Array.isArray(h.n) ? h.n : [];
     r.hay = { t: /^[a-z]{1,12}$/.test(h.t || '') ? h.t : '', i: typeof h.i === 'string' && /^[^<>&"'\\]{1,8}$/.test(h.i) ? h.i : '🐾', n: [kkRapYazi(n[0], 30) || '?', kkRapYazi(n[1] || n[0], 30) || '?'],
@@ -258,7 +260,7 @@ function kkRapBagAc() {
   kkRapGetir(id).then(function (r) {
     const ic = ov.querySelector('.rpbi');
     if (!r) { ic.innerHTML = '<p class="eff">' + kkL('Bu rapor bulunamadı ya da silinmiş.', 'This report was not found or has been deleted.') + '</p>'; return; }
-    ov._r = r; kkRapTurA[r.id] = 1;
+    ov._r = r; r._duz = 1; kkRapTurA[r.id] = 1;
     ov.querySelector('h3').innerHTML = '📜 ' + kkL('Savaş raporu', 'Battle report') + ' · ' + kkEsc(r._kim);
     ic.innerHTML = kkRapPayHtml(r);
   });
@@ -324,7 +326,7 @@ async function kkRapResim(r) {
   kkRpYuv(c, P, y, W - 2 * P, 70, 14); c.fillStyle = bg; c.fill(); c.lineWidth = 1.5; c.strokeStyle = iyi ? 'rgba(110,200,125,.8)' : 'rgba(230,110,95,.8)'; c.stroke();
   c.textAlign = 'left'; c.font = '36px ' + F; c.fillStyle = '#fff'; c.fillText(kkRapIkon(r), P + 12, y + 48);
   c.font = '900 26px ' + F; c.fillStyle = iyi ? '#9be3a6' : '#ff9d90'; c.fillText(kkRpKes(c, kkRapSonuc(r).toLocaleUpperCase(kkL('tr', 'en')), W - 2 * P - 80), P + 66, y + 32);
-  const alt = [kkT(r.ad || '')]; if (r.tur) alt.push(r.tur + kkL(' tur', ' rounds'));
+  const alt = [kkT(r.ad || '')]; if (kkRapKaro(r.xy)) alt.push('📍 ' + r.xy[0] + ':' + r.xy[1]); if (r.tur) alt.push(r.tur + kkL(' tur', ' rounds'));
   if (go) alt.push(kkL('güç ', 'power ') + String(go).replace('.', kkL(',', '.')) + ' : 1');
   c.font = '600 13px ' + F; c.fillStyle = YAZ; c.fillText(kkRpKes(c, alt.join(' · '), W - 2 * P - 80), P + 66, y + 54);
   y += 88;
