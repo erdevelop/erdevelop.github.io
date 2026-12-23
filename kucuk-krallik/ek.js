@@ -149,7 +149,7 @@ function yetHtml(k) {
   const sv = k.sv || 1, my = Array.isArray(k.yet) ? k.yet : [];
   const yn = function (x) { return kkL(YET[x].n, YET[x].ne); }, yd = function (x) { return kkL(YET[x].d, YET[x].de); };
   let h = '<div style="margin-top:10px"><b style="font-size:13px">' + kkL('Komutan ustalıkları', 'Commander masteries') + '</b><p class="eff" style="margin:2px 0 6px">' + kkL('Komutan belirli seviyelerde yeni bir ustalık yuvası açar. Bir kez seçilir; değiştirmek 100 altın.', 'The commander unlocks a new mastery slot at certain levels. Chosen once; changing costs 100 gold.') + '</p>';
-  let secildi = false; // 17.359: yalnız sıradaki boş yuva seçim düğmelerini gösterir, ötekiler tek satır
+  let secildi = false; // 17.360: yalnız sıradaki boş yuva seçim düğmelerini gösterir, ötekiler tek satır
   YET_SV.forEach(function (lv, i) {
     const id = my[i];
     if (sv < lv) { h += '<p class="eff" style="margin:4px 0">🔒 ' + kkL((i + 1) + '. yuva · Sv ' + kkDe(lv) + ' açılır', 'Slot ' + (i + 1) + ' · opens at Lv ' + lv) + '</p>'; return; }
