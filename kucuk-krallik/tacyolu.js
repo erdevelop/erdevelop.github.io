@@ -52,7 +52,7 @@ function tyKontrol() {
   try { kkOlay(msg); } catch (e) { } try { toast(msg); } catch (e) { } try { sfx('coin'); } catch (e) { }
   save(); try { render(); } catch (e) { }
 }
-function tyEtki(n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker gücü +%' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army power +' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + '%, ' + 2 * n + ' skill points'); }
+function tyEtki(n) { return kkL('üretim +%' + 2 * Math.min(n, 40) + ', asker gücü +%' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 2 * Math.min(n, 40) + '%, army power +' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + '%, ' + 2 * n + ' skill points'); }
 function tyHtml() {
   const T = tyDurum(), L = tyListe(), cr = kkTacKaz(), el = S.cr || 0;
   const gecmis = L.filter(function (m) { return m.tamam; }), gelecek = L.filter(function (m) { return !m.tamam; });

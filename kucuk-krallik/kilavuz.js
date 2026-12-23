@@ -92,7 +92,7 @@ const KVZ = [
     const ab = (L.main >= 7 ? 1.2 : L.main >= 4 ? 1.1 : 1) + .03 * Math.max(0, L.main - 10);
     const sat = [
       [kkL('Ana bina', 'Town hall'), kkL('Sv 4: ×1,1 · Sv 7: ×1,2 · Sv 10’dan sonra her seviye +0,03', 'Lv 4: ×1.1 · Lv 7: ×1.2 · +0.03 per level after 10'), '×' + ab.toFixed(2)],
-      [kkL('Taç', 'Crowns'), kkL('Taç başına +%5, <b>en çok 40 taç</b> (+%200)', '+5% per crown, <b>up to 40 crowns</b> (+200%)'), '×' + (1 + .05 * Math.min(cr, 40)).toFixed(2)],
+      [kkL('Taç', 'Crowns'), kkL('Taç başına +%2, <b>en çok 40 taç</b> (+%80)', '+2% per crown, <b>up to 40 crowns</b> (+80%)'), '×' + (1 + KK_TAC_UR * Math.min(cr, 40)).toFixed(2)],
       [kkL('Bereket yeteneği', 'Bounty skill'), kkL('Seviye başına +%5, sınırsız', '+5% per level, no limit'), '×' + (1 + .05 * S.sk.eco).toFixed(2)],
       [kkL('Kalıntılar', 'Relics'), kkL('Kalıntı başına +%1', '+1% per relic'), '×' + (1 + .01 * (S.rel || 0)).toFixed(2)],
       [kkL('Mutluluk', 'Happiness'), kkL('0 mutlulukta ×0,85, 100’de ×1,15', '×0.85 at 0, ×1.15 at 100'), '×' + mutMul().toFixed(2)],
@@ -357,7 +357,7 @@ const KVZ = [
   }, k: ['lordguc', 'yetenek', 'harika', 'hanedan', 'devret'] },
   { id: 'tac', t: 'l', b: ['Taçlar ve taç yolu', 'Crowns and the crown path'], h: function () {
     const cr = kkTacKaz(), L = typeof tyListe === 'function' ? tyListe() : [], T = typeof tyDurum === 'function' ? tyDurum() : { a: {}, o: {} };
-    const etki = function (n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker +%' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army +' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + '%, ' + 2 * n + ' skill points'); };
+    const etki = function (n) { return kkL('üretim +%' + 2 * Math.min(n, 40) + ', asker +%' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 2 * Math.min(n, 40) + '%, army +' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + '%, ' + 2 * n + ' skill points'); };
     const dur = function (m) { return T.a[m.id] ? '✓' : T.o[m.id] ? kkL('önceden', 'before') : m.tamam ? '✓' : '—'; };
     const cag = L.filter(function (m) { return m.tur === 'c'; }).map(function (m) { return [kkEsc(kkL(m.ad[0], m.ad[1])), kkL('Ana bina Sv ', 'Town hall Lv ') + m.hedef, '+' + m.tac, dur(m)]; });
     const lrd = []; let top = 20; for (let i = 0; i < 18; i++) { const e = tyEsik(i); top += tyEsikTac(i); if ([2, 5, 8, 9, 11, 14, 17].indexOf(i) >= 0) lrd.push([fmt(e), '+' + tyEsikTac(i), String(top)]); }
@@ -368,7 +368,7 @@ const KVZ = [
       kvTablo([kkL('Eşik', 'Threshold'), kkL('Taç', 'Crowns'), kkL('Bütün çağlarla toplam', 'Total with all ages')], lrd) +
       kvP('<b>Bir taç ne verir?</b>', '<b>What does a crown give?</b>') +
       kvLi([
-        ['Üretim +%5 — <b>ilk 40 taç için</b> (en çok +%200).', 'Production +5% — <b>for the first 40 crowns</b> (up to +200%).'],
+        ['Üretim +%2 — <b>ilk 40 taç için</b> (en çok +%80).', 'Production +2% — <b>for the first 40 crowns</b> (up to +80%).'],
         ['Asker gücü +%0,5 — <b>ilk 60 taç için</b> (en çok +%30).', 'Army power +0.5% — <b>for the first 60 crowns</b> (up to +30%).'],
         ['Taç ağacına 1 puan: 4 dal × 5 seviye = <b>20 taçta dolar</b>. Sıfırla ile istediğin zaman yeniden dağıtırsın.', '1 crown tree point: 4 branches × 5 levels = <b>full at 20 crowns</b>. Reset redistributes them any time.'],
         ['2 yetenek puanı — sınırsız.', '2 skill points — no limit.'],

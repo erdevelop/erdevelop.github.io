@@ -186,7 +186,7 @@ function wSelect(e){if(!e)return;if(e.k==='ter'){window.selKind='ter';window.sel
 function wPanTo(i,j){const p=wIso(i,j);wPan={fx:wcam.x,fy:wcam.y,tx:p[0],ty:p[1]+60/wcam.z,t0:performance.now()};}
 function w2AutoSel(e,risk){window.w2AI=null;if(e&&e.k==='obj'&&e.o&&e.o.k==='res'){const o=e.o,ist=Math.max(1,Math.ceil(o.amt/resTasi(o.lv,o)));let kal=ist;const H=wHomeArmy();for(const k in U)sel[k]=0;Object.keys(U).sort(function(a,b){return (H[b]||0)-(H[a]||0)}).forEach(function(k){if(kal<=0)return;const v=Math.min(H[k]||0,kal);sel[k]=v;kal-=v});return;}const T=e&&w2Fightable(e)?wTargetEnemy(e):null;if(T){window.w2AI=autoOrdu(T[0],T[1],risk);if(window.w2AI)return;}if(seferMine()<1)for(const k in U)sel[k]=S.ar[k]||0;}
 function w2Fightable(e){if(e.k==='ter')return !e.own&&e.open;if(e.k==='lord')return !e.l.beaten;if(e.k==='npc')return !e.n.yenik;return e.k==='wave'||(e.k==='obj'&&(e.o.k==='camp'||e.o.k==='hay'));}
-/* 17.343 (Erdal: "tam kaynak karosu seçilemiyor"): hedefe dokunma uzaklığı ve sınırı (ekran px).
+/* 17.344 (Erdal: "tam kaynak karosu seçilemiyor"): hedefe dokunma uzaklığı ve sınırı (ekran px).
    Sınır yakınlaştırmayla büyür; toplayan birlik alanın yanına çizildiği için birliğe dokunmak da alanı seçer. */
 function wBuyukMu(e){return e.k==='me'||e.k==='lord'||e.k==='boss'||e.k==='npc';}
 function wEntUz(e,wx,wy){const p=wIso(e.i,e.j),u=function(x,y){return Math.hypot(wx-x,(wy-y)*1.15)*wcam.z;},d=u(p[0],p[1]-(wBuyukMu(e)?22:10));return e.k==='obj'&&typeof ksToplayan==='function'&&ksToplayan(e.o)?Math.min(d,u(p[0]+18,p[1]-14)):d;}
@@ -311,7 +311,7 @@ function kkHaritaTasi(j){if(!j||j.wmv===5)return;const kay=function(d,eski){(j.m
  if(j.sis){try{const N0=63,N=WN,b=atob(j.sis),a=new Uint8Array(Math.ceil(N*N/8));for(let k=0;k<N0*N0;k++)if((b.charCodeAt(k>>3)>>(k&7))&1){const i=((k/N0)|0)+d,q=k%N0+d;if(i>=0&&q>=0&&i<N&&q<N){const t=i*N+q;a[t>>3]|=1<<(t&7);}}let s='';for(let k=0;k<a.length;k++)s+=String.fromCharCode(a[k]);j.sis=btoa(s);
   const BOL=13,NB=Math.ceil(N/BOL);j.sisB={};j.sisBv=2;for(let x=0;x<NB;x++)for(let y=0;y<NB;y++){let n=0,t=0;for(let i=x*BOL;i<Math.min(N,x*BOL+BOL);i++)for(let q=y*BOL;q<Math.min(N,y*BOL+BOL);q++){t++;const z=i*N+q;if((a[z>>3]>>(z&7))&1)n++;}if(t&&n/t>=.6)j.sisB[x+','+y]=1;}}catch(e){delete j.sis;}}};
  if(j.wmv!==4)kay(31-(j.wmv===3?21:15),false);kay(WC-31,true);j.wmv=5;}
-function ensureMapObj(){const now=Date.now();if(!Array.isArray(S.mobj))S.mobj=[];const busy={};(S.sefer||[]).forEach(function(m){if(m.kind==='obj')busy[m.target]=1});(S.npcY||[]).forEach(function(y){if(y.ph==='work')busy[y.o]=1});/* 17.343: NPC toplarken alan kalkmaz */
+function ensureMapObj(){const now=Date.now();if(!Array.isArray(S.mobj))S.mobj=[];const busy={};(S.sefer||[]).forEach(function(m){if(m.kind==='obj')busy[m.target]=1});(S.npcY||[]).forEach(function(y){if(y.ph==='work')busy[y.o]=1});/* 17.344: NPC toplarken alan kalkmaz */
 if(S.wmv!==5)kkHaritaTasi(S);
 /* 17.326: Sv 1–4 alanlarına geçiş; yoldaki ordusu olmayan alan üretim değişince (ya da açılışta üretim henüz hesaplanmadan kurulduysa) yeniden ölçeklenir, kalan oranı korunur */
 S.mobj.forEach(function(o){if(o.k!=='res'||o.r==='f')return;if(o.v===3&&busy[o.id])return;const yeni=resMiktar(o.r,resLv(o.lv));if(o.v===3&&o.max&&Math.abs(yeni-o.max)<=o.max*.1&&o.mn===resMinTaban(o.lv))return;const f=o.max?Math.min(1,o.amt/o.max):1;resYeni(o,o.lv);o.amt=Math.round(o.max*f)});

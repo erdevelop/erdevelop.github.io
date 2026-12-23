@@ -30,7 +30,7 @@ function kdCarpanlar(r) {
   try { if (typeof kyOran === 'function' && d.bina && KY_IS[d.bina] && (L[d.bina] || 0) > 0) { const dg = kyDagit(), y = kyYer(d.bina); ek('👷 ' + kkL('İşçiler ', 'Workers ') + (dg[d.bina] || 0) + ' / ' + y, kyOran(d.bina, L, dg)); } } catch (e) { }
   const m = L.main || 1;
   ek(kkL('Ana bina Sv ', 'Town hall Lv ') + m, (m >= 7 ? 1.2 : m >= 4 ? 1.1 : 1) + .03 * Math.max(0, m - 10));
-  ek(kkL('Taçlar (' + Math.min(kkTacKaz(), 40) + ')', 'Crowns (' + Math.min(kkTacKaz(), 40) + ')'), 1 + .05 * Math.min(kkTacKaz(), 40));
+  ek(kkL('Taçlar (' + Math.min(kkTacKaz(), 40) + ')', 'Crowns (' + Math.min(kkTacKaz(), 40) + ')'), 1 + KK_TAC_UR * Math.min(kkTacKaz(), 40));
   ek(kkL('Ekonomi yeteneği', 'Economy skill'), 1 + .05 * ((S.sk && S.sk.eco) || 0));
   ek(kkL('Kalıntılar (' + (S.rel || 0) + ')', 'Relics (' + (S.rel || 0) + ')'), 1 + .01 * (S.rel || 0));
   try { ek(kkL('Mutluluk %', 'Happiness ') + happy() + kkL('', '%'), mutMul()); } catch (e) { }

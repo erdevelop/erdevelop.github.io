@@ -54,7 +54,7 @@
   function esitle() {
     if (!Array.isArray(S.mobj) || !window.oalAktif()) return;
     const now = Date.now(), d = dilim(now), busy = {}; (S.sefer || []).forEach(function (m) { if (m.kind === 'obj') busy[m.target] = 1; });
-    (S.npcY || []).forEach(function (y) { if (y.ph === 'work') busy[y.o] = 1; }); // 17.343: NPC toplarken alan yenilenmez
+    (S.npcY || []).forEach(function (y) { if (y.ph === 'work') busy[y.o] = 1; }); // 17.344: NPC toplarken alan yenilenmez
     if (!S.oalB || S.oalB.d !== d) S.oalB = { d: d, b: {} }; // bu dilimde tükettiğin alanlar yeniden çıkmasın
     // eski dilimin alanları (yolda kafile yoksa) kalkar
     S.mobj = S.mobj.filter(function (o) { const c = o.k === 'res' && coz(o.id); return !c || c.d === d || busy[o.id]; });
