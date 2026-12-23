@@ -500,7 +500,6 @@ const KI_KEL = [[272, 286, 's'], [252, 340, 'b'], [160, 250, 't'], [905, 236, 's
 let _kzHarT = 0;
 function kzUygula() {
   const sv = kzSv(); if (!sv) return;
-  if (!sv.classList.contains('kzHar')) sv.classList.add('kzHar'); clearTimeout(_kzHarT); _kzHarT = setTimeout(function () { sv.classList.remove('kzHar'); }, 240); // 17.78: gezinirken su ve hayvan hareketi durur
   // açılış / ⟲: dik ekranda kaleye yakın, yatay ekranda (görünen yükseklik az) biraz daha uzak ki kale sığsın
   if (KZ.cx == null || KZ.ilk) { KZ.ilk = true; const b0 = kzBaz(); KZ.z = b0[0] > b0[1] ? KZ_AC.zy : KZ_AC.z; KZ.cx = KZ_AC.cx; KZ.cy = KZ_AC.cy; }
   const zm = kzMin(); KZ.z = Math.max(KZ.pinch || KZ.yay ? zm * .55 : zm, Math.min(KZ.pinch || KZ.yay ? KZ_MAX * 1.6 : KZ_MAX, KZ.z)); // 17.236: en yakının ötesi lastik (içeri girme, icmekan.js)
@@ -510,7 +509,11 @@ function kzUygula() {
   KZ.cy = h >= KI.H ? KI.Y0 + KI.H / 2 : Math.max(KI.Y0 + h / 2, Math.min(KI.Y0 + KI.H - h / 2, KZ.cy));
   KZ.w = w; KZ.h = h;
   const vb = (KZ.cx - w / 2).toFixed(2) + ' ' + (KZ.cy - h / 2).toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2);
-  if (sv.getAttribute('viewBox') !== vb) sv.setAttribute('viewBox', vb);
+  if (sv.getAttribute('viewBox') !== vb) {
+    sv.setAttribute('viewBox', vb);
+    // 17.78: gezinirken su ve hayvan hareketi durur. 17.355: yalnız görünüm değişince; saniyelik yenileme de sınıfı takıp çıkarıyor, hareketler her saniye takılıyordu
+    if (!sv.classList.contains('kzHar')) sv.classList.add('kzHar'); clearTimeout(_kzHarT); _kzHarT = setTimeout(function () { sv.classList.remove('kzHar'); }, 240);
+  }
   // yatay kaydırılabiliyorsa ve yakın değilse dikey kaydırma sayfaya kalsın (pan-y); yakınken ya da tam ekranda hepsi sahnenin
   sv.classList.toggle('kkzyak', Math.abs(KZ.z - 1) > .001 || KZ.tam);
   // 17.217: bina adları eşikten sonra; rozetler ekranda sabit boy için ölçek değişince yeniden yerleşir
