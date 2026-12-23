@@ -242,23 +242,13 @@ function komkKilitHtml() {
     (n ? '<p class="eff" style="margin:0 0 8px">🎴 ' + kkL('Çantanda <b>' + n + '</b> kart çağrısı Kasaba’yı bekliyor.', '<b>' + n + '</b> card calls in your bag are waiting for the Town.') + '</p>' : '') +
     (typeof kkCagSartAc === 'function' ? '<div class="btns"><button class="sm g" data-kmkcag="1">🏰 ' + kkL('Kasaba için şartlar', 'Town requirements') + '</button></div>' : '');
 }
-/* 17.341: taç durdukça üretim +%5 verir (ilk 40 taç); harcanınca o pay kalıcı gider. Harcamadan önce kaybı söyler, ikinci dokunuşta harcar.
-   Onaydan sonra 1 dakika yeniden sormaz. Dönen değer: harcanabilir mi */
-let _tacOnay = 0, _tacSor = null;
-function kkTacKayip(n) { const c = S.cr || 0, u = function (x) { return 1 + .05 * Math.min(Math.max(0, x), 40); }; return 1 - u(c - n) / u(c); }
-function kkTacOnay(n, ne) {
-  const k = kkTacKayip(n), now = Date.now(); if (!(k > 0)) return true;
-  if (now - _tacOnay < 60000) return true;
-  if (_tacSor && _tacSor.ne === ne && now - _tacSor.t < 8000) { _tacOnay = now; _tacSor = null; return true; }
-  _tacSor = { ne: ne, t: now }; const y = String(Math.round(k * 1000) / 10);
-  toast('👑 ' + kkL(n + ' taç harcarsan bütün üretimin kalıcı olarak %' + y.replace('.', ',') + ' düşer. Yine de istiyorsan tekrar dokun', 'Spending ' + n + (n > 1 ? ' crowns' : ' crown') + ' permanently lowers all your production by ' + y + '%. Tap again to go ahead'));
-  return false;
-}
+// 17.342: harcanan taç S.crH'de sayılır; üretim, güç ve yetenek puanı bonusu kazanılan taca bakar (kkTacKaz), harcayınca düşmez
+function kkTacHarca(n) { S.cr = Math.max(0, (S.cr || 0) - n); S.crH = (S.crH || 0) + n; }
 function komkCagir(tur) {
   if (!komkAcik()) return toast(kkL('🔒 Komutan çağrısı Kasaba çağında açılır', '🔒 Commander calls open in the Town age'));
   const K = komk(), bugun = komkBugun(); let kaynak = 'altin', adet = 1;
   if (tur === 'bedava') { if (komkBzKalan(K) > 0) return; K.bz = Date.now(); K.gun = bugun; kaynak = 'bedava'; }
-  else if (tur === 'tac') { if ((S.cr || 0) < 1) return toast(kkL('1 taç gerek', '1 crown needed')); if (!kkTacOnay(1, 'cagri')) return; S.cr -= 1; kaynak = 'tac'; }
+  else if (tur === 'tac') { if ((S.cr || 0) < 1) return toast(kkL('1 taç gerek', '1 crown needed')); kkTacHarca(1); kaynak = 'tac'; }
   else { adet = tur === 'on' ? 10 : 1; const o = komkOdeme(adet); if ((S.mc || 0) < o.g) { toast(kkL('💎 ' + fmt(o.g) + ' mücevher gerek', '💎 ' + fmt(o.g) + ' gems needed')); if (typeof mcPanel === 'function') setTimeout(mcPanel, 200); return; } S.mc = (S.mc || 0) - o.g; if (o.e) { const C = canta(); C.kartc = Math.max(0, (C.kartc || 0) - o.e); if (!C.kartc) delete C.kartc; try { cantaRozet(); } catch (e) { } } }
   const S1 = []; for (let i = 0; i < adet; i++) S1.push(komkCek(kaynak));
   try { sfx('win'); } catch (e) { }
@@ -402,7 +392,7 @@ function komkUyandir(id, yol) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def || !komkUyanabilir(c)) return;
   const G = komkUyanGerek(c);
   if ((K.ep || 0) < G.g) return toast(kkL(fmt(G.g) + ' bilgi kitabı gerek', fmt(G.g) + ' knowledge books needed'));
-  if (yol === 'cr') { if ((S.cr || 0) < G.cr) return toast(kkL(G.cr + ' taç gerek', G.cr + ' crowns needed')); if (!kkTacOnay(G.cr, 'uyan' + id)) return; S.cr -= G.cr; }
+  if (yol === 'cr') { if ((S.cr || 0) < G.cr) return toast(kkL(G.cr + ' taç gerek', G.cr + ' crowns needed')); kkTacHarca(G.cr); }
   else { if ((c.up || 0) < G.p) return toast(kkL(G.p + ' uyanış parçası gerek', G.p + ' awakening shards needed')); c.up -= G.p; }
   K.ep -= G.g; c.u = (c.u || 0) + 1; if (K.ak === id) komkSenk();
   toast('✦ ' + def.i + ' ' + komkAd(def) + kkL(' uyandı: Uyanış ' + c.u + ' · Sv sınırı ' + komkCap(c), ' awakened: Awakening ' + c.u + ' · level cap ' + komkCap(c))); try { sfx('win'); } catch (e) { } save(); render();

@@ -28,7 +28,7 @@ function w2EkHtml(A, T) {
 }
 
 /* ================= BASKIN: ŞERİT, SIĞINMA, SAVUNMA EMRİ ================= */
-function savCarpan() { return (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul(); }
+function savCarpan() { return (1 + .005 * Math.min(kkTacKaz(), 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul(); }
 /* savunma tahmini: defend() ile aynı çarpanlar (sur, gözcü kulesi) */
 function savTahmin(E) {
   const A = {}; for (const k in U) { const n = S.ar[k] || 0; if (n > 0) A[k] = n; }

@@ -25,7 +25,7 @@
   window.ksIsgalci = function (o) { return isgalci(o) || oyIsgal(o); };
   window.ksIsgalObj = function (id) { const o = (S.mobj || []).find(function (x) { return x.id === id; }); return !!(o && o.k === 'res' && window.ksIsgalci(o)); };
   function ordTemiz(X) { const r = {}; for (const k in (X || {})) { const v = Math.round(+X[k] || 0); if (U[k] && v > 0) r[k] = v; } return r; }
-  function benGuc() { try { const cm = (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul(); return Math.round((1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm * 100) / 100; } catch (e) { return 1; } }
+  function benGuc() { try { const cm = (1 + .005 * Math.min(kkTacKaz(), 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul(); return Math.round((1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm * 100) / 100; } catch (e) { return 1; } }
   function benAd() { try { return benimAd('').slice(0, 24); } catch (e) { return 'Lord'; } }
   // kendi toplama birliğini alana yaz (ortakalan.js seferCoz0 sarmalından)
   window.ksIsgalYaz = function (m, o) {
@@ -48,7 +48,7 @@
   // oyuncu birliği (A) ↔ NPC birliği (E); npcSavas ile aynı çarpanlar. Oyuncu kayıpları revire.
   function dovus(A, E, n, carpan) {
     const oA = mA, oB = mB, oHA = hA, oHB = hB;
-    const cm = (1 + .005 * Math.min(S.cr || 0, 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul();
+    const cm = (1 + .005 * Math.min(kkTacKaz(), 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul();
     mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm; mB = hB = carpan || carp(n);
     let fr; try { fr = fight(Object.assign({}, A), Object.assign({}, E), {}); } finally { mA = oA; mB = oB; hA = oHA; hB = oHB; }
     const a = fr[0], b = fr[1], win = tot(b) < .5 && tot(a) >= .5;
