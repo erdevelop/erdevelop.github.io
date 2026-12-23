@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Uzun sayfalar için kutucuk düzeni (17.361; Savaş › Hedefler'deki "B: Kutucuklar"ın öbür sayfalara yayılması)
+/* Küçük Krallık · Uzun sayfalar için kutucuk düzeni (17.362; Savaş › Hedefler'deki "B: Kutucuklar"ın öbür sayfalara yayılması)
    SKT'deki her sayfada kartlar yerine kutular durur; kutuya dokununca yalnız o kart(lar) açılır, üstte "‹ ad" satırı çıkar.
    Hiçbir kart taşınmaz: öbür görünümlerin öğeleri sktGizli sınıfıyla gizlenir, kimlikler ve çizim işlevleri aynen durur.
    · Sayfa anahtarı "sekme" ya da "sekme/bölüm" (altsekme.js > ALTS bölümü). kutu: { k: görünüm, id: kart kimlikleri, bk: başlık adı

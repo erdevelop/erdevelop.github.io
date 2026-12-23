@@ -81,7 +81,7 @@ function atAc(el) {
     const u = el && el.closest && el.closest('.atGizli'), p = u && u.closest('.pane'), t = p && p.id.slice(2);
     if (t && ALTS[t]) { atSec(t, u.dataset.at, false); ok = true; }
   } catch (e) { }
-  try { if (typeof sktBul === 'function') sktBul(el); } catch (e) { } // 17.361: kutucuklu sayfalarda kartın kutusu (sayfakutu.js)
+  try { if (typeof sktBul === 'function') sktBul(el); } catch (e) { } // 17.362: kutucuklu sayfalarda kartın kutusu (sayfakutu.js)
   return ok;
 }
 // rehber: gizli bölümdeki öğe yerine bölüm düğmesi (sekmesi açıksa)

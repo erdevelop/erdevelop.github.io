@@ -67,7 +67,7 @@
       else if (document.documentElement.classList.contains('hudBol') && typeof hudEve === 'function') hudEve();
       return;
     }
-    if (k === 'skt') { // 17.361: kutucuklu sayfada açık kutu (sayfakutu.js)
+    if (k === 'skt') { // 17.362: kutucuklu sayfada açık kutu (sayfakutu.js)
       if (typeof sktGeri === 'function' && sktGeri()) return;
       if (yigin.length) { try { history.back(); } catch (e) { } }
       else if (document.documentElement.classList.contains('hudBol') && typeof hudEve === 'function') hudEve();
