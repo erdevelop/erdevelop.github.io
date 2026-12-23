@@ -71,6 +71,22 @@
     return '';
   }
 
+  /* 17.350: hedefin henüz işlemediği saldırılar (kapalıyken gelenler) krallık kaydına yansımamıştır. Düşülmezse art arda saldıran
+     aynı orduyu yeniden yener, aynı kaynağı yeniden yağmalardı. Savunan bunları isleSaldiri'de aynı sırayla uygular. */
+  async function bekleyenDus(h, u) {
+    let q; try { q = await kkSureli(h.db.collection(KOL).where('to', '==', u.id).limit(30).get(), 12000); } catch (e) { return u; }
+    const L = []; q.forEach(function (d) { const x = d.data() || {}; if (x.tur === 's') L.push(x); }); if (!L.length) return u;
+    L.sort(function (a, b) { return (+a.t || 0) - (+b.t || 0); });
+    const O = Object.assign({}, u.ordu || {}), pv = u.pv ? Object.assign({}, u.pv) : null, p = yagmaOran(pv && pv.sur);
+    L.forEach(function (x) {
+      const E0 = x.E0 || {}, E1 = x.E1 || {};
+      for (const k in E0) if (U[k] && O[k] > 0) O[k] = Math.max(0, O[k] - Math.max(0, Math.round((+E0[k] || 0) - (+E1[k] || 0))));
+      if (x.w && pv) ['w', 's'].forEach(function (r) { const n = +pv[r] || 0; pv[r] = n - Math.max(0, Math.min(Math.floor(+(x.y && x.y[r]) || 0), Math.floor(n * p))); });
+    });
+    for (const k in O) if (!(O[k] >= 1)) delete O[k];
+    return Object.assign({}, u, { ordu: O }, pv ? { pv: pv } : {});
+  }
+
   /* ---------- casus ---------- */
   function csSay() { return (Array.isArray(S.casus) ? S.casus.length : 0) + oy().cs.length; }
   function csYolSure(uid) {
@@ -105,7 +121,7 @@
         o.cs = o.cs.filter(function (x) { return x !== c; }); save(); kartYenile(); return;
       }
       let u = null;
-      if (h) { try { const d = await kkSureli(h.db.collection('kingdoms').doc(c.uid).get(), 12000); if (d.exists) u = kkKrDoc(Object.assign({ id: c.uid }, d.data())); } catch (e) { } }
+      if (h) { try { const d = await kkSureli(h.db.collection('kingdoms').doc(c.uid).get(), 12000); if (d.exists) u = kkKrDoc(Object.assign({ id: c.uid }, d.data())); if (u) u = await bekleyenDus(h, u); } catch (e) { } }
       if (!u) { if (now - c.t1 > 30 * 6e4) { postaEkle('savas', '🕵️ ' + kkL('Casus eli boş döndü: ', 'Spy returned empty-handed: ') + c.ad, kkL('Bağlantı olmadığı için haber getiremedi.', 'No connection, so no report.'), { ik: '🕵️' }); o.cs = o.cs.filter(function (x) { return x !== c; }); save(); } else { if (!c.td) c.td = c.t1; c.t1 = now + 30000; } return; }
       const L = liste(), i = L.findIndex(function (x) { return x.id === u.id; }); if (i >= 0) L[i] = u;
       const pv = u.pv || {}, bon = typeof csBonus === 'function' ? csBonus() : .05, nowr = Date.now();
@@ -167,7 +183,7 @@
     try {
       const h = await tut(); if (!h) return toast(kkL('Saldırı için hesabınla giriş yapmalısın', 'Sign in to attack players'));
       let u = null;
-      try { const d = await kkSureli(h.db.collection('kingdoms').doc(uid).get(), 12000); if (d.exists) u = kkKrDoc(Object.assign({ id: uid }, d.data())); } catch (e) { }
+      try { const d = await kkSureli(h.db.collection('kingdoms').doc(uid).get(), 12000); if (d.exists) u = kkKrDoc(Object.assign({ id: uid }, d.data())); if (u) u = await bekleyenDus(h, u); } catch (e) { }
       if (!u) return toast(kkL('Oyuncu okunamadı (bağlantı yok)', 'Could not reach the player (offline)'));
       const mis = misVar(uid), e1 = engel(u, mis) || benEngel(uid, mis); if (e1) return toast(e1);
       // 17.251: "son 4 saatte saldırı yediyse korunur" denetimi kalktı (Erdal)

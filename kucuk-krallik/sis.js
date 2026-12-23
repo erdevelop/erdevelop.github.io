@@ -183,7 +183,7 @@
     hrEkranCiz = function (c, cw, ch, dpr, now) {
       const r = eskiH.apply(this, arguments);
       try {
-        if (wTerRow >= 0 || !FOGC) return r;
+        if (!wTerHazir() || !FOGC) return r;
         const mw = Math.round(Math.max(110, Math.min(180, cw * .34))), mh = Math.round(mw / 2); if (ch < mh + 90 || cw < 260) return r;
         const R = { x: cw - mw - 10, y: ch - mh - 10, w: mw, h: mh }, Bx = wTerBox(), x0 = -WN * WTW / 2, y0 = -WTH / 2;
         c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -7,13 +7,14 @@
 
 const SB_TUR = {
   dalga: { i: '🌊', ad: ['Dalga saldırıları', 'Wave attacks'] },
-  sefer: { i: '🗺️', ad: ['Seferler', 'Marches'], alt: ['kamp, toprak, boss, ejderha', 'camps, lands, bosses, dragons'] },
+  sefer: { i: '🗺️', ad: ['Seferler', 'Marches'], alt: ['kamp, toprak, boss, ejderha, oyuncu saldırısı', 'camps, lands, bosses, dragons, player attacks'] },
   lord: { i: '👑', ad: ['Lord savaşları', 'Lord battles'] },
   savunma: { i: '🛡️', ad: ['Savunma', 'Defence'], alt: ['baskın ve misilleme', 'raids and retaliation'] }
 };
 function sbIk(t) { return typeof IK_VAR !== 'undefined' && IK_VAR['sbl-' + t] && typeof ikRes === 'function' ? ikRes('sbl-' + t, SB_TUR[t].i) : SB_TUR[t].i; }
 function sbTur(d) {
   if (!d) return 'sefer';
+  if (!d.kind && (d.yer === 'oyuncu' || d.yer === 'misilleme')) return 'sefer'; // 17.350: oyuncuya giden saldırı savunma değildir
   if (d.yer === 'savunma' || !d.kind) return 'savunma';
   if (d.kind === 'wave') return 'dalga';
   if (d.kind === 'lord') return 'lord';

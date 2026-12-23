@@ -205,11 +205,12 @@ function hudBasCiz() {
 var _hbsAnah = '';
 function hudBasSigdir(b) {
   if (!b.offsetWidth) return;
-  const anah = b.textContent + '|' + b.offsetWidth; if (anah === _hbsAnah) return; _hbsAnah = anah;
+  const W = document.documentElement.clientWidth || window.innerWidth, ks = b.querySelector('.bsK');
+  const anah = b.textContent + '|' + b.offsetWidth + '|' + W; if (anah === _hbsAnah) return; _hbsAnah = anah;
   // sayılar kendi kutusundan taşıyorsa (yan yana binerler) ya da başlık satırı taşıyorsa sığmıyor demektir
-  const asti = function () { const a = b.querySelector('.bsAd'); return b.scrollWidth > b.clientWidth + 1 || (a && a.scrollWidth > a.clientWidth + 1) || Array.prototype.some.call(b.querySelectorAll('.bsK>span'), function (k) { const x = k.querySelector('b'); return x && x.scrollWidth > k.clientWidth + 1; }); };
-  b.classList.remove('bsS1', 'bsS2', 'bsS3');
-  if (asti()) { b.classList.add('bsS1'); if (asti()) { b.classList.add('bsS2'); if (asti()) b.classList.add('bsS3'); } }
+  const asti = function () { const a = b.querySelector('.bsAd'); return (ks && ks.getBoundingClientRect().right > W) /* 17.350: taşan başlık sayfayı genişletince b.clientWidth de büyüyor, ekrana göre ölç */ || b.scrollWidth > b.clientWidth + 1 || (a && a.scrollWidth > a.clientWidth + 1) || Array.prototype.some.call(b.querySelectorAll('.bsK>span'), function (k) { const x = k.querySelector('b'); return x && x.scrollWidth > k.clientWidth + 1; }); };
+  b.classList.remove('bsS1', 'bsS2', 'bsS3', 'bsS4');
+  if (asti()) { b.classList.add('bsS1'); if (asti()) { b.classList.add('bsS2'); if (asti()) { b.classList.add('bsS3'); if (asti()) b.classList.add('bsS4'); } } }
 }
 function hudEve() {
   try { sfx('tap'); } catch (e) { }
@@ -337,6 +338,7 @@ function hudInit() {
     '#kkBas .bsK{flex:1 0 auto;display:flex;justify-content:flex-end;gap:5px;padding:0;margin:0;background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;font:inherit;min-width:0}' +
     '#kkBas .bsK>span{display:flex;flex-direction:column;align-items:center;min-width:22px}#kkBas .bsK img{width:20px;height:20px;object-fit:contain}#kkBas .bsK i{font-style:normal;font-size:15px;line-height:20px}#kkBas .bsK>span>b{font:800 10.5px/1.15 system-ui,sans-serif;color:#fff;white-space:nowrap}' +
     '@media (max-width:370px){#kkBas .bsK{gap:2px}#kkBas .bsK>span>b{font-size:9.5px}#kkBas .bsAd{font-size:13px}}#kkBas.bsS1 .bsK{gap:2px}#kkBas.bsS1 .bsK>span{min-width:19px}#kkBas.bsS1 .bsK img{width:17px;height:17px}#kkBas.bsS1 .bsK>span>b{font-size:9.5px}#kkBas.bsS2 .bsK>span>b{font-size:8.5px;letter-spacing:-.2px}#kkBas.bsS2 .bsK img{width:15px;height:15px}#kkBas.bsS2 .bsAd{font-size:13px}#kkBas.bsS3 .bsAd{font-size:12px;letter-spacing:0;max-width:30%}#kkBas.bsS3 .bsK{gap:1px}#kkBas.bsS3 .bsK>span{min-width:0}#kkBas.bsS3 .bsK>span>b{font-size:8px;letter-spacing:-.3px}' +
+    '#kkBas.bsS4 .bsK{gap:0}#kkBas.bsS4 .bsK>span>b{font-size:7.4px!important;letter-spacing:-.35px!important}#kkBas.bsS4 .bsAd{font-size:11px}' + // 17.350: Mn/Mr'li büyük sayılar 320 px'te son kaynağı ekrandan taşırıyordu
     '@media (max-width:340px){#kkBas{gap:5px}#kkBas .bsEv{width:44px}#kkBas .bsK{flex-shrink:1;gap:1px}#kkBas .bsK>span{min-width:0}#kkBas .bsK img{width:17px;height:17px}#kkBas .bsK>span>b{font-size:8.5px;letter-spacing:-.2px}}' + // 17.184: 320 px'te kaynaklar başlıktan taşmasın
 
     'html.hudBol body #kkMini,html.hudBol body #kkSerit,html.hudBol body #kkGez{display:none!important}' +
@@ -350,6 +352,7 @@ function hudInit() {
     '@media (max-height:560px){html.hudBol body #tabs .tab .tik{width:36px!important;height:36px!important;padding:5px}#kkBas{height:calc(46px + env(safe-area-inset-top,0px))}#kkBas .bsEv{width:48px;height:34px}html.hudBol body main{padding-top:calc(54px + env(safe-area-inset-top,0px))!important}}' +
     'html.hudOn body.kkGez #toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}@media (max-height:560px){html.hudOn body.kkGez #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}' +
     'html.hudBol body.kkGez #toast{bottom:calc(var(--altH,80px) + 12px)!important}' +
+    'html.hudBol body.kkGez.kkdm #toast,html.hudBol body.kkGez.er-bilgili #toast{bottom:calc(var(--altH,80px) + 46px)!important}' + // 17.350: durum satırı bildirimin altını örtüyordu
     'html.kkAcilis #kkHud,html.kkTamAcik #kkHud{display:none!important}' +
     // 17.103: haber şeridi tek yerde: ana ekranda alt düğmelerin üstünde ince şerit; bölüm ekranında yok
     'html.hudBol #haberv{display:none!important}' +
