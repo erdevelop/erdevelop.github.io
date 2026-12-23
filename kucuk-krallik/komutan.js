@@ -242,7 +242,7 @@ function komkKilitHtml() {
     (n ? '<p class="eff" style="margin:0 0 8px">🎴 ' + kkL('Çantanda <b>' + n + '</b> kart çağrısı Kasaba’yı bekliyor.', '<b>' + n + '</b> card calls in your bag are waiting for the Town.') + '</p>' : '') +
     (typeof kkCagSartAc === 'function' ? '<div class="btns"><button class="sm g" data-kmkcag="1">🏰 ' + kkL('Kasaba için şartlar', 'Town requirements') + '</button></div>' : '');
 }
-/* 17.340: taç durdukça üretim +%5 verir (ilk 40 taç); harcanınca o pay kalıcı gider. Harcamadan önce kaybı söyler, ikinci dokunuşta harcar.
+/* 17.341: taç durdukça üretim +%5 verir (ilk 40 taç); harcanınca o pay kalıcı gider. Harcamadan önce kaybı söyler, ikinci dokunuşta harcar.
    Onaydan sonra 1 dakika yeniden sormaz. Dönen değer: harcanabilir mi */
 let _tacOnay = 0, _tacSor = null;
 function kkTacKayip(n) { const c = S.cr || 0, u = function (x) { return 1 + .05 * Math.min(Math.max(0, x), 40); }; return 1 - u(c - n) / u(c); }

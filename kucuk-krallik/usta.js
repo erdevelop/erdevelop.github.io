@@ -146,8 +146,12 @@ function ustaGoster(L) {
   }).join('');
   const n = S.ustaC || 0;
   kkMAc(USTA_IKH + ' ' + kkL('Üstat çağrısı', 'Master call'), '<div class="ustg' + (L.length === 1 ? ' tek' : '') + '">' + h + '</div>' +
-    '<div class="btns" style="margin-top:12px;justify-content:center">' + (n > 0 ? '<button class="sm" data-uc="1">' + USTA_IKH + ' ' + kkL('Yine çağır', 'Call again') + ' (' + n + ')</button>' : '') + '<button class="sm g" data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>',
+    '<div class="ustdv">' + (n > 0 ? '<small>' + kkL('Kalan çağrı: ', 'Calls left: ') + n + '</small><button class="sm" data-uc="1">' + USTA_IKH + ' ' + kkL('Yine çağır', 'Call again') + '</button>' : '') +
+    (n >= 10 ? '<button class="sm" data-uc="10">' + USTA_IKH + ' ' + kkL('×10 çağır', 'Call ×10') + '</button>' : '') + '<button class="sm g" data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>',
     function (e, b) { if (b && b.dataset.uc) ustaCagir(+b.dataset.uc); });
+  try { document.querySelector('#kkM .kkmk').scrollTop = 0; } catch (e) { } // yeni çağrı baştan görünsün
+  // düğmeler pencerenin altında sabit durur (komutan çağrısındaki gibi)
+  if (!document.getElementById('ustdvSt')) { const st = document.createElement('style'); st.id = 'ustdvSt'; st.textContent = '.ustdv{position:sticky;bottom:-16px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;margin:12px -16px -16px;padding:8px 16px 14px;background:var(--paper,var(--card));border-top:1px solid var(--line)}.ustdv small{flex:1 0 100%;text-align:center;color:var(--mute);font-weight:700}.ustdv button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:6px;padding-right:6px}.ustdv [data-uc="10"]+[data-mx]{flex-basis:100%}'; document.head.appendChild(st); }
   try { if (typeof kkCagriEfekt === 'function') kkCagriEfekt(document.querySelector('#kkM .ustg')); } catch (e) { } // çağrı açılış efekti (efekt.js)
 }
 function ustaYukselt(id) {
