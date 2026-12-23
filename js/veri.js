@@ -10,10 +10,11 @@
 (function () {
   'use strict';
   const KONTROL = '2026-12-07';
+  const Y27 = new Date().getFullYear() >= 2027;   /* 2027 değerleri 1 Ocak 2027'de yürürlüğe girer */
   const K = {
-    asgari: { tr: 'Asgari ücret: brüt 33.030 ₺, net 28.075,50 ₺', en: 'Minimum wage: gross ₺33,030, net ₺28,075.50', t: '2026-01-01', k: 'ÇSGB', u: 'https://www.csgb.gov.tr/poco-pages/asgari-ucret/' },
-    sgk: { tr: 'SGK primleri: işçi %14 + işsizlik %1, işveren %21,75 + %2; prime esas tavan 297.270 ₺', en: 'Social security: employee 14% + 1%, employer 21.75% + 2%; ceiling ₺297,270', t: '2026-01-01', k: 'SGK', u: 'https://www.sgk.gov.tr' },
-    gv: { tr: '2026 gelir vergisi tarifesi: %15–%40 (190.000 / 400.000 / 1.500.000* / 5.300.000 ₺; *ücret dışı gelirlerde 1.000.000 ₺)', en: '2026 income tax brackets: 15%–40%', t: '2026-01-01', k: 'GİB', u: 'https://www.gib.gov.tr' },
+    asgari: { tr: 'Asgari ücret: 2027 için brüt 42.966 ₺, net 36.521,10 ₺; 2026 için brüt 33.030 ₺, net 28.075,50 ₺', en: 'Minimum wage: 2027 gross ₺42,966, net ₺36,521.10; 2026 gross ₺33,030, net ₺28,075.50', t: Y27 ? '2027-01-01' : '2026-01-01', k: 'ÇSGB', u: 'https://www.csgb.gov.tr/poco-pages/asgari-ucret/' },
+    sgk: { tr: 'SGK primleri: işçi %14 + işsizlik %1, işveren %21,75 + %2; prime esas tavan 2027 için 386.694 ₺, 2026 için 297.270 ₺', en: 'Social security: employee 14% + 1%, employer 21.75% + 2%; ceiling ₺386,694 in 2027, ₺297,270 in 2026', t: Y27 ? '2027-01-01' : '2026-01-01', k: 'SGK', u: 'https://www.sgk.gov.tr' },
+    gv: { tr: '2026 gelir vergisi tarifesi: %15–%40 (190.000 / 400.000 / 1.500.000* / 5.300.000 ₺; *ücret dışı gelirlerde 1.000.000 ₺). 2027 için beklenen: 240.000 / 500.000 / 1.900.000* / 6.700.000 ₺ (*ücret dışı 1.270.000 ₺; tebliğle kesinleşir)', en: '2026 income tax brackets: 15%–40%; 2027 brackets are expected values until the official communiqué', t: '2026-01-01', k: 'GİB', u: 'https://www.gib.gov.tr' },
     damga: { tr: 'Damga vergisi: binde 7,59', en: 'Stamp duty: 0.759%', k: 'GİB', u: 'https://www.gib.gov.tr' },
     kidem: { tr: 'Kıdem tazminatı tavanı: 73.729,87 ₺ (1 Ocak – 30 Haziran 2026: 64.948,77 ₺)', en: 'Severance pay ceiling: ₺73,729.87', t: '2026-07-01', k: 'ÇSGB', u: 'https://www.csgb.gov.tr' },
     fazla: { tr: 'Fazla çalışma: saat ücretinin %50 fazlası (4857 sayılı İş Kanunu md. 41)', en: 'Overtime: +50% (Labour Law 4857, art. 41)', k: 'mevzuat.gov.tr', u: 'https://www.mevzuat.gov.tr' },

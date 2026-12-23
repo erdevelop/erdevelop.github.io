@@ -21,6 +21,16 @@
       /* ücret dışı gelirler (serbest meslek, ticari kazanç) */
       gvDiger: [[190000, .15], [400000, .20], [1000000, .27], [5300000, .35], [Infinity, .40]],
       asgariKurumlar: .10, kurumlar: .25
+    },
+    2027: {
+      /* asgari ücret 22.12.2026'da açıklandı: net 36.521,10; brüt = net / 0,85 */
+      asgariBrut: 42966, asgariNet: 36521.10, sgkTavan: 386694,
+      sgk: { isci: .14, issizlik: .01, isveren: .2175, isverenIssizlik: .02 }, damga: .00759,
+      /* BEKLENEN dilimler: 2026 tarifesi × %27,83 yeniden değerleme. Gelir Vergisi Genel Tebliği yayımlanınca kesin tutarları yaz ve gvBeklenen satırını sil. */
+      gvBeklenen: true,
+      gvUcret: [[240000, .15], [500000, .20], [1900000, .27], [6700000, .35], [Infinity, .40]],
+      gvDiger: [[240000, .15], [500000, .20], [1270000, .27], [6700000, .35], [Infinity, .40]],
+      asgariKurumlar: .10, kurumlar: .25
     }
   };
   /* kıdem tazminatı tavanı: [başlangıç tarihi, tutar] */
@@ -42,16 +52,28 @@
   const kidemTavan = d => { const s = d instanceof Date ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : String(d).slice(0, 10); let v = KIDEM[0]; for (const k of KIDEM) if (k[0] <= s) v = k; return { tutar: v[1], bas: v[0] }; };
   const vergi = (m, dilim) => { if (!(m > 0)) return 0; let v = 0, alt = 0; for (const [ust, o] of dilim) { if (m > alt) v += (Math.min(m, ust) - alt) * o; alt = ust; } return v; };
   const tl = n => n.toLocaleString('tr-TR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
-  /* metindeki [data-yil] öğelerini doldurur: yil, asgariBrut, asgariNet, sgkTavan, dilimler, kidem */
-  function metin(kok) {
-    const P = p(), K = KIDEM.filter(k => k[0].startsWith(String(P.yil)));
+  /* metindeki [data-yil] öğelerini doldurur: yil, asgariBrut, asgariNet, sgkTavan, dilimler, kidem, kidemYil; y verilmezse bugünün yılı */
+  function metin(kok, y) {
+    const P = p(y), KY = Math.min(P.yil, +KIDEM[KIDEM.length - 1][0].slice(0, 4)), K = KIDEM.filter(k => k[0].startsWith(String(KY)));   /* yeni yılın kıdem tavanı girilmemişse son yılınki */
     (kok || document).querySelectorAll('[data-yil]').forEach(el => {
       const a = el.dataset.yil;
       if (a === 'yil') el.textContent = P.yil;
+      else if (a === 'kidemYil') el.textContent = KY;
       else if (a === 'dilimler' || a === 'dilimlerDiger') { const D = a === 'dilimler' ? P.gvUcret : P.gvDiger; el.textContent = D.map(([u, o], i) => isFinite(u) ? tl(u) + ' ₺\'ye kadar %' + Math.round(o * 100) : 'üstü %' + Math.round(o * 100)).join(', '); }
       else if (a === 'kidem') el.innerHTML = K.map((k, i) => { const b = new Date(k[0]), son = K[i + 1] ? new Date(new Date(K[i + 1][0]) - 864e5) : new Date(b.getFullYear(), 11, 31); return '<li>' + b.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' – ' + son.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + ': ' + tl(k[1]) + ' ₺</li>'; }).join('');
       else if (P[a] != null) el.textContent = tl(P[a]);
     });
+    const gvSayfa = document.querySelector('script[data-veri~="gv"]'), eskiNot = document.getElementById('gv-beklenen');
+    if (!(P.gvBeklenen && gvSayfa)) { if (eskiNot) eskiNot.remove(); }
+    else if (!eskiNot) {
+      const m = document.querySelector('main');
+      if (m) {
+        const d = document.createElement('p'); d.id = 'gv-beklenen'; d.className = 'hint';
+        d.style.cssText = 'border:1px solid var(--warn,#d98a00);border-radius:10px;padding:8px 12px;margin:0 0 12px';
+        d.textContent = P.yil + ' gelir vergisi dilimleri henüz kesinleşmedi; hesap, %27,83 yeniden değerleme oranıyla beklenen tutarlarla yapılıyor.';
+        m.insertBefore(d, m.querySelector('.box') || m.firstChild);
+      }
+    }
     if (P.eski && !document.getElementById('yil-uyari')) {
       const m = document.querySelector('main'); if (!m) return;
       const d = document.createElement('p'); d.id = 'yil-uyari'; d.className = 'hint';
