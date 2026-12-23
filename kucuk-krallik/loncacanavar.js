@@ -2,15 +2,15 @@
 /* Küçük Krallık · Lonca canavarı (17.2)
    Her hafta loncaya bir canavar gelir (Mağara trolü, Kaya devi …). Üyeler evdeki ordularıyla saldırır; her saldırının
    hasarı loncanın ortak can çubuğundan düşer. Can, üye sayısıyla büyür (üye başına LC_CAN).
-   · Saldırı: günde 3 hak, her biri 5 enerji. Savaş anında çözülür (misilleme gibi); ordu gönderilenin %20'sini yitirince geri çekilir,
-     düşenlerin en az %75'i yaralı olarak revire gider. Canavarın ordusu evdeki ordunun 1,5 katıdır; az asker gönderen az hasar verir.
+   · Saldırı: günde 3 hak, her biri 5 enerji. Savaş anında çözülür (misilleme gibi); ordu gönderilenin %15'ini yitirince geri çekilir,
+     düşenlerin en az %85'i yaralı olarak revire gider. Canavar evdeki ordunun gücüyle büyür (hayvansavas.js lcHv); az asker gönderen az hasar verir.
    · Hasar: canavar ordusundan öldürülen payın 4 katı yüzde olarak (en çok 100). Her saldırı lonca hedefine +2 puan.
    · Ortak eşikler (can çubuğunun 1/3, 2/3 ve tamamı): ödül posta kutusuna gelir (haftada her eşik bir kez).
    Katkı Firestore'da lonca belgesindeki kendi üye satırına yazılır (guilds/{kod}.uyeler.{uid}.lck / .lcd); yeni koleksiyon yok.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. lcInit icerikInit içinden çağrılır. */
 
 const LC_CAN = 400, LC_HAK = 3, LC_EN = 5, LC_YAZ = 30 * 1000, LC_OKU = 3 * 60 * 1000;
-const LC_KAT = 1.5, LC_GUC = 1, LC_GERI = .2, LC_HASAR = 400; // canavar ordusu × evdeki ordu, canavar gücü, geri çekilme eşiği (gönderilenin payı)
+const LC_KAT = 1.5, LC_GUC = 1, LC_GERI = .15, LC_HASAR = 400; // canavar ordusu × evdeki ordu, canavar gücü, geri çekilme eşiği (gönderilenin payı)
 const LC_ADLAR = [
   ['🧌', 'Mağara trolü', 'Cave troll'], ['🗿', 'Kaya devi', 'Stone giant'], ['🐺', 'Kurt kral', 'Wolf king'],
   ['🕷️', 'Dev örümcek', 'Giant spider'], ['🐗', 'Kara yaban domuzu', 'Black boar'], ['🦂', 'Çöl akrebi', 'Desert scorpion']
@@ -61,14 +61,14 @@ function lcSaldir(oran) {
     if (typeof lcHv === 'function') { hv = lcHv(); const s = hayDovus(Object.assign({}, A), hv, LC_GERI); a = s.A; hc = hv.can - s.can; } // 17.140: can / vuruş / zırh
     else { const fr = fight(Object.assign({}, A), Object.assign({}, B), {}); a = fr[0]; b = fr[1]; }
   } finally { mA = oA; mB = oB; hA = oHA; hB = oHB; c = window.kkCap; window.kkCap = eski; }
-  // ordu, gönderilenin %20'si düşünce geri çekilir: kayıplar ve öldürülenler o ana göre ölçeklenir
+  // ordu, gönderilenin %15'i düşünce geri çekilir: kayıplar ve öldürülenler o ana göre ölçeklenir
   const at = kkTot(A), lf = at > 0 ? Math.max(0, at - kkTot(a)) / at : 0, olc = lf > LC_GERI ? LC_GERI / lf : 1;
   if (!hv && olc < 1) { for (const k in A) a[k] = A[k] - (A[k] - (a[k] || 0)) * olc; for (const k in B) b[k] = B[k] - (B[k] - (b[k] || 0)) * olc; if (c && c.A1) { c.A1 = Object.assign({}, a); c.B1 = Object.assign({}, b); } }
-  // kayıplar: düşenlerin en az %75'i yaralı
+  // kayıplar: düşenlerin en az %85'i yaralı
   let dd = 0;
   for (const k in A) {
     const n = A[k], m = a[k] >= .5 ? Math.round(a[k]) : 0;
-    if (n > m) { const ls = n - m, wd = revirAl(k, Math.floor(ls * Math.max(.75, woundFrac()))); dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } }
+    if (n > m) { const ls = n - m, wd = revirAl(k, Math.floor(ls * Math.max(.85, woundFrac()))); dd += ls - wd; if (wd > 0) { if (!S.revir) S.revir = {}; S.revir[k] = (S.revir[k] || 0) + wd; } }
     S.ar[k] = (S.ar[k] || 0) - n + m;
   }
   S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd;
@@ -122,7 +122,7 @@ function lcHtml() {
     s += '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Bugün ' + hak + '/' + LC_HAK + ' hak · ⚡ ' + LC_EN + ' enerji', hak + '/' + LC_HAK + ' attacks today · ⚡ ' + LC_EN + ' energy') + '</small><span class="btns" style="gap:6px"><button class="sm g" data-lcs="0.5"' + (dis ? ' disabled' : '') + '>' + kkL('Yarısıyla', 'Half army') + '</button><button class="sm" data-lcs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Tüm orduyla', 'Full army') + '</button></span></div>';
   }
   if (typeof lcHv === 'function' && !yik) try { s += '<p class="eff" style="margin:6px 0 4px"><small>' + kkL('Her saldırıda karşına çıkan (evdeki orduna göre):', 'What you face in each attack (scaled to your home army):') + '</small><br>' + hayStatHtml(lcHv(), true) + '</p>'; } catch (e) { }
-  s += '<p class="eff" style="margin:6px 0 4px"><small>' + kkL('Canavarın canı ve vuruşu evdeki ordunla büyür. Erittiğin can payının 4 katı hasar verirsin (en çok 100). Ordun %20 kayıpta geri çekilir; düşenlerin en az %75’i revire gider.', 'The monster’s health and attack grow with your home army. Damage is 4× the share of its health you wear down (up to 100). Your army retreats at 20% losses; at least 75% of the fallen go to the infirmary.') + '</small></p>';
+  s += '<p class="eff" style="margin:6px 0 4px"><small>' + kkL('Canavarın canı ve vuruşu evdeki ordunun gücüyle büyür; tüm orduyla vuruş yaklaşık 50 hasardır, zayıf yanına uygun asker daha çok vurur. Erittiğin can payının 4 katı hasar verirsin (en çok 100). Ordun %15 kayıpta geri çekilir; düşenlerin en az %85’i revire gider.', 'The monster’s health and attack grow with the strength of your home army; a full-army hit deals about 50 damage, and troops that hit its weak spot deal more. Damage is 4× the share of its health you wear down (up to 100). Your army retreats at 15% losses; at least 85% of the fallen go to the infirmary.') + '</small></p>';
   s += es.map(function (x, i) { const ok = L.top >= x; return '<div class="etkod' + (ok ? ' al' : '') + '"><span>' + (ok ? '✓' : '🔒') + ' <b>' + fmt(x) + '</b> · ' + lcOdulMetin(i) + '</span></div>'; }).join('');
   if (L.uy && L.uy.length > 1) s += '<div class="lhuy">' + L.uy.map(function (u) { return '<span' + (u.ben ? ' class="ben"' : '') + '>' + kkEsc(u.ad) + ' <b>' + fmt(u.d) + '</b></span>'; }).join('') + '</div>';
   return s;
