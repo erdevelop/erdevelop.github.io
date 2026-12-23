@@ -10,8 +10,8 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. dcInit icerikInit içinden çağrılır. */
 
 const DC_SV = 10, DC_HAK = 3, DC_EN = 5, DC_GERI = .15, DC_YARALI = .85, DC_OKU = 5 * 60 * 1000, DC_AZAMI = DC_HAK * 7 * 100;
-const DC_ORTA = 50, DC_TUR = 7; // karışık birliğin ortalama puanı, geri çekilmeye kadar geçen tur
-const DC_ORTAK = [500, 1500, 4000, 9000], DC_KISI = [300, 900, 1500];
+const DC_ORTA = 50, DC_TUR = 7; // can ölçeği (karışık birlik ~40, güçlü komutanlı birlik ~70–90 puan), geri çekilmeye kadar geçen tur
+const DC_ORTAK = [500, 1500, 4000, 9000], DC_KISI = [300, 800, 1400];
 const DC_ADLAR = [
   ['🐉', 'Kızıl ejderha', 'Red dragon'], ['🧊', 'Buz devi', 'Frost giant'], ['🦑', 'Derin deniz krakeni', 'Deep-sea kraken'],
   ['🦅', 'Fırtına kartalı', 'Storm eagle'], ['🐍', 'Dokuz başlı yılan', 'Nine-headed serpent'], ['🦁', 'Altın aslan', 'Golden lion']
@@ -51,13 +51,13 @@ function dcOlcek() {
   let b = 0, sn = 0; for (let i = 0; i < OTK_N; i++) { const n = kkTot(otkBirlik(i)); b = Math.max(b, n); if (n) sn = Math.max(sn, otkSinir(i)); }
   const h = kkTot(otkSahip()); return Math.max(10 * KK_OLC, b, Math.min(h * .25, sn), h * .08);
 }
-/* Canavar, oyuncunun kendi eğitim ve kademe gücüyle ölçeklenir: karışık bir birlik her aşamada yaklaşık DC_ORTA puan alır.
+/* Canavar, oyuncunun kendi eğitim ve kademe gücüyle ölçeklenir: karışık bir birlik her aşamada benzer puan alır.
    Fark birlikten gelir: komutanlar, zayıf yana uygun asker, birliğin doluluğu. guc: kademe ve büyü etkileri yüzünden güçlü krallığın puanı hepten tavana vurmasın diye can biraz fazla büyür. */
 function dcHv() {
   const ix = dcSira(dcHafta()), a = DC_ADLAR[ix], Z = DC_OZ[ix], T = ['inf', 'spear', 'arch', 'cav'], o = dcOlcek(), v = 1 + vb(), sc = typeof savCarpan === 'function' ? savCarpan() : komMul();
   let at = 0, hp = 0; T.forEach(function (k) { at += AT[k] * tW(k) / T.length; hp += HP[k] * tA(k) / T.length; });
   at *= o * (1 + kkEgitBon(S.lv.tatk)) * v * sc * (1 - Z.z); hp *= o * (1 + kkEgitBon(S.lv.tdef)) * v * sc;
-  const guc = Math.pow(Math.max(1, (1 + kkEgitBon(S.lv.tatk)) * v * sc), .25), can0 = Math.max(10, Math.round(at * guc * DC_TUR * 1.85 / (DC_ORTA / 100))); // 1,85 ve üs: gün 6–150 ölçümü (test-bot/dct.js)
+  const guc = Math.pow(Math.max(1, (1 + kkEgitBon(S.lv.tatk)) * v * sc), .25), can0 = Math.max(10, Math.round(at * guc * DC_TUR * 5.5 / (DC_ORTA / 100))); // 5,5 ve üs: gün 6–150 ölçümü (test-bot/dct.js)
   return { t: 'dc', i: a[0], n: [a[1], a[2]], lv: Math.max(1, S.lv.main || 1), can0: can0, can: can0, vur: Math.max(1, Math.round(hp * DC_GERI / DC_TUR * Z.vk)), z: Z.z, zy: Z.zy, yt: Z.yt };
 }
 function dcSavas(A, hv, tk, kd) {
@@ -71,7 +71,8 @@ function dcSavas(A, hv, tk, kd) {
   };
   return tk != null ? otkBaglam(tk, A, f, kd) : f();
 }
-function dcPuan(hv, s) { return Math.max(0, Math.min(100, Math.round((hv.can0 - s.can) / hv.can0 * 100))); }
+/* karekök: güçlü komutanlı birlik hemen tavana vurmaz, küçük birlik de sıfırda kalmaz */
+function dcPuan(hv, s) { return Math.max(0, Math.min(100, Math.round(Math.sqrt(Math.max(0, hv.can0 - s.can) / hv.can0) * 100))); }
 
 /* ---------- ödüller ---------- */
 function dcOrtakOdul(i) {
