@@ -100,6 +100,22 @@ async function kkLoncaYaz(ek) {
   if (!kAyar.lonca || typeof bulut !== 'function') return false;
   try { const h = await bulut(); if (!h) return false; await h.db.collection('guilds').doc(kAyar.lonca).set({ uyeler: { [h.uid]: Object.assign(myLoncaInfo(), ek) } }, { merge: true }); return true; } catch (e) { return false; }
 }
+/* 17.352: üye satırı en çok 20 alan taşır (Firestore kuralı). Lonca araştırmasına bağış, bayrak, takviye, kule, unvan ve lonca savaşını
+   aynı satırda kullanan üye sınırı aşınca bütün lonca yazmaları (sohbet, kervan, canavar) reddediliyordu. Süresi geçmiş alanlar silinir. */
+function kkLoncaEskiAlan(r) {
+  const k = typeof etkHafta === 'function' ? etkHafta() : 0, now = Date.now(), L = [];
+  ['tkv', 'kul', 'lsv', 'unv', 'byr', 'ral', 'lck'].forEach(function (a) {
+    if (!(a in r)) return; const v = r[a];
+    if (v == null || (a === 'tkv' && !(v.son > now)) || (a === 'byr' && !(v > now)) || ((a === 'kul' || a === 'lsv' || a === 'unv') && v.k !== k) || (a === 'ral' && !Object.keys(v).length)) L.push(a);
+    else if (a === 'lck' && v !== k) L.push('lck', 'lcd');
+  });
+  return L;
+}
+async function kkLoncaSupur(ref, uid, r) {
+  if (!r || Object.keys(r).length < 16) return; const L = kkLoncaEskiAlan(r); if (!L.length) return;
+  const o = {}; L.forEach(function (a) { o['uyeler.' + uid + '.' + a] = firebase.firestore.FieldValue.delete(); });
+  try { await ref.update(o); } catch (e) { }
+}
 async function kkLoncaOku() {
   if (!kAyar.lonca || typeof bulut !== 'function') return null;
   try { const h = await bulut(); if (!h) return null; const s = await h.db.collection('guilds').doc(kAyar.lonca).get(); if (!s.exists) return null; return { uid: h.uid, ad: h.ad, g: s.data() || {} }; } catch (e) { return null; }

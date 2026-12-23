@@ -208,10 +208,12 @@ async function tySenk(zorla) {
     const ref = h.db.collection('guilds').doc(tyKod());
     const ist = tyIsteklerim(), istS = JSON.stringify(ist);
     if (T.yazB || T.istS !== istS) {
-      await ref.set({ uyeler: { [h.uid]: Object.assign(typeof myLoncaInfo === 'function' ? myLoncaInfo() : {}, { yi: ist, yv: T.yv, msj: tyMsjTemiz(T.msj), bld: (T.bld || []).map(function (b) { return { u: b.u, t: b.t, k: b.k || '' }; }) }) } }, { merge: true });
+      try { await ref.set({ uyeler: { [h.uid]: Object.assign(typeof myLoncaInfo === 'function' ? myLoncaInfo() : {}, { yi: ist, yv: T.yv, msj: tyMsjTemiz(T.msj), bld: (T.bld || []).map(function (b) { return { u: b.u, t: b.t, k: b.k || '' }; }) }) } }, { merge: true }); }
+      catch (e) { const s0 = await ref.get(); await kkLoncaSupur(ref, h.uid, ((s0.data() || {}).uyeler || {})[h.uid]); throw e; } // satır doluysa eskiyen alanlar silinir, sonraki denemede yazılır
       T.yazB = 0; T.istS = istS;
     }
     const snap = await ref.get(); if (!snap.exists) return;
+    if (typeof kkLoncaSupur === 'function') kkLoncaSupur(ref, h.uid, ((snap.data() || {}).uyeler || {})[h.uid]);
     const gd = snap.data() || {}, uy = gd.uyeler || {}, gelen = {}, L = [], akis = [], bl = {};
     Object.keys(uy).forEach(function (id) { (Array.isArray((uy[id] || {}).bld) ? uy[id].bld : []).forEach(function (b) { if (b && b.u) { const k = b.u + ':' + b.t; (bl[k] = bl[k] || {})[id] = 1; } }); });
     const benimIst = {}; ist.forEach(function (r) { benimIst[r.id] = 1; });
