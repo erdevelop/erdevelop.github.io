@@ -17,7 +17,7 @@ function lhEkle(n) { if (!kAyar.lonca) return; const L = lh(); L.p += n; L.top =
 function lhOdul(i) {
   const p = prod(S.lv);
   if (i === 0) return { w: Math.round(p.w * 600), s: Math.round(p.s * 600), f: Math.round(p.f * 600), i: Math.round(p.i * 600) };
-  if (i === 1) return { g: Math.max(800, Math.round(p.w * 900)), rel: 2 };
+  if (i === 1) return { g: kkOdul('g', 800, 90), rel: 2 }; // 17.340: sabit altın (önce 15 dk odun üretimi kadardı)
   return { rel: 3, cr: 1 };
 }
 // eşik geçildiyse ödül mektubu (haftada her eşik bir kez)

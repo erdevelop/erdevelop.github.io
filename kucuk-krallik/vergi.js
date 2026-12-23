@@ -57,6 +57,8 @@ function hznInit() {
   document.head.appendChild(st);
   if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { hznCiz(); } catch (e) { } return r; }; }
   hznCiz();
+  // 17.340: lonca eşiği mektuplarında alınmamış, üretimle hesaplanmış altın sabit değere iner
+  try { (S.posta || []).forEach(function (m) { if (m && !m.al && m.od && m.od.g > 1e5 && /Lonca (hedefi|canavarı)|Guild (goal|monster)/.test(m.b || '')) m.od.g = /canavar|monster/.test(m.b) ? kkOdul('g', 1000, 120) : kkOdul('g', 800, 90); }); } catch (e) { }
   // 17.261: eski kayıttaki büyük altın stoğu küçültüldüyse bir kez haber ver
   if (window._kkAltin261) { const a = window._kkAltin261; window._kkAltin261 = null;
     const m = '🪙 ' + kkL('Altın artık sabit değerde: ' + fmt(Math.round(a[0])) + ' altının ' + fmt(Math.round(a[1])) + ' altına çevrildi', 'Gold now keeps a fixed value: your ' + fmt(Math.round(a[0])) + ' gold became ' + fmt(Math.round(a[1])));
