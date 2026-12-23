@@ -263,6 +263,10 @@ async function delAccount() {
     try { await A.db.collection('push').doc(uid).delete(); } catch (e) { }
     try { await A.db.collection('push').doc(uid + '_fr').delete(); } catch (e) { }
     try { await A.db.collection('push').doc(uid + '_de').delete(); } catch (e) { }
+    // Küçük Krallık arkadaş listesi ve özel mesajlar
+    try { const s = await A.db.collection('kk_ark').where('uy', 'array-contains', uid).get();
+      for (const d of s.docs) { for (;;) { const m = await d.ref.collection('m').limit(200).get(); if (!m.size) break; const w = A.db.batch(); m.forEach(x => w.delete(x.ref)); await w.commit(); } await d.ref.delete(); }
+      await A.db.collection('kk_engel').doc(uid).delete(); } catch (e) { }
     await A.db.collection('users').doc(uid).delete();
     const wipeLocal = $('dloc').checked; A.deleted = true; await u.delete();
     try { ['erdevelop-sync', 'erdevelop-sync-meta', 'erdevelop-sync-son'].forEach(k => localStorage.removeItem(k)); } catch (e) { }

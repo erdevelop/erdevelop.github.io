@@ -12,6 +12,8 @@
      yalnız u == uid sorgulanır, sıralama istemcide yapılır.
    · Lonca sekmesi topluluk.js'teki lonca akışını kullanır (tyYaziGonder, tyMesajGonder, tyBildir, tySus).
    · Süzgeç suzgec.js skKotu: gönderirken engeller, gösterirken de süzer (kurcalanmış istemciden geleni gizler).
+   · 17.360: üçüncü sekme 👥 Arkadaşlar (sek 'o') arkadas.js'te: liste, arama ve özel mesaj. Yazı kutusu listede arama olur;
+     Dünya/Lonca kutusuna yazılmış metin (ör. paylaşılan koordinat) sk.taslak'ta bekler, konuşma açılınca geri gelir.
    · Susturma ortak (kAyar.sus), dünya sohbetinde bildirilen mesaj bu cihazda gizlenir (kAyar.skBld). */
 
 const SK_ARA = 5000, SK_N = 40, SK_TUT = 6; // 17.319: lonca gibi her oyuncunun son 6 dünya mesajı tutulur
@@ -90,11 +92,13 @@ function skOkunmamis() {
   const A = skAyar(), gd = A.skGor || 0, T = typeof ty === 'function' ? ty() : {}, gl = T.gor || 0;
   const d = sk.L.filter(function (x) { return !x.ben && x.t > gd && skDunyaGorunur(x) && skMetin(x); }).length;
   const l = skLoncaL().filter(function (x) { return !x.ben && x.t > gl; }).length;
-  return { d: d, l: l, n: d + l };
+  const o = typeof arkOkunmamis === 'function' ? arkOkunmamis() : 0;
+  return { d: d, l: l, o: o, n: d + l + o };
 }
 function skOkundu() {
   if (!sk.acik) return;
   if (sk.sek === 'd') { const t = sk.L.length ? sk.L[sk.L.length - 1].t : 0, A = skAyar(); if (t > (A.skGor || 0)) { A.skGor = t; skKaydet(); } }
+  else if (sk.sek === 'o') arkOkundu();
   else if (typeof ty === 'function') { const T = ty(); T.gor = Date.now(); }
 }
 
@@ -104,8 +108,8 @@ function skSeritHtml() {
   const sd = D[D.length - 1], sl = L[L.length - 1];
   let x = null, lon = 0;
   if (sd && (!sl || sd.t >= sl.t)) x = sd; else if (sl) { x = sl; lon = 1; }
-  const o = skOkunmamis();
-  const metin = x ? '<b' + (lon ? ' class="l"' : '') + '>' + (lon ? kkL('[Lonca] ', '[Guild] ') : '') + kkEsc(x.ben ? kkL('Sen', 'You') : x.ad) + ':</b> ' + kkEsc(lon ? tyMetin(x) : skMetin(x))
+  const so = typeof arkSeritSon === 'function' ? arkSeritSon() : null, o = skOkunmamis(); // okunmamış özel mesaj öne geçer
+  const metin = so ? '<b class="o">✉️ ' + kkEsc(so.ad) + ':</b> ' + kkEsc(so.m) : x ? '<b' + (lon ? ' class="l"' : '') + '>' + (lon ? kkL('[Lonca] ', '[Guild] ') : '') + kkEsc(x.ben ? kkL('Sen', 'You') : x.ad) + ':</b> ' + kkEsc(lon ? tyMetin(x) : skMetin(x))
     : '<span class="sb">' + kkL('Sohbet · dünyaya ve loncana yaz', 'Chat · talk to the world and your guild') + '</span>';
   return '<span class="si">💬</span><span class="st">' + metin + '</span>' + (o.n ? '<span class="sn">' + (o.n > 99 ? '99+' : o.n) + '</span>' : '') + '<span class="so">▴</span>';
 }
@@ -121,6 +125,7 @@ function skYer(on, y) {
 
 /* ---------- pencere ---------- */
 function skListeHtml() {
+  if (sk.sek === 'o') return arkListeHtml();
   if (sk.sek === 'l') {
     if (typeof tyKod !== 'function' || !tyKod()) return '<p class="skBos">' + kkL('Loncaya katılınca loncandakilerle burada konuşursun. Lonca düğmesinden bir loncaya katılabilir ya da kendi loncanı kurabilirsin.', 'Join a guild to chat with its members here. Use the Guild button to join or found one.') + '</p>';
     const L = skLoncaL().slice(-SK_N); sk.gL = L;
@@ -136,7 +141,7 @@ function skListeHtml() {
 // 17.311: paylaşılan savaş raporu sohbette kart olarak (rapaylas.js)
 function skRapKart(x, i) { return x && x.r && typeof kkRapSohbetKart === 'function' ? kkRapSohbetKart(x, i) : ''; }
 function skCipHtml() {
-  if (typeof TY_HM === 'undefined') return '';
+  if (typeof TY_HM === 'undefined' || (sk.sek === 'o' && !ark.sec)) return '';
   return SK_CIP.filter(function (k) { return TY_HM[k]; }).map(function (k) { return '<button type="button" data-skc="' + k + '">' + kkEsc(tyHazirMetin(k)) + '</button>'; }).join('') +
     (sk.sek === 'l' && typeof tyHazirPencere === 'function' ? '<button type="button" data-skh="1">' + kkL('Daha fazla…', 'More…') + '</button>' : '');
 }
@@ -144,25 +149,31 @@ function skPanKur() {
   if (document.getElementById('skPan')) return;
   const p = document.createElement('div'); p.id = 'skPerde'; p.className = 'hide'; document.body.appendChild(p);
   const m = document.createElement('div'); m.id = 'skPan'; m.className = 'hide'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-  m.innerHTML = '<div class="skTab"><button type="button" data-sks="d"></button><button type="button" data-sks="l"></button><button type="button" class="skX" data-skx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>' +
-    '<div class="skL"></div><div class="skC"></div><div class="skU hide"></div>' +
+  m.innerHTML = '<div class="skTab"><button type="button" data-sks="d"></button><button type="button" data-sks="l"></button><button type="button" data-sks="o"></button><button type="button" class="skX" data-skx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>' +
+    '<div class="skA"></div><div class="skL"></div><div class="skC"></div><div class="skU hide"></div>' +
     '<form class="skG" autocomplete="off"><input type="text" maxlength="140" enterkeyhint="send" aria-label="' + kkL('Mesaj', 'Message') + '"><button type="submit" aria-label="' + kkL('Gönder', 'Send') + '">➤</button></form>' +
-    '<div class="skNot">' + kkL('Kötü sözler, bağlantılar ve telefon numaraları otomatik engellenir · mesaja dokunup sustur ya da bildir', 'Bad words, links and phone numbers are blocked · tap a message to mute or report') + '</div>';
+    '<div class="skNot"></div>';
   document.body.appendChild(m);
   p.addEventListener('click', skKapat);
   m.addEventListener('click', function (e) {
-    const b = e.target.closest('button,[data-skm]'); if (!b) return;
+    const b = e.target.closest('button,[data-skm],[data-arkk]'); if (!b) return;
     if (b.dataset.skx) return skKapat();
     if (b.dataset.skr != null) { const x = (sk.sek === 'l' ? sk.gL : sk.gD || [])[+b.dataset.skr]; if (x && typeof kkRapPaylasGoster === 'function') kkRapPaylasGoster(x); return; }
-    if (b.dataset.sks) { sk.sek = b.dataset.sks; skAyar().skSek = sk.sek; skKaydet(); skUyar(''); skOkundu(); skPanCiz(true); if (sk.sek === 'l' && typeof tySenk === 'function') tySenk(true); return; }
+    if (arkTikla(b)) return;
+    if (b.dataset.sks) { skTaslak(sk.sek, b.dataset.sks); sk.sek = b.dataset.sks; skAyar().skSek = sk.sek; skKaydet(); skUyar(''); skOkundu(); skPanCiz(true); if (sk.sek === 'l' && typeof tySenk === 'function') tySenk(true); if (sk.sek === 'o') { arkBaslat(); arkDurumOku(); } return; }
     if (b.dataset.skh) { if (typeof tyHazirPencere === 'function') tyHazirPencere(); return; }
     if (b.dataset.skc) return skGonder({ k: b.dataset.skc });
     if (b.dataset.skm != null) return skMesajMenu(+b.dataset.skm);
   });
-  m.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); const i = m.querySelector('input'); skGonder({ m: i.value }, i); });
+  m.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); const i = m.querySelector('input'); if (sk.sek === 'o' && !ark.sec) return arkAra(i.value); skGonder({ m: i.value }, i); });
   m.querySelector('input').addEventListener('input', function () { skUyar(''); });
   // iPhone klavyesi açılınca pencere klavyenin üstünde kalsın
   if (window.visualViewport) { const vv = window.visualViewport, f = function () { if (!sk.acik) return; const alt = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); m.style.bottom = alt + 'px'; m.style.height = alt > 80 ? Math.max(220, vv.height - 40) + 'px' : ''; }; vv.addEventListener('resize', f); vv.addEventListener('scroll', f); }
+}
+// sekme değişince yazı kutusu: arkadaş listesinde kutu arama olduğundan yazılan mesaj taslakta bekler
+function skTaslak(eski, yeni) {
+  const i = document.querySelector('#skPan input'), ara = function (s) { return s === 'o' && !ark.sec; }; if (!i || ara(eski) === ara(yeni)) return;
+  if (ara(yeni)) { sk.taslak = i.value; i.value = ark.ara || ''; } else { i.value = sk.taslak || ''; sk.taslak = ''; }
 }
 function skUyar(t) { const u = document.querySelector('#skPan .skU'); if (!u) return; u.textContent = t ? '⚠️ ' + t : ''; u.classList.toggle('hide', !t); const i = document.querySelector('#skPan input'); if (i) i.classList.toggle('bad', !!t); }
 async function skGonder(o, inp) {
@@ -171,7 +182,8 @@ async function skGonder(o, inp) {
   if (sk.sek === 'l') {
     if (o.m) r = tyYaziGonder(o.m);
     else { const T = ty(), s0 = T.sonG; tyMesajGonder(o.k); r = T.sonG === s0 ? kkL('Biraz bekle, sonra yeni mesaj gönderebilirsin.', 'Wait a moment before sending another message.') : ''; }
-  } else r = await skDunyaGonder(o);
+  } else if (sk.sek === 'o') r = await arkGonder(o);
+  else r = await skDunyaGonder(o);
   if (r) { skUyar(r); try { sfx('err'); } catch (e) { } return; }
   skUyar(''); if (inp) inp.value = '';
   skPanCiz(true, true);
@@ -180,7 +192,8 @@ function skMesajMenu(i) {
   const lon = sk.sek === 'l', x = (lon ? sk.gL : sk.gD || [])[i]; if (!x || x.ben || !x.u) return;
   const M = typeof tySus === 'function' ? tySus() : {}, sus = !!M[x.u];
   kkMAc('💬 ' + kkEsc(x.ad), '<p class="eff" style="margin:0 0 10px">“' + kkEsc(lon ? tyMetin(x) : skMetin(x)) + '”</p>' +
-    '<div class="btns wrapb"><button class="sm g" data-tsus="1">' + (sus ? '🔊 ' + kkL('Susturmayı kaldır', 'Unmute') : '🔇 ' + kkL('Sustur', 'Mute')) + '</button><button class="sm g" data-tbil="1">🚩 ' + kkL('Bildir', 'Report') + '</button></div>' +
+    '<div class="btns wrapb"><button class="sm g" data-tsus="1">' + (sus ? '🔊 ' + kkL('Susturmayı kaldır', 'Unmute') : '🔇 ' + kkL('Sustur', 'Mute')) + '</button><button class="sm g" data-tbil="1">🚩 ' + kkL('Bildir', 'Report') + '</button>' +
+    arkEtiket(x.u, x.ad) + '<button class="sm g" data-arkn="engel" data-u="' + kkEsc(x.u) + '" data-ad="' + kkEsc(x.ad) + '">🚫 ' + kkL('Engelle', 'Block') + '</button></div>' +
     '<p class="eff" style="margin:10px 0 0"><small>' + (lon ? kkL('Susturduğun kişinin mesajlarını bir daha görmezsin (yalnız bu cihazda). Bildirdiğin mesaj senden gizlenir; iki üye bildirirse herkesten gizlenir.', 'You will no longer see messages from a muted member (on this device only). A reported message is hidden for you; if two members report it, it is hidden for everyone.')
       : kkL('Susturduğun oyuncunun mesajlarını dünya ve lonca sohbetinde bir daha görmezsin. Bildirdiğin mesaj senden gizlenir.', 'You will no longer see a muted player’s messages in world or guild chat. A reported message is hidden for you.')) + '</small></p>',
     function (e, b) {
@@ -198,29 +211,34 @@ function skPanCiz(zorla, alta) {
   const m = document.getElementById('skPan'); if (!m || !sk.acik) return;
   const o = skOkunmamis();
   const tb = m.querySelectorAll('[data-sks]');
-  const t0 = '🌍 ' + kkL('Dünya', 'World') + (o.d && sk.sek !== 'd' ? ' <i>' + o.d + '</i>' : ''), t1 = '🛡️ ' + kkL('Lonca', 'Guild') + (o.l && sk.sek !== 'l' ? ' <i>' + o.l + '</i>' : '');
-  if (tb[0].innerHTML !== t0) tb[0].innerHTML = t0; if (tb[1].innerHTML !== t1) tb[1].innerHTML = t1;
-  tb[0].classList.toggle('on', sk.sek === 'd'); tb[1].classList.toggle('on', sk.sek === 'l');
-  const L = m.querySelector('.skL'), h = skListeHtml();
-  if (zorla || L._h !== h) {
+  const t0 = '🌍 ' + kkL('Dünya', 'World') + (o.d && sk.sek !== 'd' ? ' <i>' + o.d + '</i>' : ''), t1 = '🛡️ ' + kkL('Lonca', 'Guild') + (o.l && sk.sek !== 'l' ? ' <i>' + o.l + '</i>' : ''), t2 = '👥 ' + kkL('Arkadaşlar', 'Friends') + (o.o ? ' <i>' + o.o + '</i>' : '');
+  if (tb[0].innerHTML !== t0) tb[0].innerHTML = t0; if (tb[1].innerHTML !== t1) tb[1].innerHTML = t1; if (tb[2].innerHTML !== t2) tb[2].innerHTML = t2;
+  tb[0].classList.toggle('on', sk.sek === 'd'); tb[1].classList.toggle('on', sk.sek === 'l'); tb[2].classList.toggle('on', sk.sek === 'o');
+  const A = m.querySelector('.skA'), ah = arkBaslikHtml(), liste = sk.sek === 'o' && !ark.sec; if (A._h !== ah) { A._h = ah; A.innerHTML = ah; }
+  const L = m.querySelector('.skL'), h = skListeHtml(); L.classList.toggle('ust', liste);
+  if (liste) { if (L._h !== h) { L._h = h; L.innerHTML = h; } if (zorla) L.scrollTop = 0; }
+  else if (zorla || L._h !== h) {
     const dipte = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
     if (L._h !== h) { L._h = h; L.innerHTML = h; }
     if (dipte || alta || zorla) L.scrollTop = L.scrollHeight;
   }
   const C = m.querySelector('.skC'), c = skCipHtml(); if (C._h !== c) { C._h = c; C.innerHTML = c; }
-  const kap = (sk.sek === 'l' && !tyKod()) || (sk.sek === 'd' && sk.giris === false);
+  const kap = (sk.sek === 'l' && !tyKod()) || (sk.sek !== 'l' && sk.giris === false);
   const inp = m.querySelector('input'); inp.disabled = kap; m.querySelector('form button').disabled = kap;
-  const ph = kap ? '' : sk.sek === 'l' ? kkL('Loncana yaz… (en çok 140 harf)', 'Message your guild… (140 max)') : kkL('Herkese yaz… (en çok 140 harf)', 'Message everyone… (140 max)');
+  const ph = kap ? '' : liste ? kkL('Oyuncu adı ara…', 'Search player name…') : sk.sek === 'o' ? kkL('Özel mesaj yaz… (en çok 140 harf)', 'Private message… (140 max)') : sk.sek === 'l' ? kkL('Loncana yaz… (en çok 140 harf)', 'Message your guild… (140 max)') : kkL('Herkese yaz… (en çok 140 harf)', 'Message everyone… (140 max)');
   if (inp.placeholder !== ph) inp.placeholder = ph;
+  const gb = m.querySelector('form button'), gs = liste ? '🔍' : '➤'; if (gb.textContent !== gs) { gb.textContent = gs; gb.setAttribute('aria-label', liste ? kkL('Ara', 'Search') : kkL('Gönder', 'Send')); inp.setAttribute('aria-label', liste ? kkL('Oyuncu adı', 'Player name') : kkL('Mesaj', 'Message')); inp.setAttribute('enterkeyhint', liste ? 'search' : 'send'); }
+  const nt = sk.sek === 'o' ? kkL('Özel konuşmayı öteki oyuncular göremez · yalnız arkadaşların yazabilir · son ' + ARK_TUT + ' mesaj saklanır', 'Other players cannot see private chats · only friends can write to you · the last ' + ARK_TUT + ' messages are kept')
+    : kkL('Kötü sözler, bağlantılar ve telefon numaraları otomatik engellenir · mesaja dokun: arkadaş ekle, sustur, bildir ya da engelle', 'Bad words, links and phone numbers are blocked · tap a message to add friend, mute, report or block'), ne = m.querySelector('.skNot'); if (ne.textContent !== nt) ne.textContent = nt;
   skOkundu();
 }
 function skAc(sek) {
   skPanKur();
-  sk.sek = sek || skAyar().skSek || 'd'; if (sek === 'l' || sek === 'd') { skAyar().skSek = sek; skKaydet(); }
+  const eski = sk.sek; sk.sek = sek || skAyar().skSek || 'd'; skTaslak(eski, sk.sek); if (sek) { skAyar().skSek = sek; skKaydet(); }
   sk.acik = 1; document.getElementById('skPan').classList.remove('hide'); document.getElementById('skPerde').classList.remove('hide');
   document.documentElement.classList.add('skAcik');
   try { history.pushState(Object.assign({}, history.state, { skPan: 1 }), ''); } catch (e) { }
-  skUyar(''); skPanCiz(true); skCiz(); skBaslat();
+  skUyar(''); skPanCiz(true); skCiz(); skBaslat(); arkBaslat(); if (sk.sek === 'o') arkDurumOku();
   if (typeof tySenk === 'function') tySenk(true);
 }
 /* 17.246: haritadaki karo/hedef kartından koordinat paylaşma. Sohbet açılır, yazı kutusuna "Çayır 77:89 " yazılır;
@@ -228,6 +246,7 @@ function skAc(sek) {
 function kkKoordPaylas(metin) {
   let sek = skAyar().skSek || 'd';
   if (sek === 'l' && !(typeof tyKod === 'function' && tyKod())) sek = 'd';
+  if (sek === 'o' && !ark.sec) sek = 'd';
   skAc(sek);
   const i = document.querySelector('#skPan input'); if (!i) return;
   i.value = (typeof skHazirla === 'function' ? skHazirla(metin) : String(metin)).slice(0, 120) + ' ';
@@ -244,7 +263,7 @@ function skKapat(gecmisten) {
 function skCiz() {
   const el = document.getElementById('skSerit');
   if (el) { const h = skSeritHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; } }
-  if (sk.acik) skPanCiz(false);
+  if (sk.acik) { skPanCiz(false); if (sk.sek === 'o') arkDurumOku(); }
 }
 
 function skInit() {
@@ -261,7 +280,7 @@ function skInit() {
     P + '{position:fixed;z-index:180;left:0;right:0;bottom:0;height:min(58vh,560px);max-width:640px;margin:0 auto;display:flex;flex-direction:column;background:rgba(30,21,12,.96);border:1.5px solid rgba(217,178,92,.75);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.5);color:#f6ead0;padding-bottom:env(safe-area-inset-bottom,0px)}' +
     P + ' button{font-family:inherit;min-width:0;min-height:0;width:auto;box-shadow:none;text-shadow:none;margin:0}' +
     P + ' .skTab{display:flex;gap:6px;padding:10px 10px 6px;align-items:center}' +
-    P + ' .skTab [data-sks]{flex:1;padding:7px 0!important;border-radius:10px!important;border:0!important;background:rgba(255,255,255,.08)!important;color:#d8c69c!important;font-size:14px;font-weight:700}' +
+    P + ' .skTab [data-sks]{flex:1 1 auto;white-space:nowrap;padding:7px 2px!important;border-radius:10px!important;border:0!important;background:rgba(255,255,255,.08)!important;color:#d8c69c!important;font-size:14px;font-weight:700}' +
     P + ' .skTab [data-sks].on{background:linear-gradient(#e6c262,#b98a2c)!important;color:#2a1b08!important}' +
     P + ' .skTab i{font-style:normal;background:#d8392f;color:#fff;border-radius:8px;padding:0 5px;font-size:11px;margin-left:3px}' +
     P + ' .skX{width:32px!important;height:32px;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.1)!important;color:#f6ead0!important;font-size:15px;padding:0!important}' +
@@ -280,16 +299,19 @@ function skInit() {
     P + ' .skNot{font-size:11px;color:#a8977a;padding:0 12px 8px}';
   document.head.appendChild(st);
   const b = document.createElement('button'); b.type = 'button'; b.id = 'skSerit'; b.setAttribute('aria-label', kkL('Sohbeti aç', 'Open chat'));
-  b.addEventListener('click', function () { const o = skOkunmamis(); skAc(o.l && !o.d ? 'l' : o.d && !o.l ? 'd' : undefined); });
+  b.addEventListener('click', function () { const o = skOkunmamis(); skAc(o.o ? 'o' : o.l && !o.d ? 'l' : o.d && !o.l ? 'd' : undefined); });
   document.body.appendChild(b);
   // lonca akışı pencere açıkken de hızlı eşitlensin
   if (typeof tyAcik === 'function' && !tyAcik._sk) { const o = tyAcik; tyAcik = function () { return o() || (sk.acik && sk.sek === 'l'); }; tyAcik._sk = 1; }
   if (typeof tyRender === 'function' && !tyRender._sk) { const o = tyRender; tyRender = function () { const r = o.apply(this, arguments); try { skCiz(); } catch (e) { } return r; }; tyRender._sk = 1; }
-  window.addEventListener('popstate', function () { if (sk.acik) { window._skPop = Date.now(); skKapat(true); } });
+  window.addEventListener('popstate', function () {
+    if (sk.acik && sk.sek === 'o' && ark.sec) { window._skPop = Date.now(); arkKonusmaKapat(); try { history.pushState(Object.assign({}, history.state, { skPan: 1 }), ''); } catch (e) { } return; } // konuşmadan listeye
+    if (sk.acik) { window._skPop = Date.now(); skKapat(true); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sk.acik) skKapat(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) skDurdur(); else if (sk.giris) skBaslat(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { skDurdur(); arkDurdur(); } else if (sk.giris) { skBaslat(); arkBaslat(); if (ark.sec) arkKonusmaAc(ark.sec); } });
+  arkInit();
   skCiz();
   // daha önce buluta kaydetmiş ya da loncası olan oyuncu için dünya sohbeti açılışta dinlenir; diğerleri pencereyi açınca
-  setTimeout(function () { const A = skAyar(); if (A.bulutT || A.oto || (typeof tyKod === 'function' && tyKod())) skBaslat(); }, 7000);
-  setInterval(function () { try { skCiz(); } catch (e) { } }, 2000);
+  setTimeout(function () { const A = skAyar(); if (A.bulutT || A.oto || (typeof tyKod === 'function' && tyKod())) { skBaslat(); arkBaslat(); } }, 7000);
+  setInterval(function () { try { arkTik(); skCiz(); } catch (e) { } }, 2000);
 }
