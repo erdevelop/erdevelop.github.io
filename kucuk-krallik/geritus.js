@@ -47,6 +47,7 @@
     if (i === yigin.length - 1) { yigin.pop(); if (history.state && history.state.kkGt === k) { yut++; try { history.back(); } catch (e) { yut--; } } }
     else yigin.splice(i, 1);
   }
+  window.kkGtIt = it; window.kkGtCek = cek;
   window.addEventListener('popstate', function () {
     if (yut) { yut--; return; }
     // 17.246: sohbet penceresi kendi geçmiş kaydını açar/kapatır (sohbet.js); haritanın üstünde açıkken geri haritayı kapatmasın
@@ -57,6 +58,12 @@
       const s = ATLA[k]; delete ATLA[k];
       if (s) geriDon(s);
       else if (yigin.length) { try { history.back(); } catch (e) { } } // eskimiş kayıt: bir adım daha
+      else if (document.documentElement.classList.contains('hudBol') && typeof hudEve === 'function') hudEve();
+      return;
+    }
+    if (k === 'svk') { // 17.358: Savaş › Hedefler kutularının içi (savaskutu.js)
+      if (typeof svkGeri === 'function' && svkGeri()) { if (svkNe() !== 'ana') it('svk'); }
+      else if (yigin.length) { try { history.back(); } catch (e) { } }
       else if (document.documentElement.classList.contains('hudBol') && typeof hudEve === 'function') hudEve();
       return;
     }
@@ -219,7 +226,7 @@
   if (!document.getElementById('kkGeriB')) {
     const g = document.createElement('button'); g.type = 'button'; g.id = 'kkGeriB';
     g.innerHTML = '<b>‹</b><span></span>'; yaz(g);
-    g.addEventListener('click', function () { if (atlaGeri()) { try { sfx('tap'); } catch (e) { } return; } if (typeof hudEve === 'function') hudEve(); });
+    g.addEventListener('click', function () { if (yigin[yigin.length - 1] === 'svk' && svkGeri()) { try { sfx('tap'); } catch (e) { } return; } if (atlaGeri()) { try { sfx('tap'); } catch (e) { } return; } if (typeof svkGeri === 'function' && svkGeri()) return; if (typeof hudEve === 'function') hudEve(); });
     document.body.appendChild(g);
     setInterval(function () { yaz(g); }, 3000);
   }
