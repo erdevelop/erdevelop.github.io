@@ -69,11 +69,11 @@ function cantaRastgele(havuz) {
 /* ---------- kullanma ---------- */
 /* Çantada sahip olunan her şey görünür. Asıl çanta eşyalarının (S.canta) yanında başka yerde tutulanlar da
    (mücevher, enerji, taç, kalıntı, bilgi kitabı, komutan kartları, sancak, kupa) satır olarak listelenir:
-   kullanılabilenlerde "Göster" kullanıldığı yere götürür, kullanılamayanlarda "Bilgi" açıklama ve etkisini gösterir. */
+   kullanılabilenlerde "Git" kullanıldığı yere götürür, kullanılamayanlarda "Bilgi" açıklama ve etkisini gösterir. */
 function cantaGit(sel, onc, yedek) {
   try {
     const el = (typeof sel === 'string' ? document.querySelector(sel) : sel) || (yedek && document.querySelector(yedek)), pn = el && el.closest('.pane'), t = pn && pn.id.replace(/^p-/, ''), tb = t && document.querySelector('.tab[data-t="' + t + '"]');
-    if (typeof kkMKapat === 'function') kkMKapat(); if (onc) onc(); if (tb && !tb.classList.contains('on')) tb.click();
+    if (typeof kkMKapat === 'function') kkMKapat(); if (onc) onc(); if (t && typeof hudSekme === 'function') hudSekme(t); else if (tb && !tb.classList.contains('on')) tb.click(); // hudSekme: Üstat ve Binalar'da kale ekranında kalmasın
     setTimeout(function () { try { if (typeof render === 'function') render(); } catch (e) { } const x = (typeof sel === 'string' ? document.querySelector(sel) : sel) || (yedek && document.querySelector(yedek)); if (!x) return; if (typeof nkVurgu === 'function') nkVurgu([function () { return x; }]); else x.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 160);
   } catch (e) { }
 }
@@ -83,16 +83,44 @@ const CANTA_SANAL = [
   { id: '_cr', r: 'tac', i: '👑', n: ['Taç', 'Crown'], d: ['Taç yolundan gelir (çağ atlama, lord gücü rekoru). Taç ağacında kalıcı bonuslara dağıtılır; komutan çağrısında da kullanılabilir.', 'Comes from the crown path (new ages, lord power records). Spread on the crown tree for permanent bonuses; also usable for commander calls.'], say: function () { return S.cr || 0; }, ek: function () { const p = typeof crPoints === 'function' ? crPoints() : 0; return p > 0 ? kkL(p + ' puan dağıtılmamış', p + ' points unspent') : ''; }, git: function () { cantaGit('#crtree'); } },
   { id: '_rel', r: 'kalinti', i: '🏺', n: ['Kalıntı', 'Relic'], d: ['Sınıra gelen binaya yıldız ekler, dükkânda para yerine geçer. Her kalıntı üretimi kalıcı olarak %1 artırır.', 'Adds a star to a building at its limit and pays in the shop. Each relic permanently raises production by 1%.'], say: function () { return S.rel || 0; }, ek: function () { return kkL('üretim +%' + (S.rel || 0), 'production +' + (S.rel || 0) + '%'); }, git: function () { cantaSek = 'd'; if (typeof dkGor === 'function') dkGor(); try { if (typeof skCantaCiz === 'function') skCantaCiz(true); else cantaCiz(); } catch (e) { } } },
   { id: '_kitap', r: 'kitap', i: '📜', n: ['Bilgi kitabı', 'Knowledge book'], d: ['Komutan kartlarını yükseltir ve uyandırır. Çağrılardaki rütbe kartlarından gelir; Komutan sekmesinde harcanır.', 'Levels up and awakens commander cards. Comes from rank cards in calls; spent in the Commander tab.'], say: function () { try { return (typeof komk === 'function' && komk().ep) || 0; } catch (e) { return 0; } }, git: function () { cantaGit('#komk .kmkrt', null, '#komk'); } },
-  { id: '_kart', r: 'kart', i: '🎴', n: ['Komutan kartları', 'Commander cards'], d: ['Koleksiyonundaki komutanlar. Komutan sekmesinde yükseltilir, kale komutanı seçilir; Ordu › Birlikler’de birliğe konup sefere katılır.', 'The commanders in your collection. In the Commander tab you level them up and pick the castle commander; in Army › Squads they join a squad and march.'], say: function () { try { return typeof komk === 'function' ? Object.keys(komk().k || {}).length : 0; } catch (e) { return 0; } }, git: function () { cantaGit('#komk'); } },
+  { id: '_kart', r: 'kart', i: '🎴', n: ['Komutan kartları', 'Commander cards'], d: ['Koleksiyonundaki komutanlar. Komutan sekmesinde yükseltilir, kale komutanı seçilir; Ordu › Birlikler’de birliğe konup sefere katılır.', 'The commanders in your collection. In the Commander tab you level them up and pick the castle commander; in Army › Squads they join a squad and march.'], say: function () { try { return typeof komk === 'function' ? Object.keys(komk().k || {}).length : 0; } catch (e) { return 0; } }, git: function () { cantaGit('#komkh', null, '#komk'); } },
   { id: '_sancak', r: 'sancak', i: '🚩', n: ['Lord sancağı', 'Lord banner'], d: ['Yenilen lordlardan alınır. Harcanmaz: her sancak bütün ganimeti kalıcı olarak %1 artırır.', 'Taken from defeated lords. Not spent: each banner permanently raises all loot by 1%.'], say: function () { return S.sancak || 0; }, ek: function () { return kkL('ganimet +%' + (S.sancak || 0), 'loot +' + (S.sancak || 0) + '%'); } },
   { id: '_kupa', r: 'kupa', i: '🏆', n: ['Arena kupası', 'Arena trophy'], d: ['Arena savaşlarından gelir. Harcanmaz: Arena’daki ligini ve sıranı belirler.', 'Earned in arena fights. Not spent: it sets your arena league and rank.'], say: function () { return S.kupa || 0; } }
 ];
-function cantaSanalIk(o) { return o.r ? '<img class="eik" src="kucuk-krallik/esya/' + o.r + '.webp" alt="" loading="lazy" decoding="async">' : o.i; }
-function cantaSanalHtml() {
-  return CANTA_SANAL.map(function (o) {
-    const n = o.say(); if (!n) return '';
+/* 17.346 (Erdal): başka sayfalarda duran koleksiyonlar da çantada görünür; "Git" ait oldukları sayfaya götürüp yerini parlatır.
+   Müze eserleri tek tek (cantaEserL), öbürleri birer satır. kol: 1 → "Koleksiyon" çipi ve listenin sonu. */
+const CANTA_KOL = [
+  { id: '_toz', ik: function () { return ikRes('d-toz', '✨'); }, i: '✨', n: ['Komutan tozu', 'Commander dust'], d: ['Komutan kartlarını toza dönüştürünce gelir. Kartın ayrıntısında yeni komutan ya da yıldız parçası almak için harcanır.', 'Comes from turning commander cards into dust. Spent in a card’s details on a new commander or star shards.'], say: function () { return typeof ktz === 'function' && S.komk ? ktz() : 0; }, git: function () { cantaGit('#komkh', null, '#komk'); } },
+  { id: '_kes', i: '⚔️', n: ['Komutan eşyaları', 'Commander gear'], d: ['Dövdüğün silah, zırh, yüzük ve çizmeler. Komutanın kartından kuşandırılır, yükseltilir, eritilir.', 'The weapons, armour, rings and boots you forged. Equip, upgrade or melt them from a commander’s card.'], say: function () { return S.kes && Array.isArray(S.kes.L) ? S.kes.L.length : 0; }, git: function () { cantaGit('#komkh', null, '#komk'); } },
+  { id: '_kulce', i: '🧱', n: ['Külçe', 'Ingots'], d: ['Komutan eşyası eritince ve zindandan gelir. Komutan eşyalarını yükseltmek için harcanır.', 'Comes from melting commander gear and from the dungeon. Spent on upgrading commander gear.'], say: function () { return (S.kes && S.kes.kl) || 0; }, git: function () { cantaGit('#komkh', null, '#komk'); } },
+  { id: '_ustac', r: 'ustac', i: '🎟️', n: ['Üstat çağrısı', 'Master call'], d: ['Üstat sekmesinde yeni üstat çağırır. Her binanın her 5 seviyesi bir tane verir.', 'Calls a new master on the Masters tab. Every 5 levels of each building give one.'], say: function () { return S.ustaC || 0; }, git: function () { cantaGit('#p-u .ustust'); } },
+  { id: '_icz', r: 'icazet', i: '📃', n: ['İcazet', 'Licence'], d: ['Üstatları yükseltir. Yükseltmelerden, görev ödüllerinden ve zaferlerden gelir.', 'Levels up masters. Comes from upgrades, quest rewards and victories.'], say: function () { return Math.floor(S.icz || 0); }, git: function () { cantaGit('#p-u .ustust'); } },
+  { id: '_usta', kol: 1, ik: function () { return ikRes('t-u', '🧑‍🎨'); }, i: '🧑‍🎨', n: ['Üstatlar', 'Masters'], d: ['Koleksiyonundaki üstatlar. Üstat sekmesinde yükseltilir ve binalara yerleştirilir.', 'The masters in your collection. Level them up and place them in buildings on the Masters tab.'], say: function () { return typeof KK_USTA !== 'undefined' ? KK_USTA.filter(ustaVar).length : 0; }, git: function () { cantaGit('#p-u .ustust'); } },
+  { id: '_bnk', kol: 1, ik: function () { return kartIk('binek', '🐎'); }, i: '🐎', n: ['Binekler', 'Mounts'], d: ['Evcilleştirdiğin hayvanlar. Lord sayfasında beslenir; bindiğin binek etkisini verir.', 'The animals you tamed. Feed them on the Lord page; the one you ride gives its effect.'], say: function () { return S.bnk && S.bnk.h ? Object.keys(S.bnk.h).length : 0; }, git: function () { cantaGit('#bnv'); } },
+  { id: '_kale', kol: 1, ik: function () { return kartIk('kalegorunum', '🏰'); }, i: '🏰', n: ['Kale görünümleri', 'Castle looks'], d: ['Açtığın kale görünümleri. Seçili olan küçük bir etki verir.', 'The castle looks you unlocked. The selected one gives a small effect.'], say: function () { const n = S.kale && S.kale.a ? Object.keys(S.kale.a).length : 0; return n > 1 ? n : 0; }, git: function () { cantaGit('#klv'); } },
+  { id: '_sus', kol: 1, ik: function () { return kartIk('sus', '🌷'); }, i: '🌷', n: ['Köy süsleri', 'Village decorations'], d: ['Köyüne aldığın süsler. Her biri mutluluğu artırır.', 'The decorations you bought for your village. Each one raises happiness.'], say: function () { return S.sus && S.sus.v ? Object.keys(S.sus.v).length : 0; }, git: function () { cantaGit('#susv'); } }
+];
+// müzede sergilenen eserler: her biri kendi satırında, en yeni bulunan önce
+function cantaEserL() {
+  const M = (S.muze && S.muze.e) || {}, L = []; if (typeof MUZE === 'undefined') return L;
+  MUZE.forEach(function (K) {
+    const n = K.e.filter(function (x) { return M[K.id + '.' + x[0]]; }).length, son = n === K.e.length ? ['tamamlandı', 'complete'] : [n + '/' + K.e.length, n + '/' + K.e.length];
+    K.e.forEach(function (x) {
+      const e = K.id + '.' + x[0]; if (!M[e]) return;
+      L.push({ id: '_me.' + e, kol: 1, t: +M[e] || 0, ik: function () { return meIk(x); }, i: x[1], n: [x[2], x[3]],
+        d: ['Müze eseri · ' + K.n[0] + ' (' + son[0] + '). Koleksiyon tamamlanınca ' + K.bd[0] + '.', 'Museum artefact · ' + K.n[1] + ' (' + son[1] + '). Completing the collection gives ' + K.bd[1] + '.'],
+        say: function () { return 1; }, git: function () { cantaGit('#muzv [data-me="' + e + '"]', function () { muzeCiz(true); }, '#muzv'); } });
+    });
+  });
+  return L.sort(function (a, b) { return b.t - a.t; });
+}
+function cantaSanalL() { return CANTA_SANAL.concat(CANTA_KOL, cantaEserL()); }
+function cantaSanalBul(id) { return cantaSanalL().find(function (o) { return o.id === id; }); }
+function cantaSanalIk(o) { return o.r ? '<img class="eik" src="kucuk-krallik/esya/' + o.r + '.webp" alt="" loading="lazy" decoding="async">' : o.ik ? o.ik() : o.i; }
+function cantaSanalHtml(L, Y) {
+  return L.map(function (o) {
     const ek = o.ek ? o.ek() : '';
-    return '<div class="cnte r2"' + cntAttr(o.id, kkL(o.n[0], o.n[1])) + '><span class="cnti">' + cantaSanalIk(o) + '<b>' + fmt(n) + '</b></span><span class="cntm"><b>' + kkEsc(kkL(o.n[0], o.n[1])) + (ek ? ' <small class="cnek">· ' + kkEsc(ek) + '</small>' : '') + '</b><small>' + kkEsc(kkL(o.d[0], o.d[1])) + '</small></span><button class="sm' + (o.git ? '' : ' g') + '" data-cnk="' + o.id + '">' + (o.git ? kkL('Göster', 'Show') : kkL('Bilgi', 'Info')) + '</button></div>';
+    return '<div class="cnte r2"' + cntAttr(o.id, kkL(o.n[0], o.n[1])) + '><span class="cnti">' + cantaSanalIk(o) + '<b>' + fmt(o.say()) + '</b></span><span class="cntm"><b>' + kkEsc(kkL(o.n[0], o.n[1])) + (Y[o.id] ? ' <em class="cnty">' + kkL('YENİ', 'NEW') + '</em>' : '') + (ek ? ' <small class="cnek">· ' + kkEsc(ek) + '</small>' : '') + '</b><small>' + kkEsc(kkL(o.d[0], o.d[1])) + '</small></span><button class="sm' + (o.git ? '' : ' g') + '" data-cnk="' + o.id + '">' + (o.git ? kkL('Git', 'Go') : kkL('Bilgi', 'Info')) + '</button></div>';
   }).join('');
 }
 function cantaSanalBilgi(o) {
@@ -100,7 +128,7 @@ function cantaSanalBilgi(o) {
   kkMAc(o.i + ' ' + kkEsc(kkL(o.n[0], o.n[1])), '<p class="eff" style="margin:0 0 6px">' + kkL('Sende: ', 'You have: ') + '<b>' + fmt(o.say()) + '</b>' + (ek ? ' · ' + kkEsc(ek) : '') + '</p><p class="eff" style="margin:0">' + kkEsc(kkL(o.d[0], o.d[1])) + '</p>', function () { });
 }
 function cantaKullan(id, hedef) {
-  if (id[0] === '_') { const o = CANTA_SANAL.find(function (x) { return x.id === id; }); if (!o) return; if (o.git) o.git(); else cantaSanalBilgi(o); return; }
+  if (id[0] === '_') { const o = cantaSanalBul(id); if (!o) return; if (o.git) o.git(); else cantaSanalBilgi(o); return; }
   const C = canta(), E = ESYA[id]; if (!E || !(C[id] > 0)) return;
   if (E.kart) { // harcanmaz: Komutan kartları bölümüne götürür
     try { const h = $('komkh'), pn = h && h.closest('.pane'), t = pn && pn.id.replace(/^p-/, ''), tb = t && document.querySelector('.tab[data-t="' + t + '"]'); if (typeof kkMKapat === 'function') kkMKapat(); if (tb) tb.click(); setTimeout(function () { if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); } catch (e) { }
@@ -171,9 +199,9 @@ function cantaHizSec(id) {
    Çanta ve Dükkan'ın üstünde tür çipleri + arama kutusu. Seçim oturum boyunca hatırlanır (sessionStorage kkCntF),
    Çanta ve Dükkan'ın seçimi ayrıdır. Süzme DOM üzerinde yapılır (yazarken liste yeniden çizilmez, klavye kapanmaz);
    çizim de aynı durumu okuduğu için saniyelik yenileme seçimi bozmaz. */
-const CNT_KAT = [['hg', '⏩', ['Genel', 'General']], ['hin', '🔨', ['İnşaat', 'Building']], ['har', '📖', ['Araştırma', 'Research']], ['heg', '🏋️', ['Eğitim', 'Training']], ['hy', '🥾', ['Yürüyüş', 'March']], ['k', '📦', ['Kaynak', 'Resources']], ['g', '✨', ['Güçlendirme', 'Boosts']], ['d', '🎴', ['Diğer', 'Other']]];
+const CNT_KAT = [['hg', '⏩', ['Genel', 'General']], ['hin', '🔨', ['İnşaat', 'Building']], ['har', '📖', ['Araştırma', 'Research']], ['heg', '🏋️', ['Eğitim', 'Training']], ['hy', '🥾', ['Yürüyüş', 'March']], ['k', '📦', ['Kaynak', 'Resources']], ['g', '✨', ['Güçlendirme', 'Boosts']], ['m', '🏛️', ['Koleksiyon', 'Collection']], ['d', '🎴', ['Diğer', 'Other']]];
 function cntKat(id) {
-  if (id[0] === '_') return id === '_mc' || id === '_en' ? 'k' : 'd';
+  if (id[0] === '_') return id === '_mc' || id === '_en' ? 'k' : /^_(me\.|usta$|bnk|kale|sus|kart|sancak|kupa)/.test(id) ? 'm' : 'd';
   const E = ESYA[id]; if (!E) return 'd';
   if (E.yr) return 'hy';
   if (E.hz) return E.tur ? 'h' + E.tur : 'hg';
@@ -231,12 +259,14 @@ let cantaSek = 'c';
 function cantaIc() {
   const C = canta(), Y = (typeof _skCantaY !== 'undefined' && _skCantaY) || S.cantaY || {}, ids = Object.keys(ESYA).filter(function (k) { return C[k] > 0; });
   const kal = S.kalkan && S.kalkan > Date.now() ? '<p class="eff" style="margin:0 0 8px">🛡️ ' + kkL('Kalkan etkin: ', 'Shield active: ') + (typeof kkSure === 'function' ? kkSure(S.kalkan - Date.now()) : '') + '</p>' : '';
-  const kt = cantaSanalHtml(), sids = CANTA_SANAL.filter(function (o) { return o.say(); }).map(function (o) { return o.id; }).concat(ids);
-  const bar = cntBarHtml(sids), bos = bar ? cntBosHtml(!sids.some(function (id) { return cntUyar(cntKat(id), id[0] === '_' ? (function (o) { return kkL(o.n[0], o.n[1]); })(CANTA_SANAL.find(function (o) { return o.id === id; })) : kkL(ESYA[id].n[0], ESYA[id].n[1])); })) : '';
-  const g = (ids.length || kt) ? bar + '<div id="cantaV" class="cntg">' + kt + ids.map(function (k) {
+  const sl = cantaSanalL().filter(function (o) { return o.say() > 0; }), sad = {}; sl.forEach(function (o) { sad[o.id] = kkL(o.n[0], o.n[1]); });
+  const kt = cantaSanalHtml(sl.filter(function (o) { return !o.kol; }), Y), kol = cantaSanalHtml(sl.filter(function (o) { return o.kol; }), Y);
+  const sids = Object.keys(sad).concat(ids);
+  const bar = cntBarHtml(sids), bos = bar ? cntBosHtml(!sids.some(function (id) { return cntUyar(cntKat(id), sad[id] || kkL(ESYA[id].n[0], ESYA[id].n[1])); })) : '';
+  const g = (ids.length || kt || kol) ? bar + '<div id="cantaV" class="cntg">' + kt + ids.map(function (k) {
     const E = ESYA[k];
     return '<div class="cnte r' + (E.r || 1) + '"' + cntAttr(k, kkL(E.n[0], E.n[1])) + '><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(k) : E.i) + '<b>' + C[k] + '</b></span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (Y[k] ? ' <em class="cnty">' + kkL('YENİ', 'NEW') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small>' + (function () { const x = esyaSimdi(k); return x ? '<small class="cnsim">' + kkL('Şimdi: ', 'Now: ') + kkEsc(x) + '</small>' : ''; })() + '</span><button class="sm" data-cnk="' + k + '">' + kkL('Kullan', 'Use') + '</button></div>';
-  }).join('') + '</div>' + bos : '<p id="cantaV" class="eff" style="margin:0">' + kkL('Çantan boş. Eşyaları Dükkan’dan alabilirsin; ayrıca günlük çarktan, giriş serisinden, etkinliklerden ve lord, ejder, kuşatma zaferlerinden gelir.', 'Your bag is empty. Buy items in the Shop; they also come from the daily wheel, login streak, events and lord, dragon and siege victories.') + '</p>';
+  }).join('') + kol + '</div>' + bos : '<p id="cantaV" class="eff" style="margin:0">' + kkL('Çantan boş. Eşyaları Dükkan’dan alabilirsin; ayrıca günlük çarktan, giriş serisinden, etkinliklerden ve lord, ejder, kuşatma zaferlerinden gelir.', 'Your bag is empty. Buy items in the Shop; they also come from the daily wheel, login streak, events and lord, dragon and siege victories.') + '</p>';
   const dk = typeof dkHtml === 'function', nok = dk && typeof dkNokta === 'function' && dkNokta();
   const sek = dk ? '<div class="cnts"><button class="' + (cantaSek === 'c' ? 'on' : '') + '" data-cns="c">🎒 ' + kkL('Çanta', 'Bag') + '</button><button class="' + (cantaSek === 'd' ? 'on' : '') + '" data-cns="d">🛒 ' + kkL('Dükkan', 'Shop') + (nok ? '<i class="cntn"></i>' : '') + '</button></div>' : '';
   return sek + (cantaSek === 'd' && dk ? dkHtml() : kal + g);
@@ -261,7 +291,7 @@ function cantaRozet() { const b = $('cantaBtn'); if (!b) return; const z = b.que
 function cantaInit() {
   const st = document.createElement('style');
   st.textContent = '#cantaBtn{position:relative}#cantaBtn .prz{position:absolute;top:-6px;right:-7px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font:800 10.5px/17px Nunito,system-ui,sans-serif;text-shadow:none;box-shadow:0 0 0 2px var(--bg)}#cantaBtn .prz.hide{display:none}.cntg{display:flex;flex-direction:column}.cnte{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.cnte:first-child{border-top:0}' +
-    '.cnti{position:relative;font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--line) 50%,transparent)}.cnte.r2 .cnti{box-shadow:inset 0 0 0 2px #9a5bd6}.cnte.r3 .cnti{box-shadow:inset 0 0 0 2px #d6a33a}' +
+    '.cnti{position:relative;font-size:26px;width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--line) 50%,transparent)}.cnti .kei,.cnti .kbi{width:34px;height:34px;margin:0;vertical-align:0}.cnte.r2 .cnti{box-shadow:inset 0 0 0 2px #9a5bd6}.cnte.r3 .cnti{box-shadow:inset 0 0 0 2px #d6a33a}' +
     '.cntm small.cnsim{display:block;margin-top:2px;font-weight:700;color:var(--ink);opacity:.9}.cntm small.cnsim::first-letter{color:inherit}' +
     '.cnti b{position:absolute;right:-6px;bottom:-6px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;text-align:center}.cntm{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cntm small{color:var(--mute);font-size:12px}' +
     '.cnty{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#E2574C;border-radius:6px;padding:1px 5px;vertical-align:2px}.cnts{display:flex;gap:6px;margin:0 0 10px}.cnts button{flex:1;position:relative;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}.cnts button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}.cntn{position:absolute;top:4px;right:6px;width:9px;height:9px;border-radius:50%;background:#E2574C}' +

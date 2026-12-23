@@ -37,7 +37,7 @@ function muzeBul(neden) {
   const ad = E[1] + ' ' + kkL(E[2], E[3]);
   if (M.e[id]) { S.rel = (S.rel || 0) + 1; toast('🏺 ' + kkL(ad + ' bulundu (müzede var) → 1 kalıntı', ad + ' found (already displayed) → 1 relic')); }
   else {
-    M.e[id] = Date.now();
+    M.e[id] = Date.now(); if (!S.cantaY || typeof S.cantaY !== 'object') S.cantaY = {}; S.cantaY['_me.' + id] = 1; // 17.346: çantada YENİ
     const tam = muzeTam(K);
     toast('🏛️ ' + kkL('Yeni eser: ' + ad, 'New artefact: ' + ad));
     try { postaEkle('krallik', '🏛️ ' + kkL('Müzeye yeni eser', 'New artefact for the museum'), kkL(ad + ' (' + K.n[0] + ') ' + (neden ? neden + ' sırasında ' : '') + 'bulundu.' + (tam ? ' Koleksiyon tamamlandı: ' + K.bd[0] + ' (kalıcı).' : ''), ad + ' (' + K.n[1] + ') was found' + (neden ? ' during ' + neden : '') + '.' + (tam ? ' Collection complete: ' + K.bd[1] + ' (permanent).' : '')), { ik: '🏛️' }); } catch (e) { }
@@ -62,7 +62,7 @@ function muzeHtml() {
   h += '<div class="muzl">' + MUZE.map(function (K) {
     const n = K.e.filter(function (x) { return M.e[K.id + '.' + x[0]]; }).length, tam = n === 4;
     return '<div class="muzr' + (tam ? ' tam' : '') + '"><div class="muzh"><b>' + muzIk(K) + ' ' + kkL(K.n[0], K.n[1]) + '</b><small>' + n + '/4 · ' + (tam ? '✓ ' : '') + kkL(K.bd[0], K.bd[1]) + '</small></div><div class="muze">' +
-      K.e.map(function (x) { const var_ = M.e[K.id + '.' + x[0]]; return '<span class="' + (var_ ? 'var' : 'yok') + '" title="' + kkEsc(var_ ? kkL(x[2], x[3]) : '?') + '">' + (var_ ? meIk(x) : '❔') + '<small>' + (var_ ? kkEsc(kkL(x[2], x[3])) : '???') + '</small></span>'; }).join('') + '</div></div>';
+      K.e.map(function (x) { const var_ = M.e[K.id + '.' + x[0]]; return '<span data-me="' + K.id + '.' + x[0] + '" class="' + (var_ ? 'var' : 'yok') + '" title="' + kkEsc(var_ ? kkL(x[2], x[3]) : '?') + '">' + (var_ ? meIk(x) : '❔') + '<small>' + (var_ ? kkEsc(kkL(x[2], x[3])) : '???') + '</small></span>'; }).join('') + '</div></div>';
   }).join('') + '</div>';
   if (tamN) h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Tamamlanan koleksiyon: ', 'Completed collections: ') + tamN + '</small></p>';
   return h;
