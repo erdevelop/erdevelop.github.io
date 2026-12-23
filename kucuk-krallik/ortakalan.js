@@ -50,6 +50,7 @@
     return L;
   }
   function kalanOran(id) { const f = C.f[id]; return f > 0 ? Math.max(0, 1 - f) : 1; }
+  function rakip(id) { return typeof ksRakipVar === 'function' && ksRakipVar({ id: id, k: 'res', oal: 1 }); }
   // S.mobj'daki ortak alanları bu saat dilimine göre kur ve ortak tükenmeyi uygula
   function esitle() {
     if (!Array.isArray(S.mobj) || !window.oalAktif()) return;
@@ -63,10 +64,10 @@
     let say = S.mobj.filter(function (o) { const c = o.oal && coz(o.id); return c && c.d === d; }).length;
     adaylar(d).forEach(function (p) {
       if (say >= OAL_EN) return;
-      const id = kimlik(p[0], p[1], d); if (var_[id] || S.oalB.b[id]) return;
+      const id = kimlik(p[0], p[1], d); if (var_[id] || (S.oalB.b[id] && !rakip(id))) return;
       if (S.mobj.some(function (o) { return o.tx != null && Math.abs(o.tx - p[0]) < 2 && Math.abs(o.ty - p[1]) < 2; })) return; // kamp / hayvan / kişisel alan
       const r = tur(p[0], p[1], d, p[3]), o = resYeni({ r: r }, 1 + Math.floor(hash('l' + id) * resSvMax())), amt = Math.round(o.max * kalanOran(id));
-      if (amt < 1) return;
+      if (amt < 1 && !rakip(id)) return;
       S.mobj.push({ id: id, k: 'res', lv: o.lv, r: r, e: (d + 1) * OAL_SURE, amt: amt, max: o.max, mn: o.mn, v: 3, tx: p[0], ty: p[1], oal: 1 }); say++; // 17.326: Sv 1–4, üretime bağlı
     });
     // ortak tükenme: başkalarının topladığı kadar azalt
@@ -106,6 +107,18 @@
       h.db.collection(KOL).where('t', '<', new Date(Date.now() - ESKI)).limit(20).get().then(function (s) { s.forEach(function (x) { x.ref.delete().catch(function () { }); }); }).catch(function () { });
     } catch (e) { }
   }
+  /* 17.351: yaz ve isgal aynı belgeye aynı anda yazınca ikincisi eski f ile gidiyor, kural (f azalamaz) reddediyordu: toplayan birlik
+     başkalarına görünmüyor ya da ortak alan oturum boyunca kapanıyordu. Yazmalar sıraya girer, ret gelirse güncel belgeyle iki kez daha denenir. */
+  let sira = Promise.resolve();
+  function yazSira(h, fn) {
+    const is = async function () {
+      for (let n = 0; ; n++) {
+        try { return await kkSureli(h.db.runTransaction(fn), 12000); }
+        catch (e) { if (n > 1 || !/permission|aborted|failed-precondition/i.test(String(e && (e.code || e.message)))) throw e; await new Promise(function (r) { setTimeout(r, 300 + 500 * n); }); }
+      }
+    };
+    const p = sira.then(is, is); sira = p.catch(function () { }); return p;
+  }
   // toplanan pay kadar oranı artır
   async function yaz(id, pay) {
     const c = coz(id); if (!c || !(pay > 0) || C.ok === false) return;
@@ -113,11 +126,11 @@
     try {
       const h = await baglan(); if (!h) return;
       const ref = h.db.collection(KOL).doc(c.i + '_' + c.j + '_' + c.d), k = c.d + ':' + bolge(c.i, c.j);
-      await kkSureli(h.db.runTransaction(async function (tx) {
+      await yazSira(h, async function (tx) {
         const x = await tx.get(ref), f0 = x.exists ? Math.max(0, +(x.data() || {}).f || 0) : 0, f1 = Math.min(1, Math.round((f0 + pay) * 1e4) / 1e4);
         tx.set(ref, { k: k, f: Math.max(f0, f1), t: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); // 17.330: toplayan oyuncu (o) korunur
         C.f[id] = Math.max(C.f[id] || 0, f1);
-      }), 12000);
+      });
     } catch (e) { if (/permission/i.test(String(e && (e.code || e.message)))) C.ok = false; }
   }
   // 17.330: alanda toplayan oyuncuyu yaz (kosul(eskiO) false ise yazmaz). Kural 'o'yu kabul etmezse sessizce geçer.
@@ -127,12 +140,12 @@
       const h = await baglan(); if (!h) return false; C.uid = h.uid || C.uid; if (occ && !occ.u) occ.u = h.uid;
       const ref = h.db.collection(KOL).doc(c.i + '_' + c.j + '_' + c.d), k = c.d + ':' + bolge(c.i, c.j);
       let ok = false;
-      await kkSureli(h.db.runTransaction(async function (tx) {
+      await yazSira(h, async function (tx) {
         const x = await tx.get(ref), v = x.exists ? (x.data() || {}) : {}, eo = v.o && +v.o.t1 > Date.now() ? v.o : null;
         if (kosul && !kosul(eo)) return;
         tx.set(ref, { k: k, f: Math.max(0, Math.min(1, +v.f || 0)), t: firebase.firestore.FieldValue.serverTimestamp(), o: occ || null });
         ok = true;
-      }), 12000);
+      });
       if (ok) { if (occ) C.o[id] = occ; else delete C.o[id]; }
       return ok;
     } catch (e) { return false; }

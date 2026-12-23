@@ -149,13 +149,13 @@ function kkSahneCiz(now) {
     if (!a.bitti) {
       a.bitti = true; document.getElementById('kksAtla').classList.add('hide'); document.getElementById('kksOk').classList.remove('hide');
       if (a.d.rep) document.getElementById('kksRap').classList.remove('hide');
-      st.textContent = kkL('Kayıp: ', 'Losses: ') + fmt(Math.round(kkTot(cap.A0) - kkTot(cap.A1))) + (cap.hay ? kkL(' asker · Hayvana hasar: ', ' soldiers · Damage to the beast: ') + fmt(Math.max(0, cap.hay.c1 - cap.hay.c2)) : kkL(' asker · Düşman kaybı: ', ' soldiers · Enemy losses: ') + fmt(Math.round(kkTot(cap.B0) - kkTot(cap.B1))));
+      st.textContent = kkL('Kayıp: ', 'Losses: ') + fmt(Math.round(kkTot(cap.A0) - kkTot(cap.A1))) + (cap.hay ? (a.d.yer === 'canavar' ? kkL(' asker · Canavara hasar: ', ' soldiers · Damage to the monster: ') : kkL(' asker · Hayvana hasar: ', ' soldiers · Damage to the beast: ')) + fmt(Math.max(0, cap.hay.c1 - cap.hay.c2)) : kkL(' asker · Düşman kaybı: ', ' soldiers · Enemy losses: ') + fmt(Math.round(kkTot(cap.B0) - kkTot(cap.B1))));
     }
     const k = Math.min(1, (t - a.T) / .5); c.fillStyle = 'rgba(20,14,8,' + (.35 * k) + ')'; c.fillRect(0, 0, W, H);
     c.save(); c.translate(W / 2, H / 2); c.scale(.8 + .2 * k, .8 + .2 * k); c.globalAlpha = k;
     c.font = '700 ' + Math.round(54 * sc) + 'px Cinzel,Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.lineWidth = 6 * sc; c.strokeStyle = 'rgba(30,20,10,.8)'; const yz = a.d.win ? kkL('ZAFER', 'VICTORY') : kkL('YENİLGİ', 'DEFEAT'); c.strokeText(yz, 0, 0);
-    c.fillStyle = a.d.win ? '#f3cf5a' : '#e06a55'; c.fillText(yz, 0, 0); c.restore();
+    c.lineWidth = 6 * sc; c.strokeStyle = 'rgba(30,20,10,.8)'; const yz = a.d.yer === 'canavar' && a.d.hasar != null ? '+' + fmt(a.d.hasar) + (a.d.dunya ? kkL(' PUAN', ' POINTS') : kkL(' HASAR', ' DAMAGE')) : a.d.win ? kkL('ZAFER', 'VICTORY') : kkL('YENİLGİ', 'DEFEAT'); c.strokeText(yz, 0, 0);
+    c.fillStyle = a.d.win || a.d.yer === 'canavar' ? '#f3cf5a' : '#e06a55'; c.fillText(yz, 0, 0); c.restore();
   } else st.textContent = t < intro ? kkL('Ordular karşı karşıya…', 'The armies face off…') : kkL('Savaş sürüyor… tur ', 'Battle under way… round ') + Math.max(1, idx + 1) + ' / ' + a.sn.length;
   if (kkSahneAkt === a && !(a.bitti && t > a.T + .6)) requestAnimationFrame(kkSahneCiz);
 }

@@ -14,7 +14,7 @@ const SB_TUR = {
 function sbIk(t) { return typeof IK_VAR !== 'undefined' && IK_VAR['sbl-' + t] && typeof ikRes === 'function' ? ikRes('sbl-' + t, SB_TUR[t].i) : SB_TUR[t].i; }
 function sbTur(d) {
   if (!d) return 'sefer';
-  if (!d.kind && (d.yer === 'oyuncu' || d.yer === 'misilleme')) return 'sefer'; // 17.350: oyuncuya giden saldırı savunma değildir
+  if (!d.kind && (d.yer === 'oyuncu' || d.yer === 'misilleme' || d.yer === 'canavar')) return 'sefer'; // 17.350: oyuncuya giden saldırı savunma değildir
   if (d.yer === 'savunma' || !d.kind) return 'savunma';
   if (d.kind === 'wave') return 'dalga';
   if (d.kind === 'lord') return 'lord';
@@ -38,7 +38,8 @@ function sbBildir(d) {
     });
   }
   const c = d.cap || {}, lost = Math.max(0, Math.round(kkTot(c.A0 || {}) - kkTot(c.A1 || {})));
-  $('sbBilM').textContent = (d.win ? '🏆 ' : '💀 ') + kkT(d.ad) + ': ' + (d.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')) + kkL(' · kayıp ', ' · losses ') + fmt(lost);
+  const cn = d.yer === 'canavar'; // haftalık canavara vuruş yenilgi değildir
+  $('sbBilM').textContent = (cn ? '👹 ' : d.win ? '🏆 ' : '💀 ') + kkT(d.ad) + ': ' + (cn ? fmt(d.hasar || 0) + (d.dunya ? kkL(' puan', ' points') : kkL(' hasar', ' damage')) : d.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')) + kkL(' · kayıp ', ' · losses ') + fmt(lost);
   const r = $('sbBilR'); r.textContent = kkL('Raporu aç', 'Open report'); r.classList.toggle('hide', !d.rid); el.dataset.rid = d.rid || '';
   el.classList.toggle('yen', !d.win); el.classList.add('on');
   clearTimeout(_sbT); _sbT = setTimeout(function () { el.classList.remove('on'); }, 6500);
