@@ -317,7 +317,7 @@ const o={id:'o'+now.toString(36)+((Math.random()*999)|0),k:k,lv:lv,e:now+18e5};
 if(k==='res'){const types=stg(S.lv)>=2?['w','s','i','g']:['w','s','g'],cnt={};S.mobj.forEach(function(x){if(x.k==='res')cnt[x.r]=(cnt[x.r]||0)+1});types.sort(function(a,b){return (cnt[a]||0)-(cnt[b]||0)+(Math.random()-.5)*.5});o.r=types[0];resYeni(o,1+Math.floor(Math.random()*resSvMax()));o.e=now+3*36e5;}
 S.mobj.push(o);S.mobjT=now+(S.mobj.length<5?3e3:8e4);}
 function seferMine(){return Object.keys(U).reduce(function(a,k){return a+Math.min(sel[k]||0,S.ar[k]||0)},0);}
-const RESAD={w:'Kereste alanı',s:'Taş ocağı',i:'Demir madeni',g:'Altın madeni',f:'Tarla'},RESCARRY=1.2,RESRATE={w:.05,s:.04,i:.03,g:.02};/* 17.293: asker ×10 → asker başı taşıma ve toplama ÷10, en az asker ×10 */
+const RESAD={w:'Kereste alanı',s:'Taş ocağı',i:'Demir madeni',g:'Altın madeni',f:'Tarla'}/* 17.341: bulunma hâli */,RESAD_DE={w:'Kereste alanında',s:'Taş ocağında',i:'Demir madeninde',g:'Altın madeninde',f:'Tarlada'},RESCARRY=1.2,RESRATE={w:.05,s:.04,i:.03,g:.02};/* 17.293: asker ×10 → asker başı taşıma ve toplama ÷10, en az asker ×10 */
 // kaynak alanı seviyesi: en az asker sayısı seviyeyle artar; yüksek seviyede asker başına taşınan da artar (+%5/seviye)
 function resMin(lv,o){if(o&&o.v===3&&o.mn)return o.mn;return resMinTaban(lv)}
 /* 17.326 (Erdal onayladı): kaynak alanları en çok Sv 4. Süre Sv 1–4: 30 dk / 1 / 1,5 / 2 sa. Miktar oyuncunun o kaynaktaki

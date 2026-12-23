@@ -32,7 +32,7 @@ function lcDusman() {
 function lcOdul(i) {
   const p = prod(S.lv);
   if (i === 0) return { w: Math.round(p.w * 1200), s: Math.round(p.s * 1200), f: Math.round(p.f * 1200), i: Math.round(p.i * 1200) };
-  if (i === 1) return { g: Math.max(1000, Math.round(p.w * 1500)), rel: 2 };
+  if (i === 1) return { g: kkOdul('g', 1000, 120), rel: 2 }; // 17.341: altın üretimden değil sabit gelirden (önce 25 dk odun üretimi kadardı: 27,9 Mn)
   return { rel: 4, cr: 1 };
 }
 function lcOdulMetin(i) { try { if (typeof postaOdMetin === 'function') return postaOdMetin({ od: lcOdul(i) }); } catch (e) { } return [kkL('20 dk üretim', '20 min output'), kkL('altın + 2 kalıntı', 'gold + 2 relics'), kkL('4 kalıntı + 1 taç', '4 relics + 1 crown')][i]; }

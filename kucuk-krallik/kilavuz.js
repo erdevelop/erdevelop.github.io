@@ -371,7 +371,8 @@ const KVZ = [
         ['Asker gücü +%0,5 — <b>ilk 60 taç için</b> (en çok +%30).', 'Army power +0.5% — <b>for the first 60 crowns</b> (up to +30%).'],
         ['Taç ağacına 1 puan: 4 dal × 5 seviye = <b>20 taçta dolar</b>. Sıfırla ile istediğin zaman yeniden dağıtırsın.', '1 crown tree point: 4 branches × 5 levels = <b>full at 20 crowns</b>. Reset redistributes them any time.'],
         ['2 yetenek puanı — sınırsız.', '2 skill points — no limit.'],
-        ['Günlük çarktan da nadiren taç çıkar.', 'The daily wheel rarely gives a crown too.']
+        ['Günlük çarktan da nadiren taç çıkar.', 'The daily wheel rarely gives a crown too.'],
+        ['<b>Taç harcamak üretimi düşürür:</b> komutan çağırmada ya da uyandırmada harcanan taç eksilir, onunla gelen +%5 üretim de gider. 40 taçtan fazlası varsa fazlası üretimi etkilemez.', '<b>Spending crowns lowers production:</b> a crown spent on calling or awakening a commander is gone, and so is its +5% production. Crowns above 40 can be spent without losing production.']
       ]) +
       kvSen('<b>' + cr + '</b> taçın var: ' + etki(cr) + '.' + (sonraki ? ' Sıradaki taç: lord gücü ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (şu an ' + fmt(tyLord()) + ').' : ''),
         'You have <b>' + cr + '</b> crowns: ' + etki(cr) + '.' + (sonraki ? ' Next crown: lord power ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (now ' + fmt(tyLord()) + ').' : ''));

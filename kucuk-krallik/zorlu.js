@@ -122,7 +122,7 @@ function zrlHtml() {
   h += '<div class="zrll">' + [0, 1, 2].map(function (i) {
     const acik = i === 0 || D[i - 1], T = zrlDusman(i);
     const dur = D[i] ? '✅' : !acik ? '🔒' : '';
-    return '<button class="zrlr z' + i + (zrlSec === i ? ' on' : '') + (D[i] ? ' yak' : '') + '" data-zrs="' + i + '"' + (acik || D[i] ? '' : ' disabled') + '><span class="zrlp">' + ZRL_IK[i] + '</span><span class="zrlm"><b>' + kkEsc(zrlAd(i)) + ' <em>' + kkEsc(zrlTip(i)) + '</em></b><small>' + fmt(kkTot(T[0])) + kkL(' asker · güç ×', ' soldiers · power ×') + String(ZRL_KAT[i]).replace('.', kkL(',', '.')) + '</small></span><span class="zrld">' + dur + '</span></button>';
+    return '<button class="zrlr z' + i + (zrlSec === i ? ' on' : '') + (D[i] ? ' yak' : '') + '" data-zrs="' + i + '"' + (acik || D[i] ? '' : ' disabled data-kilit="' + kkEsc(kkL('Önce ' + zrlAd(i - 1) + ' ordusunu yen', 'Beat ' + zrlAd(i - 1) + ' first')) + '"') + '><span class="zrlp">' + ZRL_IK[i] + '</span><span class="zrlm"><b>' + kkEsc(zrlAd(i)) + ' <em>' + kkEsc(zrlTip(i)) + '</em></b><small>' + fmt(kkTot(T[0])) + kkL(' asker · güç ×', ' soldiers · power ×') + String(ZRL_KAT[i]).replace('.', kkL(',', '.')) + '</small></span><span class="zrld">' + dur + '</span></button>';
   }).join('') + '</div>';
   if (zrlSec != null && !D[zrlSec]) {
     const i = zrlSec, T = zrlDusman(i), E = T[0], ust = zrlUstun(E);

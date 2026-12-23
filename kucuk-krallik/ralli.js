@@ -90,7 +90,7 @@ function rlTanim(r) { return { hd: r.hd, t0: r.t0, t1: r.t1, E: r.E, pool: r.poo
 function rlBulutKayit(r) { const o = Object.assign(rlTanim(r), { A: r.A, m: r.m, hm: r.hm, j: r.j }); if (r.bas === 1) { o.b = 1; o.y = r.y || []; } return o; }
 function rlHavuz(h) {
   const p = prod(S.lv), s = 1800 * h.gan;
-  return { w: Math.round(p.w * s), s: Math.round(p.s * s), f: Math.round(p.f * s), i: Math.round(p.i * s), g: Math.max(500, Math.round(p.w * 900 * h.gan)), rel: h.rel, cr: h.cr };
+  return { w: Math.round(p.w * s), s: Math.round(p.s * s), f: Math.round(p.f * s), i: Math.round(p.i * s), g: kkOdul('g', 500, 60 * h.gan) /* 17.341: sabit altın */, rel: h.rel, cr: h.cr };
 }
 function rlDusman(h) {
   const P = Math.max(60, typeof kkOyuncuGuc === 'function' ? kkOyuncuGuc() : 0), base = enemy(Math.max(1, S.wave || 1)), B = {};

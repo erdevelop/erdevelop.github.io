@@ -119,7 +119,7 @@ function npcYurut() {
       if (o && n) {
         let msg = '';
         if (o.k === 'res' && typeof ksNpcVaris === 'function') { msg = ksNpcVaris(y, o, n, d, now); if (y.ph === 'work' || !S.npcY.includes(y)) { if (msg) { if (window.mapOpen) { try { toast(msg); } catch (e) { } } S.npcLog = (S.npcLog || []).concat([{ t: now, m: msg }]).slice(-12); } return; } } // 17.329: alanda kalıp toplar ya da toplayan oyuncuya saldırır
-        else if (o.k === 'res') { const al = Math.round(o.amt * .5); o.amt -= al; y.yuk = al; msg = d.arma + ' ' + d.ad + kkL(': ' + (RESAD[o.r] || 'kaynak') + ' alanından ' + fmt(al) + ' topladı', ' gathered ' + fmt(al) + ' at a ' + (RESAD[o.r] || 'resource site')); }
+        else if (o.k === 'res') { const al = Math.round(o.amt * .5); o.amt -= al; y.yuk = al; msg = d.arma + ' ' + d.ad + kkL(': ' + (RESAD_DE[o.r] || 'Kaynak alanında') + ' ' + fmt(al) + ' topladı', ' gathered ' + fmt(al) + ' at a ' + (RESAD[o.r] || 'resource site')); }
         else { S.mobj = S.mobj.filter(function (x) { return x.id !== o.id; }); msg = d.arma + ' ' + d.ad + ': ' + (o.k === 'hay' ? hayAd(o) + kkL(' Sv ' + o.lv + ' avladı', ' Lv ' + o.lv + ' hunted') : kkL('Haydut kampı Sv ' + o.lv + ' dağıttı', 'cleared a bandit camp Lv ' + o.lv)); n.kupa = (n.kupa || 0) + 2; }
         if (window.mapOpen) { try { toast(msg); } catch (e) { } }
         S.npcLog = (S.npcLog || []).concat([{ t: now, m: msg }]).slice(-12);

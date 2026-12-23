@@ -156,7 +156,7 @@
     const al = Math.round(o.amt * .5); o.amt -= al;
     y.ph = 'work'; y.A = birlik(n); y.al = al; y.w0 = now; y.t0 = now;
     y.t1 = now + (typeof resSure === 'function' ? resSure(o, al) : 1800) * 1000;
-    return ad + kkL(': ' + (RESAD[o.r] || 'kaynak') + ' alanında toplamaya başladı', ' started gathering at a ' + (RESAD[o.r] || 'resource site'));
+    return ad + kkL(': ' + (RESAD_DE[o.r] || 'Kaynak alanında') + ' toplamaya başladı', ' started gathering at a ' + (RESAD[o.r] || 'resource site'));
   };
 
   // haritada alanın yanında NPC birliği
