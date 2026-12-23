@@ -94,7 +94,7 @@
       return r;
     };
   }
-  function gorunur(e) { if (!e || e.k === 'me' || e.k === 'uye' || e.k === 'oyn') return true; if (e.k === 'ter' && (e.own || e.open)) return true; return acik(e.i, e.j); }
+  function gorunur(e) { if (!e || e.k === 'me' || e.k === 'uye' || e.k === 'oyn') return true; if (e.k === 'ter' && (e.own || e.open)) return true; if (e.k === 'obj' && typeof ksToplayan === 'function' && ksToplayan(e.o)) return true; /* 17.344: birliği görünen alan seçilebilir */ return acik(e.i, e.j); }
   window.sisGorunur = gorunur;
   if (typeof wEnts === 'function') { const eskiE = wEnts; wEnts = function () { return eskiE.apply(this, arguments).filter(gorunur); }; }
   if (typeof wSelect === 'function') {
