@@ -9,6 +9,9 @@
    - Ödüller: alan oyuncuya ele geçirme ödülü; tutan loncanın üyelerine saatlik saray vergisi (altın); pazar gecesi elinde tutan
      loncanın üyelerine büyük haftalık ödül (posta). Alan oyuncu Taht kartındaki kraldır (güç +%5 ve unvanlar); öteki üyeler güç +%5.
    - Bulut okunamazsa (giriş yok, kural yok, kale hâlâ merkezde) eski kişisel Taht kalesi aynen çalışır.
+   - Haftalık kuşatma (saraykusat.js): pazar 20:00–21:00 sarayı en uzun tutan grup haftalık hazineyi alır, 2. ve 3. yarısını; katılana 1 kalıntı.
+     Kuşatmada saray 5 dk dokunulmazdır ve ayrı 5 saldırı hakkı vardır. Kimse alamazsa hazine eskisi gibi pazar gecesi tutana gider.
+     S.sry.kat katıldığım son hafta, ks sonucunu aldığım son hafta, kg {h,n} kuşatma hakkı, kd duyurulan hafta.
    Durum: S.sry = {g:{d,n}, ty, vt, vb, al, ben}. */
 (function () {
   const OX = typeof KK_OLC !== 'undefined' ? KK_OLC : 1; // 17.293: asker ×10; belgede hp/max/nmax eski birimde (÷OX) durur, kural (max ≤ 1 Mn) değişmez
@@ -18,6 +21,14 @@
   const NPC_MIX = { inf: 4, spear: 3, arch: 3, cav: 2, cat: 1 };
   const C = { d: null, t: 0, ok: 0, uid: '', mesgul: false, hata: 0, tk: null };
 
+  const KS = window.kkKusatma;
+  // kuşatmada dokunulmazlık en çok 5 dk: saat 19:50'de alınan saray kuşatma boyunca kilitli kalmasın
+  function kalT(d) { const k = +(d && d.kal) || 0; return KS.acik() ? Math.min(k, (+d.ts || 0) + KS.KAL) : k; }
+  function kalYazi() { return KS.acik() ? kkL('5 dakika', '5 minutes') : kkL('1 saat', '1 hour'); }
+  function kusHak() { const R = sr(), H = hafta(); if (!R.kg || R.kg.h !== H) R.kg = { h: H, n: 0 }; return R.kg; }
+  function kalanHak() { return KS.acik() ? Math.max(0, KS.HAK - kusHak().n) : Math.max(0, HAK - gun().n); }
+  function hakDus() { if (KS.acik()) kusHak().n++; else gun().n++; }
+  function katil() { if (KS.acik()) sr().kat = hafta(); }
   function hafta() { return typeof thHafta === 'function' ? thHafta() : Math.floor((Date.now() / 864e5 + 3) / 7); }
   function sr() { if (!S.sry) S.sry = { g: null, ty: '', vt: 0, vb: 0, al: [], ben: 0 }; return S.sry; }
   function gun() { const R = sr(), d = new Date().toDateString(); if (!R.g || R.g.d !== d) R.g = { d: d, n: 0 }; return R.g; }
@@ -53,6 +64,9 @@
     return od;
   }
   function alOdul() { return { g: SRY_OD.al, rel: 1 }; }
+  // kuşatmada saray sık el değiştirir: ele geçirme ödülü oyuncuya kuşatma başına bir kez
+  function alOdulAl() { if (KS.acik()) { const R = sr(), H = hafta(); if (R.ka === H) return null; R.ka = H; } return alOdul(); }
+  function alYazi(od) { return od ? kkL('Ele geçirme ödülü: ', 'Capture reward: ') + odMetin(od) + '.' : kkL('Ele geçirme ödülünü bu kuşatmada zaten aldın.', 'You already got the capture reward in this siege.'); }
   function odMetin(od) { try { return postaOdMetin({ od: od }); } catch (e) { return ''; } }
   function sure(ms) { try { return kkSure(ms); } catch (e) { return Math.round(ms / 6e4) + ' dk'; } }
   function haftaSonu() { try { return etkSure(Math.max(0, (etkBitis() - Date.now()) / 1000)); } catch (e) { return ''; } }
@@ -62,17 +76,17 @@
   function yeniHafta(x, H) {
     const nmax = x ? Math.max(NPC0, Math.min(60000 * OX, Math.round((+x.nmax || NPC0) * (x.sah ? 1.15 : .9)))) : NPC0;
     return { h: H, sah: '', ad: '', u: '', ua: '', hp: nmax, max: nmax, nmax: nmax, th: Date.now(), ts: Date.now(), kal: 0, mix: NPC_MIX, m: 1.3, sl: null,
-      son: x && x.sah ? { h: x.h, ts: x.ts || 0, sah: x.sah, ad: String(x.ad || ''), u: x.u || '', ua: String(x.ua || '') } : (x && x.son) || null };
+      son: x && x.sah ? { h: x.h, ts: x.ts || 0, sah: x.sah, ad: String(x.ad || ''), u: x.u || '', ua: String(x.ua || ''), k: KS.sonuc(x) } : (x && x.son) || null };
   }
   async function oku(zorla) {
-    if (C.mesgul) return; if (!zorla && Date.now() - C.t < (window.mapOpen ? 90e3 : 5 * 6e4)) return;
+    if (C.mesgul) return; if (!zorla && Date.now() - C.t < (KS.acik() ? 25e3 : window.mapOpen ? 90e3 : 5 * 6e4)) return;
     C.mesgul = true;
     try {
       const h = await tutamak(); if (!h) { C.ok = 0; C.t = Date.now(); return; }
       const ref = h.db.collection(KOL).doc(BEL), H = hafta();
       let snap = await kkSureli(ref.get(), 12000), d = snap.exists ? ic(snap.data()) : null;
       if (d && d.son && d.son.h != null) odulKontrol(d.son);
-      if (d && d.h !== H && d.sah) odulKontrol({ h: d.h, sah: d.sah, u: d.u });
+      if (d && d.h !== H && d.sah) odulKontrol({ h: d.h, sah: d.sah, u: d.u, k: KS.sonuc(d) });
       if (!d || d.h !== H) {
         d = await h.db.runTransaction(async function (tx) {
           const s = await tx.get(ref), x = s.exists ? ic(s.data()) : null;
@@ -81,13 +95,50 @@
         });
       }
       C.d = d; C.ok = 1; C.hata = 0; C.t = Date.now();
-      isle();
+      isle(); kusatmaIsle();
     } catch (e) { C.hata = 1; C.t = Date.now(); if (e && e.code === 'permission-denied') C.ok = 0; }
     finally { C.mesgul = false; ciz(); }
+  }
+  /* ---------- haftalık kuşatma: sonuç ve duyuru ---------- */
+  // L: ilk 3. Her hafta bir kez işlenir; hazine 1.'ye, yarısı 2. ve 3.'ye, katılana 1 kalıntı
+  function kusatmaSonuc(h, L) {
+    const R = sr(); if ((R.ks || 0) >= h || !C.uid) return;
+    R.ks = h;
+    const kat = R.kat === h, i = L.findIndex(function (x) { return x.k === benimKey(); }), kral = i === 0 && L[0].u === C.uid;
+    if (L.length && R.al.indexOf(h) < 0) { R.al.push(h); R.al = R.al.slice(-8); }
+    if (i < 0 && !kat) { save(); return; }
+    let od = {};
+    if (i === 0) od = haftaOdul(kral);
+    else if (i > 0) { const t = haftaOdul(false); od = { g: t.g / 2, w: t.w / 2, s: t.s / 2, f: t.f / 2, rel: 1, cr: 1 }; }
+    if (kat) od.rel = (od.rel || 0) + 1;
+    const kim = lonca() ? kkL('Loncan', 'Your guild') : kkL('Sen', 'You');
+    const b = i === 0 ? kkL('Kuşatmayı kazandınız!', 'You won the siege!') : i > 0 ? kkL('Kuşatmada ' + (i + 1) + '. oldunuz', 'You placed #' + (i + 1) + ' in the siege') : kkL('Kuşatma bitti', 'The siege is over');
+    const liste = L.map(function (x, n) { return (n + 1) + '. ' + (x.a || 'Lord') + ' (' + KS.dk(+x.s || 0) + ')'; }).join(', ');
+    try {
+      postaEkle('krallik', '⚔️ ' + b, (L.length ? kkL('Sarayı en uzun tutanlar: ', 'Longest holds: ') + liste + '. ' : kkL('Sarayı kuşatma boyunca kimse alamadı. ', 'Nobody took the palace during the siege. ')) +
+        (i === 0 ? kim + kkL(' haftalık saray hazinesini aldı', ' won the weekly palace treasury') + (kral ? kkL(' (kral olarak fazladan taç)', ' (an extra crown for the king)') : '') + '. ' : '') +
+        (kat ? kkL('Katılım ödülü: 1 kalıntı. ', 'Taking part: 1 relic. ') : '') + kkL('Toplam: ', 'Total: ') + odMetin(od) + '.', { ik: '⚔️', od: od });
+    } catch (e) { }
+    try { kkOlay('⚔️ ' + b); } catch (e) { }
+    if (i === 0) S.st.sryH = (S.st.sryH || 0) + 1;
+    save();
+  }
+  function kusatmaIsle() {
+    const d = C.d, R = sr(), H = hafta(), now = Date.now(); if (!d || d.h !== H) return;
+    // katıldığım geçmiş kuşatma: sonucu hafta dönmeden göremediysem
+    if (R.kat && R.kat < H) kusatmaSonuc(R.kat, d.son && d.son.h === R.kat && d.son.k || []);
+    // bitişten 1 dk sonra okunan belge kesindir (son andaki yazmalar gelsin)
+    if (now >= KS.bit(H) + 6e4 && C.t >= KS.bit(H) + 6e4) kusatmaSonuc(H, KS.sonuc(d));
+    if (KS.acik(now) && R.kd !== H && thAcik() && aktif()) {
+      R.kd = H; const m = kkL('Saray kuşatması başladı: ' + sure(KS.bit(H) - now) + ' boyunca sarayı en uzun tutan lonca haftalık hazineyi alır.', 'The palace siege has begun: for ' + sure(KS.bit(H) - now) + ' the guild that holds the palace longest wins the weekly treasury.');
+      try { postaEkle('krallik', '🔥 ' + kkL('Saray kuşatması başladı', 'The palace siege has begun'), m, { ik: '⚔️' }); } catch (e) { }
+      toast('🔥 ' + m); save();
+    }
   }
   // haftalık ödül: o hafta sarayı elinde tutan grubun her üyesine bir kez
   function odulKontrol(son) {
     const R = sr(); if (!son || son.h == null || !son.sah) return;
+    if (son.k && son.k.length) return kusatmaSonuc(son.h, son.k); // kuşatmada tutan olduysa hazine onun; olmadıysa hafta biterken elinde tutanın
     if (R.al.indexOf(son.h) >= 0) return;
     if (son.sah !== benimKey()) return;
     R.al.push(son.h); R.al = R.al.slice(-8);
@@ -100,7 +151,7 @@
   function isle() {
     const d = C.d, R = sr(), now = Date.now(); if (!d || merkezde()) return;
     const ben = benimMi(d);
-    if (!R.vk || R.vk !== d.h) { R.vk = d.h; R.vb = 0; }
+    if (!R.vk || R.vk !== d.h) { R.vk = d.h; R.vb = 0; R.ben = 0; } // hafta dönüşü el değiştirme sayılmaz
     if (R.ben && !ben) {
       try { postaEkle('savunma', '🏳️ ' + kkL('Saray elden çıktı', 'The palace was lost'), kkL('Dünya haritasının ortasındaki sarayı ' + sahAd(d) + ' ele geçirdi. Garnizonu yeniden sıfırlayarak geri alabilirsiniz.', sahAd(d) + ' took the palace at the centre of the world map. Break its garrison again to win it back.'), { ik: '🏳️' }); } catch (e) { }
     }
@@ -160,11 +211,11 @@
       // 17.231 (Erdal seçti: kişi başına 1 birlik): sarayda her oyuncunun en çok bir birliği konuşlu olabilir
       if (ben && (konTop() > 0 || yolda().some(function (m) { return m.ph === 'go' && m.tkv; }))) return toast('🏰 ' + kkL('Sarayda zaten bir birliğin var (ya da yolda); kişi başına 1 birlik. Değiştirmek için önce Geri çağır.', 'You already have a squad in the palace (or on the way); one squad per player. Recall it first to swap.'));
       if (!ben) {
-        if ((+d.kal || 0) > Date.now()) return toast('🛡️ ' + kkL('Saray yeni el değiştirdi: ' + sure(d.kal - Date.now()) + ' dokunulmaz', 'The palace just changed hands: protected for ' + sure(d.kal - Date.now())));
-        if (gun().n >= HAK) return toast(kkL('Bugünkü ' + HAK + ' saray saldırısı hakkını kullandın', 'You used today’s ' + HAK + ' palace attacks'));
+        if (kalT(d) > Date.now()) return toast('🛡️ ' + kkL('Saray yeni el değiştirdi: ' + sure(kalT(d) - Date.now()) + ' dokunulmaz', 'The palace just changed hands: protected for ' + sure(kalT(d) - Date.now())));
+        if (kalanHak() < 1) return toast(KS.acik() ? kkL('Bu kuşatmadaki ' + KS.HAK + ' saldırı hakkını kullandın', 'You used your ' + KS.HAK + ' attacks in this siege') : kkL('Bugünkü ' + HAK + ' saray saldırısı hakkını kullandın', 'You used today’s ' + HAK + ' palace attacks'));
       }
       const n0 = (S.sefer || []).length; let r; C.gon = 1; try { r = o.apply(this, arguments); } finally { C.gon = 0; } // gon: ganimetsiz, cesur sefer sayılmaz
-      if ((S.sefer || []).length > n0) { const m = S.sefer[S.sefer.length - 1]; if (m && m.kind === 'sry') { m.tkv = ben ? 1 : 0; if (!ben) gun().n++; save(); } }
+      if ((S.sefer || []).length > n0) { const m = S.sefer[S.sefer.length - 1]; if (m && m.kind === 'sry') { m.tkv = ben ? 1 : 0; if (!ben) hakDus(); save(); } }
       return r;
     };
   }
@@ -200,12 +251,13 @@
     if (!aktif()) return toast('👑 ' + kkL('Saraya ulaşılamadı (bağlantı yok), birlik geri dönüyor', 'The palace could not be reached (offline); the squad is returning'));
     if (benimMi(d)) { konus(m); return; }
     if (m.tkv) return toast('👑 ' + kkL('Saray artık sizde değil; takviye birliği geri dönüyor', 'The palace is no longer yours; the reinforcements are returning'));
-    if ((+d.kal || 0) > Date.now()) return toast('🛡️ ' + kkL('Saray dokunulmaz, birlik geri dönüyor', 'The palace is protected; the squad is returning'));
+    if (kalT(d) > Date.now()) return toast('🛡️ ' + kkL('Saray dokunulmaz, birlik geri dönüyor', 'The palace is protected; the squad is returning'));
     savas(m, d);
   }
   function savas(m, d) {
     const A = {}; for (const k in m.A) { const n = Math.round(m.A[k] || 0); if (n > 0 && U[k]) A[k] = n; }
     if (kkTot(A) < 1) return;
+    katil();
     const B = garnizon(d); if (kkTot(B) < 1) B.inf = 1;
     const r0 = typeof kkRap0 === 'function' ? kkRap0() : null, dm = dmOf(d);
     const oA = mA, oB = mB, oHA = hA, oHB = hB, eski = window.kkCap; window.kkCap = {}; let a, b, c, benM = 1;
@@ -230,10 +282,10 @@
       const ref = h.db.collection(KOL).doc(BEL);
       sonuc = await h.db.runTransaction(async function (tx) {
         const s = await tx.get(ref), x = s.exists ? ic(s.data()) : null;
-        if (!x || x.h !== d.h || x.sah !== d.sah || (+x.kal || 0) > Date.now()) return { degisti: 1, x: x };
+        if (!x || x.h !== d.h || x.sah !== d.sah || kalT(x) > Date.now()) return { degisti: 1, x: x };
         const kalan = hpNow(x) - olen, now = Date.now(), n = kkTot(surv), sl = { ad: benAd(), n: Math.round(olen), t: now };
         if (kalan < 1 && n >= 1) {
-          const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), hp: n, max: n, th: now, ts: now, kal: now + KAL, mix: Object.assign({}, surv), m: Math.round(Math.max(1, Math.min(4, benM)) * 100) / 100, sl: sl });
+          const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), son: KS.yaz(x, now), hp: n, max: n, th: now, ts: now, kal: now + (KS.acik(now) ? KS.KAL : KAL), mix: Object.assign({}, surv), m: Math.round(Math.max(1, Math.min(4, benM)) * 100) / 100, sl: sl });
           tx.set(ref, dis(y)); return { al: 1, x: y };
         }
         const y = Object.assign({}, x, { hp: Math.max(0, Math.round(kalan)), th: now, sl: sl });
@@ -247,8 +299,8 @@
       S.sefer = (S.sefer || []).filter(function (x) { return x.id !== m.id; });
       konKontrol(); sr().kon = { ts: sonuc.x.ts, h: sonuc.x.h, sah: sonuc.x.sah, A: Object.assign({}, surv), r: 1 };
       S.st.sry = (S.st.sry || 0) + 1; S.st.taht = (S.st.taht || 0) + 1;
-      const od = alOdul();
-      try { postaEkle('krallik', '👑 ' + kkL('Saray senin!', 'The palace is yours!'), kkL('Dünya haritasının ortasındaki sarayın garnizonunu dağıttın; saray artık ' + (lonca() ? 'loncanın' : 'senin') + '. Kralsın: savaş gücü +%5, Taht kartından unvan seç. Sağ kalan ' + fmt(kkTot(surv)) + ' askerin sarayda konuşlandı ve yeni garnizon onlar; 1 saat dokunulmaz. Lonca arkadaşların birlik göndererek garnizonu büyütebilir. Saray elden çıkarsa konuşlu askerler düşer; pazar gecesi elinizdeyse ayakta kalanlar eve döner ve herkes haftalık saray hazinesini alır. Ele geçirme ödülü: ' + odMetin(od) + '.', 'You broke the garrison of the palace at the centre of the world map; it now belongs to ' + (lonca() ? 'your guild' : 'you') + '. You are king: +5% battle power, pick a title on the Throne card. Your ' + fmt(kkTot(surv)) + ' surviving soldiers are stationed in the palace as its new garrison, protected for 1 hour. Guildmates can send squads to strengthen it. If the palace falls the stationed soldiers fall with it; if you still hold it at Sunday midnight the survivors come home and everyone gets the weekly palace treasury. Capture reward: ' + odMetin(od) + '.'), { ik: '👑', od: od }); } catch (e) { }
+      const od = alOdulAl();
+      try { postaEkle('krallik', '👑 ' + kkL('Saray senin!', 'The palace is yours!'), kkL('Dünya haritasının ortasındaki sarayın garnizonunu dağıttın; saray artık ' + (lonca() ? 'loncanın' : 'senin') + '. Kralsın: savaş gücü +%5, Taht kartından unvan seç. Sağ kalan ' + fmt(kkTot(surv)) + ' askerin sarayda konuşlandı ve yeni garnizon onlar; ' + kalYazi() + ' dokunulmaz. Lonca arkadaşların birlik göndererek garnizonu büyütebilir. Saray elden çıkarsa konuşlu askerler düşer; pazar gecesi elinizdeyse ayakta kalanlar eve döner. Haftalık hazineyi pazar kuşatmasında sarayı en uzun tutan lonca alır. ' + alYazi(od), 'You broke the garrison of the palace at the centre of the world map; it now belongs to ' + (lonca() ? 'your guild' : 'you') + '. You are king: +5% battle power, pick a title on the Throne card. Your ' + fmt(kkTot(surv)) + ' surviving soldiers are stationed in the palace as its new garrison, protected for ' + kalYazi() + '. Guildmates can send squads to strengthen it. If the palace falls the stationed soldiers fall with it; if you still hold it at Sunday midnight the survivors come home. The weekly treasury goes to the guild that holds the palace longest in the Sunday siege. ' + alYazi(od)), od ? { ik: '👑', od: od } : { ik: '👑' }); } catch (e) { }
       try { kkOlay('👑 ' + kkL('Saray senin!', 'The palace is yours!')); } catch (e) { }
       isle();
     }
@@ -273,7 +325,7 @@
       });
     } catch (e) { toast(kkL('Takviye yazılamadı (bağlantı yok); birlik geri dönüyor', 'Could not reinforce (offline); the squad is returning')); return; }
     if (!x) { oku(true); return toast(kkL('Saray artık sizde değil; birlik geri dönüyor', 'The palace is no longer yours; the squad is returning')); }
-    S.sefer = (S.sefer || []).filter(function (y) { return y.id !== m.id; });
+    S.sefer = (S.sefer || []).filter(function (y) { return y.id !== m.id; }); katil();
     C.d = x; C.t = Date.now();
     konKontrol();
     const R = sr(); if (!R.kon || R.kon.ts !== x.ts) R.kon = { ts: x.ts, h: x.h, sah: x.sah, A: {}, r: 1 };
@@ -348,7 +400,7 @@
   /* ---------- Taht kartı → Saray kartı ---------- */
   function bar(d) { const p = d && d.max ? Math.max(0, Math.min(100, hpNow(d) / d.max * 100)) : 0; return '<div class="thcan"><i style="width:' + p.toFixed(1) + '%"></i></div>'; }
   function bilgi(d) {
-    const kal = (+d.kal || 0) - Date.now(), n = Math.ceil(hpNow(d));
+    const kal = kalT(d) - Date.now(), n = Math.ceil(hpNow(d));
     let s = '<p class="eff" style="margin:4px 0 6px"><small>' + kkL('Garnizon ' + fmt(n) + ' / ' + fmt(d.max) + ' asker · güç ' + fmt(Math.round(garGuc(d))) + ' · saatte %2 toparlanır · hafta ' + haftaSonu() + ' sonra biter', 'Garrison ' + fmt(n) + ' / ' + fmt(d.max) + ' soldiers · power ' + fmt(Math.round(garGuc(d))) + ' · recovers 2% an hour · week ends in ' + haftaSonu());
     const G = garnizon(d), tur = Object.keys(G).filter(function (k) { return U[k] && G[k] >= 1; }).map(function (k) { return fmt(G[k]) + ' ' + kkT(U[k].n); }).join(', ');
     if (benimMi(d)) { if (tur) s += '<br>🏰 ' + kkL('Garnizon: ', 'Garrison: ') + tur; }
@@ -365,20 +417,20 @@
     if (!thAcik()) return '<p class="eff" style="margin:0">🔒 ' + kkL('Saraya İmparatorluk çağında sefer gönderebilirsin.', 'You can march on the palace from the Empire age.') + '</p>';
     const yok = kkTot(saldiriOrdu(secTk())) < 1;
     if (benimMi(d)) return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Takviye: seçtiğin birlik saraya yürür ve garnizonda konuşlanır · kişi başına 1 birlik · ⚡ ' + EN, 'Reinforce: the chosen squad marches to the palace and joins the garrison · one squad per player · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px">' + (konTop() > 0 ? '<button class="sm g" data-srg="1"' + (C.cg ? ' disabled' : '') + '>↩️ ' + kkL('Geri çağır', 'Recall') + ' (' + fmt(konTop()) + ')</button>' : '') + '<button class="sm" data-srt="1"' + (yok || konTop() > 0 ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye gönder', 'Reinforce') + '</button></span></div>' + birlikSecHtml();
-    const hak = Math.max(0, HAK - gun().n), dis = hak < 1 || yok || (+d.kal || 0) > Date.now(), cy = casusYolda();
-    return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Bugün ' + hak + '/' + HAK + ' · ⚡ ' + EN, hak + '/' + HAK + ' today · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px"><button class="sm g" data-srk="1"' + (cy ? ' disabled' : '') + '>🕵️ ' + (cy ? kkL('Casus yolda', 'Spy en route') : kkL('Casus', 'Spy')) + '</button><button class="sm" data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + '</button></span></div>' + birlikSecHtml();
+    const hak = kalanHak(), kus = KS.acik(), dis = hak < 1 || yok || kalT(d) > Date.now(), cy = casusYolda();
+    return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + (kus ? kkL('Kuşatma hakkı ' + hak + '/' + KS.HAK + ' · ⚡ ' + EN, hak + '/' + KS.HAK + ' siege attacks · ⚡ ' + EN) : kkL('Bugün ' + hak + '/' + HAK + ' · ⚡ ' + EN, hak + '/' + HAK + ' today · ⚡ ' + EN)) + '</small><span class="btns" style="gap:6px"><button class="sm g" data-srk="1"' + (cy ? ' disabled' : '') + '>🕵️ ' + (cy ? kkL('Casus yolda', 'Spy en route') : kkL('Casus', 'Spy')) + '</button><button class="sm" data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + '</button></span></div>' + birlikSecHtml();
   }
-  function odulSatir() { return '<p class="eff" style="margin:6px 0 0"><small>🏆 ' + kkL('Pazar gecesi sarayı elinde tutan grubun her üyesine: ', 'Everyone in the group holding the palace at Sunday midnight gets: ') + kkEsc(odMetin(haftaOdul(false))) + ' · ' + kkL('tutarken saatte ~' + fmt(vergiSa()) + ' altın vergi.', 'about ' + fmt(vergiSa()) + ' gold tax an hour while holding it.') + '</small></p>'; }
+  function odulSatir() { return '<p class="eff" style="margin:6px 0 0"><small>🏆 ' + kkL('Kuşatmayı kazanan loncanın her üyesine: ', 'Everyone in the guild that wins the siege gets: ') + kkEsc(odMetin(haftaOdul(false))) + ' · ' + kkL('2. ve 3. yarısını, katılan 1 kalıntı alır · ', '2nd and 3rd get half, taking part gives 1 relic · ') + kkL('tutarken saatte ~' + fmt(vergiSa()) + ' altın vergi.', 'about ' + fmt(vergiSa()) + ' gold tax an hour while holding it.') + '</small></p>'; }
   function sarayHtml(eskiH) {
     const d = C.d, R = sr();
     if (kralMi(d)) {
       let h = eskiH();
       h = h.replace('<h3>' + kartIk('taht', '👑') + ' ' + kkL('Taht kalesi', 'Throne Keep') + '</h3>', '<h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3>');
-      return h + bar(d) + bilgi(d) + vergiYaz(R) + islemHtml(d) + odulSatir() + haritaDug();
+      return h + kusKart(d) + bar(d) + bilgi(d) + vergiYaz(R) + islemHtml(d) + odulSatir() + haritaDug();
     }
     let h = '<div class="top"><h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + (benimMi(d) ? kkL('Elinde: ', 'Held by: ') + kkEsc(sahAd(d)) + ' ✅' : kkL('Elinde: ', 'Held by: ') + kkEsc(sahAd(d))) + '</span></div>';
     h += '<p class="eff" style="margin:0">' + kkL('Dünya haritasının tam ortasındaki saray. Garnizonunu sıfırlayan, sarayı loncası adına alır ve kral olur; diğer loncalar sonra onun bıraktığı garnizona saldırır.', 'The palace at the very centre of the world map. Whoever breaks its garrison takes it for their guild and becomes king; other guilds then attack the garrison left behind.') + '</p>';
-    h += bar(d) + bilgi(d);
+    h += kusKart(d) + bar(d) + bilgi(d);
     if (benimMi(d)) {
       h += '<p class="eff" style="margin:0 0 6px">✅ ' + kkL('Saray ' + (lonca() ? 'loncanın' : 'senin') + ' elinde (alan: ' + kkEsc(String(d.ua || 'Lord')) + '). Savaş gücü +%5.', 'The palace is held by ' + (lonca() ? 'your guild' : 'you') + ' (taken by ' + kkEsc(String(d.ua || 'Lord')) + '). +5% battle power.') + '</p>' + vergiYaz(R) + islemHtml(d);
     } else {
@@ -389,6 +441,7 @@
     try { const T = S.taht; if (T && T.alUnv && TH_UNV[T.alUnv.t]) h += '<p class="eff" style="margin:8px 0 0">' + TH_UNV[T.alUnv.t].i + ' ' + kkL('Kral ' + kkEsc(T.alUnv.ad) + ' sana ' + TH_UNV[T.alUnv.t].n[0] + ' unvanını verdi: ' + TH_UNV[T.alUnv.t].d[0], 'King ' + kkEsc(T.alUnv.ad) + ' made you ' + TH_UNV[T.alUnv.t].n[1] + ': ' + TH_UNV[T.alUnv.t].d[1]) + '</p>'; } catch (e) { }
     return h;
   }
+  function kusKart(d) { try { return KS.html(d, benimKey(), sr().kat === d.h, kalanHak()); } catch (e) { return ''; } }
   function vergiYaz(R) { return R.vb ? '<p class="eff" style="margin:0 0 6px"><small>💰 ' + kkL('Bu hafta saray vergisinden ' + fmt(R.vb) + ' altın aldın.', 'You collected ' + fmt(R.vb) + ' gold of palace tax this week.') + '</small></p>' : ''; }
   function haritaDug() { return '<div class="foot" style="margin-top:6px"><button class="sm g" data-srh="1">🗺️ ' + kkL('Haritada göster', 'Show on map') + '</button></div>'; }
 
@@ -422,10 +475,10 @@
           const fx = x, fy = y - s * .62, dal = Math.sin(now / 300) * 3;
           c.strokeStyle = '#4a3820'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - 40); c.stroke();
           c.fillStyle = col; c.beginPath(); c.moveTo(fx, fy - 40); c.lineTo(fx + 30, fy - 34 + dal); c.lineTo(fx, fy - 26); c.closePath(); c.fill();
-          if ((+d.kal || 0) > Date.now()) { c.font = '16px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🛡️', x - s * .32, y - s * .5); }
+          if (kalT(d) > Date.now()) { c.font = '16px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🛡️', x - s * .32, y - s * .5); }
           const bw = 110, by = y + 16; c.fillStyle = 'rgba(30,22,12,.8)'; c.fillRect(x - bw / 2 - 2, by - 2, bw + 4, 11); c.fillStyle = '#c9a227'; c.fillRect(x - bw / 2, by, bw * Math.max(0, Math.min(1, hpNow(d) / d.max)), 7);
           c.restore();
-          if (wcam.z > .35) wLabel(c, x, by + 13, '👑 ' + kkL('Saray', 'Palace') + ' · ' + sahAd(d), kkL('garnizon ', 'garrison ') + fmt(Math.ceil(hpNow(d))), true);
+          if (wcam.z > .35) wLabel(c, x, by + 13, (KS.acik() ? '🔥 ' + kkL('Kuşatma', 'Siege') : '👑 ' + kkL('Saray', 'Palace')) + ' · ' + sahAd(d), kkL('garnizon ', 'garrison ') + fmt(Math.ceil(hpNow(d))), true);
         }
       } catch (e) { }
       return eskiD.apply(this, arguments);
@@ -437,7 +490,7 @@
       if (window.selKind !== 'saray') return eskiC.apply(this, arguments);
       if (!goster()) { window.selKind = 'none'; return eskiC.apply(this, arguments); }
       const d = C.d;
-      return '<article class="card"><div class="top"><h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + kkEsc(sahAd(d)) + '</span></div>' + bar(d) + bilgi(d) + // 17.158: ödül ve kurallar ⓘ penceresinde (kartbilgi.js)
+      return '<article class="card"><div class="top"><h3>' + kartIk('saray', '👑') + ' ' + kkL('Saray', 'Palace') + '</h3><span class="lv">' + kkEsc(sahAd(d)) + '</span></div>' + kusKart(d) + bar(d) + bilgi(d) + // 17.158: ödül ve kurallar ⓘ penceresinde (kartbilgi.js)
         '<div class="foot" style="gap:8px;align-items:center;margin-bottom:4px"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(WC, WC) : WC + ':' + WC) + '</small></div>' + islemHtml(d) + '</article>';
     };
   }
@@ -454,7 +507,7 @@
 
   sarBuf();
   setTimeout(function () { sarBuf(); oku(true); }, 7000);
-  setInterval(function () { try { if (!document.hidden) oku(!!window.mapOpen && Date.now() - C.t > 60e3); } catch (e) { } }, 30000);
+  setInterval(function () { try { if (!document.hidden) oku(!!window.mapOpen && Date.now() - C.t > 60e3); if (C.d && KS.acik() && typeof thCiz === 'function') thCiz(); } catch (e) { } }, 30000);
   setInterval(function () { try { if (C.d && !document.hidden) { isle(); ciz(); } } catch (e) { } }, 5 * 6e4);
   // 17.158: harita kartındaki ⓘ penceresi için ayrıntılı kurallar
   window.kkSarayBilgi = function () {
@@ -465,6 +518,10 @@
       li('Garnizonun toplam asker sayısı ve gücü herkese görünür; asker türlerini ancak 🕵️ casus gönderince (1 saat) görürsün.', 'Everyone sees the garrison’s total soldiers and power; you see its unit types only after sending a 🕵️ spy (for 1 hour).') +
       li('Birliğin bütün garnizonla savaşır ve %' + Math.round(GERI * 100) + ' kayıp verince geri çekilip eve döner; garnizondan düşürdüğün asker kalıcıdır.', 'Your squad fights the whole garrison and withdraws home after ' + Math.round(GERI * 100) + '% losses; the guards you fell stay fallen.') +
       li('Garnizonu sıfırlayan oyuncu sarayı loncası adına alır (loncası yoksa kendi adına). Lonca üyelerinin saldırıları aynı garnizondan düşer.', 'Whoever empties the garrison takes the palace for their guild (or for themselves without one). Guild members’ attacks all wear down the same garrison.') +
+      '</ul><h4>' + kkL('Haftalık kuşatma', 'Weekly siege') + '</h4><ul>' +
+      li('Her hafta <b>' + KS.zaman(hafta()) + '</b> (senin saatinle) bütün loncalar saray için savaşır. O bir saatte sarayı <b>toplamda en uzun tutan</b> grup kazanır; süreler kartta canlı görünür.', 'Every week on <b>' + KS.zaman(hafta()) + '</b> (your local time) all guilds fight for the palace. The group with the <b>longest total hold</b> in that hour wins; the times show live on the card.') +
+      li('Kuşatmada saray el değiştirince yalnız <b>5 dakika</b> dokunulmazdır ve günlük haktan ayrı <b>' + KS.HAK + '</b> saldırı hakkın olur. Saray o sırada bir loncanın elindeyse saate savunan olarak başlar, süresi işlemeye başlar.', 'During the siege the palace is protected for only <b>5 minutes</b> after changing hands and you get <b>' + KS.HAK + '</b> attacks on top of the daily ones. A guild already holding the palace starts the hour as the defender.') +
+      li('Kuşatmada sarayı kimse tutmazsa hazine pazar gecesi elinde tutan gruba gider.', 'If nobody holds the palace during the siege, the treasury goes to the group holding it at Sunday midnight.') +
       '</ul><h4>' + kkL('Savunma', 'Defence') + '</h4><ul>' +
       li('Garnizonu sıfırlayan birliğin sağ kalan askerleri sarayda <b>konuşlanır</b> ve yeni garnizon onlar olur (sayıları, türleri, savaş güçleri); eve dönmezler. Saray <b>1 saat</b> dokunulmazdır.', 'The surviving soldiers of the squad that breaks the garrison are <b>stationed</b> in the palace and become the new garrison (their number, types and battle power); they do not go home. The palace is <b>protected for 1 hour</b>.') +
       li('Garnizon saatte %' + Math.round(REG * 100) + ' toparlanır.', 'The garrison recovers ' + Math.round(REG * 100) + '% an hour.') +
@@ -472,9 +529,9 @@
       li('Konuşlu askerlerini ↩️ <b>Geri çağır</b> ile istediğin an eve yürütebilirsin: garnizonun ayakta kalan oranı kadarı eve yürür, garnizondan düşer. Garnizon 0’a inerse saray sizde kalır ama savunmasızdır.', 'You can ↩️ <b>Recall</b> your stationed soldiers at any time: as many as the garrison’s standing share march home and leave the garrison. If the garrison drops to 0 the palace stays yours but is undefended.') +
       li('Saray elden çıkarsa konuşlu askerler düşer (yaralı payı revire). Pazar gecesi saray hâlâ sizdeyse garnizonun ayakta kalan oranı kadarı eve döner.', 'If the palace falls, the stationed soldiers fall with it (the wounded share goes to the infirmary). If you still hold it at Sunday midnight, they come home in proportion to how much of the garrison is still standing.') +
       '</ul><h4>' + kkL('Ödüller', 'Rewards') + '</h4><ul>' +
-      li('Ele geçirince: ' + kkEsc(odMetin(alOdul())) + '.', 'On capture: ' + kkEsc(odMetin(alOdul())) + '.') +
+      li('Ele geçirince: ' + kkEsc(odMetin(alOdul())) + ' (kuşatmada oyuncu başına bir kez).', 'On capture: ' + kkEsc(odMetin(alOdul())) + ' (once per player during a siege).') +
       li('Tutarken saatte ~<b>' + fmt(vergiSa()) + '</b> altın vergi (en çok 12 saat geriye birikir).', 'About <b>' + fmt(vergiSa()) + '</b> gold tax an hour while holding it (up to 12 hours accumulate).') +
-      li('Pazar gecesi sarayı elinde tutan grubun her üyesine postayla: ' + kkEsc(odMetin(haftaOdul(false))) + '. Sarayı alan oyuncu kral olur ve fazladan taç alır.', 'At Sunday midnight every member of the holding group gets by post: ' + kkEsc(odMetin(haftaOdul(false))) + '. The player who took it becomes king and gets an extra crown.') +
+      li('Haftalık hazine, kuşatmayı kazanan grubun her üyesine postayla: ' + kkEsc(odMetin(haftaOdul(false))) + '. Sarayı onlar adına en son alan oyuncuya fazladan taç. 2. ve 3. grup yarısını, kuşatmaya katılan herkes 1 kalıntı alır.', 'The weekly treasury goes by post to every member of the group that wins the siege: ' + kkEsc(odMetin(haftaOdul(false))) + '. The player who last took the palace for them gets an extra crown. 2nd and 3rd place get half, and everyone who takes part gets 1 relic.') +
       li('Tutan loncanın üyelerine savaş gücü +%5.', 'Members of the holding guild get +5% battle power.') +
       '</ul><h4>' + kkL('Haftalık döngü', 'Weekly cycle') + '</h4><ul>' +
       li('Her pazartesi saray yeniden muhafızlara geçer. Geçen hafta alındıysa muhafızlar %15 güçlenir, alınmadıysa %10 zayıflar (en az ' + fmt(NPC0) + ').', 'Every Monday the guards take the palace back. If it was taken last week the guards grow 15% stronger, otherwise 10% weaker (at least ' + fmt(NPC0) + ').') +
@@ -492,7 +549,7 @@
     if (!thAcik()) return t(kkL('Saraya İmparatorluk çağında saldırabilirsin', 'You can attack the palace from the Empire age'));
     if (!aktif()) return t(kkL('Saray şu an okunamıyor', 'The palace cannot be reached right now'));
     if (benimMi(d)) return t(kkL('Saray zaten sizin', 'The palace is already yours'));
-    if ((+d.kal || 0) > Date.now()) return t('🛡️ ' + kkL('Saray dokunulmaz: ' + sure(d.kal - Date.now()), 'The palace is protected: ' + sure(d.kal - Date.now())));
+    if (kalT(d) > Date.now()) return t('🛡️ ' + kkL('Saray dokunulmaz: ' + sure(kalT(d) - Date.now()), 'The palace is protected: ' + sure(kalT(d) - Date.now())));
     return true;
   }
   function rlSarayE() {
@@ -529,10 +586,10 @@
       const ref = h.db.collection(KOL).doc(BEL);
       son = await h.db.runTransaction(async function (tx) {
         const g = await tx.get(ref), x = g.exists ? ic(g.data()) : null, now = Date.now();
-        if (!x || x.h !== P.sh || String(x.sah || '') !== String(P.sk || '') || (+x.kal || 0) > now) return { degisti: 1 };
+        if (!x || x.h !== P.sh || String(x.sah || '') !== String(P.sk || '') || kalT(x) > now) return { degisti: 1 };
         if (s.win) {
           const mx = Math.max(MINI, Math.round(s.top * RL_CARP));
-          const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), hp: mx, max: mx, th: now, ts: now, kal: now + KAL, mix: mix, m: 1.5, sl: { ad: benAd(), n: Math.round(olen), t: now } });
+          const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), son: KS.yaz(x, now), hp: mx, max: mx, th: now, ts: now, kal: now + (KS.acik(now) ? KS.KAL : KAL), mix: mix, m: 1.5, sl: { ad: benAd(), n: Math.round(olen), t: now } });
           tx.set(ref, dis(y)); return { al: 1, x: y };
         }
         const y = Object.assign({}, x, { hp: Math.max(1, Math.round(hpNow(x) - olen)), th: now, sl: { ad: benAd(), n: Math.round(olen), t: now } });
@@ -545,8 +602,8 @@
     if (son.degisti) m = kkL('Toplu saldırı bittiğinde saray el değiştirmiş ya da dokunulmazdı; sonuç saraya işlenmedi.', 'When the rally ended the palace had changed hands or was protected; the result did not count.');
     else if (son.al) {
       S.st.sry = (S.st.sry || 0) + 1; S.st.taht = (S.st.taht || 0) + 1;
-      const od = alOdul();
-      try { postaEkle('krallik', '👑 ' + kkL('Toplu saldırıyla saray sizin!', 'The rally took the palace!'), kkL('Toplu saldırı saray garnizonunu dağıttı; saray artık ' + (lonca() ? 'loncanın' : 'senin') + ', kral sensin. Yeni garnizon: ' + fmt(son.x.max) + ' asker (toplu ordu × ' + RL_CARP + '), 1 saat dokunulmaz. Ele geçirme ödülü: ' + odMetin(od) + '.', 'The rally broke the palace garrison; the palace now belongs to ' + (lonca() ? 'your guild' : 'you') + ' and you are king. New garrison: ' + fmt(son.x.max) + ' (rally army × ' + RL_CARP + '), protected for 1 hour. Capture reward: ' + odMetin(od) + '.'), { ik: '👑', od: od }); } catch (e) { }
+      const od = alOdulAl();
+      try { postaEkle('krallik', '👑 ' + kkL('Toplu saldırıyla saray sizin!', 'The rally took the palace!'), kkL('Toplu saldırı saray garnizonunu dağıttı; saray artık ' + (lonca() ? 'loncanın' : 'senin') + ', kral sensin. Yeni garnizon: ' + fmt(son.x.max) + ' asker (toplu ordu × ' + RL_CARP + '), ' + kalYazi() + ' dokunulmaz. ' + alYazi(od), 'The rally broke the palace garrison; the palace now belongs to ' + (lonca() ? 'your guild' : 'you') + ' and you are king. New garrison: ' + fmt(son.x.max) + ' (rally army × ' + RL_CARP + '), protected for ' + kalYazi() + '. ' + alYazi(od)), od ? { ik: '👑', od: od } : { ik: '👑' }); } catch (e) { }
       try { kkOlay('👑 ' + kkL('Saray senin!', 'The palace is yours!')); } catch (e) { }
       isle(); save(); ciz(); return true;
     } else m = kkL('Toplu saldırı saray garnizonundan ' + fmt(Math.round(olen)) + ' asker düşürdü; garnizonda ' + fmt(Math.ceil(hpNow(son.x))) + ' kaldı.', 'The rally felled ' + fmt(Math.round(olen)) + ' of the palace garrison; ' + fmt(Math.ceil(hpNow(son.x))) + ' remain.');
@@ -557,7 +614,7 @@
     const o = rlUygula;
     window.rlUygula = rlUygula = function (r) {
       const res = o.apply(this, arguments);
-      try { if (r && r.hd === 'sry' && r.bas === 1 && !r.sryOk) { if (!S.sryRl) S.sryRl = []; S.sryRl.push(r.id); rlSarayUygula(r).then(function (ok) { if (ok) { S.sryRl = (S.sryRl || []).filter(function (x) { return x !== r.id; }); save(); } }); } } catch (e) { console.error('saray ralli', e); }
+      try { if (r && r.hd === 'sry' && r.t1 >= KS.bas(hafta()) && r.t1 < KS.bit(hafta())) sr().kat = hafta(); if (r && r.hd === 'sry' && r.bas === 1 && !r.sryOk) { if (!S.sryRl) S.sryRl = []; S.sryRl.push(r.id); rlSarayUygula(r).then(function (ok) { if (ok) { S.sryRl = (S.sryRl || []).filter(function (x) { return x !== r.id; }); save(); } }); } } catch (e) { console.error('saray ralli', e); }
       return res;
     };
   }
@@ -566,5 +623,5 @@
     try { const L = S.sryRl; if (!L || !L.length || C.mesgul) return; const R = rl().b; L.slice().forEach(function (id) { const r = R[id]; if (!r || r.sryOk || (r.sryH || 0) > 20) { S.sryRl = S.sryRl.filter(function (x) { return x !== id; }); return; } rlSarayUygula(r).then(function (ok) { if (ok) { S.sryRl = (S.sryRl || []).filter(function (x) { return x !== id; }); save(); } }); }); } catch (e) { }
   }, 60000);
 
-  window.kkSaray = { C: C, oku: oku, gonder: gonder, geriCagir: geriCagir, aktif: aktif, garnizon: garnizon, konKontrol: konKontrol };
+  window.kkSaray = { C: C, kusatmaIsle: kusatmaIsle, sonucYaz: sonucYaz, varis: varis, oku: oku, gonder: gonder, geriCagir: geriCagir, aktif: aktif, garnizon: garnizon, konKontrol: konKontrol };
 })();
