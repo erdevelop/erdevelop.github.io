@@ -53,11 +53,14 @@ function kahIk(h, cls) {
    innerHTML her değiştiğinde içindeki resimler yeniden yüklenir ve telefonda bir an boş görünür (titreme).
    kkYama yeni HTML'i eskisiyle karşılaştırıp yalnızca değişen yazıyı/özelliği günceller; aynı adresli resimlere dokunmaz.
    Kullanıcının çevirdiği kart (.dn) gibi geçici sınıflar korunur. */
-const YAMA_KORU = ['dn'];
+const YAMA_KORU = ['dn', 'atKisa', 'atUzun']; // atKisa / atUzun: altsekme.js'in kısalttığı uzun yazılar
 function kkYama(el, html) {
   if (!el) return;
   const t = document.createElement('template'); t.innerHTML = html;
-  yamaCocuk(el, t.content);
+  // yeni içerik de canlı sayfadaki gibi hazırlanır (emoji → resim, altın rengi); yoksa bu öğeler her yenilemede silinip yeniden eklenir
+  const y = document.createElement('div'); y.appendChild(t.content);
+  try { if (kkEmoIzle._on && !el.closest('svg,.kemoYok')) kkEmoSar(y); if (kkAltinIzle._on && !el.closest('svg,.kkAltinYok,#kkHud,#kkBas')) kkAltinSar(y); } catch (e) { }
+  yamaCocuk(el, y);
 }
 function yamaAyni(x, y) {
   if (x.nodeType !== y.nodeType) return false;
