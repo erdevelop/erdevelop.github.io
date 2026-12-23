@@ -417,6 +417,8 @@ function koyInit() {
     'svg.scene .kktoz circle{fill:rgba(214,190,150,.6);transform-box:fill-box;transform-origin:center;animation:kkToz 2.2s ease-out infinite}@keyframes kkToz{0%{transform:scale(.4);opacity:0}30%{opacity:.8}100%{transform:translate(0,-6px) scale(1.8);opacity:0}}' +
     'svg.scene .kkdum circle{fill:rgba(225,218,205,.55);transform-box:fill-box;transform-origin:center;animation:kkDum 4.2s ease-out infinite}' +
     '@keyframes kkDum{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.75}100%{transform:translate(5px,-22px) scale(2.6);opacity:0}}' +
+    // 17.354: gizli duran eski sahne parçalarının (ağaçlar, işçiler, kuşlar) hareketleri durmuyor, ekranda görünmeden her kare stil hesaplatıyordu
+    'svg.scene.kkkoy .kkesk,svg.scene.kkkoy .kkesk *,svg.scene.kkkoy .bird,svg.scene.kkkoy .bird *,svg.scene.kkkoy>g.hide *,html.kkDusuk svg.scene #fx *,html.kkDusuk #kiUc *,html.kkDusuk #kiHay *{animation:none!important}' +
     'svg.scene.kkkoy .bird{display:none}' + // 17.57: eski çizgi kuşlar şehirde yok (her kare sahneyi yeniden çizdiriyordu)
     'svg.scene g.kkky .kkf{animation:none}@keyframes kkAdim{from{transform:translateY(0)}to{transform:translateY(-.5px)}}' +
     '#kkhalk .kiIsY{animation:kiIsY 9s linear infinite}@keyframes kiIsY{0%{transform:translate(0,0) scale(1,1)}46%,49.9%{transform:translate(var(--dx),var(--dy)) scale(1,1)}50%{transform:translate(var(--dx),var(--dy)) scale(-1,1)}96%,99.9%{transform:translate(0,0) scale(-1,1)}100%{transform:translate(0,0) scale(1,1)}}' +

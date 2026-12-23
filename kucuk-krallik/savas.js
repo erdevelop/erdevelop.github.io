@@ -44,7 +44,7 @@ function hedefHtml() {
   const wv = E.find(function (e) { return e.k === 'wave'; });
   if (wv) { const w = S.wave || 1, T = wTargetEnemy(wv); g1.push(koy(wv, hedefSatir(wv, w % 5 === 0 ? '👹' : '🔥', kkL('Dalga ', 'Wave ') + w + (w % 5 === 0 ? ' · Boss' : ''), kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · kazanınca sonraki dalga açılır', ' soldiers · win to unlock the next wave') + yol('wave'), hedefPil(wv)))); }
   const tr = E.find(function (e) { return e.k === 'ter' && !e.own && e.open; });
-  if (tr) { const t = tr.t, T = wTargetEnemy(tr); g1.push(koy(tr, hedefSatir(tr, BIO[t.r] || '🏞️', (tr.id + 1) + '. ' + kkEsc(kkT(t.n)), kkL('Bölge fethi · düşman ', 'Conquest · enemy ') + say(T[0]) + kkL(' asker · kalıcı +', ' soldiers · permanent +') + t.y.toFixed(2) + ' ' + kkT(RNN[t.r]) + kkL('/sn', '/s') + yol('ter', tr.id), hedefPil(tr)))); }
+  if (tr) { const t = tr.t, T = wTargetEnemy(tr); g1.push(koy(tr, hedefSatir(tr, BIO[t.r] || '🏞️', (tr.id + 1) + '. ' + kkEsc(kkT(t.n)), kkL('Bölge fethi · düşman ', 'Conquest · enemy ') + say(T[0]) + kkL(' asker · kalıcı +', ' soldiers · permanent +') + fmtR(t.y) + ' ' + kkT(RNN[t.r]) + kkL('/sn', '/s') + yol('ter', tr.id), hedefPil(tr)))); }
   else if (E.some(function (e) { return e.k === 'ter'; }) && !E.some(function (e) { return e.k === 'ter' && !e.own; })) g1.push('<p class="eff" style="margin:2px 2px 6px">' + kkL('🏆 Bütün bölgeler senin.', '🏆 All regions are yours.') + '</p>');
   h += grup(kkL('İlerleme', 'Progress'), g1);
 
