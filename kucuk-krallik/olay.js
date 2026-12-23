@@ -187,7 +187,29 @@ function olaySec(i) {
 function olayBannerHtml() {
   const o = olayBul(), b = kkBufHtml(), f = typeof felBanner === 'function' ? felBanner() : '';
   if (!o && !b && !f) return '';
-  return f + (o ? '<button class="olayb" data-olay="1"><span class="olayi">' + olayIk(o) + '</span><span><b>' + kkL('Bir karar bekliyor', 'A decision awaits') + '</b><small>' + kkEsc(kkL(o.b[0], o.b[1])) + '</small></span><span class="hch">›</span></button>' : '') + (b ? '<div class="obufs">' + b + '</div>' : '');
+  return f + (o ? '<button class="olayb" data-olay="1"><span class="olayi">' + olayIk(o) + '</span><span><b>' + kkL('Bir karar bekliyor', 'A decision awaits') + '</b><small>' + kkEsc(kkL(o.b[0], o.b[1])) + '</small></span><span class="hch">›</span></button>' : '') + etkCekHtml(b);
+}
+/* 17.347: etki çekmecesi. İki ve daha çok etki varken listenin üstünde sayı + ok düğmesi durur; dokununca liste kapanır, yalnız düğme kalır.
+   Açık/kapalı kAyar.etkGiz'de saklanır. */
+function etkCekKapali() { try { return !!(kAyar && kAyar.etkGiz); } catch (e) { return false; } }
+function etkCekHtml(b) {
+  if (!b) return '';
+  const n = b.split('data-obuf=').length - 1, kot = b.split('class="obuf kot"').length - 1;
+  if (n < 2) return '<div class="obufs">' + b + '</div>';
+  const kap = etkCekKapali();
+  return '<div class="obufW' + (kap ? ' kap' : '') + '"><button type="button" class="obufT" data-etkcek="1" aria-expanded="' + !kap + '" title="' + kkL('Etkileri gizle / göster', 'Hide / show effects') + '"><span>✨ ' + kkL(n + ' etki', n + ' effects') + (kot ? ' <em title="' + kkL(kot + ' olumsuz etki', kot + ' negative') + '">⚠️ ' + kot + '</em>' : '') + '</span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M3 3l7 6 7-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="obufs">' + b + '</div></div>';
+}
+function etkCekmece() {
+  const el = $('olayv'), w = el && el.querySelector('.obufW'); if (!w) return;
+  const L = w.querySelector('.obufs'), ac = w.classList.contains('kap');
+  try { sfx('tap'); } catch (e) { }
+  try { kAyar.etkGiz = !ac; kSak(); } catch (e) { }
+  w.classList.add('an');
+  L.style.maxHeight = ac ? '0px' : L.offsetHeight + 'px'; void L.offsetHeight;
+  w.classList.toggle('kap', !ac); L.style.maxHeight = ac ? L.scrollHeight + 'px' : '';
+  w.querySelector('.obufT').setAttribute('aria-expanded', String(ac));
+  el._h = olayBannerHtml(); // görünüm zaten güncel: sonraki olayRender boşuna baştan kurmasın
+  setTimeout(function () { w.classList.remove('an'); L.style.maxHeight = ''; if (typeof hbilCiz === 'function') hbilCiz(); }, 300);
 }
 function olayModalAc() {
   const o = olayBul(); if (!o) return; let m = $('olayM');
@@ -222,11 +244,15 @@ function olayInit() {
   st.textContent = '#olayv{margin:0 0 10px}#olayv .olayb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:12px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--ink);font:inherit;cursor:pointer;animation:olayn 2.4s ease-in-out infinite}#olayv .olayb>span:nth-child(2){flex:1;display:flex;flex-direction:column}#olayv .olayb small{color:var(--mute)}.olayi{font-size:24px;line-height:1}.olayi .kei{width:1.6em;height:1.6em;vertical-align:middle}' +
     '@keyframes olayn{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}}@media (prefers-reduced-motion:reduce){#olayv .olayb{animation:none}}' +
     '.obufs{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.obuf{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc2,var(--acc))}.obuf.kot{background:color-mix(in srgb,var(--lack) 16%,transparent);color:var(--lack)}' +
+    '.obufW{width:fit-content;max-width:100%}#olayv .obufT{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-width:0;min-height:30px;box-sizing:border-box;margin:6px 0 0;padding:3px 11px;border-radius:999px;border:1px solid rgba(217,178,92,.7);background:rgba(36,24,14,.92);color:#f5d27a;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}' +
+    '.obufT em{font-style:normal;color:#ffab98}.obufT svg{flex:none;width:16px;height:10px;transition:transform .25s}.obufW.kap .obufT svg{transform:scaleY(-1)}' +
+    '.obufW .obufs{max-height:42vh;overflow-y:auto;scrollbar-width:none}.obufW .obufs::-webkit-scrollbar{display:none}.obufW .obuf{flex:none}.obufW.an .obufs{overflow:hidden;transition:max-height .28s ease,opacity .22s ease}.obufW.kap .obufs{max-height:0;opacity:0;overflow:hidden;visibility:hidden;margin:0!important}.obufW.kap.an .obufs{visibility:visible}' +
+    '@media (max-width:560px){.obufW .obufs{flex-direction:column;flex-wrap:nowrap;align-items:flex-start}}@media (max-width:360px){#olayv .obufW .obuf{font-size:10.5px!important}#olayv .obufT{gap:6px;padding:3px 9px}}@media (prefers-reduced-motion:reduce){.obufW.an .obufs,.obufT svg{transition:none}}' +
     '#olayM{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,14,12,.5)}#olayM.hide{display:none}.olayk{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);border:1px solid var(--line)}' +
     '.olayh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.olayh b{flex:1;font-size:17px}.olayk>p{margin:4px 0 12px;line-height:1.45}.olays{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.olays small{font-weight:600;opacity:.85;line-height:1.35;white-space:pre-line}.olayk>p.olayr{white-space:pre-line}.olayk>p.olayr::first-line{font-weight:700}.olayn{font-size:12px;color:var(--mute);margin:6px 0 0!important}';
   document.head.appendChild(st);
   // sekmelerin hemen üstünde
-  const tabs = $('tabs'); if (tabs && !$('olayv')) { const d = document.createElement('div'); d.id = 'olayv'; d.className = 'hide'; tabs.parentNode.insertBefore(d, tabs); d.addEventListener('click', function (e) { if (e.target.closest('[data-olay]')) olayModalAc(); else if (e.target.closest('[data-felb]') && typeof felPencere === 'function') felPencere(); else { const u = e.target.closest('[data-obuf]'); if (u) kkBufTik(+u.dataset.obuf); } }); }
+  const tabs = $('tabs'); if (tabs && !$('olayv')) { const d = document.createElement('div'); d.id = 'olayv'; d.className = 'hide'; tabs.parentNode.insertBefore(d, tabs); d.addEventListener('click', function (e) { if (e.target.closest('[data-olay]')) olayModalAc(); else if (e.target.closest('[data-etkcek]')) etkCekmece(); else if (e.target.closest('[data-felb]') && typeof felPencere === 'function') felPencere(); else { const u = e.target.closest('[data-obuf]'); if (u) kkBufTik(+u.dataset.obuf); } }); }
   setInterval(function () { try { olayTick(); olayRender(); } catch (e) { } }, 5000);
   try { olayTick(); } catch (e) { }
 }
