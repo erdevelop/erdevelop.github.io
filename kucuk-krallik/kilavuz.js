@@ -477,6 +477,16 @@ const KVZ = [
         ['<b>Durum:</b> pencerenin altındaki <b>Gönderdiklerim</b> listesinde her birinin durumu görünür: 🕓 Gönderildi, 🤔 Düşünülüyor, ✅ Yapıldı, ✖️ Yapılmayacak. Durum değişince postana mektup gelir; yapımcı kısa bir not yazdıysa o da görünür.', '<b>Status:</b> the <b>My reports</b> list at the bottom of the window shows each one’s status: 🕓 Sent, 🤔 Under consideration, ✅ Done, ✖️ Not planned. A letter arrives in your post when the status changes; a short note from the maker is shown too.']
       ]);
   }, k: [] },
+  { id: 'bildirim', t: 'p', b: ['Bildirimler (oyun kapalıyken)', 'Notifications (while closed)'], h: function () {
+    return kvP('Ayarlar’daki <b>🔔 Bildirimler</b> kartından açılır. Açıkken oyun kapalı olsa da telefonuna haber gelir. Ücretsizdir.', 'Turned on from the <b>🔔 Notifications</b> card in Settings. When on, your phone is notified even if the game is closed. It is free.') +
+      kvLi([
+        ['<b>Ne gerekir:</b> hesabınla giriş yapmış olman ve bildirim izni. iPhone’da oyunu önce ana ekrana ekle (Paylaş › Ana Ekrana Ekle), oradaki simgeden aç, giriş yap ve bildirimi orada aç; Safari sekmesinde çalışmaz (iOS 16.4 ve üstü).', '<b>What you need:</b> being signed in and notification permission. On iPhone, first add the game to your home screen (Share › Add to Home Screen), open it from that icon, sign in and turn notifications on there; it does not work in a Safari tab (iOS 16.4 or later).'],
+        ['<b>Ne haber verilir:</b> biten inşaat ve araştırmalar (sıraya koydukların dahil), biten asker eğitimi, gerçek oyuncuların krallığına ya da kaynak toplayan birliğine saldırısı. Her birini ayrı ayrı kapatabilirsin. Oyundaki krallıkların baskınları ve ustanın kendiliğinden başlattığı işler bildirilmez.', '<b>What is sent:</b> finished building and research (including queued ones), finished training, and attacks by real players on your kingdom or your gathering squad. Each can be turned off. Raids by in-game kingdoms and work the builder starts by itself are not sent.'],
+        ['<b>Ne zaman:</b> 15 dakikada bir bakılır, bu yüzden haber 15–20 dakika gecikebilir. Aynı anda bitenler tek bildirimde toplanır; iş bildirimleri arasında en az yarım saat olur. Oyun açıkken gelmez.', '<b>When:</b> checked every 15 minutes, so news can be 15–20 minutes late. Things that finish together share one notification, and work notifications are at least half an hour apart. None are sent while the game is open.'],
+        ['<b>Gece sessiz:</b> 23.00–08.00 arasında hiçbir şey gelmez, sabah toplu gelir. İstersen kapat.', '<b>Quiet at night:</b> nothing is sent between 23:00 and 08:00; it comes together in the morning. You can turn this off.'],
+        ['<b>Hangi cihaz:</b> bildirim, en son açtığın cihaza gelir. <b>Deneme gönder</b> düğmesiyle çalıştığını görebilirsin.', '<b>Which device:</b> notifications go to the device where you last turned them on. Use <b>Send a test</b> to check that it works.']
+      ]);
+  }, k: [] },
   { id: 'profil', t: 'p', b: ['Profil ve kayıt', 'Profile and save'], k: ['posta', 'skor', 'grafik', 'istatistik', 'hesap'] },
   { id: 'strateji', t: 's', b: ['Strateji ipuçları', 'Strategy tips'], h: function () {
     return kvLi([
