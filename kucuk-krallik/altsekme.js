@@ -69,22 +69,25 @@ function atCiz(t) {
   p.querySelectorAll('[data-at]').forEach(function (e) { const k = e.dataset.at; e.classList.toggle('atGizli', !tek && k !== '*' && k !== '-' && k !== sec); });
 }
 function atSec(t, k, kaydir) {
-  atSecili[t] = k; atCiz(t); if (t === 's' && typeof svkCiz === 'function') try { svkCiz(); } catch (e) { }
+  atSecili[t] = k; atCiz(t); if (typeof sktCiz === 'function') try { sktCiz(t); } catch (e) { } if (t === 's' && typeof svkCiz === 'function') try { svkCiz(); } catch (e) { }
   if (kaydir) { const p = atPane(t); if (p && typeof gezUstBoy === 'function' && p.getBoundingClientRect().top < gezUstBoy()) window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - gezUstBoy() - 10)); }
 }
 // gizli bölümdeki bir öğe için bölümünü aç
 function atAc(el) {
   try { if (typeof svkBul === 'function') svkBul(el); } catch (e) { } // 17.358: Hedefler'deki kutunun içindeki kart
+  let ok = false;
   try {
-    const u = el && el.closest && el.closest('.atGizli'); if (!u) return false;
-    const p = u.closest('.pane'), t = p && p.id.slice(2); if (!t || !ALTS[t]) return false;
-    atSec(t, u.dataset.at, false); return true;
-  } catch (e) { return false; }
+    const q = el && el.closest && el.closest('.pane'); if (q && ALTS[q.id.slice(2)] && !el.closest('[data-at]')) atCiz(q.id.slice(2)); // sekme yeni açıldı: bölümler henüz ayrılmadıysa ayır
+    const u = el && el.closest && el.closest('.atGizli'), p = u && u.closest('.pane'), t = p && p.id.slice(2);
+    if (t && ALTS[t]) { atSec(t, u.dataset.at, false); ok = true; }
+  } catch (e) { }
+  try { if (typeof sktBul === 'function') sktBul(el); } catch (e) { } // 17.362: kutucuklu sayfalarda kartın kutusu (sayfakutu.js)
+  return ok;
 }
 // rehber: gizli bölümdeki öğe yerine bölüm düğmesi (sekmesi açıksa)
 function atHedef(el) {
   try {
-    const u = el && el.closest && el.closest('.atGizli'); if (!u) return el;
+    const u = el && el.closest && el.closest('.atGizli'); if (!u) return typeof sktHedef === 'function' ? sktHedef(el) : el;
     const p = u.closest('.pane'); if (!p || p.classList.contains('hide')) return el;
     return p.querySelector(':scope > .atSek .atb[data-at-sec="' + u.dataset.at + '"]') || el;
   } catch (e) { return el; }

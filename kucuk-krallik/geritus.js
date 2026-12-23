@@ -67,6 +67,12 @@
       else if (document.documentElement.classList.contains('hudBol') && typeof hudEve === 'function') hudEve();
       return;
     }
+    if (k === 'skt') { // 17.362: kutucuklu sayfada açık kutu (sayfakutu.js)
+      if (typeof sktGeri === 'function' && sktGeri()) return;
+      if (yigin.length) { try { history.back(); } catch (e) { } }
+      else if (document.documentElement.classList.contains('hudBol') && typeof hudEve === 'function') hudEve();
+      return;
+    }
     if (k === 'posta' && acik('postaKutu')) {
       if (typeof kkPostaAcikId !== 'undefined' && kkPostaAcikId && typeof postaCiz === 'function') { kkPostaAcikId = null; postaCiz(); it('posta'); return; }
       kapatPosta(true);
@@ -163,7 +169,7 @@
     const on = document.querySelector('#tabs .tab.on'), t = on ? on.dataset.t : null, B = document.body.classList;
     return {
       z: Date.now(), t: t, ev: B.contains('kkEv'), odak: B.contains('kkOdak'), harita: !!window.mapOpen,
-      at: t && typeof atSecili !== 'undefined' ? atSecili[t] : null, y: window.scrollY,
+      at: t && typeof atSecili !== 'undefined' ? atSecili[t] : null, skt: typeof sktGor === 'function' ? sktGor(t) : null, y: window.scrollY,
       sel: { selKind: window.selKind, selTer: window.selTer, selLord: window.selLord, selObj: window.selObj, selNpc: window.selNpc }
     };
   }
@@ -196,6 +202,7 @@
         if (typeof hudSekme === 'function') hudSekme(s.t);
         else { const tb = document.querySelector('#tabs .tab[data-t="' + s.t + '"]'); if (tb && !tb.classList.contains('on')) tb.click(); }
         try { if (s.at && typeof atSec === 'function') atSec(s.t, s.at); } catch (e) { }
+        try { if (typeof sktAc === 'function') sktAc(s.t, s.skt); } catch (e) { }
       }
       const S0 = s.sel; let e0 = null;
       if (S0 && S0.selKind && S0.selKind !== 'none') {
@@ -226,7 +233,7 @@
   if (!document.getElementById('kkGeriB')) {
     const g = document.createElement('button'); g.type = 'button'; g.id = 'kkGeriB';
     g.innerHTML = '<b>‹</b><span></span>'; yaz(g);
-    g.addEventListener('click', function () { if (yigin[yigin.length - 1] === 'svk' && svkGeri()) { try { sfx('tap'); } catch (e) { } return; } if (atlaGeri()) { try { sfx('tap'); } catch (e) { } return; } if (typeof svkGeri === 'function' && svkGeri()) return; if (typeof hudEve === 'function') hudEve(); });
+    g.addEventListener('click', function () { if ((yigin[yigin.length - 1] === 'svk' && svkGeri()) || (yigin[yigin.length - 1] === 'skt' && sktGeri())) { try { sfx('tap'); } catch (e) { } return; } if (atlaGeri()) { try { sfx('tap'); } catch (e) { } return; } if (typeof svkGeri === 'function' && svkGeri()) return; if (typeof sktGeri === 'function' && sktGeri()) return; if (typeof hudEve === 'function') hudEve(); });
     document.body.appendChild(g);
     setInterval(function () { yaz(g); }, 3000);
   }
