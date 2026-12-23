@@ -22,7 +22,7 @@ const ALTS = {
   },
   s: {
     ad: [['hedef', 'Hedefler', 'Targets', '🎯'], ['sefer', 'Seferler', 'Expeditions', '🚩']],
-    bk: { savas: 'hedef', hedefsec: 'hedef' }, id: { seferv: '*', dstv: 'sefer', esv: 'sefer', thv: 'sefer', lmnv: 'sefer', hydv: 'sefer', zrlv: 'hedef', kulv: 'sefer', zndv: 'sefer', dcv: 'sefer', kyolv: 'sefer', hedefv: 'hedef', kkAcemiNot: 'hedef', raporv: 'hedef', rep: 'hedef' }
+    bk: { savas: 'hedef', hedefsec: 'hedef' }, id: { seferv: '*', dstv: 'sefer', esv: 'sefer', thv: 'sefer', lmnv: 'sefer', hydv: 'sefer', zrlv: 'hedef', kulv: 'sefer', zndv: 'sefer', dcv: 'sefer', kyolv: 'sefer', hedefv: 'hedef', svkBas: 'hedef', gecev: 'hedef', kkAcemiNot: 'hedef', raporv: 'hedef', rep: 'hedef' }
   },
   h: { ad: [['kom', 'Kale komutanı', 'Castle', '🏰'], ['kart', 'Kartlar', 'Cards', '🃏']], bk: { komutan: 'kom', komutankart: 'kart', kahraman: 'kom' } },
   a: { ad: [['arena', 'Maçlar', 'Matches', '⚔️'], ['trn', 'Turnuva', 'Tournament', '🏟️'], ['sira', 'Sıralama', 'Rankings', '📊']], bk: { arena: 'arena', rakip: 'sira' }, id: { trnv: 'trn' }, sec: { 'Skor tablosu (online)': 'sira' } }
@@ -69,11 +69,12 @@ function atCiz(t) {
   p.querySelectorAll('[data-at]').forEach(function (e) { const k = e.dataset.at; e.classList.toggle('atGizli', !tek && k !== '*' && k !== '-' && k !== sec); });
 }
 function atSec(t, k, kaydir) {
-  atSecili[t] = k; atCiz(t);
+  atSecili[t] = k; atCiz(t); if (t === 's' && typeof svkCiz === 'function') try { svkCiz(); } catch (e) { }
   if (kaydir) { const p = atPane(t); if (p && typeof gezUstBoy === 'function' && p.getBoundingClientRect().top < gezUstBoy()) window.scrollTo(0, Math.max(0, p.getBoundingClientRect().top + window.scrollY - gezUstBoy() - 10)); }
 }
 // gizli bölümdeki bir öğe için bölümünü aç
 function atAc(el) {
+  try { if (typeof svkBul === 'function') svkBul(el); } catch (e) { } // 17.358: Hedefler'deki kutunun içindeki kart
   try {
     const u = el && el.closest && el.closest('.atGizli'); if (!u) return false;
     const p = u.closest('.pane'), t = p && p.id.slice(2); if (!t || !ALTS[t]) return false;

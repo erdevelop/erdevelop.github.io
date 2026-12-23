@@ -41,6 +41,7 @@
     try { return kkHedefGecerli(q); } catch (e) { return false; }
   }
   window.kkSonVar = function () { return !!(S.sonSefer && S.sonSefer.kind); };
+  window.kkSonGecerli = function () { return sonHedefVar(S.sonSefer); };
   window.kkSonHtml = function () {
     const q = S.sonSefer; if (!q || !q.kind) return '';
     const var0 = sonHedefVar(q), n = q.ky ? q.ky : kkTot(q.A || {}), ad = kkT(q.ad || seferAd(q));

@@ -120,7 +120,7 @@ function kkSartGit(x) {
   if (k) { const c = $('c-' + k), pn = c && c.closest('.pane'); if (pn) sek(pn.id.slice(2)); vur(function () { const b = $('bt-' + k); return b && b.offsetParent ? b : $('c-' + k); }); return; }
   if (x[0] === 'harika') { const w = $('won'), pn = w && w.closest('.pane'); if (pn) sek(pn.id.slice(2)); vur(function () { return document.querySelector('#won button[data-won]:not([disabled])') || $('won'); }); return; }
   const hk = { dalga: 'wave', bolge: 'ter', lord: 'lord' }[x[0]];
-  sek('s'); vur(function () { return document.querySelector('#hedefv .hrow[data-hk="' + hk + '"]') || $('hedefv'); });
+  sek('s'); if (typeof svkAc === 'function') svkAc(null); vur(function () { return document.querySelector('#hedefv .hrow[data-hk="' + hk + '"],#hedefv .hrow[data-svks="' + hk + '"]') || $('hedefv'); });
 }
 function kkCagSartAc() {
   const st = stg(S.lv); if (st >= CAG_MAX || typeof kkMAc !== 'function') return;

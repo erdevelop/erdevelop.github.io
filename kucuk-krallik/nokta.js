@@ -8,7 +8,7 @@
      Öncelik: alınabilir ödül → yeni kart → baskın → dükkan fırsatı → çantadaki yeni eşya.
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. noktaInit icerikInit içinden çağrılır. */
 
-const NOKTA_ODUL = '#quests button[data-q]:not([disabled]),#dq button[data-d]:not([disabled]),#whb:not([disabled]),#syGet:not([disabled]),[data-etka]:not([disabled])';
+const NOKTA_ODUL = '#quests button[data-q]:not([disabled]),#dq button[data-d]:not([disabled]),#whb:not([disabled]),#syGet:not([disabled]),[data-etka]:not([disabled]),.svkk.odul';
 const NOKTA_SURE = 4000; // sekmede bu kadar kalınca yeni kartlar görülmüş sayılır
 let _nkTab = null, _nkT = 0;
 function nkKartlar(pane) { return Array.prototype.filter.call(pane.querySelectorAll('.card[id^="c-"]'), function (c) { return !c.classList.contains('kilit') && !c.classList.contains('hide') && c.style.display !== 'none'; }); }
