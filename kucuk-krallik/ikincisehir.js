@@ -25,7 +25,7 @@ const ISE_UZ = {
 const ISE_OZEL = {
   ordu: { a: ['inf', '🏹', 'Talimhane', 'Drill yard', 'egit', 'asker eğitim hızı', 'training speed'], b: ['revir', '⛑️', 'Şifahane', 'Hospital', 'revir', 'revir yatağı', 'infirmary beds'], c: ['tower', '🚩', 'Sancak kulesi', 'Banner tower', 'birlik', 'birlik asker sınırı', 'squad troop limit'] },
   ilim: { a: ['univ', '📚', 'Kütüphane', 'Library', 'aras', 'araştırma hızı', 'research speed'], b: ['saw', '📐', 'Mimarlar ocağı', 'Architects’ guild', 'insa', 'ana şehirde inşaat hızı', 'building speed in the capital'], c: ['tower', '🔭', 'Rasathane', 'Observatory', 'sonsuz', 'sonsuz araştırma hızı', 'endless research speed'] },
-  ticaret: { a: ['trader', '🪙', 'Borsa', 'Exchange', 'takas', 'günlük altın takası sınırı', 'daily gold exchange limit'], b: ['cav', '🐎', 'Kervansaray', 'Caravanserai', 'kervan', 'lonca kervanı günlük sınırı', 'guild caravan daily limit'], c: ['store', '📦', 'Mahzen', 'Vault', 'mahzen', 'daha az yağma', 'less plunder'] }
+  ticaret: { a: ['trader', '🪙', 'Borsa', 'Exchange', 'takas', 'günlük altın takası sınırı', 'daily gold exchange limit'], b: ['cav', '🐎', 'Kervansaray', 'Caravanserai', 'kervan', 'lonca kervanı günlük sınırı', 'guild caravan daily limit'], c: ['store', '📦', 'Mahzen', 'Vault', 'mahzen', 'yağmadan korunma', 'plunder protection'] }
 };
 const ISE_ORTAK = {
   m: ['', '🏰', 'Merkez', 'City hall'],
