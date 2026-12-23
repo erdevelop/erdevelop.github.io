@@ -112,7 +112,7 @@ function hayRapOzet(r) {
   const ust = h.tur.filter(function (t) { return t[3] > 0; }).length;
   s += '<p class="eff"><small>' + hytIk(h.yt) + ' ' + kkEsc(kkL(Y.n[0], Y.n[1])) + ': ' + kkEsc(kkL(Y.d[0], Y.d[1]).replace(/\.$/, '')) + (ust ? kkL(' · bu savaşta ' + ust + ' kez', ' · ' + ust + ' times in this fight') : '') + ' · 🎯 ' + kkL('zayıf yanı ', 'weak spot ') + kkEsc(hayZyAd(h)) + '</small></p>';
   s += '<p class="eff">🔵 ' + kkL('Ordun ', 'Your army ') + hc(kkTot(r.A0), kkTot(r.A1)) + '</p>';
-  if (r.yer === 'canavar') { if (kkTot(r.A0) - kkTot(r.A1) >= kkTot(r.A0) * .19 && h.c2 > 0) s += '<p class="eff">↩️ ' + kkL('Ordun %20 kayıpta geri çekildi.', 'Your army pulled back at 20% losses.') + '</p>'; }
+  if (r.yer === 'canavar') { if (kkTot(r.A0) - kkTot(r.A1) >= kkTot(r.A0) * .14 && h.c2 > 0) s += '<p class="eff">↩️ ' + kkL('Ordun %15 kayıpta geri çekildi.', 'Your army pulled back at 15% losses.') + '</p>'; }
   else if (!r.win) s += '<p class="eff">🩸 ' + kkL('Hayvan yaralı kaçtı; bir dahaki avda canı ' + fmt(h.c2) + ' / ' + fmt(h.can0) + ' olarak başlar (komşular önce avlamazsa).', 'The beast fled wounded; next hunt starts at ' + fmt(h.c2) + ' / ' + fmt(h.can0) + ' health (unless a neighbour gets it first).') + '</p>';
   if (h.es && h.es.length) s += '<p class="eff">🎁 ' + kkL('Çantana: ', 'To your bag: ') + '<b>' + kkEsc(h.es.join(', ')) + '</b></p>';
   return s;
@@ -138,18 +138,23 @@ function hayRapAyrinti(r) {
 (function () { try { const st = document.createElement('style'); st.textContent = '.hyst span{display:inline-block;margin:0 10px 2px 0;white-space:nowrap}'; document.head.appendChild(st); } catch (e) { } })();
 /* ---------- lonca canavarı (17.141) ----------
    LC_ADLAR sırasıyla: trol, kaya devi, kurt kral, dev örümcek, kara yaban domuzu, çöl akrebi.
-   Can ve vuruş eski canavar ordusundan (lcDusman: evdeki ordunun 1,5 katı) türetilir; ordu %20 kayıpta geri çekilir. */
+   Can ve vuruş evdeki ordunun gerçek gücünden türetilir (lcHv); ordu %15 kayıpta geri çekilir. */
 const LC_OZ = [
-  { vk: 1.25, z: .3, zy: ['inf', 1.5], yt: 'ofke' },
-  { vk: .55, z: .45, zy: ['cat', 2], yt: 'ezme' },
-  { vk: 1.2, z: .1, zy: ['arch', 1.5], yt: 'suru' },
-  { vk: 1.08, z: .15, zy: ['cav', 1.5], yt: 'pence' },
-  { vk: .37, z: .2, zy: ['spear', 1.5], yt: 'hucum' },
-  { vk: 1.24, z: .35, zy: ['inf', 1.5], yt: 'pence' }
+  { vk: 1, z: .3, zy: ['inf', 1.5], yt: 'ofke' },
+  { vk: .75, z: .45, zy: ['cat', 2], yt: 'ezme' },
+  { vk: 1, z: .1, zy: ['arch', 2.5], yt: 'suru' },
+  { vk: .8, z: .15, zy: ['cav', 1.5], yt: 'pence' },
+  { vk: .7, z: .2, zy: ['spear', 1.5], yt: 'hucum' },
+  { vk: .75, z: .35, zy: ['inf', 1.5], yt: 'pence' }
 ];
+/* 17.355: canavar evdeki ordunun gerçek gücüyle (eğitim, kademe, büyü, sancak) ölçeklenir; önce yalnız asker sayısıyla
+   büyüdüğü için 3. günden sonra her vuruş en üst hasarı veriyordu. LC_ORTA: karışık tam ordunun vuruş hasarı (test-bot/lco.js). */
+const LC_ORTA = 50, LC_TUR = 7;
 function lcHv() {
-  const ix = lcHafta() % LC_ADLAR.length, a = LC_ADLAR[ix], Z = LC_OZ[ix] || LC_OZ[0], B = lcDusman();
-  let hp = 0, at = 0; for (const k in B) { hp += (B[k] || 0) * HP[k] * LC_GUC; at += (B[k] || 0) * AT[k] * LC_GUC; }
-  const can0 = Math.max(10, Math.round(hp * (1 - Z.z)));
-  return { t: 'lc', i: a[0], n: [a[1], a[2]], lv: Math.max(1, S.wave || 1), can0: can0, can: can0, vur: Math.max(1, Math.round(at * Z.vk)), z: Z.z, zy: Z.zy, yt: Z.yt };
+  const ix = lcHafta() % LC_ADLAR.length, a = LC_ADLAR[ix], Z = LC_OZ[ix] || LC_OZ[0], T = ['inf', 'spear', 'arch', 'cav'];
+  const o = Math.max(10 * KK_OLC, kkTot(lcEv())), v = 1 + vb(), sc = typeof savCarpan === 'function' ? savCarpan() : komMul(), eA = 1 + kkEgitBon(S.lv.tatk), eH = 1 + kkEgitBon(S.lv.tdef);
+  let at = 0, hp = 0; T.forEach(function (k) { at += AT[k] * tW(k) / T.length; hp += HP[k] * tA(k) / T.length; });
+  at *= o * eA * v * sc * (1 - Z.z); hp *= o * eH * v * sc;
+  const can0 = Math.max(10, Math.round(at * LC_TUR * LC_HASAR / LC_ORTA));
+  return { t: 'lc', i: a[0], n: [a[1], a[2]], lv: Math.max(1, S.wave || 1), can0: can0, can: can0, vur: Math.max(1, Math.round(hp * LC_GERI / LC_TUR * Z.vk)), z: Z.z, zy: Z.zy, yt: Z.yt };
 }
