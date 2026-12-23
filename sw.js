@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
 /* bildirimler (İngilizce Kulübü kelime bildirimi): sunucudan gelen mesajı gösterir, dokununca ilgili sayfayı açar */
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'erdevelop', { body: d.body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'erdevelop', renotify: true, data: { url: d.url || '/' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'erdevelop', { body: d.body || '', icon: d.icon || '/icon-192.png', badge: d.icon || '/icon-192.png', tag: d.tag || 'erdevelop', renotify: true, data: { url: d.url || '/' } }));
 });
 self.addEventListener('notificationclick', e => {
   if (!(e.notification.data && e.notification.data.url)) return; /* adresi olmayan (Kozmos) bildirimleri aşağıdaki işleyici açar */
