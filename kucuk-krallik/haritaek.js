@@ -7,6 +7,7 @@
   const ARAZI = { grass: ['🌾', 'Çayır', 'Meadow'], forest: ['🌲', 'Orman', 'Forest'], mount: ['⛰️', 'Dağ', 'Mountain'], sand: ['🏖️', 'Kumsal', 'Sand'], water: ['💧', 'Göl', 'Lake'], sea: ['🌊', 'Deniz', 'Sea'] };
   const YMAX = 20;
 
+  window.hrTileAt = hrTileAt;
   function hrTileAt(wx, wy) { const u = (wx / (WTW / 2) + wy / (WTH / 2)) / 2, v = (wy / (WTH / 2) - wx / (WTW / 2)) / 2; return [Math.round(u), Math.round(v)]; }
   function hrIc(i, j) { return i >= 0 && j >= 0 && i < WN && j < WN; }
   function hrMesafe(i, j) { const k = KXY(); return Math.round(Math.hypot(i - k[0], j - k[1])); }

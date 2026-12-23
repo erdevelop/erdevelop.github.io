@@ -72,9 +72,9 @@
         const cv = $('wcan'), r = cv.getBoundingClientRect(), wx = (px - r.left - r.width / 2) / wcam.z + wcam.x, wy = (py - r.top - r.height / 2) / wcam.z + wcam.y, now = Date.now();
         let bm = null, bd = 1e9;
         (S.sefer || []).forEach(function (m) { const p = kkSeferXY(m, now), d = Math.hypot(wx - p[0], (wy - (p[1] - 8)) * 1.15) * wcam.z; if (d < bd) { bd = d; bm = m; } });
-        if (bm && bd < 30) {
+        if (bm && bd < Math.max(30, 20 * wcam.z)) {
           // yakında başka bir hedef (kale, kamp) daha yakınsa ona bırak
-          let ed = 1e9; wEnts().forEach(function (e) { const p = wIso(e.i, e.j), big = e.k === 'me' || e.k === 'lord' || e.k === 'boss' || e.k === 'npc', d = Math.hypot(wx - p[0], (wy - (p[1] - (big ? 22 : 10))) * 1.15) * wcam.z; if (d < ed) ed = d; });
+          let ed = 1e9; wEnts().forEach(function (e) { const d = wEntUz(e, wx, wy); if (d < ed) ed = d; });
           if (bd < ed) {
             window.selKind = 'sefer'; window.selSefer = bm.id; window.kkSOdak = { id: bm.id, son: now + 4000, takip: true };
             try { sfx('tap'); } catch (e) { } render(); return;

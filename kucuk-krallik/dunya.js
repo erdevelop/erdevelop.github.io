@@ -113,7 +113,9 @@ function npcHedefSec(n) {
 function npcYurut() {
   const now = Date.now(); S.npcY = Array.isArray(S.npcY) ? S.npcY : [];
   S.npcY.slice().forEach(function (y) {
-    if (now < y.t1) return;
+    // 17.343: alanı kalkmış toplama birliği beklemeden döner (dokunulamayan birlik kalmasın)
+    const bos = y.ph === 'work' && !(S.mobj || []).some(function (x) { return x.id === y.o; });
+    if (now < y.t1 && !bos) return;
     if (y.ph === 'go') {
       const o = (S.mobj || []).find(function (x) { return x.id === y.o; }), n = npcBul(y.n), d = n ? npcDef(n) : null;
       if (o && n) {
