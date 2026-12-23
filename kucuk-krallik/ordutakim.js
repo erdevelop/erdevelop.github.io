@@ -80,7 +80,7 @@ function otkSinir(i, ks) {
   if (!ks) { const t = otkVeri()[i]; ks = t ? otkKomlar(t) : []; }
   ks = ks.slice(0, otkYer()); if (!ks.length) return OTK_TABAN;
   let n = 0; ks.forEach(function (id, j) { n += (j ? OTK_YARD : 1) * otkKap(id); });
-  return Math.max(OTK_TABAN, Math.round(n * (1 + otkZincir())));
+  return Math.max(OTK_TABAN, Math.round(n * (1 + otkZincir()) * (typeof iseCarp==='function'?iseCarp('birlik'):1)));
 }
 function otkTop(A) { let n = 0; for (const k in A) n += A[k] || 0; return n; }
 function otkBosta() { const A = otkSahip(), B = {}; for (const k in U) B[k] = A[k] || 0; for (let i = 0; i < OTK_N; i++) { const X = otkBirlik(i); for (const k in X) B[k] -= X[k]; } return B; }

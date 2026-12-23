@@ -40,7 +40,8 @@
     try { if (typeof kmkKaleBirlik === 'function') tb = kmkKaleBirlik(); } catch (e) { }
     sav(function () { try { const cm = typeof savCarpan === 'function' ? savCarpan() : komMul(); ma = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; ha = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * 0.12) * (1 + wonV('kale')); } catch (e) { } });
     // 17.301: birlik türü çarpanları (komutan yetenekleri, yetenek ağacı, teçhizat, kademe); pv en çok 12 alan
-    const o = { w: Math.floor(S.w || 0), s: Math.floor(S.s || 0), g: Math.floor(S.g || 0), sur: S.lv.wall || 0, ku: S.lv.tower || 0, ma: r2(ma), ha: r2(ha), kal: Math.round(kalSon()), ko: Math.round(korSon()), v: 1 };
+    const mz = typeof iseBonus === 'function' ? 1 - iseBonus('mahzen') : 1; // 17.363: Mahzen'deki pay yağmaya açık değil
+    const o = { w: Math.floor((S.w || 0) * mz), s: Math.floor((S.s || 0) * mz), g: Math.floor(S.g || 0), sur: S.lv.wall || 0, ku: S.lv.tower || 0, ma: r2(ma), ha: r2(ha), kal: Math.round(kalSon()), ko: Math.round(korSon()), v: 1 };
     if (tb) { o.tw = tb.w; o.ta = tb.a; }
     return o;
   }

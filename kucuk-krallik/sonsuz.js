@@ -45,7 +45,7 @@ function snzBedel(k) {
   ['w', 's', 'i'].forEach(function (r) { const p = U.P[r] || 0; if (p > 0) o[r] = Math.max(100, Math.round(Math.min(U.C * .6, p * 3600 * m) / 100) * 100); });
   return o;
 }
-function snzSure(k) { return Math.round(Math.min(48 * 3600, 4 * 3600 * Math.pow(1.08, snzLv(k))) * (typeof kkSureCarp === 'function' ? kkSureCarp('aras') : 1)); }
+function snzSure(k) { return Math.round(Math.min(48 * 3600, 4 * 3600 * Math.pow(1.08, snzLv(k))) * (typeof kkSureCarp === 'function' ? kkSureCarp('aras') : 1) / (typeof iseCarp==='function'?iseCarp('sonsuz'):1)); }
 function snzYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
 function snzBedelYaz(c) { return Object.keys(c).map(function (r) { return '<span class="' + ((S[r] || 0) < c[r] ? 'snzyok' : '') + '"><i class="ic ' + r + '"></i> ' + fmt(c[r]) + '</span>'; }).join(' '); }
 function snzBasla(k) {

@@ -32,6 +32,8 @@ function hisVeri() {
       if (!S.up[k]) continue; const l = S.lv[k] || 0, q = (S.upq && S.upq[k]) || 0, kal = Math.max(0, (S.up[k] - now) / 1000);
       G[kkIsKat(k)].push({ t: S.up[k], kal: kal, p: 1 - kal / hisTop(k + ':' + S.up[k], kal, hisSure(k)), h: kkT(D[k].n) + kkL(' → Sv ', ' → Lv ') + (l + 1) + (q ? kkL(' (+' + q + ' sırada)', ' (+' + q + ' queued)') : '') });
     }
+    // 17.363: ikinci şehirdeki inşaat
+    if (typeof ise === 'function' && ise() && ise().is && !ise().dur) { const J = ise().is, kal = Math.max(0, J.T - J.p); G.insa.push({ t: now + kal * 1000, kal: kal, p: J.p / J.T, h: '🏘️ ' + iseAd(J.k) + kkL(' → Sv ', ' → Lv ') + (iseLv(J.k) + 1) }); }
     for (const k in (S.tr || {})) {
       const t = S.tr[k]; if (!t || !t.n) continue; const u = U[k] || (typeof SC !== 'undefined' ? SC : { n: k });
       let ut = 0; try { ut = utime(k); } catch (e) { }
