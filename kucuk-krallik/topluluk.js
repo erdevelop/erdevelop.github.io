@@ -183,7 +183,8 @@ function tyMesajPencere(i) {
   const T = ty(), x = (T.akisG || [])[i]; if (!x || x.ben || !x.u) return;
   const sus = !!tySus()[x.u];
   kkMAc('💬 ' + kkEsc(x.ad), '<p class="eff" style="margin:0 0 10px">“' + kkEsc(tyMetin(x)) + '”</p>' +
-    '<div class="btns wrapb"><button class="sm g" data-tsus="1">' + (sus ? '🔊 ' + kkL('Susturmayı kaldır', 'Unmute') : '🔇 ' + kkL('Sustur', 'Mute')) + '</button><button class="sm g" data-tbil="1">🚩 ' + kkL('Bildir', 'Report') + '</button></div>' +
+    '<div class="btns wrapb"><button class="sm g" data-tsus="1">' + (sus ? '🔊 ' + kkL('Susturmayı kaldır', 'Unmute') : '🔇 ' + kkL('Sustur', 'Mute')) + '</button><button class="sm g" data-tbil="1">🚩 ' + kkL('Bildir', 'Report') + '</button>' +
+    (typeof arkEtiket === 'function' ? arkEtiket(x.u, x.ad) + '<button class="sm g" data-arkn="engel" data-u="' + kkEsc(x.u) + '" data-ad="' + kkEsc(x.ad) + '">🚫 ' + kkL('Engelle', 'Block') + '</button>' : '') + '</div>' +
     '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Susturduğun kişinin mesajlarını bir daha görmezsin (yalnız bu cihazda). Bildirdiğin mesaj senden gizlenir; iki üye bildirirse herkesten gizlenir.', 'You will no longer see messages from a muted member (on this device only). A reported message is hidden for you; if two members report it, it is hidden for everyone.') + '</small></p>',
     function (e, b) { if (!b) return; if (b.dataset.tsus) { tySusDegis(x.u, x.ad); kkMKapat(); toast(sus ? kkL('Susturma kaldırıldı', 'Unmuted') : '🔇 ' + kkL(x.ad + ' susturuldu', x.ad + ' muted')); } else if (b.dataset.tbil) { kkMKapat(); tyBildir(x); } });
 }
