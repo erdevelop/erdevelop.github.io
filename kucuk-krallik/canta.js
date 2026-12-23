@@ -87,7 +87,7 @@ const CANTA_SANAL = [
   { id: '_sancak', r: 'sancak', i: '🚩', n: ['Lord sancağı', 'Lord banner'], d: ['Yenilen lordlardan alınır. Harcanmaz: her sancak bütün ganimeti kalıcı olarak %1 artırır.', 'Taken from defeated lords. Not spent: each banner permanently raises all loot by 1%.'], say: function () { return S.sancak || 0; }, ek: function () { return kkL('ganimet +%' + (S.sancak || 0), 'loot +' + (S.sancak || 0) + '%'); } },
   { id: '_kupa', r: 'kupa', i: '🏆', n: ['Arena kupası', 'Arena trophy'], d: ['Arena savaşlarından gelir. Harcanmaz: Arena’daki ligini ve sıranı belirler.', 'Earned in arena fights. Not spent: it sets your arena league and rank.'], say: function () { return S.kupa || 0; } }
 ];
-/* 17.345 (Erdal): başka sayfalarda duran koleksiyonlar da çantada görünür; "Git" ait oldukları sayfaya götürüp yerini parlatır.
+/* 17.346 (Erdal): başka sayfalarda duran koleksiyonlar da çantada görünür; "Git" ait oldukları sayfaya götürüp yerini parlatır.
    Müze eserleri tek tek (cantaEserL), öbürleri birer satır. kol: 1 → "Koleksiyon" çipi ve listenin sonu. */
 const CANTA_KOL = [
   { id: '_toz', ik: function () { return ikRes('d-toz', '✨'); }, i: '✨', n: ['Komutan tozu', 'Commander dust'], d: ['Komutan kartlarını toza dönüştürünce gelir. Kartın ayrıntısında yeni komutan ya da yıldız parçası almak için harcanır.', 'Comes from turning commander cards into dust. Spent in a card’s details on a new commander or star shards.'], say: function () { return typeof ktz === 'function' && S.komk ? ktz() : 0; }, git: function () { cantaGit('#komkh', null, '#komk'); } },

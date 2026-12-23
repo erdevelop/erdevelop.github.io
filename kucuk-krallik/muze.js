@@ -37,7 +37,7 @@ function muzeBul(neden) {
   const ad = E[1] + ' ' + kkL(E[2], E[3]);
   if (M.e[id]) { S.rel = (S.rel || 0) + 1; toast('🏺 ' + kkL(ad + ' bulundu (müzede var) → 1 kalıntı', ad + ' found (already displayed) → 1 relic')); }
   else {
-    M.e[id] = Date.now(); if (!S.cantaY || typeof S.cantaY !== 'object') S.cantaY = {}; S.cantaY['_me.' + id] = 1; // 17.345: çantada YENİ
+    M.e[id] = Date.now(); if (!S.cantaY || typeof S.cantaY !== 'object') S.cantaY = {}; S.cantaY['_me.' + id] = 1; // 17.346: çantada YENİ
     const tam = muzeTam(K);
     toast('🏛️ ' + kkL('Yeni eser: ' + ad, 'New artefact: ' + ad));
     try { postaEkle('krallik', '🏛️ ' + kkL('Müzeye yeni eser', 'New artefact for the museum'), kkL(ad + ' (' + K.n[0] + ') ' + (neden ? neden + ' sırasında ' : '') + 'bulundu.' + (tam ? ' Koleksiyon tamamlandı: ' + K.bd[0] + ' (kalıcı).' : ''), ad + ' (' + K.n[1] + ') was found' + (neden ? ' during ' + neden : '') + '.' + (tam ? ' Collection complete: ' + K.bd[1] + ' (permanent).' : '')), { ik: '🏛️' }); } catch (e) { }
