@@ -75,7 +75,7 @@ function turKatman() {
 }
 // açık pencere (varsa). 15.32: pencereler position:fixed olduğu için offsetParent hep null döner; eski denetim hiçbir pencereyi görmüyordu
 function turAcik() {
-  try { const L = document.querySelectorAll('#kkM, #cagM, #hkM, #ayarModal, #bdM, #cyM, #kvM, #olayM, #postaKutu, #mapFull, #acilis, #kkSah, #kkByt, #kkSifM'); for (let i = 0; i < L.length; i++) { const m = L[i]; if (!m.classList.contains('hide') && m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden') return m; } } catch (e) { }
+  try { const L = document.querySelectorAll('#kkM, #cagM, #hkM, #ayarModal, #bdM, #cyM, #kvM, #olayM, #postaKutu, #mapFull, #acilis, #kkSah, #kkByt, #kkSifM, #iseM'); for (let i = 0; i < L.length; i++) { const m = L[i]; if (!m.classList.contains('hide') && m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden') return m; } } catch (e) { }
   return null;
 }
 function turModal() { return !!turAcik(); }

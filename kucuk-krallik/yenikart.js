@@ -12,7 +12,7 @@
    Kayıt: S.ynk = { id: 1 }, S.ynkV = sürüm. Ana oyun betiğinden ÖNCE yüklenir; ynkInit icerikInit içinden çağrılır.
    Yeni bir bina eklenince YNK_BINA'ya açıklamasını, yeni bir özellik eklenince YNK_OZ'e satırını ekle ve YNK_SURUM'u artır. */
 
-const YNK_SURUM = 2, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
+const YNK_SURUM = 3, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
 // binaların "ne işe yarar" metni (bina D'den, resim bina/<k>.webp)
 const YNK_BINA = {
   ev: ['Köylülerin yaşadığı yer. Nüfusu artırır; daha çok köylü binalarda çalışır ve üretim büyür.', 'Where your villagers live. Raises population, so more villagers work in your buildings and output grows.'],
@@ -76,7 +76,10 @@ const YNK_OZ = [
   { id: 'ruh', r: 'ikon/b-ruh.webp', e: '☯️', t: 'h', ad: ['Ruh uyanışı', 'Soul awakening'], ac: function () { return typeof komkY2CagOk === 'function' && komkY2CagOk(); },
     d: ['5 yıldızlı ve en az bir kez uyanmış komutanlar ikinci bir yetenek kazanabilir. Komutan kartından açılır.', '5-star commanders with at least one awakening can gain a second ability. Open it from the commander card.'] },
   { id: 'sonsuz', r: 'ikon/b-sonsuz.webp', e: '♾️', t: 'r', el: 'snzv', ad: ['Sonsuz araştırma', 'Endless research'], ac: function () { return typeof snzAcik === 'function' && snzAcik(); },
-    d: ['Dört sınırsız araştırma: üretim, güç, yapım hızı ve ganimet; her seviye +%1.', 'Four endless research lines: output, power, build speed and loot; +1% per level.'] }
+    d: ['Dört sınırsız araştırma: üretim, güç, yapım hızı ve ganimet; her seviye +%1.', 'Four endless research lines: output, power, build speed and loot; +1% per level.'] },
+  { id: 'ise', r: 'ikon/b-kalegorunum.webp', e: '🏘️', ad: ['İkinci şehir', 'Second city'], ac: function () { return typeof iseAcik === 'function' && iseAcik(); },
+    d: ['Haritada ikinci bir şehir kurarsın. Biriken odun, taş ve demiri kalıcı bonuslara çevirir; ordu, ilim ya da ticaret, uzmanlığı sen seçersin.', 'Found a second city on the map. It turns spare wood, stone and iron into lasting bonuses; you choose war, learning or trade.'],
+    git: function () { if (typeof iseAc === 'function') iseAc(); } }
 ];
 // birlik yerleri (Köy/Kasaba 1, Şehir'den her çağda +1; otkAcikN), araştırma kademeleri (II–V), binekler ve harikalar listeye eklenir
 function ynkEkOz() {

@@ -30,7 +30,7 @@ function defend0(E,auto){
  S.st.dead+=dd;S.val+=dd;S.st.kill+=Math.max(0,tot(E)-esurv);
  let t,plunder=null,gg=0;
  if(win){gg=typeof kkOdul==='function'?kkOdul('g',6+w*3,3):Math.round(6+w*3);S.g+=gg;S.st.g+=gg;S.st.rd=(S.st.rd||0)+1;t='Baskın püskürtüldü! +'+fmt(gg)+' altın'+(lost.length?'. Kayıp: '+lost.join(', '):'')}
- else{const pct=Math.max(5,25-(S.lv.wall||0)*4)/100,st=[],pl={};['w','s','g'].forEach(r=>{const amt=Math.floor((S[r]||0)*pct);if(amt>0){S[r]-=amt;pl[r]=amt;st.push(fmt(amt)+' '+({w:'odun',s:'taş',g:'altın'}[r]))}});S.st.rl=(S.st.rl||0)+1;plunder=st;S.misilleme={nm:raidName(),w:w,pl:pl,plt:(st.join(', ')||'yok'),force:Object.assign({},E),e:Date.now()+1800000};t='Köy yağmalandı! Kaybettiğin: '+(st.join(', ')||'yok')+(lost.length?'. Asker kaybı: '+lost.join(', '):'')+'. Peşlerine düş: Savaş sekmesinde Misilleme yap.'}
+ else{const pct=Math.max(5,25-(S.lv.wall||0)*4)/100*(typeof iseBonus==='function'?1-iseBonus('mahzen'):1),st=[],pl={};['w','s','g'].forEach(r=>{const amt=Math.floor((S[r]||0)*pct);if(amt>0){S[r]-=amt;pl[r]=amt;st.push(fmt(amt)+' '+({w:'odun',s:'taş',g:'altın'}[r]))}});S.st.rl=(S.st.rl||0)+1;plunder=st;S.misilleme={nm:raidName(),w:w,pl:pl,plt:(st.join(', ')||'yok'),force:Object.assign({},E),e:Date.now()+1800000};t='Köy yağmalandı! Kaybettiğin: '+(st.join(', ')||'yok')+(lost.length?'. Asker kaybı: '+lost.join(', '):'')+'. Peşlerine düş: Savaş sekmesinde Misilleme yap.'}
  S.draidRep={id:Date.now(),w:w,nm:raidName(),win:win,A0:A,E0:E,A1:A1,E1:E1,rounds:lg.rounds,mx:lg.mx,loot:win?[0,0,0,gg]:null,def:true,plunder:plunder};
  S.lr2=t;S.draid=null;S.raidT=Date.now()+raidInterval();
  if(!auto){toast(win?'Baskın püskürtüldü!':'Köy yağmalandı!');if(typeof sfx==='function')sfx(win?'win':'lose');save();render()}
@@ -59,7 +59,7 @@ function woundFrac(){return Math.min(.9,Math.min(.5,.12+(S.lv.revir||0)*.06)+kkW
 const REV_SIRA=['inf','spear','arch','cav','cat'];
 /* 17.315: Revir yatak kapasitesi (RoK gibi). Kışla sınırı eğrisinin 4 katı, Revir seviyesine göre: Sv0 400, Sv1 1.000, Sv10 6.400, Sv20 12.400, sonra ×1,10/sv. Dolunca düşen asker ölür. */
 const REV_KAP_X=4;
-function revirKap(L){L=L||S.lv;const l=Math.max(0,L.revir||0),ta=(typeof KY!=='undefined'?KY.askTaban:10),sv=(typeof KY!=='undefined'?KY.askSv:15),y=(typeof KK_YUM_ASK!=='undefined'?KK_YUM_ASK:20),kt=(typeof KY_ASK_KAT!=='undefined'?KY_ASK_KAT:1.1),t=(ta+sv*Math.min(l,y))*(typeof KK_OLC!=='undefined'?KK_OLC:1);return Math.round(REV_KAP_X*(l>y?t*Math.pow(kt,l-y):t))}
+function revirKap(L){L=L||S.lv;const l=Math.max(0,L.revir||0),ta=(typeof KY!=='undefined'?KY.askTaban:10),sv=(typeof KY!=='undefined'?KY.askSv:15),y=(typeof KK_YUM_ASK!=='undefined'?KK_YUM_ASK:20),kt=(typeof KY_ASK_KAT!=='undefined'?KY_ASK_KAT:1.1),t=(ta+sv*Math.min(l,y))*(typeof KK_OLC!=='undefined'?KK_OLC:1);return Math.round((typeof iseCarp==='function'?iseCarp('revir'):1)*REV_KAP_X*(l>y?t*Math.pow(kt,l-y):t))}
 try{if(typeof fight==='function'&&!fight._revT){const _f=fight;fight=function(){window._revTasB=0;return _f.apply(this,arguments)};fight._revT=1}}catch(e){}
 function revirBos(){return Math.max(0,revirKap()-revirToplam())}
 /* yaralı adayı w: revire sığanı döndürür (çağıran ekler), sığmayan ölür ve sayılır */

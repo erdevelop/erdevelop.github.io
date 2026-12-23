@@ -29,6 +29,7 @@
     if (typeof kkYerDolu === 'function' && kkYerDolu(i, j)) return kkL('Yakında başka bir oyuncunun kalesi var.', 'Another player’s castle is too close.');
     return '';
   }
+  window.kkKaleEngel = engel; // 17.363: ikinci şehir aynı yer kurallarını kullanır
   let _bekliyor = false;
   function tasi(i, j, bulutOk) {
     const ne = engel(i, j); if (ne) return toast(ne);

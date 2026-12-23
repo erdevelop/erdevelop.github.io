@@ -94,6 +94,13 @@ const ANS_KAT = [
     const R = { mage: 'sahne/buyucu.webp', tatk: 'ikon/e-guc.webp', tdef: 'ikon/e-savunma.webp' }; // bina/ resmi olmayanlar
     return L.filter(function (k) { return D[k] && !D[k].req; }).map(function (k) { return ansD(k, R[k] || 'bina/' + k + '.webp', '🏠', ''); });
   } },
+  { id: 'ikincisehir', e: '🏘️', b: ['İkinci şehir', 'Second city'], f: function () { // 17.363
+    if (typeof ISE_ORTAK === 'undefined') return [];
+    const s = function (r, B, satir, ack) { return ansSatir('kucuk-krallik/sahne/' + r + '.webp', B[1], { ad: kkL(B[2], B[3]), satir: satir, ack: ack }); }, O = ISE_ORTAK, ad = kkL('İkinci şehir', 'Second city');
+    const L = [s('main', O.m, ad, kkL('Öbür binaların seviye sınırını belirler.', 'Sets the level limit of the other buildings.')), s('mason', O.u, ad, kkL('Bu şehirde yapım süresini her seviyede %2 kısaltır.', 'Cuts building time in this city by 2% per level.')), s('ev', O.v, ad, kkL('Atadığın valinin şehrin bonuslarına katkısını artırır.', 'Raises what your governor adds to the city’s bonuses.'))];
+    Object.keys(ISE_OZEL).forEach(function (u) { ['a', 'b', 'c'].forEach(function (k) { const B = ISE_OZEL[u][k]; L.push(s(B[0], B, ad + ' · ' + kkL(ISE_UZ[u].n[0], ISE_UZ[u].n[1]), kkL('Her seviyede +%0,8 ' + B[5] + '.', '+0.8% ' + B[6] + ' per level.'))); }); });
+    return L;
+  } },
   { id: 'harika', e: '🏛️', b: ['Harikalar', 'Wonders'], f: function () {
     if (typeof WON === 'undefined') return [];
     return WON.map(function (w) { const l = (S.won && S.won[w[0]]) || 0; return ansSatir('kucuk-krallik/ikon/won-' + w[0] + '.webp', '🏛️', { ad: kkL(w[1], w[6] || w[1]), satir: (l ? kkL('Seviye ', 'Level ') + l : kkL('Açılış: ', 'Opens: ') + ansCagAd(w[4])) + ' · ' + kkL('en çok Sv ', 'max Lv ') + (typeof WMAX !== 'undefined' ? WMAX : 10), ack: kkL(w[2], w[5] || w[2]) }); });

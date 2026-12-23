@@ -14,7 +14,7 @@
 const KV_RES = ['w', 's', 'i', 'f'], KV_PAY = .3, KV_TUT = 3 * 864e5, KV_OKU = 2 * 60 * 1000;
 function kv() { if (!S.kv || typeof S.kv !== 'object') S.kv = { gon: [], al: {}, uy: [], tR: 0 }; const K = S.kv; if (!Array.isArray(K.gon)) K.gon = []; if (!K.al) K.al = {}; if (!Array.isArray(K.uy)) K.uy = []; return K; }
 function kvGun() { const d = new Date().toDateString(), K = kv(); if (!K.g || K.g.d !== d) K.g = { d: d, n: 0 }; return K.g; }
-function kvSinir() { try { return Math.round(cap(S.lv) * KV_PAY); } catch (e) { return 0; } }
+function kvSinir() { try { return Math.round(cap(S.lv) * KV_PAY * (typeof iseCarp==='function'?iseCarp('kervan'):1)); } catch (e) { return 0; } }
 function kvKalan() { return Math.max(0, kvSinir() - kvGun().n); }
 function kvVergi() { return Math.max(2, 10 - Math.floor(((S.lv && S.lv.trader) || 0) / 5)) / 100; }
 function kvAd(r) { return kkT(({ w: 'odun', s: 'taş', i: 'demir', f: 'yemek' })[r] || r); }

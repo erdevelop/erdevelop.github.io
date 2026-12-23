@@ -4,8 +4,10 @@
 
 /* 17.261: kaynak üretimi katlandığı için kaynaktan altına (takas + kervan) günde en çok KK_TAKAS_ALTIN altın alınır; altından kaynağa sınırsız */
 const KK_TAKAS_ALTIN=2500;
+// 17.363: Ticaret şehrinin Borsa'sı günlük sınırı artırır (en çok +%15)
+function kkTakasAltinSinir(){return Math.round(KK_TAKAS_ALTIN*(typeof iseCarp==='function'?iseCarp('takas'):1))}
 function kkTakasAltin(){const d=dayNo();if(!S.tkg||S.tkg.d!==d)S.tkg={d:d,g:0};return S.tkg}
-function kkTakasAltinKalan(){return Math.max(0,KK_TAKAS_ALTIN-kkTakasAltin().g)}
+function kkTakasAltinKalan(){return Math.max(0,kkTakasAltinSinir()-kkTakasAltin().g)}
 function kkTakasAltinYaz(n){kkTakasAltin().g+=Math.max(0,n||0)}
 function tcalc(){const l=S.lv.trader,rate=l<1?0:trate(l),give0=Math.floor(S[tG]*tP),q=VAL[tG]*mkt(tG)/(VAL[tR]*mkt(tR))*rate;let get=Math.floor(give0*q),give=give0;const sp=tR==='g'?kkTakasAltinKalan():Math.floor(cap(S.lv)-S[tR]);if(get>sp){get=Math.max(0,sp);give=q?Math.ceil(get/q):0}return{give,get,rate}}
 function renderTrade(){
@@ -14,7 +16,7 @@ function renderTrade(){
  [['tgv',tG],['trv',tR]].forEach(([id,cur])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('g',b.dataset.r!==cur)));
  $('tpv').querySelectorAll('button').forEach(b=>b.classList.toggle('g',+b.dataset.p!==tP));
  {const r=$('tps'),v=Math.round(tP*100);if(r&&+r.value!==v&&document.activeElement!==r)r.value=v;const l=$('tpsv');if(l)l.textContent='%'+v;}
- $('tpr').textContent=tG===tR?'Aynı kaynağı seçtin.':`${c.give} ${RN[tG]} → ${c.get} ${RN[tR]}`+(tR==='g'?' · bugün alınabilecek altın: '+fmt(kkTakasAltinKalan())+' / '+fmt(KK_TAKAS_ALTIN):'');
+ $('tpr').textContent=tG===tR?'Aynı kaynağı seçtin.':`${c.give} ${RN[tG]} → ${c.get} ${RN[tR]}`+(tR==='g'?' · bugün alınabilecek altın: '+fmt(kkTakasAltinKalan())+' / '+fmt(kkTakasAltinSinir()):'');
  $('tbt').disabled=!ok||tG===tR||c.give<1||c.get<1
 }
 function sendEx(i){const r=RU[i],q=Math.min(Q3.x,Math.floor((S.ar.sc||0)/r.need));if(q<1||S.ex.some(x=>x.r===i))return;S.ar.sc-=q*r.need;S.ex.push({r:i,n:q*r.need,q,e:Date.now()+r.t*1000});save();render()}
@@ -72,7 +74,7 @@ function renderWonders(){const el=$('won');if(!el||typeof WON==='undefined'||!WO
  if(q){const c=el.querySelector('[data-woni]'),s=el.querySelector('[data-wonk]'),kal=tm(Math.max(0,Math.round((q.e-now)/1000)));if(c)c.style.width=Math.min(100,(now-q.t0)/(q.e-q.t0)*100).toFixed(1)+'%';if(s&&s.textContent!==kal)s.textContent=kal;}}
 function mkt(r){const t=Math.floor(Date.now()/216e5),seed=t*13+({w:3,s:7,i:11,g:5,f:2,a:9}[r]||1),x=Math.sin(seed*1.3)*0.5+Math.sin(seed*0.7)*0.3;return 1+Math.max(-.3,Math.min(.3,x*.6))}
 function renderCaravan(){const i=$('krvi');if(!i)return;const c=S.caravan,now=Date.now(),krvv=$('krvv');if(!krvv)return;
- if(!c){const rn=typeof RN!=='undefined'?RN[tG]:tG,en=fmt(KK_TAKAS_ALTIN),kl=fmt(kkTakasAltinKalan());i.innerHTML=kkL('Seçili “Ver” kaynağını ('+rn+') kervanla gönder; ~8 dk sonra %25 kârla altın döner. Piyasa yüksekken daha kârlı. Kaynaktan altına günde en çok '+en+' altın (bugün kalan '+kl+').','Send the selected “Give” resource ('+kkT(rn)+') by caravan; about 8 min later gold returns with 25% profit. More profitable when the market is high. At most '+en+' gold a day from resources ('+kl+' left today).');[...krvv.children].forEach(b=>{b.hidden=!b.dataset.kv})}
+ if(!c){const rn=typeof RN!=='undefined'?RN[tG]:tG,en=fmt(kkTakasAltinSinir()),kl=fmt(kkTakasAltinKalan());i.innerHTML=kkL('Seçili “Ver” kaynağını ('+rn+') kervanla gönder; ~8 dk sonra %25 kârla altın döner. Piyasa yüksekken daha kârlı. Kaynaktan altına günde en çok '+en+' altın (bugün kalan '+kl+').','Send the selected “Give” resource ('+kkT(rn)+') by caravan; about 8 min later gold returns with 25% profit. More profitable when the market is high. At most '+en+' gold a day from resources ('+kl+' left today).');[...krvv.children].forEach(b=>{b.hidden=!b.dataset.kv})}
  else{const rem=Math.max(0,(c.e-now)/1000),ready=rem<=0;i.innerHTML=ready?('🐎 Kervan döndü! '+fmt(c.gold)+' altın hazır.'):('🐎 Kervanda: '+fmt(c.amt)+' '+RN[c.r]+' · dönüş '+tm(rem)+' · ~'+fmt(c.gold)+' altın');[...krvv.children].forEach(b=>{if(b.dataset.kv)b.hidden=true});const cb=$('krvc');if(cb){cb.hidden=!ready;cb.textContent='Teslim al ('+fmt(c.gold)+' altın)'}}}
 function renderBazaar(){const tm2=$('tmkt');if(tm2){const ar=v=>v>1.08?'↑':v<0.92?'↓':'→';tm2.innerHTML='Piyasa: '+['w','s','i','g'].map(r=>RN[r]+' '+ar(mkt(r))).join(' · ')+' (6 saatte bir değişir)'}renderCaravan()}
 function wheelSpin(){const td=dayNo();if(S.wheel===td)return;const L=S.lv.main||1,c=cap(S.lv),base=Math.round(30+L*20);
