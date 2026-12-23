@@ -84,7 +84,7 @@ function bnHtml() {
 function bnCiz(zorla) {
   const el = $('bnv'); if (!el) return;
   const pane = el.closest('.pane'); if (!zorla && pane && pane.classList.contains('hide')) return;
-  const h = bnHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  kkYaz(el, bnHtml());
 }
 function bnKur(deneme) {
   const hv = $('hanv'); if (!hv) { if ((deneme || 0) < 30) setTimeout(function () { bnKur((deneme || 0) + 1); }, 500); return; }

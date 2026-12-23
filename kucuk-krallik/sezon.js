@@ -164,7 +164,7 @@ function szCiz(zorla) {
   }
   const gor = kkGorunur(el); if (!gor && el._h && !zorla) return;
   if (gor && !szListe) szYukle();
-  const h = szHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  kkYaz(el, szHtml());
 }
 function szInit() {
   const st = document.createElement('style');
