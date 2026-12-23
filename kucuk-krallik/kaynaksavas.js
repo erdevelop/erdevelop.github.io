@@ -2,7 +2,7 @@
 /* Küçük Krallık · Kaynak savaşı (17.329)
    Erdal: "köylü toplamasın askerler toplasın böylece kaynak savaşları olur" + "NPC kaleler de haritada kaynak toplasın,
    casus da gönderip birliği öğrenebilelim".
-   · Kaynak alanlarına köylü kafilesi değil birlik (komutanlarıyla) gider. Toplama ordu sefer hakkından sayılır (sefYan).
+   · Kaynak alanlarına köylü kafilesi değil birlik (komutanlarıyla) gider. Toplama sefer hakkından sayılır (sefSay).
      Komutanlar yükü büyütür: her komutan seviyesi +%0,5, en çok +%30 (ksKahTop).
    · NPC krallıklar alana birlik yollar ve orada kalıp toplar (S.npcY ph 'work': A birlik, al ayrılan yük, w0 başlangıç).
      Birlik NPC ordusunun %30'u (KS_PAY). Alan kartında kimin topladığı, yükü ve bitişi yazar.
