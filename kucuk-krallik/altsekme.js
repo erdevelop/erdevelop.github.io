@@ -22,7 +22,7 @@ const ALTS = {
   },
   s: {
     ad: [['hedef', 'Hedefler', 'Targets', '🎯'], ['sefer', 'Seferler', 'Expeditions', '🚩']],
-    bk: { savas: 'hedef', hedefsec: 'hedef' }, id: { seferv: '*', dstv: 'sefer', esv: 'sefer', thv: 'sefer', lmnv: 'sefer', hydv: 'sefer', zrlv: 'hedef', kulv: 'sefer', zndv: 'sefer', kyolv: 'sefer', hedefv: 'hedef', kkAcemiNot: 'hedef', raporv: 'hedef', rep: 'hedef' }
+    bk: { savas: 'hedef', hedefsec: 'hedef' }, id: { seferv: '*', dstv: 'sefer', esv: 'sefer', thv: 'sefer', lmnv: 'sefer', hydv: 'sefer', zrlv: 'hedef', kulv: 'sefer', zndv: 'sefer', dcv: 'sefer', kyolv: 'sefer', hedefv: 'hedef', kkAcemiNot: 'hedef', raporv: 'hedef', rep: 'hedef' }
   },
   h: { ad: [['kom', 'Kale komutanı', 'Castle', '🏰'], ['kart', 'Kartlar', 'Cards', '🃏']], bk: { komutan: 'kom', komutankart: 'kart', kahraman: 'kom' } },
   a: { ad: [['arena', 'Maçlar', 'Matches', '⚔️'], ['trn', 'Turnuva', 'Tournament', '🏟️'], ['sira', 'Sıralama', 'Rankings', '📊']], bk: { arena: 'arena', rakip: 'sira' }, id: { trnv: 'trn' }, sec: { 'Skor tablosu (online)': 'sira' } }

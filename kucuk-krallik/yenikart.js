@@ -65,6 +65,8 @@ const YNK_OZ = [
     d: ['Her gün 3 seçkin düşman çıkar; ordunun bir payıyla saldırıp büyük ödüller kazanırsın.', 'Every day 3 elite enemies appear; attack with part of your army for big rewards.'] },
   { id: 'zindan', r: 'ikon/b-zindan.webp', e: '🕳️', t: 's', el: 'zndv', ad: ['Zindan', 'Dungeon'], ac: function () { return typeof zndAcik === 'function' && zndAcik(); },
     d: ['12 katlı zindana in: her katta üç kapıdan birini seç, kutsama topla. Alıştırmadır, gerçek askerin ölmez; bekçiler komutan eşyası verir.', 'Descend the 12-floor dungeon: pick one of three doors on each floor and gather blessings. It is practice, no real troops die; wardens drop commander gear.'] },
+  { id: 'dunyacanavar', e: '🐉', t: 's', el: 'dcv', ad: ['Dünya canavarı', 'World monster'], ac: function () { return typeof dcAcik === 'function' && dcAcik(); },
+    d: ['Bütün oyuncular her hafta aynı canavara vurur. Birliğinle günde 3 kez saldır, dünyanın toplamı arttıkça ödül al.', 'Every week all players hit the same monster. Attack 3 times a day with a squad and earn rewards as the world total grows.'] },
   { id: 'kule', r: 'ikon/b-kule.webp', e: '🗼', t: 's', el: 'kulv', ad: ['Sonsuz kule', 'Endless tower'], ac: function () { return typeof kuleAcik === 'function' && kuleAcik(); },
     d: ['Kat kat tırman: her kat daha güçlü. Kule savaşları alıştırmadır, asker kaybetmezsin.', 'Climb floor by floor, each stronger. Tower fights are practice: you lose no soldiers.'] },
   { id: 'mistik', r: 'ikon/b-mistik.webp', e: '🔮', t: 'h', ad: ['Mistik komutanlar', 'Mystic commanders'], ac: function () { return typeof mstAcik === 'function' && mstAcik() && ynkKmk(); },
