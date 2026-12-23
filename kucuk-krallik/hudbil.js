@@ -53,11 +53,13 @@ function hudBilInit() {
     S0 + '#draidc' + K[0] + '{border-color:#e0604f!important;box-shadow:0 0 0 1px #e0604f,0 3px 10px rgba(0,0,0,.4)!important}' +
     S0 + '#offsum' + K[0] + '{border-color:rgba(127,211,107,.7)!important}' +
     // karar şeridi: tek ince satır, arka plan kutusu yok
-    S0 + '#olayv' + K[0] + '{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}' +
+    S0 + '#olayv' + K[0] + '{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;display:flex;flex-direction:column}' +
+    // 17.347: etki çekmecesi kalan yüksekliğe sığar, taşan etkiler liste içinde kayar
+    S0 + '#olayv' + K[0] + ' .olayb{flex:none}' + S0 + '#olayv' + K[0] + ' .obufW{display:flex;flex-direction:column;align-self:flex-start;min-height:0}' + S0 + '#olayv' + K[0] + ' .obufT{flex:none}' + S0 + '#olayv' + K[0] + ' .obufW .obufs{min-height:0}' +
     S0 + '#olayv' + K[0] + ' .olayb{padding:5px 11px;gap:8px;border-radius:14px;border:1px solid rgba(217,178,92,.7);background:rgba(36,24,14,.95);color:#f6ead0;box-shadow:0 3px 10px rgba(0,0,0,.4)}' +
     S0 + '#olayv' + K[0] + ' .olayb .olayi{font-size:18px}' + S0 + '#olayv' + K[0] + ' .olayb b{font-size:12.5px;color:#f5d27a}' + S0 + '#olayv' + K[0] + ' .olayb small{font-size:11.5px;opacity:.9}' +
     S0 + '#olayv' + K[0] + ' .olayb>span:nth-child(2){flex-direction:row!important;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-    S0 + '#olayv' + K[0] + ' .obufs{margin:4px 0 0!important}' + S0 + '#olayv' + K[0] + ' .obuf{background:rgba(36,24,14,.8)!important;color:#bfe3a8!important;font-size:11.5px;padding:2px 8px}' +
+    S0 + '#olayv' + K[0] + ' .obufs{margin:4px 0 0!important}' + S0 + '#olayv' + K[0] + ' .obuf{background:rgba(36,24,14,.8)!important;color:#bfe3a8!important;font-size:11.5px;padding:2px 8px}' + S0 + '#olayv' + K[0] + ' .obuf.kot{color:#ffab98!important}' +
     '#hbOlc{position:fixed;visibility:hidden;pointer-events:none;left:0;width:1px;height:24px;bottom:calc(106px + env(safe-area-inset-bottom,0px))}@media (max-height:560px){#hbOlc{bottom:calc(16px + env(safe-area-inset-bottom,0px))}}' +
     '@media (max-height:560px){' + sel() + '{left:calc(max(10px,env(safe-area-inset-left,0px)) + 132px)!important;right:calc(50% + 40px)!important;max-height:40vh!important}}';
   document.head.appendChild(st);
