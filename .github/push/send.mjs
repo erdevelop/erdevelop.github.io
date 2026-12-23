@@ -19,7 +19,8 @@ const PAGES = { ingilizce: { url: SITE, icon: '📚', tag: 'eng-kelime' }, frans
   almanca: { url: 'https://erdevelop.com/almanca.html', icon: '🇩🇪', tag: 'deu-kelime' },
   seri: { url: 'https://erdevelop.com/oyunlar/', icon: '🔥', tag: 'ob-seri' },
   zeki: { url: 'https://erdevelop.com/yapay-zeki/', icon: '⏰', tag: 'zeki-hatirlat' },
-  balik: { url: 'https://erdevelop.com/derin-mavi.html', icon: '🐟', tag: 'derin-mavi' } };
+  balik: { url: 'https://erdevelop.com/derin-mavi.html', icon: '🐟', tag: 'derin-mavi' },
+  kk: { url: 'https://erdevelop.com/GameKingdom10.html', icon: '🏰', tag: 'krallik' } };
 const b64u = b => Buffer.from(b).toString('base64url');
 const unb64u = s => Buffer.from(String(s), 'base64url');
 const hmac = (key, data) => crypto.createHmac('sha256', key).update(data).digest();
@@ -54,7 +55,7 @@ export async function sendPush(sub, data, privateKey) {
     Authorization: vapidAuth(sub.endpoint, privateKey), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream',
     /* Urgency high: Android uyku modundayken (Doze) normal öncelikli bildirimler saatlerce bekletilip TTL dolunca düşüyordu.
        Topic: kulüp başına ayrı; aynı telefonda İngilizce ve Fransızca açıksa biri diğerinin yerine geçmesin. */
-    TTL: '3600', Urgency: 'high', Topic: String(data.tag || 'erdevelop').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) } });
+    TTL: String(data.ttl || 3600), Urgency: 'high', Topic: String(data.tag || 'erdevelop').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) } });
   return { status: r.status, text: r.ok ? '' : (await r.text()).slice(0, 300) };
 }
 
@@ -118,6 +119,47 @@ export function balikMesaj(d, now = new Date()) {
   if (s >= 2 && d.done !== date && min >= toMin(d.saat || '20:30') && d.lastSeri !== date)
     return { msg: { title: en ? `🔥 Keep your ${s}-day streak` : `🔥 ${s} günlük serin bozulmasın`, body: en ? `${ad} is waiting. One feed today is enough.` : `${ad} seni bekliyor. Bugün bir kez yem atman yeterli.`, url: P.url, tag: P.tag + '-seri' }, upd: { lastSeri: date } };
   return null;
+}
+/* Küçük Krallık (kucuk-krallik/bildirim.js yazar): l = süren işlerin bitiş anları, SL = oyuncunun henüz görmediği saldırı kayıtları (kk_saldiri; c = sunucudaki oluşma anı, ms).
+   Oyun açıkken (acik, son 12 dk içinde görüldü) ve gece sessizken gönderilmez; bekleyenler sonra toplu gider. İş bildirimleri arasında en az 30 dk vardır, saldırı beklemez.
+   Dönen upd belgeye yazılır (aynı iş ya da saldırı ikinci kez gitmesin). */
+export function kkBekle(d, now = new Date()) {
+  if (d.acik === true && now.getTime() - (+d.gor || 0) < 12 * 6e4) return true;
+  if (d.g !== false) { const { min } = localNow(d.tz, now); if (min >= 1380 || min < 480) return true; }
+  return false;
+}
+export function kkMesaj(d, now = new Date(), SL = []) {
+  const en = d.dil === 'en', n = now.getTime(), P = PAGES.kk, son = m => ({ ...m, url: P.url, icon: '/kucuk-krallik/ikon-192.png', ttl: 8 * 3600 });
+  if (d.test === true) return { msg: son({ title: en ? '📡 Test · Little Kingdom' : '📡 Deneme · Küçük Krallık', body: en ? 'Notifications work. You will hear from us when work finishes or someone attacks.' : 'Bildirimler çalışıyor. İşlerin bitince ya da biri saldırınca haber vereceğiz.', tag: P.tag + '-test' }), upd: { test: false } };
+  if (kkBekle(d, now)) return null;
+  let L = []; try { L = JSON.parse(d.l || '[]'); } catch (e) { }
+  const alt = Math.max(+d.gor || 0, +d.lastZ || 0, n - 36 * 3600e3);
+  const biten = (Array.isArray(L) ? L : []).filter(x => x && +x.z > alt && +x.z <= n && (x.t === 'e' ? d.e !== false : d.b !== false));
+  const ad = x => { const m = String(x.m || '').slice(0, 40); return x.t === 'e' ? (en ? m + ' training' : m + ' eğitimi') : m; };
+  const isler = () => biten.slice(0, 5).map(ad).join(' · ') + (biten.length > 5 ? ' +' + (biten.length - 5) : '');
+  const sal = d.s === false ? [] : SL.filter(x => (x.tur === 's' || x.tur === 'a') && x.c > (+d.lastSal || 0)).sort((a, b) => a.c - b.c);
+  if (sal.length) {
+    const kim = x => String(x.fa || 'Lord').replace(/\s+/g, ' ').slice(0, 24), saat = x => { const m = localNow(d.tz, new Date(x.c)).min; return String(Math.floor(m / 60)).padStart(2, '0') + (en ? ':' : '.') + String(m % 60).padStart(2, '0'); };
+    const x = sal[sal.length - 1], upd = { lastSal: x.c, lastZ: n, lastGon: n };
+    let title, body;
+    if (sal.length > 1) {
+      const y = sal.filter(q => q.w).length, kimler = [...new Set(sal.map(kim))];
+      title = en ? `⚔️ You were attacked ${sal.length} times` : `⚔️ Sana ${sal.length} kez saldırıldı`;
+      body = (en ? `${sal.length - y} held, ${y} lost. Attackers: ` : `${sal.length - y} savunma, ${y} yenilgi. Saldıranlar: `) + kimler.slice(0, 3).join(', ') + (kimler.length > 3 ? ' +' + (kimler.length - 3) : '') + '.';
+    } else if (x.tur === 'a') {
+      title = en ? `⚔️ ${kim(x)} attacked your gatherers` : `⚔️ ${kim(x)} toplayan birliğine saldırdı`;
+      body = saat(x) + ' · ' + (x.w ? (en ? 'Your squad was beaten.' : 'Birliğin yenildi.') : (en ? 'Your squad held the site.' : 'Birliğin saldırıyı püskürttü.'));
+    } else {
+      title = en ? `⚔️ ${kim(x)} attacked your kingdom` : `⚔️ ${kim(x)} krallığına saldırdı`;
+      body = saat(x) + ' · ' + (x.w ? (en ? 'Your defence fell.' : 'Savunman yenildi.') + (x.m ? '' : en ? ' You can retaliate within 6 hours of the attack.' : ' Saldırıdan sonra 6 saat misilleme hakkın var.') : (en ? 'Your army held them off.' : 'Ordun saldırıyı püskürttü.'));
+    }
+    if (biten.length) body += '\n' + (en ? 'Finished: ' : 'Bitenler: ') + isler();
+    return { msg: son({ title, body, tag: P.tag + '-saldiri' }), upd };
+  }
+  if (!biten.length || n - (+d.lastGon || 0) < 30 * 6e4 - 9e4) return null;
+  const tek = biten.length === 1, x = biten[0];
+  return { msg: son({ title: tek ? (x.t === 'e' ? '🪖 ' : x.t === 'a' ? '🔬 ' : '🏗️ ') + ad(x) + (en ? ' finished' : ' tamamlandı') : en ? `🏰 ${biten.length} jobs finished` : `🏰 ${biten.length} iş tamamlandı`,
+    body: tek ? (en ? 'Come in and start the next one.' : 'Gir, sıradakini başlat.') : isler(), tag: P.tag }), upd: { lastZ: n, lastGon: n } };
 }
 /* Yapay Zeki: zamanı gelmiş (en çok 6 saat gecikmiş) hatırlatmalar */
 export function zekiDue(L, now = new Date()) { const t = now.getTime(); return (L || []).filter(h => +h.z <= t + 60e3 && +h.z > t - 6 * 3600e3); }
@@ -240,6 +282,18 @@ export async function main(env = process.env) {
   for (const d of dupes) { await patch(d, { on: false, err: 'Bu telefon başka bir hesapla bildirim alıyor; çift bildirim olmasın diye bu hesapta kapatıldı.' }); console.log('  aynı telefonda ikinci hesap kapatıldı: ' + d._path.split('/').pop().slice(0, 6) + '…'); }
   const ORN = env.ORNEK_URL === 'yok' ? {} : await loadOrnek(env.ORNEK_URL); if (!Object.keys(ORN).length) console.log('  örnek cümle dosyası alınamadı; kuyruktaki cümleler kullanılacak');
   let sent = 0, skipped = 0, failed = 0;
+  /* Küçük Krallık: bildirim bekleyen oyunculara yazılmış, henüz görülmemiş saldırılar (30'arlı tek sorgu: az okuma) */
+  const kkUid = d => d._path.split('/').pop().replace(/_kk$/, ''), kkSal = {};
+  const hedef = docs.filter(d => d.page === 'kk' && d.s !== false && !kkBekle(d, now)).map(kkUid);
+  for (let i = 0; i < hedef.length; i += 30) {
+    try {
+      const q = await fetch(base + ':runQuery', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'kk_saldiri' }],
+        select: { fields: ['to', 'fa', 'tur', 'w', 'm'].map(f => ({ fieldPath: f })) }, limit: 500,
+        where: { fieldFilter: { field: { fieldPath: 'to' }, op: 'IN', value: { arrayValue: { values: hedef.slice(i, i + 30).map(u => ({ stringValue: u })) } } } } } }) });
+      if (!q.ok) throw new Error(q.status + ' ' + (await q.text()).slice(0, 200));
+      for (const x of await q.json()) if (x.document) { const v = fromFields(x.document.fields || {}); (kkSal[v.to] = kkSal[v.to] || []).push({ ...v, c: Date.parse(x.document.createTime) }); }
+    } catch (e) { console.log('  saldırı kayıtları okunamadı: ' + (e.message || e)); }
+  }
   for (const d of docs) {
     /* Yapay Zeki hatırlatmaları: hj = [{ z: zaman (ms), m: metin }]; zamanı gelenler gönderilir, kalanlar saklanır */
     if (d.page === 'zeki') {
@@ -258,13 +312,14 @@ export async function main(env = process.env) {
       if (ok) await patch(d, { hj: JSON.stringify(kalan), on: kalan.length > 0, sentAt: now, err: '' });
       continue;
     }
-    if (d.page === 'balik') {
-      const m = d.sub && d.sub.endpoint ? balikMesaj(d, now) : null;
+    if (d.page === 'balik' || d.page === 'kk') {
+      const kk = d.page === 'kk', m = !d.sub || !d.sub.endpoint ? null : kk ? kkMesaj(d, now, kkSal[kkUid(d)]) : balikMesaj(d, now);
       if (!m) { skipped++; continue; }
       let res; try { res = await sendPush(d.sub, m.msg, env.VAPID_PRIVATE); } catch (e) { res = { status: 0, text: String(e.message || e) }; }
-      console.log(`  ${d._path.split('/').pop().slice(0, 6)}… balik · ${svc(d.sub.endpoint)} → ${res.status}`);
+      console.log(`  ${d._path.split('/').pop().slice(0, 6)}… ${d.page} · ${svc(d.sub.endpoint)} → ${res.status}`);
       if (res.status >= 200 && res.status < 300) { sent++; await patch(d, { ...m.upd, sentAt: now, err: '' }); }
-      else { failed++; await patch(d, res.status === 404 || res.status === 410 ? { on: false, err: 'Telefon aboneliği artık geçerli değil; Derin Mavi’de bildirimleri yeniden aç.' } : { ...m.upd, err: 'Gönderim hatası ' + res.status }); }
+      else { failed++; const olu = res.status === 404 || res.status === 410, gecici = kk && !olu && d.test !== true && (res.status === 0 || res.status === 429 || res.status >= 500); /* geçici hata: Küçük Krallık bildirimi bir sonraki çalışmada yeniden denenir */
+        await patch(d, olu ? { on: false, err: `Telefon aboneliği artık geçerli değil; ${kk ? 'Küçük Krallık’ta' : 'Derin Mavi’de'} bildirimleri yeniden aç.` } : { ...(gecici ? {} : m.upd), err: 'Gönderim hatası ' + res.status }); }
       continue;
     }
     const test = d.test === true, key = force ? 'zorla|' + now.toISOString() : test ? 'test|' + now.toISOString() : dueSlot(d, now), msg0 = key && d.sub && d.sub.endpoint ? message(d, ORN, now) : null;
