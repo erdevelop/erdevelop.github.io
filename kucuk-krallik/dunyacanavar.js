@@ -34,7 +34,7 @@ function dcAcik() { return typeof S !== 'undefined' && S && S.lv && (S.lv.main |
 function dc() {
   const k = dcHafta(), e = S.dc;
   if (!e || e.k !== k) {
-    S.dc = { k: k, d: 0, dW: 0, top: 0, n: 0, uy: [], al: [0, 0, 0, 0], ak: [0, 0, 0], tR: 0, g: e && e.g, bel: (e && e.bel) || [], on: e && e.k === k - 1 && e.d > 0 ? { k: e.k, d: e.d, al: e.al, ak: e.ak } : null };
+    S.dc = { k: k, d: 0, dW: 0, top: 0, n: 0, uy: [], al: [0, 0, 0, 0], ak: [0, 0, 0], tR: 0, g: e && e.g, bel: (e && e.bel) || [], on: e && e.k === k - 1 && e.d > 0 ? { k: e.k, d: e.d, dW: e.dW || 0, al: e.al, ak: e.ak } : null };
   }
   return S.dc;
 }
@@ -116,7 +116,10 @@ async function dcSenk(zorla) {
     const kol = h.db.collection('kk_saldiri');
     // geçen haftanın sonucu: sonradan aşılan basamaklar ve ilk 3
     if (L.on) {
-      const W = L.on, m = await dcOku(h, W.k); if (!m[h.uid] || m[h.uid].d < W.d) m[h.uid] = { f: h.uid, ad: '', d: W.d };
+      const W = L.on;
+      // 17.354: hafta dönerken yazılamamış vuruşlar (bağlantı yoktu ya da oyun kapandı) önce geçen haftaya yazılır, öbür oyuncuların toplamı ve sırası da doğru çıkar
+      if (W.d > (W.dW == null ? W.d : W.dW)) { const r = await kkSureli(kol.add({ f: h.uid, fa: benimAd(h.ad), to: 'dc_' + W.k, t: now, tur: 'd', d: W.d }), 12000); W.dW = W.d; L.bel.push({ id: r.id, k: W.k }); save(); }
+      const m = await dcOku(h, W.k); if (!m[h.uid] || m[h.uid].d < W.d) m[h.uid] = { f: h.uid, ad: '', d: W.d };
       const li = dcListe(m), top = li.reduce(function (a, x) { return a + x.d; }, 0), s = li.findIndex(function (x) { return x.f === h.uid; }), A = dcAd(W.k);
       dcBasamak(W, top); L.on = null;
       postaEkle('krallik', A.i + ' ' + kkL('Dünya canavarı haftası bitti', 'World monster week is over'), kkL(li.length + ' krallık toplam ' + fmt(top) + ' puan vurdu. Sen ' + fmt(W.d) + ' puanla ' + (s + 1) + '. oldun.', li.length + ' kingdoms dealt ' + fmt(top) + ' points. You placed #' + (s + 1) + ' with ' + fmt(W.d) + ' points.'), s < 3 && li.length > 3 ? { ik: A.i, od: dcIlkOdul(s) } : { ik: A.i });

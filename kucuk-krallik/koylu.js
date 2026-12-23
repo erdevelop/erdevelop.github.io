@@ -105,7 +105,7 @@ function kyKafileSayi(o) { const gerek = Math.max(kyKafileMin(o.lv), Math.ceil((
 // 17.329: kaynak alanlarına artık köylü kafilesi değil birlik gider (kaynaksavas.js). Eski kayıtlardaki yoldaki kafileler (m.ky) yukarıdaki taşıma hesabıyla döner.
 /* ===== yükseltme metni (Ev) ===== */
 function kyEvMetin(l) { const L2 = Object.assign({}, S.lv, { ev: l + 1 }); return kkL('Köylü sınırı ', 'Villager cap ') + fmt(kyKapasite(S.lv)) + ' → ' + fmt(Math.round(kyKapasite(L2) * (typeof ustaCarp === 'function' ? ustaCarp('koylu') : 1))); } // 17.297: üstat payı sonraki seviyeye de katılır (önce 727 → 580 gibi düşüyor görünüyordu)
-function kyYerMetin(k, l) { const L2 = Object.assign({}, S.lv); L2[k] = l + 1; return ' · 👷 ' + kkL('işçi yeri ', 'jobs ') + kyYer(k, S.lv) + ' → ' + kyYer(k, L2); }
+function kyYerMetin(k, l) { const L2 = Object.assign({}, S.lv); L2[k] = l + 1; return ' · 👷 ' + kyYer(k, S.lv) + ' → ' + kyYer(k, L2); }
 /* ===== ana ekran: tek satırlık özet; ayrıntılar binaların pencerelerinde ===== */
 function kyDurum() {
   const v = kySayi(), cp = kyKapasite(), d = kyDagit(), yt = kyYerTop(), kf = kyKafilede();

@@ -59,7 +59,7 @@ function susHtml() {
 function susCiz(zorla) { const el = $('susv'); if (!el) return; const pane = el.closest('.pane'); if (!zorla && pane && pane.classList.contains('hide')) return; kkYaz(el, susHtml()); }
 function susInit() {
   const st = document.createElement('style');
-  st.textContent = '#susv .susl{display:grid;grid-template-columns:1fr 1fr;gap:5px}#susv .susr{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid var(--line);border-radius:10px}#susv .susr.var{border-color:#3C8A5A}#susv .susi{width:38px;height:38px;flex:none;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}#susv .susr:not(.var) .susi{opacity:.75}#susv .susm{flex:1;display:flex;flex-direction:column;min-width:0}#susv .susm b{font-size:13px}#susv .susm small{font-size:11px;color:var(--mute)}@media (max-width:360px){#susv .susl{grid-template-columns:1fr}}';
+  st.textContent = '#susv .susl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:5px}#susv .susr{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid var(--line);border-radius:10px}#susv .susr.var{border-color:#3C8A5A}#susv .susi{width:38px;height:38px;flex:none;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}#susv .susr:not(.var) .susi{opacity:.75}#susv .susm{flex:1;display:flex;flex-direction:column;min-width:0}#susv .susm b{font-size:13px}#susv .susm small{font-size:11px;color:var(--mute)}@media (max-width:360px){#susv .susl{grid-template-columns:1fr}}';
   document.head.appendChild(st);
   susSar();
   setTimeout(function () {
