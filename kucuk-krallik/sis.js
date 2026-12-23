@@ -110,7 +110,7 @@
       const t = window.selTile || KXY(); if (acik(t[0], t[1])) return eskiK.apply(this, arguments);
       const i = t[0], j = t[1], yol = w2Travel(i, j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1), sc = Math.floor((S.ar && S.ar.sc) || 0), pi = Math.floor((S.ar && S.ar.inf) || 0);
       const ne = sc >= 1 ? '🔭 ' + kkL('1 kâşif', '1 scout') : pi >= SIS_P ? '⚔️ ' + kkL(SIS_P + ' piyade (kâşifin yok)', SIS_P + ' infantry (no scouts)') : '';
-      const dolu = sefYanSay() >= sefYanMax(), yolda = (S.sefer || []).some(function (m) { return m.kind === 'sis' && m.target === i + ':' + j; });
+      const dolu = sefSay() >= sefMax(), yolda = (S.sefer || []).some(function (m) { return m.kind === 'sis' && m.target === i + ':' + j; });
       const say = Object.keys(S.sisB || {}).length;
       return '<article class="card"><div class="top"><h3>' + (typeof kartIk === 'function' ? kartIk('sis', '🌫️') : '🌫️') + ' ' + kkL('Sisli bölge', 'Fogged area') + ' ' + i + ':' + j + '</h3><span class="lv">' + kkL('keşfedilmedi', 'unexplored') + '</span></div>' +
         '<p class="eff">' + kkL('Burayı henüz kimse görmedi. Sisin altında kamplar, kaynaklar, av hayvanları ve komşu krallıklar olabilir. Bir kâşif gönder: vardığı yerin çevresindeki geniş alan açılır. Ordular da yürüdükleri yolu açar.', 'No one has seen this place yet. Camps, resources, animals and neighbouring kingdoms may hide under the fog. Send a scout: the wide area around where it arrives is revealed. Armies also reveal the road they march on.') +
@@ -125,7 +125,7 @@
   /* ---------- kâşif seferi ---------- */
   function sisGonder(hedef) {
     if (!Array.isArray(S.sefer)) S.sefer = [];
-    if (sefYanSay() >= sefYanMax()) return toast(kkL('Aynı anda en fazla ' + sefYanMax() + ' yan iş (keşif, köylü kafilesi, kervan)', 'At most ' + sefYanMax() + ' side jobs at once (scouting, villager caravans, guild caravans)'));
+    if (sefSay() >= sefMax()) return toast(kkL('Aynı anda en fazla ' + sefMax() + ' sefer', 'At most ' + sefMax() + ' marches at once'));
     const p = hedef.split(':').map(Number), sc = Math.floor((S.ar && S.ar.sc) || 0);
     let A = {}, nsc = 0;
     if (sc >= 1) { nsc = 1; S.ar.sc = sc - 1; }

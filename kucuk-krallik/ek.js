@@ -240,7 +240,7 @@ function kkSiraEkle(kind, target, A) {
 }
 function kkSiraTick() {
   const Q = S.seferQ; if (!Array.isArray(Q) || !Q.length) return;
-  if (sefOrdu() >= sefMax()) return;
+  if (sefSay() >= sefMax()) return;
   const q = Q[0];
   if (!kkHedefGecerli(q)) { Q.shift(); toast(kkL('Sıradaki hedef artık yok: ', 'Queued target is gone: ') + kkT(q.ad)); save(); render(); return; }
   const old = Object.assign({}, sel), home = wHomeArmy(), busy = (S.sefer || []).length;
@@ -371,7 +371,7 @@ function kkIsBos() {
     let e = 0; for (const k in U) { if ((S.lv[k] || 0) < 1 || (S.tr && S.tr[k] && S.tr[k].n > 0)) continue; let bos = 1; try { if (typeof kyAskBos === 'function') bos = kyAskBos(k); } catch (x) { } if (bos > 0) e++; }
     B.egit = { n: e, git: '#army' };
   }
-  if (ac('s') && typeof sefMax === 'function') B.sefer = { n: Math.max(0, sefMax() - sefOrdu()), git: 'h2[data-bk="savas"]' };
+  if (ac('s') && typeof sefMax === 'function') B.sefer = { n: Math.max(0, sefMax() - sefSay()), git: 'h2[data-bk="savas"]' };
   return B;
 }
 /* boştaki sıranın yerine git: sekmesini aç, kapalı bölümü aç, oraya kaydır ve kısa parlat */

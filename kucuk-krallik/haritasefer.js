@@ -54,7 +54,7 @@
     const kapali = (typeof wTerRow !== 'undefined' && wTerRow >= 0) || (typeof krhAcikMi === 'function' && krhAcikMi());
     if (!A.length || kapali) { if (!d.classList.contains('hide')) d.classList.add('hide'); return; }
     d.classList.remove('hide');
-    const gz = gizli(), mx = typeof sefMax === 'function' ? sefMax() : 0, sy = typeof sefOrdu === 'function' ? sefOrdu() : A.length;
+    const gz = gizli(), mx = typeof sefMax === 'function' ? sefMax() : 0, sy = A.length;
     // yapı (satırlar, seçim, ad) değişince yeniden kurulur; yalnız süre değişince metin yerinde güncellenir
     // (dokunuş sırasında düğme yenilenirse telefonda tıklama kaybolur)
     const yap = [gz ? 1 : 0, mx, sy, window.selKind === 'sefer' ? String(window.selSefer) : ''];

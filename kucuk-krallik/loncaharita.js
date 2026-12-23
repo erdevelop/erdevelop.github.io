@@ -86,7 +86,7 @@
       if (k !== 'uye') return eskiC.apply(this, arguments);
       const e = uyeler().find(function (x) { return x.id === window.selUye; }); if (!e) { window.selKind = 'none'; return eskiC.apply(this, arguments); }
       const u = e.u, now = Date.now(), dur = w2Travel(e.i, e.j) * (typeof kkSeferMul === 'function' ? kkSeferMul() : 1), A = {}; for (const kk in U) { const n = Math.min(sel[kk] || 0, S.ar[kk] || 0); if (n > 0) A[kk] = n; }
-      const bm = benimTkv(), buraya = bm && bm.target === e.id, dolu = sefYanSay() >= sefYanMax(), gl = gelen().find(function (x) { return x.id === e.id; });
+      const bm = benimTkv(), buraya = bm && bm.target === e.id, dolu = sefSay() >= sefMax(), gl = gelen().find(function (x) { return x.id === e.id; });
       let body = kkL('Lonca arkadaşın', 'Your guildmate') + (C.ad ? ' · ' + kkEsc(C.ad) : '') + '<br>' + kkL('Skor: ', 'Score: ') + '<b>' + fmt(u.skor || 0) + '</b>' + (u.sv ? ' · ' + kkL('Ana bina Sv ', 'Town hall Lv ') + u.sv : '') + ' · ' + sonGor(u.t);
       if (gl) body += '<br>🛡️ ' + kkL('Sana takviye gönderdi: ', 'Reinforcing you: ') + fmt(gl.n) + kkL(' asker · ', ' soldiers · ') + tm(Math.max(0, (gl.son - now) / 1000));
       if (u.tkv && u.tkv.to && u.tkv.to !== C.uid && (+u.tkv.son || 0) > now) { const to = C.uy[u.tkv.to]; body += '<br>🛡️ ' + kkL('Şu an ', 'Now reinforcing ') + kkEsc((to && to.ad) || '?') + kkL(' kalesinde nöbette', '’s castle'); }
@@ -107,7 +107,7 @@
   function gonder(uid) {
     const e = uyeler().find(function (x) { return x.id === uid; }); if (!e) return toast(kkL('Üye bulunamadı', 'Member not found'));
     if (!Array.isArray(S.sefer)) S.sefer = [];
-    if (sefYanSay() >= sefYanMax()) return toast(kkL('Aynı anda en fazla ' + sefYanMax() + ' yan iş (keşif, köylü kafilesi, kervan)', 'At most ' + sefYanMax() + ' side jobs at once (scouting, villager caravans, guild caravans)'));
+    if (sefSay() >= sefMax()) return toast(kkL('Aynı anda en fazla ' + sefMax() + ' sefer', 'At most ' + sefMax() + ' marches at once'));
     if (benimTkv()) return toast(kkL('Zaten bir kaleye takviyen var', 'You are already reinforcing a castle'));
     const A = {}; for (const k in U) { const n = Math.min(sel[k] || 0, S.ar[k] || 0); if (n > 0) A[k] = n; }
     if (kkTot(A) < ENAZ) return toast(kkL('En az ' + ENAZ + ' asker seç', 'Select at least ' + ENAZ + ' soldiers'));
