@@ -16,7 +16,7 @@ function buSat(a, b, cls) { return '<div class="bdr' + (cls ? ' ' + cls : '') + 
 function buOrtak() {
   const L = [];
   const ek = function (ad, x) { if (x && Math.abs(x - 1) > 1e-6) L.push([ad, x]); };
-  ek(kkL('Taçlar', 'Crowns'), 1 + .005 * Math.min(S.cr || 0, 60));
+  ek(kkL('Taçlar', 'Crowns'), 1 + .005 * Math.min(kkTacKaz(), 60));
   ek(kkL('Savaş yeteneği', 'War skill'), 1 + .01 * ((S.sk && S.sk.war) || 0));
   ek(kkL('Kalıntılar', 'Relics'), 1 + .01 * (S.rel || 0));
   ek(kkL('Zafer harikası', 'Victory wonder'), 1 + wonV('zafer'));

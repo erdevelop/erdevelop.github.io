@@ -83,7 +83,7 @@ function komkRuhUyandir(id, yol) {
   const e = komkY2Engel(c); if (e) return toast(e);
   const G = komkY2Gerek();
   if ((K.ep || 0) < G.g) return toast(kkL(fmt(G.g) + ' bilgi kitabı gerek', fmt(G.g) + ' knowledge books needed'));
-  if (yol === 'cr') { if ((S.cr || 0) < G.cr) return toast(kkL(G.cr + ' taç gerek', G.cr + ' crowns needed')); if (!kkTacOnay(G.cr, 'ruh' + id)) return; S.cr -= G.cr; }
+  if (yol === 'cr') { if ((S.cr || 0) < G.cr) return toast(kkL(G.cr + ' taç gerek', G.cr + ' crowns needed')); kkTacHarca(G.cr); }
   else { if ((c.up || 0) < G.p) return toast(kkL(G.p + ' uyanış parçası gerek', G.p + ' awakening shards needed')); c.up -= G.p; }
   K.ep -= G.g; c.y2 = 1; if (K.ak === id) komkSenk();
   const m = '☯ ' + def.i + ' ' + komkAd(def) + kkL(' ruhen uyandı: ', ' soul-awakened: ') + komkY2Ad(def);

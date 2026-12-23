@@ -59,6 +59,11 @@ function hznInit() {
   hznCiz();
   // 17.341: lonca eşiği mektuplarında alınmamış, üretimle hesaplanmış altın sabit değere iner
   try { (S.posta || []).forEach(function (m) { if (m && !m.al && m.od && m.od.g > 1e5 && /Lonca (hedefi|canavarı)|Guild (goal|monster)/.test(m.b || '')) m.od.g = /canavar|monster/.test(m.b) ? kkOdul('g', 1000, 120) : kkOdul('g', 800, 90); }); } catch (e) { }
+  // 17.342: hatalı ödüllerden biriken altın küçültüldüyse bir kez haber ver
+  if (window._kkAltin342) { const a = window._kkAltin342.map(function (x) { return fmt(Math.round(x)); }); window._kkAltin342 = null;
+    const m = '🪙 ' + kkL('Altın stoğu düzeltildi: ' + a[0] + ' altın ' + a[1] + ' altın oldu', 'Gold stock corrected: ' + a[0] + ' gold became ' + a[1]);
+    try { postaEkle('krallik', m, kkL('Lonca hedefi, Lonca canavarı, toplu saldırı ve bazı olaylar bir hata yüzünden milyonlarca altın veriyordu. Ödüller düzeldi; 100 binin üstünde birikmiş altın da bir kez küçültüldü.', 'Because of a bug the Guild goal, Guild monster, rallies and some events gave millions of gold. The rewards are fixed, and gold stocks above 100k were reduced once.'), { ik: '🪙' }); } catch (e) { }
+    setTimeout(function () { try { toast(m); } catch (e) { } }, 2000); }
   // 17.261: eski kayıttaki büyük altın stoğu küçültüldüyse bir kez haber ver
   if (window._kkAltin261) { const a = window._kkAltin261; window._kkAltin261 = null;
     const m = '🪙 ' + kkL('Altın artık sabit değerde: ' + fmt(Math.round(a[0])) + ' altının ' + fmt(Math.round(a[1])) + ' altına çevrildi', 'Gold now keeps a fixed value: your ' + fmt(Math.round(a[0])) + ' gold became ' + fmt(Math.round(a[1])));

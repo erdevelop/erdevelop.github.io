@@ -17,7 +17,7 @@ function rgAl(A, B) {
     ekle('tatk', 1 + kkEgitBon(L.tatk), 'w', L.tatk || 0);
     ekle('tdef', 1 + kkEgitBon(L.tdef), 'a', L.tdef || 0);
     ekle('val', 1 + rgDene(vb, 0), 'b', fmt(S.val || 0));
-    ekle('tac', 1 + .005 * Math.min(S.cr || 0, 60), 'b', S.cr || 0);
+    ekle('tac', 1 + .005 * Math.min(kkTacKaz(), 60), 'b', kkTacKaz());
     ekle('war', 1 + .01 * ((S.sk && S.sk.war) || 0), 'b', (S.sk && S.sk.war) || 0);
     ekle('rel', 1 + .01 * (S.rel || 0), 'b', S.rel || 0);
     ekle('zafer', 1 + wonV('zafer'), 'b', S.won ? (S.won.zafer || 0) : 0);

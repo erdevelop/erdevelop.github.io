@@ -88,7 +88,7 @@ const KVZ = [
       ]);
   } },
   { id: 'kaynak', t: 'b', b: ['Kaynaklar ve üretim', 'Resources and production'], h: function () {
-    const L = S.lv, cr = S.cr || 0;
+    const L = S.lv, cr = kkTacKaz();
     const ab = (L.main >= 7 ? 1.2 : L.main >= 4 ? 1.1 : 1) + .03 * Math.max(0, L.main - 10);
     const sat = [
       [kkL('Ana bina', 'Town hall'), kkL('Sv 4: ×1,1 · Sv 7: ×1,2 · Sv 10’dan sonra her seviye +0,03', 'Lv 4: ×1.1 · Lv 7: ×1.2 · +0.03 per level after 10'), '×' + ab.toFixed(2)],
@@ -122,6 +122,7 @@ const KVZ = [
         ['<b>Kışlaların açılış sırası:</b> Kasaba’da Piyade kışlası, Şehir’de Mızrakçı kışlası ve Okçu menzili, Krallık’ta Ahır ve Kuşatma atölyesi; Büyücü salonu Şehir çağında Simya kulesi Sv 10 olunca. Revir ilk savaşından sonra açılır.', '<b>Barracks unlock order:</b> Infantry barracks in the Town, Spearmen barracks and Archery range in the City, Stable and Siege workshop in the Kingdom; the Mage hall in the City age once the Alchemy tower is Lv 10. The Infirmary opens after your first battle.'],
         ['<b>Sekmeler</b> oyun ilerledikçe tek tek açılır; sekmelerin altındaki “Sıradaki” satırı neyin, hangi şartla açılacağını gösterir.', '<b>Tabs</b> open one at a time as you progress; the “Next” line under the tabs shows what opens and when.'],
         ['<b>Köy süsleri ve felaket önlemleri</b> üretimine göre fiyatlanır: odun, taş, demir ve erzak bedeli o kaynağın birkaç dakikalık üretimi kadardır (süslerde Çiçek tarhı 5 dk … Anıt taşı 75 dk; önlemlerde seviye L için 10 × L² dk, Sv 5 yaklaşık 4 saat). Aynı kural tuzaklarda (tuzak başına 0,2 dk), limanda (Sv L için 10 × (L+1) dk; gemi 5 dk), Simya kulesinde (Sv L için 10 × (L+1) dk; tarif 5 + Sv dk) ve köylü yetiştirmede (köylü başına 0,1 dk yemek) de geçerlidir. Altın bedeli yalnız çağla artar.', '<b>Village decorations and disaster precautions</b> are priced by your output: their wood, stone, iron and food cost a few minutes of that resource’s production (decorations: Flower bed 5 min … Memorial stone 75 min; precautions 10 × L² min for level L, about 4 hours at Lv 5). The same rule applies to traps (0.2 min each), the harbour (10 × (L+1) min for level L; ships 5 min), the Alchemy tower (10 × (L+1) min for level L; recipes 5 + Lv min) and raising villagers (0.1 min of food each). Gold costs only rise with the age.'],
+        ['<b>Bina yıldızı</b> (seviye sınırındaki binaya, en çok 5): n. yıldız n kalıntı ve en çok n × 10.000 altın tutar, Ana binada iki katı. Düşük seviyede daha ucuzdur.', '<b>Building stars</b> (for a building at its level cap, up to 5): star n costs n relics and at most n × 10,000 gold, double for the Town hall. Cheaper at low levels.'],
         ['<b>Altınlı yükseltme:</b> Sv 20’den sonra bina yükseltmeleri altın da ister: yapım saati × 20 altın (Sv 20–29 arası yavaş yavaş artar; Ana bina iki katı), ör. Ana bina Sv 50 ~10 bin, Sv 78 ~30 bin. Araştırmalar yapım saati × 8 altın ister (en az taban × (Sv + 1)).', '<b>Gold for upgrades:</b> after Lv 20 building upgrades also cost gold: build hours × 20 gold (ramping up over Lv 20–29; twice that for the Town hall), e.g. Town hall Lv 50 ~10k, Lv 78 ~30k. Research costs build hours × 8 gold (at least base × (Lv + 1)).'],
         ['<b>Hızlandırma:</b> altınla bitirmenin bedeli işin kendi maliyetine bağlıdır (kaynak bedelinin altın karşılığı × kalan sürenin oranı; en az 30 saniyeye 1 altın). Çantadaki ⏳ hızlandırmalar işi bitirecek kadar kullanılır (önce işin kendi türü, sonra genel).', '<b>Speeding up:</b> finishing with gold costs in proportion to the job (gold value of its resource cost × share of time left; at least 1 gold per 30 s). Bag ⏳ speed-ups use just enough to finish (the job’s own type first, then general).']
       ]);
@@ -355,8 +356,8 @@ const KVZ = [
       ]) + kvP('Unvanlar: 0 Köy ağası · 3.000 Kasaba beyi · 12.000 Şehir lordu · 40.000 Büyük lord · 120.000 Kral · 400.000 İmparator · 1.200.000 Cihan hükümdarı.', 'Titles: 0 Village headman · 3,000 Town lord · 12,000 City lord · 40,000 Great lord · 120,000 King · 400,000 Emperor · 1,200,000 World ruler.');
   }, k: ['lordguc', 'yetenek', 'harika', 'hanedan', 'devret'] },
   { id: 'tac', t: 'l', b: ['Taçlar ve taç yolu', 'Crowns and the crown path'], h: function () {
-    const cr = S.cr || 0, L = typeof tyListe === 'function' ? tyListe() : [], T = typeof tyDurum === 'function' ? tyDurum() : { a: {}, o: {} };
-    const etki = function (n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker +%' + 2 * Math.min(n, 60) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army +' + 2 * Math.min(n, 60) + '%, ' + 2 * n + ' skill points'); };
+    const cr = kkTacKaz(), L = typeof tyListe === 'function' ? tyListe() : [], T = typeof tyDurum === 'function' ? tyDurum() : { a: {}, o: {} };
+    const etki = function (n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker +%' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army +' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + '%, ' + 2 * n + ' skill points'); };
     const dur = function (m) { return T.a[m.id] ? '✓' : T.o[m.id] ? kkL('önceden', 'before') : m.tamam ? '✓' : '—'; };
     const cag = L.filter(function (m) { return m.tur === 'c'; }).map(function (m) { return [kkEsc(kkL(m.ad[0], m.ad[1])), kkL('Ana bina Sv ', 'Town hall Lv ') + m.hedef, '+' + m.tac, dur(m)]; });
     const lrd = []; let top = 20; for (let i = 0; i < 18; i++) { const e = tyEsik(i); top += tyEsikTac(i); if ([2, 5, 8, 9, 11, 14, 17].indexOf(i) >= 0) lrd.push([fmt(e), '+' + tyEsikTac(i), String(top)]); }
@@ -372,10 +373,10 @@ const KVZ = [
         ['Taç ağacına 1 puan: 4 dal × 5 seviye = <b>20 taçta dolar</b>. Sıfırla ile istediğin zaman yeniden dağıtırsın.', '1 crown tree point: 4 branches × 5 levels = <b>full at 20 crowns</b>. Reset redistributes them any time.'],
         ['2 yetenek puanı — sınırsız.', '2 skill points — no limit.'],
         ['Günlük çarktan da nadiren taç çıkar.', 'The daily wheel rarely gives a crown too.'],
-        ['<b>Taç harcamak üretimi düşürür:</b> komutan çağırmada ya da uyandırmada harcanan taç eksilir, onunla gelen +%5 üretim de gider. 40 taçtan fazlası varsa fazlası üretimi etkilemez.', '<b>Spending crowns lowers production:</b> a crown spent on calling or awakening a commander is gone, and so is its +5% production. Crowns above 40 can be spent without losing production.']
+        ['<b>Taç harcamak bonusu düşürmez:</b> bonuslar bugüne kadar kazandığın taca göredir. Komutan çağırmada ya da uyandırmada harcadığın taç elinden çıkar, üretim, asker gücü, taç ağacı ve yetenek puanı aynı kalır.', '<b>Spending crowns keeps the bonus:</b> bonuses follow the crowns you have earned so far. A crown spent on calling or awakening a commander leaves your hand, but production, army power, crown tree and skill points stay the same.']
       ]) +
-      kvSen('<b>' + cr + '</b> taçın var: ' + etki(cr) + '.' + (sonraki ? ' Sıradaki taç: lord gücü ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (şu an ' + fmt(tyLord()) + ').' : ''),
-        'You have <b>' + cr + '</b> crowns: ' + etki(cr) + '.' + (sonraki ? ' Next crown: lord power ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (now ' + fmt(tyLord()) + ').' : ''));
+      kvSen('<b>' + cr + '</b> taç kazandın (elinde ' + (S.cr || 0) + '): ' + etki(cr) + '.' + (sonraki ? ' Sıradaki taç: lord gücü ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (şu an ' + fmt(tyLord()) + ').' : ''),
+        'You have earned <b>' + cr + '</b> crowns (' + (S.cr || 0) + ' in hand): ' + etki(cr) + '.' + (sonraki ? ' Next crown: lord power ' + fmt(sonraki.hedef) + ' → +' + sonraki.tac + ' (now ' + fmt(tyLord()) + ').' : ''));
   }, k: ['tacyolu', 'tacagaci'] },
   { id: 'gorev', t: 'g', b: ['Görevler ve ödüller', 'Quests and rewards'], k: ['gorev', 'cark', 'gorevler', 'zincir', 'sezon', 'basarim'] },
   // 17.284: yılın özel günleri herkese uyan mevsim şenlikleri

@@ -52,9 +52,9 @@ function tyKontrol() {
   try { kkOlay(msg); } catch (e) { } try { toast(msg); } catch (e) { } try { sfx('coin'); } catch (e) { }
   save(); try { render(); } catch (e) { }
 }
-function tyEtki(n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker gücü +%' + 2 * Math.min(n, 60) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army power +' + 2 * Math.min(n, 60) + '%, ' + 2 * n + ' skill points'); }
+function tyEtki(n) { return kkL('üretim +%' + 5 * Math.min(n, 40) + ', asker gücü +%' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + ', ' + 2 * n + ' yetenek puanı', 'production +' + 5 * Math.min(n, 40) + '%, army power +' + String(Math.min(n, 60) / 2).replace('.', kkL(',', '.')) + '%, ' + 2 * n + ' skill points'); }
 function tyHtml() {
-  const T = tyDurum(), L = tyListe(), cr = S.cr || 0;
+  const T = tyDurum(), L = tyListe(), cr = kkTacKaz(), el = S.cr || 0;
   const gecmis = L.filter(function (m) { return m.tamam; }), gelecek = L.filter(function (m) { return !m.tamam; });
   const satir = function (m, sonraki) {
     const d = T.a[m.id] ? '<span class="tctyd ok">✓ +' + m.tac + '</span>' : T.o[m.id] ? '<span class="tctyd eski">' + kkL('önceden geçildi', 'passed before') + '</span>' : '<span class="tctyd">+' + m.tac + ' 👑</span>';
@@ -62,12 +62,24 @@ function tyHtml() {
     return '<div class="tctyr' + (m.tamam ? ' tcym' : '') + (sonraki ? ' tctys' : '') + '" data-tyid="' + m.id + '"><span class="tctyi">' + (m.tur === 'c' ? '🏰' : '⚜️') + '</span><span class="tctyn"><b>' + kkEsc(kkL(m.ad[0], m.ad[1])) + '</b>' + bar + '</span>' + d + '</div>';
   };
   const cag = gelecek.filter(function (m) { return m.tur === 'c'; })[0], lord = gelecek.filter(function (m) { return m.tur === 'l'; }).slice(0, 3);
-  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Taç: <b>' + cr + '</b> · ' + tyEtki(cr) + '. Taçlar çağ atladıkça ve lord gücü rekorun büyüdükçe gelir; hiçbir şey sıfırlanmaz. (Üretim etkisi 40, asker etkisi 60 taçta dolar.)', 'Crowns: <b>' + cr + '</b> · ' + tyEtki(cr) + '. Crowns come as you advance ages and your lord power record grows; nothing is reset. (The production effect fills at 40 crowns, the army effect at 60.)') + '</p>';
+  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Kazanılan taç: <b>' + cr + '</b> (elinde ' + el + ') · ' + tyEtki(cr) + '. Taçlar çağ atladıkça ve lord gücü rekorun büyüdükçe gelir; hiçbir şey sıfırlanmaz, komutana harcanan taç bonusu düşürmez. (Üretim etkisi 40, asker etkisi 60 taçta dolar.)', 'Crowns earned: <b>' + cr + '</b> (' + el + ' in hand) · ' + tyEtki(cr) + '. Crowns come as you advance ages and your lord power record grows; nothing is reset and crowns spent on commanders keep their bonus. (The production effect fills at 40 crowns, the army effect at 60.)') + '</p>';
   h += '<div class="tctyl">' + (cag ? satir(cag, true) : '') + lord.map(function (m, i) { return satir(m, i === 0); }).join('') + '</div>';
   if (gecmis.length) h += '<details class="tctyg"><summary>' + kkL('Geçilenler (' + gecmis.length + ')', 'Passed (' + gecmis.length + ')') + '</summary><div class="tctyl">' + gecmis.slice().reverse().map(function (m) { return satir(m); }).join('') + '</div></details>';
   return h;
 }
 function tyCiz() { const p = $('tyP'); if (!p) return; const h = tyHtml(); if (p._h === h) return; const ac = p.querySelector('details.tctyg') && p.querySelector('details.tctyg').open; if (typeof kkYaz === 'function') kkYaz(p, h); else p.innerHTML = h; p._h = h; if (ac) { const d = p.querySelector('details.tctyg'); if (d) d.open = true; } }
+/* 17.342: eski kayıtta kaç taç harcandığı yazılı değil. Kaydından bilinen kazanımlar (Taç yolu, görev zincirlerinin her 5. ödülü,
+   bu haftanın lonca ödülleri) elde duran taçtan fazlaysa fark harcanmış sayılır; bir kez hesaplanır. */
+function tyHarcananBul() {
+  if (S.crH != null) return;
+  const a = tyDurum().a; let n = 0;
+  tyListe().forEach(function (m) { if (a[m.id]) n += m.tac; });
+  for (const k in (S.gz || {})) n += Math.floor((+S.gz[k] || 0) / 5);
+  if (S.lc && S.lc.al && S.lc.al[2]) n++;
+  if (S.lh && S.lh.al && S.lh.al[2]) n++;
+  n += (S.st && S.st.etk) || 0;
+  S.crH = Math.max(0, n - (S.cr || 0));
+}
 function tyInit() {
   const st = document.createElement('style');
   st.textContent = '.tctyl{display:flex;flex-direction:column;gap:6px}.tctyr{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;background:var(--card2,rgba(0,0,0,.04))}.tctyr.tctys{box-shadow:inset 0 0 0 2px var(--gold,#C9A145)}' +
@@ -76,7 +88,7 @@ function tyInit() {
     '.tctyd{flex:none;font-weight:800;font-size:13px;white-space:nowrap}.tctyd.ok{color:#4f8a3a}.tctyd.eski{color:var(--mute);font-weight:600;font-size:11.5px}.tctyr.tcym{opacity:.85}' +
     '.tctyg{margin-top:10px}.tctyg summary{cursor:pointer;color:var(--mute);font-size:13px;margin-bottom:6px}';
   document.head.appendChild(st);
-  tyKontrol();
+  tyKontrol(); try { tyHarcananBul(); } catch (e) { S.crH = S.crH || 0; }
   setInterval(function () { try { tyKontrol(); tyCiz(); } catch (e) { } }, 2000);
   setTimeout(function () { try { tyCiz(); } catch (e) { } }, 300);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.tab[data-t="l"]')) setTimeout(function () { try { tyCiz(); } catch (er) { } }, 50); });
