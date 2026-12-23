@@ -265,7 +265,13 @@ function hudZoomYer() {
   return { alt: window.innerHeight <= 560 ? 50 : 142 };
 }
 // zoom düğmeleri (koy.js kzDugme) sahnenin sağ üstünde: düzen açıkken sağdaki Komutan düğmesinin altına iner
+let _hudZu = null;
 function hudZoomUst() {
+  // 17.355: sahne sürüklenirken düğmelerin yeri değişmez; her karede stil ve yerleşim yeniden ölçülmesin
+  if (_hudZu != null && typeof KZ !== 'undefined' && (KZ.drag || KZ.pinch || KZ.suz)) return _hudZu;
+  return _hudZu = hudZoomOlc();
+}
+function hudZoomOlc() {
   if (!document.documentElement.classList.contains('hudOn')) return 8;
   const sv = document.querySelector('svg.scene'), k = document.querySelector('#kkHud .hudSag'); if (!sv) return 8;
   let y = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hudUstAlt')) || 110;
