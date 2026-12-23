@@ -3,10 +3,10 @@ const W2S = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2]
 /* 3D gök cisimleri: yıldız, kara delik, gezegen, halka ve büyük uydular three.js ile ayrı bir tuvale çizilir (kozmos/3d/sahne3d.js),
    sonuç çizim sırasındaki yerine tek drawImage ile konur. Oyun kuralları ve kamera 2D'de kalır. WebGL yoksa ya da yavaşsa 2D çizim sürer.
    Kalite en düşükten (tasarruf) başlar, 3D çizilirken FPS akıcıysa basamak basamak çıkar; ilk yavaşlamada iner ve tırmanma biter. */
-const G3_YIL = 8, G3_GEZ = 6, G3_AY = 2.5, G3_SIRA = ['tasarruf', 'dusuk', 'orta', 'yuksek'];
+const G3_YIL = 8, G3_GEZ = 6, G3_AY = 2.5, G3_GEMI = 9, G3_KAYA = 2.5, G3_SIRA = ['tasarruf', 'dusuk', 'orta', 'yuksek'];
 const G3 = (() => {
   const q = new URLSearchParams(location.search).get('gorunum'); if (q === '3d' || q === '2d') ls.set('kozmos-gorunum', q);
-  return { sec: ls.get('kozmos-gorunum', '3d') === '2d' ? '2d' : '3d', durum: 'bos', api: null, liste: [], kal: 'tasarruf', tirman: true, iyi: 0, kotu: 0, dip: 0, cizKare: 0, kareSay: 0, oto2d: false };
+  return { sec: ls.get('kozmos-gorunum', '3d') === '2d' ? '2d' : '3d', durum: 'bos', api: null, liste: [], kal: 'tasarruf', tirman: true, iyi: 0, kotu: 0, dip: 0, cizKare: 0, kareSay: 0, ciz1: false, oto2d: false, yat: 0, sonA: null };
 })();
 const g3Acik = () => G3.sec === '3d' && G3.durum === 'hazir' && !G3.oto2d;
 function g3Yukle() {
@@ -39,11 +39,19 @@ function g3Gez(p, t, X, Y, sr, lx, ly) {
     bulut: !!bt && sr >= 40 && (!!GK().bul || sr >= 90), bulutTip: bt, bulutA: Math.min(0.85, (sr - 40) / 90 + 0.3), ay });
 }
 function g3Ciz(t) {
-  G3.kareSay++; if (!G3.liste.length) return;
+  G3.kareSay++; if (G3.ciz1) G3.cizKare++; G3.ciz1 = false; /* bir önceki karede 3D bir şey çizildi mi (FPS ölçümü için) */
+  if (!G3.liste.length) return;
   try {
     const r = G3.api.ciz(G3.liste, W, H, t, G3.kal, DPR); if (!r) return;
-    const [x, y, w, h, pr] = r; ctx.drawImage(G3.api.tuval, x * pr, y * pr, w * pr, h * pr, x, y, w, h); G3.cizKare++;
+    const [x, y, w, h, pr] = r; ctx.drawImage(G3.api.tuval, x * pr, y * pr, w * pr, h * pr, x, y, w, h); G3.ciz1 = true;
   } catch (e) { console.warn('3D çizim hatası, 2D çizime dönülüyor', e); G3.durum = 'hata'; }
+}
+/* gemi: resimli gemi, kalınlığı ve ışığı olan 3D gövde olarak çizilir (dönüşlerde yana yatar); motor alevi, seyir ışıkları 2D kalır */
+function g3GemiCiz(sp, X, Y, a, sc, yat) {
+  try {
+    const r = G3.api.gemi(sp, X, Y, a, sc, yat, GISIK.a, GISIK.k, GISIK.c, W, H, DPR, G3.kal); if (!r) return false;
+    const [x, y, w, h, pr] = r; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.drawImage(G3.api.tuvalG, 0, 0, w * pr, h * pr, x, y, w, h); ctx.restore(); G3.ciz1 = true; return true;
+  } catch (e) { console.warn('3D gemi çizilemedi, 2D çizime dönülüyor', e); G3.durum = 'hata'; return false; }
 }
 if (G3.sec === '3d') setTimeout(g3Yukle, 600);
 /* çizilmiş arka plan katmanları: yıldız alanı + galaksi tipine göre karışan bulutsular */
@@ -116,7 +124,7 @@ function sistemCiz(s, t, X, Y, etiket, faz = 0) {   // faz 0: hepsi 2D · 1: 3D'
     for (const p of s.gez) { const r = p.R * z; if (r < 18) continue; ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.stroke(); }
   }
   // asteroit kuşağı
-  if (s.kusak && faz !== 2) kusakCiz(s, t, X, Y);
+  if (s.kusak && faz !== 2) kusakCiz(s, t, X, Y, faz);
   // yıldız
   if (s.Y.kd) karaDelikCiz(s, t, X, Y, faz); else yildizCiz(s, t, X, Y, faz);
   // gezegenler
@@ -200,18 +208,20 @@ function karaDelikCiz(s, t, X, Y, faz = 0) {
   ctx.strokeStyle = 'rgba(255,200,140,.3)'; ctx.lineWidth = Math.max(1, R * 0.25); ctx.beginPath(); ctx.arc(X, Y, R * 1.3, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
   disk(1);
 }
-function kusakCiz(s, t, X, Y) {
+function kusakCiz(s, t, X, Y, faz = 0) {
   const z = cam.z, K = s.kusak, RR = (K.R + K.W) * z, rr = (K.R - K.W) * z;
   const d = Math.hypot(X - W / 2, Y - H / 2), ek = Math.hypot(W, H) / 2;
   if (d - RR > ek || rr - d > ek) return;
   if (z < 0.05) { ctx.strokeStyle = 'rgba(180,170,150,.09)'; ctx.lineWidth = K.W * 2 * z; ctx.beginPath(); ctx.arc(X, Y, K.R * z, 0, TAU); ctx.stroke(); return; }
-  const rot = t * K.w;
+  const rot = t * K.w, k3 = faz === 1 ? [] : null; /* 3D'de büyük kayalar dönen 3D taş olur, küçükler nokta kalır */
   for (const a of K.tas) {
     const ang = a[0] + rot * (1 + a[1] / K.R * 0.5), r = (K.R + a[1]) * z, x = X + Math.cos(ang) * r, y = Y + Math.sin(ang) * r;
     if (x < -10 || x > W + 10 || y < -10 || y > H + 10) continue;
     const sz = Math.max(0.8, a[2] * z * 2.2); ctx.fillStyle = `rgba(${(150 * a[3]) | 0},${(140 * a[3]) | 0},${(128 * a[3]) | 0},.9)`;
+    if (k3 && sz >= G3_KAYA) { k3.push(x, y, sz, a[3], a[0]); continue; }
     if (sz < 2.5) ctx.fillRect(x, y, sz, sz); else { if (!KAYA.length) kayaKur(); const ka = KAYA[(a[0] * 1000 | 0) % KAYA.length], la = Math.atan2(Y - y, X - x); ctx.save(); ctx.translate(x, y); ctx.rotate(la); ctx.globalAlpha = kis(a[3] + 0.1, 0.6, 1); ctx.drawImage(ka, -sz * 1.25, -sz * 1.25, sz * 2.5, sz * 2.5); ctx.restore(); ctx.globalAlpha = 1; }
   }
+  if (k3 && k3.length) G3.liste.push({ k: 'kus', id: 'b:' + s.t.k, X, Y, r: k3 });
 }
 function halkaCiz(h, X, Y, sr, yarim) {
   ctx.save(); ctx.translate(X, Y); ctx.rotate(h.rot); ctx.beginPath(); const m = sr * (h.dis + 0.2); if (yarim < 0) ctx.rect(-m, -m, m * 2, m); else ctx.rect(-m, 0, m * 2, m); ctx.clip(); ctx.scale(1, h.tilt);
@@ -491,7 +501,8 @@ function gemiCizGenel(X, Y, a, sc, tip, renk, tema, o) {
   itkiCiz(tip, TM, o.itki || 0, o.warp || 0, o.t || 0, o.olcek || 1, o.iz);
   // dinamik ışık: yıldız yönü
   const la = GISIK.a - a, lx = Math.cos(la), ly = Math.sin(la), R = sp.R, k = GISIK.k;
-  ctx.drawImage(sp.gorsel ? gorselLit(sp, la, k) : sp.c, sp.x0, sp.y0, sp.c.width / (sp.ss || SS), sp.c.height / (sp.ss || SS));
+  const d3 = sp.gorsel && !o.duz && g3Acik() && sc * R >= G3_GEMI && g3GemiCiz(sp, X, Y, a, sc, o.yatis || 0);
+  if (!d3) ctx.drawImage(sp.gorsel ? gorselLit(sp, la, k) : sp.c, sp.x0, sp.y0, sp.c.width / (sp.ss || SS), sp.c.height / (sp.ss || SS));
   let g; if (!sp.gorsel) {
   ctx.save(); ctx.beginPath(); GV.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.clip();
   g = ctx.createLinearGradient(lx * R, ly * R, -lx * R, -ly * R); g.addColorStop(0, 'rgba(0,0,8,0)'); g.addColorStop(0.42, 'rgba(0,0,8,0)'); g.addColorStop(0.7, `rgba(0,2,12,${(0.32 + 0.22 * k).toFixed(2)})`); g.addColorStop(1, `rgba(0,2,12,${(0.55 + 0.25 * k).toFixed(2)})`);
@@ -579,7 +590,8 @@ function gemiCiz(t) {
   }
   ctx.globalCompositeOperation = 'source-over';
   rcsCiz();
-  gemiCizGenel(X, Y, SH.a, s, kapsul ? 'kapsul' : gemiTip, gemiRenk, 'oyuncu', { itki: SH.itki, warp: SH.warp, t, nav: !kapsul, hasar: hasarFlas, iz: IZR[KOZM.sec.iz] });
+  { const da = G3.sonA == null ? 0 : Math.atan2(Math.sin(SH.a - G3.sonA), Math.cos(SH.a - G3.sonA)); G3.sonA = SH.a; G3.yat += (kis(da * 22, -0.6, 0.6) - G3.yat) * 0.1; } /* dönüşte yana yatma (3D) */
+  gemiCizGenel(X, Y, SH.a, s, kapsul ? 'kapsul' : gemiTip, gemiRenk, 'oyuncu', { itki: SH.itki, warp: SH.warp, t, nav: !kapsul, hasar: hasarFlas, iz: IZR[KOZM.sec.iz], yatis: G3.yat });
   if (oyunda && !kapsul && can < maxCan() * 0.6) govdeCatlak(X, Y, SH.a, s, can / maxCan(), t);
   if (!kapsul) { desenCiz(ctx, X, Y, SH.a, s, t); modCiz(ctx, X, Y, SH.a, s, gemiTip, t); }
 }

@@ -48,7 +48,7 @@ Yeni bir parça eklenecekse `kozmos/derle.py` içindeki `PARCALAR` listesine, o 
 
 ## 3D gök cisimleri (`kozmos/3d/sahne3d.js`)
 
-Yıldız, kara delik, gezegen, halka ve büyük uydular three.js ile ayrı bir tuvale çizilir; bu dosya derlemeye girmez, oyun onu
+Yıldız, kara delik, gezegen, halka, büyük uydular ve asteroit kuşağı three.js ile ayrı bir tuvale çizilir (gemiler `G3.api.gemi` ile kendi küçük alanlarına, resimleri kabartılarak); bu dosya derlemeye girmez, oyun onu
 `import()` ile yükler (three.js, Derin Mavi'nin `derin-mavi/3d/three.module.min.js` dosyasından gelir). Oyun tarafı `04-cizim.js`
 başındaki `G3` bölümüdür: `dunya()` iki geçiş yapar (faz 1: yörünge/kuşak/ışıma + 3D listesi, 3D resim tek `drawImage` ile konur,
 faz 2: etiket, istasyon, küçük uydular). Ayar: Ayarlar › Gök cisimleri görünümü (`kozmos-gorunum`, `?gorunum=2d`). Kalite

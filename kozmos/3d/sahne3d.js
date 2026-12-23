@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Kozmos — 3D gök cisimleri katmanı (1. aşama).
+/* Kozmos — 3D katman: gök cisimleri (1. aşama), asteroit kuşağı ve gemiler (2. aşama).
    Oyunun bütün kuralları, kamera ve arayüzü 2D oyunda (kozmos.html) kalır. Oyun her karede ekranda görünen yıldız,
    kara delik, gezegen, halka ve uyduların EKRAN konumlarını bir liste olarak verir; bu modül onları three.js ile kendi
    tuvaline çizer, oyun da sonucu çizim sırasındaki yerine (yörüngelerin üstüne, gemilerin altına) tek drawImage ile koyar.
@@ -85,6 +85,22 @@ void main(){ vec3 n = normalize(vN), v = vec3(0.0, 0.0, 1.0), p = vO * 5.0 + uS;
   col += uK * pow(1.0 - mu, 2.5) * 0.6;
   gl_FragColor = vec4(col, 1.0); }`;
 
+const V_KAYA = `attribute vec3 aL; attribute float aB; varying vec3 vN; varying vec3 vL; varying float vB; varying vec3 vO;
+void main(){ vO = position; mat4 m = modelMatrix * instanceMatrix; vN = normalize(mat3(m) * normal); vL = aL; vB = aB; gl_Position = projectionMatrix * viewMatrix * m * vec4(position, 1.0); }`;
+const F_KAYA = `varying vec3 vN; varying vec3 vL; varying float vB; varying vec3 vO;
+float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+void main(){ vec3 n = normalize(vN); float d = max(dot(n, normalize(vL)), 0.0), g = 0.8 + 0.4 * h3(floor(vO * 5.0));
+  vec3 c = vec3(0.6, 0.56, 0.5) * vB * g * (0.1 + 1.05 * d); gl_FragColor = vec4(c, 1.0); }`;
+const V_GEMI = `varying vec2 vUv; varying vec3 vN;
+void main(){ vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`;
+const F_GEMI = `uniform sampler2D uMap; uniform vec3 uL, uC; uniform float uK;
+varying vec2 vUv; varying vec3 vN;
+void main(){ vec4 tx = texture2D(uMap, vUv); if (tx.a < 0.02) discard;
+  vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+  float d = max(dot(n, uL), 0.0), s = pow(max(dot(n, normalize(uL + vec3(0.0, 0.0, 1.0))), 0.0), 28.0);
+  vec3 c = tx.rgb * (0.5 + 0.7 * d * (0.55 + 0.45 * uK)) + uC * s * 0.35 * (0.4 + 0.6 * uK);
+  gl_FragColor = vec4(c * tx.a, tx.a); }`;
+
 /* ---------- yardımcılar ---------- */
 const renk = (s, k = 1) => { const c = new THREE.Color(); try { c.setStyle(s.indexOf(',') > 0 && s.indexOf('(') < 0 ? `rgb(${s})` : s); } catch (e) { } return new THREE.Vector3(c.r * k, c.g * k, c.b * k); };
 function bulutDoku(tip) { /* eşdikdörtgen, yatayda kesintisiz bulut dokusu: yumuşak beyaz lekeler (sağ-sol kenarda tekrar çizilir) */
@@ -96,6 +112,26 @@ function bulutDoku(tip) { /* eşdikdörtgen, yatayda kesintisiz bulut dokusu: yu
     for (const ox of [-S, 0, S]) { const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(${rn},${al.toFixed(2)})`); g.addColorStop(1, `rgba(${rn},0)`); x.save(); x.translate(cx + ox, cy); x.scale(1, ry / rx); x.fillStyle = g; x.beginPath(); x.arc(0, 0, rx, 0, Math.PI * 2); x.fill(); x.restore(); }
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t;
+}
+function kayaGeo() { /* yumrulu taş: ikosahedronun köşeleri tohumlu gürültüyle içeri-dışarı itilir */
+  const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new THREE.Vector3(), H = new Map();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = v.x.toFixed(3) + v.y.toFixed(3) + v.z.toFixed(3); let f = H.get(k);
+    if (f == null) { f = 0.78 + 0.22 * (Math.sin(v.x * 5.1 + v.y * 2.3) * 0.5 + Math.sin(v.y * 4.7 - v.z * 3.9) * 0.35 + Math.sin(v.z * 6.3 + v.x * 1.7) * 0.25 + 0.5); H.set(k, f); }
+    v.multiplyScalar(f); p.setXYZ(i, v.x, v.y * 0.8, v.z * 0.9); }
+  g.computeVertexNormals(); return g;
+}
+function gemiGeo(sp) { /* resmin saydam olmayan kısmı kabartılır: kenarda ince, ortada kalın gövde */
+  const L = sp.c.width / sp.ss, Wd = sp.c.height / sp.ss, NX = 56, NY = Math.max(14, Math.round(NX * Wd / L));
+  const t = document.createElement('canvas'); t.width = NX + 1; t.height = NY + 1; const x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(sp.c, 0, 0, NX + 1, NY + 1);
+  const A = x.getImageData(0, 0, NX + 1, NY + 1).data, N = (NX + 1) * (NY + 1), D = new Float32Array(N), BUY = 1e9;
+  for (let i = 0; i < N; i++) D[i] = A[i * 4 + 3] > 90 ? BUY : 0;
+  const W1 = NX + 1; /* iki geçişli uzaklık dönüşümü (kenara uzaklık) */
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const k = j * W1 + i; if (!D[k]) continue; let m = BUY; if (i > 0) m = Math.min(m, D[k - 1] + 1); if (j > 0) m = Math.min(m, D[k - W1] + 1); if (i > 0 && j > 0) m = Math.min(m, D[k - W1 - 1] + 1.41); if (i < NX && j > 0) m = Math.min(m, D[k - W1 + 1] + 1.41); if (i === 0 || j === 0 || i === NX) m = Math.min(m, 1); D[k] = Math.min(D[k], m); }
+  for (let j = NY; j >= 0; j--) for (let i = NX; i >= 0; i--) { const k = j * W1 + i; if (!D[k]) continue; let m = D[k]; if (i < NX) m = Math.min(m, D[k + 1] + 1); if (j < NY) m = Math.min(m, D[k + W1] + 1); if (i < NX && j < NY) m = Math.min(m, D[k + W1 + 1] + 1.41); if (i > 0 && j < NY) m = Math.min(m, D[k + W1 - 1] + 1.41); if (j === NY || i === NX) m = Math.min(m, 1); D[k] = m; }
+  let mx = 1; for (let i = 0; i < N; i++) if (D[i] < BUY) mx = Math.max(mx, D[i]);
+  const g = new THREE.PlaneGeometry(L, Wd, NX, NY), p = g.attributes.position, kal = Wd * 0.16;
+  for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) { const k = j * W1 + i, h = D[k] ? Math.pow(Math.min(1, D[k] / mx), 0.55) * kal : 0; p.setZ(k, h); }
+  g.translate(sp.x0 + L / 2, -(sp.y0 + Wd / 2), 0); g.computeVertexNormals(); return g;
 }
 function halkaDoku(h) { /* 2D'deki şeritlerin aynısı, yarıçapa göre tek satırlık doku */
   const nb = h.b.length, w = (h.dis - 1.3) / nb * 1.25; let r0 = 9, r1 = 0; for (const b of h.b) { r0 = Math.min(r0, b.f - w / 2); r1 = Math.max(r1, b.f + w / 2); }
@@ -188,25 +224,73 @@ export function kur() {
 
   const ayMat = () => { const m = gezMat(); m.uniforms.uSu.value = 0; return m; };
 
+  const V2 = new THREE.Vector2();
+  function boyut(W, H, DPR, K) { const pr = Math.max(0.5, Math.min(DPR, K.pr * (DPR >= 1 ? 1 : DPR))); if (R.getPixelRatio() !== pr) R.setPixelRatio(pr); R.getSize(V2); if (V2.x !== W || V2.y !== H) R.setSize(W, H, false); return pr; }
+  function kamKur(W, H, maxZ) { const D = maxZ * 2 + 100; kam.left = -W / 2; kam.right = W / 2; kam.top = H / 2; kam.bottom = -H / 2; kam.near = 1; kam.far = D * 2; kam.position.set(W / 2, -H / 2, D); kam.lookAt(W / 2, -H / 2, 0); kam.updateProjectionMatrix(); }
+
+  /* asteroit kuşağı: tek toplu çizim (InstancedMesh), her taş kendi ekseninde yavaşça döner, ışık yıldızdan gelir */
+  const KMAX = 1500, kayaG = kayaGeo(), kayaL = new THREE.InstancedBufferAttribute(new Float32Array(KMAX * 3), 3), kayaB = new THREE.InstancedBufferAttribute(new Float32Array(KMAX), 1);
+  kayaG.setAttribute('aL', kayaL); kayaG.setAttribute('aB', kayaB);
+  const kayalar = new THREE.InstancedMesh(kayaG, new THREE.ShaderMaterial({ vertexShader: V_KAYA, fragmentShader: F_KAYA }), KMAX); kayalar.frustumCulled = false; kayalar.count = 0; sahne.add(kayalar);
+  const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3();
+  function kayaKur(liste, tk) {
+    let n = 0;
+    for (const o of liste) { if (o.k !== 'kus') continue; const r = o.r;
+      for (let i = 0; i < r.length && n < KMAX; i += 5) {
+        const x = r[i], y = r[i + 1], sz = r[i + 2] * 1.05, sd = r[i + 4] * 1000;
+        E3.set(sd % 6.28 + tk * 0.21 * ((sd % 7) / 7 + 0.3), (sd * 1.7) % 6.28 + tk * 0.13, (sd * 2.3) % 6.28); Q.setFromEuler(E3);
+        S3.set(sz * (0.85 + (sd % 3) * 0.12), sz * (0.75 + (sd % 5) * 0.06), sz * 0.9); P3.set(x, -y, 0); M4.compose(P3, Q, S3); kayalar.setMatrixAt(n, M4);
+        const lx = o.X - x, ly = -(o.Y - y), ld = Math.hypot(lx, ly) || 1; kayaL.setXYZ(n, lx / ld, ly / ld, 0.45); kayaB.setX(n, r[i + 3]); n++;
+      } }
+    kayalar.count = n; kayalar.visible = n > 0; if (n) { kayalar.instanceMatrix.needsUpdate = true; kayaL.needsUpdate = true; kayaB.needsUpdate = true; }
+  }
+
+  /* gemiler: her gemi resmi için bir kez kabartılmış gövde. Gemiler 2D çizim sırasında tek tek konduğu için ayrı, küçük bir
+     WebGL tuvaline çizilir: kopyalanan alan yalnız geminin kutusu kadardır (büyük tuvali her gemide yeniden kopyalamamak için). */
+  const tuvalG = document.createElement('canvas'); let RG = null, gBoy = 0;
+  try { RG = new THREE.WebGLRenderer({ canvas: tuvalG, alpha: true, antialias: false, premultipliedAlpha: true }); RG.outputColorSpace = THREE.LinearSRGBColorSpace; RG.setClearColor(0x000000, 0); } catch (e) { RG = null; }
+  tuvalG.addEventListener('webglcontextlost', e => { e.preventDefault(); RG = null; });
+  const kamG = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 1e4);
+  const sahneG = new THREE.Scene(), GEM = new Map();
+  function gemi(sp, X, Y, a, sc, yat, la, k, lc, W, H, DPR, kal) {
+    if (!RG) return null;
+    const K = KAL[kal] || KAL.tasarruf, pr = Math.max(0.5, Math.min(DPR, K.pr * (DPR >= 1 ? 1 : DPR))), r = (sp.R * 1.15 + 3) * sc, b = Math.ceil(r * 2);
+    if (X + r < 0 || X - r > W || Y + r < 0 || Y - r > H || b > 1400) return null;
+    if (RG.getPixelRatio() !== pr) { RG.setPixelRatio(pr); gBoy = 0; }
+    if (b > gBoy) { gBoy = Math.min(1400, Math.max(b, Math.ceil(gBoy * 1.3), 96)); RG.setSize(gBoy, gBoy, false); }
+    let n = GEM.get(sp.key);
+    if (!n || n.c !== sp.c) {
+      if (n) { sahneG.remove(n.grp); n.mesh.geometry.dispose(); n.mesh.material.dispose(); n.tx.dispose(); }
+      const tx = new THREE.CanvasTexture(sp.c); tx.anisotropy = 2;
+      const mesh = new THREE.Mesh(gemiGeo(sp), new THREE.ShaderMaterial({ vertexShader: V_GEMI, fragmentShader: F_GEMI, side: THREE.DoubleSide, transparent: true, premultipliedAlpha: true, uniforms: { uMap: { value: tx }, uL: { value: new THREE.Vector3(0, 0, 1) }, uC: { value: new THREE.Vector3(1, 1, 1) }, uK: { value: 0.5 } } }));
+      const grp = new THREE.Group(); grp.add(mesh); sahneG.add(grp); n = { grp, mesh, tx, c: sp.c }; GEM.set(sp.key, n);
+      if (GEM.size > 40) { const [ilk, v] = GEM.entries().next().value; if (v !== n) { sahneG.remove(v.grp); v.mesh.geometry.dispose(); v.mesh.material.dispose(); v.tx.dispose(); GEM.delete(ilk); } }
+    } else { GEM.delete(sp.key); GEM.set(sp.key, n); }
+    for (const v of GEM.values()) v.grp.visible = v === n;
+    n.grp.position.set(0, 0, 0); n.grp.rotation.set(0, 0, -a); n.grp.scale.setScalar(sc); n.mesh.rotation.x = -yat;
+    const U = n.mesh.material.uniforms; U.uL.value.set(Math.cos(la), -Math.sin(la), 0.6).normalize(); U.uK.value = k; U.uC.value.copy(renk(lc));
+    const D = sp.R * sc * 2 + 50; kamG.left = -b / 2; kamG.right = b / 2; kamG.top = b / 2; kamG.bottom = -b / 2; kamG.near = 1; kamG.far = D * 2; kamG.position.set(0, 0, D); kamG.lookAt(0, 0, 0); kamG.updateProjectionMatrix();
+    RG.setScissorTest(true); RG.setScissor(0, gBoy - b, b, b); RG.setViewport(0, gBoy - b, b, b); RG.render(sahneG, kamG); /* tuvalin sol üst köşesi */
+    return [X - b / 2, Y - b / 2, b, b, pr];
+  }
+
   function ciz(liste, W, H, t, kal, DPR) {
     if (kayip) throw new Error('webgl kayboldu');
     kare++; const tk = ((t % 3600) + 3600) % 3600; /* gölgelendiriciye küçük sayı gitsin (float hassasiyeti) */
-    const K = KAL[kal] || KAL.tasarruf, pr = Math.max(0.5, Math.min(DPR, K.pr * (DPR >= 1 ? 1 : DPR)));
-    if (R.getPixelRatio() !== pr) R.setPixelRatio(pr);
-    const sz = R.getSize(new THREE.Vector2()); if (sz.x !== W || sz.y !== H) R.setSize(W, H, false);
+    const K = KAL[kal] || KAL.tasarruf, pr = boyut(W, H, DPR, K);
     /* kamera: en büyük cismin derinliği kameraya çarpmasın diye uzaklık ayarlanır */
     let maxZ = 1, x0 = W, y0 = H, x1 = 0, y1 = 0;
     const kutu = (X, Y, r) => { r = r * 1.08 + 4; if (X + r < 0 || X - r > W || Y + r < 0 || Y - r > H) return; x0 = Math.min(x0, X - r); y0 = Math.min(y0, Y - r); x1 = Math.max(x1, X + r); y1 = Math.max(y1, Y + r); };
     for (const o of liste) {
       if (o.k === 'gez') { maxZ = Math.max(maxZ, o.sr * 1.2, o.halka ? o.sr * o.halka.dis * Math.sqrt(1 - o.halka.tilt * o.halka.tilt) : 0); kutu(o.X, o.Y, o.sr * Math.max(1.2, o.halka ? o.halka.dis + 0.25 : 0)); for (const a of o.ay) kutu(a.X, a.Y, a.r); }
       else if (o.k === 'yil') { maxZ = Math.max(maxZ, o.R); kutu(o.X, o.Y, o.R); }
+      else if (o.k === 'kus') { const r = o.r; for (let i = 0; i < r.length; i += 5) { kutu(r[i], r[i + 1], r[i + 2] * 1.3); maxZ = Math.max(maxZ, r[i + 2] * 1.5); } }
       else { maxZ = Math.max(maxZ, o.R, o.dis * Math.sqrt(1 - o.tilt * o.tilt)); kutu(o.X, o.Y, Math.max(o.dis, o.R * 1.2)); }
     }
     if (x1 <= x0 || y1 <= y0) return null;
     x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
     /* dik izdüşüm: ekrandaki her piksel 2D çizimle birebir aynı yere düşer (halka, uydu ve etiketler kaymaz) */
-    const D = maxZ * 2 + 100;
-    kam.left = -W / 2; kam.right = W / 2; kam.top = H / 2; kam.bottom = -H / 2; kam.near = 1; kam.far = D * 2; kam.position.set(W / 2, -H / 2, D); kam.lookAt(W / 2, -H / 2, 0); kam.updateProjectionMatrix();
+    kamKur(W, H, maxZ);
     const kr = sr => sr;
     const seg = K.seg;
     for (const o of liste) {
@@ -230,13 +314,14 @@ export function kur() {
       } else if (o.k === 'yil') {
         const n = yildiz(o); n.kare = kare; n.grp.visible = true; n.grp.position.set(o.X, -o.Y, 0); n.govde.scale.setScalar(kr(o.R)); n.govde.rotation.z = tk * 0.01; n.govde.geometry = sfer(Math.max(32, seg));
         const U = n.govde.material.uniforms; U.uT.value = tk; U.uOkt.value = K.oktav;
-      } else {
+      } else if (o.k === 'kd') {
         const n = karaDelik(o), r3 = kr(o.R), k = r3 / o.R; n.kare = kare; n.grp.visible = true; n.disk.visible = true;
         n.grp.position.set(o.X, -o.Y, 0); n.govde.scale.setScalar(r3);
         n.disk.position.set(o.X, -o.Y, 0); n.disk.rotation.set(-Math.acos(Math.min(0.999, o.tilt)), 0, -o.rot); n.dm.scale.setScalar(o.dis * k);
         const U = n.dm.material.uniforms; U.uIc.value = o.ic / o.dis; U.uDis.value = 1; U.uT.value = tk;
       }
     }
+    kayaKur(liste, tk);
     for (const [id, n] of NES) if (n.kare !== kare) {
       n.grp.visible = false; if (n.disk) n.disk.visible = false; if (n.aylar) for (const m of n.aylar) m.visible = false;
       if (kare - n.kare > 900) { /* uzun süre görünmeyen cismi bellekten at (paylaşılan küre ve dokular kalır) */
@@ -248,5 +333,5 @@ export function kur() {
     R.render(sahne, kam);
     return [x0, y0, x1 - x0, y1 - y0, pr];
   }
-  return { tuval, ciz, cihaz, _sahne: sahne, bilgi: () => ({ nesne: NES.size, ...R.info.render }) };
+  return { tuval, tuvalG, ciz, gemi, cihaz, _sahne: sahne, bilgi: () => ({ nesne: NES.size, ...R.info.render }) };
 }
