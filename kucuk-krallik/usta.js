@@ -240,21 +240,36 @@ function ustaSekmeHtml() {
   if (S.ustaHed) { const oto = ustaOtoPlan().length; if (oto) h += '<div class="btns" style="justify-content:center;margin-top:8px"><button class="sm" data-uoto="1" style="min-width:70%">🪄 ' + kkL('Boştakileri otomatik yerleştir', 'Auto-place idle masters') + ' (' + oto + ')</button></div>'; }
   h += '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Çağrı: her binanın her 5 seviyesi +1. İcazet: biten yükseltme +1, görev ödülü +3, zafer +1. Bir binada üstat çalıştırmak için o binanın yuvasını Araştırma › Üstatlar dalında aç (Ana bina yuvası açık gelir). Aynı üstat yeniden gelirse yıldızı artar; yıldız seviye sınırını yükseltir (5 + 5 × yıldız).', 'Calls: +1 for every 5 levels of each building. Licences: +1 per finished upgrade, +3 per quest reward, +1 per victory. To put a master to work in a building, open its slot under Research › Masters (the Town hall slot is open from the start). A repeat raises the star; stars raise the level cap (5 + 5 × stars).') + '</small></p></article>';
   if (sahip.length) {
+    // 17.359: iki sütunlu küçük kartlar; Yükselt ve Ata dokununca açılan pencerede (ustaKartAc)
     h += '<div class="ustl">' + sahip.map(function (u) {
-      const c = K[u.id], sv = c.sv || 1, cap = ustaCap(u), yer = ustaNerede(u), bed = ustaBedel(sv), dolu = sv >= cap;
-      return '<article class="card ustk"><span class="usti" data-ub="' + u.id + '">' + ustaSimge(u) + '</span><div class="ustm"><b data-ub="' + u.id + '">' + kkEsc(ustaAd(u)) + ' <small class="usty">' + ustaYildizYaz(u) + '</small></b>' +
-        '<small>' + kkEsc(kkL(u.d, u.de)) + '</small>' +
-        '<small class="ustyer">' + (yer && D[yer] ? '🏠 ' + kkEsc(kkT(D[yer].n)) + ': ' + kkEsc(ustaEtki(u, yer)) + (yer === u.b ? '' : kkL(' (yarım etki)', ' (half effect)')) : (ustaYuva(u.b) ? '💤 ' : '🔒 ') + kkL('boşta · kendi binası: ', 'idle · home: ') + kkEsc(kkT(D[u.b].n)) + ' · ' + kkEsc(ustaEtki(u, u.b)) + (ustaYuva(u.b) ? '' : kkL(' · yuva araştırması gerekli', ' · slot research needed'))) + '</small>' +
-        '<div class="btns wrapb" style="margin-top:6px"><span class="ustsv">' + kkL('Sv ', 'Lv ') + sv + '/' + cap + '</span><button class="sm' + (dolu || icz < bed ? ' g' : '') + '" data-uy="' + u.id + '"' + (dolu ? ' disabled' : '') + '>' + (dolu ? (ustaYildiz(u) >= USTA_YMAX ? kkL('En yüksek', 'Max') : kkL('Yıldız gerek', 'Needs a star')) : kkL('Yükselt', 'Upgrade') + ' · ' + ICZ_IKH + ' ' + bed) + '</button>' +
-        '<button class="sm g" data-ua="' + u.id + '">' + kkL('Ata', 'Assign') + '</button></div></div></article>';
+      const sv = K[u.id].sv || 1, cap = ustaCap(u), yer = ustaNerede(u), bed = ustaBedel(sv), hz = sv < cap && icz >= bed;
+      return '<button type="button" class="hrow ustt' + (hz ? ' hz' : '') + '" data-uk="' + u.id + '"><span class="usttu">' + ustaSimge(u) + '<span class="ustts"><small class="usty">' + ustaYildizYaz(u) + '</small><small>' + kkL('Sv ', 'Lv ') + sv + '/' + cap + '</small>' + (hz ? '<span class="hpill">⬆ ' + kkL('hazır', 'ready') + '</span>' : '') + '</span></span><b>' + kkEsc(ustaAd(u)) + '</b><small>' + (yer && D[yer] ? '🏠 ' + kkEsc(kkT(D[yer].n)) : '💤 ' + kkL('boşta', 'idle')) + '</small></button>';
     }).join('') + '</div>';
   }
-  if (yok.length) h += '<h2 style="margin-top:14px">' + kkL('Henüz gelmeyenler', 'Not yet arrived') + '</h2><article class="card"><div class="ustyok">' + yok.map(function (u) { return '<span data-ub="' + u.id + '" title="' + kkEsc(kkL(u.d, u.de)) + '">' + ustaSimge(u, 'ustmi') + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkEsc(kkT(D[u.b].n)) + '</small></span>'; }).join('') + '</div></article>';
+  if (yok.length) h += '<details class="card ustyd"><summary>' + kkL('Henüz gelmeyenler', 'Not yet arrived') + ' (' + yok.length + ')</summary><div class="ustyok">' + yok.map(function (u) { return '<span data-ub="' + u.id + '" title="' + kkEsc(kkL(u.d, u.de)) + '">' + ustaSimge(u, 'ustmi') + ' ' + kkEsc(ustaAd(u)) + ' <small>' + kkEsc(kkT(D[u.b].n)) + '</small></span>'; }).join('') + '</div></details>';
   return h;
+}
+// üstadın penceresi: nerede çalışıyor, etkisi, Yükselt ve Ata
+function ustaKartHtml(u) {
+  const c = ustaK()[u.id] || {}, icz = S.icz || 0, sv = c.sv || 1, cap = ustaCap(u), yer = ustaNerede(u), bed = ustaBedel(sv), dolu = sv >= cap;
+  return '<div class="ustk"><span class="usti" data-ub="' + u.id + '">' + ustaSimge(u) + '</span><div class="ustm"><b><small class="usty">' + ustaYildizYaz(u) + '</small> <span class="ustsv">' + kkL('Sv ', 'Lv ') + sv + '/' + cap + '</span></b>' +
+    '<small>' + kkEsc(kkL(u.d, u.de)) + '</small>' +
+    '<small class="ustyer">' + (yer && D[yer] ? '🏠 ' + kkEsc(kkT(D[yer].n)) + ': ' + kkEsc(ustaEtki(u, yer)) + (yer === u.b ? '' : kkL(' (yarım etki)', ' (half effect)')) : (ustaYuva(u.b) ? '💤 ' : '🔒 ') + kkL('boşta · kendi binası: ', 'idle · home: ') + kkEsc(kkT(D[u.b].n)) + ' · ' + kkEsc(ustaEtki(u, u.b)) + (ustaYuva(u.b) ? '' : kkL(' · yuva araştırması gerekli', ' · slot research needed'))) + '</small></div></div>' +
+    '<p class="eff" style="margin:10px 0 0"><small>' + kkL('İcazetin: ', 'Your licences: ') + ICZ_IKH + ' ' + fmt(icz) + '</small></p>' +
+    '<div class="btns" style="margin-top:8px;justify-content:flex-end"><button class="sm g" data-ua="' + u.id + '">' + kkL('Ata', 'Assign') + '</button><button class="sm' + (dolu || icz < bed ? ' g' : '') + '" data-uy="' + u.id + '"' + (dolu ? ' disabled' : '') + '>' + (dolu ? (ustaYildiz(u) >= USTA_YMAX ? kkL('En yüksek', 'Max') : kkL('Yıldız gerek', 'Needs a star')) : kkL('Yükselt', 'Upgrade') + ' · ' + ICZ_IKH + ' ' + bed) + '</button></div>';
+}
+function ustaAtaAc(id) { const u = ustaDef(id); if (!u) return; if (!D[u.b] || !(S.lv[u.b] >= 1)) return toast(kkL('Önce ' + kkT(D[u.b].n) + ' binasını kur', 'Build the ' + kkT(D[u.b].n) + ' first')); kahBinaPencere(u.b); }
+function ustaKartAc(id) {
+  const u = ustaDef(id); if (!u || !ustaVar(u)) return;
+  kkMAc(kkEsc(ustaAd(u)), ustaKartHtml(u), function (e, b) {
+    if (!b || b.disabled) return;
+    if (b.dataset.uy) { ustaYukselt(b.dataset.uy); ustaSekmeCiz(true); ustaKartAc(id); }
+    else if (b.dataset.ua) { kkMKapat(); ustaAtaAc(id); }
+  });
 }
 function ustaSekmeCiz(zorla) {
   const p = document.getElementById('ustaP'); if (!p) return;
-  const h = ustaSekmeHtml(); if (p._h !== h) { p._h = h; p.innerHTML = h; }
+  const h = ustaSekmeHtml(); if (p._h !== h) { const d = p.querySelector('.ustyd'), ac = d && d.open; p._h = h; p.innerHTML = h; if (ac) { const y = p.querySelector('.ustyd'); if (y) y.open = true; } }
 }
 function ustaSekmeKur(pane) {
   if (!pane || document.getElementById('ustaP')) return;
@@ -266,8 +281,7 @@ function ustaSekmeKur(pane) {
     if (b.dataset.uoto) return ustaOtoYerlestir();
     if (b.dataset.uc) return ustaCagir(+b.dataset.uc);
     if (b.dataset.ucm) return ustaCagir(1, true);
-    if (b.dataset.uy) return ustaYukselt(b.dataset.uy);
-    if (b.dataset.ua) { const u = ustaDef(b.dataset.ua); if (!u) return; if (!D[u.b] || !(S.lv[u.b] >= 1)) return toast(kkL('Önce ' + kkT(D[u.b].n) + ' binasını kur', 'Build the ' + kkT(D[u.b].n) + ' first')); kahBinaPencere(u.b); }
+    if (b.dataset.uk) return ustaKartAc(b.dataset.uk);
   });
 }
 
@@ -343,6 +357,7 @@ function ustaInit() {
     '.ustsay{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.ustsay b{display:block;font-size:19px}.ustsay small{color:var(--mute)}' +
     '.ustl{display:grid;gap:10px;margin-top:10px}.ustk{display:flex;gap:12px;align-items:flex-start}.usti{font-size:38px;line-height:1.1;flex:0 0 46px;text-align:center}.ustm{flex:1;min-width:0}.ustm>b{display:block;font-size:16px}.ustm>small{display:block;color:var(--mute);margin-top:2px}.ustm>small.ustyer{color:var(--ok,#4a6b2f);font-weight:700}' +
     '.usty{color:#b8860b;letter-spacing:1px;white-space:nowrap}.ustsv{font-weight:800;align-self:center;margin-right:auto}' +
+    '.ustl{grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:640px){.ustl{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}html body .ustl button.ustt{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0;padding:10px;min-height:104px;min-width:0;border-radius:14px;text-align:left}.ustt .usttu{display:flex;gap:8px;align-items:center;min-height:50px}.ustt .ustp{width:50px;height:50px;flex:none}.ustt .ustts{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.ustt .ustts small{font-size:11.5px;white-space:nowrap}.ustt>b{font-size:14px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.ustt>small,.ustt .ustts small:not(.usty){color:var(--mute)}.ustt>small{font-size:12px}.ustt .hpill{background:#D9A93C;color:#3a2a08;font-size:10.5px;padding:1px 6px}.ustt.hz{border-color:#D9A93C!important}.ustyd{margin-top:12px}.ustyd summary{cursor:pointer;font-weight:800;min-height:28px}.ustyd .ustyok{margin-top:8px}' +
     '.ustyok{display:flex;flex-wrap:wrap;gap:6px}.ustyok span{padding:4px 8px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;opacity:.75}.ustyok small{color:var(--mute)}' +
     '.ustg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.ustg.tek{grid-template-columns:minmax(0,220px);justify-content:center}.ustc{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.ustc.yeni{border-color:#c9a145;box-shadow:0 0 0 2px rgba(201,161,69,.35)}.ustc b{font-size:14px}.ustc small{color:var(--mute);font-size:12px}.ustc em{font-style:normal;font-weight:800;font-size:12.5px;color:#8a5a12}';
   document.head.appendChild(st);

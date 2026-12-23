@@ -54,6 +54,7 @@ function nkVurgu(L) {
   clearInterval(_nkVT); document.querySelectorAll('.kkVurgu').forEach(function (x) { x.classList.remove('kkVurgu'); });
   let n = 0, el = null, kaydi = false;
   _nkVT = setInterval(function () {
+    if (!kaydi && typeof sktKod !== 'undefined' && Date.now() - sktKod < 1500) return clearInterval(_nkVT); // 17.359: bir kutunun kartına gidildi (sayfakutu.js)
     // ilk görünür nedeni bul (ör. ödül düğmesi kapalı bir bölümdeyse sıradakine geç)
     if (!el || !el.isConnected) { el = null; for (let i = 0; i < L.length && !el; i++) { const x = L[i](); if (x && !nkGor(x)) nkAc(x); if (nkGor(x)) el = x; } }
     if (el && !el.classList.contains('kkVurgu')) el.classList.add('kkVurgu');

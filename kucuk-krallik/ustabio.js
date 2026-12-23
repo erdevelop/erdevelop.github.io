@@ -47,7 +47,7 @@ const USTA_BIO = {
   pirireis: ['1465 – 1553', 'Osmanlı denizcisi ve haritacı. 1513’te çizdiği dünya haritası Amerika kıyılarını gösterir; “Kitâb-ı Bahriye” Akdeniz’in liman liman rehberidir.', 'Ottoman seaman and cartographer. His world map of 1513 shows the coasts of America; his “Book of Navigation” is a port-by-port guide to the Mediterranean.']
 };
 function ustaBilgiSira() {
-  const L = []; try { document.querySelectorAll('#ustaP [data-ub]').forEach(function (e) { if (L.indexOf(e.dataset.ub) < 0) L.push(e.dataset.ub); }); } catch (e) { }
+  const L = []; try { document.querySelectorAll('#ustaP [data-ub],#ustaP [data-uk]').forEach(function (e) { const i = e.dataset.ub || e.dataset.uk; if (L.indexOf(i) < 0) L.push(i); }); } catch (e) { }
   return L.length ? L : KK_USTA.map(function (u) { return u.id; });
 }
 function ustaBilgi(id) {
