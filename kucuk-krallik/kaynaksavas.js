@@ -23,6 +23,8 @@
   function dost(x) { return !!(x && x.l && x.l === benLonca()); }
   function oyIsgal(o) { const x = oyKayit(o); return x && !dost(x) ? x : null; }
   window.ksIsgalci = function (o) { return isgalci(o) || oyIsgal(o); };
+  // 17.344: alanda çizilen (NPC, oyuncu ya da loncadaş) birlik var mı; varsa alan sisin altında da görünür ve seçilir
+  window.ksToplayan = function (o) { return !!(o && o.k === 'res' && (isgalci(o) || oyKayit(o))); };
   window.ksIsgalObj = function (id) { const o = (S.mobj || []).find(function (x) { return x.id === id; }); return !!(o && o.k === 'res' && window.ksIsgalci(o)); };
   function ordTemiz(X) { const r = {}; for (const k in (X || {})) { const v = Math.round(+X[k] || 0); if (U[k] && v > 0) r[k] = v; } return r; }
   function benGuc() { try { const cm = (1 + .005 * Math.min(kkTacKaz(), 60)) * (1 + .01 * S.sk.war) * (1 + .01 * (S.rel || 0)) * (1 + wonV('zafer')) * (1 + crB('savas')) * komMul(); return Math.round((1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm * 100) / 100; } catch (e) { return 1; } }
