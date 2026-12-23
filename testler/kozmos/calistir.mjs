@@ -543,7 +543,8 @@ test('çekim manevrası: elle uçarken yıldıza sürüklenince/gaz verince çar
       const yr = s.t.yr; KOZ.SH.x = s.x - yr * 1.12 - 3500; KOZ.SH.y = durum === 'yan' ? s.y + yr * 1.12 + 1500 : s.y; KOZ.SH.vx = 900; KOZ.SH.vy = 0; KOZ.SH.a = 0;
       if (durum === 'gaz' || durum === 'boost') dispatchEvent(new KeyboardEvent('keydown', { key: 'w', code: 'KeyW' })); if (durum === 'boost') dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', code: 'ShiftLeft', shiftKey: true }));
       const t0 = performance.now(); let enY = Infinity, man = false;
-      while (performance.now() - t0 < 7000) { await new Promise(r => setTimeout(r, 40)); enY = Math.min(enY, Math.hypot(KOZ.SH.x - s.x, KOZ.SH.y - s.y) / yr); if (KOZ.cmT > 0) man = true; }
+      /* süre kare hızına bağlı olmasın: yazılım WebGL'de (3D açık) kareler yavaşlar, oyun zamanı da yavaşlar; bu yüzden en çok 12 sn beklenir */
+      while (performance.now() - t0 < 12000) { await new Promise(r => setTimeout(r, 40)); enY = Math.min(enY, Math.hypot(KOZ.SH.x - s.x, KOZ.SH.y - s.y) / yr); if (KOZ.cmT > 0) man = true; }
       dispatchEvent(new KeyboardEvent('keyup', { key: 'w', code: 'KeyW' })); dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', code: 'ShiftLeft' }));
       return { enYakin: +enY.toFixed(3), man, hasarsiz: KOZ.can >= can0 - 0.5 };
     }, durum);
