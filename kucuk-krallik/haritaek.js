@@ -148,7 +148,7 @@
   }
   function w2m(x, y, r) { return [r.x + (x + WN * WTW / 2) / (WN * WTW) * r.w, r.y + (y + WTH / 2) / (WN * WTH) * r.h]; }
   window.hrEkranCiz = function (c, cw, ch, dpr, now) {
-    if (wTerRow >= 0) return;
+    if (!wTerHazir()) return;
     c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     // orta karo rozeti
     const t = hrTileAt(wcam.x, wcam.y), ok = hrIc(t[0], t[1]), s = '📍 ' + (ok ? t[0] + ':' + t[1] : '—') + '  ·  🏰 ' + KXY()[0] + ':' + KXY()[1];

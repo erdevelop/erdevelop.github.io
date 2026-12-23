@@ -51,7 +51,7 @@
     const now = Date.now(); if (!zorla && now - sonT < 450) return; sonT = now;
     const d = kur(); if (!d) return;
     const A = S.sefer || [];
-    const kapali = (typeof wTerRow !== 'undefined' && wTerRow >= 0) || (typeof krhAcikMi === 'function' && krhAcikMi());
+    const kapali = !wTerHazir() || (typeof krhAcikMi === 'function' && krhAcikMi());
     if (!A.length || kapali) { if (!d.classList.contains('hide')) d.classList.add('hide'); return; }
     d.classList.remove('hide');
     const gz = gizli(), mx = typeof sefMax === 'function' ? sefMax() : 0, sy = A.length;

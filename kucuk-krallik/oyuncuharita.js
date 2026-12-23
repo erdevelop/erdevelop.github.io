@@ -128,11 +128,12 @@
         '<br>' + kkL('Skor: ', 'Score: ') + '<b>' + fmt(+u.skor || 0) + '</b> · ' + kkL('Ana bina Sv ', 'Town hall Lv ') + sv +
         (lg ? '<br>' + lg[2] + ' ' + kkT(lg[1]) + ' · ' + fmt(+u.kupa || 0) + ' 🏆' : '');
       if (varOrdu) body += '<br>' + kkL('Ordu: ', 'Army: ') + kkEsc(typeof ordText === 'function' ? ordText(ordu) : '') + (typeof sparTahmin === 'function' ? ' · 🔍 ' + kkEsc(sparTahmin(rakip(u))) : '');
+      else body += '<br>' + kkL('Evde ordusu yok', 'No army at home'); // 17.350: düğme sırasını sıkıştırmasın
       body += '<br><small style="color:var(--mute)">' + kkL('Dostça düello bir simülasyondur: kimse asker ya da kaynak kaybetmez, kazanırsan kupa ve biraz altın alırsın.', 'A friendly duel is a simulation: nobody loses soldiers or resources; win and you gain trophies and a little gold.') + '</small>';
       const arma = typeof kkArma === 'function' ? kkArma(u.arma) : '';
       return '<article class="card"><div class="top"><h3>' + arma + '🏰 ' + kkEsc(e.label) + '</h3><span class="lv">👤 ' + kkL('Oyuncu', 'Player') + '</span></div><p class="eff">' + body + '</p>' +
-        '<div class="foot" style="gap:8px;align-items:center"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(e.i, e.j) : '') + '</small><span class="btns" style="gap:6px">' +
-        (varOrdu ? '<button data-oyd="' + kkEsc(e.id) + '">⚔️ ' + kkL('Dostça düello', 'Friendly duel') + '</button>' : '<small style="color:var(--mute)">' + kkL('Henüz ordusu yok', 'No army yet') + '</small>') + '</span></div></article>';
+        '<div class="foot" style="gap:8px;align-items:center;flex-wrap:wrap"><small style="color:var(--mute)">' + (typeof hrKonumYazi === 'function' ? hrKonumYazi(e.i, e.j) : '') + '</small><span class="btns" style="gap:6px">' +
+        (varOrdu ? '<button data-oyd="' + kkEsc(e.id) + '">⚔️ ' + kkL('Dostça düello', 'Friendly duel') + '</button>' : '') + '</span></div></article>';
     };
   }
   function duello(id) {

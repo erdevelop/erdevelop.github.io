@@ -383,8 +383,10 @@ const KI_IS = {
 // köylüyü yürüdüğü yöne çevir: sahnedeki konumu ölçülür, sola gidiyorsa resim aynalanır
 function koyYon() {
   const h = $('kkhalkA') || $('kkhalk'); if (!h || document.hidden || KZ.drag || KZ.pinch || KZ.suz) return;
-  h.querySelectorAll('g.kkky').forEach(function (g) {
-    let x; try { x = g.getCTM().e; } catch (e) { return; }
+  // 17.350: önce hepsi ölçülür, sonra yazılır (ölç-yaz-ölç her köylüde yerleşimi yeniden hesaplatıyordu)
+  const L = []; h.querySelectorAll('g.kkky').forEach(function (g) { try { L.push([g, g.getCTM().e]); } catch (e) { } });
+  L.forEach(function (p) {
+    const g = p[0], x = p[1];
     const o = g._x; g._x = x; if (o === undefined || Math.abs(x - o) < .15) return;
     const sol = x < o; if (g._sol === sol) return; g._sol = sol;
     const y = g.firstElementChild; if (y) y.setAttribute('transform', sol ? 'scale(-1 1)' : '');

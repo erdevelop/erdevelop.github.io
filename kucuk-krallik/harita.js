@@ -88,8 +88,19 @@ function wMoistRaw(u,v){return wFbm(u/4.6+40,v/4.6+11)-(1-wSeyrek(u,v))*.075;}
 // ızgara örnekleri (karo başına WGS örnek) + rezerv noktalarda düzleştirme
 function wField(F,u,v){const gu=(u-WGO)*WGS,gv=(v-WGO)*WGS;if(gu<0||gv<0||gu>=WGN-1||gv>=WGN-1)return F===WEL?-.6:.3;const i=gu|0,j=gv|0,fu=gu-i,fv=gv-j,a=F[i*WGN+j],b=F[(i+1)*WGN+j],c=F[i*WGN+j+1],d=F[(i+1)*WGN+j+1];return a+(b-a)*fu+(c-a)*fv+(a-b-c+d)*fu*fv;}
 function wTypeAt(e,m,u,v){const rim=Math.hypot(u-WC,v-WC)>WC-2.5;if(e<.1)return rim?'sea':'water';if(e<.14)return 'sand';if(e>.6)return 'mount';if(m>.53)return 'forest';return 'grass';}
+/* 17.350: 1,17 milyon ızgara noktası açılışta tek tek hesaplanınca ~0,6 sn sürüyordu. Gürültü ızgarada ayrıktır: satırın köşe değerleri
+   bir kez hesaplanıp kullanılır. Sonuç wElevRaw / wMoistRaw ile bit bit aynıdır (karolar ve kayıtlı konumlar değişmez); formül değişirse burası da değişmeli. */
+function wIzgara(fx,fy){const n=WGN,Y=new Int32Array(n),V=new Float64Array(n);let y0=1e9,y1=-1e9;for(let j=0;j<n;j++){const y=fy(WGO+j/WGS),yi=Math.floor(y),f=y-yi;Y[j]=yi;V[j]=f*f*(3-2*f);if(yi<y0)y0=yi;if(yi>y1)y1=yi;}for(let j=0;j<n;j++)Y[j]-=y0;
+ const m=y1-y0+2,A=new Float64Array(m),B=new Float64Array(m);let xs=null;return function(u,R){const x=fx(u),xi=Math.floor(x),f=x-xi,w=f*f*(3-2*f);if(xi!==xs){xs=xi;for(let k=0;k<m;k++){A[k]=wHash(xi,y0+k);B[k]=wHash(xi+1,y0+k);}}
+  for(let j=0;j<n;j++){const q=Y[j],v=V[j],a=A[q],b=B[q],c=A[q+1],d=B[q+1];R[j]=a+(b-a)*w+(c-a)*v+(a-b-c+d)*w*v;}};}
+function wAlanDoldur(){const n=WGN,yeni=function(){return new Float64Array(n);},tek=function(fx,fy){const g=wIzgara(fx,fy),R=yeni();return {R:R,s:function(u){g(u,R);}};};
+ const fbm=function(b,p,q){const X=function(t){return t/b+p;},Y=function(t){return t/b+q;},a=tek(X,Y),c=tek(function(t){return X(t)*2.07+17;},function(t){return Y(t)*2.07+3;}),d=tek(function(t){return X(t)*4.3+5;},function(t){return Y(t)*4.3+29;}),e=tek(function(t){return X(t)*8.9+41;},function(t){return Y(t)*8.9+13;}),R=yeni();return {R:R,s:function(u){a.s(u);c.s(u);d.s(u);e.s(u);for(let j=0;j<n;j++)R[j]=a.R[j]*.5+c.R[j]*.26+d.R[j]*.15+e.R[j]*.09;}};};
+ const n1=tek(function(u){return u/3.2+50;},function(v){return v/3.2+60;}),n2=tek(function(u){return u/1.4+9;},function(v){return v/1.4+70;}),n3=tek(function(u){return u/4+21;},function(v){return v/4+9;}),F=fbm(6.5,3,7),M=fbm(4.6,40,11),K=fbm(14,91,57),H=[n1,n2,n3,F,M,K];
+ for(let i=0;i<n;i++){const u=WGO+i/WGS;for(let k=0;k<6;k++)H[k].s(u);
+  for(let j=0;j<n;j++){const v=WGO+j/WGS,dc=Math.hypot(u-WC,v-WC),d=dc/(WC+.4)+(n1.R[j]-.5)*.32+(n2.R[j]-.5)*.08,f=F.R[j],ridge=1-Math.abs(n3.R[j]*2-1);let e=.16+f*.42+Math.pow(ridge,3)*Math.max(0,f-.45)*.9-wSm(.72,1.02,d)*.7;if(dc<3.4){const k=dc/3.4;e=e*k+.3*(1-k);}
+   WEL[i*n+j]=e;WMO[i*n+j]=M.R[j]-(1-wSm(.5,.68,K.R[j]))*.075;}}}
 function wEnsure(){if(WTILE)return;WGN=Math.ceil((WN-2*WGO)*WGS)+2;WEL=new Float32Array(WGN*WGN);WMO=new Float32Array(WGN*WGN);
- for(let i=0;i<WGN;i++)for(let j=0;j<WGN;j++){const u=WGO+i/WGS,v=WGO+j/WGS;WEL[i*WGN+j]=wElevRaw(u,v);WMO[i*WGN+j]=wMoistRaw(u,v);}
+ wAlanDoldur();
  WTILE=[];for(let i=0;i<WN;i++){WTILE.push([]);for(let j=0;j<WN;j++)WTILE[i].push(wTypeAt(wField(WEL,i,j),wField(WMO,i,j),i,j));}
  const used={},spots=[],mark=function(p){used[p[0]+','+p[1]]=1;spots.push(p);WTILE[p[0]][p[1]]='grass'};[WFIX.me,WFIX.boss,WFIX.wave].concat(WFIX.lords,WFIX.npc).forEach(mark);
  WTERP=[];for(let n=0;n<40;n++){const r=3.6+n*0.42,an=n*2.399963;let best=null;for(let k=0;k<60&&!best;k++){const rr=r+(k>>3)*0.8,aa=an+(k%8)*0.35,ti=Math.round(WC+rr*Math.cos(aa)),tj=Math.round(WC+rr*Math.sin(aa));if(ti<1||tj<1||ti>WN-2||tj>WN-2)continue;if(WTILE[ti][tj]==='sea')continue;let ok=true;for(let di=-1;di<=1&&ok;di++)for(let dj=-1;dj<=1;dj++)if(used[(ti+di)+','+(tj+dj)]){ok=false;break;}if(ok)best=[ti,tj];}if(!best)best=[WC+((n%7)-3),WC+3+((n/7)|0)];WTERP.push(best);mark(best);}
@@ -122,10 +133,37 @@ function wTerColor(u,v){const e=wField(WEL,u,v),m=wField(WMO,u,v);
  c=wMevRenk(c,e,m,u,v);
  /* 17.39: kabartma ışığı, güneş sol üstten; yüksek yerde daha belirgin, vadiler hafif gölgeli */
  const ex=(wField(WEL,u+.22,v)-wField(WEL,u-.22,v))/.44,ey=(wField(WEL,u,v+.22)-wField(WEL,u,v-.22))/.44,ll=ex*.8-ey*.25,amp=e>.14?.9+wSm(.3,.7,e)*1.6:.25,sh=Math.max(.6,Math.min(1.32,1+ll*amp*.95-Math.max(0,Math.abs(ex)+Math.abs(ey)-.35)*.12));return [c[0]*sh,c[1]*sh,c[2]*sh];}
-function wTerStart(){const B=wTerBox();if(WTERC&&wTerRow<0&&typeof kkMevGor==='function'&&kkMevGor()!==WMEV)WTERC=null;if(WTERC)return;wMevAl();WTERC=document.createElement('canvas');WTERC.width=Math.round(B.w*WTERS);WTERC.height=Math.round(B.h*WTERS);WTERX=WTERC.getContext('2d');wTerImg=WTERX.createImageData(WTERC.width,1);wTerRow=0;}
-function wTerStep(ms){if(wTerRow<0||!WTERC)return;const B=wTerBox(),W=WTERC.width,t0=performance.now(),d=wTerImg.data;
- while(wTerRow<WTERC.height&&performance.now()-t0<ms){const y=B.y0+wTerRow/WTERS;for(let px=0;px<W;px++){const x=B.x0+px/WTERS,u=(x/(WTW/2)+y/(WTH/2))/2,v=(y/(WTH/2)-x/(WTW/2))/2,c0=wTerColor(u,v),c=wTerDetay?wTerDetay(c0,u,v,px,wTerRow):c0,g=(wHash(px,wTerRow)-.5)*7,o=px*4;d[o]=c[0]+g;d[o+1]=c[1]+g;d[o+2]=c[2]+g;d[o+3]=255;}WTERX.putImageData(wTerImg,0,wTerRow);wTerRow++;}
- if(wTerRow>=WTERC.height){wTerRow=-1;wTerDeco();}}
+function wTerStart(){const B=wTerBox();if(WTERC&&wTerRow<0&&typeof kkMevGor==='function'&&kkMevGor()!==WMEV)WTERC=null;if(WTERC)return;wMevAl();WTERO=WTEROX=null;wTerORow=-1;WTERC=document.createElement('canvas');WTERC.width=Math.round(B.w*WTERS);WTERC.height=Math.round(B.h*WTERS);WTERX=WTERC.getContext('2d');wTerImg=WTERX.createImageData(WTERC.width,1);wTerRow=0;}
+/* 17.350: bir arazi satırı, sayılarla (dizi üretmeden). Renk hesabı wTerColor + wMevRenk + hgDetay ile aynıdır (test-bot/hizter.js karşılaştırır);
+   onlardan biri değişirse burası da değişmeli. Renk karıştırma sırası da aynı. */
+// komşu pikseller aynı gürültü hücresinde: köşe değerleri hücre değişince hesaplanır (sonuç wNoise ile aynı)
+const W_NK=[0,1,2,3,4].map(function(){return new Float64Array(6);});
+function wNoiseK(K,x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);if(xi!==K[0]||yi!==K[1]){K[0]=xi;K[1]=yi;K[2]=wHash(xi,yi);K[3]=wHash(xi+1,yi);K[4]=wHash(xi,yi+1);K[5]=wHash(xi+1,yi+1);}const a=K[2],b=K[3],c=K[4],d=K[5];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function wTerSatir(d,row,W,B){const P=WPAL,L=wTerDetay&&typeof HG_DL!=='undefined'?HG_DL:null,y=(B.y0+row/WTERS)/(WTH/2),mev=WMEV;let r=0,g=0,b=0;
+ const NK=W_NK,nz=wNoiseK;NK.forEach(function(K){K[0]=NaN;});const mix=function(q,k){r+=(q[0]-r)*k;g+=(q[1]-g)*k;b+=(q[2]-b)*k;};const LK=L&&L.kum,LY=L&&L.kaya,LR=L&&L.kar,LT=L&&L.toprak,LC=L&&L.cimen,l0=((row*2)&255)*256;
+ for(let px=0;px<W;px++){const x=(B.x0+px/WTERS)/(WTW/2),u=(x+y)/2,v=(y-x)/2,o=px*4,gr=(wHash(px,row)-.5)*7,e=wField(WEL,u,v);
+  if(e<.1){const h=.1-e,wn=nz(NK[0],u*1.7+13,v*1.7+5);r=P.shal[0];g=P.shal[1];b=P.shal[2];mix(P.deep,wSm(0,.22,h));if(h<.05)mix(P.lagun,wSm(.05,0,h)*.55*(.6+.4*wn));if(h>.14)mix(P.abis,wSm(.14,.34,h)*.6);const k=wn*.6;r+=(r*.93-r)*k;g+=(g*.97-g)*k;
+   if(h<.012){const t=h/.012;r=P.foam[0]+(r-P.foam[0])*t;g=P.foam[1]+(g-P.foam[1])*t;b=P.foam[2]+(b-P.foam[2])*t;}if(mev===0&&h<.03)mix(W_KIYIKAR,(1-h/.03)*.75);d[o]=r+gr;d[o+1]=g+gr;d[o+2]=b+gr;d[o+3]=255;continue;}
+  const m=wField(WMO,u,v);r=P.dry[0];g=P.dry[1];b=P.dry[2];mix(P.mid,wSm(.3,.5,m));if(m>.48)mix(P.lush,wSm(.48,.6,m));if(m>.5&&e<.6)mix(P.wood,wSm(.5,.6,m)*wSm(.6,.5,e));
+  if(e>.42)mix(P.hill,wSm(.42,.58,e));if(e>.56)mix(wHash(Math.floor(u*3),Math.floor(v*3))>.5?P.rock:P.rock2,wSm(.56,.66,e));if(e>.8)mix(P.snow,wSm(.8,.9,e)*.8);if(e<.15)mix(P.sand,wSm(.15,.1,e));if(e<.115)mix(P.islak,wSm(.115,.1,e)*.7);
+  if(m>.52&&e<.6){const fo=wSm(.52,.6,m)*wSm(.6,.48,e);if(fo>0){const fn=nz(NK[1],u*3.1+4,v*3.1+8)*.6+nz(NK[2],u*7.3+1,v*7.3+3)*.4;mix(fn>.5?P.tac:P.tac2,fo*(.42+.3*fn));}}
+  if(mev===0){const n=nz(NK[3],u*.55+7,v*.55+3);mix(W_KAR,Math.min(.92,(.5+.45*n)*wSm(.12,.2,e)+wSm(.5,.7,e)*.4));}else if(mev===3){const k=wSm(.42,.62,m)*wSm(.62,.5,e)*.62+wSm(.3,.5,m)*.18,n=nz(NK[4],u*.9+2,v*.9+9);mix(n>.5?W_SON1:W_SON2,k);}else if(mev===1)mix(W_BAHAR,wSm(.3,.55,m)*wSm(.6,.45,e)*.16);
+  const ex=(wField(WEL,u+.22,v)-wField(WEL,u-.22,v))/.44,ey=(wField(WEL,u,v+.22)-wField(WEL,u,v-.22))/.44,ll=ex*.8-ey*.25,amp=e>.14?.9+wSm(.3,.7,e)*1.6:.25;let sh=Math.max(.6,Math.min(1.32,1+ll*amp*.95-Math.max(0,Math.abs(ex)+Math.abs(ey)-.35)*.12));
+  if(L){const i=l0+(px&255),kum=wSm(.15,.11,e),kaya=wSm(.5,.64,e),kar=mev===0?.8:wSm(.78,.9,e),kal=Math.max(0,1-kum-kaya),top0=kal*wSm(.42,.3,m)*.8,cim=Math.max(0,kal-top0);let f=0,t=0;
+   if(LK&&kum>0){f+=LK[i]*kum;t+=kum;}if(LY&&kaya>0){f+=LY[i]*kaya;t+=kaya;}if(LR&&kar>0){f+=LR[i]*kar;t+=kar;}if(LT&&top0>0){f+=LT[i]*top0;t+=top0;}if(LC&&cim>0){f+=LC[i]*cim;t+=cim;}if(t)sh*=1+f/t*.6;}
+  d[o]=r*sh+gr;d[o+1]=g*sh+gr;d[o+2]=b*sh+gr;d[o+3]=255;}}
+const W_KIYIKAR=[222,236,242],W_KAR=[238,242,246],W_SON1=[201,140,70],W_SON2=[214,170,86],W_BAHAR=[146,192,116];
+/* 17.350: ön görüntü. Tam arazi resmi (~14,7 milyon piksel) telefonda uzun sürer; önce 1/5 ölçekli kopya çizilir (1/25 iş), harita onunla
+   hemen kullanılır, tam resim arkada satır satır üstüne gelir. */
+var WTERO=null,WTEROX=null,wTerORow=-1;const WTERK=5;
+function wTerHazir(){return wTerRow<0||(!!WTERO&&wTerORow<0);} // harita kullanılabilir mi (tam ya da ön görüntü)
+function wTerOnAdim(ms){const B=wTerBox(),s=WTERS/WTERK;if(!WTERO){WTERO=document.createElement('canvas');WTERO.width=Math.round(B.w*s);WTERO.height=Math.round(B.h*s);WTEROX=WTERO.getContext('2d');wTerORow=0;}
+ const W=WTERO.width,im=WTEROX.createImageData(W,1),d=im.data,t0=performance.now();
+ while(wTerORow<WTERO.height&&performance.now()-t0<ms){const y=B.y0+(wTerORow+.5)/s;for(let px=0;px<W;px++){const x=B.x0+(px+.5)/s,c=wTerColor((x/(WTW/2)+y/(WTH/2))/2,(y/(WTH/2)-x/(WTW/2))/2),o=px*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255;}WTEROX.putImageData(im,0,wTerORow);wTerORow++;}
+ if(wTerORow>=WTERO.height)wTerORow=-1;}
+function wTerStep(ms){if(wTerRow<0||!WTERC)return;if(!WTERO||wTerORow>=0){wTerOnAdim(ms);return;}const B=wTerBox(),W=WTERC.width,t0=performance.now(),d=wTerImg.data;
+ while(wTerRow<WTERC.height&&performance.now()-t0<ms){wTerSatir(d,wTerRow,W,B);WTERX.putImageData(wTerImg,0,wTerRow);wTerRow++;}
+ if(wTerRow>=WTERC.height){wTerRow=-1;WTERO=WTEROX=null;wTerDeco();}}
 function wTerDeco(){const c=WTERX,B=wTerBox();c.save();c.scale(WTERS,WTERS);c.translate(-B.x0,-B.y0);
  // nehirler
  wRiv.forEach(function(path){let P=path.map(function(p,k){const q=wIso(p[0],p[1]);return k&&k<path.length-1?[q[0]+(wHash(p[0]*5,p[1]*3)-.5)*14,q[1]+(wHash(p[1]*7,p[0]*2)-.5)*7]:q});for(let it=0;it<3;it++){const Q=[P[0]];for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1];Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}Q.push(P[P.length-1]);P=Q;}if(typeof hgNehir==='function'&&hgNehir(c,P))return;for(const pass of [[7,'rgba(110,150,170,.55)'],[5,'#9CC8DE'],[1.6,'rgba(230,244,248,.7)']]){c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let k=1;k<P.length-1;k++){const mx=(P[k][0]+P[k+1][0])/2,my=(P[k][1]+P[k+1][1])/2;c.quadraticCurveTo(P[k][0],P[k][1],mx,my);}c.lineTo(P[P.length-1][0],P[P.length-1][1]);c.lineWidth=pass[0]*(pass[0]>2?1:1);c.strokeStyle=pass[1];c.lineCap='round';c.lineJoin='round';c.stroke();}});
@@ -196,13 +234,13 @@ function wTap(px,py){const cv=$('wcan'),r=cv.getBoundingClientRect();if(typeof h
  if(!best||bd>wEntSinir(best)){/* karosuna dokunulan hedef boş karo sayılmaz */const t=typeof hrTileAt==='function'?hrTileAt(wx,wy):null,k=t&&E.find(function(e){return e.i===t[0]&&e.j===t[1];});if(k){wSelect(k);return;}if(typeof hrKaroSec==='function'&&hrKaroSec(wx,wy))return;window.selKind='none';render();return;}
  wSelect(best);}
 // ---- çizim ----
-function wDraw(){const cv=$('wcan');if(!cv||!window.mapOpen)return;wEnsure();wTerStart();if(wTerRow>=0)wTerStep(28);const c=cv.getContext('2d'),dpr=window.devicePixelRatio||1,cw=cv.width/dpr,ch=cv.height/dpr,now=Date.now();
+function wDraw(){const cv=$('wcan');if(!cv||!window.mapOpen)return;wEnsure();wTerStart();if(wTerRow>=0)wTerStep(wTerHazir()?16:28);const c=cv.getContext('2d'),dpr=window.devicePixelRatio||1,cw=cv.width/dpr,ch=cv.height/dpr,now=Date.now();
  if(wPan){const k=Math.min(1,(performance.now()-wPan.t0)/450),q=1-Math.pow(1-k,3);wcam.x=wPan.fx+(wPan.tx-wPan.fx)*q;wcam.y=wPan.fy+(wPan.ty-wPan.fy)*q;wClamp();if(k>=1)wPan=null;}
  else if(window.kkSOdak&&window.kkSOdak.takip){const _m=(S.sefer||[]).find(function(x){return x.id===window.kkSOdak.id});if(_m){const _p=kkSeferXY(_m,now);wcam.x=_p[0];wcam.y=_p[1]+60/wcam.z;wClamp();}}
  const z=wcam.z;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='rgb(96,148,186)';c.fillRect(0,0,cw,ch);c.translate(cw/2,ch/2);c.scale(z,z);c.translate(-wcam.x,-wcam.y);
- const B=wTerBox();c.imageSmoothingEnabled=true;{const vx0=Math.max(B.x0,wcam.x-cw/2/z-4),vy0=Math.max(B.y0,wcam.y-ch/2/z-4),vx1=Math.min(B.x0+B.w,wcam.x+cw/2/z+4),vy1=Math.min(B.y0+B.h,wcam.y+ch/2/z+4);if(vx1>vx0&&vy1>vy0)c.drawImage(WTERC,(vx0-B.x0)*WTERS,(vy0-B.y0)*WTERS,(vx1-vx0)*WTERS,(vy1-vy0)*WTERS,vx0,vy0,vx1-vx0,vy1-vy0);}
+ const B=wTerBox();c.imageSmoothingEnabled=true;{const vx0=Math.max(B.x0,wcam.x-cw/2/z-4),vy0=Math.max(B.y0,wcam.y-ch/2/z-4),vx1=Math.min(B.x0+B.w,wcam.x+cw/2/z+4),vy1=Math.min(B.y0+B.h,wcam.y+ch/2/z+4);if(vx1>vx0&&vy1>vy0&&wTerRow>=0&&wTerHazir()){const q=WTERS/WTERK;c.drawImage(WTERO,(vx0-B.x0)*q,(vy0-B.y0)*q,(vx1-vx0)*q,(vy1-vy0)*q,vx0,vy0,vx1-vx0,vy1-vy0);}if(vx1>vx0&&vy1>vy0)c.drawImage(WTERC,(vx0-B.x0)*WTERS,(vy0-B.y0)*WTERS,(vx1-vx0)*WTERS,(vy1-vy0)*WTERS,vx0,vy0,vx1-vx0,vy1-vy0);}
  if(wTerRow<0)kkHaritaMevsim(c,B);
- if(wTerRow>=0){c.save();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='rgba(255,255,255,.85)';c.fillRect(cw/2-110,ch/2-18,220,36);c.fillStyle='#33504A';c.font='600 13px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(kkT('Harita hazırlanıyor… %'+Math.round(wTerRow/WTERC.height*100)),cw/2,ch/2);c.restore();return;}
+ if(!wTerHazir()){c.save();c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='rgba(255,255,255,.85)';c.fillRect(cw/2-110,ch/2-18,220,36);c.fillStyle='#33504A';c.font='600 13px Inter,system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(kkT('Harita hazırlanıyor… %'+Math.round(Math.max(0,wTerORow)/(WTERO?WTERO.height:1)*100)),cw/2,ch/2);c.restore();return;}
  // su parıltısı ve bulut gölgeleri
  c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1.1;wGlint.forEach(function(g){const p=wIso(g[0],g[1]),a=Math.sin(now/900+g[2]);if(a<.2)return;c.globalAlpha=(a-.2)*.9;c.beginPath();c.moveTo(p[0]-6,p[1]);c.quadraticCurveTo(p[0],p[1]-2.5,p[0]+6,p[1]);c.stroke();});c.globalAlpha=1;
  if(typeof hgKiyi==='function')hgKiyi(c,now,z,cw,ch);

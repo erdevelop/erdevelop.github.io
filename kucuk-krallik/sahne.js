@@ -28,7 +28,7 @@ function kkSahneSiradaki() {
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && kkSahneAkt) kkSahneKapat(); });
   }
   ov.classList.remove('hide');
-  document.getElementById('kksT').textContent = '⚔️ ' + kkT(d.ad);
+  document.getElementById('kksT').textContent = (/^(⚔|↩)/.test(kkT(d.ad)) ? '' : '⚔️ ') + kkT(d.ad); // 17.350: iki ⚔️ yan yana gelmesin
   document.getElementById('kksAtla').textContent = kkL('Atla', 'Skip'); document.getElementById('kksRap').textContent = kkL('Raporu gör', 'View report'); document.getElementById('kksOk').textContent = kkL('Tamam', 'OK');
   document.getElementById('kksAtla').classList.remove('hide'); document.getElementById('kksOk').classList.add('hide'); document.getElementById('kksRap').classList.add('hide');
   kkSahneAkt = kkSahneKur(d);
