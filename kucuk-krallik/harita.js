@@ -350,7 +350,7 @@ function ensureMapObj(){const now=Date.now();if(!Array.isArray(S.mobj))S.mobj=[]
 if(S.wmv!==5)kkHaritaTasi(S);
 /* 17.326: Sv 1–4 alanlarına geçiş; yoldaki ordusu olmayan alan üretim değişince (ya da açılışta üretim henüz hesaplanmadan kurulduysa) yeniden ölçeklenir, kalan oranı korunur */
 S.mobj.forEach(function(o){if(o.k!=='res'||o.r==='f')return;if(o.v===3&&busy[o.id])return;const yeni=resMiktar(o.r,resLv(o.lv));if(o.v===3&&o.max&&Math.abs(yeni-o.max)<=o.max*.1&&o.mn===resMinTaban(o.lv))return;const f=o.max?Math.min(1,o.amt/o.max):1;resYeni(o,o.lv);o.amt=Math.round(o.max*f)});
-const kmin=kkKampMin();S.mobj=S.mobj.filter(function(o){return busy[o.id]||(o.e>now&&(o.k!=='res'||(o.amt>0&&o.r!=='f'))&&!(o.k==='camp'&&!o.ej&&o.lv<kmin))});if(now<(S.mobjT||0))return;
+const kmin=kkKampMin();S.mobj=S.mobj.filter(function(o){return busy[o.id]||(o.e>now&&(o.k!=='res'||((o.amt>0||(typeof ksRakipVar==='function'&&ksRakipVar(o)))&&o.r!=='f'))&&!(o.k==='camp'&&!o.ej&&o.lv<kmin))});if(now<(S.mobjT||0))return;
 const camps=S.mobj.filter(function(o){return o.k==='camp'}).length,ress=(typeof oalAktif==='function'&&oalAktif())?8:S.mobj.length-camps;/* 17.323: kaynak alanları ortak (ortakalan.js) */if(camps>=4&&ress>=8)return;
 const k=(camps<4&&camps*2<=ress)?'camp':(ress<8?'res':'camp'),lv=Math.max(k==='camp'?kmin:1,Math.round((S.wave||1)*(0.5+Math.random()*0.6)));
 const o={id:'o'+now.toString(36)+((Math.random()*999)|0),k:k,lv:lv,e:now+18e5};

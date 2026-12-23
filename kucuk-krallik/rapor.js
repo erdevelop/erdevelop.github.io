@@ -138,7 +138,7 @@ function kkRapIkon(r) { return r.yer === 'siginma' ? '🏚️' : r.yer === 'kusa
 function kkRapSonuc(r) {
   if (r.yer === 'siginma') return kkL('sığındın', 'sheltered');
   if (r.hay && r.yer !== 'canavar' && typeof hayRapSonuc === 'function') return hayRapSonuc(r);
-  if (r.yer === 'canavar') return r.yikildi ? kkL('canavar yıkıldı', 'monster slain') : fmt(r.hasar || 0) + kkL(' hasar', ' damage');
+  if (r.yer === 'canavar') return r.yikildi ? kkL('canavar yıkıldı', 'monster slain') : fmt(r.hasar || 0) + (r.dunya ? kkL(' puan', ' points') : kkL(' hasar', ' damage'));
   if (r.yer === 'kusatma') return r.yikildi ? kkL('sur yıkıldı', 'walls fell') : kkL('sura hasar', 'wall damage');
   if (r.yer === 'savunma') return r.win ? kkL('püskürtüldü', 'repelled') : kkL('yağmalandı', 'plundered');
   return r.win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat');
@@ -199,7 +199,7 @@ function kkRapOzet(r) {
   if (G && G.oran < 9) alt.push(kkL('güç ', 'power ') + String(Math.round(G.oran * 100) / 100).replace('.', kkL(',', '.')) + ' : 1' + (G.oran >= 1 ? kkL(' senin lehine', ' in your favour') : kkL(' düşman lehine', ' in the enemy’s favour')));
   h += '<div class="rvband' + (iyi ? '' : ' kot') + '"><span class="rvbi">' + kkRapIkon(r) + '</span>' + kkRapYerHtml(r) + '<div><b>' + kkEsc(kkRapSonuc(r).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
   if (Array.isArray(r.not) && r.not.length) h += r.not.map(function (x) { return '<p class="eff" style="margin:0 0 6px"><small>' + kkEsc(String(x)) + '</small></p>'; }).join('');
-  if (r.yer === 'canavar') h += '<p class="eff">' + kkL('Lonca canavarına ', 'You dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the guild monster') + (r.yikildi ? kkL('; canavar yıkıldı!', '; the monster fell!') : '') + '</p>';
+  if (r.yer === 'canavar') h += '<p class="eff">' + (r.dunya ? kkL('Dünya canavarına ', 'You scored ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' puan vurdun', ' points against the world monster') : kkL('Lonca canavarına ', 'You dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the guild monster')) + (r.yikildi ? kkL('; canavar yıkıldı!', '; the monster fell!') : '') + '</p>';
   if (r.yer === 'kusatma') h += '<p class="eff">' + kkL('Surlara ', 'Your army dealt ') + '<b>' + fmt(r.hasar || 0) + '</b>' + kkL(' hasar verdin', ' damage to the walls') + (r.yikildi ? kkL('; sur yıkıldı!', '; the walls fell!') : '') + '</p>';
   // iki taraf karşı karşıya
   const ka = Object.keys(U).filter(function (k) { return r.A0[k]; }), ke = Object.keys(U).filter(function (k) { return r.E0[k]; });
