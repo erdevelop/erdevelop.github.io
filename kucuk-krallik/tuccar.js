@@ -9,24 +9,19 @@ function kkTakasAltinSinir(){return Math.round(KK_TAKAS_ALTIN*(typeof iseCarp===
 function kkTakasAltin(){const d=dayNo();if(!S.tkg||S.tkg.d!==d)S.tkg={d:d,g:0};return S.tkg}
 function kkTakasAltinKalan(){return Math.max(0,kkTakasAltinSinir()-kkTakasAltin().g)}
 function kkTakasAltinYaz(n){kkTakasAltin().g+=Math.max(0,n||0)}
-function tcalc(){const l=S.lv.trader,rate=l<1?0:trate(l),give0=Math.floor(S[tG]*tP),q=VAL[tG]*mkt(tG)/(VAL[tR]*mkt(tR))*rate;let get=Math.floor(give0*q),give=give0;const sp=tR==='g'?kkTakasAltinKalan():Math.floor(cap(S.lv)-S[tR]);if(get>sp){get=Math.max(0,sp);give=q?Math.ceil(get/q):0}return{give,get,rate}}
-// Altından kaynağa kur sabit, üretim ise katlanır: geç oyunda binlerce altın bir saniyelik üretim bile etmez.
-// Alınacak miktar 1 dakikalık üretimden azsa kaç saniyelik üretim olduğunu verir; değilse null
-function kkTakasAz(c){if(tG!=='g'||tR==='g'||c.get<1)return null;let p=0;try{p=prod(S.lv)[tR]||0}catch(e){}const sn=p>0?c.get/p:Infinity;return sn<60?sn:null}
-let _tkOnay={k:'',t:0};
-function kkTakasOnayli(){return _tkOnay.k===tG+tR+tP&&Date.now()-_tkOnay.t<6000}
-// az değerli takasta ilk dokunuş sorar, 6 sn içindeki ikinci dokunuş yapar
-function kkTakasSor(c){if(kkTakasAz(c)==null||kkTakasOnayli()){_tkOnay.t=0;return false}_tkOnay={k:tG+tR+tP,t:Date.now()};renderTrade();setTimeout(renderTrade,6100);return true}
+// 17.366 (Erdal): altının alım gücü üretimle büyür: KK_TAKAS_SAAT altın, seçilen kaynaktan en az 1 saatlik üretim alır (oyunun başında sabit kur daha iyiyse o geçer)
+const KK_TAKAS_SAAT=2000;
+function kkTakasUretim(r){try{return Math.max(0,prod(S.lv)[r]||0)}catch(e){return 0}}
+function tcalc(){const l=S.lv.trader,rate=l<1?0:trate(l),give0=Math.floor(S[tG]*tP),q0=VAL[tG]*mkt(tG)/(VAL[tR]*mkt(tR))*rate,q=l>0&&tG==='g'&&tR!=='g'?Math.max(q0,kkTakasUretim(tR)*3600/KK_TAKAS_SAAT):q0;let get=Math.floor(give0*q),give=give0;const sp=tR==='g'?kkTakasAltinKalan():Math.floor(cap(S.lv)-S[tR]);if(get>sp){get=Math.max(0,sp);give=q?Math.ceil(get/q):0}return{give,get,rate}}
 function renderTrade(){
  const c=tcalc(),ok=S.lv.trader>=1;
  $('tl').textContent=ok?`Takas oranı %${Math.round(c.rate*100)} (Tüccar Sv ${S.lv.trader})`:'Önce Binalar sekmesinden Tüccar inşa et (Kasaba aşaması).';
  [['tgv',tG],['trv',tR]].forEach(([id,cur])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('g',b.dataset.r!==cur)));
  $('tpv').querySelectorAll('button').forEach(b=>b.classList.toggle('g',+b.dataset.p!==tP));
  {const r=$('tps'),v=Math.round(tP*100);if(r&&+r.value!==v&&document.activeElement!==r)r.value=v;const l=$('tpsv');if(l)l.textContent='%'+v;}
- $('tpr').textContent=tG===tR?'Aynı kaynağı seçtin.':`${c.give} ${RN[tG]} → ${c.get} ${RN[tR]}`+(tR==='g'?' · bugün alınabilecek altın: '+fmt(kkTakasAltinKalan())+' / '+fmt(kkTakasAltinSinir()):'');
- const az=ok&&tG!==tR?kkTakasAz(c):null;
- if(az!=null){const d=document.createElement('span');d.className='lack';d.style.display='block';d.textContent=kkL('Bu kadarını '+(az<1?'1 saniyeden kısa sürede':Math.ceil(az)+' saniyede')+' zaten üretiyorsun; altınını harcamaya değmez.','You already produce this much in '+(az<1?'under a second':Math.ceil(az)+' seconds')+'; not worth your gold.');$('tpr').appendChild(d)}
- {const t=az!=null&&kkTakasOnayli()?kkL('Emin misin? ','Sure? ')+fmt(c.give)+kkL(' altın gidecek',' gold will be spent'):kkL('Takas et','Trade');if($('tbt').textContent!==t)$('tbt').textContent=t}
+ $('tpr').textContent=tG===tR?'Aynı kaynağı seçtin.':`${fmt(c.give)} ${RN[tG]} → ${fmt(c.get)} ${RN[tR]}`+(tR==='g'?' · bugün alınabilecek altın: '+fmt(kkTakasAltinKalan())+' / '+fmt(kkTakasAltinSinir()):'');
+ // altınla alınan kaynağın kaç saatlik üretim ettiği
+ if(ok&&tG==='g'&&tR!=='g'&&c.get>0){const p=kkTakasUretim(tR);if(p>0){const d=document.createElement('small');d.style.display='block';d.textContent=kkL('Yaklaşık '+tm(c.get/p)+' üretimine denk','About '+tm(c.get/p)+' of your production');$('tpr').appendChild(d)}}
  $('tbt').disabled=!ok||tG===tR||c.give<1||c.get<1
 }
 function sendEx(i){const r=RU[i],q=Math.min(Q3.x,Math.floor((S.ar.sc||0)/r.need));if(q<1||S.ex.some(x=>x.r===i))return;S.ar.sc-=q*r.need;S.ex.push({r:i,n:q*r.need,q,e:Date.now()+r.t*1000});save();render()}
