@@ -125,7 +125,7 @@ function iseYerOner() {
 function iseKurSure(i, j) { return Math.round(600 + w2Travel(i, j) * 3); }
 function iseKur(i, j) {
   if (S.ise || !iseAcik()) return; const ne = iseYerEngel(i, j); if (ne) return toast(ne);
-  const c = iseKurBedel(); for (const r in c) if ((S[r] || 0) < c[r]) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
+  const c = iseKurBedel(), az = iseAzYazi(c); if (az) return toast(az);
   for (const r in c) S[r] -= c[r];
   const now = Date.now(); S.ise = { p: [i, j], kur: { t0: now, t1: now + iseKurSure(i, j) * 1000 }, u: null, ut: 0, tt: now, l: { m: 0, u: 0, v: 0, a: 0, b: 0, c: 0 }, v: null, is: null, dur: 0, sr: [], top: 0 };
   toast('🐎 ' + kkL('Kuruluş kervanı yola çıktı', 'The founding caravan has set off')); try { sfx('win'); } catch (e) { }
@@ -168,6 +168,17 @@ function iseValiAc() {
 
 /* ---------- şehir ekranı ---------- */
 function iseYuzde(x) { return kkL('%' + (Math.round(x * 1000) / 10).toString().replace('.', ','), (Math.round(x * 1000) / 10) + '%'); }
+// 17.364: kuruluşa yetmeyen kaynaklar (hangisi, ne kadar, üretimle yaklaşık ne zaman tamamlanır)
+function iseAz(c) { return Object.keys(c).filter(function (r) { return (S[r] || 0) < c[r]; }); }
+function iseAzYazi(c) {
+  const az = iseAz(c); if (!az.length) return '';
+  let P = {}, sn = 0; try { P = prod(S.lv); } catch (e) { }
+  az.forEach(function (r) { sn = Math.max(sn, P[r] > 0 ? (c[r] - (S[r] || 0)) / P[r] : Infinity); });
+  const dk = Math.max(1, Math.ceil(sn / 60)), sa = Math.floor(dk / 60);
+  const ne = az.map(function (r) { return fmt(Math.ceil(c[r] - (S[r] || 0))) + ' ' + ansKayAd(r); }).join(', ');
+  return kkL(ne + ' eksik', ne + ' short') + (isFinite(sn) ? ' · ' + kkL('yaklaşık ', 'about ') + (sa ? sa + kkL(' sa ', ' h ') : '') + (dk % 60 || !sa ? dk % 60 + kkL(' dk', ' min') : '').trim() + kkL(' sonra yeter', ' to go') : '');
+}
+function iseKurKay(c) { return Object.keys(c).map(function (r) { return '<span class="iseK' + ((S[r] || 0) < c[r] ? ' lack' : '') + '"><i class="ic ' + r + '"></i> ' + fmt(c[r]) + '</span>'; }).join(' '); }
 function iseKay(o, ek) { return Object.keys(o).map(function (r) { return '<span class="iseK"><i class="ic ' + r + '"></i> ' + fmt(o[r]) + (ek || '') + '</span>'; }).join(' '); }
 function iseResim(k) { const I = ise(); if (k === 'm') return 'kucuk-krallik/sahne/' + (I && I.u ? 'kale-' + ISE_UZ[I.u].g : 'main') + '.webp'; const B = iseB(k); return B ? 'kucuk-krallik/sahne/' + B[0] + '.webp' : ''; }
 function iseEtki(k, l) {
@@ -215,9 +226,9 @@ function iseHtml() {
   const I = ise();
   if (!I) {
     if (!iseAcik()) return iseSahne() + '<article class="card"><p class="eff">🔒 ' + kkL('İkinci şehir Hanedanlık çağında (Ana bina Sv 30) açılır.', 'The second city opens in the Dynasty age (Main hall Lv 30).') + '</p></article>';
-    const c = iseKurBedel(), yet = Object.keys(c).every(function (r) { return (S[r] || 0) >= c[r]; });
+    const c = iseKurBedel(), az = iseAzYazi(c);
     return iseSahne() + '<article class="card"><h3 style="margin:0 0 6px">' + kkL('İkinci şehrini kur', 'Found your second city') + '</h3><p class="eff">' + kkL('Haritada boş bir yer seç, kervan malzemeyi götürsün. Şehir kaynak üretmez: biriken odun, taş ve demiri kalıcı bonuslara çevirir. Ordu, ilim ya da ticaret, uzmanlığı sen seçersin.', 'Pick an empty spot on the map and a caravan brings the supplies. The city produces no resources: it turns your spare wood, stone and iron into lasting bonuses. War, learning or trade, you choose its specialty.') + '</p>' +
-      '<p class="eff">' + kkL('Kuruluş: ', 'Founding: ') + iseKay(c) + (yet ? '' : ' <span class="lack">' + kkL('kaynak yetmiyor', 'not enough resources') + '</span>') + '</p><button data-isey="1">📍 ' + kkL('Haritada yer seç', 'Pick a spot on the map') + '</button></article>';
+      '<p class="eff">' + kkL('Kuruluş: ', 'Founding: ') + iseKurKay(c) + (az ? '<br><span class="lack">' + az + '</span>' : '') + '</p><button data-isey="1">📍 ' + kkL('Haritada yer seç', 'Pick a spot on the map') + '</button></article>';
   }
   if (I.kur) return iseSahne() + '<article class="card"><p class="eff">🐎 ' + kkL('Kuruluş kervanı yolda. Varışa: ', 'The founding caravan is on its way. Arrives in: ') + '<b id="iseKur"></b></p><button class="sm g" data-iseh="1">📍 ' + kkL('Haritada göster', 'Show on map') + '</button></article>';
   const X = I.u && ISE_UZ[I.u], V = iseVali();
@@ -292,7 +303,7 @@ function iseHaritaKur() {
       if (typeof sisAcik === 'function' && !sisAcik(t[0], t[1])) return h;
       const ne = iseYerEngel(t[0], t[1]); let not = ne, d, bas;
       if (I) { const kl = (I.tt || 0) + ISE_TAS_BEKLE - Date.now(); if (kl > 0) return h; d = kkL('İkinci şehrini buraya ücretsiz taşıyabilirsin (3 günde bir)', 'You can move your second city here for free (once every 3 days)'); bas = kkL('Şehri taşı', 'Move city'); }
-      else { const c = iseKurBedel(); d = kkL('İkinci şehrini buraya kurabilirsin', 'You can found your second city here') + '<br>' + iseKay(c) + ' · ⏱ ' + tm(iseKurSure(t[0], t[1])); bas = kkL('Buraya kur', 'Found here'); if (!not && Object.keys(c).some(function (r) { return (S[r] || 0) < c[r]; })) not = kkL('Kaynak yetmiyor', 'Not enough resources'); }
+      else { const c = iseKurBedel(); d = kkL('İkinci şehrini buraya kurabilirsin', 'You can found your second city here') + '<br>' + iseKurKay(c) + ' · ⏱ ' + tm(iseKurSure(t[0], t[1])); bas = kkL('Buraya kur', 'Found here'); if (!not) not = iseAzYazi(c); }
       const blok = '<div class="foot" style="margin:8px 0 0;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px"><small style="color:var(--mute);flex:1;min-width:150px">🏘️ ' + d + (not ? '<br><span class="lack">' + not + '</span>' : '') + '</small><button class="sm" data-isek="' + t[0] + ':' + t[1] + '"' + (not ? ' disabled' : '') + '>🏘️ ' + bas + '</button></div>';
       return h.replace(/<\/article>((?:\s*<\/div>)*)\s*$/, function (m0, s) { return blok + '</article>' + s; });
     };
