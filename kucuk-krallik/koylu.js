@@ -16,7 +16,7 @@ function ky() {
 }
 function kyLin(l) { return typeof kkLin === 'function' ? kkLin(l) : (l || 0); }
 // köylü sınırı
-function kyKapasite(L) { L = L || S.lv; return Math.round(KY.kcTaban + KY.kcSv * kyLin(L.ev || 0) + (typeof wonV === 'function' ? wonV('tapinak') : 0)); }
+function kyKapasite(L) { L = L || S.lv; return Math.round((KY.kcTaban + KY.kcSv * kyLin(L.ev || 0) + (typeof wonV === 'function' ? wonV('tapinak') : 0)) * (typeof arsYv === 'function' ? 1 + arsYv('rMahalle') : 1)); }
 function kySayi() { return Math.floor(ky().v + 1e-9); }
 // köylü kafileleri (haritadaki kaynak seferleri) — o sırada işte değiller
 function kyKafilede() { let n = 0; (S.sefer || []).forEach(function (m) { if (m && m.ky) n += m.ky; }); return n; }

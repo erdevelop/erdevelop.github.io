@@ -135,13 +135,13 @@ function kkCagSartAc() {
 /* yeni çağların kalıcı bonusları: Cihan Devleti savaş gücü +%10, Altın Çağ üretim +%15 (lonca çarpanı kancasına eklenir) */
 function cagCarp(r) { const c = kkCag(); if (r === 'guc') return c >= 7 ? 1.1 : 1; if (r && r.length === 1 && 'wsfai'.indexOf(r) >= 0) return c >= 8 ? 1.15 : 1; return 1; }
 function kkCag() { return stg(S.lv); }
-function kkSinir(k) { return !D[k] ? Infinity : D[k].tek ? 1 : D[k].req ? (S.lv[D[k].req] || 0) : CAG_ADIM * kkCag(); }
+function kkSinir(k) { return !D[k] ? Infinity : D[k].tek ? 1 : D[k].req ? Math.min(D[k].mx || Infinity, S.lv[D[k].req] || 0) : CAG_ADIM * kkCag(); } // mx: en üst seviyesi sabit araştırma (VI–VIII. kademe)
 // seviye + sürmekte olan yükseltme + sıradakiler
 function kkHedefSv(k) { return (S.lv[k] || 0) + (S.up[k] ? 1 : 0) + (S.up[k] ? ((S.upq && S.upq[k]) || 0) : 0); }
 let _kkDyg = {};
 // etkisi tavana dayandı mı: "X → X" (sonraki seviye bir şey katmıyor)
 function kkDoygun(k) {
-  const l = S.lv[k] || 0; if (l < 1 || k === 'main' || !D[k]) return false; if (D[k].tek) return true; // tek seviyelik araştırma (üstat yuvası)
+  const l = S.lv[k] || 0; if (l < 1 || k === 'main' || !D[k]) return false; if (D[k].mx && l >= D[k].mx) return true; if (D[k].tek) return true; // tek seviyelik araştırma (üstat yuvası)
   const key = k + ':' + l, c = _kkDyg[key], now = Date.now(); if (c && now - c.t < 4000) return c.v;
   let v = false;
   try { const m = String(effText(k, l)).split(' → '); if (m.length === 2) { const a = m[0].match(/\d[\d.,]*/g) || [], b = m[1].match(/\d[\d.,]*/g) || []; v = !!(a.length && b.length && a[a.length - 1] === b[0]); } } catch (e) { }
@@ -218,7 +218,7 @@ function cagKart(k, l, b) {
   if (c) { c.classList.add('sinirda'); c.classList.toggle('usta', n >= YLD_MAX); }
   const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + yldMetin(n) : '');
   const ef = $('ef-' + k);
-  const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[\d.,%\s]+/, '') : '') : '';
+  const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[+−\-\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[+−\-\d.,%\s]+/, '') : '') : '';
   const rq = D[k].req ? D[D[k].req] : null;
   let t = dg ? '✓ ' + kkL('Tamamlandı', 'Complete') + ' · ' + son : rq ? kkL(kkT(rq.n) + ' Sv ' + sinir + ' sınırı. ' + kkT(rq.n) + ' yükselince yeni seviye açılır.', 'Limited by ' + kkT(rq.n) + ' Lv ' + sinir + '. Upgrade ' + kkT(rq.n) + ' to unlock the next level.') : (kkCag() < CAG_MAX ? kkL('Çağ sınırı Sv ' + sinir + '. ' + SN[kkCag()] + ' çağında sınır Sv ' + (sinir + CAG_ADIM) + ' olur.', 'Age limit Lv ' + sinir + '. In the ' + SN[kkCag()] + ' age the limit becomes Lv ' + (sinir + CAG_ADIM) + '.') : kkL('En üst seviye', 'Highest level'));
   if (D[k].tek) t = String(effText(k, l));
@@ -249,7 +249,16 @@ function cagInit() {
    sınıra kadar toplam bedel, sürmekte olan inşaat, ustalık yıldızları ve toplam yıldız etkisi. */
 let _bdK = null, _bdT = 0, _bdDet = false; // _bdDet: Detay açık mı (16.1: pencere kısa açılır; çağ sınırı, toplam bedel, yıldızlar ve üstat ayrıntısı Detay'da)
 function bdMaliyetHtml(c) { return ['w', 's', 'g', 'i'].filter(function (r) { return c[r]; }).map(function (r) { return '<span class="' + ((S[r] || 0) >= c[r] ? '' : 'lack') + '"><i class="ic ' + r + '"></i>' + fmt(c[r]) + '</span>'; }).join(' ') || '—'; }
-function bdSure(k, l) { return T(l) * (D[k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1); }
+/* bir işin süresi (sn): bina T(l); araştırma ve teçhizat ayrıca Üniversite ve araştırma hızıyla kısalır.
+   17.367 (Erdal seçti): araştırma süreleri Sv 20'den sonra uzar, Sv 30'dan itibaren ×6 (Üniversite büyüdükçe süre kısalıyor, geç oyunda bir
+   seviye yarım saate iniyordu). Teçhizat değişmedi. D[k].tb: VI–VIII. kademe araştırmaları bu seviyeden başlıyor gibi hesaplanır. */
+const KK_ARS_UZ = 6;
+function kkArsUzat(l) { return 1 + (KK_ARS_UZ - 1) * Math.max(0, Math.min(1, ((l || 0) - 20) / 10)); }
+function kkIsSn(k, l) {
+  const d = D[k]; if (!d.req) return T(l); const e = (l || 0) + (d.tb || 0);
+  return T(e) * Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') * (d.req === 'univ' && !d.tek ? kkArsUzat(e) : 1);
+}
+function bdSure(k, l) { return kkIsSn(k, l); }
 function bdYildizEtki(Y, n, en) { return (en ? Y.d[1] : Y.d[0]).replace(/\d+(?:[.,]\d+)?/g, function (x) { return String(Math.round(parseFloat(x.replace(',', '.')) * n * 10) / 10).replace('.', en ? '.' : ','); }); }
 // uzun süreler: 4 sa 8 dk · 12 gün 3 sa
 function bdSureYaz(sn) { sn = Math.max(0, sn); if (sn < 3600) return tm(sn); const g = Math.floor(sn / 86400), h = Math.floor(sn % 86400 / 3600), d = Math.floor(sn % 3600 / 60); return g ? kkL(g + ' gün ' + h + ' sa', g + 'd ' + h + 'h') : kkL(h + ' sa ' + d + ' dk', h + 'h ' + d + 'm'); }

@@ -74,7 +74,7 @@ function kodGun(d) {
   let A = 1; for (let n = 2; n <= CAG_MAX; n++) if (M >= CAG_ESIK[n]) A = n;
   A = Math.max(A, stg(S.lv));
   const lim = CAG_ADIM * A, deg = {};
-  const ata = function (k, v) { if (!D[k]) return; v = Math.max(0, Math.min(Math.round(v), D[k].tek ? 1 : D[k].req ? (S.lv[D[k].req] || 0) : (k === 'main' ? 80 : lim))); if (v > (S.lv[k] || 0)) { S.st.bu = (S.st.bu || 0) + (D[k].req ? 0 : v - (S.lv[k] || 0)); S.st.rc = (S.st.rc || 0) + (D[k].req ? v - (S.lv[k] || 0) : 0); S.lv[k] = v; deg[k] = 1; } };
+  const ata = function (k, v) { if (!D[k]) return; v = Math.max(0, Math.min(Math.round(v), D[k].tek ? 1 : D[k].req ? Math.min(D[k].mx || 999, S.lv[D[k].req] || 0) : (k === 'main' ? 80 : lim))); if (v > (S.lv[k] || 0)) { S.st.bu = (S.st.bu || 0) + (D[k].req ? 0 : v - (S.lv[k] || 0)); S.st.rc = (S.st.rc || 0) + (D[k].req ? v - (S.lv[k] || 0) : 0); S.lv[k] = v; deg[k] = 1; } };
   // 1) Ana bina ve çağ
   ata('main', M); S.cagUlas = Math.max(S.cagUlas || 1, A);
   // 2) binalar: Ana binaya oranla (kilitli olanlar kurulmaz)
@@ -114,6 +114,7 @@ function kodGun(d) {
     const r = D[k].req; if (!r || !(S.lv[r] > 0)) return;
     if (typeof arsKilit === 'function' && arsKilit(k)) return;
     if (D[k].tek) { if (d >= 2) ata(k, 1); return; }
+    if (D[k].mx) { ata(k, ((S.lv[r] || 0) - ARS_KADEME[ARS[k][1] - 1].uni) * .6); return; } // VI–VIII. kademe
     ata(k, (S.lv[r] || 0) * (r === 'univ' ? .7 : .6));
   });
   // 6) köylüler ve ordu

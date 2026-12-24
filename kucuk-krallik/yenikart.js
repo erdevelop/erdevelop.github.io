@@ -12,7 +12,7 @@
    Kayıt: S.ynk = { id: 1 }, S.ynkV = sürüm. Ana oyun betiğinden ÖNCE yüklenir; ynkInit icerikInit içinden çağrılır.
    Yeni bir bina eklenince YNK_BINA'ya açıklamasını, yeni bir özellik eklenince YNK_OZ'e satırını ekle ve YNK_SURUM'u artır. */
 
-const YNK_SURUM = 3, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
+const YNK_SURUM = 4, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
 // binaların "ne işe yarar" metni (bina D'den, resim bina/<k>.webp)
 const YNK_BINA = {
   ev: ['Köylülerin yaşadığı yer. Nüfusu artırır; daha çok köylü binalarda çalışır ve üretim büyür.', 'Where your villagers live. Raises population, so more villagers work in your buildings and output grows.'],
@@ -90,7 +90,7 @@ function ynkEkOz() {
       d: ['Bir birlik daha kurabilirsin: komutan ata, asker koy ve onu ayrı bir orduyla sefere gönder.', 'You can form one more squad: assign commanders, add troops and send it out as a separate army.'] });
   })(n);
   if (typeof ARS_KADEME !== 'undefined') ARS_KADEME.forEach(function (kd, i) {
-    if (!i || !kd.cag) return; const R = ['I', 'II', 'III', 'IV', 'V'][i] || (i + 1);
+    if (!i || !kd.cag) return; const R = ARS_ROMA[i] || (i + 1);
     L.push({ id: 'ars' + (i + 1), r: 'ikon/b-arskademe.webp', e: '📚', t: 'r', ad: [kkL('Araştırma kademesi ' + R, 'Research tier ' + R) + ' · ' + kkL(kd.ad[0], kd.ad[1]), null],
       ac: function () { return stg(S.lv) >= kd.cag && (S.lv.univ || 0) > 0; },
       d: ['Araştırma ağacında yeni araştırmalar açıldı. Bu kademe Üniversite Sv ' + kd.uni + ' ister.', 'New research opened in the research tree. This tier needs University Lv ' + kd.uni + '.'] });
