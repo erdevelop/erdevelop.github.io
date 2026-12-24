@@ -165,7 +165,8 @@ function kkHedefSec() {
     if (en) return { ic: '🔨', t: kkL('İnşaatçılar boşta: ', 'Builders are idle: ') + kkT(D[en].n) + ' Sv ' + ((L[en] || 0) + 1), k: en };
   }
   const w = S.wave || 1, A = {}; for (const k in U) if ((S.ar[k] || 0) > 0) A[k] = S.ar[k];
-  if (Object.keys(A).length) {
+  // dalgaya giden ordu yoldayken aynı dalga yeniden önerilmez
+  if (Object.keys(A).length && !(S.sefer || []).some(function (m) { return m.kind === 'wave' && m.ph !== 'back'; })) {
     if (_hdfDalga.w !== w || now - _hdfDalga.t > 15000) { let ok = false; try { ok = /kazan/.test(tahminA(A, enemyW(w), 1)); } catch (e) { } _hdfDalga = { w: w, t: now, ok: ok }; }
     if (_hdfDalga.ok) return { ic: '🔥', t: kkL('Dalga ' + w + ' kazanılabilir: saldır', 'Wave ' + w + ' is winnable: attack'), tab: 's' };
   }

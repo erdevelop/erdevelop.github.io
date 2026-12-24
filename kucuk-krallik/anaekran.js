@@ -30,8 +30,20 @@ function aeBoy() {
   const res = document.querySelector('main > .res'); if (res && res.offsetHeight) ust = Math.max(ust, res.getBoundingClientRect().bottom);
   const alt = parseFloat(getComputedStyle(document.body).getPropertyValue('--altH')) || 0;
   const t = Math.round(ust + 4) + 'px', h = Math.max(200, Math.round(window.innerHeight - ust - 4 - alt)) + 'px';
-  document.body.style.setProperty('--aeTop', (Math.round(ust) + 10) + 'px');
+  document.body.style.setProperty('--aeTop', (Math.round(ust) + 10) + 'px'); aeDiz();
   if (sv.style.top !== t || sv.style.height !== h) { sv.style.top = t; sv.style.height = h; try { kzUygula(); } catch (e) { } }
+}
+// klasik ana ekranda (hud kapalı) uyarı kartları aynı yerde duruyordu: etki çipleri olay kartının başlığını örtüyordu. Açık olanlar alt alta dizilir.
+function aeDiz() {
+  const klasik = document.body.classList.contains('kkEv') && !document.documentElement.classList.contains('hudOn');
+  let y = parseFloat(document.body.style.getPropertyValue('--aeTop')) || 100;
+  ['offsum', 'draidc', 'evt', 'olayv'].forEach(function (id) {
+    const e = document.getElementById(id); if (!e) return;
+    if (!klasik) { if (e.style.getPropertyValue('--aeY')) e.style.removeProperty('--aeY'); return; }
+    if (!e.offsetHeight) return;
+    const t = Math.round(y) + 'px'; if (e.style.getPropertyValue('--aeY') !== t) e.style.setProperty('--aeY', t);
+    y += e.offsetHeight + 8;
+  });
 }
 /* 17.95: Erdal "oyun açılışta tam ekran açılsın, parmağı değdirince butonlar gözüksün" dedi. Başlamış oyunda açılışta sahne bütün ekranı kaplar;
    ilk dokunuş (ya da tuş) arayüzü getirir ve o dokunuşun tıklaması yutulur (yanlışlıkla bina açılmasın). Oturumda bir kez. */
@@ -60,7 +72,7 @@ function aeInit() {
     'body.kkOdak svg.scene{display:none!important}' +
     'svg.scene.aeDur *{animation-play-state:paused!important}' +
     // ana ekranda uyarı kartları (Sen yokken, baskın, karar, olay) sahnenin üstünde yüzer
-    'body.kkEv main>#offsum:not(.hide),body.kkEv main>#draidc:not(.hide),body.kkEv main>#evt:not(.hide),body.kkEv main>#olayv:not(.hide){position:fixed;left:8px;right:8px;top:var(--aeTop,100px);z-index:3;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}' +
+    'body.kkEv main>#offsum:not(.hide),body.kkEv main>#draidc:not(.hide),body.kkEv main>#evt:not(.hide),body.kkEv main>#olayv:not(.hide){position:fixed;left:8px;right:8px;top:var(--aeY,var(--aeTop,100px));z-index:3;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}' +
     // 17.87: etki şeridi (araştırma −%20 gibi çipler) sağdaki zoom düğmelerinin üstünü kapatıyordu: sağda yer bırakır, boş kısmı dokunmayı geçirir
     'body.kkEv main>#olayv:not(.hide){right:auto;max-width:calc(100% - 68px);box-shadow:none;pointer-events:none}body.kkEv main>#olayv .obufs{margin-top:0}body.kkEv main>#olayv .obuf{background:color-mix(in srgb,var(--card,#fff) 88%,transparent);box-shadow:0 1px 4px rgba(0,0,0,.3)}body.kkEv main>#olayv .olayb+.obufs{margin-top:6px}body.kkEv main>#olayv .olayb{pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}';
   st.textContent +=
@@ -75,6 +87,7 @@ function aeInit() {
     const ro = new ResizeObserver(function () { if (document.body.classList.contains('kkEv')) aeBoy(); });
     ['kkMini', 'kkSerit', 'tabs', 'kkGez'].forEach(function (id) { const e = document.getElementById(id); if (e) ro.observe(e); });
     const res = document.querySelector('main > .res'); if (res) ro.observe(res);
+    const rk = new ResizeObserver(aeDiz); ['offsum', 'draidc', 'evt', 'olayv'].forEach(function (id) { const e = document.getElementById(id); if (e) rk.observe(e); });
   }
   // hız: sahnede gezinirken (sürükleme, iki parmak, süzülme) yürüyen köylüler ve duman durur, yalnız görüntü kayar
   const sv = document.querySelector('svg.scene');
