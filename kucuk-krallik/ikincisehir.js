@@ -54,7 +54,7 @@ function iseBonus(key) {
   for (const s in ISE_OZEL[I.u]) if (ISE_OZEL[I.u][s][4] === key) return iseOran(I.l[s] || 0);
   return 0;
 }
-function iseCarp(key) { return 1 + iseBonus(key); }
+function iseCarp(key) { return (1 + iseBonus(key)) * (1 + (typeof arsSehir === 'function' ? arsSehir(key) : 0)); } // 17.367: araştırma payı da
 // hız bonusları süre çarpanı olarak (yapım, araştırma, eğitim)
 function iseBuf(k) { return k === 'egit' || k === 'aras' || k === 'insa' ? 1 / iseCarp(k) : 1; }
 

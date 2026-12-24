@@ -20,7 +20,7 @@ function blListe() {
     const ars = !!D[k].req || k === 'tatk' || k === 'tdef', ad = kkT(D[k].n); let z = S.up[k], sv = (S.lv[k] || 0) + 1;
     L.push({ z: Math.round(z), t: ars ? 'a' : 'b', m: ad + kkL(' Sv ', ' Lv ') + sv });
     for (let i = 0, n = (S.upq && S.upq[k]) || 0; i < n; i++) {
-      z += T(sv) * 1000 * (D[k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1); sv++;
+      z += kkIsSn(k, sv) * 1000; sv++;
       L.push({ z: Math.round(z), t: ars ? 'a' : 'b', m: ad + kkL(' Sv ', ' Lv ') + sv });
     }
   }

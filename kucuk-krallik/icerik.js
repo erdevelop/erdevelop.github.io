@@ -394,7 +394,7 @@ function kkHepsineSira(liste) {
     if (!S.up[x.k] && typeof kkSlotDolu === 'function' && kkSlotDolu(x.k)) return; // boş inşaatçı yoksa yalnız süren binaların sırasına eklenir
     const c = cost(x.k, (S.lv[x.k] || 0) + (S.up[x.k] ? (S.upq[x.k] || 0) : 0)); if (!kkVar(c)) { yok++; return; }
     S.w -= c.w; S.s -= c.s; S.g -= c.g; S.i -= c.i;
-    if (S.up[x.k]) S.upq[x.k] = (S.upq[x.k] || 0) + 1; else S.up[x.k] = Date.now() + T(S.lv[x.k] || 0) * 1000 * (D[x.k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1);
+    if (S.up[x.k]) S.upq[x.k] = (S.upq[x.k] || 0) + 1; else S.up[x.k] = Date.now() + kkIsSn(x.k, S.lv[x.k] || 0) * 1000;
     n++;
   });
   if (n) { sfx('tap'); toast((ar ? '📚 ' + kkL(n + ' araştırma sıraya alındı', n + ' research queued') : '🔨 ' + kkL(n + ' bina sıraya alındı', n + ' buildings queued')) + (yok ? kkL(' · ' + yok + ' tanesine kaynak yetmedi', ' · not enough resources for ' + yok) : '')); save(); render(); }
@@ -419,7 +419,7 @@ function kkUstaBasla(k, t) {
   if (!kkUstaUygun(k)) return false;
   const l = S.lv[k] || 0, c = cost(k, l);
   S.w -= c.w; S.s -= c.s; S.g -= c.g; S.i -= c.i;
-  S.up[k] = t + T(l) * 1000 * (D[k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1);
+  S.up[k] = t + kkIsSn(k, l) * 1000;
   return true;
 }
 // usta işte mi (advance adımlarını kısaltmak için)

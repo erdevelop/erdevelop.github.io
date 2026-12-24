@@ -18,7 +18,7 @@ var hisSec = null, hisToplam = {};
 function hisAcik() { try { return !!(kAyar && kAyar.hudIs); } catch (e) { return false; } }
 // bir binanın (araştırma/teçhizat dahil) bu seviyedeki tahmini süresi (upgrade ile aynı formül)
 function hisSure(k) {
-  try { const l = S.lv[k] || 0; return T(l) * (D[k].req ? Math.pow(.97, S.lv.univ || 0) * kkSureCarp('aras') : 1); } catch (e) { return 0; }
+  try { const l = S.lv[k] || 0; return kkIsSn(k, l); } catch (e) { return 0; }
 }
 // işin toplam süresi: ilk görüldüğünde tahmin edilir, sonra sabit kalır (halkadaki ilerleme için)
 function hisTop(an, kalan, tah) {
