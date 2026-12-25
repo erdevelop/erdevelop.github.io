@@ -108,9 +108,9 @@ const nameOf = () => (A.user.displayName || A.info.name || (A.user.email || '').
 
 /* başka bir sayfadan (ör. Derin Mavi'nin "Hesabımla yedekle" düğmesi) gelindiyse: ne yapılacağını anlatır, senkron bölümünü gösterir ve geri döndürür */
 const GERI = (() => { const g = new URLSearchParams(location.search).get('geri') || ''; return /^\/(?!\/)[\w\-./]*$/.test(g) ? g : ''; })();
-const GERI_AD = { '/derin-mavi.html': "Derin Mavi'ye", '/kesif/kitaplik.html': 'Kitaplığına' }[GERI] || 'geldiğin sayfaya';
+const GERI_AD = { '/derin-mavi.html': "Derin Mavi'ye", '/kesif/kitaplik.html': 'Kitaplığına', '/araclar/notlar.html': 'Not Defterine' }[GERI] || 'geldiğin sayfaya';
 /* kendi kaydını doğrudan hesaba yazan sayfalar: senkron açmaya gerek yok */
-const GERI_DOGRUDAN = { '/kesif/kitaplik.html': 'Kitap listen' }[GERI] || '';
+const GERI_DOGRUDAN = { '/kesif/kitaplik.html': 'Kitap listen', '/araclar/notlar.html': 'Not defterin' }[GERI] || '';
 function geriGoster() {
   const b = $('geriBar'); if (!GERI || !b) return; b.hidden = false; const on = syAcik();
   if (GERI_DOGRUDAN) { b.innerHTML = !A.user ? `<b>🔐 ${esc(GERI_DOGRUDAN)} için giriş yap</b><p class="d" style="margin:6px 0 10px">Hesabın yoksa aşağıdan ücretsiz açabilirsin. Giriş yaptıktan sonra ${esc(GERI_DOGRUDAN.toLocaleLowerCase('tr'))} kendiliğinden hesabına kaydedilir; senkron açmana gerek yok.</p><a class="btn" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`
@@ -180,9 +180,9 @@ function paint() {
       <div class="list">${egList().length ? egList().map(([k, e]) => `<div class="it"><span><b>${esc(e.ad || k)}</b> <span class="mono small muted">%${e.p} · ${e.c}/${e.n || '?'} kontrol</span></span><a class="btn" href="${esc(e.url || '/Tools.html')}">${e.p === 100 ? 'Göz at' : 'Devam et'}</a></div>`).join('') : '<p class="muted small">Henüz kayıtlı eğitim ilerlemesi yok. <a href="Tools.html#edu">Eğitimlere göz at</a>; işaretlediğin kontrol maddeleri buraya gelir.</p>'}</div></section>
     <section class="card" id="odalar"><h2>Odalar</h2><p class="d">Üyesi olduğun dil kulübü odaları. Ayrılınca adın ve puanların odadan silinir.</p>
       <div class="list">${A.rooms.length ? A.rooms.map(r => `<div class="it"><span><b>${esc(r.name || r.id)}</b> <span class="mono small muted">${esc(r.id)} · ${r.lang === 'fr' ? 'Fransızca' : r.lang === 'de' ? 'Almanca' : 'İngilizce'}${r.owner === u.uid ? ' · kurucu' : ''}</span></span><button class="btn sm" type="button" data-leave="${esc(r.id)}">Ayrıl</button></div>`).join('') : '<p class="muted" style="margin:0">Bir odaya üye değilsin.</p>'}</div><div class="msg" id="rmsg"></div></section>
-    <section class="card full2"><h2>Verilerimi indir</h2><p class="d">Hesabına ait tüm kayıtlar (hesap bilgileri, eğitim ilerlemesi, skorlar, oyun ilerlemesi, oda üyelikleri, eklediğin kelimeler, bildirim ayarları) ve bu tarayıcıdaki veriler tek bir JSON dosyası olarak.</p>
+    <section class="card full2"><h2>Verilerimi indir</h2><p class="d">Hesabına ait tüm kayıtlar (hesap bilgileri, eğitim ilerlemesi, skorlar, oyun ilerlemesi, oda üyelikleri, eklediğin kelimeler, bildirim ayarları, eşitlediğin notlar) ve bu tarayıcıdaki veriler tek bir JSON dosyası olarak.</p>
       <div class="row"><button class="btn" type="button" id="dl">⬇ Verilerimi indir</button></div><div class="msg" id="dlmsg"></div></section>
-    <section class="card full2 danger"><h2>Hesabımı sil</h2><p class="d">Hesabın, eğitim ilerlemen, skorların, oyun ilerlemen, oda üyeliklerin, odalara eklediğin kelimeler ve bildirim kayıtların <b>kalıcı olarak</b> silinir. Kurucusu olduğun odalar da tamamen silinir. Bu işlem geri alınamaz.</p>
+    <section class="card full2 danger"><h2>Hesabımı sil</h2><p class="d">Hesabın, eğitim ilerlemen, skorların, oyun ilerlemen, oda üyeliklerin, odalara eklediğin kelimeler, eşitlediğin notlar ve bildirim kayıtların <b>kalıcı olarak</b> silinir. Kurucusu olduğun odalar da tamamen silinir. Bu işlem geri alınamaz.</p>
       <div class="fd"><label for="dp">Onay için şifren</label><input class="inp" id="dp" type="password" autocomplete="current-password"></div>
       <div class="fd"><label for="dc">Onay için büyük harflerle SİL yaz</label><input class="inp" id="dc" autocomplete="off"></div>
       <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="dloc" checked> Bu tarayıcıdaki verileri de sil</label>
@@ -240,10 +240,21 @@ async function leaveRoom(id) {
     A.rooms = A.rooms.filter(x => x.id !== id); paint(); TM.toast('Odadan ayrıldın'); } catch (x) { msg('rmsg', errTr(x)); }
 }
 function localData() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === 'erdevelop-key') continue; const v = localStorage.getItem(k); try { o[k] = JSON.parse(v); } catch (e) { o[k] = v; } } } catch (e) { } return o; }
+/* Not Defteri (araclar/notlar.html): bu tarayıcıda IndexedDB 'er-defter…', eşitleme açıksa hesapta users/{uid}/notlar */
+async function defterDepolari() { try { return (await indexedDB.databases()).map(d => d.name).filter(n => /^er-defter/.test(n)); } catch (e) { return window.indexedDB ? ['er-defter'] : []; } }
+async function defterOku() {
+  const o = {}; for (const ad of await defterDepolari()) try {
+    const db = await new Promise((ok, no) => { const r = indexedDB.open(ad); r.onupgradeneeded = () => r.transaction.abort(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    o[ad] = await new Promise((ok, no) => { const t = db.transaction(['kayit', 'resim']), a = t.objectStore('kayit').getAll(), b = t.objectStore('resim').getAll(); t.oncomplete = () => ok({ erdevelop: 'defter', v: 2, k: a.result.concat(b.result) }); t.onerror = () => no(t.error); }); db.close(); } catch (e) { }
+  return o;
+}
+async function defterSil() { for (const ad of await defterDepolari()) try { indexedDB.deleteDatabase(ad); } catch (e) { } }
 async function exportAll() {
   const b = $('dl'); busy(b, true, '…'); const u = A.user, out = { olusturuldu: new Date().toISOString(), aciklama: 'erdevelop.com hesabına ve bu tarayıcıya ait veriler', hesap: { uid: u.uid, eposta: u.email, ad: u.displayName, uyelik: u.metadata.creationTime, sonGiris: u.metadata.lastSignInTime }, kullanici: A.info, bildirim: A.push, bildirimFransizca: A.pushFr, bildirimAlmanca: A.pushDe, odalar: [], tarayici: localData() };
   for (const r of A.rooms) { const ref = A.db.collection('rooms').doc(r.id); let words = []; try { const s = await ref.collection('words').where('by', '==', u.uid).get(); words = s.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { }
     out.odalar.push({ kod: r.id, ad: r.name, kurucu: r.owner === u.uid, uyelik: r.me, ekledigimKelimeler: words }); }
+  out.notDefteriTarayici = await defterOku();
+  try { const s = await A.db.collection('users').doc(u.uid).collection('notlar').get(); out.notDefteriHesap = s.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { }
   const txt = JSON.stringify(out, (k, v) => v && typeof v === 'object' && typeof v.toDate === 'function' ? v.toDate().toISOString() : v, 2);
   TM.download('erdevelop-verilerim.json', new Blob([txt], { type: 'application/json' })); msg('dlmsg', 'Dosya indirildi.', true); busy(b, false, '⬇ Verilerimi indir');
 }
@@ -267,10 +278,11 @@ async function delAccount() {
     try { const s = await A.db.collection('kk_ark').where('uy', 'array-contains', uid).get();
       for (const d of s.docs) { for (;;) { const m = await d.ref.collection('m').limit(200).get(); if (!m.size) break; const w = A.db.batch(); m.forEach(x => w.delete(x.ref)); await w.commit(); } await d.ref.delete(); }
       await A.db.collection('kk_engel').doc(uid).delete(); } catch (e) { }
+    try { for (;;) { const s = await A.db.collection('users').doc(uid).collection('notlar').limit(100).get(); if (!s.size) break; const w = A.db.batch(); s.forEach(d => w.delete(d.ref)); await w.commit(); } } catch (e) { if (!/permission/.test(String(e && e.code))) throw e; }
     await A.db.collection('users').doc(uid).delete();
     const wipeLocal = $('dloc').checked; A.deleted = true; await u.delete();
     try { ['erdevelop-sync', 'erdevelop-sync-meta', 'erdevelop-sync-son'].forEach(k => localStorage.removeItem(k)); } catch (e) { }
-    if (wipeLocal) { try { const keep = localStorage.getItem('erdevelop-key'); localStorage.clear(); if (keep) localStorage.setItem('erdevelop-key', keep); } catch (e) { } }
+    if (wipeLocal) { defterSil(); try { const keep = localStorage.getItem('erdevelop-key'); localStorage.clear(); if (keep) localStorage.setItem('erdevelop-key', keep); } catch (e) { } }
     app.innerHTML = '<section class="card"><h2>Hesabın silindi</h2><p>Hesabın ve sunucudaki tüm verilerin kalıcı olarak silindi. İstersen siteyi hesapsız kullanmaya devam edebilirsin.</p><a class="btn" href="./">Ana sayfa</a></section>';
   } catch (x) { A.deleted = false; msg('dmsg', errTr(x)); busy(b, false, 'Hesabımı kalıcı olarak sil'); }
 }
@@ -278,9 +290,9 @@ async function delAccount() {
 const sg = $('skipGc'); try { sg.checked = localStorage.getItem('skipgc') === 't'; } catch (e) { }
 sg.onchange = () => { try { sg.checked ? localStorage.setItem('skipgc', 't') : localStorage.removeItem('skipgc'); } catch (e) { } TM.toast(sg.checked ? 'Bu tarayıcı artık sayılmayacak' : 'Sayaç bu tarayıcıda yeniden açık'); };
 function locInfo() { let n = 0, sz = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n++; sz += (localStorage.getItem(k) || '').length + k.length; } } catch (e) { } $('locInfo').textContent = `${n} kayıt · yaklaşık ${nf(sz / 1024, 0)} KB`; }
-$('locDl').onclick = () => TM.download('erdevelop-tarayici-verileri.json', new Blob([JSON.stringify({ olusturuldu: new Date().toISOString(), tarayici: localData() }, null, 2)], { type: 'application/json' }));
+$('locDl').onclick = async () => TM.download('erdevelop-tarayici-verileri.json', new Blob([JSON.stringify({ olusturuldu: new Date().toISOString(), tarayici: localData(), notDefteri: await defterOku() }, null, 2)], { type: 'application/json' }));
 $('locDel').onclick = () => { if (!confirm('Bu tarayıcıdaki tüm site verileri (tema, ilerleme, listeler, ayarlar, taslaklar) silinsin mi? Hesabın etkilenmez.')) return;
-  try { const keep = localStorage.getItem('erdevelop-key'), skip = localStorage.getItem('skipgc'); localStorage.clear(); if (keep) localStorage.setItem('erdevelop-key', keep); if (skip) localStorage.setItem('skipgc', skip); } catch (e) { } locInfo(); TM.toast('Bu tarayıcıdaki veriler silindi'); };
+  defterSil(); try { const keep = localStorage.getItem('erdevelop-key'), skip = localStorage.getItem('skipgc'); localStorage.clear(); if (keep) localStorage.setItem('erdevelop-key', keep); if (skip) localStorage.setItem('skipgc', skip); } catch (e) { } locInfo(); TM.toast('Bu tarayıcıdaki veriler silindi'); };
 locInfo(); geriGoster(); boot();
 
 </script>
