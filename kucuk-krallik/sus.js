@@ -16,20 +16,20 @@ const SUS = [
   { id: 'anit', w: 36, i: '🪨', n: ['Anıt taşı', 'Memorial stone'], h: 2, c: { g: 600, s: 1200, i: 200 }, xy: [380, 292] }
 ];
 function sus() { if (!S.sus || typeof S.sus !== 'object') S.sus = { v: {}, g: {} }; if (!S.sus.v) S.sus.v = {}; if (!S.sus.g) S.sus.g = {}; return S.sus; }
-function susMutlu() { if (typeof S === 'undefined' || !S || !S.sus) return 0; let h = 0; SUS.forEach(function (x) { if (S.sus.v[x.id]) h += x.h; }); return Math.min(14, h); }
+function susMutlu() { if (typeof S === 'undefined' || !S || !S.sus) return 0; let h = 0; let sn = 0; SUS.forEach(function (x) { if (S.sus.v[x.id]) { if (x.sn) sn += x.h; else h += x.h; } }); return Math.min(14, h) + sn; } // 17.370: şenlik süsleri 14 sınırının üstüne +1
 function susBedel(x) { if (typeof kkUretBedel === 'function') return kkUretBedel(x.c, Math.round(x.c.g / 8)); const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = {}; for (const r in x.c) o[r] = Math.round(x.c[r] * m); return o; } // 17.249: g/8 dakikalık üretim (Çiçek 5 dk … Anıt 75 dk)
 function susYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
 // 17.292: "Al" basılamıyorsa dokununca ne kadar eksik olduğu söylenir (data-kilit)
 const SUS_RN = { w: ['odun', 'wood'], s: ['taş', 'stone'], i: ['demir', 'iron'], f: ['yemek', 'food'], a: ['su', 'water'], g: ['altın', 'gold'] };
 function susEksik(c) { const L = []; for (const r in c) { const e = Math.ceil(c[r] - (S[r] || 0)); if (e > 0) L.push(fmt(e) + ' ' + kkL((SUS_RN[r] || [r])[0], (SUS_RN[r] || [r, r])[1])); } return kkL('Yetmiyor: ', 'Not enough: ') + L.join(', ') + kkL(' eksik', ' missing'); }
 function susAl(id) {
-  const x = SUS.find(function (y) { return y.id === id; }), M = sus(); if (!x || M.v[id]) return;
+  const x = SUS.find(function (y) { return y.id === id; }), M = sus(); if (!x || x.sn || M.v[id]) return;
   const c = susBedel(x); if (!susYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
   for (const r in c) S[r] -= c[r]; M.v[id] = 1;
   toast(x.i + ' ' + kkL(x.n[0] + ' köye yerleşti · mutluluk +' + x.h, x.n[1] + ' placed in the village · happiness +' + x.h));
   if (typeof sfx === 'function') sfx('coin'); save(); render(); susSahne(); susCiz(true);
 }
-function susGizle(id) { const M = sus(); if (!M.v[id]) return; if (M.g[id]) delete M.g[id]; else M.g[id] = 1; save(); susSahne(); susCiz(true); }
+function susGizle(id) { const M = sus(); if (!M.v[id]) return; if (id.indexOf('sn') === 0) M.sn = M.sn === id ? '' : id; /* 17.370: şenlik süsleri tek yeri paylaşır */ else if (M.g[id]) delete M.g[id]; else M.g[id] = 1; save(); susSahne(); susCiz(true); }
 function susSar() {
   if (typeof happy !== 'function' || happy._sus) return;
   const o = happy; const w = function () { return Math.max(0, Math.min(100, Math.round(o.apply(this, arguments) + susMutlu()))); };
@@ -42,15 +42,21 @@ function susSahne() {
   const sv = document.querySelector('svg.scene'); if (!sv || typeof S === 'undefined' || !S) return;
   let g = $('kksus'); const NS = 'http://www.w3.org/2000/svg';
   if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'kksus'; g.setAttribute('pointer-events', 'none'); const ref = $('kkhalk') || $('workers') || $('fx') || null; sv.insertBefore(g, ref && ref.parentNode === sv ? ref : null); }
-  const M = sus(), h = SUS.filter(function (x) { return M.v[x.id] && !M.g[x.id]; }).sort(function (a, b) { return a.xy[1] - b.xy[1]; }).map(function (x) {  const q = typeof KI_SUS !== 'undefined' && KI_SUS[x.id] ? KI_SUS[x.id] : typeof kiOl === 'function' ? kiOl(x.xy) : x.xy; return '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><ellipse cx="0" cy="-1" rx="' + (x.w * .4).toFixed(1) + '" ry="' + (x.w * .1).toFixed(1) + '" fill="rgba(30,18,8,.28)"/>' + (x.id === 'sancak' ? '<svg class="kiKare" data-n="12" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '" viewBox="0 0 256 256" overflow="hidden"><image href="kucuk-krallik/sus/sancak-kare.webp?v=1" x="0" y="0" width="3072" height="256"/></svg>' /* 17.84: flama dalgalanır (12 karelik şerit, koy.js kiSuTik değiştirir) */ : '<image href="' + susRes(x) + '" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '"/>') + '</g>'; }).join('');
+  const M = sus(), h = SUS.filter(function (x) { return M.v[x.id] && !M.g[x.id] && (!x.sn || M.sn === x.id); }).sort(function (a, b) { return a.xy[1] - b.xy[1]; }).map(function (x) {  const q = x.sn ? SNL_YER : typeof KI_SUS !== 'undefined' && KI_SUS[x.id] ? KI_SUS[x.id] : typeof kiOl === 'function' ? kiOl(x.xy) : x.xy; return '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><ellipse cx="0" cy="-1" rx="' + (x.w * .4).toFixed(1) + '" ry="' + (x.w * .1).toFixed(1) + '" fill="rgba(30,18,8,.28)"/>' + (x.id === 'sancak' ? '<svg class="kiKare" data-n="12" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '" viewBox="0 0 256 256" overflow="hidden"><image href="kucuk-krallik/sus/sancak-kare.webp?v=1" x="0" y="0" width="3072" height="256"/></svg>' /* 17.84: flama dalgalanır (12 karelik şerit, koy.js kiSuTik değiştirir) */ : x.sn && !kkResVar(susRes(x)) ? '<text text-anchor="middle" y="-4" font-size="' + (x.w * .8) + '">' + x.i + '</text>' : '<image href="' + susRes(x) + '" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '"/>') + '</g>'; }).join('');
   if (g._h !== h) { g._h = h; g.innerHTML = h; }
+}
+// 17.370: şenlik süsü satırı (satın alınmaz, şenlikte 250 ⭐ ile gelir; şenlik alanında aynı anda biri durur)
+function susSnHtml(x, M, v) {
+  const u = susRes(x), e = snEt(x.sn);
+  return '<div class="susr' + (v ? ' var' : '') + '">' + (kkResVar(u) ? '<img class="susi" src="' + u + '" alt="' + x.i + '" width="38" height="38">' : '<span class="susi" style="font-size:28px;line-height:38px;text-align:center">' + x.i + '</span>') + '<span class="susm"><b>' + kkL(x.n[0], x.n[1]) + '</b><small>🙂 +' + x.h + ' · ' + kkEsc(kkL(e.n[0], e.n[1])) + (v ? '' : ' 250⭐') + '</small></span>' +
+    (v ? '<button class="sm g" data-sug="' + x.id + '">' + (M.sn === x.id ? '✓ ' + kkL('Köyde', 'Placed') : kkL('Yerleştir', 'Place')) + '</button>' : '🔒') + '</div>';
 }
 function susHtml() {
   const M = sus(), toplam = susMutlu(), say = Object.keys(M.v).length;
   let h = '<div class="top"><h3>' + kartIk('sus', '🌷') + ' ' + kkL('Köy süsleri', 'Village decorations') + '</h3><span class="lv">' + say + ' / ' + SUS.length + ' · 🙂 +' + toplam + '</span></div>';
-  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Her süs köy sahnesinde görünür ve mutluluğu kalıcı artırır (toplam en çok +14). Mutluluk üretimi ve köylü doğumunu hızlandırır.', 'Each decoration shows in the village scene and permanently raises happiness (up to +14 in total). Happiness speeds up output and villager births.') + '</small></p>';
+  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Her süs köy sahnesinde görünür ve mutluluğu kalıcı artırır (en çok +14; şenlik süsleri ayrıca +1). Şenlik süslerinden aynı anda biri köyde durur. Mutluluk üretimi ve köylü doğumunu hızlandırır.', 'Each decoration shows in the village scene and permanently raises happiness (up to +14; festival decorations add +1 each). One festival decoration stands in the village at a time. Happiness speeds up output and villager births.') + '</small></p>';
   h += '<div class="susl">' + SUS.map(function (x) {
-    const var_ = M.v[x.id], c = susBedel(x);
+    const var_ = M.v[x.id]; if (x.sn) return susSnHtml(x, M, var_); const c = susBedel(x);
     return '<div class="susr' + (var_ ? ' var' : '') + '"><img class="susi" src="' + susRes(x) + '" alt="' + x.i + '" width="38" height="38" loading="lazy"><span class="susm"><b>' + kkL(x.n[0], x.n[1]) + '</b><small>🙂 +' + x.h + (var_ ? '' : ' · ' + Object.keys(c).map(function (r) { return '<i class="ic ' + r + '"></i> ' + fmt(c[r]); }).join(' · ')) + '</small></span>' +
       (var_ ? '<button class="sm g" data-sug="' + x.id + '" title="' + kkEsc(kkL('Sahnede göster / gizle', 'Show / hide in the scene')) + '">' + (M.g[x.id] ? '👁️‍🗨️' : '👁️') + '</button>' : '<button class="sm" data-sua="' + x.id + '"' + (susYeter(c) ? '' : ' disabled data-kilit="' + kkEsc(susEksik(c)) + '"') + '>' + kkL('Al', 'Buy') + '</button>') + '</div>';
   }).join('') + '</div>';

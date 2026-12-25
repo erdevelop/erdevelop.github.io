@@ -182,6 +182,7 @@ function kodKomut(ham) {
   if (ad === 'enerji') { if (typeof enDurum !== 'function') return null; const e = enDurum(); e.v = (e.v || 0) + n; return '⚡ ' + e.v; }
   if (ad === 'bilgi kitabi' || ad === 'kitap') { if (typeof komk !== 'function') return null; const K = komk(); K.ep = (K.ep || 0) + n; return '📜 +' + fmt(n) + kkL(' bilgi kitabı', ' lore books'); }
   if (ad === 'ustat cagrisi' || ad === 'ustat cagri') { S.ustaC = (S.ustaC || 0) + n; return '📯 +' + fmt(n) + kkL(' üstat çağrısı', ' master calls'); }
+  if (ad === 'jeton') { snl().jt += n; return '🎟️ +' + fmt(n) + kkL(' şenlik jetonu', ' festival tokens'); }
   if (ad === 'icazet') { S.icz = (S.icz || 0) + n; return '📜 +' + fmt(n) + kkL(' icazet', ' licences'); }
   if (ad === 'tum komutanlar' || ad === 'butun komutanlar' || ad === 'komutanlar') {
     if (typeof komk !== 'function' || typeof KOMK === 'undefined') return null; const K = komk(), sv = Math.max(1, n); let c = 0;

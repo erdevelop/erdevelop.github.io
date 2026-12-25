@@ -28,13 +28,14 @@ function ansBilgi(src, B) {
   if ((m = /ikon\/me-([a-z]+)\.webp/i.exec(src)) && typeof MUZE !== 'undefined') {
     for (let i = 0; i < MUZE.length; i++) for (let j = 0; j < MUZE[i].e.length; j++) if (MUZE[i].e[j][0] === m[1]) {
       const C = MUZE[i], e = C.e[j]; B.ad = kkL(e[2], e[3]); B.satir = kkL('Müze eseri · ', 'Museum piece · ') + ansL(C.n);
+      if (C.sn) { B.ack = kkL('Yalnız kendi şenliğinde 100 ⭐ toplayınca kazanılır. Bütün şenlik eserleri tamamlanınca kalıcı bonus: ', 'Earned only by collecting 100 ⭐ in its own festival. All festival pieces together give a lasting bonus: ') + ansL(C.bd) + '.'; return true; }
       B.ack = kkL('Seferlerden ve keşiflerden ara sıra çıkar, Müze’de sergilenir. Koleksiyonun 4 eseri tamamlanınca kalıcı bonus: ', 'Found now and then on marches and expeditions and shown in the Museum. Completing the collection’s 4 pieces gives a lasting bonus: ') + ansL(C.bd) + '.';
       return true;
     }
   }
   if ((m = /ikon\/muz-([a-z]+)\.webp/i.exec(src)) && typeof MUZE !== 'undefined') {
     const C = ansBul(MUZE, m[1]); if (!C) return false;
-    B.ad = ansL(C.n); B.satir = kkL('Müze koleksiyonu · 4 eser', 'Museum collection · 4 pieces');
+    B.ad = ansL(C.n); B.satir = kkL('Müze koleksiyonu · ' + C.e.length + ' eser', 'Museum collection · ' + C.e.length + ' pieces');
     B.ack = C.e.map(function (e) { return kkL(e[2], e[3]); }).join(', ') + '. ' + kkL('Hepsi toplanınca: ', 'When all are found: ') + ansL(C.bd) + '.';
     return true;
   }
@@ -113,7 +114,7 @@ const ANS_KAT = [
   } },
   { id: 'rutbe', ik: '', e: '🎖️', b: ['Rütbe kartları', 'Rank cards'], f: function () { return typeof KOMK_RUTBE === 'undefined' ? [] : KOMK_RUTBE.map(function (x, i) { return ansP('rutbe/r' + i + '.webp', '🎖️'); }); } },
   { id: 'kahraman', e: '🦸', b: ['Lord kahramanları', 'Lord heroes'], f: function () { return typeof KAHS === 'undefined' ? [] : Object.keys(KAHS).map(function (k) { const R = ansP('kahraman/' + k + '-e.webp', KAHS[k].i); R.ad = kkL(KAHS[k].n, KAHS[k].ne); R.satir = kkL('Lord kahramanı', 'Lord hero'); return R; }); } },
-  { id: 'binek', ik: 'b-binek', b: ['Binekler', 'Mounts'], f: function () { return typeof BNK === 'undefined' ? [] : Object.keys(BNK).map(function (k) { const R = ansP('binek/' + k + '.webp', BNK[k].i); R.satir = (R.satir ? R.satir + ' · ' : '') + kkL('Açılış: ', 'Opens: ') + ansCagAd(BNK[k].cag); return R; }); } },
+  { id: 'binek', ik: 'b-binek', b: ['Binekler', 'Mounts'], f: function () { return typeof BNK === 'undefined' ? [] : Object.keys(BNK).map(function (k) { const R = ansP('binek/' + k + '.webp', BNK[k].i); R.satir = (R.satir ? R.satir + ' · ' : '') + kkL('Açılış: ', 'Opens: ') + (BNK[k].sn ? ansL(snEt(BNK[k].sn).n) + ' 600⭐' : ansCagAd(BNK[k].cag)); return R; }); } },
   { id: 'ustat', ik: 't-u', b: ['Üstatlar', 'Masters'], f: function () { return typeof KK_USTA === 'undefined' ? [] : KK_USTA.map(function (u) { return ansP('usta/' + (u.id || u[0]) + '.webp', u.i || u[2]); }); } },
   { id: 'esya', ik: 't-c', b: ['Eşyalar', 'Items'], f: function () { return typeof ESYA === 'undefined' ? [] : Object.keys(ESYA).map(function (k) { const R = ansP('esya/' + (ESYA[k].res || k) + '.webp', ESYA[k].i), E = ESYA[k]; R.ad = kkL(E.n[0], E.n[1]); R.ack = kkL(E.d[0], E.d[1]); return R; }); } },
   { id: 'tcz', ik: 't-e', b: ['Teçhizat', 'Equipment'], f: function () { return Object.keys(D).filter(function (k) { return D[k].req && D[k].req !== 'univ'; }).map(function (k) { return ansD(k, typeof TCZ_RES !== 'undefined' && TCZ_RES[k] ? 'esya/tc-' + TCZ_RES[k] + '.webp' : '', '🛡️', 'tcz'); }); } },

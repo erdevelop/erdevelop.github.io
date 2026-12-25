@@ -124,7 +124,8 @@
       const e = liste().find(function (x) { return x.id === window.selOyn; }); if (!e) { window.selKind = 'none'; return eskiC.apply(this, arguments); }
       const u = e.u, sv = +u.sv || 1, ordu = u.ordu || {}, varOrdu = Object.keys(ordu).some(function (k) { return U[k] && ordu[k] > 0; });
       const lg = typeof lig === 'function' ? lig(+u.kupa || 0) : null;
-      let body = '👤 ' + kkL('Gerçek oyuncu', 'Real player') + ' · ' + (typeof loncaSonHtml === 'function' ? loncaSonHtml(+u.t || 0) : '') +
+      const unv = snPvOku(u.pv).r;
+      let body = (unv ? snEt(unv.split('.')[0]).i + ' <b>' + kkEsc(snUnvan(unv)) + '</b><br>' : '') + '👤 ' + kkL('Gerçek oyuncu', 'Real player') + ' · ' + (typeof loncaSonHtml === 'function' ? loncaSonHtml(+u.t || 0) : '') +
         '<br>' + kkL('Skor: ', 'Score: ') + '<b>' + fmt(+u.skor || 0) + '</b> · ' + kkL('Ana bina Sv ', 'Town hall Lv ') + sv +
         (lg ? '<br>' + lg[2] + ' ' + kkT(lg[1]) + ' · ' + fmt(+u.kupa || 0) + ' 🏆' : '');
       if (varOrdu) body += '<br>' + kkL('Ordu: ', 'Army: ') + kkEsc(typeof ordText === 'function' ? ordText(ordu) : '') + (typeof sparTahmin === 'function' ? ' · 🔍 ' + kkEsc(sparTahmin(rakip(u))) : '');
@@ -151,13 +152,13 @@
         liste().forEach(function (e) {
           const p = wIso(e.i, e.j), x = p[0], y = p[1], sv = +e.u.sv || 1, tier = sv >= 40 ? 3 : sv >= 20 ? 2 : 1;
           const on = +e.u.t && Date.now() - e.u.t < 15 * 6e4;
-          wCastle(c, x, y - 6, '#8a5cb8', .8, false, tier);
+          const sp = snPvOku(e.u.pv); wCastle(c, x, y - 6, '#8a5cb8', .8, false, tier, sp.k); // 17.370: seçtiği kale görünümü
           c.save(); c.strokeStyle = '#5a4630'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 22, y - 6); c.lineTo(x + 22, y - 44); c.stroke();
           const dal = Math.sin(now / 300 + e.j) * 2; c.fillStyle = '#7a3fa8'; c.beginPath(); c.moveTo(x + 22, y - 44); c.lineTo(x + 40, y - 40 + dal); c.lineTo(x + 22, y - 34); c.closePath(); c.fill();
           c.font = '9px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText('👤', x + 29, y - 39.5 + dal / 2);
           if (on) { c.fillStyle = '#3fbf5f'; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(x - 20, y - 30, 4, 0, 6.283); c.fill(); c.stroke(); }
           c.restore();
-          if (z > .5) wLabel(c, x, y + 10, e.label, kkL('oyuncu', 'player') + ' · Sv ' + sv);
+          if (z > .5) wLabel(c, x, y + 10, e.label, (sp.r ? snUnvan(sp.r) + ' · ' : '') + kkL('oyuncu', 'player') + ' · Sv ' + sv);
         });
       } catch (e) { }
       return eskiD.apply(this, arguments);

@@ -95,7 +95,7 @@ function ynkEkOz() {
       ac: function () { return stg(S.lv) >= kd.cag && (S.lv.univ || 0) > 0; },
       d: ['Araştırma ağacında yeni araştırmalar açıldı. Bu kademe Üniversite Sv ' + kd.uni + ' ister.', 'New research opened in the research tree. This tier needs University Lv ' + kd.uni + '.'] });
   });
-  if (typeof BNK !== 'undefined') Object.keys(BNK).forEach(function (k) {
+  if (typeof BNK !== 'undefined') Object.keys(BNK).filter(function (k) { return !BNK[k].sn; }).forEach(function (k) {
     const B = BNK[k]; L.push({ id: 'bnk-' + k, r: 'binek/' + k + '.webp', e: B.i, t: 'l', el: 'bnv', ad: [kkL('Yeni binek: ', 'New mount: ') + kkL(B.n[0], B.n[1]), null],
       ac: function () { return stg(S.lv) >= B.cag; },
       d: [kkL(B.b[0], B.b[1]) + ' ' + kkL('Evcilleştirip binersen ' + B.d[0] + ' artar.', 'Tame and ride it to boost ' + B.d[1] + '.'), null] });

@@ -42,7 +42,7 @@ async function skBaslat() {
       snap.forEach(function (d) {
         const x = d.data({ serverTimestamps: 'estimate' }) || {}, t = x.t && x.t.toMillis ? x.t.toMillis() : Date.now();
         if (typeof x.m !== 'string' && !(typeof TY_HM !== 'undefined' && TY_HM[x.k])) return;
-        L.push({ id: d.id, u: String(x.u || ''), ad: skAd(x.ad), m: typeof x.m === 'string' ? x.m : null, k: x.k, r: typeof x.r === 'string' && x.r.length <= 3000 ? x.r : undefined, t: t, ben: x.u === h.uid ? 1 : 0 });
+        const ar = snAdAyir(x.ad); L.push({ id: d.id, u: String(x.u || ''), ad: skAd(ar.ad), rz: ar.rz, m: typeof x.m === 'string' ? x.m : null, k: x.k, r: typeof x.r === 'string' && x.r.length <= 3000 ? x.r : undefined, t: t, ben: x.u === h.uid ? 1 : 0 });
       });
       L.sort(function (a, b) { return a.t - b.t; }); sk.L = L; sk.hata = 0; skCiz();
     }, function () { sk.hata = 1; sk.dinle = null; skCiz(); });
@@ -64,7 +64,7 @@ async function skDunyaGonder(o) {
   const h = typeof bulut === 'function' ? await bulut() : null;
   if (!h) return kkL('Dünya sohbetine yazmak için Ayarlar’dan giriş yap.', 'Sign in from Settings to write in world chat.');
   sk.sonG = now; if (o.m) { sk.son.push(o.m); if (sk.son.length > 5) sk.son.shift(); }
-  const d = { u: h.uid, ad: String((typeof benimAd === 'function' ? benimAd('') : '') || 'Lord').slice(0, 24), t: firebase.firestore.FieldValue.serverTimestamp() };
+  const d = { u: h.uid, ad: snAdYaz((typeof benimAd === 'function' ? benimAd('') : '') || 'Lord'), t: firebase.firestore.FieldValue.serverTimestamp() };
   if (o.m) d.m = o.m; else d.k = o.k;
   if (o.m && typeof o.r === 'string' && o.r.length <= 3000) d.r = o.r; // 17.311: paylaşılan savaş raporu
   try { await h.db.collection('kk_sohbet').add(d); if (!sk.dinle) skBaslat(); skEskiSil(h); }
@@ -136,7 +136,7 @@ function skListeHtml() {
   if (sk.hata && !sk.L.length) return '<p class="skBos">' + kkL('Dünya sohbeti şu an açılamadı. Biraz sonra yeniden dene.', 'World chat could not be opened right now. Try again shortly.') + '</p>';
   const L = sk.L.filter(skDunyaGorunur); sk.gD = L;
   if (!L.length) return '<p class="skBos">' + (sk.dinle ? kkL('Henüz mesaj yok. İlk selamı sen ver!', 'No messages yet. Say hello first!') : kkL('Yükleniyor…', 'Loading…')) + '</p>';
-  return L.map(function (x, i) { const mt = skMetin(x); if (!mt) return '<div class="skM gz">🚩 ' + kkL('Bir mesaj uygun olmayan söz içerdiği için gösterilmedi', 'A message was hidden for inappropriate language') + '</div>'; const rk = skRapKart(x, i); if (rk) return '<div class="skM skRm' + (x.ben ? ' ben' : '') + '"><b' + (x.ben ? '' : ' data-skm="' + i + '"') + '>' + kkEsc(x.ben ? kkL('Sen', 'You') : x.ad) + '</b><small>' + skSaat(x.t) + '</small>' + rk + '</div>'; return '<div class="skM' + (x.ben ? ' ben' : '') + '"' + (x.ben ? '' : ' data-skm="' + i + '"') + '><b>' + kkEsc(x.ben ? kkL('Sen', 'You') : x.ad) + '</b> ' + (typeof kkKoordLink === 'function' ? kkKoordLink(kkEsc(mt)) : kkEsc(mt)) + '<small>' + skSaat(x.t) + '</small></div>'; }).join('');
+  return L.map(function (x, i) { const mt = skMetin(x); if (!mt) return '<div class="skM gz">🚩 ' + kkL('Bir mesaj uygun olmayan söz içerdiği için gösterilmedi', 'A message was hidden for inappropriate language') + '</div>'; const rk = skRapKart(x, i); if (rk) return '<div class="skM skRm' + (x.ben ? ' ben' : '') + '"><b' + (x.ben ? '' : ' data-skm="' + i + '"') + '>' + kkEsc(x.ben ? kkL('Sen', 'You') : x.ad) + (x.rz ? '<span class="skRz">' + x.rz + '</span>' : '') + '</b><small>' + skSaat(x.t) + '</small>' + rk + '</div>'; return '<div class="skM' + (x.ben ? ' ben' : '') + '"' + (x.ben ? '' : ' data-skm="' + i + '"') + '><b>' + kkEsc(x.ben ? kkL('Sen', 'You') : x.ad) + (x.rz ? '<span class="skRz">' + x.rz + '</span>' : '') + '</b> ' + (typeof kkKoordLink === 'function' ? kkKoordLink(kkEsc(mt)) : kkEsc(mt)) + '<small>' + skSaat(x.t) + '</small></div>'; }).join('');
 }
 // 17.311: paylaşılan savaş raporu sohbette kart olarak (rapaylas.js)
 function skRapKart(x, i) { return x && x.r && typeof kkRapSohbetKart === 'function' ? kkRapSohbetKart(x, i) : ''; }
