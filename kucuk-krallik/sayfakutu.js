@@ -188,8 +188,8 @@ function sktHedef(el) {
   try {
     const u = el && el.closest && el.closest('.sktGizli'), p = u && u.closest('.pane'); if (!p || p.classList.contains('hide')) return el;
     const t = p.id.slice(2), key = sktAnahtar(t), K = SKT[key]; if (!K) return el;
-    const b = p.querySelector(':scope>.sktB[data-skt-key="' + key + '"]'); if (sktV[key]) return (b && b.querySelector('.sktg')) || el;
-    const O = sktEsle(K, sktOgeler(p, sktTek(t) ? key.split('/')[1] : null));
+    const b = p.querySelector(':scope>.sktB[data-skt-key="' + key + '"]'), O = sktEsle(K, sktOgeler(p, sktTek(t) ? key.split('/')[1] : null));
+    if (sktV[key]) return (O[sktV[key]] || []).indexOf(u) >= 0 ? el : (b && b.querySelector('.sktg')) || el; // 17.380: kutusu zaten açıksa (gizli olan yalnız başlığı) geri satırı gösterilmez; yoksa parmak kutu ile geri arasında dönüp duruyordu
     for (const k in O) if (O[k].indexOf(u) >= 0) return (b && b.querySelector('[data-skt="' + k + '"]')) || el;
   } catch (e) { }
   return el;
