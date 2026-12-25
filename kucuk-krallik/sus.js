@@ -6,18 +6,26 @@
    Durum: S.sus = { v: {id: 1}, g: {id: 1 gizli} }. Yalnızca tanımlar; susInit icerikInit içinden çağrılır. */
 
 const SUS = [
-  { id: 'cicek', w: 30, i: '🌷', n: ['Çiçek tarhı', 'Flower bed'], h: 1, c: { g: 40, s: 60 }, xy: [232, 238] },
-  { id: 'fener', w: 36, i: '🏮', n: ['Sokak feneri', 'Street lantern'], h: 1, c: { g: 70, s: 80, i: 30 }, xy: [300, 212] },
-  { id: 'sancak', w: 42, i: '🚩', n: ['Sancak direği', 'Banner pole'], h: 2, c: { g: 120, w: 200 }, xy: [300, 150] },
-  { id: 'cesme', w: 38, i: '⛲', n: ['Çeşme', 'Fountain'], h: 2, c: { g: 200, s: 400 }, xy: [258, 262] },
-  { id: 'heykel', w: 38, i: '🗿', n: ['Kahraman heykeli', 'Hero statue'], h: 2, c: { g: 300, s: 600 }, xy: [382, 246] },
-  { id: 'bahce', w: 46, i: '🌳', n: ['Kraliyet bahçesi', 'Royal garden'], h: 2, c: { g: 260, w: 500, f: 300 }, xy: [198, 302] },
-  { id: 'kemer', w: 40, i: '🏛️', n: ['Taş kemer', 'Stone arch'], h: 2, c: { g: 450, s: 900 }, xy: [282, 300] },
-  { id: 'anit', w: 36, i: '🪨', n: ['Anıt taşı', 'Memorial stone'], h: 2, c: { g: 600, s: 1200, i: 200 }, xy: [380, 292] }
+  { id: 'cicek', w: 30, i: '🌷', n: ['Çiçek tarhı', 'Flower bed'], h: 1, c: { g: 1000, s: 300 }, dk: 60, xy: [232, 238] },
+  { id: 'fener', w: 36, i: '🏮', n: ['Sokak feneri', 'Street lantern'], h: 1, c: { g: 2000, s: 400, i: 150 }, dk: 120, xy: [300, 212] },
+  { id: 'sancak', w: 42, i: '🚩', n: ['Sancak direği', 'Banner pole'], h: 2, c: { g: 3500, w: 1000 }, dk: 180, xy: [300, 150] },
+  { id: 'cesme', w: 38, i: '⛲', n: ['Çeşme', 'Fountain'], h: 2, c: { g: 6000, s: 2000 }, dk: 300, xy: [258, 262] },
+  { id: 'heykel', w: 38, i: '🗿', n: ['Kahraman heykeli', 'Hero statue'], h: 2, c: { g: 10000, s: 3000 }, dk: 540, xy: [382, 246] },
+  { id: 'bahce', w: 46, i: '🌳', n: ['Kraliyet bahçesi', 'Royal garden'], h: 2, c: { g: 8000, w: 2500, f: 1500 }, dk: 420, xy: [198, 302] },
+  { id: 'kemer', w: 40, i: '🏛️', n: ['Taş kemer', 'Stone arch'], h: 2, c: { g: 18000, s: 4500 }, dk: 720, xy: [282, 300] },
+  { id: 'anit', w: 36, i: '🪨', n: ['Anıt taşı', 'Memorial stone'], h: 2, c: { g: 25000, s: 6000, i: 1000 }, dk: 960, xy: [380, 292] }
 ];
 function sus() { if (!S.sus || typeof S.sus !== 'object') S.sus = { v: {}, g: {} }; if (!S.sus.v) S.sus.v = {}; if (!S.sus.g) S.sus.g = {}; return S.sus; }
 function susMutlu() { if (typeof S === 'undefined' || !S || !S.sus) return 0; let h = 0; let sn = 0; SUS.forEach(function (x) { if (S.sus.v[x.id]) { if (x.sn) sn += x.h; else h += x.h; } }); return Math.min(14, h) + sn; } // 17.370: şenlik süsleri 14 sınırının üstüne +1
-function susBedel(x) { if (typeof kkUretBedel === 'function') return kkUretBedel(x.c, Math.round(x.c.g / 8)); const m = typeof kkAskBedel === 'function' ? kkAskBedel() : 1, o = {}; for (const r in x.c) o[r] = Math.round(x.c[r] * m); return o; } // 17.249: g/8 dakikalık üretim (Çiçek 5 dk … Anıt 75 dk)
+/* 17.381 (Erdal: "çok ucuz, 10 dakikada yarısı açıldı"): altın sabit (1.000 … 25.000, çağla değişmez), öbür kaynaklar dk dakikalık
+   üretim (1 … 16 saat), en az c. Depo sınırının %90'ını aşmaz ki alınamaz hâle gelmesin. */
+function susBedel(x) {
+  if (!x.c) return {};
+  const u = typeof kkUretBedel === 'function' ? kkUretBedel(x.c, x.dk) : x.c, o = {}; let mx = Infinity;
+  try { mx = Math.floor(cap(S.lv) * .9 / 10) * 10; } catch (e) { }
+  for (const r in x.c) o[r] = r === 'g' ? x.c.g : Math.min(mx, u[r]);
+  return o;
+}
 function susYeter(c) { for (const r in c) if ((S[r] || 0) < c[r]) return false; return true; }
 // 17.292: "Al" basılamıyorsa dokununca ne kadar eksik olduğu söylenir (data-kilit)
 const SUS_RN = { w: ['odun', 'wood'], s: ['taş', 'stone'], i: ['demir', 'iron'], f: ['yemek', 'food'], a: ['su', 'water'], g: ['altın', 'gold'] };
