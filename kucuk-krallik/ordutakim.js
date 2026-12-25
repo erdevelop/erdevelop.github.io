@@ -40,7 +40,7 @@ function otkCagAd(i) { const a = (typeof CAG_AD !== 'undefined' && CAG_AD[i + 1]
 function otkKilitYazi(i) { return kkL(otkCagAd(i) + ' çağında açılır', 'Unlocks in the ' + otkCagAd(i) + ' age'); }
 function otkYer() { try { return Math.min(OTK_KMAX, kahSlot()); } catch (e) { return 1; } }
 function otkSahip() { // sahip olunan her birlik: evde + seferde
-  const A = {}; for (const k in U) A[k] = Math.floor(S.ar[k] || 0);
+  const A = {}; const ev = window._kkEvAr || S.ar; for (const k in U) A[k] = Math.floor(ev[k] || 0); // sefer çözülürken evdeki ordu _kkEvAr'da
   (S.sefer || []).forEach(function (m) { for (const k in (m.A || {})) if (U[k]) A[k] = (A[k] || 0) + Math.round(m.A[k] || 0); });
   return A;
 }
@@ -118,6 +118,20 @@ function otkGuc(A, ks) {
   let m = 1; try { const cm = kkSavasCm(); m = Math.sqrt((1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm * (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm); } catch (e) { }
   const v0 = Math.sqrt(a0 * h0) * m, v = Math.sqrt(a * h) * m * g;
   return { v: v, v0: v0, b: v0 > 0 ? v / v0 - 1 : 0 };
+}
+/* 17.377: en güçlü birliğin gücü (evde ya da yolda), komutanlarıyla. Seçili birlikten ve taktikten bağımsızdır: düşman sayısı
+   hangi birliği seçersen seç aynı kalır. Yoldaki birlik ayrıca kendi askerleriyle sayılır; sefer sürerken birliği boşaltmak düşmanı küçültmez. */
+let _otkEG = { t: 0, v: 0 };
+function otkEnGuc() {
+  if (!kahAcik()) return 0; const now = Date.now(); if (now - _otkEG.t < 1000) return _otkEG.v;
+  const k0 = window._kahAktif, c0 = window._takCarp, h0 = window._kkGucHesap; let v = 0;
+  window._kahAktif = []; window._takCarp = null; window._kkGucHesap = 1;
+  try {
+    otkTakimVar(); const D = otkDagit(), T = otkVeri();
+    for (let i = 0; i < OTK_N; i++) if (otkTop(D[i]) >= 1) v = Math.max(v, otkGucK(i, D[i], otkKomlar(T[i]).slice(0, Math.max(1, otkYer()))).v);
+    (S.sefer || []).forEach(function (m) { if (m.tk != null && !m.ky && otkTop(m.A || {}) >= 1) v = Math.max(v, otkGuc(m.A, kahSeferIds(m).map(function (x) { return String(x).replace(/^k_/, ''); })).v); });
+  } finally { window._kahAktif = k0; window._takCarp = c0; window._kkGucHesap = h0; }
+  _otkEG = { t: now, v: v }; return v;
 }
 function otkUyum(A, ks) { let n = 0, t = 0; ks.forEach(function (id) { const y = otkYetKisa(id); if (y.b) { t++; if ((A[y.b] || 0) > 0) n++; } }); return { n: n, t: t }; }
 function otkKisa(n) { n = Math.round(n || 0); if (n < 10000) return fmt(n); const s = n >= 1e6 ? [n / 1e6, kkL('Mn', 'M')] : [n / 1e3, 'K']; return String(Math.round(s[0] * 10) / 10).replace('.', kkL(',', '.')) + s[1]; }
