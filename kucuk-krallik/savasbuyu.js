@@ -29,13 +29,15 @@ function svbKazanda(id) { return sim().k.filter(function (x) { return x.id === '
 function svbBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return typeof simUretOlc === 'function' ? simUretOlc(o, 3 + .25 * B.lv) : o; }
 function svbSure(B) { return Math.round(B.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1)) * (typeof arsByAz === 'function' ? arsByAz('rDemle') : 1)); }
 function svbSecili() { const M = sim(), id = M.sec; return id && svbBul(id) && (svbStok()[id] || 0) > 0 ? id : null; }
-function svbDemle(id) {
+function svbDemle(id, od) { // od: bulmaca ödülü (17.378, bulmaca.js)
   const M = sim(), B = svbBul(id); if (!B || M.lv < B.lv) return;
   if ((svbStok()[id] || 0) + svbKazanda(id) >= SVB_MAX) return toast(kkL('Bu büyüden en çok ' + SVB_MAX + ' tane saklanır', 'You can keep at most ' + SVB_MAX + ' of this spell'));
   if (M.k.length >= simKazan()) return toast(kkL('Kazanlar dolu', 'All cauldrons are busy'));
   const c = svbBedel(B); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
-  for (const r in c) S[r] -= c[r]; M.k.push({ id: 'svb:' + id, t1: Date.now() + svbSure(B) * 1000 });
-  toast(svbAd(id) + ' · ' + tm(svbSure(B))); if (typeof sfx === 'function') sfx('tap');
+  if (od === undefined && typeof bmAc === 'function') return bmAc('svb:' + id, function (o) { svbDemle(id, o); });
+  const sn = Math.round(svbSure(B) * (od ? 1 - BM_ODUL : 1));
+  for (const r in c) S[r] -= c[r]; M.k.push({ id: 'svb:' + id, t1: Date.now() + sn * 1000 });
+  toast(svbAd(id) + ' · ' + tm(sn) + (od ? ' 🎁' : '')); if (typeof sfx === 'function') sfx('tap');
   save(); render(); simCiz(true);
 }
 function svbSec(id) { const M = sim(); M.sec = M.sec === id ? '' : id; save(); simCiz(true); svbCipYenile(); }
@@ -49,7 +51,7 @@ function svbHtml() {
   h += '<p class="eff" style="margin:0 0 6px">' + kkL('Sefere hazır: ', 'Ready for battle: ') + '<b>' + (svbSecili() ? svbAd(svbSecili()) : kkL('yok', 'none')) + '</b></p>';
   return h + '<div class="siml">' + SVB.map(function (B) {
     const ac = M.lv >= B.lv, n = st[B.id] || 0, kz = svbKazanda(B.id), c = svbBedel(B), sec = M.sec === B.id;
-    const alt = !ac ? kkL('Kule Sv ' + B.lv + ' gerekir', 'Needs tower Lv ' + B.lv) : kkL(B.d[0], B.d[1]) + '<br>' + simBedelYaz(c) + ' · ' + tm(svbSure(B)) + ' · ' + kkL('elde ', 'held ') + n + '/' + SVB_MAX + (kz ? kkL(' (+' + kz + ' kazanda)', ' (+' + kz + ' brewing)') : '');
+    const alt = !ac ? kkL('Kule Sv ' + B.lv + ' gerekir', 'Needs tower Lv ' + B.lv) : kkL(B.d[0], B.d[1]) + '<br>' + simBedelYaz(c) + ' · ' + tm(svbSure(B)) + ' · ' + kkL('elde ', 'held ') + n + '/' + SVB_MAX + (kz ? kkL(' (+' + kz + ' kazanda)', ' (+' + kz + ' brewing)') : '') + (typeof bmRoz === 'function' ? bmRoz('svb:' + B.id) : '');
     const dug = !ac ? '<span>🔒</span>' : '<span class="svbdg">' + (n > 0 ? '<button class="sm' + (sec ? ' on' : '') + '" data-svs="' + B.id + '" title="' + kkL('Sefere hazır seç', 'Choose for battle') + '">' + (sec ? '✓' : kkL('Seç', 'Pick')) + '</button>' : '') + '<button class="sm" data-svd="' + B.id + '"' + (dolu || n + kz >= SVB_MAX || !simYeter(c) ? ' disabled' : '') + '>' + kkL('Demle', 'Brew') + '</button></span>';
     return '<div class="simr' + (ac ? '' : ' kap') + (sec && n > 0 ? ' svbon' : '') + '"><span class="simi">' + (typeof ikRes === 'function' ? ikRes('svb-' + B.id, B.i) : B.i) + '</span><span class="simm"><b>' + kkL(B.n[0], B.n[1]) + (n > 0 ? ' <span class="svbn">×' + n + '</span>' : '') + '</b><small>' + alt + '</small></span>' + dug + '</div>';
   }).join('') + '</div>';

@@ -7,7 +7,7 @@
    · 17.167: en üst seviye 20, Sv 12'de üçüncü kazan. "Büyüler" sekmesi: büyü anında etki eder (S.kbuf geçici
      etkileri ya da kalkan), her büyünün kendi bekleme süresi var (S.sim.b = {id: hazır olduğu an}).
    · 17.171: "⚔️ Savaş" sekmesi savaş büyüleri (savasbuyu.js); kazanda 'svb:<id>' girdisi stoğa (S.sim.sv) gider.
-   Durum: S.sim = { lv, up: bitiş | 0, k: [{id, t1}], b: {}, sv: {}, sec }. Yalnızca tanımlar; simInit icerikInit içinden çağrılır. */
+   Durum: S.sim = { lv, up: bitiş | 0, k: [{id, t1}], b: {}, sv: {}, sec, us: bulmaca ustalığı (bulmaca.js) }. Yalnızca tanımlar; simInit icerikInit içinden çağrılır. */
 
 const SIM_TARIF = [
   { id: 'sifa', lv: 1, c: { f: 300, a: 300, g: 25 }, dk: 30 },
@@ -48,12 +48,15 @@ function simYukselt() {
   toast('⚗️ ' + kkL('Simya kulesi Sv ' + (M.lv + 1) + ' yapılıyor', 'Alchemy tower Lv ' + (M.lv + 1) + ' under way') + ' · ' + tm(simUpSure(M.lv)));
   if (typeof sfx === 'function') sfx('tap'); save(); render(); simCiz(true);
 }
-function simDemle(id) {
+// 17.378: önce bulmaca (bulmaca.js), çözülünce od = ödül (true: süre −%20) ile yeniden çağrılır
+function simDemle(id, od) {
   const M = sim(), T = SIM_TARIF.find(function (x) { return x.id === id; }); if (!T || M.lv < T.lv) return;
   if (M.k.length >= simKazan()) return toast(kkL('Kazanlar dolu', 'All cauldrons are busy'));
   const c = simBedel(T); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
-  for (const r in c) S[r] -= c[r]; M.k.push({ id: id, t1: Date.now() + simSure(T) * 1000 });
-  toast('⚗️ ' + esyaAd(id) + ' · ' + tm(simSure(T))); if (typeof sfx === 'function') sfx('tap');
+  if (od === undefined && typeof bmAc === 'function') return bmAc(id, function (o) { simDemle(id, o); });
+  const sn = Math.round(simSure(T) * (od ? 1 - BM_ODUL : 1));
+  for (const r in c) S[r] -= c[r]; M.k.push({ id: id, t1: Date.now() + sn * 1000 });
+  toast('⚗️ ' + esyaAd(id) + ' · ' + tm(sn) + (od ? ' 🎁' : '')); if (typeof sfx === 'function') sfx('tap');
   save(); render(); simCiz(true);
 }
 // büyü: bedel çağla artar (altın daha yavaş), etki anında başlar
@@ -74,15 +77,17 @@ function simBuyuMetin(B) {
   if (B.kalkan) return kkL(Math.round(B.kalkan / 60) + ' sa baskın gelmez', 'no raids for ' + Math.round(B.kalkan / 60) + ' h');
   return B.e.map(function (x) { return typeof kkBufMetin === 'function' ? kkBufMetin(x[0], x[1]) : x[0]; }).join(', ') + ' · ' + (B.dk >= 60 ? kkL(B.dk / 60 + ' sa', B.dk / 60 + ' h') : B.dk + kkL(' dk', ' min'));
 }
-function simBuyu(id) {
+function simBuyu(id, od) {
   const M = sim(), B = SIM_BUYU.find(function (x) { return x.id === id; }); if (!B || M.lv < B.lv) return;
   const now = Date.now(); if ((M.b[id] || 0) > now) return toast(kkL('Büyü henüz hazır değil', 'The spell is not ready yet'));
   const c = simBuyuBedel(B); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
+  if (od === undefined && typeof bmAc === 'function') return bmAc('by:' + id, function (o) { simBuyu(id, o); });
+  const uz = od ? 1 + BM_ODUL : 1; // 17.378 bulmaca ödülü: etki %20 uzun
   for (const r in c) S[r] -= c[r];
-  if (B.kalkan) { S.kalkan = Math.max(now, S.kalkan || 0) + B.kalkan * 60000; if (S.draid) S.draid = null; S.raidT = Math.max(S.raidT || 0, S.kalkan); }
-  else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], Math.round(B.dk * (1 + (typeof arsBy === 'function' ? arsBy('rUzun') : 0))), [B.i, B.n[0], B.n[1]]); }); // 17.180 Uzun büyü
+  if (B.kalkan) { S.kalkan = Math.max(now, S.kalkan || 0) + Math.round(B.kalkan * uz * 60000); if (S.draid) S.draid = null; S.raidT = Math.max(S.raidT || 0, S.kalkan); }
+  else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], Math.round(B.dk * uz * (1 + (typeof arsBy === 'function' ? arsBy('rUzun') : 0))), [B.i, B.n[0], B.n[1]]); }); // 17.180 Uzun büyü
   M.b[id] = now + Math.round(B.bek * 60000 * (typeof arsByAz === 'function' ? arsByAz('rCember') : 1)); // Büyü çemberi
-  toast(B.i + ' ' + kkL(B.n[0], B.n[1]) + ': ' + simBuyuMetin(B)); if (typeof sfx === 'function') sfx('tap');
+  toast(B.i + ' ' + kkL(B.n[0], B.n[1]) + ': ' + simBuyuMetin(B) + (od ? ' · 🎁 ' + kkL('%20 uzun', '20% longer') : '')); if (typeof sfx === 'function') sfx('tap');
   try { S.st = S.st || {}; S.st.buyu = (S.st.buyu || 0) + 1; } catch (e) { }
   save(); render(); simCiz(true);
 }
@@ -110,7 +115,7 @@ function simHtml() {
   const dolu = M.k.length >= simKazan();
   h += '<div class="siml">' + SIM_TARIF.map(function (T) {
     const ac = M.lv >= T.lv, c = simBedel(T), E = ESYA[T.id] || { i: '?', n: [T.id, T.id] };
-    return '<div class="simr' + (ac ? '' : ' kap') + '"><span class="simi">' + (esyaIk(T.id) || E.i) + '</span><span class="simm"><b>' + kkL(E.n[0], E.n[1]) + '</b><small>' + (ac ? simBedelYaz(c) + ' · ' + tm(simSure(T)) : kkL('Kule Sv ' + T.lv + ' gerekir', 'Needs tower Lv ' + T.lv)) + '</small></span>' + (ac ? '<button class="sm" data-sid="' + T.id + '"' + (dolu || !simYeter(c) ? ' disabled' : '') + '>' + kkL('Demle', 'Brew') + '</button>' : '<span>🔒</span>') + '</div>';
+    return '<div class="simr' + (ac ? '' : ' kap') + '"><span class="simi">' + (esyaIk(T.id) || E.i) + '</span><span class="simm"><b>' + kkL(E.n[0], E.n[1]) + '</b><small>' + (ac ? simBedelYaz(c) + ' · ' + tm(simSure(T)) + (typeof bmRoz === 'function' ? bmRoz(T.id) : '') : kkL('Kule Sv ' + T.lv + ' gerekir', 'Needs tower Lv ' + T.lv)) + '</small></span>' + (ac ? '<button class="sm" data-sid="' + T.id + '"' + (dolu || !simYeter(c) ? ' disabled' : '') + '>' + kkL('Demle', 'Brew') + '</button>' : '<span>🔒</span>') + '</div>';
   }).join('') + '</div>';
   return h;
 }
@@ -204,7 +209,7 @@ function simBuyuHtml() {
   const M = sim(), now = Date.now();
   return '<p class="eff" style="margin:0 0 4px"><small>' + kkL('Büyü anında etki eder; sonra kendi bekleme süresi dolana kadar yeniden yapılamaz. Kule yükseldikçe yeni büyüler açılır.', 'A spell takes effect at once, then must recharge. New spells open as the tower grows.') + '</small></p><div class="siml">' + SIM_BUYU.map(function (B) {
     const ac = M.lv >= B.lv, c = simBuyuBedel(B), kal = Math.max(0, ((M.b[B.id] || 0) - now) / 1000), ik = '<img class="eik" src="kucuk-krallik/esya/by-' + B.id + '.webp?v=1" alt="' + B.i + '" loading="lazy" decoding="async">';
-    let alt = !ac ? kkL('Kule Sv ' + B.lv + ' gerekir', 'Needs tower Lv ' + B.lv) : simBuyuMetin(B) + '<br>' + simBedelYaz(c) + ' · ' + kkL('bekleme ', 'recharge ') + tm(B.bek * 60);
+    let alt = !ac ? kkL('Kule Sv ' + B.lv + ' gerekir', 'Needs tower Lv ' + B.lv) : simBuyuMetin(B) + '<br>' + simBedelYaz(c) + ' · ' + kkL('bekleme ', 'recharge ') + tm(B.bek * 60) + (typeof bmRoz === 'function' ? bmRoz('by:' + B.id) : '');
     const dug = !ac ? '<span>🔒</span>' : kal > 0 ? '<span class="simbk">⏳ ' + tm(kal) + '</span>' : '<button class="sm" data-sbu="' + B.id + '"' + (simYeter(c) ? '' : ' disabled') + '>' + kkL('Yap', 'Cast') + '</button>';
     return '<div class="simr' + (ac ? '' : ' kap') + '"><span class="simi">' + ik + '</span><span class="simm"><b>' + kkL(B.n[0], B.n[1]) + '</b><small>' + alt + '</small></span>' + dug + '</div>';
   }).join('') + '</div>';
