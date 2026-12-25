@@ -182,7 +182,7 @@ function snYolListe() {
   const k0 = snYolNo(), y = Math.floor(k0 / 24) * 24;
   return '<details class="snyl"><summary>' + kkL('Ayın yolu: yılın 24 küçük etkinliği', 'Path of the month: the year’s 24 small events') + '</summary><div class="tkpl">' + SN_YOL.map(function (D0, i) {
     const a = snYolAralik(y + i), f = function (d) { return tkTarih([d.getMonth() + 1, d.getDate()]); };
-    return '<div class="tkp' + (y + i === k0 ? ' acik' : y + i < k0 ? ' gecti' : '') + '"><span class="tki">' + D0[0] + '</span><span class="tkt"><b>' + kkEsc(kkL(D0[1], D0[2])) + '</b><small>' + f(a[0]) + ' – ' + f(a[1]) + '</small></span></div>';
+    return '<div class="tkp' + (y + i === k0 ? ' acik' : y + i < k0 ? ' gecti' : '') + '"><span class="tki">' + D0[0] + '</span><span class="tkt"><b>' + kkEsc(kkL(D0[1], D0[2])) + (typeof AV_YOL !== 'undefined' && AV_YOL.indexOf(i) >= 0 ? ' <small title="' + kkL('Haritada sandık çıkar', 'Chests appear on the map') + '">🗺️</small>' : '') + '</b><small>' + f(a[0]) + ' – ' + f(a[1]) + '</small></span></div>';
   }).join('') + '</div></details>';
 }
 function snDukHtml() {

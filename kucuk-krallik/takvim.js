@@ -225,6 +225,7 @@ function tkAl(tur, i) {
   if (tur === 'y' && tkMadalya() >= TK_YIL_ESIK[i] && !T.y.s[i]) { T.y.s[i] = 1; o = TK_YIL_ODUL[i]; ok = true; }
   if (tur === 'o') { const e = tkOzelAktif(); if (e) { const O = tkOzelDurum(e); if (O.p >= TK_OZEL_ESIK[i] && !O.s[i]) { O.s[i] = 1; o = tkOzelOdul(e, tkOzelYil(e))[i]; ok = true; } } }
   if (tur === 'm' && snYolBiten(T.m) > i && !T.m.s[i]) { T.m.s[i] = 1; o = snYolOdul(T.m.k, i); ok = true; }
+  if (tur === 'v') { o = avOdulAl(i); ok = !!o; } // 17.372: harita avı (haritaav.js)
   if (!ok) return;
   const m = tkOdulMetin(o); tkOdulVer(o);
   try { sfx('win'); } catch (e) { } try { kkOlay('🎁 ' + m); } catch (e) { } try { toast('🎁 ' + m); } catch (e) { }
@@ -239,6 +240,7 @@ function tkHazir() {
   TK_YIL_ESIK.forEach(function (e, i) { if (tkMadalya() >= e && !T.y.s[i]) n++; });
   const oz = tkOzelAktif(); if (oz) { const O = tkOzelDurum(oz); TK_OZEL_ESIK.forEach(function (e, i) { if (O.p >= e && !O.s[i]) n++; }); }
   for (let i = 0, b = snYolBiten(T.m); i < b; i++) if (!T.m.s[i]) n++;
+  if (typeof avHazir === 'function') n += avHazir();
   return n;
 }
 function tkAcikPencere() { return TK_PENCERE.find(function (p) { return tkPencereDurum(p) === 'acik'; }) || null; }
@@ -291,7 +293,7 @@ function tkAyHtml() {
   let s = '<div class="tkh"><span>' + kkEsc(ay) + ' · ' + kkL('mühürler', 'seals') + '</span><b>' + T.a.m + ' 📜</b></div>' + tkBar(T.a.m, 12, TK_AY_ESIK, 'a', T.a.s);
   s += '<p class="eff tkn2">' + kkL('Mühürler haftalık kademelerden gelir (haftada en çok 3). ' + TK_AY_MADALYA + ' mühüre ulaşınca bu ayın madalyası yıl defterine işlenir.', 'Seals come from weekly tiers (up to 3 a week). Reach ' + TK_AY_MADALYA + ' seals and this month’s medal goes into your yearbook.') + (T.y.m[new Date().getMonth()] ? ' <b>🏅 ' + kkL('Bu ayın madalyası alındı.', 'This month’s medal is earned.') + '</b>' : '') + '</p>';
   s += tkOdulListe(TK_AY_ESIK, TK_AY_ODUL, T.a.m, T.a.s, 'a', ' 📜');
-  return snYolHtml() + s;
+  return snYolHtml() + (typeof avHtml === 'function' ? avHtml('m') : '') + s;
 }
 function tkYilHtml() {
   const T = tk(), n = tkMadalya(), buAy = new Date().getMonth();
@@ -318,7 +320,7 @@ function tkOzelHtml() {
   if (!e) { const x = tkSiradaki(); return '<div class="tkoz big">' + tkOzIk(x.e) + ' <b>' + kkEsc(kkL(x.e.n[0], x.e.n[1])) + '</b><br><small>' + kkL(x.g + ' gün sonra başlıyor', 'Starts in ' + x.g + (x.g > 1 ? ' days' : ' day')) + ' · ' + tkTarih(x.e.b) + ' – ' + tkTarih(x.e.s) + '</small></div>' + alt; }
   const O = tkOzelDurum(e);
   return '<div class="tkoz big">' + tkOzIk(e) + ' <b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><br><small>' + kkEsc(kkL(e.d[0], e.d[1])) + ' ' + kkL('Bu sürede kazandığın her ⭐ ×1,5 sayılır.', 'Every ⭐ you earn now counts ×1.5.') + '</small></div>' +
-    '<div class="tkh"><span>' + kkL('Şenlik puanı', 'Festival points') + '</span><b>' + O.p + ' ⭐</b></div>' + tkBar(O.p, 600, TK_OZEL_ESIK, 'o', O.s) + tkOdulListe(TK_OZEL_ESIK, tkOzelOdul(e, tkOzelYil(e), O.s), O.p, O.s, 'o', '⭐') + alt;
+    '<div class="tkh"><span>' + kkL('Şenlik puanı', 'Festival points') + '</span><b>' + O.p + ' ⭐</b></div>' + tkBar(O.p, 600, TK_OZEL_ESIK, 'o', O.s) + tkOdulListe(TK_OZEL_ESIK, tkOzelOdul(e, tkOzelYil(e), O.s), O.p, O.s, 'o', '⭐') + (typeof avHtml === 'function' ? avHtml('o') : '') + alt;
 }
 function tkCiz() {
   const m = $('kkM'); if (!m || m.classList.contains('hide') || !m.querySelector('#tkPanel')) return;

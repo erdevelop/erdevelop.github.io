@@ -60,6 +60,12 @@
         li('🏕️ <b>Göçebe tüccar</b>: en az 20 askerle eşlik et; tüccar çantana nadir bir eşya bırakır.', '🏕️ <b>Nomad trader</b>: escort with at least 20 soldiers; the trader leaves a rare item in your bag.') +
         li('Kartta komşunun ne zaman varacağı yazar; ondan önce varmalısın.', 'The card shows when the neighbour will arrive; you must get there first.') + '</ul>'
     };
+    if (k === 'av') return {
+      t: '🗺️ ' + kkL('Harita avı', 'Map hunt'),
+      h: '<ul>' + li('Etkinlik sürerken kalenin çevresinde belirir: 4 saatte bir ' + AV_ADET + ' yeni, haritada en çok ' + AV_EN + ' tane.', 'They appear around your castle during the event: ' + AV_ADET + ' new ones every 4 hours, at most ' + AV_EN + ' on the map.') +
+        li('🐎 Ulak ordu değildir: asker ve sefer yeri gerekmez. Aynı anda ' + AV_ULAK + ' ulak yola çıkabilir.', '🐎 A courier is not an army: no soldiers or march slot needed. ' + AV_ULAK + ' couriers can be out at once.') +
+        li('Topladıkların birikir; ödüller 📅 Etkinlikler penceresinden alınır.', 'What you collect adds up; claim rewards in the 📅 Events window.') + '</ul>'
+    };
     if (k === 'sefer') return {
       t: '🥾 ' + kkL('Yürüyen ordu', 'Marching army'),
       h: '<ul>' + li('🥾 %25 / %50 hızlandırma, ordunun o yoldaki <b>kalan</b> süresini kısaltır. Üst üste kullanılabilir.', '🥾 25% / 50% speed-ups cut the <b>remaining</b> time on that leg. They stack.') +
