@@ -35,19 +35,22 @@ function kkOyuncuGuc() {
   window._kkGucHesap = 0; _kkPG = { t: now, v: v }; return v;
 }
 // düşman, oyuncu gücünün en az f katı olsun: geç oyunda dalgalar ve kamplar boş geçmesin
-function kkTaban(E, mult, f) {
+function kkTaban(E, mult, f, P0) {
   if (!(f > 0)) return E;
-  const P = kkOyuncuGuc(), e = kkOrduGuc(E) * mult;
+  const P = P0 > 0 ? P0 : kkOyuncuGuc(), e = kkOrduGuc(E) * mult;
   if (!(P > 0) || !(e > 0) || e >= f * P) return E;
   const s = f * P / e, o = {}; for (const k in E) o[k] = Math.max(1, Math.round(E[k] * s)); return o;
 }
+// 17.377 (Erdal seçti): birlikle gidilen hedeflerde (dalga, bölge, kamp, ejder ini, av) taban bütün orduya değil en güçlü birliğe göre;
+// sefere tek birlik gittiği için geç oyunda düşman hiçbir birlikle yenilemiyordu. Birliği olmayanda eskisi gibi bütün ordu.
+function kkSeferTaban(E, mult, f) { let P = 0; try { P = typeof otkEnGuc === 'function' ? otkEnGuc() : 0; } catch (e) { } return kkTaban(E, mult, f, P); }
 function kkDalgaTaban(w) { return w % 5 === 0 ? .5 : .3; }
 function kkKampMin() { return Math.max(1, Math.round((S.wave || 1) * .4)); }
-function enemyT(lv) { return kkTaban(enemy(lv), 1 + .02 * (lv - 1), .25); }
-function enemyC(lv) { return kkTaban(enemy(lv), 1 + .02 * (lv - 1), .2); }
+function enemyT(lv) { return kkSeferTaban(enemy(lv), 1 + .02 * (lv - 1), .25); }
+function enemyC(lv) { return kkSeferTaban(enemy(lv), 1 + .02 * (lv - 1), .2); }
 // kamp ya da ejder ini: [düşman, çarpan]
 function kkKampDusman(o) {
-  if (o && o.ej) { const kz = (S.etk && S.etk.ej) || 0, E = enemy(o.lv), m = (1 + .02 * (o.lv - 1)) * 1.2; for (const k in E) E[k] = E[k] * 2; return [kkTaban(E, m, Math.min(.95, .55 + .07 * kz)), m]; }
+  if (o && o.ej) { const kz = (S.etk && S.etk.ej) || 0, E = enemy(o.lv), m = (1 + .02 * (o.lv - 1)) * 1.2; for (const k in E) E[k] = E[k] * 2; return [kkSeferTaban(E, m, Math.min(.95, .55 + .07 * kz)), m]; }
   return [enemyC(o.lv), 1 + .02 * (o.lv - 1)];
 }
 
