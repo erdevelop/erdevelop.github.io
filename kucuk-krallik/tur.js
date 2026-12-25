@@ -177,7 +177,7 @@ function turCiz() {
         const a = adimlar[turAkt.i], e = (a[3] && !a[3]()) ? null : turBul(a[0]); // a[3]: adımın ön şartı (ör. asker yokken saldırı gösterilmez)
         if (e) {
           if (turAkt.kay !== turAkt.i) { turAkt.kay = turAkt.i; turT = Date.now(); turAkt.kt = 0; }
-          if (!turEkranda(e) && Date.now() - (turAkt.kt || 0) > 2500) { turAkt.kt = Date.now(); try { e.scrollIntoView({ block: 'center' }); } catch (x) { } }
+          if (!turEkranda(e) && Date.now() - (turAkt.kt || 0) > 2500) { turAkt.kt = Date.now(); try { (turGez(e) || e).scrollIntoView({ block: 'center' }); } catch (x) { } } // 17.380: parmağın göstereceği yere kaydırılır; gizli öğeye kaydırmak kutusunu oyuncu dokunmadan açıyordu
           if (Date.now() - turT > 45000) { turAkt.i++; continue; } // dokunulmadıysa sıradaki adım
           turGoster(e, typeof a[1] === 'function' ? a[1]() : kkL(a[1], a[2])); return;
         }
