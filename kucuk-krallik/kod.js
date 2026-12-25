@@ -191,7 +191,7 @@ function kodKomut(ham) {
   }
   if (ad === 'tum ustatlar' || ad === 'butun ustatlar' || ad === 'ustatlar') {
     if (typeof ustaK !== 'function' || typeof KK_USTA === 'undefined') return null; const K = ustaK(), sv = Math.max(1, n); let c = 0;
-    KK_USTA.forEach(function (u) { const o = K[u.id], y = o ? Math.max(1, o.y || 1) : 1; K[u.id] = { sv: Math.min(sv, 5 + 5 * y), y: y }; c++; });
+    KK_USTA.forEach(function (u) { const o = K[u.id], y = o ? Math.max(1, o.y || 1) : 1; const uy = (o && o.u) || 0; K[u.id] = { sv: Math.min(sv, 5 + 5 * y + 5 * uy), y: y, u: uy, p: (o && o.p) || 0 }; c++; });
     return '🧑‍🏫 ' + c + kkL(' üstat Sv ', ' masters Lv ') + sv + kkL(' (yıldız sınırına kadar)', ' (up to the star cap)');
   }
   if (ad === 'komutan yildizi' || ad === 'ustat yildizi') {
