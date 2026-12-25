@@ -82,7 +82,8 @@ function taktikInit() {
       const once = window._takCarp, k0 = window._kahAktif, t0 = window._kkHedefTur;
       window._takCarp = c;
       try { let ks = typeof kahSeciliList === 'function' ? kahSeciliList() : []; if (typeof kahIleBas === 'function') ks = kahIleBas(ks); window._kahAktif = ks; /* 17.302 */ window._kkHedefTur = e ? (e.k === 'obj' ? (e.o && e.o.ej ? 'ejder' : 'obj') : e.k) : null; } catch (x) { }
-      try { return o.apply(this, arguments); } finally { window._takCarp = once; window._kahAktif = k0; window._kkHedefTur = t0; }
+      _kkPG.t = 0; // 17.376: düşman tabanı bu birliğin komutanlarıyla hesaplansın (sefer çözülürkenki gibi)
+      try { return o.apply(this, arguments); } finally { _kkPG.t = 0; window._takCarp = once; window._kahAktif = k0; window._kkHedefTur = t0; }
     };
     w._tak = 1; window.w2Card = w;
   }

@@ -167,7 +167,7 @@ function kkHedefSec() {
   const w = S.wave || 1, A = {}; for (const k in U) if ((S.ar[k] || 0) > 0) A[k] = S.ar[k];
   // dalgaya giden ordu yoldayken aynı dalga yeniden önerilmez
   if (Object.keys(A).length && !(S.sefer || []).some(function (m) { return m.kind === 'wave' && m.ph !== 'back'; })) {
-    if (_hdfDalga.w !== w || now - _hdfDalga.t > 15000) { let ok = false; try { ok = /kazan/.test(tahminA(A, enemyW(w), 1)); } catch (e) { } _hdfDalga = { w: w, t: now, ok: ok }; }
+    if (_hdfDalga.w !== w || now - _hdfDalga.t > 15000) { let ok = false; try { ok = /kazan/.test(wEst({ k: 'wave' })); /* 17.376: sefere gidecek birlikle */ } catch (e) { } _hdfDalga = { w: w, t: now, ok: ok }; }
     if (_hdfDalga.ok) return { ic: '🔥', t: kkL('Dalga ' + w + ' kazanılabilir: saldır', 'Wave ' + w + ' is winnable: attack'), tab: 's' };
   }
   // sonraki çağın ilk eksik şartı (çağ şartları)

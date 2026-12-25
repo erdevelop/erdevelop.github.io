@@ -36,7 +36,7 @@ function hedefHtml() {
     const ek = typeof etkHtml === 'function' ? etkHtml() : '';
     const ej = E.find(function (e) { return e.k === 'obj' && e.o.ej; });
     let er = '';
-    if (ej) { const o = ej.o, T = wTargetEnemy(ej); er = hedefSatir(ej, '🐉', kkL('Ejder İni · Sv ', 'Dragon’s Lair · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · büyük ganimet', ' soldiers · big loot') + yol('obj', o.id), hedefPil(ej)); }
+    if (ej) { const o = ej.o, T = wEstDusman(ej); er = hedefSatir(ej, '🐉', kkL('Ejder İni · Sv ', 'Dragon’s Lair · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · büyük ganimet', ' soldiers · big loot') + yol('obj', o.id), hedefPil(ej)); }
     const lk = kAyar.lonca && typeof lhHtml === 'function' ? '<article class="card etk">' + lhHtml(true) + '</article>' : '';
     if (sec === 'hafta') return ek + er + lk;
     HAFTA = ek || lk ? { ek: ek, ej: ej } : null;
@@ -44,7 +44,7 @@ function hedefHtml() {
 
   // 1) ilerleme: dalga ve sıradaki bölge (kutudan doğrudan kart açılır)
   const wv = E.find(function (e) { return e.k === 'wave'; });
-  if (wv) { const w = S.wave || 1, T = wTargetEnemy(wv); K.push(svkKutu({ k: 'wave', ik: svkIk('ikon/sbl-dalga'), ad: kkL('Dalga ', 'Wave ') + w + (w % 5 === 0 ? ' · Boss' : ''), alt: say(T[0]) + kkL(' asker', ' soldiers') + yol('wave'), pil: hedefPil(wv) })); }
+  if (wv) { const w = S.wave || 1, T = wEstDusman(wv); K.push(svkKutu({ k: 'wave', ik: svkIk('ikon/sbl-dalga'), ad: kkL('Dalga ', 'Wave ') + w + (w % 5 === 0 ? ' · Boss' : ''), alt: say(T[0]) + kkL(' asker', ' soldiers') + yol('wave'), pil: hedefPil(wv) })); }
   const tr = E.find(function (e) { return e.k === 'ter' && !e.own && e.open; });
   if (tr) { const t = tr.t; K.push(svkKutu({ k: 'ter', id: tr.id, ik: '<span>' + (BIO[t.r] || '🏞️') + '</span>', ad: (tr.id + 1) + '. ' + kkEsc(kkT(t.n)), alt: kkL('Bölge fethi · +', 'Conquest · +') + fmtR(t.y) + ' ' + kkT(RNN[t.r]) + kkL('/sn', '/s') + yol('ter', tr.id), pil: hedefPil(tr) })); }
 
@@ -61,11 +61,11 @@ function hedefHtml() {
   // 2) fırsatlar: kamplar ve kaynak noktaları
   const g2 = [];
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'camp' && !e.o.ej; }).sort(function (a, b) { return a.o.lv - b.o.lv; }).forEach(function (e) {
-    const o = e.o, T = wTargetEnemy(e);
+    const o = e.o, T = wEstDusman(e);
     g2.push(hedefSatir(e, '⛺', kkL('Haydut kampı · Sv ', 'Bandit camp · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · ganimet · ', ' soldiers · loot · ') + tm(Math.max(0, (o.e - now) / 1000)) + kkL(' sonra dağılır', ' until it disperses') + yol('obj', o.id), hedefPil(e)));
   });
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'hay'; }).sort(function (a, b) { return a.o.lv - b.o.lv; }).forEach(function (e) {
-    const o = e.o, T = wTargetEnemy(e), H = HAYV[o.t] || HAYV.kurt;
+    const o = e.o, T = wEstDusman(e), H = HAYV[o.t] || HAYV.kurt;
     g2.push(hedefSatir(e, H.i, kkEsc(kkL(H.n[0], H.n[1])) + kkL(' · Sv ', ' · Lv ') + o.lv, kkL('Av · ', 'Hunt · ') + (T[0].__hv ? '❤️ ' + fmt(T[0].__hv.can) + ' ⚔️ ' + fmt(T[0].__hv.vur) + ' 🛡️ ' + hayYuz(T[0].__hv.z) : say(T[0])) + kkL(' · hediye eşya', ' · gift item') + yol('obj', o.id), hedefPil(e)));
   });
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'res'; }).forEach(function (e) {
