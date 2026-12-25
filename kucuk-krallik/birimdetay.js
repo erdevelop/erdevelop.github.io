@@ -61,8 +61,8 @@ function buYerler(k) {
 function buEgitHtml(k, kisa) {
   const u = U[k], now = Date.now();
   if ((S.lv[k] || 0) < 1) return '<p class="kdnot">' + kkL('Önce ', 'First build the ') + kkEsc(kkT(D[k].n)) + kkL(' kur.', '.') + '</p>';
-  const h = need(), mx = egitMaks(k), q = S.tr[k];
-  const bedel = ['w', 's', 'f', 'i'].filter(function (r) { return u.c[r]; }).map(function (r) { return '<span class="' + ((S[r] || 0) >= u.c[r] ? '' : 'lack') + '"><i class="ic ' + r + '"></i>' + fmt(u.c[r]) + '</span>'; }).join(' ');
+  const h = need(), kt = typeof kdmSecT === 'function' ? kdmSecT(k) : 0, kx = kt > 0 ? kdmEgitX(kt) : 1, mx = egitMaks(k, kt), q = S.tr[k];
+  const bedel = ['w', 's', 'f', 'i'].filter(function (r) { return u.c[r]; }).map(function (r) { return '<span class="' + ((S[r] || 0) >= u.c[r] * kx ? '' : 'lack') + '"><i class="ic ' + r + '"></i>' + fmt(u.c[r] * kx) + '</span>'; }).join(' ');
   const egitimde = q ? fmt(q.n) + ' · ' + kkL('sıradaki ', 'next in ') + tm(Math.max(0, (q.e - now) / 1000)) + ' · ' + kkL('hepsi ', 'all in ') + bdSureYaz((q.e - now) / 1000 + (q.n - 1) * utime(k)) : '';
   let s;
   if (kisa) {
@@ -76,6 +76,8 @@ function buEgitHtml(k, kisa) {
     s += '</div>';
   }
   if (h.f || h.a) s += '<p class="kdnot kdu">' + (h.f ? kkL('Yemek bitti', 'Food ran out') : kkL('Su bitti', 'Water ran out')) + kkL(', eğitim durdu.', ', training is paused.') + '</p>';
+  // 17.374: hangi kademede eğitileceği (Askerler sayfasıyla aynı seçim)
+  if (typeof kdmAcikEn === 'function' && kdmAcikEn(k) > 0) s += '<div class="btns buKt"><span class="buel">' + kkL('Kademe', 'Tier') + '</span>' + KDM_AD.map(function (ad, i) { return '<button class="sm' + (i === kt ? '' : ' g') + '" data-bukt="' + k + '" data-t="' + i + '" aria-pressed="' + (i === kt) + '"' + (i > kdmAcikEn(k) ? ' disabled' : '') + '>' + (i > kdmAcikEn(k) ? '🔒 ' : '<i style="background:' + KDM_RENK[i] + '"></i>') + ad + '</button>'; }).join('') + '</div>';
   const adet = kisa ? [1, 10, 100] : BU_ADET;
   s += '<div class="btns wrapb bueg' + (kisa ? ' buk' : '') + '">' + (kisa ? '<span class="buel">' + kkL('Eğit', 'Train') + '</span>' : '') + adet.map(function (n) { return '<button class="sm' + (n === 1 ? '' : ' g') + '" data-bue="' + k + '" data-n="' + n + '"' + (mx < n || h.f || h.a ? ' disabled' : '') + '>' + (kisa ? '×' : kkL('Eğit ×', 'Train ×')) + fmt(n) + '</button>'; }).join('') +
     '<button class="sm" data-bue="' + k + '" data-n="' + mx + '"' + (mx < 1 || h.f || h.a ? ' disabled' : '') + '>' + kkL('Maks ', 'Max ') + fmt(mx) + '</button>';
@@ -138,17 +140,17 @@ function birimDetayCiz() {
 }
 function bdInit2() {
   const st = document.createElement('style');
-  st.textContent = '#army>article.card>.top{cursor:pointer}#army>article.card>.top h3::after{content:" ⓘ";font-size:.75em;opacity:.45;font-family:system-ui,sans-serif}' +
-    '.card.bres>.bimg{pointer-events:auto!important;cursor:pointer}.bueg{gap:6px;margin-top:8px}.bueg button{flex:1 1 28%}.bueg.buk{flex-wrap:nowrap;align-items:center}.bueg.buk button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}.bueg.buk .buel{font-weight:800;font-size:13px;color:var(--mute);flex:0 0 auto}.bueg.buh{margin-top:6px}.bueg.buh button{flex:1 1 0}'+'.buUst{display:flex;align-items:center;gap:12px}.buUst .bdt{flex:1;min-width:0}.bumk .bdimg{width:96px;height:96px;margin:0;flex:0 0 96px}.bumk .bdb{margin-top:12px}.bdt .lack{color:var(--lack)}';
-  st.textContent += '.kdmBu{font-size:12.5px;padding:2px 8px}';
+  st.textContent = '.card.bres>.bimg{pointer-events:auto!important;cursor:pointer}.bueg{gap:6px;margin-top:8px}.bueg button{flex:1 1 28%}.bueg.buk{flex-wrap:nowrap;align-items:center}.bueg.buk button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}.bueg.buk:not(.buh) button:last-child{flex:2.4 1 0;font-size:12.5px}.bueg.buk .buel{font-weight:800;font-size:13px;color:var(--mute);flex:0 0 auto}.bueg.buh{margin-top:6px}.bueg.buh button{flex:1 1 0}'+'.buUst{display:flex;align-items:center;gap:12px}.buUst .bdt{flex:1;min-width:0}.bumk .bdimg{width:96px;height:96px;margin:0;flex:0 0 96px}.bumk .bdb{margin-top:12px}.bdt .lack{color:var(--lack)}';
+  st.textContent += '.kdmBu{font-size:12.5px;padding:2px 8px}.buKt{gap:6px;margin-top:8px;flex-wrap:nowrap;align-items:center}.buKt button{flex:1 1 0;min-width:0;padding-left:3px;padding-right:3px;white-space:nowrap}.buKt i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}.buKt .buel{font-weight:800;font-size:13px;color:var(--mute);flex:0 0 auto}';
   document.head.appendChild(st);
-  // dokunma: ordu kartı başlığı/resmi → asker ayrıntısı; bina kartı resmi → bina ayrıntısı
+  // dokunma: bina kartı resmi → bina ayrıntısı
   document.addEventListener('click', function (e) {
     const t = e.target; if (!t || !t.closest) return;
-    const b = t.closest('button[data-bue],button[data-bus],button[data-buk],button[data-budet],#buP button[data-kdmp]');
+    const b = t.closest('button[data-bukt],button[data-bue],button[data-bus],button[data-buk],button[data-budet],#buP button[data-kdmp]');
     if (b) {
       if (b.disabled) return;
-      if (b.dataset.bue) { train(b.dataset.bue, +b.dataset.n); try { sfx('tap'); } catch (x) { } setTimeout(function () { birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }, 30); }
+      if (b.dataset.bukt) { kdmSecYaz(b.dataset.bukt, +b.dataset.t); try { sfx('tap'); } catch (x) { } birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }
+      else if (b.dataset.bue) { train(b.dataset.bue, +b.dataset.n, typeof kdmSecT === 'function' ? kdmSecT(b.dataset.bue) : 0); try { sfx('tap'); } catch (x) { } setTimeout(function () { birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }, 30); }
       else if (b.dataset.bus) { speedTrain(b.dataset.bus); try { sfx('coin'); } catch (x) { } setTimeout(function () { birimDetayCiz(); try { binaDetayCiz(); } catch (x) { } }, 30); }
       else if (b.dataset.buk) { kkMKapat(); binaDetayAc(b.dataset.buk); }
       else if (b.dataset.kdmp) { _buK = null; clearInterval(_buT); kdmPAc(b.dataset.kdmp); }
@@ -157,8 +159,6 @@ function bdInit2() {
     }
     if (t.closest('button,a,input')) return;
     const og = t.closest('.ogrow[data-ogu]'); if (og) { try { _ogAcik = false; } catch (x) { } birimDetayAc(og.dataset.ogu); return; }
-    const c = t.closest('#army>article.card[id^="u-"]');
-    if (c && (t.closest('.top') || t.classList.contains('bimg'))) { birimDetayAc(c.id.slice(2)); return; }
     if (t.classList.contains('bimg')) { const bc = t.closest('article.card[id^="c-"]'); if (bc && D[bc.id.slice(2)]) binaDetayAc(bc.id.slice(2)); }
   });
   // kışla bölümü artık cag.js bdHtml içinden buBdEk ile gelir (17.165); ayrıntı düğmesi:

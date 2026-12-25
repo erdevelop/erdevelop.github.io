@@ -81,7 +81,7 @@ function hzcKisalt(key, ms, bitir) {
     let kal = q.e - now, bit = 0;
     if (bitir) bit = q.n;
     else if (ms >= kal) { ms -= kal; bit = 1 + Math.min(q.n - 1, Math.floor(ms / u)); ms -= (bit - 1) * u; }
-    if (bit) { S.ar[k] = (S.ar[k] || 0) + bit; S.st.tn = (S.st.tn || 0) + bit; q.n -= bit; if (q.n <= 0) delete S.tr[k]; else q.e = now + Math.max(1000, u - ms); }
+    if (bit) { S.ar[k] = (S.ar[k] || 0) + bit; S.st.tn = (S.st.tn || 0) + bit; if (typeof kdmBitti === 'function') kdmBitti(k, bit); q.n -= bit; if (q.n <= 0) delete S.tr[k]; else q.e = now + Math.max(1000, u - ms); }
     else q.e -= ms;
   } else if (t === 'x') {
     const x = (S.ex || []).find(function (y) { return y.r === +k; }); if (!x) return;

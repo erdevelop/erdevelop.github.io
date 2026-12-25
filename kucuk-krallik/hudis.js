@@ -75,9 +75,9 @@ function hisOneri(kat) {
       for (const k in U) {
         if ((S.lv[k] || 0) < 1 || (S.tr[k] && S.tr[k].n > 0)) continue;
         if (typeof kyAskBos === 'function' && kyAskBos(k) < 1) continue;
-        const n = egitMaks(k); if (!(n > 0)) continue; // 17.120: Ordu'daki adet düğmesi (varsayılan 1) değil, kışladaki boş yer kadar
+        let t = typeof kdmSecT === 'function' ? kdmSecT(k) : 0, n = egitMaks(k, t); if (!(n > 0) && t > 0) { t = 0; n = egitMaks(k); } if (!(n > 0)) continue; // 17.120: Ordu'daki adet düğmesi (varsayılan 1) değil, kışladaki boş yer kadar
         let ut = 0; try { ut = utime(k); } catch (e) { }
-        return { tur: 'egit', k: k, n: n, ad: kkT(U[k].n) + ' ×' + fmt(n), sure: ut * n };
+        return { tur: 'egit', k: k, n: n, t: t, ad: kkT(U[k].n) + (t > 0 ? ' K' + (t + 1) : '') + ' ×' + fmt(n), sure: ut * n };
       }
     }
   } catch (e) { }
@@ -88,7 +88,7 @@ function hisBaslat(kat) {
   try { sfx('tap'); } catch (e) { }
   try {
     if (o.tur === 'bina') { const bt = $('bt-' + o.k); if (bt && !bt.disabled) bt.click(); }
-    else if (o.tur === 'egit') train(o.k, o.n);
+    else if (o.tur === 'egit') train(o.k, o.n, o.t);
   } catch (e) { }
   setTimeout(function () {
     const ok = o.tur === 'bina' ? !!S.up[o.k] : !!(S.tr[o.k] && S.tr[o.k].n > 0);

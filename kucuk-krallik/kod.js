@@ -51,7 +51,7 @@ function kodEsya(ad) {
 /* ---------- geliştirici komutları ---------- */
 function kodBitir() {
   let n = 0;
-  for (const k in (S.tr || {})) { const q = S.tr[k]; if (k === 'sc') S.ar.sc = (S.ar.sc || 0) + q.n; else S.ar[k] = (S.ar[k] || 0) + q.n; S.st.tn = (S.st.tn || 0) + q.n; n += q.n; }
+  for (const k in (S.tr || {})) { const q = S.tr[k]; if (typeof kdmBitti === 'function') kdmBitti(k, q.n); if (k === 'sc') S.ar.sc = (S.ar.sc || 0) + q.n; else S.ar[k] = (S.ar[k] || 0) + q.n; S.st.tn = (S.st.tn || 0) + q.n; n += q.n; }
   S.tr = {};
   for (const k in (S.up || {})) { S.up[k] = Date.now() - 1; n++; }
   try { advance(Date.now()); } catch (e) { }

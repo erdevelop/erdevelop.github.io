@@ -2,14 +2,17 @@
 /* Küçük Krallık · Ordu ve savaş motoru: asker eğitimi, ordu sekmesi, düşman ordusu, savaş hesabı ve dalga saldırısı.
    Ana oyun betiğinden ayrıldı; ana betikten ÖNCE yüklenir ve yalnızca tanımlar içerir. */
 
-function train(k,n){
- const u=U[k]||SC,h=need();if((S.lv[k]??1)<1||h.f||h.a)return;
+// 17.374: t = eğitilecek kademe (0 = K1 … 3 = K4). Bedel, K1 eğitip o kademeye terfi ettirmenin toplamıdır (kademe.js kdmEgitX); süre aynıdır.
+function train(k,n,t){
+ t=U[k]&&t>0&&typeof kdmAcikEn==='function'?Math.min(t,kdmAcikEn(k)):0;
+ const u=U[k]||SC,h=need(),tx=t>0?kdmEgitX(t):1;if((S.lv[k]??1)<1||h.f||h.a)return;
  if(!(n>0))return;if((S.tr[k]?S.tr[k].n:0)+n>(k==='sc'?5000:EGMAX))return toast('Eğitim sırası dolu');
  if(U[k]&&typeof kyAskBos==='function'){const bos=kyAskBos(k);if(bos<1)return toast(kkL('Kışla dolu: '+U[k].n+' sınırı '+kyAskCap(k)+'. Kışlayı yükselt.','Barracks full: '+kkT(U[k].n)+' cap '+kyAskCap(k)+'. Upgrade the barracks.'));n=Math.min(n,bos)}
- const c={w:(u.c.w||0)*n,s:(u.c.s||0)*n,f:(u.c.f||0)*n,i:(u.c.i||0)*n};
+ const c={w:(u.c.w||0)*n*tx,s:(u.c.s||0)*n*tx,f:(u.c.f||0)*n*tx,i:(u.c.i||0)*n*tx};
  if(S.w<c.w||S.s<c.s||S.f<c.f||S.i<c.i)return;
  S.w-=c.w;S.s-=c.s;S.f-=c.f;S.i-=c.i;
  if(S.tr[k])S.tr[k].n+=n;else S.tr[k]={n,e:Date.now()+utime(k)*1000};
+ if(U[k]&&typeof kdmSiraEk==='function')kdmSiraEk(k,n,t);
  save();render()
 }
 function renderMil(){
@@ -19,24 +22,14 @@ function renderMil(){
  const nf=p.f-u.f,na=p.a-u.a;
  $('rfr').textContent=fmtS(nf)+' /sn';$('rar').textContent=fmtS(na)+' /sn';
  $('rfr').style.color=nf<0?'var(--lack)':'';$('rar').style.color=na<0?'var(--lack)':'';
- paintChips('am-a',Q3.a);let tot=0,any=false;
- for(const k in U){
-  const l=L[k],n=S.ar[k]||0,q=S.tr[k],cc=U[k].c;tot+=n;
-  const row=$('u-'+k);row.classList.toggle('hide',l<1);if(l<1)continue;any=true;
-  $('un-'+k).textContent=fmt(n)+(q?' (+'+fmt(q.n)+')':'')+(typeof kyAskCap==='function'?' / '+fmt(kyAskCap(k)):'');
-  const m=egitAdet(k);
-  $('uc-'+k).innerHTML=['w','s','f','i'].filter(r=>cc[r]).map(r=>`<span class="${S[r]>=cc[r]*m?'':'lack'}"><i class="ic ${r}"></i>${fmt(cc[r]*m)}</span>`).join('');
-  row.querySelectorAll('button[data-u]').forEach(b=>{const dolu=typeof kyAskBos==='function'&&kyAskBos(k)<1;b.textContent=dolu?kkL('Kışla dolu','Barracks full'):'Eğit ×'+fmt(m);b.disabled=dolu||h.f||h.a||S.w<(cc.w||0)*m||S.s<(cc.s||0)*m||S.f<(cc.f||0)*m||S.i<(cc.i||0)*m});
-  $('up-'+k).classList.toggle('off',!q);
-  if(q){$('ug-'+k).style.width=Math.max(0,100-(q.e-now)/1000/utime(k)*100)+'%'}
-  {const sb=row.querySelector('[data-us]');sb.hidden=!q;if(q){const rem=(q.e-now)/1000+(q.n-1)*utime(k),t2=egDugmeYaz(k);if(sb.textContent!==t2)sb.textContent=t2;sb.disabled=!egSay()}}
- }
- $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':kkL(`Toplam ${fmt(tot)} asker. Tüketim: yemek ${fmtR(u.f)}/sn, su ${fmtR(u.a)}/sn · Bu çağda asker bedeli ×${ordBedelX()}, eğitim süresi ×${String(kkAskSure()).replace('.',',')}`,`${fmt(tot)} soldiers in total. Consumption: food ${fmtR(u.f)}/s, water ${fmtR(u.a)}/s · In this age soldier cost ×${ordBedelX()}, training time ×${kkAskSure()}`);
+ paintChips('am-a',Q3.a);const any=Object.keys(U).some(k=>L[k]>=1);
+ $('ast').textContent=!any?'Kışla sekmesinden Piyade kışlası kur, sonra asker eğit.':h.f||h.a?(h.f?'Yiyecek bitti':'Su bitti')+', yeni asker eğitilemez. Çiftlik veya Kuyu yükselt.':'';
+ asCiz(); // 17.374: askersayfa.js
 }
-function egitMaks(k){const u=U[k];if(!u)return 0;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);if(typeof kyAskBos==='function')m=Math.min(m,kyAskBos(k));for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/u.c[r]));return Math.max(0,m)}
+function egitMaks(k,t){const u=U[k];if(!u)return 0;const tx=t>0?kdmEgitX(t):1;let m=EGMAX-((S.tr[k]&&S.tr[k].n)||0);if(typeof kyAskBos==='function')m=Math.min(m,kyAskBos(k));for(const r of ['w','s','f','i'])if(u.c[r])m=Math.min(m,Math.floor((S[r]||0)/(u.c[r]*tx)));return Math.max(0,m)}
 // seçilen adet kışlada kalan yeri ve eğitim sırasını aşamaz: düğme ve bedel gerçekten eğitilecek kadarını gösterir (train de aynı sınırı uygular)
 function egitYer(k){let m=(k==='sc'?5000:EGMAX)-((S.tr[k]&&S.tr[k].n)||0);if(U[k]&&typeof kyAskBos==='function')m=Math.min(m,kyAskBos(k));return Math.max(0,m)}
-function egitAdet(k){const y=egitYer(k);return Q3.a>0?Math.max(1,Math.min(Q3.a,y)):Math.max(1,egitMaks(k))}
+function egitAdet(k,t){const y=egitYer(k);return Q3.a>0?Math.max(1,Math.min(Q3.a,y)):Math.max(1,egitMaks(k,t))}
 function enemyN(w){return (w<=40?3+2*w:Math.round(83*Math.pow(1.035,w-40)))*(typeof KK_OLC!=='undefined'?KK_OLC:1)} // 17.293: düşman da ×10
 function enemy(w){if(_enC[w])return Object.assign({},_enC[w]);const ks=Object.keys(U).filter(k=>k!=='mage'),m={},n=enemyN(w),s=Math.min(n,240);for(let i=0;i<s;i++){let k=ks[Math.floor(rnd(w*97+i+1)*ks.length)];m[k]=(m[k]||0)+1}if(n>s){const f=n/s;for(const k in m)m[k]=Math.round(m[k]*f)}_enC[w]=m;return Object.assign({},m)}
 function hit(at,df,out,mx,p){const foc=(p==='A:'&&S.taktik&&S.taktik!=='dengeli')?S.taktik:null;let wt=0;const wd={};for(const d in df){const w=df[d]*(d===foc?2.5:1);wd[d]=w;wt+=w}if(wt<=0)wt=1;for(const a in at)for(const d in df){const x=at[a]*AT[a]*(p==='A:'?mA*tW(a)*(a==='cat'?1.5:1)*(typeof tczOzel==='function'?tczOzel(a,d):1):mB*(window._kkBW&&typeof kmkBW==='function'?kmkBW(a):1))*(wd[d]/wt)*mul(a,d)*hvU(a);out[d]=(out[d]||0)+x;mx[p+a+'>'+d]=(mx[p+a+'>'+d]||0)+x}}
