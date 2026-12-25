@@ -145,13 +145,13 @@
         const z = wcam.z, G = gelen();
         uyeler().forEach(function (e) {
           const p = wIso(e.i, e.j), x = p[0], y = p[1], sv = +e.u.sv || 1, tier = sv >= 40 ? 3 : sv >= 20 ? 2 : 1;
-          wCastle(c, x, y - 6, '#4F7FB8', .8, false, tier);
+          const sp = snPvKisi(e.id); wCastle(c, x, y - 6, '#4F7FB8', .8, false, tier, sp.k); // 17.370
           // lonca sancağı
           c.save(); c.strokeStyle = '#5a4630'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 22, y - 6); c.lineTo(x + 22, y - 44); c.stroke();
           const dal = Math.sin(now / 300 + e.i) * 2; c.fillStyle = '#3E6FA8'; c.beginPath(); c.moveTo(x + 22, y - 44); c.lineTo(x + 40, y - 40 + dal); c.lineTo(x + 22, y - 34); c.closePath(); c.fill();
           c.font = '9px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText('🛡️', x + 29, y - 39.5 + dal / 2); c.restore();
           if (G.some(function (g) { return g.id === e.id; })) { c.save(); c.font = '13px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.fillText('🤝', x - 22, y - 30); c.restore(); }
-          if (z > .5) wLabel(c, x, y + 10, e.label, kkL('lonca', 'guild') + ' · Sv ' + sv);
+          if (z > .5) wLabel(c, x, y + 10, e.label, (sp.r ? snUnvan(sp.r) + ' · ' : '') + kkL('lonca', 'guild') + ' · Sv ' + sv);
         });
       } catch (e) { }
       return eskiD.apply(this, arguments);

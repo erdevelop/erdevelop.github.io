@@ -30,6 +30,7 @@ function bnBuf(k) {
 function bnSar() { const o = window.kkBuf; if (typeof o !== 'function' || o._bn) return; const w = function (k) { return o.apply(this, arguments) * bnBuf(k); }; for (const f in o) w[f] = o[f]; w._bn = 1; window.kkBuf = w; }
 function bnEvcil(id) {
   const B = BNK[id], H = bnk(); if (!B || H.h[id]) return;
+  if (B.sn) return;
   if (bnCag() < B.cag) return toast(kkL(SN[B.cag - 1] + ' çağında açılır', 'Opens in the ' + kkT(SN[B.cag - 1]) + ' age'));
   const c = bnTamBedel(id); if ((S.g || 0) < c.g || (S.f || 0) < c.f) { const eg = Math.max(0, c.g - (S.g || 0)), ef = Math.max(0, c.f - (S.f || 0)); return toast(kkL('Yetmiyor: ', 'Not enough: ') + [eg ? fmt(eg) + kkL(' altın', ' gold') : '', ef ? fmt(ef) + kkL(' yemek', ' food') : ''].filter(Boolean).join(', ') + kkL(' eksik', ' missing')); }
   S.g -= c.g; S.f -= c.f; H.h[id] = 1; if (!H.b) H.b = id;
@@ -64,14 +65,14 @@ function bnHtml() {
   let h = '<div class="top"><h3>' + kartIk('binek', '🐎') + ' ' + kkL('Binekler', 'Mounts') + '</h3><span class="lv">' + Object.keys(H.h).length + ' / ' + Object.keys(BNK).length + '</span></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Lord yalnızca bindiği hayvanın etkisini alır. Beslemek yemek ve zaman ister; aynı anda tek hayvan beslenir.', 'The lord gets the effect of the mount being ridden only. Feeding takes food and time; one animal at a time.') + '</small></p>';
   h += Object.keys(BNK).map(function (id) {
-    const B = BNK[id], lv = H.h[id] || 0, ac = cg >= B.cag, bin = H.b === id, yem = H.y && H.y.id === id;
+    const B = BNK[id], lv = H.h[id] || 0, ac = B.sn ? lv > 0 : cg >= B.cag, bin = H.b === id, yem = H.y && H.y.id === id;
     const res = bnResim(id) ? '<img src="kucuk-krallik/binek/' + id + '.webp?v=1" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">' : B.i;
     let r = '<div class="bnr' + (bin ? ' bnb' : '') + (ac ? '' : ' bnk') + '"><div class="bni">' + res + '</div><div class="bnm"><b>' + kkL(B.n[0], B.n[1]) + '</b>' + (lv ? ' <small>Sv ' + lv + (bin ? ' · ' + kkL('binilen', 'ridden') : '') + '</small>' : '');
     const e = lv ? bnEtki(id) : B.m;
     r += '<br><small>' + kkL(B.d[0], B.d[1]) + ' ' + bnYuzde(e) + (lv && lv < BNK_MAX ? ' <span style="color:var(--mute)">(Sv 10: ' + bnYuzde(B.m) + ')</span>' : '') + '</small>';
     if (yem) r += '<br><small>🍖 ' + kkL('Besleniyor · ', 'Feeding · ') + tm(Math.max(0, (H.y.e - Date.now()) / 1000)) + '</small>';
     r += '</div><div class="bnd">';
-    if (!ac) r += '<small>🔒 ' + kkT(SN[B.cag - 1]) + '</small>';
+    if (!ac) r += '<small>🔒 ' + (B.sn ? kkL('Şenlik', 'Festival') + '<br>600⭐' : kkT(SN[B.cag - 1])) + '</small>';
     else if (!lv) { const c = bnTamBedel(id); r += '<button class="sm" data-bne="' + id + '">' + kkL('Evcilleştir', 'Tame') + '<br><small>💰' + fmt(c.g) + ' 🍞' + fmt(c.f) + '</small></button>'; }
     else {
       if (lv < BNK_MAX && !yem) r += '<button class="sm g" data-bnf="' + id + '"' + (H.y ? ' disabled' : '') + '>🍖 ' + kkL('Besle', 'Feed') + '<br><small>🍞' + fmt(bnBesBedel(id)) + ' · ' + tm(bnBesSure(id)) + '</small></button>';

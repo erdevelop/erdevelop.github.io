@@ -33,7 +33,7 @@ function muzeBuf(k) {
 function muzeBul(neden) {
   const M = muze(); if (M.g.n >= MUZE_GUN) return null;
   M.g.n++;
-  const K = MUZE[Math.floor(Math.random() * MUZE.length)], E = K.e[Math.floor(Math.random() * K.e.length)], id = K.id + '.' + E[0];
+  const H = MUZE.filter(function (x) { return !x.sn; }), K = H[Math.floor(Math.random() * H.length)], E = K.e[Math.floor(Math.random() * K.e.length)], id = K.id + '.' + E[0];
   const ad = E[1] + ' ' + kkL(E[2], E[3]);
   if (M.e[id]) { S.rel = (S.rel || 0) + 1; toast('🏺 ' + kkL(ad + ' bulundu (müzede var) → 1 kalıntı', ad + ' found (already displayed) → 1 relic')); }
   else {
@@ -57,11 +57,11 @@ function muzeSar() {
 var muzeAcikK = null;
 function muzeHtml() {
   const M = muze(), tamN = MUZE.filter(muzeTam).length;
-  let h = '<div class="top"><h3>' + kartIk('muze', '🏛️') + ' ' + kkL('Krallık müzesi', 'Royal museum') + '</h3><span class="lv">' + muzeSay() + ' / ' + MUZE.length * 4 + '</span></div>';
-  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kazandığın savaşlarda eser bulunabilir (günde en çok ' + MUZE_GUN + ', bugün ' + M.g.n + '). Koleksiyonu tamamla, kalıcı bonus kazan. Tekrar bulunan eser kalıntıya döner.', 'Artefacts can turn up after victories (at most ' + MUZE_GUN + ' a day, ' + M.g.n + ' today). Complete a collection for a permanent bonus. Duplicates become relics.') + '</small></p>';
+  let h = '<div class="top"><h3>' + kartIk('muze', '🏛️') + ' ' + kkL('Krallık müzesi', 'Royal museum') + '</h3><span class="lv">' + muzeSay() + ' / ' + MUZE.reduce(function (n, K) { return n + K.e.length; }, 0) + '</span></div>';
+  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Kazandığın savaşlarda eser bulunabilir (günde en çok ' + MUZE_GUN + ', bugün ' + M.g.n + '). Koleksiyonu tamamla, kalıcı bonus kazan. Tekrar bulunan eser kalıntıya döner. Şenlik eserleri yalnız şenliklerde kazanılır.', 'Artefacts can turn up after victories (at most ' + MUZE_GUN + ' a day, ' + M.g.n + ' today). Complete a collection for a permanent bonus. Duplicates become relics. Festival artefacts are earned only in festivals.') + '</small></p>';
   h += '<div class="muzl">' + MUZE.map(function (K) {
-    const n = K.e.filter(function (x) { return M.e[K.id + '.' + x[0]]; }).length, tam = n === 4;
-    return '<div class="muzr' + (tam ? ' tam' : '') + '"><div class="muzh"><b>' + muzIk(K) + ' ' + kkL(K.n[0], K.n[1]) + '</b><small>' + n + '/4 · ' + (tam ? '✓ ' : '') + kkL(K.bd[0], K.bd[1]) + '</small></div><div class="muze">' +
+    const n = K.e.filter(function (x) { return M.e[K.id + '.' + x[0]]; }).length, tam = n === K.e.length;
+    return '<div class="muzr' + (tam ? ' tam' : '') + '"><div class="muzh"><b>' + muzIk(K) + ' ' + kkL(K.n[0], K.n[1]) + '</b><small>' + n + '/' + K.e.length + ' · ' + (tam ? '✓ ' : '') + kkL(K.bd[0], K.bd[1]) + '</small></div><div class="muze">' +
       K.e.map(function (x) { const var_ = M.e[K.id + '.' + x[0]]; return '<span data-me="' + K.id + '.' + x[0] + '" class="' + (var_ ? 'var' : 'yok') + '" title="' + kkEsc(var_ ? kkL(x[2], x[3]) : '?') + '">' + (var_ ? meIk(x) : '❔') + '<small>' + (var_ ? kkEsc(kkL(x[2], x[3])) : '???') + '</small></span>'; }).join('') + '</div></div>';
   }).join('') + '</div>';
   if (tamN) h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Tamamlanan koleksiyon: ', 'Completed collections: ') + tamN + '</small></p>';

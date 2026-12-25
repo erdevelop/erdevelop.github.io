@@ -41,7 +41,7 @@
     sav(function () { try { const cm = typeof savCarpan === 'function' ? savCarpan() : komMul(); ma = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; ha = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * 0.12) * (1 + wonV('kale')); } catch (e) { } });
     // 17.301: birlik türü çarpanları (komutan yetenekleri, yetenek ağacı, teçhizat, kademe); pv en çok 12 alan
     const mz = (typeof iseBonus === 'function' ? 1 - iseBonus('mahzen') : 1) * (typeof arsYv === 'function' ? 1 - arsYv('rMahzen') : 1); // 17.363: Mahzen'deki pay yağmaya açık değil
-    const o = { w: Math.floor((S.w || 0) * mz), s: Math.floor((S.s || 0) * mz), g: Math.floor(S.g || 0), sur: S.lv.wall || 0, ku: S.lv.tower || 0, ma: r2(ma), ha: r2(ha), kal: Math.round(kalSon()), ko: Math.round(korSon()), v: 1 };
+    const o = { w: Math.floor((S.w || 0) * mz), s: Math.floor((S.s || 0) * mz), g: Math.floor(S.g || 0), sur: S.lv.wall || 0, ku: S.lv.tower || 0, ma: r2(ma), ha: r2(ha), kal: Math.round(kalSon()), ko: Math.round(korSon()), v: typeof snPv === 'function' ? snPv() : 1 }; // 17.370: v = kale görünümü, efekt ve unvan (senlik.js snPv); pv en çok 12 alan
     if (tb) { o.tw = tb.w; o.ta = tb.a; }
     return o;
   }
@@ -386,7 +386,7 @@
     g.addColorStop(0, 'rgba(200,240,255,0)'); g.addColorStop(.5, 'rgba(220,248,255,.4)'); g.addColorStop(1, 'rgba(200,240,255,0)'); sx.fillStyle = g; sx.fillRect(0, 0, sw, sh);
     return (_kbOn[r] = { cv: cv, sc: sc, pad: pad, ry: ry, rb: rb });
   }
-  function kubbe(c, x, y, r, now) {
+  function kubbe(c, x, y, r, now, ef) {
     const o = kbHazir(r), cy = y + 4, de = document.documentElement.classList, dus = de.contains('kkGucDusuk'), ort = de.contains('kkGucOrta');
     const k = dus ? .5 : .5 + .5 * Math.sin(now / 900);
     c.save();
@@ -403,6 +403,7 @@
       }
     }
     c.restore();
+    if (ef) snKubbe(c, x, cy, r, o.ry, ef, now); // 17.370: şenlik efekti
   }
   if (typeof window.hrDunyaCiz === 'function') {
     const eskiD = window.hrDunyaCiz;
@@ -410,8 +411,8 @@
       const r = eskiD.apply(this, arguments);
       try {
         const t = Date.now();
-        if (kalSon() > t) { const k = KXY(), p = wIso(k[0], k[1]); kubbe(c, p[0], p[1], 54, now); }
-        _oyn.forEach(function (e) { const pv = e.u && e.u.pv; if (pv && (+pv.kal || 0) > t) { const p = wIso(e.i, e.j); kubbe(c, p[0], p[1], 46, now); } });
+        if (kalSon() > t) { const k = KXY(), p = wIso(k[0], k[1]); kubbe(c, p[0], p[1], 54, now, snEfekt()); }
+        _oyn.forEach(function (e) { const pv = e.u && e.u.pv; if (pv && (+pv.kal || 0) > t) { const p = wIso(e.i, e.j); kubbe(c, p[0], p[1], 46, now, snPvOku(pv).e); } });
       } catch (e) { }
       return r;
     };

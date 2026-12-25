@@ -75,6 +75,7 @@
       const X = SUS.filter(function (x) { return x.id === m[1]; })[0]; if (!X) return;
       const var_ = S.sus && S.sus.v && S.sus.v[X.id];
       B.ad = A2(X.n); B.satir = L('Köy süsü · 🙂 +', 'Decoration · 🙂 +') + X.h + L(' mutluluk', ' happiness') + (var_ ? ' · ' + L('sende var', 'owned') : '');
+      if (X.sn) { B.ack = L('Yalnız kendi şenliğinde 250 ⭐ toplayınca kazanılır. Şenlik süslerinden aynı anda biri köyde durur, mutluluğu hepsi artırır.', 'Earned only by collecting 250 ⭐ in its own festival. One festival decoration stands in the village at a time; all of them raise happiness.'); return; }
       B.ack = L('Bir kez alınır, kale şehrinde kendi yerinde durur. Mutluluk köylülerin daha hızlı çoğalmasını sağlar; süsü gizlesen de etkisi sürer.', 'Bought once and placed in your castle town. Happiness makes villagers grow faster; the effect stays even if you hide it.');
     } else if (/portre\/p\d+\.webp/i.test(src)) {
       if (!B.ad) B.ad = L('Portre', 'Portrait');

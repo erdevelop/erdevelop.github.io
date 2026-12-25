@@ -53,23 +53,29 @@ const TK_PENCERE_Y = 10;
 // 17.284: oyun tüm dünyada oynanacağı için yerel bayramlar (23 Nisan, Hıdırellez, Cumhuriyet) herkese uyan mevsim şenliklerine çevrildi
 const TK_OZEL = [
   { id: 'yilbasi', i: '🎆', n: ['Yılbaşı Şenliği', 'New Year Festival'], b: [12, 28], s: [1, 3], d: ['Yeni yılı kutla: kazandığın her ⭐ şenlik puanı olur.', 'Celebrate the new year: every ⭐ you earn becomes festival points.'] },
+  { id: 'kar', i: '⛄', n: ['Kar Şenliği', 'Snow Festival'], b: [2, 5], s: [2, 11], d: ['Kışın tam ortası: buz heykelleri dikildi, kızaklar hazır.', 'The heart of winter: ice sculptures are up and the sledges are ready.'] }, // 17.370
   { id: 'bahar', i: '🎈', n: ['Bahar Şenliği', 'Spring Fair'], b: [4, 21], s: [4, 25], d: ['Kış bitti: krallıkta balonlar uçuyor, panayır kuruldu.', 'Winter is over: balloons fly and the fair opens in the kingdom.'] },
   { id: 'cicek', i: '🌹', n: ['Çiçek Şenliği', 'Blossom Festival'], b: [5, 4], s: [5, 7], d: ['Bahçeler çiçek açtı: dileğini çiçeğe bağla, ödülünü al.', 'The gardens bloom: tie a wish to a flower, earn a reward.'] },
   { id: 'yazortasi', i: '☀️', n: ['Yaz Ortası Şenliği', 'Midsummer Festival'], b: [6, 19], s: [6, 23], d: ['Yılın en uzun günü: şenlik ateşleri gece boyu yanar.', 'The longest day of the year: bonfires burn all night.'] },
-  { id: 'hasat', i: '🌾', n: ['Hasat Şenliği', 'Harvest Festival'], b: [9, 15], s: [9, 21], d: ['Ambarlar dolsun: bereket haftası.', 'Fill the granaries: a week of plenty.'] }
+  { id: 'hasat', i: '🌾', n: ['Hasat Şenliği', 'Harvest Festival'], b: [9, 15], s: [9, 21], d: ['Ambarlar dolsun: bereket haftası.', 'Fill the granaries: a week of plenty.'] },
+  { id: 'fener', i: '🏮', n: ['Fener Şenliği', 'Lantern Festival'], b: [11, 1], s: [11, 7], d: ['Geceler uzuyor: her pencereye bir fener asılır.', 'The nights grow longer: a lantern hangs in every window.'] } // 17.370
 ];
-const TK_OZEL_ESIK = [100, 250, 400];
+const TK_OZEL_ESIK = [100, 250, 400, 600];
 const TK_OZEL_ODUL = [
   { g: [300, 40], esya: { snd120: 1, yr50: 1 } },
   { rel: 3, esya: { in480: 1, ar480: 1, bereket: 1 } },
-  { cr: 2, rel: 5, esya: { snd120: 2, kalkan: 1 } }
+  { cr: 2, rel: 5, toz: 20, esya: { snd120: 2, kalkan: 1 } },
+  { jt: 20 }
 ];
+// 17.370: her kademe ayrıca o şenliğe özel bir hatıra verir (senlik.js SN)
+const TK_OZEL_PARCA = ['eser', 'sus', 'kale', 'son'];
+function tkOzelOdul(e, yil, al) { return TK_OZEL_ODUL.map(function (o, i) { return Object.assign({ sn: [e.id, TK_OZEL_PARCA[i], yil, al && al[i]] }, o); }); }
 const TK_OZEL_CARP = 1.5; // özel etkinlikte ⭐ ×1,5
 
 /* ---------- zaman anahtarları (yerel) ---------- */
 // 17.220: dilim ve günlük görev simgeleri resimli (ikon/*.webp, yoksa emoji)
 const TK_IK = { sabah: 'gun-sabah', ogle: 'gun-ogle', aksam: 'e-guc', gece: 'gun-gece', giris: 'b-kalegorunum', bu: 'e-insa', tn: 'e-savunma', bw: 'e-guc', kill: 'gg-kill', tc: 'gg-takas', cark: 'gg-cark', dq: 'gg-dq', xc: 'gg-kesif' };
-function tkOzIk(e) { const k = e && ({ hasat: 'etk-hasat', bahar: 'bay-nisan23', cicek: 'bay-hidirellez' }[e.id] || 'bay-' + e.id); return e && typeof IK_VAR !== 'undefined' && IK_VAR[k] && typeof ikRes === 'function' ? ikRes(k, e.i) : (e ? e.i : ''); }
+function tkOzIk(e) { const k = e && ({ hasat: 'etk-hasat', kar: 'bay-kar', fener: 'bay-fener' }[e.id] || 'bay-' + e.id); return e && typeof IK_VAR !== 'undefined' && IK_VAR[k] && typeof ikRes === 'function' ? ikRes(k, e.i) : (e ? e.i : ''); }
 function tkIk(x) { return x && TK_IK[x.id] && typeof ikRes === 'function' ? ikRes(TK_IK[x.id], x.i) : (x ? x.i : ''); }
 function tkGunNo(t) { const d = new Date(t || Date.now()); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
 function tkHaftaNo(t) { return Math.floor((tkGunNo(t) + 3) / 7); } // pazartesi başlar
@@ -91,16 +97,24 @@ function tk() {
   if (T.y && T.y.k !== y) tkDevret('y');
   if (!T.y || T.y.k !== y) T.y = { k: y, m: {}, s: {} };
   T.oz = T.oz || {};
+  // 17.370: ayın yolu ve biten şenlikler (alınmamış şenlik ödülleri de kendiliğinden verilir)
+  const yk = snYolNo();
+  if (T.m && T.m.k !== yk) tkDevret('m');
+  if (!T.m || T.m.k !== yk) T.m = snYolBasla(yk);
+  const ak = tkOzelAktif(), akk = ak ? tkOzelKey(ak) : '';
+  for (const k in T.oz) if (k !== akk && !T.oz[k].bt) { T.oz[k].bt = 1; tkDevret('o', k); }
   return T;
 }
 function tkTaban() { const b = {}; ['bu', 'tn', 'bw', 'kill', 'g', 'tc'].forEach(function (k) { b[k] = (S.st && S.st[k]) || 0; }); b.xc = S.xc || 0; return b; }
-function tkDevret(d) {
+function tkDevret(d, ok) {
   const T = S.tk; let n = 0; const yaz = [];
   try {
     if (d === 'g') TK_GUN_ESIK.forEach(function (e, i) { if (T.g.p >= e && !T.g.s[i]) { T.g.s[i] = 1; tkOdulVer(TK_GUN_ODUL[i]); yaz.push(tkOdulMetin(TK_GUN_ODUL[i])); n++; } });
     if (d === 'h') TK_HAFTA_ESIK.forEach(function (e, i) { if (T.h.p >= e && !T.h.s[i]) { T.h.s[i] = 1; tkOdulVer(TK_HAFTA_ODUL[i]); yaz.push(tkOdulMetin(TK_HAFTA_ODUL[i])); n++; } });
     if (d === 'a') TK_AY_ESIK.forEach(function (e, i) { if (T.a.m >= e && !T.a.s[i]) { T.a.s[i] = 1; tkOdulVer(TK_AY_ODUL[i]); yaz.push(tkOdulMetin(TK_AY_ODUL[i])); n++; } });
     if (d === 'y') TK_YIL_ESIK.forEach(function (e, i) { if (tkMadalya() >= e && !T.y.s[i]) { T.y.s[i] = 1; tkOdulVer(TK_YIL_ODUL[i]); yaz.push(tkOdulMetin(TK_YIL_ODUL[i])); n++; } });
+    if (d === 'm') { const b = snYolBiten(T.m); for (let i = 0; i < b; i++) if (!T.m.s[i]) { const o = snYolOdul(T.m.k, i); T.m.s[i] = 1; tkOdulVer(o); yaz.push(tkOdulMetin(o)); n++; } }
+    if (d === 'o') { const e = TK_OZEL.find(function (x) { return ok.replace(/\d+$/, '') === x.id; }), O = T.oz[ok]; if (e) tkOzelOdul(e, +ok.slice(e.id.length)).forEach(function (o, i) { if (O.p >= TK_OZEL_ESIK[i] && !O.s[i]) { O.s[i] = 1; tkOdulVer(o); yaz.push(tkOdulMetin(o)); n++; } }); }
   } catch (e) { }
   if (n) { try { postaEkle('krallik', '📅 ' + kkL('Alınmamış etkinlik ödüllerin verildi', 'Your unclaimed event rewards were granted'), n + kkL(' sandık: ', ' chests: ') + yaz.join(' · ')); } catch (e) { } }
 }
@@ -117,6 +131,10 @@ function tkOdulMetin(o) {
   for (const id in (o.esya || {})) p.push((typeof esyaAd === 'function' ? esyaAd(id) : id) + (o.esya[id] > 1 ? ' ×' + o.esya[id] : ''));
   if (o.rnd) p.push('🎲 ' + kkL('nadir eşya (tılsım, boru ya da harita)', 'a rare item'));
   if (o.sancak) p.push('🚩 ' + kkL('lord sancağı', 'lord banner'));
+  if (o.toz) p.push('✨ ' + o.toz + kkL(' komutan tozu', ' commander dust'));
+  if (o.jt) p.push('🎟️ ' + o.jt + kkL(' şenlik jetonu', ' festival tokens'));
+  if (o.ustaC) p.push('📯 ' + o.ustaC + kkL(' üstat çağrısı', ' master call'));
+  if (o.sn) p.unshift(snParcaMetin(o.sn[0], o.sn[1]) + (o.sn[1] !== 'son' && !o.sn[3] && snVarMi(o.sn[0], o.sn[1]) ? kkL(' → sende var, 🎟️ ' + SN_JT_TEKRAR, ' → owned, 🎟️ ' + SN_JT_TEKRAR) : ''));
   if (o.kal) p.push((o.kal[0] === 'uretim' ? '📈 ' + kkL('kalıcı üretim', 'permanent output') : '⚔️ ' + kkL('kalıcı güç', 'permanent power')) + ' +%' + Math.round(o.kal[1] * 100));
   if (o.unvan) p.push('🏅 ' + kkL('“Yılın Hükümdarı”', '“Sovereign of the Year”'));
   if (o.buf) p.push(kkBufMetin(o.buf[0], o.buf[1]) + ' · ' + o.buf[2] + kkL(' dk', ' min'));
@@ -134,6 +152,10 @@ function tkOdulVer(o) {
   if (o.rnd) { for (let i = 0; i < o.rnd[1]; i++) { try { cantaEkle(cantaRastgele(o.rnd[0]), 1, false); } catch (e) { } } }
   if (o.sancak) S.sancak = (S.sancak || 0) + 1;
   if (o.kal) { const K = S.tk.kal; K[o.kal[0]] = (K[o.kal[0]] || 0) + o.kal[1]; }
+  if (o.toz) ktzEkle(o.toz);
+  if (o.jt) snl().jt += o.jt;
+  if (o.ustaC) S.ustaC = (S.ustaC || 0) + o.ustaC;
+  if (o.sn) snVer(o.sn[0], o.sn[1], o.sn[2]);
   if (o.unvan) S.tk.unvan = (S.tk.unvan || 0) + 1;
   if (o.buf) kkBufEkle(o.buf[0], o.buf[1], o.buf[2]);
   if (o.buf2) kkBufEkle(o.buf2[0], o.buf2[1], o.buf2[2]);
@@ -166,6 +188,7 @@ function tkOzelAktif() {
 function tkOzelKey(e) { // yılbaşı gibi yıl atlayan etkinlikler başladıkları yıla yazılır
   const d = new Date(); let y = d.getFullYear(); if (e.b[0] > e.s[0] && d.getMonth() + 1 <= e.s[0]) y--; return e.id + y;
 }
+function tkOzelYil(e) { return +tkOzelKey(e).slice(e.id.length); }
 function tkOzelDurum(e) { const T = tk(), k = tkOzelKey(e); if (!T.oz[k]) T.oz[k] = { p: 0, s: {} }; return T.oz[k]; }
 // ⭐ ekle: gün, hafta ve (varsa) özel etkinlik sayaçlarına
 function tkYildiz(n, neden) {
@@ -180,7 +203,7 @@ function tkYildiz(n, neden) {
       if (T.a.m >= TK_AY_MADALYA && !T.y.m[new Date().getMonth()]) { T.y.m[new Date().getMonth()] = 1; try { kkOlay('🏅 ' + kkL('Ayın madalyası yıl defterine işlendi', 'This month’s medal entered your yearbook')); } catch (x) { } }
     }
   });
-  if (oz) { const O = tkOzelDurum(oz); O.p += v; }
+  if (oz) { const O = tkOzelDurum(oz), j = Math.floor(O.p / SN_JT_YILDIZ); O.p += v; snl().jt += Math.floor(O.p / SN_JT_YILDIZ) - j; }
   try { toast('+' + v + '⭐' + (neden ? ' · ' + neden : '')); } catch (e) { }
 }
 function tkKontrol() {
@@ -200,7 +223,8 @@ function tkAl(tur, i) {
   if (tur === 'h' && T.h.p >= TK_HAFTA_ESIK[i] && !T.h.s[i]) { T.h.s[i] = 1; o = TK_HAFTA_ODUL[i]; ok = true; }
   if (tur === 'a' && T.a.m >= TK_AY_ESIK[i] && !T.a.s[i]) { T.a.s[i] = 1; o = TK_AY_ODUL[i]; ok = true; }
   if (tur === 'y' && tkMadalya() >= TK_YIL_ESIK[i] && !T.y.s[i]) { T.y.s[i] = 1; o = TK_YIL_ODUL[i]; ok = true; }
-  if (tur === 'o') { const e = tkOzelAktif(); if (e) { const O = tkOzelDurum(e); if (O.p >= TK_OZEL_ESIK[i] && !O.s[i]) { O.s[i] = 1; o = TK_OZEL_ODUL[i]; ok = true; } } }
+  if (tur === 'o') { const e = tkOzelAktif(); if (e) { const O = tkOzelDurum(e); if (O.p >= TK_OZEL_ESIK[i] && !O.s[i]) { O.s[i] = 1; o = tkOzelOdul(e, tkOzelYil(e))[i]; ok = true; } } }
+  if (tur === 'm' && snYolBiten(T.m) > i && !T.m.s[i]) { T.m.s[i] = 1; o = snYolOdul(T.m.k, i); ok = true; }
   if (!ok) return;
   const m = tkOdulMetin(o); tkOdulVer(o);
   try { sfx('win'); } catch (e) { } try { kkOlay('🎁 ' + m); } catch (e) { } try { toast('🎁 ' + m); } catch (e) { }
@@ -214,6 +238,7 @@ function tkHazir() {
   TK_AY_ESIK.forEach(function (e, i) { if (T.a.m >= e && !T.a.s[i]) n++; });
   TK_YIL_ESIK.forEach(function (e, i) { if (tkMadalya() >= e && !T.y.s[i]) n++; });
   const oz = tkOzelAktif(); if (oz) { const O = tkOzelDurum(oz); TK_OZEL_ESIK.forEach(function (e, i) { if (O.p >= e && !O.s[i]) n++; }); }
+  for (let i = 0, b = snYolBiten(T.m); i < b; i++) if (!T.m.s[i]) n++;
   return n;
 }
 function tkAcikPencere() { return TK_PENCERE.find(function (p) { return tkPencereDurum(p) === 'acik'; }) || null; }
@@ -266,7 +291,7 @@ function tkAyHtml() {
   let s = '<div class="tkh"><span>' + kkEsc(ay) + ' · ' + kkL('mühürler', 'seals') + '</span><b>' + T.a.m + ' 📜</b></div>' + tkBar(T.a.m, 12, TK_AY_ESIK, 'a', T.a.s);
   s += '<p class="eff tkn2">' + kkL('Mühürler haftalık kademelerden gelir (haftada en çok 3). ' + TK_AY_MADALYA + ' mühüre ulaşınca bu ayın madalyası yıl defterine işlenir.', 'Seals come from weekly tiers (up to 3 a week). Reach ' + TK_AY_MADALYA + ' seals and this month’s medal goes into your yearbook.') + (T.y.m[new Date().getMonth()] ? ' <b>🏅 ' + kkL('Bu ayın madalyası alındı.', 'This month’s medal is earned.') + '</b>' : '') + '</p>';
   s += tkOdulListe(TK_AY_ESIK, TK_AY_ODUL, T.a.m, T.a.s, 'a', ' 📜');
-  return s;
+  return snYolHtml() + s;
 }
 function tkYilHtml() {
   const T = tk(), n = tkMadalya(), buAy = new Date().getMonth();
@@ -274,19 +299,26 @@ function tkYilHtml() {
   s += '<div class="tkay">' + Array.from({ length: 12 }, function (_, i) { const ad = new Date(2026, i, 1).toLocaleDateString(kkL('tr-TR', 'en-GB'), { month: 'short' }); return '<div class="' + (T.y.m[i] ? 'ok' : i === buAy ? 'bu' : i < buAy ? 'gec' : '') + '"><span>' + (T.y.m[i] ? '🏅' : '○') + '</span><small>' + kkEsc(ad) + '</small></div>'; }).join('') + '</div>';
   s += tkOdulListe(TK_YIL_ESIK, TK_YIL_ODUL, n, T.y.s, 'y', ' 🏅');
   const K = T.kal || {}; if (K.uretim || K.guc || T.unvan) s += '<p class="eff tkn2">' + kkL('Kalıcı kazanımların: ', 'Permanent gains: ') + [K.uretim ? '📈 +%' + Math.round(K.uretim * 100) + kkL(' üretim', ' output') : '', K.guc ? '⚔️ +%' + Math.round(K.guc * 100) + kkL(' güç', ' power') : '', T.unvan ? '🏅 ' + kkL('Yılın Hükümdarı', 'Sovereign of the Year') + (T.unvan > 1 ? ' ×' + T.unvan : '') : ''].filter(Boolean).join(' · ') + '</p>';
-  s += '<h4>' + kkL('Yılın özel günleri', 'Special days of the year') + '</h4>' + tkOzelListe();
+  s += '<h4>' + kkL('Yılın şenlikleri', 'Festivals of the year') + '</h4>' + tkOzelListe() + snYolListe();
   return s;
 }
 function tkTarih(md) { return new Date(2026, md[0] - 1, md[1]).toLocaleDateString(kkL('tr-TR', 'en-GB'), { day: 'numeric', month: 'short' }); }
+// sıradaki şenlik ve kaç gün kaldığı
+function tkSiradaki() {
+  const b = new Date(), g0 = tkGunNo(); let en = null;
+  TK_OZEL.forEach(function (e) { for (let y = 0; y < 2; y++) { const g = tkGunNo(new Date(b.getFullYear() + y, e.b[0] - 1, e.b[1], 12).getTime()) - g0; if (g > 0 && (!en || g < en.g)) en = { e: e, g: g }; } });
+  return en;
+}
 function tkOzelListe() {
   const ak = tkOzelAktif();
   return '<div class="tkpl">' + TK_OZEL.map(function (e) { const a = ak && ak.id === e.id; return '<div class="tkp ' + (a ? 'acik' : '') + '"><span class="tki">' + tkOzIk(e) + '</span><span class="tkt"><b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><small>' + tkTarih(e.b) + ' – ' + tkTarih(e.s) + '</small></span>' + (a ? '<button class="sm" data-tks="o">' + kkL('Şimdi', 'Now') + '</button>' : '') + '</div>'; }).join('') + '</div>';
 }
 function tkOzelHtml() {
-  const e = tkOzelAktif(); if (!e) return '<p class="eff">' + kkL('Şu an özel etkinlik yok.', 'No special event right now.') + '</p>' + tkOzelListe();
+  const e = tkOzelAktif(), alt = snDukHtml() + snHatiraHtml();
+  if (!e) { const x = tkSiradaki(); return '<div class="tkoz big">' + tkOzIk(x.e) + ' <b>' + kkEsc(kkL(x.e.n[0], x.e.n[1])) + '</b><br><small>' + kkL(x.g + ' gün sonra başlıyor', 'Starts in ' + x.g + (x.g > 1 ? ' days' : ' day')) + ' · ' + tkTarih(x.e.b) + ' – ' + tkTarih(x.e.s) + '</small></div>' + alt; }
   const O = tkOzelDurum(e);
   return '<div class="tkoz big">' + tkOzIk(e) + ' <b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><br><small>' + kkEsc(kkL(e.d[0], e.d[1])) + ' ' + kkL('Bu sürede kazandığın her ⭐ ×1,5 sayılır.', 'Every ⭐ you earn now counts ×1.5.') + '</small></div>' +
-    '<div class="tkh"><span>' + kkL('Şenlik puanı', 'Festival points') + '</span><b>' + O.p + ' ⭐</b></div>' + tkBar(O.p, 400, TK_OZEL_ESIK, 'o', O.s) + tkOdulListe(TK_OZEL_ESIK, TK_OZEL_ODUL, O.p, O.s, 'o', '⭐');
+    '<div class="tkh"><span>' + kkL('Şenlik puanı', 'Festival points') + '</span><b>' + O.p + ' ⭐</b></div>' + tkBar(O.p, 600, TK_OZEL_ESIK, 'o', O.s) + tkOdulListe(TK_OZEL_ESIK, tkOzelOdul(e, tkOzelYil(e), O.s), O.p, O.s, 'o', '⭐') + alt;
 }
 function tkCiz() {
   const m = $('kkM'); if (!m || m.classList.contains('hide') || !m.querySelector('#tkPanel')) return;
@@ -294,8 +326,7 @@ function tkCiz() {
 }
 function tkPanelIc() {
   const T = tk(), oz = tkOzelAktif(), sek = [['g', kkL('Gün', 'Day'), T.g.p + '⭐'], ['h', kkL('Hafta', 'Week'), T.h.p + '⭐'], ['a', kkL('Ay', 'Month'), T.a.m + '📜'], ['y', kkL('Yıl', 'Year'), tkMadalya() + '🏅']];
-  if (oz) sek.push(['o', tkOzIk(oz), kkL('Şenlik', 'Festival')]);
-  if (tkSekme === 'o' && !oz) tkSekme = 'g';
+  sek.push(['o', oz ? tkOzIk(oz) : '🎉', kkL('Şenlik', 'Festival')]);
   return '<div class="tksk">' + sek.map(function (x) { return '<button class="' + (tkSekme === x[0] ? 'on' : '') + '" data-tks="' + x[0] + '">' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
     '<div class="tkic">' + (tkSekme === 'h' ? tkHaftaHtml() : tkSekme === 'a' ? tkAyHtml() : tkSekme === 'y' ? tkYilHtml() : tkSekme === 'o' ? tkOzelHtml() : tkGunHtml()) + '</div>';
 }
@@ -304,6 +335,7 @@ function tkAc(sek) {
   kkMAc('📅 ' + kkL('Etkinlikler', 'Events'), '<div id="tkPanel">' + tkPanelIc() + '</div>', function (e, b) {
     const a = e.target.closest('[data-tks]'); if (a) { e.preventDefault(); tkSekme = a.dataset.tks; tkCiz(); return; }
     if (!b) return;
+    if (snTikla(b)) return;
     if (b.dataset.tka) { const p = b.dataset.tka.split(':'); tkAl(p[0], +p[1]); }
     else if (b.dataset.tkp) tkPencereKatil(b.dataset.tkp);
   });
@@ -315,12 +347,14 @@ function tkOzetHtml() {
   if (hz) yan = '<b class="tkhz">🎁 ' + hz + kkL(' ödül hazır', ' ready') + '</b>';
   else if (p) yan = '<b class="tkhz">' + tkIk(p) + ' ' + kkEsc(kkL(p.n[0], p.n[1])) + kkL(' açık', ' open') + '</b>';
   else { const s = tkSaat(), g = TK_PENCERE.find(function (x) { return x.b > s && !T.g.w[x.id]; }); if (g) yan = '<small>' + g.i + ' ' + tkSaatYaz(g.b) + '</small>'; }
-  return '<span class="tki">📅</span><span class="tkt"><b>' + kkL('Etkinlikler', 'Events') + (oz ? ' · ' + tkOzIk(oz) + ' ' + kkEsc(kkL(oz.n[0], oz.n[1])) : '') + '</b><small>' + kkL('Bugün ', 'Today ') + T.g.p + '⭐ · ' + kkL('Hafta ', 'Week ') + T.h.p + '⭐ · ' + T.a.m + '📜 · ' + tkMadalya() + '🏅</small></span>' + yan + '<span class="tko2">›</span>';
+  return '<span class="tki">📅</span><span class="tkt"><b>' + kkL('Etkinlikler', 'Events') + (oz ? ' · ' + tkOzIk(oz) + ' ' + kkEsc(kkL(oz.n[0], oz.n[1])) : '') + '</b><small>' + kkL('Bugün ', 'Today ') + T.g.p + '⭐ · ' + kkL('Hafta ', 'Week ') + T.h.p + '⭐ · ' + T.a.m + '📜 · ' + tkMadalya() + '🏅' + (oz ? '' : (function (x) { return x && x.g < 15 ? '<br>' + tkOzIk(x.e) + ' ' + kkEsc(kkL(x.e.n[0], x.e.n[1])) + kkL(' ' + x.g + ' gün sonra', ' in ' + x.g + (x.g > 1 ? ' days' : ' day')) : ''; })(tkSiradaki())) + '</small></span>' + yan + '<span class="tko2">›</span>';
 }
 let _tkT = 0;
 function tkRender() {
   const now = Date.now(); if (now - _tkT < 1000) return; _tkT = now;
   try { tkKontrol(); } catch (e) { }
+  // 17.370: şenlik başlayınca bir kez mektup
+  try { const z = tkOzelAktif(); if (z) { const O = tkOzelDurum(z); if (!O.mk) { O.mk = 1; postaEkle('krallik', z.i + ' ' + kkL(z.n[0] + ' başladı', z.n[1] + ' has begun'), kkL(z.d[0] + ' Son gün: ' + tkTarih(z.s) + '. 📅 Etkinlikler › Şenlik sekmesinde yalnız bu şenlikte kazanılan hatıralar var.', z.d[1] + ' Last day: ' + tkTarih(z.s) + '. The Festival tab in 📅 Events has keepsakes you can only earn now.'), { ik: z.i }); save(); } } } catch (e) { }
   const o = $('tkOzet'); if (o) { const h = tkOzetHtml(); if (o._h !== h) { o._h = h; o.innerHTML = h; } }
   const b = $('tkBtn'); if (b) { const n = tkHazir() + (tkAcikPencere() ? 1 : 0), r = b.querySelector('.prz'); if (r) { r.textContent = n || ''; r.classList.toggle('hide', !n); } }
   const m = $('kkM'); if (m && !m.classList.contains('hide') && m.querySelector('#tkPanel') && now - (tkCiz._t || 0) > 5000) { tkCiz._t = now; tkCiz(); }
