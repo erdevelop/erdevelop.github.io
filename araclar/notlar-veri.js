@@ -1,6 +1,6 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Not Defteri · veri katmanı
-   Kayıt türleri (k):  d defter {ad,r,o} · b bölüm {ad,r,d,o} · s sayfa {ad,h,b,o,sv,r,sab,kg,c,cop} · i iş {ad,g,ok} · r resim {d,cz}
+   Kayıt türleri (k):  d defter {ad,r,o} · b bölüm {ad,r,d,o} · s sayfa {ad,h,b,o,sv,r,sab,kg,c,cop} · l yapılacaklar listesi {ad,r,o} · i iş {ad,g,ok,l} · r resim {d,cz}
    Ortak alanlar: id, k, t (son değişiklik), x (1 = silindi izi), u (buluttaki sürümün t değeri)
    Saklama: IndexedDB 'er-defter'. Resimler ayrı depoda durur ve yalnızca gerekince okunur. */
 'use strict';
@@ -55,13 +55,13 @@ function duzMetin(h) {
 /* ---- kayıt doğrulama ---- */
 const kimlikMi = s => typeof s === 'string' && /^[\w-]{1,40}$/.test(s), yazi = (s, n) => String(s == null ? '' : s).slice(0, n), sayi = (n, d = 0) => typeof n === 'number' && isFinite(n) ? n : d, renkMi = r => /^#[0-9a-f]{6}$/i.test(r || '') ? r : '';
 function duzelt(x) {
-  if (!x || !kimlikMi(x.id) || !/^[dbsir]$/.test(x.k)) return null;
+  if (!x || !kimlikMi(x.id) || !/^[dbslir]$/.test(x.k)) return null;
   const y = { id: x.id, k: x.k, t: Math.max(1, sayi(x.t, 1)) };
   if (x.x) { y.x = 1; return y; }
-  if (x.k === 'd') return Object.assign(y, { ad: yazi(x.ad, 80), r: renkMi(x.r), o: sayi(x.o) });
+  if (x.k === 'd' || x.k === 'l') return Object.assign(y, { ad: yazi(x.ad, 80), r: renkMi(x.r), o: sayi(x.o) });
   if (x.k === 'b') return kimlikMi(x.d) ? Object.assign(y, { ad: yazi(x.ad, 80), r: renkMi(x.r), d: x.d, o: sayi(x.o) }) : null;
   if (x.k === 's') return kimlikMi(x.b) ? Object.assign(y, { ad: yazi(x.ad, 160), h: temizHtml(yazi(x.h, 2e6)), b: x.b, o: sayi(x.o), sv: Math.min(2, Math.max(0, sayi(x.sv) | 0)), r: renkMi(x.r), sab: x.sab ? 1 : 0, kg: /^(cizgi|kare)$/.test(x.kg) ? x.kg : '', c: sayi(x.c, y.t), cop: sayi(x.cop) }) : null;
-  if (x.k === 'i') return Object.assign(y, { ad: yazi(x.ad, 140), g: /^\d{4}-\d\d-\d\d$/.test(x.g) ? x.g : '', ok: x.ok ? 1 : 0 });
+  if (x.k === 'i') return Object.assign(y, { ad: yazi(x.ad, 140), g: /^\d{4}-\d\d-\d\d$/.test(x.g) ? x.g : '', ok: x.ok ? 1 : 0, l: kimlikMi(x.l) ? x.l : '' });
   if (!/^data:image\/(webp|png|jpeg|gif);base64,[\w+/=]+$/.test(x.d || '')) return null;
   return Object.assign(y, { d: x.d }, typeof x.cz === 'string' ? { cz: x.cz } : {});
 }

@@ -7,8 +7,9 @@ const BU = {
   durum: 'kapali', hata: '', user: null, db: null, son: 0, birak: null, zaman: 0, isliyor: null, degis: () => { }, once: async () => { }, nesil: 0,
   FB: { apiKey: 'AIzaSyBtNow8j7AZQO2sWCiXb1WbOT261wJUGRU', authDomain: 'oyun-bahcesi-62633.firebaseapp.com', projectId: 'oyun-bahcesi-62633', storageBucket: 'oyun-bahcesi-62633.firebasestorage.app', messagingSenderId: '591926138614', appId: '1:591926138614:web:24101e1be195ebc04c3ed7' },
   koy(d, h) { this.durum = d; this.hata = h || ''; this.degis(); },
-  async baglan() {
-    if (this.db) return;
+  /* aynı anda çağıranlar tek bağlantıyı bekler (oturum bilgisi gelmeden kimse devam etmesin) */
+  baglan() { return this.bagSoz || (this.bagSoz = this.baglan1().catch(e => { this.bagSoz = null; this.db = null; throw e; })); },
+  async baglan1() {
     const V = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
     if (!window.firebase) await loadScript(V + 'app-compat.js');
     if (!firebase.auth) await loadScript(V + 'auth-compat.js');

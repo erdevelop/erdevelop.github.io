@@ -4,10 +4,11 @@
 const SV = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>', IK = {
   ara: SV('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'), defter: SV('<path d="M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a2 2 0 01-2-2V5a2 2 0 012-2zM8 3v18M12 8h4"/>'), saat: SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), pim: SV('<path d="M9 3h6l-1 6 4 4H6l4-4-1-6zM12 13v8"/>'), is: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'), cop: SV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
   ok: SV('<path d="M9 5l7 7-7 7"/>'), arti: SV('<path d="M12 5v14M5 12h14"/>'), nokta: SV('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'), geri: SV('<path d="M15 5l-7 7 7 7"/>'), sablon: SV('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 10v10"/>'), bulut: SV('<path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9a4.5 4.5 0 010 9H7z"/>'),
+  kisiler: SV('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18 14.500c2.200.8 3.500 2.600 3.500 5.500"/>'),
   sayfa: SV('<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>'), kalem: SV('<path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/>'), ust: SV('<path d="M12 19V5M6 11l6-6 6 6"/>'), alt: SV('<path d="M12 5v14M6 13l6 6 6-6"/>'), tasi: SV('<path d="M4 7h6l2 2h8v10H4zM11 14h5M14 12l2 2-2 2"/>'), kopya: SV('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>'), bag: SV('<path d="M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1"/>'), yazdir: SV('<path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/>'), indir: SV('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'), yukle: SV('<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>'),
   tam: SV('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'), liste: SV('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'), sirali: SV('<path d="M10 6h10M10 12h10M10 18h10M4 4.500l1.500-.5v4M4 14c0-1.500 2.500-1.500 2.500 0 0 1-2.500 2-2.500 3h2.500"/>'), icgir: SV('<path d="M4 5h16M11 10h9M11 14h9M4 19h16M4 9.500l3.500 2.500L4 14.500"/>'), iccik: SV('<path d="M4 5h16M11 10h9M11 14h9M4 19h16M7.500 9.500L4 12l3.500 2.500"/>'), resim: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="10" r="1.500"/><path d="M4 18l5-5 3 3 4-5 5 6"/>'), ciz: SV('<path d="M3 17c3-8 6-9 7-6s-3 7 0 7 4-8 7-8 0 6 4 5"/>'), tablo: SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>'), cizgi: SV('<path d="M4 12h16"/>'), takvim: SV('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'), gerial: SV('<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/>'), ileri: SV('<path d="M16 5l4 4-4 4M20 9H10a5 5 0 000 10h4"/>'), temiz: SV('<path d="M5 5h12M11 5L9 15M15 14l5 5M20 14l-5 5"/>'), vurgu: SV('<path d="M9 14l-3 3 1 2h4l1-2M9 14l7-10 4 3-7 10-4-3zM4 22h16"/>'), kagit: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h8"/>'), gecmis: SV('<path d="M4 12a8 8 0 108-8 8 8 0 00-7 4M4 4v4h4M12 8v4l3 2"/>')
 };
-const W = { gor: 0, sec: 'b0', acik: null, kirli: false, q: '', kapaliD: new Set() }, kok = byId('nd'), yaziEl = byId('nd-yazi'), adEl = byId('nd-ad'), dar = matchMedia('(max-width:820px)'), OZEL = ['son', 'pim', 'is', 'cop'];
+const W = { ls: '', gor: 0, sec: 'b0', acik: null, kirli: false, q: '', kapaliD: new Set() }, kok = byId('nd'), yaziEl = byId('nd-yazi'), adEl = byId('nd-ad'), dar = matchMedia('(max-width:820px)'), OZEL = ['son', 'pim', 'is', 'cop'];
 const sirala = L => L.sort((a, b) => a.o - b.o || a.c - b.c || (a.id < b.id ? -1 : 1)), dil = () => T('tr-TR', 'en-GB'), adi = (x, y) => x.ad || y || T('Başlıksız sayfa', 'Untitled page');
 const defterler = () => sirala(ND.hepsi('d')), bolumler = d => sirala(ND.hepsi('b').filter(x => x.d === d)), sayfalar = b => sirala(ND.hepsi('s').filter(x => x.b === b && !x.cop));
 const al = id => { const x = ND.K.get(id); return x && !x.x ? x : null; };
@@ -53,20 +54,23 @@ addEventListener('popstate', e => { if (!dar.matches) return; menuKapat(); const
 function secYer(id, git) {
   kaydet(); W.sec = id; W.q = ''; byId('nd-ara').value = ''; const b = al(id); if (b && b.k === 'b') W.kapaliD.delete(b.d);
   const sade = id === 'is'; kok.classList.toggle('isler', sade); byId('nd-is').hidden = !sade; byId('nd-sayfa').hidden = sade;
-  if (sade) { W.acik = null; isCiz(); }
+  if (sade) { W.acik = null; isCiz(); if (!ORT.birak) BU.oturum().then(u => { if (u) { ORT.onbellek(u); ORT.basla(); } }); }
   ciz(); if (!dar.matches && !sade) { const L = listem(); if (!L.some(x => x.id === W.acik)) L.length ? sayfaAc(L[0].id, false) : bosSayfa(); }
   if (git) ileri(sade ? 2 : 1); hatirla();
 }
-const hatirla = () => LS.set('notlar-cache-yer', JSON.stringify([W.sec, W.acik]));
+const hatirla = () => LS.set('notlar-cache-yer', JSON.stringify([W.sec, W.acik, W.ls]));
 
 /* ---- sol ağaç ---- */
 function agacCiz() {
   const S = ND.hepsi('s'), say = {}; let cop = 0, pim = 0; for (const s of S) { if (s.cop) cop++; else { say[s.b] = (say[s.b] || 0) + 1; if (s.sab) pim++; } }
-  const acikIs = ND.hepsi('i').filter(x => !x.ok).length;
+  const LL = listeler(), acikSay = LL.map(l => isler(l.id).filter(x => !x.ok).length), acikIs = acikSay.reduce((a, b) => a + b, 0);
+  byId('nd-acik').textContent = acikIs || ''; $$('#nd-tabs button').forEach(b => b.classList.toggle('on', (b.dataset.t === 'is') === (W.sec === 'is')));
   const oz = (id, ik, ad, n) => '<div class="nd-s' + (W.sec === id && !W.q ? ' on' : '') + '"><button type="button" data-yer="' + id + '">' + ik + '<span>' + ad + '</span>' + (n ? '<small>' + n + '</small>' : '') + '</button></div>';
   const dh = (id, ad) => '<button type="button" class="nd-ib dh" data-men="' + id + '" aria-label="' + esc(ad) + ' · ' + T('seçenekler', 'options') + '">' + IK.nokta + '</button>';
   const y = byId('nd-agac'), kay = y.scrollTop;
-  y.innerHTML = oz('is', IK.is, T('Yapılacaklar', 'To-do'), acikIs) + oz('son', IK.saat, T('Son düzenlenenler', 'Recently edited')) + oz('pim', IK.pim, T('Sabitlenenler', 'Pinned'), pim)
+  y.innerHTML = '<h2>' + T('Yapılacaklar', 'To-do') + '<button type="button" class="nd-ib" data-yenil aria-label="' + T('Yeni liste', 'New list') + '" title="' + T('Yeni liste', 'New list') + '">' + IK.arti + '</button></h2>'
+    + LL.map((l, i) => '<div class="nd-s lis' + (W.sec === 'is' && W.ls === l.id ? ' on' : '') + '" style="--r:' + (l.r || ND_RENK[0]) + '"><button type="button" data-ls="' + esc(l.id) + '">' + (l.id ? '<i></i>' : IK.is) + '<span>' + esc(l.ad) + '</span>' + (l.ort ? IK.kisiler.replace('<svg', '<svg class="ort"') : '') + (acikSay[i] ? '<small>' + acikSay[i] + '</small>' : '') + '</button></div>').join('')
+    + '<h2>' + T('Sayfalar', 'Pages') + '</h2>' + oz('son', IK.saat, T('Son düzenlenenler', 'Recently edited')) + oz('pim', IK.pim, T('Sabitlenenler', 'Pinned'), pim)
     + '<h2>' + T('Defterler', 'Notebooks') + '<button type="button" class="nd-ib" data-yenid aria-label="' + T('Yeni defter', 'New notebook') + '" title="' + T('Yeni defter', 'New notebook') + '">' + IK.arti + '</button></h2>'
     + defterler().map(d => { const ac = !W.kapaliD.has(d.id); return '<div class="nd-s defter" style="--r:' + (d.r || ND_RENK[0]) + '"><button type="button" data-def="' + d.id + '" aria-expanded="' + ac + '">' + IK.defter + '<span>' + esc(adi(d, T('Adsız defter', 'Untitled notebook'))) + '</span>' + IK.ok.replace('<svg', '<svg class="nd-ok' + (ac ? ' ac' : '') + '"') + '</button>' + dh(d.id, d.ad) + '<button type="button" class="nd-ib dh" data-yenib="' + d.id + '" aria-label="' + T('Yeni bölüm', 'New section') + '" title="' + T('Yeni bölüm', 'New section') + '">' + IK.arti + '</button></div>'
       + (ac ? bolumler(d.id).map(b => '<div class="nd-s bolum' + (W.sec === b.id && !W.q ? ' on' : '') + '" data-bol="' + b.id + '" style="--r:' + (b.r || ND_RENK[0]) + '"><button type="button" data-yer="' + b.id + '"><i></i><span>' + esc(adi(b, T('Adsız bölüm', 'Untitled section'))) + '</span>' + (say[b.id] ? '<small>' + say[b.id] + '</small>' : '') + '</button>' + dh(b.id, b.ad) + '</div>').join('') : ''); }).join('')
@@ -87,7 +91,7 @@ function agacMenu(yer, id) {
 }
 const ilkYer = () => { for (const d of defterler()) { const b = bolumler(d.id)[0]; if (b) return b.id; } return 'son'; };
 byId('nd-agac').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
-  if (s.yer) secYer(s.yer, true); else if (s.def) { W.kapaliD.has(s.def) ? W.kapaliD.delete(s.def) : W.kapaliD.add(s.def); LS.set('notlar-cache-kapali', [...W.kapaliD].join()); agacCiz(); } else if (s.men) agacMenu(b, s.men); else if ('yenid' in s) yeniDefter(); else if (s.yenib) yeniBolum(s.yenib); else if ('yedek' in s) yedekMenu(b); });
+  if ('ls' in s) listeAc(s.ls, true); else if ('yenil' in s) yeniListe(); else if (s.yer) secYer(s.yer, true); else if (s.def) { W.kapaliD.has(s.def) ? W.kapaliD.delete(s.def) : W.kapaliD.add(s.def); LS.set('notlar-cache-kapali', [...W.kapaliD].join()); agacCiz(); } else if (s.men) agacMenu(b, s.men); else if ('yenid' in s) yeniDefter(); else if (s.yenib) yeniBolum(s.yenib); else if ('yedek' in s) yedekMenu(b); });
 
 /* ---- sayfa listesi ---- */
 function listem() {
@@ -337,24 +341,104 @@ async function cizimAc(img) {
   boya(); dugme();
 }
 
-/* ---- yapılacaklar ---- */
+/* ---- yapılacaklar: '' kendi işlerin · kimlik = özel liste · 'o:…' = başkalarıyla ortak liste ---- */
 let suz = 'acik'; const bgn = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const ortMu = ls => ls.startsWith('o:') ? ls.slice(2) : '';
+const listeler = () => [{ id: '', ad: T('İşlerim', 'My tasks') }].concat(sirala(ND.hepsi('l')).map(l => ({ id: l.id, ad: adi(l, T('Adsız liste', 'Untitled list')), r: l.r })), [...ORT.L.values()].sort((a, b) => a.t - b.t).map(l => ({ id: 'o:' + l.id, ad: l.ad, r: l.r, ort: l })));
+const isler = ls => { const o = ortMu(ls); if (o) return [...(ORT.I.get(o) || new Map()).values()]; return ND.hepsi('i').filter(x => (x.l && al(x.l) ? x.l : '') === ls); };
+const buListe = () => listeler().find(l => l.id === W.ls) || listeler()[0];
+function listeAc(ls, git) { W.ls = ls; if (suz === 'bitti') suzSec('acik'); secYer('is', git); }
+/* ortak listeye yazma: olmazsa nedenini söyle */
+const ortHata = e => { const m = String(e && (e.code || e.message)); console.warn('[ortak]', m); toast(m === 'giris' ? T('Önce hesabınla giriş yap.', 'Sign in first.') : /izin|permission/.test(m) ? (ORT.hata === 'izin' ? T('Ortak listeler sunucuda henüz açılmadı.', 'Shared lists are not enabled on the server yet.') : T('Bu işleme izin verilmedi.', 'This was not allowed.')) : T('Ortak listeyi değiştirmek için internet bağlantısı gerekiyor.', 'You need an internet connection to change a shared list.'), 4500); };
+const ortYap = async f => { try { return await f() || true; } catch (e) { ortHata(e); if (W.sec === 'is') isCiz(); return null; } };
+const uyeAv = (l, u) => '<i class="nd-av" style="background:' + ND_RENK[Math.max(0, l.uyeler.indexOf(u)) % 8] + ';color:#fff" title="' + esc(l.adlar[u] || '') + '">' + esc(([...(l.adlar[u] || '?')][0] || '?').toLocaleUpperCase('tr')) + '</i>';
+const kimAdi = (l, u) => u === ORT.ben() ? T('Sen', 'You') : l.adlar[u] || T('Eski üye', 'Former member');
 function isCiz() {
-  const b = bgn(), H = ND.hepsi('i'), L = H.filter(x => suz === 'hepsi' || (suz === 'acik' && !x.ok) || (suz === 'bitti' && x.ok) || (suz === 'bugun' && !x.ok && x.g && x.g <= b)).sort((x, y) => x.ok - y.ok || ((x.g || '9') < (y.g || '9') ? -1 : (x.g || '9') > (y.g || '9') ? 1 : 0) || (x.id < y.id ? -1 : 1));
-  byId('i-liste').innerHTML = L.map(x => '<li class="' + (x.ok ? 'bitti' : '') + '"><input type="checkbox" data-id="' + x.id + '"' + (x.ok ? ' checked' : '') + ' aria-label="' + T('Bitti', 'Done') + '"><span class="nm">' + esc(x.ad) + (x.g ? '<br><small class="' + (!x.ok && x.g < b ? 'gec' : '') + '">' + (x.g === b ? T('bugün', 'today') : new Date(x.g + 'T12:00').toLocaleDateString(dil(), { day: 'numeric', month: 'short', weekday: 'short' })) + (!x.ok && x.g < b ? T(' · gecikti', ' · overdue') : '') + '</small>' : '') + '</span><button class="ib" data-sil="' + x.id + '" aria-label="' + T('Sil', 'Delete') + '">✕</button></li>').join('') || '<li><span class="nm" style="color:var(--muted)">' + (suz === 'acik' ? T('Açık iş yok 🎉', 'Nothing open 🎉') : T('Bu görünümde iş yok.', 'Nothing in this view.')) + '</span></li>';
+  const li = buListe(), l = li.ort; W.ls = li.id; byId('i-lad').textContent = li.ad; byId('i-lmen').hidden = !li.id;
+  byId('i-uye').innerHTML = (l ? l.uyeler.map(u => uyeAv(l, u)).join('') + '<span>' + esc(l.uyeler.map(u => kimAdi(l, u)).join(', ')) + '</span>' : '') + '<button type="button" class="btn sm' + (l && l.uyeler.length > 1 ? ' ghost' : '') + '" data-dav>' + IK.kisiler + (li.id ? T('Davet et', 'Invite') : T('Ortak liste aç', 'New shared list')) + '</button>';
+  const b = bgn(), H = isler(li.id), L = H.filter(x => suz === 'hepsi' || (suz === 'acik' && !x.ok) || (suz === 'bitti' && x.ok) || (suz === 'bugun' && !x.ok && x.g && x.g <= b)).sort((x, y) => x.ok - y.ok || ((x.g || '9') < (y.g || '9') ? -1 : (x.g || '9') > (y.g || '9') ? 1 : 0) || (x.c || 0) - (y.c || 0) || (x.id < y.id ? -1 : 1));
+  const alt = x => { const p = []; if (x.g) p.push('<small class="' + (!x.ok && x.g < b ? 'gec' : '') + '">' + (x.g === b ? T('bugün', 'today') : new Date(x.g + 'T12:00').toLocaleDateString(dil(), { day: 'numeric', month: 'short', weekday: 'short' })) + (!x.ok && x.g < b ? T(' · gecikti', ' · overdue') : '') + '</small>'); if (l) p.push('<small>' + esc(x.ok ? kimAdi(l, x.okk) + T(' bitirdi', ' finished it') : kimAdi(l, x.ekle) + T(' ekledi', ' added it')) + '</small>'); return p.length ? '<br>' + p.join(' <small>·</small> ') : ''; };
+  byId('i-liste').innerHTML = L.map(x => '<li class="' + (x.ok ? 'bitti' : '') + '"><input type="checkbox" data-id="' + esc(x.id) + '"' + (x.ok ? ' checked' : '') + ' aria-label="' + T('Bitti', 'Done') + ': ' + esc(x.ad) + '"><button type="button" class="duz" data-duz="' + esc(x.id) + '" title="' + T('Düzenle', 'Edit') + '"><span class="nm">' + esc(x.ad) + '</span>' + alt(x) + '</button>' + (l && x.kim && l.uyeler.includes(x.kim) ? uyeAv(l, x.kim) : '') + '<button type="button" class="ib" data-sil="' + esc(x.id) + '" aria-label="' + T('Sil', 'Delete') + '">✕</button></li>').join('') || '<li><span class="nm" style="color:var(--muted)">' + (suz === 'acik' ? (H.length ? T('Açık iş yok 🎉', 'Nothing open 🎉') : T('Liste boş. Yukarıdan ilk işi ekle.', 'The list is empty. Add the first task above.')) : T('Bu görünümde iş yok.', 'Nothing in this view.')) + '</span></li>';
   const ac = H.filter(x => !x.ok).length; byId('i-ozet').textContent = H.length ? ac + T(' açık · ', ' open · ') + (H.length - ac) + T(' biten', ' done') : '';
-  const S = ND.hepsi('s').filter(s => !s.cop && s.h.includes('class="yap"')).sort((x, y) => y.t - x.t).flatMap(s => [...htmlOku(s.h).querySelectorAll('ul.yap>li:not([data-ok])')].map(l => { const k = l.cloneNode(true); k.querySelectorAll('ul,ol').forEach(u => u.remove()); return [s, k.textContent.trim()]; }).filter(x => x[1])).slice(0, 100);
+  const S = li.id ? [] : ND.hepsi('s').filter(s => !s.cop && s.h.includes('class="yap"')).sort((x, y) => y.t - x.t).flatMap(s => [...htmlOku(s.h).querySelectorAll('ul.yap>li:not([data-ok])')].map(l => { const k = l.cloneNode(true); k.querySelectorAll('ul,ol').forEach(u => u.remove()); return [s, k.textContent.trim()]; }).filter(x => x[1])).slice(0, 100);
   byId('s-isbas').hidden = !S.length; byId('s-isler').innerHTML = S.map(([s, m]) => '<li><button type="button" data-s="' + s.id + '"><span class="nm">☐ ' + esc(m) + '</span><br><small>' + esc(adi(s)) + '</small></button></li>').join('');
 }
-byId('i-ekle').onclick = async () => { const el = byId('i-ad'), a = el.value.replace(/\s+/g, ' ').trim(); if (!a) { el.focus(); return; } kaliciIste(); await ekle({ id: yid(), k: 'i', ad: a, g: byId('i-tarih').value || '', ok: 0 }); el.value = ''; byId('i-tarih').value = ''; if (suz === 'bitti') suzSec('acik'); isCiz(); agacCiz(); el.focus(); };
-byId('i-ad').addEventListener('keydown', e => { if (e.key === 'Enter') byId('i-ekle').click(); });
+const isTazele = () => { isCiz(); agacCiz(); };
+/* tek yerden: iş değiştir / sil, liste özel de ortak da olsa */
+const isDegis = async (ls, id, o) => ortMu(ls) ? ortYap(() => ORT.isYaz(ortMu(ls), id, o)) : degistir(id, o);
+async function isSil(ls, L) { if (ortMu(ls)) return ortYap(() => ORT.isSil(ortMu(ls), L.map(x => x.id))); for (const x of L) { const y = al(x.id); if (y) await ND.sil(y).catch(() => { }); } BU.planla(); return true; }
+byId('i-ekle').onclick = async () => {
+  const el = byId('i-ad'), a = el.value.replace(/\s+/g, ' ').trim(), g = byId('i-tarih').value || '', ls = W.ls; if (!a) { el.focus(); return; } kaliciIste(); el.value = ''; byId('i-tarih').value = ''; if (suz === 'bitti') suzSec('acik'); el.focus();
+  if (ortMu(ls)) { if (isler(ls).length >= 500) { el.value = a; return toast(T('Bir ortak listede en çok 500 iş olabilir.', 'A shared list can hold up to 500 tasks.')); } if (!await ortYap(() => ORT.isEkle(ortMu(ls), a, g))) { el.value = a; byId('i-tarih').value = g; } } else await ekle({ id: yid(), k: 'i', ad: a, g, ok: 0, l: ls });
+  isTazele();
+};
+byId('i-ad').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) byId('i-ekle').click(); });
 function suzSec(f) { suz = f; $$('#i-suz button').forEach(x => x.classList.toggle('on', x.dataset.f === f)); }
 byId('i-suz').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; suzSec(b.dataset.f); isCiz(); });
-byId('i-liste').addEventListener('change', async e => { if (!e.target.dataset.id) return; await degistir(e.target.dataset.id, { ok: e.target.checked ? 1 : 0 }); agacCiz(); setTimeout(isCiz, 250); });
-byId('i-liste').addEventListener('click', async e => { const b = e.target.closest('[data-sil]'), x = b && al(b.dataset.sil); if (!x) return; await ND.sil(x).catch(() => { }); BU.planla(); isCiz(); agacCiz(); geriAl(T('İş silindi.', 'Task deleted.'), async () => { await ekle({ ...x, t: Date.now() }); isCiz(); agacCiz(); }); });
-byId('i-temizle').onclick = async () => { const L = ND.hepsi('i').filter(x => x.ok); if (!L.length || !await onay(T(L.length + ' biten iş silinsin mi?', 'Delete ' + L.length + ' done tasks?'), T('Sil', 'Delete'))) return; for (const x of L) await ND.sil(x).catch(() => { }); BU.planla(); isCiz(); agacCiz(); };
-byId('i-kopya').onclick = e => copy(ND.hepsi('i').map(x => (x.ok ? '[x] ' : '[ ] ') + x.ad + (x.g ? ' (' + x.g + ')' : '')).join('\n'), e.currentTarget);
+byId('i-liste').addEventListener('change', async e => { if (!e.target.dataset.id) return; await isDegis(W.ls, e.target.dataset.id, { ok: e.target.checked ? 1 : 0 }); agacCiz(); setTimeout(isCiz, 250); });
+byId('i-liste').addEventListener('click', async e => {
+  const d = e.target.closest('[data-duz]'); if (d) return isDuzenle(d.dataset.duz); const b = e.target.closest('[data-sil]'), ls = W.ls, x = b && isler(ls).find(y => y.id === b.dataset.sil); if (!x || !await isSil(ls, [x])) return; isTazele();
+  geriAl(T('İş silindi.', 'Task deleted.'), async () => { if (ortMu(ls)) await ortYap(() => ORT.isEkle(ortMu(ls), x.ad, x.g, x.kim)); else await ekle({ ...x, t: Date.now() }); isTazele(); });
+});
+function isDuzenle(id) {
+  const ls = W.ls, li = buListe(), l = li.ort, x = isler(ls).find(y => y.id === id); if (!x) return;
+  pencere('<h2>' + T('İşi düzenle', 'Edit task') + '</h2><form method="dialog"><label>' + T('İş', 'Task') + '<input data-a maxlength="140" required></label><label>' + T('Tarih (isteğe bağlı)', 'Date (optional)') + '<input data-g type="date"></label>' + (l ? '<label>' + T('Kim yapacak?', 'Who will do it?') + '<select data-k><option value="">' + T('Fark etmez', 'Anyone') + '</option>' + l.uyeler.map(u => '<option value="' + esc(u) + '">' + esc(kimAdi(l, u)) + '</option>').join('') + '</select></label>' : '') + '<div class="btns"><button type="button" class="btn ghost">' + T('Vazgeç', 'Cancel') + '</button><button class="btn">' + T('Kaydet', 'Save') + '</button></div></form>', (d, $1) => {
+    $1('[data-a]').value = x.ad; $1('[data-g]').value = x.g; if (l) $1('[data-k]').value = l.uyeler.includes(x.kim) ? x.kim : ''; $1('.ghost').onclick = () => d.close();
+    $1('form').onsubmit = async () => { const ad = $1('[data-a]').value.replace(/\s+/g, ' ').trim(); if (ad) await isDegis(ls, id, { ad, g: $1('[data-g]').value || '', ...(l && { kim: $1('[data-k]').value }) }); isTazele(); };
+  });
+}
+byId('i-temizle').onclick = async () => { const ls = W.ls, L = isler(ls).filter(x => x.ok); if (!L.length || !await onay(T(L.length + ' biten iş silinsin mi?', 'Delete ' + L.length + ' done tasks?') + (ortMu(ls) ? T(' Listedeki herkesten silinir.', ' They are deleted for everyone on the list.') : ''), T('Sil', 'Delete'))) return; await isSil(ls, L); isTazele(); };
+byId('i-kopya').onclick = e => copy(isler(W.ls).map(x => (x.ok ? '[x] ' : '[ ] ') + x.ad + (x.g ? ' (' + x.g + ')' : '')).join('\n'), e.currentTarget);
 byId('s-isler').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) baglantiAc('#s=' + b.dataset.s); });
+byId('nd-tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.t === 'is') { if (W.sec !== 'is') listeAc(W.ls, true); } else if (W.sec === 'is') { secYer(ilkYer()); gor(dar.matches ? 1 : 0); } });
+
+async function yeniListe() { const ad = await sor(T('Yeni liste', 'New list'), '', T('Örn. Market, Ev işleri', 'E.g. Groceries, Chores')); if (!ad) return; const L = ND.hepsi('l'), id = yid(); await ekle({ id, k: 'l', ad: ad.slice(0, 60), r: ND_RENK[(listeler().length) % 8], o: L.reduce((a, x) => Math.max(a, x.o), 0) + 1 }); listeAc(id, true); }
+/* giriş gerektiren işler: dönünce kaldığı yerden sürsün */
+function girisIste(metin, anahtar, deger) { pencere('<h2>' + T('Giriş gerekiyor', 'Sign-in needed') + '</h2><p>' + esc(metin) + '</p><div class="btns"><a class="btn" href="/hesap.html?geri=/araclar/notlar.html">' + T('Giriş yap ya da hesap aç', 'Sign in or create an account') + '</a></div>', d => { d.querySelector('a').onclick = () => { try { sessionStorage.setItem(anahtar, deger); } catch (e) { } kaydet(); }; }); }
+async function davetEt() {
+  const li = buListe();
+  if (!await BU.oturum()) return girisIste(T('Ortak liste için sen de davet ettiğin kişi de kendi erdevelop hesabınızla giriş yapmalısınız.', 'For a shared list, both you and the person you invite need to sign in with your own erdevelop accounts.'), 'nd-liste', li.id);
+  let id = ortMu(li.id);
+  if (!id) {
+    let ad = li.ad, L = [];
+    if (li.id) { L = isler(li.id); if (L.length > 500) return toast(T('Bir ortak listede en çok 500 iş olabilir.', 'A shared list can hold up to 500 tasks.')); if (!await onay(T('“' + li.ad + '” ortak listeye dönüşsün mü? Davet ettiğin kişiler listedeki ' + L.length + ' işi görür ve değiştirebilir. Notların ve öbür listelerin sana özel kalır.', 'Turn “' + li.ad + '” into a shared list? People you invite can see and change its ' + L.length + ' tasks. Your notes and other lists stay private.'), T('Ortak yap', 'Share'))) return; }
+    else { ad = await sor(T('Yeni ortak liste', 'New shared list'), '', T('Örn. Ev, Tatil hazırlığı', 'E.g. Home, Holiday plans')); if (!ad) return; }
+    id = await ortYap(() => ORT.yeni(ad, li.r || ND_RENK[listeler().length % 8], L)); if (!id) return;
+    if (li.id) { await isSil(li.id, L); await ND.sil(al(li.id)).catch(() => { }); BU.planla(); }
+    for (let i = 0; i < 40 && !ORT.L.has(id); i++) await new Promise(r => setTimeout(r, 100)); listeAc('o:' + id, true);
+  }
+  davetPencere(id);
+}
+function davetPencere(id) {
+  const l = ORT.L.get(id); if (!l) return; const u = ORT.bag(id), m = T('“' + l.ad + '” listesini birlikte tutalım. Katılmak için: ', 'Let’s keep the list “' + l.ad + '” together. Join here: ') + u;
+  pencere('<h2>' + T('Listeye davet et', 'Invite to the list') + '</h2><p>' + T('Bu bağlantıyı davet etmek istediğin kişiye gönder. Açınca kendi hesabıyla girip listeye katılır. Bağlantıyı alan herkes katılabilir, yalnız güvendiğin kişilere gönder.', 'Send this link to the person you want to invite. They open it, sign in with their own account and join. Anyone with the link can join, so send it only to people you trust.') + '</p><div class="nd-bag"><input readonly aria-label="' + T('Davet bağlantısı', 'Invite link') + '" value="' + esc(u) + '"><button type="button" class="btn sm" data-c>' + T('Kopyala', 'Copy') + '</button></div><div class="btns">' + (navigator.share ? '<button type="button" class="btn" data-p>' + T('Paylaş', 'Share') + '</button>' : '') + '<a class="btn ghost" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + esc(encodeURIComponent(m)) + '">WhatsApp</a></div>', (d, $1) => {
+    $1('input').onclick = e => e.target.select(); $1('[data-c]').onclick = e => copy(u, e.currentTarget); if (navigator.share) $1('[data-p]').onclick = () => navigator.share({ text: m }).catch(() => { });
+  });
+}
+byId('i-uye').addEventListener('click', e => { if (e.target.closest('[data-dav]')) davetEt(); });
+function uyelerPencere(id) {
+  const l = ORT.L.get(id); if (!l) return; const ben = ORT.ben(), sahip = l.sahip === ben;
+  pencere('<h2>' + T('Listedeki kişiler', 'People on the list') + '</h2>' + l.uyeler.map(u => '<div class="kv" style="align-items:center"><span style="display:flex;gap:10px;align-items:center">' + uyeAv(l, u).replace('class="nd-av"', 'class="nd-av" data-n') + esc(kimAdi(l, u)) + (u === l.sahip ? ' <small>(' + T('kuran', 'owner') + ')</small>' : '') + '</span>' + (sahip && u !== ben ? '<button type="button" class="ib" data-cik="' + esc(u) + '">' + T('Çıkar', 'Remove') + '</button>' : '') + '</div>').join('') + '<div class="btns"><button type="button" class="btn" data-dav>' + T('Davet et', 'Invite') + '</button></div>', d => d.addEventListener('click', async e => {
+    if (e.target.closest('[data-dav]')) { d.close(); return davetPencere(id); } const b = e.target.closest('[data-cik]'); if (!b) return; d.close(); const u = b.dataset.cik; if (await onay(T('“' + kimAdi(l, u) + '” listeden çıkarılsın mı? Eski davet bağlantısı da geçersiz olur.', 'Remove “' + kimAdi(l, u) + '” from the list? The old invite link stops working too.'), T('Çıkar', 'Remove'))) ortYap(() => ORT.cikar(id, u));
+  }));
+}
+byId('i-lmen').onclick = e => {
+  const li = buListe(), l = li.ort, yer = e.currentTarget; if (!li.id) return; const id = l && l.id, sahip = l && l.sahip === ORT.ben(), yaz = o => l ? ortYap(() => ORT.yaz(id, o)) : degistir(li.id, o).then(isTazele);
+  menu(yer, [[IK.kisiler, T('Davet et', 'Invite'), davetEt], l && [IK.kisiler, T('Listedeki kişiler', 'People on the list'), () => uyelerPencere(id)], (!l || sahip) && [IK.kalem, T('Yeniden adlandır', 'Rename'), async () => { const ad = await sor(T('Listenin adı', 'List name'), li.ad); if (ad) yaz({ ad: ad.slice(0, 60) }); }], sahip && [IK.bag, T('Davet bağlantısını yenile', 'Reset invite link'), async () => { if (await onay(T('Eski bağlantıyla artık katılınamaz. Listedekiler etkilenmez.', 'The old link will stop working. People already on the list are not affected.'), T('Yenile', 'Reset')) && await yaz({ kod: ORT.kod() })) toast(T('Bağlantı yenilendi.', 'Link reset.')); }], (!l || sahip) && '-', (!l || sahip) && renkler(li, r => yaz({ r })), '-',
+    l && !sahip ? [IK.cop, T('Listeden ayrıl', 'Leave the list'), async () => { if (await onay(T('“' + li.ad + '” listesinden ayrılmak istiyor musun? Eklediğin işler listede kalır.', 'Leave “' + li.ad + '”? Tasks you added stay on the list.'), T('Ayrıl', 'Leave')) && await ortYap(() => ORT.cikar(id, ORT.ben()))) listeAc(''); }, 1]
+      : [IK.cop, T('Listeyi sil', 'Delete list'), async () => { const L = isler(li.id); if (!await onay(T('“' + li.ad + '” ve içindeki ' + L.length + ' iş silinsin mi? Geri alınamaz.', 'Delete “' + li.ad + '” and its ' + L.length + ' tasks? This cannot be undone.') + (l && l.uyeler.length > 1 ? T(' Listedeki herkesten silinir.', ' It is deleted for everyone on the list.') : ''), T('Sil', 'Delete'))) return; if (l) { if (!await ortYap(() => ORT.sil(id))) return; } else { await isSil(li.id, L); await ND.sil(al(li.id)).catch(() => { }); BU.planla(); } listeAc(''); }, 1]]);
+};
+ORT.degis = () => { agacCiz(); if (W.sec === 'is') isCiz(); };
+/* davet bağlantısı: #davet=liste.kod.ad */
+async function davetIsle(h) {
+  const m = /^#davet=([\w-]{10,40})\.([a-z0-9]{10,40})\.(.*)$/.exec(h); if (!m) return; history.replaceState(history.state, '', location.pathname); let ad = ''; try { ad = decodeURIComponent(m[3]).slice(0, 60); } catch (e) { }
+  if (!await BU.oturum()) return girisIste(T('“' + ad + '” yapılacaklar listesine davet edildin. Katılmak için kendi erdevelop hesabınla giriş yap; hesabın yoksa aynı sayfadan ücretsiz açabilirsin.', 'You are invited to the to-do list “' + ad + '”. Sign in with your own erdevelop account to join; you can create one for free on the same page.'), 'nd-davet', h);
+  if (!await ortYap(() => ORT.bagli())) return; if (ORT.L.has(m[1])) return listeAc('o:' + m[1], true);
+  pencere('<h2>' + T('Listeye davet', 'List invitation') + '</h2><p>' + esc(T('“' + ad + '” yapılacaklar listesine davet edildin. Katılırsan listedekiler adını (' + ORT.adim() + ') görür ve işleri birlikte takip edersiniz. Notların onlara görünmez.', 'You are invited to the to-do list “' + ad + '”. If you join, people on the list see your name (' + ORT.adim() + ') and you track tasks together. Your notes are not visible to them.')) + '</p><div class="btns"><button type="button" class="btn ghost">' + T('Vazgeç', 'Cancel') + '</button><button type="button" class="btn" data-k>' + T('Katıl', 'Join') + '</button></div>', (d, $1) => { $1('.ghost').onclick = () => d.close(); $1('[data-k]').onclick = async () => {
+    d.close(); try { await ORT.katil(m[1], m[2]); } catch (e) { if (/permission|not-found/.test(e.code || '')) return toast(T('Bu davet artık geçerli değil. Yeni bağlantı iste.', 'This invitation is no longer valid. Ask for a new link.'), 5000); return ortHata(e); }
+    for (let i = 0; i < 50 && !ORT.L.has(m[1]); i++) await new Promise(r => setTimeout(r, 100)); listeAc('o:' + m[1], true); toast(T('Listeye katıldın.', 'You joined the list.')); }; });
+}
+addEventListener('hashchange', () => davetIsle(location.hash));
 
 /* ---- yedek ---- */
 function yedekMenu(yer) {
@@ -425,13 +509,17 @@ dar.addEventListener('change', () => { gor(W.sec === 'is' || W.acik ? 2 : 1); if
   let n = 0; if (ND.ad === 'er-defter') n = await ND.eskiTasi(oku('notlar')).catch(e => { console.warn(e); return 0; });
   await ilkDefter();
   const ts = oku('notlar-cache-taslak'); if (ts && ts.db === ND.ad && al(ts.id) && ts.t > al(ts.id).t) await degistir(ts.id, { ad: yazi(ts.ad, 160), h: temizHtml(ts.h) }); LS.set('notlar-cache-taslak', '');
+  { const u = await BU.oturum(); if (u) ORT.onbellek(u); }
   W.kapaliD = new Set((LS.get('notlar-cache-kapali') || '').split(',')); if (history.state && history.state.nd) history.replaceState(null, '');
   const h = /^#s=([\w-]+)$/.exec(location.hash), y = oku('notlar-cache-yer') || [], hs = h && al(h[1]);
-  W.sec = hs ? (al(hs.b) ? hs.b : 'son') : OZEL.includes(y[0]) || al(y[0]) ? y[0] : ilkYer(); const ac = hs ? hs.id : al(y[1]) ? y[1] : null;
+  W.sec = hs ? (al(hs.b) ? hs.b : 'son') : OZEL.includes(y[0]) || al(y[0]) ? y[0] : ilkYer(); W.ls = typeof y[2] === 'string' ? y[2] : ''; const ac = hs ? hs.id : al(y[1]) ? y[1] : null;
   bosSayfa(); gor(0); if (ac && W.sec !== 'is') W.acik = ac; secYer(W.sec); if (ac && W.sec !== 'is') sayfaAc(ac, !!hs || dar.matches && !!ac);
   if (n) toast(T('Notların yeni deftere taşındı.', 'Your notes were moved into the new notebook.'), 4500);
   kok.removeAttribute('aria-busy'); ND.supur().catch(e => console.warn(e));
   let iste = false; try { iste = sessionStorage.getItem('nd-esitle') === '1'; sessionStorage.removeItem('nd-esitle'); } catch (e) { }
-  if (iste) bulutAc(); else if (ND.meta.acik) BU.basla();
+  if (iste) await bulutAc(); else if (ND.meta.acik) BU.basla();
+  if (LS.get('notlar-cache-ortak') === '1' && !ORT.birak) BU.oturum().then(u => u && ORT.basla());
+  let dv = '', lv = null; try { dv = sessionStorage.getItem('nd-davet') || ''; lv = sessionStorage.getItem('nd-liste'); sessionStorage.removeItem('nd-davet'); sessionStorage.removeItem('nd-liste'); } catch (e) { }
+  if (/^#davet=/.test(location.hash)) davetIsle(location.hash); else if (dv) davetIsle(dv); else if (lv !== null && await BU.oturum()) { listeAc(lv, true); davetEt(); }
 })();
 if (window.erDil && erDil.on) erDil.on(() => { sabitler(); ciz(); if (W.sec === 'is') isCiz(); });
