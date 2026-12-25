@@ -44,7 +44,7 @@ function efektInit() {
     '@keyframes kkNabiz{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}' +
     '#tabs .tab.kknok::after,.prz:not(.hide),.cnty{animation:kkNabiz 2.4s ease-in-out infinite}' +
     // kart üstüne gelince (fare) hafif kalkma
-    '@media (hover:hover){article.card[id^="c-"]:not(.kilit),#army>article.card{transition:transform .15s,box-shadow .15s}article.card[id^="c-"]:not(.kilit):hover,#army>article.card:hover{transform:translateY(-1px)}}' +
+    '@media (hover:hover){article.card[id^="c-"]:not(.kilit){transition:transform .15s,box-shadow .15s}article.card[id^="c-"]:not(.kilit):hover{transform:translateY(-1px)}}' +
     '@media (prefers-reduced-motion:reduce){button,#tabs .tab .tik{transition:none!important}.pane.kkgir,article.card.kkbitti,article.card.kkbitti>.bimg,#tabs .tab.kknok::after,.prz,.cnty{animation:none!important}}';
   document.head.appendChild(st);
   document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });

@@ -170,8 +170,8 @@ function sahneResimKur() {
 function gorselInit() {
   try { sahneResimKur(); } catch (e) { console.error('sahne', e); }
   const st = document.createElement('style');
-  st.textContent = 'article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{position:relative;padding-left:90px;min-height:88px}.card.bres>.bimg{position:absolute;left:6px;top:6px;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none}.card.bres.kilit>.bimg{display:none}' +
-    '@media (max-width:360px){article.card.bres[id^="c-"]:not(.kilit),#army>article.card.bres{padding-left:78px}.card.bres>.bimg{width:58px;height:58px}}' +
+  st.textContent = 'article.card.bres[id^="c-"]:not(.kilit){position:relative;padding-left:90px;min-height:88px}.card.bres>.bimg{position:absolute;left:6px;top:6px;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));pointer-events:none}.card.bres.kilit>.bimg{display:none}' +
+    '@media (max-width:360px){article.card.bres[id^="c-"]:not(.kilit){padding-left:78px}.card.bres>.bimg{width:58px;height:58px}}' +
     '.kei{width:1.3em;height:1.3em;object-fit:contain;vertical-align:-.3em}.kemo{width:1.15em;height:1.15em;vertical-align:-.22em}h3 .kei{width:1.4em;height:1.4em}' +
     '.vhK{display:flex;align-items:center;gap:12px}.vhK .vhR{width:96px;height:96px;flex:none;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(120,190,255,.35))}@media(max-width:360px){.vhK .vhR{width:72px;height:72px}}' +
     'h3 .kbi{width:1.55em;height:1.55em;object-fit:contain;vertical-align:-.42em;margin:-.2em .1em -.2em 0}' +
@@ -189,11 +189,6 @@ function gorselInit() {
   document.head.appendChild(st);
   try { kkAltinIzle(); } catch (e) { console.error('altin', e); }
   try { kkEmoIzle(); } catch (e) { console.error('emo', e); }
-  // Ordu sekmesindeki birlik kartları
-  Object.keys(BIRIM_RESIM).forEach(function (k) {
-    const c = $('u-' + k); if (!c || c.querySelector('.bimg')) return;
-    c.insertAdjacentHTML('afterbegin', '<img class="bimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt="" decoding="async">'); c.classList.add('bres');
-  });
   try { sekmeIkonKoy(); } catch (e) { }
   try { ustIkonKoy(); setInterval(function () { try { ustIkonKoy(); } catch (e) { } }, 1000); } catch (e) { }
   Object.keys(BINA_RESIM).forEach(function (k) {

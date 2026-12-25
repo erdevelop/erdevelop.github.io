@@ -105,7 +105,7 @@ function gnlBagla() {
   gnlSar('kkSiraIptal', function (o, a) { const r = o.apply(this, a); kkGun('is', '↩️ ' + gnlAd(a[0]) + ' sıradan bir seviye iptal'); return r; });
   gnlSar('train', function (o, a) {
     const k = a[0], n0 = (S.tr[k] && S.tr[k].n) || 0; const r = o.apply(this, a); const n1 = (S.tr[k] && S.tr[k].n) || 0;
-    if (n1 > n0) kkGun('is', '⚔️ Eğitim: ' + fmt(n1 - n0) + ' ' + gnlBirlik(k) + ' (sırada ' + fmt(n1) + ')'); else kkGun('tak', '⛔ Eğitilemedi: ' + fmt(a[1] || 0) + ' ' + gnlBirlik(k));
+    if (n1 > n0) kkGun('is', '⚔️ Eğitim: ' + fmt(n1 - n0) + ' ' + gnlBirlik(k) + (a[2] > 0 ? ' K' + (a[2] + 1) : '') + ' (sırada ' + fmt(n1) + ')'); else kkGun('tak', '⛔ Eğitilemedi: ' + fmt(a[1] || 0) + ' ' + gnlBirlik(k));
     return r;
   });
   gnlSar('seferGonder', function (o, a) {
