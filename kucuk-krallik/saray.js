@@ -21,15 +21,15 @@
   const NPC_MIX = { inf: 4, spear: 3, arch: 3, cav: 2, cat: 1 };
   const C = { d: null, t: 0, ok: 0, uid: '', mesgul: false, hata: 0, tk: null };
 
-  const KS = window.kkKusatma;
+  const KS = window.kkKusatma, simdi = KS.simdi; // 17.373: ortak sarayın bütün zamanları sunucu saatiyle
   // kuşatmada dokunulmazlık en çok 5 dk: saat 19:50'de alınan saray kuşatma boyunca kilitli kalmasın
-  function kalT(d) { const k = +(d && d.kal) || 0; return KS.acik() ? Math.min(k, (+d.ts || 0) + KS.KAL) : k; }
+  function kalT(d) { const k = +(d && d.kal) || 0; if (d && +d.ts > simdi() + 12e4) return 0; /* saati ileri bir cihazın yazdığı kilit sayılmaz */ return KS.acik() ? Math.min(k, (+d.ts || 0) + KS.KAL) : k; }
   function kalYazi() { return KS.acik() ? kkL('5 dakika', '5 minutes') : kkL('1 saat', '1 hour'); }
   function kusHak() { const R = sr(), H = hafta(); if (!R.kg || R.kg.h !== H) R.kg = { h: H, n: 0 }; return R.kg; }
   function kalanHak() { return KS.acik() ? Math.max(0, KS.HAK - kusHak().n) : Math.max(0, HAK - gun().n); }
   function hakDus() { if (KS.acik()) kusHak().n++; else gun().n++; }
   function katil() { if (KS.acik()) sr().kat = hafta(); }
-  function hafta() { return typeof thHafta === 'function' ? thHafta() : Math.floor((Date.now() / 864e5 + 3) / 7); }
+  function hafta() { return KS.hafta(); }
   function sr() { if (!S.sry) S.sry = { g: null, ty: '', vt: 0, vb: 0, al: [], ben: 0 }; return S.sry; }
   function gun() { const R = sr(), d = new Date().toDateString(); if (!R.g || R.g.d !== d) R.g = { d: d, n: 0 }; return R.g; }
   // 17.226: saraya hangi birlikle (Birlik I–VI) ya da tüm evdeki orduyla saldırılacağı. C.tk: sayı = birlik, 'h' = tüm ordu, null = ilk hazır birlik
@@ -51,7 +51,7 @@
   function merkezde() { try { const k = KXY(); return Math.hypot(k[0] - WC, k[1] - WC) < 4; } catch (e) { return true; } }
   // saray modu: bulut okunabildi ve kalemiz merkezde değil (ortak harita etkin)
   function aktif() { return !!(C.ok && C.d && C.d.h === hafta() && !merkezde()); }
-  function hpNow(d) { if (!d) return 0; const sa = Math.max(0, (Date.now() - (+d.th || Date.now())) / 3600e3); return Math.min(d.max, (+d.hp || 0) + d.max * REG * sa); }
+  function hpNow(d) { if (!d) return 0; const sa = Math.max(0, (simdi() - (+d.th || simdi())) / 3600e3); return Math.min(d.max, (+d.hp || 0) + d.max * REG * sa); }
   function benimMi(d) { d = d || C.d; return !!(d && d.sah && d.sah === benimKey()); }
   function kralMi(d) { d = d || C.d; return benimMi(d) && d.u === C.uid; }
   function sahAd(d) { d = d || C.d; return d && d.sah ? String(d.ad || 'Lord') : kkL('Saray muhafızları', 'Palace guards'); }
@@ -69,20 +69,20 @@
   function alYazi(od) { return od ? kkL('Ele geçirme ödülü: ', 'Capture reward: ') + odMetin(od) + '.' : kkL('Ele geçirme ödülünü bu kuşatmada zaten aldın.', 'You already got the capture reward in this siege.'); }
   function odMetin(od) { try { return postaOdMetin({ od: od }); } catch (e) { return ''; } }
   function sure(ms) { try { return kkSure(ms); } catch (e) { return Math.round(ms / 6e4) + ' dk'; } }
-  function haftaSonu() { try { return etkSure(Math.max(0, (etkBitis() - Date.now()) / 1000)); } catch (e) { return ''; } }
+  function haftaSonu() { try { return etkSure(Math.max(0, (((hafta() + 1) * 7 - 3) * 864e5 - simdi()) / 1000)); } catch (e) { return ''; } }
 
   /* ---------- bulut ---------- */
-  async function tutamak() { if (typeof bulut !== 'function') return null; const h = await kkSureli(bulut(), 12000); if (h) C.uid = h.uid; return h; }
+  async function tutamak() { if (typeof bulut !== 'function') return null; const h = await kkSureli(bulut(), 12000); if (h) { C.uid = h.uid; if (await KS.saatAl()) C.t = 0; } return h; }
   function yeniHafta(x, H) {
     const nmax = x ? Math.max(NPC0, Math.min(60000 * OX, Math.round((+x.nmax || NPC0) * (x.sah ? 1.15 : .9)))) : NPC0;
-    return { h: H, sah: '', ad: '', u: '', ua: '', hp: nmax, max: nmax, nmax: nmax, th: Date.now(), ts: Date.now(), kal: 0, mix: NPC_MIX, m: 1.3, sl: null,
+    return { h: H, sah: '', ad: '', u: '', ua: '', hp: nmax, max: nmax, nmax: nmax, th: simdi(), ts: simdi(), kal: 0, mix: NPC_MIX, m: 1.3, sl: null,
       son: x && x.sah ? { h: x.h, ts: x.ts || 0, sah: x.sah, ad: String(x.ad || ''), u: x.u || '', ua: String(x.ua || ''), k: KS.sonuc(x) } : (x && x.son) || null };
   }
   async function oku(zorla) {
-    if (C.mesgul) return; if (!zorla && Date.now() - C.t < (KS.acik() ? 25e3 : window.mapOpen ? 90e3 : 5 * 6e4)) return;
+    if (C.mesgul) return; if (!zorla && simdi() - C.t < (KS.acik() ? 25e3 : window.mapOpen ? 90e3 : 5 * 6e4)) return;
     C.mesgul = true;
     try {
-      const h = await tutamak(); if (!h) { C.ok = 0; C.t = Date.now(); return; }
+      const h = await tutamak(); if (!h) { C.ok = 0; C.t = simdi(); return; }
       const ref = h.db.collection(KOL).doc(BEL), H = hafta();
       let snap = await kkSureli(ref.get(), 12000), d = snap.exists ? ic(snap.data()) : null;
       if (d && d.son && d.son.h != null) odulKontrol(d.son);
@@ -94,9 +94,9 @@
           const y = yeniHafta(x, H); tx.set(ref, dis(y)); return y;
         });
       }
-      C.d = d; C.ok = 1; C.hata = 0; C.t = Date.now();
+      C.d = d; C.ok = 1; C.hata = 0; C.t = simdi();
       isle(); kusatmaIsle();
-    } catch (e) { C.hata = 1; C.t = Date.now(); if (e && e.code === 'permission-denied') C.ok = 0; }
+    } catch (e) { C.hata = 1; C.t = simdi(); if (e && e.code === 'permission-denied') C.ok = 0; }
     finally { C.mesgul = false; ciz(); }
   }
   /* ---------- haftalık kuşatma: sonuç ve duyuru ---------- */
@@ -124,7 +124,7 @@
     save();
   }
   function kusatmaIsle() {
-    const d = C.d, R = sr(), H = hafta(), now = Date.now(); if (!d || d.h !== H) return;
+    const d = C.d, R = sr(), H = hafta(), now = simdi(); if (!d || d.h !== H) return;
     // katıldığım geçmiş kuşatma: sonucu hafta dönmeden göremediysem
     if (R.kat && R.kat < H) kusatmaSonuc(R.kat, d.son && d.son.h === R.kat && d.son.k || []);
     // bitişten 1 dk sonra okunan belge kesindir (son andaki yazmalar gelsin)
@@ -149,7 +149,7 @@
   }
   // kral eşitleme, vergi, el değiştirme bildirimi
   function isle() {
-    const d = C.d, R = sr(), now = Date.now(); if (!d || merkezde()) return;
+    const d = C.d, R = sr(), now = simdi(); if (!d || merkezde()) return;
     const ben = benimMi(d);
     if (!R.vk || R.vk !== d.h) { R.vk = d.h; R.vb = 0; R.ben = 0; } // hafta dönüşü el değiştirme sayılmaz
     if (R.ben && !ben) {
@@ -211,7 +211,7 @@
       // 17.231 (Erdal seçti: kişi başına 1 birlik): sarayda her oyuncunun en çok bir birliği konuşlu olabilir
       if (ben && (konTop() > 0 || yolda().some(function (m) { return m.ph === 'go' && m.tkv; }))) return toast('🏰 ' + kkL('Sarayda zaten bir birliğin var (ya da yolda); kişi başına 1 birlik. Değiştirmek için önce Geri çağır.', 'You already have a squad in the palace (or on the way); one squad per player. Recall it first to swap.'));
       if (!ben) {
-        if (kalT(d) > Date.now()) return toast('🛡️ ' + kkL('Saray yeni el değiştirdi: ' + sure(kalT(d) - Date.now()) + ' dokunulmaz', 'The palace just changed hands: protected for ' + sure(kalT(d) - Date.now())));
+        if (kalT(d) > simdi()) return toast('🛡️ ' + kkL('Saray yeni el değiştirdi: ' + sure(kalT(d) - simdi()) + ' dokunulmaz', 'The palace just changed hands: protected for ' + sure(kalT(d) - simdi())));
         if (kalanHak() < 1) return toast(KS.acik() ? kkL('Bu kuşatmadaki ' + KS.HAK + ' saldırı hakkını kullandın', 'You used your ' + KS.HAK + ' attacks in this siege') : kkL('Bugünkü ' + HAK + ' saray saldırısı hakkını kullandın', 'You used today’s ' + HAK + ' palace attacks'));
       }
       const n0 = (S.sefer || []).length; let r; C.gon = 1; try { r = o.apply(this, arguments); } finally { C.gon = 0; } // gon: ganimetsiz, cesur sefer sayılmaz
@@ -235,7 +235,7 @@
         const now = Date.now();
         (S.sefer || []).forEach(function (m) {
           if (m.kind !== 'sry' || m.ph !== 'go' || now < m.t1) return;
-          if ((aktif() && now - C.t < 60e3) || (m.bk || 0) >= 30) return;
+          if ((aktif() && simdi() - C.t < 60e3) || (m.bk || 0) >= 30) return;
           if (!m.dg) m.dg = m.t1 - m.t0; m.bk = (m.bk || 0) + 1; m.t1 = now + 3000; oku(true);
         });
       } catch (e) { }
@@ -251,7 +251,7 @@
     if (!aktif()) return toast('👑 ' + kkL('Saraya ulaşılamadı (bağlantı yok), birlik geri dönüyor', 'The palace could not be reached (offline); the squad is returning'));
     if (benimMi(d)) { konus(m); return; }
     if (m.tkv) return toast('👑 ' + kkL('Saray artık sizde değil; takviye birliği geri dönüyor', 'The palace is no longer yours; the reinforcements are returning'));
-    if (kalT(d) > Date.now()) return toast('🛡️ ' + kkL('Saray dokunulmaz, birlik geri dönüyor', 'The palace is protected; the squad is returning'));
+    if (kalT(d) > simdi()) return toast('🛡️ ' + kkL('Saray dokunulmaz, birlik geri dönüyor', 'The palace is protected; the squad is returning'));
     savas(m, d);
   }
   function savas(m, d) {
@@ -273,17 +273,18 @@
     m.A = surv;
     S.st.dead = (S.st.dead || 0) + dd; S.val = (S.val || 0) + dd; S.st.kill = (S.st.kill || 0) + Math.round(olen);
     if (c && c.A0) try { kkSavasBitti(m, c, '👑 ' + kkL('Saray', 'Palace') + ' · ' + sahAd(d), { r0: r0, yer: 'taht', kah: typeof kahSeferIds === 'function' ? kahSeferIds(m) : undefined }); } catch (e) { console.error('saray', e); }
-    sonucYaz(m, d, olen, surv, benM);
+    sonucYaz(m, d, olen, surv, benM, kkTot(b) < 1);
   }
-  async function sonucYaz(m, d, olen, surv, benM) {
+  async function sonucYaz(m, d, olen, surv, benM, bosaldi) {
     let sonuc = null;
     try {
       const h = await tutamak(); if (!h) throw 0;
       const ref = h.db.collection(KOL).doc(BEL);
       sonuc = await h.db.runTransaction(async function (tx) {
         const s = await tx.get(ref), x = s.exists ? ic(s.data()) : null;
-        if (!x || x.h !== d.h || x.sah !== d.sah || kalT(x) > Date.now()) return { degisti: 1, x: x };
-        const kalan = hpNow(x) - olen, now = Date.now(), n = kkTot(surv), sl = { ad: benAd(), n: Math.round(olen), t: now };
+        if (!x || x.h !== d.h || x.sah !== d.sah || kalT(x) > simdi()) return { degisti: 1, x: x };
+        // garnizon tamamen düştüyse savaşla yazma arasındaki toparlanma sayılmaz (çok büyük garnizonda 1–2 asker kalıp saray alınamıyordu)
+        const kalan = bosaldi && x.max === d.max ? 0 : hpNow(x) - olen, now = simdi(), n = kkTot(surv), sl = { ad: benAd(), n: Math.round(olen), t: now };
         if (kalan < 1 && n >= 1) {
           const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), son: KS.yaz(x, now), hp: n, max: n, th: now, ts: now, kal: now + (KS.acik(now) ? KS.KAL : KAL), mix: Object.assign({}, surv), m: Math.round(Math.max(1, Math.min(4, benM)) * 100) / 100, sl: sl });
           tx.set(ref, dis(y)); return { al: 1, x: y };
@@ -292,7 +293,7 @@
         tx.set(ref, dis(y)); return { x: y };
       });
     } catch (e) { toast(kkL('Saray sonucu yazılamadı (bağlantı yok); birlik geri dönüyor', 'The palace result could not be saved (offline); the squad is returning')); return; }
-    if (sonuc.x) { C.d = sonuc.x; C.t = Date.now(); }
+    if (sonuc.x) { C.d = sonuc.x; C.t = simdi(); }
     if (sonuc.degisti) { ciz(); return toast(kkL('Saray bu sırada el değiştirdi; birlik geri dönüyor', 'The palace changed hands meanwhile; the squad is returning')); }
     if (sonuc.al) {
       // birlik sarayda konuşlanır: seferden çıkar, eve dönmez
@@ -320,13 +321,13 @@
         const s = await tx.get(ref), y = s.exists ? ic(s.data()) : null;
         if (!y || y.h !== hafta() || y.sah !== key) return null;
         const mix = Object.assign({}, y.mix || {}); for (const k in A) mix[k] = (+mix[k] || 0) + A[k];
-        const mx = Math.min(500000 * OX, (+y.max || 0) + n), z = Object.assign({}, y, { hp: Math.min(mx, Math.round(hpNow(y)) + n), max: mx, th: Date.now(), mix: mix });
+        const mx = Math.min(500000 * OX, (+y.max || 0) + n), z = Object.assign({}, y, { hp: Math.min(mx, Math.round(hpNow(y)) + n), max: mx, th: simdi(), mix: mix });
         tx.set(ref, dis(z)); return z;
       });
     } catch (e) { toast(kkL('Takviye yazılamadı (bağlantı yok); birlik geri dönüyor', 'Could not reinforce (offline); the squad is returning')); return; }
     if (!x) { oku(true); return toast(kkL('Saray artık sizde değil; birlik geri dönüyor', 'The palace is no longer yours; the squad is returning')); }
     S.sefer = (S.sefer || []).filter(function (y) { return y.id !== m.id; }); katil();
-    C.d = x; C.t = Date.now();
+    C.d = x; C.t = simdi();
     konKontrol();
     const R = sr(); if (!R.kon || R.kon.ts !== x.ts) R.kon = { ts: x.ts, h: x.h, sah: x.sah, A: {}, r: 1 };
     for (const k in A) R.kon.A[k] = (R.kon.A[k] || 0) + A[k];
@@ -349,13 +350,13 @@
         const r = y.max ? Math.max(0, Math.min(1, hpNow(y) / y.max)) : 0, g = {}, mix = Object.assign({}, y.mix || {}); let n = 0, top = 0;
         for (const k in K.A) { const v = Math.round(K.A[k] || 0); if (!U[k] || v < 1) continue; top += v; const a = Math.round(v * r); if (a > 0) { g[k] = a; n += a; } mix[k] = Math.max(0, (+mix[k] || 0) - v); if (!mix[k]) delete mix[k]; }
         const mx = Math.max(1, Math.round((+y.max || 0) - top)), hp = Math.max(0, Math.min(mx, Math.round(hpNow(y) - n)));
-        G = g; const z = Object.assign({}, y, { hp: hp, max: mx, th: Date.now(), mix: Object.keys(mix).length ? mix : y.mix });
+        G = g; const z = Object.assign({}, y, { hp: hp, max: mx, th: simdi(), mix: Object.keys(mix).length ? mix : y.mix });
         tx.set(ref, dis(z)); return z;
       });
     } catch (e) { toast(kkL('Geri çağrılamadı (bağlantı yok)', 'Could not recall (offline)')); return; }
     finally { C.cg = 0; }
     if (!x) { oku(true); return; } // saray el değiştirdiyse konKontrol işler
-    C.d = x; C.t = Date.now();
+    C.d = x; C.t = simdi();
     const top0 = kkTot(K.A), n = kkTot(G || {}), yr = Math.max(0, top0 - n); R.kon = null;
     if (yr > 0) { // garnizonun eksik kısmı: yaralı payı revire
       const wf = Math.max(.5, woundFrac()); let wt = 0; if (!S.revir) S.revir = {};
@@ -400,14 +401,14 @@
   /* ---------- Taht kartı → Saray kartı ---------- */
   function bar(d) { const p = d && d.max ? Math.max(0, Math.min(100, hpNow(d) / d.max * 100)) : 0; return '<div class="thcan"><i style="width:' + p.toFixed(1) + '%"></i></div>'; }
   function bilgi(d) {
-    const kal = kalT(d) - Date.now(), n = Math.ceil(hpNow(d));
+    const kal = kalT(d) - simdi(), n = Math.ceil(hpNow(d));
     let s = '<p class="eff" style="margin:4px 0 6px"><small>' + kkL('Garnizon ' + fmt(n) + ' / ' + fmt(d.max) + ' asker · güç ' + fmt(Math.round(garGuc(d))) + ' · saatte %2 toparlanır · hafta ' + haftaSonu() + ' sonra biter', 'Garrison ' + fmt(n) + ' / ' + fmt(d.max) + ' soldiers · power ' + fmt(Math.round(garGuc(d))) + ' · recovers 2% an hour · week ends in ' + haftaSonu());
     const G = garnizon(d), tur = Object.keys(G).filter(function (k) { return U[k] && G[k] >= 1; }).map(function (k) { return fmt(G[k]) + ' ' + kkT(U[k].n); }).join(', ');
     if (benimMi(d)) { if (tur) s += '<br>🏰 ' + kkL('Garnizon: ', 'Garrison: ') + tur; }
     else if (casusVar()) { if (tur) s += '<br>🕵️ ' + kkL('Casus raporu: ', 'Spy report: ') + tur; }
     else s += '<br>🕵️ ' + kkL('Asker türleri gizli: görmek için casus gönder', 'Unit types are hidden: send a spy to see them');
     if (kal > 0) s += '<br>🛡️ ' + kkL('Dokunulmaz: ' + sure(kal), 'Protected: ' + sure(kal));
-    if (d.sl && d.sl.t && Date.now() - d.sl.t < 6 * 3600e3) s += '<br>⚔️ ' + kkL('Son saldırı: ' + kkEsc(String(d.sl.ad || 'Lord')) + ' · ' + fmt(d.sl.n || 0) + ' asker düşürdü', 'Last attack: ' + kkEsc(String(d.sl.ad || 'Lord')) + ' · felled ' + fmt(d.sl.n || 0));
+    if (d.sl && d.sl.t && simdi() - d.sl.t < 6 * 3600e3) s += '<br>⚔️ ' + kkL('Son saldırı: ' + kkEsc(String(d.sl.ad || 'Lord')) + ' · ' + fmt(d.sl.n || 0) + ' asker düşürdü', 'Last attack: ' + kkEsc(String(d.sl.ad || 'Lord')) + ' · felled ' + fmt(d.sl.n || 0));
     const kt = konTop(); if (kt > 0 && benimMi(d)) s += '<br>🏰 ' + kkL('Sarayda konuşlu askerin: ' + fmt(kt), 'Your soldiers stationed here: ' + fmt(kt));
     const now = Date.now(); yolda().forEach(function (m) { s += '<br>' + (m.ph === 'go' ? '➡️ ' : '↩️ ') + (m.tk != null && typeof otkAd === 'function' ? kkEsc(otkAd(m.tk)) + ' · ' : '') + fmt(kkTot(m.A)) + kkL(' asker · ', ' soldiers · ') + (m.ph === 'go' ? kkL('varış ', 'arrives in ') : kkL('dönüş ', 'back in ')) + tm(Math.max(0, (m.t1 - now) / 1000)); });
     return s + '</small></p>';
@@ -417,7 +418,7 @@
     if (!thAcik()) return '<p class="eff" style="margin:0">🔒 ' + kkL('Saraya İmparatorluk çağında sefer gönderebilirsin.', 'You can march on the palace from the Empire age.') + '</p>';
     const yok = kkTot(saldiriOrdu(secTk())) < 1;
     if (benimMi(d)) return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + kkL('Takviye: seçtiğin birlik saraya yürür ve garnizonda konuşlanır · kişi başına 1 birlik · ⚡ ' + EN, 'Reinforce: the chosen squad marches to the palace and joins the garrison · one squad per player · ⚡ ' + EN) + '</small><span class="btns" style="gap:6px">' + (konTop() > 0 ? '<button class="sm g" data-srg="1"' + (C.cg ? ' disabled' : '') + '>↩️ ' + kkL('Geri çağır', 'Recall') + ' (' + fmt(konTop()) + ')</button>' : '') + '<button class="sm" data-srt="1"' + (yok || konTop() > 0 ? ' disabled' : '') + '>🛡️ ' + kkL('Takviye gönder', 'Reinforce') + '</button></span></div>' + birlikSecHtml();
-    const hak = kalanHak(), kus = KS.acik(), dis = hak < 1 || yok || kalT(d) > Date.now(), cy = casusYolda();
+    const hak = kalanHak(), kus = KS.acik(), dis = hak < 1 || yok || kalT(d) > simdi(), cy = casusYolda();
     return '<div class="foot" style="gap:6px;align-items:center"><small style="color:var(--mute)">' + (kus ? kkL('Kuşatma hakkı ' + hak + '/' + KS.HAK + ' · ⚡ ' + EN, hak + '/' + KS.HAK + ' siege attacks · ⚡ ' + EN) : kkL('Bugün ' + hak + '/' + HAK + ' · ⚡ ' + EN, hak + '/' + HAK + ' today · ⚡ ' + EN)) + '</small><span class="btns" style="gap:6px"><button class="sm g" data-srk="1"' + (cy ? ' disabled' : '') + '>🕵️ ' + (cy ? kkL('Casus yolda', 'Spy en route') : kkL('Casus', 'Spy')) + '</button><button class="sm" data-srs="1"' + (dis ? ' disabled' : '') + '>⚔️ ' + kkL('Kuşat', 'Besiege') + '</button></span></div>' + birlikSecHtml();
   }
   function odulSatir() { return '<p class="eff" style="margin:6px 0 0"><small>🏆 ' + kkL('Kuşatmayı kazanan loncanın her üyesine: ', 'Everyone in the guild that wins the siege gets: ') + kkEsc(odMetin(haftaOdul(false))) + ' · ' + kkL('2. ve 3. yarısını, katılan 1 kalıntı alır · ', '2nd and 3rd get half, taking part gives 1 relic · ') + kkL('tutarken saatte ~' + fmt(vergiSa()) + ' altın vergi.', 'about ' + fmt(vergiSa()) + ' gold tax an hour while holding it.') + '</small></p>'; }
@@ -475,7 +476,7 @@
           const fx = x, fy = y - s * .62, dal = Math.sin(now / 300) * 3;
           c.strokeStyle = '#4a3820'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(fx, fy); c.lineTo(fx, fy - 40); c.stroke();
           c.fillStyle = col; c.beginPath(); c.moveTo(fx, fy - 40); c.lineTo(fx + 30, fy - 34 + dal); c.lineTo(fx, fy - 26); c.closePath(); c.fill();
-          if (kalT(d) > Date.now()) { c.font = '16px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🛡️', x - s * .32, y - s * .5); }
+          if (kalT(d) > simdi()) { c.font = '16px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🛡️', x - s * .32, y - s * .5); }
           const bw = 110, by = y + 16; c.fillStyle = 'rgba(30,22,12,.8)'; c.fillRect(x - bw / 2 - 2, by - 2, bw + 4, 11); c.fillStyle = '#c9a227'; c.fillRect(x - bw / 2, by, bw * Math.max(0, Math.min(1, hpNow(d) / d.max)), 7);
           c.restore();
           if (wcam.z > .35) wLabel(c, x, by + 13, (KS.acik() ? '🔥 ' + kkL('Kuşatma', 'Siege') : '👑 ' + kkL('Saray', 'Palace')) + ' · ' + sahAd(d), kkL('garnizon ', 'garrison ') + fmt(Math.ceil(hpNow(d))), true);
@@ -507,7 +508,7 @@
 
   sarBuf();
   setTimeout(function () { sarBuf(); oku(true); }, 7000);
-  setInterval(function () { try { if (!document.hidden) oku(!!window.mapOpen && Date.now() - C.t > 60e3); if (C.d && KS.acik() && typeof thCiz === 'function') thCiz(); } catch (e) { } }, 30000);
+  setInterval(function () { try { if (!document.hidden) oku(!!window.mapOpen && simdi() - C.t > 60e3); if (C.d && KS.acik() && typeof thCiz === 'function') thCiz(); } catch (e) { } }, 30000);
   setInterval(function () { try { if (C.d && !document.hidden) { isle(); ciz(); } } catch (e) { } }, 5 * 6e4);
   // 17.158: harita kartındaki ⓘ penceresi için ayrıntılı kurallar
   window.kkSarayBilgi = function () {
@@ -549,7 +550,7 @@
     if (!thAcik()) return t(kkL('Saraya İmparatorluk çağında saldırabilirsin', 'You can attack the palace from the Empire age'));
     if (!aktif()) return t(kkL('Saray şu an okunamıyor', 'The palace cannot be reached right now'));
     if (benimMi(d)) return t(kkL('Saray zaten sizin', 'The palace is already yours'));
-    if (kalT(d) > Date.now()) return t('🛡️ ' + kkL('Saray dokunulmaz: ' + sure(kalT(d) - Date.now()), 'The palace is protected: ' + sure(kalT(d) - Date.now())));
+    if (kalT(d) > simdi()) return t('🛡️ ' + kkL('Saray dokunulmaz: ' + sure(kalT(d) - simdi()), 'The palace is protected: ' + sure(kalT(d) - simdi())));
     return true;
   }
   function rlSarayE() {
@@ -585,10 +586,10 @@
       const h = await tutamak(); if (!h) throw 0;
       const ref = h.db.collection(KOL).doc(BEL);
       son = await h.db.runTransaction(async function (tx) {
-        const g = await tx.get(ref), x = g.exists ? ic(g.data()) : null, now = Date.now();
+        const g = await tx.get(ref), x = g.exists ? ic(g.data()) : null, now = simdi();
         if (!x || x.h !== P.sh || String(x.sah || '') !== String(P.sk || '') || kalT(x) > now) return { degisti: 1 };
         if (s.win) {
-          const mx = Math.max(MINI, Math.round(s.top * RL_CARP));
+          const mx = Math.min(1e6 * OX, Math.max(MINI, Math.round(s.top * RL_CARP))); // kuralın üst sınırı
           const y = Object.assign({}, x, { sah: benimKey(), ad: grupAd(), u: h.uid, ua: benAd(), son: KS.yaz(x, now), hp: mx, max: mx, th: now, ts: now, kal: now + (KS.acik(now) ? KS.KAL : KAL), mix: mix, m: 1.5, sl: { ad: benAd(), n: Math.round(olen), t: now } });
           tx.set(ref, dis(y)); return { al: 1, x: y };
         }
@@ -597,7 +598,7 @@
       });
     } catch (e) { r.sryH = (r.sryH || 0) + 1; return false; }
     r.sryOk = 1;
-    if (son.x) { C.d = son.x; C.t = Date.now(); }
+    if (son.x) { C.d = son.x; C.t = simdi(); }
     let m;
     if (son.degisti) m = kkL('Toplu saldırı bittiğinde saray el değiştirmiş ya da dokunulmazdı; sonuç saraya işlenmedi.', 'When the rally ended the palace had changed hands or was protected; the result did not count.');
     else if (son.al) {
@@ -614,7 +615,7 @@
     const o = rlUygula;
     window.rlUygula = rlUygula = function (r) {
       const res = o.apply(this, arguments);
-      try { if (r && r.hd === 'sry' && r.t1 >= KS.bas(hafta()) && r.t1 < KS.bit(hafta())) sr().kat = hafta(); if (r && r.hd === 'sry' && r.bas === 1 && !r.sryOk) { if (!S.sryRl) S.sryRl = []; S.sryRl.push(r.id); rlSarayUygula(r).then(function (ok) { if (ok) { S.sryRl = (S.sryRl || []).filter(function (x) { return x !== r.id; }); save(); } }); } } catch (e) { console.error('saray ralli', e); }
+      try { if (r && r.hd === 'sry' && KS.acik(r.t1 + KS.fark())) sr().kat = hafta(); if (r && r.hd === 'sry' && r.bas === 1 && !r.sryOk) { if (!S.sryRl) S.sryRl = []; S.sryRl.push(r.id); rlSarayUygula(r).then(function (ok) { if (ok) { S.sryRl = (S.sryRl || []).filter(function (x) { return x !== r.id; }); save(); } }); } } catch (e) { console.error('saray ralli', e); }
       return res;
     };
   }

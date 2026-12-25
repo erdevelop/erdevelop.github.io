@@ -10,25 +10,38 @@
 window.kkKusatma = (function () {
   const GUN = 6, SAAT = 17, SURE = 60 * 6e4; // pazartesi = 0; saat UTC (Türkiye 20:00)
   const KAL = 5 * 6e4, HAK = 5;              // kuşatmada ele geçirince dokunulmazlık, oyuncu başına saldırı hakkı
-  function hafta() { return thHafta(); }
+  /* 17.373: ortak sarayın saati sunucudan. Telefonunun saati yanlış bir oyuncu haftayı erken döndürüp kuşatma defterini silebiliyor ya da
+     sarayı günlerce dokunulmaz yapabiliyordu. Fark, sitenin yanıtındaki Date başlığından ölçülür; 10 dakikada bir ve cihaz saati
+     oynayınca (Date.now ile performance.now ayrışınca) yenilenir. Ölçülemezse hata verir: saraya hiçbir şey yazılmaz. */
+  let _f = 0, _d = 0, _p = 0;
+  function simdi() { return Date.now() + _f; }
+  async function saatAl() { // fark 1 sn'den çok değiştiyse true
+    const d = Date.now(), p = performance.now();
+    if (_d && p - _p < 6e5 && Math.abs((d - _d) - (p - _p)) < 3000) return false;
+    let t = 0; try { t = Date.parse((await kkSureli(fetch('/robots.txt?s=' + d, { method: 'HEAD', cache: 'no-store' }), 8000)).headers.get('date') || ''); } catch (e) { }
+    if (!(t > 0)) { if (_d && Math.abs((d - _d) - (p - _p)) < 3000) return false; throw new Error('sunucu saati yok'); } // önceki ölçüm hâlâ geçerliyse sürer
+    const p1 = performance.now(), eski = _f, yeni = t + 500 + (p1 - p) / 2 - (d + (p1 - p)); // başlık saniyeye yuvarlı
+    _d = d; _p = p; _f = Math.abs(yeni) < 2000 ? 0 : yeni; return Math.abs(_f - eski) > 1000;
+  }
+  function hafta() { return Math.floor((simdi() / 864e5 + 3) / 7); } // pazartesi başlar (etkHafta ile aynı)
   function bas(h) { return ((h * 7 - 3) + GUN) * 864e5 + SAAT * 3600e3; }
   function bit(h) { return bas(h) + SURE; }
-  function acik(t) { const h = hafta(); t = t || Date.now(); return t >= bas(h) && t < bit(h); }
-  function bitti(t) { return (t || Date.now()) >= bit(hafta()); }
+  function acik(t) { const h = hafta(); t = t || simdi(); return t >= bas(h) && t < bit(h); }
+  function bitti(t) { return (t || simdi()) >= bit(hafta()); }
   // belgedeki defter + şimdiki sahibin henüz yazılmamış süresi
   function defter(d, t) {
-    const p = {}, n = d && d.son && d.son.n && d.son.n.h === d.h ? d.son.n : null;
+    const p = {}, sn = simdi() + 12e4, n = d && d.son && d.son.n && d.son.n.h === d.h && !(d.son.n.b > sn) ? d.son.n : null; // gelecekten yazılmış kayıt sayılmaz
     if (!d) return p;
     if (n) for (const k in n.p || {}) { const x = n.p[k] || {}; p[k] = { a: String(x.a || ''), s: Math.max(0, Math.min(SURE / 1000, +x.s || 0)), u: String(x.u || '') }; }
     if (d.sah) {
-      const b = Math.max(bas(d.h), (n && +n.b) || 0, +d.ts || 0), s = (Math.min(t || Date.now(), bit(d.h)) - b) / 1000;
+      const b = Math.max(bas(d.h), (n && +n.b) || 0, +d.ts > sn ? 0 : +d.ts || 0), s = (Math.min(t || simdi(), bit(d.h)) - b) / 1000;
       if (s > 0) { const x = p[d.sah] || (p[d.sah] = { a: '', s: 0, u: '' }); x.a = String(d.ad || ''); x.u = String(d.u || ''); x.s += s; }
     }
     return p;
   }
   // saray el değiştirmeden hemen önce: yeni 'son' alanı (kuşatma başlamadıysa aynısı)
   function yaz(d, t) {
-    t = t || Date.now(); if (t < bas(d.h)) return d.son || null;
+    t = t || simdi(); if (t < bas(d.h)) return d.son || null;
     const p = defter(d, t); for (const k in p) p[k].s = Math.round(p[k].s);
     return Object.assign({}, d.son || {}, { n: { h: d.h, p: p, b: t } });
   }
@@ -52,7 +65,7 @@ window.kkKusatma = (function () {
   }
   /* d: saray belgesi, ben: kendi grup kimliğim, kat: bu haftaki kuşatmaya katıldım mı, hak: kalan kuşatma hakkı */
   function html(d, ben, kat, hak) {
-    const h = d.h, t = Date.now(), L = sira(d, t);
+    const h = d.h, t = simdi(), L = sira(d, t);
     if (t < bas(h)) {
       const o = d.son && Array.isArray(d.son.k) && d.son.k[0];
       return '<div class="kskut"><b>⚔️ ' + kkL('Haftalık kuşatma', 'Weekly siege') + ': ' + zaman(h) + '</b><small>' + kkL(etkSure((bas(h) - t) / 1000) + ' sonra. O saatte sarayı en uzun tutan lonca kazanır.', 'In ' + etkSure((bas(h) - t) / 1000) + '. The guild that holds the palace longest in that hour wins.') +
@@ -67,5 +80,5 @@ window.kkKusatma = (function () {
   st.textContent = '.kskut{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.kskut>b,.kskut>small{display:block}.kskut>small{color:var(--mute);margin-top:2px}.kskut.acik{border-color:#c0392b;background:rgba(192,57,43,.1)}' +
     '.ksl{margin-top:6px;display:grid;gap:4px}.ksl>div{position:relative;display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-radius:7px;overflow:hidden;background:rgba(127,127,127,.12);font-size:13px}.ksl i{position:absolute;left:0;top:0;bottom:0;background:rgba(201,162,39,.32)}.ksl span,.ksl b{position:relative}.ksl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ksl b{white-space:nowrap}.ksl .ben{outline:1.5px solid #c9a227}';
   document.head.appendChild(st);
-  return { HAK: HAK, KAL: KAL, bas: bas, bit: bit, acik: acik, bitti: bitti, yaz: yaz, sira: sira, sonuc: sonuc, zaman: zaman, html: html, dk: dk };
+  return { simdi: simdi, saatAl: saatAl, fark: function () { return _f; }, hafta: hafta, HAK: HAK, KAL: KAL, bas: bas, bit: bit, acik: acik, bitti: bitti, yaz: yaz, sira: sira, sonuc: sonuc, zaman: zaman, html: html, dk: dk };
 })();
