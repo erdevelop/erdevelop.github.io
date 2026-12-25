@@ -29,7 +29,7 @@ function svbKazanda(id) { return sim().k.filter(function (x) { return x.id === '
 function svbBedel(B) { const m = simCarp(), o = {}; for (const r in B.c) o[r] = Math.round(B.c[r] * (r === 'g' ? Math.sqrt(m) : m)); return typeof simUretOlc === 'function' ? simUretOlc(o, 3 + .25 * B.lv) : o; }
 function svbSure(B) { return Math.round(B.dk * 60 * (1 - .04 * Math.max(0, sim().lv - 1)) * (typeof arsByAz === 'function' ? arsByAz('rDemle') : 1)); }
 function svbSecili() { const M = sim(), id = M.sec; return id && svbBul(id) && (svbStok()[id] || 0) > 0 ? id : null; }
-function svbDemle(id, od) { // od: bulmaca ödülü (17.378, bulmaca.js)
+function svbDemle(id, od) { // od: bulmaca ödülü (17.379, bulmaca.js)
   const M = sim(), B = svbBul(id); if (!B || M.lv < B.lv) return;
   if ((svbStok()[id] || 0) + svbKazanda(id) >= SVB_MAX) return toast(kkL('Bu büyüden en çok ' + SVB_MAX + ' tane saklanır', 'You can keep at most ' + SVB_MAX + ' of this spell'));
   if (M.k.length >= simKazan()) return toast(kkL('Kazanlar dolu', 'All cauldrons are busy'));

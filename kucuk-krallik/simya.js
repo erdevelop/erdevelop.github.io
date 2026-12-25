@@ -48,7 +48,7 @@ function simYukselt() {
   toast('⚗️ ' + kkL('Simya kulesi Sv ' + (M.lv + 1) + ' yapılıyor', 'Alchemy tower Lv ' + (M.lv + 1) + ' under way') + ' · ' + tm(simUpSure(M.lv)));
   if (typeof sfx === 'function') sfx('tap'); save(); render(); simCiz(true);
 }
-// 17.378: önce bulmaca (bulmaca.js), çözülünce od = ödül (true: süre −%20) ile yeniden çağrılır
+// 17.379: önce bulmaca (bulmaca.js), çözülünce od = ödül (true: süre −%20) ile yeniden çağrılır
 function simDemle(id, od) {
   const M = sim(), T = SIM_TARIF.find(function (x) { return x.id === id; }); if (!T || M.lv < T.lv) return;
   if (M.k.length >= simKazan()) return toast(kkL('Kazanlar dolu', 'All cauldrons are busy'));
@@ -82,7 +82,7 @@ function simBuyu(id, od) {
   const now = Date.now(); if ((M.b[id] || 0) > now) return toast(kkL('Büyü henüz hazır değil', 'The spell is not ready yet'));
   const c = simBuyuBedel(B); if (!simYeter(c)) return toast(kkL('Kaynak yetmiyor', 'Not enough resources'));
   if (od === undefined && typeof bmAc === 'function') return bmAc('by:' + id, function (o) { simBuyu(id, o); });
-  const uz = od ? 1 + BM_ODUL : 1; // 17.378 bulmaca ödülü: etki %20 uzun
+  const uz = od ? 1 + BM_ODUL : 1; // 17.379 bulmaca ödülü: etki %20 uzun
   for (const r in c) S[r] -= c[r];
   if (B.kalkan) { S.kalkan = Math.max(now, S.kalkan || 0) + Math.round(B.kalkan * uz * 60000); if (S.draid) S.draid = null; S.raidT = Math.max(S.raidT || 0, S.kalkan); }
   else B.e.forEach(function (x) { kkBufEkle(x[0], x[1], Math.round(B.dk * uz * (1 + (typeof arsBy === 'function' ? arsBy('rUzun') : 0))), [B.i, B.n[0], B.n[1]]); }); // 17.180 Uzun büyü

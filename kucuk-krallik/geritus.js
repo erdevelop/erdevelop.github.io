@@ -93,7 +93,7 @@
     kvM: { sec: '.kvg', kapat: function () { if (typeof kvzKapat === 'function') kvzKapat(); else document.getElementById('kvM').classList.add('hide'); } },
     // 17.287: Ansiklopedi (ansiklopedi.js)
     ansM: { sec: '.ansG', kapat: function () { if (typeof ansKapat === 'function') ansKapat(); else document.getElementById('ansM').classList.add('hide'); } },
-    // 17.378: büyü bulmacası (bulmaca.js)
+    // 17.379: büyü bulmacası (bulmaca.js)
     bmM: { sec: '.bmIc', kapat: function () { if (typeof bmKapat === 'function') bmKapat(); else document.getElementById('bmM').classList.add('hide'); } },
     // 17.363: ikinci şehir (ikincisehir.js)
     iseM: { sec: '.iseIc', kapat: function () { if (typeof iseKapat === 'function') iseKapat(); else document.getElementById('iseM').classList.add('hide'); } },

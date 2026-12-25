@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Simya kulesi bulmacaları (17.378)
+/* Küçük Krallık · Simya kulesi bulmacaları (17.379)
    Erdal: "Büyü yapmak öyle tuşa basıp olmasa; büyüye göre ufak çözülmesi gereken oyunlar olsa."
    · Demle / Yap düğmesi önce bulmacayı açar (bmAc); çözülünce asıl iş (simDemle, simBuyu, svbDemle) çalışır.
      Malzeme ancak çözülünce harcanır; üç hatada yeni bulmacayla bedava yeniden denenir.
