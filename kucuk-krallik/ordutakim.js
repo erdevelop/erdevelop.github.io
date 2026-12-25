@@ -276,6 +276,7 @@ function otkSefereHazirla(i, ac, sessiz) {
   for (const k in U) sel[k] = Math.min(A[k] || 0, Math.floor(S.ar[k] || 0));
     const ks = otkKomlar(t).map(function (id) { return 'k_' + id; }).filter(function (id) { return !kahMesgul(id); }).slice(0, otkYer());
   window.w2Kahs = ks; window.w2Kah = ks[0] || null; window.w2AI = null; window.otkSec = i;
+  if (!sessiz) _otkSabit = ac ? { i: i, t: Date.now() } : null; // 17.376
   if (sessiz) return true;
   try { sfx('tap'); } catch (e) { }
   if (ac) {
@@ -330,6 +331,34 @@ function otkBaglam(i, A, fn, kd) {
   window._kahAktif = otkKahs(i).map(kahBul); window._kdmM = { A: A, kd: kd || otkKdPlan(i, A) }; sf();
   try { return fn(); } finally { window._kahAktif = k0; window._kdmM = m0; sf(); }
 }
+/* 17.376: hedef etiketleri (Savaş › Hedefler, harita, öneriler) evdeki bütün orduya göre "kolay" diyordu; sefere ise tek birlik gider ve
+   kart "kaybedersin" diyordu. Tahmin artık hazır birliklerin her biriyle, hedef kartındaki koşullarla (komutanlar, taktik, kademeler)
+   yapılır ve en iyi sonuç veren birlik alınır; hedefe dokununca kartta da o birlik seçili gelir. Düşman sayısı da kartla aynıdır.
+   Dönen: { r: sonuç, i: birlik (-1 hazır yok), T: [düşman, çarpan] }; birliksiz oyuncuda null (eski yol: evdeki ordu). */
+const OTK_DERECE = ['kaybedersin', 'çok zorlu', 'kazanırsın', 'kolay kazanırsın'];
+let _otkSabit = null; // "Bu birlikle sefere" ile seçilen birlik: sonraki hedefte değiştirilmez
+function otkSabitBirlik() { return _otkSabit && Date.now() - _otkSabit.t < 300000 && otkHazir(_otkSabit.i) ? _otkSabit.i : -1; }
+function otkHedefTahmin(e) {
+  if (!kahAcik()) return null;
+  const sb = otkSabitBirlik(), L = []; let iyi = null;
+  otkTakimVar(); // ilk birlik gerekiyorsa kurulsun
+  if (sb >= 0) L.push(sb); else { for (let i = 0; i < OTK_N; i++) if (otkHazir(i)) L.push(i); const j = L.indexOf(window.otkSec); if (j > 0) { L.splice(j, 1); L.unshift(window.otkSec); } } // eşitlikte seçili birlik kalır
+  const k0 = window._kahAktif, t0 = window._kkHedefTur, c0 = window._takCarp, w0 = window.w2Kahs;
+  try {
+    window._kkHedefTur = e.k === 'obj' ? (e.o && e.o.ej ? 'ejder' : 'obj') : e.k;
+    (L.length ? L : [-1]).forEach(function (i) {
+      if (iyi && iyi.r === OTK_DERECE[3]) return;
+      const ks = i < 0 ? [] : otkKahs(i); window.w2Kahs = ks; window._kahAktif = ks.map(kahBul); window._takCarp = null;
+      const h = takHedef(e); if (h) { const g = takGorunen(h[0], h[1]); if (g) window._takCarp = takCarp(takCoz(takSecim(), h[0], h[1]), g.t); }
+      _kkPG.t = 0; const T = wTargetEnemy(e); if (!T) return;
+      if (i < 0) { iyi = { r: 'asker seç', i: -1, T: T }; return; }
+      const A = otkEvde(i), r = otkBaglam(i, A, function () { return tahminA(A, T[0], T[1]); });
+      const d = OTK_DERECE.indexOf(r), g = d < 2 ? otkGuc(A, otkKomlar(otkVeri()[i])).v : 0; // hiçbiri kazanamıyorsa en güçlü birlik
+      if (!iyi || d > iyi.d || (d === iyi.d && g > iyi.g)) iyi = { r: r, i: i, T: T, d: d, g: g };
+    });
+  } finally { window._kahAktif = k0; window._kkHedefTur = t0; window._takCarp = c0; window.w2Kahs = w0; _kkPG.t = 0; }
+  return iyi;
+}
 function otkSeferOrdu() {
   if (!otkTakimVar()) return null; // takım yoksa eski görünüm
   const bas = otkBas(), bd = bas && otkDef(bas);
@@ -341,7 +370,9 @@ function otkKurIpucu() {
   return '<div class="otkkur"><span>⚔️</span><div><b>' + kkL('Birliğini kur', 'Build your squad') + '</b><small>' + kkL('Askerlerini ve komutanlarını bir birlikte topla; sonraki seferlerde tek dokunuşla gönder.', 'Group your troops and commanders into a squad; send them with one tap next time.') + '</small></div><button class="sm" data-otksf="n">＋ ' + kkL('Birlik oluştur', 'Create squad') + '</button></div>';
 }
 function otkGucE(E, def) { if (E && E.__hv && typeof hayGuc === 'function') return hayGuc(E.__hv); let a = 0, h = 0; for (const k in E) { const n = E[k] || 0; if (n > 0 && AT[k]) { a += n * AT[k]; h += n * HP[k]; } } return Math.sqrt(a * h) * (def || 1); }
+let _otkVsT = null;
 function otkVsHtml(A, T) {
+  _otkVsT = T || null;
   if (!T || kkTot(A) < 1) return '<span id="w2es"></span><p class="eff" style="margin:0">' + (kahAcik() ? kkL('Bir birlik seç. Hazır birlik yoksa Birlikler’den kur.', 'Pick a squad. If none is ready, build one in Squads.') : kkL('Asker seç.', 'Pick soldiers.')) + '</p>';
   // 17.189: birlik seçiliyse ve "Önce üst kademe" açıksa tahmin ve güç çubuğu o kademelerle (savaşla aynı)
   const si = otkElleMi() ? null : window.otkSec, e0 = window._kdmM;
@@ -382,7 +413,7 @@ function otkSeferKartKur() {
   }
   if (typeof w2Card === 'function' && !w2Card._tk) {
     const o = w2Card; w2Card = function () {
-      let h = o.apply(this, arguments); if (!h) return h;
+      _otkVsT = null; let h = o.apply(this, arguments); if (!h) return h;
       // 17.216: komutan açıldı ama hiç birlik yok: eski "Seçtiğin orduyla: asker seç · tüm ordunla …" satırı yanıltıyordu (Sefer gönder kapalı)
       if (!otkTakimVar()) { if (kahAcik()) h = h.replace(/<p class="eff" style="margin:6px 0">(?:Seçtiğin orduyla|With your selected army)[\s\S]*?<\/p>/, '<p class="eff" style="margin:6px 0">' + kkL('Sefere birlikle çıkılır: önce yukarıdaki “Birlik oluştur” ile askerlerini bir birliğe topla.', 'Marches go out as squads: first gather your troops with “Create squad” above.') + '</p>'); return h; }
       // "Seçtiğin orduyla: …" ve kayıp satırı yerine güç çubuğu (w2EkHtml sarmalı içeriği verir; w2EstLive #w2ek'i yeniler)
@@ -390,7 +421,7 @@ function otkSeferKartKur() {
         if (a >= 0 && b > a) { const c = h.indexOf('<!--otk--></p>', b); if (c > b) h = h.slice(0, a) + '<div class="otkvs" id="w2ek">' + h.slice(b + m.length, c) + '</div>' + h.slice(c + 14); } }
       // düşman birlik resimleriyle, ganimet simgelerle
       try {
-        const e = wEnts().find(wSelIs), T = e && wTargetEnemy(e);
+        const e = wEnts().find(wSelIs), T = e && (_otkVsT || wTargetEnemy(e)); // 17.376: güç çubuğuyla aynı düşman
         if (T) h = h.replace(/(Düşman|Enemy): [^<]*?(<br>)/, '<span class="otkenw">' + otkDusmanHtml(T[0]) + '</span>');
       } catch (x) { }
       h = h.replace(/(?:Ganimet|Loot): ([\d.,]+[KMBn]*r?) (?:odun|wood), ([\d.,]+[KMBn]*r?) (?:taş|stone), ([\d.,]+[KMBn]*r?) (?:yemek|food), ([\d.,]+[KMBn]*r?) (?:altın|gold)/, function (m0, a, b, c, d) { return otkGanimetHtml([m0, a, b, c, d]); });
@@ -401,6 +432,7 @@ function otkSeferKartKur() {
   if (typeof w2AutoSel === 'function' && !w2AutoSel._tk) {
     const o = w2AutoSel; w2AutoSel = function (e, risk) {
       if (arguments.length < 2 && kahAcik()) { // 17.329: kaynak alanına da birlik
+        if (e && w2Fightable(e)) { const y = otkHedefTahmin(e); if (y && y.i >= 0 && otkSefereHazirla(y.i, false, true)) return; } // 17.376: hedefe en uygun birlik
         if (window.otkSec != null && otkHazir(window.otkSec) && otkSefereHazirla(window.otkSec, false, true)) return;
         for (let i = 0; i < OTK_N; i++) if (otkHazir(i) && otkSefereHazirla(i, false, true)) return;
         window.otkSec = null; window.w2Kahs = []; window.w2Kah = null; for (const k in U) sel[k] = 0; // hazır birlik yok: elle ordu kurulmaz
@@ -497,7 +529,7 @@ function takimInit() {
         const B = otkBirlik(si); for (const k in U) sel[k] = Math.min(sel[k] || 0, B[k] || 0, Math.floor(S.ar[k] || 0));
       }
       const n0 = (S.sefer || []).length, i = window.otkSec; const r = o.apply(this, arguments);
-      if (i != null && (S.sefer || []).length > n0) { S.sefer[S.sefer.length - 1].tk = i; if (S.sonSefer) S.sonSefer.tk = i; window.otkSec = null; save(); }
+      if (i != null && (S.sefer || []).length > n0) { S.sefer[S.sefer.length - 1].tk = i; if (S.sonSefer) S.sonSefer.tk = i; window.otkSec = null; _otkSabit = null; save(); }
       return r;
     }; seferGonder._tk = 1;
   }

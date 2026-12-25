@@ -49,7 +49,7 @@ function turEgitimde() { try { for (const k in (S.tr || {})) if (S.tr[k] && S.tr
 function turDalgaHazir() {
   if (turEgitimde()) return false; // eğitim bitmeden savaşa yönlendirme
   let n = 0; for (const k in (S.ar || {})) n += S.ar[k] || 0; if (n < 1) return false;
-  try { const r = tahminA(wHomeArmy(), wTargetEnemy({ k: 'wave' })[0], wTargetEnemy({ k: 'wave' })[1]); return r === 'kolay kazanırsın' || r === 'kazanırsın'; } catch (e) { return n >= turDalgaGerek(); }
+  try { const r = wEst({ k: 'wave' }); return r === 'kolay kazanırsın' || r === 'kazanırsın'; } catch (e) { return n >= turDalgaGerek(); }
 }
 // 17.295: ilk dalgayı kazanmaya yeten piyade sayısı (17.293'te ordular ×10 oldu; yazılar hâlâ "6 piyade" diyordu). Onluk adımla tahminA'dan bulunur
 let _turDG = null;
