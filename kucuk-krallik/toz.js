@@ -64,7 +64,7 @@ function ktzCevirSor(id) {
   const h = '<div class="kmkdt">' + komkKartHtml(def, c, { buyuk: 1 }) + '</div><p class="eff" style="margin:10px 0 0">' +
     kkL('<b>' + kkEsc(komkAd(def)) + '</b> toza dönüşürse kartı, seviyesi, yıldızları ve parçaları gider. İçindeki ' + fmt(ktzKopya(c)) + ' kopya toz olur, harcanan kitapların üçte ikisi geri gelir:', 'If <b>' + kkEsc(komkAd(def)) + '</b> turns to dust, the card with its level, stars and shards is gone. Its ' + fmt(ktzKopya(c)) + ' copies become dust and two thirds of the books spent come back:') + '</p>' +
     '<div class="kmke"><span>✨ +' + fmt(I.tz) + kkL(' toz', ' dust') + '</span><span>📜 +' + fmt(I.kt) + kkL(' bilgi kitabı', ' knowledge books') + '</span></div>' +
-    '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Sonra tozla bu kartı yeniden alırsan ' + ktzMetin(KTZ_KART[ktzR(def)]) + ' öder, 1★ Sv 1’den başlarsın.', 'Making it again later costs ' + ktzMetin(KTZ_KART[ktzR(def)]) + ' and starts at 1★ Lv 1.') + '</small></p>' +
+    '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Sonra tozla bu kartı yeniden alırsan ' + ktzMetin(KTZ_KART[ktzR(def)]) + ' öder, 1★ Sv 1’den başlarsın.', 'Making it again later costs ' + ktzMetin(KTZ_KART[ktzR(def)]) + ' and starts at 1★ Lv 1.') + '</small></p>' + (typeof mclAyrilNot === 'function' ? mclAyrilNot(id) : '') +
     '<div class="btns" style="margin-top:10px;justify-content:flex-end;gap:6px"><button class="sm" data-ktzc="geri">' + kkL('Vazgeç', 'Cancel') + '</button><button class="sm kmkkov" data-ktzc="evet">✨ ' + kkL('Toza dönüştür', 'Turn to dust') + '</button></div>';
   kkMAc('✨ ' + kkL('Toza dönüştür', 'Turn to dust'), h, function (e, b) {
     if (!b || !b.dataset.ktzc) return;
@@ -76,7 +76,7 @@ function ktzCevir(id) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def) return;
   if (typeof kahMesgul === 'function' && kahMesgul('k_' + id)) return;
   const I = ktzIade(c, def);
-  delete K.k[id];
+  delete K.k[id]; if (typeof mclAyril === 'function') mclAyril(id);
   if (K.ak === id) { const kalan = Object.keys(K.k); K.ak = kalan.length ? kalan.sort(function (a, b) { return ((K.k[b].sv || 1) - (K.k[a].sv || 1)); })[0] : null; if (K.ak) komkSenk(); }
   K.ep = (K.ep || 0) + I.kt; ktzEkle(I.tz);
   try { kkOlay('✨ ' + komkAd(def) + kkL(' toza dönüştü: +' + fmt(I.tz) + ' toz +📜' + fmt(I.kt), ' turned to dust: +' + fmt(I.tz) + ' dust +📜' + fmt(I.kt))); } catch (e) { }

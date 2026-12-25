@@ -297,7 +297,7 @@ function komkDetay(id) {
   const h = komkOk(-1) + '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, c, { ak: ak }) : komkKartHtml(def, c, { buyuk: 1, ak: ak })) + '</div>' + komkOk(1) + '</div>' +
     ((c.y || 1) >= KOMK_YMAX ? '<p class="eff kkDet" style="margin:8px 0 0"><small><b>✦ ' + kkL('Uyanış ' + (c.u || 0) + '/' + KOMK_UMAX, 'Awakening ' + (c.u || 0) + '/' + KOMK_UMAX) + '.</b> ' + kkL('5 yıldızdan sonra gelişme uyanışla sürer: her uyanış en yüksek seviyeyi 10 artırır ve bütün etkileri %8 güçlendirir. Aynı kart yeniden gelince uyanış parçası verir; parça yerine taç da kullanabilirsin.', 'After 5 stars, growth continues with awakening: each raises the level cap by 10 and strengthens every effect by 8%. Duplicates give awakening shards; you can use crowns instead.') + '</small></p>' : '') +
     (typeof komkY2Html === 'function' ? komkY2Html(def, c) : '') +
-    (typeof kyaDetayHtml === 'function' ? kyaDetayHtml(def, c) : '') + (typeof kesDetayHtml === 'function' ? kesDetayHtml(def, c, id) : '') + (typeof kmkKaleNot === 'function' ? kmkKaleNot(id) : '') +
+    (typeof kyaDetayHtml === 'function' ? kyaDetayHtml(def, c) : '') + (typeof kesDetayHtml === 'function' ? kesDetayHtml(def, c, id) : '') + (typeof kmkKaleNot === 'function' ? kmkKaleNot(id) : '') + (typeof mclUyeNot === 'function' ? mclUyeNot(id) : '') +
     '<p class="eff kkDet" style="margin:8px 0 0"><small>' + kkL('Yıldız en yüksek seviyeyi 10 artırır ve bütün etkileri %10 güçlendirir. Aynı kart yeniden gelince yıldız parçası verir: 2★ için 1, 3★ için 2, 4★ için 3, 5★ için 4 parça.', 'Each star raises the level cap by 10 and strengthens every effect by 10%. Duplicates give star shards: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★.') + '</small></p>' +
     epSat + (typeof ktzDetayNot === 'function' ? ktzDetayNot(id, c, def) : '') + '<div class="btns" style="margin-top:10px;justify-content:flex-end;flex-wrap:wrap;gap:6px">' + (ak ? '' : '<button class="sm" data-kmkak="' + id + '">🏰 ' + kkL('Kale komutanı yap', 'Make castle commander') + '</button>') +
     (!mx ? (function () { const ep = komkEpGerek((c.sv || 1) + 1); return '<button class="sm g" data-kmkup="' + id + '"' + ((K.ep || 0) < ep ? ' disabled' : '') + '>' + kkL('Yükselt · ', 'Upgrade · ') + '📜 ' + fmt(ep) + ' / ' + fmt(K.ep || 0) + '</button>'; })()
@@ -335,7 +335,7 @@ function komkKovSor(id) {
   const I = komkKovIade(c);
   const h = '<div class="kmkdt">' + komkKartHtml(def, c, { buyuk: 1 }) + '</div><p class="eff" style="margin:10px 0 0">' + kkL('<b>' + kkEsc(komkAd(def)) + '</b> kovulursa kartı, seviyesi, yıldızları ve parçaları gider. Üçte biri kaybolur, kalanı geri döner:', 'If you dismiss <b>' + kkEsc(komkAd(def)) + '</b>, the card with its level, stars and shards is gone. A third is lost and the rest comes back:') + '</p>' +
     '<div class="mcu" style="margin-top:8px"><span>💎 <b>' + fmt(I.mc) + '</b></span><span>📜 <b>' + fmt(I.kt) + '</b></span></div>' +
-    '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Mücevherle yeniden çağrı yapıp şansını tekrar deneyebilirsin. Aynı kart ileride yeniden çıkabilir.', 'Use the gems to call again and try your luck. The same card may come again later.') + '</small></p>' +
+    '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Mücevherle yeniden çağrı yapıp şansını tekrar deneyebilirsin. Aynı kart ileride yeniden çıkabilir.', 'Use the gems to call again and try your luck. The same card may come again later.') + '</small></p>' + (typeof mclAyrilNot === 'function' ? mclAyrilNot(id) : '') +
     '<div class="btns" style="margin-top:10px;justify-content:flex-end;gap:6px"><button class="sm" data-kov="geri">' + kkL('Vazgeç', 'Cancel') + '</button><button class="sm kmkkov" data-kov="evet">🚪 ' + kkL('Kov', 'Dismiss') + '</button></div>';
   kkMAc('🚪 ' + kkL('Komutanı kov', 'Dismiss commander'), h, function (e, b) {
     if (!b || !b.dataset.kov) return;
@@ -347,7 +347,7 @@ function komkKov(id) {
   const K = komk(), c = K.k[id], def = komkDef(id); if (!c || !def) return;
   if (typeof kahMesgul === 'function' && kahMesgul('k_' + id)) return;
   const I = komkKovIade(c);
-  delete K.k[id];
+  delete K.k[id]; if (typeof mclAyril === 'function') mclAyril(id);
   if (K.ak === id) { const kalan = Object.keys(K.k); K.ak = kalan.length ? kalan.sort(function (a, b) { return ((K.k[b].sv || 1) - (K.k[a].sv || 1)); })[0] : null; if (K.ak) komkSenk(); }
   K.ep = (K.ep || 0) + I.kt; S.mc = (S.mc || 0) + I.mc;
   try { kkOlay('🚪 ' + komkAd(def) + kkL(' kovuldu: +💎' + fmt(I.mc) + ' +📜' + fmt(I.kt), ' dismissed: +💎' + fmt(I.mc) + ' +📜' + fmt(I.kt))); } catch (e) { }
