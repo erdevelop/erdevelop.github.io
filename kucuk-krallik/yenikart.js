@@ -29,7 +29,7 @@ const YNK_BINA = {
   revir: ['Savaşta yaralanan askerlerinin bir kısmını kurtarır ve iyileştirir. İyileşen askerler orduna geri döner.', 'Saves part of your soldiers wounded in battle and heals them. Healed soldiers return to your army.'],
   trader: ['Kaynak takası, Hazine ve ticaret seferleri açılır. Fazla kaynağını eksik olanla değiştirirsin.', 'Opens resource trading, the treasury and trade runs. Swap what you have too much of for what you lack.'],
   vergi: ['Her saat kasaya altın biriktirir. Kasayı düzenli toplamayı unutma.', 'Fills a vault with gold every hour. Remember to collect it regularly.'],
-  meclis: ['Kanun çıkarırsın: her kanun kalıcı bir kazanç ve bir bedel getirir, oyun tarzını sen seçersin.', 'Pass laws: each gives a lasting gain and a cost, so you choose your play style.'],
+  meclis: ['Komutanlarından 4 kişilik kurullar kurup kanun çıkarırsın: her kanun kalıcı bir kazanç ve bir bedel getirir, oyun tarzını sen seçersin.', 'Seat committees of 4 commanders and pass laws: each gives a lasting gain and a cost, so you choose your play style.'],
   univ: ['Araştırma açılır. Üretimi, orduyu ve inşaatı kalıcı güçlendiren bilgileri burada geliştirirsin.', 'Opens research. Develop lasting upgrades for production, army and construction here.'],
   inf: ['Piyade eğitir: ordunun sağlam, ucuz omurgası.', 'Trains infantry: the sturdy, cheap backbone of your army.'],
   spear: ['Mızrakçı eğitir: süvariye karşı en güçlü asker.', 'Trains spearmen: the best answer to cavalry.'],
