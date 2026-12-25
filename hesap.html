@@ -110,9 +110,10 @@ const nameOf = () => (A.user.displayName || A.info.name || (A.user.email || '').
 const GERI = (() => { const g = new URLSearchParams(location.search).get('geri') || ''; return /^\/(?!\/)[\w\-./]*$/.test(g) ? g : ''; })();
 const GERI_AD = { '/derin-mavi.html': "Derin Mavi'ye", '/kesif/kitaplik.html': 'Kitaplığına', '/araclar/notlar.html': 'Not Defterine' }[GERI] || 'geldiğin sayfaya';
 /* kendi kaydını doğrudan hesaba yazan sayfalar: senkron açmaya gerek yok */
-const GERI_DOGRUDAN = { '/kesif/kitaplik.html': 'Kitap listen', '/araclar/notlar.html': 'Not defterin' }[GERI] || '';
+const GERI_DOGRUDAN = { '/kesif/kitaplik.html': 'Kitap listen' }[GERI] || '';
 function geriGoster() {
   const b = $('geriBar'); if (!GERI || !b) return; b.hidden = false; const on = syAcik();
+  if (GERI === '/araclar/notlar.html') { b.innerHTML = (A.user ? '<b>✅ Giriş yaptın</b><p class="d" style="margin:6px 0 10px">Not Defterine dön, kaldığın yerden devam et.</p>' : '<b>🔐 Not Defteri için giriş yap</b><p class="d" style="margin:6px 0 10px">Hesabın yoksa aşağıdan ücretsiz açabilirsin. Girişten sonra Not Defterine dönüp kaldığın yerden devam edersin.</p>') + `<a class="btn${A.user ? ' pri' : ''}" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`; return; }
   if (GERI_DOGRUDAN) { b.innerHTML = !A.user ? `<b>🔐 ${esc(GERI_DOGRUDAN)} için giriş yap</b><p class="d" style="margin:6px 0 10px">Hesabın yoksa aşağıdan ücretsiz açabilirsin. Giriş yaptıktan sonra ${esc(GERI_DOGRUDAN.toLocaleLowerCase('tr'))} kendiliğinden hesabına kaydedilir; senkron açmana gerek yok.</p><a class="btn" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`
     : `<b>✅ Giriş yaptın</b><p class="d" style="margin:6px 0 10px">${esc(GERI_DOGRUDAN)} artık hesabına kaydediliyor; diğer cihazlarda aynı hesapla girmen yeterli.</p><a class="btn pri" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`; return; }
   b.innerHTML = !A.user ? `<b>🔐 Yedeklemek için önce giriş yap</b><p class="d" style="margin:6px 0 10px">Hesabın yoksa aşağıdan ücretsiz açabilirsin. Girişten sonra <b>Cihazlar arası senkron</b> bölümünde otomatik senkronu aç; kaydın hesabına yedeklenir.</p><a class="btn" href="${esc(GERI)}">← ${esc(GERI_AD)} dön</a>`
@@ -182,7 +183,7 @@ function paint() {
       <div class="list">${A.rooms.length ? A.rooms.map(r => `<div class="it"><span><b>${esc(r.name || r.id)}</b> <span class="mono small muted">${esc(r.id)} · ${r.lang === 'fr' ? 'Fransızca' : r.lang === 'de' ? 'Almanca' : 'İngilizce'}${r.owner === u.uid ? ' · kurucu' : ''}</span></span><button class="btn sm" type="button" data-leave="${esc(r.id)}">Ayrıl</button></div>`).join('') : '<p class="muted" style="margin:0">Bir odaya üye değilsin.</p>'}</div><div class="msg" id="rmsg"></div></section>
     <section class="card full2"><h2>Verilerimi indir</h2><p class="d">Hesabına ait tüm kayıtlar (hesap bilgileri, eğitim ilerlemesi, skorlar, oyun ilerlemesi, oda üyelikleri, eklediğin kelimeler, bildirim ayarları, eşitlediğin notlar) ve bu tarayıcıdaki veriler tek bir JSON dosyası olarak.</p>
       <div class="row"><button class="btn" type="button" id="dl">⬇ Verilerimi indir</button></div><div class="msg" id="dlmsg"></div></section>
-    <section class="card full2 danger"><h2>Hesabımı sil</h2><p class="d">Hesabın, eğitim ilerlemen, skorların, oyun ilerlemen, oda üyeliklerin, odalara eklediğin kelimeler, eşitlediğin notlar ve bildirim kayıtların <b>kalıcı olarak</b> silinir. Kurucusu olduğun odalar da tamamen silinir. Bu işlem geri alınamaz.</p>
+    <section class="card full2 danger"><h2>Hesabımı sil</h2><p class="d">Hesabın, eğitim ilerlemen, skorların, oyun ilerlemen, oda üyeliklerin, odalara eklediğin kelimeler, eşitlediğin notlar ve bildirim kayıtların <b>kalıcı olarak</b> silinir. Kurucusu olduğun odalar ve ortak yapılacaklar listeleri de tamamen silinir. Bu işlem geri alınamaz.</p>
       <div class="fd"><label for="dp">Onay için şifren</label><input class="inp" id="dp" type="password" autocomplete="current-password"></div>
       <div class="fd"><label for="dc">Onay için büyük harflerle SİL yaz</label><input class="inp" id="dc" autocomplete="off"></div>
       <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="dloc" checked> Bu tarayıcıdaki verileri de sil</label>
@@ -254,6 +255,7 @@ async function exportAll() {
   for (const r of A.rooms) { const ref = A.db.collection('rooms').doc(r.id); let words = []; try { const s = await ref.collection('words').where('by', '==', u.uid).get(); words = s.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { }
     out.odalar.push({ kod: r.id, ad: r.name, kurucu: r.owner === u.uid, uyelik: r.me, ekledigimKelimeler: words }); }
   out.notDefteriTarayici = await defterOku();
+  try { const s = await A.db.collection('todo').where('uyeler', 'array-contains', u.uid).get(); out.ortakListeler = []; for (const d of s.docs) { const i = await d.ref.collection('is').get(); out.ortakListeler.push({ id: d.id, ad: d.data().ad, kurucu: d.data().sahip === u.uid, isler: i.docs.map(x => x.data()) }); } } catch (e) { }
   try { const s = await A.db.collection('users').doc(u.uid).collection('notlar').get(); out.notDefteriHesap = s.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { }
   const txt = JSON.stringify(out, (k, v) => v && typeof v === 'object' && typeof v.toDate === 'function' ? v.toDate().toISOString() : v, 2);
   TM.download('erdevelop-verilerim.json', new Blob([txt], { type: 'application/json' })); msg('dlmsg', 'Dosya indirildi.', true); busy(b, false, '⬇ Verilerimi indir');
@@ -279,6 +281,10 @@ async function delAccount() {
       for (const d of s.docs) { for (;;) { const m = await d.ref.collection('m').limit(200).get(); if (!m.size) break; const w = A.db.batch(); m.forEach(x => w.delete(x.ref)); await w.commit(); } await d.ref.delete(); }
       await A.db.collection('kk_engel').doc(uid).delete(); } catch (e) { }
     try { for (;;) { const s = await A.db.collection('users').doc(uid).collection('notlar').limit(100).get(); if (!s.size) break; const w = A.db.batch(); s.forEach(d => w.delete(d.ref)); await w.commit(); } } catch (e) { if (!/permission/.test(String(e && e.code))) throw e; }
+    // ortak yapılacaklar listeleri: kurduğu listeler silinir, öbürlerinden ayrılır
+    try { const s = await A.db.collection('todo').where('uyeler', 'array-contains', uid).get();
+      for (const d of s.docs) { if (d.data().sahip !== uid) { await d.ref.update('uyeler', FV().arrayRemove(uid), new firebase.firestore.FieldPath('adlar', uid), FV().delete()); continue; }
+        for (;;) { const m = await d.ref.collection('is').limit(200).get(); if (!m.size) break; const w = A.db.batch(); m.forEach(x => w.delete(x.ref)); await w.commit(); } await d.ref.delete(); } } catch (e) { if (!/permission/.test(String(e && e.code))) throw e; }
     await A.db.collection('users').doc(uid).delete();
     const wipeLocal = $('dloc').checked; A.deleted = true; await u.delete();
     try { ['erdevelop-sync', 'erdevelop-sync-meta', 'erdevelop-sync-son'].forEach(k => localStorage.removeItem(k)); } catch (e) { }

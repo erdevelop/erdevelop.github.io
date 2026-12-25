@@ -7,15 +7,24 @@ const BU = {
   durum: 'kapali', hata: '', user: null, db: null, son: 0, birak: null, zaman: 0, isliyor: null, degis: () => { }, once: async () => { }, nesil: 0,
   FB: { apiKey: 'AIzaSyBtNow8j7AZQO2sWCiXb1WbOT261wJUGRU', authDomain: 'oyun-bahcesi-62633.firebaseapp.com', projectId: 'oyun-bahcesi-62633', storageBucket: 'oyun-bahcesi-62633.firebasestorage.app', messagingSenderId: '591926138614', appId: '1:591926138614:web:24101e1be195ebc04c3ed7' },
   koy(d, h) { this.durum = d; this.hata = h || ''; this.degis(); },
-  async baglan() {
-    if (this.db) return;
+  /* aynı anda çağıranlar tek bağlantıyı bekler (oturum bilgisi gelmeden kimse devam etmesin) */
+  baglan() { return this.bagSoz || (this.bagSoz = this.baglan1().catch(e => { this.bagSoz = null; this.db = null; throw e; })); },
+  async baglan1() {
     const V = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
     if (!window.firebase) await loadScript(V + 'app-compat.js');
     if (!firebase.auth) await loadScript(V + 'auth-compat.js');
     if (!firebase.firestore) await loadScript(V + 'firestore-compat.js');
     if (!firebase.apps.some(a => a.name === '[DEFAULT]')) firebase.initializeApp(this.FB);
     const auth = firebase.auth(); this.db = firebase.firestore();
-    await new Promise(ok => { let ilk = true; auth.onAuthStateChanged(u => { this.user = u; if (ilk) { ilk = false; ok(); } else if (!u) { this.dur(); this.koy('giris'); } }); });
+    await new Promise(ok => { let ilk = true; auth.onAuthStateChanged(u => { this.user = u; this.belli = true; this.degis(); if (ilk) { ilk = false; ok(); } else if (!u) { this.dur(); this.koy(ND.meta.acik ? 'giris' : 'kapali'); } }); });
+  },
+  /* giriş yapılmış mı: Firebase kitaplığını indirmeden, tarayıcıda sakladığı oturum kaydından okunur */
+  async oturum() {
+    if (this.belli) return this.user;
+    try {
+      const db = await new Promise((ok, no) => { const r = indexedDB.open('firebaseLocalStorageDb'); r.onupgradeneeded = () => r.transaction.abort(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+      try { const x = await new Promise((ok, no) => { const q = db.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').get('firebase:authUser:' + this.FB.apiKey + ':[DEFAULT]'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); return (x && x.value) || null; } finally { db.close(); }
+    } catch (e) { return null; }
   },
   kol() { return this.db.collection('users').doc(this.user.uid).collection('notlar'); },
   hataMi(e) { const c = String(e && (e.code || e.message) || e); console.warn('[defter bulut]', c); if (/permission/.test(c)) { this.dur(); this.koy('hata', 'izin'); } else if (/unavailable|network|offline|yüklenemedi|deadline/i.test(c)) this.koy('cevrimdisi'); else this.koy('hata', c.slice(0, 120)); },
