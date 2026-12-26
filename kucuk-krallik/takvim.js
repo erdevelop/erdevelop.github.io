@@ -231,18 +231,19 @@ function tkAl(tur, i) {
   try { sfx('win'); } catch (e) { } try { kkOlay('🎁 ' + m); } catch (e) { } try { toast('🎁 ' + m); } catch (e) { }
   save(); render(); tkCiz();
 }
-// alınabilir ödül sayısı (rozet ve sıradaki hedef için)
-function tkHazir() {
-  const T = tk(); let n = 0;
-  TK_GUN_ESIK.forEach(function (e, i) { if (T.g.p >= e && !T.g.s[i]) n++; });
-  TK_HAFTA_ESIK.forEach(function (e, i) { if (T.h.p >= e && !T.h.s[i]) n++; });
-  TK_AY_ESIK.forEach(function (e, i) { if (T.a.m >= e && !T.a.s[i]) n++; });
-  TK_YIL_ESIK.forEach(function (e, i) { if (tkMadalya() >= e && !T.y.s[i]) n++; });
-  const oz = tkOzelAktif(); if (oz) { const O = tkOzelDurum(oz); TK_OZEL_ESIK.forEach(function (e, i) { if (O.p >= e && !O.s[i]) n++; }); }
-  for (let i = 0, b = snYolBiten(T.m); i < b; i++) if (!T.m.s[i]) n++;
-  if (typeof avHazir === 'function') n += avHazir();
-  return n;
+// alınabilir ödül sayısı, sekme sekme: g gün, h hafta, a ay (ayın yolu dahil), y yıl, o şenlik; harita avı kendi döneminin sekmesinde
+function tkHazirSek() {
+  const T = tk(), R = {}, say = function (E, v, al) { return E.filter(function (e, i) { return v >= e && !al[i]; }).length; };
+  R.g = say(TK_GUN_ESIK, T.g.p, T.g.s);
+  R.h = say(TK_HAFTA_ESIK, T.h.p, T.h.s);
+  R.a = say(TK_AY_ESIK, T.a.m, T.a.s) + say([1, 2, 3], snYolBiten(T.m), T.m.s);
+  R.y = say(TK_YIL_ESIK, tkMadalya(), T.y.s);
+  const oz = tkOzelAktif(), O = oz && tkOzelDurum(oz); R.o = O ? say(TK_OZEL_ESIK, O.p, O.s) : 0;
+  const av = typeof avHazir === 'function' ? avHazir() : 0; if (av) R[avDonem().tur === 'o' ? 'o' : 'a'] += av;
+  return R;
 }
+// toplam (rozet ve sıradaki hedef için)
+function tkHazir() { const R = tkHazirSek(); return R.g + R.h + R.a + R.y + R.o; }
 function tkAcikPencere() { return TK_PENCERE.find(function (p) { return tkPencereDurum(p) === 'acik'; }) || null; }
 
 /* ---------- arayüz ---------- */
@@ -329,7 +330,8 @@ function tkCiz() {
 function tkPanelIc() {
   const T = tk(), oz = tkOzelAktif(), sek = [['g', kkL('Gün', 'Day'), T.g.p + '⭐'], ['h', kkL('Hafta', 'Week'), T.h.p + '⭐'], ['a', kkL('Ay', 'Month'), T.a.m + '📜'], ['y', kkL('Yıl', 'Year'), tkMadalya() + '🏅']];
   sek.push(['o', oz ? tkOzIk(oz) : '🎉', kkL('Şenlik', 'Festival')]);
-  return '<div class="tksk">' + sek.map(function (x) { return '<button class="' + (tkSekme === x[0] ? 'on' : '') + '" data-tks="' + x[0] + '">' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
+  const hz = tkHazirSek(); if (tkAcikPencere()) hz.g++; // 17.384: alınacak ödülü (ya da açık saat penceresi) olan sekmede kırmızı nokta
+  return '<div class="tksk">' + sek.map(function (x) { const n = hz[x[0]]; return '<button class="' + (tkSekme === x[0] ? 'on' : '') + (n ? ' hz' : '') + '" data-tks="' + x[0] + '"' + (n ? ' title="' + kkL('Alınacak ödül var', 'Reward to claim') + '"' : '') + '>' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
     '<div class="tkic">' + (tkSekme === 'h' ? tkHaftaHtml() : tkSekme === 'a' ? tkAyHtml() : tkSekme === 'y' ? tkYilHtml() : tkSekme === 'o' ? tkOzelHtml() : tkGunHtml()) + '</div>';
 }
 function tkAc(sek) {
@@ -365,7 +367,7 @@ function tkInit() {
   const st = document.createElement('style');
   st.textContent =
     '#tkOzet{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:none}#tkOzet .tkt{flex:1;min-width:0}#tkOzet .tkt b{display:block;font-size:14.5px}#tkOzet .tkt small{color:var(--mute);font-size:12.5px}#tkOzet .tki{font-size:22px}#tkOzet .tko2{font-size:20px;color:var(--mute)}.tkhz{font-size:12.5px;color:var(--acc2,var(--acc));white-space:nowrap}' +
-    '#kkM .kkmk.tkgen{width:min(520px,100%)}.tksk{display:flex;gap:4px;margin:0 0 10px}.tksk button{flex:1;min-width:0;padding:6px 2px!important;font-size:13px!important;display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}.tksk button small{font-size:11px;color:var(--mute);font-weight:700}.tksk button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}.tksk button.on small{color:#fff}' +
+    '#kkM .kkmk.tkgen{width:min(520px,100%)}.tksk{display:flex;gap:4px;margin:0 0 10px}.tksk button{flex:1;min-width:0;padding:6px 2px!important;font-size:13px!important;display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;text-shadow:none!important}.tksk button small{font-size:11px;color:var(--mute);font-weight:700}.tksk button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}.tksk button.on small{color:#fff}.tksk button.hz{position:relative;overflow:visible!important}.tksk button.hz::after{content:"";position:absolute;top:-3px;right:-2px;left:auto;bottom:auto;width:10px;height:10px;border-radius:50%;background:#E2574C;box-shadow:0 0 0 2px var(--card);pointer-events:none}' +
     '.tkh{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 6px}.tkh b{font-size:18px}.tkbar{position:relative;height:10px;border-radius:6px;background:var(--line);margin:8px 12px 22px}.tkbar>i{display:block;height:100%;border-radius:6px;background:var(--acc)}' +
     '.tkn:active:not(:disabled),.tkn:hover{transform:translate(-50%,-50%) scale(.94)!important;filter:none!important}.tkn:hover{transform:translate(-50%,-50%)!important}.tkn::before{content:"";position:absolute;inset:-8px;border-radius:50%}' +
     '.tkn{position:absolute;top:50%;transform:translate(-50%,-50%);width:28px!important;height:28px!important;min-width:0!important;padding:0!important;border-radius:50%!important;font-size:14px!important;line-height:1;background:var(--card)!important;border:2px solid var(--line)!important;box-shadow:none!important;color:var(--ink)!important;opacity:1!important}.tkn.haz{border-color:#e9be46!important;box-shadow:0 0 0 3px rgba(233,190,70,.55)!important;cursor:pointer}.tkn.al{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}' +
