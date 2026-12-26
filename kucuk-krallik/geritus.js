@@ -86,8 +86,9 @@
   const KAT = {
     ayarModal: { kutu: function (m) { return m.querySelector('.amodal-box'); }, kapat: function () { const c = document.getElementById('ayarClose'); if (c) c.click(); else document.getElementById('ayarModal').classList.add('hide'); } },
     hkM: { sec: '.hkb', kapat: function () { if (typeof hakkindaKapat === 'function') hakkindaKapat(); else document.getElementById('hkM').classList.add('hide'); } },
+    // 17.389: resimli kutuların penceresi (kutular.js) yuvarlak düğme almaz, telefonun geri tuşuyla kapanır (gecmis)
     // 17.103: Etkinlikler (küçük kkM penceresi; yalnız içinde etkinlik paneli varken)
-    kkM: { kutu: function (m) { return m.querySelector('.kkmk'); }, goster: function (m) { return !!m.querySelector('#tkPanel'); }, kapat: function () { if (typeof kkMKapat === 'function') kkMKapat(); else document.getElementById('kkM').classList.add('hide'); } },
+    kkM: { kutu: function (m) { return m.querySelector('.kkmk'); }, goster: function (m) { return !!m.querySelector('#tkPanel'); }, gecmis: function (m) { return !!m.querySelector('#kutPen'); }, kapat: function () { if (typeof kkMKapat === 'function') kkMKapat(); else document.getElementById('kkM').classList.add('hide'); } },
     // 17.227: krallıklar haritası (krallikharita.js)
     krhM: { kapat: function () { if (typeof krhKapat === 'function') krhKapat(); else document.getElementById('krhM').classList.add('hide'); } },
     kvM: { sec: '.kvg', kapat: function () { if (typeof kvzKapat === 'function') kvzKapat(); else document.getElementById('kvM').classList.add('hide'); } },
@@ -111,7 +112,7 @@
       if (kutu.lastElementChild !== b.parentNode) kutu.appendChild(b.parentNode); // içerik yeniden yazılırsa en alta al
       yaz(b);
       const gor = !k.goster || k.goster(m); b.parentNode.style.display = gor ? '' : 'none';
-      if (acik(id) && gor) it(id);
+      if (acik(id) && (gor || (k.gecmis && k.gecmis(m)))) it(id);
       else { if (katGecmis === id) { const i = yigin.indexOf(id); if (i >= 0) yigin.splice(i, 1); } else cek(id); }
     };
     new MutationObserver(bak).observe(m, { attributes: true, attributeFilter: ['class'] });

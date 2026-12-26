@@ -12,7 +12,8 @@ const KK_TUR = {
       ['#p-g button[id^="db-"]:not([disabled])', 'Günlük görevin ödülünü al', 'Claim the daily quest reward'],
       ['#whb:not([disabled])', 'Günlük çarkı çevir: her gün bir ödül', 'Spin the daily wheel: a reward every day'],
       ['#p-g button[data-rt="giris"]:not([disabled])', 'Giriş ödülünü al', 'Claim your login reward']],
-  c: [['#p-c button[data-cnk="snd30"]', 'Erzak sandığı: açınca kaynak verir', 'Supply crate: gives resources when opened']],
+  c: [['#p-c [data-kutu="cnt:snd30"]', 'Erzak sandığı: dokun', 'Supply crate: tap it'],
+      ['#kkM button[data-cnk="snd30"]', 'Aç: kaynak verir', 'Open it: gives resources']],
   k: [['#bt-inf:not([disabled])', 'Piyade kışlasını kur: ilk askerlerin burada yetişir', 'Build the Infantry barracks: your first soldiers train here']],
   h: [['#p-h button[data-kmkhed]', 'İlk komutanın hediye: çağır', 'Your first commander is a gift: call it'],
       ['#p-h button[data-kom]:not([disabled])', 'Komutan çağır: savaşta ordunu güçlendirir', 'Summon a commander: strengthens your army in battle']],
@@ -130,7 +131,7 @@ function turKartY(hedef, y, nh, r, H) {
   for (let u = hedef.parentElement; u && u !== document.body; u = u.parentElement) {
     const kr = u.getBoundingClientRect();
     if (kr.height > H * .45) break;
-    if ((kr.width >= W * .6 || (u.parentElement && u.parentElement.id === 'list')) && kr.height > r.height + 16) { k = kr; break; }
+    if ((kr.width >= W * .6 || (u.parentElement && (/^list[2A]?$/.test(u.parentElement.id) || u.parentElement.classList.contains('kutg')))) && kr.height > r.height + 16) { k = kr; break; }
   }
   if (!k) return y;
   const bos = function (yy) { return yy >= 8 && yy + nh <= H - 8 && !turUstteSabit(yy + 2) && !turUstteSabit(yy + nh - 2); };

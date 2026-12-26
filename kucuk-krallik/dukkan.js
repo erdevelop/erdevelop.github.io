@@ -78,13 +78,21 @@ function dkHtml() {
   // 17.182: süzgeç (canta.js cntBarHtml) — tür çipleri + arama
   const sz = typeof cntBarHtml === 'function', ids = L.map(function (x) { return x.id; });
   const bar = sz ? cntBarHtml(ids) : '', bos = bar ? cntBosHtml(!ids.some(function (id) { return cntUyar(cntKat(id), kkL(ESYA[id].n[0], ESYA[id].n[1])); })) : '';
-  return ust + bar + '<div class="cntg">' + L.map(function (x) {
+  return ust + bar + '<div class="cntg kutg kut4">' + L.map(function (x) {
     const E = ESYA[x.id]; if (!E) return '';
     const f = dkFiyat(x), k = dkKalan(x), ok = k > 0 && dkYeter(f), fir = x.id === fr;
-    return '<div class="cnte r' + (E.r || 1) + (fir ? ' dkfir' : '') + '"' + (sz ? cntAttr(x.id, kkL(E.n[0], E.n[1])) : '') + '><span class="cnti">' + (typeof esyaIk === 'function' ? esyaIk(x.id) : E.i) + '</span><span class="cntm"><b>' + kkEsc(kkL(E.n[0], E.n[1])) + (fir ? ' <em class="cnty dkf">' + kkL('FIRSAT −%30', 'DEAL −30%') + '</em>' : '') + '</b><small>' + kkEsc(kkL(E.d[0], E.d[1])) + '</small>' + (function () { const z = typeof esyaSimdi === 'function' ? esyaSimdi(x.id) : ''; return z ? '<small class="cnsim">' + kkL('Şimdi: ', 'Now: ') + kkEsc(z) + '</small>' : ''; })() + '<small class="dkk">' + kkL('Bugün kalan: ', 'Left today: ') + k + '/' + dkLim(x) + ((S.canta && S.canta[x.id]) ? ' · ' + kkL('çantada ', 'in bag ') + S.canta[x.id] : '') + '</small></span>' +
-      '<button class="sm dkb" data-dka="' + x.id + '"' + (ok ? '' : ' disabled') + '>' + dkFiyatYaz(f) + '</button></div>';
+    // 17.389: resimli kutu; açıklama ve satın alma pencerede
+    return kutuT({ ac: 'dk:' + x.id, cls: 'cnte r' + (E.r || 1) + (fir ? ' dkfir' : '') + (k > 0 ? '' : ' kapali'), attr: sz ? cntAttr(x.id, kkL(E.n[0], E.n[1])) : '', res: esyaIk(x.id) || E.i, sol: fir ? '<em class="cnty dkf">−%30</em>' : '', kose: k + '/' + dkLim(x),
+      ad: kkEsc(esyaKisa(x.id)), alt: k > 0 ? '<b>' + dkFiyatYaz(f) + '</b>' : kkL('Bugün bitti', 'Sold out today'), altc: k > 0 && !ok ? 'az' : '' });
   }).join('') + '</div>' + bos;
 }
+KUTU_PEN.dk = function (id) {
+  const x = DUKKAN.find(function (d) { return d.id === id; }), E = ESYA[id]; if (!x || !E) return null;
+  const f = dkFiyat(x), k = dkKalan(x), ok = k > 0 && dkYeter(f), sahip = canta()[id] || 0;
+  return { b: kkEsc(kkL(E.n[0], E.n[1])), h: esyaPenUst(esyaIk(id) || E.i, id, (id === dkFirsat() ? '<span><em class="cnty dkf">' + kkL('FIRSAT −%30', 'DEAL −30%') + '</em></span>' : '') + '<span>' + kkL('Bugün kalan: ', 'Left today: ') + k + '/' + dkLim(x) + '</span>' + (sahip ? '<span>' + kkL('Çantada: ', 'In bag: ') + sahip + '</span>' : '')) +
+    '<button data-dka="' + id + '"' + (ok ? '' : ' disabled') + '>' + kkL('Satın al', 'Buy') + ' · ' + dkFiyatYaz(f) + '</button>' + (ok ? '' : '<p class="eff" style="margin:6px 0 0;text-align:center">' + (k > 0 ? f.mc ? kkL('Mücevher yetmiyor', 'Not enough gems') : f.g ? kkL('Altın yetmiyor', 'Not enough gold') : kkL('Kalıntı yetmiyor', 'Not enough relics') : x.top && sahip >= x.top ? kkL('Çantada en çok ' + x.top + ' tane taşıyabilirsin', 'You can hold at most ' + x.top) : kkL('Bugünlük sınıra ulaştın', 'Daily limit reached')) + '</p>'),
+    tik: function (b) { if (b.dataset.dka) { dkAl(id); if (typeof skCantaCiz === 'function') skCantaCiz(true); } } };
+};
 // bugünün fırsatı görülmediyse kırmızı nokta
 function dkNokta() { return stg(S.lv) >= 2 && dk().gor !== dayNo(); }
 function dkGor() { dk().gor = dayNo(); save(); }

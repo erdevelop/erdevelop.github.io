@@ -194,7 +194,7 @@ function hzcOtoTick() {
 /* Çanta sekmesinde otomatik anahtarı */
 function hzcOtoHtml() {
   if (!(hzcToplam() > 0) && !S.hzOto) return '';
-  return '<div class="hzo"><img src="kucuk-krallik/esya/hz60.webp" alt=""><span><b>' + kkL('Otomatik hızlandır', 'Auto speed-up') + '</b><small>' + kkL('Yeni başlayan inşaat, araştırma ve eğitim çantadaki hızlandırmalarla hemen biter (5 dakikadan kısa işler hariç). Her iş önce kendi türündeki (inşaat, araştırma, eğitim) hızlandırmaları, yetmezse geneli kullanır.', 'New builds, research and training finish on their own with speed-ups from your bag (jobs under 5 minutes excluded). Each job uses its own type (building, research, training) first, then general ones.') + '</small></span><button class="sm' + (S.hzOto ? '' : ' g') + '" type="button" data-hzo="1" aria-pressed="' + (S.hzOto ? 'true' : 'false') + '">' + (S.hzOto ? kkL('Açık', 'On') : kkL('Kapalı', 'Off')) + '</button></div>';
+  return '<div class="hzo"><img src="kucuk-krallik/esya/hz60.webp" alt=""><span><b>' + kkL('Otomatik hızlandır', 'Auto speed-up') + '</b><small>' + kkL('Yeni başlayan işler (5 dakikadan uzunsa) çantadaki hızlandırmalarla biter.', 'New jobs over 5 minutes finish with speed-ups from your bag.') + '</small></span><button class="sm' + (S.hzOto ? '' : ' g') + '" type="button" data-hzo="1" aria-pressed="' + (S.hzOto ? 'true' : 'false') + '">' + (S.hzOto ? kkL('Açık', 'On') : kkL('Kapalı', 'Off')) + '</button></div>';
 }
 function hzcInit() {
   const st = document.createElement('style');
