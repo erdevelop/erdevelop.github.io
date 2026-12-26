@@ -96,18 +96,19 @@ function tzHtml() {
   if (T.q) { const q = T.q, p = Math.min(100, (now - q.t0) / Math.max(1, q.t1 - q.t0) * 100); h += '<div class="tzq"><span>' + tzIk(q.k) + ' ' + kkL(q.n + ' tuzak yapılıyor', q.n + ' traps under way') + '</span><span>' + tm(Math.max(0, (q.t1 - now) / 1000)) + '</span></div><div class="tzb"><i style="width:' + p.toFixed(0) + '%"></i></div>'; }
   const bos = Math.max(0, siga - top), n = Math.max(1, Math.min(tzSecim, bos || 1));
   h += '<div class="tzs">' + [10, 50, 100].map(function (x) { return '<button class="sm' + (tzSecim === x ? '' : ' g') + '" data-tzn="' + x + '">×' + x + '</button>'; }).join('') + '<small>' + kkL('Boş yer: ', 'Free room: ') + fmt(bos) + '</small></div>';
-  h += Object.keys(TZ).map(function (k) {
+  h += '<div class="kutg kut3">' + Object.keys(TZ).map(function (k) {
     const c = tzBedel(k, n), ok = !T.q && bos > 0 && tzYeter(c);
     const cs = Object.keys(c).map(function (r) { return '<span' + ((S[r] || 0) < c[r] ? ' class="lack"' : '') + '><i class="ic ' + r + '"></i> ' + fmt(c[r]) + '</span>'; }).join(' ');
-    return '<div class="tzr"><div class="tzm"><b>' + tzIk(k) + ' ' + kkL(TZ[k].n[0], TZ[k].n[1]) + ' <span class="tzv">' + fmt(T.n[k] || 0) + '</span></b><small>' + kkL('→ ', '→ ') + tzHedefAd(k) + ' · ' + cs + ' · ' + tm(tzSure(k, n)) + '</small></div><button class="sm" data-tzy="' + k + '"' + (ok ? '' : ' disabled') + '>' + kkL('Yap', 'Build') + ' ×' + n + '</button></div>';
-  }).join('');
+    return kutuT({ res: tzIk(k), ad: kkL(TZ[k].n[0], TZ[k].n[1]), kose: fmt(T.n[k] || 0), alt: '→ ' + tzHedefAd(k), cls: T.q && T.q.k === k ? 'altin' : '', // 17.389
+      not: '<small class="kutn kutc tzc">' + cs + '<span>⏱ ' + tm(tzSure(k, n)) + '</span></small><button class="sm" data-tzy="' + k + '"' + (ok ? '' : ' disabled') + '>' + kkL('Yap', 'Build') + ' ×' + n + '</button>' });
+  }).join('') + '</div>';
   if (T.son) h += '<p class="eff" style="margin:6px 0 0"><small>' + kkL('Son baskın: ', 'Last raid: ') + kkL(fmt(T.son.top) + ' düşman tuzakta kaldı', fmt(T.son.top) + ' enemies caught') + '</small></p>';
   return h;
 }
 function tzCiz(zorla) {
   const el = $('tzv'); if (!el) return;
   const pane = el.closest('.pane'); if (!zorla && pane && pane.classList.contains('hide')) return;
-  const h = tzHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  const h = tzHtml(); kkYaz(el, h);
 }
 function tzKur(deneme) {
   const pv = $('p-v'); if (!pv) { if ((deneme || 0) < 30) setTimeout(function () { tzKur((deneme || 0) + 1); }, 500); return; }
@@ -123,7 +124,7 @@ function tzKur(deneme) {
 }
 function tzInit() {
   const st = document.createElement('style');
-  st.textContent = '#tzv .tzr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}#tzv .tzm{display:flex;flex-direction:column;gap:2px;min-width:0}#tzv .tzm small{color:var(--mute);font-size:12.5px}#tzv .tzr button{white-space:nowrap;flex:none}#tzv .tzv{color:var(--acc2,var(--acc));margin-left:4px}#tzv .tzs{display:flex;align-items:center;gap:6px;margin:4px 0 6px;flex-wrap:wrap}#tzv .tzs small{color:var(--mute);margin-left:auto}#tzv .tzq{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}#tzv .tzb{height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 6px}#tzv .tzb i{display:block;height:100%;background:var(--acc2,var(--acc));transition:width .5s}#tzv .lack{color:var(--lack)}';
+  st.textContent = '#tzv .tzc{flex:1;align-content:flex-start;flex-direction:column;align-items:center}#tzv .kut>button{white-space:nowrap;padding-left:4px!important;padding-right:4px!important}#tzv .tzs{display:flex;align-items:center;gap:6px;margin:4px 0 6px;flex-wrap:wrap}#tzv .tzs small{color:var(--mute);margin-left:auto}#tzv .tzq{display:flex;justify-content:space-between;font-size:13px;margin-top:4px}#tzv .tzb{height:7px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 6px}#tzv .tzb i{display:block;height:100%;background:var(--acc2,var(--acc));transition:width .5s}#tzv .lack{color:var(--lack)}';
   document.head.appendChild(st);
   tzSar(); tzKur(0);
   tzTick(); setInterval(function () { try { tzTick(); tzCiz(false); } catch (e) { } }, 1000);

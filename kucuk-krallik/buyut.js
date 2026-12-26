@@ -26,7 +26,7 @@
   }
   function baslik(t) {
     const q = function (sel, ic) { const c = t.closest(sel), b = c && c.querySelector(ic); return b ? b.textContent : ''; };
-    let s = q('.cnte', '.cntm>b') || q('.kmk', '.kmka') || q('.kahrow', '.kahmid>b') || q('.ogsf', 'b') || q('.ogrow', 'b') || q('.bdk,.bdt,.bumk,.kmkdt', '.bdh b');
+    let s = q('.kut', '.kuta') || q('.kmk', '.kmka') || q('.ogsf', 'b') || q('.ogrow', 'b') || q('.bdk,.bdt,.bumk,.kmkdt', '.bdh b');
     if (!s) { const m = t.closest('#kkM'), h = m && m.querySelector('h3,.kkMb>b,.mh,b'); if (h && t.closest('.kmkdt,.bdt,.bumk')) s = h.textContent; }
     s = (s || '').replace(/\s+/g, ' ').trim();
     return s.length > 60 ? s.slice(0, 58) + '…' : s;

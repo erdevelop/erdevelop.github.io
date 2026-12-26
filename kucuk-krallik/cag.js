@@ -118,7 +118,7 @@ function kkSartGit(x) {
   let k = x[0] === 'b' ? x[1] : null;
   if (x[0] === 'kisla') k = CAG_KISLA.slice().sort(function (a, b) { return (S.lv[a] || 0) - (S.lv[b] || 0); })[0];
   if (k) { const c = $('c-' + k), pn = c && c.closest('.pane'); if (pn) sek(pn.id.slice(2)); vur(function () { const b = $('bt-' + k); return b && b.offsetParent ? b : $('c-' + k); }); return; }
-  if (x[0] === 'harika') { const w = $('won'), pn = w && w.closest('.pane'); if (pn) sek(pn.id.slice(2)); vur(function () { return document.querySelector('#won button[data-won]:not([disabled])') || $('won'); }); return; }
+  if (x[0] === 'harika') { const w = $('won'), pn = w && w.closest('.pane'); if (pn) sek(pn.id.slice(2)); vur(function () { return document.querySelector('#won .kut.hazir') || $('won'); }); return; }
   const hk = { dalga: 'wave', bolge: 'ter', lord: 'lord' }[x[0]];
   sek('s'); if (typeof svkAc === 'function') svkAc(null); vur(function () { return document.querySelector('#hedefv .hrow[data-hk="' + hk + '"],#hedefv .hrow[data-svks="' + hk + '"]') || $('hedefv'); });
 }
@@ -216,7 +216,7 @@ function yldMetin(n) { return '★'.repeat(n) + '☆'.repeat(YLD_MAX - n); }
 function cagKart(k, l, b) {
   const n = kkYildiz(k), dg = kkDoygun(k), sinir = kkSinir(k), Y = YLD[k], c = $('c-' + k);
   if (c) { c.classList.add('sinirda'); c.classList.toggle('usta', n >= YLD_MAX); }
-  const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + (c && c.parentNode.id === 'list' ? '★' + n : yldMetin(n)) : ''); // 17.387: üçlü kutuda ★3
+  const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + (c && /^list[2A]?$/.test(c.parentNode.id) ? '★' + n : yldMetin(n)) : ''); // 17.387: üçlü kutuda ★3
   const ef = $('ef-' + k);
   const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[+−\-\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[+−\-\d.,%\s]+/, '') : '') : '';
   const rq = D[k].req ? D[D[k].req] : null;
