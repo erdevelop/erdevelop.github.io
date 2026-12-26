@@ -88,11 +88,13 @@ function kkHaritaHava(c, cw, ch, dpr, now) {
   const k = havaNow(), H = HAVA[k];
   c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   kkHavaCiz(c, cw, ch, now, k, 1);
-  // rozet
-  const t = H.i + ' ' + kkL(H.n, H.ne) + (k === 'acik' ? '' : ' · ' + kkL(H.d, H.de).split(' · ')[0]);
-  c.font = '600 12px Nunito,system-ui,sans-serif'; const w = Math.min(cw - 20, c.measureText(t).width + 18);
-  c.fillStyle = 'rgba(40,30,20,.72)'; c.beginPath(); if (c.roundRect) c.roundRect(10, ch - 34, w, 24, 12); else c.rect(10, ch - 34, w, 24); c.fill();
-  c.fillStyle = '#fbf1de'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t, 19, ch - 21.5, w - 18);
+  // rozet: sol alttaki Geri düğmesi ile mini harita arasında (17.383; önceden Geri'nin altında kalıyordu). Sığmazsa yalnız havanın adı
+  const enc = Math.max(70, cw - 82 - Math.max(110, Math.min(180, cw * .34)) - 20), ad = H.i + ' ' + kkL(H.n, H.ne);
+  c.font = '600 12px Nunito,system-ui,sans-serif';
+  let t = ad + (k === 'acik' ? '' : ' · ' + kkL(H.d, H.de).split(' · ')[0]); if (c.measureText(t).width + 18 > enc) t = ad;
+  const w = Math.min(enc, c.measureText(t).width + 18), y = ch - 53;
+  c.fillStyle = 'rgba(24,20,17,.84)'; c.beginPath(); if (c.roundRect) c.roundRect(82, y, w, 24, 12); else c.rect(82, y, w, 24); c.fill();
+  c.fillStyle = '#f8efdd'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t, 91, y + 12.5, w - 18);
   c.restore();
 }
 /* yağmur, kar, sis, fırtına parçacıkları; durumsuz (zamandan hesaplanır) */
