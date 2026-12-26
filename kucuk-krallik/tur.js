@@ -130,7 +130,7 @@ function turKartY(hedef, y, nh, r, H) {
   for (let u = hedef.parentElement; u && u !== document.body; u = u.parentElement) {
     const kr = u.getBoundingClientRect();
     if (kr.height > H * .45) break;
-    if (kr.width >= W * .6 && kr.height > r.height + 16) { k = kr; break; }
+    if ((kr.width >= W * .6 || (u.parentElement && u.parentElement.id === 'list')) && kr.height > r.height + 16) { k = kr; break; }
   }
   if (!k) return y;
   const bos = function (yy) { return yy >= 8 && yy + nh <= H - 8 && !turUstteSabit(yy + 2) && !turUstteSabit(yy + nh - 2); };
