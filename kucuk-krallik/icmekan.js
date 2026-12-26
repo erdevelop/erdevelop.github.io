@@ -296,7 +296,7 @@ function icNokta(i, b) {
   const k = _icAcik; if (!k) return; const n = IC[k].n[+i]; if (!n) return;
   try { if (typeof sfx === 'function') sfx('tap'); } catch (e) { }
   if (n.t === 'bina') { if (typeof binaDetayAc === 'function') binaDetayAc(k); }
-  else if (n.t === 'harita' && typeof kkHaritaKilit === 'function' && kkHaritaKilit()) return; // 17.383: Köy çağında harita kapalı, odada kalınır
+  else if (n.t === 'harita' && typeof kkHaritaKilit === 'function' && kkHaritaKilit()) return; // 17.384: Köy çağında harita kapalı, odada kalınır
   else if (n.t === 'harita') icCik(false, function () { try { if (typeof mapAc === 'function') mapAc(); } catch (e) { } });
   else if (n.t === 'sekme') icCik(false, function () { const tb = document.querySelector('#tabs .tab[data-t="' + n.s + '"]') || document.querySelector('.tab[data-t="' + n.s + '"]'); if (tb && !tb.classList.contains('kkGizli')) tb.click(); else try { toast(kkL('Bu bölüm henüz açılmadı', 'This section is not open yet')); } catch (e) { } });
   else if (n.t === 'ferman') icFerman();

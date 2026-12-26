@@ -682,7 +682,7 @@ function kkSekmeKilitCiz() {
   } catch (e) { }
   // yeni oyuncu koruması: Savunma başlığında kalan süre
   try { const h = document.querySelector('h2[data-bk="savunma"]'); if (h && typeof kkKorumaKalan === 'function') { let e = h.querySelector('.kkKor'); const kl = kkKorumaKalan(); if (kl > 0) { if (!e) { e = document.createElement('span'); e.className = 'kkins kkKor'; h.appendChild(e); } const m = '🛡️ ' + kkL('Yeni oyuncu koruması: baskın yok · ', 'New player protection: no raids · ') + tm(Math.ceil(kl / 60000) * 60); if (e.textContent !== m) e.textContent = m; } else if (e) e.remove(); } } catch (e) { }
-  // dünya haritası düğmesi Kasaba çağında görünür (17.383; önce Savaş sekmesiyle birlikteydi)
+  // dünya haritası düğmesi Kasaba çağında görünür (17.384; önce Savaş sekmesiyle birlikteydi)
   try { const mb = $('mapBtn'); if (mb) mb.classList.toggle('kkGizliD', bekle || !kkHaritaAcik()); } catch (e) { }
   kkSekmeOnc = bekle ? {} : ac;
   // gizli bir sekmede kalındıysa Binalar'a dön
