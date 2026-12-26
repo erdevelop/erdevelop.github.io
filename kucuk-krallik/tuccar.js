@@ -2,7 +2,7 @@
 /* Küçük Krallık · Tüccar ve ekonomi: takas, keşif seferleri, hazine, harikalar, kervan, pazar, günlük çark ve nüfus.
    Ana oyun betiğinden ayrıldı; ana betikten ÖNCE yüklenir ve yalnızca tanımlar içerir. */
 
-/* 17.261: kaynak üretimi katlandığı için kaynaktan altına (takas + kervan) günde en çok KK_TAKAS_ALTIN altın alınır; altından kaynağa sınırsız */
+/* 17.261: kaynak üretimi katlandığı için kaynaktan altına (takas) günde en çok KK_TAKAS_ALTIN altın alınır (17.388: kervan artık altın getirmez, yalnız takas); altından kaynağa sınırsız */
 const KK_TAKAS_ALTIN=2500;
 // 17.363: Ticaret şehrinin Borsa'sı günlük sınırı artırır (en çok +%15)
 function kkTakasAltinSinir(){return Math.round(KK_TAKAS_ALTIN*(typeof iseCarp==='function'?iseCarp('takas'):1))}
@@ -78,9 +78,84 @@ function renderWonders(){const el=$('won');if(!el||typeof WON==='undefined'||!WO
  el._h=h;
  if(q){const c=el.querySelector('[data-woni]'),s=el.querySelector('[data-wonk]'),kal=tm(Math.max(0,Math.round((q.e-now)/1000)));if(c)c.style.width=Math.min(100,(now-q.t0)/(q.e-q.t0)*100).toFixed(1)+'%';if(s&&s.textContent!==kal)s.textContent=kal;}}
 function mkt(r){const t=Math.floor(Date.now()/216e5),seed=t*13+({w:3,s:7,i:11,g:5,f:2,a:9}[r]||1),x=Math.sin(seed*1.3)*0.5+Math.sin(seed*0.7)*0.3;return 1+Math.max(-.3,Math.min(.3,x*.6))}
-function renderCaravan(){const i=$('krvi');if(!i)return;const c=S.caravan,now=Date.now(),krvv=$('krvv');if(!krvv)return;
- if(!c){const rn=typeof RN!=='undefined'?RN[tG]:tG,en=fmt(kkTakasAltinSinir()),kl=fmt(kkTakasAltinKalan());i.innerHTML=kkL('Seçili “Ver” kaynağını ('+rn+') kervanla gönder; ~8 dk sonra %25 kârla altın döner. Piyasa yüksekken daha kârlı. Kaynaktan altına günde en çok '+en+' altın (bugün kalan '+kl+').','Send the selected “Give” resource ('+kkT(rn)+') by caravan; about 8 min later gold returns with 25% profit. More profitable when the market is high. At most '+en+' gold a day from resources ('+kl+' left today).');[...krvv.children].forEach(b=>{b.hidden=!b.dataset.kv})}
- else{const rem=Math.max(0,(c.e-now)/1000),ready=rem<=0;i.innerHTML=ready?('🐎 Kervan döndü! '+fmt(c.gold)+' altın hazır.'):('🐎 Kervanda: '+fmt(c.amt)+' '+RN[c.r]+' · dönüş '+tm(rem)+' · ~'+fmt(c.gold)+' altın');[...krvv.children].forEach(b=>{if(b.dataset.kv)b.hidden=true});const cb=$('krvc');if(cb){cb.hidden=!ready;cb.textContent='Teslim al ('+fmt(c.gold)+' altın)'}}}
+/* 17.388 (Erdal: "Altın yerine eşya getirsin"): Ticaret seferi depoyla orantılı kaynak götürür, altın yerine ganimet getirir.
+   · Üç yol: yakın pazar, büyük şehir, uzak diyar. Yük = depo kapasitesinin payı; süre uzadıkça ganimet artar.
+   · Ganimet yola çıkarken belirlenir (S.caravan.od), dönünce görünür. Altın gelmez, bu yüzden günlük takas sınırına girmez.
+   · Ek ganimet şansı: Tüccar Sv başına %1 (en çok %50) + gönderilen kaynağın piyasası (±%30).
+   · Muhafız (kervanyol.js krvMuhafizOdul) 1 ek ganimet getirir.
+   Eski sürümde yola çıkan kervan (od yok) altınıyla döner. */
+const KRV_YOL = [
+  { id: 'yakin', i: '🏘️', n: ['Yakın pazar', 'Nearby market'], pay: .1, sa: 1, adet: 1, havuz: ['in15', 'ar15', 'eg15', 'snd30'], nadir: { ustaC: .08, kartc: .04 } },
+  { id: 'sehir', i: '🏙️', n: ['Büyük şehir', 'Great city'], pay: .25, sa: 4, adet: 2, havuz: ['in60', 'ar60', 'eg60', 'snd120', 'yr50', 'sifa'], nadir: { ustaC: .25, kartc: .15, secp: .05 } },
+  { id: 'uzak', i: '🏔️', n: ['Uzak diyar', 'Distant lands'], pay: .5, sa: 8, adet: 3, havuz: ['in60', 'ar60', 'eg60', 'snd120', 'enerji', 'bereket'], nadir: { ustaC: .5, kartc: .3, secp: .2 } }
+];
+const KRV_AD = { w: ['odun', 'wood'], s: ['taş', 'stone'], i: ['demir', 'iron'], f: ['yemek', 'food'], a: ['su', 'water'] };
+let krvR = 'w';
+function krvAd(r) { const a = KRV_AD[r]; return a ? kkL(a[0], a[1]) : r; }
+function krvYuk(Y) { return Math.max(1, Math.round(cap(S.lv) * Y.pay)); }
+function krvEkSans(r) { return Math.max(0, Math.min(.8, Math.min(.5, ((S.lv && S.lv.trader) || 0) * .01) + mkt(r) - 1)); }
+function krvCek(Y, od) { const id = Y.havuz[(Math.random() * Y.havuz.length) | 0]; od.e[id] = (od.e[id] || 0) + 1; }
+function krvGanimet(Y, r) {
+  const od = { e: {} }; for (let k = 0; k < Y.adet; k++) krvCek(Y, od);
+  if (Math.random() < krvEkSans(r)) krvCek(Y, od);
+  let x = Math.random(); // nadir: en çok bir tane
+  for (const k in Y.nadir) { x -= Y.nadir[k]; if (x < 0) { if (k === 'ustaC') od.ustaC = 1; else od.e[k] = (od.e[k] || 0) + 1; break; } }
+  return od;
+}
+function krvMuhafizOdul(c) { const Y = KRV_YOL.find(function (y) { return y.id === c.y; }); if (Y && c.od) krvCek(Y, c.od); }
+function krvEsya(id, n) { const E = ESYA[id]; return '<span class="krvo">' + (E.res ? '<img class="kkei" src="kucuk-krallik/esya/' + E.res + '.webp" alt="">' : (typeof esyaIk === 'function' && esyaIk(id)) || E.i) + ' ' + kkL(E.n[0], E.n[1]) + (n > 1 ? ' ×' + n : '') + '</span>'; }
+function krvUstaYaz(n) { return '<span class="krvo">' + (typeof USTA_IKH !== 'undefined' ? USTA_IKH : '🎟️') + ' ' + kkL('Üstat çağrısı', 'Master call') + (n > 1 ? ' ×' + n : '') + '</span>'; }
+function krvGonder(id) {
+  const Y = KRV_YOL.find(function (y) { return y.id === id; }), r = krvR; if (!Y) return;
+  if (!((S.lv.trader || 0) >= 1)) return toast(kkL('Önce Tüccar inşa et', 'Build the Merchant first'));
+  if (S.caravan) return toast(kkL('Zaten bir kervan yolda', 'A caravan is already on the road'));
+  const n = krvYuk(Y); if ((S[r] || 0) < n) return toast(kkL('Yeterli ' + krvAd(r) + ' yok', 'Not enough ' + krvAd(r)));
+  S[r] -= n; S.caravan = { r: r, amt: n, y: Y.id, od: krvGanimet(Y, r), e: Date.now() + Y.sa * 3600e3 };
+  if (typeof sfx === 'function') sfx('tap'); toast('🐎 ' + kkL('Kervan yola çıktı', 'The caravan has set off')); save(); render();
+}
+function krvAl() {
+  const c = S.caravan; if (!c || Date.now() < c.e) return; const od = c.od;
+  S.caravan = null; S.st.tc = (S.st.tc || 0) + 1; if (typeof sfx === 'function') sfx('coin');
+  if (!od) { S.g += c.gold || 0; S.st.g += c.gold || 0; toast(kkL('Kervan +' + fmt(c.gold || 0) + ' altın getirdi', 'The caravan brought +' + fmt(c.gold || 0) + ' gold')); save(); render(); return; }
+  let h = ''; if (od.ustaC) { S.ustaC = (S.ustaC || 0) + od.ustaC; h += krvUstaYaz(od.ustaC); }
+  for (const k in od.e) { cantaEkle(k, od.e[k], false); h += krvEsya(k, od.e[k]); }
+  try { kkOlay('🐎 ' + kkL('Ticaret seferi döndü: ', 'Trade run returned: ') + (od.ustaC ? '🎟️ ' + kkL('Üstat çağrısı', 'Master call') + ' · ' : '') + Object.keys(od.e).map(function (k) { return esyaAd(k) + (od.e[k] > 1 ? ' ×' + od.e[k] : ''); }).join(' · ')); } catch (e) { }
+  save(); render();
+  kkMAc('🐎 ' + kkL('Kervan döndü', 'The caravan is back'), '<div class="krvol buyuk">' + h + '</div><p class="eff"><small>' + (od.ustaC ? kkL('Eşyalar çantana, üstat çağrısı Üstat sekmesine eklendi.', 'Items went to your bag, the master call to the Masters tab.') : kkL('Eşyalar çantana eklendi.', 'Items were added to your bag.')) + '</small></p><div class="btns" style="justify-content:center"><button data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>');
+}
+function krvHtml() {
+  const c = S.caravan;
+  if (c) {
+    const Y = KRV_YOL.find(function (y) { return y.id === c.y; }), hazir = Date.now() >= c.e, yuk = '<i class="ic ' + c.r + '"></i> ' + fmt(c.amt) + ' ' + krvAd(c.r);
+    let h = '<p class="eff" style="margin:0 0 8px"><b>🐎 ' + (hazir ? kkL('Kervan döndü!', 'The caravan is back!') : (Y ? Y.i + ' ' + kkL(Y.n[0], Y.n[1]) : kkL('Kervan yolda', 'Caravan on the road'))) + '</b><br>' + kkL('Yük: ', 'Cargo: ') + yuk + (hazir ? '' : ' · ' + kkL('dönüş ', 'back in ') + '<b data-krvk></b>') + '</p>';
+    if (!hazir) h += '<p class="eff" style="margin:0"><small>' + (c.od ? kkL('Dönünce ganimeti buradan alırsın.', 'Collect the loot here when it returns.') + (c.esk ? ' 🛡️ ' + kkL('Muhafızlı: +1 ganimet.', 'Escorted: +1 loot.') : '') : '~' + fmt(c.gold || 0) + ' ' + kkL('altın', 'gold')) + '</small></p>';
+    return h + (hazir ? '<button id="krvc" data-krval="1">🎁 ' + (c.od ? kkL('Ganimeti al', 'Collect loot') : kkL('Teslim al (' + fmt(c.gold || 0) + ' altın)', 'Collect (' + fmt(c.gold || 0) + ' gold)')) + '</button>' : '');
+  }
+  const tic = (S.lv.trader || 0) >= 1, ek = Math.round(krvEkSans(krvR) * 100);
+  let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Fazla kaynağını yola çıkar, kervan hızlandırma, sandık, komutan ve üstat ganimetiyle dönsün.', 'Send spare resources; the caravan returns with speed-ups, crates and commander or master loot.') + '</p>' +
+    '<div class="btns wrapb krvrs">' + Object.keys(KRV_AD).map(function (r) { return '<button class="sm' + (r === krvR ? '' : ' g') + '" data-krvr="' + r + '" aria-label="' + krvAd(r) + '" aria-pressed="' + (r === krvR) + '"><i class="ic ' + r + '"></i></button>'; }).join('') + '</div>';
+  KRV_YOL.forEach(function (Y) {
+    const n = krvYuk(Y), ok = tic && (S[krvR] || 0) >= n, nd = Y.nadir, kom = (nd.kartc || 0) + (nd.secp || 0);
+    h += '<div class="krvy"><div><b>' + Y.i + ' ' + kkL(Y.n[0], Y.n[1]) + '</b> <small>⏱ ' + tm(Y.sa * 3600) + '</small><br><span class="' + ((S[krvR] || 0) >= n ? '' : 'lack') + '"><i class="ic ' + krvR + '"></i> ' + fmt(n) + '</span><br><small>🎁 ' + kkL(Y.adet + ' ganimet · üstat %' + Math.round((nd.ustaC || 0) * 100) + ' · komutan %' + Math.round(kom * 100), Y.adet + ' loot · master ' + Math.round((nd.ustaC || 0) * 100) + '% · commander ' + Math.round(kom * 100) + '%') + '</small></div>' +
+      '<button class="sm" data-krvy="' + Y.id + '"' + (ok ? '' : ' disabled data-kilit="' + kkEsc(tic ? kkL('Yeterli ' + krvAd(krvR) + ' yok', 'Not enough ' + krvAd(krvR)) : kkL('Önce Tüccar inşa et', 'Build the Merchant first')) + '"') + '>' + kkL('Gönder', 'Send') + '</button></div>';
+  });
+  return h + '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Ek ganimet şansı: %' + ek + ' (Tüccar seviyesi ve ' + krvAd(krvR) + ' piyasası)', 'Extra loot chance: ' + ek + '% (Merchant level and the ' + krvAd(krvR) + ' market)') + '</small></p>';
+}
+// yalnız değişince yeniden yazılır (düğmeler dokunurken yenilenmesin); kalan süre ayrı
+function renderCaravan() {
+  const el = $('krvv'); if (!el) return; const h = krvHtml(); if (el._h !== h) { el._h = h; el.innerHTML = h; }
+  const k = el.querySelector('[data-krvk]'); if (k && S.caravan) { const t = tm(Math.max(0, (S.caravan.e - Date.now()) / 1000)); if (k.textContent !== t) k.textContent = t; }
+}
+function krvKur() {
+  const el = $('krvv'); if (!el) return;
+  const st = document.createElement('style');
+  st.textContent = '#krvv .krvrs{margin-bottom:8px;gap:6px}#krvv .krvrs button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px}#krvv .krvy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}#krvv .krvy small{color:var(--mute)}#krvv .krvy button{flex:none}#krvv .lack{color:var(--lack)}.krvol{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-items:flex-start;margin:4px 0 10px}.krvo{display:inline-flex;align-items:center;gap:6px;font-weight:700}.krvol.buyuk .krvo{flex-direction:column;width:104px;text-align:center;font-size:13px}.krvol.buyuk .krvo img{width:64px;height:64px;object-fit:contain}';
+  document.head.appendChild(st);
+  el.addEventListener('click', function (e) {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.krvr) { krvR = b.dataset.krvr; renderCaravan(); } else if (b.dataset.krvy) krvGonder(b.dataset.krvy); else if (b.dataset.krval) krvAl();
+  });
+}
 function renderBazaar(){const tm2=$('tmkt');if(tm2){const ar=v=>v>1.08?'↑':v<0.92?'↓':'→';tm2.innerHTML='Piyasa: '+['w','s','i','g'].map(r=>RN[r]+' '+ar(mkt(r))).join(' · ')+' (6 saatte bir değişir)'}renderCaravan()}
 function wheelSpin(){const td=dayNo();if(S.wheel===td)return;const L=S.lv.main||1,c=cap(S.lv),base=Math.round(30+L*20);
  let tot2=WHEEL.reduce((a,x)=>a+x[3],0),r=Math.random()*tot2,pick=WHEEL[0];for(const x of WHEEL){r-=x[3];if(r<=0){pick=x;break}}

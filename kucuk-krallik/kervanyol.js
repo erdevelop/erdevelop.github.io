@@ -4,7 +4,7 @@
    · Yabancı kervan: her 2 saatlik dilimin ilk 50 dakikasında yoldan bir kervan geçer (dilim başına biri).
      Baskın 6 enerji; muhafızlar dalga ölçeğinde, ordu %30 kayıpta geri çekilir. Zaferde kervanın yükü (kaynak + altın).
      Kaçırılan kervan gider; sonraki dilimde yenisi gelir.
-   · Muhafız: Tüccar'dan gönderdiğin kervan yoldayken evden asker verirsin (10 + 2 × Tüccar Sv); kervan +%20 altınla döner,
+   · Muhafız: Tüccar'dan gönderdiğin kervan yoldayken evden asker verirsin (10 + 2 × Tüccar Sv); kervan 1 ek ganimetle döner (17.388),
      askerler kervanla birlikte döner.
    Durum: S.kyol = { d: son baskın dilimi, esk: {A, e} | null }. Yalnızca tanımlar; kyolInit icerikInit içinden çağrılır. */
 
@@ -48,8 +48,8 @@ function kyolMuhafiz() {
   ['spear', 'inf', 'cav', 'arch'].forEach(function (k) { if (kal < 1) return; const v = Math.min(kal, Math.floor(S.ar[k] || 0)); if (v > 0) { A[k] = v; kal -= v; } });
   if (kal > 0) return toast(kkL(n + ' asker gerekir', n + ' soldiers needed'));
   for (const k in A) S.ar[k] -= A[k];
-  K.esk = { A: A, e: c.e }; c.gold = Math.round((c.gold || 0) * 1.2); c.esk = 1;
-  toast('🛡️ ' + kkL(n + ' muhafız kervana katıldı · altın +%20', n + ' guards joined the caravan · gold +20%')); if (typeof sfx === 'function') sfx('tap');
+  K.esk = { A: A, e: c.e }; c.esk = 1; if (c.od) krvMuhafizOdul(c); else c.gold = Math.round((c.gold || 0) * 1.2);
+  toast('🛡️ ' + kkL(n + ' muhafız kervana katıldı · +1 ganimet', n + ' guards joined the caravan · +1 loot')); if (typeof sfx === 'function') sfx('tap');
   save(); render(); kyolCiz(true);
 }
 function kyolTick() {
@@ -72,7 +72,7 @@ function kyolHtml() {
   const c = S.caravan, K = kyol();
   h += '<div class="kyolm"><b>🛡️ ' + kkL('Kendi kervanın', 'Your caravan') + '</b> ';
   if (K.esk) h += kkL('korunuyor · muhafızlar ' + tm(Math.max(0, (K.esk.e - Date.now()) / 1000)) + ' sonra döner', 'guarded · guards back in ' + tm(Math.max(0, (K.esk.e - Date.now()) / 1000)));
-  else if (c && c.e > Date.now()) h += '<div class="foot" style="gap:6px;align-items:center;margin-top:4px"><small style="color:var(--mute)">' + kkL(kyolMuhSay() + ' asker muhafız olur, kervan +%20 altınla döner', kyolMuhSay() + ' soldiers escort it; the caravan returns with +20% gold') + '</small><button class="sm" data-kym="1">' + kkL('Muhafız ver', 'Escort') + '</button></div>';
+  else if (c && c.e > Date.now()) h += '<div class="foot" style="gap:6px;align-items:center;margin-top:4px"><small style="color:var(--mute)">' + kkL(kyolMuhSay() + ' asker muhafız olur, kervan 1 ek ganimetle döner', kyolMuhSay() + ' soldiers escort it; the caravan returns with 1 extra loot') + '</small><button class="sm" data-kym="1">' + kkL('Muhafız ver', 'Escort') + '</button></div>';
   else h += '<small style="color:var(--mute)">' + kkL('Tüccar sekmesinden kervan gönderince buradan muhafız verebilirsin.', 'Send a caravan from the Merchant tab, then you can escort it from here.') + '</small>';
   h += '</div>';
   return h;
