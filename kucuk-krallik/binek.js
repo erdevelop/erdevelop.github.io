@@ -64,22 +64,22 @@ function bnHtml() {
   const H = bnk(), cg = bnCag();
   let h = '<div class="top"><h3>' + kartIk('binek', '🐎') + ' ' + kkL('Binekler', 'Mounts') + '</h3><span class="lv">' + Object.keys(H.h).length + ' / ' + Object.keys(BNK).length + '</span></div>';
   h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Lord yalnızca bindiği hayvanın etkisini alır. Beslemek yemek ve zaman ister; aynı anda tek hayvan beslenir.', 'The lord gets the effect of the mount being ridden only. Feeding takes food and time; one animal at a time.') + '</small></p>';
-  h += Object.keys(BNK).map(function (id) {
+  // 17.389: iki sütunlu, büyük resimli kutular (kutular.js)
+  h += '<div class="kutg kut2">' + Object.keys(BNK).map(function (id) {
     const B = BNK[id], lv = H.h[id] || 0, ac = B.sn ? lv > 0 : cg >= B.cag, bin = H.b === id, yem = H.y && H.y.id === id;
-    const res = bnResim(id) ? '<img src="kucuk-krallik/binek/' + id + '.webp?v=1" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px">' : B.i;
-    let r = '<div class="bnr' + (bin ? ' bnb' : '') + (ac ? '' : ' bnk') + '"><div class="bni">' + res + '</div><div class="bnm"><b>' + kkL(B.n[0], B.n[1]) + '</b>' + (lv ? ' <small>Sv ' + lv + (bin ? ' · ' + kkL('binilen', 'ridden') : '') + '</small>' : '');
-    const e = lv ? bnEtki(id) : B.m;
-    r += '<br><small>' + kkL(B.d[0], B.d[1]) + ' ' + bnYuzde(e) + (lv && lv < BNK_MAX ? ' <span style="color:var(--mute)">(Sv 10: ' + bnYuzde(B.m) + ')</span>' : '') + '</small>';
-    if (yem) r += '<br><small>🍖 ' + kkL('Besleniyor · ', 'Feeding · ') + tm(Math.max(0, (H.y.e - Date.now()) / 1000)) + '</small>';
-    r += '</div><div class="bnd">';
-    if (!ac) r += '<small>🔒 ' + (B.sn ? kkL('Şenlik', 'Festival') + '<br>600⭐' : kkT(SN[B.cag - 1])) + '</small>';
-    else if (!lv) { const c = bnTamBedel(id); r += '<button class="sm" data-bne="' + id + '">' + kkL('Evcilleştir', 'Tame') + '<br><small>💰' + fmt(c.g) + ' 🍞' + fmt(c.f) + '</small></button>'; }
+    const e = lv ? bnEtki(id) : B.m, lack = function (r, n) { return '<span' + ((S[r] || 0) < n ? ' class="lack"' : '') + '><i class="ic ' + r + '"></i> ' + fmt(n) + '</span>'; };
+    let d = '';
+    if (!ac) d = '<small class="kutn bnkl">🔒 ' + (B.sn ? kkL('Şenlik', 'Festival') + ' · 600⭐' : kkL(kkT(SN[B.cag - 1]) + ' çağında', kkT(SN[B.cag - 1]) + ' age')) + '</small>';
+    else if (!lv) { const c = bnTamBedel(id); d = '<small class="kutn kutc">' + lack('g', c.g) + lack('f', c.f) + '</small><button class="sm" data-bne="' + id + '">' + kkL('Evcilleştir', 'Tame') + '</button>'; }
     else {
-      if (lv < BNK_MAX && !yem) r += '<button class="sm g" data-bnf="' + id + '"' + (H.y ? ' disabled' : '') + '>🍖 ' + kkL('Besle', 'Feed') + '<br><small>🍞' + fmt(bnBesBedel(id)) + ' · ' + tm(bnBesSure(id)) + '</small></button>';
-      if (!bin) r += '<button class="sm" data-bnb="' + id + '">' + kkL('Bin', 'Ride') + '</button>';
+      if (yem) d += '<small class="kutn vur">🍖 ' + kkL('Besleniyor · ', 'Feeding · ') + tm(Math.max(0, (H.y.e - Date.now()) / 1000)) + '</small>';
+      else if (lv < BNK_MAX) d += '<small class="kutn kutc">' + lack('f', bnBesBedel(id)) + '<span>⏱ ' + tm(bnBesSure(id)) + '</span></small><button class="sm g" data-bnf="' + id + '"' + (H.y ? ' disabled' : '') + '>🍖 ' + kkL('Besle', 'Feed') + '</button>';
+      if (!bin) d += '<button class="sm" data-bnb="' + id + '">' + kkL('Bin', 'Ride') + '</button>';
     }
-    return r + '</div></div>';
-  }).join('');
+    return kutuT({ cls: (bin ? 'altin' : '') + (ac ? '' : ' kapali'), res: bnResim(id) ? '<img src="kucuk-krallik/binek/' + id + '.webp?v=1" alt="" decoding="async">' : B.i, ad: kkL(B.n[0], B.n[1]),
+      sol: bin ? '✓ ' + kkL('Binilen', 'Ridden') : '', kose: lv ? kkL('Sv ', 'Lv ') + lv + '/' + BNK_MAX : '',
+      alt: kkL(B.d[0], B.d[1]) + ' <b>' + bnYuzde(e) + '</b>' + (lv && lv < BNK_MAX ? '<br>Sv ' + BNK_MAX + ': ' + bnYuzde(B.m) : ''), not: d });
+  }).join('') + '</div>';
   return h;
 }
 function bnCiz(zorla) {
@@ -99,7 +99,7 @@ function bnKur(deneme) {
 }
 function bnInit() {
   const st = document.createElement('style');
-  st.textContent = '#bnv .bnr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}#bnv .bnr.bnb .bni{box-shadow:0 0 0 2px #c9a227}#bnv .bnr.bnk{opacity:.55}#bnv .bni{width:44px;height:44px;flex:none;border-radius:10px;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:26px}#bnv .bnm{flex:1;min-width:0;line-height:1.25}#bnv .bnd{display:flex;gap:4px;flex:none;text-align:center}#bnv .bnd button small{font-weight:400;font-size:11px}';
+  st.textContent = '#bnv .kutn:not(.kutc){flex:none}#bnv .kut>button{margin-top:auto}#bnv .kutr{background:color-mix(in srgb,var(--line) 45%,transparent)}#bnv .kutr>img{object-fit:contain}';
   document.head.appendChild(st);
   bnSar(); setTimeout(function () { bnKur(0); }, 400);
   setInterval(function () { try { bnTik(); bnCiz(false); } catch (e) { } }, 3000);
