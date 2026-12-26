@@ -166,7 +166,7 @@ function icUstaVar(k) { return typeof kahBinaPencere === 'function' && typeof KA
 function icNoktaYazi(k, n) {
   const ek = function (d) { const l = n.l || d; return l[0] + ' ' + kkL(l[1], l[2]); };
   if (n.t === 'bina') return S.up && S.up[k] ? '🔨 ' + kkL('İnşaat', 'Building') : ek(['👑', 'Yükselt', 'Upgrade']);
-  if (n.t === 'harita') return ek(['🗺️', 'Harita', 'Map']);
+  if (n.t === 'harita') return typeof kkHaritaAcik === 'function' && !kkHaritaAcik() ? '🔒 ' + kkL('Harita', 'Map') : ek(['🗺️', 'Harita', 'Map']);
   if (n.t === 'ferman') { const ac = typeof ferAcik === 'function' && ferAcik(); return (ac ? '📜 ' : '🔒 ') + kkL('Fermanlar', 'Edicts'); }
   if (n.t === 'sandik') { const kal = icHazKalan(); return kal > 0 ? '🗝️ ' + tm(kal / 1000) : '🎁 ' + kkL('Hazine', 'Treasury'); }
   if (n.t === 'vergi') { const g = typeof hznGuncel === 'function' ? Math.floor(hznGuncel()) : 0; return '🪙 ' + kkL('Topla ', 'Collect ') + fmt(g); }
@@ -296,6 +296,7 @@ function icNokta(i, b) {
   const k = _icAcik; if (!k) return; const n = IC[k].n[+i]; if (!n) return;
   try { if (typeof sfx === 'function') sfx('tap'); } catch (e) { }
   if (n.t === 'bina') { if (typeof binaDetayAc === 'function') binaDetayAc(k); }
+  else if (n.t === 'harita' && typeof kkHaritaKilit === 'function' && kkHaritaKilit()) return; // 17.384: Köy çağında harita kapalı, odada kalınır
   else if (n.t === 'harita') icCik(false, function () { try { if (typeof mapAc === 'function') mapAc(); } catch (e) { } });
   else if (n.t === 'sekme') icCik(false, function () { const tb = document.querySelector('#tabs .tab[data-t="' + n.s + '"]') || document.querySelector('.tab[data-t="' + n.s + '"]'); if (tb && !tb.classList.contains('kkGizli')) tb.click(); else try { toast(kkL('Bu bölüm henüz açılmadı', 'This section is not open yet')); } catch (e) { } });
   else if (n.t === 'ferman') icFerman();
