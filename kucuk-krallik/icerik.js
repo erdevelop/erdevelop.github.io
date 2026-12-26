@@ -366,19 +366,42 @@ function etkHtml() {
     '<div class="etkbar"><i style="width:' + Math.round(e.p / T.h * 100) + '%"></i>' + es.map(function (x) { return '<b style="left:' + (x / T.h * 100) + '%"></b>'; }).join('') + '</div><p class="eff" style="margin:4px 0 6px"><small>' + e.p + ' / ' + T.h + ' ' + kkL(T.b, T.be) + kkL(' · her hafta yeni etkinlik', ' · a new event every week') + '</small></p>' + btn + '</article>';
 }
 
-/* ================= BAŞARIM LİSTESİ ================= */
-function achHtml() {
-  const rows = ACH.map(function (a, i) { const v = av(a[1]); return { i: i, nm: a[0], n: a[2], g: a[3], v: Math.min(v, a[2]), ok: !!S.ach[i], r: Math.min(1, v / a[2]) }; });
-  const bek = rows.filter(function (r) { return !r.ok; }).sort(function (a, b) { return b.r - a.r; }), kaz = rows.filter(function (r) { return r.ok; });
-  const satir = function (r) {
-    return '<div class="achr' + (r.ok ? ' ok' : '') + '"><span class="achi">' + (r.ok ? '✓' : r.r >= .75 ? '🔥' : '🏅') + '</span><span class="achm"><b>' + kkEsc(kkT(r.nm)) + '</b>' +
-      (r.ok ? '' : '<span class="achp"><i style="width:' + Math.round(r.r * 100) + '%"></i></span>') + '</span><small>' + (r.ok ? '+' + fmt(r.g) + kkL(' altın', ' gold') : fmt(r.v) + ' / ' + fmt(r.n)) + '</small></div>';
-  };
-  let h = '';
-  if (bek.length) h += '<p class="achh">' + kkL('Sıradakiler', 'Up next') + ' <small>' + bek.length + '</small></p>' + bek.map(satir).join('');
-  if (kaz.length) h += '<details class="achd"><summary>' + kkL('Kazanılanlar', 'Earned') + ' <small>' + kaz.length + '</small></summary>' + kaz.map(satir).join('') + '</details>';
-  return h;
+/* ================= BAŞARIMLAR: MADALYA DUVARI =================
+   Her başarımın madalyası ikon/ach-<sayaç><hedef>.webp (ör. ach-bw25). Kazanılmayanlar soluk durur; dokununca buyut.js büyük
+   resmi, ne istendiğini (ACH_ACK) ve ödülü gösterir. ACH'ye yeni başarım eklenince: madalya resmi + ACH_ACK satırı. {n}: hedef sayı */
+const ACH_ACK = {
+  bw: ['{n} savaş kazan.', 'Win {n} battles.'], tn: ['{n} asker eğit.', 'Train {n} soldiers.'], dead: ['Savaşlarda toplam {n} asker kaybet.', 'Lose {n} soldiers in battle in total.'],
+  kill: ['{n} düşman askeri yen.', 'Defeat {n} enemy soldiers.'], g: ['Toplam {n} altın kazan.', 'Earn {n} gold in total.'], w: ['Toplam {n} odun üret.', 'Produce {n} wood in total.'],
+  i: ['Toplam {n} demir üret.', 'Produce {n} iron in total.'], tc: ['{n} takas yap ya da ticaret seferi tamamla.', 'Complete {n} trades or trade runs.'], gs: ['Hızlandırmaya toplam {n} altın harca.', 'Spend {n} gold on speed-ups in total.'],
+  bu: ['{n} bina yükseltmesi bitir.', 'Finish {n} building upgrades.'], rc: ['{n} araştırma bitir.', 'Finish {n} research projects.'], xc: ['{n} başarılı keşif yap.', 'Complete {n} successful expeditions.'],
+  rel: ['{n} kalıntı biriktir.', 'Collect {n} relics.'], bs: ['{n} boss yen.', 'Defeat {n} bosses.'], main: ['Ana binayı Sv {n} yap.', 'Raise the Town hall to Lv {n}.'],
+  ter: ['{n} bölge fethet.', 'Conquer {n} regions.'], cr: ['{n} taç kazan.', 'Earn {n} crown.'], score: ['{n} lord gücüne ulaş.', 'Reach {n} lord power.'], wave: ['{n} düşman dalgasını geç.', 'Get past {n} enemy waves.'],
+  lw: ['{n} lord yen.', 'Defeat {n} lords.'], kah: ['{n} kahramanın olsun.', 'Have {n} heroes.'], etk: ['Bir haftalık etkinliği sonuna kadar tamamla.', 'Complete a weekly event to the end.'],
+  ejd: ['{n} ejderha yen.', 'Defeat {n} dragons.'], sancak: ['{n} sancak topla.', 'Collect {n} banners.'], boss: ['{n} kuşatma kazan.', 'Win {n} sieges.'], stg5: ['İmparatorluk çağına ulaş.', 'Reach the Empire age.'],
+  ust5: ['{n} binayı 5 yıldıza çıkar.', 'Bring {n} buildings to 5 stars.'], ust: ['Binalarında toplam {n} yıldız topla.', 'Collect {n} stars on your buildings in total.'], ada: ['Liman seferlerinde {n} ada ele geçir.', 'Take {n} isles on harbour voyages.'],
+  hyd: ['Aranan haydutlardan {n} tanesini yakala.', 'Catch {n} wanted bandits.'], kule: ['Sonsuz kulede {n}. kata ulaş.', 'Reach floor {n} of the Endless tower.'], muze: ['Müzede {n} eser sergile.', 'Display {n} artefacts in the museum.'],
+  dstY: ['Destan seferlerinde {n} yıldız topla.', 'Collect {n} stars in the Saga campaigns.'], kyol: ['Kervan yolunda {n} başarılı baskın yap.', 'Win {n} raids on the Caravan road.'], byrs1: ['Binek yarışında {n} kez birinci ol.', 'Finish first in {n} mount races.'],
+  tsr: ['Günün tarih sorusunu {n} kez doğru bil.', 'Answer the daily history question right {n} times.'], taht: ['Taht kalesini ele geçir.', 'Take the Throne Keep.'], sus: ['Köyüne {n} süs yerleştir.', 'Place {n} decorations in your village.']
+};
+function achRes(a) { return 'kucuk-krallik/ikon/ach-' + a[1] + a[2] + '.webp'; }
+function achBilgi(kod, B) { // buyut.js: madalyanın adı, durumu, koşulu
+  const i = ACH.findIndex(function (a) { return a[1] + a[2] === kod; }); if (i < 0) return;
+  const a = ACH[i], v = av(a[1]), ok = !!S.ach[i], K = ACH_ACK[a[1]];
+  B.ad = kkT(a[0]); B.satir = ok ? '✓ ' + kkL('Kazanıldı', 'Earned') : fmt(Math.min(v, a[2])) + ' / ' + fmt(a[2]);
+  B.ack = (K ? kkL(K[0], K[1]).replace('{n}', fmt(a[2])) : '') + (ok ? '' : ' ' + kkL('Ödül: ', 'Reward: ') + fmt(typeof kkOdul === 'function' ? kkOdul('g', a[3], Math.max(5, a[3] * .1)) : a[3]) + kkL(' altın.', ' gold.'));
 }
+function achHtml() {
+  const rows = ACH.map(function (a, i) { const v = av(a[1]); return { a: a, n: a[2], v: Math.min(v, a[2]), ok: !!S.ach[i], r: Math.min(1, v / a[2]) }; });
+  const bek = rows.filter(function (r) { return !r.ok; }).sort(function (a, b) { return b.r - a.r; }), kaz = rows.filter(function (r) { return r.ok; });
+  const kutu = function (r) {
+    return '<button type="button" class="achk' + (r.ok ? ' ok' : '') + '"><img src="' + achRes(r.a) + '" alt="" width="68" height="68" loading="lazy" decoding="async"><b>' + kkEsc(kkT(r.a[0])) + '</b>' +
+      (r.ok ? '' : '<span class="achp"><i style="width:' + Math.round(r.r * 100) + '%"></i></span><small>' + fmt(r.v) + ' / ' + fmt(r.n) + '</small>') + '</button>';
+  };
+  const bol = function (ad, L) { return L.length ? '<p class="achh">' + ad + ' <small>' + L.length + '</small></p><div class="achg">' + L.map(kutu).join('') + '</div>' : ''; };
+  const n = window.innerWidth < 360 ? 3 : 4; // en yakın hedefler: bir sıra
+  return bol(kkL('Sıradakiler', 'Up next'), bek.slice(0, n)) + bol(kkL('Kazanılanlar', 'Earned'), kaz) + bol(kkL('Kalanlar', 'Still to earn'), bek.slice(n));
+}
+document.addEventListener('click', function (e) { const k = e.target.closest && e.target.closest('#ach .achk'), im = k && k.querySelector('img'); if (im && typeof kkBuyutAc === 'function') kkBuyutAc(im); });
 
 /* ================= İNŞAAT USTASI ================= */
 function kkListeKeys(id) { return ORDER.filter(function (k) { const c = $('c-' + k); return c && c.parentNode && (c.parentNode.id === id || (id === 'list4' && c.closest && !!c.closest('#list4'))); }); } // araştırma kartları ağaç kademelerinin içinde durur
@@ -553,11 +576,11 @@ function icerikInit() {
     '.kahxp,.achp{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:2px 0}.kahxp i,.achp i{display:block;height:100%;background:var(--acc2,var(--acc))}' +
     '.etkbar{position:relative;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.etkbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold,#c9a14a))}.etkbar b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(0,0,0,.25)}' +
     '.etkod{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0}.etkod.al{opacity:.6}.etkod.hazir b{color:var(--acc2,var(--acc))}' +
-    '.achh{margin:2px 0 4px;font-weight:700;font-size:13px;color:var(--mute)}.achr{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13.5px}.achr.ok{opacity:.75}.achi{width:22px;text-align:center}.achm{flex:1;min-width:0}.achr small{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}' +
+    '.achh{margin:2px 0 4px;font-weight:700;font-size:13px;color:var(--mute)}.achh:not(:first-child){margin-top:14px}.achg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}@media (max-width:359px){.achg{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:640px){.achg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}' +
+    'html body #ach button.achk{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;margin:0;padding:0;min-width:0;width:auto;min-height:0;background:none;border:0;box-shadow:none;color:var(--ink);text-shadow:none;text-align:center;font-weight:400}#ach .achk img{width:68px;height:68px;object-fit:contain}#ach .achk:not(.ok) img{filter:grayscale(.9);opacity:.5}#ach .achk b{font-size:11.5px;line-height:1.2;max-width:100%;overflow-wrap:break-word;hyphens:auto}#ach .achk small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}#ach .achk .achp{width:80%;flex:none}' +
     '.kahbw{margin:6px 0 2px;order:4;flex:0 0 100%;width:100%}.kahbn{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border-radius:10px;text-align:left;background:color-mix(in srgb,var(--line) 45%,transparent)!important;color:var(--ink)!important;border:1px dashed var(--line)!important;box-shadow:none!important;text-shadow:none!important;font-weight:600}.kahbn.on{border-style:solid!important;background:color-mix(in srgb,var(--acc) 14%,transparent)!important}.kahbn>span:first-child{font-size:18px}.kahbm{flex:1;min-width:0;display:flex;flex-direction:column}.kahbm b{font-size:13.5px}.kahbm small{color:var(--mute);font-size:12px;font-weight:600}.kahbn.on .kahbm small{color:var(--acc2)}.kahbn em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}' +
     '.kkUsR{position:absolute;left:4px;top:4px;z-index:3;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold,#C9A145);color:#2a1d08;font:800 12px/20px system-ui,sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none}article.card[id^="c-"]{position:relative}' +
-    '.kkUsB b{display:flex;align-items:center;gap:5px}.kkUsNo{font-style:normal;display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--gold,#C9A145);color:#2a1d08;font-size:11.5px;line-height:18px;text-align:center}' +
-    '.achd{margin-top:8px}.achd summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--mute);padding:4px 0}';
+    '.kkUsB b{display:flex;align-items:center;gap:5px}.kkUsNo{font-style:normal;display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--gold,#C9A145);color:#2a1d08;font-size:11.5px;line-height:18px;text-align:center}';
   document.head.appendChild(st);
   // inşaat ustası çubuğu: bina listesinin üstünde
   const li = $('list'); if (li && !$('kkUsta')) { const d = document.createElement('div'); d.id = 'kkUsta'; d.className = 'hide'; li.parentNode.insertBefore(d, li); d.addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.kkhs) kkHepsineSira('list'); if (b.dataset.kkus) kkUstaPencere(); }); }

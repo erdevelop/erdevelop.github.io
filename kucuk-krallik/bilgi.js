@@ -136,7 +136,8 @@ const BILGI = {
     [bS('Ne işe yarar?', 'What is it for?'), bS('Oynadıkça dolan basamaklı ödül yolu: altın, kaynak ve her 5 basamakta bir kalıntı.', 'A tiered path that fills as you play: gold, resources and a relic every 5 tiers.')],
     [bS('Nasıl çalışır?', 'How does it work?'), bS('Savaşlar, görevler ve günlük işler sezon puanı verir. Ödüller Şehir çağından sonra krallığınla büyür. Sezon bitince yol sıfırlanır.', 'Battles, quests and daily tasks give season points. Rewards grow with your kingdom from the City age. The path resets each season.')]]],
   basarim: () => [bS('Başarımlar', 'Achievements'), [
-    [bS('Ne işe yarar?', 'What is it for?'), bS('Uzun vadeli hedefler; her biri altın verir, belirli sayılarda koleksiyon ödülü açılır.', 'Long-term goals; each gives gold and collection rewards unlock at set counts.')]]],
+    [bS('Ne işe yarar?', 'What is it for?'), bS('Uzun vadeli hedefler; her biri altın verir, belirli sayılarda koleksiyon ödülü açılır.', 'Long-term goals; each gives gold and collection rewards unlock at set counts.')],
+    [bS('Madalya duvarı', 'Medal wall'), bS('Her başarımın bir madalyası vardır; kazanana kadar soluk durur. Dokununca ne yapman gerektiğini ve ödülünü görürsün. Halkası bronz, gümüş ya da altındır: zorlaştıkça değişir.', 'Every achievement has a medal that stays faded until you earn it. Tap one to see what it takes and its reward. The rim is bronze, silver or gold as the goals get harder.')]]],
   posta: () => [bS('Posta', 'Mail'), [
     [bS('Ne işe yarar?', 'What is it for?'), bS('Olaylar, savaş raporları ve ekli ödüller burada toplanır.', 'Events, battle reports and attached rewards arrive here.')],
     [bS('Sonucu', 'Result'), bS('"Tümünü oku ve al" bütün ekli ödülleri tek seferde verir; yıldızlı mektuplar silinmez.', '"Read and claim all" grabs every attachment at once; starred letters are kept.')],
