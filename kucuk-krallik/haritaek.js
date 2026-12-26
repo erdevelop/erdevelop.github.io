@@ -135,7 +135,7 @@
     c.restore();
   };
 
-  /* ekran koordinatlarında: mini harita (ortadaki koordinat 17.383'ten beri arama kutusunda, haritaust.js) */
+  /* ekran koordinatlarında: mini harita (ortadaki koordinat 17.386'dan beri arama kutusunda, haritaust.js) */
   let mini = null, miniT = 0, miniR = null;
   function miniHazirla(mw, mh, dpr) {
     const now = Date.now(); if (mini && now - miniT < 4000 && mini._w === mw) return mini; if (!WTERC || wTerRow >= 0) return null;

@@ -12,7 +12,7 @@
    Kayıt: S.ynk = { id: 1 }, S.ynkV = sürüm. Ana oyun betiğinden ÖNCE yüklenir; ynkInit icerikInit içinden çağrılır.
    Yeni bir bina eklenince YNK_BINA'ya açıklamasını, yeni bir özellik eklenince YNK_OZ'e satırını ekle ve YNK_SURUM'u artır. */
 
-const YNK_SURUM = 4, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
+const YNK_SURUM = 5, YNK_BEKLE = 3000, YNK_GIT_BEKLE = 15000;
 // binaların "ne işe yarar" metni (bina D'den, resim bina/<k>.webp)
 const YNK_BINA = {
   ev: ['Köylülerin yaşadığı yer. Nüfusu artırır; daha çok köylü binalarda çalışır ve üretim büyür.', 'Where your villagers live. Raises population, so more villagers work in your buildings and output grows.'],
@@ -48,6 +48,9 @@ function ynkKmk() { try { return typeof komkAcik === 'function' ? komkAcik() : t
 /* Özellikler: id, resim (kucuk-krallik/ altında), emoji, ad, açıklama, açılma koşulu, sekme (o sekme açılmadan gösterilmez),
    git: sekmedeki öğenin id'si ya da işlev */
 const YNK_OZ = [
+  { id: 'harita', r: 'ikon/u-harita.webp', e: '🗺️', ad: ['Dünya haritası', 'World map'], ac: function () { return typeof kkHaritaAcik === 'function' && kkHaritaAcik(); },
+    d: ['Kalenin çevresini gezersin: kaynak alanları, haydut kampları, av hayvanları ve öteki krallıklar burada. Asker eğitince haritadan sefer gönderirsin.', 'Explore the land around your castle: resource fields, bandit camps, wild animals and other kingdoms. Once you have soldiers, send marches from the map.'],
+    git: function () { if (typeof mapAc === 'function') mapAc(); } },
   { id: 'simya', r: 'ikon/b-simya.webp', e: '⚗️', ad: ['Simya kulesi', 'Alchemy tower'], ac: function () { return typeof simAcik === 'function' && simAcik(); },
     d: ['İksir, tılsım ve savaş büyüleri üretirsin. Kule yükseldikçe yeni tarifler açılır; Sv 10’da Büyücü salonunu açar.', 'Brew potions, charms and battle spells. New recipes open as the tower grows; Lv 10 unlocks the Mage hall.'],
     git: function () { if (typeof simAc === 'function') simAc(); } },

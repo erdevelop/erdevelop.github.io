@@ -88,7 +88,7 @@ function kkHaritaHava(c, cw, ch, dpr, now) {
   const k = havaNow(), H = HAVA[k];
   c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   kkHavaCiz(c, cw, ch, now, k, 1);
-  // rozet: sol alttaki Geri düğmesi ile mini harita arasında (17.383; önceden Geri'nin altında kalıyordu). Sığmazsa yalnız havanın adı
+  // rozet: sol alttaki Geri düğmesi ile mini harita arasında (17.386; önceden Geri'nin altında kalıyordu). Sığmazsa yalnız havanın adı
   const enc = Math.max(70, cw - 82 - Math.max(110, Math.min(180, cw * .34)) - 20), ad = H.i + ' ' + kkL(H.n, H.ne);
   c.font = '600 12px Nunito,system-ui,sans-serif';
   let t = ad + (k === 'acik' ? '' : ' · ' + kkL(H.d, H.de).split(' · ')[0]); if (c.measureText(t).width + 18 > enc) t = ad;
@@ -684,8 +684,8 @@ function kkSekmeKilitCiz() {
   } catch (e) { }
   // yeni oyuncu koruması: Savunma başlığında kalan süre
   try { const h = document.querySelector('h2[data-bk="savunma"]'); if (h && typeof kkKorumaKalan === 'function') { let e = h.querySelector('.kkKor'); const kl = kkKorumaKalan(); if (kl > 0) { if (!e) { e = document.createElement('span'); e.className = 'kkins kkKor'; h.appendChild(e); } const m = '🛡️ ' + kkL('Yeni oyuncu koruması: baskın yok · ', 'New player protection: no raids · ') + tm(Math.ceil(kl / 60000) * 60); if (e.textContent !== m) e.textContent = m; } else if (e) e.remove(); } } catch (e) { }
-  // dünya haritası düğmesi Savaş sekmesiyle birlikte görünür
-  try { const mb = $('mapBtn'); if (mb) mb.classList.toggle('kkGizliD', !kkSekmeAcik('s')); } catch (e) { }
+  // dünya haritası düğmesi Kasaba çağında görünür (17.384; önce Savaş sekmesiyle birlikteydi)
+  try { const mb = $('mapBtn'); if (mb) mb.classList.toggle('kkGizliD', bekle || !kkHaritaAcik()); } catch (e) { }
   kkSekmeOnc = bekle ? {} : ac;
   // gizli bir sekmede kalındıysa Binalar'a dön
   const on = nav.querySelector('.tab.on'); if (!bekle && on && on.dataset.t && !ac[on.dataset.t]) { const b = nav.querySelector('.tab[data-t="b"]'); if (b) b.click(); }

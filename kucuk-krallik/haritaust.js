@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Dünya haritasının yüzen arayüzü (17.383)
+/* Küçük Krallık · Dünya haritasının yüzen arayüzü (17.386)
    Erdal: "harita arayüzü çok dandik, üstte butonlar falan, biraz daha modern yapalım".
    Ahşap başlık ve öneri şeridi kalktı; harita bütün ekranı kaplar, düğmeler üstünde yüzer:
    · #hrUst: arama kutusu (ortadaki koordinat sağında), yer imleri, yardım, kapat

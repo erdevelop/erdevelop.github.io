@@ -27,7 +27,7 @@
     }
     el = document.createElement('div'); el.id = 'hrSef'; el.className = 'hide';
     el.setAttribute('aria-label', L('Mevcut seferler', 'Current marches'));
-    (document.getElementById('hrSol') || sc).appendChild(el); // 17.383: sol sütun (haritaust.js)
+    (document.getElementById('hrSol') || sc).appendChild(el); // 17.386: sol sütun (haritaust.js)
     el.addEventListener('click', function (e) {
       const b = e.target.closest('button'); if (!b) return;
       e.preventDefault(); e.stopPropagation();

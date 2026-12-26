@@ -73,6 +73,7 @@ function cyCiz(c, now) {
    orada bir hedef varsa kartı açılır (hrGit). */
 function kkKoordGit(i, j) {
   i = +i; j = +j; if (!isFinite(i) || !isFinite(j)) return;
+  if (!window.mapOpen && typeof kkHaritaKilit === 'function' && kkHaritaKilit()) return; // 17.384
   try { if (typeof postaKapat === 'function') { const pk = $('postaKutu'); if (pk && !pk.classList.contains('hide')) postaKapat(); } } catch (e) { }
   try { const sp = $('skPan'); if (sp && !sp.classList.contains('hide') && typeof skKapat === 'function') skKapat(); } catch (e) { }
   try { if (typeof kkMKapat === 'function') kkMKapat(); } catch (e) { }
