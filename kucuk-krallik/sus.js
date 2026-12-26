@@ -1,5 +1,5 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
-/* Küçük Krallık · Köy süsleri (17.14; 17.23 resimli: kucuk-krallik/sus/<id>.webp)
+/* Küçük Krallık · Köy süsleri (17.14; 17.23 resimli: kucuk-krallik/sus/<id>.webp; 17.382 büyük resimli kutular)
    Binalar sekmesinin sonunda "Köy süsleri" kartı. 8 süs (çiçek tarhı, fener, sancak direği, çeşme, heykel, bahçe,
    taş kemer, anıt taşı) altın ve taşla bir kez alınır, köy sahnesinde kendi yerinde görünür ve mutluluğa eklenir
    (her biri +1…+3, toplam en çok +14; happy() sarmalanarak). Süs sahnede gizlenebilir, etkisi sürer.
@@ -53,27 +53,41 @@ function susSahne() {
   const M = sus(), h = SUS.filter(function (x) { return M.v[x.id] && !M.g[x.id] && (!x.sn || M.sn === x.id); }).sort(function (a, b) { return a.xy[1] - b.xy[1]; }).map(function (x) {  const q = x.sn ? SNL_YER : typeof KI_SUS !== 'undefined' && KI_SUS[x.id] ? KI_SUS[x.id] : typeof kiOl === 'function' ? kiOl(x.xy) : x.xy; return '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><ellipse cx="0" cy="-1" rx="' + (x.w * .4).toFixed(1) + '" ry="' + (x.w * .1).toFixed(1) + '" fill="rgba(30,18,8,.28)"/>' + (x.id === 'sancak' ? '<svg class="kiKare" data-n="12" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '" viewBox="0 0 256 256" overflow="hidden"><image href="kucuk-krallik/sus/sancak-kare.webp?v=1" x="0" y="0" width="3072" height="256"/></svg>' /* 17.84: flama dalgalanır (12 karelik şerit, koy.js kiSuTik değiştirir) */ : x.sn && !kkResVar(susRes(x)) ? '<text text-anchor="middle" y="-4" font-size="' + (x.w * .8) + '">' + x.i + '</text>' : '<image href="' + susRes(x) + '" x="' + (-x.w / 2) + '" y="' + (-x.w * .98).toFixed(1) + '" width="' + x.w + '" height="' + x.w + '"/>') + '</g>'; }).join('');
   if (g._h !== h) { g._h = h; g.innerHTML = h; }
 }
-// 17.370: şenlik süsü satırı (satın alınmaz, şenlikte 250 ⭐ ile gelir; şenlik alanında aynı anda biri durur)
+// 17.382: kutulu düzen, büyük resim (Erdal). ust: resim, rozet; alt: ad, not, düğme
+function susKutu(x, v, not, dugme) {
+  const u = susRes(x);
+  return '<div class="susr' + (v ? ' var' : '') + '"><span class="sush">🙂 +' + x.h + '</span>' + (v ? '<span class="sust" aria-hidden="true">✓</span>' : '') +
+    '<div class="susy">' + (x.sn && !kkResVar(u) ? '<span class="susi suse">' + x.i + '</span>' : '<img class="susi" src="' + u + '" alt="' + kkEsc(kkL(x.n[0], x.n[1])) + '" width="112" height="112" decoding="async">') + '</div>' +
+    '<b>' + kkL(x.n[0], x.n[1]) + '</b><small>' + not + '</small>' + dugme + '</div>';
+}
+// 17.370: şenlik süsü (satın alınmaz, şenlikte 250 ⭐ ile gelir; şenlik alanında aynı anda biri durur)
 function susSnHtml(x, M, v) {
-  const u = susRes(x), e = snEt(x.sn);
-  return '<div class="susr' + (v ? ' var' : '') + '">' + (kkResVar(u) ? '<img class="susi" src="' + u + '" alt="' + x.i + '" width="38" height="38">' : '<span class="susi" style="font-size:28px;line-height:38px;text-align:center">' + x.i + '</span>') + '<span class="susm"><b>' + kkL(x.n[0], x.n[1]) + '</b><small>🙂 +' + x.h + ' · ' + kkEsc(kkL(e.n[0], e.n[1])) + (v ? '' : ' 250⭐') + '</small></span>' +
-    (v ? '<button class="sm g" data-sug="' + x.id + '">' + (M.sn === x.id ? '✓ ' + kkL('Köyde', 'Placed') : kkL('Yerleştir', 'Place')) + '</button>' : '🔒') + '</div>';
+  const e = snEt(x.sn), koy = M.sn === x.id;
+  return susKutu(x, v, kkEsc(kkL(e.n[0], e.n[1])) + (v ? '' : ' · 250 ⭐'),
+    v ? '<button class="sm g" data-sug="' + x.id + '">' + (koy ? '✓ ' + kkL('Köyde', 'Placed') : kkL('Yerleştir', 'Place')) + '</button>' : '<span class="susk">🔒 ' + kkL('Şenlikte kazanılır', 'Won at the festival') + '</span>');
+}
+function susNormHtml(x, M, v) {
+  if (v) return susKutu(x, v, M.g[x.id] ? kkL('Köyde gizli', 'Hidden in the village') : kkL('Köyde duruyor', 'In the village'), '<button class="sm g" data-sug="' + x.id + '">' + (M.g[x.id] ? kkL('Göster', 'Show') : kkL('Gizle', 'Hide')) + '</button>');
+  const c = susBedel(x);
+  return susKutu(x, v, '<span class="susc">' + Object.keys(c).map(function (r) { return '<span' + ((S[r] || 0) < c[r] ? ' class="lack"' : '') + '><i class="ic ' + r + '"></i> ' + fmt(c[r]) + '</span>'; }).join('') + '</span>',
+    '<button class="sm" data-sua="' + x.id + '"' + (susYeter(c) ? '' : ' disabled data-kilit="' + kkEsc(susEksik(c)) + '"') + '>' + kkL('Al', 'Buy') + '</button>');
 }
 function susHtml() {
   const M = sus(), toplam = susMutlu(), say = Object.keys(M.v).length;
   let h = '<div class="top"><h3>' + kartIk('sus', '🌷') + ' ' + kkL('Köy süsleri', 'Village decorations') + '</h3><span class="lv">' + say + ' / ' + SUS.length + ' · 🙂 +' + toplam + '</span></div>';
-  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Her süs köy sahnesinde görünür ve mutluluğu kalıcı artırır (en çok +14; şenlik süsleri ayrıca +1). Şenlik süslerinden aynı anda biri köyde durur. Mutluluk üretimi ve köylü doğumunu hızlandırır.', 'Each decoration shows in the village scene and permanently raises happiness (up to +14; festival decorations add +1 each). One festival decoration stands in the village at a time. Happiness speeds up output and villager births.') + '</small></p>';
-  h += '<div class="susl">' + SUS.map(function (x) {
-    const var_ = M.v[x.id]; if (x.sn) return susSnHtml(x, M, var_); const c = susBedel(x);
-    return '<div class="susr' + (var_ ? ' var' : '') + '"><img class="susi" src="' + susRes(x) + '" alt="' + x.i + '" width="38" height="38" loading="lazy"><span class="susm"><b>' + kkL(x.n[0], x.n[1]) + '</b><small>🙂 +' + x.h + (var_ ? '' : ' · ' + Object.keys(c).map(function (r) { return '<i class="ic ' + r + '"></i> ' + fmt(c[r]); }).join(' · ')) + '</small></span>' +
-      (var_ ? '<button class="sm g" data-sug="' + x.id + '" title="' + kkEsc(kkL('Sahnede göster / gizle', 'Show / hide in the scene')) + '">' + (M.g[x.id] ? '👁️‍🗨️' : '👁️') + '</button>' : '<button class="sm" data-sua="' + x.id + '"' + (susYeter(c) ? '' : ' disabled data-kilit="' + kkEsc(susEksik(c)) + '"') + '>' + kkL('Al', 'Buy') + '</button>') + '</div>';
-  }).join('') + '</div>';
+  h += '<p class="eff" style="margin:0 0 8px"><small>' + kkL('Her süs köy sahnesinde görünür ve mutluluğu kalıcı artırır (en çok +14). Mutluluk üretimi ve köylü doğumunu hızlandırır.', 'Each decoration shows in the village scene and permanently raises happiness (up to +14). Happiness speeds up output and villager births.') + '</small></p>';
+  h += '<div class="susl">' + SUS.filter(function (x) { return !x.sn; }).map(function (x) { return susNormHtml(x, M, M.v[x.id]); }).join('') + '</div>';
+  const sn = SUS.filter(function (x) { return x.sn; });
+  if (sn.length) h += '<h4 class="susb">' + kkL('Şenlik süsleri', 'Festival decorations') + '</h4><p class="eff" style="margin:0 0 8px"><small>' + kkL('Her biri ayrıca +1 mutluluk verir. Aynı anda biri köyde durur.', 'Each adds a further +1 happiness. One stands in the village at a time.') + '</small></p><div class="susl">' + sn.map(function (x) { return susSnHtml(x, M, M.v[x.id]); }).join('') + '</div>';
   return h;
 }
 function susCiz(zorla) { const el = $('susv'); if (!el) return; const pane = el.closest('.pane'); if (!zorla && pane && pane.classList.contains('hide')) return; kkYaz(el, susHtml()); }
 function susInit() {
   const st = document.createElement('style');
-  st.textContent = '#susv .susl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:5px}#susv .susr{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid var(--line);border-radius:10px}#susv .susr.var{border-color:#3C8A5A}#susv .susi{width:38px;height:38px;flex:none;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}#susv .susr:not(.var) .susi{opacity:.75}#susv .susm{flex:1;display:flex;flex-direction:column;min-width:0}#susv .susm b{font-size:13px}#susv .susm small{font-size:11px;color:var(--mute)}@media (max-width:360px){#susv .susl{grid-template-columns:1fr}}';
+  st.textContent = '#susv .susl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr));gap:8px}#susv .susr{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:14px;text-align:center}#susv .susr.var{border-color:#3C8A5A;box-shadow:0 0 0 1px #3C8A5A}' +
+    '#susv .susy{display:flex;align-items:center;justify-content:center;height:124px;border-radius:10px;background:radial-gradient(ellipse 60% 22% at 50% 86%,rgba(40,60,20,.34),transparent 72%),linear-gradient(180deg,rgba(150,196,222,.34) 0 52%,rgba(122,164,84,.42) 74%,rgba(96,138,62,.5))}#susv .susi{width:112px;height:112px;max-width:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}#susv .suse{font-size:72px;line-height:112px}' +
+    '#susv .sush,#susv .sust{position:absolute;top:13px;z-index:1;font-size:12px;font-weight:700;line-height:20px;border-radius:10px;color:#fff;pointer-events:none}#susv .sush{right:13px;padding:0 7px;background:rgba(30,22,12,.72)}#susv .sust{left:13px;width:20px;background:#2F7A4C}' +
+    '#susv .susr>b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}#susv .susr>small{flex:1;font-size:12px;line-height:1.35;color:var(--mute)}#susv .susc{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px}#susv .susc>span{white-space:nowrap}#susv .lack{color:var(--lack,#b5523a)}#susv .susr>button{width:100%;margin:2px 0 0;min-height:36px}#susv .susk{font-size:12px;line-height:1.25;min-height:36px;display:flex;align-items:center;justify-content:center;color:var(--mute)}#susv .susb{margin:14px 0 2px;font-size:14px}@media (max-width:340px){#susv .susl{grid-template-columns:1fr 1fr}#susv .susy{height:104px}#susv .susi{width:94px;height:94px}#susv .suse{font-size:60px;line-height:94px}}';
   document.head.appendChild(st);
   susSar();
   setTimeout(function () {
