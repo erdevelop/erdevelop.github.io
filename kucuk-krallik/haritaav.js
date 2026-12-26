@@ -174,7 +174,7 @@ function avHtml(tur) {
     const now = Date.now(); if (!window.mapOpen || now - son < 450) return; son = now;
     const sc = $('mapScroll'); if (!sc) return;
     if (!el || !document.body.contains(el)) {
-      el = document.createElement('button'); el.id = 'avCip'; el.type = 'button'; el.className = 'hide'; el.dataset.avg = '1'; sc.appendChild(el);
+      el = document.createElement('button'); el.id = 'avCip'; el.type = 'button'; el.className = 'hide'; el.dataset.avg = '1'; ($('hrSol') || sc).appendChild(el);
       const st = document.createElement('style'); st.textContent = '#avCip{position:absolute;left:10px;top:40px;z-index:2;display:flex;align-items:center;gap:6px;border:0;margin:0;padding:4px 10px;border-radius:12px;background:rgba(40,30,20,.62);color:#fbf1de;font:700 12px Nunito,system-ui,sans-serif;line-height:16px;min-height:28px;cursor:pointer;box-shadow:none}#avCip.hide{display:none}#avCip img{width:18px;height:18px;object-fit:contain}#avCip b{color:#FFE3A3;font-variant-numeric:tabular-nums}'; document.head.appendChild(st);
     }
     const A = acikL(), E = A && avEsik(A.k), kapali = !A || A.n >= E[E.length - 1] || !wTerHazir() || (typeof krhAcikMi === 'function' && krhAcikMi());

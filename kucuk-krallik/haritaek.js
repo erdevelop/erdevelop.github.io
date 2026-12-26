@@ -135,7 +135,7 @@
     c.restore();
   };
 
-  /* ekran koordinatlarında: orta karo rozeti ve mini harita */
+  /* ekran koordinatlarında: mini harita (ortadaki koordinat 17.386'dan beri arama kutusunda, haritaust.js) */
   let mini = null, miniT = 0, miniR = null;
   function miniHazirla(mw, mh, dpr) {
     const now = Date.now(); if (mini && now - miniT < 4000 && mini._w === mw) return mini; if (!WTERC || wTerRow >= 0) return null;
@@ -147,14 +147,10 @@
     mini = cv; miniT = now; return cv;
   }
   function w2m(x, y, r) { return [r.x + (x + WN * WTW / 2) / (WN * WTW) * r.w, r.y + (y + WTH / 2) / (WN * WTH) * r.h]; }
+  window.hrMiniYer = function () { return miniR; };
   window.hrEkranCiz = function (c, cw, ch, dpr, now) {
     if (!wTerHazir()) return;
     c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // orta karo rozeti
-    const t = hrTileAt(wcam.x, wcam.y), ok = hrIc(t[0], t[1]), s = '📍 ' + (ok ? t[0] + ':' + t[1] : '—') + '  ·  🏰 ' + KXY()[0] + ':' + KXY()[1];
-    c.font = '600 12px Nunito,system-ui,sans-serif'; const bw = c.measureText(s).width + 18;
-    c.fillStyle = 'rgba(40,30,20,.62)'; c.beginPath(); if (c.roundRect) c.roundRect(10, 10, bw, 24, 12); else c.rect(10, 10, bw, 24); c.fill();
-    c.fillStyle = '#fbf1de'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s, 19, 22.5);
     // mini harita
     const mw = Math.round(Math.max(110, Math.min(180, cw * .34))), mh = Math.round(mw / 2), r = { x: cw - mw - 10, y: ch - mh - 10, w: mw, h: mh };
     if (ch < mh + 90 || cw < 260) { miniR = null; c.restore(); return; }

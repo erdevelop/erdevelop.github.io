@@ -221,7 +221,7 @@ function wHint(){wEnsure();const army=lordArmyTot(),busy=(S.sefer||[]).length;
  if(army<1&&!busy)return {t:'Evde askerin yok. Önce <b>Ordu</b> sekmesinde asker eğit; sonra haritadaki hedeflere sefer gönderirsin.',b:'Orduya git',f:function(){mapKapa();const tb=document.querySelector('.tab[data-t="o"]');if(tb)tb.click();}};
  if(army<1)return {t:busy+' seferin yolda. Askerler dönünce yeni hedeflere gönderebilirsin.',b:null};
  const E=wEnts(),cand=[];E.forEach(function(e){const r=wEst(e);if(!r||!/kazan/.test(r))return;let pr=e.k==='ter'?0:e.k==='obj'?1+(e.o.lv/100):e.k==='wave'?2:e.k==='lord'?3+(e.l.tier||1)/10:9;cand.push({e:e,r:r,pr:pr});});cand.sort(function(a,b){return a.pr-b.pr});
- if(cand.length){const c=cand[0],e=c.e;return {t:'Öneri: <b>'+esc(e.label)+'</b> — '+c.r+'.'+(e.k==='ter'?' Fethedince kalıcı üretim verir.':e.k==='obj'?' Ganimet getirir.':''),b:'Göster',f:function(){wSelect(e);}};}
+ if(cand.length){const c=cand[0],e=c.e;return {t:'<b>'+esc(kkT(e.label))+'</b> · '+kkT(/kolay/.test(c.r)?'kolay':'kazanırsın'),b:'Göster',tek:1,f:function(){wSelect(e);}};}
  const res=E.filter(function(e){return e.k==='obj'&&e.o.k==='res'});
  return {t:'Şu an kolayca yenebileceğin bir hedef yok. Ordunu büyütürken <b>köylü kafilelerini</b> kaynak toplamaya gönder ya da <b>🔍 Ara</b> ile daha düşük seviyeli bir haydut kampı bul.',b:res.length?'Kaynak göster':'Kamp ara',f:function(){if(res.length)wSelect(res[0]);else w2SearchOpen('camp');}};}
 // ---- seçim, kamera kaydırma ----
@@ -287,7 +287,7 @@ function w2Ui(){const m=$('mapFull');if(!m||$('w2guide'))return;const hd=m.query
  $('w2gb').onclick=function(){if(window._w2hint&&window._w2hint.f)window._w2hint.f();};
  s.addEventListener('click',w2SearchClick);}
 var w2Last='';
-function w2Guide(){const el=$('w2gt');if(!el)return;const now=Date.now();if(window._w2ht&&now-window._w2ht<1500)return;window._w2ht=now;const h=wHint();window._w2hint=h;const key=h.t+'|'+(h.b||'');if(key===w2Last)return;w2Last=key;el.innerHTML='💡 '+h.t;const b=$('w2gb');b.textContent=h.b||'';b.style.display=h.b?'':'none';}
+function w2Guide(){const el=$('w2gt');if(!el)return;const now=Date.now();if(window._w2ht&&now-window._w2ht<1500)return;window._w2ht=now;const h=wHint();window._w2hint=h;const key=h.t+'|'+(h.b||'');if(key===w2Last)return;w2Last=key;el.innerHTML='💡 '+h.t;el.parentNode.classList.toggle('hrTek',!!h.tek);const b=$('w2gb');b.textContent=h.b||'';b.style.display=h.b?'':'none';}
 var w2S={k:'camp',lv:1};
 function w2MinLv(k){return k==='camp'?kkKampMin():1;}
 function w2MaxLv(k){return k==='camp'?Math.max(5,(S.wave||1)+5):resSvMax();}
