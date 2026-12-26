@@ -330,7 +330,7 @@ function tkCiz() {
 function tkPanelIc() {
   const T = tk(), oz = tkOzelAktif(), sek = [['g', kkL('Gün', 'Day'), T.g.p + '⭐'], ['h', kkL('Hafta', 'Week'), T.h.p + '⭐'], ['a', kkL('Ay', 'Month'), T.a.m + '📜'], ['y', kkL('Yıl', 'Year'), tkMadalya() + '🏅']];
   sek.push(['o', oz ? tkOzIk(oz) : '🎉', kkL('Şenlik', 'Festival')]);
-  const hz = tkHazirSek(); if (tkAcikPencere()) hz.g++; // 17.384: alınacak ödülü (ya da açık saat penceresi) olan sekmede kırmızı nokta
+  const hz = tkHazirSek(); if (tkAcikPencere()) hz.g++; // 17.385: alınacak ödülü (ya da açık saat penceresi) olan sekmede kırmızı nokta
   return '<div class="tksk">' + sek.map(function (x) { const n = hz[x[0]]; return '<button class="' + (tkSekme === x[0] ? 'on' : '') + (n ? ' hz' : '') + '" data-tks="' + x[0] + '"' + (n ? ' title="' + kkL('Alınacak ödül var', 'Reward to claim') + '"' : '') + '>' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
     '<div class="tkic">' + (tkSekme === 'h' ? tkHaftaHtml() : tkSekme === 'a' ? tkAyHtml() : tkSekme === 'y' ? tkYilHtml() : tkSekme === 'o' ? tkOzelHtml() : tkGunHtml()) + '</div>';
 }
