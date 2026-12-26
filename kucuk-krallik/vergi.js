@@ -32,6 +32,11 @@ function hznTopla() {
   toast('🏛️ ' + kkL('Vergi dairesinden ', 'Collected ') + fmt(g) + kkL(' altın toplandı', ' gold in taxes'));
   try { sfx('coin'); } catch (e) { } try { save(); render(); } catch (e) { }
 }
+// 17.387: liste kutuya döndü; kasanın çubuğu ve Topla bina penceresinde
+function hznBdHtml() {
+  const d = $('hznD'), b = $('hznT'); if (!d || !b || !(S.lv.vergi > 0)) return '';
+  return '<div class="hznd hznw' + (d.classList.contains('dolu') ? ' dolu' : '') + '">' + d.innerHTML + '</div><button type="button" class="sm hznwT" data-hznt="1"' + (b.disabled ? ' disabled' : '') + '>' + kkEsc(b.textContent) + '</button>';
+}
 function hznCiz() {
   const c = $('c-vergi'); if (!c) return;
   let b = $('hznT');
@@ -44,17 +49,19 @@ function hznCiz() {
   const kal = dolu ? kkL('Kasa dolu, birikim durdu', 'Vault full, income stopped') : kkL('dolmasına ', 'full in ') + (typeof kkSure === 'function' ? kkSure((k - g) / Math.max(1e-9, hznSn()) * 1000) : Math.ceil((k - g) / Math.max(1e-9, hznSn()) / 60) + ' dk');
   const h = '<div class="hznb"><i style="width:' + yuz.toFixed(1) + '%"></i></div><small>' + kkL('Kasa ', 'Vault ') + fmt(Math.floor(g)) + ' / ' + fmt(Math.floor(k)) + ' · ' + fmt(Math.round(hznSn() * 3600)) + kkL(' altın/saat · ', ' gold/h · ') + kal + '</small>';
   if (d._h !== h) { d.innerHTML = h; d._h = h; } d.classList.toggle('dolu', dolu);
+  c.classList.toggle('bkTop', yuz >= 25); // kutuda 🪙 düğmesi kasa çeyrek dolunca görünür
 }
 function hznInit() {
   if (typeof EFX !== 'undefined') EFX.vergi = function (l) { const a = fmt(hznSaat(Math.max(1, l))), b = fmt(hznSaat(l + 1)); return kkL('Vergi: saatte ' + a + ' → ' + b + ' altın · kasa ' + HZN_SAAT + ' saat', 'Tax: ' + a + ' → ' + b + ' gold per hour · vault ' + HZN_SAAT + ' h'); };
   if (typeof YLD !== 'undefined' && !YLD.vergi) YLD.vergi = { e: { hzn: .05 }, d: ['vergi geliri +%5', 'tax income +5%'] };
-  try { if (typeof BILGI !== 'undefined' && !BILGI.vergi) BILGI.vergi = function () { return [['Vergi dairesi', 'Tax office'], [[['Nasıl çalışır?', 'How does it work?'], ['Krallığının üretiminden vergi toplar. Altın binanın kasasında birikir; kartındaki “Topla” ile alırsın. Kasa ' + HZN_SAAT + ' saatlik geliri alır, dolunca birikim durur.', 'Taxes your kingdom’s production. Gold piles up in the vault; take it with “Collect” on its card. The vault holds ' + HZN_SAAT + ' hours of income and stops when full.']], [['Gelir', 'Income'], ['Saatte 800 + seviye × 10 altın (Sv 1: 810, Sv 20: 1.000, Sv 40: 1.200). Altının değeri oyun boyunca sabittir: gelir üretimle katlanmaz. Mutluluk, ustalık yıldızları (+%5/yıldız), Altın Çağ (+%15) ve olaylardaki üretim etkileri artırır.', '800 + level × 10 gold per hour (Lv 1: 810, Lv 20: 1,000, Lv 40: 1,200). Gold keeps the same value all game: income does not multiply with production. Raised by happiness, mastery stars (+5% each), the Golden Age (+15%) and production events.']]]]; }; } catch (e) { }
+  try { if (typeof BILGI !== 'undefined' && !BILGI.vergi) BILGI.vergi = function () { return [['Vergi dairesi', 'Tax office'], [[['Nasıl çalışır?', 'How does it work?'], ['Krallığının üretiminden vergi toplar. Altın binanın kasasında birikir; binanın penceresindeki “Topla” ile alırsın. Kasa ' + HZN_SAAT + ' saatlik geliri alır, dolunca birikim durur.', 'Taxes your kingdom’s production. Gold piles up in the vault; take it with “Collect” in its window. The vault holds ' + HZN_SAAT + ' hours of income and stops when full.']], [['Gelir', 'Income'], ['Saatte 800 + seviye × 10 altın (Sv 1: 810, Sv 20: 1.000, Sv 40: 1.200). Altının değeri oyun boyunca sabittir: gelir üretimle katlanmaz. Mutluluk, ustalık yıldızları (+%5/yıldız), Altın Çağ (+%15) ve olaylardaki üretim etkileri artırır.', '800 + level × 10 gold per hour (Lv 1: 810, Lv 20: 1,000, Lv 40: 1,200). Gold keeps the same value all game: income does not multiply with production. Raised by happiness, mastery stars (+5% each), the Golden Age (+15%) and production events.']]]]; }; } catch (e) { }
   if (!S.hzn) S.hzn = { g: 0, t: Date.now() };
   const st = document.createElement('style');
-  st.textContent = ':root #c-vergi>.hznd{order:3;flex:1 0 100%;margin:4px 0 2px}#c-vergi .hznd small{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-top:3px}' +
-    '#c-vergi .hznb{height:6px;border-radius:3px;background:color-mix(in srgb,#d6a93a 20%,transparent);overflow:hidden}#c-vergi .hznb i{display:block;height:100%;background:#d6a93a}' +
-    '#c-vergi .hznd.dolu .hznb i{background:#e0a020}#c-vergi .hznd.dolu small{color:#b07a10}';
+  st.textContent = '.hznw{margin:8px 0 6px}.hznwT{width:100%;margin:0 0 6px}.hznd small{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-top:3px}' +
+    '.hznb{height:6px;border-radius:3px;background:color-mix(in srgb,#d6a93a 20%,transparent);overflow:hidden}.hznb i{display:block;height:100%;background:#d6a93a}' +
+    '.hznd.dolu .hznb i{background:#e0a020}.hznd.dolu small{color:#b07a10}';
   document.head.appendChild(st);
+  document.addEventListener('click', function (e) { const b = e.target.closest && e.target.closest('button[data-hznt]'); if (b && !b.disabled) hznTopla(); });
   if (typeof renderQ === 'function') { const o = renderQ; renderQ = function () { const r = o.apply(this, arguments); try { hznCiz(); } catch (e) { } return r; }; }
   hznCiz();
   // 17.341: lonca eşiği mektuplarında alınmamış, üretimle hesaplanmış altın sabit değere iner

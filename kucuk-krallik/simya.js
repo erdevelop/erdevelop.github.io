@@ -188,7 +188,8 @@ function simKartHtml() {
     if (lv >= SIM_MAX) { ust = kkL('En üst seviye', 'Max level'); dug = '<button data-simk="1" class="sm g">' + kkL('Aç', 'Open') + '</button>'; }
     else { const c = simUpBedel(lv); ust = simBedelYaz(c) + ' · ' + tm(simUpSure(lv)); dug = '<button data-siu="1"' + (simYeter(c) ? '' : ' disabled') + '>' + (lv ? kkL('Yükselt', 'Upgrade') : kkL('Kur', 'Build')) + '</button>'; }
   }
-  return '<img class="bimg" src="kucuk-krallik/sahne/simya-' + simKademe(Math.max(1, lv)) + '.webp?v=1" alt="" loading="lazy" decoding="async"><div class="top"><h3>' + kkL('Simya kulesi', 'Alchemy tower') + '</h3><span class="lv">' + (lv ? kkL('Sv ', 'Lv ') + lv : kkL('kurulmadı', 'not built')) + (M.up ? ' ↑' : '') + '</span></div><p class="eff">' + ef + '</p><div class="foot"><span class="cost">' + ust + '</span><span class="btns">' + dug + '</span></div>';
+  return '<img class="bimg" src="kucuk-krallik/sahne/simya-' + simKademe(Math.max(1, lv)) + '.webp?v=1" alt="" loading="lazy" decoding="async"><div class="top"><h3>' + kkL('Simya kulesi', 'Alchemy tower') + '</h3><span class="lv">' + (lv ? kkL('Sv ', 'Lv ') + lv : kkL('kurulmadı', 'not built')) + (M.up ? ' ↑' : '') + '</span></div><p class="eff">' + ef + '</p><div class="foot"><span class="cost">' + ust + '</span><span class="btns">' + dug + '</span></div>' +
+    '<span class="bkD' + (M.up ? ' vur' : '') + '">' + (M.up ? '🔨 ' + ust : M.k.length ? '🫕 ' + M.k.length + '/' + simKazan() : lv >= SIM_MAX ? kkL('Kazan boş', 'Cauldron free') : '⏱ ' + tm(simUpSure(lv))) + '</span>'; // 17.387 üçlü kutunun durum satırı
 }
 function simKartCiz() {
   let a = $('c-simya');
@@ -204,6 +205,7 @@ function simKartCiz() {
   const gizle = !simAcik() && !(S.sim && S.sim.lv);
   a.classList.toggle('hide', gizle); if (gizle) return;
   const h = simKartHtml(); if (a._h !== h) { a._h = h; a.innerHTML = h; }
+  a.dataset.bkd = sim().up ? 'ins' : a.querySelector('button[data-siu]:not([disabled])') ? 'ok' : '';
 }
 function simBuyuHtml() {
   const M = sim(), now = Date.now();

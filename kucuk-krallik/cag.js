@@ -216,7 +216,7 @@ function yldMetin(n) { return '★'.repeat(n) + '☆'.repeat(YLD_MAX - n); }
 function cagKart(k, l, b) {
   const n = kkYildiz(k), dg = kkDoygun(k), sinir = kkSinir(k), Y = YLD[k], c = $('c-' + k);
   if (c) { c.classList.add('sinirda'); c.classList.toggle('usta', n >= YLD_MAX); }
-  const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + yldMetin(n) : '');
+  const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + (c && c.parentNode.id === 'list' ? '★' + n : yldMetin(n)) : ''); // 17.387: üçlü kutuda ★3
   const ef = $('ef-' + k);
   const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[+−\-\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[+−\-\d.,%\s]+/, '') : '') : '';
   const rq = D[k].req ? D[D[k].req] : null;

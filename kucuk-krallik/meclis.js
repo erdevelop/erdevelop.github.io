@@ -156,6 +156,10 @@ function mclKartHtml() {
   }
   return h;
 }
+// 17.387: liste kutuya döndü; yuvalar bina penceresinde
+function mclBdHtml() { return mclLv() < 1 ? '' : '<p class="bdh2">🏛️ ' + kkL('Kanun yuvaları', 'Law seats') + '</p><div class="mcld mclw">' + mclKartHtml() + '</div>'; }
+function mclDurdu() { const M = mcl(), n = mclYuvaSay(mclLv()); for (let i = 0; i < n; i++) if (M.y[i] && MCL[M.y[i]] && mclEksik(i) && !mclGecisKalan(i)) return true; return false; }
+function mclYuvaTik(e) { const r = e.target.closest && e.target.closest('.mclw [data-mcy]'); if (!r || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); mclSecAc(+r.dataset.mcy); }
 function mclCiz() {
   const c = $('c-meclis'); if (!c) return;
   let d = $('mclD'); if (!d) { d = document.createElement('div'); d.id = 'mclD'; d.className = 'mcld'; d.addEventListener('click', function (e) { const r = e.target.closest('[data-mcy]'); if (r) { e.stopPropagation(); mclSecAc(+r.dataset.mcy); } }); d.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest('[data-mcy]'); if (r) { e.preventDefault(); e.stopPropagation(); mclSecAc(+r.dataset.mcy); } }); }
@@ -252,7 +256,8 @@ function mclInit() {
   if (typeof kkBufSar === 'function') kkBufSar('mcl', mclBuf);
   mclSar();
   const st = document.createElement('style');
-  st.textContent = ':root #c-meclis>.mcld{order:3;flex:1 0 100%;display:grid;gap:5px;margin:4px 0 2px}' +
+  document.addEventListener('click', mclYuvaTik); document.addEventListener('keydown', mclYuvaTik);
+  st.textContent = '.mclw{display:grid;gap:5px;margin:4px 0 6px}' +
     '.mcld .mcly,#mclv .mclr{display:flex;align-items:center;gap:9px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--card,#fff) 85%,#c9a145 15%)}' +
     '.mcld .mcly{cursor:pointer}.mcld .mcly.kap{cursor:default;opacity:.65;background:none;border-style:dashed}.mcld .mcly:focus-visible{outline:2px solid var(--acc)}' +
     '.mcld .mcli,#mclv .mcli{font-size:19px;line-height:1}.mcld .mclm,#mclv .mclm{flex:1;min-width:0;display:flex;flex-direction:column}.mcld .mclm b,#mclv .mclm b{font-size:13.5px}' +

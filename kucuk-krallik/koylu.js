@@ -183,6 +183,9 @@ function kyBdEk(k, det) {
   if (k === 'main') return kyEgitIcerik();
   if (KY_IS[k]) return det ? kyIsIcerik(k) : kyIsKisa(k);
   if (k === 'store') return kyDepoIcerik();
+  if (typeof bdIcMi === 'function' && bdIcMi()) return ''; // iç mekânda kasa ve yuvalar odanın kendisinde
+  if (k === 'vergi') return hznBdHtml();
+  if (k === 'meclis') return mclBdHtml();
   return ''; // kışlanın asker sınırı birimdetay.js buBdEk içinde
 }
 function kyEvKisa() {
