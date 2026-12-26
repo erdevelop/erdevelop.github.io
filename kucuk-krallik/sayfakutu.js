@@ -68,6 +68,15 @@ const SKT = {
       { k: 'sef', bk: 'kahraman', id: ['kahv'], res: 'ikon/t-h', emo: '🦸', ad: ['Sefer komutanları', 'March commanders'], alt: function () { const n = kahListe().length; return n ? kkL(n + ' komutan', n + (n > 1 ? ' commanders' : ' commander')) : kkL('henüz yok', 'none yet'); } }
     ]
   },
+  t: { // 17.390
+    kutu: [
+      { k: 'tak', bk: 'tuccar', res: 'ikon/b-takas', emo: '⚖️', ad: ['Takas', 'Trade'], alt: function () { const l = S.lv.trader || 0; return l ? kkL('oran %' + Math.round(trate(l) * 100), 'rate ' + Math.round(trate(l) * 100) + '%') : '🔒 ' + kkL('önce Tüccar inşa et', 'build the Merchant first'); } },
+      { k: 'sef', bk: 'kervan', res: 'ikon/b-kervanyol', emo: '🐎', ad: ['Ticaret seferi', 'Trade run'], hazir: function () { return !!S.caravan && Date.now() >= S.caravan.e; },
+        alt: function () { return this.hazir() ? kkL('kervan döndü, ganimeti al', 'the caravan is back, collect') : S.caravan ? kkL('yolda · dönüş ', 'on the road · back in ') + tm((S.caravan.e - Date.now()) / 1000) : (S.lv.trader || 0) ? kkL('kervan yola çıkmaya hazır', 'the caravan is ready to go') : '🔒 ' + kkL('önce Tüccar inşa et', 'build the Merchant first'); }, pil: function () { return this.hazir() ? kkL('hazır', 'ready') : ''; }, odul: function () { return this.hazir(); } },
+      { k: 'paz', id: ['pzrv'], res: 'ikon/b-pazar', emo: '🤝', ad: ['Oyuncu pazarı', 'Player market'], alt: function () { return kkL('oyuncularla kaynak takası', 'swap resources with players'); } },
+      { k: 'haz', bk: 'hazine', res: 'ikon/b-hazine', emo: '🏦', ad: ['Hazine', 'Treasury'], alt: function () { return fmt((S.bank && S.bank.g) || 0) + kkL(' altın güvende', ' gold kept safe'); } }
+    ]
+  },
   b: {
     son: true, // kutular bina listesinin altında
     kutu: [

@@ -123,22 +123,27 @@ function krvAl() {
   save(); render();
   kkMAc('🐎 ' + kkL('Kervan döndü', 'The caravan is back'), '<div class="krvol buyuk">' + h + '</div><p class="eff"><small>' + (od.ustaC ? kkL('Eşyalar çantana, üstat çağrısı Üstat sekmesine eklendi.', 'Items went to your bag, the master call to the Masters tab.') : kkL('Eşyalar çantana eklendi.', 'Items were added to your bag.')) + '</small></p><div class="btns" style="justify-content:center"><button data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>');
 }
+// hedefin resmi: ikon/trs-<yol>.webp (17.390)
+function krvRes(Y) { return '<img src="kucuk-krallik/ikon/trs-' + Y.id + '.webp" alt="" decoding="async">'; }
 function krvHtml() {
   const c = S.caravan;
   if (c) {
     const Y = KRV_YOL.find(function (y) { return y.id === c.y; }), hazir = Date.now() >= c.e, yuk = '<i class="ic ' + c.r + '"></i> ' + fmt(c.amt) + ' ' + krvAd(c.r);
-    let h = '<p class="eff" style="margin:0 0 8px"><b>🐎 ' + (hazir ? kkL('Kervan döndü!', 'The caravan is back!') : (Y ? Y.i + ' ' + kkL(Y.n[0], Y.n[1]) : kkL('Kervan yolda', 'Caravan on the road'))) + '</b><br>' + kkL('Yük: ', 'Cargo: ') + yuk + (hazir ? '' : ' · ' + kkL('dönüş ', 'back in ') + '<b data-krvk></b>') + '</p>';
+    let h = (Y ? '<div class="krvb">' + krvRes(Y) + '</div>' : '') + '<p class="eff" style="margin:0 0 8px"><b>🐎 ' + (hazir ? kkL('Kervan döndü!', 'The caravan is back!') : (Y ? kkL(Y.n[0], Y.n[1]) : kkL('Kervan yolda', 'Caravan on the road'))) + '</b><br>' + kkL('Yük: ', 'Cargo: ') + yuk + (hazir ? '' : ' · ' + kkL('dönüş ', 'back in ') + '<b data-krvk></b>') + '</p>';
     if (!hazir) h += '<p class="eff" style="margin:0"><small>' + (c.od ? kkL('Dönünce ganimeti buradan alırsın.', 'Collect the loot here when it returns.') + (c.esk ? ' 🛡️ ' + kkL('Muhafızlı: +1 ganimet.', 'Escorted: +1 loot.') : '') : '~' + fmt(c.gold || 0) + ' ' + kkL('altın', 'gold')) + '</small></p>';
     return h + (hazir ? '<button id="krvc" data-krval="1">🎁 ' + (c.od ? kkL('Ganimeti al', 'Collect loot') : kkL('Teslim al (' + fmt(c.gold || 0) + ' altın)', 'Collect (' + fmt(c.gold || 0) + ' gold)')) + '</button>' : '');
   }
   const tic = (S.lv.trader || 0) >= 1, ek = Math.round(krvEkSans(krvR) * 100);
   let h = '<p class="eff" style="margin:0 0 8px">' + kkL('Fazla kaynağını yola çıkar, kervan hızlandırma, sandık, komutan ve üstat ganimetiyle dönsün.', 'Send spare resources; the caravan returns with speed-ups, crates and commander or master loot.') + '</p>' +
     '<div class="btns wrapb krvrs">' + Object.keys(KRV_AD).map(function (r) { return '<button class="sm' + (r === krvR ? '' : ' g') + '" data-krvr="' + r + '" aria-label="' + krvAd(r) + '" aria-pressed="' + (r === krvR) + '"><i class="ic ' + r + '"></i></button>'; }).join('') + '</div>';
+  h += '<div class="krvg">';
   KRV_YOL.forEach(function (Y) {
     const n = krvYuk(Y), ok = tic && (S[krvR] || 0) >= n, nd = Y.nadir, kom = (nd.kartc || 0) + (nd.secp || 0);
-    h += '<div class="krvy"><div><b>' + Y.i + ' ' + kkL(Y.n[0], Y.n[1]) + '</b> <small>⏱ ' + tm(Y.sa * 3600) + '</small><br><span class="' + ((S[krvR] || 0) >= n ? '' : 'lack') + '"><i class="ic ' + krvR + '"></i> ' + fmt(n) + '</span><br><small>🎁 ' + kkL(Y.adet + ' ganimet · üstat %' + Math.round((nd.ustaC || 0) * 100) + ' · komutan %' + Math.round(kom * 100), Y.adet + ' loot · master ' + Math.round((nd.ustaC || 0) * 100) + '% · commander ' + Math.round(kom * 100) + '%') + '</small></div>' +
+    h += '<div class="krvy">' + krvRes(Y) + '<b>' + kkL(Y.n[0], Y.n[1]) + '</b><small>⏱ ' + tm(Y.sa * 3600) + '</small><span class="' + ((S[krvR] || 0) >= n ? '' : 'lack') + '"><i class="ic ' + krvR + '"></i>' + fmt(n) + '</span>' +
+      '<small>🎁 ' + kkL(Y.adet + ' ganimet', Y.adet + ' loot') + '</small><small>' + kkL('üstat %' + Math.round((nd.ustaC || 0) * 100), 'master ' + Math.round((nd.ustaC || 0) * 100) + '%') + '</small><small>' + kkL('komutan %' + Math.round(kom * 100), 'commander ' + Math.round(kom * 100) + '%') + '</small>' +
       '<button class="sm" data-krvy="' + Y.id + '"' + (ok ? '' : ' disabled data-kilit="' + kkEsc(tic ? kkL('Yeterli ' + krvAd(krvR) + ' yok', 'Not enough ' + krvAd(krvR)) : kkL('Önce Tüccar inşa et', 'Build the Merchant first')) + '"') + '>' + kkL('Gönder', 'Send') + '</button></div>';
   });
+  h += '</div>';
   return h + '<p class="eff" style="margin:8px 0 0"><small>' + kkL('Ek ganimet şansı: %' + ek + ' (Tüccar seviyesi ve ' + krvAd(krvR) + ' piyasası)', 'Extra loot chance: ' + ek + '% (Merchant level and the ' + krvAd(krvR) + ' market)') + '</small></p>';
 }
 // yalnız değişince yeniden yazılır (düğmeler dokunurken yenilenmesin); kalan süre ayrı
@@ -149,7 +154,7 @@ function renderCaravan() {
 function krvKur() {
   const el = $('krvv'); if (!el) return;
   const st = document.createElement('style');
-  st.textContent = '#krvv .krvrs{margin-bottom:8px;gap:6px}#krvv .krvrs button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px}#krvv .krvy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.5}#krvv .krvy small{color:var(--mute)}#krvv .krvy button{flex:none}#krvv .lack{color:var(--lack)}.krvol{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-items:flex-start;margin:4px 0 10px}.krvo{display:inline-flex;align-items:center;gap:6px;font-weight:700}.krvol.buyuk .krvo{flex-direction:column;width:104px;text-align:center;font-size:13px}.krvol.buyuk .krvo img{width:64px;height:64px;object-fit:contain}';
+  st.textContent = '#krvv .krvrs{margin-bottom:8px;gap:6px}#krvv .krvrs button{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px}#krvv .krvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#krvv .krvy{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:8px 5px;border:1px solid var(--line);border-radius:12px;text-align:center;font-size:13px;line-height:1.3}#krvv .krvy img{width:100%;max-width:110px;aspect-ratio:1/1;object-fit:contain}#krvv .krvy small{color:var(--mute);font-size:11.5px}#krvv .krvy button{width:100%;margin-top:auto;padding-left:2px;padding-right:2px}#krvv .krvb{text-align:center}#krvv .krvb img{width:150px;height:150px;object-fit:contain}#krvv .lack{color:var(--lack)}.krvol{display:flex;flex-wrap:wrap;gap:12px 8px;justify-content:center;align-items:flex-start;margin:4px 0 10px}.krvo{display:inline-flex;align-items:center;gap:6px;font-weight:700}.krvol.buyuk .krvo{flex-direction:column;width:104px;text-align:center;font-size:13px}.krvol.buyuk .krvo img{width:64px;height:64px;object-fit:contain}';
   document.head.appendChild(st);
   el.addEventListener('click', function (e) {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
