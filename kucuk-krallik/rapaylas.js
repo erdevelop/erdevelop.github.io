@@ -292,7 +292,7 @@ async function kkRapResim(r) {
   const yuk = {}, is = [];
   const ekle = function (key, src) { if (!yuk[key]) { yuk[key] = 1; is.push(kkRpImg(src).then(function (im) { yuk[key] = im; })); } };
   ka.concat(ke).forEach(function (k) { ekle('b' + k, 'kucuk-krallik/birim/' + k + '.webp'); });
-  if (r.hay && RAP_HAYR[r.hay.t]) ekle('h', 'kucuk-krallik/hedef/' + r.hay.t + '.webp');
+  if (r.hay && kkRapHayRes(r.hay.t)) ekle('h', kkRapHayRes(r.hay.t));
   const l = r.loot || {}; for (const k in RAP_RAD) if (l[k]) ekle('k' + k, 'kucuk-krallik/ikon/k-' + k + '.webp');
   const km = (r.kmk || []).slice(0, 4);
   km.forEach(function (k) { if (k.kart && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[k.kart]) ekle('m' + k.kart, 'kucuk-krallik/komutan/' + k.kart + '.webp'); });
@@ -363,7 +363,7 @@ async function kkRapResim(r) {
     if (p2 > 0) { kkRpYuv(c, bx, by, Math.max(9, bw * p2), 9, 4.5); c.fillStyle = '#e0675a'; c.fill(); }
     c.font = '600 12px ' + F; c.fillStyle = SOL; c.fillText('❤️ ' + fmt(hv.c2) + ' / ' + fmt(hv.can0), xe + CW / 2, by + 26);
     c.font = '800 12px ' + F; c.fillStyle = r.win ? '#9be3a6' : '#ff8f80';
-    c.fillText(r.yer === 'canavar' ? (hv.c2 <= 0 ? '☠ ' + kkL('yıkıldı', 'slain') : '↩️ ' + kkL('ordu geri çekildi', 'army pulled back')) : r.win ? '☠ ' + kkL('avlandı', 'hunted') : '🩸 ' + kkL('yaralı kaçtı', 'fled wounded'), xe + CW / 2, by + 44);
+    c.fillText(r.yer === 'canavar' ? (hv.c2 <= 0 ? '☠ ' + kkL('yıkıldı', 'slain') : '↩️ ' + kkL('ordu geri çekildi', 'army pulled back')) : r.yer === 'gok' ? (r.win ? '☠ ' + kkL('yenildi', 'defeated') : '↩️ ' + kkL('ordu geri çekildi', 'army pulled back')) : r.win ? '☠ ' + kkL('avlandı', 'hunted') : '🩸 ' + kkL('yaralı kaçtı', 'fled wounded'), xe + CW / 2, by + 44);
   } else {
     ke.forEach(function (k, i) { satir(xe, k, r.E1, r.E0, KIR)(i); });
     if (ke.length) top(xe, r.E1, r.E0, r.win && kkTot(r.E1) < .5 ? ['☠ ' + kkL('yenildi', 'defeated'), '#9be3a6'] : null);

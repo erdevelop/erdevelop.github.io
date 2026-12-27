@@ -19,8 +19,8 @@ const HUD_SOL = [
   ['onr', 'me-hokka', 'Öneri', 'Feedback', 'f:onrAc'],
   // 17.287: Ansiklopedi (ansiklopedi.js); sütun ters dizildiği için ilk satır menünün en altında
   ['ans', 'u-ansiklopedi', 'Ansiklopedi', 'Encyclopedia', 'f:ansAc'],
-  // 17.363: İkinci şehir (ikincisehir.js); Hanedanlık'tan önce görünmez (iseAcik)
-  ['ise', 'b-kalegorunum', 'İkinci şehir', 'Second city', 'f:iseAc'],
+  // Gök Diyarı (gokdiyari.js); Hanedanlık'tan önce görünmez (gokAcik)
+  ['gok', 'gk-gok', 'Gök Diyarı', 'Sky Realm', 'f:gokAc'],
   ['etk', 'u-etkinlik', 'Etkinlik', 'Events', 'etk'],
   ['g', 't-g', 'Görevler', 'Quests', 't:g'],
   ['l', 't-l', 'Lord', 'Lord', 't:l'],
@@ -103,7 +103,7 @@ function hudDurum(ne) {
     const pr = o.querySelector('.prz'), say = pr && !pr.classList.contains('hide') ? pr.textContent.trim() : '';
     return { var: !o.classList.contains('kkGizliD') && !(v === 'mapBtn' && o.classList.contains('hide')), say: say, sayBil: !!(say && pr.classList.contains('bil')) };
   }
-  if (ne === 'f:iseAc') return { var: typeof iseAcik === 'function' && iseAcik() };
+  if (ne === 'f:gokAc') return { var: typeof gokAcik === 'function' && gokAcik() };
   return { var: true };
 }
 function hudCiz() {

@@ -137,7 +137,7 @@ function kkRapZaman(t) {
 function kkRapIkon(r) { return r.yer === 'siginma' ? '🏚️' : r.yer === 'kusatma' ? '🏯' : r.yer === 'canavar' ? '👹' : r.yer === 'savunma' ? (r.win ? '🛡️' : '🔥') : (r.win ? '🏆' : '💀'); }
 function kkRapSonuc(r) {
   if (r.yer === 'siginma') return kkL('sığındın', 'sheltered');
-  if (r.hay && r.yer !== 'canavar' && typeof hayRapSonuc === 'function') return hayRapSonuc(r);
+  if (r.hay && r.yer !== 'canavar' && r.yer !== 'gok' && typeof hayRapSonuc === 'function') return hayRapSonuc(r);
   if (r.yer === 'canavar') return r.yikildi ? kkL('canavar yıkıldı', 'monster slain') : fmt(r.hasar || 0) + (r.dunya ? kkL(' puan', ' points') : kkL(' hasar', ' damage'));
   if (r.yer === 'kusatma') return r.yikildi ? kkL('sur yıkıldı', 'walls fell') : kkL('sura hasar', 'wall damage');
   if (r.yer === 'savunma') return r.win ? kkL('püskürtüldü', 'repelled') : kkL('yağmalandı', 'plundered');
@@ -185,6 +185,8 @@ const kkRapDty = {}; // bu oturumda detayı açık raporlar
 /* 17.140: rapor özeti "karşı karşıya" düzeninde (Erdal A tasarımını seçti): sonuç bandı, solda ordun (birlik resimleri),
    sağda düşman (birlikler ya da hayvan resmi, can çubuğu), simgeli ganimet kutuları, komutanlar, "neden" çipleri */
 const RAP_HAYR = { kurt: 1, domuz: 1, ayi: 1, kaplan: 1, mamut: 1 };
+// hayvanın resmi: haritadakiler hedef/, gök koruyucuları gok-diyari/yar- (gokdiyari.js); yoksa ''
+function kkRapHayRes(t) { return RAP_HAYR[t] ? 'kucuk-krallik/hedef/' + t + '.webp' : /^gk-/.test(t || '') ? 'kucuk-krallik/gok-diyari/yar-' + t.slice(3) + '.webp' : ''; }
 function kkRapIyi(r) { return !(r.yer === 'siginma' || (!r.win && r.yer !== 'kusatma' && r.yer !== 'canavar')); }
 function kkRapBirlik(o1, o0, k, dus, col) {
   const a0 = o0[k] || 0, a1 = o1[k] || 0;
@@ -210,20 +212,20 @@ function kkRapOzet(r) {
   }
   if (r.hay) {
     const hv = r.hay, p = hv.can0 ? Math.max(0, Math.min(1, hv.c2 / hv.can0)) : 0, p1 = hv.can0 ? Math.max(0, Math.min(1, hv.c1 / hv.can0)) : 0;
-    const im = RAP_HAYR[hv.t] ? '<img src="kucuk-krallik/hedef/' + hv.t + '.webp" alt="" loading="lazy">' : '<span class="rvemo">' + hv.i + '</span>';
+    const im = kkRapHayRes(hv.t) ? '<img src="' + kkRapHayRes(hv.t) + '" alt="" loading="lazy">' : '<span class="rvemo">' + hv.i + '</span>';
     sag = '<div class="rvcol e"><p class="rvch">🔴 ' + kkL('DÜŞMAN', 'ENEMY') + '</p><div class="rvbig' + (r.win ? ' yen' : '') + '">' + im + '<b>' + kkEsc(kkL(hv.n[0], hv.n[1])) + '</b>' +
       '<span class="rvcan" title="' + kkL('can', 'health') + '"><i class="d" style="width:' + (p1 * 100).toFixed(1) + '%"></i><i class="s" style="width:' + (p * 100).toFixed(1) + '%"></i></span>' +
       '<small>❤️ ' + fmt(hv.c2) + ' / ' + fmt(hv.can0) + (hv.c1 > hv.c2 ? ' <span class="rk">−' + fmt(hv.c1 - hv.c2) + '</span>' : '') + '</small>' +
       '<small>⚔️ ' + fmt(hv.vur) + ' · 🛡️ ' + (typeof hayYuz === 'function' ? hayYuz(hv.z) : '') + '</small>' +
       (typeof hayZyAd === 'function' && hv.zy ? '<small>🎯 ' + kkL('zayıf yanı: ', 'weak spot: ') + kkEsc(hayZyAd(hv)) + '</small>' : '') +
-      '<small class="' + (r.win ? 'rvok' : 'rk') + '">' + (r.yer === 'canavar' ? (hv.c2 <= 0 ? '☠ ' + kkL('yıkıldı', 'slain') : '↩️ ' + kkL('ordun geri çekildi', 'your army pulled back')) : r.win ? '☠ ' + kkL('avlandı', 'hunted') : '🩸 ' + kkL('yaralı kaçtı', 'fled wounded')) + '</small></div></div>';
+      '<small class="' + (r.win ? 'rvok' : 'rk') + '">' + (r.yer === 'canavar' ? (hv.c2 <= 0 ? '☠ ' + kkL('yıkıldı', 'slain') : '↩️ ' + kkL('ordun geri çekildi', 'your army pulled back')) : r.yer === 'gok' ? (r.win ? '☠ ' + kkL('yenildi', 'defeated') : '↩️ ' + kkL('ordun geri çekildi', 'your army pulled back')) : r.win ? '☠ ' + kkL('avlandı', 'hunted') : '🩸 ' + kkL('yaralı kaçtı', 'fled wounded')) + '</small></div></div>';
   } else if (ke.length) {
     sag = '<div class="rvcol e"' + (r.col ? ' style="border-color:' + r.col + '"' : '') + '><p class="rvch">🔴 ' + kkL('DÜŞMAN', 'ENEMY') + '</p>' + ke.map(function (k) { return kkRapBirlik(r.E1, r.E0, k, 1, r.col); }).join('') +
       '<p class="rvtot">' + fmt(kkTot(r.E1)) + ' / ' + fmt(kkTot(r.E0)) + (kkTot(r.E0) > kkTot(r.E1) ? ' <span class="rk">−' + fmt(kkTot(r.E0) - kkTot(r.E1)) + '</span>' : '') + (r.win && kkTot(r.E1) < .5 ? '<small class="rvok">☠ ' + kkL('yenildi', 'defeated') + '</small>' : '') + '</p></div>';
   }
   if (sol && sag) h += '<div class="rvvs">' + sol + '<span class="rvmid">VS</span>' + sag + '</div>';
   else if (sol || sag) h += '<div class="rvvs tek">' + sol + sag + '</div>';
-  if (r.hay && !r.win && r.yer !== 'canavar') h += '<p class="eff"><small>🩸 ' + kkL('Bir dahaki avda canı ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' olarak başlar (komşular önce avlamazsa).', 'Next hunt starts at ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' health (unless a neighbour gets it first).') + '</small></p>';
+  if (r.hay && !r.win && r.yer !== 'canavar' && r.yer !== 'gok') h += '<p class="eff"><small>🩸 ' + kkL('Bir dahaki avda canı ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' olarak başlar (komşular önce avlamazsa).', 'Next hunt starts at ' + fmt(r.hay.c2) + ' / ' + fmt(r.hay.can0) + ' health (unless a neighbour gets it first).') + '</small></p>';
   // ganimet: kaynak simgeleriyle, miktar hep yazılı
   const l = r.loot || {}, kut = [];
   for (const k in RAP_RAD) if (l[k]) kut.push('<span class="rvlt' + (l[k] < 0 ? ' eks' : '') + '"><img src="kucuk-krallik/ikon/k-' + k + '.webp" alt="" loading="lazy"><span>' + (l[k] > 0 ? '+' : '−') + fmt(Math.abs(l[k])) + '<small>' + kkEsc(kkT(RAP_RAD[k])) + '</small></span></span>');

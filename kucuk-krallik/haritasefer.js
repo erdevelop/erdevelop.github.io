@@ -50,7 +50,7 @@
     if (!window.mapOpen) return;
     const now = Date.now(); if (!zorla && now - sonT < 450) return; sonT = now;
     const d = kur(); if (!d) return;
-    const A = S.sefer || [];
+    const A = (S.sefer || []).filter(function (m) { return m.kind !== 'gok'; }); // gök seferleri gök haritasında
     const kapali = !wTerHazir() || (typeof krhAcikMi === 'function' && krhAcikMi());
     if (!A.length || kapali) { if (!d.classList.contains('hide')) d.classList.add('hide'); return; }
     d.classList.remove('hide');
