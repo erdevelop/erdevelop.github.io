@@ -6,7 +6,7 @@ const cv = $('saha'), c = cv.getContext('2d');
 const BOY = { kilic: 42, mizrak: 44, ok: 42, atli: 50, kurt: 27, mamut: 56, mancinik: 50, buyucu: 44, richard: 54, scipio: 56, hannibal: 62 };
 
 // ---------- kayıt ----------
-let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1, ders: -1 };
+let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, muzik: null, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1, ders: -1 };
 try { Object.assign(K, JSON.parse(localStorage.getItem(ANAHTAR) || '{}')); } catch (e) { }
 if (!KOMUTAN[K.komutan]) K.komutan = 'richard'; if (!ZORLUK[K.zorluk]) K.zorluk = 'kolay'; if (!ARENA[K.arena]) K.arena = 'iki';
 // Altın kaydı olmayan eski oyuncuya önceki galibiyetleri için de altın verilir
@@ -36,12 +36,22 @@ function kareSec(u, B) {
 const portre = k => k === 'kale' ? 'img/main.webp' : 'img/' + (KOMUTAN[k] ? 'kom-' : 'kart-') + k + '.webp';
 
 // ---------- ses ----------
-Ses.ayarla(K.ses); for (const o of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(o, Ses.uyan, { capture: true, passive: true });
+if (K.muzik == null) K.muzik = K.ses; // eski kayıtta sesi kapatmış olana müzik açılmaz
+Ses.ayarla(K.ses); Ses.muzikAyarla(K.muzik); for (const o of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(o, Ses.uyan, { capture: true, passive: true });
+// Hangi müzik çalmalı: menüde menü parçası, savaşta savaş parçası (son dakikada hızlanır), bitince sonuca göre tek seferlik parça, ardından yine menü parçası
+function muzikSec() {
+  let ad = 'menu', d = .5, h = 1;
+  if (mod === 'savas' || mod === 'dur') { ad = s.bitti ? null : 'savas'; d = mod === 'dur' ? .14 : .4; if (s.t > 120 && !s.bitti) h = 1.06; }
+  else if (mod === 'son' && !sonMuzik && s.bitti && s.bitti.kazanan != null && s.bitti.kazanan !== -1) ad = s.bitti.kazanan === 0 ? 'zafer' : 'yenilgi';
+  if (Ses.muzik(ad, d, h) && mod === 'son') sonMuzik = true;
+  if (mod !== 'son') sonMuzik = false;
+}
+function sesYaz() { $('ses').textContent = K.ses ? 'Ses açık' : 'Ses kapalı'; $('muzik').textContent = K.muzik ? 'Müzik açık' : 'Müzik kapalı'; $('muzikMenu').setAttribute('aria-pressed', K.muzik); $('muzikMenu').setAttribute('aria-label', K.muzik ? 'Müziği kapat' : 'Müziği aç'); }
 // Menüdeki gösteri savaşı sessizdir; sesin yeri sahadaki x'ten gelir
 const sahaSes = (ad, x = W / 2, ses = 1) => { if (mod === 'savas') Ses.cal(ad, { ses, x: (x / W - .5) * 1.1 }); };
 
 // ---------- durum ----------
-let ders = null, s, mod = 'menu', savasZorluk = 'orta', sec = null, parmak = null, efekt = [], bakilan = K.yer, kazanc = null, parla = 0, sars = 0, sonVur = 0, sonYaz = 0, bitisT = 0;
+let ders = null, sonMuzik = false, s, mod = 'menu', savasZorluk = 'orta', sec = null, parmak = null, efekt = [], bakilan = K.yer, kazanc = null, parla = 0, sars = 0, sonVur = 0, sonYaz = 0, bitisT = 0;
 const rakipSv = yer => Object.fromEntries([...Object.keys(BIRLIK), ...Object.keys(KOMUTAN), 'kale'].map(k => [k, I.YER[yer].sv]));
 const gosteri = () => { iz.clear(); const a = Object.keys(KOMUTAN); s = Sim.kur({ arena: K.arena, tohum: Date.now() | 0, komutan: [K.komutan, a[(a.indexOf(K.komutan) + 1) % 3]], zeka0: ZORLUK.orta, yer: bakilan, sv: [rakipSv(bakilan), rakipSv(bakilan)] }); for (let i = 0; i < 1650; i++) { Sim.adim(s, 1 / 25); s.olay.length = 0; } efekt = []; };
 function goster(m) {
@@ -73,7 +83,7 @@ function ara(tur) {
     $('araAna').textContent = kazanc.yeni ? 'Yeni arenaya gir' : 'Yeniden savaş';
   }
   $('araOrdu').hidden = tur === 'dur';
-  $('ses').textContent = K.ses ? 'Ses açık' : 'Ses kapalı';
+  sesYaz();
 }
 const saat = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
@@ -93,7 +103,7 @@ function menuYaz() {
   $('yerAd').textContent = Y.ad; $('yerGeri').disabled = !bakilan; $('yerIleri').disabled = !sonra;
   $('yerNot').textContent = `Rakip seviyesi ${Y.sv}, ` + (!acik ? 'kilitli' : !sonra ? 'son arena' : n ? `kalan galibiyet ${n}` : 'tamamlandı');
   $('basla').disabled = !acik; $('basla').textContent = acik ? 'Savaşa gir' : bakilan > 1 && !I.acik(K.kaz, bakilan - 1) ? 'Önce önceki arenaları aç' : `Açmak için ${n} galibiyet daha`;
-  altinYaz();
+  altinYaz(); sesYaz();
 }
 const altinYaz = () => { for (const e of document.querySelectorAll('.altin')) e.textContent = K.altin.toLocaleString('tr'); };
 const yerSec = d => { bakilan = Math.max(0, Math.min(I.YER.length - 1, bakilan + d)); if (I.acik(K.kaz, bakilan)) { K.yer = bakilan; yaz(); } menuYaz(); gosteri(); };
@@ -130,7 +140,8 @@ $('yardimAc').onclick = () => $('yardim').hidden = false; $('yardimKapat').oncli
 $('dur').onclick = () => { if (mod === 'savas' && !s.bitti) { ara('dur'); sakla(); } };
 $('araAna').onclick = () => { if (mod === 'dur') goster('savas'); else basla(); };
 $('araMenu').onclick = () => { sakla(); ders = null; bakilan = K.yer; gosteri(); goster('menu'); };
-$('ses').onclick = () => { K.ses = !K.ses; Ses.ayarla(K.ses); $('ses').textContent = K.ses ? 'Ses açık' : 'Ses kapalı'; yaz(); };
+$('ses').onclick = () => { K.ses = !K.ses; Ses.ayarla(K.ses); sesYaz(); yaz(); };
+$('muzik').onclick = $('muzikMenu').onclick = () => { K.muzik = !K.muzik; Ses.muzikAyarla(K.muzik); sesYaz(); yaz(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mod === 'savas' && !s.bitti) { ara('dur'); sakla(); } });
 addEventListener('pagehide', () => { if (mod !== 'menu') sakla(); });
 function yukle(v, m) { ders = null; s = v.s; if (!s.arena) { s.arena = 'iki'; s.yol = ARENA.iki.yol; } s.yer = s.yer || 0; savasZorluk = v.zorluk; iz.clear(); efekt = []; bitisT = 0; $('ad1').textContent = KOMUTAN[s.taraf[1].kom].ad; m === 'dur' ? ara('dur') : goster(m); }
@@ -407,7 +418,7 @@ function odulVer(k) {
 let son = 0, birikim = 0, zaman = 0;
 function kare(ms) {
   requestAnimationFrame(kare);
-  const dt = Math.min(.1, (ms - son) / 1000); son = ms; ilerlet(dt);
+  const dt = Math.min(.1, (ms - son) / 1000); son = ms; ilerlet(dt); muzikSec();
 }
 function ilerlet(dt) {
   const oynar = mod === 'savas' || mod === 'menu';
