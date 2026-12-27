@@ -3,7 +3,7 @@
 globalThis.Ag = (() => {
   const ADIM = 1 / 30, ARALIK = 15, SAKLI = 40, SEVIYE = 5; // SEVIYE: arkadaş maçında herkesin birlikleri bu seviyededir
   const esit = () => Object.fromEntries([...Object.keys(Sim.BIRLIK), ...Object.keys(Sim.BUYU), ...Object.keys(Sim.KOMUTAN), 'kale'].map(k => [k, SEVIYE]));
-  const kurulum = p => { const s = Sim.kur({ arena: p.arena, tohum: p.tohum, komutan: p.kom, yer: p.yer, hava: p.hava, deste: p.deste, sv: [esit(), esit()] }); s.zeka = [null, null]; for (const T of s.taraf) T.carpan = 1; return s; };
+  const kurulum = p => { const s = Sim.kur({ arena: p.arena, tohum: p.tohum, komutan: p.kom, yer: p.yer, hava: p.hava, deste: p.deste, sv: [esit(), esit()], dal: [0, 1].map(i => Object.fromEntries(Object.keys(Sim.DAL).map(k => [k, (p.dal && p.dal[i] || {})[k] === 1 ? 1 : 0]))) }); s.zeka = [null, null]; for (const T of s.taraf) T.carpan = 1; return s; };
   // Hamle: [tik, taraf, sıra, tür, ...]. k: kart indir, y: yetenek, e: emir, t: teslim
   function uygula(s, h) {
     const [, i, , tur, a, b, c] = h; if (s.bitti) return false;
@@ -15,7 +15,7 @@ globalThis.Ag = (() => {
   function deneme() {
     if (imza) return imza; const D = Object.keys(Sim.BIRLIK), s = Sim.kur({ tohum: 11, komutan: ['richard', 'sezar'], deste: [D.slice(0, 8), D.slice(-8)], hava: 'firtina', zeka0: Sim.ZORLUK.zor, zorluk: 'zor' });
     for (let i = 0; i < 2400; i++) { Sim.adim(s, ADIM); s.olay.length = 0; }
-    const m = JSON.stringify([s, Sim.BIRLIK, Sim.BUYU, Sim.KOMUTAN]); let h = 2166136261; for (let i = 0; i < m.length; i++) h = Math.imul(h ^ m.charCodeAt(i), 16777619); return imza = h >>> 0;
+    const m = JSON.stringify([s, Sim.DAL, Sim.UYUM, Sim.BIRLIK, Sim.BUYU, Sim.KOMUTAN]); let h = 2166136261; for (let i = 0; i < m.length; i++) h = Math.imul(h ^ m.charCodeAt(i), 16777619); return imza = h >>> 0;
   }
   function Mac(p, taraf) {
     let S = kurulum(p), tik = 0, gorulen = 0, sira = 0, anlik = [{ tik: 0, m: JSON.stringify(S) }]; const L = [], bekleyen = [], bilinen = new Set(), gec = new Set();
@@ -52,7 +52,8 @@ globalThis.Ag = (() => {
   function gorunus(S, taraf, olay) {
     if (!taraf) return { ...S, olay };
     const H = Sim.H, ters = o => ({ ...o, taraf: 1 - o.taraf, y: H - o.y });
-    return { ...S, bitti: S.bitti && { ...S.bitti, kazanan: S.bitti.kazanan < 0 ? -1 : 1 - S.bitti.kazanan }, kule: S.kule.map(ters), birlik: S.birlik.map(ters), alan: S.alan.map(ters),
+    const t = i => i < 0 ? i : 1 - i, A = S.sunak;
+    return { ...S, ...A ? { sunak: { ...A, sahip: t(A.sahip), kim: t(A.kim) } } : {}, bitti: S.bitti && { ...S.bitti, kazanan: S.bitti.kazanan < 0 ? -1 : 1 - S.bitti.kazanan }, kule: S.kule.map(ters), birlik: S.birlik.map(ters), alan: S.alan.map(ters),
       taraf: [S.taraf[1], S.taraf[0]].map(T => T.emir ? { ...T, emir: Object.fromEntries(Object.entries(T.emir).map(([y, E]) => [y, { ...E, y: H - E.y }])) } : T),
       mermi: S.mermi.map(o => ({ ...o, taraf: 1 - o.taraf, y0: H - o.y0 - 2 * o.boy, hy: H - o.hy })),
       olay: olay.map(o => ({ ...o, ...o.taraf === undefined ? {} : { taraf: 1 - o.taraf }, ...o.y === undefined ? {} : { y: H - o.y } })) };
@@ -60,7 +61,7 @@ globalThis.Ag = (() => {
 
   // ---------- oda ----------
   // Sitedeki çevrim içi masalarla aynı veritabanı ve kurallar (firebase-kurallari-oyunlar.json, "masa"). Yol: masa/crownmarch/oda/<kod>
-  // g.s içindeki kayıt: { n: kaçıncı maç, r: [kuranın hazırlığı, katılanın hazırlığı], p: maç bilgisi, c: hamleler }. Hazırlık: { n: istediği maç, kom, deste, d: deneme() }
+  // g.s içindeki kayıt: { n: kaçıncı maç, r: [kuranın hazırlığı, katılanın hazırlığı], p: maç bilgisi, c: hamleler }. Hazırlık: { n: istediği maç, kom, deste, dal, d: deneme() }
   const CONFIG = { apiKey: 'AIzaSyCQly5YyU9TNMfvZNBVA1UPZuglO8Rzogo', authDomain: 'mesaj1-fc2c5.firebaseapp.com', databaseURL: 'https://mesaj1-fc2c5-default-rtdb.firebaseio.com', projectId: 'mesaj1-fc2c5', appId: '1:835014166916:web:f47e7f8ec1641bc44c75d1' };
   const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/', HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', KOK = 'masa/crownmarch/oda/';
   const betik = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Bağlantı kurulamadı.')); }; document.head.append(e); });
