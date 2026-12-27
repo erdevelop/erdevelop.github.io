@@ -8,7 +8,7 @@ globalThis.Ses = (() => {
     'emir-ilerle': [.5, .1], 'emir-tut': [.6, .1], 'emir-cekil': [.5, .1],
     basla: [.8, .5], hizlan: [.95, .5], yetenek: [.85, .3], orta: [1, .5], sec: [.3, .03, 1], olmaz: [.45, .2], altin: [.55, .05, 1], zafer: [.95, .5], yenilgi: [.85, .5]
   };
-  let ac = null, cikis, yanki, acik = true, muzikAcik = true, sesli = 0; const TAMPON = {}, sonC = {}, sonNo = {};
+  let ac = null, cikis, yanki, efektG, muzikG, efektD = 1, muzikD = 1, acik = true, muzikAcik = true, sesli = 0; const TAMPON = {}, sonC = {}, sonNo = {};
   const coz = b64 => { const s = atob(b64), d = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) d[i] = s.charCodeAt(i); return d.buffer; };
   // Eski Safari yalnız geri çağırmalı biçimi bilir; ikisiyle de çalışır
   const yukle = ad => { TAMPON[ad] = []; for (const b of SES_VERI[ad]) { const al = t => TAMPON[ad].push(t); try { const p = ac.decodeAudioData(coz(b), al, () => { }); if (p && p.catch) p.catch(() => { }); } catch (e) { } } };
@@ -17,7 +17,7 @@ globalThis.Ses = (() => {
     if (!acik && !muzikAcik || document.hidden) return;
     try {
       if (!ac) {
-        ac = new (window.AudioContext || window.webkitAudioContext)(); cikis = ac.createDynamicsCompressor(); cikis.threshold.value = -16; cikis.ratio.value = 5; cikis.connect(ac.destination);
+        ac = new (window.AudioContext || window.webkitAudioContext)(); cikis = ac.createDynamicsCompressor(); cikis.threshold.value = -16; cikis.ratio.value = 5; efektG = ac.createGain(); efektG.gain.value = efektD; cikis.connect(efektG).connect(ac.destination); muzikG = ac.createGain(); muzikG.gain.value = muzikD; muzikG.connect(ac.destination);
         const n = Math.round(.9 * ac.sampleRate), ir = ac.createBuffer(2, n, ac.sampleRate); for (const k of [0, 1]) { const d = ir.getChannelData(k); let a = 0; for (let i = 0; i < n; i++) { a += (Math.random() * 2 - 1 - a) * .35; d[i] = a * Math.pow(1 - i / n, 3.2); } }
         const K = ac.createConvolver(), g = ac.createGain(); K.buffer = ir; g.gain.value = .22; K.connect(g).connect(cikis); yanki = K;
         for (const ad in L) yukle(ad);
@@ -62,14 +62,19 @@ globalThis.Ses = (() => {
       if (cozulen === ad) cozulen = null; if (calan || !muzikAcik || istek.ad !== ad) return isle();
       const k = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime; k.buffer = b; k.playbackRate.value = istek.hiz;
       if (K.uz) { k.loop = true; k.loopStart = PAY; k.loopEnd = PAY + K.uz; }
-      g.gain.value = 0; g.gain.setTargetAtTime(istek.duzey, t, .15); k.connect(g).connect(ac.destination); k.start(t, K.uz ? PAY : 0);
+      g.gain.value = 0; g.gain.setTargetAtTime(istek.duzey, t, .15); k.connect(g).connect(muzikG); k.start(t, K.uz ? PAY : 0);
       const c = calan = { ad, k, g, duzey: istek.duzey, hiz: istek.hiz }; if (!K.uz) k.onended = () => { if (calan === c) { c.bitti = true; g.disconnect(); } };
     };
     try { const p = ac32().decodeAudioData(coz(K.veri), geldi, () => { K.bekle = true; }); if (p && p.catch) p.catch(() => { }); } catch (e) { K.bekle = true; }
   }
   // Her karede çağrılabilir: istenen parça, düzey ve hız; değişen bir şey varsa uygular. Bitmiş tek seferlik parçada true döner
   function muzik(ad, duzey = 1, hiz = 1) { istek = { ad, duzey, hiz }; isle(); return !!(calan && calan.ad === ad && calan.bitti); }
+  // Oyuncunun seçtiği düzeyler, 0 ile 1 arası; 0 kapatır. Kulağa eşit aralıklı gelsin diye karesi alınır.
+  // iPhone ses ögesinin düzeyini değiştirmeye izin vermez, bu yüzden kısma ses zincirindeki kazançla yapılır
+  const kis = (g, v) => { if (g) g.gain.setTargetAtTime(v, ac.currentTime, .03); };
+  function efektDuzey(v) { efektD = v * v; acik = v > 0; kis(efektG, efektD); if (acik) uyan(); }
+  function muzikDuzey(v) { muzikD = v * v; muzikAcik = v > 0; kis(muzikG, muzikD); if (muzikAcik) uyan(); isle(); }
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else uyan(); });
-  return { muzik, muzikGeldi, muzikAyarla: v => { muzikAcik = v; if (v) uyan(); isle(); }, get calan() { return calan && { ad: calan.ad, duzey: calan.duzey, hiz: calan.hiz, bitti: !!calan.bitti }; },
-    LISTE: L, uyan, cal, ayarla: v => { acik = v; if (v) uyan(); }, get durum() { return ac ? ac.state : 'yok'; }, get hazir() { return Object.values(TAMPON).reduce((a, t) => a + t.length, 0); } };
+  return { muzik, muzikGeldi, efektDuzey, muzikDuzey, get kazanc() { return ac && [efektG.gain.value, muzikG.gain.value]; }, get calan() { return calan && { ad: calan.ad, duzey: calan.duzey, hiz: calan.hiz, bitti: !!calan.bitti }; },
+    LISTE: L, uyan, cal, get durum() { return ac ? ac.state : 'yok'; }, get hazir() { return Object.values(TAMPON).reduce((a, t) => a + t.length, 0); } };
 })();
