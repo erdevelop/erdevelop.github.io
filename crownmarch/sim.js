@@ -21,9 +21,9 @@ globalThis.Sim = (() => {
     scipio:   { ad: 'Scipio',   can: 760, guc: 40, ara: 1.1, menzil: 22, hiz: 25, yetenek: 'Kalkan duvarı', not: '7 saniye boyunca tüm birliklerin yarı hasar alır.' },
     hannibal: { ad: 'Hannibal', can: 560, guc: 46, ara: 1.1, menzil: 17, hiz: 42, yetenek: 'Mamut çağrısı', not: 'Hannibal\'ın yanına bir mamut gelir.' }
   };
-  const KOM_BEDEL = 5, KOM_DONUS = 25, YET_BEKLE = 24, DESTE = Object.keys(BIRLIK);
+  const TUT_KORUMA = .85, KOM_BEDEL = 5, KOM_DONUS = 25, YET_BEKLE = 24, DESTE = Object.keys(BIRLIK);
   // carpan: rakibin enerji hızı, guc: rakip can ve vuruşu, tepki: iki karar arası sn, akil: doğru kart seçme olasılığı
-  const ZORLUK = { kolay: { ad: 'Kolay', carpan: .85, guc: .93, tepki: 2.3, akil: .4 }, orta: { ad: 'Orta', carpan: .95, guc: 1, tepki: 1.8, akil: .65 }, zor: { ad: 'Zor', carpan: 1.06, guc: 1, tepki: 1, akil: .95 } };
+  const ZORLUK = { kolay: { ad: 'Kolay', carpan: .85, guc: .93, tepki: 2.3, akil: .4 }, orta: { ad: 'Orta', carpan: .95, guc: 1, tepki: 1.8, akil: .65, emir: 1 }, zor: { ad: 'Zor', carpan: 1.06, guc: 1, tepki: 1, akil: .95, emir: 1 } };
   // Geliştirme: her seviye can ve vuruşa %8 ekler
   const kat = sv => 1 + .08 * ((sv || 1) - 1);
   const bilgi = u => u.kom ? KOMUTAN[u.k] : BIRLIK[u.k];
@@ -70,6 +70,17 @@ globalThis.Sim = (() => {
     s.olay.push({ tip: 'koy', taraf: i, x: s.yol[yol], y, kom: kart === 'kom', k: kart === 'kom' ? T.kom : kart });
     return true;
   }
+  // Emir bir yoldaki bütün birliklere verilir, o yola sonradan inen de uyar. Yolda birlik kalmayınca silinir.
+  // tut: birliklerin ortasında bir hat kurulur; cekil: hat kendi kulenin önüdür, oraya varana dek dövüşülmez
+  const evY = (s, i, yol) => { const y = yol < 2 && yanKule(s, i, yol) ? 404 : 448; return i ? H - y : y; };
+  const emirAl = (s, i, yol) => (s.taraf[i].emir || {})[yol];
+  function emirVer(s, i, yol, tip) {
+    const L = s.birlik.filter(u => u.taraf === i && u.yol === yol && u.can > 0), T = s.taraf[i]; if (s.bitti || !L.length) return false;
+    T.emir = T.emir || {}; const y = tip === 'cekil' ? evY(s, i, yol) : L.reduce((a, u) => a + u.y, 0) / L.length;
+    if (tip === 'ilerle') delete T.emir[yol]; else T.emir[yol] = { tip, y };
+    s.olay.push({ tip: 'emir', emir: tip, taraf: i, yol, x: L.reduce((a, u) => a + u.x, 0) / L.length, y }); return true;
+  }
+  const hatY = (u, E) => E.y + (bilgi(u).menzil > 60 ? (u.taraf ? -26 : 26) : 0); // uzaktan vuranlar hattın arkasında durur
   function yetenek(s, i) {
     const T = s.taraf[i], u = komutan(s, i);
     if (!u || T.yetBekle > 0 || s.bitti) return false;
@@ -82,6 +93,7 @@ globalThis.Sim = (() => {
     if (h.can <= 0) return;
     const T = s.taraf[h.taraf];
     if (h.k && T.kom === 'scipio' && T.etki > 0) guc *= .5;
+    if (h.k) { const E = emirAl(s, h.taraf, h.yol); if (E && E.tip === 'tut' && Math.abs(h.y - hatY(h, E)) < 30) guc *= TUT_KORUMA; }
     h.can -= guc; h.isabet = .13;
     if (h.can > 0) return;
     if (h.k && h.no === T.komNo) T.komBekle = KOM_DONUS;
@@ -100,6 +112,7 @@ globalThis.Sim = (() => {
       if (s.zeka[i]) dusun(s, i, dt);
     });
     const L = s.birlik;
+    s.taraf.forEach((T, i) => { for (const y in T.emir) if (!L.some(u => u.taraf === i && u.yol === +y)) delete T.emir[y]; });
     for (const u of L) birlikAdim(s, u, dt);
     // İç içe geçmesinler
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
@@ -138,9 +151,11 @@ globalThis.Sim = (() => {
     if (u.can <= 0) return;
     if (u.dog > 0) { u.dog -= dt; return; }
     const B = bilgi(u), T = s.taraf[u.taraf], ileri = u.taraf ? 1 : -1, hizli = T.kom === 'richard' && T.etki > 0, hiz = B.hiz * (hizli ? 1.4 : 1);
+    const E = emirAl(s, u.taraf, u.yol), hat = E && hatY(u, E), yolX = y => y > 122 && y < 438 ? s.yol[u.yol] + (u.x - s.yol[u.yol]) * .97 : u.x;
+    if (E && E.tip === 'cekil' && (u.y - hat) * ileri > 14) return git(u, yolX(hat), hat, hiz * 1.15, dt);
     let h = null, en = 1e9;
     const gor = Math.max(66, B.menzil + 16);
-    if (!B.kule) for (const e of s.birlik) if (e.taraf !== u.taraf && e.can > 0) { const d = uzak(e, u); if (d < gor && d < en) { en = d; h = e; } }
+    if (!B.kule) for (const e of s.birlik) if (e.taraf !== u.taraf && e.can > 0) { const d = uzak(e, u); if (d < gor && d < en && (!E || d <= B.menzil + 6 || Math.abs(e.y - hat) < 80)) { en = d; h = e; } }
     if (!h || en > B.menzil + 8) for (const k of s.kule) if (k.taraf !== u.taraf && k.can > 0) { const d = uzak(k, u) - k.r; if (d <= B.menzil && (!h || d < en)) { en = d; h = k; } }
     if (h && en <= B.menzil + (h.k ? 6 : 2)) {
       if (Math.abs(h.x - u.x) > 7) u.yanX = h.x < u.x ? -1 : 1;
@@ -152,6 +167,7 @@ globalThis.Sim = (() => {
       return;
     }
     if (h && h.k) return git(u, h.x, h.y, hiz, dt);
+    if (E) { if (Math.abs(u.y - hat) > 5) git(u, yolX(hat), hat, hiz, dt); return; }
     // Yol: önce yan kule, o düştüyse kaleye dön
     const yan = yanKule(s, 1 - u.taraf, u.yol), ana = anaKule(s, 1 - u.taraf), donus = u.taraf ? 438 : 122;
     if (yan) git(u, s.yol[u.yol] + (u.x - s.yol[u.yol]) * .97, yan.y, hiz, dt);
@@ -184,6 +200,12 @@ globalThis.Sim = (() => {
     const Y = acikYol(s), tehdit = Y.map(yol => s.birlik.filter(u => u.taraf !== i && u.yol === yol && (i ? u.y < MID + 10 : u.y > MID - 10)));
     const biz = Y.map(y => guc(i, y)), toplam = biz.reduce((a, b) => a + b, 0), kom = komutan(s, i);
     if (kom && T.yetBekle <= 0 && s.birlik.some(u => u.taraf !== i && uzak(u, kom) < 90)) yetenek(s, i);
+    // Emir: ezilecekse kuleye çekilir, üstünlüğü alınca yeniden ilerler
+    if (Z.emir) for (const y of Y) {
+      const biz1 = guc(i, y), on1 = guc(1 - i, y), E = emirAl(s, i, y); if (!biz1) continue;
+      const ileride = s.birlik.some(u => u.taraf === i && u.yol === y && (i ? u.y > 190 : u.y < H - 190));
+      if (!E && ileride && biz1 > 1 && on1 > biz1 * 1.9) emirVer(s, i, y, 'cekil'); else if (E && (biz1 >= on1 * 1.1 || on1 < 1)) emirVer(s, i, y, 'ilerle');
+    }
     const E = el(s, i).filter(k => BIRLIK[k].bedel <= T.enerji), ev = i ? 138 : H - 138;
     const t = tehdit.map(l => l.reduce((a, u) => a + deger(u), 0)), acil = Y.map(y => t[y] - biz[y] * .7), yol = acil.indexOf(Math.max(...acil));
     if (t[yol] > biz[yol] * .8) {
@@ -205,5 +227,5 @@ globalThis.Sim = (() => {
     const k = uy[Math.floor(rnd(s) * uy.length)];
     koy(s, i, k, y, biz[y] > 2 || k === 'mamut' ? arka : on);
   }
-  return { W, H, MID, ARENA, acikYol, SURE, UZATMA, BIRLIK, KOMUTAN, KOM_BEDEL, KOM_DONUS, YET_BEKLE, DESTE, ZORLUK, kat, kur, koy, yer, yetenek, adim, el, komutan, sinir, skor, yanKule };
+  return { W, H, MID, ARENA, acikYol, SURE, UZATMA, BIRLIK, KOMUTAN, KOM_BEDEL, KOM_DONUS, YET_BEKLE, DESTE, ZORLUK, kat, kur, koy, yer, yetenek, emirVer, emirAl, adim, el, komutan, sinir, skor, yanKule };
 })();

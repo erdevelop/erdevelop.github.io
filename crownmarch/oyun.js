@@ -148,15 +148,16 @@ function arayuz() {
     x.d.classList.toggle('yok', saha ? T.yetBekle > 0 : !kartKullan(k)); x.d.classList.toggle('hazir', saha && T.yetBekle <= 0); x.d.classList.toggle('sec', sec === k);
   });
   // İlk savaşta sırayla üç kısa ipucu
-  koyT($('ipucu'), mod !== 'savas' || s.bitti ? '' : sec ? (K.ogren < 3 ? 'Şimdi kendi yarında bir yola dokun' : '') : K.ogren === 0 ? 'Bir kart seç' : K.ogren === 1 && kartKullan('kom') ? 'Komutanını da sahaya çıkar' : K.ogren === 2 && komSahada() && T.yetBekle <= 0 ? 'Yetenek için portreye dokun' : '');
+  koyT($('ipucu'), mod !== 'savas' || s.bitti ? '' : sec ? (K.ogren < 3 ? 'Şimdi kendi yarında bir yola dokun' : '') : K.ogren === 0 ? 'Bir kart seç' : K.ogren === 1 && kartKullan('kom') ? 'Komutanını da sahaya çıkar' : K.ogren === 2 && komSahada() && T.yetBekle <= 0 ? 'Yetenek için portreye dokun' : K.ogren === 3 && emirIpucu() ? 'Birliklerin olduğu yola dokun: tut' : K.ogren === 4 && emirIpucu() ? 'Yukarı kaydır: ilerle, aşağı kaydır: çekil' : '');
 }
+const emirIpucu = () => s.birlik.some(u => !u.taraf && u.dog <= 0);
 const sahaNokta = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / olcek, y: (e.clientY - r.top - oy) / olcek, ic: e.clientY < r.bottom && e.clientY > r.top }; };
 // Dokunulan yere en yakın açık yol
 const yolBul = x => Sim.acikYol(s).reduce((a, b) => Math.abs(s.yol[b] - x) < Math.abs(s.yol[a] - x) ? b : a);
 function birak(p) {
   if (!sec || !p.ic) return false;
   const yol = yolBul(p.x), k = sec;
-  if (Sim.koy(s, 0, k, yol, p.y)) { sec = null; if (K.ogren === 0) K.ogren = 1; if (k === 'kom' && K.ogren < 2) K.ogren = 2; return true; }
+  if (Sim.koy(s, 0, k, yol, p.y)) { sec = null; sonKoy = zaman; if (K.ogren === 0) K.ogren = 1; if (k === 'kom' && K.ogren < 2) K.ogren = 2; return true; }
   duyur('Enerji yetmiyor'); Ses.cal('olmaz'); return false;
 }
 $('el').addEventListener('pointerdown', e => {
@@ -170,10 +171,19 @@ addEventListener('pointermove', e => { if (parmak && e.pointerId === parmak.id &
 addEventListener('pointerup', e => {
   if (!parmak || e.pointerId !== parmak.id) return;
   const P = parmak; parmak = null;
+  if (P.emir) { emirHareketi(P, e); return; }
   if (P.p) { if (P.p.ic) birak(sahaNokta(e)); sec = null; } else if (P.saha) birak(sahaNokta(e)); else if (P.eski) sec = null;
 });
 addEventListener('pointercancel', () => { parmak = null; });
-cv.addEventListener('pointerdown', e => { if (mod === 'savas' && sec) parmak = { id: e.pointerId, x0: e.clientX, y0: e.clientY, saha: true, p: null }; });
+cv.addEventListener('pointerdown', e => { if (mod === 'savas' && sec) parmak = { id: e.pointerId, x0: e.clientX, y0: e.clientY, saha: true, p: null }; else if (mod === 'savas' && !s.bitti && zaman - sonKoy > .5) parmak = { id: e.pointerId, x0: e.clientX, y0: e.clientY, emir: true, p: null }; });
+// Kart seçili değilken sahaya dokunuş emirdir: dokun = tut ya da bırak, yukarı kaydır = ilerle, aşağı kaydır = çekil
+let sonKoy = -9;
+function emirHareketi(P, e) {
+  const dx = e.clientX - P.x0, dy = e.clientY - P.y0, r = cv.getBoundingClientRect(), yol = yolBul((P.x0 - r.left - ox) / olcek), E = Sim.emirAl(s, 0, yol);
+  const tip = Math.abs(dy) > 22 && Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 'ilerle' : 'cekil') : Math.hypot(dx, dy) < 14 ? (E && E.tip === 'tut' ? 'ilerle' : 'tut') : null;
+  if (mod !== 'savas' || !tip) return;
+  if (Sim.emirVer(s, 0, yol, tip)) { if (K.ogren === 3 && tip === 'tut') K.ogren = 4; else if (K.ogren === 4 && tip !== 'tut') K.ogren = 5; }
+}
 $('el').addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const b = e.target.closest('button'); if (b && mod === 'savas') { e.preventDefault(); const k = kartAd(+b.dataset.i); if (k === 'kom' && komSahada()) Sim.yetenek(s, 0); else sec = k; } });
 addEventListener('keydown', e => { if (mod !== 'savas') return; if (e.key === 'Escape') $('dur').click(); if (sec && ['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(e.key)) birak({ x: { ArrowLeft: 0, ArrowRight: W, ArrowUp: W / 2 }[e.key], y: MID + 60, ic: true }); });
 
@@ -257,6 +267,10 @@ function olaylar() {
   for (const o of s.olay) {
     if (o.tip === 'olum') { efekt.push({ tur: 'toz', x: o.x, y: o.y, t: 0, sure: .55, r: 13 }); sahaSes('olum', o.x); }
     if (o.tip === 'koy') { efekt.push({ tur: 'halka', x: o.x, y: o.y + 6, t: 0, sure: .5, r: o.kom ? 42 : 30, renk: RENK[o.taraf] }); sahaSes(o.k, o.x, o.taraf ? .5 : 1); }
+    if (o.tip === 'emir' && !o.taraf && mod === 'savas') {
+      efekt.push({ tur: 'yazi', x: s.yol[o.yol], y: Math.min(H - 110, s.birlik.filter(u => !u.taraf && u.yol === o.yol).reduce((a, u) => Math.max(a, u.y), 0) + 38), t: 0, sure: 1.1, metin: { ilerle: 'İlerle', tut: 'Tut', cekil: 'Çekil' }[o.emir] }); sahaSes('emir-' + o.emir, o.x);
+      for (const u of s.birlik) if (!u.taraf && u.yol === o.yol) efekt.push({ tur: 'halka', x: u.x, y: u.y + 5, t: 0, sure: .45, r: 22, renk: '#ffe9a6' });
+    }
     if (o.tip === 'at') sahaSes({ ok: 'okat', tas: 'tasat', buyu: 'buyuat' }[o.tur], o.x);
     if (o.tip === 'isabet' && o.tur === 'ok') sahaSes('oksap', o.x);
     if (o.tip === 'hizlan') { parla = 1; if (mod === 'savas') { duyur('Enerji 2 kat hızlı'); sahaSes('hizlan'); } }
@@ -271,7 +285,8 @@ function olaylar() {
 }
 function efektCiz(e) {
   const p = e.t / e.sure; if (p < 0) return; c.globalAlpha = 1 - p;
-  if (e.tur === 'halka') { c.strokeStyle = e.renk; c.lineWidth = 3; c.beginPath(); c.ellipse(e.x, e.y, e.r * (.3 + .7 * p), e.r * .5 * (.3 + .7 * p), 0, 0, 7); c.stroke(); }
+  if (e.tur === 'yazi') { c.globalAlpha = Math.min(1, (1 - p) * 2.5); c.font = '800 20px Cinzel,serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = 'rgba(15,37,32,.92)'; c.strokeText(e.metin, e.x, e.y - p * 14); c.fillStyle = '#ffe9a6'; c.fillText(e.metin, e.x, e.y - p * 14); }
+  else if (e.tur === 'halka') { c.strokeStyle = e.renk; c.lineWidth = 3; c.beginPath(); c.ellipse(e.x, e.y, e.r * (.3 + .7 * p), e.r * .5 * (.3 + .7 * p), 0, 0, 7); c.stroke(); }
   else if (e.tur === 'kiv') { c.strokeStyle = '#fff3c4'; c.lineWidth = 1.8; c.beginPath(); for (let i = 0; i < 5; i++) { const a = i * 1.26 + e.x; c.moveTo(e.x + Math.cos(a) * 2, e.y + Math.sin(a) * 2); c.lineTo(e.x + Math.cos(a) * e.r * (.4 + p), e.y + Math.sin(a) * e.r * (.4 + p)); } c.stroke(); }
   else { c.fillStyle = '#d9c39a'; for (let i = 0; i < 5; i++) { const a = i * 1.26 + 1; c.beginPath(); c.arc(e.x + Math.cos(a) * e.r * p, e.y - 5 + Math.sin(a) * e.r * .5 * p - p * 7, e.r * (.34 - .2 * p), 0, 7); c.fill(); } }
   c.globalAlpha = 1;
@@ -285,6 +300,16 @@ function havaCiz() {
     c.beginPath(); if (kar) c.arc(x, y, 1 + i % 3 * .5, 0, 7); else c.ellipse(x, y, 3.2, 1.6, zaman * 1.5 + i, 0, 7); c.fill();
   }
   c.globalAlpha = 1;
+}
+// Tutulan hat ve çekilme yönü yolun üstünde görünür; rakibin emri gösterilmez
+function emirCiz() {
+  for (const yol of s.yol.keys()) {
+    const E = Sim.emirAl(s, 0, yol); if (!E) continue; const x = s.yol[yol], g = 27, y = E.y - 16, tut = E.tip === 'tut';
+    c.strokeStyle = 'rgba(15,37,32,.6)'; c.lineWidth = 5; c.beginPath(); c.moveTo(x - g, y); c.lineTo(x + g, y); c.stroke(); c.strokeStyle = tut ? '#8cc4ff' : '#ffe9a6'; c.lineWidth = 2.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(x - g, y); c.lineTo(x + g, y); c.stroke(); c.setLineDash([]);
+    const kx = x + (x < W / 2 || yol === 2 ? -1 : 1) * (g + 13); c.fillStyle = '#14312b'; c.strokeStyle = tut ? '#8cc4ff' : '#ffe9a6'; c.lineWidth = 2; c.beginPath(); c.arc(kx, y, 12, 0, 7); c.fill(); c.stroke(); c.fillStyle = c.strokeStyle; c.beginPath();
+    if (tut) { c.moveTo(kx - 6, y - 6); c.lineTo(kx, y - 8); c.lineTo(kx + 6, y - 6); c.quadraticCurveTo(kx + 6, y + 4, kx, y + 8); c.quadraticCurveTo(kx - 6, y + 4, kx - 6, y - 6); } else { const d = sakin ? 0 : (zaman * 6 % 4) - 2; c.moveTo(kx - 6, y - 1 + d); c.lineTo(kx + 6, y - 1 + d); c.lineTo(kx, y + 7 + d); c.closePath(); c.rect(kx - 2, y - 7 + d, 4, 7); }
+    c.fill();
+  }
 }
 function ciz() {
   if (!zemin || zeminArena !== zeminAd()) zeminCiz();
@@ -306,6 +331,7 @@ function ciz() {
   for (const [, f, o] of L) f(o);
   if (mod !== 'menu') s.kule.forEach(kuleCan);
   if (iz.size > 300) { const canli = new Set(s.birlik.map(u => u.no)); for (const n of iz.keys()) if (!canli.has(n)) iz.delete(n); }
+  if (mod !== 'menu') emirCiz();
   s.mermi.forEach(mermiCiz); efekt.forEach(efektCiz); havaCiz();
   // Enerji hızlanınca sahanın alt kenarından altın ışık yükselir
   if (parla > 0 && mod === 'savas') {
