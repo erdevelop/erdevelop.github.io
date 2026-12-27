@@ -141,7 +141,7 @@ const ANS_KAT = [
 ];
 
 let ansKat = '', ansAraQ = '';
-function ansKatIk(K) { return K.ik ? '<img src="kucuk-krallik/ikon/' + K.ik + '.webp" alt="">' : '<span class="ansE">' + (K.e || '') + '</span>'; }
+function ansKatIk(K) { return K.ik ? '<img loading="lazy" src="kucuk-krallik/ikon/' + K.ik + '.webp" alt="">' : '<span class="ansE">' + (K.e || '') + '</span>'; }
 function ansListe() {
   const q = ansAraQ.trim().toLocaleLowerCase(kkL('tr', 'en'));
   let h = '', top = 0;

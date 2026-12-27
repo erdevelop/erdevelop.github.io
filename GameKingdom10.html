@@ -6,6 +6,7 @@
 <script src="/dil.js?v=3" data-key="kucuk-krallik-dil"></script>
 <script src="/dil/kucuk-krallik.js?v=12"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" as="script" href="kucuk-krallik/paket/a.js" fetchpriority="high"><link rel="preload" as="script" href="kucuk-krallik/paket/b.js" fetchpriority="high">
 <link rel="manifest" href="/kucuk-krallik.webmanifest">
 <meta name="theme-color" content="#E8DCC2">
 <link rel="apple-touch-icon" href="/kucuk-krallik/ikon-180.png">
@@ -182,7 +183,7 @@ html.acAcik body>*:not(#acilis):not(style):not(script){visibility:hidden!importa
 (function(){var H=[],E=[];window.kkAcHata=H;window.kkEksikBetik=E;
  /* 17.250: bir betik dosyası ağdan gelmezse (telefonda zayıf bağlantı) tarayıcı onu sessizce atlar ve açılış sonra "Can't find variable: kkCarp" gibi
     bir hatayla durur. Yükleme hataları yakalanır (yakalama evresinde; bu olay window'a kabarcıklanmaz), aşağıdaki kkEksikKontrol sayfayı kendiliğinden yeniler. */
- window.addEventListener('error',function(e){var t=e.target;if(!t||t===window||t.tagName!=='SCRIPT'||!t.src||t.async||t.defer||String(t.src).indexOf(location.origin+'/')!==0)return;var f=String(t.src).split('/').pop().split('?')[0];
+ window.addEventListener('error',function(e){var t=e.target;if(!t||t===window||t.tagName!=='SCRIPT'||!t.src||t.async||t.defer||/\/paket\//.test(t.src)||String(t.src).indexOf(location.origin+'/')!==0)return;var f=String(t.src).split('/').pop().split('?')[0];
   if(E.indexOf(f)<0){E.push(f);if(H.length<6)H.push('Betik yüklenemedi: '+f)}},true);
  window.addEventListener('error',function(e){if(e.target&&e.target!==window&&e.target.tagName)return;if(H.length>=6)return;var f=e.filename?String(e.filename).split('/').pop().split('?')[0]:'';H.push((e.message||'hata')+(f?' @ '+f+':'+e.lineno+':'+e.colno:''));});
  function goster(){if((window.kkAcildi&&!E.length)||!H.length||document.getElementById('kkAcHataK'))return;
@@ -198,6 +199,29 @@ html.acAcik body>*:not(#acilis):not(style):not(script){visibility:hidden!importa
  window.kkAcHataGoster=goster;
  window.addEventListener('load',function(){setTimeout(goster,3000)});
 })();
+/* 17.391: hızlı açılış. Açılış ekranı eskiden sayfadaki bütün resimleri (12 MB) bekliyordu. Artık yalnız ilk ekranda görünenler beklenir (en çok 3,5 sn; şehrin zemin resmi 12 sn'ye kadar, yoksa binalar boşlukta durur);
+   kkSonra(iş): ilk ekranda görünmeyen resimlerin yüklenmesi gibi işler açılış ekranı hazır olduktan sonra, azar azar yapılır. */
+(function(){var L=[],acik=false,hz=[];try{performance.setResourceTimingBufferSize(3000)}catch(e){}
+ function bosalt(){var n=0;while(L.length&&n++<8){try{L.shift()()}catch(e){console.error('kkSonra',e)}}if(L.length)setTimeout(bosalt,120);else acik=true}
+ window.kkSonra=function(f){if(acik)f();else L.push(f)};
+ window.kkAcHazirda=function(f){if(hz)hz.push(f);else f()};
+ function hazir(){if(!hz)return;var h=hz;hz=null;window.kkAcHazir=1;h.forEach(function(f){try{f()}catch(e){console.error(e)}});setTimeout(bosalt,600)}
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){
+  var U={},n=0,z=0,sure=false,bak=function(){if(!n||(sure&&!z))hazir()};try{document.querySelectorAll('svg.scene image,#kkHud img,#acilis .acr').forEach(function(e){var b=e.getBoundingClientRect();if(!b.width||b.bottom<0||b.right<0||b.top>innerHeight||b.left>innerWidth)return;
+   var u=e.tagName==='IMG'?e.currentSrc||e.src:e.href?e.href.baseVal:'';if(u&&u.indexOf('data:'))U[u]=1})}catch(e){}
+  var l=Object.keys(U);n=l.length;if(!n)return hazir();
+  l.forEach(function(u){var im=new Image(),zem=/kale-ici\/zemin/.test(u),b=function(){if(zem)z--;n--;bak()};if(zem)z++;im.onload=b;im.onerror=b;im.src=u});setTimeout(function(){sure=true;bak()},3500);setTimeout(hazir,12000)},0)});
+ window.addEventListener('load',hazir)})();
+/* 17.391: kod paketi. 170'ten fazla betik iki dosyada gelir; her biri kendi <script> öğesinde, kendi adıyla ve sırasıyla çalışır (ayrı ayrı yüklenmiş gibi).
+   Paket yoksa, eskiyse ya da inmediyse eksik kalan dosyalar tek tek yüklenir. */
+(function(){var P={},yerel=/^(localhost|127\.|\[::1)/.test(location.hostname)&&!/[?&]paket=1/.test(location.search);
+ window.kkPaketKoy=function(ad,d){P[ad]=d};
+ window.kkPaketAc=function(ad){var L=document.getElementById('kkListe'+ad).textContent.trim().split(/\s+/),D=yerel?{}:P[ad]||{},i=0,h='';
+  window['_kkPk'+ad]=function(a,b){for(var j=a;j<b;j++){var s=document.createElement('script');s.text=D[L[j]]+'\n//# sourceURL='+location.origin+'/'+L[j].split('?')[0];D[L[j]]=null;document.head.appendChild(s);s.remove()}};
+  while(i<L.length){var k=i;while(k<L.length&&D[L[k]])k++;
+   if(k>i){if(i===0&&k===L.length){window['_kkPk'+ad](0,k);delete P[ad];return}h+='<script>_kkPk'+ad+'('+i+','+k+')<\/script>';i=k}
+   else h+='<script src="'+L[i++]+'"><\/script>'}
+  document.write(h)}})();
 /* 16.13: krallık (sunucu) seçim ekranı. Şimdilik yalnız Test sunucusu açık; "Krallık 1" yakında. Seçim henüz görseldir:
    arkada tek ortam vardır. "Açılışta gösterme" cihaz ayarında tutulur (kAyar.krlYok; ayarlar yüklenmemişse localStorage). */
 function kkKrlYok(){try{if(typeof kAyar!=='undefined'&&kAyar&&kAyar.krlYok!=null)return !!kAyar.krlYok}catch(e){}try{return localStorage.getItem('kkKrlYok')==='1'}catch(e){return false}}
@@ -232,7 +256,7 @@ try{if(window.erDil&&!erDil.secildi){dilsor=true;el.classList.add('dilsor');el.s
  d.addEventListener('click',function(e){var b=e.target.closest('button[data-acdil]');e.stopPropagation();if(!b)return;var dl0=erDil.lang;erDil.set(b.getAttribute('data-acdil'));if(erDil.lang!==dl0){setTimeout(function(){location.reload()},40);return}/* 17.121: arayüzün JS ile yazılan kısımları (ana ekran düğmeleri, Başla) açılıştaki dille kuruluyordu */eeYaz();dilsor=false;el.classList.remove('dilsor');d.remove();if(hazir)kapat();else istek=true});
  el.appendChild(d);setTimeout(function(){var b=d.querySelector('button.on');if(b)try{b.focus({preventScroll:true})}catch(x){}},1300)}}catch(e){}
 el.addEventListener('click',function(){if(dilsor)return;if(hazir)kapat();else istek=true});
-window.addEventListener('load',function(){hazir=true;el.classList.add('hazir');el.setAttribute('aria-label',typeof kkL==='function'?kkL('Küçük Krallık · başlamak için dokun','Little Kingdom · tap to start'):'Küçük Krallık · başlamak için dokun');if(istek&&!dilsor)return kapat()});
+kkAcHazirda(function(){hazir=true;el.classList.add('hazir');el.setAttribute('aria-label',typeof kkL==='function'?kkL('Küçük Krallık · başlamak için dokun','Little Kingdom · tap to start'):'Küçük Krallık · başlamak için dokun');if(istek&&!dilsor)return kapat()});
 })();
 </script>
 <main>
@@ -547,29 +571,162 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 </main>
 <div id="toast" role="status"></div>
 
-<script src="kucuk-krallik/olcek.js?v=1"></script><script src="kucuk-krallik/harita.js?v=70"></script><script src="kucuk-krallik/haritaek.js?v=7"></script><script src="kucuk-krallik/seferek.js?v=5"></script><script src="kucuk-krallik/yuruyus.js?v=2"></script>
-<script src="kucuk-krallik/sahne.js?v=11"></script>
-<script src="kucuk-krallik/ek.js?v=74"></script>
-<script src="kucuk-krallik/savas.js?v=20"></script><script src="kucuk-krallik/savaskutu.js?v=1"></script><script src="kucuk-krallik/sayfakutu.js?v=3"></script>
-<script src="kucuk-krallik/sistem.js?v=37"></script>
-<script src="kucuk-krallik/rapor.js?v=35"></script>
-<script src="kucuk-krallik/posta.js?v=23"></script>
-<script src="kucuk-krallik/icerik.js?v=131"></script>
-<script src="kucuk-krallik/olay.js?v=14"></script>
-<script src="kucuk-krallik/hanedan.js?v=5"></script>
-<script src="kucuk-krallik/lonca.js?v=6"></script><script src="kucuk-krallik/loncaars.js?v=6"></script><script src="kucuk-krallik/topluluk.js?v=12"></script><script src="kucuk-krallik/kutular.js?v=1"></script><script src="kucuk-krallik/canta.js?v=27"></script><script src="kucuk-krallik/kod.js?v=17"></script><script src="kucuk-krallik/takvim.js?v=18"></script><script src="kucuk-krallik/dukkan.js?v=14"></script><script src="kucuk-krallik/nokta.js?v=8"></script><script src="kucuk-krallik/dunya.js?v=21"></script><script src="kucuk-krallik/hayvansavas.js?v=5"></script><script src="kucuk-krallik/uygulama.js?v=1"></script><script src="kucuk-krallik/bildirim.js?v=3"></script><script src="kucuk-krallik/sekme.js?v=10"></script><script src="kucuk-krallik/arena.js?v=8"></script><script src="kucuk-krallik/gorsel.js?v=82"></script><script src="kucuk-krallik/efekt.js?v=4"></script><script src="kucuk-krallik/hakkinda.js?v=8"></script><script src="kucuk-krallik/kaynakdetay.js?v=17"></script><script src="kucuk-krallik/grafikdetay.js?v=1"></script><script src="kucuk-krallik/portre.js?v=8"></script><script src="kucuk-krallik/birimdetay.js?v=17"></script><script src="kucuk-krallik/hizcanta.js?v=8"></script><script src="kucuk-krallik/kilavuz.js?v=170"></script><script src="kucuk-krallik/ansiklopedi.js?v=7"></script><script src="kucuk-krallik/yenikart.js?v=11"></script><script src="kucuk-krallik/tacyolu.js?v=5"></script><script src="kucuk-krallik/koy.js?v=77"></script><script src="kucuk-krallik/gecis.js?v=2"></script><script src="kucuk-krallik/icmekan.js?v=8"></script><script src="kucuk-krallik/icetkin.js?v=2"></script><script src="kucuk-krallik/haritaboya.js?v=9"></script><script src="kucuk-krallik/haritagercek.js?v=4"></script><script src="kucuk-krallik/arastirma.js?v=25"></script><script src="kucuk-krallik/techizat.js?v=14"></script><script src="kucuk-krallik/haber.js?v=498"></script><script src="kucuk-krallik/raporguc.js?v=13"></script><script src="kucuk-krallik/gorevzincir.js?v=12"></script><script src="kucuk-krallik/savasbildirim.js?v=5"></script><script src="kucuk-krallik/vergi.js?v=7"></script><script src="kucuk-krallik/meclis.js?v=6"></script><script src="kucuk-krallik/sonsuz.js?v=5"></script><script src="kucuk-krallik/ikincisehir.js?v=4"></script><script src="kucuk-krallik/cagyolu.js?v=4"></script><script src="kucuk-krallik/mucevher.js?v=8"></script><script src="kucuk-krallik/ritim.js?v=99"></script><script src="kucuk-krallik/sezon.js?v=4"></script><script src="kucuk-krallik/hikaye.js?v=215"></script><script src="kucuk-krallik/hiz.js?v=9"></script><script src="kucuk-krallik/kartkahraman.js?v=14"></script><script src="kucuk-krallik/usta.js?v=21"></script>
-<script src="kucuk-krallik/ustabio.js?v=3"></script><script src="kucuk-krallik/sayac.js?v=3"></script><script src="kucuk-krallik/koylu.js?v=18"></script><script src="kucuk-krallik/esitle.js?v=5"></script><script src="kucuk-krallik/buyut.js?v=12"></script><script src="kucuk-krallik/gunluk.js?v=14"></script><script src="kucuk-krallik/bulutyedek.js?v=2"></script><script src="kucuk-krallik/tur.js?v=26"></script><script src="kucuk-krallik/casus.js?v=7"></script><script src="kucuk-krallik/casusrapor.js?v=1"></script><script src="kucuk-krallik/tuzak.js?v=6"></script><script src="kucuk-krallik/loncacanavar.js?v=9"></script><script src="kucuk-krallik/dunyacanavar.js?v=2"></script><script src="kucuk-krallik/destan.js?v=7"></script><script src="kucuk-krallik/esir.js?v=2"></script><script src="kucuk-krallik/loncakervan.js?v=6"></script><script src="kucuk-krallik/taht.js?v=7"></script><script src="kucuk-krallik/turnuva.js?v=2"></script><script src="kucuk-krallik/loncabayrak.js?v=2"></script><script src="kucuk-krallik/binek.js?v=7"></script><script src="kucuk-krallik/kale.js?v=7"></script><script src="kucuk-krallik/minisavas.js?v=8"></script><script src="kucuk-krallik/liman.js?v=7"></script><script src="kucuk-krallik/ferman.js?v=4"></script><script src="kucuk-krallik/haydut.js?v=8"></script><script src="kucuk-krallik/zorlu.js?v=7"></script><script src="kucuk-krallik/kademe.js?v=9"></script><script src="kucuk-krallik/rakip.js?v=4"></script><script src="kucuk-krallik/loncabot.js?v=3"></script><script src="kucuk-krallik/ralli.js?v=6"></script><script src="kucuk-krallik/muze.js?v=6"></script><script src="kucuk-krallik/kule.js?v=3"></script><script src="kucuk-krallik/zindan.js?v=1"></script><script src="kucuk-krallik/pazar.js?v=1"></script><script src="kucuk-krallik/simya.js?v=15"></script><script src="kucuk-krallik/savasbuyu.js?v=7"></script><script src="kucuk-krallik/bulmaca.js?v=1"></script><script src="kucuk-krallik/buyucu.js?v=9"></script><script src="kucuk-krallik/sus.js?v=12"></script><script src="kucuk-krallik/kervanyol.js?v=7"></script><script src="kucuk-krallik/loncasavas.js?v=3"></script><script src="kucuk-krallik/loncasandik.js?v=1"></script><script src="kucuk-krallik/tarihsoru.js?v=5"></script><script src="kucuk-krallik/binekyaris.js?v=4"></script><script src="kucuk-krallik/gece.js?v=3"></script><script src="kucuk-krallik/senlik.js?v=2"></script><script src="kucuk-krallik/entegre.js?v=23"></script><script src="kucuk-krallik/gezinme.js?v=11"></script><script src="kucuk-krallik/binakart.js?v=6"></script><script src="kucuk-krallik/altsekme.js?v=12"></script><script src="kucuk-krallik/geritus.js?v=14"></script><script src="kucuk-krallik/anaekran.js?v=9"></script><script src="kucuk-krallik/hud.js?v=32"></script><script src="kucuk-krallik/hudis.js?v=9"></script><script src="kucuk-krallik/hudbil.js?v=7"></script><script src="kucuk-krallik/suzgec.js?v=1"></script><script src="kucuk-krallik/oneri.js?v=1"></script><script src="kucuk-krallik/sohbet.js?v=8"></script><script src="kucuk-krallik/arkadas.js?v=1"></script><script src="kucuk-krallik/rapaylas.js?v=3"></script>
-<script src="kucuk-krallik/ordutakim.js?v=34"></script><script src="kucuk-krallik/seffaf.js?v=2"></script>
-<script src="kucuk-krallik/durum.js?v=2"></script>
-<script src="kucuk-krallik/cag.js?v=45"></script><script src="kucuk-krallik/taktik.js?v=7"></script><script src="kucuk-krallik/kimlik.js?v=15"></script><script src="kucuk-krallik/komutan.js?v=54"></script><script src="kucuk-krallik/komutanbio.js?v=6"></script><script src="kucuk-krallik/ruhuyanis.js?v=3"></script><script src="kucuk-krallik/yetenekagac.js?v=3"></script><script src="kucuk-krallik/komutanesya.js?v=1"></script><script src="kucuk-krallik/toz.js?v=4"></script><script src="kucuk-krallik/bilgi.js?v=34"></script>
-<script src="kucuk-krallik/ordu.js?v=41"></script><script src="kucuk-krallik/askersayfa.js?v=1"></script>
-<script src="kucuk-krallik/savasdizilis.js?v=3"></script>
-<script src="kucuk-krallik/lord.js?v=40"></script><script src="kucuk-krallik/mistik.js?v=8"></script>
-<script src="kucuk-krallik/savunma.js?v=34"></script>
-<script src="kucuk-krallik/profil.js?v=20"></script>
-<script src="kucuk-krallik/cevrimici.js?v=36"></script>
-<script src="kucuk-krallik/tuccar.js?v=38"></script>
-<script src="kucuk-krallik/ses.js?v=15"></script>
+<!-- 17.391: oyunun kod dosyaları. Yeni dosya ya da ?v= artışı ESKİSİ GİBİ aşağıdaki listelerde yapılır (satır başına bir dosya, sıra = çalışma sırası).
+     Yayında dosyalar tek tek değil, kucuk-krallik/paket/a.js ve b.js içinden gelir. Paketi "Site dizini ve yenilikler" işi üretir (.github/kucuk-krallik/paketle.mjs);
+     elle dokunma, PR'a koyma. ?v= numarası paketteki ile tutmayan dosya tek başına yüklenir, yani ?v= artırmayı unutma. localhost'ta paket kullanılmaz (?paket=1 ile denenir). -->
+<script type="text/plain" id="kkListeA">
+kucuk-krallik/olcek.js?v=2
+kucuk-krallik/harita.js?v=70
+kucuk-krallik/haritaek.js?v=7
+kucuk-krallik/seferek.js?v=5
+kucuk-krallik/yuruyus.js?v=2
+kucuk-krallik/sahne.js?v=11
+kucuk-krallik/ek.js?v=74
+kucuk-krallik/savas.js?v=20
+kucuk-krallik/savaskutu.js?v=2
+kucuk-krallik/sayfakutu.js?v=4
+kucuk-krallik/sistem.js?v=37
+kucuk-krallik/rapor.js?v=35
+kucuk-krallik/posta.js?v=23
+kucuk-krallik/icerik.js?v=131
+kucuk-krallik/olay.js?v=14
+kucuk-krallik/hanedan.js?v=5
+kucuk-krallik/lonca.js?v=6
+kucuk-krallik/loncaars.js?v=6
+kucuk-krallik/topluluk.js?v=12
+kucuk-krallik/kutular.js?v=1
+kucuk-krallik/canta.js?v=27
+kucuk-krallik/kod.js?v=17
+kucuk-krallik/takvim.js?v=18
+kucuk-krallik/dukkan.js?v=14
+kucuk-krallik/nokta.js?v=8
+kucuk-krallik/dunya.js?v=21
+kucuk-krallik/hayvansavas.js?v=5
+kucuk-krallik/uygulama.js?v=1
+kucuk-krallik/bildirim.js?v=3
+kucuk-krallik/sekme.js?v=10
+kucuk-krallik/arena.js?v=8
+kucuk-krallik/gorsel.js?v=83
+kucuk-krallik/efekt.js?v=4
+kucuk-krallik/hakkinda.js?v=9
+kucuk-krallik/kaynakdetay.js?v=17
+kucuk-krallik/grafikdetay.js?v=1
+kucuk-krallik/portre.js?v=9
+kucuk-krallik/birimdetay.js?v=18
+kucuk-krallik/hizcanta.js?v=9
+kucuk-krallik/kilavuz.js?v=171
+kucuk-krallik/ansiklopedi.js?v=8
+kucuk-krallik/yenikart.js?v=12
+kucuk-krallik/tacyolu.js?v=5
+kucuk-krallik/koy.js?v=77
+kucuk-krallik/gecis.js?v=2
+kucuk-krallik/icmekan.js?v=8
+kucuk-krallik/icetkin.js?v=2
+kucuk-krallik/haritaboya.js?v=10
+kucuk-krallik/haritagercek.js?v=5
+kucuk-krallik/arastirma.js?v=25
+kucuk-krallik/techizat.js?v=15
+kucuk-krallik/haber.js?v=499
+kucuk-krallik/raporguc.js?v=13
+kucuk-krallik/gorevzincir.js?v=12
+kucuk-krallik/savasbildirim.js?v=5
+kucuk-krallik/vergi.js?v=7
+kucuk-krallik/meclis.js?v=6
+kucuk-krallik/sonsuz.js?v=5
+kucuk-krallik/ikincisehir.js?v=5
+kucuk-krallik/cagyolu.js?v=4
+kucuk-krallik/mucevher.js?v=8
+kucuk-krallik/ritim.js?v=99
+kucuk-krallik/sezon.js?v=4
+kucuk-krallik/hikaye.js?v=216
+kucuk-krallik/hiz.js?v=9
+kucuk-krallik/kartkahraman.js?v=14
+kucuk-krallik/usta.js?v=22
+kucuk-krallik/ustabio.js?v=4
+kucuk-krallik/sayac.js?v=3
+kucuk-krallik/koylu.js?v=18
+kucuk-krallik/esitle.js?v=5
+kucuk-krallik/buyut.js?v=12
+kucuk-krallik/gunluk.js?v=14
+kucuk-krallik/bulutyedek.js?v=2
+kucuk-krallik/tur.js?v=27
+kucuk-krallik/casus.js?v=7
+kucuk-krallik/casusrapor.js?v=2
+kucuk-krallik/tuzak.js?v=6
+kucuk-krallik/loncacanavar.js?v=9
+kucuk-krallik/dunyacanavar.js?v=2
+kucuk-krallik/destan.js?v=7
+kucuk-krallik/esir.js?v=2
+kucuk-krallik/loncakervan.js?v=6
+kucuk-krallik/taht.js?v=7
+kucuk-krallik/turnuva.js?v=2
+kucuk-krallik/loncabayrak.js?v=2
+kucuk-krallik/binek.js?v=8
+kucuk-krallik/kale.js?v=8
+kucuk-krallik/minisavas.js?v=8
+kucuk-krallik/liman.js?v=7
+kucuk-krallik/ferman.js?v=4
+kucuk-krallik/haydut.js?v=8
+kucuk-krallik/zorlu.js?v=7
+kucuk-krallik/kademe.js?v=9
+kucuk-krallik/rakip.js?v=4
+kucuk-krallik/loncabot.js?v=3
+kucuk-krallik/ralli.js?v=6
+kucuk-krallik/muze.js?v=6
+kucuk-krallik/kule.js?v=3
+kucuk-krallik/zindan.js?v=1
+kucuk-krallik/pazar.js?v=1
+kucuk-krallik/simya.js?v=16
+kucuk-krallik/savasbuyu.js?v=7
+kucuk-krallik/bulmaca.js?v=2
+kucuk-krallik/buyucu.js?v=10
+kucuk-krallik/sus.js?v=13
+kucuk-krallik/kervanyol.js?v=7
+kucuk-krallik/loncasavas.js?v=3
+kucuk-krallik/loncasandik.js?v=1
+kucuk-krallik/tarihsoru.js?v=5
+kucuk-krallik/binekyaris.js?v=4
+kucuk-krallik/gece.js?v=3
+kucuk-krallik/senlik.js?v=3
+kucuk-krallik/entegre.js?v=23
+kucuk-krallik/gezinme.js?v=11
+kucuk-krallik/binakart.js?v=6
+kucuk-krallik/altsekme.js?v=12
+kucuk-krallik/geritus.js?v=14
+kucuk-krallik/anaekran.js?v=9
+kucuk-krallik/hud.js?v=32
+kucuk-krallik/hudis.js?v=9
+kucuk-krallik/hudbil.js?v=7
+kucuk-krallik/suzgec.js?v=1
+kucuk-krallik/oneri.js?v=1
+kucuk-krallik/sohbet.js?v=8
+kucuk-krallik/arkadas.js?v=1
+kucuk-krallik/rapaylas.js?v=3
+kucuk-krallik/ordutakim.js?v=35
+kucuk-krallik/seffaf.js?v=2
+kucuk-krallik/durum.js?v=2
+kucuk-krallik/cag.js?v=45
+kucuk-krallik/taktik.js?v=7
+kucuk-krallik/kimlik.js?v=16
+kucuk-krallik/komutan.js?v=55
+kucuk-krallik/komutanbio.js?v=7
+kucuk-krallik/ruhuyanis.js?v=3
+kucuk-krallik/yetenekagac.js?v=3
+kucuk-krallik/komutanesya.js?v=1
+kucuk-krallik/toz.js?v=4
+kucuk-krallik/bilgi.js?v=34
+kucuk-krallik/ordu.js?v=41
+kucuk-krallik/askersayfa.js?v=2
+kucuk-krallik/savasdizilis.js?v=3
+kucuk-krallik/lord.js?v=40
+kucuk-krallik/mistik.js?v=8
+kucuk-krallik/savunma.js?v=34
+kucuk-krallik/profil.js?v=20
+kucuk-krallik/cevrimici.js?v=36
+kucuk-krallik/tuccar.js?v=39
+kucuk-krallik/ses.js?v=15
+</script>
+<script src="kucuk-krallik/paket/a.js"></script><script>kkPaketAc('A')</script>
 <script>
 /* 17.250: açılıştan önce eksik betik var mı? Varsa kayıt yazımı kapatılır ve sayfa kendiliğinden yenilenir (2 dakikada en çok 2 kez; olmazsa hata kutusu
    hangi dosyanın gelmediğini yazar). Böylece oyun yarım yüklenmiş kodla açılmaz, kayıt da eksik verilerle üzerine yazılmaz. */
@@ -1286,9 +1443,32 @@ $('rst').addEventListener('click',async e=>{
 });
 try{if(typeof kkInit==='function')kkInit();}catch(e){console.error('kkInit',e)}
 </script>
-<script src="kucuk-krallik/sis.js?v=13"></script><script src="kucuk-krallik/gezici.js?v=8"></script><script src="kucuk-krallik/haritaav.js?v=2"></script><script src="kucuk-krallik/kaletasi.js?v=5"></script><script src="kucuk-krallik/loncaharita.js?v=11"></script><script src="kucuk-krallik/oyuncuharita.js?v=6"></script><script src="kucuk-krallik/ortakharita.js?v=2"></script><script src="kucuk-krallik/ortakalan.js?v=5"></script><script src="kucuk-krallik/loncabolge.js?v=2"></script><script src="kucuk-krallik/saraykusat.js?v=2"></script><script src="kucuk-krallik/saray.js?v=18"></script><script src="kucuk-krallik/krallikharita.js?v=2"></script><script src="kucuk-krallik/casusyol.js?v=4"></script><script src="kucuk-krallik/oyuncusaldiri.js?v=21"></script><script src="kucuk-krallik/kalekomutan.js?v=3"></script><script src="kucuk-krallik/kartbilgi.js?v=8"></script><script src="kucuk-krallik/kalekart.js?v=3"></script><script src="kucuk-krallik/felaket.js?v=7"></script><script src="kucuk-krallik/haritasefer.js?v=4"></script><script src="kucuk-krallik/haritaust.js?v=1"></script><script src="kucuk-krallik/kaynaksavas.js?v=9"></script>
-<script src="kucuk-krallik/kart-miras.js?v=1"></script>
-<script src="kucuk-krallik/sehir-miras.js?v=2"></script>
+<script type="text/plain" id="kkListeB">
+kucuk-krallik/sis.js?v=13
+kucuk-krallik/gezici.js?v=8
+kucuk-krallik/haritaav.js?v=2
+kucuk-krallik/kaletasi.js?v=5
+kucuk-krallik/loncaharita.js?v=11
+kucuk-krallik/oyuncuharita.js?v=6
+kucuk-krallik/ortakharita.js?v=2
+kucuk-krallik/ortakalan.js?v=5
+kucuk-krallik/loncabolge.js?v=2
+kucuk-krallik/saraykusat.js?v=2
+kucuk-krallik/saray.js?v=19
+kucuk-krallik/krallikharita.js?v=2
+kucuk-krallik/casusyol.js?v=4
+kucuk-krallik/oyuncusaldiri.js?v=21
+kucuk-krallik/kalekomutan.js?v=3
+kucuk-krallik/kartbilgi.js?v=8
+kucuk-krallik/kalekart.js?v=3
+kucuk-krallik/felaket.js?v=7
+kucuk-krallik/haritasefer.js?v=4
+kucuk-krallik/haritaust.js?v=1
+kucuk-krallik/kaynaksavas.js?v=9
+kucuk-krallik/kart-miras.js?v=1
+kucuk-krallik/sehir-miras.js?v=2
+</script>
+<script src="kucuk-krallik/paket/b.js"></script><script>kkPaketAc('B')</script>
 <script data-goatcounter="https://erdevelop.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="/js/site.js" defer></script>
 </body>

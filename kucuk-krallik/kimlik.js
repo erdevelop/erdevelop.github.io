@@ -124,7 +124,7 @@ function ogHtml() {
     const tot = N.ev[k] + N.sef[k], ac = k === 'sc' || (S.lv[k] || 0) >= 1;
     if (!ac && !tot && !N.egt[k]) return;
     const ad = kkT(u.n);
-    let s = '<div class="ogrow"' + (U[k] ? ' data-ogu="' + k + '" role="button" tabindex="0"' : '') + '><span class="ogic">' + (U[k] && typeof BIRIM_RESIM !== 'undefined' && BIRIM_RESIM[k] ? '<img class="ogimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt="">' : (OG_IC[k] || '•')) + '</span><span class="ogmid"><b>' + kkEsc(ad) + '</b><span class="ogch">' +
+    let s = '<div class="ogrow"' + (U[k] ? ' data-ogu="' + k + '" role="button" tabindex="0"' : '') + '><span class="ogic">' + (U[k] && typeof BIRIM_RESIM !== 'undefined' && BIRIM_RESIM[k] ? '<img loading="lazy" class="ogimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt="">' : (OG_IC[k] || '•')) + '</span><span class="ogmid"><b>' + kkEsc(ad) + '</b><span class="ogch">' +
       '<span>🏠 ' + fmt(N.ev[k]) + '</span>' + (N.sef[k] ? '<span>⚔️ ' + fmt(N.sef[k]) + '</span>' : '') + (N.egt[k] ? '<span>🏋️ ' + fmt(N.egt[k]) + '</span>' : '') + (N.rev[k] ? '<span>🩹 ' + fmt(N.rev[k]) + '</span>' : '') + '</span>';
     if (k !== 'sc' && AT[k]) {
       const g = ogBirlikGuc(k), kw = typeof KW !== 'undefined' && KW[k], ka = typeof KA !== 'undefined' && KA[k];
@@ -146,7 +146,7 @@ function ogHtml() {
   });
   const L = typeof kahListe === 'function' ? kahListe() : [];
   h += '<h4 class="ogh">' + kkL('Komuta', 'Command') + '</h4>';
-  if (S.komutan) { let km = 0; try { km = Math.round((komMul() - 1) * 100); } catch (e) { } const KA_ = typeof komkAktif === 'function' ? komkAktif() : null; h += '<div class="ogsf"><span>' + (KA_ && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[KA_.id] ? '<img class="ogpor" src="kucuk-krallik/komutan/' + KA_.id + '.webp" alt="">' : kkEsc(S.komutan.cr || '') + ' ') + kkEsc(S.komutan.ad) + ' · ' + kkL('Sv ', 'Lv ') + (S.komutan.sv || 1) + '</span><small>' + kkL('savaş gücü +%', 'battle power +') + km + kkL('', '%') + '</small></div>'; }
+  if (S.komutan) { let km = 0; try { km = Math.round((komMul() - 1) * 100); } catch (e) { } const KA_ = typeof komkAktif === 'function' ? komkAktif() : null; h += '<div class="ogsf"><span>' + (KA_ && typeof KOMK_RESIM !== 'undefined' && KOMK_RESIM[KA_.id] ? '<img loading="lazy" class="ogpor" src="kucuk-krallik/komutan/' + KA_.id + '.webp" alt="">' : kkEsc(S.komutan.cr || '') + ' ') + kkEsc(S.komutan.ad) + ' · ' + kkL('Sv ', 'Lv ') + (S.komutan.sv || 1) + '</span><small>' + kkL('savaş gücü +%', 'battle power +') + km + kkL('', '%') + '</small></div>'; }
   else h += '<p class="eff" style="margin:0"><small>' + kkL('Komutan yok — Komutan sekmesinden işe al.', 'No commander — hire one in the Commander tab.') + '</small></p>';
   L.forEach(function (x) {
     const K = KAHS[x.s] || {}, un = typeof kahUnvanAd === 'function' ? kahUnvanAd(x) : '';
@@ -157,7 +157,7 @@ function ogHtml() {
 }
 function orduGenelAc() {
   _ogAcik = true; _ogH = ogHtml();
-  kkMAc('<img class="ogti" src="kucuk-krallik/ikon/t-o.webp" alt=""> ' + kkL('Ordunun tamamı', 'Whole army'), '<div id="ogv">' + _ogH + '</div>', function (e, b) {
+  kkMAc('<img loading="lazy" class="ogti" src="kucuk-krallik/ikon/t-o.webp" alt=""> ' + kkL('Ordunun tamamı', 'Whole army'), '<div id="ogv">' + _ogH + '</div>', function (e, b) {
     if (b && b.dataset.oga) { kkMKapat(); const t = document.querySelector('.tab[data-t="' + b.dataset.oga + '"]'); if (t) t.click(); }
   });
   _ogAcik = true;

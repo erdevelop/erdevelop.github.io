@@ -57,7 +57,7 @@ function bnTik() {
 }
 const _bnRes = {};
 function bnResim(id) {
-  if (_bnRes[id] === undefined) { _bnRes[id] = 0; const im = new Image(); im.onload = function () { _bnRes[id] = 1; const el = $('bnv'); if (el) el._h = ''; bnCiz(true); }; im.src = 'kucuk-krallik/binek/' + id + '.webp?v=1'; }
+  if (_bnRes[id] === undefined) { _bnRes[id] = 0; const im = new Image(); im.onload = function () { _bnRes[id] = 1; const el = $('bnv'); if (el) el._h = ''; bnCiz(true); }; kkSonra(function () { im.src = 'kucuk-krallik/binek/' + id + '.webp?v=1'; }); }
   return _bnRes[id] === 1;
 }
 function bnHtml() {
@@ -76,7 +76,7 @@ function bnHtml() {
       else if (lv < BNK_MAX) d += '<small class="kutn kutc">' + lack('f', bnBesBedel(id)) + '<span>⏱ ' + tm(bnBesSure(id)) + '</span></small><button class="sm g" data-bnf="' + id + '"' + (H.y ? ' disabled' : '') + '>🍖 ' + kkL('Besle', 'Feed') + '</button>';
       if (!bin) d += '<button class="sm" data-bnb="' + id + '">' + kkL('Bin', 'Ride') + '</button>';
     }
-    return kutuT({ cls: (bin ? 'altin' : '') + (ac ? '' : ' kapali'), res: bnResim(id) ? '<img src="kucuk-krallik/binek/' + id + '.webp?v=1" alt="" decoding="async">' : B.i, ad: kkL(B.n[0], B.n[1]),
+    return kutuT({ cls: (bin ? 'altin' : '') + (ac ? '' : ' kapali'), res: bnResim(id) ? '<img loading="lazy" src="kucuk-krallik/binek/' + id + '.webp?v=1" alt="" decoding="async">' : B.i, ad: kkL(B.n[0], B.n[1]),
       sol: bin ? '✓ ' + kkL('Binilen', 'Ridden') : '', kose: lv ? kkL('Sv ', 'Lv ') + lv + '/' + BNK_MAX : '',
       alt: kkL(B.d[0], B.d[1]) + ' <b>' + bnYuzde(e) + '</b>' + (lv && lv < BNK_MAX ? '<br>Sv ' + BNK_MAX + ': ' + bnYuzde(B.m) : ''), not: d });
   }).join('') + '</div>';

@@ -65,7 +65,7 @@ const KK_USTA = [
 const USTA_UMAX = 5, USTA_USV = 5, USTA_UET = .03; // uyanış: en çok, sınır artışı, etki artışı
 const USTA_YMAX = 5, USTA_MC = 60, USTA_IK = '🎟️', ICZ_IK = '📃';
 // HTML içinde kullanılan resimli simgeler (toast gibi düz yazılarda emoji kalır): kucuk-krallik/esya/ustac.webp, icazet.webp
-const USTA_IKH = '<img class="ustei" src="kucuk-krallik/esya/ustac.webp" alt="🎟️">', ICZ_IKH = '<img class="ustei" src="kucuk-krallik/esya/icazet.webp" alt="📃">';
+const USTA_IKH = '<img loading="lazy" class="ustei" src="kucuk-krallik/esya/ustac.webp" alt="🎟️">', ICZ_IKH = '<img loading="lazy" class="ustei" src="kucuk-krallik/esya/icazet.webp" alt="📃">';
 const USTA_ORAN = { w: .03, s: .03, i: .03, f: .03, a: .03, cap: .04, insa: .02, aras: .02, egit: .02, koylu: .02, loot: .02, takas: .02, vergi: .04, sifa: .04 }; // 15.20: iki katına çıktı
 
 // yeni 8 bina

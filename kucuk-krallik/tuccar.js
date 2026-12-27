@@ -67,7 +67,7 @@ function wonBasla(k){const W=WON.find(x=>x[0]===k);if(!W)return;if(stg(S.lv)<won
 // 17.389: iki sütunlu resimli kutular; açıklama, bedel ve düğme kutunun penceresinde (kutular.js)
 function wonDurum(W){const k=W[0],L=S.won[k]||0,cg=wonCag(W),q=S.wonQ&&S.wonQ.k?S.wonQ:null,c=wcost(W[3],L,W),ad=typeof SN!=='undefined'?SN[cg-1]:'',lock=stg(S.lv)<cg,mx=L>=WMAX,bu=!!(q&&q.k===k),yeter=['w','s','g','i'].every(r=>(S[r]||0)>=(c[r]||0));
  return{k,L,c,q,lock,mx,bu,yeter,cag:lock?kkL(ad+(/Çağ$/.test(ad)?'’da':' çağında')+' açılır','Opens in the '+kkT(ad)+(/Age$|Çağ$/.test(ad)?'':' age')):'',simdi:L>0?(k==='tapinak'?'+'+fmt(wonV('tapinak'))+kkL(' nüfus',' pop'):'+%'+String(Math.round(wonV(k)*1000)/10).replace('.',kkL(',','.'))):'',kalan:bu?tm(Math.max(0,Math.round((q.e-Date.now())/1000))):'',yuz:bu?Math.min(100,(Date.now()-q.t0)/(q.e-q.t0)*100).toFixed(1):0}}
-function wonRes(k){return '<img src="kucuk-krallik/ikon/won-'+k+'.webp" alt="" decoding="async">'}
+function wonRes(k){return '<img loading="lazy" src="kucuk-krallik/ikon/won-'+k+'.webp" alt="" decoding="async">'}
 function renderWonders(){const el=$('won');if(!el||typeof WON==='undefined'||!WON)return;S.won=S.won||{};wonTick();if(!el.classList.contains('kutg'))el.className='kutg kut2';
  kkYaz(el,WON.map(function(W){const d=wonDurum(W),hz=!d.lock&&!d.mx&&!d.q&&d.yeter;
   const alt=d.lock?'🔒 '+d.cag:d.bu?'🔨 '+d.kalan:d.mx?'✓ '+kkL('Tamamlandı','Complete'):d.q?kkL('Sıra dolu','Builders busy'):hz?'⏱ '+tm(wonSure(d.L)):kkL('Kaynak az','Low resources');
@@ -105,7 +105,7 @@ function krvGanimet(Y, r) {
   return od;
 }
 function krvMuhafizOdul(c) { const Y = KRV_YOL.find(function (y) { return y.id === c.y; }); if (Y && c.od) krvCek(Y, c.od); }
-function krvEsya(id, n) { const E = ESYA[id]; return '<span class="krvo">' + (E.res ? '<img class="kkei" src="kucuk-krallik/esya/' + E.res + '.webp" alt="">' : (typeof esyaIk === 'function' && esyaIk(id)) || E.i) + ' ' + kkL(E.n[0], E.n[1]) + (n > 1 ? ' ×' + n : '') + '</span>'; }
+function krvEsya(id, n) { const E = ESYA[id]; return '<span class="krvo">' + (E.res ? '<img loading="lazy" class="kkei" src="kucuk-krallik/esya/' + E.res + '.webp" alt="">' : (typeof esyaIk === 'function' && esyaIk(id)) || E.i) + ' ' + kkL(E.n[0], E.n[1]) + (n > 1 ? ' ×' + n : '') + '</span>'; }
 function krvUstaYaz(n) { return '<span class="krvo">' + (typeof USTA_IKH !== 'undefined' ? USTA_IKH : '🎟️') + ' ' + kkL('Üstat çağrısı', 'Master call') + (n > 1 ? ' ×' + n : '') + '</span>'; }
 function krvGonder(id) {
   const Y = KRV_YOL.find(function (y) { return y.id === id; }), r = krvR; if (!Y) return;
@@ -126,7 +126,7 @@ function krvAl() {
   kkMAc('🐎 ' + kkL('Kervan döndü', 'The caravan is back'), '<div class="krvol buyuk">' + h + '</div><p class="eff"><small>' + (od.ustaC ? kkL('Eşyalar çantana, üstat çağrısı Üstat sekmesine eklendi.', 'Items went to your bag, the master call to the Masters tab.') : kkL('Eşyalar çantana eklendi.', 'Items were added to your bag.')) + '</small></p><div class="btns" style="justify-content:center"><button data-mx="1">' + kkL('Tamam', 'OK') + '</button></div>');
 }
 // hedefin resmi: ikon/trs-<yol>.webp (17.390)
-function krvRes(Y) { return '<img src="kucuk-krallik/ikon/trs-' + Y.id + '.webp" alt="" decoding="async">'; }
+function krvRes(Y) { return '<img loading="lazy" src="kucuk-krallik/ikon/trs-' + Y.id + '.webp" alt="" decoding="async">'; }
 function krvHtml() {
   const c = S.caravan;
   if (c) {

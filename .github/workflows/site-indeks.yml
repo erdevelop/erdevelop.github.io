@@ -15,6 +15,7 @@ on:
       - 'egitimler/panom/index.html'
       - 'yapay-zeka/index.html'
       - 'surum.json'
+      - 'kucuk-krallik/paket/**'
       - 'js/baglanti.js'
       - 'hesaplama-araclari/index.html'
       - 'cephe-hesaplari/index.html'
@@ -70,6 +71,10 @@ jobs:
         run: node .github/indeks/baglanti.mjs
       - name: Site sağlığı özetini üret (yönetim paneli)
         run: node .github/indeks/saglik.mjs
+      - name: Küçük Krallık kod paketini üret
+        # Hata verirse öbür dosyalar yine kaydedilsin: paketi eskiyen oyun değişen dosyaları tek tek yükler, bozulmaz
+        continue-on-error: true
+        run: node .github/kucuk-krallik/paketle.mjs
       - name: Sürüm bilgisini yaz
         run: |
           V=$(TZ=Europe/Istanbul git log -1 --date=format-local:'%d.%m.%Y %H:%M' --format=%cd)

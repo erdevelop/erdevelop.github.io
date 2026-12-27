@@ -155,7 +155,7 @@ function iseUzSec(u) {
 function iseUzAc() {
   const I = ise(), kal = iseUzBekle();
   kkMAc('🏘️ ' + kkL('Uzmanlık seç', 'Choose a specialty'), '<p class="eff" style="margin:0 0 8px"><small>' + kkL('Uzmanlık üç binanın işini belirler. Sonradan 7 günde bir değiştirebilirsin; bina seviyeleri kalır.', 'The specialty decides what three buildings do. You can change it once every 7 days; building levels are kept.') + (kal ? '<br>⏳ ' + kkL('Değişmesine: ', 'Can change in: ') + tm(kal / 1000) : '') + '</small></p><div class="iseUL">' +
-    Object.keys(ISE_UZ).map(function (u) { const X = ISE_UZ[u], on = I.u === u; return '<div class="iseU' + (on ? ' on' : '') + '"><img src="kucuk-krallik/sahne/kale-' + X.g + '.webp" alt=""><span><b>' + X.i + ' ' + kkL(X.n[0], X.n[1]) + '</b><small>' + kkL(X.d[0], X.d[1]) + '</small></span>' + (on ? '<b class="iseOk">✓</b>' : '<button class="sm" data-iseu="' + u + '"' + (kal ? ' disabled' : '') + '>' + kkL('Seç', 'Choose') + '</button>') + '</div>'; }).join('') + '</div>',
+    Object.keys(ISE_UZ).map(function (u) { const X = ISE_UZ[u], on = I.u === u; return '<div class="iseU' + (on ? ' on' : '') + '"><img loading="lazy" src="kucuk-krallik/sahne/kale-' + X.g + '.webp" alt=""><span><b>' + X.i + ' ' + kkL(X.n[0], X.n[1]) + '</b><small>' + kkL(X.d[0], X.d[1]) + '</small></span>' + (on ? '<b class="iseOk">✓</b>' : '<button class="sm" data-iseu="' + u + '"' + (kal ? ' disabled' : '') + '>' + kkL('Seç', 'Choose') + '</button>') + '</div>'; }).join('') + '</div>',
     function (e, b) { if (b && b.dataset.iseu && !b.disabled) { kkMKapat(); iseUzSec(b.dataset.iseu); } });
 }
 function iseValiAc() {
@@ -194,10 +194,10 @@ function iseSonraki(k, l) {
 }
 function iseSahne() {
   const I = ise(); let si = 2; try { si = kkMevGor(); } catch (e) { }
-  let h = '<div class="iseS"><img class="iseZ" src="kucuk-krallik/ikinci-sehir/zemin-' + (ISE_ZEMIN[si] || 'yaz') + '.webp" alt="">';
+  let h = '<div class="iseS"><img loading="lazy" class="iseZ" src="kucuk-krallik/ikinci-sehir/zemin-' + (ISE_ZEMIN[si] || 'yaz') + '.webp" alt="">';
   if (I && !I.kur) ISE_BINA.slice().sort(function (a, b) { return ISE_ARSA[a][1] - ISE_ARSA[b][1]; }).forEach(function (k) {
     const A = ISE_ARSA[k], l = iseLv(k), r = iseResim(k), is = I.is && I.is.k === k;
-    h += '<button type="button" class="iseB' + (l ? '' : ' bos') + '" data-iseg="' + k + '" aria-label="' + kkEsc(iseAd(k)) + '" style="left:' + (A[0] / 12) + '%;top:' + (A[1] / 9) + '%;width:' + (A[2] / 12) + '%">' + (r && (l || is) ? '<img src="' + r + '" alt="">' : '') + '<span class="iseR">' + (is ? '🔨 ' : '') + (l ? l : is ? '' : '＋') + '</span></button>';
+    h += '<button type="button" class="iseB' + (l ? '' : ' bos') + '" data-iseg="' + k + '" aria-label="' + kkEsc(iseAd(k)) + '" style="left:' + (A[0] / 12) + '%;top:' + (A[1] / 9) + '%;width:' + (A[2] / 12) + '%">' + (r && (l || is) ? '<img loading="lazy" src="' + r + '" alt="">' : '') + '<span class="iseR">' + (is ? '🔨 ' : '') + (l ? l : is ? '' : '＋') + '</span></button>';
   });
   return h + '</div>';
 }

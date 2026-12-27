@@ -32,7 +32,7 @@ function kkCasusRap(cs) {
   const alt = [];
   if (oyn) alt.push(acik ? kkL('Saldırıya açık', 'Open to attack') : String(cs.en));
   if (cs.tak && typeof TAK !== 'undefined' && TAK[cs.tak]) alt.push(kkL('taktik: ', 'tactic: ') + kkL(TAK[cs.tak].n[0], TAK[cs.tak].n[1]));
-  h += '<div class="rvband csb' + (oyn && !acik ? ' kot' : '') + '"><span class="rvbi csbi"><img src="kucuk-krallik/harita/casus.webp" alt="" onerror="this.replaceWith(\'🕵️\')"></span><div><b>' + kkEsc((oyn && !acik ? kkL('Korunuyor', 'Protected') : kkL('İstihbarat tamam', 'Intel gathered')).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
+  h += '<div class="rvband csb' + (oyn && !acik ? ' kot' : '') + '"><span class="rvbi csbi"><img loading="lazy" src="kucuk-krallik/harita/casus.webp" alt="" onerror="this.replaceWith(\'🕵️\')"></span><div><b>' + kkEsc((oyn && !acik ? kkL('Korunuyor', 'Protected') : kkL('İstihbarat tamam', 'Intel gathered')).toLocaleUpperCase(kkL('tr', 'en'))) + '</b>' + (alt.length ? '<small>' + kkEsc(alt.join(' · ')) + '</small>' : '') + '</div></div>';
   // güç karşılaştırması
   const P = +cs.P || 0, Q = +cs.Q || 0;
   if (P > 0 && Q > 0) {

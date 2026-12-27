@@ -167,7 +167,7 @@ function snSec(tur, v) {
 function snResim(id, p) {
   const X = SNL[id], k = 'sn' + id, y = p === 'eser' ? 'ikon/me-' + k : p === 'sus' ? 'sus/' + k : p === 'kale' ? 'ikon/kl-' + k : 'binek/' + k, u = 'kucuk-krallik/' + y + '.webp';
   const emo = p === 'eser' ? X.eser[0] : p === 'sus' ? X.sus[2] : p === 'kale' ? '🏰' : X.bnk ? X.bnk[0] : X.ef[0];
-  return (p !== 'son' || X.bnk) && kkResVar(u) ? '<img src="' + u + '" alt="">' : '<span>' + emo + '</span>';
+  return (p !== 'son' || X.bnk) && kkResVar(u) ? '<img loading="lazy" src="' + u + '" alt="">' : '<span>' + emo + '</span>';
 }
 function snYolHtml() {
   const M = tk().m, D0 = snYolTanim(M.k), I = snYolIs(M), n = snYolBiten(M), kal = Math.max(1, Math.ceil((snYolBitis(M.k) - Date.now()) / 864e5));

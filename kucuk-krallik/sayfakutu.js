@@ -113,8 +113,8 @@ function sktEsle(K, L) {
 }
 function sktDolu(e) { return e.tagName !== 'H2' && !e.classList.contains('hide') && !!(e.children.length || e.textContent.trim()); }
 function sktResim(x, e) {
-  if (x.res) return '<img src="kucuk-krallik/' + x.res + '.webp" alt="" width="42" height="42" decoding="async">';
-  const h = e && e.querySelector('.top h3'), i = h && h.querySelector('img'); if (i) return '<img src="' + i.getAttribute('src') + '" alt="" width="42" height="42" decoding="async">';
+  if (x.res) return '<img loading="lazy" src="kucuk-krallik/' + x.res + '.webp" alt="" width="42" height="42" decoding="async">';
+  const h = e && e.querySelector('.top h3'), i = h && h.querySelector('img'); if (i) return '<img loading="lazy" src="' + i.getAttribute('src') + '" alt="" width="42" height="42" decoding="async">';
   const m = h && h.textContent.trim().match(/^\p{Extended_Pictographic}\uFE0F?/u); return m ? m[0] : x.emo || '▪️';
 }
 function sktAd(x, e) {

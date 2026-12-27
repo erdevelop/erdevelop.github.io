@@ -102,7 +102,7 @@ function simKazanAd(id) { return id.indexOf('svb:') === 0 && typeof svbAd === 'f
 function simHtml() {
   const M = sim(), now = Date.now();
   // 17.192: pencerede başlık zaten var; üstte bina resmi, seviye ve seviye çubuğu
-  let h = '<div class="simUst"><img class="simUi" src="kucuk-krallik/sahne/simya-' + simKademe(Math.max(1, M.lv || 0)) + '.webp?v=1" alt=""><div class="simUb"><b>' + (M.lv ? kkL('Sv ', 'Lv ') + M.lv + ' / ' + SIM_MAX : kkL('Kurulmadı', 'Not built')) + '</b><div class="bdbar"><i style="width:' + Math.round(100 * (M.lv || 0) / SIM_MAX) + '%"></i></div><small>' + kkL('İksir, tılsım ve büyü demler', 'Brews potions, charms and spells') + '</small></div></div>';
+  let h = '<div class="simUst"><img loading="lazy" class="simUi" src="kucuk-krallik/sahne/simya-' + simKademe(Math.max(1, M.lv || 0)) + '.webp?v=1" alt=""><div class="simUb"><b>' + (M.lv ? kkL('Sv ', 'Lv ') + M.lv + ' / ' + SIM_MAX : kkL('Kurulmadı', 'Not built')) + '</b><div class="bdbar"><i style="width:' + Math.round(100 * (M.lv || 0) / SIM_MAX) + '%"></i></div><small>' + kkL('İksir, tılsım ve büyü demler', 'Brews potions, charms and spells') + '</small></div></div>';
   h += simDetHtml();
   if (!simAcik()) return h + '<p class="eff" style="margin:0">🔒 ' + kkL('Kasaba çağında açılır: iksir ve tılsımları kendin üret.', 'Opens in the Town age: brew your own potions and charms.') + '</p>';
   if (M.up) h += '<p class="eff" style="margin:0 0 6px">🔨 ' + kkL('Sv ' + (M.lv + 1) + ' yapılıyor · ', 'Lv ' + (M.lv + 1) + ' under way · ') + tm(Math.max(0, (M.up - now) / 1000)) + '</p>';

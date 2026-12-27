@@ -38,8 +38,8 @@ function bmRas(n) { return Math.floor(Math.random() * n); }
 function bmSes(n) { try { if (typeof sfx === 'function') sfx(n); } catch (e) { } }
 function bmSay(k) { const M = sim(); if (!M.us || typeof M.us !== 'object') M.us = {}; return M.us[k] || 0; }
 function bmTanim(k) {
-  if (k.indexOf('by:') === 0) { const B = SIM_BUYU.find(function (x) { return x.id === k.slice(3); }); return { lv: B.lv, ad: kkL(B.n[0], B.n[1]), ik: '<img src="kucuk-krallik/esya/by-' + B.id + '.webp?v=1" alt="">', buyu: 1 }; }
-  if (k.indexOf('svb:') === 0) { const B = svbBul(k.slice(4)); return { lv: B.lv, ad: kkL(B.n[0], B.n[1]), ik: '<img src="kucuk-krallik/ikon/svb-' + B.id + '.webp?v=1" alt="">' }; }
+  if (k.indexOf('by:') === 0) { const B = SIM_BUYU.find(function (x) { return x.id === k.slice(3); }); return { lv: B.lv, ad: kkL(B.n[0], B.n[1]), ik: '<img loading="lazy" src="kucuk-krallik/esya/by-' + B.id + '.webp?v=1" alt="">', buyu: 1 }; }
+  if (k.indexOf('svb:') === 0) { const B = svbBul(k.slice(4)); return { lv: B.lv, ad: kkL(B.n[0], B.n[1]), ik: '<img loading="lazy" src="kucuk-krallik/ikon/svb-' + B.id + '.webp?v=1" alt="">' }; }
   const T = SIM_TARIF.find(function (x) { return x.id === k; }), E = ESYA[k]; return { lv: T.lv, ad: kkL(E.n[0], E.n[1]), ik: esyaIk(k) || E.i };
 }
 function bmZor(lv) { return lv >= 13 ? 2 : lv >= 7 ? 1 : 0; }
