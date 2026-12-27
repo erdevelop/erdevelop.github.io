@@ -4,6 +4,7 @@ globalThis.Ses = (() => {
   const L = {
     kilic: [.8, .1], mizrak: [.8, .1], ok: [.8, .1], atli: [.8, .1], kurt: [.75, .1], mamut: [.95, .1], mancinik: [.9, .1], buyucu: [.7, .1], richard: [.85, .1], scipio: [.85, .1], hannibal: [.85, .1],
     vur: [.2, .08, 1], kes: [.24, .08, 1], okat: [.2, .08, 1], oksap: [.16, .08, 1], tasat: [.4, .1, 1], tasin: [.75, .1, 1], buyuat: [.22, .1, 1], buyuin: [.38, .1, 1], olum: [.28, .12, 1], yikim: [1.2, .2],
+    'emir-ilerle': [.5, .1], 'emir-tut': [.6, .1], 'emir-cekil': [.5, .1],
     basla: [.8, .5], hizlan: [.95, .5], yetenek: [.85, .3], orta: [1, .5], sec: [.3, .03, 1], olmaz: [.45, .2], altin: [.55, .05, 1], zafer: [.95, .5], yenilgi: [.85, .5]
   };
   let ac = null, cikis, yanki, acik = true, sesli = 0; const TAMPON = {}, sonC = {}, sonNo = {};
