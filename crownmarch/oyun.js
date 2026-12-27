@@ -7,7 +7,7 @@ const BOY = { kilic: 42, mizrak: 44, ok: 42, atli: 50, kurt: 27, mamut: 56, manc
 const HAYVAN = ['kurt', 'mamut', 'ayi', 'domuz'], IRI = ['atli', 'hannibal', 'jeanne', 'mancinik', ...HAYVAN];
 
 // ---------- kayıt ----------
-let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, muzik: null, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1, ders: -1, desteler: null, dno: 0, yeniB: 0, gun: null, sandik: 1, sandikG: 0, yil: {}, par: {}, komEk: [], sefer: null, bossz: [], kale: 'main', adim: '' };
+let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, muzik: null, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1, ders: -1, desteler: null, dno: 0, yeniB: 0, gun: null, sandik: 1, sandikG: 0, yil: {}, par: {}, komEk: [], sefer: null, bossz: [], kale: 'main', adim: '', duz: null, eskiD: {} };
 try { Object.assign(K, JSON.parse(localStorage.getItem(ANAHTAR) || '{}')); } catch (e) { }
 const komlar = () => Object.keys(KOMUTAN).filter(k => I.komutanlar(K.kaz).includes(k) || K.komEk.includes(k)); // arenayla açılanlar ve sandıktan kartı çıkanlar
 if (!KOMUTAN[K.komutan] || !komlar().includes(K.komutan)) K.komutan = 'richard'; if (!ZORLUK[K.zorluk]) K.zorluk = 'kolay'; if (!ARENA[K.arena]) K.arena = 'iki';
@@ -43,8 +43,10 @@ function kareSec(u, B) {
 const portre = k => k === 'kale' ? 'img/main.webp' : 'img/' + (KOMUTAN[k] ? 'kom-' : 'kart-') + k + '.webp';
 
 // ---------- ses ----------
-if (K.muzik == null) K.muzik = K.ses; // eski kayıtta sesi kapatmış olana müzik açılmaz
-Ses.ayarla(K.ses); Ses.muzikAyarla(K.muzik); for (const o of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(o, Ses.uyan, { capture: true, passive: true });
+// Eski kayıtta ses ve müzik yalnız açık ya da kapalıydı; kapatmış olana açılmaz
+if (!K.duz) K.duz = { efekt: K.ses ? 1 : 0, muzik: (K.muzik ?? K.ses) ? 1 : 0 };
+for (const k of ['efekt', 'muzik']) { K.duz[k] = Math.max(0, Math.min(1, +K.duz[k] || 0)); Ses[k + 'Duzey'](K.duz[k]); }
+ for (const o of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(o, Ses.uyan, { capture: true, passive: true });
 // Hangi müzik çalmalı: menüde menü parçası, savaşta savaş parçası (son dakikada hızlanır), bitince sonuca göre tek seferlik parça, ardından yine menü parçası
 function muzikSec() {
   let ad = 'menu', d = .5, h = 1;
@@ -53,7 +55,24 @@ function muzikSec() {
   if (Ses.muzik(ad, d, h) && mod === 'son') sonMuzik = true;
   if (mod !== 'son') sonMuzik = false;
 }
-function sesYaz() { $('ses').textContent = K.ses ? 'Ses açık' : 'Ses kapalı'; $('muzik').textContent = K.muzik ? 'Müzik açık' : 'Müzik kapalı'; $('muzikMenu').setAttribute('aria-pressed', K.muzik); $('muzikMenu').setAttribute('aria-label', K.muzik ? 'Müziği kapat' : 'Müziği aç'); }
+// Ses ayarı menüde ve duraklatma ekranında aynıdır: simge açıp kapatır, çubuk kısar. K.duz: düzeyler, K.eskiD: kapatmadan önceki düzeyler
+const SESAD = { muzik: ['Müzik', '<path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="16.5" cy="15.5" r="3"/>'], efekt: ['Efektler', '<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'] };
+const sesSimge = k => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${SESAD[k][1]}<path class="cizik" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+for (const a of document.querySelectorAll('.sesAyar')) a.innerHTML = Object.keys(SESAD).map(k => `<div data-k="${k}"><button>${sesSimge(k)}</button><label>${SESAD[k][0]}<input type="range" min="0" max="100" step="5" aria-label="${SESAD[k][0]} düzeyi"></label><output></output></div>`).join('');
+$('sesMenu').innerHTML = sesSimge('efekt');
+function sesYaz() {
+  for (const d of document.querySelectorAll('.sesAyar > div')) { const k = d.dataset.k, v = Math.round(K.duz[k] * 100), [b, l, o] = d.children, r = l.lastElementChild; if (+r.value !== v) r.value = v; r.style.setProperty('--v', v + '%'); o.textContent = v ? v + '%' : 'Kapalı'; b.setAttribute('aria-pressed', v > 0); b.setAttribute('aria-label', `${SESAD[k][0]}: ${v ? 'kapat' : 'aç'}`); }
+  $('sesMenu').setAttribute('aria-pressed', K.duz.muzik + K.duz.efekt > 0);
+}
+function sesKoy(k, v) { if (!v && K.duz[k]) K.eskiD[k] = K.duz[k]; K.duz[k] = v; Ses[k + 'Duzey'](v); sesYaz(); }
+for (const a of document.querySelectorAll('.sesAyar')) {
+  a.oninput = e => sesKoy(e.target.closest('div').dataset.k, e.target.value / 100);
+  a.onchange = e => { yaz(); if (e.target.closest('div').dataset.k === 'efekt') Ses.cal('kilic'); }; // bırakınca yeni düzey duyulsun
+  a.onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.parentElement.dataset.k; sesKoy(k, K.duz[k] ? 0 : K.eskiD[k] || 1); yaz(); if (k === 'efekt') Ses.cal('kilic'); };
+}
+const sesPanel = a => { $('sesPanel').hidden = !a; $('sesMenu').setAttribute('aria-expanded', a); };
+$('sesMenu').onclick = () => sesPanel($('sesPanel').hidden);
+$('menu').addEventListener('pointerdown', e => { if (!$('sesPanel').hidden && !e.target.closest('#sesPanel,#sesMenu')) sesPanel(false); });
 // Menüdeki gösteri savaşı sessizdir; sesin yeri sahadaki x'ten gelir
 const ESSES = { okyag: 'avci', ates: 'buyuin', don: 'sifa', kaplan: 'ayi', ejder: 'mamut' }; // kendi kaydı olmayanların sesi
 const sahaSes = (ad, x = W / 2, ses = 1) => { if (mod === 'savas') Ses.cal(ESSES[ad] || ad, { ses, x: (x / W - .5) * 1.1 }); };
@@ -63,7 +82,7 @@ let canli = null, eskiKopru = '', bakKom = null, ders = null, sonMuzik = false, 
 const rakipSv = yer => Object.fromEntries([...Object.keys(BIRLIK), ...Object.keys(KOMUTAN), ...Object.keys(BUYU), ...Object.keys(BOSS), 'kale'].map(k => [k, I.YER[yer].sv]));
 const gosteri = () => { iz.clear(); const a = Object.keys(KOMUTAN); s = Sim.kur({ arena: K.arena, tohum: Date.now() | 0, komutan: [K.komutan, a[(a.indexOf(K.komutan) + 1) % 3]], zeka0: ZORLUK.orta, yer: bakilan, sv: [rakipSv(bakilan), rakipSv(bakilan)], deste: [I.rakipDeste(bakilan), I.rakipDeste(bakilan)] }); for (let i = 0; i < 1650; i++) { Sim.adim(s, 1 / 25); s.olay.length = 0; } efekt = []; };
 function goster(m) {
-  mod = m; const oyunda = m !== 'menu';
+  mod = m; const oyunda = m !== 'menu'; sesPanel(false);
   $('menu').hidden = oyunda; $('ust').hidden = $('alt').hidden = !oyunda; $('ara').hidden = m !== 'dur' && m !== 'son'; $('yardim').hidden = true;
   sec = parmak = null; dersYaz(); if (!oyunda) { menuYaz(); $('ipucu').textContent = ''; } olcule();
 }
@@ -221,8 +240,6 @@ $('yardimAc').onclick = () => $('yardim').hidden = false; $('yardimKapat').oncli
 $('dur').onclick = () => { if (mod === 'savas' && !s.bitti) { ara('dur'); sakla(); } };
 $('araAna').onclick = () => { if (mod === 'dur') goster('savas'); else if (canli) canliYine(); else if (s.sefer) { $('araMenu').click(); seferAc(); } else basla(); };
 $('araMenu').onclick = () => { if (canli) return canliCik(); sakla(); ders = null; bakilan = K.yer; gosteri(); goster('menu'); };
-$('ses').onclick = () => { K.ses = !K.ses; Ses.ayarla(K.ses); sesYaz(); yaz(); };
-$('muzik').onclick = $('muzikMenu').onclick = () => { K.muzik = !K.muzik; Ses.muzikAyarla(K.muzik); sesYaz(); yaz(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mod === 'savas' && !s.bitti && !canli) { ara('dur'); sakla(); } });
 addEventListener('pagehide', () => { if (mod !== 'menu') sakla(); });
 function yukle(v, m) { ders = null; s = v.s; if (!s.arena) { s.arena = 'iki'; s.yol = ARENA.iki.yol; } s.yer = s.yer || 0; savasZorluk = v.zorluk; iz.clear(); efekt = []; bitisT = 0; s.hava = s.hava || 'acik'; $('ad1').textContent = rakipAd(); m === 'dur' ? ara('dur') : goster(m); }
