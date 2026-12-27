@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="img/ikon.png">
 <meta name="theme-color" content="#14312b">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=6">
+<link rel="stylesheet" href="stil.css?v=7">
 </head>
 <body>
 <div id="oyun">
@@ -23,7 +23,7 @@
     <div id="saat" role="timer">3:00</div>
     <button id="dur" aria-label="Duraklat"><i></i><i></i></button>
   </header>
-  <div id="alan"><canvas id="saha" aria-label="Savaş alanı"></canvas><p id="duyuru" role="status"></p><p id="ipucu"></p><div id="ders" role="status" hidden><p></p><div><span></span><button id="dersGec">Geç</button></div></div></div>
+  <div id="alan"><div id="boss" hidden><b></b><span><i></i></span></div><canvas id="saha" aria-label="Savaş alanı"></canvas><p id="duyuru" role="status"></p><p id="ipucu"></p><div id="ders" role="status" hidden><p></p><div><span></span><button id="dersGec">Geç</button></div></div></div>
   <footer id="alt" hidden>
     <div id="enerji"><i id="dolu"></i><i id="cizgi"></i><em>2×</em><b id="say">5</b></div>
     <div id="el"></div>
@@ -39,6 +39,7 @@
       <p id="komNot"></p>
       <div class="ayar"><div><h2>Rakip</h2><div id="zorluklar" class="secim"></div></div><div><h2>Yol sayısı</h2><div id="arenalar" class="secim"></div></div></div>
       <button id="basla" class="ana">Savaşa gir</button>
+      <button id="seferAc"><img alt=""><b>Sefere çık</b><span></span></button>
       <button id="devam" class="yan" hidden>Savaşa dön</button>
       <div class="ikili dort"><button id="desteAc">Deste</button><button id="orduAc">Ordum</button><button id="gorevAc">Görevler</button><button id="yardimAc">Yardım</button></div>
       <p id="karne"></p>
@@ -55,7 +56,11 @@
       <p>Üç yollu savaşta orta yol birinci dakikada açılır. Kulesizdir ve doğrudan kaleye çıkar.</p>
       <p>Kart seçili değilken birliklerin olduğu yola dokunursan o yol yerini tutar ve %15 az hasar alır. Yeniden dokununca ya da yukarı kaydırınca ilerler. Aşağı kaydırınca kuleye çekilir.</p>
       <p>Her arena yeni birlikler ve komutanlar getirir. Deste ekranında savaşa götüreceğin sekiz birliği seçersin.</p>
-      <p>Günlük görevler altın, üçü birden bir sandık kazandırır. Üç galibiyette bir sandık daha gelir. Sandıktan altın, bazen de bedava seviye çıkar.</p>
+      <p>Günlük görevler altın, üçü birden bir sandık kazandırır. Üç galibiyette bir sandık daha gelir. Sandıktan altın ve üç kart çıkar.</p>
+      <p>Kazandığın her savaş da bir kart verir. Aynı karttan yeterince toplayınca o birlik ya da komutan yeni bir yıldız alır ve %5 güçlenir, en çok 5 yıldıza çıkar. Sandıktan henüz sende olmayan bir komutan da gelebilir.</p>
+      <p>Sefer, yedi duraklı bir yoldur ve sonunda arenanın boss'u bekler. Üç canın var. Her zaferden sonra bir güç seçer ya da yendiğin ordudan bir birliği saflarına katarsın. Boss vurmadan önce yer parlar, birliklerini aşağı kaydırıp çekebilirsin.</p>
+      <p>Büyü kartları sahanın her yerine atılır. Bir destede en çok iki büyü olur.</p>
+      <p>İkinci arenadan sonra savaş alanı değişebilir: köprüler yıkılır, sis çöker, gece olur ya da fırtına kopar.</p>
       <p>Komutan sahaya bir kart gibi çıkar. Sahadayken portresine dokununca yeteneğini kullanır.</p>
       <div id="rehber"></div>
       <button id="yardimKapat" class="ana">Tamam</button>
@@ -70,6 +75,16 @@
       <div id="araIki" class="ikili"><button id="araOrdu">Orduyu geliştir</button><button id="araDeste">Deste</button></div>
       <div class="ikili"><button id="ses"></button><button id="muzik"></button></div>
       <button id="araMenu" class="yan">Ana menü</button>
+    </div>
+  </section>
+
+  <section id="sefer" class="kat" hidden>
+    <div class="govde">
+      <div class="bas"><h1 id="seferAd"></h1><span id="seferCan" role="img"></span></div>
+      <div id="seferHarita"></div>
+      <div id="seferOrdu"><div id="seferDeste"></div><div id="seferGuc"></div></div>
+      <div id="seferBilgi" role="status"></div>
+      <div class="ikili"><button id="seferBirak"></button><button id="seferKapat">Ana menü</button></div>
     </div>
   </section>
 
@@ -91,7 +106,7 @@
       <div id="desteNo" class="secim"></div>
       <div id="desteIc" class="kartlar"></div>
       <p id="desteNot" role="status"></p>
-      <h2>Diğer birlikler</h2>
+      <h2>Diğer kartlar</h2>
       <div id="desteDis" class="kartlar"></div>
       <div class="dip"><p id="desteOrt"></p><button id="desteKapat" class="ana">Tamam</button></div>
     </div>
@@ -105,11 +120,11 @@
     </div>
   </section>
 </div>
-<script src="sim.js?v=6"></script>
-<script src="ilerleme.js?v=6"></script>
-<script src="sesler.js?v=6"></script>
-<script src="ses.js?v=6"></script>
-<script src="kareler.js?v=6"></script>
-<script src="oyun.js?v=6"></script>
+<script src="sim.js?v=7"></script>
+<script src="ilerleme.js?v=7"></script>
+<script src="sesler.js?v=7"></script>
+<script src="ses.js?v=7"></script>
+<script src="kareler.js?v=7"></script>
+<script src="oyun.js?v=7"></script>
 </body>
 </html>
