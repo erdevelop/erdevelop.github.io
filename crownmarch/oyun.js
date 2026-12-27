@@ -228,7 +228,7 @@ function dersIlerle(dt) {
   ders.i++; ders.t = 0; ders.bekle = !D.son; if (D.bas) D.bas(); s.taraf[0].enerji = 10; dersYaz();
 }
 $('dersGec').onclick = () => { K.ders = 1; yaz(); ders = null; basla(); dersYaz(); };
-$('dersAc').onclick = () => { K.savas = null; yaz(); dersBasla(); };
+$('dersAc').onclick = () => dersBasla();
 // Yolda ışık ve yapılacak hareketi gösteren parmak izi
 function dersCiz() {
   const D = ders && ders.bekle && DERS[ders.i]; if (!D || D.yol === undefined || D.kart && sec !== D.kart) return;
