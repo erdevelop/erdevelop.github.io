@@ -71,6 +71,8 @@ globalThis.Sim = (() => {
   const katT = (T, k) => kat(T.sv && T.sv[k]) * yildizKat(T.yil && T.yil[k]);
   const bilgi = u => u.boss ? BOSS[u.k] : u.kom ? KOMUTAN[u.k] : BIRLIK[u.k] || NESNE[u.k], asker = u => !u.boss && (u.kom || !!BIRLIK[u.k]);
 
+  // Math.hypot tarayıcıdan tarayıcıya son basamakta değişebilir; iki telefonda aynı savaş için karekök kullanılır
+  const boy2 = (x, y) => Math.sqrt(x * x + y * y);
   const rnd = s => { s.tohum = (s.tohum + 0x6D2B79F5) | 0; let t = Math.imul(s.tohum ^ s.tohum >>> 15, 1 | s.tohum); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const karistir = (s, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -152,7 +154,7 @@ globalThis.Sim = (() => {
   }
   // Yerdeki etki alanları: önce t saniye uyarı, sonra vuruş, `kal` varsa yanmayı sürdürür. Büyüler ve boss vuruşları ortak kullanır
   const alanEkle = (s, a) => { a.tam = a.t; (s.alan = s.alan || []).push(a); return a; };
-  const icinde = (a, u, pay = 0) => a.boy ? Math.abs(u.x - a.x) < a.r + pay && u.y > a.y - pay && u.y < a.y + a.boy + pay : Math.hypot(u.x - a.x, u.y - a.y) < a.r + pay;
+  const icinde = (a, u, pay = 0) => a.boy ? Math.abs(u.x - a.x) < a.r + pay && u.y > a.y - pay && u.y < a.y + a.boy + pay : boy2(u.x - a.x, u.y - a.y) < a.r + pay;
   function alanAdim(s, a, dt) {
     const B = BUYU[a.tur], dusman = s.birlik.filter(u => u.taraf !== a.taraf && u.can > 0 && icinde(a, u)), kule = s.kule.filter(k => k.taraf !== a.taraf && k.can > 0 && icinde(a, k, k.r * .5));
     if (a.kal > 0) { a.kal -= dt; for (const u of dusman) hasar(s, u, a.sn * dt, 0); for (const k of kule) hasar(s, k, a.sn * dt * a.bina); return; }
@@ -171,7 +173,7 @@ globalThis.Sim = (() => {
     if (u.hazir || s.t < 6) return true; // savaş başında kısa bir süre inde bekler
     const evre = u.can < u.tam / 3 ? 2 : u.can < u.tam * 2 / 3 ? 1 : 0;
     if (evre > u.evre) { u.evre = evre; u.oz = Math.min(u.oz, 3); s.olay.push({ tip: 'evre', x: u.x, y: u.y, k: u.k }); if (!B.sabit) u.geri = 1; }
-    if (u.geri) { if (Math.hypot(u.x - IN[0], u.y - IN[1]) < 6) { u.geri = 0; u.yol = 1 - u.yol; } else git(u, IN[0], IN[1], 95, dt); return true; }
+    if (u.geri) { if (boy2(u.x - IN[0], u.y - IN[1]) < 6) { u.geri = 0; u.yol = 1 - u.yol; } else git(u, IN[0], IN[1], 95, dt); return true; }
     if (!B.sabit && u.y < 150 && Math.abs(u.x - s.yol[u.yol]) > 14 && !s.birlik.some(e => e.taraf !== u.taraf && !e.gizli && uzak(e, u) < 60)) { git(u, s.yol[u.yol], 146, B.hiz * 1.3, dt); return true; } // inden seçtiği yola çıkar
     if ((u.oz -= dt) > 0) return false;
     const L = s.birlik.filter(e => e.taraf !== u.taraf && e.can > 0 && !e.gizli && e.dog <= 0), yakin = L.filter(e => uzak(e, u) < (B.sabit ? 420 : B.oz === 'atilis' ? 230 : B.oz === 'hucum' ? 150 : 95));
@@ -184,7 +186,7 @@ globalThis.Sim = (() => {
     if (B.oz === 'alev') { const say = e => L.filter(o => uzak(o, e) < 44).length, h = yakin.sort((p, q) => say(q) - say(p))[0]; Object.assign(a, { x: h.x, y: h.y, r: 44, guc: 65 * u.guc, yan: 3, saniye: 20 * u.guc }); }
     alanEkle(s, a); s.olay.push({ tip: 'hazir', x: u.x, y: u.y, k: u.k, ad: B.ozAd }); return true;
   }
-  const uzak = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const uzak = (a, b) => boy2(a.x - b.x, a.y - b.y);
 
   function adim(s, dt) {
     if (s.bitti) return;
@@ -201,7 +203,7 @@ globalThis.Sim = (() => {
     for (const u of L) birlikAdim(s, u, dt);
     // İç içe geçmesinler
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-      const a = L[i], b = L[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, m = 20;
+      const a = L[i], b = L[j], dx = b.x - a.x, dy = b.y - a.y, d = boy2(dx, dy) || .01, m = 20;
       if (d < m) { const p = (m - d) / 2 * Math.min(1, dt * 12), ux = d < .1 ? 1 : dx / d, uy = dy / d; if (a.k !== 'duvar') { a.x -= ux * p; a.y -= uy * p; } if (b.k !== 'duvar') { b.x += ux * p; b.y += uy * p; } }
     }
     const kp = kopru(s), kapali = kp && kp.durum === 'yikik' ? kp.yol : -1;
@@ -221,7 +223,7 @@ globalThis.Sim = (() => {
       if (h && !o.alan) { o.hx = h.x; o.hy = h.y; }
       if (o.t < o.sure) continue;
       o.bit = 1;
-      if (o.alan) { for (const u of L) if (u.taraf !== o.taraf && Math.hypot(u.x - o.hx, u.y - o.hy) < o.alan) hasar(s, u, o.guc, 1); if (h && !h.k) hasar(s, h, o.guc); }
+      if (o.alan) { for (const u of L) if (u.taraf !== o.taraf && boy2(u.x - o.hx, u.y - o.hy) < o.alan) hasar(s, u, o.guc, 1); if (h && !h.k) hasar(s, h, o.guc); }
       else if (h) hasar(s, h, o.guc, 1);
       s.olay.push({ tip: 'isabet', tur: o.tur, x: o.hx, y: o.hy });
     }
@@ -232,7 +234,7 @@ globalThis.Sim = (() => {
   }
   function at(s, u, h, tur, guc, alan, boy) {
     s.olay.push({ tip: 'at', tur, x: u.x });
-    s.mermi.push({ tur, x0: u.x, y0: u.y - boy, h: h.no, hx: h.x, hy: h.y, t: 0, sure: Math.max(.16, uzak(u, h) / (tur === 'ok' ? 270 : 170)), guc, alan, taraf: u.taraf });
+    s.mermi.push({ tur, boy, x0: u.x, y0: u.y - boy, h: h.no, hx: h.x, hy: h.y, t: 0, sure: Math.max(.16, uzak(u, h) / (tur === 'ok' ? 270 : 170)), guc, alan, taraf: u.taraf });
   }
 
   function birlikAdim(s, u, dt) {
@@ -258,7 +260,7 @@ globalThis.Sim = (() => {
       const guc = B.guc * (u.guc || T.guc) * (B.iyi && B.iyi[h.boss ? '' : h.k || 'bina'] || 1) * (hizli ? 1.35 : 1) * (u.hucum ? B.hucum : 1);
       if (u.hucum) { u.hucum = 0; s.olay.push({ tip: 'hucum', x: h.x, y: h.y }); }
       if (B.mermi) at(s, u, h, B.mermi, guc, B.alan || 0, 18);
-      else { hasar(s, h, guc); if (B.cevre) for (const e of s.birlik) if (e !== h && e.taraf !== u.taraf && Math.hypot(e.x - h.x, e.y - h.y) < B.cevre) hasar(s, e, guc); s.olay.push({ tip: 'vur', x: (u.x + h.x) / 2, y: (u.y + h.y) / 2 - 8, metal: ['kilic', 'mizrak', 'atli', 'kalkan', 'casus', 'balta', 'balyoz'].includes(u.k) || u.kom, iri: u.boss }); }
+      else { hasar(s, h, guc); if (B.cevre) for (const e of s.birlik) if (e !== h && e.taraf !== u.taraf && boy2(e.x - h.x, e.y - h.y) < B.cevre) hasar(s, e, guc); s.olay.push({ tip: 'vur', x: (u.x + h.x) / 2, y: (u.y + h.y) / 2 - 8, metal: ['kilic', 'mizrak', 'atli', 'kalkan', 'casus', 'balta', 'balyoz'].includes(u.k) || u.kom, iri: u.boss }); }
       return;
     }
     if (B.sabit) return;
@@ -280,7 +282,7 @@ globalThis.Sim = (() => {
     const y = on.y - ileri * 38; if ((y - u.y) * ileri > 4) git(u, u.x + (on.x - u.x) * .3, y, hiz, dt);
   }
   function git(u, x, y, hiz, dt) {
-    const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy); if (d < 1) return;
+    const dx = x - u.x, dy = y - u.y, d = boy2(dx, dy); if (d < 1) return;
     const p = Math.min(d, hiz * dt); u.x += dx / d * p; u.y += dy / d * p; u.yuru += p;
     if (Math.abs(dx) > 8 && Math.abs(dx) > d * .35) u.yanX = Math.sign(dx);
   }
@@ -311,7 +313,7 @@ globalThis.Sim = (() => {
   function buyuDusun(s, i, Z) {
     const T = s.taraf[i], k = el(s, i).find(q => BUYU[q] && BUYU[q].bedel <= T.enerji); if (!k || rnd(s) > Z.akil + .2) return false;
     const L = s.birlik.filter(u => u.taraf !== i && u.can > 0 && !u.gizli && (asker(u) || u.boss)); let en = BUYU[k].bedel * (T.enerji > 8 ? .7 : .95), h = null;
-    for (const u of L) { const x = s.yol[u.yol]; if (Math.abs(u.x - x) > 30) continue; const d = L.filter(e => Math.hypot(e.x - x, e.y - u.y) < BUYU[k].r).reduce((a, e) => a + deger(e), 0); if (d > en) { en = d; h = u; } }
+    for (const u of L) { const x = s.yol[u.yol]; if (Math.abs(u.x - x) > 30) continue; const d = L.filter(e => boy2(e.x - x, e.y - u.y) < BUYU[k].r).reduce((a, e) => a + deger(e), 0); if (d > en) { en = d; h = u; } }
     return !!h && koy(s, i, k, h.yol, h.y + (i ? -8 : 8));
   }
   function dusun(s, i, dt) {
