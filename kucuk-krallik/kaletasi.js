@@ -29,11 +29,12 @@
     if (typeof kkYerDolu === 'function' && kkYerDolu(i, j)) return kkL('Yakında başka bir oyuncunun kalesi var.', 'Another player’s castle is too close.');
     return '';
   }
-  window.kkKaleEngel = engel; // 17.363: ikinci şehir aynı yer kurallarını kullanır
+  window.kkKaleEngel = engel;
   let _bekliyor = false;
+  function yerdeSefer() { return (S.sefer || []).some(function (m) { return m.kind !== 'gok'; }); } // gökteki birlik kalenin yerine bağlı değil
   function tasi(i, j, bulutOk) {
     const ne = engel(i, j); if (ne) return toast(ne);
-    if ((S.sefer || []).length) return toast(kkL('Yolda ordu varken kale taşınamaz', 'You can’t move while armies are marching'));
+    if (yerdeSefer()) return toast(kkL('Yolda ordu varken kale taşınamaz', 'You can’t move while armies are marching'));
     const kl = kalan(); if (kl > 0) return toast(kkL('Yeniden taşımak için ' + sa(kl) + ' bekle', 'Wait ' + sa(kl) + ' to move again'));
     const b = bedel(); if (b && (S.mc || 0) < b) return toast('💎 ' + kkL(b + ' mücevher gerekli', b + ' gems needed'));
     // 17.148: girişliyse karo önce ortak haritada (bulutta) alınır
@@ -61,7 +62,7 @@
       const h = eski.apply(this, arguments), t = window.selTile; if (!t) return h;
       if (typeof sisAcik === 'function' && !sisAcik(t[0], t[1])) return h;
       const ne = engel(t[0], t[1]); if (ne === kkL('Kalen zaten burada.', 'Your castle is already here.')) return h;
-      const b = bedel(), kl = kalan(), yolda = (S.sefer || []).length > 0;
+      const b = bedel(), kl = kalan(), yolda = yerdeSefer();
       const son = (S.kxyT || 0) + BEKLE, not = ne || (yolda ? kkL('Yolda ordu varken taşınamaz.', 'Can’t move while armies are marching.') : kl > 0 ? kkL('Yeniden taşımak için ', 'You can move again in ') + sayac(son, 1) + kkL(' bekle.', '.') : '');
       const ucr = b ? '💎 ' + b + ' · ' + kkL('günlük ücretsiz taşıma ', 'daily free move in ') + sayac(yarin()) + kkL(' sonra yenilenir', '') : kkL('bugünkü ücretsiz taşıma hazır', 'today’s free move is ready');
       const k = window._kxyOnay, onay = k && k.i === t[0] && k.j === t[1] && Date.now() - k.t < 5000;

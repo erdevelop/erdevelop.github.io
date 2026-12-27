@@ -41,15 +41,19 @@
 
   /* ---- geçmiş: açık her katman için bir adım ---- */
   const yigin = []; let yut = 0;
-  function it(k) { if (yigin.indexOf(k) >= 0) return; yigin.push(k); try { history.pushState(Object.assign({}, history.state, { kkGt: k }), ''); } catch (e) { } }
+  // 17.392: history.back() hemen işlemez; bir pencere kapanıp aynı anda öbürü açılırsa (Toprak ↔ Gök) yeni adım, geri adım bitince eklenir
+  const bekle = [];
+  function it(k) { if (yigin.indexOf(k) >= 0) return; yigin.push(k); if (yut) bekle.push(k); else adim(k); }
+  function adim(k) { try { history.pushState(Object.assign({}, history.state, { kkGt: k }), ''); } catch (e) { } }
   function cek(k) {
     const i = yigin.indexOf(k); if (i < 0) return;
+    const j = bekle.indexOf(k); if (j >= 0) { bekle.splice(j, 1); yigin.splice(i, 1); return; }
     if (i === yigin.length - 1) { yigin.pop(); if (history.state && history.state.kkGt === k) { yut++; try { history.back(); } catch (e) { yut--; } } }
     else yigin.splice(i, 1);
   }
   window.kkGtIt = it; window.kkGtCek = cek;
   window.addEventListener('popstate', function () {
-    if (yut) { yut--; return; }
+    if (yut) { yut--; if (!yut) bekle.splice(0).forEach(adim); return; }
     // 17.246: sohbet penceresi kendi geçmiş kaydını açar/kapatır (sohbet.js); haritanın üstünde açıkken geri haritayı kapatmasın
     if ((typeof sk !== 'undefined' && sk.acik) || Date.now() - (window._skPop || 0) < 700) { window._skPop = 0; return; }
     const k = yigin.pop(); if (!k) return;
@@ -96,7 +100,8 @@
     ansM: { sec: '.ansG', kapat: function () { if (typeof ansKapat === 'function') ansKapat(); else document.getElementById('ansM').classList.add('hide'); } },
     // 17.379: büyü bulmacası (bulmaca.js)
     bmM: { sec: '.bmIc', kapat: function () { if (typeof bmKapat === 'function') bmKapat(); else document.getElementById('bmM').classList.add('hide'); } },
-    // 17.363: ikinci şehir (ikincisehir.js)
+    // Gök Diyarı haritası ve Gök Kalesi (gokdiyari.js, ikincisehir.js)
+    gokM: { kapat: function () { if (typeof gokKapat === 'function') gokKapat(); else document.getElementById('gokM').classList.add('hide'); } },
     iseM: { sec: '.iseIc', kapat: function () { if (typeof iseKapat === 'function') iseKapat(); else document.getElementById('iseM').classList.add('hide'); } },
     // 17.336: Öneri / Hata bildir (oneri.js)
     onrM: { sec: '.onrB', kapat: function () { if (typeof onrKapat === 'function') onrKapat(); else document.getElementById('onrM').classList.add('hide'); } }

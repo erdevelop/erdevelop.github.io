@@ -73,7 +73,9 @@
     kutu('hrSol', [el('w2guide'), el('hrSef'), el('avCip')]);
     const zm = document.createElement('div'); zm.className = 'hrZm';
     [dugme('mapZi', IK.arti, L('Yakınlaş', 'Zoom in')), dugme('mapZo', IK.eksi, L('Uzaklaş', 'Zoom out'))].forEach(function (b) { if (b) zm.appendChild(b); });
-    kutu('hrSag', [dugme('mapHome', IK.ev, L('Kaleme dön', 'Back to my castle')), zm]);
+    // Gök Diyarı'na geçiş (gokdiyari.js)
+    const gk = document.createElement('button'); gk.id = 'mapGok'; gk.type = 'button'; gk.hidden = true; gk.innerHTML = '<img src="kucuk-krallik/ikon/gk-gok.webp" alt=""><span>' + L('Gök', 'Sky') + '</span>'; gk.setAttribute('aria-label', L('Gök Diyarı haritasına geç', 'Switch to the Sky Realm map')); gk.onclick = function () { if (typeof gokCik === 'function') gokCik(); };
+    kutu('hrSag', [gk, dugme('mapHome', IK.ev, L('Kaleme dön', 'Back to my castle')), zm]);
     Object.keys(POP).forEach(function (id) {
       const p = el(POP[id]), b = el(id); if (!p || !b) return;
       const yaz = function () { b.setAttribute('aria-expanded', p.classList.contains('hide') ? 'false' : 'true'); };
@@ -91,6 +93,7 @@
       try {
         const t = hrTileAt(wcam.x, wcam.y), k = t[0] >= 0 && t[1] >= 0 && t[0] < WN && t[1] < WN ? t[0] + ':' + t[1] : '—';
         if (k !== sonK) { const e = document.querySelector('#mapSearch .hrKo'); if (e) { e.textContent = k; sonK = k; } }
+        const gk = el('mapGok'), gv = typeof gokAcik === 'function' && gokAcik(); if (gk && gk.hidden === gv) gk.hidden = !gv;
         const m = typeof hrMiniYer === 'function' ? hrMiniYer() : null, alt = m ? ch - m.y + 8 : 12, kis = ch - alt < 220 ? 1 : 0, y = alt + '|' + kis;
         if (y !== sonY) { const s = el('hrSag'); if (s) { s.style.bottom = alt + 'px'; s.classList.toggle('hrKis', !!kis); sonY = y; } }
       } catch (e) { }

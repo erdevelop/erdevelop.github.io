@@ -80,7 +80,10 @@ function kkSahneCiz(now) {
   g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, kis ? '#e4e9ec' : '#8db36e'); g.addColorStop(1, kis ? '#cfd8dd' : '#6d9450'); c.fillStyle = g; c.fillRect(0, gy, W, H - gy);
   c.globalAlpha = .12; c.fillStyle = '#2f4a22'; for (let i = 0; i < 60; i++) { const x = kkRnd(i) * W, y = gy + 8 + kkRnd(i + 50) * (H - gy - 8); c.fillRect(x, y, 3 * sc, 1.2 * sc); } c.globalAlpha = 1;
   // ağaçlar uzakta
-  for (let i = 0; i < 9; i++) { const x = (i * 83 + 20) % W * 1, y = gy - 2; kkAgac(c, x, y, sc * (0.6 + kkRnd(i) * .4), kis); }
+  // Gök Diyarı: ağaçlı ufuk yerine bulut denizi (gokdiyari.js)
+  const gkI = cap.hay && /^gk-/.test(cap.hay.t) && typeof gokIm === 'function' ? gokIm('gok') : null;
+  if (gkI) { c.drawImage(gkI, 0, gkI.naturalHeight * .2, gkI.naturalWidth, gkI.naturalWidth * (gy + 8) / W, 0, 0, W, gy + 8); g = c.createLinearGradient(0, gy - 10 * sc, 0, gy + 26 * sc); g.addColorStop(0, 'rgba(250,250,246,0)'); g.addColorStop(.4, 'rgba(250,250,246,.9)'); g.addColorStop(1, 'rgba(250,250,246,0)'); c.fillStyle = g; c.fillRect(0, gy - 10 * sc, W, 36 * sc); }
+  else for (let i = 0; i < 9; i++) { const x = (i * 83 + 20) % W * 1, y = gy - 2; kkAgac(c, x, y, sc * (0.6 + kkRnd(i) * .4), kis); }
   // sancaklar
   kkSancak(c, 24 * sc, gy + 6 * sc, sc, '#3f6fb0'); kkSancak(c, W - 24 * sc, gy + 6 * sc, sc, a.d.col || '#a8382c');
   // ordu yerleşimi
@@ -110,7 +113,7 @@ function kkSahneCiz(now) {
     const march = t < intro ? (1 - t / intro) * W * .32 : 0, bx = front + gap * 1.9 + march, by = gy + (H - gy) * .55;
     const zip = t >= intro && !a.bitti && !olu ? Math.abs(Math.sin(t * 5)) * 4 * sc : 0;
     c.save(); c.translate(bx, by - zip); if (olu) { c.globalAlpha = .45; c.rotate(Math.PI / 2 * .9); }
-    c.font = sz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(hy.i, 0, 0); c.restore();
+    c.font = sz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; { const im = /^gk-/.test(hy.t) && typeof gokIm === 'function' ? gokIm('yar-' + hy.t.slice(3)) : null; if (im) c.drawImage(im, -sz * .9, -sz * .95, sz * 1.8, sz * 1.8); else c.fillText(hy.i, 0, 0); } c.restore();
     const bw = 110 * sc, fr = Math.max(0, Math.min(1, hyc / Math.max(1, hy.can0))), y0 = by - sz * .75;
     c.fillStyle = 'rgba(30,20,10,.55)'; c.fillRect(bx - bw / 2, y0, bw, 8 * sc); c.fillStyle = fr > .3 ? '#c0563f' : '#e08a3a'; c.fillRect(bx - bw / 2 + 1, y0 + 1, (bw - 2) * fr, 8 * sc - 2);
     if (hy.c1 < hy.can0) { c.fillStyle = 'rgba(120,120,120,.6)'; c.fillRect(bx - bw / 2 + 1 + (bw - 2) * (hy.c1 / hy.can0), y0 + 1, (bw - 2) * (1 - hy.c1 / hy.can0), 8 * sc - 2); }
@@ -149,7 +152,7 @@ function kkSahneCiz(now) {
     if (!a.bitti) {
       a.bitti = true; document.getElementById('kksAtla').classList.add('hide'); document.getElementById('kksOk').classList.remove('hide');
       if (a.d.rep) document.getElementById('kksRap').classList.remove('hide');
-      st.textContent = kkL('Kayıp: ', 'Losses: ') + fmt(Math.round(kkTot(cap.A0) - kkTot(cap.A1))) + (cap.hay ? (a.d.yer === 'canavar' ? kkL(' asker · Canavara hasar: ', ' soldiers · Damage to the monster: ') : kkL(' asker · Hayvana hasar: ', ' soldiers · Damage to the beast: ')) + fmt(Math.max(0, cap.hay.c1 - cap.hay.c2)) : kkL(' asker · Düşman kaybı: ', ' soldiers · Enemy losses: ') + fmt(Math.round(kkTot(cap.B0) - kkTot(cap.B1))));
+      st.textContent = kkL('Kayıp: ', 'Losses: ') + fmt(Math.round(kkTot(cap.A0) - kkTot(cap.A1))) + (cap.hay ? (a.d.yer === 'canavar' ? kkL(' asker · Canavara hasar: ', ' soldiers · Damage to the monster: ') : a.d.yer === 'gok' ? kkL(' asker · Koruyucuya hasar: ', ' soldiers · Damage to the guardian: ') : kkL(' asker · Hayvana hasar: ', ' soldiers · Damage to the beast: ')) + fmt(Math.max(0, cap.hay.c1 - cap.hay.c2)) : kkL(' asker · Düşman kaybı: ', ' soldiers · Enemy losses: ') + fmt(Math.round(kkTot(cap.B0) - kkTot(cap.B1))));
     }
     const k = Math.min(1, (t - a.T) / .5); c.fillStyle = 'rgba(20,14,8,' + (.35 * k) + ')'; c.fillRect(0, 0, W, H);
     c.save(); c.translate(W / 2, H / 2); c.scale(.8 + .2 * k, .8 + .2 * k); c.globalAlpha = k;

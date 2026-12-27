@@ -35,7 +35,7 @@ const MUS_HARITA=[
 ];
 const MUS_YER={sehir:MUS,harita:MUS_HARITA,ic:MUS_IC};
 let musKol=null,musSimdi='sehir',musAday='',musAdayT=0;const musKal={}; // musKol: çalan parçanın kendi ses kolu; musKal[yer]: parçanın kaldığı yer
-function musYer(){try{if(typeof icAcikMi==='function'&&icAcikMi())return'ic'}catch(e){}return window.mapOpen?'harita':'sehir'}
+function musYer(){try{if(typeof icAcikMi==='function'&&icAcikMi())return'ic'}catch(e){}return window.mapOpen||window.gokOpen?'harita':'sehir'}
 function musKolYeni(sn){const a=AC;musKol=a.createGain();musKol.gain.setValueAtTime(.0001,a.currentTime);musKol.gain.linearRampToValueAtTime(1,a.currentTime+sn);musKol.connect(musGain)}
 function musYereGec(y){const a=AC,k=musKol,t=a.currentTime;musKal[musSimdi]=[musSong,musBar];
  if(k){k.gain.cancelScheduledValues(t);k.gain.setValueAtTime(k.gain.value,t);k.gain.linearRampToValueAtTime(.0001,t+1.2);setTimeout(()=>{try{k.disconnect()}catch(e){}},9000)}

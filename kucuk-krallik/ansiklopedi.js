@@ -95,11 +95,17 @@ const ANS_KAT = [
     const R = { mage: 'sahne/buyucu.webp', tatk: 'ikon/e-guc.webp', tdef: 'ikon/e-savunma.webp' }; // bina/ resmi olmayanlar
     return L.filter(function (k) { return D[k] && !D[k].req; }).map(function (k) { return ansD(k, R[k] || 'bina/' + k + '.webp', '🏠', ''); });
   } },
-  { id: 'ikincisehir', e: '🏘️', b: ['İkinci şehir', 'Second city'], f: function () { // 17.363
-    if (typeof ISE_ORTAK === 'undefined') return [];
-    const s = function (r, B, satir, ack) { return ansSatir('kucuk-krallik/sahne/' + r + '.webp', B[1], { ad: kkL(B[2], B[3]), satir: satir, ack: ack }); }, O = ISE_ORTAK, ad = kkL('İkinci şehir', 'Second city');
-    const L = [s('main', O.m, ad, kkL('Öbür binaların seviye sınırını belirler.', 'Sets the level limit of the other buildings.')), s('mason', O.u, ad, kkL('Bu şehirde yapım süresini her seviyede %2 kısaltır.', 'Cuts building time in this city by 2% per level.')), s('ev', O.v, ad, kkL('Atadığın valinin şehrin bonuslarına katkısını artırır.', 'Raises what your governor adds to the city’s bonuses.'))];
-    Object.keys(ISE_OZEL).forEach(function (u) { ['a', 'b', 'c'].forEach(function (k) { const B = ISE_OZEL[u][k]; L.push(s(B[0], B, ad + ' · ' + kkL(ISE_UZ[u].n[0], ISE_UZ[u].n[1]), kkL('Her seviyede +%0,8 ' + B[5] + '.', '+0.8% ' + B[6] + ' per level.'))); }); });
+  { id: 'gok', ik: 'gk-gok', b: ['Gök Diyarı', 'Sky Realm'], f: function () {
+    if (typeof GOK_ADA === 'undefined' || typeof ISE_ORTAK === 'undefined') return [];
+    const L = [], g = 'kucuk-krallik/gok-diyari/', gd = kkL('Gök Diyarı', 'Sky Realm'), gk = kkL('Gök Kalesi', 'Sky Castle');
+    L.push(ansSatir(g + 'kale.webp', '🏰', { ad: gk, satir: gd, ack: kkL('Bulutların üstündeki kalen. Biriken odun, taş ve demiri kalıcı bonuslara çevirir, adalara birlik yollar. Kimse saldıramaz.', 'Your castle above the clouds. It turns spare wood, stone and iron into lasting bonuses and sends squads to the islands. Nobody can attack it.') }));
+    L.push(ansSatir(g + 'toz.webp', '✨', { ad: kkL('Yıldız tozu', 'Stardust'), satir: gd, ack: kkL('Gök adalarından gelir, Yıldız atölyesinde harcanır.', 'Comes from the sky islands and is spent in the Star workshop.') }));
+    [['toz', 'ada-toz2'], ['yuva', 'ada-yuva'], ['tapinak', 'ada-tapinak']].forEach(function (x) { const T = GOK_TUR_AD[x[0]]; L.push(ansSatir(g + x[1] + '.webp', '🏝️', { ad: kkL(T.ad[0], T.ad[1]), satir: gd, ack: kkL(T.d[0], T.d[1]) })); });
+    Object.keys(GOK_YAR).forEach(function (k) { const Y = GOK_YAR[k]; L.push(ansSatir(g + 'yar-' + k + '.webp', Y.i, { ad: kkL(Y.n[0], Y.n[1]), satir: kkL('Ada koruyucusu · zayıf yanı ', 'Island guardian · weak spot ') + kkT(U[Y.zy[0]].n), ack: kkL(HAY_YT[Y.yt].n[0] + ': ' + HAY_YT[Y.yt].d[0], HAY_YT[Y.yt].n[1] + ': ' + HAY_YT[Y.yt].d[1]) })); });
+    Object.keys(GOK_UR).forEach(function (k) { const X = GOK_UR[k]; L.push(ansSatir('kucuk-krallik/ikon/' + X.ik + '.webp', '✨', { ad: kkL(X.n[0], X.n[1]), satir: kkL('Yıldız atölyesi · ', 'Star workshop · ') + '✨ ' + X.p, ack: kkL(X.d[0], X.d[1]) })); });
+    const s = function (r, B, satir, ack) { return ansSatir('kucuk-krallik/sahne/' + r + '.webp', B[1], { ad: kkL(B[2], B[3]), satir: satir, ack: ack }); }, O = ISE_ORTAK;
+    L.push(s('main', O.m, gk, kkL('Öbür binaların seviye sınırını, açık adaları ve gökteki birlik sayısını belirler.', 'Sets the level limit of the other buildings, the open islands and how many squads can be in the sky.')), s('mason', O.u, gk, kkL('Gök Kalesi’nde yapım süresini her seviyede %2 kısaltır.', 'Cuts building time in the Sky Castle by 2% per level.')), s('ev', O.v, gk, kkL('Atadığın valinin kalenin bonuslarına katkısını artırır.', 'Raises what your governor adds to the castle’s bonuses.')));
+    Object.keys(ISE_OZEL).forEach(function (u) { ['a', 'b', 'c'].forEach(function (k) { const B = ISE_OZEL[u][k]; L.push(s(B[0], B, gk + ' · ' + kkL(ISE_UZ[u].n[0], ISE_UZ[u].n[1]), kkL('Her seviyede +%0,8 ' + B[5] + '.', '+0.8% ' + B[6] + ' per level.'))); }); });
     return L;
   } },
   { id: 'harika', e: '🏛️', b: ['Harikalar', 'Wonders'], f: function () {
@@ -114,7 +120,7 @@ const ANS_KAT = [
   } },
   { id: 'rutbe', ik: '', e: '🎖️', b: ['Rütbe kartları', 'Rank cards'], f: function () { return typeof KOMK_RUTBE === 'undefined' ? [] : KOMK_RUTBE.map(function (x, i) { return ansP('rutbe/r' + i + '.webp', '🎖️'); }); } },
   { id: 'kahraman', e: '🦸', b: ['Lord kahramanları', 'Lord heroes'], f: function () { return typeof KAHS === 'undefined' ? [] : Object.keys(KAHS).map(function (k) { const R = ansP('kahraman/' + k + '-e.webp', KAHS[k].i); R.ad = kkL(KAHS[k].n, KAHS[k].ne); R.satir = kkL('Lord kahramanı', 'Lord hero'); return R; }); } },
-  { id: 'binek', ik: 'b-binek', b: ['Binekler', 'Mounts'], f: function () { return typeof BNK === 'undefined' ? [] : Object.keys(BNK).map(function (k) { const R = ansP('binek/' + k + '.webp', BNK[k].i); R.satir = (R.satir ? R.satir + ' · ' : '') + kkL('Açılış: ', 'Opens: ') + (BNK[k].sn ? ansL(snEt(BNK[k].sn).n) + ' 600⭐' : ansCagAd(BNK[k].cag)); return R; }); } },
+  { id: 'binek', ik: 'b-binek', b: ['Binekler', 'Mounts'], f: function () { return typeof BNK === 'undefined' ? [] : Object.keys(BNK).map(function (k) { const R = ansP('binek/' + k + '.webp', BNK[k].i); R.satir = (R.satir ? R.satir + ' · ' : '') + kkL('Açılış: ', 'Opens: ') + (BNK[k].sn ? ansL(snEt(BNK[k].sn).n) + ' 600⭐' : BNK[k].gk ? kkL('Gök Diyarı · ', 'Sky Realm · ') + '✨ ' + BNK[k].gk : ansCagAd(BNK[k].cag)); return R; }); } },
   { id: 'ustat', ik: 't-u', b: ['Üstatlar', 'Masters'], f: function () { return typeof KK_USTA === 'undefined' ? [] : KK_USTA.map(function (u) { return ansP('usta/' + (u.id || u[0]) + '.webp', u.i || u[2]); }); } },
   { id: 'esya', ik: 't-c', b: ['Eşyalar', 'Items'], f: function () { return typeof ESYA === 'undefined' ? [] : Object.keys(ESYA).map(function (k) { const R = ansP('esya/' + (ESYA[k].res || k) + '.webp', ESYA[k].i), E = ESYA[k]; R.ad = kkL(E.n[0], E.n[1]); R.ack = kkL(E.d[0], E.d[1]); return R; }); } },
   { id: 'tcz', ik: 't-e', b: ['Teçhizat', 'Equipment'], f: function () { return Object.keys(D).filter(function (k) { return D[k].req && D[k].req !== 'univ'; }).map(function (k) { return ansD(k, typeof TCZ_RES !== 'undefined' && TCZ_RES[k] ? 'esya/tc-' + TCZ_RES[k] + '.webp' : '', '🛡️', 'tcz'); }); } },

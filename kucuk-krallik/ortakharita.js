@@ -16,7 +16,7 @@
 
   function hash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
   function anahtar(i, j) { return i + '_' + j; }
-  function yolda() { return (S.sefer || []).length > 0; }
+  function yolda() { return (S.sefer || []).some(function (m) { return m.kind !== 'gok'; }); }
 
   async function baglan() {
     if (typeof bulut !== 'function') return null;

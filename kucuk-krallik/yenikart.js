@@ -80,9 +80,9 @@ const YNK_OZ = [
     d: ['5 yıldızlı ve en az bir kez uyanmış komutanlar ikinci bir yetenek kazanabilir. Komutan kartından açılır.', '5-star commanders with at least one awakening can gain a second ability. Open it from the commander card.'] },
   { id: 'sonsuz', r: 'ikon/b-sonsuz.webp', e: '♾️', t: 'r', el: 'snzv', ad: ['Sonsuz araştırma', 'Endless research'], ac: function () { return typeof snzAcik === 'function' && snzAcik(); },
     d: ['Dört sınırsız araştırma: üretim, güç, yapım hızı ve ganimet; her seviye +%1.', 'Four endless research lines: output, power, build speed and loot; +1% per level.'] },
-  { id: 'ise', r: 'ikon/b-kalegorunum.webp', e: '🏘️', ad: ['İkinci şehir', 'Second city'], ac: function () { return typeof iseAcik === 'function' && iseAcik(); },
-    d: ['Haritada ikinci bir şehir kurarsın. Biriken odun, taş ve demiri kalıcı bonuslara çevirir; ordu, ilim ya da ticaret, uzmanlığı sen seçersin.', 'Found a second city on the map. It turns spare wood, stone and iron into lasting bonuses; you choose war, learning or trade.'],
-    git: function () { if (typeof iseAc === 'function') iseAc(); } }
+  { id: 'gok', r: 'ikon/gk-gok.webp', e: '☁️', ad: ['Gök Diyarı', 'Sky Realm'], ac: function () { return typeof gokAcik === 'function' && gokAcik(); },
+    d: ['Dünya haritasının üstünde ikinci bir harita: uçan adalar. Gök Kaleni kur, birliklerini adalara yolla; yıldız tozuyla dön. İki harita aynı anda işler.', 'A second map above the world: flying islands. Found your Sky Castle, send squads to the islands and bring back stardust. Both maps run at the same time.'],
+    git: function () { if (typeof gokAc === 'function') gokAc(); } }
 ];
 // birlik yerleri (Köy/Kasaba 1, Şehir'den her çağda +1; otkAcikN), araştırma kademeleri (II–V), binekler ve harikalar listeye eklenir
 function ynkEkOz() {
@@ -98,7 +98,7 @@ function ynkEkOz() {
       ac: function () { return stg(S.lv) >= kd.cag && (S.lv.univ || 0) > 0; },
       d: ['Araştırma ağacında yeni araştırmalar açıldı. Bu kademe Üniversite Sv ' + kd.uni + ' ister.', 'New research opened in the research tree. This tier needs University Lv ' + kd.uni + '.'] });
   });
-  if (typeof BNK !== 'undefined') Object.keys(BNK).filter(function (k) { return !BNK[k].sn; }).forEach(function (k) {
+  if (typeof BNK !== 'undefined') Object.keys(BNK).filter(function (k) { return !BNK[k].sn && !BNK[k].gk; }).forEach(function (k) {
     const B = BNK[k]; L.push({ id: 'bnk-' + k, r: 'binek/' + k + '.webp', e: B.i, t: 'l', el: 'bnv', ad: [kkL('Yeni binek: ', 'New mount: ') + kkL(B.n[0], B.n[1]), null],
       ac: function () { return stg(S.lv) >= B.cag; },
       d: [kkL(B.b[0], B.b[1]) + ' ' + kkL('Evcilleştirip binersen ' + B.d[0] + ' artar.', 'Tame and ride it to boost ' + B.d[1] + '.'), null] });
