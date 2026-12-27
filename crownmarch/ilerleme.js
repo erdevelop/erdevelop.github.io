@@ -1,0 +1,111 @@
+// Savaş dışı ilerleme kuralları: arenalar, ödül, geliştirme bedelleri. Çizim bilmez, Node'da denenebilir.
+globalThis.Ilerleme = (() => {
+  // sv: rakibin tüm birliklerinin ve kulelerinin seviyesi, altin: Orta zorlukta galibiyet ödülü
+  const YER = [
+    { ad: 'Yeşil Vadi', sv: 1, altin: 100 },
+    { ad: 'Kızıl Orman', sv: 2, altin: 140 },
+    { ad: 'Kum Geçidi', sv: 3, altin: 200 },
+    { ad: 'Buzlu Yol', sv: 5, altin: 280 },
+    { ad: 'Taş Boğaz', sv: 6, altin: 380 }
+  ];
+  const GEREK = 3, SON_SV = 10, BASLANGIC = 100, KATSAYI = { kolay: .7, orta: 1, zor: 1.4 };
+  const BEDEL = [40, 60, 90, 130, 180, 240, 310, 390, 480]; // seviye 1'den 2'ye, 2'den 3'e, ...
+  const bedel = sv => BEDEL[sv - 1] || 0;
+  const yuvarla = n => Math.round(n / 5) * 5;
+  // Kaybeden de yıktığı kule kadar kazanır, boş dönmez
+  const odul = (yer, zorluk, kazanan, kule) => yuvarla(YER[yer].altin * KATSAYI[zorluk] * (kazanan === 0 ? 1 : (kazanan < 0 ? .35 : .2) + Math.min(2, kule) * .1));
+  // kaz: her arenadaki galibiyet sayısı. Bir arenada GEREK galibiyet sonrakini açar.
+  const acik = (kaz, yer) => yer === 0 || (kaz[yer - 1] || 0) >= GEREK;
+  const kalan = (kaz, yer) => Math.max(0, GEREK - (kaz[yer] || 0));
+  // Yeni birlikler: YENI[n], n+1 numaralı arena açılınca kullanılabilir. Rakip de o arenadan başlayarak bunları kullanır
+  const YENI = [['kalkan', 'domuz'], ['sifa', 'balta'], ['casus', 'avci'], ['balyoz', 'ayi']], ILK = ['kilic', 'mizrak', 'ok', 'atli', 'kurt', 'mamut', 'mancinik', 'buyucu'];
+  const birlikler = kaz => ILK.concat(...YENI.filter((_, n) => acik(kaz, n + 1)));
+  // Sonradan gelen komutanlar ve geldikleri arena; rakip de kendi arenasına kadar gelenleri kullanır
+  const KOMYER = { richard: 0, scipio: 0, hannibal: 0, jeanne: 1, boudica: 2, sezar: 3 };
+  const komutanlar = kaz => Object.keys(KOMYER).filter(k => acik(kaz, KOMYER[k])), rakipKomutan = yer => Object.keys(KOMYER).filter(k => KOMYER[k] <= yer);
+  const birlikYeri = k => YENI.findIndex(l => l.includes(k)) + 1;
+  // Büyü kartları ve geldikleri arena. Bir destede en çok EN_BUYU büyü olur
+  const BUYUYER = { okyag: 0, ates: 1, don: 2 }, EN_BUYU = 2;
+  const buyuler = kaz => Object.keys(BUYUYER).filter(k => acik(kaz, BUYUYER[k])), kartlar = kaz => [...birlikler(kaz), ...buyuler(kaz)];
+  const kartYeri = k => k in BUYUYER ? BUYUYER[k] : birlikYeri(k);
+  // Rakip destesi: her görevden en az bir birlik, kalanı rastgele
+  const GOREV = [['kilic', 'balta', 'atli', 'ayi'], ['mizrak', 'kalkan'], ['ok', 'avci', 'buyucu'], ['mamut', 'balyoz']];
+  function rakipDeste(yer, rnd = Math.random) {
+    const H = ILK.concat(...YENI.slice(0, yer)), D = [], al = l => { const u = l.filter(k => H.includes(k) && !D.includes(k)); if (u.length) D.push(u[Math.floor(rnd() * u.length)]); };
+    GOREV.forEach(al); if (yer && rnd() < .6) { const b = Object.keys(BUYUYER).filter(k => BUYUYER[k] < yer); D.push(b[Math.floor(rnd() * b.length)]); } while (D.length < 8) al(H); return D;
+  }
+  // Günlük görevler: aynı gün herkese aynı üç görev. say: oyunda biriken sayaç
+  const GOREVLER = [
+    { say: 'oyna', n: 3, ad: '3 savaş bitir' }, { say: 'kazan', n: 2, ad: '2 savaş kazan' }, { say: 'kule', n: 4, ad: '4 kule yık' }, { say: 'kale', n: 1, ad: 'Rakibin kalesini yık' },
+    { say: 'kart', n: 30, ad: 'Sahaya 30 kart indir' }, { say: 'yetenek', n: 4, ad: 'Komutan yeteneğini 4 kez kullan' }, { say: 'emir', n: 6, ad: 'Birliklerine 6 kez emir ver' }, { say: 'sefer', n: 2, ad: 'Seferde 2 savaş kazan' }
+  ];
+  function gunluk(tarih) {
+    let h = 2166136261; for (const c of tarih) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+    const H = GOREVLER.map((_, i) => i), L = []; while (L.length < 3) { h = Math.imul(h ^ h >>> 13, 1597334677) >>> 0; L.push(H.splice(h % H.length, 1)[0]); }
+    return { t: tarih, g: L.map(i => ({ i, n: 0, al: 0 })), hepsi: 0 };
+  }
+  const gorevOdul = yer => 50 + 15 * yer;
+  // ---------- kart ve yıldız ----------
+  // Herkes 1 yıldızla başlar. Aynı kart yeniden geldikçe parça birikir; 2, 3, 4 ve 5. yıldız için sırayla 1, 2, 3, 4 kart gerekir. 5 yıldızlı kart altına döner
+  const YILDIZ = [1, 2, 3, 4], EN_YILDIZ = 5, FAZLA = 25;
+  // D: { yil, par, komEk, altin } taşıyan kayıt; değiştirir ve olanı bildirir. kilitli: henüz elde olmayan komutan, kartı gelince katılır
+  function kartEkle(D, k, kilitli) {
+    if (kilitli) { D.komEk.push(k); return { k, yeni: 1, y: 1 }; }
+    const y = D.yil[k] || 1; if (y >= EN_YILDIZ) { D.altin += FAZLA; return { k, y, altin: FAZLA }; }
+    const n = (D.par[k] || 0) + 1, g = YILDIZ[y - 1]; if (n < g) { D.par[k] = n; return { k, y, n, g }; }
+    D.par[k] = 0; D.yil[k] = y + 1; return { k, y: y + 1, yildiz: 1 };
+  }
+  const sec = (L, rnd) => L[Math.floor(rnd() * L.length)];
+  // Sandık: GEREK_SANDIK galibiyette bir ve günün üç görevi bitince gelir, yalnız oynayarak kazanılır. Altın ve üç kart verir; üçüncü kart üçte bir ihtimalle komutandır
+  const GEREK_SANDIK = 3, KOM_SANS = 1 / 3;
+  function sandikAc(yer, kart, rnd = Math.random) {
+    const L = []; while (L.length < 3) L.push(L.length === 2 && rnd() < KOM_SANS ? sec(Object.keys(KOMYER), rnd) : sec(kart, rnd));
+    return { altin: yuvarla((60 + 20 * yer) * (.7 + .6 * rnd())), kartlar: L };
+  }
+  // ---------- sefer ----------
+  // Her arenanın bir seferi var: 7 duraklı yol, sonunda o arenanın boss'u. Durakta seçilen güçler ve katılan birlikler yalnız o sefer sürer
+  const BOSSLAR = ['ayi', 'kaplan', 'mamut', 'kurt', 'ejder'], KALELER = ['kale-orman', 'kale-hasat', 'kale-kartal', 'kale-buz', 'kale-ejder'];
+  const KATLAR = [['savas'], ['savas', 'hazine'], ['savas', 'zorlu'], ['kamp', 'savas'], ['zorlu', 'savas', 'hazine'], ['kamp'], ['boss']], SEFER_CAN = 3, ZAYIF = [.87, .9, .92, .94, .96, 1, 1]; // ilk durakların rakibi daha zayıftır
+  const GUCLER = {
+    bilek:  { ad: 'Bilenmiş çelik', not: 'Birliklerin %12 sert vurur.', g: { guc: 1.12 } },
+    zirh:   { ad: 'Ağır zırh', not: 'Birliklerinin canı %12 artar.', g: { can: 1.12 } },
+    kosu:   { ad: 'Hafif çizme', not: 'Birliklerin %15 hızlı yürür.', g: { hiz: 1.15 } },
+    kaynak: { ad: 'Dolu ambar', not: 'Savaşa 8 enerjiyle başlarsın, enerjin %10 hızlı dolar.', g: { enerji: 1.1 }, tek: 1 },
+    sur:    { ad: 'Kalın surlar', not: 'Kale ve kulelerin %25 güçlenir.', g: { kule: 1.25 } },
+    onder:  { ad: 'Önder ruhu', not: 'Komutanın 3 enerji ister, yeteneği %30 erken dolar.', g: { kom: .7 }, tek: 1 }
+  };
+  const HAVALAR = [['acik', 'gece', 'kopru'], ['acik', 'sis', 'kopru'], ['acik', 'firtina', 'gece'], ['firtina', 'gece', 'kopru'], ['sis', 'kopru', 'gece', 'firtina']];
+  // Hazır savaşın hâli: ilk arenada hep açık, sonra yarı yarıya
+  const havaSec = (yer, rnd = Math.random) => yer && rnd() < .55 ? sec(HAVALAR[yer].filter(h => h !== 'acik'), rnd) : 'acik';
+  function seferKur(yer, zorluk, deste, komutan, rnd = Math.random) {
+    const son = []; // art arda aynı hava gelmesin
+    const harita = KATLAR.map((L, kat) => L.map(tur => {
+      const d = { tur }; if (tur === 'kamp' || tur === 'hazine') return d;
+      const h = HAVALAR[yer].filter(x => x !== son[0]); d.hava = kat ? sec(h, rnd) : 'acik'; son[0] = d.hava; if (tur === 'boss') d.hava = yer === 3 ? 'firtina' : yer === 1 ? 'sis' : 'acik';
+      d.deste = rakipDeste(yer, rnd); d.kom = sec(rakipKomutan(yer).filter(k => k !== komutan), rnd); d.sv = YER[yer].sv; d.guc = ZAYIF[kat] + (tur === 'zorlu' ? .08 : 0); return d;
+    }));
+    return { yer, zorluk, komutan, kat: 0, // teklif doluyken seçim beklenir
+      can: SEFER_CAN, yol: [], harita, deste: [...deste], ek: {}, guc: [], teklif: teklif({}, 'basla', null, rnd) };
+  }
+  const EK = 2; // seferde katılan ya da talim gören kart bu kadar seviye fazla olur
+  // Güçlerin toplamı: aynı gücü ikinci kez almak üst üste biner
+  const guclu = R => R.guc.reduce((a, k) => { const g = GUCLER[k].g; for (const n in g) a[n] = (a[n] || 1) * g[n]; return a; }, {});
+  const seferSv = (R, sv) => { const o = { ...sv }; for (const k in R.ek) o[k] = (o[k] || 1) + R.ek[k]; return o; };
+  // Zaferden sonra üç seçenek: yenilen ordudan birlik(ler) ve güçler. Kampta: can ya da talim
+  function teklif(R, tur, rakip, rnd = Math.random) {
+    if (tur === 'basla') { const D = Object.keys(GUCLER); while (D.length > 3) D.splice(Math.floor(rnd() * D.length), 1); return D.map(k => ({ tur: 'guc', k })); } // yola çıkarken bir güç
+    const L = [], gucler = Object.keys(GUCLER).filter(k => !(GUCLER[k].tek && R.guc.includes(k))), al = (D, f) => { if (D.length) { const x = sec(D, rnd); D.splice(D.indexOf(x), 1); L.push(f(x)); } };
+    const talim = R.deste.filter(k => (R.ek[k] || 0) < 4), T = k => ({ tur: 'talim', k });
+    if (tur === 'kamp') { if (R.can < SEFER_CAN) L.push({ tur: 'can' }); while (L.length < 3 && talim.length) al(talim, T); return L; }
+    const esir = (rakip || []).filter(k => !R.deste.includes(k)), E = k => { const o = { tur: 'esir', k }; const z = R.deste.filter(q => !(R.ek[q] > 0) && !L.some(x => x.giden === q)); o.giden = sec(z.length ? z : R.deste, rnd); return o; };
+    al(esir, E); if (tur !== 'zorlu') al(esir, E); while (L.length < 3 && gucler.length) al(gucler, k => ({ tur: 'guc', k }));
+    return L;
+  }
+  function teklifAl(R, o) {
+    if (o.tur === 'can') R.can++; else if (o.tur === 'guc') R.guc.push(o.k); else if (o.tur === 'talim') R.ek[o.k] = (R.ek[o.k] || 0) + EK;
+    else { if (o.giden) { R.deste.splice(R.deste.indexOf(o.giden), 1); delete R.ek[o.giden]; } R.deste.push(o.k); R.ek[o.k] = EK; }
+    R.teklif = null;
+  }
+  const seferAltin = (yer, tur, zorluk) => yuvarla(YER[yer].altin * KATSAYI[zorluk] * ({ savas: .6, zorlu: 1, hazine: .6, boss: 2 }[tur] || 0));
+  return { BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
+})();
