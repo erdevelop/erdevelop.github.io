@@ -6,13 +6,15 @@ const cv = $('saha'), c = cv.getContext('2d');
 const BOY = { kilic: 42, mizrak: 44, ok: 42, atli: 50, kurt: 27, mamut: 56, mancinik: 50, buyucu: 44, richard: 54, scipio: 56, hannibal: 62 };
 
 // ---------- kayıt ----------
-let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1 };
+let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1, ders: -1 };
 try { Object.assign(K, JSON.parse(localStorage.getItem(ANAHTAR) || '{}')); } catch (e) { }
 if (!KOMUTAN[K.komutan]) K.komutan = 'richard'; if (!ZORLUK[K.zorluk]) K.zorluk = 'kolay'; if (!ARENA[K.arena]) K.arena = 'iki';
 // Altın kaydı olmayan eski oyuncuya önceki galibiyetleri için de altın verilir
 if (K.altin < 0) K.altin = I.BASLANGIC + 60 * Math.min(10, K.g);
+// ders: 0 eğitim oynanmadı, 1 bitti ya da geçildi. Önceden oynamış olana kendiliğinden açılmaz
+if (K.ders < 0) K.ders = K.g + K.m + K.b || K.ogren ? 1 : 0;
 if (!I.YER[K.yer] || !I.acik(K.kaz, K.yer)) K.yer = 0;
-const sakla = () => { K.savas = mod !== 'menu' && !s.bitti ? { s, zorluk: savasZorluk } : null; try { localStorage.setItem(ANAHTAR, JSON.stringify(K)); } catch (e) { } };
+const sakla = () => { if (ders) return; K.savas = mod !== 'menu' && !s.bitti ? { s, zorluk: savasZorluk } : null; try { localStorage.setItem(ANAHTAR, JSON.stringify(K)); } catch (e) { } };
 
 // ---------- görseller ----------
 const RES = {}, res = ad => RES[ad] || (RES[ad] = Object.assign(new Image(), { src: 'img/' + ad + '.webp', onload: () => zemin = null }));
@@ -39,22 +41,28 @@ Ses.ayarla(K.ses); for (const o of ['pointerdown', 'pointerup', 'touchend', 'cli
 const sahaSes = (ad, x = W / 2, ses = 1) => { if (mod === 'savas') Ses.cal(ad, { ses, x: (x / W - .5) * 1.1 }); };
 
 // ---------- durum ----------
-let s, mod = 'menu', savasZorluk = 'orta', sec = null, parmak = null, efekt = [], bakilan = K.yer, kazanc = null, parla = 0, sars = 0, sonVur = 0, sonYaz = 0, bitisT = 0;
+let ders = null, s, mod = 'menu', savasZorluk = 'orta', sec = null, parmak = null, efekt = [], bakilan = K.yer, kazanc = null, parla = 0, sars = 0, sonVur = 0, sonYaz = 0, bitisT = 0;
 const rakipSv = yer => Object.fromEntries([...Object.keys(BIRLIK), ...Object.keys(KOMUTAN), 'kale'].map(k => [k, I.YER[yer].sv]));
 const gosteri = () => { iz.clear(); const a = Object.keys(KOMUTAN); s = Sim.kur({ arena: K.arena, tohum: Date.now() | 0, komutan: [K.komutan, a[(a.indexOf(K.komutan) + 1) % 3]], zeka0: ZORLUK.orta, yer: bakilan, sv: [rakipSv(bakilan), rakipSv(bakilan)] }); for (let i = 0; i < 1650; i++) { Sim.adim(s, 1 / 25); s.olay.length = 0; } efekt = []; };
 function goster(m) {
   mod = m; const oyunda = m !== 'menu';
   $('menu').hidden = oyunda; $('ust').hidden = $('alt').hidden = !oyunda; $('ara').hidden = m !== 'dur' && m !== 'son'; $('yardim').hidden = true;
-  sec = parmak = null; if (!oyunda) { menuYaz(); $('ipucu').textContent = ''; } olcule();
+  sec = parmak = null; dersYaz(); if (!oyunda) { menuYaz(); $('ipucu').textContent = ''; } olcule();
 }
 function basla() {
+  if (!K.ders) return dersBasla();
   const a = Object.keys(KOMUTAN).filter(k => k !== K.komutan); savasZorluk = K.zorluk;
   s = Sim.kur({ arena: K.arena, tohum: (Math.random() * 2 ** 31) | 0, komutan: [K.komutan, a[Math.random() * a.length | 0]], zorluk: savasZorluk, yer: K.yer, sv: [{ ...K.sv }, rakipSv(K.yer)] });
   iz.clear(); efekt = []; bitisT = 0; goster('savas'); $('ad1').textContent = KOMUTAN[s.taraf[1].kom].ad; duyur(I.YER[K.yer].ad); sahaSes('basla'); sakla();
 }
 let duyuruT; const duyur = m => { $('duyuru').textContent = m; $('duyuru').classList.add('on'); clearTimeout(duyuruT); duyuruT = setTimeout(() => $('duyuru').classList.remove('on'), 1500); };
 function ara(tur) {
-  goster(tur); $('duyuru').classList.remove('on');
+  goster(tur); $('duyuru').classList.remove('on'); $('araMenu').hidden = false;
+  if (tur === 'son' && ders) {
+    const ilk = !K.ders; ders = null; if (ilk) { K.altin += 50; K.ders = 1; } K.ogren = 5; yaz();
+    $('araBas').textContent = 'Hazırsın'; $('araNot').textContent = 'Kart indirmeyi, emir vermeyi ve komutanını kullanmayı öğrendin. Birlikleri çekmek istersen yolu aşağı kaydır.';
+    $('araOdul').textContent = ilk ? '+50 altın' : ''; $('araYeni').textContent = ''; $('araAna').textContent = 'Savaşa gir';
+  } else
   if (tur === 'dur') { $('araBas').textContent = 'Duraklatıldı'; $('araNot').textContent = ''; $('araAna').textContent = 'Savaşa dön'; $('araOdul').textContent = $('araYeni').textContent = ''; }
   else {
     const k = s.bitti.kazanan, n = s.bitti.neden;
@@ -121,11 +129,11 @@ $('devam').onclick = () => { if (K.savas) yukle(K.savas, 'savas'); };
 $('yardimAc').onclick = () => $('yardim').hidden = false; $('yardimKapat').onclick = () => $('yardim').hidden = true;
 $('dur').onclick = () => { if (mod === 'savas' && !s.bitti) { ara('dur'); sakla(); } };
 $('araAna').onclick = () => { if (mod === 'dur') goster('savas'); else basla(); };
-$('araMenu').onclick = () => { sakla(); bakilan = K.yer; gosteri(); goster('menu'); };
+$('araMenu').onclick = () => { sakla(); ders = null; bakilan = K.yer; gosteri(); goster('menu'); };
 $('ses').onclick = () => { K.ses = !K.ses; Ses.ayarla(K.ses); $('ses').textContent = K.ses ? 'Ses açık' : 'Ses kapalı'; yaz(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && mod === 'savas' && !s.bitti) { ara('dur'); sakla(); } });
 addEventListener('pagehide', () => { if (mod !== 'menu') sakla(); });
-function yukle(v, m) { s = v.s; if (!s.arena) { s.arena = 'iki'; s.yol = ARENA.iki.yol; } s.yer = s.yer || 0; savasZorluk = v.zorluk; iz.clear(); efekt = []; bitisT = 0; $('ad1').textContent = KOMUTAN[s.taraf[1].kom].ad; m === 'dur' ? ara('dur') : goster(m); }
+function yukle(v, m) { ders = null; s = v.s; if (!s.arena) { s.arena = 'iki'; s.yol = ARENA.iki.yol; } s.yer = s.yer || 0; savasZorluk = v.zorluk; iz.clear(); efekt = []; bitisT = 0; $('ad1').textContent = KOMUTAN[s.taraf[1].kom].ad; m === 'dur' ? ara('dur') : goster(m); }
 
 // ---------- el ----------
 $('el').innerHTML = [0, 1, 2, 3, 4].map(i => `<button class="kart${i ? '' : ' kom'}" data-i="${i}"><img alt=""><b></b><span></span><em></em></button>`).join('');
@@ -148,7 +156,9 @@ function arayuz() {
     x.d.classList.toggle('yok', saha ? T.yetBekle > 0 : !kartKullan(k)); x.d.classList.toggle('hazir', saha && T.yetBekle <= 0); x.d.classList.toggle('sec', sec === k);
   });
   // İlk savaşta sırayla üç kısa ipucu
-  koyT($('ipucu'), mod !== 'savas' || s.bitti ? '' : sec ? (K.ogren < 3 ? 'Şimdi kendi yarında bir yola dokun' : '') : K.ogren === 0 ? 'Bir kart seç' : K.ogren === 1 && kartKullan('kom') ? 'Komutanını da sahaya çıkar' : K.ogren === 2 && komSahada() && T.yetBekle <= 0 ? 'Yetenek için portreye dokun' : K.ogren === 3 && emirIpucu() ? 'Birliklerin olduğu yola dokun: tut' : K.ogren === 4 && emirIpucu() ? 'Yukarı kaydır: ilerle, aşağı kaydır: çekil' : '');
+  const D = ders && ders.bekle && !s.bitti ? DERS[ders.i] : null;
+  KART.forEach((x, i) => { const k = kartAd(i), hedef = D && (D.kart === k || D.yetenek && !i); x.d.classList.toggle('isaret', !!hedef && sec !== k); x.d.classList.toggle('uzak', !!D && !D.son && !hedef); });
+  koyT($('ipucu'), ders || mod !== 'savas' || s.bitti ? '' : sec ? (K.ogren < 3 ? 'Şimdi kendi yarında bir yola dokun' : '') : K.ogren === 0 ? 'Bir kart seç' : K.ogren === 1 && kartKullan('kom') ? 'Komutanını da sahaya çıkar' : K.ogren === 2 && komSahada() && T.yetBekle <= 0 ? 'Yetenek için portreye dokun' : K.ogren === 3 && emirIpucu() ? 'Birliklerin olduğu yola dokun: tut' : K.ogren === 4 && emirIpucu() ? 'Yukarı kaydır: ilerle, aşağı kaydır: çekil' : '');
 }
 const emirIpucu = () => s.birlik.some(u => !u.taraf && u.dog <= 0);
 const sahaNokta = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / olcek, y: (e.clientY - r.top - oy) / olcek, ic: e.clientY < r.bottom && e.clientY > r.top }; };
@@ -157,13 +167,15 @@ const yolBul = x => Sim.acikYol(s).reduce((a, b) => Math.abs(s.yol[b] - x) < Mat
 function birak(p) {
   if (!sec || !p.ic) return false;
   const yol = yolBul(p.x), k = sec;
-  if (Sim.koy(s, 0, k, yol, p.y)) { sec = null; sonKoy = zaman; if (K.ogren === 0) K.ogren = 1; if (k === 'kom' && K.ogren < 2) K.ogren = 2; return true; }
+  if (ders && !dersIzin('kart', k, yol)) return false;
+  if (Sim.koy(s, 0, k, yol, p.y)) { sec = null; sonKoy = zaman; dersOldu(); if (K.ogren === 0) K.ogren = 1; if (k === 'kom' && K.ogren < 2) K.ogren = 2; return true; }
   duyur('Enerji yetmiyor'); Ses.cal('olmaz'); return false;
 }
 $('el').addEventListener('pointerdown', e => {
   const b = e.target.closest('button'); if (!b || mod !== 'savas' || s.bitti) return;
   const k = kartAd(+b.dataset.i);
-  if (k === 'kom' && komSahada()) { if (Sim.yetenek(s, 0)) { K.ogren = Math.max(3, K.ogren); duyur(KOMUTAN[s.taraf[0].kom].yetenek); } return; }
+  if (ders && !dersIzin(k === 'kom' && komSahada() ? 'yetenek' : 'kart', k)) return;
+  if (k === 'kom' && komSahada()) { if (Sim.yetenek(s, 0)) { dersOldu(); K.ogren = Math.max(3, K.ogren); duyur(KOMUTAN[s.taraf[0].kom].yetenek); } return; }
   if (k === 'kom' && s.taraf[0].komBekle > 0) return;
   parmak = { id: e.pointerId, x0: e.clientX, y0: e.clientY, eski: sec === k, p: null }; if (sec !== k) Ses.cal('sec'); sec = k;
 });
@@ -181,11 +193,51 @@ let sonKoy = -9;
 function emirHareketi(P, e) {
   const dx = e.clientX - P.x0, dy = e.clientY - P.y0, r = cv.getBoundingClientRect(), yol = yolBul((P.x0 - r.left - ox) / olcek), E = Sim.emirAl(s, 0, yol);
   const tip = Math.abs(dy) > 22 && Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 'ilerle' : 'cekil') : Math.hypot(dx, dy) < 14 ? (E && E.tip === 'tut' ? 'ilerle' : 'tut') : null;
-  if (mod !== 'savas' || !tip) return;
-  if (Sim.emirVer(s, 0, yol, tip)) { if (K.ogren === 3 && tip === 'tut') K.ogren = 4; else if (K.ogren === 4 && tip !== 'tut') K.ogren = 5; }
+  if (mod !== 'savas' || !tip || ders && !dersIzin('emir', tip, yol)) return;
+  if (Sim.emirVer(s, 0, yol, tip)) { dersOldu(); if (K.ogren === 3 && tip === 'tut') K.ogren = 4; else if (K.ogren === 4 && tip !== 'tut') K.ogren = 5; }
 }
-$('el').addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const b = e.target.closest('button'); if (b && mod === 'savas') { e.preventDefault(); const k = kartAd(+b.dataset.i); if (k === 'kom' && komSahada()) Sim.yetenek(s, 0); else sec = k; } });
+$('el').addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const b = e.target.closest('button'); if (b && mod === 'savas') { e.preventDefault(); const k = kartAd(+b.dataset.i); if (ders && !dersIzin(k === 'kom' && komSahada() ? 'yetenek' : 'kart', k)) return; if (k === 'kom' && komSahada()) { if (Sim.yetenek(s, 0)) dersOldu(); } else sec = k; } });
 addEventListener('keydown', e => { if (mod !== 'savas') return; if (e.key === 'Escape') $('dur').click(); if (sec && ['ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(e.key)) birak({ x: { ArrowLeft: 0, ArrowRight: W, ArrowUp: W / 2 }[e.key], y: MID + 60, ic: true }); });
+
+// ---------- eğitim ----------
+// Yönetilen kısa bir savaş: her adımda oyun durur, istenen hareket yapılınca sürer. hazir: adımın gösterileceği an
+const DERS = [
+  { m: 'Kılıçlı kartını soldaki yola sürükle. Karta, sonra yola da dokunabilirsin.', kart: 'kilic', yol: 0, hazir: t => t > .6 },
+  { m: 'Rakip süvari gönderdi. Mızraklı süvariyi yener, onu da sola indir.', kart: 'mizrak', yol: 0, hazir: t => t > 1.6, bas: () => { s.taraf[1].enerji = 10; s.taraf[1].deste.sort((a, b) => (b === 'atli') - (a === 'atli')); Sim.koy(s, 1, 'atli', 0, 190); } },
+  { m: 'Güzel. Şimdi sol yola dokun, birliklerin yerini tutsun.', emir: 'tut', yol: 0, hazir: t => t > 1 && !s.birlik.some(u => u.taraf) },
+  { m: 'Onlar beklerken okçuyu da sola indir. Birlikte daha güçlü olurlar.', kart: 'ok', yol: 0, hazir: t => t > .9 },
+  { m: 'Komutanını da aynı yola çıkar.', kart: 'kom', yol: 0, hazir: t => t > 1.2 },
+  { m: 'Sol yolda yukarı kaydır, hepsi birden saldırsın.', emir: 'ilerle', yol: 0, hazir: t => t > 3 },
+  { m: 'Komutanının portresine dokun, yeteneğini kullan.', yetenek: 1, hazir: t => t > 2.2, bas: () => s.taraf[0].yetBekle = 0 },
+  { m: 'Kuleyi, sonra kaleyi yık. Enerjin doldukça istediğin kartı indir.', son: 1, hazir: t => t > .8 }
+];
+function dersBasla() {
+  const a = Object.keys(KOMUTAN).find(k => k !== K.komutan && k !== 'hannibal');
+  s = Sim.kur({ arena: 'iki', tohum: 7, komutan: [K.komutan, a], zorluk: 'kolay' }); s.zeka = [null, null];
+  const sira = ['kilic', 'mizrak', 'ok', 'mamut', 'atli', 'buyucu', 'kurt', 'mancinik']; s.taraf[0].deste.sort((x, y) => sira.indexOf(x) - sira.indexOf(y)); s.taraf[0].enerji = 10;
+  for (const k of s.kule) if (k.taraf) k.can = k.tam = k.yol < 0 ? 520 : 300;
+  ders = { i: -1, t: 0, bekle: false }; iz.clear(); efekt = []; bitisT = 0; goster('savas'); $('ad1').textContent = KOMUTAN[a].ad; duyur('Eğitim'); sahaSes('basla'); dersYaz();
+}
+function dersYaz() { const D = ders && mod === 'savas' && (ders.bekle || ders.i === DERS.length - 1) && !s.bitti ? DERS[ders.i] : null; $('ders').hidden = !D; if (D) { koyT($('ders').firstChild, D.m); koyT($('ders').querySelector('span'), `${ders.i + 1} / ${DERS.length}`); } }
+// İstenen hareket mi? Son adımda her şey serbesttir
+function dersIzin(tur, ne, yol) { const D = DERS[ders.i]; if (D && D.son) return true; return !!(D && ders.bekle && (tur === 'yetenek' ? D.yetenek : D[tur] === ne) && (yol === undefined || D.yol === yol)); }
+function dersOldu() { if (ders && ders.bekle) { ders.bekle = false; ders.t = 0; dersYaz(); } }
+function dersIlerle(dt) {
+  if (ders.bekle || s.bitti) return; ders.t += dt; const D = DERS[ders.i + 1]; if (!D && ders.t > 5) $('ders').hidden = true; // son adımda savaşı kapatmasın
+  if (!D || !D.hazir(ders.t)) return;
+  ders.i++; ders.t = 0; ders.bekle = !D.son; if (D.bas) D.bas(); s.taraf[0].enerji = 10; dersYaz();
+}
+$('dersGec').onclick = () => { K.ders = 1; yaz(); ders = null; basla(); dersYaz(); };
+$('dersAc').onclick = () => { K.savas = null; yaz(); dersBasla(); };
+// Yolda ışık ve yapılacak hareketi gösteren parmak izi
+function dersCiz() {
+  const D = ders && ders.bekle && DERS[ders.i]; if (!D || D.yol === undefined || D.kart && sec !== D.kart) return;
+  const x = s.yol[D.yol], L = s.birlik.filter(u => !u.taraf && u.yol === D.yol), y0 = D.emir && L.length ? L.reduce((a, u) => a + u.y, 0) / L.length : 380, p = sakin ? .5 : zaman * .9 % 1;
+  c.fillStyle = `rgba(255,214,110,${sakin ? .22 : .16 + .1 * Math.sin(zaman * 5)})`; c.fillRect(x - 30, MID + 18, 60, H - 74 - MID - 18);
+  const y = D.emir === 'ilerle' ? y0 + 50 - p * 90 : y0, r = D.emir === 'ilerle' ? 13 : 10 + p * 20;
+  if (D.emir === 'ilerle') { c.strokeStyle = 'rgba(255,240,190,.75)'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y0 + 50); c.lineTo(x, y); c.stroke(); }
+  c.globalAlpha = D.emir === 'ilerle' ? 1 : 1 - p * .7; c.fillStyle = 'rgba(255,240,190,.45)'; c.strokeStyle = '#fff3cf'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1;
+}
 
 // ---------- çizim ----------
 let olcek = 1, ox = 0, oy = 0, zemin = null, zeminAd = () => s.arena + s.yer, zeminArena = '', dpr = 1;
@@ -332,6 +384,7 @@ function ciz() {
   if (mod !== 'menu') s.kule.forEach(kuleCan);
   if (iz.size > 300) { const canli = new Set(s.birlik.map(u => u.no)); for (const n of iz.keys()) if (!canli.has(n)) iz.delete(n); }
   if (mod !== 'menu') emirCiz();
+  dersCiz();
   s.mermi.forEach(mermiCiz); efekt.forEach(efektCiz); havaCiz();
   // Enerji hızlanınca sahanın alt kenarından altın ışık yükselir
   if (parla > 0 && mod === 'savas') {
@@ -359,13 +412,15 @@ function kare(ms) {
 function ilerlet(dt) {
   const oynar = mod === 'savas' || mod === 'menu';
   if (oynar) {
+    if (ders && mod === 'savas') dersIlerle(dt); const donuk = ders && ders.bekle;
     zaman += dt; sars = Math.max(0, sars - dt); parla = Math.max(0, parla - dt / 1.6); birikim += dt;
-    while (birikim >= 1 / 30) { birikim -= 1 / 30; Sim.adim(s, 1 / 30); olaylar(); }
+    while (birikim >= 1 / 30) { birikim -= 1 / 30; if (!donuk) Sim.adim(s, 1 / 30); olaylar(); }
     for (const e of efekt) e.t += dt; efekt = efekt.filter(e => e.t < e.sure);
     if (sec && mod === 'savas' && sec !== 'kom' && !Sim.el(s, 0).includes(sec)) sec = null;
     if (s.bitti && mod === 'menu') gosteri();
     if (s.bitti && mod === 'savas') {
-      if (!bitisT) { const k = s.bitti.kazanan; K[k === 0 ? 'g' : k === 1 ? 'm' : 'b']++; K.savas = null; odulVer(k); yaz(); sec = null; sahaSes(k === 0 ? 'zafer' : 'yenilgi'); }
+      if (!bitisT && ders) { dersYaz(); sahaSes('zafer'); }
+      else if (!bitisT) { const k = s.bitti.kazanan; K[k === 0 ? 'g' : k === 1 ? 'm' : 'b']++; K.savas = null; odulVer(k); yaz(); sec = null; sahaSes(k === 0 ? 'zafer' : 'yenilgi'); }
       bitisT += dt; if (bitisT > 1.6) ara('son');
     } else if (mod === 'savas' && zaman - sonYaz > 4) { sonYaz = zaman; sakla(); }
   }
@@ -380,6 +435,6 @@ function ac0(d) {
   requestAnimationFrame(t => { son = t; kare(t); });
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ K: { ...K, savas: null }, savas: mod !== 'menu' && !s.bitti ? { s, zorluk: savasZorluk } : null }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ K: { ...K, savas: null }, savas: mod !== 'menu' && !ders && !s.bitti ? { s, zorluk: savasZorluk } : null }));
 if (hot && hot.ready) hot.ready(ac0); else ac0(hot && hot.data);
 }
