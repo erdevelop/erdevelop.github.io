@@ -31,12 +31,12 @@ function hakkindaAc() {
   const tanit = $('hakkinda');
   const sekme = Array.prototype.map.call(document.querySelectorAll('#tabs .tab'), function (b) {
     const t = b.dataset.t, d = HK_SEKME[t]; if (!d) return '';
-    const ik = typeof SEKME_IKON !== 'undefined' && SEKME_IKON[t] ? '<img src="kucuk-krallik/ikon/t-' + t + '.webp" alt="">' : '<span></span>';
+    const ik = typeof SEKME_IKON !== 'undefined' && SEKME_IKON[t] ? '<img loading="lazy" src="kucuk-krallik/ikon/t-' + t + '.webp" alt="">' : '<span></span>';
     const ad = (b.querySelector('.tyz') || b).textContent.trim();
     return '<li>' + ik + '<span><b>' + kkEsc(ad) + '</b><small>' + kkEsc(kkL(d[0], d[1])) + '</small></span></li>';
   }).join('');
   m.querySelector('.hkb').innerHTML =
-    '<img class="hkkapak" src="kucuk-krallik/kapak.webp" alt="">' +
+    '<img loading="lazy" class="hkkapak" src="kucuk-krallik/kapak.webp" alt="">' +
     (typeof kvzAc === 'function' ? '<p style="text-align:center;margin:0 0 12px"><button class="sm" type="button" data-kvac="1">📖 ' + kkL('Oyun kılavuzu: kurallar, formüller, strateji', 'Game guide: rules, formulas, strategy') + '</button></p>' : '') +
     (tanit ? '<div class="hktan">' + tanit.innerHTML + '</div>' : '') +
     '<h3>' + kkL('Sekmeler', 'Tabs') + '</h3><ul class="hksek">' + sekme + '</ul>' +

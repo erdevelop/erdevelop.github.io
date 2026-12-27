@@ -200,7 +200,7 @@ function hbInit() {
   _hbEski = { wCastle: wCastle, wFort: wFort, wCamp: wCamp, wSite: wSite, wVillage: wVillage, hayCiz: typeof hayCiz === 'function' ? hayCiz : function () { } };
   wCastle = hbKale; wFort = hbKapi; wCamp = hbKamp; wSite = hbKaynak; wVillage = hbKoy; if (typeof hayCiz === 'function') hayCiz = hbHayvan;
   // resimleri önceden yükle
-  ['sahne/main', 'sahne/wall', 'harita/kamp', 'harita/ejder', 'sahne/wood', 'sahne/stone', 'sahne/iron', 'sahne/farm', 'sahne/store', 'sahne/saw', 'sahne/mason', 'harita/kurt', 'harita/domuz', 'harita/ayi', 'harita/kaplan', 'harita/mamut', 'harita/b-inf', 'harita/b-spear', 'harita/b-arch', 'harita/b-cav', 'harita/b-cat'].forEach(hbIm);
+  ['sahne/main', 'sahne/wall', 'harita/kamp', 'harita/ejder', 'sahne/wood', 'sahne/stone', 'sahne/iron', 'sahne/farm', 'sahne/store', 'sahne/saw', 'sahne/mason', 'harita/kurt', 'harita/domuz', 'harita/ayi', 'harita/kaplan', 'harita/mamut', 'harita/b-inf', 'harita/b-spear', 'harita/b-arch', 'harita/b-cav', 'harita/b-cat'].forEach(function (y) { kkSonra(function () { hbIm(y); }); });
   try { if (S.kale && S.kale.s && S.kale.s !== 'tas') hbIm('sahne/kale-' + S.kale.s); } catch (e) { }
   // zemin bittiğinde boyama başlasın; her karede biraz işlensin
   if (typeof wTerStep === 'function') {

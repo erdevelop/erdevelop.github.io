@@ -18,14 +18,14 @@ function asTur(ad) { return Object.keys(U).find(function (k) { return U[k].n ===
 // sahnedeki asker tek başına kaç vurur / dayanır: bütün bonuslar, kademe ortalaması yerine seçili kademe
 function asGuc(k, t) { const o = kdmCarpan(k) || 1, g = KDM_GUC[t]; return { s: AT[k] * buCarp(buSaldiri(k)) / o * g, c: HP[k] * buCarp(buCan(k)) / o * g }; }
 function asEsles(k) {
-  const im = function (ad) { const x = asTur(ad); return x ? '<img src="' + asPor(x) + '" alt="' + kkEsc(kkT(ad)) + '" title="' + kkEsc(kkT(ad)) + '" decoding="async">' : ''; };
+  const im = function (ad) { const x = asTur(ad); return x ? '<img loading="lazy" src="' + asPor(x) + '" alt="' + kkEsc(kkT(ad)) + '" title="' + kkEsc(kkT(ad)) + '" decoding="async">' : ''; };
   const g = (U[k].g || []).map(im).join(''), z = (U[k].z || []).map(im).join('');
   if (k === 'cat') return '<span class="asE ar">🏰 ' + kkL('Sur yıkar', 'Breaks walls') + '</span>';
   return (g ? '<span class="asE ar">▲ <span>' + kkL('Üstün', 'Beats') + '</span> ' + g + '</span>' : '') + (z ? '<span class="asE ek">▼ <span>' + kkL('Zayıf', 'Weak to') + '</span> ' + z + '</span>' : '');
 }
 function asKur() {
   const a = $('army'); if (!a || $('asS')) return;
-  a.innerHTML = '<div id="asOz"></div><div id="asSer" role="tablist"></div><article class="card" id="asS"><div id="asSah"><img id="asBg" alt="" decoding="async"><div id="asUst"></div><img id="asIm" alt="" decoding="async"><div id="asGu"></div><div id="asEs"></div></div>' +
+  a.innerHTML = '<div id="asOz"></div><div id="asSer" role="tablist"></div><article class="card" id="asS"><div id="asSah"><img loading="lazy" id="asBg" alt="" decoding="async"><div id="asUst"></div><img loading="lazy" id="asIm" alt="" decoding="async"><div id="asGu"></div><div id="asEs"></div></div>' +
     '<div id="asKd" role="radiogroup"></div><div id="asAd"><input type="range" id="asKay" min="1" max="1" value="1"></div><div id="asBe"></div><div class="btns" id="asBt"><button type="button" class="sm g" id="asTer"></button><button type="button" id="asEgt"></button></div><div id="asEg"></div></article>';
   const am = $('am-a'), og = $('ogBtn');
   if (am) $('asAd').appendChild(am);
@@ -53,9 +53,9 @@ function asCiz() {
   asYaz('asOz', bilgiDugme('ordu') + '<span>🛡️ <b>' + fmt(top) + '</b></span><span><i class="ic f"></i>' + fmtR(tk.f) + '/' + kkL('sn', 's') + '</span><span><i class="ic a"></i>' + fmtR(tk.a) + '/' + kkL('sn', 's') + '</span><button type="button" class="mini" data-asg="1">' + kkL('Tüm ordu', 'Whole army') + ' ›</button>');
   // şerit
   asYaz('asSer', Object.keys(U).map(function (x) {
-    if (!((S.lv[x] || 0) >= 1)) return '<span class="asT kil"><img src="' + asPor(x) + '" alt="" decoding="async"><b>🔒</b><small>' + kkEsc(kkT(U[x].n)) + '</small></span>';
+    if (!((S.lv[x] || 0) >= 1)) return '<span class="asT kil"><img loading="lazy" src="' + asPor(x) + '" alt="" decoding="async"><b>🔒</b><small>' + kkEsc(kkT(U[x].n)) + '</small></span>';
     const c = kyAskCap(x), n = kyAskSay(x), y = Math.min(100, Math.round(n / Math.max(1, c) * 100));
-    return '<button type="button" role="tab" aria-selected="' + (x === k) + '" class="asT' + (x === k ? ' on' : '') + '" data-asx="' + x + '"><img src="' + asPor(x) + '" alt="" decoding="async">' + (S.tr[x] ? '<em>🏋️</em>' : '') + '<b>' + fmt(S.ar[x] || 0) + '</b><small>' + kkEsc(kkT(U[x].n)) + '</small><i><u style="width:' + y + '%"' + (y >= 100 ? ' class="dolu"' : '') + '></u></i></button>';
+    return '<button type="button" role="tab" aria-selected="' + (x === k) + '" class="asT' + (x === k ? ' on' : '') + '" data-asx="' + x + '"><img loading="lazy" src="' + asPor(x) + '" alt="" decoding="async">' + (S.tr[x] ? '<em>🏋️</em>' : '') + '<b>' + fmt(S.ar[x] || 0) + '</b><small>' + kkEsc(kkT(U[x].n)) + '</small><i><u style="width:' + y + '%"' + (y >= 100 ? ' class="dolu"' : '') + '></u></i></button>';
   }).join(''));
   // sahne
   const bg = 'kucuk-krallik/ic/' + AS_YER[k] + '.webp?v=1'; if ($('asBg').getAttribute('src') !== bg) $('asBg').src = bg;

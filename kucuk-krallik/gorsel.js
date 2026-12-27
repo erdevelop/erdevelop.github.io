@@ -26,7 +26,7 @@ function kkResVar(yol) {
     const im = new Image();
     im.onload = function () { KK_RES_DURUM[yol] = 1; if (!kkResCizZ) kkResCizZ = setTimeout(function () { kkResCizZ = 0; try { if (typeof render === 'function') render(); } catch (e) { } }, 250); };
     im.onerror = function () { KK_RES_DURUM[yol] = -1; };
-    im.src = yol;
+    kkSonra(function () { im.src = yol; });
   } catch (e) { KK_RES_DURUM[yol] = -1; }
   return false;
 }
@@ -36,10 +36,10 @@ function esyaIk(id) { const E = typeof ESYA !== 'undefined' && ESYA[id], f = (E 
 const KART_IK = { loncasandik: 1, davet: 1, karo: 1, sis: 1, baskin: 1, sonsuz: 1, fatih: 1, loncayardim: 1, issira: 1, seferler: 1, revir: 1, sonsavas: 1, simya: 1, kazan: 1, liman: 1, muze: 1, kule: 1, ferman: 1, destan: 1, felaket: 1, haydut: 1, kademe: 1, kervanyol: 1, loncakervan: 1, loncabot: 1, loncasavas: 1, rakip: 1, ralli: 1, loncabolge: 1, loncaars: 1, loncahedef: 1, binekyaris: 1, binek: 1, sus: 1, tarihsoru: 1, zorlu: 1, taht: 1, saray: 1, zindan: 1, tuzak: 1, turnuva: 1, kalegorunum: 1, valhalla: 1, pazar: 1 };
 // 17.218: emoji yerine ikon/<k>.webp (yoksa emoji). IK_VAR: sunucuda olduğu bilinenler (ilk çizimde de resim). EMO_IK: ortak etki simgeleri.
 const IK_VAR = { 'av-yilbasi': 1, 'av-kar': 1, 'av-bahar': 1, 'av-cicek': 1, 'av-yazortasi': 1, 'av-hasat': 1, 'av-fener': 1, 'av-sandik': 1, 'bay-kar': 1, 'bay-fener': 1, 'bay-hasat': 1, 'kl-snyilbasi': 1, 'kl-snkar': 1, 'kl-snbahar': 1, 'kl-sncicek': 1, 'kl-snyazortasi': 1, 'kl-snhasat': 1, 'kl-snfener': 1, 'me-snyilbasi': 1, 'me-snkar': 1, 'me-snbahar': 1, 'me-sncicek': 1, 'me-snyazortasi': 1, 'me-snhasat': 1, 'me-snfener': 1, 'ars-rBasmimar': 1, 'ars-rBolluk': 1, 'ars-rBorsa': 1, 'ars-rDamit': 1, 'ars-rEjder': 1, 'ars-rFelsefe': 1, 'ars-rFirtina': 1, 'ars-rIskele': 1, 'ars-rIstihkam': 1, 'ars-rMahalle': 1, 'ars-rMahzen': 1, 'ars-rManevra': 1, 'ars-rManif': 1, 'ars-rMatbaa': 1, 'ars-rOz': 1, 'ars-rRasat': 1, 'ars-rRotasyon': 1, 'ars-rRun': 1, 'ars-rSancak': 1, 'ars-rSeri': 1, 'ars-rSifa': 1, 'ars-rSigorta': 1, 'ars-rSilo': 1, 'ars-rYenilmez': 1, 'u-ansiklopedi': 1, 'won-tapinak': 1, 'won-cesme': 1, 'won-ambar': 1, 'won-saray': 1, 'won-kale': 1, 'won-zafer': 1, 'won-hazine': 1, 'won-dunya': 1, 'onl-kuyu': 1, 'onl-sifa': 1, 'onl-ambar': 1, 'fel-yangin': 1, 'fel-salgin': 1, 'fel-kitlik': 1, 'e-guc': 1, 'e-uretim': 1, 'e-insa': 1, 'e-aras': 1, 'e-egit': 1, 'e-loot': 1, 'hava-acik': 1, 'hava-yagmur': 1, 'hava-kar': 1, 'hava-sis': 1, 'hava-firtina': 1, 'hava-sicak': 1, 'dal-e': 1, 'dal-o': 1, 'dal-y': 1, 'dal-u': 1, 'dal-m': 1, 'svb-ates': 1, 'svb-buz': 1, 'svb-tas': 1, 'svb-dalga': 1, 'svb-yildirim': 1, 'gun-sabah': 1, 'gun-ogle': 1, 'gun-gece': 1, 'gg-cark': 1, 'gg-dq': 1, 'gg-kill': 1, 'gg-kesif': 1, 'e-depo': 1, 'e-orman': 1, 'e-maden': 1, 'e-savunma': 1, 'b-kalegorunum': 1, 'tkt-kalkan': 1, 'tkt-kanat': 1, 'tkt-ok': 1, 'e-esnaf': 1, 'e-kesif': 1, 'e-baris': 1, 'e-adalet': 1, 'e-senlik': 1, 'e-suvari': 1, 'e-kusatma': 1, 'ars-rDeg': 1, 'yet-hava': 1, 'yet-hekim': 1, 'ars-rSul': 1, 'ars-rtrain': 1, 'yet-mizrak': 1, 'ars-rstone': 1, 'ars-rfarm': 1, 'yet-yuruyus': 1, 'ars-rDem': 1, 'b-kervanyol': 1, 'ars-rLonca': 1, 'ars-rBanka': 1, 'ars-rAltin': 1, 'ars-rDeniz': 1, 'ars-rZincir': 1, 'ars-rCerrah': 1, 'ars-rDuzen': 1, 'ars-rAkad': 1, 'ars-rEfs': 1, 'ars-rKemer': 1, 'ars-rPlan': 1, 'ars-rHarUs': 1, 'ars-rBuyuG': 1, 'ars-rAlan': 1, 'ars-rBozma': 1, 'ars-rMistik': 1, 'ars-rKadim': 1, 'ars-rDemle': 1, 'ars-rUzun': 1, 'ars-rCember': 1, 'ars-rOkul': 1, 'olay-tohum': 1, 'olay-kurak': 1, 'olay-harac': 1, 'olay-ozan': 1, 'olay-demirci': 1, 'olay-salgin': 1, 'olay-kervan': 1, 'olay-bilgin': 1, 'olay-mimar': 1, 'olay-parali': 1, 'olay-ayi': 1, 'olay-harabe': 1, 'olay-hekim': 1, 'olay-evlilik': 1, 'olay-tapinak': 1, 'olay-sel': 1, 'olay-hasat': 1, 'olay-yolcu': 1, 'olay-talim': 1, 'tzk-kazik': 1, 'tzk-kazan': 1, 'tzk-manc': 1, 'gez-yildiz': 1, 'gez-kervan': 1, 'gez-gocebe': 1, 'dst-0': 1, 'dst-1': 1, 'dst-2': 1, 'dst-3': 1, 'kvy-0': 1, 'kvy-1': 1, 'kvy-2': 1, 'kvy-3': 1, 'lim-0': 1, 'lim-1': 1, 'lim-2': 1, 'lim-3': 1, 'lim-4': 1, 'lim-5': 1, 'lim-6': 1, 'lim-7': 1, 'muz-roma': 1, 'muz-misir': 1, 'muz-kuzey': 1, 'muz-ipek': 1, 'muz-bilge': 1, 'etk-hasat': 1, 'hyt-suru': 1, 'hyt-hucum': 1, 'hyt-ofke': 1, 'hyt-pence': 1, 'hyt-ezme': 1, 'bay-cicek': 1, 'bay-yilbasi': 1, 'bay-bahar': 1, 'gg-takas': 1, 'gz-kah': 1, 'sbl-dalga': 1, 'sbl-sefer': 1, 'sbl-lord': 1, 'kl-tas': 1, 'kl-orman': 1, 'kl-buz': 1, 'kl-altin': 1, 'kl-kara': 1, 'kl-ejder': 1, 'kl-hasat': 1, 'kl-bilge': 1, 'kl-degirmen': 1, 'kl-kuzey': 1, 'kl-kartal': 1, 'kl-demir': 1, 'kl-deniz': 1, 'kl-gul': 1, 'kl-ay': 1, 'kl-kristal': 1, 'me-kartal': 1, 'me-migfer': 1, 'me-sikke': 1, 'me-bust': 1, 'me-maske': 1, 'me-papirus': 1, 'me-skarabe': 1, 'me-ankh': 1, 'me-run': 1, 'me-boynuz': 1, 'me-pruva': 1, 'me-bilezik': 1, 'me-ipek': 1, 'me-vazo': 1, 'me-pusula': 1, 'me-baharat': 1, 'me-usturlap': 1, 'me-elyazma': 1, 'me-kumsaati': 1, 'me-hokka': 1, 'bay-yazortasi': 1 };
-function ikRes(k, emo) { const y = 'kucuk-krallik/ikon/' + k + '.webp'; return k && (IK_VAR[k] || kkResVar(y)) ? '<img class="kei" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }
+function ikRes(k, emo) { const y = 'kucuk-krallik/ikon/' + k + '.webp'; return k && (IK_VAR[k] || kkResVar(y)) ? '<img loading="lazy" class="kei" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }
 const EMO_IK = { '⚔️': 'e-guc', '🌾': 'e-uretim', '🏗️': 'e-insa', '🔨': 'e-insa', '📚': 'e-aras', '🏹': 'e-egit', '💰': 'e-loot', '📦': 'e-depo', '🪵': 'e-orman', '🌲': 'e-orman', '⛏️': 'e-maden', '⛓️': 'e-maden', '🛡️': 'e-savunma', '⚖️': 'e-esnaf', '🧭': 'e-kesif', '🕊️': 'e-baris', '🎉': 'e-senlik', '🐎': 'e-suvari' };
 function ikEmo(emo, k) { k = k || EMO_IK[emo]; return k ? ikRes(k, emo) : (emo || ''); }
-function kartIk(k, emo) { const y = 'kucuk-krallik/ikon/b-' + k + '.webp'; return KART_IK[k] || kkResVar(y) ? '<img class="kbi" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }
+function kartIk(k, emo) { const y = 'kucuk-krallik/ikon/b-' + k + '.webp'; return KART_IK[k] || kkResVar(y) ? '<img loading="lazy" class="kbi" src="' + y + '" alt="' + (emo || '') + '" decoding="async">' : (emo || ''); }
 // kahraman portreleri: tür + cinsiyet (cinsiyet ilk adından bir kez belirlenir, ad değişse de portre değişmez)
 const KAH_RESIM = { 'savasci-e': 1, 'savasci-k': 1, 'yagmaci-e': 1, 'yagmaci-k': 1, 'kasif-e': 1, 'kasif-k': 1, 'muhafiz-e': 1, 'muhafiz-k': 1, 'kusatmaci-e': 1, 'kusatmaci-k': 1 };
 const KAH_KADIN = ['Defne', 'Elif', 'Asena', 'Nehir', 'Ece', 'Yağmur', 'Tomris', 'Lara', 'Su'];
@@ -113,7 +113,7 @@ function sekmeIkonKoy() {
     const t = b.dataset.t; if (!SEKME_IKON[t] || b.querySelector('.tik')) return;
     let yz = b.querySelector('.tyz');
     if (!yz) { yz = document.createElement('span'); yz.className = 'tyz'; Array.prototype.slice.call(b.childNodes).forEach(function (n) { if (n.nodeType === 3) yz.appendChild(n); }); b.appendChild(yz); }
-    b.insertAdjacentHTML('afterbegin', '<img class="tik" src="kucuk-krallik/ikon/t-' + t + '.webp" alt="" decoding="async">'); b.classList.add('tikli');
+    b.insertAdjacentHTML('afterbegin', '<img loading="lazy" class="tik" src="kucuk-krallik/ikon/t-' + t + '.webp" alt="" decoding="async">'); b.classList.add('tikli');
   });
 }
 // üst çubuk düğmeleri: düğme yazısı (emoji) gizlenir, simge arka plan olarak çizilir; rozetler (.prz, .kkd) yerinde kalır
@@ -132,7 +132,7 @@ const HEDEF_RESIM = { '🐺': 'kurt', '🐗': 'domuz', '🐻': 'ayi', '🐅': 'k
 function hedefIk(ic) { const k = HEDEF_RESIM[ic]; return k ? '<img class="hik2" src="kucuk-krallik/hedef/' + k + '.webp" alt="" loading="lazy" decoding="async">' : ''; }
 const BINA_YENI = { wall: 1, revir: 1, cat: 1, vergi: 1, meclis: 1 }; // 17.52: şehir tarzında yeniden çizilen kart resimleri
 function binaResimYol(k) { if (k === 'mage') return 'kucuk-krallik/sahne/buyucu.webp?v=1'; /* 17.389: Büyücü salonunun resmi şehirdekiyle aynı */ return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp?v=' + ((typeof KI_YENI !== 'undefined' && KI_YENI[k]) || BINA_YENI[k] ? 4 : 3) : ''; } // v=2: arka planı saydam
-function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img class="' + (cls || 'bimg') + '" src="' + y + '" alt="" decoding="async">' : ''; }
+function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img loading="lazy" class="' + (cls || 'bimg') + '" src="' + y + '" alt="" decoding="async">' : ''; }
 /* ---------- köy sahnesi: çizgi film binalar yerine yağlı boya bina resimleri ----------
    Sahnedeki her bina grubunun (g-<bina>) eski çizimi gizlenir (silinmez: oyun bazı parçalara hâlâ erişir),
    yerine aynı noktaya saydam bina resmi konur. Seviye büyütmesi, inşaat iskelesi, "henüz yok" soluk hali ve
@@ -253,7 +253,7 @@ function kkEmoMetin(tn) {
   const fr = document.createDocumentFragment(); let son = 0; EMO_GENEL_RE.lastIndex = 0; let m;
   while ((m = EMO_GENEL_RE.exec(v))) {
     if (m.index > son) fr.appendChild(document.createTextNode(v.slice(son, m.index)));
-    const im = document.createElement('img'); im.className = 'kei kemo'; im.alt = m[0]; im.decoding = 'async'; im.draggable = false; im.src = 'kucuk-krallik/ikon/' + EMO_GENEL[m[1]] + '.webp';
+    const im = document.createElement('img'); im.className = 'kei kemo'; im.alt = m[0]; im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false; im.src = 'kucuk-krallik/ikon/' + EMO_GENEL[m[1]] + '.webp';
     fr.appendChild(im); son = m.index + m[0].length;
   }
   if (son < v.length) fr.appendChild(document.createTextNode(v.slice(son)));

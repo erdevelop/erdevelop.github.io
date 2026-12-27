@@ -457,7 +457,7 @@
   function ciz() { try { if (typeof thCiz === 'function') thCiz(true); } catch (e) { } try { const el = $('kmselBig'); if (el) el._h = ''; } catch (e) { } }
 
   /* ---------- harita ---------- */
-  const IMG = new Image(); IMG.src = 'kucuk-krallik/bina/kale-altin.webp';
+  const IMG = new Image(); kkSonra(function () { IMG.src = 'kucuk-krallik/bina/kale-altin.webp'; });
   function goster() { return !!(C.ok && C.d && !merkezde()); }
   function renk(d) { return !d.sah ? '#8a2b2b' : benimMi(d) ? '#3E6FA8' : '#7a3fa8'; }
   if (typeof wEnts === 'function') { const eskiE = wEnts; wEnts = function () { const R = eskiE.apply(this, arguments); try { if (goster()) R.push({ k: 'saray', i: WC, j: WC, label: kkL('Saray', 'Palace') }); } catch (e) { } return R; }; }

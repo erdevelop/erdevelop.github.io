@@ -576,7 +576,7 @@ function kvzBilgiHtml(k) {
   return '<div class="kvb kvi"><h4>ⓘ ' + kkEsc(tr(v[0])) + '</h4>' + v[1].filter(function (r) { return r[1] && r[1][0]; }).map(function (r) { return '<p><b>' + kkEsc(tr(r[0])) + '</b> ' + kkEsc(tr(r[1])) + '</p>'; }).join('') + '</div>';
 }
 function kvzIc() {
-  const ik = function (t) { return typeof SEKME_IKON !== 'undefined' && SEKME_IKON[t] ? '<img src="kucuk-krallik/ikon/t-' + t + '.webp" alt="">' : ''; };
+  const ik = function (t) { return typeof SEKME_IKON !== 'undefined' && SEKME_IKON[t] ? '<img loading="lazy" src="kucuk-krallik/ikon/t-' + t + '.webp" alt="">' : ''; };
   const nav = '<nav class="kvn">' + KVZ.map(function (B) { return '<button type="button" data-kvg="' + B.id + '">' + ik(B.t) + '<span>' + kkEsc(kkL(B.b[0], B.b[1])) + '</span></button>'; }).join('') + '</nav>';
   const govde = KVZ.map(function (B) {
     let h = ''; try { h = B.h ? '<div class="kvb">' + B.h() + '</div>' : ''; } catch (e) { h = ''; }

@@ -236,6 +236,7 @@ function hgIsik(c, cw, ch, dpr) {
 /* ---------- 3: zemin dokuları (yalnız aydınlık; renk ve mevsim korunur) ---------- */
 const HG_DOKU = ['cimen', 'toprak', 'kaya', 'kum', 'kar'];
 let HG_DL = null;
+function hgBitti() { for (const k in HG_RESIM) if (!HG_IM[k] || !HG_IM[k].complete) return false; return true; }
 function hgDokuHazir() {
   if (HG_DL) return HG_DL;
   const L = {}; let var_ = false;
@@ -266,18 +267,20 @@ function hgYapiResim() {
 /* ---------- kurulum: harita işlevlerini sarmala ---------- */
 (function hgKur() {
   if (typeof wTerDeco !== 'function') return;
-  for (const k in HG_RESIM) hgIm(k);
+  const hepsi = function () { for (const k in HG_RESIM) hgIm(k); }; kkSonra(hepsi); // açılışı bekletmesin; harita daha önce açılırsa mapAc yükler
   hgYapiResim();
   const eskiDeco = wTerDeco;
   wTerDeco = function () { const r = eskiDeco.apply(this, arguments); try { hgKiyiHazirla(); } catch (e) { } return r; };
   const eskiBas = wTerStart;
   wTerStart = function () {
+    // harita, resimler inmeden açıldıysa: hepsi gelince arazi bir kez resimli çizilir
+    if (hgYenidenCiz && WTERC && wTerRow < 0 && hgBitti()) { WTERC = null; hgYenidenCiz = false; }
     const yeni = !WTERC; if (yeni) { try { wTerDetay = hgDokuHazir() ? hgDetay : null; } catch (e) { wTerDetay = null; } }
     return eskiBas.apply(this, arguments);
   };
   if (typeof mapAc === 'function') { // harita çizildikten sonra yüklenen resim varsa, bir sonraki açılışta yeniden çiz
     const eskiAc = mapAc;
-    mapAc = function () { try { if (hgYenidenCiz && WTERC && wTerRow < 0) { WTERC = null; hgYenidenCiz = false; } } catch (e) { } return eskiAc.apply(this, arguments); };
+    mapAc = function () { try { hepsi(); if (hgYenidenCiz && WTERC && wTerRow < 0) { WTERC = null; hgYenidenCiz = false; } } catch (e) { } return eskiAc.apply(this, arguments); };
   }
   if (typeof kkHaritaHava === 'function') {
     const eskiHava = kkHaritaHava;

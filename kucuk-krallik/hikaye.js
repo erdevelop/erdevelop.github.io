@@ -22,7 +22,7 @@ function hkAc(bekle) {
   m.innerHTML = '<div class="hkarka"></div><div class="hkc"><div class="hkg"></div><div class="hkt"><p></p><div class="hkf"></div><div class="hkn"></div></div><button type="button" class="hkatla">' + kkL('Atla', 'Skip') + ' ›</button></div>';
   document.body.appendChild(m);
   // görselleri önceden yükle
-  HK_KARE.forEach(function (_, i) { const im = new Image(); im.src = 'kucuk-krallik/hikaye/h' + (i + 1) + '.webp?v=2'; });
+  HK_KARE.forEach(function (_, i) { const yk = function () { const im = new Image(); im.src = 'kucuk-krallik/hikaye/h' + (i + 1) + '.webp?v=2'; }; if (i < 2) yk(); else kkSonra(yk); });
   m.addEventListener('click', function (e) {
     if (e.target.closest('.hkatla')) { // Atla: hikâyeyi geçer ama ad seçme ekranı (son kare) yine gösterilir; orada Atla kapatır
       if (hkI < HK_KARE.length - 1) { hkI = HK_KARE.length - 1; hkGoster(); hkYazBitir(); } else hkBitir(true);

@@ -176,7 +176,7 @@ function ynkCiz() {
   ynkGor()[o.id] = 1; try { save(); } catch (e) { }
   const n = _ynkQ.length, t = ynkSekme(o), sad = t ? ynkSekmeAd(t) : '';
   const src = o.r ? (o.r.indexOf('kucuk-krallik/') === 0 ? o.r : 'kucuk-krallik/' + o.r) : '';
-  const res = src ? '<img src="' + src + '" alt="" class="ynkR" onerror="this.outerHTML=\'<span class=&quot;ynkE&quot;>' + o.e + '</span>\'">' : '<span class="ynkE">' + o.e + '</span>';
+  const res = src ? '<img loading="lazy" src="' + src + '" alt="" class="ynkR" onerror="this.outerHTML=\'<span class=&quot;ynkE&quot;>' + o.e + '</span>\'">' : '<span class="ynkE">' + o.e + '</span>';
   let nok = ''; if (n > 1) { nok = '<div class="ynkN">'; for (let i = 0; i < n; i++) nok += '<i' + (i === _ynkI ? ' class="on"' : '') + '></i>'; nok += '</div>'; }
   const son = _ynkI >= n - 1;
   kkMAc('✨ ' + kkL('Yeni açıldı', 'Newly unlocked') + (n > 1 ? ' · ' + (_ynkI + 1) + '/' + n : ''),

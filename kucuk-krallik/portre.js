@@ -36,7 +36,7 @@ function porOnizCiz() {
   const inp = $('aAd'), ad = ((inp && inp.value) || (kAyar && kAyar.ad) || '').trim() || kkL('Lord adın', 'Your lord name');
   let cag = ''; try { cag = SN[stg(S.lv) - 1] + ' · Sv ' + S.lv.main; } catch (e) { }
   let lg = ''; try { lg = '👑 ' + fmt(Math.round(score().t)); } catch (e) { }
-  const buyuk = p ? '<img src="' + porYol(p) + '" alt="">' : '<span>' + kkEsc(ar || '🏰') + '</span>';
+  const buyuk = p ? '<img loading="lazy" src="' + porYol(p) + '" alt="">' : '<span>' + kkEsc(ar || '🏰') + '</span>';
   const h = '<div class="poronw"><div class="poronb' + (p ? '' : ' em') + '">' + buyuk + '</div>' + (p && ar ? '<span class="poronz">' + kkEsc(ar) + '</span>' : '') + '</div><div class="poronk"><small>' + kkL('Diğer oyuncular seni böyle görür', 'Other players see you like this') + '</small>' +
     '<div class="poronr">' + (kkArma(kkArmaBen()) || '🏰 ') + '<b>' + kkEsc(ad) + '</b></div><small>' + kkEsc(cag) + (lg ? ' · ' + lg : '') + '</small></div>';
   if (el._h !== h) { el._h = h; el.innerHTML = h; }

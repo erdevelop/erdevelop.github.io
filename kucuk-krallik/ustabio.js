@@ -57,7 +57,7 @@ function ustaBilgi(id) {
     ? '<span>' + kkL('Sv ', 'Lv ') + ustaSv(u) + '/' + ustaCap(u) + ' · <span class="usty">' + ustaYildizYaz(u) + '</span></span><span>' + (yer && D[yer] ? '🏠 ' + kkEsc(kkT(D[yer].n)) + ': ' + kkEsc(ustaEtki(u, yer)) + (yer === u.b ? '' : kkL(' (yarım etki)', ' (half effect)')) : '💤 ' + kkL('Boşta', 'Idle')) + '</span>'
     : '<span>🔒 ' + kkL('Henüz gelmedi · üstat çağrısıyla gelir', 'Not yet arrived · comes from a master call') + '</span>';
   const h = '<div class="ustbg"><button class="ustok" data-ubg="-1" aria-label="' + kkL('Önceki', 'Previous') + '">‹</button>' +
-    '<div class="ustbk">' + (USTA_RESIM[u.id] ? '<img class="ustbr" src="kucuk-krallik/usta/' + u.id + '.webp" alt="">' : '<span class="ustbe">' + u.i + '</span>') +
+    '<div class="ustbk">' + (USTA_RESIM[u.id] ? '<img loading="lazy" class="ustbr" src="kucuk-krallik/usta/' + u.id + '.webp" alt="">' : '<span class="ustbe">' + u.i + '</span>') +
     '<b>' + kkEsc(ustaAd(u)) + '</b><small>' + kkEsc(B[0] || '') + (B[0] ? ' · ' : '') + kkEsc(kkL(u.d, u.de)) + '</small>' +
     '<p>' + kkEsc(B[1] ? kkL(B[1], B[2]) : '') + '</p>' +
     '<div class="ustbd"><span>🏛️ ' + kkL('Kendi binası: ', 'Home building: ') + '<b>' + kkEsc(kkT(D[u.b].n)) + '</b> · ' + kkEsc(ustaEtki(u, u.b)) + (var_ ? '' : kkL(' (Sv 1)', ' (Lv 1)')) + '</span>' + durum + '</div></div>' +

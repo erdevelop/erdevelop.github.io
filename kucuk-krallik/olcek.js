@@ -6,6 +6,8 @@
      kademeler, birlikler, NPC/lord orduları, raporlar), ruhları (val) ve asker sayaçlarını (tn, dead, kill) da ×10.
    · Firestore'a yazılan ordu sayıları eski birimde kalır (÷10, kural değişmesin, güncellenmemiş oyuncularla uyumlu):
      kkOrduYaz(A) yazarken, kkOrduOku(A) okurken. Saray garnizonu (kk_saray hp/max) de eski birimde saklanır. */
+// 17.391: ilk ekranda görünmeyen resimleri açılıştan sonraya bırakan kuyruk sayfanın başında (GameKingdom10.html); eski sayfa kopyasıyla gelirse iş hemen yapılır
+if (!window.kkSonra) window.kkSonra = function (f) { f(); };
 
 const KK_OLC_U = ['inf', 'spear', 'arch', 'cav', 'cat', 'mage'];
 function kkOlcX() { return typeof KK_OLC !== 'undefined' ? KK_OLC : 10; }

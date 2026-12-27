@@ -234,7 +234,7 @@ function kkHosgeldin() {
   const m0 = document.getElementById('kkM'); if (m0 && !m0.classList.contains('hide')) { setTimeout(kkHosgeldin, 3000); return; }
   let fis = ''; const R = ['#e9c86a', '#d8584a', '#6fb1d8', '#8fc46a', '#e59a4d'];
   for (let b = 0; b < 3; b++) { fis += '<i class="kkFisB" style="left:' + [18, 50, 82][b] + '%;top:' + [26, 12, 30][b] + '%">'; for (let i = 0; i < 12; i++) fis += '<b style="--a:' + (i * 30) + 'deg;--g:' + (b * .45).toFixed(2) + 's;background:' + R[(i + b) % R.length] + '"></b>'; fis += '</i>'; }
-  const res = '<img src="kucuk-krallik/esya/snd30.webp" alt="" class="kkHosR">';
+  const res = '<img loading="lazy" src="kucuk-krallik/esya/snd30.webp" alt="" class="kkHosR">';
   kkMAc('🎁 ' + kkL('Komşu krallıktan hediye', 'A gift from a neighbour'),
     '<div class="kkHos"><div class="kkFis" aria-hidden="true">' + fis + '</div>' + res +
     '<p class="kkHosY"><b>' + kkL('Komşu krallık, yeni krallığının şerefine bir erzak sandığı gönderdi!', 'A neighbouring kingdom sent a supply crate in honour of your new realm!') + '</b></p>' +

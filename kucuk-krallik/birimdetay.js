@@ -104,7 +104,7 @@ function buBdEk(k, det) {
 function buHtml(k) {
   const u = U[k], y = buYerler(k), at = buSaldiri(k), cn = buCan(k), xa = buCarp(at), xc = buCarp(cn), det = _buDet;
   const sa = AT[k] * xa, ca = HP[k] * xc;
-  let h = '<div class="buUst"><img class="bdimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt=""><div class="bdt">' + buSat(kkL('Evde', 'At home'), fmt(y.ev)) + (y.egit && det ? buSat(kkL('Eğitimde', 'Training'), fmt(y.egit)) : '') + (y.sefer ? buSat(kkL('Seferde', 'On a march'), fmt(y.sefer)) : '') + (y.revir ? buSat(kkL('Revirde (yaralı)', 'In the infirmary'), fmt(y.revir)) : '') +
+  let h = '<div class="buUst"><img loading="lazy" class="bdimg" src="kucuk-krallik/birim/' + k + '.webp?v=2" alt=""><div class="bdt">' + buSat(kkL('Evde', 'At home'), fmt(y.ev)) + (y.egit && det ? buSat(kkL('Eğitimde', 'Training'), fmt(y.egit)) : '') + (y.sefer ? buSat(kkL('Seferde', 'On a march'), fmt(y.sefer)) : '') + (y.revir ? buSat(kkL('Revirde (yaralı)', 'In the infirmary'), fmt(y.revir)) : '') +
     (det ? '' : buSat('⚔️ ' + kkL('Saldırı', 'Attack'), fmtR(sa)) + buSat('🛡️ ' + kkL('Can', 'Health'), fmtR(ca)) + buKdm(k)) + '</div></div>';
   if (!det) {
     const g = (u.g || []).map(function (n) { return kkT(n); }), z = (u.z || []).map(function (n) { return kkT(n); });

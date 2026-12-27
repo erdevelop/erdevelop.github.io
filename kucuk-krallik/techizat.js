@@ -99,7 +99,7 @@ const TCZ_IK = { oInf: '🧱', oSpear: '🔱', oArch: '🔥', oCav: '🐎', kSie
 // resmi olan teçhizat (gelmezse emoji): esya/tc-*.webp
 const TCZ_RES = { wMage: 'asa', aMage: 'cuppe', oMage: 'kure', eMage: 'secme', wInf: 'inf-w', aInf: 'inf-a', wSpear: 'spear-w', wArch: 'arch-w', aArch: 'arch-a', wCav: 'cav-w', wCat: 'cat-w', aSpear: 'spear-a', aCav: 'cav-a', aCat: 'cat-a', oInf: 'inf-o', oSpear: 'spear-o', oArch: 'arch-o', oCav: 'cav-o', kSiege: 'cat-o', eInf: 'inf-e', eSpear: 'spear-e', eArch: 'arch-e', eCav: 'cav-e', eCat: 'cat-e' };
 function tczResYol(k) { const r = TCZ_RES[k]; return r && typeof kkResVar === 'function' && kkResVar('kucuk-krallik/esya/tc-' + r + '.webp') ? 'kucuk-krallik/esya/tc-' + r + '.webp' : ''; }
-function tczIk(k) { const y = tczResYol(k); if (y) return '<img src="' + y + '" alt="" style="width:30px;height:30px;object-fit:contain">'; return TCZ_IK[k] || (k[0] === 'w' ? '🗡️' : k[0] === 'a' ? '🛡️' : k[0] === 'e' ? '⭐' : '⚒️'); }
+function tczIk(k) { const y = tczResYol(k); if (y) return '<img loading="lazy" src="' + y + '" alt="" style="width:30px;height:30px;object-fit:contain">'; return TCZ_IK[k] || (k[0] === 'w' ? '🗡️' : k[0] === 'a' ? '🛡️' : k[0] === 'e' ? '⭐' : '⚒️'); }
 function tczAd(k) { return kkL(D[k].n, TCZ_EN[k] || D[k].n); }
 function tczKollar(u) {
   const ks = Object.keys(TCZ).filter(function (k) { return TCZ[k][0] === u && $('c-' + k); });
@@ -122,7 +122,7 @@ function tczAgacYerles(tr, u) {
   }).join('');
   let h = '<svg class="arsS" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">' + cizgi + '</svg>';
   for (let t = 1; t <= 3; t++) h += '<span class="arsTr" data-t="' + t + '" style="top:' + (satY[t] - 9) + 'px">' + ['I', 'II', 'III'][t - 1] + '</span>';
-  h += '<div class="arsKok" style="left:' + (kok.x - 40) + 'px;top:' + (kok.y - 32) + 'px"><span class="arsKc tczKc"><img src="kucuk-krallik/birim/' + u + '.webp" alt=""></span><b>' + kkEsc(kkT(U[u].n)) + '</b></div>';
+  h += '<div class="arsKok" style="left:' + (kok.x - 40) + 'px;top:' + (kok.y - 32) + 'px"><span class="arsKc tczKc"><img loading="lazy" src="kucuk-krallik/birim/' + u + '.webp" alt=""></span><b>' + kkEsc(kkT(U[u].n)) + '</b></div>';
   K.forEach(function (kol, i) { h += '<span class="arsKa" style="left:' + (cx[i] - 50) + 'px;top:' + (satY[1] - 52) + 'px">' + kkEsc(kkL(kol.ad[0], kol.ad[1])) + '</span>'; });
   Object.keys(P).forEach(function (k) { h += '<div class="arsNw" style="left:' + (P[k].x - 32) + 'px;top:' + (P[k].y - 24) + 'px"><button type="button" class="arsN" data-tczk="' + k + '"><span class="arsNc"><b>' + tczIk(k) + '</b><i class="arsNl"></i></span><span class="arsNa">' + kkEsc(tczAd(k)) + '</span><span class="arsNs"></span></button></div>'; });
   tr.style.height = H + 'px'; tr.innerHTML = h;

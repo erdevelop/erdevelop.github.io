@@ -57,7 +57,7 @@ function susSahne() {
 function susKutu(x, v, not, dugme) {
   const u = susRes(x);
   return '<div class="susr' + (v ? ' var' : '') + '"><span class="sush">🙂 +' + x.h + '</span>' + (v ? '<span class="sust" aria-hidden="true">✓</span>' : '') +
-    '<div class="susy">' + (x.sn && !kkResVar(u) ? '<span class="susi suse">' + x.i + '</span>' : '<img class="susi" src="' + u + '" alt="' + kkEsc(kkL(x.n[0], x.n[1])) + '" width="112" height="112" decoding="async">') + '</div>' +
+    '<div class="susy">' + (x.sn && !kkResVar(u) ? '<span class="susi suse">' + x.i + '</span>' : '<img loading="lazy" class="susi" src="' + u + '" alt="' + kkEsc(kkL(x.n[0], x.n[1])) + '" width="112" height="112" decoding="async">') + '</div>' +
     '<b>' + kkL(x.n[0], x.n[1]) + '</b><small>' + not + '</small>' + dugme + '</div>';
 }
 // 17.370: şenlik süsü (satın alınmaz, şenlikte 250 ⭐ ile gelir; şenlik alanında aynı anda biri durur)

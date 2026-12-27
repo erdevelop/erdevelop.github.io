@@ -20,6 +20,12 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin === location.origin) {
     if (SKIP.some(x => x.test(u.pathname))) return;
+    /* Küçük Krallık resimleri (yüzlerce): kayıtlı kopya hemen verilir, yenisi arkada alınır; değişen resim bir sonraki açılışta görünür */
+    if (/^\/kucuk-krallik\/.+\.webp$/i.test(u.pathname)) {
+      const getir = () => fetch(r).then(res => { if (small(res, u.pathname) && res.type === 'basic') { const cp = res.clone(); caches.open(PAGES).then(c => c.put(r, cp)); } return res; });
+      e.respondWith(caches.match(r).then(m => { if (m) { e.waitUntil(getir().catch(() => { })); return m; } return getir().catch(() => new Promise(ok => setTimeout(ok, 400)).then(getir)); }));
+      return;
+    }
     const al = () => r.mode === 'navigate' ? fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : FRESH.test(u.pathname) ? fetch(r, { cache: 'no-cache' }) : fetch(r);
     /* zayıf bağlantıda tek bir istek düşebilir; önbellekte kopyası olmayan bir betik gelmezse oyun yarım açılıyordu: bir kez daha denenir */
     const net = al().catch(() => new Promise(ok => setTimeout(ok, 400)).then(al));

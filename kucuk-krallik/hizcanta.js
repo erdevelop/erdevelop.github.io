@@ -11,7 +11,7 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. hzcInit icerikInit içinden çağrılır. */
 
 const HZC_IDS = ['hz5', 'hz60', 'hz480'];   // genel, küçükten büyüğe
-const HZC_IK = '<img class="hzci" src="kucuk-krallik/esya/hz5.webp" alt="">';
+const HZC_IK = '<img loading="lazy" class="hzci" src="kucuk-krallik/esya/hz5.webp" alt="">';
 const HZC_PARCA = 300;                       // 5 dakika (sn): en küçük birim
 /* 17.186: türlü hızlandırmalar. İş önce kendi türündekilerle, yetmezse genelle hızlanır.
    Türlü bir eşya bozulunca artan süre aynı türün en küçüğü (15 dk) olarak döner; 15 dk'yı doldurmayan artık (en çok 10 dk) düşer. */
@@ -194,7 +194,7 @@ function hzcOtoTick() {
 /* Çanta sekmesinde otomatik anahtarı */
 function hzcOtoHtml() {
   if (!(hzcToplam() > 0) && !S.hzOto) return '';
-  return '<div class="hzo"><img src="kucuk-krallik/esya/hz60.webp" alt=""><span><b>' + kkL('Otomatik hızlandır', 'Auto speed-up') + '</b><small>' + kkL('Yeni başlayan işler (5 dakikadan uzunsa) çantadaki hızlandırmalarla biter.', 'New jobs over 5 minutes finish with speed-ups from your bag.') + '</small></span><button class="sm' + (S.hzOto ? '' : ' g') + '" type="button" data-hzo="1" aria-pressed="' + (S.hzOto ? 'true' : 'false') + '">' + (S.hzOto ? kkL('Açık', 'On') : kkL('Kapalı', 'Off')) + '</button></div>';
+  return '<div class="hzo"><img loading="lazy" src="kucuk-krallik/esya/hz60.webp" alt=""><span><b>' + kkL('Otomatik hızlandır', 'Auto speed-up') + '</b><small>' + kkL('Yeni başlayan işler (5 dakikadan uzunsa) çantadaki hızlandırmalarla biter.', 'New jobs over 5 minutes finish with speed-ups from your bag.') + '</small></span><button class="sm' + (S.hzOto ? '' : ' g') + '" type="button" data-hzo="1" aria-pressed="' + (S.hzOto ? 'true' : 'false') + '">' + (S.hzOto ? kkL('Açık', 'On') : kkL('Kapalı', 'Off')) + '</button></div>';
 }
 function hzcInit() {
   const st = document.createElement('style');

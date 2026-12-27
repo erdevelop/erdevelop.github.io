@@ -62,7 +62,7 @@ function klYuzde(x) { return (x < 0 ? '−' : '+') + '%' + Math.round(Math.abs(x
 const _klRes = {};
 function klResim(id, tur) {
   const a = tur + id; if (id === 'tas') return false;
-  if (_klRes[a] === undefined) { _klRes[a] = 0; const im = new Image(); im.onload = function () { _klRes[a] = 1; klUygula(); const el = $('klv'); if (el) el._h = ''; klCiz(true); }; im.src = 'kucuk-krallik/' + tur + '/kale-' + id + '.webp?v=3'; }
+  if (_klRes[a] === undefined) { _klRes[a] = 0; const im = new Image(); im.onload = function () { _klRes[a] = 1; klUygula(); const el = $('klv'); if (el) el._h = ''; klCiz(true); }; const yk = function () { im.src = 'kucuk-krallik/' + tur + '/kale-' + id + '.webp?v=3'; }; if (tur === 'bina') kkSonra(yk); else yk(); }
   return _klRes[a] === 1;
 }
 function klSuzgec() {
@@ -92,7 +92,7 @@ function klSec(id) {
   toast(B.i + ' ' + kkL(B.n[0] + ' seçildi', B.n[1] + ' selected'));
 }
 function klOnizle(id) {
-  if (klResim(id, 'bina')) return '<img src="kucuk-krallik/bina/kale-' + id + '.webp?v=3" alt="">';
+  if (klResim(id, 'bina')) return '<img loading="lazy" src="kucuk-krallik/bina/kale-' + id + '.webp?v=3" alt="">';
   return '<svg viewBox="0 0 100 100"><image href="kucuk-krallik/bina/main.webp?v=4" width="100" height="100"' + (KL[id].f ? ' filter="url(#kkKale-' + id + ')"' : '') + '/></svg>';
 }
 function klHtml() {

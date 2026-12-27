@@ -44,7 +44,7 @@ function komkRutbeArka(i) {
   const sv = komkRutbeSvSay(R.ep), kat = R.ep / KOMK_RUTBE[0].ep;
   const sat = function (ic, a, b) { return '<div class="kbrs"><span>' + ic + ' ' + a + '</span><b>' + b + '</b></div>'; };
   return '<div class="kmk r0 kbark">' +
-    '<div class="kbbas">' + '<img src="kucuk-krallik/rutbe/r' + i + '.webp" alt="">' + '<div><b>' + kkEsc(kkL(R.ad[0], R.ad[1])) + '</b><small>' + kkL('Sıradan · Bilgi kartı', 'Common · Knowledge card') + '</small><small>' + kkL('Rütbe ' + (i + 1) + '/5', 'Rank ' + (i + 1) + '/5') + '</small></div></div>' +
+    '<div class="kbbas">' + '<img loading="lazy" src="kucuk-krallik/rutbe/r' + i + '.webp" alt="">' + '<div><b>' + kkEsc(kkL(R.ad[0], R.ad[1])) + '</b><small>' + kkL('Sıradan · Bilgi kartı', 'Common · Knowledge card') + '</small><small>' + kkL('Rütbe ' + (i + 1) + '/5', 'Rank ' + (i + 1) + '/5') + '</small></div></div>' +
     '<p class="kbbio">' + kkEsc(kkL(KOMK_RUTBE_BIO[i][0], KOMK_RUTBE_BIO[i][1])) + '</p>' +
     '<div class="kbrl">' +
     sat('📜', kkL('Kart başına', 'Per card'), '+' + R.ep + kkL(' bilgi kitabı', ' books')) +
@@ -418,7 +418,7 @@ function komkPosta(s, neden) { const m = '🎴 ' + komkSonucMetin(s); try { kkOl
 const KOMK_TIP = { inf: ['🗡️', 'Piyade', 'Infantry'], spear: ['🔱', 'Mızrakçı', 'Spearman'], arch: ['🏹', 'Okçu', 'Archer'], cav: ['🐎', 'Süvari', 'Cavalry'], cat: ['🪨', 'Katapult', 'Catapult'], mage: ['🧙', 'Büyücü', 'Mage'], genel: ['⭐', 'Genel', 'General'] };
 function komkTip(def) { const b = def && def.o && def.o.filter(function (x) { return x[0] === 'birlik'; })[0]; if (b && KOMK_TIP[b[2]]) return b[2]; return def && (def.m || (def.o && def.o.some(function (x) { return x[0] === 'buyu'; }))) ? 'mage' : 'genel'; }
 /* 17.203: birlik tipi rozet resmi ikon/tip-<k>.webp (Erdal'ın resimleri); resim yoksa emoji */
-function komkTipIk(k) { const t = KOMK_TIP[k]; return t ? '<img class="kmkti" src="kucuk-krallik/ikon/tip-' + k + '.webp" alt="' + t[0] + '" decoding="async">' : ''; }
+function komkTipIk(k) { const t = KOMK_TIP[k]; return t ? '<img loading="lazy" class="kmkti" src="kucuk-krallik/ikon/tip-' + k + '.webp" alt="' + t[0] + '" decoding="async">' : ''; }
 function komkTipRozet(def) { if (!def || def.id === 'eski') return ''; const k = komkTip(def), t = KOMK_TIP[k]; return '<span class="kmkt" title="' + kkEsc(kkL(t[1] + ' desteği', t[2] + ' support')) + '">' + komkTipIk(k) + '</span>'; }
 function komkSuzHtml() {
   const s = window._kmkSuz || '', say = {}; KOMK.forEach(function (d) { const t = komkTip(d); say[t] = (say[t] || 0) + 1; });
