@@ -195,11 +195,14 @@ details.er-fab .er-about{margin:0;max-height:min(70vh,560px);overflow:auto;backg
 </main>
 <footer>Dosyaların cihazında işlenir, hiçbir yere yüklenmez.</footer>
 <script src="ortak.js"></script>
-<script src="lib/pdf.min.js"></script>
-<script src="lib/pdf-lib.min.js"></script>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
-const { PDFDocument, degrees } = PDFLib;
+/* PDF kütüphaneleri (300 KB) ilk görüntüyü bekletmesin: sayfa açıldıktan sonra ya da ilk dosya eklenince yüklenir */
+let PDFDocument, degrees;
+async function pdfKutup() {
+  await Promise.all([loadScript('lib/pdf.min.js'), loadScript('lib/pdf-lib.min.js')]);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; ({ PDFDocument, degrees } = PDFLib);
+}
+addEventListener('load', () => setTimeout(() => pdfKutup().catch(() => { }), 300));
 const S = { docs: [], pages: [], hist: [], uid: 0, cur: -1, stampSel: null };
 keepInputs('pdf');
 const goTab = tabs('pdf', t => { if (t === 'fil') flPreview(); if (t === 'yazi') stPage(); if (t === 'bol') spInfo(); if (t === 'sik') czInfo(); });
@@ -207,6 +210,7 @@ const goTab = tabs('pdf', t => { if (t === 'fil') flPreview(); if (t === 'yazi')
 /* ---------- dosya ekleme ---------- */
 dropZone(byId('drop'), addFiles);
 async function addFiles(files) {
+  try { await pdfKutup(); } catch (e) { console.error(e); return toast(erDil.t('PDF kütüphanesi yüklenemedi, bağlantını kontrol edip yeniden dene', 'Could not load the PDF library, check your connection and try again')); }
   for (const f of files) {
     try {
       let bytes, name = f.name;
@@ -382,7 +386,7 @@ byId('pw-save').onclick = async () => {
 let pwFile = null; dropZone(byId('pw-drop'), fs => { pwFile = fs[0]; byId('pw-fn').textContent = pwFile.name + ' · ' + size(pwFile.size); });
 byId('pw-rm').onclick = async () => {
   if (!pwFile) return toast('Önce şifreli PDF seç'); const pw = byId('pw-x').value, b = byId('pw-rm'); b.disabled = true;
-  try { const L = await cantoo(), bytes = new Uint8Array(await pwFile.arrayBuffer());
+  try { await pdfKutup(); const L = await cantoo(), bytes = new Uint8Array(await pwFile.arrayBuffer());
     const doc = await L.PDFDocument.load(bytes, { password: pw });
     const out = await doc.save(); /* doğrulama: şifresiz açılabiliyor mu? */
     try { await (await pdfjsLib.getDocument({ data: out.slice() }).promise).getPage(1); } catch (e) { throw new Error(/password/i.test(e.name + e.message) ? 'Şifre yanlış ya da bu şifreleme türü desteklenmiyor' : e.message); }
