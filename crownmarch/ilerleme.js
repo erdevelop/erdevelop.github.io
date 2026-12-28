@@ -38,14 +38,52 @@ globalThis.Ilerleme = (() => {
   // Günlük görevler: aynı gün herkese aynı üç görev. say: oyunda biriken sayaç
   const GOREVLER = [
     { say: 'oyna', n: 3, ad: '3 savaş bitir' }, { say: 'kazan', n: 2, ad: '2 savaş kazan' }, { say: 'kule', n: 4, ad: '4 kule yık' }, { say: 'kale', n: 1, ad: 'Rakibin kalesini yık' },
-    { say: 'kart', n: 30, ad: 'Sahaya 30 kart indir' }, { say: 'yetenek', n: 4, ad: 'Komutan yeteneğini 4 kez kullan' }, { say: 'emir', n: 6, ad: 'Birliklerine 6 kez emir ver' }, { say: 'sefer', n: 2, ad: 'Seferde 2 savaş kazan' }
+    { say: 'kart', n: 30, ad: 'Sahaya 30 kart indir' }, { say: 'yetenek', n: 4, ad: 'Komutan yeteneğini 4 kez kullan' }, { say: 'emir', n: 6, ad: 'Birliklerine 6 kez emir ver' }, { say: 'sefer', n: 2, ad: 'Seferde 2 savaş kazan' },
+    { say: 'buyu', n: 5, ad: '5 büyü at' }, { say: 'lig', n: 2, ad: 'Ligde 2 savaş kazan' }, { say: 'sandik', n: 1, ad: 'Bir sandık aç' }, { say: 'gelistir', n: 2, ad: '2 geliştirme yap' },
+    { say: 'f0', n: 10, ad: '10 İnsan kartı indir' }, { say: 'f1', n: 8, ad: '8 Elf kartı indir' }, { say: 'f2', n: 10, ad: '10 Ork kartı indir' }, { say: 'f3', n: 6, ad: '6 Büyücü kartı indir' }
   ];
   function gunluk(tarih) {
     let h = 2166136261; for (const c of tarih) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-    const H = GOREVLER.map((_, i) => i), L = []; while (L.length < 3) { h = Math.imul(h ^ h >>> 13, 1597334677) >>> 0; L.push(H.splice(h % H.length, 1)[0]); }
+    const H = GOREVLER.map((_, i) => i), L = []; while (L.length < 4) { h = Math.imul(h ^ h >>> 13, 1597334677) >>> 0; L.push(H.splice(h % H.length, 1)[0]); }
     return { t: tarih, g: L.map(i => ({ i, n: 0, al: 0 })), hepsi: 0 };
   }
-  const gorevOdul = yer => 50 + 15 * yer;
+  const gorevOdul = yer => 50 + 15 * yer, GOREV_CEVHER = 3;
+  // Haftalık görevler: her hafta herkese aynı üçü. Üçü de alınınca altın sandık gelir
+  const HAFTALIK = [
+    { say: 'kazan', n: 15, ad: '15 savaş kazan' }, { say: 'kule', n: 30, ad: '30 kule yık' }, { say: 'kale', n: 8, ad: '8 kale yık' }, { say: 'lig', n: 10, ad: 'Ligde 10 savaş kazan' }, { say: 'sefer', n: 8, ad: 'Seferde 8 savaş kazan' },
+    { say: 'buyu', n: 25, ad: '25 büyü at' }, { say: 'yetenek', n: 25, ad: 'Komutan yeteneğini 25 kez kullan' }, { say: 'sandik', n: 8, ad: '8 sandık aç' }, { say: 'kart', n: 200, ad: 'Sahaya 200 kart indir' }
+  ];
+  const haftalikKur = t => { const H = HAFTALIK.map((_, i) => i), L = []; let h = Math.imul(t + 7, 2654435761) >>> 0; while (L.length < 3) { h = Math.imul(h ^ h >>> 13, 1597334677) >>> 0; h = (h ^ h >>> 16) >>> 0; L.push(H.splice(h % H.length, 1)[0]); } return { t, g: L.map(i => ({ i, n: 0, al: 0 })), hepsi: 0 }; };
+  const haftalikOdul = yer => ({ altin: 200 + 50 * yer, cevher: 15 });
+  // Başarılar: hiç sıfırlanmayan sayaçlar, dörder basamak
+  const BASARI = [
+    { say: 'kazan', ad: 'Savaş kazan', n: [10, 50, 150, 400] }, { say: 'lig', ad: 'Ligde kazan', n: [10, 40, 120, 300] }, { say: 'kule', ad: 'Kule yık', n: [20, 100, 300, 800] }, { say: 'kale', ad: 'Kale yık', n: [5, 30, 100, 250] },
+    { say: 'kart', ad: 'Sahaya kart indir', n: [200, 1000, 3000, 8000] }, { say: 'buyu', ad: 'Büyü at', n: [20, 100, 300, 800] }, { say: 'yetenek', ad: 'Komutan yeteneği kullan', n: [20, 100, 300, 700] },
+    { say: 'sefer', ad: 'Sefer savaşı kazan', n: [5, 25, 80, 200] }, { say: 'sandik', ad: 'Sandık aç', n: [10, 50, 150, 300] }, { say: 'gelistir', ad: 'Geliştirme yap', n: [10, 40, 100, 200] }
+  ], BASARI_ODUL = [{ altin: 100, cevher: 5 }, { altin: 250, cevher: 15, sandik: 1 }, { altin: 600, cevher: 30, sandik: 2 }, { altin: 1500, cevher: 60, sandik: 3 }];
+  // ---------- teçhizat ----------
+  // Komutan dört yuvaya birer parça takar; etkisi bütün orduya ya da komutana işler (Sim.kur tec). Sandıktan çıkar ya da demircide cevherle yapılır, cevherle güçlenir.
+  // Eldeki parçadan bir daha çıkarsa cevher olur. e: etki adı, b: 1. seviyedeki değer, a: seviye başına artış
+  const YUVA = ['Silah', 'Zırh', 'Miğfer', 'Tılsım'], TEC_SV = 6;
+  const TEC = {
+    tkilic: { yuva: 0, n: 0, ad: 'Çelik kılıç', e: 'guc', b: .03, a: .008, not: 'Bütün birlikler %# daha sert vurur.' },
+    tyay: { yuva: 0, n: 1, ad: 'Avcı yayı', e: 'uguc', b: .07, a: .015, not: 'Uzaktan vuranlar %# daha sert vurur.' },
+    tbalta: { yuva: 0, n: 2, ad: 'Savaş baltası', e: 'kguc', b: .16, a: .05, not: 'Komutan %# daha sert vurur.' },
+    tzincir: { yuva: 1, n: 0, ad: 'Zincir zırh', e: 'can', b: .03, a: .008, not: 'Bütün birliklerin canı %# artar.' },
+    tyelek: { yuva: 1, n: 1, ad: 'İzci yeleği', e: 'hiz', b: .05, a: .01, not: 'Bütün birlikler %# daha hızlı koşar.' },
+    tmuhafiz: { yuva: 1, n: 2, ad: 'Muhafız zırhı', e: 'ycan', b: .06, a: .013, not: 'Yakın dövüşenlerin canı %# artar.' },
+    tmigfer: { yuva: 2, n: 0, ad: 'Şövalye miğferi', e: 'kcan', b: .14, a: .04, not: 'Komutanın canı %# artar.' },
+    tkulah: { yuva: 2, n: 1, ad: 'Bilge külahı', e: 'yet', b: .08, a: .025, not: 'Komutan yeteneği %# erken dolar.' },
+    ttac: { yuva: 2, n: 2, ad: 'Altın miğfer', e: 'donus', b: .15, a: .05, not: 'Düşen komutan %# erken döner.' },
+    tplan: { yuva: 3, n: 0, ad: 'Kuşatma planı', e: 'bina', b: .06, a: .015, not: 'Birlikler kulelere %# daha sert vurur.' },
+    tcizme: { yuva: 3, n: 1, ad: 'Rüzgâr çizmesi', e: 'enerji', b: 1, a: .4, not: 'Savaşa # fazla enerjiyle başlarsın.' },
+    tkure: { yuva: 3, n: 2, ad: 'Kadim küre', e: 'buyu', b: .1, a: .03, not: 'Büyülerin %# daha güçlü olur.' }
+  };
+  const tecDeger = (k, sv) => TEC[k].b + TEC[k].a * (sv - 1), tecNot = (k, sv) => { const v = tecDeger(k, sv); return TEC[k].not.replace('#', (TEC[k].e === 'enerji' ? v : v * 100).toFixed(1).replace('.0', '').replace('.', ',')); };
+  const TEC_BEDEL = [10, 18, 30, 45, 65], tecBedel = (k, sv) => sv >= TEC_SV ? 0 : Math.round(TEC_BEDEL[sv - 1] * (1 + .3 * TEC[k].n)), tecYap = k => [30, 60, 110][TEC[k].n], TEC_ESKI = [8, 15, 28];
+  const tecEtki = (var_, tak) => { const o = {}; for (const k of tak) if (TEC[k] && var_[k]) o[TEC[k].e] = tecDeger(k, var_[k]); return Object.keys(o).length ? o : null; };
+  // K'ye bir parça ekler: yeniyse takılı değilse boş yuvasına takılır, eskiyse cevher olur
+  function tecEkle(K, k) { if (K.tecv[k]) { const c = TEC_ESKI[TEC[k].n]; K.cevher += c; return { k, cevher: c }; } K.tecv[k] = 1; if (!K.tak[TEC[k].yuva]) { while (K.tak.length < 4) K.tak.push(''); K.tak[TEC[k].yuva] = k; } return { k, yeni: 1, tec: 1 }; }
   // ---------- kart ve yıldız ----------
   // Herkes 1 yıldızla başlar. Aynı kart yeniden geldikçe parça birikir; 2, 3, 4 ve 5. yıldız için sırayla 1, 3, 6, 10 kart gerekir. 5 yıldızlı kart altına döner
   const YILDIZ = [1, 3, 6, 10], EN_YILDIZ = 5, FAZLA = 25;
@@ -61,23 +99,24 @@ globalThis.Ilerleme = (() => {
   // Nadirlik kartın ne kadar seyrek çıktığını belirler, gücünü değil. Komutanların hepsi efsanevidir
   const NADIR = ['siradan', 'nadir', 'destansi', 'efsanevi'], NADIRAD = ['Sıradan', 'Nadir', 'Destansı', 'Efsanevi'];
   const NAD = { atli: 1, domuz: 1, sifa: 1, avci: 1, balta: 1, ates: 1, mamut: 2, mancinik: 2, buyucu: 2, casus: 2, balyoz: 2, ayi: 2, don: 2, ruh: 1, geyik: 1, buzcu: 1, ent: 2, sovalye: 2, golem: 2 };
-  const nadir = k => k in KOMYER ? 3 : NAD[k] || 0;
+  const nadir = k => k in TEC ? TEC[k].n : k in KOMYER ? 3 : NAD[k] || 0;
   // kart: kaç kart çıkar, pay: sıradan, nadir, destansı oranları, en: en az bu nadirlikte olacak kartlar, kom: içinde komutan kartı bulunma ihtimali
   const SANDIKLAR = [
-    { ad: 'Ahşap sandık', kart: 3, altin: 1, pay: [.7, .25, .05], en: [], kom: .08, fiyat: 150 },
-    { ad: 'Gümüş sandık', kart: 5, altin: 1.6, pay: [.5, .36, .14], en: [1], kom: .2, fiyat: 400 },
-    { ad: 'Altın sandık', kart: 8, altin: 3, pay: [.36, .38, .26], en: [2, 1], kom: .5, fiyat: 1000 },
-    { ad: 'Kraliyet sandığı', kart: 12, altin: 6, pay: [.2, .4, .4], en: [2, 2, 1], kom: 1, fiyat: 2600 }
+    { ad: 'Ahşap sandık', kart: 3, altin: 1, pay: [.7, .25, .05], en: [], kom: .08, cevher: 4, tec: .12, fiyat: 150 },
+    { ad: 'Gümüş sandık', kart: 5, altin: 1.6, pay: [.5, .36, .14], en: [1], kom: .2, cevher: 9, tec: .35, fiyat: 400 },
+    { ad: 'Altın sandık', kart: 8, altin: 3, pay: [.36, .38, .26], en: [2, 1], kom: .5, cevher: 20, tec: .8, fiyat: 1000 },
+    { ad: 'Kraliyet sandığı', kart: 12, altin: 6, pay: [.2, .4, .4], en: [2, 2, 1], kom: 1, cevher: 45, tec: 1, fiyat: 2600 }
   ];
   // Galibiyetle gelen sandık: her GEREK_SANDIK galibiyette sıradaki. Sandıklar yalnız oyunda kazanılan altınla alınır
   const GEREK_SANDIK = 3, DONGU = [0, 0, 1, 0, 1, 0, 0, 2], siradaki = n => DONGU[n % DONGU.length];
   const zam = yer => 1 + .35 * yer, onla = n => Math.round(n / 10) * 10, sandikFiyat = (t, yer) => onla(SANDIKLAR[t].fiyat * zam(yer));
   const cek = (kart, n, rnd) => { const L = kart.filter(k => nadir(k) === n); return sec(L.length ? L : kart, rnd); };
+  const cekTec = (t, rnd) => { const z = rnd(), n = z < [.75, .5, .3, 0][t] ? 0 : z < [.97, .85, .7, .45][t] ? 1 : 2; return sec(Object.keys(TEC).filter(k => TEC[k].n === n), rnd); };
   function sandikAc(t, yer, kart, rnd = Math.random) {
     const S = SANDIKLAR[t], L = S.en.map(n => cek(kart, n, rnd)), kom = rnd() < S.kom ? 1 : 0;
     while (L.length < S.kart - kom) { const z = rnd(); L.push(cek(kart, z < S.pay[0] ? 0 : z < S.pay[0] + S.pay[1] ? 1 : 2, rnd)); }
     L.sort((a, b) => nadir(a) - nadir(b)); if (kom) L.push(sec(Object.keys(KOMYER), rnd));
-    return { altin: yuvarla((60 + 20 * yer) * S.altin * (.8 + .4 * rnd())), kartlar: L };
+    return { altin: yuvarla((60 + 20 * yer) * S.altin * (.8 + .4 * rnd())), kartlar: L, cevher: S.cevher, tec: rnd() < S.tec ? cekTec(t, rnd) : null };
   }
   // Dükkânın günlük üç kartı: her nadirlikten bir tane, aynı gün aynı kartlar
   const KART_FIYAT = [90, 140, 220], tohumla = m => { let h = 2166136261; for (const c of m) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return () => { h = Math.imul(h ^ h >>> 13, 1597334677) >>> 0; h = (h ^ h >>> 16) >>> 0; return h / 4294967296; }; };
@@ -133,10 +172,10 @@ globalThis.Ilerleme = (() => {
   // Oyunun ana yolu: her galibiyet kupa getirir. Her lig üç kademedir, son lig tektir. Lig yükseldikçe rakibin seviyesi ve aklı artar.
   // Lige çıkınca o ligin arenası, birlikleri ve komutanı açılır (kaz üzerinden). Kademeden düşülebilir, ligden düşülmez
   const LIGLER = [{ ad: 'Bronz', kupa: 0, en: 60 }, { ad: 'Gümüş', kupa: 180, en: 80 }, { ad: 'Altın', kupa: 420, en: 110 }, { ad: 'Platin', kupa: 750, en: 150 }, { ad: 'Elmas', kupa: 1200, en: 200 }, { ad: 'Efsane', kupa: 1800, en: 0 }];
-  const RSV = [1, 2, 3, 3, 4, 5, 6, 6, 7, 8, 8, 9, 9, 10, 10, 11], DUSUS = [5, 10, 15, 20, 25, 25];
+  const RSV = [1, 2, 2, 2, 3, 4, 5, 5, 6, 7, 7, 8, 8, 9, 9, 10], DUSUS = [5, 10, 15, 20, 25, 25];
   const KADEME = LIGLER.flatMap((L, l) => L.en ? [0, 1, 2].map(b => ({ lig: l, ad: `${L.ad} ${['III', 'II', 'I'][b]}`, kupa: L.kupa + b * L.en, son: L.kupa + (b + 1) * L.en })) : [{ lig: l, ad: L.ad, kupa: L.kupa, son: 0 }])
-    .map((q, i) => ({ ...q, sv: RSV[i], zorluk: i < 3 ? 'kolay' : i < 8 ? 'orta' : 'zor', altin: i ? 40 + 35 * i : 0, sandik: !i ? -1 : i === 15 ? 3 : i % 3 ? (i > 6 ? 1 : 0) : i < 6 ? 1 : 2 }));
-  const ligYil = p => Math.min(EN_YILDIZ, 1 + Math.ceil(kademe(p) / 3.5)); // rakip kartlarının yıldızı
+    .map((q, i) => ({ ...q, sv: RSV[i], zorluk: i < 4 ? 'kolay' : i < 10 ? 'orta' : 'zor', altin: i ? 40 + 35 * i : 0, sandik: !i ? -1 : i === 15 ? 3 : i % 3 ? (i > 6 ? 1 : 0) : i < 6 ? 1 : 2 }));
+  const ligYil = p => Math.min(EN_YILDIZ, 1 + Math.floor(kademe(p) / 3.5)); // rakip kartlarının yıldızı
   const kademe = p => KADEME.reduce((a, q, i) => p >= q.kupa ? i : a, 0), lig = p => KADEME[kademe(p)].lig;
   const ligSv = p => Math.min(16, KADEME[kademe(p)].sv + (p >= 1800 ? Math.floor((p - 1800) / 200) : 0));
   // seri: art arda galibiyet, üst üste en çok 15 kupa ek getirir
@@ -165,5 +204,5 @@ globalThis.Ilerleme = (() => {
   // Pazartesi başlayan haftanın sırası, oyuncunun kendi saatine göre
   const haftaNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
   const haftaOran = (d = new Date()) => { const g = (d.getDay() + 6) % 7; return Math.min(1, (g + (d.getHours() * 60 + d.getMinutes()) / 1440) / 7); };
-  return { LIGLER, KADEME, kademe, lig, ligSv, ligYil, kupaEkle, ligAltin, DUSUS, ADLAR, grupListe, grupOdul, haftaOran, HAFTALAR, HAFTA_GEREK, HAFTA_ALTIN, HAFTA_SV, haftaNo, huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, NADIR, NADIRAD, nadir, SANDIKLAR, siradaki, sandikFiyat, gunKart, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
+  return { GOREV_CEVHER, HAFTALIK, haftalikKur, haftalikOdul, BASARI, BASARI_ODUL, YUVA, TEC_SV, TEC, tecNot, tecBedel, tecYap, tecEtki, tecEkle, LIGLER, KADEME, kademe, lig, ligSv, ligYil, kupaEkle, ligAltin, DUSUS, ADLAR, grupListe, grupOdul, haftaOran, HAFTALAR, HAFTA_GEREK, HAFTA_ALTIN, HAFTA_SV, haftaNo, huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, NADIR, NADIRAD, nadir, SANDIKLAR, siradaki, sandikFiyat, gunKart, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
 })();
