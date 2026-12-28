@@ -40,7 +40,8 @@
   /* dini bayramlar (Diyanet); [tarih, ad, arife ise 1] */
   const DINI = { 2025: [['2025-03-29', 'Ramazan Bayramı arifesi', 1], ['2025-03-30', 'Ramazan Bayramı'], ['2025-03-31', 'Ramazan Bayramı'], ['2025-04-01', 'Ramazan Bayramı'], ['2025-06-05', 'Kurban Bayramı arifesi', 1], ['2025-06-06', 'Kurban Bayramı'], ['2025-06-07', 'Kurban Bayramı'], ['2025-06-08', 'Kurban Bayramı'], ['2025-06-09', 'Kurban Bayramı']],
   2026: [['2026-03-19', 'Ramazan Bayramı arifesi', 1], ['2026-03-20', 'Ramazan Bayramı'], ['2026-03-21', 'Ramazan Bayramı'], ['2026-03-22', 'Ramazan Bayramı'], ['2026-05-26', 'Kurban Bayramı arifesi', 1], ['2026-05-27', 'Kurban Bayramı'], ['2026-05-28', 'Kurban Bayramı'], ['2026-05-29', 'Kurban Bayramı'], ['2026-05-30', 'Kurban Bayramı']],
-  2027: [['2027-03-08', 'Ramazan Bayramı arifesi', 1], ['2027-03-09', 'Ramazan Bayramı'], ['2027-03-10', 'Ramazan Bayramı'], ['2027-03-11', 'Ramazan Bayramı'], ['2027-05-15', 'Kurban Bayramı arifesi', 1], ['2027-05-16', 'Kurban Bayramı'], ['2027-05-17', 'Kurban Bayramı'], ['2027-05-18', 'Kurban Bayramı'], ['2027-05-19', 'Kurban Bayramı']]
+  2027: [['2027-03-08', 'Ramazan Bayramı arifesi', 1], ['2027-03-09', 'Ramazan Bayramı'], ['2027-03-10', 'Ramazan Bayramı'], ['2027-03-11', 'Ramazan Bayramı'], ['2027-05-15', 'Kurban Bayramı arifesi', 1], ['2027-05-16', 'Kurban Bayramı'], ['2027-05-17', 'Kurban Bayramı'], ['2027-05-18', 'Kurban Bayramı'], ['2027-05-19', 'Kurban Bayramı']],
+  2028: [['2028-02-25', 'Ramazan Bayramı arifesi', 1], ['2028-02-26', 'Ramazan Bayramı'], ['2028-02-27', 'Ramazan Bayramı'], ['2028-02-28', 'Ramazan Bayramı'], ['2028-05-04', 'Kurban Bayramı arifesi', 1], ['2028-05-05', 'Kurban Bayramı'], ['2028-05-06', 'Kurban Bayramı'], ['2028-05-07', 'Kurban Bayramı'], ['2028-05-08', 'Kurban Bayramı']]
 };
 
   const yillar = Object.keys(YIL).map(Number).sort((a, b) => a - b);
