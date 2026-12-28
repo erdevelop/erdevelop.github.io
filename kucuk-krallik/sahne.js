@@ -1,7 +1,8 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · savaş sahnesi
    Bir sefer hedefe varıp savaş çözüldüğünde, savaş motorunun tur tur kayıtlarından kısa bir animasyon oynatır.
-   Sol taraf senin ordun, sağ taraf düşman. Asker sayıları gerçek savaştaki gibi azalır. */
+   Sol taraf senin ordun, sağ taraf düşman. Asker sayıları gerçek savaştaki gibi azalır.
+   17.394: askerler yürüyüp vuran hareketli figürler (savasfigur.js), zemin mevsime göre harita resimleriyle boyanır. d.bas: düşman ordusunun başı. */
 
 var kkSahneQ = [], kkSahneAkt = null;
 const SAH_SIRA = ['inf', 'spear', 'cav', 'arch', 'cat']; // önden arkaya
@@ -27,7 +28,7 @@ function kkSahneSiradaki() {
     st.textContent = '#kkSah{position:fixed;inset:0;z-index:300;background:rgba(10,8,5,.62);display:flex;align-items:center;justify-content:center;padding:12px}#kkSah.hide{display:none}' +
       '#kkSah .kks-box{width:min(720px,100%);background:var(--card);border:2px solid var(--frame,#8b6a44);border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5)}' +
       '#kkSah .kks-hd{display:flex;align-items:center;gap:8px;padding:8px 12px}#kkSah .kks-hd b{flex:1;font-size:16px;font-family:"Cinzel",Georgia,serif}' +
-      '#kksC{display:block;width:100%;aspect-ratio:16/9;background:#9cc3d8}#kkSah .kks-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}#kksS{font-size:13px;color:var(--mute);font-weight:700}';
+      '#kksC{display:block;width:100%;aspect-ratio:16/9;background:#9cc3d8}@media(max-width:560px){#kksC{aspect-ratio:1/1}}#kkSah .kks-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}#kksS{font-size:13px;color:var(--mute);font-weight:700}';
     document.head.appendChild(st);
     ov.addEventListener('click', function (e) {
       const id = e.target.id;
@@ -49,7 +50,7 @@ function kkSahneKapat() { clearTimeout(kkSahneKapT); const ov = document.getElem
 function kkRnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 /* figürleri ve zaman çizelgesini hazırla */
 function kkSahneKur(d) {
-  const cv0 = document.getElementById('kksC'), narrow = (cv0 && cv0.clientWidth || 640) < 520, c = d.cap, N = narrow ? 26 : 40;
+  const cv0 = document.getElementById('kksC'), narrow = (cv0 && cv0.clientWidth || 640) < 520, c = d.cap, N = narrow ? 24 : 36, SL = svfListe(c, d.bas); svfYukle(SL);
   const per = Math.max(1, Math.ceil(Math.max(kkTot(c.A0), kkTot(c.B0)) / N));
   const side = function (X0, dir) {
     const F = []; let col = 0;
@@ -65,11 +66,38 @@ function kkSahneKur(d) {
   };
   const sn = c.sn.length ? c.sn : [[c.A1, c.B1]];
   const T = 1.3 + Math.max(2.6, Math.min(5.2, sn.length * .28)) + .2;
-  return { d: d, per: per, A: side(c.A0, 1), B: side(c.B0, -1), sn: sn, Tb: T - 1.5, T: T, t0: performance.now(), parts: [], lastShot: 0, bitti: false, hava: typeof havaNow === 'function' ? havaNow() : 'acik' };
+  const FA = side(c.A0, 1), FB = side(c.B0, -1), kol = FA.concat(FB).reduce(function (m, f) { return Math.max(m, f.col + 1); }, 0);
+  return { d: d, per: per, A: FA, B: FB, sn: sn, kol: kol, Tb: T - 1.5, T: T, t0: performance.now(), mev: typeof kkMevGor === 'function' ? kkMevGor() : 2, sl: SL, bekle: performance.now(), parts: [], lastShot: 0, bitti: false, hava: typeof havaNow === 'function' ? havaNow() : 'acik' };
 }
 /* zaman içinde kalan asker: başlangıç + tur kayıtları arasında yumuşak geçiş */
 function kkDeger(S0, sn, pos, k) { const L = [S0].concat(sn), i = Math.max(0, Math.min(L.length - 1, Math.floor(pos))), j = Math.min(L.length - 1, i + 1), f = Math.max(0, Math.min(1, pos - i)); return (L[i][k] || 0) * (1 - f) + (L[j][k] || 0) * f; }
 function kkCanli(S0, sn, pos, k, per) { const v = kkDeger(S0, sn, pos, k); return v < .5 ? 0 : Math.max(1, Math.round(v / per)); }
+
+function kkZeminCiz(a, W, H, dpr, gy, sc, kis, cap) {
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let g = c.createLinearGradient(0, 0, 0, gy);
+  g.addColorStop(0, a.hava === 'firtina' ? '#6f7b8c' : a.hava === 'yagmur' ? '#9aabb8' : a.hava === 'sis' ? '#c9d2d8' : kis ? '#b9c8d4' : '#8fc0de'); g.addColorStop(1, a.hava === 'firtina' ? '#a3aab4' : '#e8efe6');
+  c.fillStyle = g; c.fillRect(0, 0, W, gy + 2);
+  c.fillStyle = kis ? '#d7dee4' : '#9bb48a'; c.beginPath(); c.moveTo(0, gy); for (let x = 0; x <= W; x += 20) c.lineTo(x, gy - 18 * sc - Math.sin(x / 90 + 1) * 14 * sc - Math.sin(x / 37) * 5 * sc); c.lineTo(W, gy); c.fill();
+  c.fillStyle = kis ? '#c3ccd2' : '#7f9e6e'; c.beginPath(); c.moveTo(0, gy + 2); for (let x = 0; x <= W; x += 16) c.lineTo(x, gy - 6 * sc - Math.sin(x / 55 + 3) * 7 * sc); c.lineTo(W, gy + 2); c.fill();
+  g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, kis ? '#e4e9ec' : '#8db36e'); g.addColorStop(1, kis ? '#cfd8dd' : '#6d9450'); c.fillStyle = g; c.fillRect(0, gy, W, H - gy);
+  const im = function (ad) { return typeof hgIm === 'function' ? hgIm(ad) : null; }, mv = function (ad) { return im(ad + ['-kis', '-bahar', '', '-sonbahar'][a.mev]) || im(ad); };
+  const dk = im(kis ? 'doku-kar' : 'doku-cimen');
+  if (dk) { c.save(); c.beginPath(); c.rect(0, gy, W, H - gy); c.clip(); c.globalAlpha = kis ? .7 : .8; const b = 150 * sc; for (let y = gy, q = 0; y < H; y += b * .5, q++) for (let x = -(q % 2) * b * .4; x < W; x += b) c.drawImage(dk, x, y, b + 1, b * .5 + 1); c.restore(); }
+  // savaşın ortası çiğnenmiş toprak
+  c.save(); c.translate(W / 2, gy + (H - gy) * .56); c.scale(1, (H - gy) / W * 1.1); g = c.createRadialGradient(0, 0, 0, 0, 0, W * .42); g.addColorStop(0, kis ? 'rgba(120,105,90,.42)' : 'rgba(96,74,44,.5)'); g.addColorStop(1, 'rgba(96,74,44,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, W * .42, 0, 6.3); c.fill(); c.restore();
+  // Gök Diyarı: ağaçlı ufuk yerine bulut denizi (gokdiyari.js)
+  const gkI = cap.hay && /^gk-/.test(cap.hay.t) && typeof gokIm === 'function' ? gokIm('gok') : null;
+  if (gkI) { c.drawImage(gkI, 0, gkI.naturalHeight * .2, gkI.naturalWidth, gkI.naturalWidth * (gy + 8) / W, 0, 0, W, gy + 8); g = c.createLinearGradient(0, gy - 10 * sc, 0, gy + 26 * sc); g.addColorStop(0, 'rgba(250,250,246,0)'); g.addColorStop(.4, 'rgba(250,250,246,.9)'); g.addColorStop(1, 'rgba(250,250,246,0)'); c.fillStyle = g; c.fillRect(0, gy - 10 * sc, W, 36 * sc); }
+  else {
+    const D = [1, 2, 3].map(function (n) { return im('dag-' + n + (kis ? '-kis' : '')); }).filter(Boolean), G = [mv('agac-1'), mv('agac-2'), im('cam-1' + (kis ? '-kis' : '')), im('cam-2' + (kis ? '-kis' : ''))].filter(Boolean);
+    c.globalAlpha = .62; D.forEach(function (d, i) { const w = W * .5, h = w * d.naturalHeight / d.naturalWidth; c.drawImage(d, W * [.02, .55, .3][i] - w * .1, gy - h * .78, w, h); }); c.globalAlpha = 1;
+    if (G.length) for (let i = 0; i < 16; i++) { const d = G[i % G.length], w = (26 + kkRnd(i + 9) * 16) * sc, h = w * d.naturalHeight / d.naturalWidth, x = (i + kkRnd(i) * .8) / 16 * (W + 20) - 14; c.drawImage(d, x, gy + (4 + kkRnd(i + 3) * 5) * sc - h, w, h); }
+    else for (let i = 0; i < 9; i++) { const x = (i * 83 + 20) % W * 1, y = gy - 2; kkAgac(c, x, y, sc * (0.6 + kkRnd(i) * .4), kis); }
+  }
+  return cv;
+}
 
 function kkSahneCiz(now) {
   const a = kkSahneAkt; if (!a) return;
@@ -77,31 +105,23 @@ function kkSahneCiz(now) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 640, H = cv.clientHeight || 360;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const t = (now - a.t0) / 1000, cap = a.d.cap;
+  if (a.bekle) { if (!svfBitti(a.sl) && now - a.bekle < 1800) a.t0 = now; else a.bekle = 0; } // resimler gelene kadar yürüyüş başlamaz
+  const t = Math.max(0, now - a.t0) / 1000, cap = a.d.cap;
   const intro = 1.3, bp = Math.max(0, Math.min(1, (t - intro) / a.Tb));
   const pos = t < intro ? 0 : bp * a.sn.length, idx = t < intro ? -1 : Math.min(a.sn.length - 1, Math.floor(pos));
-  const sc = Math.max(.78, W / 600), gy = H * .44; // ufuk
-  // gökyüzü ve zemin
-  let g = c.createLinearGradient(0, 0, 0, gy); const kis = a.hava === 'kar';
-  g.addColorStop(0, a.hava === 'firtina' ? '#6f7b8c' : a.hava === 'yagmur' ? '#9aabb8' : a.hava === 'sis' ? '#c9d2d8' : kis ? '#b9c8d4' : '#8fc0de'); g.addColorStop(1, a.hava === 'firtina' ? '#a3aab4' : '#e8efe6');
-  c.fillStyle = g; c.fillRect(0, 0, W, gy + 2);
-  c.fillStyle = kis ? '#d7dee4' : '#9bb48a'; c.beginPath(); c.moveTo(0, gy); for (let x = 0; x <= W; x += 20) c.lineTo(x, gy - 18 * sc - Math.sin(x / 90 + 1) * 14 * sc - Math.sin(x / 37) * 5 * sc); c.lineTo(W, gy); c.fill();
-  c.fillStyle = kis ? '#c3ccd2' : '#7f9e6e'; c.beginPath(); c.moveTo(0, gy + 2); for (let x = 0; x <= W; x += 16) c.lineTo(x, gy - 6 * sc - Math.sin(x / 55 + 3) * 7 * sc); c.lineTo(W, gy + 2); c.fill();
-  g = c.createLinearGradient(0, gy, 0, H); g.addColorStop(0, kis ? '#e4e9ec' : '#8db36e'); g.addColorStop(1, kis ? '#cfd8dd' : '#6d9450'); c.fillStyle = g; c.fillRect(0, gy, W, H - gy);
-  c.globalAlpha = .12; c.fillStyle = '#2f4a22'; for (let i = 0; i < 60; i++) { const x = kkRnd(i) * W, y = gy + 8 + kkRnd(i + 50) * (H - gy - 8); c.fillRect(x, y, 3 * sc, 1.2 * sc); } c.globalAlpha = 1;
-  // ağaçlar uzakta
-  // Gök Diyarı: ağaçlı ufuk yerine bulut denizi (gokdiyari.js)
-  const gkI = cap.hay && /^gk-/.test(cap.hay.t) && typeof gokIm === 'function' ? gokIm('gok') : null;
-  if (gkI) { c.drawImage(gkI, 0, gkI.naturalHeight * .2, gkI.naturalWidth, gkI.naturalWidth * (gy + 8) / W, 0, 0, W, gy + 8); g = c.createLinearGradient(0, gy - 10 * sc, 0, gy + 26 * sc); g.addColorStop(0, 'rgba(250,250,246,0)'); g.addColorStop(.4, 'rgba(250,250,246,.9)'); g.addColorStop(1, 'rgba(250,250,246,0)'); c.fillStyle = g; c.fillRect(0, gy - 10 * sc, W, 36 * sc); }
-  else for (let i = 0; i < 9; i++) { const x = (i * 83 + 20) % W * 1, y = gy - 2; kkAgac(c, x, y, sc * (0.6 + kkRnd(i) * .4), kis); }
+  const sc = Math.max(.78, W / 600), gy = H * (H > W * .8 ? .36 : .4); // ufuk
+  // gökyüzü ve zemin bir kez boyanır, sonra her karede kopyalanır (harita resimleri sonradan gelirse yenilenir)
+  const kis = a.hava === 'kar' || a.mev === 0, zk = Math.round(W * dpr) + 'x' + a.hava + (a.zs || 0);
+  if (a.zk !== zk || (a.zs || 0) < 4 && now - a.zt > 500) { if (a.zk) a.zs = (a.zs || 0) + 1; a.zk = Math.round(W * dpr) + 'x' + a.hava + (a.zs || 0); a.zt = now; a.zem = kkZeminCiz(a, W, H, dpr, gy, sc, kis, cap); }
+  c.drawImage(a.zem, 0, 0, W, H);
   // sancaklar
   kkSancak(c, 24 * sc, gy + 6 * sc, sc, '#3f6fb0'); kkSancak(c, W - 24 * sc, gy + 6 * sc, sc, a.d.col || '#a8382c');
   // ordu yerleşimi
-  const front = W * .5, gap = 34 * sc, cw = 15 * sc, rh = (H - gy - 30 * sc) / 5.4;
+  const front = W * .5, gap = 19 * sc, cw = Math.min(24 * sc, (W * .5 - 30 * sc) / Math.max(4, a.kol || 0)), rh = (H - gy - 34 * sc) / 5.2;
   const yer = function (f, dir) {
     const march = t < intro ? (1 - t / intro) * W * .32 : 0;
-    let x = front - dir * (gap + f.col * cw) - dir * march;
-    const y = gy + 22 * sc + (f.row + (f.rows === 3 ? .8 : 0)) * rh * (f.rows === 3 ? 1.5 : 1) + (f.col % 2) * rh * .35;
+    let x = front - dir * (gap + (f.col + (kkRnd(f.seed * 99) - .5) * .5) * cw) - dir * march;
+    const y = gy + 34 * sc + (f.row + (f.rows === 3 ? .8 : 0)) * rh * (f.rows === 3 ? 1.5 : 1) + (f.col % 2) * rh * .35 + (f.seed - .5) * rh * .4;
     if (t >= intro && !a.bitti) {
       const ph = (t * 2.2 + f.seed * 6.28);
       if (f.k === 'inf' || f.k === 'spear') x += dir * (Math.sin(ph) * .5 + .5) * 9 * sc * (f.col < 2 ? 1 : .3);
@@ -109,21 +129,40 @@ function kkSahneCiz(now) {
     }
     return [x, y];
   };
+  const boyB = Math.min(64 * sc, (H - gy) * .3), derin = function (y) { return .82 + .34 * (y - gy) / (H - gy); }, savas = t >= intro && !a.bitti;
   const sideCiz = function (F, S0, idxS, dir, col, si) {
     const alive = {}; SAH_SIRA.forEach(function (k) { alive[k] = kkCanli(S0, a.sn.map(function (s) { return s[si]; }), pos, k, a.per); });
-    const L = F.map(function (f) { return { f: f, p: yer(f, dir), dead: f.ord >= alive[f.k] }; }).sort(function (p, q) { return p.p[1] - q.p[1]; });
-    L.forEach(function (o) { kkFigur(c, o.p[0], o.p[1], o.f.k, col, dir, t + o.f.seed * 3, o.dead, sc); });
-    return L;
+    return F.map(function (f) { const dead = f.ord >= alive[f.k]; if (dead && f.ol == null) f.ol = t; return { f: f, p: yer(f, dir), dead: dead, dir: dir, col: col, r: si }; });
+  };
+  const figur = function (o) {
+    const f = o.f, x = o.p[0], y = o.p[1], q = derin(y), dus = o.dead ? Math.min(1, (t - f.ol) / .4) : 0;
+    const boy = boyB * q * ({ cav: 1.16, cat: 1.3, bas: 1.75 }[f.k] || 1), tur = f.k === 'bas' ? a.d.bas : f.k;
+    c.globalAlpha = (o.dead ? Math.max(.3, 1 - Math.max(0, t - f.ol - .4) * .6) : 1);
+    if (!o.dead) { c.fillStyle = 'rgba(25,20,8,.28)'; c.beginPath(); c.ellipse(x, y, boy * (f.k === 'cav' || f.k === 'cat' ? .42 : .27), boy * .09, 0, 0, 6.3); c.fill(); }
+    let n = 0, zip = 0;
+    if (o.dead) n = 9; else if (t < intro) n = svfYuru(t, f.seed);
+    else if (savas) n = f.k === 'inf' || f.k === 'spear' ? (f.col < 2 ? svfVur(t, f.seed, .95) : svfYuru(t * .7, f.seed)) : f.k === 'cav' ? (Math.sin(t * 1.4 + f.seed * 3) > .1 ? svfVur(t, f.seed, .7) : svfYuru(t, f.seed)) : svfVur(t, f.seed, f.k === 'cat' ? 1.9 : 1.25);
+    else if (a.d.win === (o.r === 0)) { n = f.k === 'inf' || f.k === 'spear' || f.k === 'cav' ? 10 : 0; zip = Math.abs(Math.sin(t * 6 + f.seed * 6)) * 4 * sc; } // kazanan sevinir
+    if (!svfCiz(c, x, y - zip, tur, o.r, o.dir, boy, n, dus)) kkFigur(c, x, y, f.k === 'bas' ? 'inf' : f.k, o.col, o.dir, t + f.seed * 3, o.dead, sc * q * 1.5);
+    c.globalAlpha = 1;
   };
   const LA = sideCiz(a.A, cap.A0, idx, 1, '#3f6fb0', 0); let LB = sideCiz(a.B, cap.B0, idx, -1, a.d.col || '#a8382c', 1), hyc = 0;
+  if (a.d.bas && SVF[a.d.bas]) { // bölüm başı: ordusu bitince düşer
+    const bf = a.bf || (a.bf = { k: 'bas', col: 0, seed: .3 }), kal = LB.some(function (o) { return !o.dead; }), march = t < intro ? (1 - t / intro) * W * .32 : 0; if (!kal && bf.ol == null) bf.ol = t;
+    LB.push({ f: bf, p: [Math.min(W - 34 * sc, front + W * .3) + march, gy + (H - gy) * .62], dead: !kal, dir: -1, col: a.d.col || '#a8382c', r: 1 });
+  }
+  LA.concat(LB).sort(function (p, q) { return (q.dead - p.dead) || p.p[1] - q.p[1]; }).forEach(figur);
   // 17.138: hayvan savaşı: sağda tek büyük hayvan ve can çubuğu
   if (cap.hay) {
     const hy = cap.hay; hyc = Math.max(0, kkDeger({ _c: hy.c1 }, a.sn.map(function (x) { return x[1]; }), pos, '_c'));
     const olu = hyc < .5 && t >= intro, sz = Math.round(78 * sc * (hy.t === 'mamut' ? 1.3 : hy.t === 'kurt' || hy.t === 'domuz' ? .85 : 1));
     const march = t < intro ? (1 - t / intro) * W * .32 : 0, bx = front + gap * 1.9 + march, by = gy + (H - gy) * .55;
     const zip = t >= intro && !a.bitti && !olu ? Math.abs(Math.sin(t * 5)) * 4 * sc : 0;
+    if (olu && a.hol == null) a.hol = t;
+    const hb = 108 * sc * ({ mamut: 1.25, ejder: 1.3, kurt: .85, domuz: .85 }[hy.t] || 1); c.globalAlpha = olu ? .6 : 1; c.fillStyle = 'rgba(25,20,8,.25)'; c.beginPath(); c.ellipse(bx, by + hb * .38, hb * .5, hb * .11, 0, 0, 6.3); if (!olu) c.fill();
+    const ciz = svfCiz(c, bx, by + hb * .4, hy.t, 1, -1, hb, olu ? 9 : t < intro ? svfYuru(t, 0) : a.bitti ? 0 : svfVur(t, .2, .9), olu ? Math.min(1, (t - a.hol) / .4) * .16 : 0); c.globalAlpha = 1;
     c.save(); c.translate(bx, by - zip); if (olu) { c.globalAlpha = .45; c.rotate(Math.PI / 2 * .9); }
-    c.font = sz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; { const im = /^gk-/.test(hy.t) && typeof gokIm === 'function' ? gokIm('yar-' + hy.t.slice(3)) : null; if (im) c.drawImage(im, -sz * .9, -sz * .95, sz * 1.8, sz * 1.8); else c.fillText(hy.i, 0, 0); } c.restore();
+    c.font = sz + 'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; { const im = /^gk-/.test(hy.t) && typeof gokIm === 'function' ? gokIm('yar-' + hy.t.slice(3)) : null; if (im) c.drawImage(im, -sz * .9, -sz * .95, sz * 1.8, sz * 1.8); else if (!ciz) c.fillText(hy.i, 0, 0); } c.restore();
     const bw = 110 * sc, fr = Math.max(0, Math.min(1, hyc / Math.max(1, hy.can0))), y0 = by - sz * .75;
     c.fillStyle = 'rgba(30,20,10,.55)'; c.fillRect(bx - bw / 2, y0, bw, 8 * sc); c.fillStyle = fr > .3 ? '#c0563f' : '#e08a3a'; c.fillRect(bx - bw / 2 + 1, y0 + 1, (bw - 2) * fr, 8 * sc - 2);
     if (hy.c1 < hy.can0) { c.fillStyle = 'rgba(120,120,120,.6)'; c.fillRect(bx - bw / 2 + 1 + (bw - 2) * (hy.c1 / hy.can0), y0 + 1, (bw - 2) * (1 - hy.c1 / hy.can0), 8 * sc - 2); }
@@ -137,7 +176,7 @@ function kkSahneCiz(now) {
         const sh = pr[0].filter(function (o) { return !o.dead && (o.f.k === 'arch' || o.f.k === 'cat'); }), tg = pr[1].filter(function (o) { return !o.dead; });
         if (!sh.length || !tg.length) return;
         const s = sh[(Math.random() * sh.length) | 0], q = tg[(Math.random() * tg.length) | 0];
-        a.parts.push({ k: s.f.k === 'cat' ? 'tas' : 'ok', x0: s.p[0], y0: s.p[1] - 10 * sc, x1: q.p[0] + (Math.random() - .5) * 10 * sc, y1: q.p[1] - 4 * sc, t0: t, d: s.f.k === 'cat' ? 1.1 : .55 });
+        a.parts.push({ k: s.f.k === 'cat' ? 'tas' : 'ok', x0: s.p[0], y0: s.p[1] - boyB * (s.f.k === 'cat' ? 1.1 : .6), x1: q.p[0] + (Math.random() - .5) * 10 * sc, y1: q.p[1] - 14 * sc, t0: t, d: s.f.k === 'cat' ? 1.1 : .55 });
       });
       if (Math.random() < .6) a.parts.push({ k: 'kivilcim', x0: front + (Math.random() - .5) * 40 * sc, y0: gy + 30 * sc + Math.random() * (H - gy - 50 * sc), t0: t, d: .35 });
     }
@@ -170,7 +209,7 @@ function kkSahneCiz(now) {
     c.lineWidth = 6 * sc; c.strokeStyle = 'rgba(30,20,10,.8)'; const yz = a.d.yer === 'canavar' && a.d.hasar != null ? '+' + fmt(a.d.hasar) + (a.d.dunya ? kkL(' PUAN', ' POINTS') : kkL(' HASAR', ' DAMAGE')) : a.d.win ? kkL('ZAFER', 'VICTORY') : kkL('YENİLGİ', 'DEFEAT'); c.strokeText(yz, 0, 0);
     c.fillStyle = a.d.win || a.d.yer === 'canavar' ? '#f3cf5a' : '#e06a55'; c.fillText(yz, 0, 0); c.restore();
   } else st.textContent = t < intro ? kkL('Ordular karşı karşıya…', 'The armies face off…') : kkL('Savaş sürüyor… tur ', 'Battle under way… round ') + Math.max(1, idx + 1) + ' / ' + a.sn.length;
-  if (kkSahneAkt === a && !(a.bitti && t > a.T + .6)) requestAnimationFrame(kkSahneCiz);
+  if (kkSahneAkt === a && !(a.bitti && t > a.T + 2.4)) requestAnimationFrame(kkSahneCiz);
 }
 function kkEtiket(c, x, y, s, col, al, sc) {
   c.font = '700 ' + Math.round(12 * sc + 1) + 'px Nunito,system-ui,sans-serif'; const w = c.measureText(s).width + 16 * sc, x0 = al === 'left' ? x : x - w;

@@ -302,7 +302,7 @@ function kkSavasBitti(m, cap, ad, ek) {
   const cn = ek && ek.yer === 'canavar'; // haftalık canavara vuruş yenilgi değildir, puan yazılır
   const msg = (cn ? '👹 ' : win ? '🏆 ' : '💀 ') + kkT(ad) + ': ' + (cn ? fmt(ek.hasar || 0) + (ek.dunya ? kkL(' puan', ' points') : kkL(' hasar', ' damage')) : win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')) + (ek && ek.ali ? kkL(' · alıştırma, kayıp yok', ' · practice, no losses') : kkL(' · kayıp ', ' · losses ') + fmt(lost)); // 17.292: kule alıştırmasında kimse ölmez
   const w = kkOlay(msg);
-  const data = { ad: ad, kind: m ? m.kind : '', yer: ek && ek.yer, hasar: ek && ek.hasar, dunya: ek && ek.dunya, cap: cap, win: win, rep: !!rap, rid: rap && rap.id, col: kkLordRenk(m) };
+  const data = { ad: ad, kind: m ? m.kind : '', yer: ek && ek.yer, hasar: ek && ek.hasar, dunya: ek && ek.dunya, cap: cap, win: win, rep: !!rap, rid: rap && rap.id, col: kkLordRenk(m), bas: (ek && ek.bas) || (m && m.kind === 'lord' ? 'lord' : '') }; // 17.394: bas: düşman ordusunun başındaki figür
   if (w === 'hidden') { if (typeof sbBirik === 'function') sbBirik(data); else kkSahneBekleyen = data; }
   else if (w === 'live' && kAyar.sahne !== false && typeof kkSahneOyna === 'function') kkSahneOyna(data);
 }

@@ -56,6 +56,8 @@ const YNK_OZ = [
     git: function () { if (typeof simAc === 'function') simAc(); } },
   { id: 'ferman', r: 'ikon/b-ferman.webp', e: '📜', t: 'l', el: 'ferv', ad: ['Kraliyet fermanları', 'Royal decrees'], ac: function () { return typeof ferAcik === 'function' && ferAcik(); },
     d: ['Her gün 3 fermandan birini seçersin; 8 saat boyunca bir kazanç ve bir bedel getirir.', 'Each day pick one of 3 decrees; for 8 hours it brings a gain and a cost.'] },
+  { id: 'ambarsenlik', r: 'ikon/e-senlik.webp', e: '🍲', t: 'l', el: 'asnv', ad: ['Ambar şenlikleri', 'Storehouse feasts'], ac: function () { return typeof asnAcik === 'function' && asnAcik(); },
+    d: ['Depoda biriken yemek, su, demir ve odunla şenlik yaparsın; 8 saatlik güç, bir hediye ve kalıcı cömertlik seviyesi kazandırır.', 'Spend stored food, water, iron and wood on feasts for an 8-hour bonus, a gift and permanent generosity levels.'] },
   { id: 'kervanyol', r: 'ikon/b-kervanyol.webp', e: '🐫', t: 's', el: 'kyolv', ad: ['Kervan yolu', 'Caravan road'], ac: function () { return typeof kyolAcik === 'function' && kyolAcik(); },
     d: ['Yoldan geçen yabancı kervanlara baskın yapıp ganimet alırsın, kendi kervanına muhafız verirsin.', 'Raid foreign caravans passing by for loot, and guard your own caravan.'] },
   { id: 'liman', r: 'ikon/b-liman.webp', e: '⚓', t: 's', el: 'lmnv', ad: ['Liman ve donanma', 'Harbour and fleet'], ac: function () { return typeof lmnAcik === 'function' && lmnAcik(); },
