@@ -23,7 +23,7 @@
       asgariKurumlar: .10, kurumlar: .25
     },
     2027: {
-      /* asgari ücret 22.12.2026'da açıklandı: net 36.521,10; brüt = net / 0,85 */
+      /* kesin: Asgari Ücret Tespit Komisyonu Kararı 2026/1, Resmî Gazete 25.12.2026 / 33471 (günlük brüt 1.432,20) */
       asgariBrut: 42966, asgariNet: 36521.10, sgkTavan: 386694,
       sgk: { isci: .14, issizlik: .01, isveren: .2175, isverenIssizlik: .02 }, damga: .00759,
       /* BEKLENEN dilimler: 2026 tarifesi × %27,83 yeniden değerleme. Gelir Vergisi Genel Tebliği yayımlanınca kesin tutarları yaz ve gvBeklenen satırını sil. */
@@ -49,7 +49,8 @@
     const k = yillar.filter(x => x <= y).pop() || yillar[0];
     return Object.assign({ yil: k, istenen: y, eski: k < y }, YIL[k]);
   }
-  const kidemTavan = d => { const s = d instanceof Date ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : String(d).slice(0, 10); let v = KIDEM[0]; for (const k of KIDEM) if (k[0] <= s) v = k; return { tutar: v[1], bas: v[0] }; };
+  const kidemTavan = d => { const s = d instanceof Date ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : String(d).slice(0, 10); let v = KIDEM[0]; for (const k of KIDEM) if (k[0] <= s) v = k; /* tavan her Ocak ve Temmuz'da değişir: tarihin dönemi listede yoksa son bilinen tavan döner, eski: true */
+    return { tutar: v[1], bas: v[0], eski: s.slice(0, 5) + (s.slice(5, 7) < '07' ? '01-01' : '07-01') > v[0] }; };
   const vergi = (m, dilim) => { if (!(m > 0)) return 0; let v = 0, alt = 0; for (const [ust, o] of dilim) { if (m > alt) v += (Math.min(m, ust) - alt) * o; alt = ust; } return v; };
   const tl = n => n.toLocaleString('tr-TR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
   /* metindeki [data-yil] öğelerini doldurur: yil, asgariBrut, asgariNet, sgkTavan, dilimler, kidem, kidemYil; y verilmezse bugünün yılı */

@@ -97,7 +97,7 @@ const kv = (k, v, c) => `<div class="kv${c ? ' ' + c : ''}"><span>${k}</span><b>
 const grp = t => `<div class="grp">${t}</div>`;
 const yz = (x, d = 2) => '%' + fmt(x * 100, d);
 
-const GV = YIL.p().gvUcret;  /* /js/yil.js */
+let GV = YIL.p().gvUcret;  /* /js/yil.js; hesapta işten çıkış yılının tarifesi kullanılır */
 function vergi(m) { if (m <= 0) return 0; let v = 0, alt = 0; for (const [ust, o] of GV) { if (m > alt) v += (Math.min(m, ust) - alt) * o; alt = ust; } return v; }
 const gunFark = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
 
@@ -108,6 +108,7 @@ function hesapla() {
   const a = pd('k-gir'), b = pd('k-cik'), brut = num('k-brut') || 0, ek = num('k-ek') || 0, kum = num('k-kum') || 0;
   if (!a || !b || b <= a || !(brut > 0)) { show('o-ana', '', [], 'Giriş ve çıkış tarihini ve brüt maaşı gir.'); return; }
   const b1 = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1), gun = gunFark(a, b1), S = sure(a, b1), yil = S.y + S.m / 12 + S.g / 365;   /* giriş ve çıkış günü dahil; yıl + ay/12 + gün/365 (Yargıtay uygulaması) */
+  GV = YIL.p(b.getFullYear()).gvUcret;
   const giy = brut + ek, tv = TAVAN(b), esas = Math.min(giy, tv);
   let h = kv('Çalışma süresi', `${S.y} yıl ${S.m} ay ${S.g} gün (${fmt(gun, 0)} gün)`);
   let top = 0;
@@ -118,6 +119,7 @@ function hesapla() {
     else {
       h += kv('Giydirilmiş brüt ücret', tl(giy));
       h += kv('Tavan (' + new Date(YIL.kidemTavan(b).bas).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }) + ' dönemi)', tl(tv));
+      if (YIL.kidemTavan(b).eski) h += '<div class="nt">Çıkış tarihindeki dönemin kıdem tavanı henüz eklenmedi; hesap son bilinen tavanla yapılıyor.' + (giy > tv ? ' Ücretin bu tavanı aştığı için yeni tavanla tazminat değişebilir.' : '') + '</div>';
       h += kv('Hesaba esas ücret', tl(esas));
       h += kv('Brüt kıdem (' + fmt(yil, 3) + ' yıl)', tl(kb));
       h += kv('Damga vergisi (binde 7,59)', '− ' + tl(dv), 'neg');
