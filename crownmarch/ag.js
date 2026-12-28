@@ -79,12 +79,13 @@ globalThis.Ag = (() => {
   // İkiye iki odada k 4'tür; r uid'ye göre dizilir ve n taşımaz, p.uid oyuncuların sırasını tutar. Koltuk 0 ve 2 mavi, 1 ve 3 kırmızı takımdır
   const CONFIG = { apiKey: 'AIzaSyCQly5YyU9TNMfvZNBVA1UPZuglO8Rzogo', authDomain: 'mesaj1-fc2c5.firebaseapp.com', databaseURL: 'https://mesaj1-fc2c5-default-rtdb.firebaseio.com', projectId: 'mesaj1-fc2c5', appId: '1:835014166916:web:f47e7f8ec1641bc44c75d1' };
   const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/', HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', KOK = 'masa/crownmarch/oda/';
-  const betik = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); no(new Error('Bağlantı kurulamadı.')); }; document.head.append(e); });
+  // Aynı betiği sitenin hesap bileşeni de (seri-kayit.js) yükleyebilir; ikisi __erJs üzerinden tek yüklemeyi paylaşır
+  const betik = src => { const c = window.__erJs = window.__erJs || {}; return c[src] || (c[src] = new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { delete c[src]; e.remove(); no(new Error('Bağlantı kurulamadı.')); }; document.head.append(e); })); };
   let db = null, uid = null, fark = 0, baglanti = null;
   function baglan() {
     if (!baglanti) { baglanti = (async () => {
       const T = globalThis.AG_DENEME; // yalnız denemelerde: yerel sunucu
-      for (const n of ['app', 'auth', 'database']) if (!(globalThis.firebase && (n === 'app' || firebase[n]))) await betik((T ? T.sdk : SDK) + `firebase-${n}-compat.js`);
+      for (const n of ['app', 'auth', 'database']) await betik((T ? T.sdk : SDK) + `firebase-${n}-compat.js`);
       const app = firebase.initializeApp(T ? { ...CONFIG, databaseURL: T.db } : CONFIG, 'crownmarch'), auth = firebase.auth(app); if (T) auth.useEmulator(T.auth);
       uid = (await auth.signInAnonymously()).user.uid; db = firebase.database(app); db.ref('.info/serverTimeOffset').on('value', x => fark = x.val() || 0);
     })(); baglanti.catch(() => baglanti = null); }
@@ -119,6 +120,16 @@ globalThis.Ag = (() => {
     const nabiz = setInterval(() => { if (veri && veri.o && veri.o[uid] && veri.o[uid].x) { ben.child('x').remove().catch(() => { }); isaret(); } }, 5000);
     return O;
   }
+  // Gerçek oyuncuların sıralaması: elo/crownmarch/<uid> = { n: ad, r, o: yazış sayısı, t }. Sitenin var olan kuralı: r 1200 civarı başlar, her yazışta en çok 40 değişir,
+  // iki yazış arası en az 10 saniyedir. r = 1200 + kupa / 2; geride kalan kayıt birkaç yazışta yetişir
+  const SIRA = 'elo/crownmarch', hedefR = kupa => Math.max(1200, Math.min(3000, 1200 + Math.round(kupa / 2)));
+  async function siraYaz(ad, kupa) {
+    await baglan(); const h = hedefR(kupa); let tamam = false;
+    await db.ref(`${SIRA}/${uid}`).transaction(c => { const t = simdi(); if (!c) { const r = Math.min(1240, h); tamam = r === h; return { n: ad, r, o: 1, t }; } if (c.r === h && c.n === ad) { tamam = true; return; } if (t < c.t + 10500) return; const r = Math.max(c.r - 40, Math.min(c.r + 40, h)); tamam = r === h; return { n: ad, r, o: c.o + 1, t }; }, null, false);
+    return tamam;
+  }
+  async function siraAl(n = 50) { await baglan(); const L = []; (await db.ref(SIRA).orderByChild('r').limitToLast(n).once('value')).forEach(x => { const v = x.val(); L.push({ ad: String(v.n), kupa: (v.r - 1200) * 2, ben: x.key === uid }); }); return L.reverse(); }
+  const siraSil = async () => { await baglan(); await db.ref(`${SIRA}/${uid}`).remove(); };
   async function kur(ad, kisi = 2) {
     await baglan();
     for (let d = 0; d < 6; d++) { const kod = Array.from({ length: 5 }, () => HARF[Math.random() * HARF.length | 0]).join(''); const r = await db.ref(KOK + kod).transaction(c => c ? undefined : { h: uid, t: simdi(), d: 0, k: kisi, a: 0, o: { [uid]: { n: ad, k: 0 } } }, null, false); if (r.committed) return odaAc(kod, 0); }
@@ -134,5 +145,5 @@ globalThis.Ag = (() => {
       o[uid] = { n: ad, k }; return o; }, null, false);
     if (!r.committed) throw new Error('Oda dolu.'); return odaAc(kod, 1);
   }
-  return { ADIM, SEVIYE, Mac, gorunus, deneme, kur, katil, simdi, duzelt };
+  return { siraYaz, siraAl, siraSil, ADIM, SEVIYE, Mac, gorunus, deneme, kur, katil, simdi, duzelt };
 })();

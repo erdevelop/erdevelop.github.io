@@ -128,13 +128,28 @@ globalThis.Ilerleme = (() => {
     R.teklif = null;
   }
   const seferAltin = (yer, tur, zorluk) => yuvarla(YER[yer].altin * KATSAYI[zorluk] * ({ savas: .6, zorlu: 1, hazine: .6, boss: 2 }[tur] || 0));
-  // ---------- kupa ligi ----------
-  // Son arena tamamlanınca açılır. Kupa arttıkça rakibin seviyesi de artar; ulaşılan ligin altına düşülmez
-  const LIGLER = [{ ad: 'Bronz', kupa: 0 }, { ad: 'Gümüş', kupa: 300 }, { ad: 'Altın', kupa: 700 }, { ad: 'Elmas', kupa: 1200 }, { ad: 'Taç', kupa: 1800 }];
-  const lig = p => LIGLER.reduce((a, l, i) => p >= l.kupa ? i : a, 0), ligSv = p => Math.min(16, 6 + Math.floor(p / 150));
-  const kupaEkle = (p, zorluk, kazanan) => kazanan === 0 ? p + { kolay: 15, orta: 25, zor: 35 }[zorluk] : kazanan === 1 ? Math.max(LIGLER[lig(p)].kupa, p - 15) : p;
-  const ligOdul = i => ({ altin: 250 * i, sandik: Math.min(3, i) }); // bir lige ilk çıkışta
-  const ligAltin = (p, zorluk, k, kule) => yuvarla(odul(YER.length - 1, zorluk, k, kule) * (1 + .1 * lig(p)));
+  // ---------- lig ----------
+  // Oyunun ana yolu: her galibiyet kupa getirir. Her lig üç kademedir, son lig tektir. Lig yükseldikçe rakibin seviyesi ve aklı artar.
+  // Lige çıkınca o ligin arenası, birlikleri ve komutanı açılır (kaz üzerinden). Kademeden düşülebilir, ligden düşülmez
+  const LIGLER = [{ ad: 'Bronz', kupa: 0, en: 60 }, { ad: 'Gümüş', kupa: 180, en: 80 }, { ad: 'Altın', kupa: 420, en: 110 }, { ad: 'Platin', kupa: 750, en: 150 }, { ad: 'Elmas', kupa: 1200, en: 200 }, { ad: 'Efsane', kupa: 1800, en: 0 }];
+  const RSV = [1, 2, 3, 3, 4, 5, 6, 6, 7, 8, 8, 9, 9, 10, 10, 11], DUSUS = [5, 10, 15, 20, 25, 25];
+  const KADEME = LIGLER.flatMap((L, l) => L.en ? [0, 1, 2].map(b => ({ lig: l, ad: `${L.ad} ${['III', 'II', 'I'][b]}`, kupa: L.kupa + b * L.en, son: L.kupa + (b + 1) * L.en })) : [{ lig: l, ad: L.ad, kupa: L.kupa, son: 0 }])
+    .map((q, i) => ({ ...q, sv: RSV[i], zorluk: i < 3 ? 'kolay' : i < 8 ? 'orta' : 'zor', altin: i ? 40 + 35 * i : 0, sandik: !i ? -1 : i === 15 ? 3 : i % 3 ? (i > 6 ? 1 : 0) : i < 6 ? 1 : 2 }));
+  const ligYil = p => Math.min(EN_YILDIZ, 1 + Math.ceil(kademe(p) / 3.5)); // rakip kartlarının yıldızı
+  const kademe = p => KADEME.reduce((a, q, i) => p >= q.kupa ? i : a, 0), lig = p => KADEME[kademe(p)].lig;
+  const ligSv = p => Math.min(16, KADEME[kademe(p)].sv + (p >= 1800 ? Math.floor((p - 1800) / 200) : 0));
+  // seri: art arda galibiyet, üst üste en çok 15 kupa ek getirir
+  const kupaEkle = (p, k, seri) => k === 0 ? p + 30 + 5 * Math.min(3, Math.max(0, seri - 1)) : k === 1 ? Math.max(LIGLER[lig(p)].kupa, p - DUSUS[lig(p)]) : p;
+  const ligAltin = (p, k, kule) => yuvarla(odul(Math.min(YER.length - 1, lig(p)), 'orta', k, kule) * (lig(p) > 4 ? 1.2 : 1));
+  // ---------- haftanın grubu ----------
+  // Yirmi kişilik haftalık yarış: oyuncu ve 19 bilgisayar komutan. Puanları haftanın geçen süresine göre artar, aynı hafta herkes kendi grubunu görür
+  const ADLAR = ['Aldric', 'Brienne', 'Cedric', 'Dorian', 'Elowen', 'Faelan', 'Grimgar', 'Hadrian', 'Isolde', 'Jorund', 'Kaelith', 'Leofric', 'Morwen', 'Nerys', 'Osric', 'Perrin', 'Quillon', 'Ravenna', 'Sigrid', 'Thrain', 'Ulric', 'Vesper', 'Wulfric', 'Ysolde', 'Zarok', 'Maelis', 'Borgath', 'Sylvane', 'Drogan', 'Elric'];
+  const GRUP = 20, grupOdul = sira => sira === 1 ? { sandik: 3, altin: 500 } : sira <= 3 ? { sandik: 2, altin: 300 } : sira <= 10 ? { sandik: 1, altin: 120 } : null;
+  function grupListe(t, l, puan, oran) { // oran: haftanın geçen kısmı, 0-1
+    const rnd = tohumla(`grup${t}-${l}`), H = [...ADLAR], KM = Object.keys(KOMYER), L = [{ ben: 1, puan }]; rnd();
+    while (L.length < GRUP) { const ad = H.splice(Math.floor(rnd() * H.length), 1)[0], hedef = (40 + 860 * Math.pow(rnd(), 1.8)) * (.7 + .12 * l), us = .8 + .5 * rnd(); L.push({ ad, kom: KM[Math.floor(rnd() * KM.length)], puan: Math.floor(hedef * Math.pow(oran, us) / 5) * 5 }); }
+    return L.sort((a, b) => b.puan - a.puan || (b.ben || 0) - (a.ben || 0));
+  }
   // ---------- haftanın savaşı ----------
   // Herkese aynı hafta aynı kural. İki ordu eşit seviyededir. deste: herkesin destesi, g: iki tarafa da verilen güç
   const HAFTALAR = [
@@ -148,5 +163,6 @@ globalThis.Ilerleme = (() => {
   ], HAFTA_GEREK = 3, HAFTA_ALTIN = 300, HAFTA_SV = 5;
   // Pazartesi başlayan haftanın sırası, oyuncunun kendi saatine göre
   const haftaNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
-  return { LIGLER, lig, ligSv, kupaEkle, ligOdul, ligAltin, HAFTALAR, HAFTA_GEREK, HAFTA_ALTIN, HAFTA_SV, haftaNo, huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, NADIR, NADIRAD, nadir, SANDIKLAR, siradaki, sandikFiyat, gunKart, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
+  const haftaOran = (d = new Date()) => { const g = (d.getDay() + 6) % 7; return Math.min(1, (g + (d.getHours() * 60 + d.getMinutes()) / 1440) / 7); };
+  return { LIGLER, KADEME, kademe, lig, ligSv, ligYil, kupaEkle, ligAltin, DUSUS, ADLAR, grupListe, grupOdul, haftaOran, HAFTALAR, HAFTA_GEREK, HAFTA_ALTIN, HAFTA_SV, haftaNo, huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, NADIR, NADIRAD, nadir, SANDIKLAR, siradaki, sandikFiyat, gunKart, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
 })();
