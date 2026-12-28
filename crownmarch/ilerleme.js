@@ -46,8 +46,8 @@ globalThis.Ilerleme = (() => {
   }
   const gorevOdul = yer => 50 + 15 * yer;
   // ---------- kart ve yıldız ----------
-  // Herkes 1 yıldızla başlar. Aynı kart yeniden geldikçe parça birikir; 2, 3, 4 ve 5. yıldız için sırayla 1, 2, 3, 4 kart gerekir. 5 yıldızlı kart altına döner
-  const YILDIZ = [1, 2, 3, 4], EN_YILDIZ = 5, FAZLA = 25;
+  // Herkes 1 yıldızla başlar. Aynı kart yeniden geldikçe parça birikir; 2, 3, 4 ve 5. yıldız için sırayla 1, 3, 6, 10 kart gerekir. 5 yıldızlı kart altına döner
+  const YILDIZ = [1, 3, 6, 10], EN_YILDIZ = 5, FAZLA = 25;
   // D: { yil, par, komEk, altin } taşıyan kayıt; değiştirir ve olanı bildirir. kilitli: henüz elde olmayan komutan, kartı gelince katılır
   function kartEkle(D, k, kilitli) {
     if (kilitli) { D.komEk.push(k); return { k, yeni: 1, y: 1 }; }
@@ -56,12 +56,31 @@ globalThis.Ilerleme = (() => {
     D.par[k] = 0; D.yil[k] = y + 1; return { k, y: y + 1, yildiz: 1 };
   }
   const sec = (L, rnd) => L[Math.floor(rnd() * L.length)];
-  // Sandık: GEREK_SANDIK galibiyette bir ve günün üç görevi bitince gelir, yalnız oynayarak kazanılır. Altın ve üç kart verir; üçüncü kart üçte bir ihtimalle komutandır
-  const GEREK_SANDIK = 3, KOM_SANS = 1 / 3;
-  function sandikAc(yer, kart, rnd = Math.random) {
-    const L = []; while (L.length < 3) L.push(L.length === 2 && rnd() < KOM_SANS ? sec(Object.keys(KOMYER), rnd) : sec(kart, rnd));
-    return { altin: yuvarla((60 + 20 * yer) * (.7 + .6 * rnd())), kartlar: L };
+  // ---------- nadirlik, sandık, dükkân ----------
+  // Nadirlik kartın ne kadar seyrek çıktığını belirler, gücünü değil. Komutanların hepsi efsanevidir
+  const NADIR = ['siradan', 'nadir', 'destansi', 'efsanevi'], NADIRAD = ['Sıradan', 'Nadir', 'Destansı', 'Efsanevi'];
+  const NAD = { atli: 1, domuz: 1, sifa: 1, avci: 1, balta: 1, ates: 1, mamut: 2, mancinik: 2, buyucu: 2, casus: 2, balyoz: 2, ayi: 2, don: 2 };
+  const nadir = k => k in KOMYER ? 3 : NAD[k] || 0;
+  // kart: kaç kart çıkar, pay: sıradan, nadir, destansı oranları, en: en az bu nadirlikte olacak kartlar, kom: içinde komutan kartı bulunma ihtimali
+  const SANDIKLAR = [
+    { ad: 'Ahşap sandık', kart: 3, altin: 1, pay: [.7, .25, .05], en: [], kom: .08, fiyat: 150 },
+    { ad: 'Gümüş sandık', kart: 5, altin: 1.6, pay: [.5, .36, .14], en: [1], kom: .2, fiyat: 400 },
+    { ad: 'Altın sandık', kart: 8, altin: 3, pay: [.36, .38, .26], en: [2, 1], kom: .5, fiyat: 1000 },
+    { ad: 'Kraliyet sandığı', kart: 12, altin: 6, pay: [.2, .4, .4], en: [2, 2, 1], kom: 1, fiyat: 2600 }
+  ];
+  // Galibiyetle gelen sandık: her GEREK_SANDIK galibiyette sıradaki. Sandıklar yalnız oyunda kazanılan altınla alınır
+  const GEREK_SANDIK = 3, DONGU = [0, 0, 1, 0, 1, 0, 0, 2], siradaki = n => DONGU[n % DONGU.length];
+  const zam = yer => 1 + .35 * yer, onla = n => Math.round(n / 10) * 10, sandikFiyat = (t, yer) => onla(SANDIKLAR[t].fiyat * zam(yer));
+  const cek = (kart, n, rnd) => { const L = kart.filter(k => nadir(k) === n); return sec(L.length ? L : kart, rnd); };
+  function sandikAc(t, yer, kart, rnd = Math.random) {
+    const S = SANDIKLAR[t], L = S.en.map(n => cek(kart, n, rnd)), kom = rnd() < S.kom ? 1 : 0;
+    while (L.length < S.kart - kom) { const z = rnd(); L.push(cek(kart, z < S.pay[0] ? 0 : z < S.pay[0] + S.pay[1] ? 1 : 2, rnd)); }
+    L.sort((a, b) => nadir(a) - nadir(b)); if (kom) L.push(sec(Object.keys(KOMYER), rnd));
+    return { altin: yuvarla((60 + 20 * yer) * S.altin * (.8 + .4 * rnd())), kartlar: L };
   }
+  // Dükkânın günlük üç kartı: her nadirlikten bir tane, aynı gün aynı kartlar
+  const KART_FIYAT = [90, 140, 220], tohumla = m => { let h = 2166136261; for (const c of m) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return () => { h = Math.imul(h ^ h >>> 13, 1597334677) >>> 0; h = (h ^ h >>> 16) >>> 0; return h / 4294967296; }; };
+  const gunKart = (t, yer, kart) => { const rnd = tohumla('dukkan' + t); rnd(); return KART_FIYAT.map((p, n) => ({ k: cek(kart, n, rnd), fiyat: onla(p * zam(yer)) })); };
   // ---------- sefer ----------
   // Her arenanın bir seferi var: 7 duraklı yol, sonunda o arenanın boss'u. Durakta seçilen güçler ve katılan birlikler yalnız o sefer sürer
   const BOSSLAR = ['ayi', 'kaplan', 'mamut', 'kurt', 'ejder'], KALELER = ['kale-orman', 'kale-hasat', 'kale-kartal', 'kale-buz', 'kale-ejder'];
@@ -114,7 +133,7 @@ globalThis.Ilerleme = (() => {
   const LIGLER = [{ ad: 'Bronz', kupa: 0 }, { ad: 'Gümüş', kupa: 300 }, { ad: 'Altın', kupa: 700 }, { ad: 'Elmas', kupa: 1200 }, { ad: 'Taç', kupa: 1800 }];
   const lig = p => LIGLER.reduce((a, l, i) => p >= l.kupa ? i : a, 0), ligSv = p => Math.min(16, 6 + Math.floor(p / 150));
   const kupaEkle = (p, zorluk, kazanan) => kazanan === 0 ? p + { kolay: 15, orta: 25, zor: 35 }[zorluk] : kazanan === 1 ? Math.max(LIGLER[lig(p)].kupa, p - 15) : p;
-  const ligOdul = i => ({ altin: 250 * i, sandik: i > 3 ? 3 : 1 }); // bir lige ilk çıkışta
+  const ligOdul = i => ({ altin: 250 * i, sandik: Math.min(3, i) }); // bir lige ilk çıkışta
   const ligAltin = (p, zorluk, k, kule) => yuvarla(odul(YER.length - 1, zorluk, k, kule) * (1 + .1 * lig(p)));
   // ---------- haftanın savaşı ----------
   // Herkese aynı hafta aynı kural. İki ordu eşit seviyededir. deste: herkesin destesi, g: iki tarafa da verilen güç
@@ -129,5 +148,5 @@ globalThis.Ilerleme = (() => {
   ], HAFTA_GEREK = 3, HAFTA_ALTIN = 300, HAFTA_SV = 5;
   // Pazartesi başlayan haftanın sırası, oyuncunun kendi saatine göre
   const haftaNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
-  return { LIGLER, lig, ligSv, kupaEkle, ligOdul, ligAltin, HAFTALAR, HAFTA_GEREK, HAFTA_ALTIN, HAFTA_SV, haftaNo, huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
+  return { LIGLER, lig, ligSv, kupaEkle, ligOdul, ligAltin, HAFTALAR, HAFTA_GEREK, HAFTA_ALTIN, HAFTA_SV, haftaNo, huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, NADIR, NADIRAD, nadir, SANDIKLAR, siradaki, sandikFiyat, gunKart, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
 })();
