@@ -151,11 +151,13 @@ const ORDU = [['Birlikler', Object.keys(BIRLIK)], ['Büyüler', Object.keys(BUYU
 const orduBilgi = k => k === 'kale' ? { ad: 'Kale ve kuleler', can: 1900, guc: 23 } : kartBilgi(k) || KOMUTAN[k];
 // Yıldızlar: 1 yıldız gösterilmez, kartta fazlası görünür
 const yildiz = k => K.yil[k] || 1, yz = k => yildiz(k) > 1 ? `<i class="yz" aria-label="${yildiz(k)} yıldız">${'★'.repeat(yildiz(k))}</i>` : '';
-$('orduList').innerHTML = ORDU.map(([ad, L]) => `<h2>${ad}</h2><section>${L.map(k => `<div class="birim" data-k="${k}"><img src="${portre(k)}" alt=""${k === 'kale' ? ' class="bina"' : ''}><div><b></b><small></small></div><button class="para"></button>${DAL[k] ? `<div class="dal" hidden><p></p>${DAL[k].map((d, i) => `<button data-d="${i}">${d.ad}<span>${d.not}</span></button>`).join('')}</div>` : ''}</div>`).join('')}</section>`).join('');
+$('orduList').innerHTML = ORDU.map(([ad, L]) => `<h2>${ad}</h2><section>${L.map(k => `<div class="birim" data-k="${k}"><img src="${portre(k)}" alt=""${k === 'kale' ? ' class="bina"' : ''}>${k === 'kale' ? '' : '<em class="mana" role="img"></em>'}<div><b></b><small></small></div><button class="para"></button>${DAL[k] ? `<div class="dal" hidden><p></p>${DAL[k].map((d, i) => `<button data-d="${i}">${d.ad}<span>${d.not}</span></button>`).join('')}</div>` : ''}</div>`).join('')}</section>`).join('');
 function orduYaz() {
   altinYaz();
   for (const d of $('orduList').querySelectorAll('.birim')) {
     const k = d.dataset.k; d.hidden = k !== 'kale' && ![...I.kartlar(K.kaz), ...komlar()].includes(k); if (d.hidden) continue; const B = K.dal[k] !== undefined && (K.sv[k] || 1) >= DAL_SV ? Sim.dalli(k, K.dal[k]) : orduBilgi(k), sv = K.sv[k] || 1, tam = sv >= I.SON_SV, p = I.bedel(sv), D = d.querySelector('.dal'), Y = Sim.yildizKat(yildiz(k)), a = q => Math.round(q * Y * Sim.kat(sv)), f = q => tam ? '' : ` <i>+${Math.round(q * Y * Sim.kat(sv + 1)) - a(q)}</i>`, y = yildiz(k), b = d.querySelector('button');
+    const M = d.querySelector('.mana'), m = KOMUTAN[k] ? Sim.KOM_BEDEL : B.bedel;
+    if (M) { M.textContent = m; M.setAttribute('aria-label', `${m} enerji`); }
     d.querySelector('b').textContent = `${B.ad}, seviye ${sv}`;
     d.querySelector('small').innerHTML = (B.can ? `Can ${a(B.can)}${f(B.can)}<br>` : '') + `${B.sifa ? 'İyileştirme' : 'Vuruş'} ${a(B.guc)}${f(B.guc)}` + (k === 'kale' ? '' : `<br><span class="yildizlar" aria-label="${y} yıldız"><b>${'★'.repeat(y)}</b>${'★'.repeat(5 - y)}</span>${y < I.EN_YILDIZ ? ` ${K.par[k] || 0}/${I.YILDIZ[y - 1]} kart` : ''}`);
     if (D) { D.hidden = sv < DAL_SV; D.classList.toggle('secilmedi', K.dal[k] === undefined); koyT(D.firstElementChild, K.dal[k] === undefined ? 'Yolunu seç' : 'Yolu'); for (const q of D.querySelectorAll('button')) { q.classList.toggle('on', +q.dataset.d === K.dal[k]); q.setAttribute('aria-pressed', +q.dataset.d === K.dal[k]); } }
