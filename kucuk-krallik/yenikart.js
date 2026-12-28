@@ -165,11 +165,26 @@ function ynkTik() {
   } catch (e) { try { console.error('ynkTik', e); } catch (x) { } }
 }
 function ynkGoster(L) {
-  _ynkQ = L; _ynkI = 0;
+  _ynkQ = L; _ynkI = 0; _ynkL = false;
   // posta: hepsinin adı tek mektupta (kart kapatılsa da kaybolmasın)
   const P = L.filter(function (o) { return !_ynkPosta[o.id]; }); P.forEach(function (o) { _ynkPosta[o.id] = 1; });
   try { if (P.length && typeof postaEkle === 'function') postaEkle('krallik', kkL('Yeni açılanlar', 'Newly unlocked'), P.map(ynkAd).join(', ') + '.', { ik: '✨' }); } catch (e) { }
-  ynkCiz(); try { sfx('win'); } catch (e) { }
+  if (L.length > 2) ynkListeCiz(); else ynkCiz(); try { sfx('win'); } catch (e) { }
+}
+/* 17.393 (Erdal): ikiden çok yenilik art arda kart olmaz, tek pencerede liste olur; satıra dokununca o yeniliğin kartı açılır */
+let _ynkL = false;
+function ynkListeCiz() {
+  _ynkL = true; const L = _ynkQ, G = ynkGor(); L.forEach(function (o) { G[o.id] = 1; }); try { save(); } catch (e) { }
+  kkMAc('✨ ' + kkL('Yeni açıldı', 'Newly unlocked') + ' · ' + L.length,
+    '<div class="ynk ynkLi">' + L.map(function (o, i) {
+      const src = o.r ? (o.r.indexOf('kucuk-krallik/') === 0 ? o.r : 'kucuk-krallik/' + o.r) : '';
+      return '<button type="button" class="ynkS" data-ynks="' + i + '">' + (src ? '<img src="' + src + '" alt="" onerror="this.outerHTML=\'<span class=&quot;ynkSe&quot;>' + o.e + '</span>\'">' : '<span class="ynkSe">' + o.e + '</span>') + '<span class="ynkSm"><b>' + kkEsc(ynkAd(o)) + '</b><small>' + kkEsc(ynkAck(o)) + '</small></span><i>›</i></button>';
+    }).join('') + '<div class="btns ynkB"><button data-ynk="tamam">' + kkL('Tamam', 'OK') + '</button></div></div>',
+    function (e, b) {
+      if (!b) return; if (b.dataset.ynk === 'tamam') return ynkBitir();
+      if (b.dataset.ynks != null) { _ynkI = +b.dataset.ynks; try { sfx('tap'); } catch (x) { } ynkCiz(); }
+    });
+  const m = $('kkM'); if (m) m.classList.add('ynkM');
 }
 function ynkCiz() {
   const o = _ynkQ && _ynkQ[_ynkI]; if (!o) return ynkBitir();
@@ -177,18 +192,19 @@ function ynkCiz() {
   const n = _ynkQ.length, t = ynkSekme(o), sad = t ? ynkSekmeAd(t) : '';
   const src = o.r ? (o.r.indexOf('kucuk-krallik/') === 0 ? o.r : 'kucuk-krallik/' + o.r) : '';
   const res = src ? '<img loading="lazy" src="' + src + '" alt="" class="ynkR" onerror="this.outerHTML=\'<span class=&quot;ynkE&quot;>' + o.e + '</span>\'">' : '<span class="ynkE">' + o.e + '</span>';
-  let nok = ''; if (n > 1) { nok = '<div class="ynkN">'; for (let i = 0; i < n; i++) nok += '<i' + (i === _ynkI ? ' class="on"' : '') + '></i>'; nok += '</div>'; }
+  let nok = ''; if (n > 1 && !_ynkL) { nok = '<div class="ynkN">'; for (let i = 0; i < n; i++) nok += '<i' + (i === _ynkI ? ' class="on"' : '') + '></i>'; nok += '</div>'; }
   const son = _ynkI >= n - 1;
-  kkMAc('✨ ' + kkL('Yeni açıldı', 'Newly unlocked') + (n > 1 ? ' · ' + (_ynkI + 1) + '/' + n : ''),
+  kkMAc('✨ ' + kkL('Yeni açıldı', 'Newly unlocked') + (n > 1 && !_ynkL ? ' · ' + (_ynkI + 1) + '/' + n : ''),
     '<div class="ynk">' + res +
     '<p class="ynkA">' + kkEsc(ynkAd(o)) + '</p>' +
     '<p class="ynkY">' + kkEsc(kkL('artık kullanılabilir', 'is now available')) + '</p>' +
     '<p class="eff ynkD">' + kkEsc(ynkAck(o)) + '</p>' +
     (sad ? '<p class="ynkW">📍 ' + kkEsc(kkL('Nerede: ', 'Where: ') + sad) + '</p>' : '') + nok +
     '<div class="btns ynkB"><button class="g" data-ynk="git">' + kkL('Git', 'Go') + ' ›</button>' +
-    '<button data-ynk="ileri">' + (son ? kkL('Tamam', 'OK') : kkL('Sonraki', 'Next') + ' (' + (_ynkI + 2) + '/' + n + ')') + '</button></div></div>',
+    '<button data-ynk="' + (_ynkL ? 'liste">' + kkL('Listeye dön', 'Back to list') : 'ileri">' + (son ? kkL('Tamam', 'OK') : kkL('Sonraki', 'Next') + ' (' + (_ynkI + 2) + '/' + n + ')')) + '</button></div></div>',
     function (e, b) {
       if (!b || !b.dataset.ynk) return;
+      if (b.dataset.ynk === 'liste') { try { sfx('tap'); } catch (x) { } return ynkListeCiz(); }
       if (b.dataset.ynk === 'ileri') { _ynkI++; try { sfx('tap'); } catch (x) { } if (_ynkI >= _ynkQ.length) return ynkBitir(); return ynkCiz(); }
       if (b.dataset.ynk === 'git') { _ynkQ = null; _ynkGitT = Date.now(); kkMKapat(); ynkGit(o); } // kalanlar görülmedi: bir süre sonra yeniden gelir
     });
@@ -223,6 +239,7 @@ function ynkInit() {
     '.ynkD{margin:0 auto 8px;max-width:340px;font-size:14px;line-height:1.4}.ynkW{margin:0 0 10px;font-size:12.5px;color:var(--mute)}' +
     '.ynkN{display:flex;justify-content:center;gap:5px;margin:0 0 10px}.ynkN i{width:7px;height:7px;border-radius:50%;background:rgba(127,127,127,.4)}.ynkN i.on{background:var(--altin,#e9c86a)}' +
     '.ynkB{justify-content:center;flex-wrap:nowrap}.ynkB button{flex:1;max-width:170px}' +
+    '.ynkLi{display:flex;flex-direction:column;gap:6px;text-align:left}.ynkLi .ynkS{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;text-align:left;background:rgba(120,90,50,.08)!important;color:inherit!important;border:1px solid var(--line)!important;text-shadow:none!important;border-radius:12px;box-shadow:none;font:inherit}.ynkS img,.ynkSe{flex:none;width:44px;height:44px;object-fit:contain;font-size:32px;line-height:44px;text-align:center}.ynkSm{flex:1;min-width:0}.ynkSm b{display:block;font-size:14.5px}.ynkSm small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;color:var(--mute);font-weight:500}.ynkS i{font-style:normal;color:var(--mute)}.ynkLi .ynkB{margin-top:6px}' +
     '@keyframes kkHosZ{50%{transform:translateY(-6px) rotate(-3deg)}}';
   document.head.appendChild(st);
   // ✕ / arka plana dokunma: kartın kapanışı ynkBitir'e gider

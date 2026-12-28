@@ -140,7 +140,8 @@ function ustaCagir(n, mc) {
   for (let i = 0; i < n; i++) {
     const u = KK_USTA[(Math.random() * KK_USTA.length) | 0], c = K[u.id];
     if (!c) { K[u.id] = { sv: 1, y: 1 }; if (!G[u.b] && D[u.b] && (S.lv[u.b] || 0) >= 1 && ustaYuva(u.b)) G[u.b] = u.id; son.push({ u: u, t: 'yeni' }); }
-    else if ((c.y || 1) < USTA_YMAX) { c.y = (c.y || 1) + 1; son.push({ u: u, t: 'yildiz' }); }
+    // 17.393 (Erdal): komutanla aynı kural: 2★ 1, 3★ 2, 4★ 3, 5★ 4 kart ister
+    else if ((c.y || 1) < USTA_YMAX) { c.yp = (c.yp || 0) + 1; const g = c.y || 1; if (c.yp >= g) { c.y = g + 1; c.yp = 0; son.push({ u: u, t: 'yildiz' }); } else son.push({ u: u, t: 'parca', p: c.yp, g: g }); }
     else {
       S.icz = (S.icz || 0) + 5;
       // uyanışların tamamına yetecek parçadan fazlası birikmez
@@ -156,7 +157,7 @@ function ustaGoster(L) {
   const h = L.map(function (s) {
     const u = s.u;
     return '<div class="ustc' + (s.t === 'yeni' ? ' yeni' : '') + '" data-cg="' + (s.t === 'yeni' ? '#d6a33a' : '#a87fc9') + '"' + (s.t === 'yeni' ? ' data-cgf="1"' : '') + '><span class="usti">' + ustaSimge(u) + '</span><b>' + kkEsc(ustaAd(u)) + '</b><small class="usty">' + ustaYildizYaz(u) + '</small><small>' + kkEsc(kkT(D[u.b].n)) + '</small><em>' +
-      (s.t === 'yeni' ? kkL('YENİ!', 'NEW!') : s.t === 'yildiz' ? kkL('+1 yıldız', '+1 star') : (s.p ? kkL('✦ parça ', '✦ shard ') + Math.min(s.p, ustaUyanGerek(u)) + '/' + ustaUyanGerek(u) + (s.p >= ustaUyanGerek(u) ? ' ✓' : '') + '<br>' : '') + ICZ_IKH + ' +5 ' + kkL('icazet', 'licences')) + '</em></div>';
+      (s.t === 'yeni' ? kkL('YENİ!', 'NEW!') : s.t === 'yildiz' ? kkL('+1 yıldız', '+1 star') : s.t === 'parca' ? kkL('parça ', 'shard ') + s.p + '/' + s.g : (s.p ? kkL('✦ parça ', '✦ shard ') + Math.min(s.p, ustaUyanGerek(u)) + '/' + ustaUyanGerek(u) + (s.p >= ustaUyanGerek(u) ? ' ✓' : '') + '<br>' : '') + ICZ_IKH + ' +5 ' + kkL('icazet', 'licences')) + '</em></div>';
   }).join('');
   const n = S.ustaC || 0;
   kkMAc(USTA_IKH + ' ' + kkL('Üstat çağrısı', 'Master call'), '<div class="ustg' + (L.length === 1 ? ' tek' : '') + '">' + h + '</div>' +
@@ -183,7 +184,7 @@ function ustaUyandir(id) {
   toast('✦ ' + ustaAd(u) + kkL(' uyandı: ✦' + c.u + ' · Sv sınırı ' + ustaCap(u), ' awakened: ✦' + c.u + ' · level cap ' + ustaCap(u))); save(); render(); ustaSekmeCiz(true);
 }
 function ustaUyanHtml(u) {
-  if (ustaYildiz(u) < USTA_YMAX) return '<p class="eff" style="margin:10px 0 0"><small>★ ' + kkL('Aynı üstat çağrıda yeniden gelince kendi kartıyla bir yıldız kazanır. 5★’dan sonra kartları uyanış parçası olur.', 'When this master comes again in a call, the card gives it a star. After 5★ its cards become awakening shards.') + '</small></p>';
+  if (ustaYildiz(u) < USTA_YMAX) return '<p class="eff" style="margin:10px 0 0"><small>★ ' + '<b>' + kkL('Yıldız parçası ', 'Star shards ') + ((ustaKart(u) || {}).yp || 0) + '/' + ustaYildiz(u) + '.</b> ' + kkL('Aynı üstat çağrıda yeniden gelince parça verir (komutanlarla aynı kural: 2★ 1, 3★ 2, 4★ 3, 5★ 4). 5★’dan sonra kartları uyanış parçası olur.', 'When this master comes again it gives a shard (same rule as commanders: 1 for 2★, 2 for 3★, 3 for 4★, 4 for 5★). After 5★ its cards become awakening shards.') + '</small></p>';
   const n = ustaUyan(u), c = ustaKart(u), g = ustaUyanGerek(u), p = c.p || 0, tam = n >= USTA_UMAX;
   return '<div class="ustuy"><b>✦ ' + kkL('Uyanış ', 'Awakening ') + n + '/' + USTA_UMAX + (tam ? '' : ' <small>' + kkL('parça ', 'shards ') + p + '/' + g + '</small>') + '</b>' +
     (tam ? '<small>' + kkL('Bu üstat tam ustalaştı.', 'This master is fully mastered.') + '</small>'
@@ -267,7 +268,7 @@ function ustaSekmeHtml() {
     (n >= 10 ? '<button class="sm" data-uc="10">' + USTA_IKH + ' ×10</button>' : '') +
     '<button class="sm g" data-ucm="1"' + ((S.mc || 0) >= USTA_MC ? '' : ' disabled') + '>💎 ' + USTA_MC + kkL(' ile çağır', ' call') + '</button></div>';
   if (S.ustaHed) { const oto = ustaOtoPlan().length; if (oto) h += '<div class="btns" style="justify-content:center;margin-top:8px"><button class="sm" data-uoto="1" style="min-width:70%">🪄 ' + kkL('Boştakileri otomatik yerleştir', 'Auto-place idle masters') + ' (' + oto + ')</button></div>'; }
-  h += '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Çağrı: her binanın her 5 seviyesi +1. İcazet: biten yükseltme +1, görev ödülü +3, zafer +1. Bir binada üstat çalıştırmak için o binanın yuvasını Araştırma › Üstatlar dalında aç (Ana bina yuvası açık gelir). Aynı üstat yeniden gelirse yıldızı artar; yıldız seviye sınırını yükseltir (5 + 5 × yıldız). 5★ üstadın kendi kartı uyanış parçası (✦) olur; uyanış sınırı 5’er artırır.', 'Calls: +1 for every 5 levels of each building. Licences: +1 per finished upgrade, +3 per quest reward, +1 per victory. To put a master to work in a building, open its slot under Research › Masters (the Town hall slot is open from the start). A repeat raises the star; stars raise the level cap (5 + 5 × stars). A 5★ master’s own cards become awakening shards (✦); each awakening raises the cap by 5.') + '</small></p></article>';
+  h += '<p class="eff" style="margin:10px 0 0"><small>' + kkL('Çağrı: her binanın her 5 seviyesi +1. İcazet: biten yükseltme +1, görev ödülü +3, zafer +1. Bir binada üstat çalıştırmak için o binanın yuvasını Araştırma › Üstatlar dalında aç (Ana bina yuvası açık gelir). Aynı üstat yeniden gelirse yıldız parçası verir; yıldız seviye sınırını yükseltir (5 + 5 × yıldız). 5★ üstadın kendi kartı uyanış parçası (✦) olur; uyanış sınırı 5’er artırır.', 'Calls: +1 for every 5 levels of each building. Licences: +1 per finished upgrade, +3 per quest reward, +1 per victory. To put a master to work in a building, open its slot under Research › Masters (the Town hall slot is open from the start). A repeat raises the star; stars raise the level cap (5 + 5 × stars). A 5★ master’s own cards become awakening shards (✦); each awakening raises the cap by 5.') + '</small></p></article>';
   if (sahip.length) {
     // 17.362: iki sütunlu küçük kartlar; Yükselt ve Ata dokununca açılan pencerede (ustaKartAc)
     h += '<div class="ustl">' + sahip.map(function (u) {

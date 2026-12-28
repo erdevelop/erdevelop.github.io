@@ -1,7 +1,7 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Etkinlik takvimi: Gün → Hafta → Ay → Yıl zinciri
-   · Gün: günlük işlerden ve saat pencerelerinden ⭐ kazanılır; 20/40/60/80/100 ⭐'de günlük sandıklar.
-   · Hafta: günlerin ⭐'i haftalık sayaca akar; 300/500/700 ⭐'de haftalık sandıklar. Her haftalık kademe 1 mühür + sezon puanı verir.
+   · Gün: günlük işlerden ve saat pencerelerinden 🎯 kazanılır; 20/40/60/80/100 🎯'de günlük sandıklar.
+   · Hafta: günlerin 🎯'i haftalık sayaca akar; 300/500/700 🎯'de haftalık sandıklar. Her haftalık kademe 1 mühür + sezon puanı verir.
    · Ay: mühürler aylık mühür yolunu açar (3/6/9/12). 9 mühüre ulaşan ay, yıl defterine madalya olarak işlenir.
    · Yıl: madalya sayısına göre yıllık ödüller ve kalıcı bonuslar; yıl içinde takvim günlerine bağlı özel etkinlikler.
    Saatler cihazın yerel saatidir. Alınmamış sandıklar dönem bitince kaybolmaz, kendiliğinden verilir.
@@ -52,7 +52,7 @@ const TK_PENCERE_Y = 10;
 // takvim günlerine bağlı yıllık özel etkinlikler (ay 1-12, gün; bitiş dahil)
 // 17.284: oyun tüm dünyada oynanacağı için yerel bayramlar (23 Nisan, Hıdırellez, Cumhuriyet) herkese uyan mevsim şenliklerine çevrildi
 const TK_OZEL = [
-  { id: 'yilbasi', i: '🎆', n: ['Yılbaşı Şenliği', 'New Year Festival'], b: [12, 28], s: [1, 3], d: ['Yeni yılı kutla: kazandığın her ⭐ şenlik puanı olur.', 'Celebrate the new year: every ⭐ you earn becomes festival points.'] },
+  { id: 'yilbasi', i: '🎆', n: ['Yılbaşı Şenliği', 'New Year Festival'], b: [12, 28], s: [1, 3], d: ['Yeni yılı kutla: kazandığın her 🎯 şenlik puanı olur.', 'Celebrate the new year: every 🎯 you earn becomes festival points.'] },
   { id: 'kar', i: '⛄', n: ['Kar Şenliği', 'Snow Festival'], b: [2, 5], s: [2, 11], d: ['Kışın tam ortası: buz heykelleri dikildi, kızaklar hazır.', 'The heart of winter: ice sculptures are up and the sledges are ready.'] }, // 17.370
   { id: 'bahar', i: '🎈', n: ['Bahar Şenliği', 'Spring Fair'], b: [4, 21], s: [4, 25], d: ['Kış bitti: krallıkta balonlar uçuyor, panayır kuruldu.', 'Winter is over: balloons fly and the fair opens in the kingdom.'] },
   { id: 'cicek', i: '🌹', n: ['Çiçek Şenliği', 'Blossom Festival'], b: [5, 4], s: [5, 7], d: ['Bahçeler çiçek açtı: dileğini çiçeğe bağla, ödülünü al.', 'The gardens bloom: tie a wish to a flower, earn a reward.'] },
@@ -70,7 +70,7 @@ const TK_OZEL_ODUL = [
 // 17.370: her kademe ayrıca o şenliğe özel bir hatıra verir (senlik.js SN)
 const TK_OZEL_PARCA = ['eser', 'sus', 'kale', 'son'];
 function tkOzelOdul(e, yil, al) { return TK_OZEL_ODUL.map(function (o, i) { return Object.assign({ sn: [e.id, TK_OZEL_PARCA[i], yil, al && al[i]] }, o); }); }
-const TK_OZEL_CARP = 1.5; // özel etkinlikte ⭐ ×1,5
+const TK_OZEL_CARP = 1.5; // özel etkinlikte 🎯 ×1,5
 
 /* ---------- zaman anahtarları (yerel) ---------- */
 // 17.220: dilim ve günlük görev simgeleri resimli (ikon/*.webp, yoksa emoji)
@@ -190,7 +190,7 @@ function tkOzelKey(e) { // yılbaşı gibi yıl atlayan etkinlikler başladıkla
 }
 function tkOzelYil(e) { return +tkOzelKey(e).slice(e.id.length); }
 function tkOzelDurum(e) { const T = tk(), k = tkOzelKey(e); if (!T.oz[k]) T.oz[k] = { p: 0, s: {} }; return T.oz[k]; }
-// ⭐ ekle: gün, hafta ve (varsa) özel etkinlik sayaçlarına
+// 🎯 ekle: gün, hafta ve (varsa) özel etkinlik sayaçlarına
 function tkYildiz(n, neden) {
   const T = tk(), oz = tkOzelAktif(); let v = n; if (oz) v = Math.round(n * TK_OZEL_CARP);
   T.g.p += v;
@@ -204,7 +204,7 @@ function tkYildiz(n, neden) {
     }
   });
   if (oz) { const O = tkOzelDurum(oz), j = Math.floor(O.p / SN_JT_YILDIZ); O.p += v; snl().jt += Math.floor(O.p / SN_JT_YILDIZ) - j; }
-  try { toast('+' + v + '⭐' + (neden ? ' · ' + neden : '')); } catch (e) { }
+  try { toast('+' + v + '🎯' + (neden ? ' · ' + neden : '')); } catch (e) { }
 }
 function tkKontrol() {
   const T = tk(); let deg = false;
@@ -264,29 +264,29 @@ function tkOdulListe(esik, odul, v, alinan, tur, birim) {
 }
 function tkGunHtml() {
   const T = tk(), L = tkIsler(), oz = tkOzelAktif();
-  let s = (oz ? '<div class="tkoz">' + tkOzIk(oz) + ' <b>' + kkEsc(kkL(oz.n[0], oz.n[1])) + '</b> · ' + kkL('⭐ ×1,5', '⭐ ×1.5') + ' <a href="#" data-tks="o">' + kkL('ayrıntı', 'details') + ' ›</a></div>' : '');
-  s += '<div class="tkh"><span>' + kkL('Bugünkü yıldız', 'Today’s stars') + '</span><b>' + T.g.p + ' ⭐</b></div>' + tkBar(T.g.p, 100, TK_GUN_ESIK, 'g', T.g.s);
+  let s = (oz ? '<div class="tkoz">' + tkOzIk(oz) + ' <b>' + kkEsc(kkL(oz.n[0], oz.n[1])) + '</b> · ' + kkL('🎯 ×1,5', '🎯 ×1.5') + ' <a href="#" data-tks="o">' + kkL('ayrıntı', 'details') + ' ›</a></div>' : '');
+  s += '<div class="tkh"><span>' + kkL('Bugünkü puan', 'Today’s points') + '</span><b>' + T.g.p + ' 🎯</b></div>' + tkBar(T.g.p, 100, TK_GUN_ESIK, 'g', T.g.s);
   s += '<h4>' + kkL('Saat pencereleri', 'Time windows') + '</h4><div class="tkpl">' + TK_PENCERE.map(function (p) {
     const d = tkPencereDurum(p);
-    return '<div class="tkp ' + d + '"><span class="tki">' + tkIk(p) + '</span><span class="tkt"><b>' + kkEsc(kkL(p.n[0], p.n[1])) + ' <small>' + tkSaatYaz(p.b) + '–' + tkSaatYaz(p.s) + '</small></b><small>' + kkEsc(kkL(p.d[0], p.d[1])) + ' · +' + TK_PENCERE_Y + '⭐</small></span>' +
+    return '<div class="tkp ' + d + '"><span class="tki">' + tkIk(p) + '</span><span class="tkt"><b>' + kkEsc(kkL(p.n[0], p.n[1])) + ' <small>' + tkSaatYaz(p.b) + '–' + tkSaatYaz(p.s) + '</small></b><small>' + kkEsc(kkL(p.d[0], p.d[1])) + ' · +' + TK_PENCERE_Y + '🎯</small></span>' +
       (d === 'acik' ? '<button class="sm" data-tkp="' + p.id + '">' + kkL('Katıl', 'Join') + '</button>' : d === 'ok' ? '<em>✓</em>' : d === 'gelecek' ? '<em class="tkg">' + tkSaatYaz(p.b) + '</em>' : '<em class="tkg">' + kkL('kaçtı', 'missed') + '</em>') + '</div>';
   }).join('') + '</div>';
   // 17.115: Görevler'deki gibi tek satır: simge, ad, ince çubuk, ödül; sağda sayı ya da ✓. Bitenler alta iner.
   const LS = L.map(function (x, i) { return { x: x, i: i, ok: !!T.g.c[x.id] }; }).sort(function (a, b) { return (a.ok - b.ok) || (a.i - b.i); });
   s += '<h4>' + kkL('Günlük işler', 'Daily tasks') + ' <small>' + LS.filter(function (r) { return r.ok; }).length + '/' + LS.length + '</small></h4><div class="tkil">' + LS.map(function (r) {
     const x = r.x, ok = r.ok, pc = Math.round(100 * Math.min(1, x.h ? x.v / x.h : 0));
-    return '<div class="tki2' + (ok ? ' ok' : '') + '"><span class="tki">' + tkIk(x) + '</span><span class="tkt"><b>' + kkEsc(kkL(x.n[0], x.n[1])) + '</b>' + (ok ? '' : '<i class="tkpb"><i style="width:' + pc + '%"></i></i><small>+' + x.y + '⭐</small>') + '</span><em>' + (ok ? '✓' : fmt(Math.min(x.v, x.h)) + '/' + fmt(x.h)) + '</em></div>';
+    return '<div class="tki2' + (ok ? ' ok' : '') + '"><span class="tki">' + tkIk(x) + '</span><span class="tkt"><b>' + kkEsc(kkL(x.n[0], x.n[1])) + '</b>' + (ok ? '' : '<i class="tkpb"><i style="width:' + pc + '%"></i></i><small>+' + x.y + '🎯</small>') + '</span><em>' + (ok ? '✓' : fmt(Math.min(x.v, x.h)) + '/' + fmt(x.h)) + '</em></div>';
   }).join('') + '</div>';
-  s += tkOdulListe(TK_GUN_ESIK, TK_GUN_ODUL, T.g.p, T.g.s, 'g', '⭐');
+  s += tkOdulListe(TK_GUN_ESIK, TK_GUN_ODUL, T.g.p, T.g.s, 'g', '🎯');
   return s;
 }
 function tkHaftaHtml() {
   const T = tk(), gn = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], gne = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], g0 = T.h.k * 7 - 3, bug = tkGunNo();
-  let s = '<div class="tkh"><span>' + kkL('Bu hafta', 'This week') + '</span><b>' + T.h.p + ' ⭐</b></div>' + tkBar(T.h.p, 700, TK_HAFTA_ESIK, 'h', T.h.s);
+  let s = '<div class="tkh"><span>' + kkL('Bu hafta', 'This week') + '</span><b>' + T.h.p + ' 🎯</b></div>' + tkBar(T.h.p, 700, TK_HAFTA_ESIK, 'h', T.h.s);
   s += '<div class="tkgun">' + gn.map(function (n, i) { const k = g0 + i, v = T.h.gl[k] || 0; return '<div class="' + (k === bug ? 'bug' : k > bug ? 'ile' : '') + '"><small>' + kkL(n, gne[i]) + '</small><b>' + (k > bug ? '·' : v) + '</b></div>'; }).join('') + '</div>';
-  s += '<p class="eff tkn2">' + kkL('Her haftalık kademe 1 📜 mühür ve sezon yolu puanı verir. 700 ⭐ için her gün kusursuz oynaman gerekmez: 5 iyi gün yeter.', 'Each weekly tier gives 1 📜 seal and season-path points. You don’t need 7 perfect days for 700 ⭐: 5 good days are enough.') + '</p>';
-  try { const e = etkTanim(); if (etkAcik()) s += '<p class="eff tkn2">' + (typeof etkIk === 'function' ? etkIk(e) : e.i) + ' ' + kkL('Bu haftanın etkinliği: ', 'This week’s event: ') + '<b>' + kkEsc(kkL(e.n, e.ne)) + '</b> · ' + kkL('kademe ödüllerini aldıkça +30⭐', '+30⭐ for each tier reward you claim') + '</p>'; } catch (e) { }
-  s += tkOdulListe(TK_HAFTA_ESIK, TK_HAFTA_ODUL, T.h.p, T.h.s, 'h', '⭐');
+  s += '<p class="eff tkn2">' + kkL('Her haftalık kademe 1 📜 mühür ve sezon yolu puanı verir. 700 🎯 için her gün kusursuz oynaman gerekmez: 5 iyi gün yeter.', 'Each weekly tier gives 1 📜 seal and season-path points. You don’t need 7 perfect days for 700 🎯: 5 good days are enough.') + '</p>';
+  try { const e = etkTanim(); if (etkAcik()) s += '<p class="eff tkn2">' + (typeof etkIk === 'function' ? etkIk(e) : e.i) + ' ' + kkL('Bu haftanın etkinliği: ', 'This week’s event: ') + '<b>' + kkEsc(kkL(e.n, e.ne)) + '</b> · ' + kkL('kademe ödüllerini aldıkça +30🎯', '+30🎯 for each tier reward you claim') + '</p>'; } catch (e) { }
+  s += tkOdulListe(TK_HAFTA_ESIK, TK_HAFTA_ODUL, T.h.p, T.h.s, 'h', '🎯');
   return s;
 }
 function tkAyHtml() {
@@ -320,15 +320,15 @@ function tkOzelHtml() {
   const e = tkOzelAktif(), alt = snDukHtml() + snHatiraHtml();
   if (!e) { const x = tkSiradaki(); return '<div class="tkoz big">' + tkOzIk(x.e) + ' <b>' + kkEsc(kkL(x.e.n[0], x.e.n[1])) + '</b><br><small>' + kkL(x.g + ' gün sonra başlıyor', 'Starts in ' + x.g + (x.g > 1 ? ' days' : ' day')) + ' · ' + tkTarih(x.e.b) + ' – ' + tkTarih(x.e.s) + '</small></div>' + alt; }
   const O = tkOzelDurum(e);
-  return '<div class="tkoz big">' + tkOzIk(e) + ' <b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><br><small>' + kkEsc(kkL(e.d[0], e.d[1])) + ' ' + kkL('Bu sürede kazandığın her ⭐ ×1,5 sayılır.', 'Every ⭐ you earn now counts ×1.5.') + '</small></div>' +
-    '<div class="tkh"><span>' + kkL('Şenlik puanı', 'Festival points') + '</span><b>' + O.p + ' ⭐</b></div>' + tkBar(O.p, 600, TK_OZEL_ESIK, 'o', O.s) + tkOdulListe(TK_OZEL_ESIK, tkOzelOdul(e, tkOzelYil(e), O.s), O.p, O.s, 'o', '⭐') + (typeof avHtml === 'function' ? avHtml('o') : '') + alt;
+  return '<div class="tkoz big">' + tkOzIk(e) + ' <b>' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><br><small>' + kkEsc(kkL(e.d[0], e.d[1])) + ' ' + kkL('Bu sürede kazandığın her 🎯 ×1,5 sayılır.', 'Every 🎯 you earn now counts ×1.5.') + '</small></div>' +
+    '<div class="tkh"><span>' + kkL('Şenlik puanı', 'Festival points') + '</span><b>' + O.p + ' 🎯</b></div>' + tkBar(O.p, 600, TK_OZEL_ESIK, 'o', O.s) + tkOdulListe(TK_OZEL_ESIK, tkOzelOdul(e, tkOzelYil(e), O.s), O.p, O.s, 'o', '🎯') + (typeof avHtml === 'function' ? avHtml('o') : '') + alt;
 }
 function tkCiz() {
   const m = $('kkM'); if (!m || m.classList.contains('hide') || !m.querySelector('#tkPanel')) return;
   const b = $('tkPanel'), h = tkPanelIc(); if (typeof kkYaz === 'function') kkYaz(b, h); else b.innerHTML = h;
 }
 function tkPanelIc() {
-  const T = tk(), oz = tkOzelAktif(), sek = [['g', kkL('Gün', 'Day'), T.g.p + '⭐'], ['h', kkL('Hafta', 'Week'), T.h.p + '⭐'], ['a', kkL('Ay', 'Month'), T.a.m + '📜'], ['y', kkL('Yıl', 'Year'), tkMadalya() + '🏅']];
+  const T = tk(), oz = tkOzelAktif(), sek = [['g', kkL('Gün', 'Day'), T.g.p + '🎯'], ['h', kkL('Hafta', 'Week'), T.h.p + '🎯'], ['a', kkL('Ay', 'Month'), T.a.m + '📜'], ['y', kkL('Yıl', 'Year'), tkMadalya() + '🏅']];
   sek.push(['o', oz ? tkOzIk(oz) : '🎉', kkL('Şenlik', 'Festival')]);
   const hz = tkHazirSek(); if (tkAcikPencere()) hz.g++; // 17.385: alınacak ödülü (ya da açık saat penceresi) olan sekmede kırmızı nokta
   return '<div class="tksk">' + sek.map(function (x) { const n = hz[x[0]]; return '<button class="' + (tkSekme === x[0] ? 'on' : '') + (n ? ' hz' : '') + '" data-tks="' + x[0] + '"' + (n ? ' title="' + kkL('Alınacak ödül var', 'Reward to claim') + '"' : '') + '>' + x[1] + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>' +
@@ -351,7 +351,7 @@ function tkOzetHtml() {
   if (hz) yan = '<b class="tkhz">🎁 ' + hz + kkL(' ödül hazır', ' ready') + '</b>';
   else if (p) yan = '<b class="tkhz">' + tkIk(p) + ' ' + kkEsc(kkL(p.n[0], p.n[1])) + kkL(' açık', ' open') + '</b>';
   else { const s = tkSaat(), g = TK_PENCERE.find(function (x) { return x.b > s && !T.g.w[x.id]; }); if (g) yan = '<small>' + g.i + ' ' + tkSaatYaz(g.b) + '</small>'; }
-  return '<span class="tki">📅</span><span class="tkt"><b>' + kkL('Etkinlikler', 'Events') + (oz ? ' · ' + tkOzIk(oz) + ' ' + kkEsc(kkL(oz.n[0], oz.n[1])) : '') + '</b><small>' + kkL('Bugün ', 'Today ') + T.g.p + '⭐ · ' + kkL('Hafta ', 'Week ') + T.h.p + '⭐ · ' + T.a.m + '📜 · ' + tkMadalya() + '🏅' + (oz ? '' : (function (x) { return x && x.g < 15 ? '<br>' + tkOzIk(x.e) + ' ' + kkEsc(kkL(x.e.n[0], x.e.n[1])) + kkL(' ' + x.g + ' gün sonra', ' in ' + x.g + (x.g > 1 ? ' days' : ' day')) : ''; })(tkSiradaki())) + '</small></span>' + yan + '<span class="tko2">›</span>';
+  return '<span class="tki">📅</span><span class="tkt"><b>' + kkL('Etkinlikler', 'Events') + (oz ? ' · ' + tkOzIk(oz) + ' ' + kkEsc(kkL(oz.n[0], oz.n[1])) : '') + '</b><small>' + kkL('Bugün ', 'Today ') + T.g.p + '🎯 · ' + kkL('Hafta ', 'Week ') + T.h.p + '🎯 · ' + T.a.m + '📜 · ' + tkMadalya() + '🏅' + (oz ? '' : (function (x) { return x && x.g < 15 ? '<br>' + tkOzIk(x.e) + ' ' + kkEsc(kkL(x.e.n[0], x.e.n[1])) + kkL(' ' + x.g + ' gün sonra', ' in ' + x.g + (x.g > 1 ? ' days' : ' day')) : ''; })(tkSiradaki())) + '</small></span>' + yan + '<span class="tko2">›</span>';
 }
 let _tkT = 0;
 function tkRender() {
@@ -385,7 +385,7 @@ function tkInit() {
   // üst çubukta 📅
   const hdr = document.querySelector('.clk .hdr');
   if (hdr && !$('tkBtn')) { const b = document.createElement('button'); b.id = 'tkBtn'; b.className = 'mini'; b.type = 'button'; b.title = kkL('Etkinlikler', 'Events'); b.setAttribute('aria-label', b.title); b.innerHTML = '📅<span class="prz hide"></span>'; const p = $('postaBtn'); hdr.insertBefore(b, p || $('ayarBtn') || null); b.addEventListener('click', function () { tkAc(); }); }
-  // haftalık etkinlik kademe ödülü → +30⭐
+  // haftalık etkinlik kademe ödülü → +30🎯
   if (typeof etkAl === 'function' && !etkAl._tk) { const eski = etkAl; const y = function (i) { const e = etk(), once = (e.al || []).slice(); const r = eski.apply(this, arguments); try { const sonra = etk().al || []; if (sonra[i] && !once[i]) tkYildiz(30, kkL('Haftalık etkinlik', 'Weekly event')); } catch (x) { } return r; }; y._tk = 1; window.etkAl = y; }
   // yıllık kalıcı bonuslar
   if (typeof kkCarp === 'function' && !kkCarp._tk) { const eski = kkCarp; const y = function (r) { const K = (S.tk && S.tk.kal) || {}; let x = eski.apply(this, arguments); if (K.uretim && typeof r === 'string' && r.length === 1 && 'wsfai'.indexOf(r) >= 0) x *= 1 + K.uretim; return x; }; y._tk = 1; window.kkCarp = y; }

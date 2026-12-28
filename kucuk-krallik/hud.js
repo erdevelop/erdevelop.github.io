@@ -371,6 +371,9 @@ function hudInit() {
     'html.hudOn .hudSol{bottom:calc(138px + env(safe-area-inset-bottom,0px))}html.hudOn body.kkGez #toast{bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}' +
     // 17.138: ana ekranda bildirim (toast) karar/olay satırlarının ve güçlendirme çiplerinin üstünde çıkar (hudbil.js --hbUst), onları örtmesin
     'html.hudOn.hudOn body.kkEv #toast{bottom:calc(var(--hbUst,180px) + 10px)!important}' +
+    // 17.393: savaş sahnesi ya da pencere açıkken bildirim yazıların üstüne binmez, ekranın en altına iner; alt düğmelerin ardına köyün seviye rozetleri karışmaz
+    'html.hudOn.hudOn body:has(#kkSah:not(.hide)) #toast{bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}html.hudOn body:has(#kkM:not(.hide)) #toast{bottom:auto!important;top:calc(8px + env(safe-area-inset-top,0px))!important}' +
+    'html.hudOn body.kkEv #kkHud .hudAlt::before{content:"";position:absolute;left:-14px;right:-14px;bottom:calc(-10px - env(safe-area-inset-bottom,0px));height:96px;background:linear-gradient(rgba(20,13,7,0),rgba(20,13,7,.96) 60%);pointer-events:none;z-index:-1}' +
     '@media (max-height:560px){html.hudOn body.kkEv main>#haberv:not(.hide){left:calc(max(10px,env(safe-area-inset-left,0px)) + 132px);right:calc(50% + 40px);bottom:calc(16px + env(safe-area-inset-bottom,0px))}html.hudOn .hudSol{bottom:calc(84px + env(safe-area-inset-bottom,0px))}html.hudOn body.kkGez #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}}' +
     // 17.103: rehberin gösterdiği alt sekme seçili sekmeyle karışmasın: altın çerçeve yerine beyaz nabız halkası
     'html.hudBol body #tabs .tab.kkparla{outline:0!important;animation:none!important}html.hudBol body #tabs .tab.kkparla .tik{border-color:#fff;animation:hudRehber 1.3s ease-out infinite}' +

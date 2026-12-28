@@ -34,7 +34,7 @@ function sbBildir(d) {
     document.body.appendChild(el);
     el.addEventListener('click', function (e) {
       if (e.target.id === 'sbBilX') { el.classList.remove('on'); return; }
-      if (e.target.id === 'sbBilR') { const rid = el.dataset.rid; el.classList.remove('on'); try { if (typeof mapKapa === 'function' && window.mapOpen) mapKapa(); kkRapGoster(+rid || rid); } catch (er) { } }
+      if (e.target.id === 'sbBilR') { const rid = el.dataset.rid; el.classList.remove('on'); try { if (typeof mapKapa === 'function' && window.mapOpen) mapKapa(); if (rid === 'posta') { if (typeof postaAc === 'function') postaAc('savas'); return; } kkRapGoster(+rid || rid); } catch (er) { } }
     });
   }
   const c = d.cap || {}, lost = Math.max(0, Math.round(kkTot(c.A0 || {}) - kkTot(c.A1 || {})));
@@ -44,6 +44,23 @@ function sbBildir(d) {
   el.classList.toggle('yen', !d.win); el.classList.add('on');
   clearTimeout(_sbT); _sbT = setTimeout(function () { el.classList.remove('on'); }, 6500);
 }
+
+/* 17.393: sahne açılamayan savaşlar tek satırda toplanır; oyuncu ekrana dönünce (ilk dokunuşta) gösterilir */
+let _sbL = [];
+function sbBirik(d) {
+  _sbL.push(d); if (_sbL.length > 200) _sbL.shift();
+  if (!document.hidden && Date.now() - kkSonDokun <= SAH_BOSTA) sbBirikGoster();
+}
+function sbBirikGoster() {
+  if (!_sbL.length || document.hidden) return; const L = _sbL.splice(0);
+  if (L.length === 1) return sbBildir(L[0]);
+  sbBildir(L[L.length - 1]);
+  const z = L.filter(function (d) { return d.win; }).length, kay = L.reduce(function (a, d) { const c = d.cap || {}; return a + Math.max(0, Math.round(kkTot(c.A0 || {}) - kkTot(c.A1 || {}))); }, 0);
+  $('sbBilM').textContent = '⚔️ ' + kkL(L.length + ' savaş bitti: ' + z + ' zafer' + (L.length - z ? ', ' + (L.length - z) + ' yenilgi' : ''), L.length + ' battles ended: ' + z + ' won' + (L.length - z ? ', ' + (L.length - z) + ' lost' : '')) + kkL(' · kayıp ', ' · losses ') + fmt(kay);
+  $('sbBil').classList.toggle('yen', z < L.length);
+  const r = $('sbBilR'); r.textContent = kkL('Raporlar', 'Reports'); r.classList.remove('hide'); $('sbBil').dataset.rid = 'posta';
+}
+addEventListener('pointerdown', function () { setTimeout(function () { if (!window.kkSahneAkt) sbBirikGoster(); }, 400); }, { passive: true });
 
 /* Ayarlar kartı */
 function sbKartCiz() {

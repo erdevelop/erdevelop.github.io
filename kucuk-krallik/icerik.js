@@ -378,7 +378,7 @@ const ACH_ACK = {
   ter: ['{n} bölge fethet.', 'Conquer {n} regions.'], cr: ['{n} taç kazan.', 'Earn {n} crown.'], score: ['{n} lord gücüne ulaş.', 'Reach {n} lord power.'], wave: ['{n} düşman dalgasını geç.', 'Get past {n} enemy waves.'],
   lw: ['{n} lord yen.', 'Defeat {n} lords.'], kah: ['{n} kahramanın olsun.', 'Have {n} heroes.'], etk: ['Bir haftalık etkinliği sonuna kadar tamamla.', 'Complete a weekly event to the end.'],
   ejd: ['{n} ejderha yen.', 'Defeat {n} dragons.'], sancak: ['{n} sancak topla.', 'Collect {n} banners.'], boss: ['{n} kuşatma kazan.', 'Win {n} sieges.'], stg5: ['İmparatorluk çağına ulaş.', 'Reach the Empire age.'],
-  ust5: ['{n} binayı 5 yıldıza çıkar.', 'Bring {n} buildings to 5 stars.'], ust: ['Binalarında toplam {n} yıldız topla.', 'Collect {n} stars on your buildings in total.'], ada: ['Liman seferlerinde {n} ada ele geçir.', 'Take {n} isles on harbour voyages.'],
+  ust5: ['{n} binayı tam ustalaştır (🏅5).', 'Fully master {n} buildings (🏅5).'], ust: ['Binalarında toplam {n} ustalık topla.', 'Collect {n} mastery levels on your buildings in total.'], ada: ['Liman seferlerinde {n} ada ele geçir.', 'Take {n} isles on harbour voyages.'],
   hyd: ['Aranan haydutlardan {n} tanesini yakala.', 'Catch {n} wanted bandits.'], kule: ['Sonsuz kulede {n}. kata ulaş.', 'Reach floor {n} of the Endless tower.'], muze: ['Müzede {n} eser sergile.', 'Display {n} artefacts in the museum.'],
   dstY: ['Destan seferlerinde {n} yıldız topla.', 'Collect {n} stars in the Saga campaigns.'], kyol: ['Kervan yolunda {n} başarılı baskın yap.', 'Win {n} raids on the Caravan road.'], byrs1: ['Binek yarışında {n} kez birinci ol.', 'Finish first in {n} mount races.'],
   tsr: ['Günün tarih sorusunu {n} kez doğru bil.', 'Answer the daily history question right {n} times.'], taht: ['Taht kalesini ele geçir.', 'Take the Throne Keep.'], sus: ['Köyüne {n} süs yerleştir.', 'Place {n} decorations in your village.']
@@ -616,6 +616,7 @@ function icerikInit() {
   try { if (typeof hzcInit === 'function') hzcInit(); } catch (e) { console.error('hzcInit', e); }
   try { if (typeof kvzInit === 'function') kvzInit(); } catch (e) { console.error('kvzInit', e); }
   try { if (typeof ansInit === 'function') ansInit(); } catch (e) { console.error('ansInit', e); }
+  try { if (typeof dnsInit === 'function') dnsInit(); } catch (e) { console.error('dnsInit', e); }
   try { if (typeof ynkInit === 'function') ynkInit(); } catch (e) { console.error('ynkInit', e); }
   try { if (typeof tyInit === 'function') tyInit(); } catch (e) { console.error('tyInit', e); }
   try { if (typeof koyInit === 'function') koyInit(); } catch (e) { console.error('koyInit', e); }

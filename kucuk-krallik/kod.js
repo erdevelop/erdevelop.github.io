@@ -164,7 +164,7 @@ function kodKomut(ham) {
   if (t === 'bitir' || t === 'hepsini bitir') return '⏩ ' + kodBitir() + kkL(' iş bitirildi', ' jobs finished');
   if (t === 'doldur' || t === 'depo doldur') { ['w', 's', 'f', 'a', 'i'].forEach(function (r) { S[r] = Math.max(S[r] || 0, C); }); return '📦 ' + kkL('Depo dolduruldu', 'Storage filled'); }
   if (t === 'iyilestir' || t === 'revir') { let n = 0; for (const k in (S.revir || {})) { const v = S.revir[k] | 0; if (v > 0) { S.ar[k] = (S.ar[k] || 0) + v; n += v; } } S.revir = {}; return '🧪 ' + fmt(n) + kkL(' yaralı iyileşti', ' wounded healed'); }
-  if (t === 'baskin' || t === 'baskin gelsin') { S.raidT = 0; return '⚔️ ' + kkL('Baskın zamanlayıcısı sıfırlandı', 'Raid timer reset'); }
+  if (t === 'baskin' || t === 'baskin gelsin') { S.rbS = 1; S.draid = null; S.raidT = Date.now() - 1; return '⚔️ ' + kkL('Baskın zamanlayıcısı sıfırlandı', 'Raid timer reset'); }
   if (t === 'lonca bekleme sifirla' || t === 'lonca bekleme') { kAyar.loncaCik = 0; kSak(); try { if (typeof loncaYenile === 'function') loncaYenile(); } catch (e) { } return '🤝 ' + kkL('Lonca bekleme süresi sıfırlandı', 'Guild cooldown reset'); }
   if (t === 'tum sekmeler' || t === 'sekmeler') { S.sekA = S.sekA || {}; S.tur = S.tur || {}; (typeof KK_SEKME_SIRA !== 'undefined' ? KK_SEKME_SIRA : []).forEach(function (k) { S.sekA[k] = 1; S.tur[k] = 1; }); return '🗂️ ' + kkL('Bütün sekmeler açıldı', 'All tabs opened'); }
   if (t === 'enerji doldur') { if (typeof enDurum === 'function') enDurum().v = EN_MAX; return '⚡ ' + kkL('Enerji doldu', 'Energy full'); }

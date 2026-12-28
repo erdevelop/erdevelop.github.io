@@ -36,7 +36,7 @@ function savTahmin(E) {
   const tv = Math.min(.4, (S.lv.tower || 0) * .05), E2 = {}; for (const k in E) E2[k] = E[k] * (1 - tv);
   const oA = mA, oB = mB, oHA = hA, oHB = hB, cm = savCarpan(), w = raidThreat(); let a, b;
   const eski = window.kkCap; window.kkCap = null;
-  try { mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * .12) * (1 + wonV('kale')) * (1 + .03 * kkLin(S.lv.rTahk || 0)) * (typeof arsYv === 'function' ? 1 + arsYv('rIstihkam') : 1); mB = hB = 1 + .02 * (w - 1); const fr = fight(Object.assign({}, A), E2, {}); a = fr[0]; b = fr[1]; }
+  try { mA = (1 + kkEgitBon(S.lv.tatk)) * (1 + vb()) * cm; hA = (1 + kkEgitBon(S.lv.tdef)) * (1 + vb()) * cm * (1 + (S.lv.wall || 0) * .12) * (1 + wonV('kale')) * (1 + .03 * kkLin(S.lv.rTahk || 0)) * (typeof arsYv === 'function' ? 1 + arsYv('rIstihkam') : 1); mB = hB = (1 + .02 * (w - 1)) * raidQ(); const fr = fight(Object.assign({}, A), E2, {}); a = fr[0]; b = fr[1]; }
   finally { mA = oA; mB = oB; hA = oHA; hB = oHB; window.kkCap = eski; }
   return { win: kkTot(b) < .5, lost: Math.round(Math.max(0, kkTot(A) - kkTot(a))), sent: kkTot(A) };
 }
@@ -44,10 +44,11 @@ function savTahmin(E) {
 function kkSigin(auto, E0) {
   const R = S.draid || { E: E0 || {} }; if (!S.draid && !E0) return; const r0 = kkRap0(), ad = kkL('Baskın: ', 'Raid: ') + kkT(raidName());
   const w = raidThreat(), pct = Math.max(5, 25 - (S.lv.wall || 0) * 4) / 100, st = [], pl = {};
-  ['w', 's', 'g'].forEach(function (r) { const amt = Math.floor((S[r] || 0) * pct); if (amt > 0) { S[r] -= amt; pl[r] = amt; st.push(fmt(amt) + ' ' + ({ w: 'odun', s: 'taş', g: 'altın' }[r])); } });
+  ['w', 's', 'g'].forEach(function (r) { const amt = Math.floor((S[r] || 0) * pct); if (amt > 0) { S[r] -= amt; pl[r] = amt; st.push(fmt(amt) + ' ' + ({ w: kkL('odun', 'wood'), s: kkL('taş', 'stone'), g: kkL('altın', 'gold') }[r])); } });
+  if (!auto || S.draid) raidSonuc(false, 0); // 17.393
   S.st.rl = (S.st.rl || 0) + 1;
-  S.misilleme = { nm: raidName(), w: w, pl: pl, plt: (st.join(', ') || 'yok'), force: Object.assign({}, R.E), e: Date.now() + 1800000 };
-  S.lr2 = 'Sığındın, asker kaybı yok. Köy yağmalandı: ' + (st.join(', ') || 'yok') + '. Peşlerine düş: Savaş sekmesinde Misilleme yap.';
+  S.misilleme = { nm: raidName(), w: w, pl: pl, plt: (st.join(', ') || 'yok'), force: Object.assign({}, R.E), q: R.q || 1, e: Date.now() + 1800000 };
+  S.lr2 = kkL('Sığındın, asker kaybı yok. Köy yağmalandı: ', 'You took shelter, no soldiers lost. The village was plundered: ') + (st.join(', ') || kkL('yok', 'none')) + kkL('. Peşlerine düş: Savaş sekmesinde Misilleme yap.', '. Go after them: Retaliate on the War tab.');
   S.draidRep = null; S.draid = null; S.raidT = Date.now() + raidInterval();
   try { kkRaporKaydet({ yer: 'siginma', kind: 'raid', xy: kkRapSavasYeri(null, 'siginma') || undefined, ad: ad, win: false, A0: {}, A1: {}, E0: kkRapTam(R.E), E1: {}, loot: kkRapFark(r0), yarali: 0 }); } catch (e) { }
   if (!auto) { toast(kkL('🏚️ Sığındın: asker kaybı yok, köy yağmalandı', '🏚️ You took shelter: no soldiers lost, the village was plundered')); if (typeof sfx === 'function') sfx('lose'); save(); render(); }
@@ -55,7 +56,8 @@ function kkSigin(auto, E0) {
 }
 /* defend() sarmalayıcısı: emir "akıllı" ise kaybedilecek savaşta sığınır; görünürken savaş sahnesi oynatır */
 function kkSavun(E, auto) {
-  if (S.savEmir === 'akil') { let t = null; try { t = savTahmin(E); } catch (e) { } if (t && !t.win) { kkSigin(auto, E); return false; } }
+  if (S.savEmir === 'akil' && !(S.draid && S.draid.zor)) { // zor: oyuncu Savun'a kendisi bastı
+    let t = null; try { t = savTahmin(E); } catch (e) { } if (t && !t.win) { kkSigin(auto, E); return false; } }
   const r0 = kkRap0(), ad = kkL('Baskın: ', 'Raid: ') + kkT(raidName());
   const eski = window.kkCap; window.kkCap = {}; let win;
   try { win = defend0(E, auto); } finally { const c = window.kkCap; window.kkCap = eski; if (c && c.A0) { try { if (auto) kkRaporSavas(null, c, ad, { r0: r0, yer: 'savunma' }); else kkSavasBitti(null, c, ad, { r0: r0, yer: 'savunma' }); } catch (e) { } } }
@@ -69,7 +71,7 @@ function baskinSerit() {
     el._k = String(R.id); let t = null; try { t = savTahmin(R.E); } catch (e) { }
     const dus = fmt(Math.round(kkTot(R.E)));
     const th = !t ? '' : t.bos ? kkL('evde asker yok', 'no soldiers at home') : t.win ? kkL('savunursan <b>kazanırsın</b>, kayıp ~' + fmt(t.lost), 'defend and you <b>win</b>, losses ~' + fmt(t.lost)) : kkL('savunursan <b>kaybedersin</b>, kayıp ~' + fmt(t.lost), 'defend and you <b>lose</b>, losses ~' + fmt(t.lost));
-    el.innerHTML = '<span class="bt"><b>⚔️ ' + kkL('Baskın geliyor!', 'Raid incoming!') + '</b> <span id="kkBaskinT"></span> · ' + dus + kkL(' düşman', ' enemies') + (th ? ' · ' + th : '') + '</span><span class="btns"><button class="sm" data-bs="savun">' + kkL('Savun', 'Defend') + '</button><button class="sm g" data-bs="sigin" title="' + kkL('Askerler savaşmaz, kayıp olmaz; köy yağmalanır', 'Soldiers do not fight, none are lost; the village is plundered') + '">' + kkL('Sığın', 'Shelter') + '</button></span>';
+    el.innerHTML = '<span class="bt"><b>⚔️ ' + (R.by ? kkL('Büyük baskın!', 'Great raid!') : kkL('Baskın geliyor!', 'Raid incoming!')) + '</b> <span id="kkBaskinT"></span> · ' + dus + kkL(' düşman', ' enemies') + (th ? ' · ' + th : '') + '</span><span class="btns"><button class="sm" data-bs="savun">' + kkL('Savun', 'Defend') + '</button><button class="sm g" data-bs="sigin" title="' + kkL('Askerler savaşmaz, kayıp olmaz; köy yağmalanır', 'Soldiers do not fight, none are lost; the village is plundered') + '">' + kkL('Sığın', 'Shelter') + '</button></span>';
     el.classList.remove('hide');
   }
   const tt = $('kkBaskinT'); if (tt) tt.textContent = tm(rem);
@@ -316,7 +318,7 @@ function sistemInit() {
   const nav = $('tabs');
   if (nav && !$('kkBaskin')) {
     const b = document.createElement('div'); b.id = 'kkBaskin'; b.className = 'hide'; b.setAttribute('role', 'alert'); nav.appendChild(b);
-    b.addEventListener('click', function (e) { e.stopPropagation(); const x = e.target.closest('button[data-bs]'); if (!x || !S.draid) return; if (x.dataset.bs === 'savun') defend(S.draid.E, false); else kkSigin(false); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); const x = e.target.closest('button[data-bs]'); if (!x || !S.draid) return; if (x.dataset.bs === 'savun') { S.draid.zor = 1; defend(S.draid.E, false); } else kkSigin(false); });
   }
   const sea = $('sea');
   if (sea && !$('kkSerit')) {

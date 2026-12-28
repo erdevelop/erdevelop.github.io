@@ -1,10 +1,10 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Küçük Krallık · Şenlik hatıraları, şenlik jetonu ve ayın yolu (17.370)
    Erdal: "yıl içinde sürekli etkinlikler olsun, yapanlar az miktarlarda ödül alsın"; şenlik ödülleri de birbirinden farklı olsun.
-   · Hatıralar: her şenliğin (takvim.js TK_OZEL) kendine özel müze eseri (100 ⭐), köy süsü (250 ⭐), kale görünümü (400 ⭐) ve
-     600 ⭐'de yıllı unvan + kalkan kubbesi / ordu izi efekti vardır; üç şenlikte 600 ⭐ ayrıca binek verir. Satın alınamaz.
+   · Hatıralar: her şenliğin (takvim.js TK_OZEL) kendine özel müze eseri (100 🎯), köy süsü (250 🎯), kale görünümü (400 🎯) ve
+     600 🎯'de yıllı unvan + kalkan kubbesi / ordu izi efekti vardır; üç şenlikte 600 🎯 ayrıca binek verir. Satın alınamaz.
      Zaten sende olan hatıra jetona döner; unvan her yıl yenilenir.
-   · Şenlik jetonu 🎟️: şenlikte her 10 ⭐ bir jeton, ayın yolundan da biraz gelir. Şenlik dükkânında harcanır (aylık sınır).
+   · Şenlik jetonu 🎟️: şenlikte her 10 🎯 bir jeton, ayın yolundan da biraz gelir. Şenlik dükkânında harcanır (aylık sınır).
    · Ayın yolu: ayın 1–15'i ve 16–sonu birer küçük etkinliktir (yılda 24). Üç işi vardır; 1, 2 ve 3 iş bitince küçük ödül.
    · Öteki oyuncular kale görünümünü, efekti ve unvanı kingdoms.pv.v metninden görür (pv 12 alanla dolu, yeni alan açılamaz).
    Durum: S.snl = { r: {id: [yıllar]}, ef: {id: 1}, rs: seçili unvan "id.yıl", es: seçili efekt, jt: jeton, d: {k: ay, id: adet} }; ayın yolu S.tk.m.
@@ -37,7 +37,7 @@ const SNL = {
     sus: ['Fener ağacı', 'Lantern tree', '🏮'], eser: ['🕯️', 'Gezgin feneri', 'Wanderer’s lantern'] }
 };
 const SNL_YER = [730, 502]; // şehirde şenlik alanı (kale kapısının solundaki boş meydan); şenlik süslerinden biri burada durur
-const SN_JT_YILDIZ = 10, SN_JT_TEKRAR = 15; // kaç ⭐ = 1 jeton; sende olan hatıranın jeton karşılığı
+const SN_JT_YILDIZ = 10, SN_JT_TEKRAR = 15; // kaç 🎯 = 1 jeton; sende olan hatıranın jeton karşılığı
 const SN_DUK = [
   { id: 'snd', c: 6, lim: 4, o: { esya: { snd120: 1 } } },
   { id: 'hiz', c: 8, lim: 4, o: { esya: { in60: 1, ar60: 1 } } },
@@ -60,7 +60,7 @@ const SNL_F = {
 (function () {
   TK_OZEL.forEach(function (e) {
     const X = SNL[e.id], k = 'sn' + e.id; if (!X) return;
-    const yol = [e.i + ' ' + e.n[0] + ' 400⭐', e.i + ' ' + e.n[1] + ' 400⭐'];
+    const yol = [e.i + ' ' + e.n[0] + ' 400🎯', e.i + ' ' + e.n[1] + ' 400🎯'];
     KL[k] = { i: e.i, n: [X.kale[0], X.kale[1]], k: X.kale[2], m: X.kale[3], d: [X.kale[4], X.kale[5]], ac: yol, sn: e.id, f: SNL_F[e.id] || '' };
     SUS.push({ id: k, w: 46, i: X.sus[2], n: [X.sus[0], X.sus[1]], h: 1, sn: e.id, xy: [330, 270] });
     if (X.bnk) {
@@ -187,7 +187,7 @@ function snYolListe() {
 }
 function snDukHtml() {
   const N = snl();
-  return '<h4>🎟️ ' + kkL('Şenlik dükkânı', 'Festival shop') + ' <small>' + fmt(N.jt) + kkL(' jeton', ' tokens') + '</small></h4><p class="eff tkn2">' + kkL('Şenlikte her ' + SN_JT_YILDIZ + ' ⭐ bir jeton verir; ayın yolundan da jeton gelir. Haklar her ay yenilenir, jetonun silinmez.', 'Every ' + SN_JT_YILDIZ + ' ⭐ during a festival gives one token, and the path of the month gives some too. Limits renew monthly; tokens never expire.') + '</p><div class="tkol">' + SN_DUK.map(function (U) {
+  return '<h4>🎟️ ' + kkL('Şenlik dükkânı', 'Festival shop') + ' <small>' + fmt(N.jt) + kkL(' jeton', ' tokens') + '</small></h4><p class="eff tkn2">' + kkL('Şenlikte her ' + SN_JT_YILDIZ + ' 🎯 bir jeton verir; ayın yolundan da jeton gelir. Haklar her ay yenilenir, jetonun silinmez.', 'Every ' + SN_JT_YILDIZ + ' 🎯 during a festival gives one token, and the path of the month gives some too. Limits renew monthly; tokens never expire.') + '</p><div class="tkol">' + SN_DUK.map(function (U) {
     const n = N.d[U.id] || 0, bit = n >= U.lim, az = N.jt < U.c;
     return '<div class="tko"><b>🎟️ ' + U.c + '</b><span>' + kkEsc(tkOdulMetin(U.o)) + ' <small>' + n + '/' + U.lim + '</small></span>' + (bit ? '<em>✓</em>' : '<button class="sm" data-snd="' + U.id + '"' + (az ? ' disabled' : '') + '>' + kkL('Al', 'Get') + '</button>') + '</div>';
   }).join('') + '</div>';
@@ -195,7 +195,7 @@ function snDukHtml() {
 function snHatiraHtml() {
   const N = snl(), P = [['eser', 100], ['sus', 250], ['kale', 400], ['son', 600]];
   let h = '<h4>' + kkL('Şenlik hatıraları', 'Festival keepsakes') + '</h4><div class="snht">' + TK_OZEL.map(function (e) {
-    return '<div class="snhr"><b>' + tkOzIk(e) + ' ' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><div>' + P.map(function (p) { const v = snVarMi(e.id, p[0]); return '<span class="' + (v ? 'var' : '') + '" title="' + kkEsc(snParcaMetin(e.id, p[0])) + '">' + snResim(e.id, p[0]) + '<small>' + (v ? '✓' : p[1] + '⭐') + '</small></span>'; }).join('') + '</div></div>';
+    return '<div class="snhr"><b>' + tkOzIk(e) + ' ' + kkEsc(kkL(e.n[0], e.n[1])) + '</b><div>' + P.map(function (p) { const v = snVarMi(e.id, p[0]); return '<span class="' + (v ? 'var' : '') + '" title="' + kkEsc(snParcaMetin(e.id, p[0])) + '">' + snResim(e.id, p[0]) + '<small>' + (v ? '✓' : p[1] + '🎯') + '</small></span>'; }).join('') + '</div></div>';
   }).join('') + '</div>';
   const U = []; TK_OZEL.forEach(function (e) { (N.r[e.id] || []).forEach(function (y) { U.push([e.id + '.' + y, e.i]); }); });
   const E = TK_OZEL.filter(function (e) { return N.ef[e.id]; });

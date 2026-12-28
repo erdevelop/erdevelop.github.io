@@ -212,6 +212,8 @@ erDil.dict({
 "Savaş Haftası": "War Week",
 "Savaş efsanesi": "War legend",
 "Savaş kazan": "Win battles",
+"Posta": "Mail",
+"Kılıç": "Sword",
 "Savaş ustası": "Battle master",
 "Savunma eğitimi": "Defence training",
 "Sen (Şehir lordu)": "You (City lord)",
