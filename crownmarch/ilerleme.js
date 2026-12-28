@@ -18,10 +18,10 @@ globalThis.Ilerleme = (() => {
   const acik = (kaz, yer) => yer === 0 || (kaz[yer - 1] || 0) >= GEREK;
   const kalan = (kaz, yer) => Math.max(0, GEREK - (kaz[yer] || 0));
   // Yeni birlikler: YENI[n], n+1 numaralı arena açılınca kullanılabilir. Rakip de o arenadan başlayarak bunları kullanır
-  const YENI = [['kalkan', 'domuz'], ['sifa', 'balta'], ['casus', 'avci'], ['balyoz', 'ayi']], ILK = ['kilic', 'mizrak', 'ok', 'atli', 'kurt', 'mamut', 'mancinik', 'buyucu'];
+  const YENI = [['kalkan', 'domuz', 'akinci', 'ruh'], ['sifa', 'balta', 'geyik'], ['casus', 'avci', 'buzcu', 'ent'], ['balyoz', 'ayi', 'sovalye', 'golem']], ILK = ['kilic', 'mizrak', 'ok', 'atli', 'kurt', 'mamut', 'mancinik', 'buyucu'];
   const birlikler = kaz => ILK.concat(...YENI.filter((_, n) => acik(kaz, n + 1)));
   // Sonradan gelen komutanlar ve geldikleri arena; rakip de kendi arenasına kadar gelenleri kullanır
-  const KOMYER = { richard: 0, scipio: 0, hannibal: 0, jeanne: 1, boudica: 2, sezar: 3 };
+  const KOMYER = { richard: 0, scipio: 0, hannibal: 0, jeanne: 1, boudica: 2, elaria: 2, sezar: 3, gorthak: 3, aldemar: 4 };
   const komutanlar = kaz => Object.keys(KOMYER).filter(k => acik(kaz, KOMYER[k])), rakipKomutan = yer => Object.keys(KOMYER).filter(k => KOMYER[k] <= yer);
   const birlikYeri = k => YENI.findIndex(l => l.includes(k)) + 1;
   // Büyü kartları ve geldikleri arena. Bir destede en çok EN_BUYU büyü olur
@@ -29,9 +29,10 @@ globalThis.Ilerleme = (() => {
   const buyuler = kaz => Object.keys(BUYUYER).filter(k => acik(kaz, BUYUYER[k])), kartlar = kaz => [...birlikler(kaz), ...buyuler(kaz)];
   const kartYeri = k => k in BUYUYER ? BUYUYER[k] : birlikYeri(k);
   // Rakip destesi: her görevden en az bir birlik, kalanı rastgele
-  const GOREV = [['kilic', 'balta', 'atli', 'ayi'], ['mizrak', 'kalkan'], ['ok', 'avci', 'buyucu'], ['mamut', 'balyoz']];
+  const GOREV = [['kilic', 'balta', 'atli', 'ayi', 'sovalye', 'geyik', 'akinci'], ['mizrak', 'kalkan', 'ent', 'golem', 'domuz'], ['ok', 'avci', 'buyucu', 'buzcu'], ['mamut', 'balyoz', 'mancinik', 'golem']];
   function rakipDeste(yer, rnd = Math.random) {
-    const H = ILK.concat(...YENI.slice(0, yer)), D = [], al = l => { const u = l.filter(k => H.includes(k) && !D.includes(k)); if (u.length) D.push(u[Math.floor(rnd() * u.length)]); };
+    const H = ILK.concat(...YENI.slice(0, yer)), D = [], F = yer ? Math.floor(rnd() * 4) : -1; // rakip çoğu kartını bir fraksiyondan seçer
+    const al = l => { let u = l.filter(k => H.includes(k) && !D.includes(k)); const f = u.filter(k => Sim.FRAK[k] === F); if (f.length && rnd() < .7) u = f; if (u.length) D.push(u[Math.floor(rnd() * u.length)]); };
     GOREV.forEach(al); if (yer && rnd() < .6) { const b = Object.keys(BUYUYER).filter(k => BUYUYER[k] < yer); D.push(b[Math.floor(rnd() * b.length)]); } while (D.length < 8) al(H); return D;
   }
   // Günlük görevler: aynı gün herkese aynı üç görev. say: oyunda biriken sayaç
@@ -59,7 +60,7 @@ globalThis.Ilerleme = (() => {
   // ---------- nadirlik, sandık, dükkân ----------
   // Nadirlik kartın ne kadar seyrek çıktığını belirler, gücünü değil. Komutanların hepsi efsanevidir
   const NADIR = ['siradan', 'nadir', 'destansi', 'efsanevi'], NADIRAD = ['Sıradan', 'Nadir', 'Destansı', 'Efsanevi'];
-  const NAD = { atli: 1, domuz: 1, sifa: 1, avci: 1, balta: 1, ates: 1, mamut: 2, mancinik: 2, buyucu: 2, casus: 2, balyoz: 2, ayi: 2, don: 2 };
+  const NAD = { atli: 1, domuz: 1, sifa: 1, avci: 1, balta: 1, ates: 1, mamut: 2, mancinik: 2, buyucu: 2, casus: 2, balyoz: 2, ayi: 2, don: 2, ruh: 1, geyik: 1, buzcu: 1, ent: 2, sovalye: 2, golem: 2 };
   const nadir = k => k in KOMYER ? 3 : NAD[k] || 0;
   // kart: kaç kart çıkar, pay: sıradan, nadir, destansı oranları, en: en az bu nadirlikte olacak kartlar, kom: içinde komutan kartı bulunma ihtimali
   const SANDIKLAR = [
