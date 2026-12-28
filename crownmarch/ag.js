@@ -102,6 +102,7 @@ globalThis.Ag = (() => {
       get yonetir() { const L = O.koltuk.filter(q => q && !q.x), h = L.find(q => q.uid === veri.h) || L[0]; return !!h && h.uid === uid; },
       gec: k => kok.child('o').transaction(o => { if (!o || !o[uid] || Object.keys(o).some(u => u !== uid && o[u].k === k)) return; o[uid].k = k; return o; }, null, false).catch(() => { }),
       get veri() { return veri; }, get kayit() { return oku(veri && veri.g); }, bagli: true,
+      get rakipUid() { const o = veri && veri.o || {}; return Object.keys(o).find(k => o[k].k === 1 - taraf) || null; },
       get rakip() { const o = veri && veri.o || {}, u = Object.keys(o).find(k => o[k].k === 1 - taraf); return u ? o[u] : null; },
       dinle: f => { dinle.push(f); if (veri) f(); },
       // Kaydı değiştir: f nesneyi yerinde değiştirir, false dönerse yazılmaz. Yazışlar sırayla gider

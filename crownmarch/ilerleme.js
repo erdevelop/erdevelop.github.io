@@ -109,5 +109,25 @@ globalThis.Ilerleme = (() => {
     R.teklif = null;
   }
   const seferAltin = (yer, tur, zorluk) => yuvarla(YER[yer].altin * KATSAYI[zorluk] * ({ savas: .6, zorlu: 1, hazine: .6, boss: 2 }[tur] || 0));
-  return { huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
+  // ---------- kupa ligi ----------
+  // Son arena tamamlanınca açılır. Kupa arttıkça rakibin seviyesi de artar; ulaşılan ligin altına düşülmez
+  const LIGLER = [{ ad: 'Bronz', kupa: 0 }, { ad: 'Gümüş', kupa: 300 }, { ad: 'Altın', kupa: 700 }, { ad: 'Elmas', kupa: 1200 }, { ad: 'Taç', kupa: 1800 }];
+  const lig = p => LIGLER.reduce((a, l, i) => p >= l.kupa ? i : a, 0), ligSv = p => Math.min(16, 6 + Math.floor(p / 150));
+  const kupaEkle = (p, zorluk, kazanan) => kazanan === 0 ? p + { kolay: 15, orta: 25, zor: 35 }[zorluk] : kazanan === 1 ? Math.max(LIGLER[lig(p)].kupa, p - 15) : p;
+  const ligOdul = i => ({ altin: 250 * i, sandik: i > 3 ? 3 : 1 }); // bir lige ilk çıkışta
+  const ligAltin = (p, zorluk, k, kule) => yuvarla(odul(YER.length - 1, zorluk, k, kule) * (1 + .1 * lig(p)));
+  // ---------- haftanın savaşı ----------
+  // Herkese aynı hafta aynı kural. İki ordu eşit seviyededir. deste: herkesin destesi, g: iki tarafa da verilen güç
+  const HAFTALAR = [
+    { ad: 'Vahşi hafta', not: 'Sahaya yalnız hayvanlar ve büyüler iner.', deste: ['kurt', 'domuz', 'ayi', 'mamut', 'okyag', 'ates', 'don'] },
+    { ad: 'Bolluk', not: 'Herkesin enerjisi neredeyse iki kat hızlı dolar.', g: { enerji: 1.8 } },
+    { ad: 'Uzak savaş', not: 'Yalnız uzaktan vuranlar, şifacı ve büyüler.', deste: ['ok', 'avci', 'buyucu', 'mancinik', 'sifa', 'okyag', 'ates', 'don'] },
+    { ad: 'Kalın surlar', not: 'Kuleler ve kaleler yarı yarıya daha dayanıklı.', g: { kule: 1.5 } },
+    { ad: 'Ucuz ordu', not: 'En çok 3 enerjilik kartlar oynanır.', deste: ['kilic', 'mizrak', 'ok', 'kurt', 'domuz', 'sifa', 'casus', 'don'] },
+    { ad: 'Cam ordular', not: 'Bütün birliklerin canı yarıya iner.', g: { can: .5 } },
+    { ad: 'Komutanlar haftası', not: 'Komutan 3 enerji ister, yeteneği iki kat çabuk dolar.', g: { kom: .5 } }
+  ], HAFTA_GEREK = 3, HAFTA_ALTIN = 300, HAFTA_SV = 5;
+  // Pazartesi başlayan haftanın sırası, oyuncunun kendi saatine göre
+  const haftaNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 3) / 7);
+  return { LIGLER, lig, ligSv, kupaEkle, ligOdul, ligAltin, HAFTALAR, HAFTA_GEREK, HAFTA_ALTIN, HAFTA_SV, haftaNo, huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
 })();
