@@ -1,13 +1,13 @@
 {
-const $ = id => document.getElementById(id), I = Ilerleme, { W, H, MID, ARENA, BIRLIK, BUYU, BOSS, HAVA, DAL, DAL_SV, UYUM, UYUMU, KOMUTAN, ZORLUK, HUY, SURE, UZATMA, kartBilgi } = Sim;
+const $ = id => document.getElementById(id), I = Ilerleme, { W, H, MID, ARENA, BIRLIK, BUYU, BOSS, HAVA, DAL, DAL_SV, UYUM, UYUMU, FRAKLAR, FRAK, FRAK_ESIK, KOMUTAN, ZORLUK, HUY, SURE, UZATMA, kartBilgi } = Sim;
 const ANAHTAR = 'crownmarch-v1', sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = $('saha'), c = cv.getContext('2d');
 // Sahadaki boylar (savaş birimi cinsinden)
-const BOY = { kilic: 42, mizrak: 44, ok: 42, atli: 50, kurt: 27, mamut: 56, mancinik: 50, buyucu: 44, richard: 54, scipio: 56, hannibal: 62, jeanne: 63, boudica: 54, sezar: 57, kalkan: 49, domuz: 37, sifa: 43, balta: 44, casus: 44, avci: 45, balyoz: 45, ayi: 53 };
-const HAYVAN = ['kurt', 'mamut', 'ayi', 'domuz'], IRI = ['atli', 'hannibal', 'jeanne', 'mancinik', ...HAYVAN];
+const BOY = { kilic: 42, mizrak: 44, ok: 42, atli: 50, kurt: 27, mamut: 56, mancinik: 50, buyucu: 44, richard: 54, scipio: 56, hannibal: 62, jeanne: 63, boudica: 54, sezar: 57, kalkan: 49, domuz: 37, sifa: 43, balta: 44, casus: 44, avci: 45, balyoz: 45, ayi: 53, akinci: 37, geyik: 60, buzcu: 43, ruh: 40, ent: 60, sovalye: 48, golem: 57, elaria: 53, gorthak: 58, aldemar: 53 };
+const HAYVAN = ['kurt', 'mamut', 'ayi', 'domuz'], IRI = ['atli', 'hannibal', 'jeanne', 'mancinik', 'geyik', 'ent', 'golem', ...HAYVAN];
 
 // ---------- kayıt ----------
-let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, muzik: null, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1, ders: -1, desteler: null, dno: 0, yeniB: 0, gun: null, sandik: 1, sandikG: 0, yil: {}, par: {}, komEk: [], sefer: null, bossz: [], kale: 'main', adim: '', duz: null, eskiD: {}, dal: {}, sunakN: 0, lig: false, kupa: { p: 0, en: 0 }, hafta: null, sandiklar: [0, 0, 0, 0], sandikN: 0, dukkan: null, dost: {}, sonMac: '', seri: 0, ligV: 0, grup: null, siraya: 0, ikili: { g: 0, m: 0 } };
+let K = { komutan: 'richard', zorluk: 'kolay', arena: 'iki', ses: true, muzik: null, g: 0, m: 0, b: 0, savas: null, ogren: 0, yer: 0, kaz: [], sv: {}, altin: -1, ders: -1, desteler: null, dno: 0, yeniB: 0, gun: null, sandik: 1, sandikG: 0, yil: {}, par: {}, komEk: [], sefer: null, bossz: [], kale: 'main', adim: '', duz: null, eskiD: {}, dal: {}, sunakN: 0, lig: false, kupa: { p: 0, en: 0 }, hafta: null, sandiklar: [0, 0, 0, 0], sandikN: 0, dukkan: null, dost: {}, sonMac: '', seri: 0, ligV: 0, frakV: 0, grup: null, siraya: 0, ikili: { g: 0, m: 0 } };
 // Kayıttan yalnız türü doğru olan alanlar alınır; bozuk bir alan oyunu açılmaz hâle getirmesin
 const TUR = x => Array.isArray(x) ? 'dizi' : typeof x, NESNEL = ['savas', 'gun', 'hafta', 'dukkan', 'grup', 'sefer', 'desteler', 'muzik', 'duz'];
 const kayitAl = q => { if (!q || TUR(q) !== 'object') return; for (const k in q) if (!(k in K) || (NESNEL.includes(k) ? q[k] === null || typeof q[k] === 'object' || k === 'muzik' : q[k] !== null && TUR(q[k]) === TUR(K[k]) && !Number.isNaN(q[k]))) K[k] = q[k]; };
@@ -32,6 +32,7 @@ if (!K.desteler[K.dno]) K.dno = 0;
 // Lig düzeninden önceki kayıt: açılmış arenalar aynı sıradaki lige, eski kupa ligi Elmas'a karşılık gelir
 if (!(K.kupa.p >= 0)) K.kupa = { p: 0, en: 0 };
 if (!K.ligV) { let y = 0; while (I.YER[y + 1] && I.acik(K.kaz, y + 1)) y++; const eski = I.acik(K.kaz, I.YER.length), L = I.LIGLER[eski ? 4 : y]; K.kupa.p = L.kupa + (eski ? Math.min(560, Math.round(K.kupa.p / 3 / 5) * 5) : Math.min(2, K.kaz[y] || 0) * 20); K.kupa.en = K.kupa.p; K.ligV = 1; }
+if (!K.frakV) { K.frakV = 1; if (K.kaz.length) K.yeniB = 1; } // yeni kartlar geldi: Deste düğmesinde işaret
 const ligYer = () => Math.min(I.YER.length - 1, I.lig(K.kupa.en)); K.yer = ligYer();
 const savasKoy = v => { if (!s.sefer) K.savas = v; else if (K.sefer) K.sefer.savas = v; }, yarimSavas = () => K.savas || K.sefer && K.sefer.savas;
 const sakla = () => { if (ders || canli) return; savasKoy(mod !== 'menu' && !s.bitti ? { s, zorluk: savasZorluk } : null); yaz(); };
@@ -108,7 +109,7 @@ const sesPanel = a => { $('sesPanel').hidden = !a; kurYaz(); $('kurNot').hidden 
 $('sesMenu').onclick = () => sesPanel($('sesPanel').hidden);
 $('menu').addEventListener('pointerdown', e => { if (!$('sesPanel').hidden && !e.target.closest('#sesPanel,#sesMenu')) sesPanel(false); });
 // Menüdeki gösteri savaşı sessizdir; sesin yeri sahadaki x'ten gelir
-const ESSES = { okyag: 'avci', ates: 'buyuin', don: 'sifa', kaplan: 'ayi', ejder: 'mamut' }; // kendi kaydı olmayanların sesi
+const ESSES = { okyag: 'avci', ates: 'buyuin', don: 'sifa', kaplan: 'ayi', ejder: 'mamut', akinci: 'balta', geyik: 'atli', buzcu: 'buyucu', ruh: 'buyuin', ent: 'ayi', sovalye: 'kilic', golem: 'mancinik', elaria: 'jeanne', gorthak: 'boudica', aldemar: 'scipio' }; // kendi kaydı olmayanların sesi
 const sahaSes = (ad, x = W / 2, ses = 1) => { if (mod === 'savas') Ses.cal(ESSES[ad] || ad, { ses, x: (x / W - .5) * 1.1 }); };
 
 // ---------- durum ----------
@@ -155,7 +156,7 @@ function haftaSavas() {
   s = Sim.kur({ arena: 'iki', tohum: (Math.random() * 2 ** 31) | 0, komutan: [K.komutan, rastgeleKom()], zorluk: savasZorluk, yer, sv: [sv, sv], dal: [Object.fromEntries(Object.keys(K.dal).map(k => [k, K.dal[k]])), rakipDal(I.HAFTA_SV)], guclu: [g, g], huy: I.huySec(1), deste: h.deste ? [h.deste, h.deste] : [K.desteler[K.dno], I.rakipDeste(I.YER.length - 1)] });
   s.hafta = 1; savasAc();
 }
-function savasAc() { direnis = null; iz.clear(); efekt = []; bitisT = 0; eskiKopru = ''; goster('savas'); $('ad1').textContent = rakipAd(); duyur(s.boss ? BOSS[s.boss].ad : HAVA[s.hava].ad || I.YER[s.yer].ad); sahaSes(s.boss || 'basla'); sakla(); }
+function savasAc() { direnis = null; iz.clear(); efekt = []; bitisT = 0; eskiKopru = ''; goster('savas'); $('ad1').textContent = rakipAd(); const F = (s.taraf[1].frak || []).indexOf(Math.max(...s.taraf[1].frak || [0])), G = !s.boss && !canli && F >= 0 ? `${FRAKLAR[F].ad} geliyor` : ''; duyur(s.boss ? BOSS[s.boss].ad : HAVA[s.hava].ad && G ? `${HAVA[s.hava].ad}, ${G.toLocaleLowerCase('tr')}` : HAVA[s.hava].ad || G || I.YER[s.yer].ad); sahaSes(s.boss || 'basla'); sakla(); }
 const rakipAd = () => canli ? canliAd() : s.boss ? 'Boss' : s.rakip || KOMUTAN[s.taraf[1].kom].ad;
 let duyuruT; const duyur = m => { $('duyuru').textContent = m; $('duyuru').classList.add('on'); clearTimeout(duyuruT); duyuruT = setTimeout(() => $('duyuru').classList.remove('on'), 1500); };
 function ara(tur) {
@@ -192,10 +193,10 @@ $('arenalar').innerHTML = Object.entries(ARENA).map(([k, v]) => `<button data-a=
 $('rehber').innerHTML = [...Object.entries(BIRLIK), ...Object.entries(BUYU)].map(([k, v]) => `<div><img src="${portre(k)}" alt=""><span><b>${v.ad}, ${v.bedel} enerji</b>${v.not}</span></div>`).join('');
 function menuYaz() {
   for (const b of $('komutanlar').children) { b.classList.toggle('on', b.dataset.k === K.komutan); b.setAttribute('aria-pressed', b.dataset.k === K.komutan); }
-  const kk = bakKom || K.komutan, o = KOMUTAN[kk], kAcik = komlar(); $('komNot').innerHTML = `<b>${o.ad}</b> ${kAcik.includes(kk) ? '' : `${I.YER[I.KOMYER[kk]].ad} arenası açılınca ya da sandıktan kartı çıkınca gelir. `}${o.yetenek}: ${o.not}`;
+  const kk = bakKom || K.komutan, o = KOMUTAN[kk], kAcik = komlar(); $('komNot').innerHTML = `<b>${o.ad}</b> <i>${FRAKLAR[FRAK[kk]].ad}</i> ${kAcik.includes(kk) ? '' : `${I.YER[I.KOMYER[kk]].ad} arenası açılınca ya da sandıktan kartı çıkınca gelir. `}${o.yetenek}: ${o.not}`;
   for (const b of $('komutanlar').children) { b.classList.toggle('kilit', !kAcik.includes(b.dataset.k)); b.classList.toggle('bak', b.dataset.k === bakKom); }
   $('karne').textContent = K.g + K.m + K.b ? `${K.g} galibiyet, ${K.m} yenilgi${K.b ? `, ${K.b} beraberlik` : ''}` : '';
-  gunBak(); $('dukkanAc').classList.toggle('yeni', sandikVar() > 0 || !dukkanim().bed); $('gorevAc').classList.toggle('yeni', K.gun.g.some(g => !g.al && g.n >= I.GOREVLER[g.i].n)); $('devam').hidden = !yarimSavas(); $('desteAc').classList.toggle('yeni', !!K.yeniB); $('orduAc').classList.toggle('yeni', I.birlikler(K.kaz).some(k => (K.sv[k] || 1) >= DAL_SV && K.dal[k] === undefined));
+  gunBak(); $('dukkanAc').classList.toggle('yeni', sandikVar() > 0 || !dukkanim().bed); $('gorevAc').classList.toggle('yeni', K.gun.g.some(g => !g.al && g.n >= I.GOREVLER[g.i].n)); const se = $('komutanlar').querySelector('.on'), ko = $('komutanlar'); if (se && !bakKom) ko.scrollLeft = se.offsetLeft - ko.offsetLeft - (ko.clientWidth - se.offsetWidth) / 2; $('devam').hidden = !yarimSavas(); $('desteAc').classList.toggle('yeni', !!K.yeniB); $('orduAc').classList.toggle('yeni', I.birlikler(K.kaz).some(k => (K.sv[k] || 1) >= DAL_SV && K.dal[k] === undefined));
   grubum(); $('siraAc').classList.toggle('yeni', !K.grup.gor); const p = K.kupa.p, Q = I.KADEME[I.kademe(p)], suren = K.sefer && K.sefer.guc.length;
   $('ligArma').src = `img/lig-${Q.lig}.webp`; $('ligAd').textContent = Q.ad; $('ligAc').querySelector('i').style.width = (Q.son ? (p - Q.kupa) / (Q.son - Q.kupa) * 100 : 100) + '%'; $('ligNot').textContent = `${p} kupa${Q.son ? `, sonraki kademe ${Q.son}` : ''}. Rakip seviyesi ${I.ligSv(p)}`;
   $('yerlerAc').firstElementChild.src = `img/boss-${I.BOSSLAR[suren ? K.sefer.yer : ligYer()]}.webp`; $('yerlerAc').lastElementChild.textContent = suren ? `${I.YER[K.sefer.yer].ad}, durak ${K.sefer.kat + 1}` : 'Boss\'lara karşı yedi durak';
@@ -243,11 +244,11 @@ const ligGir = q => { ligSek = q; $('lig').hidden = false; $('lig').scrollTop = 
 $('ligAc').onclick = () => ligGir('yol'); $('siraAc').onclick = () => ligGir('grup'); $('ligKapat').onclick = () => { $('lig').hidden = true; menuYaz(); };
 
 // ---------- ordu ----------
-const ORDU = [['Birlikler', Object.keys(BIRLIK)], ['Büyüler', Object.keys(BUYU)], ['Komutanlar', Object.keys(KOMUTAN)], ['Kale', ['kale']]];
+const ORDU = [...FRAKLAR.map((F, i) => [F.ad, [...Object.keys(BIRLIK), ...Object.keys(BUYU), ...Object.keys(KOMUTAN)].filter(k => FRAK[k] === i)]), ['Kale', ['kale']]];
 const orduBilgi = k => k === 'kale' ? { ad: 'Kale ve kuleler', can: 1900, guc: 23 } : kartBilgi(k) || KOMUTAN[k];
 // Yıldızlar: 1 yıldız gösterilmez, kartta fazlası görünür
 const yildiz = k => K.yil[k] || 1, yz = k => yildiz(k) > 1 ? `<i class="yz" aria-label="${yildiz(k)} yıldız">${'★'.repeat(yildiz(k))}</i>` : '';
-$('orduList').innerHTML = ORDU.map(([ad, L]) => `<h2>${ad}</h2><section>${L.map(k => `<div class="birim${k === 'kale' ? '' : ' ' + I.NADIR[I.nadir(k)]}" data-k="${k}"><img src="${portre(k)}" alt=""${k === 'kale' ? ' class="bina"' : ''}>${k === 'kale' ? '' : '<em class="mana" role="img"></em>'}<div><b></b><small></small></div><button class="para"></button>${DAL[k] ? `<div class="dal" hidden><p></p>${DAL[k].map((d, i) => `<button data-d="${i}">${d.ad}<span>${d.not}</span></button>`).join('')}</div>` : ''}</div>`).join('')}</section>`).join('');
+$('orduList').innerHTML = ORDU.map(([ad, L], n) => `<h2>${FRAKLAR[n] ? `<img src="img/frak-${FRAKLAR[n].k}.webp" alt="">` : ''}${ad}</h2><section>${L.map(k => `<div class="birim${k === 'kale' ? '' : ' ' + I.NADIR[I.nadir(k)]}" data-k="${k}"><img src="${portre(k)}" alt=""${k === 'kale' ? ' class="bina"' : ''}>${k === 'kale' ? '' : '<em class="mana" role="img"></em>'}<div><b></b><small></small></div><button class="para"></button>${DAL[k] ? `<div class="dal" hidden><p></p>${DAL[k].map((d, i) => `<button data-d="${i}">${d.ad}<span>${d.not}</span></button>`).join('')}</div>` : ''}</div>`).join('')}</section>`).join('');
 function orduYaz() {
   altinYaz();
   for (const d of $('orduList').querySelectorAll('.birim')) {
@@ -338,13 +339,16 @@ $('gorevAc').onclick = () => { gorevYaz(); $('gorev').hidden = false; $('gorev')
 $('gorevKapat').onclick = () => { $('gorev').hidden = true; menuYaz(); };
 // ---------- deste ----------
 // Desteden bir, dışarıdan bir karta dokununca yer değiştirirler; değişiklik hemen kaydedilir
-let dSec = [null, null];
-const kartHtml = (k, kilit) => `<button data-k="${k}" class="${nad(k)}${kilit ? ' kilit' : ''}"><img src="${portre(k)}" alt=""><b>${kartBilgi(k).bedel}</b>${yz(k)}<span>${adi(k)}</span></button>`;
+let dSec = [null, null], frakSuz = -1; // frakSuz: diğer kartlardan yalnız bu fraksiyon gösterilir
+const kartHtml = (k, kilit) => `<button data-k="${k}" class="${nad(k)}${kilit ? ' kilit' : ''}"><img src="${portre(k)}" alt=""><b>${kartBilgi(k).bedel}</b>${yz(k)}<img class="frk" src="img/frak-${FRAKLAR[FRAK[k]].k}.webp" alt="${FRAKLAR[FRAK[k]].ad}"><span>${adi(k)}</span></button>`;
 function desteYaz() {
-  const D = K.desteler[K.dno], A = I.kartlar(K.kaz), DIS = [...Object.keys(BIRLIK), ...Object.keys(BUYU)].filter(k => !D.includes(k));
+  const D = K.desteler[K.dno], A = I.kartlar(K.kaz), DIS = [...Object.keys(BIRLIK), ...Object.keys(BUYU)].filter(k => !D.includes(k) && (frakSuz < 0 || FRAK[k] === frakSuz)).sort((a, b) => A.includes(b) - A.includes(a) || FRAK[a] - FRAK[b]);
   $('desteNo').innerHTML = [0, 1, 2].map(i => `<button data-i="${i}" class="${i === K.dno ? 'on' : ''}" aria-pressed="${i === K.dno}">${i + 1}. deste</button>`).join('');
   $('desteIc').innerHTML = D.map(k => kartHtml(k)).join(''); $('desteDis').innerHTML = DIS.map(k => kartHtml(k, !A.includes(k))).join('');
   $('desteOrt').textContent = 'Ortalama enerji ' + (D.reduce((a, k) => a + kartBilgi(k).bedel, 0) / 8).toFixed(1).replace('.', ',');
+  const say = Sim.frakSay(D, K.komutan);
+  $('frakSec').innerHTML = FRAKLAR.map((F, i) => { const z = Sim.frakDuzey(say[i]); return `<button data-f="${i}" class="${i === frakSuz ? 'on' : ''}${z ? ' var' : ''}" aria-pressed="${i === frakSuz}"><img src="img/frak-${F.k}.webp" alt=""><b>${F.ad}</b><small>${say[i]} / ${FRAK_ESIK[z] || FRAK_ESIK[1]}</small></button>`; }).join('');
+  const et = FRAKLAR.map((F, i) => [F, Sim.frakDuzey(say[i])]).filter(q => q[1]); $('frakNot').textContent = (et.length ? et.map(([F, z]) => `${F.ad}: ${F.not[z - 1]}`).join(' ') : `Komutanınla birlikte aynı fraksiyondan ${FRAK_ESIK[0]} kart olunca o fraksiyonun kartları güçlenir.`) + (et.some(q => q[1] > 1) ? '' : et.length ? ` ${FRAK_ESIK[1]} kartta etkisi iki katına çıkar.` : '');
   // Bu destede ikisi de bulunan uyumlar önde ve parlak
   $('uyumlar').innerHTML = UYUM.map(U => [U.k.filter(k => D.includes(k)).length, U]).sort((a, b) => b[0] - a[0]).map(([n, U]) => `<div class="${n > 1 ? 'on' : ''}">${U.k.map(k => `<img src="${portre(k)}" alt="${adi(k)}"${D.includes(k) ? '' : ' class="yok"'}>`).join('')}<span><b>${U.ad}</b>${U.not}</span></div>`).join('');
   desteIsaret();
@@ -352,7 +356,7 @@ function desteYaz() {
 function desteIsaret() {
   ['desteIc', 'desteDis'].forEach((id, i) => { for (const b of $(id).children) { b.classList.toggle('on', b.dataset.k === dSec[i]); b.setAttribute('aria-pressed', b.dataset.k === dSec[i]); } });
   const k = dSec[1] || dSec[0], kilit = k && !I.kartlar(K.kaz).includes(k);
-  $('desteNot').innerHTML = k ? `<b>${adi(k)}</b> ${kartBilgi(k).not} ${UYUMU[k] ? `${adi(UYUMU[k].es)} ile uyumlu. ` : ''}` + (kilit ? `${I.YER[I.kartYeri(k)].ad} açılınca gelir.` : dSec[0] ? 'Yerine geçecek karta dokun.' : 'Desteden çıkacak karta dokun.') : 'Değiştirmek için desteden bir, aşağıdan bir karta dokun.';
+  $('desteNot').innerHTML = k ? `<b>${adi(k)}</b> ${FRAKLAR[FRAK[k]].ad}. ${kartBilgi(k).not} ${UYUMU[k] ? `${adi(UYUMU[k].es)} ile uyumlu. ` : ''}` + (kilit ? `${I.YER[I.kartYeri(k)].ad} açılınca gelir.` : dSec[0] ? 'Yerine geçecek karta dokun.' : 'Desteden çıkacak karta dokun.') : 'Değiştirmek için desteden bir, aşağıdan bir karta dokun.';
 }
 const desteDokun = n => e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, kilit = b.classList.contains('kilit');
@@ -361,8 +365,9 @@ const desteDokun = n => e => {
   if (dSec[0] && dSec[1]) { const D = DS; D[D.indexOf(dSec[0])] = dSec[1]; const yeni = dSec[1]; dSec = [null, null]; yaz(); desteYaz(); Ses.cal(ESSES[yeni] || yeni); $('desteNot').innerHTML = `<b>${adi(yeni)}</b> desteye girdi.`; } else desteIsaret();
 };
 $('desteIc').onclick = desteDokun(0); $('desteDis').onclick = desteDokun(1);
+$('frakSec').onclick = e => { const b = e.target.closest('button'); if (!b) return; frakSuz = frakSuz === +b.dataset.f ? -1 : +b.dataset.f; dSec = [null, null]; desteYaz(); };
 $('desteNo').onclick = e => { const b = e.target.closest('button'); if (b) { K.dno = +b.dataset.i; dSec = [null, null]; yaz(); desteYaz(); } };
-const desteAc = () => { dSec = [null, null]; K.yeniB = 0; yaz(); desteYaz(); $('deste').hidden = false; $('deste').scrollTop = 0; };
+const desteAc = () => { dSec = [null, null]; frakSuz = -1; K.yeniB = 0; yaz(); desteYaz(); $('deste').hidden = false; $('deste').scrollTop = 0; };
 $('desteAc').onclick = $('araDeste').onclick = desteAc; $('desteKapat').onclick = () => { $('deste').hidden = true; menuYaz(); };
 $('komutanlar').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (komlar().includes(k)) { K.komutan = k; bakKom = null; yaz(); Ses.cal('sec'); } else { bakKom = k; Ses.cal('olmaz'); } menuYaz(); };
 $('arenalar').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.a !== K.arena) { K.arena = b.dataset.a; yaz(); yerlerYaz(); } };
