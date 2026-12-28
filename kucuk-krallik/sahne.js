@@ -5,7 +5,7 @@
    17.394: askerler yürüyüp vuran hareketli figürler (savasfigur.js), zemin mevsime göre harita resimleriyle boyanır. d.bas: düşman ordusunun başı. */
 
 var kkSahneQ = [], kkSahneAkt = null;
-const SAH_SIRA = ['inf', 'spear', 'cav', 'arch', 'cat']; // önden arkaya
+const SAH_SIRA = ['inf', 'spear', 'cav', 'arch', 'mage', 'cat']; // önden arkaya
 /* 17.393 (Erdal): savaş pencereleri artık üst üste birikmez. Aynı anda tek sahne açılır; bir sahne açıkken, sekme arkadayken ya da
    oyuncu 90 saniyedir dokunmadıysa savaş kısa bildirime düşer (savasbildirim.js sbBirik). Raporlar yine posta kutusunda durur.
    Biten sahne dokunulmazsa 8 saniye sonra kendiliğinden kapanır. */
@@ -136,7 +136,7 @@ function kkSahneCiz(now) {
   };
   const figur = function (o) {
     const f = o.f, x = o.p[0], y = o.p[1], q = derin(y), dus = o.dead ? Math.min(1, (t - f.ol) / .4) : 0;
-    const boy = boyB * q * ({ cav: 1.16, cat: 1.3, bas: 1.75 }[f.k] || 1), tur = f.k === 'bas' ? a.d.bas : f.k;
+    const boy = boyB * q * ({ cav: 1.16, cat: 1.3, bas: 1.75 }[f.k] || 1), tur = f.k === 'bas' ? (o.r ? a.d.bas : f.fig) : o.r ? f.k : svfBen(f.k);
     c.globalAlpha = (o.dead ? Math.max(.3, 1 - Math.max(0, t - f.ol - .4) * .6) : 1);
     if (!o.dead) { c.fillStyle = 'rgba(25,20,8,.28)'; c.beginPath(); c.ellipse(x, y, boy * (f.k === 'cav' || f.k === 'cat' ? .42 : .27), boy * .09, 0, 0, 6.3); c.fill(); }
     let n = 0, zip = 0;
@@ -150,6 +150,11 @@ function kkSahneCiz(now) {
   if (a.d.bas && SVF[a.d.bas]) { // bölüm başı: ordusu bitince düşer
     const bf = a.bf || (a.bf = { k: 'bas', col: 0, seed: .3 }), kal = LB.some(function (o) { return !o.dead; }), march = t < intro ? (1 - t / intro) * W * .32 : 0; if (!kal && bf.ol == null) bf.ol = t;
     LB.push({ f: bf, p: [Math.min(W - 34 * sc, front + W * .3) + march, gy + (H - gy) * .62], dead: !kal, dir: -1, col: a.d.col || '#a8382c', r: 1 });
+  }
+  const ond = typeof frkOnder === 'function' && frkOnder();
+  if (ond && svfHazir(ond, 0)) { // 17.395: halkının önderi ordunun arkasında; son asker düşünce düşer
+    const of = a.of || (a.of = { k: 'bas', fig: ond, col: 0, seed: .7 }), kal = LA.some(function (o) { return !o.dead; }), march = t < intro ? (1 - t / intro) * W * .32 : 0; if (!kal && of.ol == null) of.ol = t;
+    LA.push({ f: of, p: [Math.max(34 * sc, front - W * .3) - march, gy + (H - gy) * .62], dead: !kal, dir: 1, col: '#3f6fb0', r: 0 });
   }
   LA.concat(LB).sort(function (p, q) { return (q.dead - p.dead) || p.p[1] - q.p[1]; }).forEach(figur);
   // 17.138: hayvan savaşı: sağda tek büyük hayvan ve can çubuğu
@@ -173,10 +178,10 @@ function kkSahneCiz(now) {
     if (now - a.lastShot > 110) {
       a.lastShot = now;
       [[LA, LB, 1], [LB, LA, -1]].forEach(function (pr) {
-        const sh = pr[0].filter(function (o) { return !o.dead && (o.f.k === 'arch' || o.f.k === 'cat'); }), tg = pr[1].filter(function (o) { return !o.dead; });
+        const sh = pr[0].filter(function (o) { return !o.dead && (o.f.k === 'arch' || o.f.k === 'mage' || o.f.k === 'cat'); }), tg = pr[1].filter(function (o) { return !o.dead; });
         if (!sh.length || !tg.length) return;
         const s = sh[(Math.random() * sh.length) | 0], q = tg[(Math.random() * tg.length) | 0];
-        a.parts.push({ k: s.f.k === 'cat' ? 'tas' : 'ok', x0: s.p[0], y0: s.p[1] - boyB * (s.f.k === 'cat' ? 1.1 : .6), x1: q.p[0] + (Math.random() - .5) * 10 * sc, y1: q.p[1] - 14 * sc, t0: t, d: s.f.k === 'cat' ? 1.1 : .55 });
+        a.parts.push({ k: s.f.k === 'cat' ? 'tas' : s.f.k === 'mage' ? 'buyu' : 'ok', x0: s.p[0], y0: s.p[1] - boyB * (s.f.k === 'cat' ? 1.1 : .6), x1: q.p[0] + (Math.random() - .5) * 10 * sc, y1: q.p[1] - 14 * sc, t0: t, d: s.f.k === 'cat' ? 1.1 : .55 });
       });
       if (Math.random() < .6) a.parts.push({ k: 'kivilcim', x0: front + (Math.random() - .5) * 40 * sc, y0: gy + 30 * sc + Math.random() * (H - gy - 50 * sc), t0: t, d: .35 });
     }
@@ -188,6 +193,7 @@ function kkSahneCiz(now) {
     if (f > 1) { if (p.k === 'tas') { const ff = (f - 1) / (.4 / p.d); c.fillStyle = 'rgba(140,120,90,' + Math.max(0, .5 - ff * .5) + ')'; c.beginPath(); c.arc(p.x1, p.y1, (4 + ff * 10) * sc, 0, 6.3); c.fill(); } return; }
     const x = p.x0 + (p.x1 - p.x0) * f, hgt = (p.k === 'tas' ? 70 : 34) * sc, y = p.y0 + (p.y1 - p.y0) * f - Math.sin(f * Math.PI) * hgt;
     if (p.k === 'tas') { c.fillStyle = '#6f6a62'; c.beginPath(); c.arc(x, y, 2.6 * sc, 0, 6.3); c.fill(); }
+    else if (p.k === 'buyu') { c.fillStyle = 'rgba(176,96,235,.35)'; c.beginPath(); c.arc(x, y, 5 * sc, 0, 6.3); c.fill(); c.fillStyle = '#ecd2ff'; c.beginPath(); c.arc(x, y, 2.2 * sc, 0, 6.3); c.fill(); }
     else { const dx = (p.x1 - p.x0) / p.d, dy = (p.y1 - p.y0) / p.d - Math.cos(f * Math.PI) * Math.PI * hgt / p.d, m = Math.hypot(dx, dy) || 1; c.strokeStyle = '#3b2e21'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x - dx / m * 7 * sc, y - dy / m * 7 * sc); c.stroke(); }
   });
   if (typeof kkHavaCiz === 'function') kkHavaCiz(c, W, H, Date.now(), a.hava, .6);

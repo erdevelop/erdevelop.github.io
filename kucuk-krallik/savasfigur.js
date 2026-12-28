@@ -20,15 +20,31 @@ const SVF = {
   usta: { d: 'balyoz', w: 96, h: 123, b: 118, x: 43.7, y: 122.2 },
   kralice: { d: 'boudica', w: 114, h: 121, b: 118, x: 68.1, y: 119.6, s: 1 },
   lord: { d: 'sezar', w: 116, h: 133, b: 118, x: 70, y: 133.7, s: 1 },
-  golge: { d: 'hannibal', w: 155, h: 135, b: 118, x: 66.5, y: 132.7 }
+  golge: { d: 'hannibal', w: 155, h: 135, b: 118, x: 66.5, y: 132.7 },
+  // 17.395: büyücü birliği, halkların askerleri ve önderleri (fraksiyon.js); mage dışında yalnız mavi (0) sayfa vardır
+  mage: { d: 'buyucu', w: 90, h: 119, b: 118, x: 44.1, y: 121 },
+  sovalye: { d: 'sovalye', w: 131, h: 126, b: 118, x: 56, y: 123 },
+  avci: { d: 'avci', w: 81, h: 119, b: 118, x: 39.6, y: 119 },
+  geyik: { d: 'geyik', w: 134, h: 138, b: 118, x: 69, y: 133 },
+  ent: { d: 'ent', w: 113, h: 126, b: 118, x: 54, y: 122 },
+  akinci: { d: 'akinci', w: 133, h: 140, b: 118, x: 58, y: 136 },
+  ruh: { d: 'ruh', w: 121, h: 130, b: 118, x: 54, y: 124 },
+  buzcu: { d: 'buzcu', w: 159, h: 148, b: 118, x: 71, y: 145 },
+  golem: { d: 'golem', w: 145, h: 125, b: 118, x: 67, y: 121 },
+  'onder-insan': { d: 'richard', w: 123, h: 134, b: 118, x: 75.8, y: 134.6, s: 1 },
+  'onder-elf': { d: 'elaria', w: 119, h: 133, b: 118, x: 51, y: 129 },
+  'onder-ork': { d: 'gorthak', w: 138, h: 144, b: 118, x: 54, y: 141 },
+  'onder-buyucu': { d: 'aldemar', w: 129, h: 151, b: 118, x: 43, y: 147 }
 };
 const _svfIm = {};
 function svfIm(k, r) { const q = SVF[k]; if (!q) return null; const ad = q.d + '-' + r; let i = _svfIm[ad]; if (!i) { i = _svfIm[ad] = new Image(); i.src = 'kucuk-krallik/savas/' + ad + '.webp?v=1'; } return i; }
 function svfHazir(k, r) { const i = svfIm(k, r); return i && i.complete && i.naturalWidth ? i : null; }
+/* kendi ordunun figürü: seçilen halkın askeri */
+function svfBen(k) { return typeof frkFig === 'function' ? frkFig(k) : k; }
 /* sahnede geçecek resimlerin listesi: [[tür, renk], …] */
 function svfListe(cap, bas) {
-  const L = []; for (const k in SVF) { if (cap.A0 && cap.A0[k]) L.push([k, 0]); if (cap.B0 && cap.B0[k]) L.push([k, 1]); }
-  if (cap.hay && SVF[cap.hay.t]) L.push([cap.hay.t, 1]); if (bas && SVF[bas]) L.push([bas, 1]); return L;
+  const L = []; for (const k in SVF) { if (cap.A0 && cap.A0[k]) L.push([svfBen(k), 0]); if (cap.B0 && cap.B0[k]) L.push([k, 1]); }
+  if (cap.hay && SVF[cap.hay.t]) L.push([cap.hay.t, 1]); if (bas && SVF[bas]) L.push([bas, 1]); const o = typeof frkOnder === 'function' && frkOnder(); if (o) L.push([o, 0]); return L;
 }
 function svfYukle(L) { L.forEach(function (x) { svfIm(x[0], x[1]); }); }
 /* hepsi geldi mi (hata veren resim beklenmez) */

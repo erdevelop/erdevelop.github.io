@@ -73,7 +73,8 @@ function hkForm() {
       try { const H = hanKur(); if (yAd) H.h.ad = yAd; H.h.cins = f.dataset.c || H.h.cins; } catch (x) { }
       if (yAd && !(kAyar.ad && kAyar.ad.trim())) { kAyar.ad = yAd; try { kSak(); } catch (x) { } }
       S.krAd = kr || S.krAd || '';
-      hkBitir(false);
+      // 17.395: ad verildikten sonra halk seçilir (fraksiyon.js)
+      if (typeof frkAc === 'function' && !frkK()) frkAc({ ilk: 1, bitti: function () { hkBitir(false); } }); else hkBitir(false);
     }
   });
 }

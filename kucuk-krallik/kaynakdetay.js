@@ -40,7 +40,7 @@ function kdCarpanlar(r) {
   try { const wk = WKS[wkIdx() % 5]; ek(kkL('Hafta: ', 'Week: ') + kkT(wk.n), wk.m[r] || 1); } catch (e) { }
   try { if (typeof kahGorevCarp === 'function') { const h = typeof ustaBina === 'function' ? ustaBina(d.bina) : null; ek(kkL('Üstatlar', 'Masters') + (h ? ': ' + kkEsc(ustaAd(h)) : ''), kahGorevCarp(r)); } } catch (e) { }
   try { if (typeof lncCarp === 'function') ek(kkL('Lonca', 'Guild'), lncCarp(r)); } catch (e) { }
-  try { ek(kkL('Tılsım ve etkinlik', 'Charms and events'), kkBuf(r)); } catch (e) { }
+  try { const fx = typeof frkBuf === 'function' ? frkBuf(r) : 1; if (fx !== 1) ek('🚩 ' + frkAd(frkK()), fx); ek(kkL('Tılsım ve etkinlik', 'Charms and events'), kkBuf(r) / fx); } catch (e) { }
   try { if (typeof hanCarp === 'function') ek(kkL('Hanedan', 'Dynasty'), hanCarp(r)); } catch (e) { }
   try { if (typeof yldCarp === 'function') ek(kkL('Bina ustalıkları', 'Building mastery'), yldCarp(r)); } catch (e) { }
   return C;
