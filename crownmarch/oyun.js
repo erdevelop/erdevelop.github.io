@@ -400,10 +400,15 @@ function desteYaz() {
   $('uyumlar').innerHTML = UYUM.map(U => [U.k.filter(k => D.includes(k)).length, U]).sort((a, b) => b[0] - a[0]).map(([n, U]) => `<div class="${n > 1 ? 'on' : ''}">${U.k.map(k => `<img src="${portre(k)}" alt="${adi(k)}"${D.includes(k) ? '' : ' class="yok"'}>`).join('')}<span><b>${U.ad}</b>${U.not}</span></div>`).join('');
   desteIsaret();
 }
+// Kartın o anki seviye, yıldız ve yolla gerçek değerleri
+function kartDeger(k) {
+  const sv = K.sv[k] || 1, B = K.dal[k] !== undefined && sv >= DAL_SV ? Sim.dalli(k, K.dal[k]) : orduBilgi(k), a = q => Math.round(q * Sim.yildizKat(yildiz(k)) * Sim.kat(sv));
+  return [`Seviye ${sv}`, B.can && `Can ${a(B.can)}`, B.guc && `${B.sifa ? 'İyileştirme' : 'Vuruş'} ${a(B.guc)}`, B.saniye && `Saniyede ${a(B.saniye)}`, B.adet > 1 && `${B.adet} asker`].filter(Boolean).map(q => `<span>${q}</span>`).join('');
+}
 function desteIsaret() {
   ['desteIc', 'desteDis'].forEach((id, i) => { for (const b of $(id).children) { b.classList.toggle('on', b.dataset.k === dSec[i]); b.setAttribute('aria-pressed', b.dataset.k === dSec[i]); } });
   const k = dSec[1] || dSec[0], kilit = k && !I.kartlar(K.kaz).includes(k);
-  $('desteNot').innerHTML = k ? `<b>${adi(k)}</b> ${FRAKLAR[FRAK[k]].ad}. ${kartBilgi(k).not} ${UYUMU[k] ? `${adi(UYUMU[k].es)} ile uyumlu. ` : ''}` + (kilit ? `${I.YER[I.kartYeri(k)].ad} açılınca gelir.` : dSec[0] ? 'Yerine geçecek karta dokun.' : 'Desteden çıkacak karta dokun.') : 'Değiştirmek için desteden bir, aşağıdan bir karta dokun.';
+  $('desteNot').innerHTML = k ? `<b>${adi(k)}</b> ${FRAKLAR[FRAK[k]].ad}<span class="deger">${kartDeger(k)}</span>${kartBilgi(k).not} ${UYUMU[k] ? `${adi(UYUMU[k].es)} ile uyumlu. ` : ''}` + (kilit ? `${I.YER[I.kartYeri(k)].ad} açılınca gelir.` : dSec[0] ? 'Yerine geçecek karta dokun.' : 'Desteden çıkacak karta dokun.') : 'Değiştirmek için desteden bir, aşağıdan bir karta dokun.';
 }
 const desteDokun = n => e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, kilit = b.classList.contains('kilit');
