@@ -62,6 +62,29 @@ if (sm.includes('erdevelop.github.io/')) {
   fs.writeFileSync(path.join(KOK, 'sitemap.xml'), sm);
   console.log('site haritası: erdevelop.github.io adresleri erdevelop.com olarak düzeltildi');
 }
+// lastmod: sayfanın içeriğinin git'teki son değişiklik günü. Yüzlerce sayfaya birden dokunan teknik commit'ler (menü, renk, etiket) ve
+// Actions'ın ürettiği commit'ler sayılmaz; Google tarihe ancak gerçek değişikliği gösterirse güvenir. Tarih hiçbir zaman geriye gitmez
+// (Actions geçmişin yalnız son 600 commit'ini görür, daha eski sayfaların tarihi olduğu gibi kalır).
+const TOPLU = 25;
+if (sm) {
+  const gun = {};
+  try {
+    const log = execSync('git log --name-only --date=format-local:%Y-%m-%d --format=%x01%cd%x02%an -- "*.html"', { cwd: KOK, maxBuffer: 64 << 20, env: { ...process.env, TZ: 'Europe/Istanbul' } }).toString();
+    for (const k of log.split('\x01').slice(1)) {
+      const [bas, ...ad] = k.split('\n').filter(Boolean), [t, kim] = bas.split('\x02');
+      if (/\[bot\]/.test(kim) || ad.length > TOPLU) continue;
+      for (const f of ad) if (!(gun[f] > t)) gun[f] = t;
+    }
+  } catch (e) { console.error('site haritası tarihleri okunamadı:', e.message); }
+  let n = 0;
+  const yeni = sm.replace(/<loc>https:\/\/erdevelop\.com\/([^<]*)<\/loc><lastmod>([^<]*)<\/lastmod>/g, (h, u, t) => {
+    const g = gun[u === '' || u.endsWith('/') ? u + 'index.html' : u];
+    if (!g || g <= t) return h;
+    n++; return h.replace(`<lastmod>${t}<`, `<lastmod>${g}<`);
+  });
+  if (n) { sm = yeni; fs.writeFileSync(path.join(KOK, 'sitemap.xml'), sm); }
+  console.log(`site haritası: ${n} sayfanın tarihi güncellendi`);
+}
 const loc = [...sm.matchAll(/<loc>https:\/\/erdevelop\.com\/([^<]*)<\/loc>/g)].map(m => m[1]);
 const dosyaOf = u => { u = u.split('?')[0]; return u === '' || u.endsWith('/') ? u + 'index.html' : u; };
 const haritada = new Set(loc.map(dosyaOf));
