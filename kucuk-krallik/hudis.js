@@ -150,7 +150,7 @@ function hisCiz(zorla) {
   K.forEach(function (c) { if (V.B[c[0]] && V.B[c[0]].n > 0) nb++; ni += V.G[c[0]].length; });
   let h;
   if (!ac) {
-    h = '<button type="button" class="hudD hisAna' + (nb ? ' hisBos' : '') + '" data-hisa="1"><span class="hudC"><b>⏳</b>' + (nb ? '<i class="hudN hisNy">' + nb + '</i>' : '') + '</span><span class="hudL">' + kkL('İş sırası', 'Work queue') + '</span><span class="hudL hisAlt">' + ni + kkL(' iş', ' jobs') + (nb ? ' · ' + nb + kkL(' boşta', ' idle') : '') + '</span></button>';
+    h = '<button type="button" class="hudD hisAna' + (nb ? ' hisBos' : '') + '" data-hisa="1"><span class="hudC"><b>⏳</b>' + (nb ? '<i class="hudN hisNy">' + nb + '</i>' : '') + '</span><span class="hudL">' + kkL('İş sırası', 'Work queue') + '</span><span class="hudL hisAlt">' + (nb ? nb + kkL(' boşta', ' idle') : ni + kkL(' iş', ' jobs')) + '</span></button>';
   } else {
     h = '<button type="button" class="hudD hisKapa" data-hisa="1" aria-label="' + kkL('İş sırasını kapat', 'Close work queue') + '"><span class="hudC"><b>⏳</b></span><span class="hudL">‹ ' + kkL('kapat', 'close') + '</span></button>';
     K.forEach(function (c) {

@@ -19,7 +19,17 @@ function kkEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, functio
 function kkL(tr, en) { return window.erDil && erDil.lang === 'en' ? en : tr; }
 // 17.216: sayıya Türkçe bulunma eki: kkDe(10) → "10’da", kkDe(5) → "5’te" (son okunan sözcüğe göre)
 function kkDe(n) { n = Math.abs(Math.floor(+n || 0)); const b = ['da', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'], o = ['', 'da', 'de', 'da', 'ta', 'de', 'ta', 'te', 'de', 'da']; const e = n % 10 ? b[n % 10] : n % 100 ? o[(n % 100) / 10] : n === 0 ? 'da' : n % 1e6 ? 'de' : 'da'; return n + '’' + e; }
-function kkT(s) { return window.erDil && s != null ? erDil.tr(String(s)) : s; }
+function kkT(s) {
+  if (!window.erDil || s == null) return s; s = String(s); const r = erDil.tr(s);
+  return erDil.lang === 'en' && KK_ESKI_RE.test(r) ? kkEskiCevir(r) : r;
+}
+/* 17.393: Türkçe oynanırken kayda yazılmış rapor ve posta satırları (sözlükte birebir karşılığı olmayanlar) İngilizcede kelime kelime çevrilir */
+const KK_ESKI = [[/^Baskın: (.+)$/, function (_, a) { return 'Raid: ' + erDil.tr(a); }], [/^Misilleme: (.+)$/, function (_, a) { return 'Retaliation: ' + erDil.tr(a); }],
+  [/Baskın püskürtüldü!/g, 'Raid repelled!'], [/Köy yağmalandı! Kaybettiğin:/g, 'The village was plundered! You lost:'], [/Asker kaybı:/g, 'Soldiers lost:'], [/Kayıp:/g, 'Losses:'], [/Ganimet:/g, 'Loot:'], [/^Zafer!/, 'Victory!'], [/^Yenilgi\./, 'Defeat.'],
+  [/Peşlerine düş: Savaş sekmesinde Misilleme yap\./g, 'Go after them: Retaliate on the War tab.'], [/ yaralı/g, ' wounded'], [/\bzafer(?= ·|$)/g, 'victory'], [/\byenilgi(?= ·|$)/g, 'defeat'], [/· kayıp /g, '· losses '], [/(\d[\d.,A-Za-z]*) odun/g, '$1 wood'], [/(\d[\d.,A-Za-z]*) taş/g, '$1 stone'], [/(\d[\d.,A-Za-z]*) yemek/g, '$1 food'], [/(\d[\d.,A-Za-z]*) altın/g, '$1 gold'],
+  [/(\d) (Piyade|Mızrakçı|Okçu|Süvari|Katapult|Büyücü)/g, function (_, n, a) { return n + ' ' + erDil.tr(a); }]];
+const KK_ESKI_RE = /^(Baskın|Misilleme): |^Baskın püsk|^Köy yağ|^(Zafer!|Yenilgi\.)|(zafer|yenilgi) · kayıp|\d[A-Za-z]* (odun|taş|yemek|altın)/;
+function kkEskiCevir(s) { KK_ESKI.forEach(function (x) { s = s.replace(x[0], x[1]); }); return s; }
 function kkTot(X) { let t = 0; for (const k in X) t += X[k] || 0; return t; }
 
 /* ================= HAVA DURUMU ================= */
@@ -293,7 +303,7 @@ function kkSavasBitti(m, cap, ad, ek) {
   const msg = (cn ? '👹 ' : win ? '🏆 ' : '💀 ') + kkT(ad) + ': ' + (cn ? fmt(ek.hasar || 0) + (ek.dunya ? kkL(' puan', ' points') : kkL(' hasar', ' damage')) : win ? kkL('zafer', 'victory') : kkL('yenilgi', 'defeat')) + (ek && ek.ali ? kkL(' · alıştırma, kayıp yok', ' · practice, no losses') : kkL(' · kayıp ', ' · losses ') + fmt(lost)); // 17.292: kule alıştırmasında kimse ölmez
   const w = kkOlay(msg);
   const data = { ad: ad, kind: m ? m.kind : '', yer: ek && ek.yer, hasar: ek && ek.hasar, dunya: ek && ek.dunya, cap: cap, win: win, rep: !!rap, rid: rap && rap.id, col: kkLordRenk(m) };
-  if (w === 'hidden') kkSahneBekleyen = data;
+  if (w === 'hidden') { if (typeof sbBirik === 'function') sbBirik(data); else kkSahneBekleyen = data; }
   else if (w === 'live' && kAyar.sahne !== false && typeof kkSahneOyna === 'function') kkSahneOyna(data);
 }
 function kkLordRenk(m) { if (!m || m.kind !== 'lord') return null; const l = (S.lords || []).find(function (x) { return x.id === m.target; }); return l ? l.col : null; }
@@ -476,7 +486,7 @@ function kkInit() {
     if (b.dataset.ktk) { const m = (S.sefer || []).find(function (x) { return x.id === b.dataset.ktk; }); if (m) { m.tekrar = !m.tekrar; toast(m.tekrar ? kkL('🔁 Dönünce tekrar gönderilecek', '🔁 Will be sent again on return') : kkL('Tekrar kapatıldı', 'Repeat turned off')); save(); render(); } return; }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') kkPopKapat(); });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && kkSahneBekleyen && kAyar.sahne !== false && typeof kkSahneOyna === 'function') { const d = kkSahneBekleyen; kkSahneBekleyen = null; setTimeout(function () { kkSahneOyna(d); }, 400); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden || typeof sbBirik !== 'function') return; setTimeout(function () { if (_sbL.length === 1 && !kkSahneAkt && kAyar.sahne !== false) { kkSonDokun = Date.now(); kkSahneOyna(_sbL.pop()); } else sbBirikGoster(); }, 600); }); // 17.393: arkadayken tek savaş bittiyse sahnesi, çoksa tek satır özet
   // ayar: savaş sahnesi
   const am = $('ayMus'); if (am && !$('aySahne')) { const lb = document.createElement('label'); lb.className = 'kch'; lb.innerHTML = '<input type="checkbox" id="aySahne"> <span>Savaş sahnesini göster</span>'; am.closest('label').after(lb); const cb = $('aySahne'); cb.checked = kAyar.sahne !== false; cb.onchange = function () { kAyar.sahne = cb.checked; kSak(); }; }
   try { kkDuzenInit(); } catch (e) { console.error('kkDuzenInit', e); }

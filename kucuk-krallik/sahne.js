@@ -5,7 +5,17 @@
 
 var kkSahneQ = [], kkSahneAkt = null;
 const SAH_SIRA = ['inf', 'spear', 'cav', 'arch', 'cat']; // önden arkaya
-function kkSahneOyna(d) { if (!d || !d.cap || !d.cap.sn) return; kkSahneQ.push(d); if (!kkSahneAkt) kkSahneSiradaki(); }
+/* 17.393 (Erdal): savaş pencereleri artık üst üste birikmez. Aynı anda tek sahne açılır; bir sahne açıkken, sekme arkadayken ya da
+   oyuncu 90 saniyedir dokunmadıysa savaş kısa bildirime düşer (savasbildirim.js sbBirik). Raporlar yine posta kutusunda durur.
+   Biten sahne dokunulmazsa 8 saniye sonra kendiliğinden kapanır. */
+const SAH_KAPAN = 8000, SAH_BOSTA = 90000;
+let kkSonDokun = Date.now(), kkSahneKapT = 0;
+['pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { kkSonDokun = Date.now(); clearTimeout(kkSahneKapT); }, { capture: true, passive: true }); });
+function kkSahneOyna(d) {
+  if (!d || !d.cap || !d.cap.sn) return;
+  if (!d.izle && (kkSahneAkt || document.hidden || Date.now() - kkSonDokun > SAH_BOSTA) && typeof sbBirik === 'function') { sbBirik(d); return; }
+  kkSahneQ.push(d); if (!kkSahneAkt) kkSahneSiradaki();
+}
 function kkSahneSiradaki() {
   const d = kkSahneQ.shift(); if (!d) { kkSahneAkt = null; return; }
   let ov = document.getElementById('kkSah');
@@ -34,7 +44,7 @@ function kkSahneSiradaki() {
   kkSahneAkt = kkSahneKur(d);
   requestAnimationFrame(kkSahneCiz);
 }
-function kkSahneKapat() { const ov = document.getElementById('kkSah'); if (ov) ov.classList.add('hide'); kkSahneAkt = null; if (kkSahneQ.length) setTimeout(kkSahneSiradaki, 250); }
+function kkSahneKapat() { clearTimeout(kkSahneKapT); const ov = document.getElementById('kkSah'); if (ov) ov.classList.add('hide'); kkSahneAkt = null; if (kkSahneQ.length) setTimeout(kkSahneSiradaki, 250); }
 
 function kkRnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 /* figürleri ve zaman çizelgesini hazırla */
@@ -150,7 +160,7 @@ function kkSahneCiz(now) {
   // sonuç
   if (t >= a.T) {
     if (!a.bitti) {
-      a.bitti = true; document.getElementById('kksAtla').classList.add('hide'); document.getElementById('kksOk').classList.remove('hide');
+      a.bitti = true; if (!a.d.izle) kkSahneKapT = setTimeout(function () { if (kkSahneAkt === a) kkSahneKapat(); }, SAH_KAPAN); document.getElementById('kksAtla').classList.add('hide'); document.getElementById('kksOk').classList.remove('hide');
       if (a.d.rep) document.getElementById('kksRap').classList.remove('hide');
       st.textContent = kkL('Kayıp: ', 'Losses: ') + fmt(Math.round(kkTot(cap.A0) - kkTot(cap.A1))) + (cap.hay ? (a.d.yer === 'canavar' ? kkL(' asker · Canavara hasar: ', ' soldiers · Damage to the monster: ') : a.d.yer === 'gok' ? kkL(' asker · Koruyucuya hasar: ', ' soldiers · Damage to the guardian: ') : kkL(' asker · Hayvana hasar: ', ' soldiers · Damage to the beast: ')) + fmt(Math.max(0, cap.hay.c1 - cap.hay.c2)) : kkL(' asker · Düşman kaybı: ', ' soldiers · Enemy losses: ') + fmt(Math.round(kkTot(cap.B0) - kkTot(cap.B1))));
     }

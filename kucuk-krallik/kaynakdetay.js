@@ -42,7 +42,7 @@ function kdCarpanlar(r) {
   try { if (typeof lncCarp === 'function') ek(kkL('Lonca', 'Guild'), lncCarp(r)); } catch (e) { }
   try { ek(kkL('Tılsım ve etkinlik', 'Charms and events'), kkBuf(r)); } catch (e) { }
   try { if (typeof hanCarp === 'function') ek(kkL('Hanedan', 'Dynasty'), hanCarp(r)); } catch (e) { }
-  try { if (typeof yldCarp === 'function') ek(kkL('Bina yıldızları', 'Building stars'), yldCarp(r)); } catch (e) { }
+  try { if (typeof yldCarp === 'function') ek(kkL('Bina ustalıkları', 'Building mastery'), yldCarp(r)); } catch (e) { }
   return C;
 }
 function kdMutHtml() {

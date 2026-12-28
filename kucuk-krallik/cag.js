@@ -205,30 +205,30 @@ function yldAl(k) {
   const b = yldBedel(k);
   if ((S.rel || 0) < b.rel || (S.g || 0) < b.g) return toast(kkL('Gerekli: ' + b.rel + ' kalıntı ve ' + fmt(b.g) + ' altın', 'Needed: ' + b.rel + ' relics and ' + fmt(b.g) + ' gold'));
   S.rel -= b.rel; S.g -= b.g; S.yld = S.yld || {}; S.yld[k] = n + 1; _yldC.t = 0; try { _kkPG.t = 0; } catch (e) { }
-  const m = '★ ' + kkL(D[k].n + ' ustalık yıldızı ' + (n + 1) + '/' + YLD_MAX + ': ' + YLD[k].d[0], D[k].n + ' mastery star ' + (n + 1) + '/' + YLD_MAX + ': ' + YLD[k].d[1]);
+  const m = '🏅 ' + kkL(D[k].n + ' ustalığı ' + (n + 1) + '/' + YLD_MAX + ': ' + YLD[k].d[0], D[k].n + ' mastery ' + (n + 1) + '/' + YLD_MAX + ': ' + YLD[k].d[1]);
   toast(m); sfx(n + 1 === YLD_MAX ? 'win' : 'coin');
-  if (n + 1 === YLD_MAX) try { postaEkle('krallik', '🏅 ' + kkL(D[k].n + ' ustalaştı', D[k].n + ' mastered'), kkL('5 ustalık yıldızının hepsi alındı; bina altın çerçeve kazandı.', 'All 5 mastery stars earned; the building gets a golden frame.'), { ik: '★' }); } catch (e) { }
+  if (n + 1 === YLD_MAX) try { postaEkle('krallik', '🏅 ' + kkL(D[k].n + ' ustalaştı', D[k].n + ' mastered'), kkL('5 ustalığın hepsi alındı; bina altın çerçeve kazandı.', 'All 5 mastery levels earned; the building gets a golden frame.'), { ik: '🏅' }); } catch (e) { }
   save(); render();
 }
-function yldMetin(n) { return '★'.repeat(n) + '☆'.repeat(YLD_MAX - n); }
+function yldMetin(n) { return '🏅' + n + '/' + YLD_MAX; /* 17.393 (Erdal): yıldız yalnız kartlarda; binada "ustalık" */ }
 
 // sınırdaki binanın kartı (ana çizim döngüsünden çağrılır)
 function cagKart(k, l, b) {
   const n = kkYildiz(k), dg = kkDoygun(k), sinir = kkSinir(k), Y = YLD[k], c = $('c-' + k);
   if (c) { c.classList.add('sinirda'); c.classList.toggle('usta', n >= YLD_MAX); }
-  const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + (c && /^list[2A]?$/.test(c.parentNode.id) ? '★' + n : yldMetin(n)) : ''); // 17.387: üçlü kutuda ★3
+  const lv = $('lv-' + k); if (lv) lv.textContent = 'Sv ' + l + (n ? ' ' + (c && /^list[2A]?$/.test(c.parentNode.id) ? '🏅' + n : yldMetin(n)) : ''); // 17.387: üçlü kutuda ★3
   const ef = $('ef-' + k);
   const ets = String(effText(k, l)).split(' → '), son = dg && ets.length === 2 ? ets[0] + (ets[1].replace(/^[+−\-\d.,%\s]+/, '') ? ' ' + ets[1].replace(/^[+−\-\d.,%\s]+/, '') : '') : '';
   const rq = D[k].req ? D[D[k].req] : null;
   let t = dg ? '✓ ' + kkL('Tamamlandı', 'Complete') + ' · ' + son : rq ? kkL(kkT(rq.n) + ' Sv ' + sinir + ' sınırı. ' + kkT(rq.n) + ' yükselince yeni seviye açılır.', 'Limited by ' + kkT(rq.n) + ' Lv ' + sinir + '. Upgrade ' + kkT(rq.n) + ' to unlock the next level.') : (kkCag() < CAG_MAX ? kkL('Çağ sınırı Sv ' + sinir + '. ' + SN[kkCag()] + ' çağında sınır Sv ' + (sinir + CAG_ADIM) + ' olur.', 'Age limit Lv ' + sinir + '. In the ' + SN[kkCag()] + ' age the limit becomes Lv ' + (sinir + CAG_ADIM) + '.') : kkL('En üst seviye', 'Highest level'));
   if (D[k].tek) t = String(effText(k, l));
-  if (Y) t += ' · ★ ' + kkL(Y.d[0], Y.d[1]) + (n ? kkL(' (şu an ×' + n + ')', ' (now ×' + n + ')') : '');
+  if (Y) t += ' · 🏅 ' + kkL(Y.d[0], Y.d[1]) + (n ? kkL(' (şu an ×' + n + ')', ' (now ×' + n + ')') : '');
   if (ef) ef.textContent = t;
   const co = $('co-' + k);
-  if (!Y || n >= YLD_MAX) { if (co) co.innerHTML = ''; b.textContent = n >= YLD_MAX ? '★ ' + kkL('Ustalaştı', 'Mastered') : rq && !dg ? '🔒 ' + kkT(rq.n) + ' Sv ' + (sinir + 1) : '✓'; b.disabled = true; return; }
+  if (!Y || n >= YLD_MAX) { if (co) co.innerHTML = ''; b.textContent = n >= YLD_MAX ? '🏅 ' + kkL('Ustalaştı', 'Mastered') : rq && !dg ? '🔒 ' + kkT(rq.n) + ' Sv ' + (sinir + 1) : '✓'; b.disabled = true; return; }
   const bd = yldBedel(k);
   if (co) co.innerHTML = '<span class="' + ((S.rel || 0) >= bd.rel ? '' : 'lack') + '">🏺 ' + bd.rel + '</span><span class="' + ((S.g || 0) >= bd.g ? '' : 'lack') + '"><i class="ic g"></i>' + fmt(bd.g) + '</span>';
-  b.textContent = '★ ' + kkL('Ustalaştır', 'Master') + ' ' + (n + 1) + '/' + YLD_MAX; b.disabled = (S.rel || 0) < bd.rel || (S.g || 0) < bd.g;
+  b.textContent = '🏅 ' + kkL('Ustalaştır', 'Master') + ' ' + (n + 1) + '/' + YLD_MAX; b.disabled = (S.rel || 0) < bd.rel || (S.g || 0) < bd.g;
 }
 function cagStil() {
   const st = document.createElement('style');
@@ -315,12 +315,12 @@ function bdHtml(k) {
   if (!locked && typeof buBdEk === 'function') { try { h += buBdEk(k, det); } catch (e) { } } // kışla: eğitim
   if (!locked && det && typeof ustaBdHtml === 'function') { try { h += ustaBdHtml(k, true); } catch (e) { } } // üstat (usta.js)
   if (Y && det) {
-    h += '<p class="bdh2">★ ' + kkL('Ustalık yıldızları', 'Mastery stars') + ' <small>' + n + ' / ' + YLD_MAX + '</small></p><div class="bdt">';
-    h += bdSatir(kkL('Her yıldız', 'Each star'), kkEsc(kkL(Y.d[0], Y.d[1])));
+    h += '<p class="bdh2">🏅 ' + kkL('Ustalık', 'Mastery') + ' <small>' + n + ' / ' + YLD_MAX + '</small></p><div class="bdt">';
+    h += bdSatir(kkL('Her ustalık', 'Each level'), kkEsc(kkL(Y.d[0], Y.d[1])));
     if (n) h += bdSatir(kkL('Şu anki toplam', 'Current total'), kkEsc(bdYildizEtki(Y, n, EN())));
     if (n < YLD_MAX) {
       const bd = yldBedel(k);
-      h += bdSatir(kkL('Sonraki yıldız', 'Next star'), (kkSinirda(k) && !busy ? '' : '<small>' + kkL('bina sınıra gelince açılır', 'opens when the building reaches its limit') + '</small> · ') + '<span class="' + ((S.rel || 0) >= bd.rel ? '' : 'lack') + '">🏺 ' + bd.rel + '</span> <span class="' + ((S.g || 0) >= bd.g ? '' : 'lack') + '"><i class="ic g"></i>' + fmt(bd.g) + '</span>');
+      h += bdSatir(kkL('Sonraki ustalık', 'Next level'), (kkSinirda(k) && !busy ? '' : '<small>' + kkL('bina sınıra gelince açılır', 'opens when the building reaches its limit') + '</small> · ') + '<span class="' + ((S.rel || 0) >= bd.rel ? '' : 'lack') + '">🏺 ' + bd.rel + '</span> <span class="' + ((S.g || 0) >= bd.g ? '' : 'lack') + '"><i class="ic g"></i>' + fmt(bd.g) + '</span>');
     } else h += bdSatir(kkL('Durum', 'Status'), '🏅 ' + kkL('Ustalaştı (altın çerçeve)', 'Mastered (golden frame)'));
     h += '</div>';
   }

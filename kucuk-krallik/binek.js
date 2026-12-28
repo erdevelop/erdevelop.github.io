@@ -81,7 +81,7 @@ function bnHtml() {
     const B = BNK[id], lv = H.h[id] || 0, ac = B.sn ? lv > 0 : B.gk ? lv > 0 || gokV : cg >= B.cag, bin = H.b === id, yem = H.y && H.y.id === id;
     const e = lv ? bnEtki(id) : B.m, lack = function (r, n) { return '<span' + ((S[r] || 0) < n ? ' class="lack"' : '') + '><i class="ic ' + r + '"></i> ' + fmt(n) + '</span>'; }, toz = function (n) { return '<span' + ((S.ytz || 0) < n ? ' class="lack"' : '') + '>✨ ' + fmt(n) + '</span>'; };
     let d = '';
-    if (!ac) d = '<small class="kutn bnkl">🔒 ' + (B.sn ? kkL('Şenlik', 'Festival') + ' · 600⭐' : B.gk ? kkL('Gök Kalesi ister', 'Needs the Sky Castle') : kkL(kkT(SN[B.cag - 1]) + ' çağında', kkT(SN[B.cag - 1]) + ' age')) + '</small>';
+    if (!ac) d = '<small class="kutn bnkl">🔒 ' + (B.sn ? kkL('Şenlik', 'Festival') + ' · 600🎯' : B.gk ? kkL('Gök Kalesi ister', 'Needs the Sky Castle') : kkL(kkT(SN[B.cag - 1]) + ' çağında', kkT(SN[B.cag - 1]) + ' age')) + '</small>';
     else if (!lv && B.gk) d = '<small class="kutn kutc">' + toz(B.gk) + '</small><button class="sm" data-bne="' + id + '">' + kkL('Evcilleştir', 'Tame') + '</button>';
     else if (!lv) { const c = bnTamBedel(id); d = '<small class="kutn kutc">' + lack('g', c.g) + lack('f', c.f) + '</small><button class="sm" data-bne="' + id + '">' + kkL('Evcilleştir', 'Tame') + '</button>'; }
     else {
