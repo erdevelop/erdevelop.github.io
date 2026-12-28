@@ -457,6 +457,22 @@ const KVZ = [
       ]) +
       kvLi(TK_OZEL.map(function (e) { const t = function (x) { return x[1] + '.' + x[0]; }; return [e.i + ' <b>' + e.n[0] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[0], e.i + ' <b>' + e.n[1] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[1]]; }));
   } },
+  // 17.394
+  { id: 'destan', t: 's', b: ['Destan seferleri', 'Saga campaigns'], h: function () {
+    return kvP('Savaş sekmesindeki <b>Destan seferleri</b> ' + DST.length + ' bölümlük hikâyedir: açılışta şehrini yakan kara ordunun izini sürer, son bölümde eski başkenti geri alırsın. Her bölüm 5 duraktır; bölüm, dalgan yeterince ilerleyince ve önceki bölüm bitince açılır. Bir durak ' + DST_EN + ' enerji harcar.', 'The <b>Saga campaigns</b> on the War tab tell a story in ' + DST.length + ' chapters: you follow the dark army that burned your city and win back the old capital at the end. Each chapter has 5 stages and opens once your wave is high enough and the previous chapter is done. A stage costs ' + DST_EN + ' energy.') +
+      kvLi([
+        ['<b>Yıldızlar:</b> kazanınca ★, kayıp en çok %30 ise ★★, en çok %10 ise ★★★. Her yıldızın ödülü bir kez verilir; daha iyi yıldız için tekrar gidebilirsin.', '<b>Stars:</b> ★ for a win, ★★ with losses up to 30%, ★★★ up to 10%. Each star pays once; return any time for a better score.'],
+        ['<b>Bölüm başı:</b> 5. durakta bölümün başı bekler. Zayıf olduğu birlik ordunun en az %40’ıysa %15 zayıf dövüşür.', '<b>Chapter boss:</b> the boss waits at stage 5 and fights 15% weaker if at least 40% of your army is the troop type it is weak against.'],
+        ['<b>Birlik seçimi:</b> durakta asker adlarına dokunarak kimin gideceğini, ¼ · ½ · Tümü ile ne kadarının gideceğini seçersin.', '<b>Choosing troops:</b> tap troop names to pick who goes, and ¼ · ½ · All for how many.']
+      ]) +
+      kvLi(DST.map(function (x) { return [x.i + ' <b>' + x.n[0] + '</b> · dalga ' + x.tb + ' · ' + x.d[4][0] + ' (zayıf: ' + U[x.bs.z].n + ')', x.i + ' <b>' + x.n[1] + '</b> · wave ' + x.tb + ' · ' + x.d[4][1] + ' (weak to ' + kkT(U[x.bs.z].n) + ')']; }));
+  }, k: ['destan'] },
+  { id: 'ambarsenlik', t: 'l', b: ['Ambar şenlikleri', 'Storehouse feasts'], h: function () {
+    return kvP('Depo dolunca üretim boşa akar. Lord sekmesinin Hanedan bölümündeki <b>Ambar şenlikleri</b> bu fazlayı işe yarar hâle getirir (Kasaba çağından). Bedel depo sınırının yüzdesidir, her şenlik 8 saat sürer.', 'Once storage is full, production is wasted. The <b>Storehouse feasts</b> under Lord › Dynasty put that surplus to use (from the Town age). The price is a share of your storage limit and each feast lasts 8 hours.') +
+      kvLi(Object.keys(ASN).map(function (k) { const x = ASN[k], e = function (i) { return x.b.map(function (b) { const p = Math.round((b[1] - 1) * 100); return BUFAD[b[0]][i] + ' ' + (p > 0 ? '+' : '−') + '%' + Math.abs(p); }).join(', '); }; return [x.i + ' <b>' + x.n[0] + ':</b> ' + e(0) + (x.h ? ', mutluluk +' + x.h : '') + (x.yr ? ', yaralıların %30’u iyileşir' : '') + '.', x.i + ' <b>' + x.n[1] + ':</b> ' + e(1) + (x.h ? ', happiness +' + x.h : '') + (x.yr ? ', 30% of the wounded heal' : '') + '.']; }).concat([
+        ['<b>Cömertlik:</b> her şenlik 1 puandır. Seviye başına savaş gücü ve ganimet kalıcı +%1 (en çok ' + ASN_ENC + ' seviye), ayrıca bir kart çağrısı.', '<b>Generosity:</b> each feast is 1 point. Every level gives +1% battle power and loot for good (up to ' + ASN_ENC + ' levels) plus a card call.']
+      ]));
+  } },
   { id: 'canta', t: 'c', b: ['Çanta ve eşyalar', 'Bag and items'], h: function () {
     return kvLi([
       ['⏳ <b>Hızlandırmalar</b> dört türdür: 🔨 <b>İnşaat</b> (yalnız bina yükseltmesi), 📖 <b>Araştırma</b> (araştırma, üstat yuvası ve teçhizat), 🏋️ <b>Eğitim</b> (asker eğitimi) ve ⏩ <b>Genel</b> (her iş). Türlüler 15 dk, 1 sa, 8 sa (eğitim 15/30 dk, 1 sa); genel 5 dk, 1 sa, 8 sa.', '⏳ <b>Speed-ups</b> come in four types: 🔨 <b>Building</b> (building upgrades only), 📖 <b>Research</b> (research, master slots and equipment), 🏋️ <b>Training</b> (troop training) and ⏩ <b>General</b> (any job). Typed ones are 15 min, 1 h, 8 h (training 15/30 min, 1 h); general ones 5 min, 1 h, 8 h.'],

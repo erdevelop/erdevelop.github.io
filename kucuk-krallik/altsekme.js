@@ -14,7 +14,7 @@ const ALTS = {
   l: {
     ad: [['lord', 'Güç', 'Power', '🛡️'], ['han', 'Hanedan', 'Dynasty', '🌳'], ['binek', 'Binek', 'Mounts', '🐎'], ['kale', 'Kale', 'Castle', '🏰'], ['tac', 'Taç', 'Crown', '👑']],
     bk: { lordguc: 'lord', askerguc: 'lord', yetenek: 'lord', hanedan: 'han', harika: 'kale', tacyolu: 'tac', tacagaci: 'tac', valhalla: 'tac' },
-    id: { ferv: 'han', hanv: 'han', bnv: 'binek', byrsv: 'binek', klv: 'kale', muzv: 'kale' }, duz: ['hanedan']
+    id: { ferv: 'han', asnv: 'han', hanv: 'han', bnv: 'binek', byrsv: 'binek', klv: 'kale', muzv: 'kale' }, duz: ['hanedan']
   },
   g: {
     ad: [['gun', 'Günlük', 'Daily', '📅'], ['gorev', 'Ana görevler', 'Main quests', '📜'], ['sezon', 'Sezon', 'Season', '🏆'], ['bas', 'Başarımlar', 'Achievements', '🏅']],

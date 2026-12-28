@@ -82,6 +82,7 @@ function entHazir() {
   const ekle = function (ic, tr, en, el) { if ($(el)) L.push({ ic: ic, t: kkL(tr, en), el: el }); };
   try { if (entSekme('t') && S.caravan && S.caravan.e <= now) ekle('🐎', 'Ticaret kervanı döndü: ganimeti al', 'Your trade caravan is back: collect the loot', 'krvv'); } catch (e) { }
   try { if (entSekme('l') && typeof ferAcik === 'function' && ferAcik() && !fer().k) ekle('📜', 'Bugünün fermanını yayımla', 'Issue today’s edict', 'ferv'); } catch (e) { }
+  try { if (entSekme('l') && typeof asnHazir === 'function' && asnHazir()) { const x = ASN[asnHazir()]; ekle(x.i, 'Ambar doldu: ' + x.n[0].toLocaleLowerCase('tr') + ' düzenle', 'The storehouse is full: hold a ' + x.n[1].toLowerCase(), 'asnv'); } } catch (e) { }
   try { if (entSekme('g') && typeof tsr === 'function' && tsr().c == null) ekle('❓', 'Günün sorusu seni bekliyor', 'The question of the day is waiting', 'tsrv'); } catch (e) { }
   try { if (entSekme('s') && typeof hydAcik === 'function' && hydAcik() && ev) for (let i = 0; i < 5; i++) { const D = hydDurum(i); if (!D.y && D.iz && D.iz <= now && D.son > now) { ekle('🎯', hydAd(i) + ' bulundu: yakala', hydAd(i) + ' found: capture', 'hydv'); break; } } } catch (e) { }
   try { if (entSekme('s') && typeof zrlBekleyen === 'function' && ev && zrlBekleyen() >= 0 && entEnerji(ZRL_EN)) { const i = zrlBekleyen(); ekle('🔥', 'Günün meydan okuması: ' + zrlTip(i), 'Today’s challenge: ' + zrlTip(i), 'zrlv'); } } catch (e) { }
