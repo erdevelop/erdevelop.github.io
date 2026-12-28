@@ -10,11 +10,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Crownmarch">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/ikon.png">
 <link rel="apple-touch-icon" href="img/ikon.png">
 <meta name="theme-color" content="#14312b">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=13">
+<link rel="stylesheet" href="stil.css?v=14">
 </head>
 <body>
 <div id="oyun">
@@ -31,7 +32,7 @@
 
   <section id="menu" class="kat">
     <button id="sesMenu" class="nota" aria-label="Ses ayarı" aria-expanded="false" aria-controls="sesPanel"></button>
-    <div id="sesPanel" class="sesAyar" hidden></div>
+    <div id="sesPanel" hidden><div class="sesAyar"></div><button id="kayitAc" class="yan">Kaydı yedekle ya da taşı</button><button id="kurAc" class="yan" hidden>Ana ekrana ekle</button><p id="kurNot" hidden></p></div>
     <div class="govde">
       <div class="bas"><h1>Crownmarch</h1><span class="altin" aria-label="Altın"></span></div>
       <div id="yerSec"><button id="yerGeri" aria-label="Önceki arena">‹</button><div><b id="yerAd"></b><span id="yerNot"></span></div><button id="yerIleri" aria-label="Sonraki arena">›</button></div>
@@ -68,11 +69,29 @@
       <p>Beşinci seviyeye gelen birliğe Ordum ekranında iki yoldan birini seçersin. Yolu istediğin zaman değiştirebilirsin.</p>
       <p>Büyü kartları sahanın her yerine atılır. Bir destede en çok iki büyü olur.</p>
       <p>İkinci arenadan sonra savaş alanı değişebilir: köprüler yıkılır, sis çöker, gece olur ya da fırtına kopar.</p>
+      <p>Son arenada üç kez kazanınca kupa ligi açılır. Her galibiyet kupa kazandırır, kupan arttıkça rakip güçlenir. Yeni lige çıkınca altın ve sandık gelir, çıktığın ligden düşmezsin.</p>
+      <p>Görevler ekranında her hafta değişen kurallı bir savaş vardır. Ordular eşittir, üç galibiyet altın ve bir sandık kazandırır.</p>
+      <p>İlerlemen bu tarayıcıda durur. Ana menüdeki ses düğmesinin altından kaydını yedekleyebilir ya da başka telefona taşıyabilirsin.</p>
       <p>Arkadaşla savaşta biri oda kurar, öteki beş harfli kodla katılır. Ordular eşit seviyededir ve savaş duraklatılamaz.</p>
       <p>İkiye ikide takım kaleyi paylaşır, herkesin kendi destesi, enerjisi ve komutanı olur. Boş yerlere ve bağlantısı kopanın yerine bilgisayar geçer. Bayrak düğmesiyle takım arkadaşına işaret verirsin.</p>
       <p>Komutan sahaya bir kart gibi çıkar. Sahadayken portresine dokununca yeteneğini kullanır.</p>
       <div id="rehber"></div>
       <button id="yardimKapat" class="ana">Tamam</button>
+    </div>
+  </section>
+
+  <section id="kayit" class="kat" hidden>
+    <div class="govde">
+      <h1>Kaydın</h1>
+      <p>İlerlemen yalnız bu tarayıcıda durur. Kodu sakla ya da başka telefonuna gönder, orada yapıştırınca kaldığın yerden sürer.</p>
+      <h2>Bu telefondaki kayıt</h2>
+      <p id="kayitOzet"></p>
+      <div class="ikili"><button id="kayitKopya">Kodu kopyala</button><button id="kayitGonder" hidden>Gönder</button></div>
+      <h2>Kod yükle</h2>
+      <textarea id="kayitGir" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kayıt kodu" placeholder="Kodu buraya yapıştır"></textarea>
+      <button id="kayitYukle" class="yan" disabled>Yükle</button>
+      <p id="kayitNot" role="status"></p>
+      <div class="dip"><button id="kayitKapat" class="ana">Tamam</button></div>
     </div>
   </section>
 
@@ -114,6 +133,7 @@
         <button id="odaKur" class="ana">Oda kur</button>
         <label for="odaGir">Arkadaşının oda kodu</label>
         <div id="odaSira"><input id="odaGir" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="odaKatil">Katıl</button></div>
+        <div id="dostlar" hidden></div>
         <p>İki tarafın ordusu eşit seviyededir. Geliştirmeler ve yıldızlar sayılmaz, desteler sayılır.</p>
       </div>
       <div id="odaBekle" hidden><p>Oda kodu</p><b id="odaKod"></b><button id="odaDavet" class="ana">Arkadaşını çağır</button><p id="odaIpucu">Arkadaşın katılınca savaş kendiliğinden başlar.</p><div id="odaTakim" hidden></div><button id="odaBasla" class="ana" hidden>Savaşı başlat</button></div>
@@ -128,6 +148,8 @@
       <h2>Bugün</h2>
       <div id="gorevList"></div>
       <p id="gorevNot"></p>
+      <h2>Haftanın savaşı</h2>
+      <div id="hafta" class="gorev"><div><b></b><small></small><span class="cizgi"><i></i></span><small></small></div><button id="haftaGir">Savaş</button></div>
       <h2>Sandık</h2>
       <div id="sandik"><div id="sandikRes"></div><div id="sandikCik" role="status"></div><button id="sandikAc" class="yan"></button><p id="sandikNot"></p></div>
       <div class="dip"><button id="gorevKapat" class="ana">Tamam</button></div>
@@ -156,12 +178,12 @@
     </div>
   </section>
 </div>
-<script src="sim.js?v=13"></script>
-<script src="ilerleme.js?v=13"></script>
-<script src="sesler.js?v=13"></script>
-<script src="ses.js?v=13"></script>
-<script src="kareler.js?v=13"></script>
-<script src="ag.js?v=13"></script>
-<script src="oyun.js?v=13"></script>
+<script src="sim.js?v=14"></script>
+<script src="ilerleme.js?v=14"></script>
+<script src="sesler.js?v=14"></script>
+<script src="ses.js?v=14"></script>
+<script src="kareler.js?v=14"></script>
+<script src="ag.js?v=14"></script>
+<script src="oyun.js?v=14"></script>
 </body>
 </html>
