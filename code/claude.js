@@ -5,7 +5,7 @@
    (sunucu yok). Anahtar varsayılan olarak yalnızca bu sekme açıkken tutulur (sessionStorage). */
 (() => {
   const SDK = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.137.0/+esm';
-  const MODELS = [['claude-opus-5-5', 'Claude Opus 5.5 (en iyi)'], ['claude-sonnet-5-5', 'Claude Sonnet 5.5 (hızlı)'], ['claude-haiku-5-5', 'Claude Haiku 5.5 (en ucuz)']];
+  const MODELS = [['claude-opus-5-6', 'Claude Opus 5.6 (en iyi)'], ['claude-sonnet-5-6', 'Claude Sonnet 5.6 (hızlı)'], ['claude-haiku-5-5', 'Claude Haiku 5.5 (en ucuz)']];
   const KEYK = 'erdevelop-code-claude-key', MODK = 'erdevelop-code-claude-model';
   let K = null, panel = null, Anthropic = null, history = [], streamCtl = null;
 
@@ -42,7 +42,9 @@
       <form class="aiin" id="aiForm"><textarea id="aiQ" rows="2" placeholder="Soru yaz… (Enter gönderir, Shift+Enter yeni satır)"></textarea><button type="submit" class="tb primary" id="aiSend">Gönder</button></form>`;
     document.body.appendChild(panel);
     const $ = id => panel.querySelector('#' + id);
-    $('aiModel').value = K.store.get(MODK) || MODELS[0][0];
+    /* eski sürümü seçmiş olan, aynı ailenin yeni sürümüne geçer */
+    const kayitli = K.store.get(MODK) || '', aile = kayitli.split('-')[1];
+    $('aiModel').value = (MODELS.find(m => m[0] === kayitli) || MODELS.find(m => m[0].split('-')[1] === aile) || MODELS[0])[0];
     $('aiModel').onchange = () => K.store.set(MODK, $('aiModel').value);
     $('aiClose').onclick = () => toggle(false);
     $('aiNew').onclick = () => { stop(); history = []; $('aiLog').innerHTML = ''; };
