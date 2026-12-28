@@ -65,7 +65,7 @@ globalThis.Ilerleme = (() => {
   // ---------- sefer ----------
   // Her arenanın bir seferi var: 7 duraklı yol, sonunda o arenanın boss'u. Durakta seçilen güçler ve katılan birlikler yalnız o sefer sürer
   const BOSSLAR = ['ayi', 'kaplan', 'mamut', 'kurt', 'ejder'], KALELER = ['kale-orman', 'kale-hasat', 'kale-kartal', 'kale-buz', 'kale-ejder'];
-  const KATLAR = [['savas'], ['savas', 'hazine'], ['savas', 'zorlu'], ['kamp', 'savas'], ['zorlu', 'savas', 'hazine'], ['kamp'], ['boss']], SEFER_CAN = 3, ZAYIF = [.87, .9, .92, .94, .96, 1, 1]; // ilk durakların rakibi daha zayıftır
+  const KATLAR = [['savas'], ['savas', 'zorlu'], ['savas', 'hazine'], ['savas', 'zorlu'], ['kamp', 'hazine', 'savas'], ['savas', 'zorlu'], ['boss']], SEFER_CAN = 3, ZAYIF = [.87, .9, .92, .94, .96, .98, 1]; // ilk durakların rakibi daha zayıftır
   const GUCLER = {
     bilek:  { ad: 'Bilenmiş çelik', not: 'Birliklerin %12 sert vurur.', g: { guc: 1.12 } },
     zirh:   { ad: 'Ağır zırh', not: 'Birliklerinin canı %12 artar.', g: { can: 1.12 } },
@@ -82,11 +82,13 @@ globalThis.Ilerleme = (() => {
     const harita = KATLAR.map((L, kat) => L.map(tur => {
       const d = { tur }; if (tur === 'kamp' || tur === 'hazine') return d;
       const h = HAVALAR[yer].filter(x => x !== son[0]); d.hava = kat ? sec(h, rnd) : 'acik'; son[0] = d.hava; if (tur === 'boss') d.hava = yer === 3 ? 'firtina' : yer === 1 ? 'sis' : 'acik';
-      d.deste = rakipDeste(yer, rnd); d.kom = sec(rakipKomutan(yer).filter(k => k !== komutan), rnd); d.sv = YER[yer].sv; d.guc = ZAYIF[kat] + (tur === 'zorlu' ? .08 : 0); return d;
+      d.deste = rakipDeste(yer, rnd); d.kom = sec(rakipKomutan(yer).filter(k => k !== komutan), rnd); d.huy = huySec(yer, rnd); d.sv = YER[yer].sv; d.guc = ZAYIF[kat] + (tur === 'zorlu' ? .08 : 0); return d;
     }));
     return { yer, zorluk, komutan, kat: 0, // teklif doluyken seçim beklenir
       can: SEFER_CAN, yol: [], harita, deste: [...deste], ek: {}, guc: [], teklif: teklif({}, 'basla', null, rnd) };
   }
+  // Rakibin huyu ikinci arenadan başlayarak değişir
+  const huySec = (yer, rnd = Math.random) => yer ? sec(Object.keys(Sim.HUY), rnd) : 'denge';
   const EK = 2; // seferde katılan ya da talim gören kart bu kadar seviye fazla olur
   // Güçlerin toplamı: aynı gücü ikinci kez almak üst üste biner
   const guclu = R => R.guc.reduce((a, k) => { const g = GUCLER[k].g; for (const n in g) a[n] = (a[n] || 1) * g[n]; return a; }, {});
@@ -107,5 +109,5 @@ globalThis.Ilerleme = (() => {
     R.teklif = null;
   }
   const seferAltin = (yer, tur, zorluk) => yuvarla(YER[yer].altin * KATSAYI[zorluk] * ({ savas: .6, zorlu: 1, hazine: .6, boss: 2 }[tur] || 0));
-  return { BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
+  return { huySec, BUYUYER, EN_BUYU, buyuler, kartlar, kartYeri, YILDIZ, EN_YILDIZ, kartEkle, BOSSLAR, KALELER, GUCLER, SEFER_CAN, EK, havaSec, seferKur, guclu, seferSv, teklif, teklifAl, seferAltin, GOREVLER, gunluk, gorevOdul, GEREK_SANDIK, sandikAc, KOMYER, komutanlar, rakipKomutan, YENI, ILK, birlikler, birlikYeri, rakipDeste, YER, GEREK, SON_SV, BASLANGIC, bedel, odul, acik, kalan };
 })();
