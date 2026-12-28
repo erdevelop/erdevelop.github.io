@@ -25,11 +25,12 @@ function buOrtak() {
   try { ek(kkL('Savaş tecrübesi (şehitler)', 'Battle experience (fallen)'), 1 + vb()); } catch (e) { }
   return L;
 }
+function buFrk(k, t) { return typeof frkBirlik === 'function' ? frkBirlik(k, t) : 1; }
 function buSaldiri(k) {
   const L = [];
   const ek = function (ad, x) { if (x && Math.abs(x - 1) > 1e-6) L.push([ad, x]); };
   if (D[KW[k]]) ek(kkT(D[KW[k]].n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv[KW[k]] || 0), 1 + .1 * (S.lv[KW[k]] || 0));
-  try { const kc = typeof kdmCarpan === 'function' ? kdmCarpan(k) : 1; ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetW(k) / kc); ek('⬆️ ' + kkL('Kademe', 'Tier'), kc); } catch (e) { }
+  try { const kc = typeof kdmCarpan === 'function' ? kdmCarpan(k) : 1; ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetW(k) / kc / buFrk(k, 'w')); if (buFrk(k, 'w') > 1) ek('🚩 ' + frkAd(frkK()), buFrk(k, 'w')); ek('⬆️ ' + kkL('Kademe', 'Tier'), kc); } catch (e) { }
   ek(kkT(D.tatk.n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv.tatk || 0), 1 + .08 * (S.lv.tatk || 0));
   if (k === 'cat') ek(kkL('Katapult saldırı payı', 'Catapult siege bonus'), 1.5);
   try { const h = HAVA[havaNow()]; ek(kkL('Hava: ', 'Weather: ') + kkL(h.n, h.ne), hvU(k)); } catch (e) { }
@@ -39,7 +40,7 @@ function buCan(k) {
   const L = [];
   const ek = function (ad, x) { if (x && Math.abs(x - 1) > 1e-6) L.push([ad, x]); };
   if (D[KA[k]]) ek(kkT(D[KA[k]].n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv[KA[k]] || 0), 1 + .1 * (S.lv[KA[k]] || 0));
-  try { const kc = typeof kdmCarpan === 'function' ? kdmCarpan(k) : 1; ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetA(k) / kc); ek('⬆️ ' + kkL('Kademe', 'Tier'), kc); } catch (e) { }
+  try { const kc = typeof kdmCarpan === 'function' ? kdmCarpan(k) : 1; ek(kkL('Yetenek ve komutan kartları', 'Skills and commander cards'), kkYetA(k) / kc / buFrk(k, 'a')); if (buFrk(k, 'a') > 1) ek('🚩 ' + frkAd(frkK()), buFrk(k, 'a')); ek('⬆️ ' + kkL('Kademe', 'Tier'), kc); } catch (e) { }
   ek(kkT(D.tdef.n) + ' ' + kkL('Sv ', 'Lv ') + (S.lv.tdef || 0), 1 + .08 * (S.lv.tdef || 0));
   return L.concat(buOrtak());
 }

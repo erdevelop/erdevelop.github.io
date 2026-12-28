@@ -457,6 +457,13 @@ const KVZ = [
       ]) +
       kvLi(TK_OZEL.map(function (e) { const t = function (x) { return x[1] + '.' + x[0]; }; return [e.i + ' <b>' + e.n[0] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[0], e.i + ' <b>' + e.n[1] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[1]]; }));
   } },
+  // 17.395
+  { id: 'fraksiyon', t: 'l', b: ['Halklar', 'Peoples'], h: function () {
+    return kvP('Krallığının halkını oyuna başlarken seçersin. Güçleri kalıcıdır ve her çağda biraz büyür (aşağıdakiler şu anki çağındaki değerler). Halkını Lord › Güç kartından görür ve değiştirirsin.', 'You choose your people when the game begins. Their strengths are permanent and grow a little with every age (values below are for your current age). See or change your people on the Lord › Power card.') +
+      kvLi(Object.keys(FRK).map(function (k) { const L = frkGucler(k).map(function (x) { return x[1] + ' ' + x[2]; }).join(', '); return ['<b>' + FRK[k].n[0] + ':</b> ' + L + '.', '<b>' + FRK[k].n[1] + ':</b> ' + L + '.']; }).concat([
+        ['<b>Değiştirme:</b> seçimden sonraki ilk ' + FRK_DENE + ' gün bedava; sonra 💎 ' + FRK_BEDEL + ' ve en çok ' + FRK_ARA + ' günde bir.', '<b>Changing:</b> free during the first ' + FRK_DENE + ' days; after that 💎 ' + FRK_BEDEL + ' and at most once every ' + FRK_ARA + ' days.']
+      ]));
+  } },
   // 17.394
   { id: 'destan', t: 's', b: ['Destan seferleri', 'Saga campaigns'], h: function () {
     return kvP('Savaş sekmesindeki <b>Destan seferleri</b> ' + DST.length + ' bölümlük hikâyedir: açılışta şehrini yakan kara ordunun izini sürer, son bölümde eski başkenti geri alırsın. Her bölüm 5 duraktır; bölüm, dalgan yeterince ilerleyince ve önceki bölüm bitince açılır. Bir durak ' + DST_EN + ' enerji harcar.', 'The <b>Saga campaigns</b> on the War tab tell a story in ' + DST.length + ' chapters: you follow the dark army that burned your city and win back the old capital at the end. Each chapter has 5 stages and opens once your wave is high enough and the previous chapter is done. A stage costs ' + DST_EN + ' energy.') +

@@ -103,6 +103,8 @@
     // Gök Diyarı haritası ve Gök Kalesi (gokdiyari.js, ikincisehir.js)
     gokM: { kapat: function () { if (typeof gokKapat === 'function') gokKapat(); else document.getElementById('gokM').classList.add('hide'); } },
     iseM: { sec: '.iseIc', kapat: function () { if (typeof iseKapat === 'function') iseKapat(); else document.getElementById('iseM').classList.add('hide'); } },
+    // 17.395: halk seçimi (fraksiyon.js): kendi düğmesi var, telefonun geri tuşu da kapatır; giriş hikâyesinde seçim zorunlu
+    frkM: { goster: function () { return false; }, gecmis: function () { return typeof _frkSon !== 'undefined' && !!_frkSon && !_frkSon.ilk; }, kapat: function () { if (typeof frkKapat === 'function') frkKapat(); } },
     // 17.336: Öneri / Hata bildir (oneri.js)
     onrM: { sec: '.onrB', kapat: function () { if (typeof onrKapat === 'function') onrKapat(); else document.getElementById('onrM').classList.add('hide'); } }
   };

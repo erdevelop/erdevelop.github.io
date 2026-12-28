@@ -71,7 +71,7 @@ function dnsMesgul() {
   if (document.hidden || kkYeniOyun || !S || S.basla !== 1 || Date.now() < kkBoot + 500) return true;
   if (h.classList.contains('kkAcilis') || h.classList.contains('kkBaslaBek') || h.classList.contains('hudBol') || window.mapOpen || window.kkSahneAkt) return true;
   if (typeof turAcik === 'function' && turAcik()) return true; if (typeof turAkt !== 'undefined' && turAkt) return true;
-  return !!document.querySelector('#kkM:not(.hide),#cagM:not(.hide),.amodal:not(.hide),#postaKutu:not(.hide)');
+  return !!document.querySelector('#kkM:not(.hide),#cagM:not(.hide),#frkM:not(.hide),.amodal:not(.hide),#postaKutu:not(.hide)');
 }
 function dnsTik() {
   if (!dnsBekler && dnsVar(window.offSummary) && !document.querySelector('#kkM.dnsM:not(.hide)')) dnsBekler = true;
