@@ -1158,7 +1158,14 @@ function bandCiz(now) {
   if (G) {
     emo(G.e, pad + 34, ustY + 32, 40); yazi(AD(G.ad), pad + 62, ustY + 32, 26, '#4A3A10', 'left', 900);
     const ad = OTURUM.adimlar, cols = 2, rows = Math.ceil(ad.length / cols), lh = Math.min(26, (kh - 62) / Math.max(1, rows)), cw = (kartW - 30) / cols, cur = adimBul();
-    ad.forEach((a, i) => {
+    if (!YATAY) {
+      /* dik telefon ekranı: bütün adımlar sığmayıp kesiliyordu; numaralar üstte, sıradaki adımın tam yazısı altta */
+      const cap = Math.min(28, (kartW * 0.5) / ad.length - 4), x0 = pad + kartW - 14 - ad.length * (cap + 4) + cap / 2;
+      ad.forEach((a, i) => { const ok = (() => { try { return a.ok(); } catch (e) { return false; } })(), sim = cur && cur.i === i, xx = x0 + i * (cap + 4); daire(xx, ustY + 32, cap / 2); cx.fillStyle = ok ? '#3AA35B' : sim ? '#C28A00' : '#F6F2E6'; cx.fill(); yazi(ok ? '✓' : String(i + 1), xx, ustY + 33, cap * 0.58, ok || sim ? '#fff' : '#4A3A10', 'center', 900); });
+      const met = cur ? AD(ad[cur.i].yazi) : T('Hepsi tamam!', 'All done!'), alan = kh - 56;
+      let py = 25, sat = satirla(met, kartW - 34, py, 800); while (sat.length * py * 1.2 > alan && py > 14) { py -= 1; sat = satirla(met, kartW - 34, py, 800); }
+      sat.forEach((l, i) => yazi(l, pad + 18, ustY + 54 + py * 0.6 + i * py * 1.2, py, '#4A3A10', 'left', 800));
+    } else ad.forEach((a, i) => {
       const c = Math.floor(i / rows), r = i % rows, xx = pad + 18 + c * cw, yy = ustY + 62 + r * lh + lh / 2;
       const ok = (() => { try { return a.ok(); } catch (e) { return false; } })();
       yazi(ok ? '☑' : cur && cur.i === i ? '▶' : '☐', xx, yy, lh * 0.8, ok ? '#3AA35B' : cur && cur.i === i ? '#C28A00' : '#B8A77A', 'left', 900);

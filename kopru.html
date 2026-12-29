@@ -855,6 +855,15 @@ function yerlesim() {
   if (!OTURUM.gorev) { TEPSI.push({ tur: 'arac', x, y: cy - s / 2, w: s * 1.3, h: s }); x += s * 1.3 + 10; }
   const tr = Math.min(TH * 0.42, 70);
   TEPSI.test = { x: LW - tr - 26, y: cy, r: tr };
+  /* dar ekranda geri al ve temizle, yeşil düğmenin altında kalıyordu: önce üst üste dizilir, yetmezse bütün tepsi daralır */
+  const sinir = LW - tr * 2 - 40;
+  if (x - 10 > sinir) {
+    const g = TEPSI.find(t => t.tur === 'geri'), c = TEPSI.find(t => t.tur === 'temizle'), h = s * 0.47;
+    g.w = c.w = h; g.h = c.h = h; g.y = cy - s / 2; c.x = g.x; c.y = cy + s / 2 - h;
+    const ar = TEPSI.find(t => t.tur === 'arac'); if (ar) ar.x = g.x + h + 10;
+    const son = Math.max(...TEPSI.map(t => t.x + t.w)), o = (sinir - 24) / (son - 24);
+    if (o < 1) for (const t of TEPSI) { t.x = 24 + (t.x - 24) * o; t.w *= o; }
+  }
 }
 function malzListe() {
   if (OTURUM.gorev && !BUYUKM()) return MALZ_SIRA.filter(m => OTURUM.gorev.s.some(s => s[0] === m));
@@ -1243,7 +1252,7 @@ function tepsiCiz(now) {
     const mx = t.x + t.w / 2, my = t.y + t.h / 2;
     if (t.tur === 'malz') {
       malzIkon(t.m, mx, my - (B ? 10 : 0), t.w * 0.62);
-      if (B) yazi(`${AD(MALZEME[t.m].kisa)} · ${MALZEME[t.m].fiyat}`, mx, t.y + t.h - 14, 14, '#3C5468', 'center', 800);
+      if (B) yazi(`${AD(MALZEME[t.m].kisa)} · ${MALZEME[t.m].fiyat}`, mx, t.y + t.h - 14, YATAY ? 14 : 16, '#3C5468', 'center', 800);
     } else if (t.tur === 'geri') emo('↩️', mx, my, t.w * 0.5);
     else if (t.tur === 'temizle') emo('🧹', mx, my, t.w * 0.5);
     else if (t.tur === 'arac') { aracIkon(aracTip(), mx, my - 6, t.w * 0.72); if (B) yazi(`${AD(ARAC[aracTip()].ad)} · ${ARAC[aracTip()].kg} kg`, mx, t.y + t.h - 12, 13, '#3C5468', 'center', 800); else emo('🔁', t.x + t.w - 16, t.y + 16, 22); }
