@@ -168,10 +168,50 @@ function otkListeHtml() {
   }
   const bt = otkTop(bos);
   let h = '<article class="card otkoz"><div><b>' + otkKisa(top) + '</b><small>' + kkL('birleşik güç · ' + dolu + '/' + Math.max(dolu, otkAcikN()) + ' birlik', 'combined power · ' + dolu + '/' + Math.max(dolu, otkAcikN()) + ' squads') + '</small></div><div class="otkozs"><span><b>' + fmt(ask) + '</b> ' + kkL('asker birliklerde', 'in squads') + '</span><span><b>' + fmt(bt) + '</b> ' + kkL('boşta', 'free') + (rv ? ' · <b>' + fmt(rv) + '</b> ' + kkL('revirde', 'wounded') : '') + '</span></div></article>';
+  { const o = otkOtoPlan(); if (o) h += '<button type="button" class="otkoto" data-otkoto="1">⚡ ' + kkL('Birlikleri doldur', 'Fill the squads') + '<small>' + [o.kom ? o.kom + kkL(' komutan', o.kom > 1 ? ' commanders' : ' commander') : '', o.ask ? fmt(o.ask) + kkL(' asker', ' troops') : ''].filter(Boolean).join(' · ') + '</small></button>'; }
   h += satir;
   h += '<div class="otkleg">' + Object.keys(U).filter(otkBirlikAcik).map(function (k) { return '<span><i style="background:' + OTK_RENK[k] + '"></i>' + kkT(U[k].n) + '</span>'; }).join('') + '</div>';
   h += '<p class="eff otknot"><small>' + kkL('Birliğe dokun: komutanlarını ve askerlerini seç. Birlik hazırsa “Bu birlikle sefere” onu haritada hedefe gönderir.', 'Tap a squad to pick its commanders and troops. When ready, “March with this squad” sends it to a target on the map.') + '</small></p>';
   return h;
+}
+/* 17.396: "Birlikleri doldur": açık ve evdeki birliklerin boş komutan yerlerine boştaki en iyi komutanlar, boş asker yerlerine boştaki
+   askerler gelir. Elle kurulan hiçbir şey değişmez, yalnız boşluklar dolar. Yardımcı, liderin asker türünden seçilir; askerin
+   yarıdan çoğu komutanların türünden, kalanı elde ne varsa ondan. Sıra Birlik I'den başlar (en güçlü birlik önce). */
+function otkOtoPlan() {
+  try {
+    if (!kahAcik()) return null;
+    const T = otkVeri(), yer = Math.max(1, otkYer()), sira = [], K = {}, V = {}; let kom = 0, ask = 0;
+    for (let i = 0; i < OTK_N; i++) if (!otkKilitli(i) && !otkSefer(i) && !otkKomlar(T[i]).some(function (id) { return kahMesgul('k_' + id); })) { sira.push(i); K[i] = otkKomlar(T[i]).slice(); }
+    if (!sira.length) return null;
+    const dolu = {}; T.forEach(function (t) { otkKomlar(t).forEach(function (id) { dolu[id] = 1; }); });
+    const bk = kahListe().map(function (x) { return x.kart; }).filter(function (id) { return id && otkDef(id) && otkKart(id) && !dolu[id] && !kahMesgul('k_' + id); }).sort(function (a, b) { return otkKap(b) - otkKap(a); });
+    for (let j = 0; j < yer; j++) sira.forEach(function (i) {
+      if (K[i].length !== j || !bk.length) return;
+      let n = 0; if (j) { const b = K[i].map(function (id) { return otkYetKisa(id).b; }).find(Boolean), u = bk.findIndex(function (id) { return b && otkYetKisa(id).b === b; }); if (u >= 0) n = u; }
+      K[i].push(bk.splice(n, 1)[0]); kom++;
+    });
+    // yeni komutanlarla büyüyen sınırda, kayıttaki asker isteğiyle kendiliğinden kaç asker gelecek
+    const k0 = T.map(function (t) { return t.k; }), n0 = otkTop(otkBosta()); let bos, D;
+    try { sira.forEach(function (i) { T[i].k = K[i]; }); bos = otkBosta(); D = otkDagit(); } finally { T.forEach(function (t, i) { t.k = k0[i]; }); }
+    ask = Math.max(0, n0 - otkTop(bos));
+    sira.forEach(function (i) {
+      const o = Object.assign({}, D[i]); let yr = Math.max(0, otkSinir(i, K[i]) - otkTop(o));
+      const koy = function (ks, n) { // n yeri ks türlerine boştaki sayılarıyla orantılı böl
+        const top = ks.reduce(function (a, k) { return a + Math.max(0, bos[k] || 0); }, 0); if (top < 1 || n < 1) return;
+        const x = Math.min(1, n / top); ks.forEach(function (k) { const v = Math.min(yr, Math.floor(Math.max(0, bos[k] || 0) * x)); if (v > 0) { o[k] = (o[k] || 0) + v; bos[k] -= v; yr -= v; ask += v; } });
+      };
+      const tip = Object.keys(U).filter(function (k) { return K[i].some(function (id) { return otkYetKisa(id).b === k; }); });
+      if (tip.length) koy(tip, Math.floor(yr * .6)); koy(Object.keys(U), yr); V[i] = o;
+    });
+    return kom || ask >= 10 ? { kom: kom, ask: ask, K: K, V: V } : null;
+  } catch (e) { return null; }
+}
+function otkOto() {
+  const P = otkOtoPlan(); if (!P) return; const T = otkVeri();
+  Object.keys(P.K).forEach(function (i) { T[i].k = P.K[i]; const u = Object.assign({}, T[i].u); for (const k in P.V[i]) u[k] = Math.max(u[k] || 0, P.V[i][k]); T[i].u = u; });
+  try { sfx('build'); } catch (e) { }
+  toast('⚡ ' + kkL('Birlikler dolduruldu: ', 'Squads filled: ') + [P.kom ? P.kom + kkL(' komutan', P.kom > 1 ? ' commanders' : ' commander') : '', P.ask ? fmt(P.ask) + kkL(' asker', ' troops') : ''].filter(Boolean).join(' · '));
+  _otkH = ''; save(); otkCiz(); render();
 }
 let _otkH = '';
 function otkCiz() {
@@ -226,7 +266,7 @@ function otkPencereHtml(i) {
   const L2 = fil ? L.slice().sort(function (a, b) { return (otkYetKisa(b.kart).b === fil) - (otkYetKisa(a.kart).b === fil); }) : L;
   h += '<div class="otkpk">' + (L2.length ? L2.map(function (x) {
     const id = x.kart, def = otkDef(id), c = otkKart(id) || {}, y = otkYetKisa(id), on = ks.indexOf(id) >= 0, sah = otkKomSahip(id), bas = sah >= 0 && sah !== i;
-    return '<button class="otkc r' + (def.r || 1) + (on ? ' on' : '') + (bas ? ' dig' : '') + (fil && y.b === fil ? ' uy' : '') + '" data-otkk="' + id + '"><i class="otky">' + '★'.repeat(c.y || 1) + '</i><i class="otkv">' + kkL('Sv', 'Lv') + (c.sv || 1) + '</i>' + otkPor(id, 'otkcp') + '<b>' + kkEsc(komkAd(def)) + '</b><small>' + (y.b ? '<img loading="lazy" src="kucuk-krallik/birim/' + y.b + '-k.webp" alt="">' : '') + kkEsc(y.t) + '</small><small class="otkkp">👥 ' + otkKisa(otkKap(id)) + '</small>' + (bas ? '<em>' + kkL('Birlik ', 'Squad ') + OTK_ROMA[sah] + '</em>' : '') + '</button>';
+    return '<button class="otkc r' + (def.r || 1) + (on ? ' on' : '') + (bas ? ' dig' : '') + (fil && y.b === fil ? ' uy' : '') + '" data-otkk="' + id + '"><i class="otky">' + '★'.repeat(c.y || 1) + '</i><i class="otkv">' + kkL('Sv', 'Lv') + (c.sv || 1) + '</i>' + otkPor(id, 'otkcp') + '<b>' + kkEsc(komkAd(def)) + '</b><small>' + (y.b ? '<img loading="lazy" src="kucuk-krallik/birim/' + y.b + '-k.webp" alt="' + kkEsc(kkT(U[y.b] ? U[y.b].n : '')) + '">' : '') + kkEsc(y.b ? y.t.replace(/^.*\s(?=\+)/, '') : y.t) + '</small><small class="otkkp">👥 ' + otkKisa(otkKap(id)) + '</small>' + (bas ? '<em>' + kkL('Birlik ', 'Squad ') + OTK_ROMA[sah] + '</em>' : '') + '</button>';
   }).join('') : '<p class="eff">' + kkL('Başka komutan kartın yok: Komutan sekmesinden çağır.', 'No other commander cards: draw some in the Commander tab.') + '</p>') + '</div>';
   // sefer
   const m = otkSefer(i);
@@ -524,7 +564,7 @@ function takimInit() {
   const h2 = document.createElement('h2'); h2.dataset.bk = 'takim'; h2.textContent = kkL('Birlikler', 'Squads');
   const sec = document.createElement('section'); sec.id = 'otkmv';
   p.insertBefore(sec, p.firstChild); p.insertBefore(h2, sec);
-  sec.addEventListener('click', function (e) { const r = e.target.closest('[data-tk]'); if (r) otkAc(+r.dataset.tk); });
+  sec.addEventListener('click', function (e) { if (e.target.closest('[data-otkoto]')) return otkOto(); const r = e.target.closest('[data-tk]'); if (r) otkAc(+r.dataset.tk); });
   sec.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; const r = e.target.closest('[data-tk]'); if (r) { e.preventDefault(); otkAc(+r.dataset.tk); } });
   document.addEventListener('input', otkKaydirma); document.addEventListener('change', otkKaydirma);
   // her pencere açılışında takım sınıfı kalkar; takım penceresi kendisi ekler
@@ -589,6 +629,7 @@ function takimInit() {
     '.otkfl{display:flex;gap:4px;overflow-x:auto;padding-bottom:3px;margin-bottom:5px}.otkfl button{flex:none;padding:3px 8px!important;font-size:11.5px!important;border-radius:9px!important;background:var(--card)!important;color:var(--mute)!important;border:1px solid var(--line)!important;box-shadow:none!important;display:flex;align-items:center;gap:3px;min-height:0!important}.otkfl button.on{color:var(--gold,#C9A145)!important;border-color:var(--gold,#C9A145)!important}.otkfl img{width:15px;height:15px}' +
     '.otkpk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.otkc{position:relative;display:flex;flex-direction:column;align-items:center;padding:5px 2px 4px!important;border-radius:10px!important;background:var(--card)!important;border:1px solid var(--line)!important;color:inherit!important;box-shadow:none!important;min-width:0;min-height:0!important}' +
     '.otkc.on{border-color:var(--gold,#C9A145)!important;box-shadow:inset 0 0 0 1px var(--gold,#C9A145)!important}.otkc.dig{opacity:.55}.otkc.uy{background:color-mix(in srgb,#6f9446 18%,var(--card))!important}' +
+    '.otkoto{width:100%;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:4px 10px;flex-wrap:wrap}.otkoto small{font-weight:600;opacity:.9}' +
     '.otkcp{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:2px solid #4f8fc0;background:#111}.otkc b{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}.otkc small{font-size:9.5px;font-weight:800;color:#7fae4a;display:flex;align-items:center;gap:2px;white-space:nowrap;max-width:100%;overflow:hidden}.otkc small img{width:13px;height:13px}' +
     '.otky{position:absolute;top:2px;left:4px;font-style:normal;font-size:8.5px;color:#f0c030;letter-spacing:-1px}.otkv{position:absolute;top:2px;right:3px;font-style:normal;font-size:9px;font-weight:800;background:rgba(0,0,0,.6);color:#fff;padding:0 3px;border-radius:5px}' +
     '.otkc em{position:absolute;top:34px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:800;background:rgba(0,0,0,.75);color:var(--gold,#C9A145);padding:0 4px;border-radius:5px;white-space:nowrap}' +

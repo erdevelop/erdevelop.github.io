@@ -38,7 +38,7 @@ function cyTutucu(c, now, yurur) {
   c.fillStyle = '#e8c9a4'; c.beginPath(); c.ellipse(-2.2, -19.6, 1.9, 2.4, 0, 0, 6.3); c.fill(); // yüz (sola)
   c.fillStyle = '#c9a646'; c.beginPath(); c.arc(1.5, -12, 1.2, 0, 6.3); c.fill(); // pelerin iğnesi
 }
-function cyCiz(c, now) {
+function csyCiz(c, now) {
   if (typeof wIso !== 'function' || typeof KXY !== 'function') return;
   const L = cyListe(); if (!L.length) return;
   const t = Date.now(), ev = KXY(), me = wIso(ev[0], ev[1]);
@@ -92,7 +92,7 @@ function kkKoordLink(h) {
     return on + '<a href="#" class="kxyL" data-kxyg="' + (+a) + ':' + (+b) + '">📍' + a + ':' + b + '</a>';
   });
 }
-function cyInit() {
+function csyInit() {
   if (!window._kxyDinle) {
     window._kxyDinle = 1;
     // yakalama evresinde: sohbet satırının kendi tıklamasından (sustur/bildir) önce çalışsın
@@ -107,8 +107,8 @@ function cyInit() {
   }
   if (typeof window.hrDunyaCiz === 'function' && !window.hrDunyaCiz._cy) {
     const eskiD = window.hrDunyaCiz;
-    const w = function (c, now) { const r = eskiD.apply(this, arguments); try { cyCiz(c, now); } catch (e) { } return r; };
+    const w = function (c, now) { const r = eskiD.apply(this, arguments); try { csyCiz(c, now); } catch (e) { } return r; };
     w._cy = 1; window.hrDunyaCiz = w;
   }
 }
-cyInit();
+csyInit();

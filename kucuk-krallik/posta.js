@@ -16,10 +16,18 @@ var kkPostaKlasor = 'hep', kkPostaAcikId = null, kkPostaSayfa = 1;
 
 function postaListe() { if (!Array.isArray(S.posta)) S.posta = []; return S.posta; }
 function postaOkunmamis() { return postaListe().filter(function (m) { return !m.ok || postaBekliyor(m); }).length; }
+/* 17.396: bilgi amaçlı haberler kutuya okunmuş düşer, rozette sayılmaz: çağ ve ana bina haberleri, doğum, açılanlar.
+   Oyuncu ekrandayken kazandığı savaşın raporu da öyle (sonucu zaten gördü); kaybedilen ve o yokken olan savaşlar okunmamış gelir. */
+function postaSessiz(m) {
+  if (m.od) return false;
+  if (m.rid) { const r = (S.raporlar || []).find(function (x) { return x.id === m.rid; }); return !!(r && r.win && !document.hidden && Date.now() > kkBoot); }
+  return m.tur === 'krallik' && (m.ik === '👶' || m.ik === '✨' || /^(Yeni aşama|Ana bina)/.test(m.b));
+}
 /* yeni mektup: tur = savas | savunma | krallik */
 function postaEkle(tur, baslik, ozet, ek) {
   const L = postaListe(), id = Math.max(Date.now() * 10, (L.length ? L[0].id : 0) + 1, (window._pkSonId || 0) + 1); window._pkSonId = id;
   const m = Object.assign({ id: id, t: Date.now(), tur: tur, b: String(baslik || ''), o: String(ozet || ''), ok: 0 }, ek || {});
+  if (postaSessiz(m)) m.ok = 1;
   L.unshift(m);
   if (L.length > POSTA_MAX) { for (let i = L.length - 1; i >= 0 && L.length > POSTA_MAX; i--) if (!L[i].y && !postaBekliyor(L[i])) L.splice(i, 1); } // yıldızlılar ve alınmamış ödüller silinmez
   postaRozet();
@@ -209,6 +217,7 @@ function postaRapor(r) {
 }
 function postaInit() {
   postaTasi();
+  if (!S.pSes) { S.pSes = 1; postaListe().forEach(function (m) { if (!m.ok && !m.rid && postaSessiz(m)) m.ok = 1; }); } // 17.396: eski bilgi mektupları da rozetten düşer
   const hdr = document.querySelector('.clk .hdr');
   if (hdr && !$('postaBtn')) {
     const b = document.createElement('button'); b.id = 'postaBtn'; b.className = 'mini'; b.type = 'button';

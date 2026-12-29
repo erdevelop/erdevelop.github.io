@@ -249,6 +249,8 @@ function arsPencere(L4, k) {
   let ek = w.querySelector('.arsPk'); if (!ek) { ek = document.createElement('div'); ek.className = 'arsPk'; w.appendChild(ek); }
   // 17.221: henüz araştırılmamış (Sv 0) olanda da
   const eh = (c.classList.contains('kilit') || (!(S.lv[k] || 0) && !S.up[k])) ? arsKilitEtki(k) : ''; if (ek._h !== eh) { ek._h = eh; ek.innerHTML = eh; }
+  // 17.396: yalnız odun, taş ya da demir eksikse bol kaynaktan takasla araştır (takastamam.js)
+  if (typeof ttCiz === 'function') ttCiz(w, k);
   w.classList.remove('hide'); arsToastYer();
 }
 // kilitli araştırmanın etkisi: ne işe yarar, Sv 1'de ve Sv 10'da ne verir (kilit nedeni kartın kendisinde görünür)
