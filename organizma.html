@@ -3729,7 +3729,7 @@ function osmoUyar(o, os) {
   duyur(TURLER[o.tur].su === 'T' ? T('🧂 Tuzlu suya girdin! Tatlı su hücresisin: tuz hücrenden su çekiyor, küçülüyorsun. Haliçte ortaya, tatlı suya dön.', '🧂 You entered salt water! You are a freshwater cell: salt draws water out, you shrink. Head back to the middle, to fresh water.') : T('💧 Tatlı suya girdin! Deniz hücresisin: su hücrene doluyor ve seni zorluyor. Kıyıdan uzağa, denize dön.', '💧 You entered fresh water! You are a marine cell: water floods in and strains you. Head out to sea.'), 'uyari', 6);
 }
 /* ================= yaşam paneli: hücrenin anlık yaşam belirtileri ================= */
-const YS = { buf: null, imlec: 0, faz: 0, bpm: 70, hedefBpm: 70, renk: '#7FE3B3', cizZ: 0, satZ: 0, gecmis: [], cw: 0, kapali: (() => { try { return localStorage.getItem('organizma-yasam') === '0'; } catch (e) { return false; } })() };
+const YS = { buf: null, imlec: 0, faz: 0, bpm: 70, hedefBpm: 70, renk: '#7FE3B3', cizZ: 0, satZ: 0, gecmis: [], cw: 0, kapali: (() => { try { const v = localStorage.getItem('organizma-yasam'); return v ? v === '0' : innerWidth < 640; /* telefonda panel kapalı başlar: oyun alanını örtmesin */ } catch (e) { return false; } })() };
 $('yasam').classList.toggle('kapali', YS.kapali);
 $('yKis').onclick = e => { e.stopPropagation(); YS.kapali = !YS.kapali; $('yasam').classList.toggle('kapali', YS.kapali); try { localStorage.setItem('organizma-yasam', YS.kapali ? '0' : '1'); } catch (x) { } YS.satZ = 0; };
 function yasamSifirla() { YS.gecmis = []; YS.satZ = 0; YS.bpm = YS.hedefBpm = 72; }

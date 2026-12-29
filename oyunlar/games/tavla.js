@@ -72,6 +72,27 @@ const TV = (() => {
     if (S.bitti === p) v += 1000 + (S.mars ? 500 : 0);
     return v;
   }
+  /* zor: en iyi birkaç dizinin her biri için rakibin 21 zarına vereceği en iyi cevabı da hesaba katar */
+  function sonlar(S, p, sinir) {
+    const son = new Map();
+    (function git(st) { const H = yasal(st, p); if (!H.length) { const k = anahtar(st); if (!son.has(k)) son.set(k, st); return; } if (son.size > sinir) return; for (const m of H) { const y = kopya(st); uygula(y, m, p); git(y); } })(S);
+    return [...son.values()];
+  }
+  function zorSec(L, p) {
+    if (!L.length) return [];
+    for (const x of L) x.v = degerlendir(x.s, p); L.sort((a, b) => b.v - a.v);
+    if (L.length === 1 || L[0].s.bitti === p) return L[0].yol;
+    const r = 1 - p, bitis = Date.now() + 1500; let en = null;
+    for (const x of L.slice(0, 6)) {
+      if (en && Date.now() > bitis) break;
+      let t = 0; for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) {
+        const y = kopya(x.s); y.sira = r; zarAt(y, a, b); let iyi = -1e9, sonra = null;
+        for (const z of sonlar(y, r, a === b ? 60 : 400)) { const v = degerlendir(z, r); if (v > iyi) { iyi = v; sonra = z; } }
+        t += (a === b ? 1 : 2) * (degerlendir(sonra, p) - iyi) / 2; }
+      const v = t / 36; if (!en || v > en.v) en = { v, yol: x.yol };
+    }
+    return en.yol;
+  }
   function yzDizi(S, p, seviye) {
     const son = new Map();
     (function git(st, yol) {
@@ -79,6 +100,7 @@ const TV = (() => {
       if (son.size > 1500) return;
       for (const m of H) { const y = kopya(st); uygula(y, m, p); git(y, yol.concat([m])); }
     })(S, []);
+    if (seviye === 2) return zorSec([...son.values()], p);
     let en = null; for (const x of son.values()) { const v = degerlendir(x.s, p) + (seviye === 0 ? (Math.random() - .5) * 9 : (Math.random() - .5) * .4); if (!en || v > en.v) en = { v, yol: x.yol }; }
     return en ? en.yol : [];
   }
@@ -142,6 +164,7 @@ registerGame({
       kok.innerHTML = `<div class="tv-menu"><h3>🎲 Tavla</h3><p>${D.kaz + D.kay ? `Bilgisayara karşı: <b>${D.kaz}</b> galibiyet, ${D.kay} yenilgi${D.mars ? ' · ' + D.mars + ' mars' : ''}${D.ag ? ' · çevrimiçi ' + D.ag + ' galibiyet' : ''}` : 'Pullarını evine topla, rakipten önce bitir.'}</p>
         ${eski && eski.S && eski.S.bitti == null ? '<button class="tv-b ana" data-a="devam">▶ Yarım kalan oyuna devam</button>' : ''}
         <div class="tv-sat"><button class="tv-b ${eski && eski.S && eski.S.bitti == null ? '' : 'ana'}" data-a="yz" data-s="1">🤖 Bilgisayara karşı</button><button class="tv-b" data-a="yz" data-s="0">🌱 Kolay</button></div>
+        <button class="tv-b" data-a="yz" data-s="2">🔥 Zor bilgisayar</button>
         <button class="tv-b" data-a="ag">🌐 Çevrimiçi oyna</button><button class="tv-b" data-a="nasil">❓ Nasıl oynanır</button></div>`;
       if (new URLSearchParams(location.search).get('masa') && !menu._bir) { menu._bir = true; agLobi(); }
     }
@@ -275,7 +298,7 @@ registerGame({
     /* ---------- kayıt / ağ ---------- */
     function yerelKaydet() { if (mod !== 'yz' || !S) return; D.o = S.bitti == null ? JSON.stringify({ S, sev }) : ''; D.sev = sev; kaydet(); }
     function gonder() { if (mod !== 'ag' || !oda || !S) return; const kopya = JSON.parse(JSON.stringify(S)); kopya.skor = skor.slice(); yazSira = yazSira.then(async () => { const b = oda.surum(); const ok = await oda.yaz(kopya, b).catch(() => false); if (ok) yaziSurum = b + 1; }); }
-    function yzBasla(s, eski) { temizle(); izle = false; mod = 'yz'; ben = 0; sev = s; adlar = ['Sen', sev ? 'Bilgisayar' : 'Bilgisayar (kolay)']; skor = [0, 0]; S = eski || TV.yeni(Math.random() < .5 ? 0 : 1); sonI = S.son ? S.son.i : 0; gecmis = []; secili = null; mesaj = eski ? 'Kaldığın yerden devam.' : S.sira === ben ? 'İlk zar senin.' : ''; kilit = false; ekran(); ust(); yerelKaydet(); if (S.sira !== ben) yzOyna(); else if (S.zar && !TV.yasal(S).length) sonra(); }
+    function yzBasla(s, eski) { temizle(); izle = false; mod = 'yz'; ben = 0; sev = s; adlar = ['Sen', ['Bilgisayar (kolay)', 'Bilgisayar', 'Bilgisayar (zor)'][sev]]; skor = [0, 0]; S = eski || TV.yeni(Math.random() < .5 ? 0 : 1); sonI = S.son ? S.son.i : 0; gecmis = []; secili = null; mesaj = eski ? 'Kaldığın yerden devam.' : S.sira === ben ? 'İlk zar senin.' : ''; kilit = false; ekran(); ust(); yerelKaydet(); if (S.sira !== ben) yzOyna(); else if (S.zar && !TV.yasal(S).length) sonra(); }
     function agBasla(o) {
       temizle(); izle = !!o.izleyici; mod = 'ag'; oda = o; ben = Math.max(0, o.ben); S = null; gecmis = []; secili = null; mesaj = ''; kilit = false; yaziSurum = 0; ekran(); sohbetK = window.Masa && Masa.sohbet ? Masa.sohbet(o, { yer: q('.tv-alt'), sonra: q('[data-a=cik]'), koltuk: p => q(p === ben ? '#tv-k0' : '#tv-k1') }) : null;
       odaBirak = oda.dinle(v => {

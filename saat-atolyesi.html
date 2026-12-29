@@ -496,6 +496,7 @@ const hazirMi = R => true;
 function turYerlesim(R) {
   const A = SAH, kart = R.tip === 'kur';
   const r = Math.min(A.h * 0.42, (YATAY ? A.w * 0.28 : A.w * 0.42));
+  if (!BUYUKM()) r = Math.min(r, (A.w / 2 - 6) / 1.22);   /* dıştaki dakika sayıları (15, 45) ekrandan taşmasın */
   R.c = { x: YATAY && kart ? A.x + A.w * 0.62 : A.x + A.w / 2, y: A.y + A.h / 2 + (YATAY ? 10 : 40), r };
   R.kart = kart ? (YATAY ? { x: A.x + 40, y: A.y + 40, w: A.w * 0.3, h: A.h - 80 } : { x: A.x + 40, y: A.y + 20, w: A.w - 80, h: Math.min(170, A.h * 0.2) }) : null;
   if (!YATAY && kart) R.c.y = R.kart.y + R.kart.h + (A.y + A.h - R.kart.y - R.kart.h) / 2;
@@ -552,7 +553,7 @@ function turCiz(R, now) {
       if (R.gun) emo(R.gun.e, K.x + 60, K.y + K.h / 2, K.h * 0.5);
       yuvarlak(K.x + (R.gun ? 120 : 30), K.y + K.h * 0.2, 230, K.h * 0.6, 16); cx.fillStyle = '#1E2B38'; cx.fill();
       yazi(dijital(R.h, R.m), K.x + (R.gun ? 120 : 30) + 115, K.y + K.h / 2, K.h * 0.38, '#7CFF9E', 'center', 900);
-      satirla(saatSoz(R.h, R.m), K.w - 300 - (R.gun ? 90 : 0), 22, 800).slice(0, 3).forEach((l, i, a) => yazi(l, K.x + (R.gun ? 380 : 290), K.y + K.h / 2 + (i - (a.length - 1) / 2) * 28, 22, '#3C2A10', 'left', 800));
+      satirla(saatSoz(R.h, R.m), K.w - 300 - (R.gun ? 90 : 0), YATAY ? 24 : 34, 800).slice(0, 3).forEach((l, i, a) => yazi(l, K.x + (R.gun ? 380 : 290), K.y + K.h / 2 + (i - (a.length - 1) / 2) * (YATAY ? 28 : 38), YATAY ? 24 : 34, '#3C2A10', 'left', 800));
     }
     if (R.tip === 'kur' && !BUYUKM() && YATAY) { const ok = R.ch === R.h && R.cm === R.m; yazi(`${T_('Senin saatin', 'Your clock')}: ${dijital(R.ch, R.cm)}`, K.x + K.w / 2, K.y + K.h - 40, 24, ok ? '#2E8B3E' : '#8A6A40', 'center', 900); }
   }
@@ -669,7 +670,7 @@ function kutularCiz(R, now) {
     cx.lineWidth = 5; cx.strokeStyle = dg ? '#3AA35B' : '#9CC7E8'; cx.stroke();
     if (k.ciz) k.ciz(k.x + sx, k.y, k.s, k);
     else if (k.e) emo(k.e, k.x + sx, k.y, k.s * 0.62);
-    else { const t = String(k.etiket ?? k.v); yazi(t, k.x + sx, k.y + 4, Math.min(k.s * 0.5, k.w / Math.max(1, t.length) * 1.7), '#24405C', 'center', 900); }
+    else { const t = String(k.etiket ?? k.v); yazi(t, k.x + sx, k.y + 4, Math.min(k.s * 0.5, k.w / Math.max(1, t.length) * 1.45), '#24405C', 'center', 900); }
     cx.restore();
   }
 }
@@ -773,7 +774,7 @@ function bandCiz(now) {
   let tx = x0 + 90;
   if (G) { const s = Math.min(h * 0.5, 34), gap = n > 8 ? 4 : 10; for (let i = 0; i < n; i++) { daire(tx + i * (s + gap) + s / 2, y0 + h / 2, s / 2); cx.fillStyle = i < O.tur ? '#3AA35B' : i === O.tur ? '#FFD23F' : '#E8EEF3'; cx.fill(); } tx += n * (s + gap) + 20; }
   else { yazi(`⭐ ${O.puan}`, tx, y0 + h / 2, 30, '#C28A00', 'left', 900); tx += 110; }
-  if ((B || OYUN.yaziHep) && O.R) { const t = turSoz(O.R), fs = YATAY ? 22 : 19, satir = satirla(t, x0 + w - tx - 16, fs, 800).slice(0, 2); satir.forEach((l, i) => yazi(l, tx, y0 + h / 2 + (i - (satir.length - 1) / 2) * (fs + 4), fs, '#24405C', 'left', 800)); }
+  if ((B || OYUN.yaziHep) && O.R) { const t = turSoz(O.R), fs = YATAY ? 24 : [32, 28, 25, 22].find(q => satirla(t, x0 + w - tx - 16, q, 800).length < 3 && q * 2.4 < h) || 19, satir = satirla(t, x0 + w - tx - 16, fs, 800).slice(0, 2); satir.forEach((l, i) => yazi(l, tx, y0 + h / 2 + (i - (satir.length - 1) / 2) * (fs + 4), fs, '#24405C', 'left', 800)); }
   uiCiz();
 }
 function ciz(now) {

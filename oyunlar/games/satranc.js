@@ -143,7 +143,7 @@ const ST = (() => {
   function botHamle(S, sev, sure) {
     const P = { b: S.b.slice(), sira: S.sira, rok: S.rok, ep: S.ep, yarim: S.yarim }, L = yasal(P); if (!L.length) return null;
     if (sev === 0 && Math.random() < .25) return L[(Math.random() * L.length) | 0];
-    const ctx = { n: 0, bitis: Date.now() + (sure || (sev === 0 ? 150 : 900)), katil: [] }, maxD = sev === 0 ? 2 : 30;
+    const ctx = { n: 0, bitis: Date.now() + (sure || [150, 900, 2400][sev]), katil: [] }, maxD = sev === 0 ? 2 : 30;
     let sira = L.slice().sort((x, y) => MVV(y) - MVV(x) + Math.random() - .5), enIyi = sira[0];
     try {
       for (let d = 1; d <= maxD; d++) {
@@ -241,7 +241,7 @@ registerGame({
     const benRenk = () => mod === 'yz' ? ben : (ben === S.beyaz ? 0 : 1);       /* yz: ben = renk; ag: ben = koltuk */
     const koltukRenk = r => mod === 'yz' ? r : (r === 0 ? S.beyaz : 1 - S.beyaz);
     const kopuk = r => { const K = koltuklar(); if (!K) return false; const x = K[koltukRenk(r)]; return !!(x && !x.var); };
-    const ad = r => { if (mod === 'yz') return r === benRenk() ? 'Sen' : sev ? 'Bilgisayar' : 'Bilgisayar (kolay)'; const K = koltuklar(), x = K && K[koltukRenk(r)]; return x ? x.n : 'Rakip'; };
+    const ad = r => { if (mod === 'yz') return r === benRenk() ? 'Sen' : ['Bilgisayar (kolay)', 'Bilgisayar', 'Bilgisayar (zor)'][sev]; const K = koltuklar(), x = K && K[koltukRenk(r)]; return x ? x.n : 'Rakip'; };
     const benimSira = () => S && !S.bitti && S.sira === benRenk() && !kilit && !izle;
     const gor = k => benRenk() === 0 ? k : 63 - k;
     const zaman = () => mod === 'ag' && window.Masa && Masa.simdi ? Masa.simdi() : Date.now();
@@ -263,6 +263,7 @@ registerGame({
         <small>Süre</small><div class="st-sat">${SURE_AD.map((x, i) => `<button class="st-b${(D.sure || 0) === i ? ' sec' : ''}" data-sure="${i}">${x}</button>`).join('')}</div>
         <small>Rengin</small><div class="st-sat">${['Beyaz', 'Siyah', 'Rastgele'].map((x, i) => `<button class="st-b${D.renk === i ? ' sec' : ''}" data-renk="${i}">${x}</button>`).join('')}</div>
         <div class="st-sat"><button class="st-b ${var_ ? '' : 'ana'}" data-a="yz" data-s="1">🤖 Bilgisayara karşı</button><button class="st-b" data-a="yz" data-s="0">🌱 Kolay</button></div>
+        <button class="st-b" data-a="yz" data-s="2">🔥 Zor bilgisayar</button>
         <button class="st-b" data-a="ag">🌐 Çevrimiçi oyna</button><button class="st-b" data-a="nasil">❓ Taşlar nasıl gider</button></div>`;
       if (new URLSearchParams(location.search).get('masa') && /#o\/satranc/.test(location.hash) && !menu._bir) { menu._bir = true; agLobi(); }
     }
@@ -351,7 +352,7 @@ registerGame({
     const NEDEN = { 'süre': 'Süre doldu.', mat: 'Şah mat.', pat: 'Pat: hamle yok ama şah tehdit altında değil.', '50 hamle': '50 hamledir taş alınmadı, piyon oynanmadı.', 'üç kez tekrar': 'Aynı konum üç kez tekrarlandı.', 'yetersiz taş': 'Mat etmeye yetecek taş kalmadı.', pes: 'Pes edildi.' };
     function bitti() {
       clearTimeout(surT); const b = S.bitti, br = benRenk(), kaz = b.k === br, anahtar = mod + ':' + S.tur + ':' + (oda ? oda.kod : '') + ':' + S.son.i;
-      if (sayilan !== anahtar) { sayilan = anahtar; const PR = window.Progress; if (PR) { if (kaz && b.neden === 'mat') PR.olay('st_mat'); if (kaz && mod === 'yz' && sev === 1) PR.olay('st_normal'); }
+      if (sayilan !== anahtar) { sayilan = anahtar; const PR = window.Progress; if (PR) { if (kaz && b.neden === 'mat') PR.olay('st_mat'); if (kaz && mod === 'yz' && sev >= 1) PR.olay('st_normal'); }
         if (mod === 'yz') { if (b.k < 0) D.ber++; else if (kaz) { D.kaz++; api.submitScore(D.kaz); } else D.kay++; D.o = ''; kaydet(); } else { if (kaz) { D.ag++; kaydet(); } if (oda) oda.bitir(); }
         ses(kaz ? 'win' : b.k < 0 ? 'click' : 'lose'); if (kaz) { try { window.FX && FX.confetti && FX.confetti(); } catch (e) { } } }
       if (mod === 'ag' && oda && window.Masa && Masa.sonuc) Masa.sonuc(oda, b.k < 0 ? .5 : kaz ? 1 : 0, S.tur + ':' + S.son.i);

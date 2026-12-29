@@ -192,7 +192,7 @@
     try{ if(!g.sayfa && window.Son) Son.ekle(g.id); }catch(e){}
     favHazirla(g); ikonAyarla(g.sayfa?null:g);
     $('#home').hidden=true; $('#player').hidden=false; window.scrollTo(0,0);
-    document.body.classList.toggle('ob-odak', !!g.odak); $('#restartBtn').hidden=!!g.noRestart;
+    document.body.classList.add('ob-odak'); $('#restartBtn').hidden=!!g.noRestart;
     $('#playerTitle').textContent=g.title;
     nasilHazirla(g);
     const best = (window.Store && window.Store.getBest(g.id)) || 0;

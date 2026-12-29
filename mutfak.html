@@ -334,7 +334,7 @@ const sureYaz = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60)
 /* ================= kayıt ================= */
 const KEY = 'erdevelop-mutfak';
 let KAYIT = { y: {}, p: 0, s: 0, ses: 1, tit: 1, kil: 1, goz: 1, muz: 1, ilk: 0, gun: 1, acik: {}, def: {}, nick: '', gunluk: {}, st: {}, roz: {}, stok: null, itibar: 3, yorum: [], kendi: [] };
-try { Object.assign(KAYIT, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+try { Object.assign(KAYIT, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { } if (!Number.isFinite(KAYIT.p)) KAYIT.p = 0;
 for (const k of ['y', 'acik', 'def', 'gunluk', 'st', 'roz', 'dost']) if (!KAYIT[k] || typeof KAYIT[k] !== 'object') KAYIT[k] = {};
 for (const k of ['yorum', 'kendi']) if (!Array.isArray(KAYIT[k])) KAYIT[k] = [];
 const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(KAYIT)); } catch (e) { } };
@@ -3989,6 +3989,7 @@ function pasAl(pas) {
 }
 /* ================= 4. paket mekanikleri ================= */
 Object.assign(STOK_GUN, { hamsi: 2, fasulye: 4, yaprak: 8 });
+Object.assign(STOK_FIYAT, { hamsi: 4, fasulye: 2, yaprak: 1 });
 const OZ_AD = { dolma: ['doldurulmamış', 'not stuffed'], karni: ['yarılıp doldurulmamış', 'not split and stuffed'], unlu: ['una bulanmamış', 'not coated in flour'], oyuk: ['oyulmuş', 'hollowed'] };
 const OZ_IP = { dolma: ['oy, içini doldur', 'hollow, stuff'], karni: ['kızart, yar, doldur', 'fry, split, stuff'], unlu: ['una bula', 'coat in flour'] };
 const icAd = k => AD((TOPLU[k] || TIP[k] || { ad: [k, k] }).ad).toLocaleLowerCase(EN() ? 'en' : 'tr');
