@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="img/ikon.png">
 <meta name="theme-color" content="#14312b">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=19">
+<link rel="stylesheet" href="stil.css?v=20">
 </head>
 <body>
 <div id="oyun">
@@ -26,7 +26,7 @@
   </header>
   <div id="alan"><div id="boss" hidden><b></b><span><i></i></span></div><canvas id="saha" aria-label="Savaş alanı"></canvas><p id="duyuru" role="status"></p><p id="ipucu"></p><div id="dost" hidden><img alt=""><div><b></b><span></span></div></div><div id="isaretler" hidden></div><button id="isaret" aria-label="Takıma işaret" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h2v18H5zM8 4c4-2 6 2 11 0v9c-5 2-7-2-11 0z"/></svg></button><div id="ders" role="status" hidden><p></p><div><span></span><button id="dersGec">Geç</button></div></div></div>
   <footer id="alt" hidden>
-    <div id="enerji"><i id="dolu"></i><i id="cizgi"></i><em>2×</em><u>+%20</u><b id="say">5</b></div>
+    <div id="enSira"><div id="enerji"><i id="dolu"></i><i id="cizgi"></i><em>2×</em><u>+%20</u><b id="say">5</b></div><div id="siraKart" role="img"><span>Sonra</span><img alt=""></div></div>
     <div id="el"></div>
   </footer>
 
@@ -70,6 +70,8 @@
       <p>Beşinci seviyeye gelen birliğe Ordum ekranında iki yoldan birini seçersin. Yolu istediğin zaman değiştirebilirsin.</p>
       <p>Büyü kartları sahanın her yerine atılır. Bir destede en çok iki büyü olur.</p>
       <p>İkinci arenadan sonra savaş alanı değişebilir: köprüler yıkılır, sis çöker, gece olur ya da fırtına kopar.</p>
+      <p>Efsane liginde yol bitmez: her 100 kupada bir sandık ve altın gelir.</p>
+      <p>Deste ya da Ordum ekranında bir kartın ayrıntısını açınca menzilini, hızını, kime karşı güçlü ve zayıf olduğunu görürsün.</p>
       <p>Ana savaş ligdedir. Her galibiyet kupa getirir, art arda kazanınca daha çok gelir. Kupan arttıkça rakip güçlenir. Her yeni kademe altın ve sandık, her yeni lig yeni bir arena, birlik ve komutan açar. Çıktığın ligden düşmezsin.</p>
       <p>Komutanına Ordum ekranında silah, zırh, miğfer ve tılsım takabilirsin. Parçalar sandıktan çıkar ya da cevherle yapılır, cevher sandıklardan ve görevlerden gelir.</p>
       <p>Dört fraksiyon var: İnsanlar dayanıklı, Elfler çevik, Orklar sert, Büyücüler büyüde güçlüdür. Komutanınla birlikte aynı fraksiyondan 4 ya da 6 kart olunca o kartlar güçlenir. Karışık deste de kurabilirsin.</p>
@@ -117,16 +119,26 @@
     </div>
   </section>
 
+  <section id="kartSayfa" class="kat" role="dialog" aria-labelledby="kartAd" hidden>
+    <div class="govde">
+      <div id="kartIc"></div>
+      <div class="dip"><button id="kartKapat" class="ana">Tamam</button></div>
+    </div>
+  </section>
+
   <section id="ara" class="kat ince" hidden>
     <div class="govde">
-      <h1 id="araBas"></h1><p id="araNot"></p>
-      <p id="araOdul"></p><p id="araYeni"></p>
+      <img id="araArma" alt="" hidden><h1 id="araBas"></h1><p id="araNot"></p>
+      <p id="araOdul"></p><p id="araYeni"></p><div id="araRapor"></div>
       <button id="araAna" class="ana"></button>
       <div id="araIki" class="ikili"><button id="araOrdu">Orduyu geliştir</button><button id="araDeste">Deste</button></div>
       <div class="sesAyar"></div>
+      <button id="araTeslim" class="yan" hidden>Teslim ol</button>
       <button id="araMenu" class="yan">Ana menü</button>
     </div>
   </section>
+
+  <section id="vs" class="kat" hidden aria-live="polite"></section>
 
   <section id="yerler" class="kat" hidden>
     <div class="govde">
@@ -146,7 +158,7 @@
   <section id="lig" class="kat" hidden>
     <div class="govde">
       <h1>Sıralama</h1>
-      <div id="ligSek" class="secim"><button data-s="yol">Lig yolu</button><button data-s="grup">Grubun</button><button data-s="oyuncu">Oyuncular</button></div>
+      <div id="ligSek" class="secim"><button data-s="yol">Lig yolu</button><button data-s="grup">Grubun</button><button data-s="oyuncu">Oyuncular</button><button data-s="defter">Savaşlar</button></div>
       <p id="ligBilgi"></p>
       <div id="ligIc"></div>
       <div class="dip"><button id="ligKapat" class="ana">Tamam</button></div>
@@ -200,7 +212,9 @@
       <h2>Sandıkların</h2>
       <div id="sandikVar"></div>
       <p id="sandikNot"></p>
-      <div class="satis s0 hediye"><img src="img/sandik-0.webp" alt=""><div><b>Günün hediyesi</b><small>Her gün bir ahşap sandık</small></div><button id="bedava"></button></div>
+      <div class="satis s0 hediye"><img src="img/sandik-0.webp" alt=""><div><b>Günün hediyesi</b><small id="girisNot"></small></div><button id="bedava"></button></div>
+      <div id="giris"></div>
+      <p>Yedinci gün altın sandık gelir. Gün atlasan da sıran bozulmaz.</p>
       <h2>Günün kartları</h2>
       <div id="gunKart"></div>
       <h2>Sandıklar</h2>
@@ -222,7 +236,7 @@
       <h2>Diğer kartlar</h2>
       <div id="desteDis" class="kartlar"></div>
       <p id="desteOrt"></p>
-      <div class="dip"><p id="desteNot" role="status"></p><button id="desteKapat" class="ana">Tamam</button></div>
+      <div class="dip"><div id="desteAlt"><p id="desteNot" role="status"></p><button id="desteBilgi" hidden>Ayrıntı</button></div><button id="desteKapat" class="ana">Tamam</button></div>
     </div>
   </section>
 
@@ -236,13 +250,13 @@
     </div>
   </section>
 </div>
-<script src="sim.js?v=19"></script>
-<script src="ilerleme.js?v=19"></script>
-<script src="sesler.js?v=19"></script>
-<script src="ses.js?v=19"></script>
-<script src="kareler.js?v=19"></script>
-<script src="ag.js?v=19"></script>
-<script src="oyun.js?v=19"></script>
+<script src="sim.js?v=20"></script>
+<script src="ilerleme.js?v=20"></script>
+<script src="sesler.js?v=20"></script>
+<script src="ses.js?v=20"></script>
+<script src="kareler.js?v=20"></script>
+<script src="ag.js?v=20"></script>
+<script src="oyun.js?v=20"></script>
 <script src="/js/seri-kayit.js" defer></script>
 </body>
 </html>
