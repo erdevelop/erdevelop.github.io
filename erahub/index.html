@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>EraHub</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:#f4f1ea;color:#1f2a37;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{width:100%;max-width:360px}
+svg{width:64px;height:64px;display:block}
+h1{font-size:26px;line-height:1.25;margin:16px 0 4px}
+p{margin:0 0 16px;color:#66707c}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:9px 10px;border:1px solid #bdb8aa;border-radius:6px;background:#fff;color:inherit}
+button{width:100%;margin-top:18px;font:inherit;font-weight:600;padding:11px;border:0;border-radius:6px;background:#f2a93b;color:#1f2a37;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+input:focus-visible,button:focus-visible{outline:2px solid #1f2a37;outline-offset:2px}
+#hata{color:#b3261e;margin:12px 0 0;min-height:1.5em}
+ol{padding-left:20px;margin:0}
+li{margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="40" y="40" width="944" height="944" rx="220" fill="#1f2a37"/><g stroke="#f0ece2" stroke-width="54"><path d="M512 540V240M512 540l260 150M512 540 252 690"/></g><g fill="#f0ece2"><circle cx="512" cy="240" r="95"/><circle cx="772" cy="690" r="95"/><circle cx="252" cy="690" r="95"/></g><circle cx="512" cy="540" r="150" fill="#f2a93b"/></svg>
+<form id="f">
+<h1>EraHub'ı indir</h1>
+<p>Windows için. Programlar EraHub'ın içinden kurulur ve güncellenir.</p>
+<label for="ad">Ad</label><input id="ad" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required>
+<button id="d">İndir</button>
+<p id="hata" role="alert"></p>
+</form>
+<section id="son" hidden>
+<h1 tabindex="-1">EraHub indi</h1>
+<p>Şimdi üç adım kaldı.</p>
+<ol>
+<li>İnen <b>EraHub.exe</b> dosyasını aç.</li>
+<li>Windows "Bilgisayarınızı korudu" derse <b>Ek bilgi</b>, sonra <b>Yine de çalıştır</b> de.</li>
+<li>Aynı ad ve şifreyle gir, istediğin programda <b>Kur</b> düğmesine bas.</li>
+</ol>
+</section>
+</main>
+<script>
+// Ad ve şifreyi yalnız adres.json'daki sunucu denetler; EraHub.exe de oradan iner.
+const $=i=>document.getElementById(i);
+const KAPALI='Programların durduğu bilgisayara ulaşılamıyor. Kapalı olabilir, biraz sonra yeniden dene.';
+async function iste(u,o){let r;try{r=await fetch(u,o)}catch{throw Error(KAPALI)}
+  if(r.ok)return r;
+  throw Error({401:'Ad veya şifre yanlış.',403:'Ad veya şifre yanlış.',404:'EraHub henüz yayınlanmamış.',429:'Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden dene.'}[r.status]||KAPALI)}
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();$('hata').textContent='';$('d').disabled=true;$('d').textContent='İniyor...';
+  try{
+    const kok=(await(await iste('adres.json?t='+Date.now())).json()).sunucu;
+    if(!kok)throw Error('Paylaşım adresi henüz ayarlanmamış.');
+    const o=await(await iste(kok+'giris',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ad:$('ad').value,sifre:$('sifre').value})})).json();
+    const h={headers:{Authorization:'Bearer '+o.anahtar}};
+    const x=await(await iste(kok+'EraHub.exe',h)).blob();
+    fetch(kok+'cikis',{method:'POST',...h}).catch(()=>{});
+    const l=document.createElement('a');l.href=URL.createObjectURL(x);l.download='EraHub.exe';document.body.append(l);l.click();l.remove();
+    $('sifre').value='';$('f').hidden=true;$('son').hidden=false;$('son').querySelector('h1').focus();
+  }catch(x){$('hata').textContent=x.message}
+  $('d').disabled=false;$('d').textContent='İndir';
+});
+</script>
+</body>
+</html>
