@@ -100,8 +100,11 @@ body.er-durumlu #bilgiBtn{bottom:192px}
   #insaBar{max-width:calc(100vw - 20px)}#insaBar button{min-width:62px;padding:4px 5px}#insaBar button span{font-size:18px}
   #altBar{left:10px;right:10px;transform:none;bottom:calc(10px + env(safe-area-inset-bottom,0px));align-items:stretch}
   #mini{bottom:calc(96px + env(safe-area-inset-bottom,0px))}body.er-durumlu #mini{bottom:118px}
-  #bilgiBtn{bottom:calc(196px + env(safe-area-inset-bottom,0px))}#sol{top:calc(126px + env(safe-area-inset-top,0px))}#duyuru{top:calc(240px + env(safe-area-inset-top,0px))}
+  #bilgiBtn{bottom:calc(196px + env(safe-area-inset-bottom,0px))}#sol{top:calc(126px + env(safe-area-inset-top,0px))}#duyuru{top:calc(268px + env(safe-area-inset-top,0px))}
 }
+
+/* telefonda üst çubuk iki satır: önce düğmeler, altında bütün kaynaklar tek sırada; oyundayken dil düğmesi gizli */
+@media (max-width:480px) and (orientation:portrait){body:has(#menu[hidden]) #ust [data-dil-btn]{display:none}#ust #kaynak:not([hidden]){order:9;flex:1 0 100%;display:flex;flex-wrap:nowrap;gap:3px;min-width:0}#ust #kaynak .cip{flex:1 1 auto;min-width:0;justify-content:center;padding:0 3px;font-size:11px;letter-spacing:-.02em;white-space:nowrap}#sol{top:calc(88px + env(safe-area-inset-top,0px))!important}#duyuru{top:calc(222px + env(safe-area-inset-top,0px))!important}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Şehir","url":"https://erdevelop.com/sehir.html","genre":["Strategy","City builder","Simulation"],"gamePlatform":"Web browser","playMode":["SinglePlayer"],"inLanguage":["tr","en"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"}}</script>
 <script src="/js/sade.js"></script>
@@ -707,7 +710,7 @@ function pnlKur() {
     h += `<p style="font-size:13.5px">🔮 ${T('Kâhin', 'Seer')}: ${ke ? `${T('gelecek yıl', 'next year')} ${ke.e} <b>${T(...ke.ad)}</b>` : say('tapinak') ? T('güzün gelecek yılı görür', 'foresees next year in autumn') : T('tapınak kurulunca gelecek yılı önceden söyler', 'with a temple, foretells next year')}</p>`;
     const k = O.kent; h += `<h3>🐪 ${T('GÜNEY KENTİ', 'SOUTHERN CITY')}</h3><p style="font-size:13.5px">${k.fetih ? T('Fethedildi: her bahar haraç gönderiyor.', 'Conquered: sends tribute every spring.') : T(`Gücü ~${Math.round(k.guc)} (zamanla artar). Ara sıra haraç ister.`, `Strength ~${Math.round(k.guc)} (grows over time). Demands tribute now and then.`)}${O.sefer ? ' ⚔️ ' + T('Ordun yolda', 'Your army is marching') : ''}</p>`;
     if (!k.fetih && !O.sefer) h += `<div class="sat"><span class="ic">⚔️</span><span class="g"><b>${T('Sefere çık', 'March on it')}</b><small>${T(`Bütün askerlerin gider (en az 8). Senin gücün ~${Math.round(A.reduce((n, a) => n + (a.tunc ? 2.2 : 1), 0))}; tunç asker 2,2 sayılır`, `All your soldiers go (at least 8). Your strength ~${Math.round(A.reduce((n, a) => n + (a.tunc ? 2.2 : 1), 0))}; a bronze soldier counts 2.2`)}</small></span><button class="btn kir" data-k="sefer" ${A.length < 8 ? 'disabled' : ''}>${T('Sefer', 'March')}</button></div>`;
-    h += `<h3>${T('ŞEHRİN ADI', 'CITY NAME')}</h3><div style="display:flex;gap:6px"><input id="adGir" maxlength="18" value="${esc(O.ad)}" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25)"><input id="kralGir" maxlength="18" value="${esc(O.kral)}" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25)"><button class="btn" data-k="adKaydet">✓</button></div>`;
+    h += `<h3>${T('ŞEHRİN ADI', 'CITY NAME')}</h3><div style="display:flex;gap:6px"><input id="adGir" maxlength="18" value="${esc(O.ad)}" style="flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25)"><input id="kralGir" maxlength="18" value="${esc(O.kral)}" style="flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25)"><button class="btn" data-k="adKaydet">✓</button></div>`;
     if (ZIG()) h += `<button class="ikincil" data-k="yazit">🪨 ${T('Ziggurat yazıtını oku', 'Read the ziggurat inscription')}</button>`;
   } else if (panelAcik === 'harac') {
     const q = O.kent.istek || { g: 20, f: 80 };

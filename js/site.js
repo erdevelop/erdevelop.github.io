@@ -475,7 +475,7 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
       if (D.getElementById('er-paylas-css')) return;
       const st = D.createElement('style'); st.id = 'er-paylas-css';
       st.textContent = '#er-paylas{position:fixed;left:12px;bottom:12px;z-index:9000;display:inline-flex;align-items:center;gap:5px;font:600 12px/1 system-ui,sans-serif;letter-spacing:.02em;padding:7px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.45);background:rgba(20,24,32,.72);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#er-paylas:hover{background:rgba(20,24,32,.9)}'
-        + 'body.er-durumlu #er-paylas{bottom:30px}body.er-bilgili #er-paylas{bottom:48px}body.er-durumlu.er-bilgili #er-paylas{bottom:66px}#er-paylas{transition:bottom .25s ease}@media print{#er-paylas,.er-paylas-btn{display:none!important}}'
+        + 'body.er-durumlu #er-paylas{bottom:30px}body.er-bilgili #er-paylas{bottom:48px}body.er-durumlu.er-bilgili #er-paylas{bottom:66px}#er-paylas{transition:bottom .25s ease,opacity .2s ease}@media print{#er-paylas,.er-paylas-btn{display:none!important}}'
         + '#er-paylas-dlg{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45)}#er-paylas-dlg>div{display:flex;flex-direction:column;gap:10px;width:min(420px,100%);padding:16px;border-radius:12px;background:#fff;color:#111;font:400 14px/1.4 system-ui,sans-serif}#er-paylas-dlg input{font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px}#er-paylas-dlg button{align-self:flex-end;font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #ccc;background:#f4f4f4;cursor:pointer}';
       D.head.appendChild(st);
     }
@@ -502,6 +502,17 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
       // dil düğmesi sol altta sabitse yanına geç
       const yerlestir = () => { const d = D.querySelector('[data-dil-btn]'); if (d && getComputedStyle(d).position === 'fixed') { const r = d.getBoundingClientRect(); if (r.width) { b.style.left = Math.round(r.right + 8) + 'px'; } } };
       yerlestir(); setTimeout(yerlestir, 600); setTimeout(yerlestir, 2000); addEventListener('resize', yerlestir);
+      /* oyunun üstüne binmesin: altında oyun tahtası, kart ya da düğme varsa gizlenir (menüdeyken yine görünür) */
+      const engel = () => {
+        if (D.hidden) return;
+        const r = b.getBoundingClientRect(); if (!r.width) return;
+        const dolu = [[4, 4], [r.width - 4, 4], [r.width / 2, r.height / 2], [4, r.height - 4], [r.width - 4, r.height - 4]].some(n => {
+          const e = D.elementsFromPoint(r.left + n[0], r.top + n[1]).find(x => x !== b && !b.contains(x)); if (!e) return false;
+          return e.tagName === 'CANVAS' || e.tagName === 'IMG' || [...e.childNodes].some(q => q.nodeType === 3 && q.data.trim()) || !!e.closest('button,a,input,select,textarea,canvas,[role=button],[onclick],[data-i],[draggable=true]') || getComputedStyle(e).cursor === 'pointer' || getComputedStyle(e).cursor === 'grab';
+        });
+        b.style.opacity = dolu ? '0' : ''; b.style.pointerEvents = dolu ? 'none' : ''; b.tabIndex = dolu ? -1 : 0;
+      };
+      engel(); setInterval(engel, 400);
     }
     const bas = () => setTimeout(kur, 0);
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', bas); else bas();
