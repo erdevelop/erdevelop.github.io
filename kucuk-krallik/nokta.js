@@ -44,7 +44,7 @@ function nkNeden(t) {
   const L = [];
   if (pane.querySelector(NOKTA_ODUL)) L.push(function () { return Array.prototype.find.call(pane.querySelectorAll(NOKTA_ODUL), nkGor); });
   if (pane.querySelector('.card.kkyeni')) L.push(function () { return Array.prototype.find.call(pane.querySelectorAll('.card.kkyeni'), nkGor); });
-  if (t === 's' && S.draid) L.push(function () { const b = $('draidb'); return b && (nkGor(b) ? b : b.closest('.card')); });
+  if (t === 's' && S.draid) L.push(function () { return $('kkBaskin'); }); // 17.396: baskın kartı Binalar'da; oraya gitmek oyuncuyu Savaş'tan çıkarıyordu, alttaki baskın şeridi parlar
   if (typeof dkNokta === 'function' && dkNokta() && $('dkKart') && pane.contains($('dkKart'))) L.push(function () { return $('dkKart'); });
   if (typeof skCantaYeni === 'function' && skCantaYeni() && $('cantaKart') && pane.contains($('cantaKart'))) L.push(function () { const k = $('cantaKart'); const y = k && k.querySelector('.cnty'); return (y && y.closest('.cnte')) || k; });
   return L;
@@ -58,7 +58,7 @@ function nkVurgu(L) {
     // ilk görünür nedeni bul (ör. ödül düğmesi kapalı bir bölümdeyse sıradakine geç)
     if (!el || !el.isConnected) { el = null; for (let i = 0; i < L.length && !el; i++) { const x = L[i](); if (x && !nkGor(x)) nkAc(x); if (nkGor(x)) el = x; } }
     if (el && !el.classList.contains('kkVurgu')) el.classList.add('kkVurgu');
-    if (el && !kaydi) { kaydi = true; try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } }
+    if (el && !kaydi) { kaydi = true; if (!el.closest('#tabs')) try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); } }
     if (++n > 9) { clearInterval(_nkVT); document.querySelectorAll('.kkVurgu').forEach(function (x) { x.classList.remove('kkVurgu'); }); }
   }, 300);
 }

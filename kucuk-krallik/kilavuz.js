@@ -457,6 +457,14 @@ const KVZ = [
       ]) +
       kvLi(TK_OZEL.map(function (e) { const t = function (x) { return x[1] + '.' + x[0]; }; return [e.i + ' <b>' + e.n[0] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[0], e.i + ' <b>' + e.n[1] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[1]]; }));
   } },
+  // 17.396
+  { id: 'kolaylik', t: 'b', b: ['Tek dokunuşluk işler', 'One-tap helpers'], h: function () {
+    return kvLi([
+      ['🔁 <b>Takasla yükselt:</b> yalnız odun, taş ya da demir eksikse bina, araştırma ve teçhizat penceresinde çıkar. Bol olan kaynak Tüccar’ın o anki oranıyla takas edilir ve iş başlar; altın harcanmaz.', '🔁 <b>Trade and upgrade:</b> appears in building, research and gear windows when only wood, stone or iron is missing. Your most plentiful resource is traded at the Merchant’s current rate and the work starts; no gold is spent.'],
+      ['⚡ <b>Birlikleri doldur:</b> Ordu › Birlikler’de boş komutan ve asker yerlerini boştakilerle doldurur, Birlik I’den başlar. Kurduğun birlikler bozulmaz.', '⚡ <b>Fill the squads:</b> in Army › Squads it fills empty commander and troop places from those that are free, starting with Squad I. Squads you built stay as they are.'],
+      ['⏫ <b>Hızlı tırman:</b> Sonsuz kulede kolay katları art arda geçer; her kat yine 1 deneme ve ' + KULE_EN + ' enerji harcar.', '⏫ <b>Fast climb:</b> clears easy floors of the Endless tower in a row; each floor still costs 1 attempt and ' + KULE_EN + ' energy.']
+    ]);
+  } },
   // 17.395
   { id: 'fraksiyon', t: 'l', b: ['Halklar', 'Peoples'], h: function () {
     return kvP('Krallığının halkını oyuna başlarken seçersin. Güçleri kalıcıdır ve her çağda biraz büyür (aşağıdakiler şu anki çağındaki değerler). Halkını Lord › Güç kartından görür ve değiştirirsin.', 'You choose your people when the game begins. Their strengths are permanent and grow a little with every age (values below are for your current age). See or change your people on the Lord › Power card.') +

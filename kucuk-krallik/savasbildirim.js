@@ -9,12 +9,14 @@ const SB_TUR = {
   dalga: { i: '🌊', ad: ['Dalga saldırıları', 'Wave attacks'] },
   sefer: { i: '🗺️', ad: ['Seferler', 'Marches'], alt: ['kamp, toprak, boss, ejderha, oyuncu saldırısı', 'camps, lands, bosses, dragons, player attacks'] },
   lord: { i: '👑', ad: ['Lord savaşları', 'Lord battles'] },
+  zindan: { i: '🏰', ad: ['Zindan ve kule', 'Dungeon and tower'], alt: ['asker kaybı olmayan savaşlar', 'battles without troop losses'] }, // 17.396
   savunma: { i: '🛡️', ad: ['Savunma', 'Defence'], alt: ['baskın ve misilleme', 'raids and retaliation'] }
 };
-function sbIk(t) { return typeof IK_VAR !== 'undefined' && IK_VAR['sbl-' + t] && typeof ikRes === 'function' ? ikRes('sbl-' + t, SB_TUR[t].i) : SB_TUR[t].i; }
+function sbIk(t) { if (t === 'zindan' && typeof IK_VAR !== 'undefined' && IK_VAR['b-zindan'] && typeof ikRes === 'function') return ikRes('b-zindan', SB_TUR[t].i); return typeof IK_VAR !== 'undefined' && IK_VAR['sbl-' + t] && typeof ikRes === 'function' ? ikRes('sbl-' + t, SB_TUR[t].i) : SB_TUR[t].i; }
 function sbTur(d) {
   if (!d) return 'sefer';
-  if (!d.kind && (d.yer === 'oyuncu' || d.yer === 'misilleme' || d.yer === 'canavar')) return 'sefer'; // 17.350: oyuncuya giden saldırı savunma değildir
+  if (d.yer === 'zindan' || d.yer === 'kule') return 'zindan';
+  if (!d.kind && d.yer && d.yer !== 'savunma' && d.yer !== 'siginma') return 'sefer'; // 17.396: haydut, destan, taht... savunma sayılıyordu // 17.350: oyuncuya giden saldırı savunma değildir
   if (d.yer === 'savunma' || !d.kind) return 'savunma';
   if (d.kind === 'wave') return 'dalga';
   if (d.kind === 'lord') return 'lord';

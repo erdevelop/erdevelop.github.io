@@ -28,6 +28,7 @@ function kkSahneSiradaki() {
     st.textContent = '#kkSah{position:fixed;inset:0;z-index:300;background:rgba(10,8,5,.62);display:flex;align-items:center;justify-content:center;padding:12px}#kkSah.hide{display:none}' +
       '#kkSah .kks-box{width:min(720px,100%);background:var(--card);border:2px solid var(--frame,#8b6a44);border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5)}' +
       '#kkSah .kks-hd{display:flex;align-items:center;gap:8px;padding:8px 12px}#kkSah .kks-hd b{flex:1;font-size:16px;font-family:"Cinzel",Georgia,serif}' +
+      'html body.kkGez:has(#kkSah:not(.hide)) #toast{margin-bottom:0!important;bottom:auto!important;top:calc(4px + env(safe-area-inset-top,0px))!important}' + // sahne açıkken bildirim üstte: Tamam düğmesini örtmesin
       '#kksC{display:block;width:100%;aspect-ratio:16/9;background:#9cc3d8}@media(max-width:560px){#kksC{aspect-ratio:1/1}}#kkSah .kks-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;flex-wrap:wrap}#kksS{font-size:13px;color:var(--mute);font-weight:700}';
     document.head.appendChild(st);
     ov.addEventListener('click', function (e) {
@@ -44,6 +45,16 @@ function kkSahneSiradaki() {
   document.getElementById('kksAtla').classList.remove('hide'); document.getElementById('kksOk').classList.add('hide'); document.getElementById('kksRap').classList.add('hide');
   kkSahneAkt = kkSahneKur(d);
   requestAnimationFrame(kkSahneCiz);
+}
+// 17.396: savaş sahnesi oynarken gelen bildirim ("Kat 1 geçildi · ödül") sonucu baştan söylüyordu: sahne bitince ya da kapanınca çıkar
+function sahToastInit() {
+  if (typeof toast !== 'function' || toast._sah) return; const o = toast; let bek = null, z = 0;
+  const suru = function () { return !!(kkSahneAkt && !kkSahneAkt.bitti && !document.hidden); };
+  toast = function () {
+    if (!suru()) return o.apply(this, arguments);
+    bek = arguments; if (!z) z = setInterval(function () { if (suru()) return; clearInterval(z); z = 0; const b = bek; bek = null; if (b) o.apply(null, b); }, 200);
+  };
+  toast._sah = 1; if (o._ars) toast._ars = 1;
 }
 function kkSahneKapat() { clearTimeout(kkSahneKapT); const ov = document.getElementById('kkSah'); if (ov) ov.classList.add('hide'); kkSahneAkt = null; if (kkSahneQ.length) setTimeout(kkSahneSiradaki, 250); }
 

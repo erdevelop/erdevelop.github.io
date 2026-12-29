@@ -282,7 +282,7 @@ function bdHtml(k) {
   const sinir = kkSinir(k), sinirli = isFinite(sinir), dg = kkDoygun(k), n = kkYildiz(k), Y = YLD[k];
   let h = '<div class="bdUst">' + (typeof binaResim === 'function' ? binaResim(k, 'bdimg') : '') + '<div class="bdUb"><div class="bdh"><b>' + kkEsc(kkT(D[k].n)) + '</b><span class="lv">' + (l ? kkL('Sv ', 'Lv ') + l : kkL('Yeni', 'New')) + (sinirli ? ' / ' + sinir : '') + '</span>' + (Y && n ? '<span class="bdy">' + yldMetin(n) + '</span>' : '') + '<button class="mini" data-bdx="1" aria-label="' + kkL('Kapat', 'Close') + '">✕</button></div>';
   if (sinirli) h += '<div class="bdbar"><i style="width:' + Math.min(100, Math.round(l / sinir * 100)) + '%"></i></div>';
-  const bt = $('bt-' + k), sp = $('sp-' + k);
+  const bt = $('bt-' + k), sp = $('sp-' + k), takas = !busy && typeof ttPlan === 'function' ? ttPlan(k) : null;
   if (busy) h += '<div class="bdIns">🔨 ' + kkL('Sv ', 'Lv ') + (l + 1) + ' · <b>' + bdSureYaz((S.up[k] - now) / 1000) + '</b>' + (q ? ' <small>+' + q + kkL(' sırada', ' queued') + '</small>' : '') + (typeof hzcBtnHtml === 'function' ? ' ' + hzcBtnHtml('b:' + k) : '') + (sp && !sp.hidden ? '<button class="sm g" data-bda="sp"' + (sp.disabled ? ' disabled' : '') + '>' + kkEsc(sp.textContent) + '</button>' : '') + '</div>';
   h += '</div></div><div class="bdGov"><div class="bdt">';
   if (locked) h += bdSatir(kkL('Durum', 'Status'), kkEsc((($('ef-' + k) || {}).textContent) || kkL('Kilitli', 'Locked')));
@@ -302,6 +302,7 @@ function bdHtml(k) {
     if (!kkSinirda(k) || (busy && !kkSinirdaSira(k))) {
       const nl = l + (busy ? 1 + q : 0);
       h += bdSatir(det ? kkL('Sonraki seviyenin bedeli', 'Next level costs') : kkL('Bedel', 'Cost') + (busy ? ' <small>' + kkL('Sv ', 'Lv ') + (nl + 1) + '</small>' : ''), bdMaliyetHtml(cost(k, nl)) + ' · ⏱ ' + bdSureYaz(bdSure(k, nl)));
+      if (takas) h += bdSatir('🔁 ' + kkL('Eksiği takasla', 'Trade for the rest'), ttMetin(takas)); // 17.396: takastamam.js
       if (det && sinirli && !dg && sinir - nl > 1) {
         const top = { w: 0, s: 0, g: 0, i: 0 }; let sn = 0;
         for (let i = nl; i < sinir; i++) { const c = cost(k, i); top.w += c.w; top.s += c.s; top.g += c.g; top.i += c.i; sn += bdSure(k, i); }
@@ -325,7 +326,7 @@ function bdHtml(k) {
     h += '</div>';
   }
   if (det) h += '<div class="btns wrapb bdLnk"><button class="sm g" data-bda="kart">' + kkL('Kartına git', 'Go to card') + '</button></div>';
-  h += '</div><div class="btns bdb"><button class="bdUp" data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent.replace(/(\S)⏱/, '$1 ⏱') : kkL('Yükselt', 'Upgrade')) + '</button><button class="sm g bdDet" data-bda="det">' + (det ? '‹ ' + kkL('Kısa', 'Short') : 'ⓘ ' + kkL('Detay', 'Details')) + '</button></div>';
+  h += '</div><div class="btns bdb">' + (takas ? ttDugme(k) : '<button class="bdUp" data-bda="up"' + (!bt || bt.disabled ? ' disabled' : '') + '>' + kkEsc(bt ? bt.textContent.replace(/(\S)⏱/, '$1 ⏱') : kkL('Yükselt', 'Upgrade')) + '</button>') + '<button class="sm g bdDet" data-bda="det">' + (det ? '‹ ' + kkL('Kısa', 'Short') : 'ⓘ ' + kkL('Detay', 'Details')) + '</button></div>';
   return h;
 }
 // sıradaki son seviyeyi iptal et: bedeli tam iade edilir

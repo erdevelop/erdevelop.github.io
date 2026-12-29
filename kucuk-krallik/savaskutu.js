@@ -52,6 +52,7 @@ function svkCiz() {
   }
   const v = svkNe(); if (p.dataset.svk !== v) p.dataset.svk = v;
   const hed = typeof atSecili === 'undefined' || atSecili.s !== 'sefer'; p.classList.toggle('svkHed', hed); // Seferler bölümünde sefer kartı hep durur
+  p.classList.toggle('svkSakin', !(S.sefer || []).length && !(S.seferQ || []).length); // 17.396: yolda ordu yokken destan, zindan, kule... sayfalarının başında boş sefer kartı durmaz
   p.classList.toggle('svkBos', hed && !(S.sefer || []).length && !(S.seferQ || []).length);
   kkYaz(b, svkBasHtml(v));
 }
@@ -87,7 +88,7 @@ function svkBul(el) {
 (function () {
   const st = document.createElement('style'), g = '#p-s[data-svk]';
   st.textContent =
-    g + '>h2[data-bk="savas"],' + g + '>.svkEski,' + g + '>#gecev,' + g + '.svkBos>#seferv{display:none!important}' +
+    g + '>h2[data-bk="savas"],' + g + '>.svkEski,' + g + '>#gecev,' + g + '.svkBos>#seferv,#p-s.svkSakin[data-skt]:not([data-skt="ana"])>#seferv{display:none!important}' +
     g + '.svkHed:not([data-svk="ana"])>#seferv,' + g + ':not([data-svk="ana"])>:is(#raporv,#rep,#kkAcemiNot,h2[data-bk="hedefsec"],h2[data-bk="hedefsec"]+*)[data-at="hedef"]{display:none!important}' +
     g + ':not([data-svk="mey"])>#zrlv,' + g + ':not([data-svk="rakip"])>#rkpv,' + g + '[data-svk="mey"]>#hedefv{display:none!important}' +
     '#svkBas{display:flex;gap:7px;margin:0 0 10px}' +

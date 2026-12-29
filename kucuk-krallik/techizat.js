@@ -156,6 +156,7 @@ function tczPencere(L5, k) {
   // 17.221: kilitli ya da henüz araştırılmamış teçhizatta da ne işe yaradığı görünsün
   let ek = w.querySelector('.arsPk'); if (!ek) { ek = document.createElement('div'); ek.className = 'arsPk'; w.appendChild(ek); }
   const eh = (typeof arsKilitEtki === 'function' && (c.classList.contains('kilit') || (!(S.lv[k] || 0) && !S.up[k]))) ? arsKilitEtki(k) : ''; if (ek._h !== eh) { ek._h = eh; ek.innerHTML = eh; }
+  if (typeof ttCiz === 'function') ttCiz(w, k); // 17.396
   w.classList.remove('hide'); if (typeof arsToastYer === 'function') arsToastYer();
 }
 function tczAgacCiz(L5, u0) {

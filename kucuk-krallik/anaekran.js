@@ -70,6 +70,9 @@ function aeInit() {
     'body.kkEv svg.scene.kkkoy:not(.kkTam){position:fixed;left:0;right:0;width:100%;max-width:none;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;z-index:1;touch-action:none}' +
     // bölüm ekranında sahne yok; Köy bölümünde iş sırası ve öbür pano kartları listelerin üstünde
     'body.kkOdak svg.scene{display:none!important}' +
+    // 17.396: Köy bölümünde (Binalar, Üstat, Araştırma, Tüccar) önce çağ çubuğu, hedef ve sekmenin kendi listesi; öbür pano kartları listenin altında
+    'body.kkOdak.kkKoyG main{display:flex;flex-direction:column;align-items:stretch}body.kkOdak.kkKoyG main>*{min-width:0;max-width:100%}body.kkOdak.kkKoyG main>.gzPano{order:3}body.kkOdak.kkKoyG main>.gzPano:is(.stage,#kkHedef,#rehber){order:0}body.kkOdak.kkKoyG main>.pane{order:1}' +
+    'body.kkOdak.kkKoyG #p-b:not(.hide){display:flex;flex-direction:column;align-items:stretch}body.kkOdak.kkKoyG #p-b>#tkOzet{order:3}' +
     'svg.scene.aeDur *{animation-play-state:paused!important}' +
     // ana ekranda uyarı kartları (Sen yokken, baskın, karar, olay) sahnenin üstünde yüzer
     'body.kkEv main>#offsum:not(.hide),body.kkEv main>#draidc:not(.hide),body.kkEv main>#evt:not(.hide),body.kkEv main>#olayv:not(.hide){position:fixed;left:8px;right:8px;top:var(--aeY,var(--aeTop,100px));z-index:3;max-height:50vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}' +

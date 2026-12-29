@@ -71,7 +71,7 @@ function baskinSerit() {
     el._k = String(R.id); let t = null; try { t = savTahmin(R.E); } catch (e) { }
     const dus = fmt(Math.round(kkTot(R.E)));
     const th = !t ? '' : t.bos ? kkL('evde asker yok', 'no soldiers at home') : t.win ? kkL('savunursan <b>kazanırsın</b>, kayıp ~' + fmt(t.lost), 'defend and you <b>win</b>, losses ~' + fmt(t.lost)) : kkL('savunursan <b>kaybedersin</b>, kayıp ~' + fmt(t.lost), 'defend and you <b>lose</b>, losses ~' + fmt(t.lost));
-    el.innerHTML = '<span class="bt"><b>⚔️ ' + (R.by ? kkL('Büyük baskın!', 'Great raid!') : kkL('Baskın geliyor!', 'Raid incoming!')) + '</b> <span id="kkBaskinT"></span> · ' + dus + kkL(' düşman', ' enemies') + (th ? ' · ' + th : '') + '</span><span class="btns"><button class="sm" data-bs="savun">' + kkL('Savun', 'Defend') + '</button><button class="sm g" data-bs="sigin" title="' + kkL('Askerler savaşmaz, kayıp olmaz; köy yağmalanır', 'Soldiers do not fight, none are lost; the village is plundered') + '">' + kkL('Sığın', 'Shelter') + '</button></span>';
+    el.innerHTML = '<span class="bt"><b>⚔️ ' + (R.by ? kkL('Büyük baskın!', 'Great raid!') : kkL('Baskın geliyor!', 'Raid incoming!')) + '</b> <span id="kkBaskinT"></span><br>' + (th || dus + kkL(' düşman', ' enemies')) + '</span><span class="btns"><button class="sm" data-bs="savun">' + kkL('Savun', 'Defend') + '</button><button class="sm g" data-bs="sigin" title="' + kkL('Askerler savaşmaz, kayıp olmaz; köy yağmalanır', 'Soldiers do not fight, none are lost; the village is plundered') + '">' + kkL('Sığın', 'Shelter') + '</button></span>';
     el.classList.remove('hide');
   }
   const tt = $('kkBaskinT'); if (tt) tt.textContent = tm(rem);

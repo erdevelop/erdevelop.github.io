@@ -61,6 +61,7 @@ function bkDurum(k, c, b) {
   }
   if (k === 'main' && typeof kkAnaKapi === 'function' && kkAnaKapi()) return ['sart', b.textContent.replace('🔒 ', ''), ''];
   if (typeof kkSlotDolu === 'function' && kkSlotDolu(k)) return ['', kkL('Usta meşgul', 'Builders busy'), ''];
+  if (b.disabled && typeof ttPlan === 'function' && ttPlan(k)) return ['', '🔁 ' + kkL('Takasla olur', 'Trade to build'), '']; // 17.396
   if (b.disabled) { const q = cost(k, l); return ['', Math.max(q.w || 0, q.s || 0, q.i || 0) > cap(S.lv) ? '📦 ' + kkL('Depo yetmez', 'Storage too small') : kkL('Kaynak az', 'Low resources'), 'az']; }
   return ['ok', '⏱ ' + tm(kkIsSn(k, l)), ''];
 }
