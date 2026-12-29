@@ -88,10 +88,10 @@ const DM = (() => {
     }
     return en;
   }
-  function botHamle(S, p, sev) {
+  function botHamle(S, p, sev, sure) {
     const L = hamleler(S, p); if (L.length === 1) return L[0];
     if (sev === 0 && Math.random() < .3) return L[(Math.random() * L.length) | 0];
-    const kopya = { b: S.b.slice(), sakin: S.sakin }, bitis = Date.now() + (sev === 0 ? 120 : 650), dugum = { n: 0 }, maxD = sev === 0 ? 2 : 12;
+    const kopya = { b: S.b.slice(), sakin: S.sakin }, bitis = Date.now() + (sure || [120, 650, 2000][sev]), dugum = { n: 0 }, maxD = [2, 12, 40][sev];
     let enIyi = L[(Math.random() * L.length) | 0], sira = L.slice().sort(() => Math.random() - .5);
     try {
       for (let d = 1; d <= maxD; d++) {
@@ -174,7 +174,7 @@ registerGame({
     const q = s => kok.querySelector(s), kopya = s => JSON.parse(JSON.stringify(s));
     const koltuklar = () => oda ? oda.koltuklar() : null;
     const kopuk = p => { const K = koltuklar(); return !!(K && K[p] && !K[p].var); };
-    const ad = p => { if (mod === 'yz') return p === ben ? 'Sen' : sev ? 'Bilgisayar' : 'Bilgisayar (kolay)'; const K = koltuklar(); return K && K[p] ? K[p].n : 'Rakip'; };
+    const ad = p => { if (mod === 'yz') return p === ben ? 'Sen' : ['Bilgisayar (kolay)', 'Bilgisayar', 'Bilgisayar (zor)'][sev]; const K = koltuklar(); return K && K[p] ? K[p].n : 'Rakip'; };
     const benimSira = () => S && !S.bitti && S.sira === ben && !kilit && !izle;
     const gor = k => ben === 0 ? k : 63 - k;   /* ekrandaki konum */
     function mesajVer(m, sure) { mesaj = m; clearTimeout(mesajT); mesajT = setTimeout(() => { mesaj = ''; ust(); }, sure || 2200); ust(); }
@@ -183,6 +183,7 @@ registerGame({
       kok.innerHTML = `<div class="dm-menu"><h3>⛀ Dama</h3><p>${D.kaz + D.kay + D.ber ? `Bilgisayara karşı <b>${D.kaz}</b> galibiyet, ${D.kay} yenilgi, ${D.ber} beraberlik${D.ag ? ' · çevrimiçi ' + D.ag + ' galibiyet' : ''}` : 'Rakibin bütün taşlarını al ya da onu hamlesiz bırak.'}</p>
         ${eski && eski.S && !eski.S.bitti ? '<button class="dm-b ana" data-a="devam">▶ Yarım kalan oyuna devam</button>' : ''}
         <div class="dm-sat"><button class="dm-b ${eski && eski.S && !eski.S.bitti ? '' : 'ana'}" data-a="yz" data-s="1">🤖 Bilgisayara karşı</button><button class="dm-b" data-a="yz" data-s="0">🌱 Kolay</button></div>
+        <button class="dm-b" data-a="yz" data-s="2">🔥 Zor bilgisayar</button>
         <button class="dm-b" data-a="ag">🌐 Çevrimiçi oyna</button><button class="dm-b" data-a="nasil">❓ Nasıl oynanır</button></div>`;
       if (new URLSearchParams(location.search).get('masa') && /#o\/dama/.test(location.hash) && !menu._bir) { menu._bir = true; agLobi(); }
     }
