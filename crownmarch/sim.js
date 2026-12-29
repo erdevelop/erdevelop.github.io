@@ -7,11 +7,11 @@ globalThis.Sim = (() => {
   // hiz: birim/sn, menzil: birim, ara: iki vuruş arası sn, alan: çevreye de vuran yarıçap, iyi: hangi türe kaç kat vurur.
   // Üstünlükler Küçük Krallık'takiyle aynı: kılıçlı > okçu > mızraklı > süvari > kılıçlı.
   const BIRLIK = {
-    kilic:    { ad: 'Kılıçlı',  bedel: 3, adet: 3, can: 172, guc: 21, ara: 1,   menzil: 13,  hiz: 27, iyi: { ok: 1.7 }, not: 'Okçuya karşı güçlü.' },
+    kilic:    { ad: 'Kılıçlı',  bedel: 3, adet: 3, can: 182, guc: 21, ara: 1,   menzil: 13,  hiz: 27, iyi: { ok: 1.7 }, not: 'Okçuya karşı güçlü.' },
     mizrak:   { ad: 'Mızraklı', bedel: 3, adet: 2, can: 195, guc: 24, ara: 1.1, menzil: 20,  hiz: 25, iyi: { atli: 2, ayi: 1.5, domuz: 1.5 }, not: 'Süvariye, ayıya ve domuza karşı güçlü.' },
     ok:       { ad: 'Okçu',     bedel: 3, adet: 2, can: 95,  guc: 20, ara: 1.1, menzil: 95,  hiz: 25, mermi: 'ok', iyi: { mizrak: 1.6 }, not: 'Uzaktan vurur, mızraklıya karşı güçlü.' },
     atli:     { ad: 'Süvari',   bedel: 4, adet: 2, can: 235, guc: 33, ara: 1.1, menzil: 16,  hiz: 48, iyi: { kilic: 1.6 }, not: 'Hızlı, kılıçlıya karşı güçlü.' },
-    kurt:     { ad: 'Kurtlar',  bedel: 2, adet: 3, can: 102,  guc: 18, ara: .8,  menzil: 12,  hiz: 56, iyi: {}, not: 'Çok hızlı ve ucuz.' },
+    kurt:     { ad: 'Kurtlar',  bedel: 2, adet: 3, can: 112,  guc: 20, ara: .8,  menzil: 12,  hiz: 56, iyi: {}, not: 'Çok hızlı ve ucuz.' },
     mamut:    { ad: 'Mamut',    bedel: 5, adet: 1, can: 1180, guc: 95, ara: 1.7, menzil: 18, hiz: 19, kule: 1, iyi: {}, not: 'Yalnız kulelere saldırır.' },
     mancinik: { ad: 'Mancınık', bedel: 4, adet: 1, can: 210, guc: 52, ara: 2.6, menzil: 128, hiz: 15, mermi: 'tas', alan: 30, iyi: {}, not: 'En uzaktan vurur, çevreye hasar verir.' },
     buyucu:   { ad: 'Büyücü',   bedel: 4, adet: 1, can: 215, guc: 33, ara: 1.4, menzil: 84,  hiz: 24, mermi: 'buyu', alan: 26, iyi: {}, not: 'Kalabalığa alan hasarı verir.' },
@@ -19,7 +19,7 @@ globalThis.Sim = (() => {
     // sifa: vurmak yerine iyileştirir, gizli: ilk vuruşuna dek görünmez, ofke: canı yarının altındayken vuruş arası bu kadar kısalır
     kalkan:   { ad: 'Kalkanlı', bedel: 4, adet: 1, can: 740, guc: 26, ara: 1.1, menzil: 20,  hiz: 23, zirh: .5, iyi: {}, not: 'Çok dayanıklı, ok ve taştan yarı hasar alır.' },
     domuz:    { ad: 'Domuz',    bedel: 3, adet: 1, can: 445, guc: 39, ara: 1.1, menzil: 15,  hiz: 50, hucum: 3, iyi: {}, not: 'Koşarak dalar, ilk vuruşu çok serttir.' },
-    sifa:     { ad: 'Şifacı',   bedel: 3, adet: 1, can: 190, guc: 26, ara: 1.2, menzil: 88,  hiz: 27, sifa: 1, iyi: {}, not: 'Yakınındaki yaralıları iyileştirir, saldırmaz.' },
+    sifa:     { ad: 'Şifacı',   bedel: 3, adet: 1, can: 190, guc: 24, ara: 1.2, menzil: 88,  hiz: 27, sifa: 1, iyi: {}, not: 'Yakınındaki yaralıları iyileştirir, saldırmaz.' },
     balta:    { ad: 'Baltacı',  bedel: 4, adet: 2, can: 240, guc: 36, ara: 1.3, menzil: 15,  hiz: 26, cevre: 26, iyi: {}, not: 'Savurdukça çevresindeki herkese vurur.' },
     casus:    { ad: 'Casus',    bedel: 3, adet: 1, can: 230, guc: 86, ara: 1.4, menzil: 14,  hiz: 38, gizli: 1, iyi: {}, not: 'İlk vuruşuna kadar rakibe görünmez.' },
     avci:     { ad: 'Avcı',     bedel: 4, adet: 1, can: 160, guc: 80, ara: 2.1, menzil: 132, hiz: 24, mermi: 'ok', iyi: {}, not: 'Uzaktan tek hedefe çok sert vurur.' },
@@ -57,7 +57,7 @@ globalThis.Sim = (() => {
     buyucu: [{ ad: 'Buz büyüsü', not: 'Vurduklarını yavaşlatır.', b: { yavas: 1.4 } }, { ad: 'Geniş büyü', not: 'Daha geniş alana vurur.', b: { alan: 38 } }],
     kalkan: [{ ad: 'Kale gibi', not: 'Daha dayanıklıdır.', b: { can: 885 } }, { ad: 'Kalkan vuruşu', not: 'Çok daha sert vurur.', b: { guc: 42 } }],
     domuz: [{ ad: 'Kalın post', not: 'Daha dayanıklıdır.', b: { can: 535 } }, { ad: 'Kör öfke', not: 'İlk vuruşu daha da serttir.', b: { hucum: 5 } }],
-    sifa: [{ ad: 'Güçlü şifa', not: 'Daha çok iyileştirir.', b: { guc: 33 } }, { ad: 'Uzak şifa', not: 'Daha uzaktakilere yetişir.', b: { menzil: 125, can: 220 } }],
+    sifa: [{ ad: 'Güçlü şifa', not: 'Daha çok iyileştirir.', b: { guc: 31 } }, { ad: 'Uzak şifa', not: 'Daha uzaktakilere yetişir.', b: { menzil: 125, can: 220 } }],
     balta: [{ ad: 'Geniş savuruş', not: 'Daha geniş alana vurur.', b: { cevre: 36 } }, { ad: 'Zırhlı baltacı', not: 'Daha dayanıklıdır.', b: { can: 285 } }],
     casus: [{ ad: 'Suikast', not: 'İlk vuruşu iki kat serttir.', b: { hucum: 2 } }, { ad: 'Çevik', not: 'Daha hızlı ve dayanıklıdır.', b: { hiz: 48, can: 270 } }],
     avci: [{ ad: 'Delici ok', not: 'Daha sert vurur.', b: { guc: 97 } }, { ad: 'Keskin göz', not: 'Daha uzağa atar.', b: { menzil: 160 } }],
@@ -86,21 +86,21 @@ globalThis.Sim = (() => {
   // Sunak: yollardan birinin ortasında durur. Yanında yalnız bir tarafın birliği kalınca SUNAK.sure saniyede ele geçer, sahibinin enerjisi hızlı dolar
   const SUNAK = { r: 52, sure: 3, hiz: 1.2, bas: 15 };
   const KOMUTAN = {
-    richard:  { ad: 'Richard',  can: 700, guc: 52, ara: 1,   menzil: 16, hiz: 28, yetenek: 'Aslan yürek',   not: '7 saniye boyunca tüm birliklerin daha hızlı koşar ve %35 sert vurur.' },
+    richard:  { ad: 'Richard',  can: 780, guc: 56, ara: 1,   menzil: 16, hiz: 28, yetenek: 'Aslan yürek',   not: '7 saniye boyunca tüm birliklerin daha hızlı koşar ve %35 sert vurur.' },
     scipio:   { ad: 'Scipio',   can: 760, guc: 40, ara: 1.1, menzil: 22, hiz: 25, yetenek: 'Kalkan duvarı', not: '7 saniye boyunca tüm birliklerin yarı hasar alır.' },
-    hannibal: { ad: 'Hannibal', can: 720, guc: 43, ara: 1.1, menzil: 17, hiz: 42, yetenek: 'Mamut çağrısı', not: 'Hannibal\'ın yanına bir mamut gelir.' },
+    hannibal: { ad: 'Hannibal', can: 790, guc: 46, ara: 1.1, menzil: 17, hiz: 42, yetenek: 'Mamut çağrısı', not: 'Hannibal\'ın yanına bir mamut gelir.' },
     // Arenalar açıldıkça gelenler (Ilerleme.KOMYER)
-    jeanne:   { ad: 'Jeanne',   can: 640, guc: 40, ara: 1,   menzil: 18, hiz: 38, yetenek: 'Kutsal sancak', not: 'Sahadaki bütün birliklerin canlarının yarısı kadar iyileşir.' },
-    boudica:  { ad: 'Boudica',  can: 920, guc: 60, ara: 1,   menzil: 22, hiz: 30, yetenek: 'Savaş çığlığı', not: 'Yakındaki rakipler geri savrulur ve 4 saniye sersemler.' },
-    sezar:    { ad: 'Sezar',    can: 880, guc: 44, ara: 1.1, menzil: 16, hiz: 26, yetenek: 'Kazık duvar',   not: 'Önüne 12 saniye duran sağlam bir duvar kurar.' },
-    elaria:   { ad: 'Elaria',   can: 460, guc: 41, ara: 1.05, menzil: 92, hiz: 30, mermi: 'ok', yetenek: 'Yıldız okları', not: 'Yakındaki en kalabalık üç yere ok yağdırır.' },
+    jeanne:   { ad: 'Jeanne',   can: 740, guc: 45, ara: 1,   menzil: 18, hiz: 38, yetenek: 'Kutsal sancak', not: 'Sahadaki bütün birliklerin canlarının yarısı kadar iyileşir.' },
+    boudica:  { ad: 'Boudica',  can: 970, guc: 65, ara: 1,   menzil: 22, hiz: 30, yetenek: 'Savaş çığlığı', not: 'Yakındaki rakipler geri savrulur ve 4 saniye sersemler.' },
+    sezar:    { ad: 'Sezar',    can: 950, guc: 48, ara: 1.1, menzil: 16, hiz: 26, yetenek: 'Kazık duvar',   not: 'Önüne 12 saniye duran sağlam bir duvar kurar.' },
+    elaria:   { ad: 'Elaria',   can: 420, guc: 41, ara: 1.05, menzil: 92, hiz: 30, mermi: 'ok', yetenek: 'Yıldız okları', not: 'Yakındaki en kalabalık üç yere ok yağdırır.' },
     gorthak:  { ad: 'Gorthak',  can: 860, guc: 60, ara: 1.2, menzil: 18, hiz: 25, cevre: 24, yetenek: 'Savaş davulu', not: 'Yanına üç ork akıncı çağırır.' },
     aldemar:  { ad: 'Aldemar',  can: 450, guc: 38, ara: 1.35, menzil: 86, hiz: 25, mermi: 'buyu', alan: 26, yetenek: 'Kadim kaynak', not: 'Hemen 1 enerji verir, enerjin 7 saniye daha hızlı dolar.' }
   };
   // Büyü kartları: birlik indirmez, sahanın her yerine atılır. sure: isabete dek geçen süre, bina: kule ve kaleye giden pay, yan: yanma süresi, don: dondurma süresi
   const BUYU = {
-    okyag: { ad: 'Ok seli', bedel: 3, r: 54, sure: .7, guc: 185, bina: .3, not: 'Bir alana ok yağdırır, kalabalık ama zayıf birlikleri siler.' },
-    ates:  { ad: 'Ateş',       bedel: 4, r: 44, sure: .6, guc: 60, saniye: 52, yan: 5, bina: .35, not: 'Yeri 5 saniye yakar, içinde duran herkese hasar verir.' },
+    okyag: { ad: 'Ok seli', bedel: 3, r: 54, sure: .7, guc: 200, bina: .3, not: 'Bir alana ok yağdırır, kalabalık ama zayıf birlikleri siler.' },
+    ates:  { ad: 'Ateş',       bedel: 4, r: 44, sure: .6, guc: 60, saniye: 60, yan: 5, bina: .35, not: 'Yeri 5 saniye yakar, içinde duran herkese hasar verir.' },
     don:   { ad: 'Dondurma',   bedel: 2, r: 64, sure: .4, guc: 75, don: 4, bina: 0, not: 'Birlikleri ve kuleleri 4 saniye dondurur.' }
   };
   // Boss'lar: rakip kalenin yerini tutar, yolda yürür. Canı üçte ikiye ve üçte bire inince inine döner, öbür yoldan gelir. oz: özel vuruş; uyari saniye önce yeri belli olur
@@ -200,7 +200,7 @@ globalThis.Sim = (() => {
       T.enerji -= B.bedel;
       // Oynanan kart sıranın sonuna gider, yerine sıradaki gelir
       T.deste[n] = T.deste[4]; T.deste.splice(4, 1); T.deste.push(kart);
-      if (buyu) alanEkle(s, { tur: kart, taraf: takim(i), x: s.yol[yol], y, r: B.r, t: B.sure, guc: T.guc * katT(T, kart) * ((T.guclu || {}).guc || 1) * (T.frak ? 1 + T.frak[FRAK[kart]] * (FRAKLAR[FRAK[kart]].guc || 0) : 1) * (1 + ((T.tec || {}).buyu || 0)) });
+      if (buyu) alanEkle(s, { tur: kart, kim: [i, kart], taraf: takim(i), x: s.yol[yol], y, r: B.r, t: B.sure, guc: T.guc * katT(T, kart) * ((T.guclu || {}).guc || 1) * (T.frak ? 1 + T.frak[FRAK[kart]] * (FRAKLAR[FRAK[kart]].guc || 0) : 1) * (1 + ((T.tec || {}).buyu || 0)) });
       else for (let k = 0; k < B.adet; k++) birim(s, i, kart, yol, s.yol[yol] + (k - (B.adet - 1) / 2) * 23, y + (rnd(s) - .5) * 6);
     }
     s.olay.push({ tip: 'koy', buyu: buyu ? 1 : 0, taraf: takim(i), oy: i, x: s.yol[yol], y, kom: kart === 'kom', k: kart === 'kom' ? T.kom : kart });
@@ -229,12 +229,14 @@ globalThis.Sim = (() => {
     else if (T.kom === 'elaria') {
       const L = s.birlik.filter(e => e.taraf !== t && e.can > 0 && !e.gizli && (asker(e) || e.boss) && uzak(e, u) < 210), al = [];
       for (let n = 0; n < 3 && L.length; n++) { let en = -1, h = null; for (const e of L) { if (al.some(a => uzak(a, e) < 40)) continue; const d = L.filter(q => uzak(q, e) < 44).reduce((a, q) => a + deger(q), 0); if (d > en) { en = d; h = e; } } if (!h) break; al.push(h); }
-      for (const h of al) alanEkle(s, { tur: 'okyag', taraf: t, x: h.x, y: h.y, r: 46, t: .5, guc: .8 * u.guc });
+      for (const h of al) alanEkle(s, { tur: 'okyag', kim: [i, 'elaria'], taraf: t, x: h.x, y: h.y, r: 46, t: .5, guc: .8 * u.guc });
     } else { T.etki = 7; if (T.kom === 'aldemar') T.enerji = Math.min(10, T.enerji + 1); }
     T.yetBekle = YET_BEKLE * ((T.guclu || {}).kom || 1) * (1 - ((T.tec || {}).yet || 0)); s.olay.push({ tip: 'yetenek', taraf: t, oy: i, x: u.x, y: u.y });
     return true;
   }
-  function hasar(s, h, guc, mermi) {
+  // Savaş raporu: hangi oyuncunun hangi kartı ne kadar hasar verdi ve kaç birlik devirdi. Yalnız sayar, savaşı etkilemez. kim: [oyuncu, kart]
+  function raporla(s, kim, h, guc) { const R = (s.rapor = s.rapor || {})[kim[0]] = (s.rapor || {})[kim[0]] || {}, q = R[kim[1]] = R[kim[1]] || [0, 0]; q[0] += Math.min(guc, h.can); if (h.k && guc >= h.can) q[1]++; }
+  function hasar(s, h, guc, mermi, kim) {
     if (h.can <= 0) return;
     if (mermi && h.k && bilgi(h).zirh) guc *= bilgi(h).zirh;
     const T = s.taraf[oyn(h)];
@@ -242,6 +244,7 @@ globalThis.Sim = (() => {
     if (h.k) { const E = emirAl(s, oyn(h), h.yol); if (E && E.tip === 'tut' && Math.abs(h.y - hatY(h, E)) < 30) guc *= TUT_KORUMA; }
     if (h.uyum && UYUM[h.uyum - 1].hasar) guc *= UYUM[h.uyum - 1].hasar;
     if (h.boss && h.geri) guc *= .4;
+    if (kim) raporla(s, kim, h, guc);
     h.can -= guc; h.isabet = .13;
     if (h.can > 0) return;
     if (h.k && h.no === T.komNo) T.komBekle = KOM_DONUS * (1 - ((T.tec || {}).donus || 0));
@@ -252,12 +255,12 @@ globalThis.Sim = (() => {
   const icinde = (a, u, pay = 0) => a.boy ? Math.abs(u.x - a.x) < a.r + pay && u.y > a.y - pay && u.y < a.y + a.boy + pay : boy2(u.x - a.x, u.y - a.y) < a.r + pay;
   function alanAdim(s, a, dt) {
     const B = BUYU[a.tur], dusman = s.birlik.filter(u => u.taraf !== a.taraf && u.can > 0 && icinde(a, u)), kule = s.kule.filter(k => k.taraf !== a.taraf && k.can > 0 && icinde(a, k, k.r * .5));
-    if (a.kal > 0) { a.kal -= dt; for (const u of dusman) hasar(s, u, a.sn * dt, 0); for (const k of kule) hasar(s, k, a.sn * dt * a.bina); return; }
+    if (a.kal > 0) { a.kal -= dt; for (const u of dusman) hasar(s, u, a.sn * dt, 0, a.kim); for (const k of kule) hasar(s, k, a.sn * dt * a.bina, 0, a.kim); return; }
     if ((a.t -= dt) > 0) return;
     const S = a.no && s.birlik.find(u => u.no === a.no); if (a.no && !S) { a.bit = 1; return; } // vuruşu hazırlarken ölen boss vuramaz
     const guc = B ? B.guc * a.guc : a.guc;
-    for (const u of dusman) { hasar(s, u, guc, a.tur === 'okyag'); const kat = u.boss ? .35 : 1; if (B && B.don) { u.sersem = B.don * kat; u.don = u.sersem; u.gizli = 0; } if (a.sersem) u.sersem = a.sersem; if (a.yavas) u.yavas = a.yavas; }
-    for (const k of kule) { hasar(s, k, guc * (B ? B.bina : a.bina || .5)); if (B && B.don) k.don = B.don; }
+    for (const u of dusman) { hasar(s, u, guc, a.tur === 'okyag', a.kim); const kat = u.boss ? .35 : 1; if (B && B.don) { u.sersem = B.don * kat; u.don = u.sersem; u.gizli = 0; } if (a.sersem) u.sersem = a.sersem; if (a.yavas) u.yavas = a.yavas; }
+    for (const k of kule) { hasar(s, k, guc * (B ? B.bina : a.bina || .5), 0, a.kim); if (B && B.don) k.don = B.don; }
     s.olay.push({ tip: 'alan', tur: a.tur, x: a.x, y: a.boy ? a.y + a.boy : a.y, r: a.r, taraf: a.taraf });
     if (S) { S.hazir = 0; if (a.git) S.atla = { x0: S.x, y0: S.y, x: a.git[0], y: a.git[1], t: 0, sure: a.tur === 'hucum' ? .45 : .28 }; if (a.tur === 'uluma') for (let k = 0; k < 3 + S.evre; k++) birim(s, S.taraf, 'kurt', S.yol, S.x + (k - 1.5) * 24, S.y + 16); }
     if (B && B.yan || a.yan) { a.kal = a.yan || B.yan; a.kalTam = a.kal; a.sn = a.saniye || B.saniye * a.guc; a.bina = B ? B.bina : .3; } else a.bit = 1;
@@ -329,8 +332,8 @@ globalThis.Sim = (() => {
       if (h && !o.alan) { o.hx = h.x; o.hy = h.y; }
       if (o.t < o.sure) continue;
       o.bit = 1;
-      if (o.alan) { for (const u of L) if (u.taraf !== o.taraf && boy2(u.x - o.hx, u.y - o.hy) < o.alan) { hasar(s, u, o.guc, 1); etkile(u, o); } if (h && !h.k) hasar(s, h, o.guc); }
-      else if (h) { hasar(s, h, o.guc, 1); etkile(h, o); }
+      if (o.alan) { for (const u of L) if (u.taraf !== o.taraf && boy2(u.x - o.hx, u.y - o.hy) < o.alan) { hasar(s, u, o.guc, 1, o.kim); etkile(u, o); } if (h && !h.k) hasar(s, h, o.guc, 0, o.kim); }
+      else if (h) { hasar(s, h, o.guc, 1, o.kim); etkile(h, o); }
       s.olay.push({ tip: 'isabet', tur: o.tur, x: o.hx, y: o.hy });
     }
     s.mermi = s.mermi.filter(o => !o.bit);
@@ -341,7 +344,7 @@ globalThis.Sim = (() => {
   }
   function at(s, u, h, tur, guc, alan, boy, B = {}) {
     s.olay.push({ tip: 'at', tur, x: u.x });
-    s.mermi.push({ tur, boy, x0: u.x, y0: u.y - boy, h: h.no, hx: h.x, hy: h.y, t: 0, sure: Math.max(.16, uzak(u, h) / (tur === 'ok' ? 270 : 170)), guc, alan, taraf: u.taraf, ...B.yak ? { yak: B.yak } : {}, ...B.yavas ? { yavas: B.yavas } : {} });
+    s.mermi.push({ tur, boy, x0: u.x, y0: u.y - boy, h: h.no, hx: h.x, hy: h.y, t: 0, sure: Math.max(.16, uzak(u, h) / (tur === 'ok' ? 270 : 170)), guc, alan, taraf: u.taraf, ...u.k ? { kim: [oyn(u), u.k] } : {}, ...B.yak ? { yak: B.yak } : {}, ...B.yavas ? { yavas: B.yavas } : {} });
   }
 
   function birlikAdim(s, u, dt) {
@@ -368,7 +371,7 @@ globalThis.Sim = (() => {
       const guc = B.guc * (u.guc || T.guc) * (B.iyi && B.iyi[h.boss ? '' : h.k || 'bina'] || 1) * (hizli ? 1.35 : 1) * (u.hucum ? B.hucum : 1) * (UY.guc || 1) * (h.k ? 1 : (UY.bina || 1) * (1 + ((!u.boss && T.tec || {}).bina || 0)));
       if (u.hucum) { u.hucum = 0; s.olay.push({ tip: 'hucum', x: h.x, y: h.y }); }
       if (B.mermi) at(s, u, h, B.mermi, guc, B.alan || 0, 18, B);
-      else { const o = B.yak ? { yak: B.yak, guc } : null; hasar(s, h, guc); if (o) etkile(h, o); if (B.cevre) for (const e of s.birlik) if (e !== h && e.taraf !== u.taraf && boy2(e.x - h.x, e.y - h.y) < B.cevre) { hasar(s, e, guc); if (o) etkile(e, o); } s.olay.push({ tip: 'vur', x: (u.x + h.x) / 2, y: (u.y + h.y) / 2 - 8, metal: ['kilic', 'mizrak', 'atli', 'kalkan', 'casus', 'balta', 'balyoz', 'akinci', 'geyik', 'sovalye'].includes(u.k) || u.kom, iri: u.boss }); }
+      else { const o = B.yak ? { yak: B.yak, guc } : null, kim = [oyn(u), u.k]; hasar(s, h, guc, 0, kim); if (o) etkile(h, o); if (B.cevre) for (const e of s.birlik) if (e !== h && e.taraf !== u.taraf && boy2(e.x - h.x, e.y - h.y) < B.cevre) { hasar(s, e, guc, 0, kim); if (o) etkile(e, o); } s.olay.push({ tip: 'vur', x: (u.x + h.x) / 2, y: (u.y + h.y) / 2 - 8, metal: ['kilic', 'mizrak', 'atli', 'kalkan', 'casus', 'balta', 'balyoz', 'akinci', 'geyik', 'sovalye'].includes(u.k) || u.kom, iri: u.boss }); }
       return;
     }
     if (B.sabit) return;
