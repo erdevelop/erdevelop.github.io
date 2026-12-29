@@ -19,6 +19,12 @@ input{width:100%;font:inherit;padding:9px 10px;border:1px solid #bdb8aa;border-r
 button{width:100%;margin-top:18px;font:inherit;font-weight:600;padding:11px;border:0;border-radius:6px;background:#f2a93b;color:#262626;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 input:focus-visible,button:focus-visible{outline:2px solid #262626;outline-offset:2px}
+.s{position:relative}
+.s input{padding-right:48px}
+input::-ms-reveal{display:none}
+#goz{position:absolute;right:0;top:0;width:46px;height:100%;margin:0;padding:0;background:none;display:grid;place-items:center}
+#goz svg{width:22px;height:22px;fill:none;stroke:#262626;stroke-width:1.8;stroke-linecap:round}
+#goz[aria-pressed=true] path:last-child{display:none}
 #hata{color:#b3261e;margin:12px 0 0;min-height:1.5em}
 ol{padding-left:20px;margin:0}
 li{margin:8px 0}
@@ -31,7 +37,7 @@ li{margin:8px 0}
 <h1>EraHub'ı indir</h1>
 <p>Windows için. Programlar EraHub'ın içinden kurulur ve güncellenir.</p>
 <label for="ad">Ad</label><input id="ad" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-<label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required>
+<label for="sifre">Şifre</label><div class="s"><input id="sifre" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" id="goz" aria-label="Şifreyi göster" aria-pressed="false" title="Şifreyi göster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/></svg></button></div>
 <button id="d">İndir</button>
 <p id="hata" role="alert"></p>
 </form>
@@ -52,8 +58,10 @@ const KAPALI='Programların durduğu bilgisayara ulaşılamıyor. Kapalı olabil
 async function iste(u,o){let r;try{r=await fetch(u,o)}catch{throw Error(KAPALI)}
   if(r.ok)return r;
   throw Error({401:'Ad veya şifre yanlış.',403:'Ad veya şifre yanlış.',404:'EraHub henüz yayınlanmamış.',429:'Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden dene.'}[r.status]||KAPALI)}
+function goster(a){$('sifre').type=a?'text':'password';$('goz').setAttribute('aria-pressed',a);$('goz').title=a?'Şifreyi gizle':'Şifreyi göster'}
+$('goz').addEventListener('click',()=>{goster($('sifre').type=='password');$('sifre').focus()});
 $('f').addEventListener('submit',async e=>{
-  e.preventDefault();$('hata').textContent='';$('d').disabled=true;$('d').textContent='İniyor...';
+  e.preventDefault();goster(false);$('hata').textContent='';$('d').disabled=true;$('d').textContent='İniyor...';
   try{
     const kok=(await(await iste('adres.json?t='+Date.now())).json()).sunucu;
     if(!kok)throw Error('Paylaşım adresi henüz ayarlanmamış.');
