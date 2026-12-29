@@ -6,7 +6,7 @@ const V = 'erdevelop-v4', PAGES = V + '-sayfa', LIBS = V + '-kutup';
 const CORE = ['/', '/css/portal.css', '/css/kabuk.css', '/js/portal.js', '/js/site.js', '/js/harita.json', '/dil.js?v=2', '/araclar/', '/muhendislik/', '/ogren/', '/tarayici-oyunlari/', '/Tools.html', '/404.html', '/favicon.svg', '/kesif/tema.css', '/kesif/tema.js',
   '/kesif/ruzgar.html', '/kesif/cam.html', '/kesif/kar.html', '/kesif/profil.html', '/kesif/genlesme.html', '/kesif/yogusma.html', '/kesif/ucw.html', '/kesif/ral.html', '/kesif/gunes.html',
   '/derin-mavi.html', '/derin-mavi/3d/sahne3d.js', '/derin-mavi/3d/uretec.js', '/derin-mavi/3d/yukleyici.js', '/derin-mavi/3d/addons/libs/meshopt_decoder.module.js', '/derin-mavi/3d/three.module.min.js', '/arac_kutusu.html', '/YakitHesapla.html', '/cam-agirlik.html', '/cephe-bolme.html'];
-const SKIP = [/^\/oyunlar\//, /^\/cephex\/pyodide\//, /^\/_/, /\.(zip|mp4|webm|mov|pdf)$/i, /^\/araclar\/lib\/(reactos|v86\/ubuntu)\//, /\.(wasm|bin|zst)$/i];
+const SKIP = [/^\/oyunlar\//, /^\/erahub\//, /^\/cephex\/pyodide\//, /^\/_/, /\.(zip|mp4|webm|mov|pdf)$/i, /^\/araclar\/lib\/(reactos|v86\/ubuntu)\//, /\.(wasm|bin|zst)$/i];
 /* sayfa ve kodlar her açılışta sunucuyla doğrulanır (değişmediyse kısa bir 304 yanıtı gelir); böylece yeni sürüm hemen görünür */
 const FRESH = /(\/|\.(html?|js|css|json|txt|xml))$/i;
 const LIB_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
