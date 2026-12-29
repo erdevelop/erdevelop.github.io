@@ -6,6 +6,7 @@
    cal (verdiği hasar kadar kaleyi iyileştirir), ofke (hasar alıp sağ kalınca +2 saldırı), gizli (saldırana kadar hedef alınamaz), delici (Koruma'yı yok sayar),
    kalkan (zırh: aldığı ilk hasarı yok sayar), olum (ölünce etki), sonTur (tur sonunda etki), donuk (o tur saldıramaz).
    Kahramanlar (KH): her tur bir kez, altınla kullanılan güç. Sefer (SEFER): 15 duraklı yol, her durağın rakibi, kuralı ve ödülü.
+   Halklar (HALK): dört fraksiyon; destede aynı halktan 8/14 kart olunca halk bağı (P.bag) kurulur. HALK_YOL: halkların önderlerine karşı ek yol.
    G.olay: arayüzün canlandırması için olay listesi. */
 (function (root) {
   'use strict';
@@ -82,7 +83,7 @@
     kusatmaustasi: { m: 3, s: 3, c: 4, e: '👷', ad: T('Kuşatma Ustası', 'Siege Engineer'), yazi: T('Oynanınca: diğer Kuşatma birliklerine +2 saldırı. Tur sonu: her Kuşatma birliğin için rakip kaleye 1 hasar.', 'When played: your other Siege units get +2 attack. End of turn: 1 damage to the enemy castle per Siege unit.'), oyna: (G, p, h, b) => G.p[p].saha.forEach(x => { if (x !== b && soyu(x.id) === 'kus') guc(G, x, 2, 0); }), sonTur: (G, p) => { const n = G.p[p].saha.filter(x => soyu(x.id) === 'kus').length; if (n) hasarVer(G, { t: 'k', p: 1 - p }, n); } },
     sovalyeyemini: { m: 1, e: '📜', ad: T('Şövalye Yemini', 'Knight\'s Oath'), yazi: T('Şövalyelerine Zırh ve +1 saldırı.', 'Your Knights gain Armour and +1 attack.'), oyna: (G, p) => G.p[p].saha.forEach(x => { if (soyu(x.id) === 'sov') { x.kalkan = true; guc(G, x, 1, 0); } }) },
     koymeclisi: { m: 2, e: '🏛️', ad: T('Köy Meclisi', 'Village Council'), yazi: T('Köylülerine +1/+1 ve her biri için kalene 1 can; en az 2 Köylün varsa bir kart çek.', 'Your Villagers get +1/+1 and restore 1 to your castle each; draw a card if you have 2 or more.'), oyna: (G, p) => { const L = G.p[p].saha.filter(x => soyu(x.id) === 'koy'); L.forEach(x => guc(G, x, 1, 1)); if (L.length) iyilestir(G, p, L.length); if (L.length >= 2) cek(G, p); } },
-    avborusu: { m: 1, e: '📯', ad: T('Av Borusu', 'Hunting Horn'), yazi: T('Destenden bir Hayvan çek.', 'Draw a Beast from your deck.'), oyna: (G, p) => { const P = G.p[p], i = P.deste.map((id, j) => soyu(id) === 'hay' ? j : -1).filter(j => j >= 0).pop(); if (i == null) return cek(G, p); const id = P.deste.splice(i, 1)[0]; if (P.el.length >= EL_MAX) G.olay.push({ t: 'yandi', p, id }); else { P.el.push(id); G.olay.push({ t: 'cek', p }); } } },
+    avborusu: { m: 1, e: '📯', ad: T('Av Borusu', 'Hunting Horn'), yazi: T('Destenden bir Hayvan çek.', 'Draw a Beast from your deck.'), oyna: (G, p) => { if (!secCek(G, p, id => soyu(id) === 'hay')) cek(G, p); } },
     /* --- tuzaklar: kapalı kurulur, rakibin hamlesinde tetiklenir --- */
     kazik: { m: 1, tip: 'z', e: '🪵', tetik: 'saldiri', ad: T('Kazık Tuzağı', 'Spike Trap'), yazi: T('Tuzak · rakip birlik saldırınca: saldıran 2 hasar alır.', 'Trap · when an enemy unit attacks: it takes 2 damage.'), tetikle: (G, p, x) => { hasarVer(G, { t: 'b', p: 1 - p, uid: x.b.uid }, 2); } },
     pusu: { m: 1, tip: 'z', e: '🌿', tetik: 'birlik', ad: T('Pusu', 'Ambush'), yazi: T('Tuzak · rakip birlik oynayınca: ona 2 hasar.', 'Trap · when the enemy plays a unit: deal 2 damage to it.'), tetikle: (G, p, x) => { hasarVer(G, { t: 'b', p: 1 - p, uid: x.b.uid }, 2); } },
@@ -107,6 +108,43 @@
     mancinikatis: { m: 4, e: '☄️', hedef: 'dusman', ad: T('Mancınık Atışı', 'Catapult Shot'), yazi: T('Bir düşmana 5 hasar.', '5 damage to an enemy.'), oyna: (G, p, h) => hasarVer(G, h, 5) },
     deprem: { m: 6, e: '🌋', ad: T('Deprem', 'Earthquake'), yazi: T('Bütün birliklere 3 hasar.', '3 damage to all units.'), oyna: G => [0, 1].forEach(q => G.p[q].saha.slice().forEach(x => hasarVer(G, { t: 'b', p: q, uid: x.uid }, 3))) },
   };
+  /* --- dört halkın kartları (fraksiyonlar) --- */
+  const halkVar = (G, p, b, h) => G.p[p].saha.some(x => x !== b && x.c > 0 && K[x.id].halk === h);
+  const digerHalk = (G, p, b, h, f) => G.p[p].saha.forEach(x => { if (x !== b && K[x.id].halk === h) f(x); });
+  const rastDusman = (G, p, n) => { const d = G.p[1 - p].saha.filter(x => x.c > 0); if (d.length) hasarVer(G, { t: 'b', p: 1 - p, uid: rast(d).uid }, n); return d.length; };
+  const buyuCek = (G, p) => secCek(G, p, id => K[id].tip !== 'b');
+  Object.assign(K, {
+    /* İnsanlar */
+    yamak: { m: 1, s: 1, c: 1, e: '🛡️', ad: T('Şövalye Yamağı', 'Squire'), yazi: T('Oynanınca: sahanda başka bir İnsan birliği varsa +1/+1.', 'When played: +1/+1 if you have another Human unit.'), oyna: (G, p, h, b) => { if (halkVar(G, p, b, 'insan')) guc(G, b, 1, 1); } },
+    sancaktar: { m: 2, s: 1, c: 3, e: '🚩', ad: T('Sancaktar', 'Standard Bearer'), yazi: T('Turunun sonunda: diğer İnsan birliklerinden rastgele birine +1 can.', 'At the end of your turn: another random Human unit of yours gets +1 health.'), sonTur: (G, p, b) => { const d = G.p[p].saha.filter(x => x.uid !== b.uid && K[x.id].halk === 'insan'); if (d.length) guc(G, rast(d), 0, 1); } },
+    arbaletci: { m: 3, s: 3, c: 2, e: '🎯', menzil: 1, ad: T('Arbaletçi', 'Crossbowman'), yazi: T('Oynanınca: Koruma\'lı bir birliğin varsa +1/+1.', 'When played: +1/+1 if you have a Guard unit.'), oyna: (G, p, h, b) => { if (G.p[p].saha.some(x => x !== b && x.koruma)) guc(G, b, 1, 1); } },
+    safduzeni: { m: 3, e: '🔰', ad: T('Saf Düzeni', 'Close Ranks'), yazi: T('İnsan birliklerine Zırh ve +1 can.', 'Your Human units gain Armour and +1 health.'), oyna: (G, p) => digerHalk(G, p, null, 'insan', x => { x.kalkan = true; guc(G, x, 0, 1); }) },
+    bassovalye: { m: 6, s: 5, c: 5, e: '🦁', tek: 1, koruma: 1, ad: T('Altın Aslan Şövalyesi', 'Golden Lion Knight'), yazi: T('Oynanınca: diğer İnsan birliklerine +1/+1.', 'When played: your other Human units get +1/+1.'), oyna: (G, p, h, b) => digerHalk(G, p, b, 'insan', x => guc(G, x, 1, 1)) },
+    /* Elfler */
+    ormanperisi: { m: 1, s: 1, c: 1, e: '🧚', gizli: 1, ad: T('Orman Perisi', 'Forest Sprite'), yazi: T('Ölünce: kalene 2 can.', 'On death: restore 2 to your castle.'), olum: (G, p) => iyilestir(G, p, 2) },
+    yaprakokcu: { m: 2, s: 2, c: 1, e: '🍃', menzil: 1, ad: T('Yaprak Okçusu', 'Leaf Archer'), yazi: T('Oynanınca: sahanda başka bir Elf varsa rastgele bir düşman birliğe 1 hasar.', 'When played: if you have another Elf unit, 1 damage to a random enemy unit.'), oyna: (G, p, h, b) => { if (halkVar(G, p, b, 'elf')) rastDusman(G, p, 1); } },
+    geyiksuvari: { m: 3, s: 2, c: 3, e: '🦌', hucum: 1, ad: T('Geyik Süvarisi', 'Stag Rider'), yazi: T('Oynanınca: sahanda başka bir Elf varsa bir kart çek.', 'When played: if you have another Elf unit, draw a card.'), oyna: (G, p, h, b) => { if (halkVar(G, p, b, 'elf')) cek(G, p); } },
+    koksarmasigi: { m: 2, e: '🌱', hedef: 'dbirlik', ad: T('Kök Sarmaşığı', 'Entangling Roots'), yazi: T('Bir düşman birliğe 2 hasar ver ve onu bir tur dondur.', '2 damage to an enemy unit and freeze it for a turn.'), oyna: (G, p, h) => { hasarVer(G, h, 2); const b = bul(G, h.p, h.uid); if (b && b.c > 0) { b.donuk = 1; G.olay.push({ t: 'dondu', h: 'b' + b.uid }); } } },
+    sessizavci: { m: 4, s: 3, c: 3, e: '🌙', gizli: 1, menzil: 1, ad: T('Sessiz Avcı', 'Silent Hunter') },
+    kadimagac: { m: 6, s: 4, c: 8, e: '🌳', koruma: 1, ad: T('Kadim Ağaç', 'Ancient Treant'), yazi: T('Turunun sonunda: kendini 2 iyileştirir.', 'At the end of your turn: heals itself for 2.'), sonTur: (G, p, b) => { const n = Math.min(2, b.mc - b.c); if (b.c > 0 && n > 0) { b.c += n; G.olay.push({ t: 'iyi', h: 'b' + b.uid, n }); } } },
+    elfkralicesi: { m: 7, s: 5, c: 5, e: '👸', tek: 1, menzil: 1, ad: T('Orman Kraliçesi', 'Forest Queen'), yazi: T('Oynanınca: iki Yaprak Okçusu çağır.', 'When played: summon two Leaf Archers.'), oyna: (G, p) => { cagir(G, p, 'yaprakokcu'); cagir(G, p, 'yaprakokcu'); } },
+    /* Orklar */
+    goblin: { m: 1, s: 2, c: 2, e: '👺', ad: T('Goblin Yağmacı', 'Goblin Raider'), yazi: T('Oynanınca: sahanda başka bir Ork birliği varsa +1 saldırı.', 'When played: +1 attack if you have another Orc unit.'), oyna: (G, p, h, b) => { if (halkVar(G, p, b, 'ork')) guc(G, b, 1, 0); } },
+    orkakinci: { m: 2, s: 3, c: 3, e: '🪓', ad: T('Ork Akıncısı', 'Orc Raider'), yazi: T('Oynanınca: kalen 2 hasar alır.', 'When played: your castle takes 2 damage.'), oyna: (G, p) => hasarVer(G, { t: 'k', p }, 2) },
+    davulcu: { m: 3, s: 3, c: 4, e: '🥁', ad: T('Savaş Davulcusu', 'War Drummer'), yazi: T('Oynanınca: diğer Ork birliklerine +1 saldırı.', 'When played: your other Orc units get +1 attack.'), oyna: (G, p, h, b) => digerHalk(G, p, b, 'ork', x => guc(G, x, 1, 0)) },
+    kurtbinici: { m: 3, s: 4, c: 2, e: '🐺', hucum: 1, ad: T('Kurt Binici', 'Wolf Rider') },
+    orksavascisi: { m: 4, s: 3, c: 5, e: '😡', ofke: 1, ad: T('Ork Savaşçısı', 'Orc Berserker') },
+    kankurbani: { m: 1, e: '🥣', hedef: 'dost', ad: T('Kan Kurbanı', 'Blood Offering'), yazi: T('Bir birliğine 1 hasar ver, +1 saldırı kazansın; bir kart çek.', 'Deal 1 damage to one of your units and give it +1 attack; draw a card.'), oyna: (G, p, h) => { hasarVer(G, h, 1); const b = bul(G, h.p, h.uid); if (b && b.c > 0) guc(G, b, 1, 0); cek(G, p); } },
+    savassefi: { m: 6, s: 6, c: 6, e: '👹', tek: 1, ofke: 1, ad: T('Savaş Şefi', 'Warchief'), yazi: T('Oynanınca: iki Goblin Yağmacı çağır; hemen saldırabilirler.', 'When played: summon two Goblin Raiders that can attack at once.'), oyna: (G, p) => { for (let i = 0; i < 2; i++) { const b = cagir(G, p, 'goblin'); if (b) b.hazir = true; } } },
+    /* Büyücüler · buyude: sahibi büyü ya da tuzak oynadıktan sonra çalışır */
+    cirak: { m: 1, s: 1, c: 3, e: '🪄', ad: T('Büyücü Çırağı', 'Apprentice'), yazi: T('Sen büyü ya da tuzak oynayınca: +1 saldırı.', 'When you play a spell or trap: +1 attack.'), buyude: (G, p, b) => guc(G, b, 1, 0) },
+    yildizkahini: { m: 2, s: 2, c: 3, e: '🔮', ad: T('Yıldız Kâhini', 'Star Seer'), yazi: T('Oynanınca: destenden bir büyü ya da tuzak çek.', 'When played: draw a spell or trap from your deck.'), oyna: (G, p) => buyuCek(G, p) },
+    yildirim: { m: 1, e: '⚡', hedef: 'dusman', ad: T('Yıldırım', 'Lightning Bolt'), yazi: T('Bir düşmana 2 hasar.', '2 damage to an enemy.'), oyna: (G, p, h) => hasarVer(G, h, 2) },
+    atesruhu: { m: 3, s: 4, c: 2, e: '🔥', hucum: 1, ad: T('Ateş Ruhu', 'Fire Spirit'), yazi: T('Ölünce: düşman kalesine 1 hasar.', 'On death: 1 damage to the enemy castle.'), olum: (G, p) => hasarVer(G, { t: 'k', p: 1 - p }, 1) },
+    kristalbilge: { m: 3, s: 2, c: 5, e: '💎', ad: T('Kristal Bilgesi', 'Crystal Sage'), yazi: T('Sen büyü ya da tuzak oynayınca: rastgele bir düşman birliğe 1 hasar.', 'When you play a spell or trap: 1 damage to a random enemy unit.'), buyude: (G, p) => rastDusman(G, p, 1) },
+    kristalgolem: { m: 4, s: 4, c: 5, e: '🗿', koruma: 1, ad: T('Kristal Golem', 'Crystal Golem'), yazi: T('Oynanınca: bu maçta oynadığın her büyü ve tuzak için +1 can (en çok 5).', 'When played: +1 health for each spell and trap you played this match (max 5).'), oyna: (G, p, h, b) => { const n = Math.min(5, G.p[p].buyuS | 0); if (n) guc(G, b, 0, n); } },
+    basbuyucu: { m: 7, s: 5, c: 7, e: '🧙', tek: 1, ad: T('Başbüyücü', 'Archmage'), yazi: T('Oynanınca: bir büyü ya da tuzak çek. Sen büyü ya da tuzak oynayınca: bütün düşman birliklere 1 hasar.', 'When played: draw a spell or trap. When you play a spell or trap: 1 damage to all enemy units.'), oyna: (G, p) => buyuCek(G, p), buyude: (G, p) => G.p[1 - p].saha.slice().forEach(x => hasarVer(G, { t: 'b', p: 1 - p, uid: x.uid }, 1)) },
+  });
   for (const id in K) { K[id].id = id; K[id].tip = K[id].tip === 'z' ? 'z' : K[id].s != null ? 'b' : 'y'; }
 
   const BASLANGIC = ['koylu', 'oduncu', 'mizrakci', 'okcu', 'kalkanci', 'kurt', 'ciftci', 'suvari', 'haydut', 'sovalye', 'muhafiz', 'atesoku', 'okyagmuru', 'kuyu', 'hasat'];
@@ -146,13 +184,43 @@
     ['boudica', 'Boudica', 'Boudica', '⚡', 'yagmaci'], ['zenobia', 'Zenobia', 'Zenobia', '🌴'], ['shaka', 'Shaka Zulu', 'Shaka Zulu', '🐃'],
   ];
   const KOMUTANLAR = KOMUTAN_L.map(([id, tr, en, e, sn]) => { const h = 'kom_' + id, S0 = SINIF[sn || 'savasci']; KH[h] = Object.assign({}, S0, { id: h, e, kk: id, sinif: sn || 'savasci', sinifAd: S0.ad, ad: T(tr, en) }); return h; });
-  const KILIT_SIRA = ['haberci', 'gozcu', 'bileme', 'fedai', 'yabandomuzu', 'zirhlipiyade', 'demirci', 'yarasa', 'tasduvar', 'zirhla', 'duman', 'sifaci', 'ustaokcu', 'rahip', 'vergi', 'kis', 'casus', 'mancinik', 'takviye', 'bombaci', 'ayi', 'kanayini', 'kalkanduvari', 'egitmen', 'paladin', 'komutan', 'karasovalye', 'kocbasi', 'savasnarasi', 'agirsuvari', 'suikastci', 'mezarci', 'mancinikatis', 'idam', 'dev', 'kraliyetmuhafizi', 'deprem', 'kusatmakulesi', 'golgeusta', 'ejder', 'hukumdar', 'koyagasi', 'koymeclisi', 'avborusu', 'surulideri', 'sovalyeyemini', 'kusatmaustasi', 'ag', 'kazik', 'pusu', 'karsibuyu', 'akkurt', 'savasati', 'devkartal', 'savasayisi', 'karmamutu', 'marcopolo', 'ibnisina', 'cezeri', 'masamune', 'arsimet', 'sinan', 'leonidas', 'urban'];
+  /* halk önderleri: Halkların Yolu'nda yenince kahraman olurlar */
+  const ONDER = {
+    insan: { m: 2, hedef: 'dost', e: '🦁', ad: T('Leydi Rowena', 'Lady Rowena'), guc: T('Aslan Sancağı', 'Lion Banner'), yazi: T('Bir birliğine +2 can.', 'Give one of your units +2 health.'), kullan: (G, p, h) => { const b = bul(G, h.p, h.uid); if (b) guc(G, b, 0, 2); } },
+    elf: { m: 2, e: '🦌', ad: T('Elaria', 'Elaria'), guc: T('Çifte Ok', 'Twin Arrows'), yazi: T('Rastgele iki düşman birliğe 1\'er hasar.', '1 damage to two random enemy units.'), kosul: (G, p) => G.p[1 - p].saha.length > 0, kullan: (G, p) => { kar(G.p[1 - p].saha.slice()).slice(0, 2).forEach(x => hasarVer(G, { t: 'b', p: 1 - p, uid: x.uid }, 1)); } },
+    ork: { m: 2, hedef: 'dost', e: '👹', ad: T('Gorthak', 'Gorthak'), guc: T('Kan Çağrısı', 'Blood Call'), yazi: T('Bir birliğin 1 hasar alır ve +2 saldırı kazanır.', 'One of your units takes 1 damage and gets +2 attack.'), kullan: (G, p, h) => { hasarVer(G, h, 1); const b = bul(G, h.p, h.uid); if (b && b.c > 0) guc(G, b, 2, 0); } },
+    buyucu: { m: 3, e: '🧙', ad: T('Aldemar', 'Aldemar'), guc: T('Yıldız Kitabı', 'Star Tome'), yazi: T('Destenden bir büyü ya da tuzak çek; kalene 1 can.', 'Draw a spell or trap from your deck; restore 1 to your castle.'), kullan: (G, p) => { buyuCek(G, p); iyilestir(G, p, 1); } },
+  };
+  const ONDERLER = [['insan', 'rowena'], ['elf', 'elaria'], ['ork', 'gorthak'], ['buyucu', 'aldemar']].map(([h, a]) => { const id = 'kom_' + a; KH[id] = Object.assign(ONDER[h], { id, halk: h, sinifAd: T('Halk önderi', 'Faction leader') }); return id; });
+  const KILIT_SIRA = ['haberci', 'gozcu', 'bileme', 'fedai', 'yabandomuzu', 'zirhlipiyade', 'demirci', 'yarasa', 'tasduvar', 'zirhla', 'duman', 'sifaci', 'ustaokcu', 'rahip', 'vergi', 'kis', 'casus', 'mancinik', 'takviye', 'bombaci', 'ayi', 'kanayini', 'kalkanduvari', 'egitmen', 'paladin', 'komutan', 'karasovalye', 'kocbasi', 'savasnarasi', 'agirsuvari', 'suikastci', 'mezarci', 'mancinikatis', 'idam', 'dev', 'kraliyetmuhafizi', 'deprem', 'kusatmakulesi', 'golgeusta', 'ejder', 'hukumdar', 'koyagasi', 'koymeclisi', 'avborusu', 'surulideri', 'sovalyeyemini', 'kusatmaustasi', 'ag', 'kazik', 'pusu', 'karsibuyu', 'akkurt', 'savasati', 'devkartal', 'savasayisi', 'karmamutu', 'marcopolo', 'ibnisina', 'cezeri', 'masamune', 'arsimet', 'sinan', 'leonidas', 'urban', 'yamak', 'sancaktar', 'arbaletci', 'safduzeni', 'bassovalye', 'ormanperisi', 'yaprakokcu', 'geyiksuvari', 'koksarmasigi', 'sessizavci', 'kadimagac', 'elfkralicesi', 'goblin', 'orkakinci', 'davulcu', 'kurtbinici', 'orksavascisi', 'kankurbani', 'savassefi', 'cirak', 'yildizkahini', 'yildirim', 'atesruhu', 'kristalbilge', 'kristalgolem', 'basbuyucu'];
   /* aileler: koy · Köylü, sov · Şövalye, hay · Hayvan, kus · Kuşatma */
-  const SOY = { koy: ['koylu', 'oduncu', 'ciftci', 'haberci', 'sifaci', 'mezarci', 'demirci', 'fedai', 'koyagasi'], sov: ['sovalye', 'paladin', 'karasovalye', 'agirsuvari', 'kraliyetmuhafizi', 'hukumdar'], hay: ['kurt', 'ayi', 'yabandomuzu', 'yarasa', 'ejder', 'surulideri', 'akkurt', 'savasati', 'devkartal', 'savasayisi', 'karmamutu'], kus: ['mancinik', 'kocbasi', 'kusatmakulesi', 'bombaci', 'kusatmaustasi', 'urban'] };
+  const SOY = { koy: ['koylu', 'oduncu', 'ciftci', 'haberci', 'sifaci', 'mezarci', 'demirci', 'fedai', 'koyagasi'], sov: ['sovalye', 'paladin', 'karasovalye', 'agirsuvari', 'kraliyetmuhafizi', 'hukumdar', 'yamak', 'bassovalye'], hay: ['kurt', 'ayi', 'yabandomuzu', 'yarasa', 'ejder', 'surulideri', 'akkurt', 'savasati', 'devkartal', 'savasayisi', 'karmamutu', 'geyiksuvari', 'kurtbinici'], kus: ['mancinik', 'kocbasi', 'kusatmakulesi', 'bombaci', 'kusatmaustasi', 'urban'] };
   const SOY_AD = { koy: T('Köylü', 'Villager'), sov: T('Şövalye', 'Knight'), hay: T('Hayvan', 'Beast'), kus: T('Kuşatma', 'Siege') };
   const SOY_E = { koy: '🌾', sov: '🛡️', hay: '🐾', kus: '🪨' };
   const soyu = id => { for (const s in SOY) if (SOY[s].includes(id)) return s; return ''; };
   for (const id in K) K[id].soy = soyu(id);
+  /* ---------- halklar (fraksiyonlar): bir destede aynı halktan 8 kart 1. düzey, 14 kart 2. düzey bağ kurar ---------- */
+  const HALK = {
+    insan: ['sovalye', 'muhafiz', 'paladin', 'kraliyetmuhafizi', 'komutan', 'agirsuvari', 'hukumdar', 'sovalyeyemini', 'kalkanduvari', 'yamak', 'sancaktar', 'arbaletci', 'safduzeni', 'bassovalye'],
+    elf: ['ustaokcu', 'okyagmuru', 'devkartal', 'pusu', 'duman', 'ormanperisi', 'yaprakokcu', 'geyiksuvari', 'koksarmasigi', 'sessizavci', 'kadimagac', 'elfkralicesi'],
+    ork: ['yabandomuzu', 'kocbasi', 'savasnarasi', 'kanayini', 'savasayisi', 'karmamutu', 'goblin', 'orkakinci', 'davulcu', 'kurtbinici', 'orksavascisi', 'kankurbani', 'savassefi'],
+    buyucu: ['atesoku', 'kis', 'karsibuyu', 'golgeusta', 'deprem', 'cirak', 'yildizkahini', 'yildirim', 'atesruhu', 'kristalbilge', 'kristalgolem', 'basbuyucu'],
+  };
+  const HALKLAR = Object.keys(HALK), BAG_ESIK = [8, 14], BAG = { insan: [1, 2], elf: [1, 2], ork: [1, 2], buyucu: [1, 2] };
+  const HALK_AD = { insan: T('İnsanlar', 'Humans'), elf: T('Elfler', 'Elves'), ork: T('Orklar', 'Orcs'), buyucu: T('Büyücüler', 'Mages') };
+  const HALK_E = { insan: '🦁', elf: '🦌', ork: '💀', buyucu: '🔯' };
+  const HALK_HUY = { insan: T('Dayanıklı saf: Koruma, Zırh ve birbirini güçlendiren şövalyeler.', 'A sturdy line: Guard, Armour and knights that strengthen each other.'), elf: T('Hızlı ve uzaktan vuran, narin: Menzil, Gizlenme ve kart çekme.', 'Fast, ranged and fragile: Ranged, Stealth and card draw.'), ork: T('Sert ve ucuz: yüksek saldırı, Öfke ve Hücum; kendi canından da yer.', 'Hard-hitting and cheap: high attack, Rage and Charge, at a price in blood.'), buyucu: T('Büyü ve tuzak ustası: her büyüde güçlenen az ama tehlikeli birlik.', 'Masters of spells and traps: few units that grow with every spell.') };
+  const bagYazi = (h, d) => ({
+    insan: [T('Her tur oynanan ilk İnsan birliği +1 can kazanır.', 'The first Human unit played each turn gets +1 health.'), T('Her tur oynanan ilk İnsan birliği +1 can kazanır, sahibinin kalesi de 1 can iyileşir.', 'The first Human unit played each turn gets +1 health and restores 1 to its owner\'s castle.')],
+    elf: [T('Her tur oynanan ilk Elf kartı rastgele bir düşman birliğe 1 hasar verir.', 'The first Elf card played each turn deals 1 damage to a random enemy unit.'), T('Her tur oynanan ilk Elf kartı rastgele bir düşman birliğe ve düşman kalesine 1\'er hasar verir.', 'The first Elf card played each turn deals 1 damage to a random enemy unit and 1 to the enemy castle.')],
+    ork: [T('Her tur oynanan ilk Ork birliği +1 saldırı kazanır.', 'The first Orc unit played each turn gets +1 attack.'), T('Her tur oynanan ilk Ork birliği +2 saldırı kazanır.', 'The first Orc unit played each turn gets +2 attack.')],
+    buyucu: [T('Büyü ve tuzaklar düşmana 1 fazla hasar verir.', 'Spells and traps deal 1 more damage to enemies.'), T('Büyü ve tuzaklar düşmana 2 fazla hasar verir.', 'Spells and traps deal 2 more damage to enemies.')],
+  })[h][d - 1];
+  for (const h in HALK) for (const id of HALK[h]) K[id].halk = h;
+  const halkSay = d => { const o = {}; HALKLAR.forEach(h => o[h] = d.filter(id => K[id] && K[id].halk === h).length); return o; };
+  /* seferde 4. duraktan sonra: oyuncunun halk bağı varsa rakip kale de güçlenir */
+  const bagKarsi = (n, bag) => bag && n >= 3 ? 1 + 2 * bag.d : 0;
+  const bagOf = d => { const o = halkSay(d), h = HALKLAR.slice().sort((a, b) => o[b] - o[a])[0]; return o[h] >= BAG_ESIK[0] ? { h, d: o[h] >= BAG_ESIK[1] ? 2 : 1 } : null; };
   const ac = o => Object.entries(o).flatMap(([id, n]) => Array(n).fill(id));
   const DESTELER = {
     baslangic: ac({ koylu: 2, oduncu: 2, mizrakci: 2, okcu: 2, kalkanci: 2, kurt: 1, ciftci: 1, suvari: 2, haydut: 1, sovalye: 2, muhafiz: 1, atesoku: 1, okyagmuru: 1 }),
@@ -182,6 +250,17 @@
     { ad: T('Ejder Lordu', 'Dragon Lord'), e: '🐉', can: 21, z: 2, kah: 'ejderlordu', patron: 1, deste: ac({ haberci: 2, gozcu: 2, koylu: 2, zirhlipiyade: 2, ustaokcu: 1, sovalye: 2, muhafiz: 2, komutan: 1, agirsuvari: 1, dev: 1, hukumdar: 1, ejder: 1, atesoku: 1, mancinikatis: 1 }), odul: ['ejder', 'hukumdar'] },
   ];
 
+  /* Halkların Yolu: her halkın bir öncüsü ve bir önderi; istenen sırayla oynanır. Kartların ilk üçü halk seçilince de gelir. */
+  const HALK_YOL = [
+    { halk: 'insan', ad: T('Aslan Karakolu', 'Lion Outpost'), e: '🦁', can: 16, z: 1, deste: ac({ yamak: 2, sancaktar: 2, kalkanci: 2, mizrakci: 2, arbaletci: 2, sovalye: 2, muhafiz: 2, paladin: 1, agirsuvari: 1, komutan: 1, okcu: 1, suvari: 1, atesoku: 1 }), odul: ['yamak', 'sancaktar', 'arbaletci'] },
+    { halk: 'insan', patron: 1, kah: 'kom_rowena', ad: T('Leydi Rowena', 'Lady Rowena'), e: '🦁', can: 14, z: 2, deste: ac({ yamak: 2, sancaktar: 2, arbaletci: 2, sovalyeyemini: 1, safduzeni: 1, sovalye: 2, muhafiz: 2, paladin: 2, agirsuvari: 1, komutan: 1, kraliyetmuhafizi: 1, bassovalye: 1, kalkanci: 1, okcu: 1 }), odul: ['safduzeni', 'bassovalye'], kahOdul: 'kom_rowena' },
+    { halk: 'elf', ad: T('Fısıldayan Koru', 'Whispering Grove'), e: '🦌', can: 16, z: 1, deste: ac({ ormanperisi: 2, yaprakokcu: 2, okcu: 2, geyiksuvari: 2, koksarmasigi: 1, okyagmuru: 1, pusu: 1, ustaokcu: 2, sessizavci: 1, kurt: 2, kalkanci: 2, gozcu: 1, sovalye: 1 }), odul: ['ormanperisi', 'yaprakokcu', 'geyiksuvari', 'koksarmasigi'] },
+    { halk: 'elf', patron: 1, kah: 'kom_elaria', ad: T('Elaria', 'Elaria'), e: '🦌', can: 13, z: 2, deste: ac({ ormanperisi: 2, yaprakokcu: 2, geyiksuvari: 2, koksarmasigi: 2, okyagmuru: 1, pusu: 1, ustaokcu: 2, sessizavci: 2, kadimagac: 1, elfkralicesi: 1, okcu: 2, kalkanci: 2 }), odul: ['sessizavci', 'kadimagac', 'elfkralicesi'], kahOdul: 'kom_elaria' },
+    { halk: 'ork', ad: T('Kızıl Bozkır Kampı', 'Red Steppe Camp'), e: '💀', can: 16, z: 1, deste: ac({ goblin: 2, orkakinci: 2, yabandomuzu: 2, davulcu: 1, kurtbinici: 2, orksavascisi: 1, kurt: 2, haydut: 2, oduncu: 1, suvari: 2, sovalye: 2, atesoku: 1 }), odul: ['goblin', 'orkakinci', 'davulcu', 'kurtbinici'] },
+    { halk: 'ork', patron: 1, kah: 'kom_gorthak', ad: T('Gorthak', 'Gorthak'), e: '💀', can: 15, z: 2, deste: ac({ goblin: 2, orkakinci: 2, yabandomuzu: 2, davulcu: 2, kurtbinici: 2, orksavascisi: 2, savasnarasi: 1, kankurbani: 1, kocbasi: 1, savassefi: 1, haydut: 1, suvari: 1, kurt: 1, atesoku: 1 }), odul: ['orksavascisi', 'kankurbani', 'savassefi'], kahOdul: 'kom_gorthak' },
+    { halk: 'buyucu', ad: T('Yıldız Kulesi', 'Star Tower'), e: '🔯', can: 16, z: 1, deste: ac({ cirak: 2, yildizkahini: 2, yildirim: 2, atesoku: 2, atesruhu: 1, kristalbilge: 1, kalkanci: 2, okcu: 2, mizrakci: 2, sovalye: 2, muhafiz: 2 }), odul: ['cirak', 'yildizkahini', 'yildirim', 'atesruhu'] },
+    { halk: 'buyucu', patron: 1, kah: 'kom_aldemar', ad: T('Aldemar', 'Aldemar'), e: '🔯', can: 15, z: 2, deste: ac({ cirak: 2, yildizkahini: 2, yildirim: 2, atesoku: 2, atesruhu: 2, kristalbilge: 2, kristalgolem: 2, kis: 1, karsibuyu: 1, basbuyucu: 1, kalkanci: 2, muhafiz: 1 }), odul: ['kristalbilge', 'kristalgolem', 'basbuyucu'], kahOdul: 'kom_aldemar' },
+  ];
   /* ---------- temel işlemler ---------- */
   const bul = (G, p, uid) => G.p[p].saha.find(b => b.uid === uid);
   function birlik(G, id) { const k = K[id]; return { uid: ++G.uid, id, s: k.s, c: k.c, mc: k.c, koruma: !!k.koruma, hucum: !!k.hucum, menzil: !!k.menzil, kalkan: !!k.kalkan, cal: !!k.cal, ofke: !!k.ofke, gizli: !!k.gizli, delici: !!k.delici, donuk: 0, buz: false, hazir: !!k.hucum, sal: false }; }
@@ -192,8 +271,17 @@
     const id = P.deste.pop();
     if (P.el.length >= EL_MAX) G.olay.push({ t: 'yandi', p, id }); else { P.el.push(id); G.olay.push({ t: 'cek', p }); }
   }
+  /* desteden koşula uyan en üstteki kartı çeker; yoksa false */
+  function secCek(G, p, uyar) {
+    const P = G.p[p]; let i = P.deste.length - 1; while (i >= 0 && !uyar(P.deste[i])) i--; if (i < 0) return false;
+    const id = P.deste.splice(i, 1)[0]; if (P.el.length >= EL_MAX) G.olay.push({ t: 'yandi', p, id }); else { P.el.push(id); G.olay.push({ t: 'cek', p }); } return true;
+  }
+  /* Büyücüler bağı: büyü ve tuzakların düşmana verdiği hasar artar (yalnız kart çözülürken dolu) */
+  let EK = null;
+  const buyuyle = (G, p, f) => { const g = G.p[p].bag; EK = g && g.h === 'buyucu' ? { p, n: BAG.buyucu[g.d - 1] } : null; try { return f(); } finally { EK = null; } };
   function hasarVer(G, h, n) {
     if (!(n > 0)) return 0;
+    if (EK && h.p !== EK.p) n += EK.n;
     if (h.t === 'k') { G.p[h.p].can -= n; G.olay.push({ t: 'hasar', h: 'k' + h.p, n }); return n; }
     const b = bul(G, h.p, h.uid); if (!b) return 0; if (b.kalkan) { b.kalkan = false; G.olay.push({ t: 'kalkan', h: 'b' + b.uid }); return 0; }
     b.c -= n; G.olay.push({ t: 'hasar', h: 'b' + b.uid, n });
@@ -204,7 +292,7 @@
   function tuzakTetik(G, p, tur, x) {
     const P = G.p[p]; if (!P.tuzak) return ''; const i = P.tuzak.findIndex(id => K[id].tetik === tur); if (i < 0) return '';
     const id = P.tuzak.splice(i, 1)[0]; G.olay.push({ t: 'tuzak', p, id });
-    return K[id].tetikle(G, p, x || {}) || '';
+    const once = EK, d = buyuyle(G, p, () => K[id].tetikle(G, p, x || {}) || ''); EK = once; return d;
   }
   function iyilestir(G, p, n) { const P = G.p[p], o = P.can; P.can = Math.min(P.mcan, P.can + n); if (P.can > o) G.olay.push({ t: 'iyi', h: 'k' + p, n: P.can - o }); }
   function guc(G, b, s, c) { b.s += s; b.c += c; b.mc += c; G.olay.push({ t: 'guc', h: 'b' + b.uid, s, c }); }
@@ -219,7 +307,7 @@
   }
   function basla(G) {
     const P = G.p[G.tur];
-    P.maxAltin = Math.min(ALTIN_MAX, P.maxAltin + 1); P.altin = P.maxAltin; P.guc = false;
+    P.maxAltin = Math.min(ALTIN_MAX, P.maxAltin + 1); P.altin = P.maxAltin; P.guc = false; P.bagK = false;
     if (G.n === 2 && G.ikinciAltin) { P.altin += G.ikinciAltin; G.olay.push({ t: 'bonus', p: G.tur }); } /* ikinci başlayana ilk turunda ek altın */
     P.saha.forEach(b => { b.buz = !!b.donuk; b.hazir = !b.donuk; b.sal = false; if (b.donuk) b.donuk--; });
     G.olay.push({ t: 'tur', p: G.tur });
@@ -229,7 +317,7 @@
   function yeniOyun(o) {
     if (o.tohum != null) RS = o.tohum | 0;
     const G = { uid: 0, n: 1, tur: o.ilk != null ? o.ilk : (rnd() < .5 ? 0 : 1), bitti: null, olay: [], p: [], ikinciAltin: o.ikinciAltin || 0, kural: o.kural || '' };
-    for (const p of [0, 1]) { const can = (o.can && o.can[p]) || 20; G.p.push({ can, mcan: Math.max(can, (o.mcan && o.mcan[p]) || 0), maxAltin: (o.ekAltin && o.ekAltin[p]) || 0, altin: 0, deste: kar(o.desteler[p].slice()), el: [], saha: [], yorgun: 0, kah: (o.kah && o.kah[p]) || '', guc: false, tuzak: [] }); }
+    for (const p of [0, 1]) { const can = (o.can && o.can[p]) || 20; G.p.push({ can, mcan: Math.max(can, (o.mcan && o.mcan[p]) || 0), maxAltin: (o.ekAltin && o.ekAltin[p]) || 0, altin: 0, deste: kar(o.desteler[p].slice()), el: [], saha: [], yorgun: 0, kah: (o.kah && o.kah[p]) || '', guc: false, tuzak: [], bag: (o.bag && o.bag[p]) || null, bagK: false, buyuS: 0 }); }
     for (const p of [0, 1]) ((o.bas && o.bas[p]) || []).forEach(id => cagir(G, p, id));
     for (const p of [0, 1]) { const n = (p === G.tur ? 3 : (o.ikinciKart || 5)) + ((o.ekKart && o.ekKart[p]) || 0); /* ikinci başlayan iki kart fazla ve Sikke alır (ilk başlama üstünlüğünü ve güvenceli açılışı dengeler) */ for (let i = 0; i < n; i++) G.p[p].el.push(G.p[p].deste.pop());
       /* güvenceli açılış: destede varsa, elde ilk turda oynanabilecek bir kart bulunsun (ilk başlayana 1, ikinciye Sikke'yle 2 altın) */
@@ -284,10 +372,20 @@
     const P = G.p[p], k = K[P.el[i]];
     if (k.hedef && !hedefler(G, p, k.id).some(x => ayni(x, hedef))) return false;
     P.altin -= k.m; P.el.splice(i, 1); G.olay.push({ t: 'oyna', p, id: k.id });
-    if (k.tip === 'z') { (P.tuzak = P.tuzak || []).push(k.id); G.olay.push({ t: 'tuzakKur', p }); }
-    else if (k.tip === 'b') { const b = birlik(G, k.id); P.saha.push(b); G.olay.push({ t: 'geldi', uid: b.uid }); if (k.oyna) k.oyna(G, p, hedef, b); if (b.c > 0) tuzakTetik(G, 1 - p, 'birlik', { b }); }
-    else if (k.koleksiyonDisi || tuzakTetik(G, 1 - p, 'buyu', { id: k.id }) !== 'iptal') k.oyna(G, p, hedef);
+    if (k.tip === 'z') { (P.tuzak = P.tuzak || []).push(k.id); G.olay.push({ t: 'tuzakKur', p }); bagUygula(G, p, k, null); buyuSonra(G, p); }
+    else if (k.tip === 'b') { const b = birlik(G, k.id); P.saha.push(b); G.olay.push({ t: 'geldi', uid: b.uid }); if (k.oyna) k.oyna(G, p, hedef, b); bagUygula(G, p, k, b); if (b.c > 0) tuzakTetik(G, 1 - p, 'birlik', { b }); }
+    else if (k.koleksiyonDisi) k.oyna(G, p, hedef);
+    else { if (tuzakTetik(G, 1 - p, 'buyu', { id: k.id }) !== 'iptal') { buyuyle(G, p, () => k.oyna(G, p, hedef)); bagUygula(G, p, k, null); } buyuSonra(G, p); }
     temizle(G); return true;
+  }
+  function buyuSonra(G, p) { const P = G.p[p]; P.buyuS = (P.buyuS | 0) + 1; P.saha.slice().forEach(b => { if (b.c > 0 && K[b.id].buyude) K[b.id].buyude(G, p, b); }); }
+  /* halk bağı: her tur o halktan oynanan ilk kart (İnsan ve Orklarda ilk birlik) ek güç getirir */
+  function bagUygula(G, p, k, b) {
+    const P = G.p[p], g = P.bag; if (!g || P.bagK || k.halk !== g.h || g.h === 'buyucu') return;
+    const n = BAG[g.h][g.d - 1];
+    if (g.h === 'elf') { if (g.d < 2 && !G.p[1 - p].saha.some(x => x.c > 0)) return; P.bagK = true; G.olay.push({ t: 'bag', p, h: g.h }); rastDusman(G, p, 1); if (n > 1) hasarVer(G, { t: 'k', p: 1 - p }, n - 1); return; }
+    if (!b || b.c <= 0) return;
+    P.bagK = true; G.olay.push({ t: 'bag', p, h: g.h }); guc(G, b, g.h === 'ork' ? n : 0, g.h === 'insan' ? 1 : 0); if (g.h === 'insan' && n > 1) iyilestir(G, p, n - 1);
   }
   const saldirabilir = (G, p, b) => G.bitti == null && G.tur === p && b && b.hazir && !b.sal && b.s > 0;
   function saldiriHedefleri(G, p, uid) {
@@ -340,7 +438,7 @@
   const kopya = G => { const o = G.olay; G.olay = []; const C = JSON.parse(JSON.stringify(G)); G.olay = o; return C; };
 
   /* ---------- bilgisayar oyuncusu ---------- */
-  const bDeger = b => b.s * 1.2 + b.c * .9 + (b.koruma ? 1 : 0) + (b.menzil ? .6 : 0) + (K[b.id].sonTur ? 2 : 0) + (b.kalkan ? 1.4 : 0) + (K[b.id].olum ? .7 : 0) + (b.cal ? b.s * .4 : 0) + (b.ofke ? .8 : 0) + (b.gizli ? 1 : 0) + (b.delici ? .6 : 0) - (b.donuk || b.buz ? b.s * .5 : 0);
+  const bDeger = b => b.s * 1.2 + b.c * .9 + (b.koruma ? 1 : 0) + (b.menzil ? .6 : 0) + (K[b.id].sonTur ? 2 : 0) + (b.kalkan ? 1.4 : 0) + (K[b.id].olum ? .7 : 0) + (K[b.id].buyude ? 1.5 : 0) + (b.cal ? b.s * .4 : 0) + (b.ofke ? .8 : 0) + (b.gizli ? 1 : 0) + (b.delici ? .6 : 0) - (b.donuk || b.buz ? b.s * .5 : 0);
   function deger(G, p, zor) {
     if (G.bitti === p) return 1e6; if (G.bitti != null) return -1e6;
     const B = G.p[p], D = G.p[1 - p]; let v = 0;
@@ -383,6 +481,6 @@
     return env > taban + .05 ? en : { t: 'bitir' };
   }
 
-  const KK = { K, KH, KAHRAMANLAR, KOMUTANLAR, SINIF, SEFER, gucEngel, gucHedefleri, BASLANGIC, KILIT_SIRA, DESTELER, EL_MAX, SAHA_MAX, ALTIN_MAX, DESTE, yeniOyun, hedefler, engel, oynanabilir, saldirabilir, saldiriHedefleri, eylemler, uygula, kopya, deger, yzSec, bul, ayni, kar, degistir, yzDegistir, SOY, SOY_AD, SOY_E, soyu, oldurucu };
+  const KK = { K, KH, KAHRAMANLAR, KOMUTANLAR, SINIF, SEFER, gucEngel, gucHedefleri, BASLANGIC, KILIT_SIRA, DESTELER, EL_MAX, SAHA_MAX, ALTIN_MAX, DESTE, yeniOyun, hedefler, engel, oynanabilir, saldirabilir, saldiriHedefleri, eylemler, uygula, kopya, deger, yzSec, bul, ayni, kar, degistir, yzDegistir, SOY, SOY_AD, SOY_E, soyu, oldurucu, HALK, HALKLAR, HALK_AD, HALK_E, HALK_HUY, HALK_YOL, ONDERLER, BAG, BAG_ESIK, bagOf, bagKarsi, bagYazi, halkSay };
   if (typeof module !== 'undefined' && module.exports) module.exports = KK; else root.KK = KK;
 })(typeof window !== 'undefined' ? window : globalThis);
