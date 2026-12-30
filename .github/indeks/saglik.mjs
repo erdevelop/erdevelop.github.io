@@ -6,7 +6,7 @@ import path from 'path';
 import { execSync } from 'child_process';
 
 const KOK = process.cwd();
-const OZEL = ['ozelaraclar/', 'ozelaraclar.html', 'hakedis/', 'teklif/', 'cephex/', 'TheLine/', 'Opti.html', 'Profil.html', '_arsiv/', 'kesif/yirmibir.html', 'kozmos-yonetim.html', 'yonetim/', 'testler/'];
+const OZEL = ['ozelaraclar/', 'ozelaraclar.html', 'hakedis/', 'teklif/', 'TheLine/', 'Opti.html', 'Profil.html', '_arsiv/', 'kesif/yirmibir.html', 'kozmos-yonetim.html', 'yonetim/', 'testler/'];
 const ozel = p => OZEL.some(o => p === o || p.startsWith(o));
 const ATLA = new Set(['.git', 'node_modules', '_arsiv']);
 

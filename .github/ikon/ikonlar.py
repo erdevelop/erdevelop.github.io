@@ -27,7 +27,7 @@ for x in D['items']:
         continue
     T.setdefault(norm(x['f']), x)
 
-OZEL = ['ozelaraclar/', 'ozelaraclar.html', 'hakedis/', 'teklif/', 'cephex/', 'TheLine/', 'Opti.html', 'Profil.html', '_arsiv/',
+OZEL = ['ozelaraclar/', 'ozelaraclar.html', 'hakedis/', 'teklif/', 'TheLine/', 'Opti.html', 'Profil.html', '_arsiv/',
         'kesif/yirmibir.html', 'kozmos-yonetim.html', 'yonetim/', 'testler/']
 # kendi manifesti ve simgesi olan oyunlar: dokunulmaz
 KENDI = {'kozmos.html', 'kozmos/index.html', 'GameKingdom10.html', 'organizma.html', 'derin-mavi.html', 'oyunlar/index.html'}
