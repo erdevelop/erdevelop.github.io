@@ -183,7 +183,7 @@ function koyKur() {
   Object.keys(KOY_YER).forEach(function (k) {
     const g = $('g-' + k); if (!g) return; const im = g.querySelector('image.kkres'); if (!im) return;
     const w = KOY_EN[k] || 60;
-    im.setAttribute('href', 'kucuk-krallik/sahne/' + k + '.webp?v=' + (kiYeni(k) ? 3 : 2));
+    im.setAttribute('href', k === 'main' && typeof klKadYol === 'function' ? klKadYol('sahne', klKadBen()) : 'kucuk-krallik/sahne/' + k + '.webp?v=' + (kiYeni(k) ? 3 : 2)); // 17.397: ana kale seviyeye göre (boyu ve yeri klUygula'da)
     // 17.56: ana kale resmi meydandan daha dik açıyla çizilmiş; dikeyde basılınca taban kenarları meydan surlarına paralel olur
     const h = w * (k === 'main' && kiYeni(k) ? KI_KALE_BAS : 1);
     im.setAttribute('x', -w / 2); im.setAttribute('y', -h * (KI_YENI[k] || .86)); im.setAttribute('width', w); im.setAttribute('height', h);
@@ -262,7 +262,7 @@ function koyRozet(g, k, l, dis) {
   if (rz.style.display !== (gizli ? 'none' : '')) rz.style.display = gizli ? 'none' : '';
   const ad0 = g.querySelector('.kkad'); if (ad0 && ad0.style.display !== (gizli ? 'none' : '')) ad0.style.display = gizli ? 'none' : '';
   if (gizli) return;
-  const w = KOY_EN[k] || 60, si = (kiYeni(k) ? 1 : koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10))) / dis;
+  const w = (KOY_EN[k] || 60) * (k === 'main' && typeof klOlcek === 'function' ? klOlcek() : 1), si = (kiYeni(k) ? 1 : koyDerin(KOY_YER[k][1]) * (1 + .02 * Math.min(l, 10))) / dis;
   let bx = w * .36 * si, by = -w * .1 * si; const P = KOY_YER[k];
   const sinX = (KI.X0 + KI.W - 8 - P[0]) / dis, sinY = (KI.Y0 + KI.H - 8 - P[1]) / dis; if (bx > sinX) bx = sinX; if (by > sinY) by = sinY; // rozet sahnenin kenarından taşmasın
   // 17.217: yakınlaştıkça rozet büyümesin: açılış ölçeğinin (KZ_AC.z) ötesinde ekranda aynı boyda kalır

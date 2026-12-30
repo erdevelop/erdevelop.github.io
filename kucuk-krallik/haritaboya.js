@@ -37,16 +37,18 @@ function hbSancak(c, x, y0, y1, col, now) {
 }
 /* ---------- yerleşimler ---------- */
 let _hbEski = null;
-function hbKale(c, x, y, col, sc, dim, tier, gor) {
+function hbKale(c, x, y, col, sc, dim, tier, gor, sv) {
   // gor: kale görünümü (kale.js, S.kale.s); resmi yüklendiyse o çizilir, yoksa ana kale
-  const im = (gor && gor !== 'tas' && hbIm('sahne/kale-' + gor)) || hbIm('sahne/main'); if (!im) return _hbEski.wCastle(c, x, y, col, sc, dim, tier);
-  tier = tier || 1; const w = 84 * sc * (.82 + .1 * tier), ay = y + 14 * sc;
+  // sv: ana bina seviyesi (17.397); verilirse taş kale kademesiyle, özel görünüm kademenin boyuyla çizilir
+  const kd = sv && typeof KL_KAD !== 'undefined' ? KL_KAD[klKad(sv)] : null, oz = gor && gor !== 'tas' && hbIm('sahne/kale-' + gor), ki = !oz && kd && kd[0] !== 30 && hbIm('sahne/kale-sv' + kd[0]);
+  const im = oz || ki || hbIm('sahne/main'); if (!im) return _hbEski.wCastle(c, x, y, col, sc, dim, tier);
+  tier = tier || 1; const w = 84 * sc * (kd ? 1.08 * kd[1] : .82 + .1 * tier), dy = ki ? kd[2] : .72, ay = y + 14 * sc;
   c.save(); if (dim) c.globalAlpha = .5;
   hbGolge(c, x + w * .04, ay - w * .05, w * .46, w * .14, .3);
   hbCiz(c, im, x, ay + w * .1, w, 0);
-  hbSancak(c, x - w * .05, ay - w * .62, ay - w * .9, col || '#5E9C8A', Date.now());
-  if (tier >= 3) hbSancak(c, x - w * .36, ay - w * .42, ay - w * .62, col || '#5E9C8A', Date.now() + 500);
-  if (!dim) hbDuman(c, x + w * .2, ay - w * .55, Date.now(), x * .01, 2);
+  hbSancak(c, x - w * .05, ay - w * (dy - .1), ay - w * (dy + .18), col || '#5E9C8A', Date.now());
+  if (tier >= 3 && !ki) hbSancak(c, x - w * .36, ay - w * .42, ay - w * .62, col || '#5E9C8A', Date.now() + 500);
+  if (!dim) hbDuman(c, x + w * .2, ay - w * (dy - .17), Date.now(), x * .01, 2);
   c.restore();
 }
 function hbKapi(c, x, y, dim) {
