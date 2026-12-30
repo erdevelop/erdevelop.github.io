@@ -32,6 +32,34 @@ const KL = {
   ay: { i: '🌙', n: ['Ay kalesi', 'Moon citadel'], k: ['insa'], m: -.04, d: ['yapım süresi', 'building time'], ac: ['💎 400', '💎 400'], mc: 400, f: '' },
   kristal: { i: '💠', n: ['Kristal kalesi', 'Crystal castle'], k: ['uretim'], m: .02, d: ['tüm üretim', 'all output'], ac: ['💎 600', '💎 600'], mc: 600, f: '' }
 };
+/* 17.397: Taş kale ana bina seviyesiyle büyür: Sv 1'de minik kulübe, Sv 30'da eski ana kale resmi, Sv 80'de saray (Erdal).
+   Her satır: [seviye, boy (ana kaleye oranı), haritada sancak direğinin dibi (resim enine oran), ad]. Resimler sahne/ ve bina/kale-sv<seviye>.webp;
+   sv 30 = main.webp. Özel görünümlerin (Buz, Altın…) resmi değişmez, yalnız boyu büyür. */
+const KL_KAD = [
+  [1, .64, .68, ['Kulübe', 'Cabin']], [3, .7, .68, ['Uzun ev', 'Longhouse']], [6, .78, .83, ['Konak', 'Manor']], [10, .84, .8, ['Taş kule', 'Stone tower']],
+  [15, .9, .77, ['Küçük kale', 'Small keep']], [20, .95, .83, ['Surlu kale', 'Walled castle']], [25, 1, .88, ['Dört kuleli kale', 'Four-tower castle']], [30, 1, .8, ['Büyük kale', 'Great castle']],
+  [40, 1.05, .85, ['Sivri kuleli kale', 'Spired castle']], [50, 1.09, .93, ['Ulu kale', 'Grand castle']], [65, 1.13, .91, ['Kraliyet kalesi', 'Royal castle']], [80, 1.17, .96, ['Altın saray', 'Golden palace']]
+];
+const KL_KADB = [512, 560, .7]; // kademe resimlerinin eni, boyu ve taban ortasının yüksekliği (main.webp: 512, 512, KI_YENI.main)
+function klKad(sv) { let i = 0; for (let n = 1; n < KL_KAD.length; n++) if ((sv || 1) >= KL_KAD[n][0]) i = n; return i; }
+function klKadBen() { try { return klKad(S.lv.main); } catch (e) { return 0; } }
+function klOlcek() { return KL_KAD[klKadBen()][1]; }
+function klKadYol(tur, i) { const v = KL_KAD[i][0]; return v === 30 ? 'kucuk-krallik/' + tur + '/main.webp?v=' + (tur === 'bina' ? 4 : 3) : 'kucuk-krallik/' + tur + '/kale-sv' + v + '.webp?v=1'; }
+// kademe atlayınca kısa kutlama: üstte küçük kart (oyunu durdurmaz); açık pencere, savaş sahnesi ya da çağ töreni varken bekler
+function klKadKontrol() {
+  const K = kale(), i = klKadBen();
+  if (K.kd == null) K.kd = Math.min(i, 7); // eski oyun: Sv 30 resmi zaten görülüyordu, üstündeyse yeni kale bir kez kutlanır
+  if (i < K.kd) K.kd = i;
+  if (i === K.kd || document.hidden || !window.kkAcildi) return;
+  if (Array.prototype.some.call(document.querySelectorAll('#cagM,#kkSah,#kkM,#hkM,#frkM'), function (m) { return !m.classList.contains('hide') && m.offsetWidth > 0; })) return;
+  K.kd = i; try { save(); } catch (e) { }
+  const ad = KL_KAD[i][3], e = document.createElement('button'); e.type = 'button'; e.id = 'klKut'; const o = $('klKut'); if (o) o.remove();
+  e.innerHTML = '<img src="' + klKadYol('bina', i) + '" alt=""><span><small>' + kkL('Kalen büyüdü', 'Your castle has grown') + '</small><b>' + kkEsc(kkL(ad[0], ad[1])) + '</b><small>' + (KL_KAD[i + 1] ? kkL('Sıradaki görünüm: ana bina Sv ', 'Next look: main building Lv ') + KL_KAD[i + 1][0] : kkL('Kalen son hâline ulaştı', 'Your castle has reached its final form')) + '</small></span>';
+  e.addEventListener('click', function () { e.remove(); }); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 6000);
+  try { sfx('win'); } catch (x) { }
+  const g = $('g-main'), im = g && g.querySelector('image.kkres'); // CSS animasyonu değil: sahne kkDur ile durdurulunca kale ilk karede soluk kalıyordu
+  if (im && im.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { im.style.transformBox = 'fill-box'; im.style.transformOrigin = '50% 72%'; im.animate([{ transform: 'scale(.7)', opacity: .3 }, { transform: 'scale(1.07)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1000, easing: 'ease-out' }); }
+}
 function klIk(id) { const B = KL[id] || {}; return typeof IK_VAR !== 'undefined' && IK_VAR['kl-' + id] && typeof ikRes === 'function' ? ikRes('kl-' + id, B.i) : (B.i || ''); }
 function kale() { if (!S.kale || typeof S.kale !== 'object') S.kale = { s: 'tas', a: { tas: 1 }, kr: 0 }; if (!S.kale.a) S.kale.a = { tas: 1 }; return S.kale; }
 function klCag() { try { return stg(S.lv); } catch (e) { return 1; } }
@@ -76,8 +104,14 @@ function klUygula() {
   const id = kale().s || 'tas', B = KL[id] || KL.tas, h = im.getAttribute('href') || '';
   // süzgeç resmin kabına (kkic) konur: koy.js'teki CSS filter kuralı resmin kendi filter niteliğini ezer
   const set = function (a, v) { const el = a === 'filter' ? (im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('kkic') ? im.parentNode : im) : im; if (v == null) { if (el.hasAttribute(a)) el.removeAttribute(a); } else if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
-  if (klResim(id, 'sahne')) { set('href', 'kucuk-krallik/sahne/kale-' + id + '.webp?v=3'); set('filter', null); return; }
-  if (/\/kale-/.test(h)) set('href', 'kucuk-krallik/sahne/main.webp?v=3');
+  const i = klKadBen(), oz = klResim(id, 'sahne'), kd = !oz && KL_KAD[i][0] !== 30, ol = KL_KAD[i][1];
+  // boy ve yer: taban ortası hep aynı noktada kalır
+  const w = KOY_EN.main * ol, b = w * KI_KALE_BAS * (kd ? KL_KADB[1] / KL_KADB[0] : 1);
+  set('x', (-w / 2).toFixed(1)); set('y', (-b * (kd ? KL_KADB[2] : KI_YENI.main)).toFixed(1)); set('width', w.toFixed(1)); set('height', b.toFixed(1));
+  const sk = g.querySelector('.kkisk'); if (sk) sk.setAttribute('transform', 'scale(' + ol + ')');
+  const bi = document.querySelector('#c-main>.bimg'), by = klKadYol('bina', i); if (bi && bi.getAttribute('src') !== by) bi.setAttribute('src', by);
+  if (oz) { set('href', 'kucuk-krallik/sahne/kale-' + id + '.webp?v=3'); set('filter', null); return; }
+  const y = klKadYol('sahne', i); if (h !== y) set('href', y);
   if (B.f) { klSuzgec(); set('filter', 'url(#kkKale-' + id + ')'); } else set('filter', null);
 }
 function klSec(id) {
@@ -93,12 +127,12 @@ function klSec(id) {
 }
 function klOnizle(id) {
   if (klResim(id, 'bina')) return '<img loading="lazy" src="kucuk-krallik/bina/kale-' + id + '.webp?v=3" alt="">';
-  return '<svg viewBox="0 0 100 100"><image href="kucuk-krallik/bina/main.webp?v=4" width="100" height="100"' + (KL[id].f ? ' filter="url(#kkKale-' + id + ')"' : '') + '/></svg>';
+  return '<svg viewBox="0 0 100 100"><image href="' + klKadYol('bina', klKadBen()) + '" width="100" height="100"' + (KL[id].f ? ' filter="url(#kkKale-' + id + ')"' : '') + '/></svg>';
 }
 function klHtml() {
   const K = kale(); klSuzgec();
   let h = '<div class="top"><h3>' + kartIk('kalegorunum', '🏰') + ' ' + kkL('Kale görünümü', 'Castle look') + '</h3><span class="lv">' + Object.keys(K.a).length + ' / ' + Object.keys(KL).length + '</span></div>';
-  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Köydeki ana kalenin görünümünü değiştirir. Etkiyi yalnız seçili görünüm verir.', 'Changes how the castle looks in your village. Only the selected look gives its effect.') + '</small></p><div class="klg">';
+  h += '<p class="eff" style="margin:0 0 6px"><small>' + kkL('Köydeki ana kalenin görünümünü değiştirir. Etkiyi yalnız seçili görünüm verir. Taş kale ana bina yükseldikçe yeni bir hâl alır; öbür görünümler yalnız büyür.', 'Changes how the castle looks in your village. Only the selected look gives its effect. The Stone keep takes a new form as the main building rises; the other looks only grow in size.') + '</small></p><div class="klg">';
   h += Object.keys(KL).map(function (id) {
     const B = KL[id], ac = !!K.a[id], sec = K.s === id;
     return '<button class="klk' + (sec ? ' kls' : '') + (ac ? '' : ' klz') + '" data-kls="' + id + '"><span class="klo">' + klOnizle(id) + '</span><b>' + klIk(id) + ' ' + kkL(B.n[0], B.n[1]) + '</b><small>' + (B.d ? kkL(B.d[0], B.d[1]) + ' ' + klYuzde(B.m) : kkL('etki yok', 'no effect')) + '</small><small class="kla">' + (sec ? '✓ ' + kkL('Seçili', 'Selected') : ac ? kkL('Seç', 'Select') : '🔒 ' + kkL(B.ac[0], B.ac[1])) + '</small></button>';
@@ -121,6 +155,11 @@ function klInit() {
   const st = document.createElement('style');
   st.textContent = '#klv .klg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#klv .klk{min-width:0;overflow-wrap:anywhere}#klv .klk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;line-height:1.2;cursor:pointer}#klv .klk.kls{box-shadow:0 0 0 2px #c9a227;background:rgba(201,162,39,.12)}#klv .klk.klz .klo{opacity:.45;filter:grayscale(.6)}#klv .klo{width:64px;height:64px;display:block}#klv .klo svg,#klv .klo img{width:100%;height:100%;display:block;object-fit:contain}#klv .klk b{font-size:12px}#klv .klk small{font-size:10.5px;color:var(--mute)}#klv .klk .kla{color:inherit;font-weight:600}';
   document.head.appendChild(st);
+  const s2 = document.createElement('style');
+  s2.textContent = '#klKut{position:fixed;z-index:130;left:50%;top:56%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 18px 8px 10px;border-radius:16px;border:2px solid #d9b25c;background:rgba(36,24,14,.94);color:#f6ead0;font:inherit;text-align:left;box-shadow:0 8px 28px rgba(0,0,0,.45);cursor:pointer;animation:klKut .5s ease-out both}#klKut img{width:84px;height:84px;object-fit:contain;flex:none}#klKut span{display:flex;flex-direction:column;gap:2px;min-width:0}#klKut b{font-size:18px;color:#ffe9a8}#klKut small{font-size:12px;color:#f6ead0}@keyframes klKut{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}@media(prefers-reduced-motion:reduce){#klKut{animation:none}}';
+  document.head.appendChild(s2);
+  try { klUygula(); } catch (e) { } // ilk karede doğru kademe (büyük kale görünüp küçülmesin)
   klSar(); setTimeout(function () { klKur(0); klDenetle(); klUygula(); }, 600);
+  setInterval(function () { try { klUygula(); klKadKontrol(); } catch (e) { } }, 1500);
   setInterval(function () { try { klDenetle(); klUygula(); klCiz(false); } catch (e) { } }, 4000);
 }

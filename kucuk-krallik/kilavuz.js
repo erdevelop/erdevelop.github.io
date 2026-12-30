@@ -457,6 +457,11 @@ const KVZ = [
       ]) +
       kvLi(TK_OZEL.map(function (e) { const t = function (x) { return x[1] + '.' + x[0]; }; return [e.i + ' <b>' + e.n[0] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[0], e.i + ' <b>' + e.n[1] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[1]]; }));
   } },
+  // 17.397
+  { id: 'kalekademe', t: 'b', b: ['Kalenin büyümesi', 'How your castle grows'], h: function () {
+    return kvP('Ana bina yükseldikçe kalen yeni bir hâl alır:', 'Your castle takes a new form as the main building rises:') + kvLi(KL_KAD.map(function (k) { return ['<b>Sv ' + k[0] + ':</b> ' + k[3][0], '<b>Lv ' + k[0] + ':</b> ' + k[3][1]]; })) +
+      kvP('Lord › Kale görünümü’nden seçtiğin özel görünümlerin resmi değişmez, yalnız boyları büyür.', 'Special looks chosen in Lord › Castle look keep their picture and only grow in size.');
+  } },
   // 17.396
   { id: 'kolaylik', t: 'b', b: ['Tek dokunuşluk işler', 'One-tap helpers'], h: function () {
     return kvLi([

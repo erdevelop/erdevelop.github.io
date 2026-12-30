@@ -152,7 +152,7 @@
         liste().forEach(function (e) {
           const p = wIso(e.i, e.j), x = p[0], y = p[1], sv = +e.u.sv || 1, tier = sv >= 40 ? 3 : sv >= 20 ? 2 : 1;
           const on = +e.u.t && Date.now() - e.u.t < 15 * 6e4;
-          const sp = snPvOku(e.u.pv); wCastle(c, x, y - 6, '#8a5cb8', .8, false, tier, sp.k); // 17.370: seçtiği kale görünümü
+          const sp = snPvOku(e.u.pv); wCastle(c, x, y - 6, '#8a5cb8', .8, false, tier, sp.k, sv); // 17.370: seçtiği kale görünümü
           c.save(); c.strokeStyle = '#5a4630'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 22, y - 6); c.lineTo(x + 22, y - 44); c.stroke();
           const dal = Math.sin(now / 300 + e.j) * 2; c.fillStyle = '#7a3fa8'; c.beginPath(); c.moveTo(x + 22, y - 44); c.lineTo(x + 40, y - 40 + dal); c.lineTo(x + 22, y - 34); c.closePath(); c.fill();
           c.font = '9px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.fillText('👤', x + 29, y - 39.5 + dal / 2);
