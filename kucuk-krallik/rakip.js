@@ -163,6 +163,7 @@ function rkpHtml() {
     r += '<div class="rkpb" title="' + kkL('Hasımlık: yüksekse daha sık saldırır', 'Hostility: the higher, the more often they attack') + '"><span style="width:' + hs + '%"></span></div>';
     r += '<p class="rkpn"><b>' + kkL('Skor ', 'Score ') + z[0] + ' – ' + z[1] + '</b> · ' + kkL('hasımlık ', 'hostility ') + hs + (son ? ' · ' + kkEsc(kkL(son[1], son[2])) + ' (' + rkpSure(now - son[0]) + ')' : '') + '</p>';
     if (ik) r += '<p class="rkpn rkpi">🔥 ' + kkL('İntikam fırsatı: ' + tm((R.ik[id] - now) / 1000) + ' içinde kalesini yenersen ganimet ×2 ve 💎 5', 'Revenge: beat their castle within ' + tm((R.ik[id] - now) / 1000) + ' for ×2 loot and 💎 5') + '</p>';
+    if (!n.yenik) r += hodKutu(hodOdul({ k: 'npc', id: id, n: n }), kkL('Kalesini yenersen', 'If you beat their castle'));
     r += '<div class="btns" style="gap:6px;margin-top:4px">' + (n.yenik ? '<small style="color:var(--mute)">⏳ ' + kkL('toparlanıyor ', 'recovering ') + tm(Math.max(0, (n.yenik - now) / 1000)) + '</small>' : '<button class="sm" data-rkg="' + id + '">🗺️ ' + kkL('Kalesine git', 'Go to castle') + '</button>') + '</div>';
     return r + '</div>';
   }).join('');

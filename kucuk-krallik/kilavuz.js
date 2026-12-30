@@ -457,6 +457,11 @@ const KVZ = [
       ]) +
       kvLi(TK_OZEL.map(function (e) { const t = function (x) { return x[1] + '.' + x[0]; }; return [e.i + ' <b>' + e.n[0] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[0], e.i + ' <b>' + e.n[1] + '</b> (' + t(e.b) + '–' + t(e.s) + '): ' + e.d[1]]; }));
   } },
+  // 17.400
+  { id: 'hedefodul', t: 's', b: ['Hedeflerin ödülleri', 'Target rewards'], h: function () {
+    return kvP('Savaş › Hedefler kutularının altında kazanınca alacağın ödül yazar. Birden çok hedefi olan kutular (Lordlar, krallıklar, Av ve kaynak) içlerindeki en iyi ödülü gösterir; kutuyu açınca her hedefin kendi ödülünü görürsün.', 'Each box in War › Targets shows what you get for winning. Boxes with several targets (Lords, kingdoms, Hunts and resources) show the best reward inside; open the box to see each target’s own reward.') +
+      kvP('Miktarlar ganimet bonuslarını ve önerilen birliğin komutanlarını içerir. Zor bir savaşı kazanırsan (cesur sefer) ganimet yazandan %25 fazla olur. Dünya Kuşatması’nın ödülü sur tamamen yıkılınca gelir.', 'Amounts include your loot bonuses and the commanders of the suggested squad. Winning a hard fight (bold march) gives 25% more than shown. The World Siege reward comes when the walls fall completely.');
+  } },
   // 17.397
   { id: 'kalekademe', t: 'b', b: ['Kalenin büyümesi', 'How your castle grows'], h: function () {
     return kvP('Ana bina yükseldikçe kalen yeni bir hâl alır:', 'Your castle takes a new form as the main building rises:') + kvLi(KL_KAD.map(function (k) { return ['<b>Sv ' + k[0] + ':</b> ' + k[3][0], '<b>Lv ' + k[0] + ':</b> ' + k[3][1]]; })) +

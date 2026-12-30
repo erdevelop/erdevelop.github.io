@@ -15,7 +15,7 @@ function hedefPil(e) {
 function hedefSatir(e, ic, title, sub, pill) {
   if (typeof hedefIk === 'function') ic = hedefIk(ic) || ic;
   const id = e.k === 'ter' ? e.id : e.k === 'lord' ? e.l.id : e.k === 'obj' ? e.o.id : e.k === 'npc' ? e.id : '';
-  return '<button class="hrow" data-hk="' + e.k + '" data-hid="' + kkEsc(id) + '"><span class="hic">' + ic + '</span><span class="hmid"><b>' + title + '</b><small>' + sub + '</small></span>' + (pill || '') + '<span class="hch" aria-hidden="true">›</span></button>';
+  return '<button class="hrow" data-hk="' + e.k + '" data-hid="' + kkEsc(id) + '"><span class="hic">' + ic + '</span><span class="hmid"><b>' + title + '</b><small>' + sub + '</small>' + (e.k === 'lord' && e.l.beaten || e.k === 'npc' && e.n.yenik ? '' : hodKutu(hodOdul(e))) + '</span>' + (pill || '') + '<span class="hch" aria-hidden="true">›</span></button>';
 }
 function hedefHtml() {
   ensureLords(); bossSeason(); ensureMapObj(); // lordlar, kuşatma ve harita nesneleri güncel kalsın
@@ -36,7 +36,7 @@ function hedefHtml() {
     const ek = typeof etkHtml === 'function' ? etkHtml() : '';
     const ej = E.find(function (e) { return e.k === 'obj' && e.o.ej; });
     let er = '';
-    if (ej) { const o = ej.o, T = wEstDusman(ej); er = hedefSatir(ej, '🐉', kkL('Ejder İni · Sv ', 'Dragon’s Lair · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · büyük ganimet', ' soldiers · big loot') + yol('obj', o.id), hedefPil(ej)); }
+    if (ej) { const o = ej.o, T = wEstDusman(ej); er = hedefSatir(ej, '🐉', kkL('Ejder İni · Sv ', 'Dragon’s Lair · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker', ' soldiers') + yol('obj', o.id), hedefPil(ej)); }
     const lk = kAyar.lonca && typeof lhHtml === 'function' ? '<article class="card etk">' + lhHtml(true) + '</article>' : '';
     if (sec === 'hafta') return ek + er + lk;
     HAFTA = ek || lk ? { ek: ek, ej: ej } : null;
@@ -44,29 +44,29 @@ function hedefHtml() {
 
   // 1) ilerleme: dalga ve sıradaki bölge (kutudan doğrudan kart açılır)
   const wv = E.find(function (e) { return e.k === 'wave'; });
-  if (wv) { const w = S.wave || 1, T = wEstDusman(wv); K.push(svkKutu({ k: 'wave', ik: svkIk('ikon/sbl-dalga'), ad: kkL('Dalga ', 'Wave ') + w + (w % 5 === 0 ? ' · Boss' : ''), alt: say(T[0]) + kkL(' asker', ' soldiers') + yol('wave'), pil: hedefPil(wv) })); }
+  if (wv) { const w = S.wave || 1, T = wEstDusman(wv); K.push(svkKutu({ k: 'wave', ik: svkIk('ikon/sbl-dalga'), ad: kkL('Dalga ', 'Wave ') + w + (w % 5 === 0 ? ' · Boss' : ''), alt: say(T[0]) + kkL(' asker', ' soldiers') + yol('wave'), pil: hedefPil(wv), hod: hodKutu(hodOdul(wv)) })); }
   const tr = E.find(function (e) { return e.k === 'ter' && !e.own && e.open; });
-  if (tr) { const t = tr.t; K.push(svkKutu({ k: 'ter', id: tr.id, ik: '<span>' + (BIO[t.r] || '🏞️') + '</span>', ad: (tr.id + 1) + '. ' + kkEsc(kkT(t.n)), alt: kkL('Bölge fethi · +', 'Conquest · +') + fmtR(t.y) + ' ' + kkT(RNN[t.r]) + kkL('/sn', '/s') + yol('ter', tr.id), pil: hedefPil(tr) })); }
+  if (tr) { const t = tr.t; K.push(svkKutu({ k: 'ter', id: tr.id, ik: '<span>' + (BIO[t.r] || '🏞️') + '</span>', ad: (tr.id + 1) + '. ' + kkEsc(kkT(t.n)), alt: kkL('Bölge fethi · +', 'Conquest · +') + fmtR(t.y) + ' ' + kkT(RNN[t.r]) + kkL('/sn', '/s') + yol('ter', tr.id), pil: hedefPil(tr), hod: hodKutu(hodOdul(tr)) })); }
 
   // Meydan okuma (#zrlv) ve haftalık etkinlik kutuları
   if (!ac && typeof zrlAcik === 'function' && (S.wave || 1) >= ZRL_DALGA - 2) {
     const i = zrlBekleyen(), n = zrlAcik() ? [0, 1, 2].filter(function (j) { return zrl().d[j]; }).length : 0;
-    K.push(svkKutu({ sec: 'mey', ik: svkIk('ikon/b-zorlu'), ad: svkAd('mey'), alt: !zrlAcik() ? kkL('Dalga ' + kkDe(ZRL_DALGA) + ' açılır', 'Opens at wave ' + ZRL_DALGA) : i < 0 ? kkL('Bugün 3 / 3 tamam', 'Today 3 / 3 done') : kkL('Bugün ', 'Today ') + n + ' / 3', pil: svkPil(!zrlAcik() ? '🔒' : i < 0 ? '✓' : zrlTip(i)) }));
+    K.push(svkKutu({ sec: 'mey', ik: svkIk('ikon/b-zorlu'), ad: svkAd('mey'), alt: !zrlAcik() ? kkL('Dalga ' + kkDe(ZRL_DALGA) + ' açılır', 'Opens at wave ' + ZRL_DALGA) : i < 0 ? kkL('Bugün 3 / 3 tamam', 'Today 3 / 3 done') : kkL('Bugün ', 'Today ') + n + ' / 3', pil: svkPil(!zrlAcik() ? '🔒' : i < 0 ? '✓' : zrlTip(i)), hod: zrlAcik() && i >= 0 ? hodKutu(zrlOdul(i)) : '' }));
   }
   if (HAFTA) {
     const v = !!HAFTA.ek, e = v ? etk() : null, T = v ? etkTanim() : null, hz = v && etkEsik(T).some(function (x, i) { return e.p >= x && !e.al[i]; });
-    K.push(svkKutu({ sec: 'hafta', odul: hz, ik: v ? etkIk(T) : kartIk('loncahedef', '🛡️'), ad: v ? kkL(T.n, T.ne) : kkL('Lonca hedefi', 'Guild goal'), alt: v ? Math.min(e.p, T.h) + ' / ' + T.h + ' · ' + etkSure(Math.max(0, (etkBitis() - now) / 1000)) : kkL('Haftalık ortak hedef', 'Shared weekly goal'), pil: hz ? '<span class="hpill" style="background:#B8862B">🎁 ' + kkL('ödül', 'reward') + '</span>' : HAFTA.ej ? hedefPil(HAFTA.ej) : '' }));
+    K.push(svkKutu({ sec: 'hafta', odul: hz, ik: v ? etkIk(T) : kartIk('loncahedef', '🛡️'), ad: v ? kkL(T.n, T.ne) : kkL('Lonca hedefi', 'Guild goal'), alt: v ? Math.min(e.p, T.h) + ' / ' + T.h + ' · ' + etkSure(Math.max(0, (etkBitis() - now) / 1000)) : kkL('Haftalık ortak hedef', 'Shared weekly goal'), pil: hz ? '<span class="hpill" style="background:#B8862B">🎁 ' + kkL('ödül', 'reward') + '</span>' : HAFTA.ej ? hedefPil(HAFTA.ej) : '', hod: v ? hodEtkinlik() : '' }));
   }
 
   // 2) fırsatlar: kamplar ve kaynak noktaları
   const g2 = [];
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'camp' && !e.o.ej; }).sort(function (a, b) { return a.o.lv - b.o.lv; }).forEach(function (e) {
     const o = e.o, T = wEstDusman(e);
-    g2.push(hedefSatir(e, '⛺', kkL('Haydut kampı · Sv ', 'Bandit camp · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · ganimet · ', ' soldiers · loot · ') + tm(Math.max(0, (o.e - now) / 1000)) + kkL(' sonra dağılır', ' until it disperses') + yol('obj', o.id), hedefPil(e)));
+    g2.push(hedefSatir(e, '⛺', kkL('Haydut kampı · Sv ', 'Bandit camp · Lv ') + o.lv, kkL('Düşman ', 'Enemy ') + say(T[0]) + kkL(' asker · ', ' soldiers · ') + tm(Math.max(0, (o.e - now) / 1000)) + kkL(' sonra dağılır', ' until it disperses') + yol('obj', o.id), hedefPil(e)));
   });
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'hay'; }).sort(function (a, b) { return a.o.lv - b.o.lv; }).forEach(function (e) {
     const o = e.o, T = wEstDusman(e), H = HAYV[o.t] || HAYV.kurt;
-    g2.push(hedefSatir(e, H.i, kkEsc(kkL(H.n[0], H.n[1])) + kkL(' · Sv ', ' · Lv ') + o.lv, kkL('Av · ', 'Hunt · ') + (T[0].__hv ? '❤️ ' + fmt(T[0].__hv.can) + ' ⚔️ ' + fmt(T[0].__hv.vur) + ' 🛡️ ' + hayYuz(T[0].__hv.z) : say(T[0])) + kkL(' · hediye eşya', ' · gift item') + yol('obj', o.id), hedefPil(e)));
+    g2.push(hedefSatir(e, H.i, kkEsc(kkL(H.n[0], H.n[1])) + kkL(' · Sv ', ' · Lv ') + o.lv, kkL('Av · ', 'Hunt · ') + (T[0].__hv ? '❤️ ' + fmt(T[0].__hv.can) + ' ⚔️ ' + fmt(T[0].__hv.vur) + ' 🛡️ ' + hayYuz(T[0].__hv.z) : say(T[0])) + yol('obj', o.id), hedefPil(e)));
   });
   E.filter(function (e) { return e.k === 'obj' && e.o.k === 'res'; }).forEach(function (e) {
     const o = e.o, calisan = (S.sefer || []).some(function (m) { return m.kind === 'obj' && m.target === o.id; });
@@ -90,14 +90,14 @@ function hedefHtml() {
     if (sec === 'rakip') return g4.length ? grup(kkL('Komşu krallıklar', 'Neighbouring kingdoms'), g4) : '';
     if (sec === 'lord') return g3.join('') + (S.sancak ? '<p class="eff" style="margin:2px 2px 6px"><small>🚩 ' + kkL(S.sancak + ' lord sancağı · bütün ganimet +%' + S.sancak, S.sancak + ' lord banners · all loot +' + S.sancak + '%') + kkL(' · 3. kademe ve üstü lordlar sancak düşürebilir', ' · lords of tier 3 and above can drop banners') + '</small></p>' : '');
     const adet = function (n) { return svkPil(n + kkL(' hedef', n === 1 ? ' target' : ' targets')); };
-    const rk = typeof rkpAcik === 'function' && rkpAcik(), nv = rk ? RKP_ID.filter(function (id) { const n = rkpNpc(id); return n && !n.yenik; }).length : E.filter(function (e) { return e.k === 'npc' && !e.n.yenik; }).length;
-    if (rk || g4.length) K.push(svkKutu({ sec: 'rakip', ik: svkIk('ikon/b-rakip'), ad: svkAd('rakip'), alt: rk ? RKP_ID.map(function (id) { return kkEsc(rkpAd(id).replace(/^Lord /, '')); }).join(', ') : kkL('Haritadaki krallıklar', 'Kingdoms on the map'), pil: nv ? adet(nv) : '' }));
-    const lv = E.filter(function (e) { return e.k === 'lord' && !e.l.beaten; }).length;
-    if (g3.length) K.push(svkKutu({ sec: 'lord', ik: svkIk('ikon/sbl-lord'), ad: svkAd('lord'), alt: lv ? kkL('Yenince ganimet bırakırlar', 'They drop loot when beaten') : kkL('Hepsi yenildi, dönecekler', 'All beaten, they will return'), pil: lv ? adet(lv) : svkPil('⏳') }));
-    const av = E.filter(function (e) { return e.k === 'obj' && !e.o.ej && (e.o.k === 'camp' || e.o.k === 'hay'); }).length, ky = E.filter(function (e) { return e.k === 'obj' && e.o.k === 'res'; }).length;
-    K.push(svkKutu({ sec: 'av', ik: svkIk('hedef/domuz'), ad: svkAd('av'), alt: [av ? av + kkL(' av ve kamp', ' hunts and camps') : '', ky ? ky + kkL(' kaynak', ' resources') : ''].filter(Boolean).join(', ') || kkL('Haritada ara', 'Search the map'), pil: av + ky ? adet(av + ky) : '' }));
+    const rk = typeof rkpAcik === 'function' && rkpAcik(), nvL = rk ? RKP_ID.map(function (id) { return { k: 'npc', id: id, n: rkpNpc(id) }; }).filter(function (e) { return e.n && !e.n.yenik; }) : E.filter(function (e) { return e.k === 'npc' && !e.n.yenik; }), nv = nvL.length;
+    if (rk || g4.length) K.push(svkKutu({ sec: 'rakip', ik: svkIk('ikon/b-rakip'), ad: svkAd('rakip'), alt: rk ? RKP_ID.map(function (id) { return kkEsc(rkpAd(id).replace(/^Lord /, '')); }).join(', ') : kkL('Haritadaki krallıklar', 'Kingdoms on the map'), pil: nv ? adet(nv) : '', hod: hodEnIyi(nvL) }));
+    const lvL = E.filter(function (e) { return e.k === 'lord' && !e.l.beaten; }), lv = lvL.length;
+    if (g3.length) K.push(svkKutu({ sec: 'lord', ik: svkIk('ikon/sbl-lord'), ad: svkAd('lord'), alt: lv ? kkL('Yenince ganimet bırakırlar', 'They drop loot when beaten') : kkL('Hepsi yenildi, dönecekler', 'All beaten, they will return'), pil: lv ? adet(lv) : svkPil('⏳'), hod: hodEnIyi(lvL) }));
+    const avL = E.filter(function (e) { return e.k === 'obj' && !e.o.ej && (e.o.k === 'camp' || e.o.k === 'hay'); }), av = avL.length, ky = E.filter(function (e) { return e.k === 'obj' && e.o.k === 'res'; }).length;
+    K.push(svkKutu({ sec: 'av', ik: svkIk('hedef/domuz'), ad: svkAd('av'), alt: [av ? av + kkL(' av ve kamp', ' hunts and camps') : '', ky ? ky + kkL(' kaynak', ' resources') : ''].filter(Boolean).join(', ') || kkL('Haritada ara', 'Search the map'), pil: av + ky ? adet(av + ky) : '', hod: hodEnIyi(avL) }));
     const bs = E.find(function (e) { return e.k === 'boss'; });
-    if (bs && S.boss) { const b = S.boss; K.push(svkKutu({ k: 'boss', ik: svkIk('ikon/rp-kusatma'), ad: kkL('Dünya Kuşatması', 'World Siege'), alt: b.beaten ? kkL('Yenisi ', 'Next in ') + tm(Math.max(0, (b.e - now) / 1000)) + kkL(' sonra', '') : kkL('Sur %' + Math.ceil(b.hp / b.max * 100), 'Walls ' + Math.ceil(b.hp / b.max * 100) + '%') + yol('boss'), pil: svkPil(b.beaten ? '⏳' : kkL('kuşat', 'siege')) })); }
+    if (bs && S.boss) { const b = S.boss; K.push(svkKutu({ k: 'boss', ik: svkIk('ikon/rp-kusatma'), ad: kkL('Dünya Kuşatması', 'World Siege'), alt: b.beaten ? kkL('Yenisi ', 'Next in ') + tm(Math.max(0, (b.e - now) / 1000)) + kkL(' sonra', '') : kkL('Sur %' + Math.ceil(b.hp / b.max * 100), 'Walls ' + Math.ceil(b.hp / b.max * 100) + '%') + yol('boss'), pil: svkPil(b.beaten ? '⏳' : kkL('kuşat', 'siege')), hod: b.beaten ? '' : hodKutu(hodOdul(bs)) })); }
   }
   return '<div class="svkgr">' + K.join('') + '</div>' + (!tr && E.some(function (e) { return e.k === 'ter'; }) && !E.some(function (e) { return e.k === 'ter' && !e.own; }) ? '<p class="eff" style="margin:8px 2px 0">' + kkL('🏆 Bütün bölgeler senin.', '🏆 All regions are yours.') + '</p>' : '');
 }

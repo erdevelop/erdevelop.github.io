@@ -201,6 +201,6 @@ function npcKart(e) {
   const n = e.n, d = npcDef(n);
   const ol = function (X) { return Object.keys(X).map(function (k) { return fmt(X[k]) + ' ' + U[k].n; }).join(', '); };
   if (n.yenik) return { title: (typeof kkArma === 'function' ? kkArma(npcArma(d)) : d.arma + ' ') + kkEsc(d.ad), lv: 'Sv ' + n.lv, body: kkL('Yenildi, toparlanıyor: ', 'Defeated, recovering: ') + tm(Math.max(0, (n.yenik - Date.now()) / 1000)), btn: '', can: false };
-  return { title: (typeof kkArma === 'function' ? kkArma(npcArma(d)) : d.arma + ' ') + kkEsc(d.ad), lv: 'Sv ' + n.lv + ' · ' + fmt(Math.round(n.kupa || 0)) + ' 🏆', body: kkL('Komşu krallık. Ordu: ', 'Neighbouring kingdom. Army: ') + ol(n.ordu || {}) + '<br>' + kkL('Kazanırsan odun, taş, yemek, altın ve +8 kupa. Yenilen krallık 3 saat toparlanır.', 'Win for wood, stone, food, gold and +8 trophies. A defeated kingdom recovers for 3 hours.'), btn: '<button data-npc="' + n.id + '">⚔️ ' + kkL('Saldırmaya git', 'March to attack') + '</button>', can: true };
+  return { title: (typeof kkArma === 'function' ? kkArma(npcArma(d)) : d.arma + ' ') + kkEsc(d.ad), lv: 'Sv ' + n.lv + ' · ' + fmt(Math.round(n.kupa || 0)) + ' 🏆', body: kkL('Komşu krallık. Ordu: ', 'Neighbouring kingdom. Army: ') + ol(n.ordu || {}) + '<br>' + kkL('Yenilen krallık 3 saat toparlanır.', 'A defeated kingdom recovers for 3 hours.'), btn: '<button data-npc="' + n.id + '">⚔️ ' + kkL('Saldırmaya git', 'March to attack') + '</button>', can: true };
 }
 function dunyaInit() { setInterval(npcTick, 2000); setTimeout(npcTick, 500); }
