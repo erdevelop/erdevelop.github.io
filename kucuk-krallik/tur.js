@@ -116,7 +116,7 @@ function turGoster(hedef, metin) {
     y = turKartY(hedef, y, nh, r, H); // 17.255: kartın içindeki düğmede not kartın bilgilerini örtmesin
     y = Math.min(H - nh - 8, Math.max(8, y));
     y = turNotBosY(hedef, y, nh, r, H);
-    y = turNotAcikY(hedef, metin, y, nh, r, H); // 17.397
+    y = turNotAcikY(hedef, metin, y, nh, r, H); // 17.398
     if (y == null) turNot.style.display = 'none'; else turNot.style.top = y + 'px';
   } else turNot.style.display = 'none';
 }
@@ -156,7 +156,7 @@ function turNotBosY(hedef, y, nh, r, H) {
   for (let i = 0; i < A.length; i++) { const yy = Math.min(H - nh - 8, Math.max(8, A[i])); if (!carp(yy) && !(yy < r.bottom && yy + nh > r.top)) return yy; }
   return y;
 }
-// 17.397 (Erdal): not, hızlandırma onayında "Bugün tekrar sorma" kutusunu örtüyordu. Hedef bir penceredeyse not pencerenin dışına
+// 17.398 (Erdal): not, hızlandırma onayında "Bugün tekrar sorma" kutusunu örtüyordu. Hedef bir penceredeyse not pencerenin dışına
 // (hedefe yakın kenarına) konur; dışarıda yer yoksa ya da hedef sayfadaysa yakındaki yazı ve düğmeleri en az örten satır seçilir.
 // Pencerede bir düğmeyi/kutuyu örtmeden yer bulunamıyorsa not gösterilmez (null), parmak yeter.
 let turAY = null;
