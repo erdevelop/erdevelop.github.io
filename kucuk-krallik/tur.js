@@ -116,7 +116,8 @@ function turGoster(hedef, metin) {
     y = turKartY(hedef, y, nh, r, H); // 17.255: kartın içindeki düğmede not kartın bilgilerini örtmesin
     y = Math.min(H - nh - 8, Math.max(8, y));
     y = turNotBosY(hedef, y, nh, r, H);
-    turNot.style.top = y + 'px';
+    y = turNotAcikY(hedef, metin, y, nh, r, H); // 17.398
+    if (y == null) turNot.style.display = 'none'; else turNot.style.top = y + 'px';
   } else turNot.style.display = 'none';
 }
 // 17.255: hedef bir kartın (bina kartı, liste satırı) içindeki düğmeyse not kartın başlığını/bilgi satırlarını kapatmasın:
@@ -154,6 +155,53 @@ function turNotBosY(hedef, y, nh, r, H) {
   for (let t = 60; t < H - nh - 8; t += 24) A.push(t);
   for (let i = 0; i < A.length; i++) { const yy = Math.min(H - nh - 8, Math.max(8, A[i])); if (!carp(yy) && !(yy < r.bottom && yy + nh > r.top)) return yy; }
   return y;
+}
+// 17.398 (Erdal): not, hızlandırma onayında "Bugün tekrar sorma" kutusunu örtüyordu. Hedef bir penceredeyse not pencerenin dışına
+// (hedefe yakın kenarına) konur; dışarıda yer yoksa ya da hedef sayfadaysa yakındaki yazı ve düğmeleri en az örten satır seçilir.
+// Pencerede bir düğmeyi/kutuyu örtmeden yer bulunamıyorsa not gösterilmez (null), parmak yeter.
+let turAY = null;
+function turNotAcikY(hedef, metin, y, nh, r, H) {
+  const m = turAcik(), pen = m && m.contains(hedef) ? m : null;
+  if (pen) {
+    let k = hedef; while (k.parentElement && k.parentElement !== pen) k = k.parentElement;
+    if (k !== hedef) {
+      const q = k.getBoundingClientRect(), A = [];
+      if (q.bottom + 8 + nh <= H - 8) A.push([q.bottom + 8, q.bottom - r.bottom]);
+      if (q.top - 8 - nh >= 8) A.push([q.top - nh - 8, r.top - q.top]);
+      if (A.length) return A.sort(function (a, b) { return a[1] - b[1]; })[0][0];
+    }
+  }
+  // kaydırırken her karede ölçülmez: not hedefle birlikte kayar, yerleşim en çok 400 ms'de bir yeniden aranır
+  const now = Date.now(), e = turAY, sinir = function (v) { return Math.min(H - nh - 8, Math.max(8, v)); };
+  if (e && e.h === hedef && e.m === metin && e.nh === nh && now - e.t < 400) return e.f == null ? null : sinir(r.top + e.f);
+  const nr = turNot.getBoundingClientRect(), D = turDolu(pen || document.body, hedef, nr.left, nr.right, y - 260, y + nh + 260);
+  let en = null;
+  for (let i = 0; i <= 40; i++) for (let s = i ? -1 : 1; s < 2; s += 2) {
+    const yy = y + s * i * 6; if (yy < 8 || yy + nh > H - 8 || (yy < r.bottom + 2 && yy + nh > r.top - 2)) continue;
+    let c = i * .06, dg = 0; D.forEach(function (d) { if (d[1] > yy + 1 && d[0] < yy + nh - 1) { c += d[2]; if (d[2] > 1) dg = 1; } });
+    if (!en || c < en.c) en = { y: yy, c: c, dg: dg };
+  }
+  const son = en ? (pen && en.dg ? null : en.y) : y;
+  turAY = { h: hedef, m: metin, nh: nh, t: now, f: son == null ? null : son - r.top };
+  return son;
+}
+// x0-x1 sütununda, y0-y1 arasında görünen yazılar (ağırlık 1) ve düğme/kutular (ağırlık 4): [üst, alt, ağırlık]
+function turDolu(kok, hedef, x0, x1, y0, y1) {
+  const L = [], ust = function (q, e) {
+    const a = Math.max(q.left, x0, 0), b = Math.min(q.right, x1, window.innerWidth), c = Math.max(q.top, y0, 0), d = Math.min(q.bottom, y1, window.innerHeight);
+    if (b - a < 3 || d - c < 3) return false;
+    const u = document.elementFromPoint((a + b) / 2, (c + d) / 2); return !!u && (u === e || e.contains(u) || u.contains(e)); // başka bir şeyin altında kalmışsa sayılmaz
+  };
+  (function gez(e) {
+    if (e === turNot || e === turEl || e === hedef || /^(SCRIPT|STYLE|CANVAS|svg)$/.test(e.tagName)) return;
+    if (!e.getClientRects().length && getComputedStyle(e).display !== 'contents') return;
+    if (/^(BUTTON|INPUT|SELECT|TEXTAREA|LABEL|A)$/.test(e.tagName)) { const q = e.getBoundingClientRect(); if (ust(q, e)) L.push([q.top, q.bottom, 4]); return; }
+    for (let n = e.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 1) gez(n);
+      else if (n.nodeType === 3 && n.data.trim()) { const g = document.createRange(); g.selectNodeContents(n); const R = g.getClientRects(); for (let i = 0; i < R.length; i++) if (ust(R[i], e)) L.push([R[i].top, R[i].bottom, 1]); }
+    }
+  })(kok);
+  return L;
 }
 function turYon(metin, ust) {
   turGoster(null); turKur();
@@ -267,7 +315,7 @@ function kkTurInit() {
   const st = document.createElement('style');
   st.textContent = '#kkTurP{position:fixed;z-index:271;font-size:28px;line-height:1;pointer-events:none;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));animation:kkTurP 1s ease-in-out infinite}' +
     '@keyframes kkTurP{50%{transform:translate(-5px,-7px)}}' +
-    '#kkTurN{position:fixed;left:50%;transform:translateX(-50%);z-index:270;max-width:min(92vw,420px);padding:7px 12px;border-radius:12px;background:#2a2118;color:#fff3d6;font-size:14px;font-weight:700;text-align:center;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:1px solid #c9a145}' +
+    '#kkTurN{position:fixed;left:50%;transform:translateX(-50%);z-index:270;width:max-content;max-width:min(92vw,420px);padding:7px 12px;border-radius:12px;background:#2a2118;color:#fff3d6;font-size:14px;font-weight:700;text-align:center;pointer-events:none;display:none;box-shadow:0 4px 14px rgba(0,0,0,.35);border:1px solid #c9a145}' +
     '.kkHos{position:relative;text-align:center;padding-top:6px}.kkHosR{width:132px;height:132px;object-fit:contain;display:block;margin:0 auto 6px;animation:kkHosZ 1.6s ease-in-out infinite}.kkHosY{margin:0;font-size:15px}@keyframes kkHosZ{50%{transform:translateY(-6px) rotate(-3deg)}}' +
     '.kkFis{position:absolute;inset:0;pointer-events:none;overflow:visible}.kkFisB{position:absolute;width:0;height:0}.kkFisB b{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;opacity:0;animation:kkFisP 1.8s ease-out infinite;animation-delay:var(--g)}@keyframes kkFisP{0%{transform:rotate(var(--a)) translateY(0) scale(.4);opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateY(-58px) scale(1);opacity:0}}' +
         '.kkTurH{box-shadow:0 0 0 3px #e9c86a,0 0 14px rgba(233,200,106,.8)!important;position:relative;z-index:2}';
