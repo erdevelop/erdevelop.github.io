@@ -462,6 +462,12 @@ const KVZ = [
     return kvP('Ana bina yükseldikçe kalen yeni bir hâl alır:', 'Your castle takes a new form as the main building rises:') + kvLi(KL_KAD.map(function (k) { return ['<b>Sv ' + k[0] + ':</b> ' + k[3][0], '<b>Lv ' + k[0] + ':</b> ' + k[3][1]]; })) +
       kvP('Lord › Kale görünümü’nden seçtiğin özel görünümlerin resmi değişmez, yalnız boyları büyür.', 'Special looks chosen in Lord › Castle look keep their picture and only grow in size.');
   } },
+  // 17.399
+  { id: 'ozelkale', t: 'b', b: ['Özel kaleler ve koleksiyon', 'Special castles and collection'], h: function () {
+    return kvP('Lord › Kale görünümü’nde 12 özel kale vardır. Seçili kale kendi bonusunu verir:', 'Lord › Castle look has 12 special castles. The selected castle gives its own bonus:') +
+      kvLi(Object.keys(KL).filter(function (id) { return KL[id].oz; }).map(function (id) { const B = KL[id], y = klYuzde(B.m); return [B.i + ' <b>' + B.n[0] + ':</b> ' + B.d[0] + ' ' + y + ' · ' + B.ac[0], B.i + ' <b>' + B.n[1] + ':</b> ' + B.d[1] + ' ' + y + ' · ' + B.ac[1]]; })) +
+      kvP('🏰 <b>Koleksiyon:</b> Taş kale dışında sahip olduğun her görünüm, seçili olmasa da tüm üretime kalıcı +%0,2 verir; toplam en çok +%3 olur.', '🏰 <b>Collection:</b> every look you own besides the Stone keep permanently gives +0.2% to all output even when not selected, up to +3% in total.');
+  } },
   // 17.396
   { id: 'kolaylik', t: 'b', b: ['Tek dokunuşluk işler', 'One-tap helpers'], h: function () {
     return kvLi([
