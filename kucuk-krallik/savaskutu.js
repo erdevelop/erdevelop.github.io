@@ -22,9 +22,9 @@ function svkSecili() { // listede kartı açılabilen seçili hedef
   try { return wEnts().find(function (e) { return wSelIs(e) && !(e.k === 'ter' && (e.own || !e.open)); }) || null; } catch (e) { return null; }
 }
 function svkNe() { return svkSecili() ? 'kart' : svkSec || 'ana'; }
-// o: { k: hedef türü (doğrudan kart) | sec: liste, ik, ad, alt, pil, odul }
+// o: { k: hedef türü (doğrudan kart) | sec: liste, ik, ad, alt, pil, odul, hod: ödül bölümü (savasodul.js) }
 function svkKutu(o) {
-  return '<button type="button" class="hrow svkk' + (o.odul ? ' odul' : '') + '"' + (o.k ? ' data-hk="' + o.k + '" data-hid="' + kkEsc(o.id == null ? '' : String(o.id)) + '"' : ' data-svks="' + o.sec + '"') + '><span class="svku"><span class="svki">' + o.ik + '</span>' + (o.pil || '') + '</span><b>' + o.ad + '</b><small>' + o.alt + '</small></button>';
+  return '<button type="button" class="hrow svkk' + (o.odul ? ' odul' : '') + '"' + (o.k ? ' data-hk="' + o.k + '" data-hid="' + kkEsc(o.id == null ? '' : String(o.id)) + '"' : ' data-svks="' + o.sec + '"') + '><span class="svku"><span class="svki">' + o.ik + '</span>' + (o.pil || '') + '</span><b>' + o.ad + '</b><small>' + o.alt + '</small>' + (o.hod || '') + '</button>';
 }
 function svkIk(yol) { return '<img loading="lazy" src="kucuk-krallik/' + yol + '.webp" alt="" width="42" height="42" decoding="async">'; }
 function svkPil(t) { return '<span class="hpill hpn">' + t + '</span>'; }
