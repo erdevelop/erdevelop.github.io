@@ -61,7 +61,7 @@ window.NASIL = {
     n: ['Her soruda dört şıktan birini seç; süren bitmeden cevap ver.', 'Yanlış cevapta son geçtiğin baraja (2.000 ya da 15.000) düşersin.', 'Jokerler: yarı yarıya, seyirciye sor, telefon. Her biri bir kez kullanılır.', 'Emin değilsen çekilip o ana kadarki parayı alabilirsin.'],
     ip: 'Menüdeki 🇹🇷 Türkçe / 🇬🇧 English düğmesiyle soruları İngilizce de oynayabilirsin.' },
   tombala: { a: 'Torbadan çekilen sayıları kartında işaretle; ilk satırı bitiren Çinko, bütün kartı kapatan Tombala der.',
-    n: ['Çekilen sayı kartında varsa üstüne dokunarak işaretle.', 'Bir satırın 5 sayısı da işaretlenince "Çinko!" düğmesine bas. İkinci satır 2. çinkodur.', 'Kartın tamamı işaretlenince "Tombala!" de ve eli kazan.', 'Yanlış zamanda basarsan geçersiz sayılır.'], k: '../oyun-kurallari/tombala/' },
+    n: ['Çevrimiçi oyunda sayıları oyuncular sırayla çeker: sıra sana gelince "Sayı çek" düğmesine bas.', 'Çekilen sayı kartında varsa üstüne dokunarak işaretle.', 'Bir satırın 5 sayısı da işaretlenince "Çinko!" düğmesine bas. İkinci satır 2. çinkodur.', 'Kartın tamamı işaretlenince "Tombala!" de ve eli kazan.', 'Yanlış zamanda basarsan geçersiz sayılır.'], k: '../oyun-kurallari/tombala/' },
   okey: { a: 'Elindeki 14 taşı perlere (seri ya da küt) ayırıp ilk bitiren ol.',
     n: ['Sıra sana gelince ortadan ya da solundakinin attığı taştan bir taş çek.', 'Taşlarını sürükleyerek ıstakanda diz; sonra bir taşı sürükleyip at.', 'Seri: aynı renkte art arda en az 3 sayı. Küt: aynı sayının farklı renkleri (3–4 taş).', 'Okey taşı her taşın yerine geçer. 14 taş perlere ayrılınca ya da 7 çift olunca bitir.'], k: '../oyun-kurallari/okey/' },
   okey101: { a: 'Elini 101 ile ya da beş çiftle aç, masadaki perlere taş işle ve ilk bitiren ol.',
