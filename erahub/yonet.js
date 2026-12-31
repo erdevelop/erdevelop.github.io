@@ -65,7 +65,7 @@ function ayrinti(){
     v.ad=v.ad.toLowerCase();yap(k?'kaydet':'ekle',v,()=>{kim=null});
   };
   const acik=k&&!k.kapali;
-  return[dug('Kişilere dön',()=>{kim=null;ciz(true)},'duz'),e('div',{className:'baslik'},e('h1',{tabIndex:-1},k?k.ad:'Yeni kişi'),k&&rozet(k)),yeni&&sifreKarti(),
+  return[dug('Kişilere dön',()=>{kim=null;ciz(true)},'duz'),e('div',{className:'baslik'},e('h1',{tabIndex:-1},k?k.ad:'Yeni kişi'),k&&rozet(k)),k&&yeni?.ad==k.ad&&sifreKarti(),
     e('section',{className:'kart'},!k&&[e('label',{htmlFor:'yad',style:'margin-top:0'},'Ad'),ad],
       e('h2',k?{}:{style:'margin-top:20px'},'Programlar'),e('div',{className:'sec'},d.programlar.map((p,i)=>e('label',{},sec[i],p.ad+(p.kilitli?'':' (henüz göremez)')))),uy,
       e('label',{htmlFor:'ygun'},'Son gün (boşsa süresiz)'),e('div',{className:'dizi',style:'margin-top:0'},gun,dug('1 ay',()=>ay(1),'duz'),dug('3 ay',()=>ay(3),'duz'),dug('1 yıl',()=>ay(12),'duz'),dug('Süresiz',()=>{gun.value=''},'duz')),
@@ -78,7 +78,7 @@ function ayrinti(){
 function ciz(odak){
   const logo=document.querySelector('main svg').cloneNode(true);
   kutu.replaceChildren(e('div',{className:'ust'},logo,e('b',{},'EraHub yönetim'),dug('Çıkış',async()=>{const p=iste('cikis').catch(()=>{});bitir('Çıkış yapıldı.');await p},'ikinci')),...(kim===null?liste():ayrinti()).flat().filter(Boolean));
-  if(odak){scrollTo(0,0);kutu.querySelector(yeni?'.yeni h2':'h1').focus({preventScroll:true})}
+  if(odak){scrollTo(0,0);(kutu.querySelector('.yeni h2')||kutu.querySelector('h1')).focus({preventScroll:true})}
 }
 // Sunucu 15 dakika işlem gelmeyince oturumu bitirir; sayfa da aynı anda ekranı boşaltır, bir dakika kala sorar.
 function bekle(){
@@ -87,5 +87,4 @@ function bekle(){
   else if(kalan<6e4&&!b)kutu.prepend(e('div',{className:'bant',role:'status'},'Oturum bir dakika içinde kapanacak.',dug('Devam et',async()=>{try{await iste('liste');kutu.querySelector('.bant')?.remove()}catch(x){if(x.message)goster(x.message)}})));
 }
 window.yonetAc=(k,a,durum)=>{kok=k;anahtar=a;d=durum;kim=yeni=null;son=Date.now();clearInterval(saat);saat=setInterval(bekle,5000);document.body.classList.add('yonet');document.body.append(kutu);ciz(true)};
-if(top!==self&&!window.DENEME)document.body.replaceChildren();
 })();

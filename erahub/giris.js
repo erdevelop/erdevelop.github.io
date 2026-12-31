@@ -1,6 +1,8 @@
 // Ad ve şifreyi yalnız adres.json'daki sunucu denetler; EraHub.exe de oradan iner.
 // Yönetici girerse ve hpMax'te açılmışsa telefondaki kod sorulur, yönetim ekranı (yonet.js) ancak ondan sonra yüklenir.
 const $=i=>document.getElementById(i);
+// Başka bir sitenin içine gömülürse açılmaz: şifre ve kod yalnız kendi adresinde yazılır.
+if(top!==self&&!window.DENEME){document.body.replaceChildren();throw Error('gömülü açılmaz')}
 const KAPALI='Bağlantı kurulamadı. Biraz sonra yeniden dene. Kod: W10';
 const YANLIS={401:'Ad veya şifre yanlış.',403:'Ad veya şifre yanlış.',404:'EraHub henüz yayınlanmamış.',410:'Girişin kapatılmış ya da süresi bitmiş. Hesabı sana veren kişiye sor.',429:'Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden dene.'};
 let kok='',oturum=null,yaz=null;
