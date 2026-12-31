@@ -47,19 +47,20 @@ const KL = {
   tac: { oz: 1, i: '👑', n: ['Taç kalesi', 'Crown castle'], k: ['insa'], m: -.05, d: ['yapım süresi', 'building time'], ac: ['5 turnuva kupası', '5 tournament trophies'], f: '' },
   ejderha: { oz: 1, i: '🐲', n: ['Altın ejderha kalesi', 'Golden dragon castle'], k: ['guc'], m: .04, d: ['savaş gücü', 'battle power'], ac: ['Arenada Elmas ligi', 'Diamond league in the Arena'], f: '' }
 };
-/* 17.397: Taş kale ana bina seviyesiyle büyür: Sv 1'de minik kulübe, Sv 30'da eski ana kale resmi, Sv 80'de saray (Erdal).
-   Her satır: [seviye, boy (ana kaleye oranı), haritada sancak direğinin dibi (resim enine oran), ad]. Resimler sahne/ ve bina/kale-sv<seviye>.webp;
-   sv 30 = main.webp. Özel görünümlerin (Buz, Altın…) resmi değişmez, yalnız boyu büyür. */
+/* 17.397: Taş kale ana bina seviyesiyle büyür: Sv 1'de minik kulübe, Sv 80'de saray (Erdal).
+   Her satır: [seviye, boy (ana kaleye oranı), haritada sancak direğinin dibi (resim enine oran), ad, kademe resminin eni (ana kaleye oranı)]. Resimler sahne/ ve bina/kale-sv<seviye>.webp;
+   Özel görünümlerin (Buz, Altın…) resmi değişmez, yalnız boyu büyür.
+   17.404: kademeler öbür binaların tarzında, iki kat net yeniden çizildi; avluya sığsın diye enleri ayrı (son sütun). */
 const KL_KAD = [
-  [1, .64, .68, ['Kulübe', 'Cabin']], [3, .7, .68, ['Uzun ev', 'Longhouse']], [6, .78, .83, ['Konak', 'Manor']], [10, .84, .8, ['Taş kule', 'Stone tower']],
-  [15, .9, .77, ['Küçük kale', 'Small keep']], [20, .95, .83, ['Surlu kale', 'Walled castle']], [25, 1, .88, ['Dört kuleli kale', 'Four-tower castle']], [30, 1, .8, ['Büyük kale', 'Great castle']],
-  [40, 1.05, .85, ['Sivri kuleli kale', 'Spired castle']], [50, 1.09, .93, ['Ulu kale', 'Grand castle']], [65, 1.13, .91, ['Kraliyet kalesi', 'Royal castle']], [80, 1.17, .96, ['Altın saray', 'Golden palace']]
+  [1, .64, .7, ['Kulübe', 'Cabin'], .5], [3, .7, .68, ['Uzun ev', 'Longhouse'], .57], [6, .78, .66, ['Konak', 'Manor'], .66], [10, .84, .78, ['Taş kule', 'Stone tower'], .72],
+  [15, .9, .78, ['Küçük kale', 'Small keep'], .77], [20, .95, .78, ['Surlu kale', 'Walled castle'], .81], [25, 1, .68, ['Dört kuleli kale', 'Four-tower castle'], .85], [30, 1, .78, ['Büyük kale', 'Great castle'], .88],
+  [40, 1.05, .7, ['Sivri kuleli kale', 'Spired castle'], .89], [50, 1.09, .7, ['Ulu kale', 'Grand castle'], .9], [65, 1.13, .72, ['Kraliyet kalesi', 'Royal castle'], .91], [80, 1.17, .76, ['Altın saray', 'Golden palace'], .94]
 ];
-const KL_KADB = [512, 560, .7]; // kademe resimlerinin eni, boyu ve taban ortasının yüksekliği (main.webp: 512, 512, KI_YENI.main)
+const KL_KADB = [1024, 1000, .7]; // kademe resimlerinin eni, boyu ve taban ortasının yüksekliği (main.webp: 512, 512, KI_YENI.main)
 function klKad(sv) { let i = 0; for (let n = 1; n < KL_KAD.length; n++) if ((sv || 1) >= KL_KAD[n][0]) i = n; return i; }
 function klKadBen() { try { return klKad(S.lv.main); } catch (e) { return 0; } }
 function klOlcek() { return KL_KAD[klKadBen()][1]; }
-function klKadYol(tur, i) { const v = KL_KAD[i][0]; return v === 30 ? 'kucuk-krallik/' + tur + '/main.webp?v=' + (tur === 'bina' ? 4 : 3) : 'kucuk-krallik/' + tur + '/kale-sv' + v + '.webp?v=1'; }
+function klKadYol(tur, i) { return 'kucuk-krallik/' + tur + '/kale-sv' + KL_KAD[i][0] + '.webp?v=2'; }
 // kademe atlayınca kısa kutlama: üstte küçük kart (oyunu durdurmaz); açık pencere, savaş sahnesi ya da çağ töreni varken bekler
 function klKadKontrol() {
   const K = kale(), i = klKadBen();
@@ -135,9 +136,9 @@ function klUygula() {
   const id = kale().s || 'tas', B = KL[id] || KL.tas, h = im.getAttribute('href') || '';
   // süzgeç resmin kabına (kkic) konur: koy.js'teki CSS filter kuralı resmin kendi filter niteliğini ezer
   const set = function (a, v) { const el = a === 'filter' ? (im.parentNode && im.parentNode.classList && im.parentNode.classList.contains('kkic') ? im.parentNode : im) : im; if (v == null) { if (el.hasAttribute(a)) el.removeAttribute(a); } else if (el.getAttribute(a) !== v) el.setAttribute(a, v); };
-  const i = klKadBen(), oz = klResim(id, 'sahne'), kd = !oz && KL_KAD[i][0] !== 30, ol = KL_KAD[i][1];
+  const i = klKadBen(), oz = klResim(id, 'sahne'), kd = !oz, ol = KL_KAD[i][oz ? 1 : 4];
   // boy ve yer: taban ortası hep aynı noktada kalır
-  const w = KOY_EN.main * ol, b = w * KI_KALE_BAS * (kd ? KL_KADB[1] / KL_KADB[0] : 1);
+  const w = KOY_EN.main * ol, b = w * (kd ? KL_KADB[1] / KL_KADB[0] : KI_KALE_BAS);
   set('x', (-w / 2).toFixed(1)); set('y', (-b * (kd ? KL_KADB[2] : KI_YENI.main)).toFixed(1)); set('width', w.toFixed(1)); set('height', b.toFixed(1));
   const sk = g.querySelector('.kkisk'); if (sk) sk.setAttribute('transform', 'scale(' + ol + ')');
   const bi = document.querySelector('#c-main>.bimg'), by = klKadYol('bina', i); if (bi && bi.getAttribute('src') !== by) bi.setAttribute('src', by);
