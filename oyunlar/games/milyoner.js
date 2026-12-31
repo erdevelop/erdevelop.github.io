@@ -26,6 +26,7 @@ function gununSecimi(g, H) {   /* her kademe sabit bir karışık sırayla döne
 /* İngilizce sorular oyunlar/veri/milyoner-en.txt'te: 'no|soru|doğru|yanlış|yanlış|yanlış' (no = Türkçe havuzdaki sıra, kademe oradan alınır) */
 const enHavuz = metin => metin.trim().split('\n').map(s => { const [no, q, ...c] = s.split('|'), x = HAVUZ[+no]; return x && c.length === 4 ? { i: +no, k: x.k, q, c } : null; }).filter(Boolean);
 if (typeof module !== 'undefined' && module.exports) { module.exports = { HAVUZ, secim, gununSecimi, ODUL, BARAJ, enHavuz }; return; }
+window.MILYONER_HAVUZ = HAVUZ;   /* Bilgi Yarışması (bilgiyarisi.js) aynı soruları kullanır */
 let HEN = null;
 if (!window.registerGame) return;
 const gun = () => window.Seri ? Seri.bugun() : Math.floor(Date.now() / 864e5);
