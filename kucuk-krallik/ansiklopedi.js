@@ -15,9 +15,33 @@ const ANS_KAY_AD = { w: ['Odun', 'Wood'], s: ['Taş', 'Stone'], f: ['Yemek', 'Fo
 function ansBedel(c) { if (!c) return ''; return Object.keys(c).map(function (r) { return (typeof fmt === 'function' ? fmt(c[r]) : c[r]) + ' ' + ansL(ANS_KAY_AD[r]).toLowerCase(); }).join(', '); }
 function ansCagAd(n) { return typeof CY_AD !== 'undefined' && CY_AD[n - 1] ? ansL(CY_AD[n - 1]) : String(n); }
 
+// 17.401: ana binayla büyüyen kale kademelerinin açıklamaları (kale.js KL_KAD ile aynı sırada)
+const ANS_KAD = [
+  ['Krallığının başladığı yer: sazdan çatılı minik bir kulübe, önünde yanan bir ateş.', 'Where your kingdom begins: a tiny thatched cabin with a fire burning in front.'],
+  ['Taş temelli ahşap bir uzun ev ve yanında küçük bir gözcü kulesi.', 'A timber longhouse on a stone footing, with a small lookout post beside it.'],
+  ['İki katlı konak, ahşap kulesi ve çevresini saran kazık çit.', 'A two-storey manor with a wooden tower, ringed by a palisade.'],
+  ['İlk taş kule: yanında ahşap salon, önünde kapılı alçak duvar.', 'The first stone tower, with a timber hall and a low gated wall.'],
+  ['Üç katlı taş kale ve avluyu çepeçevre saran sur.', 'A three-storey stone keep inside a full curtain wall.'],
+  ['Daha yüksek bir kale, köşe kuleli surlar ve avluda küçük bir şapel.', 'A taller keep, walls with corner towers and a small chapel in the yard.'],
+  ['Dört köşe kulesi, büyük salonlar ve çift kuleli kapı.', 'Four corner towers, great halls and a twin-towered gatehouse.'],
+  ['Kat kat yükselen surları ve bayraklı ana kulesiyle büyük taş kale.', 'The great stone castle, with rising walls and a bannered main tower.'],
+  ['Sivri çatılı yuvarlak kuleler kalenin dört yanını korur.', 'Round towers with pointed roofs guard every side of the castle.'],
+  ['Ana kuleyi saran ince kuleler ve yüksek pencereli büyük salon.', 'Slender turrets around the keep and a great hall with tall windows.'],
+  ['Açık renk taştan, üç kat yükselen kraliyet kalesi ve işlemeli kapısı.', 'A royal castle of pale stone in three tiers, with a carved gatehouse.'],
+  ['Kalenin son hâli: altın süslemeli çatılar, köprülerle bağlı kuleler ve göğe uzanan ana kule.', 'The final form: gold-trimmed roofs, towers joined by bridges and a main spire reaching for the sky.']
+];
+// kademe resminin yolu; kale-sv30 = main.webp'nin kopyası (ayrı ad: dokununca Ana bina değil kademe bilgisi açılsın)
+function ansKadYol(i) { return 'kucuk-krallik/bina/kale-sv' + KL_KAD[i][0] + '.webp?v=1'; }
+
 // buyut.js'nin tanımadığı resimler için ad/açıklama: { ad, satir, ack }
 function ansBilgi(src, B) {
   let m;
+  if ((m = /bina\/kale-sv(\d+)\.webp/i.exec(src)) && typeof KL_KAD !== 'undefined') {
+    const v = +m[1], i = KL_KAD.findIndex(function (k) { return k[0] === v; }); if (i < 0) return false;
+    const l = (S.lv && S.lv.main) || 1, su = klKad(l);
+    B.ad = ansL(KL_KAD[i][3]); B.satir = kkL('Ana bina Sv ', 'Main building Lv ') + v + ' · ' + (i === su ? kkL('şu anki kademen', 'your current stage') : i < su ? kkL('geçtin', 'passed') : (v - l) + kkL(' seviye kaldı', v - l === 1 ? ' level to go' : ' levels to go'));
+    B.ack = ansL(ANS_KAD[i]); return true;
+  }
   if ((m = /ikon\/kl-([a-z]+)\.webp/i.exec(src)) && typeof KL !== 'undefined' && KL[m[1]]) {
     const X = KL[m[1]], v = typeof kale === 'function' && kale().a && kale().a[m[1]];
     B.ad = ansL(X.n); B.satir = kkL('Kale görünümü', 'Castle look') + ' · ' + (v ? kkL('sende var', 'owned') : kkL('Açılış: ', 'Unlock: ') + ansL(X.ac));
@@ -136,6 +160,7 @@ const ANS_KAT = [
   { id: 'hava', ik: '', e: '⛅', b: ['Hava durumları', 'Weather'], f: function () { return typeof HAVA === 'undefined' ? [] : Object.keys(HAVA).map(function (k) { return ansP('ikon/hava-' + k + '.webp', HAVA[k].i); }); } },
   { id: 'felaket', ik: 'b-felaket', b: ['Felaketler ve önlemler', 'Disasters and precautions'], f: function () { return ['fel-yangin', 'fel-salgin', 'fel-kitlik', 'onl-kuyu', 'onl-sifa', 'onl-ambar'].map(function (k) { return ansP('ikon/' + k + '.webp', '⚠️'); }); } },
   { id: 'sus', ik: 'b-sus', b: ['Köy süsleri', 'Decorations'], f: function () { return typeof SUS === 'undefined' ? [] : SUS.map(function (x) { const R = ansP('sus/' + x.id + '.webp', x.i); if (x.c) R.satir += (R.satir ? ' · ' : '') + ansBedel(susBedel(x)); return R; }); } },
+  { id: 'kalekad', ik: '', e: '🏰', b: ['Kale kademeleri', 'Castle stages'], f: function () { return typeof KL_KAD === 'undefined' ? [] : KL_KAD.map(function (k, i) { const y = ansKadYol(i); return ansSatir(y, '🏰', ansYol(y)); }); } }, // 17.401: ana binayla büyüyen kale
   { id: 'kale', ik: 'b-kalegorunum', b: ['Kale görünümleri', 'Castle looks'], f: function () { return typeof KL === 'undefined' ? [] : Object.keys(KL).map(function (k) { return ansP('ikon/kl-' + k + '.webp', KL[k].i); }); } },
   { id: 'muze', ik: 'b-muze', b: ['Müze eserleri', 'Museum pieces'], f: function () { const o = []; if (typeof MUZE === 'undefined') return o; MUZE.forEach(function (C) { o.push(ansP('ikon/muz-' + C.id + '.webp', C.i)); C.e.forEach(function (e) { o.push(ansP('ikon/me-' + e[0] + '.webp', e[1])); }); }); return o; } },
   { id: 'basarim', ik: '', e: '🏅', b: ['Başarım madalyaları', 'Achievement medals'], f: function () { return typeof ACH === 'undefined' ? [] : ACH.map(function (a) { return ansP('ikon/ach-' + a[1] + a[2] + '.webp', '🏅'); }); } },
