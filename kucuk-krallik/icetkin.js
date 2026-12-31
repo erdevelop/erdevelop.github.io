@@ -36,7 +36,7 @@ const ICE = {
 };
 // binaya özgü süs sözleri (bağlamlı söz yoksa ya da sırayla dokununca)
 const ICE_LAF = {
-  main: [['Taht salonu bugün çok sakin, efendim.', 'The throne hall is quiet today, my lord.'], ['Haritadaki krallıklar sizi konuşuyor.', 'The kingdoms on the map speak of you.']],
+  main: [['Burası bugün çok sakin, efendim.', 'It is quiet in here today, my lord.'], ['Haritadaki krallıklar sizi konuşuyor.', 'The kingdoms on the map speak of you.']],
   inf: [['Kalkanını yukarıda tut, kılıcını aşağıda!', 'Shield up, sword low!'], ['Bir piyade, on okçuya bedeldir derler.', 'They say one footman is worth ten archers.']],
   spear: [['Mızrak süvariyi durdurur, unutma!', 'The pike stops the horse, remember!'], ['Sıra bozulmaz, mızraklar ileri!', 'Hold the line, pikes forward!']],
   arch: [['Rüzgâr soldan, biraz sağa nişan al.', 'Wind from the left, aim a little right.'], ['Her ok bir nefes: çek, tut, bırak.', 'Every arrow is a breath: draw, hold, loose.']],
