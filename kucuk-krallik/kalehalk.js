@@ -5,7 +5,7 @@
    var: resmi hazır kademeler; listede olmayan kademede İnsanların kalesi ve adı görünür.
    k: her kademenin [ad, açıklama] çiftleri, KL_KAD sırasıyla. Yalnızca tanımlar. */
 const KL_HALK = {
-  elf: { var: [], k: [
+  elf: { var: [65], k: [
     [['Dal barınağı', 'Branch shelter'], ['Yaşlı bir ağacın köküne yaslanmış, yapraklarla örtülü küçük bir barınak.', 'A small leaf-covered shelter resting against the roots of an old tree.']],
     [['Kök evi', 'Root house'], ['Kıvrık çatılı ahşap bir ev; direkleri canlı ağaç gövdeleri.', 'A timber house with a curved roof, its posts still living trunks.']],
     [['Orman konağı', 'Woodland manor'], ['Zarif kemerli iki katlı konak ve ağaca kurulu gözcü yuvası.', 'A two-storey manor with graceful arches and a lookout nest in a tree.']],
@@ -19,7 +19,7 @@ const KL_HALK = {
     [['Orman tahtı', 'Forest throne'], ['Kökleri surlara karışmış dev bir ağacı saran beyaz kraliyet kalesi.', 'A white royal castle wrapped around a giant tree whose roots join the walls.']],
     [['Sonsuz bahar sarayı', 'Palace of endless spring'], ['Son hâli: gümüş ve altın yapraklı kuleler, dalların üstünde asılı salonlar ve ışıyan ağaç.', 'The final form: towers leafed in silver and gold, halls hung among the boughs and a glowing tree.']]
   ] },
-  ork: { var: [], k: [
+  ork: { var: [65], k: [
     [['Post çadırı', 'Hide tent'], ['Kemik direkli, postla örtülü bir çadır ve önünde büyük bir ateş.', 'A hide tent on bone poles with a big fire in front.']],
     [['Kabile obası', 'Tribal lodge'], ['Uzun bir post çatı, boynuzlu direkler ve savaş davulu.', 'A long hide-roofed lodge, horned posts and a war drum.']],
     [['Kazık ordugâh', 'Stake camp'], ['Kalın kütüklerden iki katlı bir salon, çevresinde sivri kazıklar.', 'A two-storey hall of thick logs ringed by sharpened stakes.']],
@@ -33,7 +33,7 @@ const KL_HALK = {
     [['Kızıl taht', 'Red throne'], ['Üç kat yükselen kara kale; kapısı dev bir canavar ağzı gibi açılır.', 'A black castle in three tiers whose gate opens like a giant maw.']],
     [['Bozkır kıyameti', 'Doom of the steppe'], ['Son hâli: dev dişlerle taçlanmış ana kule, erimiş demir akan oluklar ve durmayan ocaklar.', 'The final form: a main tower crowned with giant tusks, channels of molten iron and forges that never sleep.']]
   ] },
-  buyucu: { var: [], k: [
+  buyucu: { var: [65], k: [
     [['Çırak kulübesi', "Apprentice's hut"], ['Eğri çatılı minik bir kulübe ve önünde ışıldayan küçük bir kristal.', 'A tiny hut with a crooked roof and a small glowing crystal in front.']],
     [['Simya evi', "Alchemist's house"], ['Bacasından renkli duman çıkan taş temelli ev ve bir gözlem çardağı.', 'A stone-footed house with coloured smoke and a little observatory stand.']],
     [['Rün konağı', 'Rune manor'], ['Duvarlarına rünler kazınmış iki katlı konak ve teleskoplu kulesi.', 'A two-storey manor carved with runes, with a telescope tower.']],
