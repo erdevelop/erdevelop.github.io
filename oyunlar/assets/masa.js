@@ -60,6 +60,8 @@ function odaAc(oyun, kod) {
     dinle(f) { dinleyen.add(f); if (veri) f(veri); return () => dinleyen.delete(f); },
     /* durumu yaz: beklenen sürüm değiştiyse yazmaz (başkası önce davranmış) */
     async yaz(s, beklenen) { const b = beklenen == null ? oda.surum() : beklenen, m = JSON.stringify(s); const r = await DB.tx(kok + '/g', c => { const v = (c && c.v) || 0; if (v !== b) return; return { v: v + 1, s: m }; }); return r.ok; },
+    /* durumu sunucudaki son hâli üstünde değiştir: aynı anda çok kişi yazarken (parti oyunları) kimsenin yazdığı kaybolmaz. f(durum) false dönerse yazılmaz */
+    async isle(f) { const r = await DB.tx(kok + '/g', c => { if (!c || !c.s) return c; const d = JSON.parse(c.s); if (f(d) === false) return; return { v: (c.v || 0) + 1, s: JSON.stringify(d) }; }); return r.ok; },
     async baslat(s) { const m = JSON.stringify(s); const r = await DB.tx(kok + '/g', c => c ? undefined : { v: 1, s: m }); if (r.ok) { await DB.update(kok, { d: 1 }); canli(); } return r.ok; },
     bitir() { return DB.update(kok, { d: 2 }).catch(() => { }); },
     /* hazır ifadeler: masa/<oyun>/oda/<kod>/m/<uid> = { i, t } */
@@ -92,7 +94,7 @@ function izleAc(oyun, kod) {
     koltuklar() { const K = Array.from({ length: (veri && veri.k) || 2 }, () => null); if (veri && veri.o) for (const u in veri.o) { const o = veri.o[u]; if (o && o.k >= 0 && o.k < K.length) K[o.k] = { uid: u, n: o.n || '?', var: !o.x }; } return K; },
     yonetici() { return false; }, durum() { try { return veri && veri.g && veri.g.s ? JSON.parse(veri.g.s) : null; } catch (e) { return null; } },
     surum() { return (veri && veri.g && veri.g.v) || 0; }, dinle(f) { dinleyen.add(f); if (veri) f(veri); return () => dinleyen.delete(f); },
-    async yaz() { return false; }, async baslat() { return false; }, bitir() { }, mesaj() { }, mesajDinle() { return () => { }; }, yeniden() { return Promise.resolve(); },
+    async yaz() { return false; }, async isle() { return false; }, async baslat() { return false; }, bitir() { }, mesaj() { }, mesajDinle() { return () => { }; }, yeniden() { return Promise.resolve(); },
     async ayril() { if (kapat) kapat(); kapat = null; dinleyen.clear(); if (rozet) rozet.remove(); rozet = null; document.body.classList.remove('ms-izliyor'); } };
   kapat = DB.on(kok, v => { veri = v; dinleyen.forEach(f => { try { f(v); } catch (e) { console.error(e); } }); });
   rozet = document.createElement('div'); rozet.className = 'ms-izle-rozet'; rozet.textContent = '👀 İzliyorsun'; document.body.appendChild(rozet); document.body.classList.add('ms-izliyor');
@@ -127,7 +129,7 @@ async function hizli(oyun, koltuk, ad) {
 /* ---------- haftalık sıralama ve karşılıklı skor ----------
    masa_sira/<yıl-hafta>/<uid> = { n: ad, g: galibiyet, o: oyun, t }  (yalnız en az iki kişinin oynadığı çevrimiçi oyunlar sayılır)
    Karşılıklı skor bu cihazda tutulur: aynı rakiple (anonim kimliğiyle) tüm zamanlar. */
-const ADLAR_OYUN = { tavla: 'Tavla', okey: 'Okey', okey101: '101 Okey', batak: 'Batak', king: 'King', tombala: 'Tombala', mangala: 'Mangala', dokuztas: 'Dokuz Taş', amiral: 'Amiral Battı', kelimemasasi: 'Kelime Masası', pisti: 'Pişti', dama: 'Dama', satranc: 'Satranç', bombaci: 'Bombacı', kizma: 'Kızma Birader', yilan: 'Yılan', dorttas: 'Dört Taş', reversi: 'Reversi', zar: 'Zar Oyunu', renkkart: 'Renk Kartları', isimsehir: 'İsim Şehir', cizbil: 'Çiz Bil', sayiavi: 'Sayı Avı', bestebir: 'Beşte Bir', xox: 'XOX', domino: 'Domino', bilardo: 'Bilardo' };
+const ADLAR_OYUN = { tavla: 'Tavla', okey: 'Okey', okey101: '101 Okey', batak: 'Batak', king: 'King', tombala: 'Tombala', mangala: 'Mangala', dokuztas: 'Dokuz Taş', amiral: 'Amiral Battı', kelimemasasi: 'Kelime Masası', pisti: 'Pişti', dama: 'Dama', satranc: 'Satranç', bombaci: 'Bombacı', kizma: 'Kızma Birader', yilan: 'Yılan', dorttas: 'Dört Taş', reversi: 'Reversi', zar: 'Zar Oyunu', renkkart: 'Renk Kartları', isimsehir: 'İsim Şehir', cizbil: 'Çiz Bil', sayiavi: 'Sayı Avı', bestebir: 'Beşte Bir', xox: 'XOX', domino: 'Domino', bilardo: 'Bilardo', bilgiyarisi: 'Bilgi Yarışması', casuskim: 'Casus Kim', benkimim: 'Ben Kimim', vampirkoylu: 'Vampir Köylü' };
 function hafta(d) { d = d || new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), g = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - g); const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return y + '-' + String(w).padStart(2, '0'); }
 function haftaAraligi() { const d = new Date(), g = (d.getDay() + 6) % 7, a = new Date(d.getFullYear(), d.getMonth(), d.getDate() - g), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6), f = x => x.toLocaleDateString(window.Dil && Dil.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' }); return f(a) + ' – ' + f(b); }
 const KARSI = 'ob-masa-karsi', SAYILAN = 'ob-masa-sayilan';
@@ -272,7 +274,8 @@ const CSS = `
 .ms-izliyor [data-a=yine],.ms-izliyor [data-a=teslim],.ms-izliyor [data-a=bitir],.ms-izliyor [data-a=at],.ms-izliyor [data-a=ac],.ms-izliyor [data-a=geri],.ms-izliyor [data-a=ipucu]{display:none!important}
 .ms-karsi{font-size:12.5px!important;font-weight:800!important;color:var(--accent-ink)!important;margin:0}
 `;
-/* lobi(kok, { oyun, koltuk, baslik, enAz, botlu, onOda(oda), onGeri() }) : oda kurulup oyun başlayınca onOda çağrılır */
+/* lobi(kok, { oyun, koltuk, baslik, enAz, botlu, onOda(oda), onGeri() }) : oda kurulup oyun başlayınca onOda çağrılır
+   eksik: boş koltukla, bilgisayar oturmadan başlatılabilir · ozel: yalnız arkadaş odası (yabancıyla hızlı eşleşme ve izleme yok) */
 function lobi(kok, o) {
   if (!document.getElementById('ms-css')) { const s = document.createElement('style'); s.id = 'ms-css'; s.textContent = CSS; document.head.appendChild(s); }
   let oda = null, birak = null, bitti = false;
@@ -280,13 +283,13 @@ function lobi(kok, o) {
   const KSK = 'ob-masa-koltuk-' + o.oyun, koltukSayi = () => { if (!o.koltukSec) return o.koltuk; let n = o.koltuk; try { n = +localStorage.getItem(KSK) || o.koltuk; } catch (e) { } return Math.max(o.koltukSec[0], Math.min(o.koltukSec[1], n)); };
   const q = s => el.querySelector(s), hata = m => { const h = q('.ms-hata'); if (h) h.textContent = m || ''; };
   function giris() {
-    el.innerHTML = `<h3>🌐 ${esc(o.baslik)} · çevrimiçi</h3><p>Adını yaz; hızlı eşleş ya da bir arkadaşınla özel oda kur. Hesap gerekmez.</p>
+    el.innerHTML = `<h3>🌐 ${esc(o.baslik)} · çevrimiçi</h3><p>${o.ozel ? 'Adını yaz; oda kur ve kodu ailene, arkadaşlarına gönder. Hesap gerekmez.' : 'Adını yaz; hızlı eşleş ya da bir arkadaşınla özel oda kur. Hesap gerekmez.'}</p>
       <input id="ms-ad" maxlength="14" placeholder="Adın" value="${esc(adAl())}" autocomplete="off">
       ${o.koltukSec ? `<div class="ms-ks"><span>Masa</span><button class="ms-mini" data-ks="-1">−</button><b id="ms-ksn">${koltukSayi()} kişi</b><button class="ms-mini" data-ks="1">+</button></div>` : ''}
-      <button class="ms-b ana" data-a="hizli">⚡ Hızlı eşleş</button>
-      <div class="ms-sat"><button class="ms-b" data-a="kur">🔒 Özel oda kur</button><button class="ms-b" data-a="kodla">🔑 Koda katıl</button></div>
+      ${o.ozel ? '' : '<button class="ms-b ana" data-a="hizli">⚡ Hızlı eşleş</button>'}
+      <div class="ms-sat"><button class="ms-b${o.ozel ? ' ana' : ''}" data-a="kur">🔒 Özel oda kur</button><button class="ms-b" data-a="kodla">🔑 Koda katıl</button></div>
       <div class="ms-sat" id="ms-kodsat" hidden><input id="ms-kod" maxlength="5" placeholder="KOD" autocomplete="off" style="text-transform:uppercase;letter-spacing:.2em;text-align:center"><button class="ms-b ana" data-a="katil" style="flex:.6">Katıl</button></div>
-      <div class="ms-hata"></div><div class="ms-sat"><button class="ms-b" data-a="arkadas">👥 Arkadaşlar</button><button class="ms-b" data-a="izleListe">👀 İzle</button><button class="ms-b" data-a="sira">🏆 Sıralama</button></div>
+      <div class="ms-hata"></div><div class="ms-sat"><button class="ms-b" data-a="arkadas">👥 Arkadaşlar</button>${o.ozel ? '' : '<button class="ms-b" data-a="izleListe">👀 İzle</button>'}<button class="ms-b" data-a="sira">🏆 Sıralama</button></div>
       ${ELO_OYUN.includes(o.oyun) ? '<button class="ms-b" data-a="elo" id="ms-elo">🏅 Puanın yükleniyor…</button>' : ''}
       <button class="ms-tur" data-a="turnuva" id="ms-tur"></button><button class="ms-b" data-a="geri">‹ Geri</button>`;
     turSaat(); arkaPlan();
@@ -316,7 +319,7 @@ function lobi(kok, o) {
     const T = turnuva();
     el.innerHTML = `<h3>🏆 Cumartesi Turnuvası</h3><p>${T.acik ? `<b>Şu an sürüyor!</b> Bitimine ${sure(T.kalan)}.` : T.sayar ? 'Turnuva bitti; son oyunlar sayılıyor.' : `${T.tarih} turnuvasının sonuçları. Sıradaki turnuva cumartesi 20.00’de, ${sure(T.kalan)} sonra.`}</p>
       <p>Cumartesi 20.00–23.00 arasında biten, en az iki kişinin oynadığı bütün çevrimiçi masa oyunları (tavla, okey, 101, batak, king, pişti, dama, satranç) sayılır. En çok galibiyet alan birinci olur; eşitlikte daha az oyunla kazanan öne geçer.</p>
-      <div class="ms-sira"><div class="bos">Yükleniyor…</div></div><p id="ms-ben"></p>${T.acik ? '<button class="ms-b ana" data-a="hizli2">⚡ Hemen bir maça katıl</button>' : ''}<button class="ms-b" data-a="girisDon">‹ Geri</button>`;
+      <div class="ms-sira"><div class="bos">Yükleniyor…</div></div><p id="ms-ben"></p>${T.acik && !o.ozel ? '<button class="ms-b ana" data-a="hizli2">⚡ Hemen bir maça katıl</button>' : ''}<button class="ms-b" data-a="girisDon">‹ Geri</button>`;
     try {
       const R = await turnuvaSirala(T.sayar ? T.anahtar : T.gosterilen); if (!el.querySelector('.ms-sira')) return;
       el.querySelector('.ms-sira').innerHTML = R.liste.length ? R.liste.map((x, i) => `<div class="${x.u === UID ? 'sen' : ''}"><b>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</b><span>${esc(x.n || '?')}${x.u === UID ? ' (sen)' : ''}</span><b>${x.g}</b><i>${x.o} oyun</i></div>`).join('') : `<div class="bos">${T.sayar ? 'Henüz biten oyun yok. İlk galibiyeti sen al!' : 'Bu turnuvada oyun bitmedi.'}</div>`;
@@ -360,13 +363,13 @@ function lobi(kok, o) {
       if (v.d >= 1 && v.g) { bitti = true; if (birak) birak(); return o.onOda(oda); }
       const K = oda.koltuklar(), n = K.filter(Boolean).length, yon = oda.yonetici(), link = location.origin + location.pathname + '?masa=' + oda.kod + '#o/' + o.oyun;
       el.innerHTML = `<h3>${v.a ? '⚡ Rakip aranıyor…' : '🔒 Özel oda'}</h3><div class="ms-kod">${oda.kod}</div>
-        <p>${v.a ? 'Biri gelince oyun başlar. Kodu arkadaşına da verebilirsin.' : 'Bu kodu ya da bağlantıyı arkadaşına gönder.'}</p>
+        <p>${v.a ? (o.eksik ? 'Yeterli kişi gelince kurucu başlatır.' : 'Biri gelince oyun başlar.') + ' Kodu arkadaşına da verebilirsin.' : 'Bu kodu ya da bağlantıyı arkadaşına gönder.'}</p>
         <div class="ms-sat"><button class="ms-b" data-a="kopya">🔗 Bağlantıyı kopyala</button>${navigator.share ? '<button class="ms-b" data-a="paylas">📤 Paylaş</button>' : ''}</div>
-        <div class="ms-o">${K.map((x, i) => x ? `<div>${x.uid === oda.uid ? '🟢' : '🔵'} ${esc(x.n)}${x.uid === oda.uid ? ' (sen)' : ''}<i>${(() => { const k = x.uid !== oda.uid && karsi(o.oyun, x.uid), P = []; if (k && (k.g + k.k + k.b)) P.push(`aranızda ${k.g}–${k.k}${k.b ? '–' + k.b : ''}`); if (i === 0) P.push('kurucu'); return P.join(' · '); })()}</i></div>` : `<div class="bos">⚪ ${o.botlu ? 'boş (başlayınca bilgisayar oturur)' : 'bekleniyor…'}</div>`).join('')}</div>
-        ${yon ? `<button class="ms-b ana" data-a="baslat" ${n >= o.enAz ? '' : 'disabled'}>${n >= K.length ? 'Başlat' : o.botlu && n >= o.enAz ? 'Boş koltuklara bilgisayar otursun, başlat' : 'Oyuncu bekleniyor…'}</button>` : '<p style="text-align:center">Kurucunun başlatması bekleniyor…</p>'}
+        <div class="ms-o">${K.map((x, i) => x ? `<div>${x.uid === oda.uid ? '🟢' : '🔵'} ${esc(x.n)}${x.uid === oda.uid ? ' (sen)' : ''}<i>${(() => { const k = x.uid !== oda.uid && karsi(o.oyun, x.uid), P = []; if (k && (k.g + k.k + k.b)) P.push(`aranızda ${k.g}–${k.k}${k.b ? '–' + k.b : ''}`); if (i === 0) P.push('kurucu'); return P.join(' · '); })()}</i></div>` : o.eksik && K.slice(0, i).some(y => !y) ? '' : `<div class="bos">⚪ ${o.eksik ? `${K.length - n} kişilik daha yer var` : o.botlu ? 'boş (başlayınca bilgisayar oturur)' : 'bekleniyor…'}</div>`).join('')}</div>
+        ${yon ? `<button class="ms-b ana" data-a="baslat" ${n >= o.enAz ? '' : 'disabled'}>${o.eksik ? (n >= o.enAz ? `▶ ${n} kişiyle başlat` : `En az ${o.enAz} kişi gerekli`) : n >= K.length ? 'Başlat' : o.botlu && n >= o.enAz ? 'Boş koltuklara bilgisayar otursun, başlat' : 'Oyuncu bekleniyor…'}</button>` : '<p style="text-align:center">Kurucunun başlatması bekleniyor…</p>'}
         ${arkadaslar().length && n < K.length ? '<button class="ms-b" data-a="cagirListe">👥 Arkadaşını çağır</button>' : ''}<div class="ms-hata"></div><button class="ms-b" data-a="cik">‹ Odadan çık</button>`;
       el._link = link;
-      if (yon && !o.botlu && n >= K.length && !bekle._b) { bekle._b = true; setTimeout(() => { bekle._b = false; if (!bitti) o.baslat(oda); }, 700); }
+      if (yon && !o.botlu && !o.eksik && n >= K.length && !bekle._b) { bekle._b = true; setTimeout(() => { bekle._b = false; if (!bitti) o.baslat(oda); }, 700); }
     });
   }
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const a = b.dataset.a;
