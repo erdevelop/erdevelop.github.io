@@ -116,17 +116,54 @@ function postaRozet() {
   const pm = $('postaOzet'); if (pm) { const t = n ? kkL(n + ' okunmamış mektup', n + ' unread letters') : kkL('Okunmamış mektup yok', 'No unread letters'); if (pm.textContent !== t) pm.textContent = t; }
 }
 
+/* ================= SİLME VE GERİ ALMA (17.406, Erdal) =================
+   Silinen mektuplar kısa süre bellekte durur; kutunun altındaki şeritten geri alınır. Toplu silme ayrıca ikinci dokunuş ister.
+   Silinirken alınan ödül geri verilmez: mektup "Alındı" olarak döner, ödül iki kez alınamaz. */
+const POSTA_GERI_MS = 8000, POSTA_EMIN_MS = 4000;
+var kkPostaSilinen = null, kkPostaGeriZ = 0, kkPostaEmin = false, kkPostaEminZ = 0;
+function postaSil(L, not) {
+  const ids = new Set(L.map(function (m) { return m.id; }));
+  // yıldızlı raporun ayrıntısı bu arada budanırsa diye kopyası da tutulur
+  const rap = L.filter(function (m) { return m.y && m.rid; }).map(function (m) { return (S.raporlar || []).find(function (r) { return r.id === m.rid; }); }).filter(Boolean).map(function (r) { return Object.assign({}, r); });
+  S.posta = postaListe().filter(function (m) { return !ids.has(m.id); });
+  kkPostaSilinen = { s: S, L: L, rap: rap, n: not };
+  clearTimeout(kkPostaGeriZ); kkPostaGeriZ = setTimeout(function () { kkPostaSilinen = null; postaGeriCiz(); }, POSTA_GERI_MS);
+  save(); postaRozet();
+}
+function postaGeriAl() {
+  const x = kkPostaSilinen; kkPostaSilinen = null; clearTimeout(kkPostaGeriZ);
+  if (x && x.s === S) { // arada başka kayıt yüklendiyse dokunma
+    const P = postaListe(), var_ = new Set(P.map(function (m) { return m.id; }));
+    x.L.forEach(function (m) { if (!var_.has(m.id)) P.push(m); });
+    P.sort(function (a, b) { return b.id - a.id; });
+    if (x.rap.length && Array.isArray(S.raporlar)) {
+      x.rap.forEach(function (r) { const i = S.raporlar.findIndex(function (y) { return y.id === r.id; }); if (i < 0) S.raporlar.push(r); else if (r.tl && !S.raporlar[i].tl) S.raporlar[i].tl = r.tl; });
+      S.raporlar.sort(function (a, b) { return b.id - a.id; });
+    }
+    save(); postaRozet();
+  }
+  postaCiz();
+}
+function postaGeriCiz() {
+  const el = $('pkGeriAl'); if (!el) return;
+  const x = kkPostaSilinen; el.classList.toggle('hide', !x);
+  const h = x ? '<span>🗑️ ' + kkEsc(x.n) + '</span><button class="sm" data-pkg="1">↩️ ' + kkL('Geri al', 'Undo') + '</button>' : '';
+  if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}
+function postaEminKapat() { kkPostaEmin = false; clearTimeout(kkPostaEminZ); }
+
 /* ================= POSTA KUTUSU PENCERESİ ================= */
 function postaAc(klasor, id) {
   let ov = $('postaKutu');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'postaKutu'; ov.className = 'hide'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-    ov.innerHTML = '<div class="pk-box"><div class="pk-hd"><button class="mini hide" id="pkGeri" aria-label="Geri">‹</button><b id="pkT"></b><button class="mini" id="pkX" aria-label="Kapat">✕</button></div><div class="pk-ic" id="pkIc"></div><div class="pk-alt hide" id="pkAlt"></div></div>';
+    ov.innerHTML = '<div class="pk-box"><div class="pk-hd"><button class="mini hide" id="pkGeri" aria-label="Geri">‹</button><b id="pkT"></b><button class="mini" id="pkX" aria-label="Kapat">✕</button></div><div class="pk-ic" id="pkIc"></div><div class="pk-geri hide" id="pkGeriAl" role="status"></div><div class="pk-alt hide" id="pkAlt"></div></div>';
     document.body.appendChild(ov);
     ov.addEventListener('click', postaTik);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('postaKutu').classList.contains('hide') && !(window.kkSahneAkt)) { if (kkPostaAcikId) { kkPostaAcikId = null; postaCiz(); } else postaKapat(); } });
   }
   if (klasor) kkPostaKlasor = klasor;
+  postaEminKapat();
   kkPostaAcikId = id || null; kkPostaSayfa = 1;
   if (id) postaOkundu(id);
   ov.classList.remove('hide'); document.body.style.overflow = 'hidden';
@@ -160,6 +197,7 @@ function postaMektup(m) {
 }
 function postaCiz() {
   const ic = $('pkIc'); if (!ic) return;
+  postaGeriCiz();
   const geri = $('pkGeri'), T = $('pkT'), L = postaListe();
   const m = kkPostaAcikId ? L.find(function (x) { return x.id === kkPostaAcikId; }) : null;
   if (kkPostaAcikId && !m) kkPostaAcikId = null;
@@ -179,15 +217,19 @@ function postaCiz() {
   if (!F.length) h += '<p class="eff pkbos">' + (kkPostaKlasor === 'yildiz' ? kkL('Yıldızlı mektup yok. Saklamak istediğin bir mektubu açıp ☆ Yıldızla’ya bas.', 'No starred letters. Open a letter and tap ☆ Star to keep it.') : kkL('Bu klasör boş. Savaş raporları, baskınlar, sefer dönüşleri ve krallık haberleri burada birikir.', 'This folder is empty. Battle reports, raids, returning marches and kingdom news collect here.')) + '</p>';
   else h += goster.map(postaSatir).join('');
   if (F.length > goster.length) h += '<button class="sm g pkdaha" data-pkd="1">' + kkL('Daha eski mektuplar (' + (F.length - goster.length) + ')', 'Older letters (' + (F.length - goster.length) + ')') + '</button>';
-  if (F.length) h += '<div class="btns wrapb pkalt"><button class="sm g" data-pkt="1"' + (F.some(function (x) { return x.ok && !x.y && !postaBekliyor(x); }) ? '' : ' disabled') + '>🗑️ ' + kkL('Okunanları sil', 'Delete read') + '</button></div><p class="eff pknot"><small>' + kkL('Yıldızlı mektuplar ve alınmamış ödüller silinmez. En fazla ' + POSTA_MAX + ' mektup saklanır; yer dolunca en eski okunmuşlar gider.', 'Starred letters and unclaimed rewards are never deleted. Up to ' + POSTA_MAX + ' letters are kept; when full, the oldest read ones go.') + '</small></p>';
+  const sn = F.filter(postaSilinir).length;
+  if (F.length) h += '<div class="btns wrapb pkalt"><button class="sm' + (kkPostaEmin && sn ? ' kirmizi' : ' g') + '" data-pkt="1"' + (sn ? '' : ' disabled') + '>🗑️ ' + (kkPostaEmin && sn ? kkL('Emin misin? ' + sn + ' mektup silinecek', 'Sure? ' + sn + (sn === 1 ? ' letter' : ' letters') + ' will be deleted') : kkL('Okunanları sil', 'Delete read')) + '</button></div><p class="eff pknot"><small>' + kkL('Yıldızlı mektuplar ve alınmamış ödüller silinmez. En fazla ' + POSTA_MAX + ' mektup saklanır; yer dolunca en eski okunmuşlar gider.', 'Starred letters and unclaimed rewards are never deleted. Up to ' + POSTA_MAX + ' letters are kept; when full, the oldest read ones go.') + '</small></p>';
   if (ic._h !== h) { ic._h = h; ic.innerHTML = h; }
   if (alt) { const ah = ust + fil; if (alt._h !== ah) { alt._h = ah; alt.innerHTML = ah; } }
 }
+function postaSilinir(m) { return m.ok && !m.y && !postaBekliyor(m); }
 function ic_yenile() { const ic = $('pkIc'), alt = $('pkAlt'); if (ic) ic._h = ''; if (alt) alt._h = ''; postaCiz(); }
 function postaTik(e) {
   const ov = $('postaKutu');
   if (e.target === ov) { postaKapat(); return; }
   const b = e.target.closest('button'); if (!b) return;
+  if (!b.dataset.pkt) postaEminKapat();
+  if (b.dataset.pkg) { postaGeriAl(); return; }
   if (b.id === 'pkX') { postaKapat(); return; }
   if (b.id === 'pkGeri') { kkPostaAcikId = null; postaCiz(); return; }
   if (b.dataset.pk) { kkPostaKlasor = b.dataset.pk; kkPostaSayfa = 1; postaCiz(); return; }
@@ -196,11 +238,22 @@ function postaTik(e) {
   if (b.dataset.pkal) { postaAl(postaFiltre()); postaCiz(); return; }
   if (b.dataset.pmal) { const m = postaListe().find(function (x) { return x.id === +b.dataset.pmal; }); if (m) { postaAl([m]); ic_yenile(); } return; }
   if (b.dataset.pko) { postaFiltre().forEach(function (m) { m.ok = 1; }); postaRozet(); save(); postaCiz(); return; }
-  if (b.dataset.pkt) { const sil = postaFiltre().filter(function (m) { return m.ok && !m.y && !postaBekliyor(m); }), ids = new Set(sil.map(function (m) { return m.id; })); S.posta = postaListe().filter(function (m) { return !ids.has(m.id); }); toast(kkL(sil.length + ' mektup silindi', sil.length + ' letters deleted')); save(); postaCiz(); return; }
+  if (b.dataset.pkt) {
+    if (!kkPostaEmin) { kkPostaEmin = true; clearTimeout(kkPostaEminZ); kkPostaEminZ = setTimeout(function () { kkPostaEmin = false; postaCiz(); }, POSTA_EMIN_MS); postaCiz(); return; }
+    postaEminKapat(); const sil = postaFiltre().filter(postaSilinir);
+    if (sil.length) postaSil(sil, kkL(sil.length + ' mektup silindi', sil.length + (sil.length === 1 ? ' letter' : ' letters') + ' deleted'));
+    postaCiz(); return;
+  }
   if (b.dataset.pmy) { const m = postaListe().find(function (x) { return x.id === +b.dataset.pmy; }); if (m) {
     if (!m.y && m.rid && typeof RAP_YILDIZ !== 'undefined' && kkRapYildizlar().length >= RAP_YILDIZ) { toast(kkL('En çok ' + RAP_YILDIZ + ' savaş raporu yıldızlanabilir. Önce birinin yıldızını kaldır.', 'You can star up to ' + RAP_YILDIZ + ' battle reports. Unstar one first.')); return; }
     m.y = m.y ? 0 : 1; if (!m.y && typeof kkRapBuda === 'function') kkRapBuda(); save(); postaCiz(); } return; }
-  if (b.dataset.pms) { const id = +b.dataset.pms, mm = postaListe().find(function (x) { return x.id === id; }); if (mm && postaBekliyor(mm)) postaAl([mm]); S.posta = postaListe().filter(function (m) { return m.id !== id; }); kkPostaAcikId = null; save(); postaCiz(); postaRozet(); return; }
+  if (b.dataset.pms) {
+    const mm = postaListe().find(function (x) { return x.id === +b.dataset.pms; }), od = !!mm && postaBekliyor(mm);
+    if (od) postaAl([mm]);
+    kkPostaAcikId = null;
+    if (mm) postaSil([mm], od ? kkL('Mektup silindi, ödülü alındı', 'Letter deleted, reward claimed') : kkL('Mektup silindi', 'Letter deleted'));
+    postaCiz(); return;
+  }
   if (b.dataset.rsah) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rsah; }); if (r) kkSahneOyna({ izle: 1, ad: r.ad, kind: r.kind, cap: { A0: r.A0, B0: r.E0, A1: r.A1, B1: r.E1, sn: r.sn, hay: r.hay }, win: r.yer === 'kusatma' ? true : r.win, rep: false, col: r.col }); return; }
   if (b.dataset.rhed) { const r = (S.raporlar || []).find(function (x) { return x.id === +b.dataset.rhed; }); const t = r && kkRapHedef(r); if (t) { postaKapat(); const tb = document.querySelector('.tab[data-t="s"]'); if (tb && !tb.classList.contains('on')) tb.click(); wSelect(t); const hv = $('hedefv'); if (hv) { hv._h = ''; render(); const c = hv.querySelector('.hsel'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } } return; }
 }
