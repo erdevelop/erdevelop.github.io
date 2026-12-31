@@ -102,12 +102,29 @@ const KOMK = [
   { id: 'elcid', ad: 'El Cid', ne: 'El Cid', d: 'Kastilya · 1094', de: 'Castile · 1094', i: '🐴', r: 2, g: .04, o: [['hiz', .015], ['guc', .01]] },
   { id: 'boudica', ad: 'Boudica', ne: 'Boudica', d: 'Britanya · 60', de: 'Britain · AD 60', i: '⚡', r: 1, g: .035, o: [['loot', .03], ['birlik', .015, 'spear', 'w']] },
   { id: 'zenobia', ad: 'Zenobia', ne: 'Zenobia', d: 'Palmira · 270', de: 'Palmyra · AD 270', i: '🌴', r: 1, g: .035, o: [['birlik', .03, 'arch', 'w']] },
-  { id: 'shaka', ad: 'Shaka Zulu', ne: 'Shaka Zulu', d: 'Zulu · 1818', de: 'Zulu · 1818', i: '🐃', r: 1, g: .035, o: [['birlik', .03, 'spear', 'wa']] }
+  { id: 'shaka', ad: 'Shaka Zulu', ne: 'Shaka Zulu', d: 'Zulu · 1818', de: 'Zulu · 1818', i: '🐃', r: 1, g: .035, o: [['birlik', .03, 'spear', 'wa']] },
+  // 17.403 (Erdal: büyücü çok, öteki tiplere ekle): 16 yeni komutan (1 efsane, 8 destansı, 7 nadir); piyade, mızrakçı, okçu, süvari ve katapult 8'er oldu
+  { id: 'musashi', ad: 'Miyamoto Musashi', ne: 'Miyamoto Musashi', d: 'Japonya · 1612', de: 'Japan · 1612', i: '⚔️', r: 2, g: .04, o: [['birlik', .05, 'inf', 'w']] },
+  { id: 'hardrada', ad: 'Harald Hardrada', ne: 'Harald Hardrada', d: 'Norveç · 1066', de: 'Norway · 1066', i: '🪓', r: 2, g: .04, o: [['loot', .05], ['birlik', .015, 'inf', 'w']] },
+  { id: 'spartakus', ad: 'Spartaküs', ne: 'Spartacus', d: 'Trakya · MÖ 73', de: 'Thrace · 73 BC', i: '⛓️', r: 1, g: .035, o: [['birlik', .03, 'inf', 'wa']] },
+  { id: 'wallace', ad: 'William Wallace', ne: 'William Wallace', d: 'İskoçya · 1297', de: 'Scotland · 1297', i: '🏴', r: 1, g: .035, o: [['guc', .01], ['birlik', .015, 'inf', 'w']] },
+  { id: 'kiros', ad: 'Büyük Kiros', ne: 'Cyrus the Great', d: 'Pers · MÖ 539', de: 'Persia · 539 BC', i: '🦁', r: 2, g: .04, o: [['hiz', .015], ['guc', .01], ['birlik', .015, 'spear', 'w']] },
+  { id: 'pirus', ad: 'Kral Pirus', ne: 'Pyrrhus of Epirus', d: 'Epir · MÖ 280', de: 'Epirus · 280 BC', i: '🐘', r: 2, g: .04, o: [['birlik', .05, 'spear', 'w']] },
+  { id: 'lautaro', ad: 'Lautaro', ne: 'Lautaro', d: 'Mapuçe · 1553', de: 'Mapuche · 1553', i: '🌋', r: 2, g: .04, o: [['birlik', .04, 'spear', 'wa']] },
+  { id: 'henry5', ad: 'V. Henry', ne: 'Henry V', d: 'İngiltere · 1415', de: 'England · 1415', i: '👑', r: 3, g: .045, o: [['birlik', .05, 'arch', 'w']] },
+  { id: 'zhuge', ad: 'Zhuge Liang', ne: 'Zhuge Liang', d: 'Çin · 228', de: 'China · AD 228', i: '🪶', r: 2, g: .04, o: [['taktik', .003], ['birlik', .02, 'arch', 'w']] },
+  { id: 'ramses', ad: 'II. Ramses', ne: 'Ramesses II', d: 'Mısır · MÖ 1274', de: 'Egypt · 1274 BC', i: '☀️', r: 2, g: .04, o: [['birlik', .04, 'arch', 'wa']] },
+  { id: 'murat', ad: 'Joachim Murat', ne: 'Joachim Murat', d: 'Fransa · 1807', de: 'France · 1807', i: '🎠', r: 2, g: .04, o: [['birlik', .05, 'cav', 'w']] },
+  { id: 'lubu', ad: 'Lu Bu', ne: 'Lü Bu', d: 'Çin · 192', de: 'China · AD 192', i: '🐎', r: 1, g: .035, o: [['birlik', .03, 'cav', 'w']] },
+  { id: 'vercingetorix', ad: 'Vercingetorix', ne: 'Vercingetorix', d: 'Galya · MÖ 52', de: 'Gaul · 52 BC', i: '🐓', r: 1, g: .035, o: [['yarali', .01], ['birlik', .015, 'cav', 'w']] },
+  { id: 'demetrius', ad: 'Demetrius', ne: 'Demetrius the Besieger', d: 'Makedonya · MÖ 305', de: 'Macedon · 305 BC', i: '🪜', r: 1, g: .035, o: [['birlik', .03, 'cat', 'w']] },
+  { id: 'zizka', ad: 'Jan Žižka', ne: 'Jan Žižka', d: 'Bohemya · 1420', de: 'Bohemia · 1420', i: '🛞', r: 1, g: .035, o: [['birlik', .03, 'cat', 'wa']] },
+  { id: 'gustav', ad: 'Gustav Adolf', ne: 'Gustavus Adolphus', d: 'İsveç · 1631', de: 'Sweden · 1631', i: '❄️', r: 1, g: .035, o: [['guc', .01], ['birlik', .015, 'cat', 'w']] }
 ];
 const KOMK_YMAX = 5;
 const KOMK_OZK = .25; // kart etkileri ölçeği: yetenek ve komutan gücü seviye başına küçük artar
 // portre görseli olan komutanlar: kucuk-krallik/komutan/<id>.webp (olmayanlarda emoji kalır)
-const KOMK_RESIM = { fatih: 1, alparslan: 1, iskender: 1, cengiz: 1, napolyon: 1, kanuni: 1, hannibal: 1, suntzu: 1, mete: 1, sezar: 1, selahaddin: 1, barbaros: 1, timur: 1, yavuz: 1, tomris: 1, attila: 1, bilge: 1, jeanne: 1, richard: 1, baybars: 1, halid: 1, scipio: 1, yisunsin: 1, belisarius: 1, sarlman: 1, nobunaga: 1, elcid: 1, boudica: 1, zenobia: 1, shaka: 1 };
+const KOMK_RESIM = { fatih: 1, alparslan: 1, iskender: 1, cengiz: 1, napolyon: 1, kanuni: 1, hannibal: 1, suntzu: 1, mete: 1, sezar: 1, selahaddin: 1, barbaros: 1, timur: 1, yavuz: 1, tomris: 1, attila: 1, bilge: 1, jeanne: 1, richard: 1, baybars: 1, halid: 1, scipio: 1, yisunsin: 1, belisarius: 1, sarlman: 1, nobunaga: 1, elcid: 1, boudica: 1, zenobia: 1, shaka: 1, musashi: 1, hardrada: 1, spartakus: 1, wallace: 1, kiros: 1, pirus: 1, lautaro: 1, henry5: 1, zhuge: 1, ramses: 1, murat: 1, lubu: 1, vercingetorix: 1, demetrius: 1, zizka: 1, gustav: 1 };
 function komkSimge(def, var_) { if (!var_ && !KOMK_RESIM[def.id]) return '<span class="kmki">❔</span>'; if (KOMK_RESIM[def.id]) return '<img class="kmkp" src="kucuk-krallik/komutan/' + def.id + '.webp" alt="" loading="lazy" decoding="async">'; return '<span class="kmki">' + def.i + '</span>'; }
 
 function komk() {
@@ -213,12 +230,26 @@ function komkNadirlik(kaynak) {
   K.p = r >= 2 ? 0 : (K.p || 0) + 1; K.p3 = r >= 3 ? 0 : (K.p3 || 0) + 1;
   return r;
 }
+/* 17.403 (Erdal: "tip seç"): oyuncunun başlattığı çağrılarda (ücretsiz, mücevher, taç) bir asker tipine öncelik verilebilir. Nadirlik önce ve
+   eskisi gibi belirlenir; gelen komutan KOMK_TIPP olasılıkla seçilen tipten, kalanında o nadirlikteki bütün kartlardan çekilir.
+   O nadirlikte seçilen tipten kart yoksa seçim etkisizdir. Kayıt: S.komk.tip ('' = karışık). Lord, ejder ve kuşatma ganimetine karışmaz. */
+const KOMK_TIPP = .5;
+function komkHavuz(r) { return KOMK.filter(function (k) { return k.r === r && (!k.m || (typeof mstAcik === 'function' && mstAcik())); }); } // 17.173: mistik kartlar Krallık çağından
+function komkTipSec() { const t = komk().tip; return t && KOMK_TIP[t] && KOMK.some(function (d) { return komkTip(d) === t; }) ? t : ''; }
+function komkTipHavuz(r, t) { return komkHavuz(r).filter(function (k) { return komkTip(k) === t; }); }
+// nadirliği belli olan bir çağrıda bu kartın gelme payı (0–1); t: öncelikli tip
+function komkPay(def, t) {
+  const H = komkHavuz(def.r); if (H.indexOf(def) < 0) return 0;
+  const T = t ? komkTipHavuz(def.r, t) : [];
+  return T.length ? (1 - KOMK_TIPP) / H.length + (komkTip(def) === t ? KOMK_TIPP / T.length : 0) : 1 / H.length;
+}
 // kart çek; sonucu döndürür {def, yeni, y, iade}
 function komkCek(kaynak) {
   const K = komk(), r = komkNadirlik(kaynak);
   K.n = (K.n || 0) + 1;
   if (r === 0) { let x = Math.random(), i = 0; for (; i < KOMK_RUTBE.length - 1; i++) { if (x < KOMK_RUTBE[i].w) break; x -= KOMK_RUTBE[i].w; } K.ep = (K.ep || 0) + KOMK_RUTBE[i].ep; if (!Array.isArray(K.rt)) K.rt = [0, 0, 0, 0, 0]; K.rt[i] = (K.rt[i] || 0) + 1; return { rutbe: i, ep: KOMK_RUTBE[i].ep }; }
-  const L = KOMK.filter(function (k) { return k.r === r && (!k.m || (typeof mstAcik === 'function' && mstAcik())); }), def = L[(Math.random() * L.length) | 0]; // 17.173: mistik kartlar Krallık çağından
+  const tip = kaynak === 'altin' || kaynak === 'bedava' || kaynak === 'tac' ? komkTipSec() : '', T = tip && Math.random() < KOMK_TIPP ? komkTipHavuz(r, tip) : [];
+  const L = T.length ? T : komkHavuz(r), def = L[(Math.random() * L.length) | 0];
   const c = K.k[def.id]; let sonuc;
   const tz = c && typeof ktzCekKopya === 'function' ? ktzCekKopya(def, c) : null; // 17.257: kopyası toza dönen ya da tam ustalaşmış kart (toz.js)
   if (!c) { K.k[def.id] = { sv: 1, y: 1, t: Date.now() }; sonuc = { def: def, yeni: 1, y: 1 }; }
@@ -273,13 +304,13 @@ function komkGoster(L) {
 }
 // henüz sahip olunmayan kart: arka yüzü (biyografi, değerler, yetenek) ve nasıl elde edileceği
 function komkOnizle(id) {
-  const def = komkDef(id); if (!def) return; const O = KOMK_OLAS, n = KOMK.filter(function (k) { return k.r === def.r; }).length;
+  const def = komkDef(id); if (!def) return; const O = KOMK_OLAS, n = komkHavuz(def.r).length, tip = komkTipSec(), p = komkPay(def, tip), kil = !p; // p: seçili öncelikli tiple bu kartın payı; kil: mistik kart, çağı gelmedi
   const yuz = function (x) { return String(Math.round(x * 1000) / 10).replace('.', kkL(',', '.')); };
-  const yol = def.r === 3 ? kkL('Normal çağrıda %' + yuz(O[3] / n) + ' (Efsanevi %' + yuz(O[3]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz(KOMK_TAC3 / n) + ' · Dünya Kuşatması’nı kırınca %' + yuz(KOMK_BOSS3 / n) + ' · en geç 60 çağrıda bir Efsanevi kesin', 'Normal call ' + yuz(O[3] / n) + '% (Legendary ' + yuz(O[3]) + '%, among ' + n + ') · Crown call ' + yuz(KOMK_TAC3 / n) + '% · World Siege ' + yuz(KOMK_BOSS3 / n) + '% · a Legendary at least every 60 calls')
-    : def.r === 2 ? kkL('Normal çağrıda %' + yuz(O[2] / n) + ' (Destansı %' + yuz(O[2]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz((1 - KOMK_TAC3) / n) + ' · lord ve ejder zaferlerinden de gelebilir · en geç 10 çağrıda bir Destansı kesin', 'Normal call ' + yuz(O[2] / n) + '% (Epic ' + yuz(O[2]) + '%, among ' + n + ') · Crown call ' + yuz((1 - KOMK_TAC3) / n) + '% · also from lord and dragon victories · an Epic at least every 10 calls')
-    : kkL('Normal çağrıda %' + yuz(O[1] / n) + ' (Nadir %' + yuz(O[1]) + ', ' + n + ' kart arasından) · lord ve ejder zaferlerinden de gelebilir', 'Normal call ' + yuz(O[1] / n) + '% (Rare ' + yuz(O[1]) + '%, among ' + n + ') · also from lord and dragon victories');
+  const yol = def.r === 3 ? kkL('Normal çağrıda %' + yuz(O[3] * p) + ' (Efsanevi %' + yuz(O[3]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz(KOMK_TAC3 * p) + ' · Dünya Kuşatması’nı kırınca %' + yuz(KOMK_BOSS3 / n) + ' · en geç 60 çağrıda bir Efsanevi kesin', 'Normal call ' + yuz(O[3] * p) + '% (Legendary ' + yuz(O[3]) + '%, among ' + n + ') · Crown call ' + yuz(KOMK_TAC3 * p) + '% · World Siege ' + yuz(KOMK_BOSS3 / n) + '% · a Legendary at least every 60 calls')
+    : def.r === 2 ? kkL('Normal çağrıda %' + yuz(O[2] * p) + ' (Destansı %' + yuz(O[2]) + ', ' + n + ' kart arasından) · Taçla çağrıda %' + yuz((1 - KOMK_TAC3) * p) + ' · lord ve ejder zaferlerinden de gelebilir · en geç 10 çağrıda bir Destansı kesin', 'Normal call ' + yuz(O[2] * p) + '% (Epic ' + yuz(O[2]) + '%, among ' + n + ') · Crown call ' + yuz((1 - KOMK_TAC3) * p) + '% · also from lord and dragon victories · an Epic at least every 10 calls')
+    : kkL('Normal çağrıda %' + yuz(O[1] * p) + ' (Nadir %' + yuz(O[1]) + ', ' + n + ' kart arasından) · lord ve ejder zaferlerinden de gelebilir', 'Normal call ' + yuz(O[1] * p) + '% (Rare ' + yuz(O[1]) + '%, among ' + n + ') · also from lord and dragon victories');
   const h = komkOk(-1, id) + '<div class="kmkdt">' + (typeof komkCevirHtml === 'function' ? komkCevirHtml(def, null, { arka: 1 }) : komkKartHtml(def, null, { buyuk: 1 })) + '</div>' + komkOk(1, id) + '</div>' +
-    '<p class="eff" style="margin:10px 0 0"><b>🔒 ' + kkL('Henüz sende yok', 'Not in your collection yet') + '</b><small class="kkDet" style="display:block">' + kkEsc(yol) + '</small></p>' +
+    '<p class="eff" style="margin:10px 0 0"><b>🔒 ' + kkL('Henüz sende yok', 'Not in your collection yet') + '</b><small class="kkDet" style="display:block">' + kkEsc(kil ? kkL('Mistik komutanlar Krallık çağında çağrılara katılır.', 'Mystic commanders join the calls in the Kingdom age.') : yol + (tip ? ' · 🎯 ' + kkL('öncelikli tip: ', 'preferred type: ') + kkL(KOMK_TIP[tip][1], KOMK_TIP[tip][2]) : '')) + '</small></p>' +
     (typeof ktzOnizleHtml === 'function' ? ktzOnizleHtml(def) : '');
   kkMAc(def.i + ' ' + kkEsc(komkAd(def)), h, function (e, b) { if (b && b.dataset.kmkgz) komkGez(id, +b.dataset.kmkgz); if (b && b.dataset.ktzal && !b.disabled) { ktzKartAl(id); if (komk().k[id]) komkDetay(id); } });
 }
@@ -450,6 +481,25 @@ function komkTip(def) { const b = def && def.o && def.o.filter(function (x) { re
 /* 17.203: birlik tipi rozet resmi ikon/tip-<k>.webp (Erdal'ın resimleri); resim yoksa emoji */
 function komkTipIk(k) { const t = KOMK_TIP[k]; return t ? '<img loading="lazy" class="kmkti" src="kucuk-krallik/ikon/tip-' + k + '.webp" alt="' + t[0] + '" decoding="async">' : ''; }
 function komkTipRozet(def) { if (!def || def.id === 'eski') return ''; const k = komkTip(def), t = KOMK_TIP[k]; return '<span class="kmkt" title="' + kkEsc(kkL(t[1] + ' desteği', t[2] + ' support')) + '">' + komkTipIk(k) + '</span>'; }
+/* 17.403: çağrıda öncelikli tip düğmesi ve seçim penceresi */
+function komkTipDugme() {
+  const t = komkTipSec();
+  return '<button class="sm g kmktpb" data-kmktp="ac">🎯 ' + kkL('Öncelikli tip: ', 'Preferred type: ') + '<b>' + (t ? komkTipIk(t) + kkL(KOMK_TIP[t][1], KOMK_TIP[t][2]) : kkL('Karışık', 'Mixed')) + '</b></button>';
+}
+function komkTipPencere() {
+  const t = komkTipSec(), y = KOMK_TIPP * 100;
+  const sat = function (k, ik, ad, alt) { return '<button class="sm kmktp' + (t === k ? ' on' : ' g') + '" data-kmktps="' + k + '"' + (alt ? '' : ' disabled') + ' aria-pressed="' + (t === k) + '">' + ik + '<span><b>' + ad + '</b><small>' + (alt || kkL('🔒 Krallık çağında', '🔒 In the Kingdom age')) + '</small></span></button>'; };
+  const h = '<p class="eff" style="margin:0 0 10px">' + kkL('Seçtiğin tip çağrılarda öne çıkar: gelen komutan <b>%' + y + ' olasılıkla</b> o tipten çekilir, kalanında bütün komutanlardan. Nadirlik olasılıkları ve bedel değişmez.', 'The type you pick is favoured in calls: the commander is drawn from that type <b>' + y + '% of the time</b>, otherwise from all commanders. Rarity odds and cost stay the same.') + '</p><div class="kmktpg">' +
+    sat('', '<i>🎴</i>', kkL('Karışık', 'Mixed'), kkL('Öncelik yok', 'No preference')) +
+    Object.keys(KOMK_TIP).map(function (k) {
+      const n = [3, 2, 1].map(function (r) { return [komkTipHavuz(r, k).length, r]; }).filter(function (x) { return x[0]; });
+      return sat(k, komkTipIk(k), kkL(KOMK_TIP[k][1], KOMK_TIP[k][2]), n.map(function (x) { return x[0] + ' ' + kkL(KOMK_NAD[x[1]][0], KOMK_NAD[x[1]][1]); }).join(' · '));
+    }).join('') + '</div><p class="eff" style="margin:8px 0 0"><small>' + kkL('Bir nadirlikte o tipten kart yoksa o çağrı karışık yapılır.', 'If a rarity has no card of that type, that call is mixed.') + '</small></p>';
+  kkMAc('🎯 ' + kkL('Öncelikli tip', 'Preferred type'), h, function (e, b) {
+    if (!b || b.disabled || b.dataset.kmktps == null) return;
+    komk().tip = b.dataset.kmktps; try { sfx('tap'); } catch (x) { } save(); kkMKapat(); komkRender();
+  });
+}
 function komkSuzHtml() {
   const s = window._kmkSuz || '', say = {}; KOMK.forEach(function (d) { const t = komkTip(d); say[t] = (say[t] || 0) + 1; });
   return '<div class="kmksz">' + [['', '', kkL('Hepsi', 'All'), KOMK.length]].concat(Object.keys(KOMK_TIP).map(function (k) { return [k, komkTipIk(k), kkL(KOMK_TIP[k][1], KOMK_TIP[k][2]), say[k] || 0]; })).map(function (a) { return '<button class="mini' + (s === a[0] ? ' on' : '') + '" data-kmksz="' + a[0] + '">' + a[1] + a[2] + ' <small>' + a[3] + '</small></button>'; }).join('') + '</div>';
@@ -463,7 +513,7 @@ function komkHtml() {
     '<button class="sm" data-kmkc="bedava"' + (bzK ? ' disabled' : '') + '>🎴 ' + (bzK ? kkL('Ücretsiz çağrı ', 'Free call in ') + '<span class="kmkbz" data-kmkbz="1">' + komkBzYaz(bzK) + '</span>' : kkL('Ücretsiz çağrı', 'Free call')) + '</button>' +
     '<button class="sm g" data-kmkc="altin"' + ((S.mc || 0) < komkOdeme(1).g ? ' disabled' : '') + '>' + komkDugme(1) + '</button>' +
     '<button class="sm g" data-kmkc="on"' + ((S.mc || 0) < komkOdeme(10).g ? ' disabled' : '') + '>' + komkDugme(10) + '</button>' +
-    '<button class="sm g" data-kmkc="tac"' + ((S.cr || 0) < 1 ? ' disabled' : '') + '>👑 ' + kkL('Taçla (Destansı+)', 'Crown (Epic+)') + '</button></div>';
+    '<button class="sm g" data-kmkc="tac"' + ((S.cr || 0) < 1 ? ' disabled' : '') + '>👑 ' + kkL('Taçla (Destansı+)', 'Crown (Epic+)') + '</button>' + komkTipDugme() + '</div>';
   h += '<p class="eff" style="margin:-4px 0 8px"><small>' + kkL('Olasılık: Sıradan %45 · Nadir %35 · Destansı %16 · Efsanevi %4. En geç 10 çağrıda bir Destansı, 60 çağrıda bir Efsanevi gelir. Taçla çağrıda Efsanevi %15. Sıradan kartlar (Er → Teğmen) bilgi kitabı verir. Henüz sende olmayan karta dokunarak bilgisini görebilirsin. ✨ İstemediğin kartı toza dönüştür, tozla istediğin komutanı ya da parçasını al.', 'Odds: Common 45% · Rare 35% · Epic 16% · Legendary 4%. An Epic at least every 10 calls, a Legendary every 60. Crown calls: 15% Legendary. Common cards (Private to Lieutenant) give knowledge books. Tap a card you don’t own to see its details. ✨ Turn cards you don’t want to dust and use dust to make the commander or shard you want.') + '</small></p>';
   // rütbe kartları: bugüne kadar gelenler ve toplam bilgi kitabı
   const rtN = Array.isArray(K.rt) ? K.rt : [];
@@ -483,7 +533,7 @@ function komkRender() {
     el = document.createElement('article'); el.className = 'card'; el.id = 'komk';
     kv.parentNode.insertBefore(h2, kv.nextSibling); h2.parentNode.insertBefore(el, h2.nextSibling);
     el.addEventListener('click', function (e) {
-      const b = e.target.closest('button'); if (b && b.dataset.kmkcag && typeof kkCagSartAc === 'function') return kkCagSartAc(); if (b && b.dataset.mcp && typeof mcPanel === 'function') return mcPanel(); if (b && !b.disabled && b.dataset.kmkc) return komkCagir(b.dataset.kmkc);
+      const b = e.target.closest('button'); if (b && b.dataset.kmkcag && typeof kkCagSartAc === 'function') return kkCagSartAc(); if (b && b.dataset.mcp && typeof mcPanel === 'function') return mcPanel(); if (b && !b.disabled && b.dataset.kmkc) return komkCagir(b.dataset.kmkc); if (b && b.dataset.kmktp) return komkTipPencere();
       if (b && b.dataset.kmksz != null) { window._kmkSuz = b.dataset.kmksz; try { sfx('tap'); } catch (x) { } return komkRender(); }
       const k = e.target.closest('[data-kmk]'); if (k) komkDetay(k.dataset.kmk);
     });
@@ -506,7 +556,7 @@ function komkInit() {
     '.kmkb{margin-top:3px;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--acc);color:#fff}' +
     '.kmk.buyuk{min-height:0;padding:20px 14px 12px;cursor:default}.kmk.buyuk .kmki{font-size:54px}.kmk.buyuk .kmka{font-size:18px}.kmk.buyuk .kmkd{font-size:12.5px}.kmk.buyuk .kmky{font-size:16px}.kmke{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13px;font-weight:600}' +
     '.kmkdt{max-width:300px;margin:6px auto 0}.kmkc{display:flex;flex-direction:column;gap:4px;align-items:stretch}.kmkr{text-align:center;font-weight:800;color:var(--mute)}.kmkr.yeni{color:var(--acc2,var(--acc))}' +
-    '.kmkust{font-size:13px}.kmkbz{font-variant-numeric:tabular-nums}#komv .kmk.buyuk{margin:4px auto 8px;max-width:320px}';
+    '.kmktpb b{white-space:nowrap}.kmktpb .kmkti{width:18px;height:18px;vertical-align:-4px;margin-right:3px}.kmktpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}button.kmktp{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 10px;text-align:left}.kmktp .kmkti{width:28px;height:28px;flex:none}.kmktp i{font-style:normal;font-size:22px;line-height:1;width:28px;text-align:center;flex:none}.kmktp span{min-width:0}.kmktp b,.kmktp small{display:block}.kmktp small{font-size:11px;line-height:1.3;opacity:.8;font-weight:600}.kmktp.on{outline:3px solid var(--acc);outline-offset:1px}.kmkust{font-size:13px}.kmkbz{font-variant-numeric:tabular-nums}#komv .kmk.buyuk{margin:4px auto 8px;max-width:320px}';
   // 17.200: nadirlik çerçeveleri (kucuk-krallik/cerceve/*.webp), 9 parçalı border-image; köşeler sabit, kenarlar esner.
   // 17.201: çerçeve öğenin kendi border-image'ı (border-image-width > border-width, içeriğin altına çizilir); ::after ve z-index yok,
   // çünkü iOS Safari dönen kartta z-index'li katmanları arka yüze ters sızdırıyordu. Arka yüzde (kbark) çerçeve yok.
