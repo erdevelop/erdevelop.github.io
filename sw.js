@@ -29,8 +29,16 @@ self.addEventListener('fetch', e => {
     const al = () => r.mode === 'navigate' ? fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : FRESH.test(u.pathname) ? fetch(r, { cache: 'no-cache' }) : fetch(r);
     /* zayıf bağlantıda tek bir istek düşebilir; önbellekte kopyası olmayan bir betik gelmezse oyun yarım açılıyordu: bir kez daha denenir */
     const net = al().catch(() => new Promise(ok => setTimeout(ok, 400)).then(al));
-    e.respondWith(net.then(res => { if (small(res, u.pathname) && res.type === 'basic') { const cp = res.clone(); caches.open(PAGES).then(c => c.put(r, cp)); } return res; })
-      .catch(() => caches.match(r, { ignoreSearch: r.mode === 'navigate' }).then(m => m || (r.mode === 'navigate' ? caches.match('/') : Response.error()))));
+    /* sonunda / olmayan klasör adresi (/araclar, /erahub): sunucu / olan adrese yönlendirir. Yönlendirme izlenmiş bir yanıt sayfa geçişinde
+       verilemez (tarayıcı sayfayı açmaz); onun yerine tarayıcıya yeni adres söylenir, göreli yollar da böylece doğru kalır */
+    const gecis = r.mode === 'navigate', yonlendir = res => gecis && res && res.redirected ? Response.redirect(res.url, 302) : res;
+    e.respondWith(net.then(res => { if (gecis && res.redirected) return yonlendir(res); if (small(res, u.pathname) && res.type === 'basic') { const cp = res.clone(); caches.open(PAGES).then(c => c.put(r, cp)); } return res; })
+      .catch(() => caches.match(r, { ignoreSearch: gecis }).then(async m => {
+        if (m) return yonlendir(m);
+        if (!gecis) return Response.error();
+        const klasor = !/(\/|\.\w+)$/.test(u.pathname) && u.pathname + '/';
+        return klasor && await caches.match(klasor) ? Response.redirect(klasor + u.search, 302) : caches.match('/');
+      })));
     return;
   }
   if (/\/@ffmpeg\/core@/.test(u.pathname)) return; /* ses/video motoru (32 MB) sayfanın kendi önbelleğinde tutulur, burada ikinci kez saklanmaz */
