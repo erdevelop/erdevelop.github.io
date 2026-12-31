@@ -56,3 +56,17 @@ function klKadAd(i, halk) { const h = klHalk(i, halk); return h ? KL_HALK[h].k[i
 const KL_HALK_H = { elf: 'e', ork: 'o', buyucu: 'b' };
 function klHalkHarf() { const h = typeof frkK === 'function' ? frkK() : ''; return h && KL_HALK[h] && KL_HALK[h].var.length ? KL_HALK_H[h] : ''; }
 function klHalkOku(x) { for (const h in KL_HALK_H) if (KL_HALK_H[h] === x) return h; return ''; }
+/* 17.409 (Erdal): kale dışındaki binalar da halkın tarzında; seviyeyle değişmez, İnsanlarınki aynı kalır.
+   Resimler sahne/<halk>-<bina>.webp (512x512, taban KI_YENI hizasında) ve bina/<halk>-<bina>.webp (384x384). Listede olmayan bina İnsanların resmini gösterir. */
+const BN_LISTE = ["wood", "saw", "farm", "meclis", "ev", "stone", "iron", "well", "store", "mason", "tower", "trader", "inf", "spear", "arch", "cav", "univ", "cat", "revir", "vergi"];
+const BN_HALK = { elf: BN_LISTE, ork: BN_LISTE, buyucu: BN_LISTE };
+/* binanın halka göre resim yolu; halkın resmi yoksa '' */
+function bnHalkYol(tur, k) { const h = typeof frkK === 'function' ? frkK() : ''; return h && Object.prototype.hasOwnProperty.call(BN_HALK, h) && BN_HALK[h].indexOf(k) >= 0 ? 'kucuk-krallik/' + tur + '/' + h + '-' + k + '.webp?v=1' : ''; }
+/* şehirdeki resimler: halk seçilince ya da değişince (klUygula çağırır) */
+function bnHalkUygula() {
+  for (const k in KOY_YER) {
+    if (k === 'main') continue; const g = $('g-' + k), im = g && g.querySelector('image.kkres'); if (!im) continue;
+    const y = bnHalkYol('sahne', k) || koySahneYol(k); if (im.getAttribute('href') !== y) im.setAttribute('href', y);
+    const bi = document.querySelector('#c-' + k + '>.bimg'), by = binaResimYol(k); if (bi && by && bi.getAttribute('src') !== by) bi.setAttribute('src', by); // yapı kartı
+  }
+}

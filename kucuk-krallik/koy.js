@@ -53,6 +53,7 @@ const KI_SUS = { cicek: [267, 286], fener: [428, 212], sancak: [575, 214], cesme
 // bu binalar arsa merkezine oturur, genişlikleri KI_GEN (dünya birimi), renk süzgeci ve gölge uygulanmaz
 const KI_YENI = { main: .73, ev: .747, wood: .686, stone: .686, iron: .694, farm: .702, well: .71, store: .707, saw: .667, mason: .681, tower: .742, trader: .725, univ: .735, inf: .723, spear: .718, arch: .708, cav: .725, cat: .70, revir: .714, vergi: .721, meclis: .75 };
 const KI_GEN = { main: 250, well: 55, tower: 69 }, KI_KALE_BAS = .76;
+function koySahneYol(k) { return 'kucuk-krallik/sahne/' + k + '.webp?v=' + (kiYeni(k) ? 3 : 2); } // İnsanların resmi
 function kiYeni(k) { return !!KI_YENI[k]; }
 function kiOl(p) { return [+(117.4 + p[0] * 1.566).toFixed(1), +(-72.8 + p[1] * 1.941).toFixed(1)]; } // eski 460×330 köy → şehir
 (function () {
@@ -183,7 +184,7 @@ function koyKur() {
   Object.keys(KOY_YER).forEach(function (k) {
     const g = $('g-' + k); if (!g) return; const im = g.querySelector('image.kkres'); if (!im) return;
     const w = KOY_EN[k] || 60;
-    im.setAttribute('href', k === 'main' && typeof klKadYol === 'function' ? klKadYol('sahne', klKadBen()) : 'kucuk-krallik/sahne/' + k + '.webp?v=' + (kiYeni(k) ? 3 : 2)); // 17.397: ana kale seviyeye göre (boyu ve yeri klUygula'da)
+    im.setAttribute('href', k === 'main' && typeof klKadYol === 'function' ? klKadYol('sahne', klKadBen()) : bnHalkYol('sahne', k) || koySahneYol(k)); // 17.397: ana kale seviyeye göre (boyu ve yeri klUygula'da)
     // 17.56: ana kale resmi meydandan daha dik açıyla çizilmiş; dikeyde basılınca taban kenarları meydan surlarına paralel olur
     const h = w * (k === 'main' && kiYeni(k) ? KI_KALE_BAS : 1);
     im.setAttribute('x', -w / 2); im.setAttribute('y', -h * (KI_YENI[k] || .86)); im.setAttribute('width', w); im.setAttribute('height', h);

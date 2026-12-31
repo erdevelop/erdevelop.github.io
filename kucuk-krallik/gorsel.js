@@ -131,7 +131,7 @@ function ustIkonKoy() {
 const HEDEF_RESIM = { '🐺': 'kurt', '🐗': 'domuz', '🐻': 'ayi', '🐅': 'kaplan', '🦣': 'mamut', '⛺': 'kamp', '🐉': 'ejder' };
 function hedefIk(ic) { const k = HEDEF_RESIM[ic]; return k ? '<img class="hik2" src="kucuk-krallik/hedef/' + k + '.webp" alt="" loading="lazy" decoding="async">' : ''; }
 const BINA_YENI = { wall: 1, revir: 1, cat: 1, vergi: 1, meclis: 1 }; // 17.52: şehir tarzında yeniden çizilen kart resimleri
-function binaResimYol(k) { if (k === 'mage') return 'kucuk-krallik/sahne/buyucu.webp?v=1'; /* 17.389: Büyücü salonunun resmi şehirdekiyle aynı */ if (k === 'main' && typeof klKadYol === 'function') return klKadYol('bina', klKadBen()); /* 17.397 */ return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp?v=' + ((typeof KI_YENI !== 'undefined' && KI_YENI[k]) || BINA_YENI[k] ? 4 : 3) : ''; } // v=2: arka planı saydam
+function binaResimYol(k) { if (k === 'mage') return 'kucuk-krallik/sahne/buyucu.webp?v=1'; /* 17.389: Büyücü salonunun resmi şehirdekiyle aynı */ if (k === 'main' && typeof klKadYol === 'function') return klKadYol('bina', klKadBen()); /* 17.397 */ const hb = typeof bnHalkYol === 'function' && bnHalkYol('bina', k); if (hb) return hb; /* 17.409 */ return BINA_RESIM[k] ? 'kucuk-krallik/bina/' + k + '.webp?v=' + ((typeof KI_YENI !== 'undefined' && KI_YENI[k]) || BINA_YENI[k] ? 4 : 3) : ''; } // v=2: arka planı saydam
 function binaResim(k, cls) { const y = binaResimYol(k); return y ? '<img loading="lazy" class="' + (cls || 'bimg') + '" src="' + y + '" alt="" decoding="async">' : ''; }
 /* ---------- köy sahnesi: çizgi film binalar yerine yağlı boya bina resimleri ----------
    Sahnedeki her bina grubunun (g-<bina>) eski çizimi gizlenir (silinmez: oyun bazı parçalara hâlâ erişir),
