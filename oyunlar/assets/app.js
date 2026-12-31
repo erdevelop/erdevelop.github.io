@@ -113,17 +113,45 @@
   function oneriKapat(){ clearTimeout(oneriT); const el=$('#oneriSerit'); if(el) el.classList.remove('acik'); }
   window.addEventListener('ob-bitti', e=>{ const id=e.detail&&e.detail.id; if(!currentGame||$('#player').hidden||id!==currentGame.id||oneriGosterildi===id) return; oneriGosterildi=id; clearTimeout(oneriT); oneriT=setTimeout(()=>{ if(currentGame&&currentGame.id===id&&!$('#player').hidden) oneriGoster(currentGame); }, 2600); });
 
+  /* ---------- Arama ----------
+     Türkçe harf ve büyük/küçük harf farkı aranmaz ("PİŞTİ", "pisti", "Pişti" aynı). Kendi sayfası olan oyunlar (Mutfak, Kozmos, Küçük Krallık…)
+     sitenin arama dizininden (/arama.json) gelir; dizin ilk aramada bir kez yüklenir, yüklenemezse yalnız buradaki oyunlar aranır. */
+  const sade = s => String(s||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const kelimeler = s => sade(s).split(/[^a-z0-9+]+/).filter(Boolean);
+  let disOyunlar = [], disYukleme = null;
+  function disYukle(){
+    if(disYukleme) return;
+    disYukleme = fetch('/arama.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(j=>{
+      disOyunlar = j.s.filter(x=>x.c==='Oyun' && !x.u.startsWith('/oyunlar/')).map(x=>({ u:x.u, title:(x.a||x.t).split(/\s[–—]\s/)[0], metin:sade(x.t+' '+(x.a||'')) }))
+        .sort((a,b)=>a.title.localeCompare(b.title,'tr'));
+      if(query.trim()) renderGrid();
+    }).catch(()=>{ disYukleme=null; });
+  }
+  function bul(liste, metin){
+    const K = kelimeler(query); if(!K.length) return query.trim() ? [] : liste;
+    return liste.filter(x=>{ const m=metin(x); return K.every(k=>m.includes(k)); });
+  }
+  const DIS_IKON={'/GameKingdom10.html':'/kucuk-krallik/ikon-180.png','/derin-mavi.html':'/derin-mavi/ikon-192.png','/kozmos.html':'/kozmos/apple-touch-icon.png','/organizma.html':'/organizma/apple-touch-icon.png'};
+  function disKart(x){
+    const a=document.createElement('a'); a.className='card card-in card-dis'; a.href=x.u;
+    a.innerHTML='<div class="card-icon">'+iconMarkup({})+'</div><div><div class="card-title"></div><div class="card-cat"></div></div>';
+    const ik=new Image(); ik.alt=''; ik.onload=()=>a.querySelector('.card-icon').replaceChildren(ik);   /* simge yoksa genel simge kalır */
+    ik.src=DIS_IKON[x.u]||'/ikon/'+x.u.slice(1).replace(/\.html$/,'').replace(/\//g,'-')+'-180.png';
+    a.querySelector('.card-title').textContent=x.title;
+    a.querySelector('.card-cat').textContent=(window.Dil&&Dil.t)?Dil.t('Kendi sayfasında açılır','Opens on its own page'):'Kendi sayfasında açılır';
+    return a;
+  }
+
   function renderGrid(){
     const grid = $('#gameGrid'); grid.innerHTML='';
+    $('#home').classList.toggle('ariyor', !!query.trim());   /* aranırken öne çıkanlar ve görevler gizlenir, sonuçlar kutunun hemen altında görünür */
     if(activeCat===COCK){ const s=document.createElement('a'); s.href='../cocuk-oyunlari/'; s.className='cocuk-serit'; s.style.cssText='grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,#FCE7F3,#EDE9FE);color:#831843;font-weight:800;text-decoration:none;font-size:14px'; const tt=(x,y)=>(window.Dil&&Dil.t)?Dil.t(x,y):x; s.innerHTML='<span style="font-size:24px">👧</span><span style="flex:1">'+tt('Daha fazlası: Harf Fırını, Bakkal, Minik Mutfak, Deney Lab, Elektrik Atölyesi, Sera… <u>Çocuk oyunları sayfası →</u>','More: Letter Bakery, Corner Shop, Little Kitchen, Science Lab, Electric Workshop, Greenhouse… <u>Games for kids page →</u>')+'</span>'; grid.appendChild(s); }
     const bests = (window.Store && window.Store.allBests && window.Store.allBests()) || {};
-    const list = vitrin.filter(g=>{
-      const okCat = activeCat==='Tümü' || (activeCat===FAVK ? favler().includes(g.id) : activeCat===COCK ? COCUK.includes(g.id) : g.category===activeCat);
-      const q = query.trim().toLowerCase();
-      const okQ = !q || g.title.toLowerCase().includes(q) || (g.tags||'').toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
-      return okCat && okQ;
-    });
-    $('#emptyState').hidden = list.length>0;
+    const list = bul(vitrin.filter(g=>
+      activeCat==='Tümü' || (activeCat===FAVK ? favler().includes(g.id) : activeCat===COCK ? COCUK.includes(g.id) : g.category===activeCat)
+    ), g=>sade(g.title+' '+(g.tags||'')+' '+g.category));
+    const dis = query.trim() && activeCat==='Tümü' ? bul(disOyunlar, x=>x.metin) : [];
+    $('#emptyState').hidden = list.length+dis.length>0;
     function seriRozet(g){ if(!(g.gunluk||g.category==='Günlük')||!window.Seri) return '';
       const z=[g.id].concat(g.id==='gunlukkelime'?['gunlukkelime-en','gunlukkelime-fr','gunlukkelime-de']:[]).map(id=>Seri.ozet(id));
       const seri=Math.max(...z.map(x=>x.seri)), bugun=z.some(x=>x.bugun);
@@ -147,12 +175,15 @@
       card.onclick = ()=> openGame(g);
       grid.append(card);
     });
+    dis.forEach(x=> grid.append(disKart(x)));
     $('#gameCount').textContent = vitrin.length<6 ? vitrin.length+' oyun · yenileri sırayla ekleniyor' : vitrin.length+' seçme oyun';
     /* az oyun varken arama ve kategori satırı gereksiz */
     const sb=document.querySelector('.searchbar'); if(sb) sb.hidden = vitrin.length<8; $('#categoryChips').hidden = cats.length<3;
   }
 
-  $('#search').addEventListener('input', e=>{ query=e.target.value; renderGrid(); });
+  $('#search').addEventListener('input', e=>{ query=e.target.value;
+    if(query.trim()){ disYukle(); if(activeCat!=='Tümü'){ activeCat='Tümü'; renderChips(); } }   /* arama seçili kategoriyle sınırlı kalmasın */
+    renderGrid(); });
 
   // ---------- Oyun yönlendirme ----------
   let cleanupFns = [];
