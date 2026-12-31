@@ -134,7 +134,7 @@ const KOT = /^(update|updates|fix|fixing|fixed|adding|added|new|wip|test|sitemap
 const GIZLI = new RegExp([
   '^İç:', '\\[iç\\]', 'parola', 'geliştirici (modu|kodu|menüsü|şifresi)', 'güvenlik (açığı|denetimi|taraması|kural)',
   'Firestore', 'Firebase', 'veritabanı kural', 'yönetici (hesabı|paneli|yetkisi)',
-  'AdSense', '^SEO\\b', 'arama motoru', 'dizinden çıkar', 'site haritası',
+  'erahub', 'AdSense', '^SEO\\b', 'arama motoru', 'dizinden çıkar', 'site haritası',
   '\\(geliştirme\\)', '^Faz \\d+ düzeltmesi', 'KK_SURUM', 'kingdoms belgesi', 'offsetParent', 'content-visibility',
   '\\b[a-z]{2,}[A-Z][A-Za-z]+\\b.{0,12}çakış', 'milyonlarca altın veriyordu', 'çevrim içi sinyal'
 ].join('|'), 'i');
