@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' https://hpmax.tail06dce0.ts.net; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>EraHub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='212' fill='%232a2a2a'/%3E%3Cg stroke-width='3'%3E%3Cpath fill='%23eee' stroke='%23eee' d='M499 4 64 255 436 470 499 434 191 256 499 78zM128 507 191 471 499 648 436 684zM128 732 191 695 499 872V946z'/%3E%3Cpath fill='%23d9d9d9' stroke='%23d9d9d9' d='M64 255 436 470V544L128 367V507L436 684V758L128 582V732L499 946V1019L64 769z'/%3E%3Cpath fill='%23bababa' stroke='%23bababa' d='M191 256 499 78V152L257 292zM436 470 499 434V508L436 544zM436 684 499 648V721L436 758zM128 367 191 404V471L128 507zM128 582 191 618V695L128 732z'/%3E%3Cpath fill='%23bebebe' stroke='%23bebebe' d='M525 4 960 255 588 470 525 434 832 256 525 78zM652 586 832 482 896 518 652 659zM525 872 588 909 525 946z'/%3E%3Cpath fill='%23adadad' stroke='%23adadad' d='M525 78 832 256 768 292 525 152zM525 434 588 470V909L525 872zM832 402 896 366V518L832 482zM832 630 896 593V805L832 769z'/%3E%3Cpath fill='%23919191' stroke='%23919191' d='M960 255V769L896 805V593L652 734V946L525 1019V946L588 909V470zM652 508V659L896 518V366z'/%3E%3C/g%3E%3C/svg%3E">
@@ -25,7 +27,10 @@ input::-ms-reveal{display:none}
 #goz{position:absolute;right:0;top:0;width:46px;height:100%;margin:0;padding:0;background:none;display:grid;place-items:center}
 #goz svg{width:22px;height:22px;fill:none;stroke:#262626;stroke-width:1.8;stroke-linecap:round}
 #goz[aria-pressed=true] path:last-child{display:none}
-#hata{color:#b3261e;margin:12px 0 0;min-height:1.5em}
+.ikinci{background:none;border:1px solid #bdb8aa;margin-top:10px}
+#kod{font-size:22px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#hata,.hata{color:#b3261e;margin:12px 0 0;min-height:1.5em}
 ol{padding-left:20px;margin:0}
 li{margin:8px 0}
 </style>
@@ -41,6 +46,14 @@ li{margin:8px 0}
 <button id="d">İndir</button>
 <p id="hata" role="alert"></p>
 </form>
+<form id="k" hidden>
+<h1 tabindex="-1">Telefonundaki kod</h1>
+<p>Kod uygulamasında EraHub'ın altındaki 6 haneyi yaz.</p>
+<label for="kod">Kod</label><input id="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+<button id="kd">Yönetime gir</button>
+<button type="button" id="yi" class="ikinci">Yalnız EraHub'ı indir</button>
+<p id="khata" class="hata" role="alert"></p>
+</form>
 <section id="son" hidden>
 <h1 tabindex="-1">EraHub indi</h1>
 <p>Şimdi üç adım kaldı.</p>
@@ -51,29 +64,6 @@ li{margin:8px 0}
 </ol>
 </section>
 </main>
-<script>
-// Ad ve şifreyi yalnız adres.json'daki sunucu denetler; EraHub.exe de oradan iner.
-const $=i=>document.getElementById(i);
-const KAPALI='Bağlantı kurulamadı. Biraz sonra yeniden dene. Kod: W10';
-async function iste(u,o){let r;try{r=await fetch(u,o)}catch{throw Error(KAPALI)}
-  if(r.ok)return r;
-  throw Error({401:'Ad veya şifre yanlış.',403:'Ad veya şifre yanlış.',404:'EraHub henüz yayınlanmamış.',429:'Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden dene.'}[r.status]||KAPALI)}
-function goster(a){$('sifre').type=a?'text':'password';$('goz').setAttribute('aria-pressed',a);$('goz').title=a?'Şifreyi gizle':'Şifreyi göster'}
-$('goz').addEventListener('click',()=>{goster($('sifre').type=='password');$('sifre').focus()});
-$('f').addEventListener('submit',async e=>{
-  e.preventDefault();goster(false);$('hata').textContent='';$('d').disabled=true;$('d').textContent='İniyor...';
-  try{
-    const kok=(await(await iste('adres.json?t='+Date.now())).json()).sunucu;
-    if(!kok)throw Error('Paylaşım adresi henüz ayarlanmamış.');
-    const o=await(await iste(kok+'giris',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ad:$('ad').value,sifre:$('sifre').value})})).json();
-    const h={headers:{Authorization:'Bearer '+o.anahtar}};
-    const x=await(await iste(kok+'EraHub.exe',h)).blob();
-    fetch(kok+'cikis',{method:'POST',...h}).catch(()=>{});
-    const l=document.createElement('a');l.href=URL.createObjectURL(x);l.download='EraHub.exe';document.body.append(l);l.click();l.remove();
-    $('sifre').value='';$('f').hidden=true;$('son').hidden=false;$('son').querySelector('h1').focus();
-  }catch(x){$('hata').textContent=x.message}
-  $('d').disabled=false;$('d').textContent='İndir';
-});
-</script>
+<script src="giris.js"></script>
 </body>
 </html>
