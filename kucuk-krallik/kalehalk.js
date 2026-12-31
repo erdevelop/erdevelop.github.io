@@ -59,9 +59,10 @@ function klHalkOku(x) { for (const h in KL_HALK_H) if (KL_HALK_H[h] === x) retur
 /* 17.409 (Erdal): kale dışındaki binalar da halkın tarzında; seviyeyle değişmez, İnsanlarınki aynı kalır.
    Resimler sahne/<halk>-<bina>.webp (512x512, taban KI_YENI hizasında) ve bina/<halk>-<bina>.webp (384x384). Listede olmayan bina İnsanların resmini gösterir. */
 const BN_LISTE = ["wood", "saw", "farm", "meclis", "ev", "stone", "iron", "well", "store", "mason", "tower", "trader", "inf", "spear", "arch", "cav", "univ", "cat", "revir", "vergi"];
+const BN_YENI2 = ['wood', 'saw', 'farm', 'meclis']; // 17.410: Büyücülerin ilk dördü kubbeli tarzda yeniden çizildi
 const BN_HALK = { elf: BN_LISTE, ork: BN_LISTE, buyucu: BN_LISTE };
 /* binanın halka göre resim yolu; halkın resmi yoksa '' */
-function bnHalkYol(tur, k) { const h = typeof frkK === 'function' ? frkK() : ''; return h && Object.prototype.hasOwnProperty.call(BN_HALK, h) && BN_HALK[h].indexOf(k) >= 0 ? 'kucuk-krallik/' + tur + '/' + h + '-' + k + '.webp?v=1' : ''; }
+function bnHalkYol(tur, k) { const h = typeof frkK === 'function' ? frkK() : ''; return h && Object.prototype.hasOwnProperty.call(BN_HALK, h) && BN_HALK[h].indexOf(k) >= 0 ? 'kucuk-krallik/' + tur + '/' + h + '-' + k + '.webp?v=' + (h === 'buyucu' && BN_YENI2.indexOf(k) >= 0 ? 2 : 1) : ''; }
 /* şehirdeki resimler: halk seçilince ya da değişince (klUygula çağırır) */
 function bnHalkUygula() {
   for (const k in KOY_YER) {
