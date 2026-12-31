@@ -30,17 +30,38 @@ const ANS_KAD = [
   ['Açık renk taştan, üç kat yükselen kraliyet kalesi ve işlemeli kapısı.', 'A royal castle of pale stone in three tiers, with a carved gatehouse.'],
   ['Kalenin son hâli: altın süslemeli çatılar, köprülerle bağlı kuleler ve göğe uzanan ana kule.', 'The final form: gold-trimmed roofs, towers joined by bridges and a main spire reaching for the sky.']
 ];
-// kademe resminin yolu
-function ansKadYol(i) { return klKadYol('bina', i); }
+// kademe resminin yolu; halk verilmezse oyuncunun kendi halkı
+function ansKadYol(i, halk) { return klKadYol('bina', i, halk); }
+// 17.408: halk sırası, oyuncunun kendi halkı önde (seçmediyse İnsanlar)
+function ansHalk() { return (typeof frkK === 'function' && frkK()) || 'insan'; }
+function ansHalklar() { const b = ansHalk(); return typeof FRK === 'undefined' ? [b] : [b].concat(Object.keys(FRK).filter(function (h) { return h !== b; })); }
+function ansHalkAd(h) { return typeof FRK !== 'undefined' && FRK[h] ? frkAd(h) + ' · ' : ''; }
+// ana bina seviyesine göre durum; yalnız oyuncunun kendi halkında yazılır. E: eşik seviyeleri
+function ansSvDurum(E, v, halk) {
+  if (halk !== ansHalk()) return '';
+  const l = (S.lv && S.lv.main) || 1; let su = E[0]; E.forEach(function (x) { if (l >= x) su = x; });
+  return ' · ' + (v === su ? kkL('şu anki kademen', 'your current stage') : v < su ? kkL('geçtin', 'passed') : (v - l) + kkL(' seviye kaldı', v - l === 1 ? ' level to go' : ' levels to go'));
+}
 
 // buyut.js'nin tanımadığı resimler için ad/açıklama: { ad, satir, ack }
 function ansBilgi(src, B) {
   let m;
   if ((m = /bina\/kale-(?:([a-z]+)-)?sv(\d+)\.webp/i.exec(src)) && typeof KL_KAD !== 'undefined') {
-    const hl = m[1] && KL_HALK[m[1]], v = +m[2], i = KL_KAD.findIndex(function (k) { return k[0] === v; }); if (i < 0) return false;
-    const l = (S.lv && S.lv.main) || 1, su = klKad(l);
-    B.ad = ansL(hl ? hl.k[i][0] : KL_KAD[i][3]); B.satir = kkL('Ana bina Sv ', 'Main building Lv ') + v + ' · ' + (i === su ? kkL('şu anki kademen', 'your current stage') : i < su ? kkL('geçtin', 'passed') : (v - l) + kkL(' seviye kaldı', v - l === 1 ? ' level to go' : ' levels to go'));
+    const hl = m[1] && KL_HALK[m[1]], h = m[1] || 'insan', v = +m[2], E = KL_KAD.map(function (k) { return k[0]; }), i = E.indexOf(v); if (i < 0) return false;
+    B.ad = ansL(hl ? hl.k[i][0] : KL_KAD[i][3]); B.satir = ansHalkAd(h) + kkL('Ana bina Sv ', 'Main building Lv ') + v + ansSvDurum(E, v, h);
     B.ack = ansL(hl ? hl.k[i][1] : ANS_KAD[i]); return true;
+  }
+  if ((m = /ic\/(?:k\/)?taht-([a-z]+)-(\d+)\.webp/i.exec(src)) && typeof KLI !== 'undefined' && KLI[m[1]] && KLI[m[1]][m[2]]) { // 17.408: kalenin içi
+    const O = KLI[m[1]][m[2]], v = +m[2];
+    B.ad = ansL(O.ad); B.satir = ansHalkAd(m[1]) + kkL('Kalenin içi · ana bina Sv ', 'Castle interior · main building Lv ') + v + ansSvDurum(KLI_KAD, v, m[1]);
+    B.ack = kkL('Ana kaleye girince açılan oda. Burada seni karşılayan: ', 'The room you enter in your main castle. Who greets you here: ') + ansL(O.gor[2]) + '.';
+    return true;
+  }
+  if ((m = /fraksiyon\/(?:onder|arma)-([a-z]+)\.webp/i.exec(src)) && typeof FRK !== 'undefined' && FRK[m[1]]) { // 17.408: halklar
+    const h = m[1]; B.ad = frkAd(h); B.satir = kkL('Halk', 'People') + (typeof frkK === 'function' && frkK() === h ? kkL(' · senin halkın', ' · your people') : '');
+    B.ack = ansL(FRK[h].m) + ' ' + frkGucler(h).map(function (x) { return x[1].charAt(0).toLocaleUpperCase(kkL('tr', 'en')) + x[1].slice(1) + ' ' + x[2]; }).join(', ') + '.';
+    B.simdi = kkL('Güçler her çağda biraz büyür; yazanlar şu anki çağının değerleri.', 'Strengths grow a little with every age; these are the values for your current age.');
+    return true;
   }
   if ((m = /ikon\/kl-([a-z]+)\.webp/i.exec(src)) && typeof KL !== 'undefined' && KL[m[1]]) {
     const X = KL[m[1]], v = typeof kale === 'function' && kale().a && kale().a[m[1]];
@@ -117,7 +138,7 @@ const ANS_KAT = [
   { id: 'bina', ik: 't-b', b: ['Binalar', 'Buildings'], f: function () {
     const L = typeof ORDER !== 'undefined' ? ORDER : Object.keys(D);
     const R = { mage: 'sahne/buyucu.webp', tatk: 'ikon/e-guc.webp', tdef: 'ikon/e-savunma.webp' }; // bina/ resmi olmayanlar
-    return L.filter(function (k) { return D[k] && !D[k].req; }).map(function (k) { return ansD(k, R[k] || 'bina/' + k + '.webp', '🏠', ''); });
+    return L.filter(function (k) { return D[k] && !D[k].req; }).map(function (k) { const x = ansD(k, R[k] || 'bina/' + k + '.webp', '🏠', ''); if (k === 'main' && typeof klKadBen === 'function') x.r = ansKadYol(klKadBen()); return x; });
   } },
   { id: 'gok', ik: 'gk-gok', b: ['Gök Diyarı', 'Sky Realm'], f: function () {
     if (typeof GOK_ADA === 'undefined' || typeof ISE_ORTAK === 'undefined') return [];
@@ -140,7 +161,7 @@ const ANS_KAT = [
   { id: 'kademe', ik: 'b-kademe', b: ['Asker kademeleri', 'Troop tiers'], f: function () { const o = []; Object.keys(U).forEach(function (k) { for (let i = 1; i <= 4; i++) o.push(ansP('birim/' + k + '-k' + i + '.webp', '⚔️')); }); return o; } },
   { id: 'komutan', ik: 't-h', b: ['Komutanlar', 'Commanders'], f: function () {
     if (typeof KOMK === 'undefined') return [];
-    return KOMK.filter(function (x) { return !x.eski; }).slice().sort(function (a, b) { return (b.r || 0) - (a.r || 0); }).map(function (x) { return ansP('komutan/' + x.id + '.webp', x.i); });
+    return KOMK.filter(function (x) { return !x.eski; }).slice().sort(function (a, b) { return (b.r || 0) - (a.r || 0); }).map(function (x) { const R = ansP('komutan/' + x.id + '.webp', x.i), t = typeof komkTip === 'function' && KOMK_TIP[komkTip(x)]; if (t) R.satir += ' · ' + t[0] + ' ' + kkL(t[1], t[2]); return R; }); // 17.408: birlik tipi (çağrıda tip seçerken aranabilsin)
   } },
   { id: 'rutbe', ik: '', e: '🎖️', b: ['Rütbe kartları', 'Rank cards'], f: function () { return typeof KOMK_RUTBE === 'undefined' ? [] : KOMK_RUTBE.map(function (x, i) { return ansP('rutbe/r' + i + '.webp', '🎖️'); }); } },
   { id: 'kahraman', e: '🦸', b: ['Lord kahramanları', 'Lord heroes'], f: function () { return typeof KAHS === 'undefined' ? [] : Object.keys(KAHS).map(function (k) { const R = ansP('kahraman/' + k + '-e.webp', KAHS[k].i); R.ad = kkL(KAHS[k].n, KAHS[k].ne); R.satir = kkL('Lord kahramanı', 'Lord hero'); return R; }); } },
@@ -160,7 +181,9 @@ const ANS_KAT = [
   { id: 'hava', ik: '', e: '⛅', b: ['Hava durumları', 'Weather'], f: function () { return typeof HAVA === 'undefined' ? [] : Object.keys(HAVA).map(function (k) { return ansP('ikon/hava-' + k + '.webp', HAVA[k].i); }); } },
   { id: 'felaket', ik: 'b-felaket', b: ['Felaketler ve önlemler', 'Disasters and precautions'], f: function () { return ['fel-yangin', 'fel-salgin', 'fel-kitlik', 'onl-kuyu', 'onl-sifa', 'onl-ambar'].map(function (k) { return ansP('ikon/' + k + '.webp', '⚠️'); }); } },
   { id: 'sus', ik: 'b-sus', b: ['Köy süsleri', 'Decorations'], f: function () { return typeof SUS === 'undefined' ? [] : SUS.map(function (x) { const R = ansP('sus/' + x.id + '.webp', x.i); if (x.c) R.satir += (R.satir ? ' · ' : '') + ansBedel(susBedel(x)); return R; }); } },
-  { id: 'kalekad', ik: '', e: '🏰', b: ['Kale kademeleri', 'Castle stages'], f: function () { return typeof KL_KAD === 'undefined' ? [] : KL_KAD.map(function (k, i) { const y = ansKadYol(i); return ansSatir(y, '🏰', ansYol(y)); }); } }, // 17.401: ana binayla büyüyen kale
+  { id: 'halk', ik: '', e: '🚩', b: ['Halklar', 'Peoples'], f: function () { return typeof FRK === 'undefined' ? [] : ansHalklar().map(function (h) { return ansP('fraksiyon/onder-' + h + '.webp', '🚩'); }); } }, // 17.408
+  { id: 'kalekad', ik: '', e: '🏰', b: ['Kale kademeleri', 'Castle stages'], f: function () { const o = []; if (typeof KL_KAD !== 'undefined') ansHalklar().forEach(function (h) { KL_KAD.forEach(function (k, i) { const y = ansKadYol(i, h); o.push(ansSatir(y, '🏰', ansYol(y))); }); }); return o; } }, // 17.408: dört halkın hepsi (17.401'de yalnız kendi halkın)
+  { id: 'kaleic', ik: '', e: '🚪', b: ['Kale içleri', 'Castle interiors'], f: function () { const o = []; if (typeof KLI !== 'undefined') ansHalklar().forEach(function (h) { KLI_KAD.forEach(function (v) { if (KLI[h] && KLI[h][v]) o.push(ansP('ic/k/taht-' + h + '-' + v + '.webp', '🚪')); }); }); return o; } }, // 17.408: küçük resim ic/k/, büyüğü buyut.js açar
   { id: 'kale', ik: 'b-kalegorunum', b: ['Kale görünümleri', 'Castle looks'], f: function () { return typeof KL === 'undefined' ? [] : Object.keys(KL).map(function (k) { return ansP('ikon/kl-' + k + '.webp', KL[k].i); }); } },
   { id: 'muze', ik: 'b-muze', b: ['Müze eserleri', 'Museum pieces'], f: function () { const o = []; if (typeof MUZE === 'undefined') return o; MUZE.forEach(function (C) { o.push(ansP('ikon/muz-' + C.id + '.webp', C.i)); C.e.forEach(function (e) { o.push(ansP('ikon/me-' + e[0] + '.webp', e[1])); }); }); return o; } },
   { id: 'basarim', ik: '', e: '🏅', b: ['Başarım madalyaları', 'Achievement medals'], f: function () { return typeof ACH === 'undefined' ? [] : ACH.map(function (a) { return ansP('ikon/ach-' + a[1] + a[2] + '.webp', '🏅'); }); } },
@@ -231,7 +254,7 @@ function ansInit() {
     '#ansM .ansG{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px calc(70px + env(safe-area-inset-bottom,0px));max-width:760px;width:100%;margin:0 auto;box-sizing:border-box}' +
     '#ansM .anss h3{display:flex;align-items:center;gap:8px;margin:12px 0 8px;font-size:16px;border-bottom:2px solid var(--line);padding-bottom:4px}#ansM .anss h3 img{width:26px;height:26px;object-fit:contain}#ansM .anss h3 small{margin-left:auto;font-size:12px;color:var(--mute);font-weight:700}' +
     '#ansM .ansS{display:flex;gap:11px;align-items:flex-start;background:var(--card);border-radius:12px;padding:9px 11px;margin:0 0 7px}' +
-    '#ansM .ansR{flex:0 0 56px;width:56px;height:56px;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.12);cursor:zoom-in}#ansM .ansRe{display:flex;align-items:center;justify-content:center;font-size:30px;cursor:default}' +
+    '#ansM .ansR{flex:0 0 56px;width:56px;height:56px;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.12);cursor:zoom-in}#ansM #ans-kaleic .ansR,#ansM #ans-halk .ansR{object-fit:cover}#ansM .ansRe{display:flex;align-items:center;justify-content:center;font-size:30px;cursor:default}' +
     '#ansM .ansB{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#ansM .ansB b{font-size:15px}#ansM .ansB small{font-size:12px;font-weight:700;color:var(--gold,#9a6a06)}#ansM .ansB p{margin:2px 0 0;font-size:13.5px;line-height:1.45}#ansM .ansB .ansZ{font-weight:700}' +
     '#ansM .ansYok{text-align:center;color:var(--mute);margin-top:30px}' +
     '#ansKart{display:flex;align-items:center;gap:10px;cursor:pointer}#ansKart .i{font-size:22px}#ansKart div{flex:1}#ansKart b{display:block}#ansKart small{color:var(--mute)}';
