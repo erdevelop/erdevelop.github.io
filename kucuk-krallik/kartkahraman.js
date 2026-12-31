@@ -12,7 +12,8 @@ const KKH_SINIF = {
   fatih: 'kusatmaci', timur: 'kusatmaci',
   cengiz: 'kasif', suntzu: 'kasif', yavuz: 'kasif', halid: 'kasif', elcid: 'kasif',
   kanuni: 'yagmaci', barbaros: 'yagmaci', attila: 'yagmaci', boudica: 'yagmaci',
-  selahaddin: 'muhafiz', jeanne: 'muhafiz', yisunsin: 'muhafiz'
+  selahaddin: 'muhafiz', jeanne: 'muhafiz', yisunsin: 'muhafiz',
+  hardrada: 'yagmaci', kiros: 'kasif', zhuge: 'kasif', vercingetorix: 'muhafiz', demetrius: 'kusatmaci', zizka: 'muhafiz', gustav: 'kusatmaci'
 }; // listede olmayanlar Savaşçı
 
 function kkhKart(id) { try { return komk().k[id] || null; } catch (e) { return null; } }
