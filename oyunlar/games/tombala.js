@@ -1,7 +1,8 @@
 /*! © 2022–2026 erdevelop (https://erdevelop.com) · Tüm hakları saklıdır · İzinsiz kopyalanamaz, yayımlanamaz, paketlenemez. https://erdevelop.com/kullanim.html */
 /* Tombala — 90 sayı, her oyuncuya 3 satır × 9 sütunluk (satır başına 5 sayı) bir kart. Sayılar torbadan tek tek çekilir.
    İlk satırını tamamlayan "Çinko!" der (1. çinko, 10 puan), iki satırını tamamlayan 2. çinkoyu alır (20 puan), bütün kartını kapatan "Tombala!" der (50 puan) ve el biter.
-   Bilgisayarlarla ya da çevrimiçi (2–10 kişi, masayı kuran seçer; boş koltuklara bilgisayar oturur). Çekişi masadaki ilk bağlı oyuncu yürütür. */
+   Bilgisayarlarla ya da çevrimiçi (2–10 kişi, masayı kuran seçer; boş koltuklara bilgisayar oturur). Çevrimiçi masada otomatik çekiliş yoktur: sırası gelen oyuncu düğmeye basar, sayı herkeste görünür.
+   Sıra yalnız bağlı insanlar arasında döner (S.sira = sıranın başladığı koltuk); sırası gelen uzun süre basmazsa başkası onun yerine çekebilir. */
 (function () {
 'use strict';
 const TB = (() => {
@@ -59,6 +60,8 @@ const CSS = `
 .tb-kart i.tam{background:#bbf7d0}.tb-kart i.yeni{animation:tbY .6s}@keyframes tbY{40%{transform:scale(1.15);background:#fb7185}}
 .tb-dug{display:flex;gap:7px}.tb-dug .tb-b{flex:1;font-size:17px;padding:13px 6px;background:#fff1f2;color:#9f1239;box-shadow:inset 0 0 0 2px #fecdd3}
 .tb-dug .tb-b.hazir{background:#be123c;color:#fff;box-shadow:0 0 0 4px rgba(190,18,60,.25);animation:tbH 1s infinite}@keyframes tbH{50%{box-shadow:0 0 0 8px rgba(190,18,60,.1)}}
+.tb-oy>div.sira{background:#fde68a;color:#1f2328}.tb-oy>div.sira small{color:#57534e}
+.tb-b.tb-cek{font-size:18px;padding:15px 8px;background:var(--bg2);color:var(--ink-soft);opacity:1}.tb-b.tb-cek.sen{background:#f59e0b;color:#1f2328;animation:tbC 1.1s infinite}.tb-b.tb-cek.yerine{background:#fde68a;color:#1f2328}@keyframes tbC{50%{box-shadow:0 0 0 7px rgba(245,158,11,.25)}}
 .tb-ayar{display:flex;gap:6px;flex-wrap:wrap}.tb-ayar button{flex:1;padding:7px 4px;border-radius:10px;background:var(--bg2);font-weight:800;font-size:12.5px;color:var(--ink)}.tb-ayar button.ak{background:var(--accent-soft);color:var(--accent-ink)}
 .tb-msg{min-height:20px;text-align:center;font-weight:800;font-size:13.5px}
 .tb-pano{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}.tb-pano i{font-style:normal;text-align:center;font-size:11.5px;font-weight:800;padding:3px 0;border-radius:5px;background:var(--bg2);color:var(--ink-soft)}.tb-pano i.on{background:#be123c;color:#fff}
@@ -82,12 +85,14 @@ registerGame({
     const kok = E('div', { class: 'tb' }); root.append(kok);
     let S = null, ben = 0, mod = 'yz', oda = null, odaBirak = null, lobi = null, sohbetK = null, izle = false, canli = true, surT = 0, mesajT = 0, kilit = 0, isaret = new Set(), sayilan = '', yerelSur = 0, sonMetin = '', bekleyen = 0, yazSira = Promise.resolve(), sonCek = 0;
     const q = s => kok.querySelector(s), kopya = s => JSON.parse(JSON.stringify(s));
-    const HIZ = [4600, 3300, 2200];
+    const HIZ = [4600, 3300, 2200], ARA = 1500, YERINE = 15000;   /* çevrimiçi: iki çekiş arası en az süre · bu kadar beklenince başkası da çekebilir */
+    let cekiyor = false, siraVar = '';
     const koltuklar = () => oda ? oda.koltuklar() : null;
     const botMu = p => mod === 'yz' ? p !== ben : !(koltuklar()[p]);
     const kopuk = p => { const K = koltuklar(); return !!(K && K[p] && !K[p].var); };
     const ad = p => { if (mod === 'yz') return p === ben ? 'Sen' : BOT[p]; const K = koltuklar(); return K && K[p] ? K[p].n : BOT[p]; };
-    const yonetici = () => mod === 'yz' || (() => { const K = koltuklar(), b = K.map((x, i) => x && x.var ? i : -1).filter(i => i >= 0); return b.length && b[0] === ben; })();
+    /* çevrimiçi sıra: S.sira'dan başlayarak ilk bağlı insan; botlar ve kopanlar atlanır. Hiçbir şey yazılmadan her cihazda aynı bulunur. */
+    const siradaki = () => { const K = koltuklar(), n = S.kart.length, b = S.sira == null ? (S.tur - 1) % n : S.sira; for (let i = 0; i < n; i++) { const p = (b + i) % n; if (K[p] && K[p].var) return p; } return ben; };
     function oku(n) { if (!D.sesli || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(n)); u.lang = 'tr-TR'; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) { } }
     function mesaj(m, sure) { const x = q('#tb-msg'); if (!x) return; x.innerHTML = m; clearTimeout(mesajT); mesajT = setTimeout(() => { const y = q('#tb-msg'); if (y) y.innerHTML = ''; }, sure || 2600); }
     /* ---------- menü ---------- */
@@ -102,6 +107,7 @@ registerGame({
       kok.innerHTML = `<div class="tb-menu"><h3>Nasıl oynanır</h3>
         <p>• Herkesin bir kartı var: 3 satır, her satırda 5 sayı. Sütunlar onluklara göre dizilir (ilk sütun 1–9, son sütun 80–90).</p>
         <p>• Torbadan 1–90 arası sayılar tek tek çekilir ve sesli okunur. Kartındaki sayı çekilince işaretlenir (otomatik işaretlemeyi kapatıp kendin de işaretleyebilirsin).</p>
+        <p>• Çevrimiçi oyunda sayıları oyuncular sırayla çeker: sıra sana gelince <b>Sayı çek</b> düğmesine bas, sayı herkeste görünür. Sırası gelen 15 saniye basmazsa başkası onun yerine çekebilir. Bilgisayarlarla oynarken sayılar kendiliğinden gelir.</p>
         <p>• Bir satırını ilk tamamlayan <b>Çinko!</b> düğmesine basar: <b>1. çinko</b>, 10 puan. Sonra iki satırını ilk tamamlayan <b>2. çinkoyu</b> alır: 20 puan.</p>
         <p>• Bütün kartını ilk kapatan <b>Tombala!</b> der: 50 puan ve el biter. Düğmeye basmazsan hakkın başkasına geçebilir; çabuk ol!</p>
         <p>• Yanlış çinko dersen birkaç saniye bekletilirsin.</p>
@@ -115,19 +121,19 @@ registerGame({
     /* ---------- ekran ---------- */
     function ekran() {
       kok.innerHTML = `<div class="tb-ust"><div class="tb-top" id="tb-top"><b>–</b></div><div class="tb-gec" id="tb-gec"></div><div class="tb-say" id="tb-say"></div></div>
-        <div class="tb-oy" id="tb-oy"></div><div class="tb-kart" id="tb-k"></div><div class="tb-msg" id="tb-msg"></div>
+        <div class="tb-oy" id="tb-oy"></div><div class="tb-kart" id="tb-k"></div><div class="tb-msg" id="tb-msg"></div>${mod === 'ag' ? '<button class="tb-b tb-cek" data-a="cek" disabled></button>' : ''}
         <div class="tb-dug"><button class="tb-b" data-a="cinko">Çinko!</button><button class="tb-b" data-a="tombala">Tombala!</button></div>
         <div class="tb-ayar"><button data-a="cik" style="flex:none;width:44px">‹</button><button data-a="oto"></button><button data-a="sesli"></button>${mod === 'yz' ? '<button data-a="hiz"></button>' : ''}<button data-a="pano">🔢 Çekilenler</button></div><div id="tb-pano"></div>`;
     }
     function ciz(yeniSayi) {
       if (!S || !q('#tb-k')) return;
-      const son = S.cek[S.cek.length - 1], cekS = new Set(S.cek), tp = q('#tb-top');
+      const sr = mod === 'ag' && !S.bitti ? siradaki() : -1, son = S.cek[S.cek.length - 1], cekS = new Set(S.cek), tp = q('#tb-top');
       tp.style.setProperty('--c', son ? RENK(son) : '#cbd5e1'); tp.querySelector('b').textContent = son || '–';
       if (yeniSayi) { tp.classList.remove('yeni'); void tp.offsetWidth; tp.classList.add('yeni'); }
       q('#tb-gec').innerHTML = S.cek.slice(-6, -1).reverse().map(n => `<div class="tb-top" style="--c:${RENK(n)}"><b>${n}</b></div>`).join('');
       q('#tb-say').innerHTML = `<b>${S.cek.length}</b>/90<br>${S.odul.c1 < 0 ? '1. çinko' : S.odul.c2 < 0 ? '2. çinko' : 'tombala'} bekleniyor`;
       q('#tb-oy').innerHTML = S.kart.map((_, p) => { const k = TB.kalan(S, p), od = ['c1', 'c2', 't'].filter(t => S.odul[t] === p).map(t => t === 't' ? '🎉' : t === 'c1' ? '①' : '②').join('');
-        return `<div class="${p === ben && !izle ? 'ben' : ''}${kopuk(p) ? ' yok' : ''}"><span>${botMu(p) ? '🤖 ' : ''}${esc(ad(p))}</span><small class="${k <= 2 ? 'az' : ''}">${k} kaldı</small> ${od}<br><small>${S.puan[p]} puan</small></div>`; }).join('');
+        return `<div class="${p === ben && !izle ? 'ben' : ''}${kopuk(p) ? ' yok' : ''}${p === sr ? ' sira' : ''}"><span>${p === sr ? '👉 ' : ''}${botMu(p) ? '🤖 ' : ''}${esc(ad(p))}</span><small class="${k <= 2 ? 'az' : ''}">${k} kaldı</small> ${od}<br><small>${S.puan[p]} puan</small></div>`; }).join('');
       const K = S.kart[ben], tam = [0, 1, 2].map(r => K.slice(r * 9, r * 9 + 9).every(n => !n || cekS.has(n)));
       q('#tb-k').innerHTML = K.map((n, i) => { if (!n) return '<i></i>'; const isl = D.oto ? cekS.has(n) : isaret.has(n); return `<i class="s${isl ? ' cik' : ''}${tam[Math.floor(i / 9)] && isl ? ' tam' : ''}${yeniSayi && n === son && isl ? ' yeni' : ''}" data-n="${n}">${n}</i>`; }).join('');
       const H = izle ? [] : TB.haklar(S, ben), cb = q('[data-a=cinko]'), tb = q('[data-a=tombala]');
@@ -137,6 +143,22 @@ registerGame({
       q('[data-a=sesli]').textContent = D.sesli ? '🔊 Sesli oku' : '🔇 Sessiz'; q('[data-a=sesli]').classList.toggle('ak', !!D.sesli);
       if (q('[data-a=hiz]')) q('[data-a=hiz]').textContent = ['🐢 Yavaş', '▶ Normal', '⚡ Hızlı'][D.hiz];
       if (q('#tb-pano').innerHTML) panoCiz();
+      cekDugme();
+    }
+    /* çevrimiçi "sayı çek" düğmesi: sırası gelende yanar, ötekilerde kimin beklendiğini yazar */
+    function cekHakki() { if (mod !== 'ag' || izle || !S || S.bitti || S.cek.length >= 90) return ''; const g = Date.now() - sonCek; return g < ARA ? '' : siradaki() === ben ? 'sen' : g >= YERINE ? 'yerine' : ''; }
+    function cekDugme() {
+      const b = q('[data-a=cek]'); if (!b || !S) return; const p = siradaki(), h = cekHakki(), benim = p === ben && !izle;
+      b.disabled = !h || cekiyor; b.classList.toggle('sen', h === 'sen'); b.classList.toggle('yerine', h === 'yerine');
+      b.textContent = S.bitti ? 'El bitti' : S.cek.length >= 90 ? 'Torba boşaldı' : benim ? '👉 Sıra sende: sayı çek!' : h ? `👉 ${ad(p)} bekleniyor, yerine sen çek` : `Sıra: ${ad(p)}`;
+      const k = S.tur + ':' + S.cek.length + ':' + p; if (h === 'sen' && siraVar !== k) { siraVar = k; try { navigator.vibrate && navigator.vibrate(40); } catch (e) { } }
+    }
+    function sayiCek(deneme) {
+      if (cekiyor || !cekHakki()) return; const uz = S.cek.length, tur = S.tur; cekiyor = true; cekDugme();
+      /* sayı ancak sunucu kabul edince görünür: aynı anda çinko diyen olursa yazma tutmaz, bir kez yeniden denenir */
+      yazSira = yazSira.then(() => { if (!oda || !S || S.bitti || S.tur !== tur || S.cek.length !== uz) return true; const Y = kopya(S), p = siradaki(); botSoyle(Y); if (!Y.bitti) TB.cek(Y); Y.sira = (p + 1) % Y.kart.length; return oda.yaz(Y, yerelSur).catch(() => false); })
+        .then(tamam => { cekiyor = false; if (!oda || !S) return; const d = oda.durum(); if (d && !bekleyen && oda.surum() >= yerelSur) al(d); cekDugme();
+          if (!tamam) { if (!deneme) setTimeout(() => { if (S && S.tur === tur && S.cek.length === uz) sayiCek(1); }, 250); else mesaj('Sayı çekilemedi, yeniden bas.', 2500); } });
     }
     const panoCiz = () => { const c = new Set(S.cek); q('#tb-pano').innerHTML = `<div class="tb-pano">${Array.from({ length: 90 }, (_, i) => `<i class="${c.has(i + 1) ? 'on' : ''}">${i + 1}</i>`).join('')}</div>`; };
     /* ---------- akış ---------- */
@@ -149,14 +171,16 @@ registerGame({
     }
     function uygula(Y) { const onceki = S; S = Y; if (mod === 'ag') gonder(); ciz(onceki && Y.cek.length > onceki.cek.length); sonDegisim(onceki); if (S.bitti) bitti(); else surucu(); }
     function surucu() {
-      clearTimeout(surT); if (izle || !S || S.bitti || !canli || !yonetici()) return;
-      const bekle = mod === 'yz' ? HIZ[D.hiz] : 3300, gecen = Date.now() - sonCek;
+      clearTimeout(surT); if (!S || S.bitti || !canli) return; const gecen = Date.now() - sonCek;
+      if (mod === 'ag') { cekDugme(); const k = gecen < ARA ? ARA - gecen : gecen < YERINE ? YERINE - gecen : 0; if (k) surT = setTimeout(surucu, k + 30); return; }   /* yalnız düğmeyi tazeler, sayı çekmez */
+      const bekle = HIZ[D.hiz];
       surT = setTimeout(tik, Math.max(400, bekle - Math.min(gecen, bekle)));
     }
+    /* bilgisayar oyuncuları: hakkı olan, bir önceki çekişten beri bekleyen bot çoğu zaman söyler */
+    function botSoyle(Y) { for (let p = 0; p < Y.kart.length; p++) { if (!botMu(p) || Y.bitti) continue; const H = TB.haklar(Y, p); if (H.length && Math.random() < .72) { const t = H.includes('t') ? 't' : H[0]; TB.iddia(Y, p, t); break; } } }
     function tik() {
       if (!S || S.bitti || !canli) return; const Y = kopya(S);
-      /* bilgisayar oyuncuları: hakkı olan, bir önceki çekişten beri bekleyen bot çoğu zaman söyler */
-      for (let p = 0; p < Y.kart.length; p++) { if (!botMu(p) || Y.bitti) continue; const H = TB.haklar(Y, p); if (H.length && Math.random() < .72) { const t = H.includes('t') ? 't' : H[0]; TB.iddia(Y, p, t); break; } }
+      botSoyle(Y);
       if (!Y.bitti) TB.cek(Y); sonCek = Date.now(); uygula(Y);
     }
     function iddiaEt(tur, deneme) {
@@ -189,7 +213,7 @@ registerGame({
     function al(d) {
       const metin = (oda.veri && oda.veri.g && oda.veri.g.s) || ''; yerelSur = oda.surum(); if (metin === sonMetin && S) return; sonMetin = metin;
       const onceki = S; S = d; if (onceki && S.tur !== onceki.tur) { const e = q('.tb-son'); if (e) e.remove(); isaret = new Set(); }
-      if (onceki && S.cek.length > onceki.cek.length) sonCek = Date.now();
+      if (!onceki || S.tur !== onceki.tur || S.cek.length > onceki.cek.length) sonCek = Date.now();
       ciz(onceki && S.cek.length > onceki.cek.length); if (onceki && S.tur === onceki.tur) sonDegisim(onceki);
       if (S.bitti) { if (!q('.tb-son')) bitti(); } else surucu();
     }
@@ -197,7 +221,7 @@ registerGame({
     function agBasla(o) {
       temizle(); izle = !!o.izleyici; mod = 'ag'; oda = o; ben = Math.max(0, o.ben); S = null; isaret = new Set(); yerelSur = 0; sonMetin = ''; bekleyen = 0; ekran(); sonCek = Date.now();
       sohbetK = window.Masa && Masa.sohbet ? Masa.sohbet(o, { yer: q('.tb-ayar'), sonra: q('[data-a=cik]'), koltuk: p => q('#tb-oy').children[p] }) : null;
-      odaBirak = oda.dinle(v => { if (!v) { mesaj('Oda kapandı.', 60000); return; } const d = oda.durum(); if (!d) return; ben = Math.max(0, oda.ben); if (!bekleyen) al(d); if (S && !S.bitti) surucu(); });
+      odaBirak = oda.dinle(v => { if (!v) { mesaj('Oda kapandı.', 60000); return; } const d = oda.durum(); if (!d) return; ben = Math.max(0, oda.ben); if (!bekleyen) al(d); if (S && !S.bitti) { ciz(); surucu(); } });
     }
     function temizle() { if (sohbetK) { sohbetK.kapat(); sohbetK = null; } clearTimeout(surT); clearTimeout(mesajT); try { speechSynthesis.cancel(); } catch (e) { } if (lobi) { const x = lobi.kapat(); lobi = null; if (x) x.ayril(); } if (odaBirak) odaBirak(); odaBirak = null; if (oda) { oda.ayril(); oda = null; } }
     kok.addEventListener('click', e => {
@@ -206,7 +230,7 @@ registerGame({
       const a = b.dataset.a;
       if (a === 'n') { D.n = Math.max(2, Math.min(10, (D.n || 4) + +b.dataset.d)); kaydet(); return menu(); }
       if (a === 'yz') yzBasla(); else if (a === 'ag') agLobi(); else if (a === 'nasil') nasil(); else if (a === 'menu') { S = null; menu(); }
-      else if (a === 'cinko') iddiaEt('c'); else if (a === 'tombala') iddiaEt('t');
+      else if (a === 'cek') sayiCek(); else if (a === 'cinko') iddiaEt('c'); else if (a === 'tombala') iddiaEt('t');
       else if (a === 'oto') { D.oto = D.oto ? 0 : 1; if (!D.oto && S) isaret = new Set(S.kart[ben].filter(n => n && S.cek.includes(n))); kaydet(); ciz(); }
       else if (a === 'sesli') { D.sesli = D.sesli ? 0 : 1; kaydet(); ciz(); if (D.sesli && S && S.cek.length) oku(S.cek[S.cek.length - 1]); }
       else if (a === 'hiz') { D.hiz = (D.hiz + 1) % 3; kaydet(); ciz(); surucu(); }
