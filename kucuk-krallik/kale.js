@@ -60,7 +60,7 @@ const KL_KADB = [1024, 1000, .7]; // kademe resimlerinin eni, boyu ve taban orta
 function klKad(sv) { let i = 0; for (let n = 1; n < KL_KAD.length; n++) if ((sv || 1) >= KL_KAD[n][0]) i = n; return i; }
 function klKadBen() { try { return klKad(S.lv.main); } catch (e) { return 0; } }
 function klOlcek() { return KL_KAD[klKadBen()][1]; }
-function klKadYol(tur, i) { return 'kucuk-krallik/' + tur + '/kale-sv' + KL_KAD[i][0] + '.webp?v=2'; }
+function klKadYol(tur, i, halk) { return 'kucuk-krallik/' + tur + '/' + klKadDosya(i, halk) + '.webp?v=2'; } // halka göre: kalehalk.js
 // kademe atlayınca kısa kutlama: üstte küçük kart (oyunu durdurmaz); açık pencere, savaş sahnesi ya da çağ töreni varken bekler
 function klKadKontrol() {
   const K = kale(), i = klKadBen();
@@ -69,7 +69,7 @@ function klKadKontrol() {
   if (i === K.kd || document.hidden || !window.kkAcildi) return;
   if (Array.prototype.some.call(document.querySelectorAll('#cagM,#kkSah,#kkM,#hkM,#frkM'), function (m) { return !m.classList.contains('hide') && m.offsetWidth > 0; })) return;
   K.kd = i; try { save(); } catch (e) { }
-  const ad = KL_KAD[i][3], e = document.createElement('button'); e.type = 'button'; e.id = 'klKut'; const o = $('klKut'); if (o) o.remove();
+  const ad = klKadAd(i), e = document.createElement('button'); e.type = 'button'; e.id = 'klKut'; const o = $('klKut'); if (o) o.remove();
   e.innerHTML = '<img src="' + klKadYol('bina', i) + '" alt=""><span><small>' + kkL('Kalen büyüdü', 'Your castle has grown') + '</small><b>' + kkEsc(kkL(ad[0], ad[1])) + '</b><small>' + (KL_KAD[i + 1] ? kkL('Sıradaki görünüm: ana bina Sv ', 'Next look: main building Lv ') + KL_KAD[i + 1][0] : kkL('Kalen son hâline ulaştı', 'Your castle has reached its final form')) + '</small></span>';
   e.addEventListener('click', function () { e.remove(); }); document.body.appendChild(e); setTimeout(function () { e.remove(); }, 6000);
   try { sfx('win'); } catch (x) { }

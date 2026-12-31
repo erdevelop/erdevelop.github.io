@@ -31,16 +31,16 @@ const ANS_KAD = [
   ['Kalenin son hâli: altın süslemeli çatılar, köprülerle bağlı kuleler ve göğe uzanan ana kule.', 'The final form: gold-trimmed roofs, towers joined by bridges and a main spire reaching for the sky.']
 ];
 // kademe resminin yolu
-function ansKadYol(i) { return 'kucuk-krallik/bina/kale-sv' + KL_KAD[i][0] + '.webp?v=2'; }
+function ansKadYol(i) { return klKadYol('bina', i); }
 
 // buyut.js'nin tanımadığı resimler için ad/açıklama: { ad, satir, ack }
 function ansBilgi(src, B) {
   let m;
-  if ((m = /bina\/kale-sv(\d+)\.webp/i.exec(src)) && typeof KL_KAD !== 'undefined') {
-    const v = +m[1], i = KL_KAD.findIndex(function (k) { return k[0] === v; }); if (i < 0) return false;
+  if ((m = /bina\/kale-(?:([a-z]+)-)?sv(\d+)\.webp/i.exec(src)) && typeof KL_KAD !== 'undefined') {
+    const hl = m[1] && KL_HALK[m[1]], v = +m[2], i = KL_KAD.findIndex(function (k) { return k[0] === v; }); if (i < 0) return false;
     const l = (S.lv && S.lv.main) || 1, su = klKad(l);
-    B.ad = ansL(KL_KAD[i][3]); B.satir = kkL('Ana bina Sv ', 'Main building Lv ') + v + ' · ' + (i === su ? kkL('şu anki kademen', 'your current stage') : i < su ? kkL('geçtin', 'passed') : (v - l) + kkL(' seviye kaldı', v - l === 1 ? ' level to go' : ' levels to go'));
-    B.ack = ansL(ANS_KAD[i]); return true;
+    B.ad = ansL(hl ? hl.k[i][0] : KL_KAD[i][3]); B.satir = kkL('Ana bina Sv ', 'Main building Lv ') + v + ' · ' + (i === su ? kkL('şu anki kademen', 'your current stage') : i < su ? kkL('geçtin', 'passed') : (v - l) + kkL(' seviye kaldı', v - l === 1 ? ' level to go' : ' levels to go'));
+    B.ack = ansL(hl ? hl.k[i][1] : ANS_KAD[i]); return true;
   }
   if ((m = /ikon\/kl-([a-z]+)\.webp/i.exec(src)) && typeof KL !== 'undefined' && KL[m[1]]) {
     const X = KL[m[1]], v = typeof kale === 'function' && kale().a && kale().a[m[1]];

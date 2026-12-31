@@ -9,7 +9,7 @@
    Ana oyun betiğinden ÖNCE yüklenir; yalnızca tanımlar içerir. hbInit icerikInit içinden çağrılır. */
 
 const HB_RES = {};
-const HB_SURUM = { 'harita/kamp': 3, 'harita/kamp-kis': 1 }; [1, 3, 6, 10, 15, 20, 25, 30, 40, 50, 65, 80].forEach(function (v) { HB_SURUM['sahne/kale-sv' + v] = 2; }); // resim değişince sürümü artır (önbellek)
+const HB_SURUM = { 'harita/kamp': 3, 'harita/kamp-kis': 1 }; [1, 3, 6, 10, 15, 20, 25, 30, 40, 50, 65, 80].forEach(function (v) { HB_SURUM['sahne/kale-sv' + v] = 2; ['elf', 'ork', 'buyucu'].forEach(function (h) { HB_SURUM['sahne/kale-' + h + '-sv' + v] = 2; }); }); // resim değişince sürümü artır (önbellek)
 function hbIm(yol) {
   let im = HB_RES[yol];
   if (!im) { im = HB_RES[yol] = new Image(); im.decoding = 'async'; im.src = 'kucuk-krallik/' + yol + '.webp?v=' + (HB_SURUM[yol] || 1); }
@@ -37,10 +37,10 @@ function hbSancak(c, x, y0, y1, col, now) {
 }
 /* ---------- yerleşimler ---------- */
 let _hbEski = null;
-function hbKale(c, x, y, col, sc, dim, tier, gor, sv) {
+function hbKale(c, x, y, col, sc, dim, tier, gor, sv, halk) {
   // gor: kale görünümü (kale.js, S.kale.s); resmi yüklendiyse o çizilir, yoksa ana kale
-  // sv: ana bina seviyesi (17.397); verilirse taş kale kademesiyle, özel görünüm kademenin boyuyla çizilir
-  const kd = sv && typeof KL_KAD !== 'undefined' ? KL_KAD[klKad(sv)] : null, oz = gor && gor !== 'tas' && hbIm('sahne/kale-' + gor), ki = !oz && kd && hbIm('sahne/kale-sv' + kd[0]);
+  // sv: ana bina seviyesi (17.397); verilirse taş kale kademesiyle (halk: kalehalk.js), özel görünüm kademenin boyuyla çizilir
+  const kd = sv && typeof KL_KAD !== 'undefined' ? KL_KAD[klKad(sv)] : null, oz = gor && gor !== 'tas' && hbIm('sahne/kale-' + gor), ki = !oz && kd && (hbIm('sahne/' + klKadDosya(klKad(sv), halk || '')) || hbIm('sahne/' + klKadDosya(klKad(sv), '')));
   const im = oz || ki || hbIm('sahne/main'); if (!im) return _hbEski.wCastle(c, x, y, col, sc, dim, tier);
   tier = tier || 1; const w = 84 * sc * (kd ? (oz ? 1.08 * kd[1] : 1.25 * kd[4]) : .82 + .1 * tier), dy = ki ? kd[2] : .72, ay = y + 14 * sc;
   c.save(); if (dim) c.globalAlpha = .5;

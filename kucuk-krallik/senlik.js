@@ -210,15 +210,16 @@ function snTikla(b) {
   return false;
 }
 
-/* ---------- öteki oyuncular: kingdoms.pv.v = "1;kale;efekt;unvan" ---------- */
+/* ---------- öteki oyuncular: kingdoms.pv.v = "1;kale;efekt;unvan;halk" ---------- */
 function snPv() {
   let k = ''; try { if (S.kale && S.kale.s && S.kale.s !== 'tas' && S.kale.a[S.kale.s]) k = S.kale.s; } catch (e) { }
   const ef = snEfekt(), r = S.snl && S.snl.rs && snUnvan(S.snl.rs) ? S.snl.rs : '';
-  return k || ef || r ? '1;' + k + ';' + ef + ';' + r : 1;
+  const hl = typeof klHalkHarf === 'function' ? klHalkHarf() : ''; // 17.405: halkın kalesi
+  return k || ef || r || hl ? '1;' + k + ';' + ef + ';' + r + (hl ? ';' + hl : '') : 1;
 }
 function snPvOku(pv) {
   const L = pv && typeof pv.v === 'string' ? pv.v.split(';') : [], var_ = function (O, k) { return k && Object.prototype.hasOwnProperty.call(O, k) ? k : ''; };
-  return { k: var_(KL, L[1]), e: var_(SNL, L[2]), r: L[3] && snUnvan(L[3]) ? L[3] : '' };
+  return { k: var_(KL, L[1]), e: var_(SNL, L[2]), r: L[3] && snUnvan(L[3]) ? L[3] : '', h: typeof klHalkOku === 'function' ? klHalkOku(L[4]) : '' };
 }
 function snPvKisi(uid) { try { const u = window._oyhC().L.find(function (x) { return x.id === uid; }); return snPvOku(u && u.pv); } catch (e) { return snPvOku(null); } }
 
