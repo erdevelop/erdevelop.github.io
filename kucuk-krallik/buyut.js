@@ -179,7 +179,7 @@
         const g = (u.g || []).map(T).join(', '), z = (u.z || []).map(T).join(', ');
         B.ack = (g ? L('Üstün olduğu: ', 'Strong against: ') + g + '. ' : '') + (z ? L('Zayıf olduğu: ', 'Weak against: ') + z + '.' : '');
         if (k === 'cat') B.ack = L('Kuşatma birimi: surları ve kale savunmasını yıkar, kalelere saldırıda güçlüdür. Açık savaşta kırılgandır, önünde piyade olmalı. ', 'Siege unit: breaks walls and castle defences, strong when attacking castles. Fragile in open battle; keep infantry in front. ') + B.ack;
-      } else if ((m = /bina\/([a-z0-9_]+)\.webp/i.exec(src)) && typeof D !== 'undefined' && D[m[1]]) {
+      } else if ((m = /bina\/(?:(?:elf|ork|buyucu)-)?([a-z0-9_]+)\.webp/i.exec(src)) && typeof D !== 'undefined' && D[m[1]]) {
         const k = m[1], l = (S.lv && S.lv[k]) || 0; B.ad = T(D[k].n);
         B.satir = l ? L('Seviye ', 'Level ') + l : L('Henüz kurulmadı', 'Not built yet');
         if (typeof effText === 'function') B.ack = (l ? L('Sonraki seviyede: ', 'Next level: ') : L('Kurulunca: ', 'Once built: ')) + duz(effText(k, l));

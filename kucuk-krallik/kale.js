@@ -132,6 +132,7 @@ function klSuzgec() {
   document.body.appendChild(d);
 }
 function klUygula() {
+  if (document.querySelector('svg.scene.kkkoy')) bnHalkUygula(); // 17.409: öteki binalar
   const g = $('g-main'); if (!g) return; const im = g.querySelector('image.kkres'); if (!im) return;
   const id = kale().s || 'tas', B = KL[id] || KL.tas, h = im.getAttribute('href') || '';
   // süzgeç resmin kabına (kkic) konur: koy.js'teki CSS filter kuralı resmin kendi filter niteliğini ezer

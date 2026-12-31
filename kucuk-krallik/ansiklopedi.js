@@ -138,7 +138,7 @@ const ANS_KAT = [
   { id: 'bina', ik: 't-b', b: ['Binalar', 'Buildings'], f: function () {
     const L = typeof ORDER !== 'undefined' ? ORDER : Object.keys(D);
     const R = { mage: 'sahne/buyucu.webp', tatk: 'ikon/e-guc.webp', tdef: 'ikon/e-savunma.webp' }; // bina/ resmi olmayanlar
-    return L.filter(function (k) { return D[k] && !D[k].req; }).map(function (k) { const x = ansD(k, R[k] || 'bina/' + k + '.webp', '🏠', ''); if (k === 'main' && typeof klKadBen === 'function') x.r = ansKadYol(klKadBen()); return x; });
+    return L.filter(function (k) { return D[k] && !D[k].req; }).map(function (k) { const x = ansD(k, R[k] || 'bina/' + k + '.webp', '🏠', ''); if (k === 'main' && typeof klKadBen === 'function') x.r = ansKadYol(klKadBen()); else { const y = typeof bnHalkYol === 'function' && bnHalkYol('bina', k); if (y) x.r = y; } return x; });
   } },
   { id: 'gok', ik: 'gk-gok', b: ['Gök Diyarı', 'Sky Realm'], f: function () {
     if (typeof GOK_ADA === 'undefined' || typeof ISE_ORTAK === 'undefined') return [];
