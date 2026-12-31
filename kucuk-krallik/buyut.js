@@ -22,7 +22,7 @@
     return false;
   }
   function buyukYol(src) {
-    if (/\/ic\/k\/taht-/.test(src)) return src.replace('/ic/k/', '/ic/') + '?v=1'; // 17.408: Ansiklopedi'deki küçük kale içi resmi
+    if (/\/ic\/k\//.test(src)) return src.replace('/ic/k/', '/ic/') + '?v=1'; // 17.408: Ansiklopedi'deki küçük kale içi resmi
     return src.replace(/(kucuk-krallik\/birim\/[a-z0-9_]+)-k\.webp/i, '$1.webp?v=2');
   }
   function baslik(t) {

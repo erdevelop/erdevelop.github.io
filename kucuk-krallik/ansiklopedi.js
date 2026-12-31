@@ -57,6 +57,12 @@ function ansBilgi(src, B) {
     B.ack = kkL('Ana kaleye girince açılan oda. Burada seni karşılayan: ', 'The room you enter in your main castle. Who greets you here: ') + ansL(O.gor[2]) + '.';
     return true;
   }
+  if ((m = /ic\/(?:k\/)?(elf|ork|buyucu)-([a-z]+)\.webp/i.exec(src)) && typeof IH_DOSYA !== 'undefined') { // 17.411: binaların içi
+    const bk = Object.keys(IH_DOSYA).filter(function (x) { return IH_DOSYA[x] === m[2]; })[0]; if (!bk) return false;
+    B.ad = ansL(ihAd(m[1], bk)); B.satir = ansHalkAd(m[1]) + kkL('Binanın içi', 'Building interior');
+    B.ack = kkL('Bu halkın krallığında binanın içine girince açılan oda.', 'The room you see inside the building in this people\u2019s kingdom.');
+    return true;
+  }
   if ((m = /fraksiyon\/(?:onder|arma)-([a-z]+)\.webp/i.exec(src)) && typeof FRK !== 'undefined' && FRK[m[1]]) { // 17.408: halklar
     const h = m[1]; B.ad = frkAd(h); B.satir = kkL('Halk', 'People') + (typeof frkK === 'function' && frkK() === h ? kkL(' · senin halkın', ' · your people') : '');
     B.ack = ansL(FRK[h].m) + ' ' + frkGucler(h).map(function (x) { return x[1].charAt(0).toLocaleUpperCase(kkL('tr', 'en')) + x[1].slice(1) + ' ' + x[2]; }).join(', ') + '.';
@@ -184,6 +190,7 @@ const ANS_KAT = [
   { id: 'halk', ik: '', e: '🚩', b: ['Halklar', 'Peoples'], f: function () { return typeof FRK === 'undefined' ? [] : ansHalklar().map(function (h) { return ansP('fraksiyon/onder-' + h + '.webp', '🚩'); }); } }, // 17.408
   { id: 'kalekad', ik: '', e: '🏰', b: ['Kale kademeleri', 'Castle stages'], f: function () { const o = []; if (typeof KL_KAD !== 'undefined') ansHalklar().forEach(function (h) { KL_KAD.forEach(function (k, i) { const y = ansKadYol(i, h); o.push(ansSatir(y, '🏰', ansYol(y))); }); }); return o; } }, // 17.408: dört halkın hepsi (17.401'de yalnız kendi halkın)
   { id: 'kaleic', ik: '', e: '🚪', b: ['Kale içleri', 'Castle interiors'], f: function () { const o = []; if (typeof KLI !== 'undefined') ansHalklar().forEach(function (h) { KLI_KAD.forEach(function (v) { if (KLI[h] && KLI[h][v]) o.push(ansP('ic/k/taht-' + h + '-' + v + '.webp', '🚪')); }); }); return o; } }, // 17.408: küçük resim ic/k/, büyüğü buyut.js açar
+  { id: 'binaic', ik: '', e: '🏠', b: ['Bina içleri', 'Building interiors'], f: function () { const o = []; if (typeof IH !== 'undefined') ansHalklar().forEach(function (h) { if (IH[h]) Object.keys(IH_DOSYA).forEach(function (k) { if (IH[h][k]) o.push(ansP('ic/k/' + h + '-' + IH_DOSYA[k] + '.webp', '🏠')); }); }); return o; } }, // 17.411
   { id: 'kale', ik: 'b-kalegorunum', b: ['Kale görünümleri', 'Castle looks'], f: function () { return typeof KL === 'undefined' ? [] : Object.keys(KL).map(function (k) { return ansP('ikon/kl-' + k + '.webp', KL[k].i); }); } },
   { id: 'muze', ik: 'b-muze', b: ['Müze eserleri', 'Museum pieces'], f: function () { const o = []; if (typeof MUZE === 'undefined') return o; MUZE.forEach(function (C) { o.push(ansP('ikon/muz-' + C.id + '.webp', C.i)); C.e.forEach(function (e) { o.push(ansP('ikon/me-' + e[0] + '.webp', e[1])); }); }); return o; } },
   { id: 'basarim', ik: '', e: '🏅', b: ['Başarım madalyaları', 'Achievement medals'], f: function () { return typeof ACH === 'undefined' ? [] : ACH.map(function (a) { return ansP('ikon/ach-' + a[1] + a[2] + '.webp', '🏅'); }); } },
