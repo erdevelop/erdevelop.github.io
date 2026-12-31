@@ -5,7 +5,7 @@
    var: resmi hazır kademeler; listede olmayan kademede İnsanların kalesi ve adı görünür.
    k: her kademenin [ad, açıklama] çiftleri, KL_KAD sırasıyla. Yalnızca tanımlar. */
 const KL_HALK = {
-  elf: { var: [65], k: [
+  elf: { var: [1, 3, 6, 10, 15, 20, 25, 30, 40, 50, 65, 80], k: [
     [['Dal barınağı', 'Branch shelter'], ['Yaşlı bir ağacın köküne yaslanmış, yapraklarla örtülü küçük bir barınak.', 'A small leaf-covered shelter resting against the roots of an old tree.']],
     [['Kök evi', 'Root house'], ['Kıvrık çatılı ahşap bir ev; direkleri canlı ağaç gövdeleri.', 'A timber house with a curved roof, its posts still living trunks.']],
     [['Orman konağı', 'Woodland manor'], ['Zarif kemerli iki katlı konak ve ağaca kurulu gözcü yuvası.', 'A two-storey manor with graceful arches and a lookout nest in a tree.']],
@@ -13,15 +13,15 @@ const KL_HALK = {
     [['Koru kalesi', 'Grove keep'], ['Beyaz kulenin çevresinde alçak kemerli bir duvar ve küçük bir koru.', 'A low arched wall and a small grove around the white tower.']],
     [['Pınar kalesi', 'Spring castle'], ['Köşelerinde ince kuleler, avlusunda berrak bir pınar.', 'Slender corner towers and a clear spring in the yard.']],
     [['Dört mevsim kalesi', 'Four seasons castle'], ['Dört ince kule ve ağaçların arasına kurulmuş kemerli salonlar.', 'Four slender towers and arched halls set among the trees.']],
-    [['Ulu ağaç hisarı', 'Elder tree hold'], ['Kat kat yükselen beyaz duvarların ortasında kadim bir ağaç.', 'An ancient tree rising amid tiers of white walls.']],
+    [['Genç meşe hisarı', 'Young oak hold'], ['Avlusunda genç bir meşe büyüyen beyaz kale ve kemerli uzun salonu.', 'A white castle with a young oak in its yard and a long arched hall.']],
     [['Gümüş kuleler', 'Silver towers'], ['Gümüş uçlu yeşil çatılar kalenin dört yanında yükselir.', 'Silver-tipped green roofs rise on every side of the castle.']],
     [['Ay ışığı kalesi', 'Moonlight castle'], ['Kuleleri birbirine bağlayan ince köprüler ve yüksek pencereli bir salon.', 'Fine bridges link the towers around a hall with tall windows.']],
     [['Orman tahtı', 'Forest throne'], ['Kökleri surlara karışmış dev bir ağacı saran beyaz kraliyet kalesi.', 'A white royal castle wrapped around a giant tree whose roots join the walls.']],
     [['Sonsuz bahar sarayı', 'Palace of endless spring'], ['Son hâli: gümüş ve altın yapraklı kuleler, dalların üstünde asılı salonlar ve ışıyan ağaç.', 'The final form: towers leafed in silver and gold, halls hung among the boughs and a glowing tree.']]
   ] },
-  ork: { var: [65], k: [
+  ork: { var: [1, 3, 6, 10, 15, 20, 25, 30, 40, 50, 65, 80], k: [
     [['Post çadırı', 'Hide tent'], ['Kemik direkli, postla örtülü bir çadır ve önünde büyük bir ateş.', 'A hide tent on bone poles with a big fire in front.']],
-    [['Kabile obası', 'Tribal lodge'], ['Uzun bir post çatı, boynuzlu direkler ve savaş davulu.', 'A long hide-roofed lodge, horned posts and a war drum.']],
+    [['Kabile evi', 'Tribal lodge'], ['Uzun bir post çatı, boynuzlu direkler ve savaş davulu.', 'A long hide-roofed lodge, horned posts and a war drum.']],
     [['Kazık ordugâh', 'Stake camp'], ['Kalın kütüklerden iki katlı bir salon, çevresinde sivri kazıklar.', 'A two-storey hall of thick logs ringed by sharpened stakes.']],
     [['Demir gözcü', 'Iron lookout'], ['Kara taştan ilk kule; tepesini demir dikenler korur.', 'The first tower of black stone, crowned with iron spikes.']],
     [['Diş kalesi', 'Fang keep'], ['Kara kuleyi saran kaba taş duvar ve dev fil dişli kapı.', 'A rough stone wall around the black tower and a gate of giant tusks.']],
@@ -31,15 +31,15 @@ const KL_HALK = {
     [['Demir diken', 'Iron thorn'], ['Demir plakalı sivri çatılar ve dikenli surlar.', 'Pointed roofs plated in iron and walls lined with spikes.']],
     [['Savaş beyi kalesi', 'Warlord castle'], ['Boynuzlu ana kule, kızıl sancaklar ve geniş savaş salonu.', 'A horned main tower, red banners and a wide war hall.']],
     [['Kızıl taht', 'Red throne'], ['Üç kat yükselen kara kale; kapısı dev bir canavar ağzı gibi açılır.', 'A black castle in three tiers whose gate opens like a giant maw.']],
-    [['Bozkır kıyameti', 'Doom of the steppe'], ['Son hâli: dev dişlerle taçlanmış ana kule, erimiş demir akan oluklar ve durmayan ocaklar.', 'The final form: a main tower crowned with giant tusks, channels of molten iron and forges that never sleep.']]
+    [['Kıyamet hisarı', 'Doom citadel'], ['Son hâli: dev dişlerle taçlanmış ana kule, erimiş demir akan oluklar ve durmayan ocaklar.', 'The final form: a main tower crowned with giant tusks, channels of molten iron and forges that never sleep.']]
   ] },
-  buyucu: { var: [65], k: [
+  buyucu: { var: [1, 3, 6, 10, 15, 20, 25, 30, 40, 50, 65, 80], k: [
     [['Çırak kulübesi', "Apprentice's hut"], ['Eğri çatılı minik bir kulübe ve önünde ışıldayan küçük bir kristal.', 'A tiny hut with a crooked roof and a small glowing crystal in front.']],
-    [['Simya evi', "Alchemist's house"], ['Bacasından renkli duman çıkan taş temelli ev ve bir gözlem çardağı.', 'A stone-footed house with coloured smoke and a little observatory stand.']],
+    [['Simya evi', "Alchemist's house"], ['Taş temelli küçük bir ev ve yanında pirinç teleskoplu gözlem çardağı.', 'A small stone-footed house with a brass telescope on a stand beside it.']],
     [['Rün konağı', 'Rune manor'], ['Duvarlarına rünler kazınmış iki katlı konak ve teleskoplu kulesi.', 'A two-storey manor carved with runes, with a telescope tower.']],
     [['Yıldız kulesi', 'Star tower'], ['İlk büyücü kulesi: mor çatısının ucunda bir kristal parlar.', "The first mage tower, a crystal shining at the tip of its purple roof."]],
     [['Kristal kale', 'Crystal keep'], ['Kulenin çevresinde rünlü alçak bir duvar ve kristal fenerler.', 'A low runed wall and crystal lanterns around the tower.']],
-    [['Mühür kalesi', 'Seal castle'], ['Dört küçük köşe kulesi ve avluya çizilmiş büyü çemberi.', 'Four small corner towers and a magic circle drawn in the yard.']],
+    [['Büyü havuzu kalesi', 'Magic pool castle'], ['Küçük köşe kuleleri ve avluda mor ışıkla parlayan büyü havuzu.', 'Small corner towers and a magic pool glowing violet in the yard.']],
     [['Bilgelik hisarı', 'Hold of lore'], ['Kubbeli kütüphane, dört kule ve rünlü bir kapı.', 'A domed library, four towers and a runed gatehouse.']],
     [['Gök hisarı', 'Sky hold'], ['İki kat surun ortasında yıldızları izleyen dev kule.', 'A great star-watching tower amid two tiers of walls.']],
     [['Ametist kuleler', 'Amethyst towers'], ['Mor sivri çatılar ve uçlarında süzülen ametistler.', 'Purple spires with amethysts floating at their tips.']],
