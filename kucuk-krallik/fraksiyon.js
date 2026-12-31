@@ -79,7 +79,7 @@ function frkSec(k) {
   } else S.frk = { k: k, t: Date.now(), d: 0 };
   S.frkS = 1; try { _kkPG.t = 0; } catch (x) { }
   try { kkOlay('🚩 ' + kkL('Krallığının halkı: ', 'Your people: ') + frkAd(k)); } catch (x) { }
-  try { sfx('win'); } catch (x) { } save(); render(); frkCiz(true); frkHud(); return true;
+  try { sfx('win'); } catch (x) { } save(); render(); try { klUygula(); } catch (x) { } frkCiz(true); frkHud(); return true;
 }
 
 /* ---------- seçim ekranı ---------- */

@@ -145,7 +145,7 @@
         const z = wcam.z, G = gelen();
         uyeler().forEach(function (e) {
           const p = wIso(e.i, e.j), x = p[0], y = p[1], sv = +e.u.sv || 1, tier = sv >= 40 ? 3 : sv >= 20 ? 2 : 1;
-          const sp = snPvKisi(e.id); wCastle(c, x, y - 6, '#4F7FB8', .8, false, tier, sp.k); // 17.370
+          const sp = snPvKisi(e.id); wCastle(c, x, y - 6, '#4F7FB8', .8, false, tier, sp.k, sv, sp.h); // 17.370
           // lonca sancağı
           c.save(); c.strokeStyle = '#5a4630'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 22, y - 6); c.lineTo(x + 22, y - 44); c.stroke();
           const dal = Math.sin(now / 300 + e.i) * 2; c.fillStyle = '#3E6FA8'; c.beginPath(); c.moveTo(x + 22, y - 44); c.lineTo(x + 40, y - 40 + dal); c.lineTo(x + 22, y - 34); c.closePath(); c.fill();
