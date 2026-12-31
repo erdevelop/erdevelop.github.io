@@ -30,8 +30,8 @@ const ANS_KAD = [
   ['Açık renk taştan, üç kat yükselen kraliyet kalesi ve işlemeli kapısı.', 'A royal castle of pale stone in three tiers, with a carved gatehouse.'],
   ['Kalenin son hâli: altın süslemeli çatılar, köprülerle bağlı kuleler ve göğe uzanan ana kule.', 'The final form: gold-trimmed roofs, towers joined by bridges and a main spire reaching for the sky.']
 ];
-// kademe resminin yolu; kale-sv30 = main.webp'nin kopyası (ayrı ad: dokununca Ana bina değil kademe bilgisi açılsın)
-function ansKadYol(i) { return 'kucuk-krallik/bina/kale-sv' + KL_KAD[i][0] + '.webp?v=1'; }
+// kademe resminin yolu
+function ansKadYol(i) { return 'kucuk-krallik/bina/kale-sv' + KL_KAD[i][0] + '.webp?v=2'; }
 
 // buyut.js'nin tanımadığı resimler için ad/açıklama: { ad, satir, ack }
 function ansBilgi(src, B) {
