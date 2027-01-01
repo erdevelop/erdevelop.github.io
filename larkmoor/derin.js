@@ -119,7 +119,7 @@ P.cAn = function (c, m, e) { c.an.push({ g: this.gun, m, e }); if (c.an.length >
 P.aileGece = function () {
   const d = this.d;
   /* yaş */
-  if ((this.gun - 1) % MG === 0) for (const p of d.kisi) if (!p.oldu) p.yas++;
+  if ((this.gun - 1) % (d.yilG || MG) === 0) for (const p of d.kisi) if (!p.oldu) p.yas++;
   /* hamilelik */
   for (const a of this.burada) if (a.cins === 'k' && a.evli && a.es != null && !a.gebe && !a.misafir && a.yas < 46) {
     const b = d.kisi[a.es]; if (b.gitti || this.cocuklari(a.i).length >= 3 || d.cocuk.length >= 8 || !a.cist && this.burada.length + d.cocuk.length > 26) continue; const sv = (d.L[a.i][b.i] + d.L[b.i][a.i]) / 2, yeni = this.gun - a.bag < 2;
@@ -135,7 +135,7 @@ P.resit = function (c) {
   const d = this.d, i = d.kisi.length, a = d.kisi[c.anne], b = d.kisi[c.baba], ev0 = this.cEv(c), bos = Object.keys(Y).filter(k => Y[k].ev !== undefined && !d.kisi.some(p => p.ev === k && !p.gitti)), ev = bos.length ? this.sec(bos) : ev0;
   const p = this.kisiYap(i, { ad: c.ad, yas: 18, c: c.c, rol: 'hayata yeni başlıyor', g: c.g }, c.huy, ev); p.dogan = c.dog; p.anne = c.anne; p.baba = c.baba; p.yerli = 1; p.yer = ev0; p.para = 90; p.cocukluk = c.an;
   d.kisi.push(p); d.A.forEach((r, j) => r.push(j === c.anne || j === c.baba ? 62 : Math.round(this.ar(0, 20)))); d.L.forEach(r => r.push(0)); d.A.push(d.kisi.map((q, j) => j === i ? 0 : j === c.anne || j === c.baba ? 55 : Math.round(this.ar(0, 22)))); d.L.push(d.kisi.map(() => 0));
-  p.hayal = { tip: this.sec(['dukkan', 'tekne', 'kitap', 'konser', 'baskan']), il: 5, bitti: false }; d.cocuk = d.cocuk.filter(x => x !== c);
+  p.hayal = { tip: c.hayal || this.sec(['dukkan', 'tekne', 'kitap', 'konser', 'baskan']), il: 5, bitti: false }; d.cocuk = d.cocuk.filter(x => x !== c);
   const et = c.huy.map((v, n) => [Math.abs(v - .5), n]).sort((x, y) => y[0] - x[0])[0][1];
   this.olay('resit', [i, c.anne, c.baba], `${c.ad} artık on sekizinde${ev !== ev0 ? ', kendi evine çıktı' : ''}. Hayali ${LM.HAYAL[p.hayal.tip].ad.toLocaleLowerCase('tr')}.`, { onem: 5, neden: [{ t: 'huy', k: i, m: `${c.ad} ${c.huy[et] >= .5 ? LM.HUYAD[et] : LM.HUYTERS[et]} büyüdü, tıpkı ${Math.abs(a.huy[et] - c.huy[et]) < Math.abs(b.huy[et] - c.huy[et]) ? a.ad : b.ad} gibi.` }], bas: `${c.ad} büyüdü` });
 };

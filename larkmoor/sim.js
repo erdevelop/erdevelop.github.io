@@ -329,7 +329,7 @@ class Sim {
     const ev = a.evli, n = [this.sonOlay(a.i, null, ['kiskan', 'tartis', 'yuzles', 'flort'], 8), this.sonOlay(a.i, b.i, ['tartis', 'kiskan', 'teklifred'], 15)].filter((x, i, l) => x && l.indexOf(x) === i);
     if (!n.length) n.push(this.huyN(a.i, 4, a.huy[4] < .5));
     a.es = b.es = null; a.evli = b.evli = false; if (b.eskiEv && b.eskiEv !== b.ev) { b.ev = b.eskiEv; } else if (a.eskiEv && a.ev === b.ev) a.ev = a.eskiEv;
-    if (a.ev === b.ev) { const bos = Object.keys(Y).find(k => Y[k].ev !== undefined && !d.kisi.some(z => z.ev === k && !z.gitti)); b.ev = bos || 'ev' + (b.i < 12 ? b.i : a.i % 12); }
+    if (a.ev === b.ev) { const bos = Object.keys(Y).find(k => Y[k].ev !== undefined && !this.d.kisi.some(z => z.ev === k && !z.gitti)); b.ev = bos || 'ev' + (b.i < 12 ? b.i : a.i % 12); }
     const e = this.sonEv = this.olay('ayrilik', [a.i, b.i], ev ? `${a.ad} ile ${b.ad} boşandı.` : `${a.ad} ile ${b.ad} ayrıldı.`, { onem: ev ? 5 : 4, neden: n, yer: a.yer, bas: ev ? `${a.ad} ile ${ek(b.ad, 'in')} evliliği bitti` : `${a.ad} ve ${b.ad} ayrıldı` });
     this.uz(b.i, e, 65 + b.huy[6] * 30); this.uz(a.i, e, 35); this.lo(a.i, b.i, -40); this.lo(b.i, a.i, -12); this.af(b.i, a.i, -30); this.af(a.i, b.i, -8);
   }
