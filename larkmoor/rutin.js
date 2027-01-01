@@ -46,13 +46,13 @@ P.duzen = function (p) {
 };
 P.evHal = function (ev) { const E = this.d.evh; return E[ev] = E[ev] || { kir: 20 + (ev.length * 7 + ev.charCodeAt(ev.length - 1) * 13) % 30, dolap: 5 }; };
 /* çalışma saatleri */
-LM.mesai = function (p, gun) { const g = gun % 7, k = p.is; if (!k) return null; if (g === 0) return null; const bas = k === 'han' ? 11 : k === 'firin' ? 6 : 8, son = k === 'han' ? 22 : k === 'firin' ? 16 : 17.5; return g === 6 && k !== 'han' ? [bas, 13] : [bas, son]; };
+LM.mesai = function (p, gun) { const g = gun % 7, k = p.is; if (!k) return null; if (g === 0) return null; if (k === 'okul') return g === 6 ? null : [8, 15.5]; const bas = k === 'han' ? 11 : k === 'firin' ? 6 : 8, son = k === 'han' ? 22 : k === 'firin' ? 16 : 17.5; return g === 6 && k !== 'han' ? [bas, 13] : [bas, son]; };
 P.ogun = function (s) { return s >= 5 && s < 10.5 ? 'k' : s >= 11.8 && s < 14.5 ? 'o' : s >= 17.8 && s < 21.5 ? 'a' : null; };
 
 /* karar sırasında günlük düzenin kattığı seçenekler (sim.js karar içinden çağrılır) */
 P.gunluk = function (p, ekle, s) {
   const d = this.d, R = this.duzen(p), g = this.gun, hafta = g % 7, H = this.evHal(p.ev), evde = this.evli2(p), yag = d.hava === 'yagmur';
-  if (this.hastaMi(p)) { ekle('uyu', p.ev, 420, 'Hasta, yataktan çıkmak istemiyor', 110, { hasta: 1 }); ekle('ye', p.ev, 60, 'Sıcak bir çorba iyi gelir', 30); return; }
+  if (this.hastaMi(p)) { if (s >= 9 && s < 16.5 && !p.ha.mua && this.d.hava !== 'firtina') ekle('muayene', 'klinik', 700, 'Ateşi düşmüyor, doktora görünecek', 45); ekle('uyu', p.ev, 420, 'Hasta, yataktan çıkmak istemiyor', 110, { hasta: 1 }); ekle('ye', p.ev, 60, 'Sıcak bir çorba iyi gelir', 30); return; }
   const uyanik = s >= R.kal - .2 && s < R.yat;
   if (!uyanik) return;
   if (R.haz !== g && s < 11) ekle('hazirlan', p.ev, p.yer === p.ev ? 420 : 0, 'Yüzünü yıkayıp giyinecek', 22);
@@ -92,8 +92,8 @@ P.bitir = function (p) {
   }
   bitir0.call(this, p);
   if (e.tip === 'hazirlan') R.haz = g;
-  if (e.tip === 'temizlik') { H.kir = Math.max(4, H.kir - 55); p.nes = kis(p.nes + 4, 0, 100); }
-  if (e.tip === 'market' || e.tip === 'pazar') { const n = Math.min(7, Math.floor((p.para - 4) / 5)); if (n > 0) { H.dolap += n; p.para -= n * 5; const b = d.yer.bakkal; if (b.acik) { b.kasa += n * 5; b.satis += n; } p.posetT = d.t + 45; } if (e.tip === 'pazar') p.sos = kis(p.sos + 12, 0, 100); }
+  if (e.tip === 'temizlik') { H.kir = Math.max(4, H.kir - Math.max(0, 55 - (e.kt || 0))); p.nes = kis(p.nes + 4, 0, 100); }
+  if (e.tip === 'market' || e.tip === 'pazar') { this.alisverisYap(p); if (e.tip === 'pazar') p.sos = kis(p.sos + 12, 0, 100); }
   if (e.tip === 'bakim' && e.hk != null) { const q = d.kisi[e.hk]; if (this.hastaMi(q) && p.yer === q.yer) { q.ha.bak = 1; q.ha.son -= 600; this.af(q.i, p.i, 14); this.af(p.i, q.i, 6); q.tok = 90; if (this.uygun(q.i, p.i)) this.lo(q.i, p.i, 5); this.olay('corba', [p.i, q.i], this.sec([`${p.ad}, hasta yatan ${ek(q.ad, 'e')} bir tencere çorba götürdü.`, `${p.ad} ${ek(q.ad, 'in')} alnına ıslak bez koyup yanında oturdu.`, `${p.ad} ${ek(q.ad, 'e')} ilaçlarını götürdü, gitmeden perdelerini de açtı.`]), { onem: 2, neden: [q.ha.e, this.huyN(p.i, 6, p.huy[6] < .5)], bas: 'Kapıdan gelen çorba kokusu' }); } }
   if (e.tip === 'alis' && e.al) { const x = R.al.find(z => z.a === e.al); if (x) { x.son = g; x.kac = 0; x.seri++; p.nes = kis(p.nes + 9, 0, 100);
     if (x.a === 'gitar') for (const q of this.burada) if (q !== p && q.yer === p.yer && !q.yol) { this.af(q.i, p.i, 2); q.nes = kis(q.nes + 3, 0, 100); }
@@ -104,7 +104,7 @@ P.bitir = function (p) {
 P.alisDenetle = function (p, sebep) {
   const d = this.d, R = this.duzen(p), g = this.gun, s = this.saat, N = { ...(sebep || {}) };
   for (const x of R.al.slice()) { const a = A[x.a]; if (!gunu(x.a, g) || x.son === g || x.sayil === g || s < a.s + 2 || p.ey.al === x.a) continue; x.sayil = g;
-    if (d.hava === 'firtina' || x.k != null && d.kisi[x.k].gitti) continue; x.kac++; const se = x.seri, sen = x.atla === g || p.fisG === g ? { t: 'sen', m: x.atla === g ? `${ek(p.ad, 'i')} bugün sen vazgeçirdin.` : `Bugün ${ek(p.ad, 'in')} aklını sen karıştırdın.` } : null;
+    if (d.hava === 'firtina' || x.k != null && d.kisi[x.k].gitti) continue; x.kac++; const se = x.seri, sen = x.atla === g || p.fisG === g || p.benG === g ? { t: 'sen', m: x.atla === g ? `${ek(p.ad, 'i')} bugün sen vazgeçirdin.` : p.benG === g ? `Bugün ${ek(p.ad, 'in')} yerinde sen vardın.` : `Bugün ${ek(p.ad, 'in')} aklını sen karıştırdın.` } : null;
     const ne = [sen, this.hastaMi(p) ? p.ha.e : p.dert ? p.dert.e : null].filter(Boolean); x.seri = 0; const q = x.k != null ? d.kisi[x.k] : null, bek = q && !q.gitti && (q.ey.al === x.a || this.duzen(q).al.some(z => z.a === x.a && z.son === g));
     if (bek) { const e = this.olay('ekti', [p.i, q.i], `${ek(q.ad, 'in')} ${a.ad.toLocaleLowerCase('tr')} için beklediği ${p.ad} gelmedi. ${a.yok}`, { onem: 3, yer: a.yer, neden: ne.length ? ne : [this.huyN(p.i, 2, p.huy[2] < .5)], bas: `${q.ad} boşuna bekledi` }); this.af(q.i, p.i, -12); if (q.huy[6] > .5) this.uz(q.i, e, 18); x.kirE = e; }
     else if ((se >= 4 || sen) && (sen || this.r() < .16)) x.kirE = this.olay('bozuldu', [p.i], `${p.ad} bugün şaşmaz âdetini bozdu: ${a.ad.toLocaleLowerCase('tr')} yoktu. ${a.yok}`, { onem: sen ? 3 : 2, yer: a.yer, neden: ne, bas: a.yok.replace(/\.$/, '') });
@@ -130,7 +130,7 @@ P.hastalan = function (p, ne) { const e = this.olay('ustuttu', [p.i], `${p.ad} $
 /* işe geç kalanlar: dükkân sahibinin gözünden kaçmaz */
 P.gecKalan = function () {
   const d = this.d; for (const p of this.burada) { const m = LM.mesai(p, this.gun); if (!m || m[0] > 9 || p.calisma > 0 || p.ey.tip === 'calis' || this.hastaMi(p) || !d.yer[p.is].acik || this.gun - (p.gecG || -9) < 6) continue; p.gecG = this.gun; if (this.r() < .5) continue; const sh = d.yer[p.is].sahip, o = sh != null && sh !== p.i ? d.kisi[sh] : null, uy = p.ey.tip === 'uyu';
-    this.olay('gec', o ? [p.i, o.i] : [p.i], uy ? `${p.ad} uyuyakaldı, işe gitmedi.` : `${p.ad} bu sabah işe geç kaldı.`, { onem: 2, yer: p.is, neden: [p.dert ? p.dert.e : p.sirGun === this.gun - 1 && p.sir && !p.sir.acik ? this.sirN(p.i) : p.fisG === this.gun ? { t: 'sen', m: `Bu sabah ${ek(p.ad, 'in')} aklını sen karıştırdın.` } : this.huyN(p.i, 1, p.huy[1] < .5)], bas: 'Açılmayı bekleyen kapı' }); if (o) this.af(o.i, p.i, -6); }
+    this.olay('gec', o ? [p.i, o.i] : [p.i], uy ? `${p.ad} uyuyakaldı, işe gitmedi.` : `${p.ad} bu sabah işe geç kaldı.`, { onem: 2, yer: p.is, neden: [p.dert ? p.dert.e : p.sirGun === this.gun - 1 && p.sir && !p.sir.acik ? this.sirN(p.i) : p.fisG === this.gun || p.benG === this.gun ? { t: 'sen', m: p.benG === this.gun ? `Bu sabah ${ek(p.ad, 'in')} yerinde sen vardın.` : `Bu sabah ${ek(p.ad, 'in')} aklını sen karıştırdın.` } : this.huyN(p.i, 1, p.huy[1] < .5)], bas: 'Açılmayı bekleyen kapı' }); if (o) this.af(o.i, p.i, -6); }
 };
 const olay0 = P.olay;
 P.olay = function (tip, kim, metin, o) { const id = olay0.call(this, tip, kim, metin, o); if (tip === 'hasta' && kim[0] != null) { const p = this.d.kisi[kim[0]]; if (p) p.ha = { son: this.d.t + 2000, e: id, bak: 1 }; } return id; };
@@ -143,7 +143,7 @@ P.semsiye = function (p) { return ((p.i * 7 + this.gun * 3) % 10) > 2; };
 const SINIF = { uyu: 'uyu', calis: 'is', ye: 'ye', hazirlan: 'ev', temizlik: 'ev', market: 'ev', pazar: 'ev', evde: 'ev', surat: 'ev', sigin: 'ev', alis: 'al' };
 LM.sinif = t => SINIF[t] || 'gez';
 P.gunceYaz = function (p) {
-  const R = this.duzen(p), L = R.gunce, e = p.ey, son = L[L.length - 1], yer = p.yol ? p.yol.b : p.yer, x = { t: this.d.t, c: e.tip, y: yer }; if (e.al) x.a = e.al; if (e.hk != null) x.k = e.hk; else if (e.k != null) x.k = e.k; if (p.fis) x.f = 1;
+  const R = this.duzen(p), L = R.gunce, e = p.ey, son = L[L.length - 1], yer = p.yol ? p.yol.b : p.yer, x = { t: this.d.t, c: e.tip, y: yer }; if (e.al) x.a = e.al; if (e.hk != null) x.k = e.hk; else if (e.k != null) x.k = e.k; if (p.fis || this.canli && this.d.ben && this.d.ben.i === p.i && e.neden === 'Bunu sen seçtin') x.f = p.fis && !p.fis.ben ? 1 : 2;
   if (son && son.c === x.c && son.y === x.y) return; L.push(x); if (L.length > 30) L.shift();
 };
 P.gunceNe = function (p, x, coz) {

@@ -23,7 +23,9 @@ const Y = LM.YER = {
   bakkal: { i: 'bakkalı', in: 'bakkalın', ad: 'Bakkal', e: 'bakkala', de: 'bakkalda', a: 180, r: 16, halka: 1, dukkan: 1, fiyat: 8 },
   firin: { i: 'fırını', in: 'fırının', ad: 'Fırın', e: 'fırına', de: 'fırında', a: 225, r: 16, halka: 1, dukkan: 1, fiyat: 7 },
   kutuphane: { ad: 'Kütüphane', e: 'kütüphaneye', de: 'kütüphanede', a: 198, r: 31, halka: 2 },
-  klinik: { ad: 'Klinik', e: 'kliniğe', de: 'klinikte', a: 342, r: 31, halka: 2 },
+  klinik: { ad: 'Hastane', e: 'hastaneye', de: 'hastanede', a: 346, r: 31, halka: 2 },
+  okul: { ad: 'Okul', e: 'okula', de: 'okulda', a: 5, r: 31, halka: 2 },
+  oyun: { ad: 'Oyun alanı', e: 'oyun alanına', de: 'oyun alanında', a: 180.5, r: 31, halka: 2, acik: 1 },
   gazete: { ad: 'Gazete', e: 'gazeteye', de: 'gazetede', a: 76, r: 31, halka: 2 },
   bos: { i: 'boş dükkânı', in: 'yeni dükkânın', ad: 'Boş dükkân', e: 'boş dükkâna', de: 'boş dükkânda', a: 104, r: 31, halka: 2, dukkan: 1, fiyat: 12 },
   park: { ad: 'Park', e: 'parka', de: 'parkta', a: 164, r: 31, halka: 2, acik: 1 },
@@ -31,7 +33,7 @@ const Y = LM.YER = {
   iskele: { ad: 'İskele', e: 'iskeleye', de: 'iskelede', a: 90, r: 41, halka: 2, acik: 1 },
   fener: { ad: 'Deniz feneri', e: 'deniz fenerine', de: 'deniz fenerinde', a: 23, r: 39, halka: 2, acik: 1 }
 };
-LM.EVACI = [217, 231, 245, 259, 273, 287, 301, 315, 44, 60, 120, 136];
+LM.EVACI = [217, 231, 245, 259, 273, 287, 301, 315, 44, 60, 120, 136, 330, 150];
 LM.EVACI.forEach((a, i) => { Y['ev' + i] = { ad: 'Ev', ev: i, a, r: 31, halka: 2 }; });
 for (const k in Y) {
   const y = Y[k]; y.id = k; y.x = Math.cos(rad(y.a)) * y.r; y.z = Math.sin(rad(y.a)) * y.r;
