@@ -102,7 +102,7 @@ function simKazanAd(id) { return id.indexOf('svb:') === 0 && typeof svbAd === 'f
 function simHtml() {
   const M = sim(), now = Date.now();
   // 17.192: pencerede başlık zaten var; üstte bina resmi, seviye ve seviye çubuğu
-  let h = '<div class="simUst"><img loading="lazy" class="simUi" src="kucuk-krallik/sahne/simya-' + simKademe(Math.max(1, M.lv || 0)) + '.webp?v=1" alt=""><div class="simUb"><b>' + (M.lv ? kkL('Sv ', 'Lv ') + M.lv + ' / ' + SIM_MAX : kkL('Kurulmadı', 'Not built')) + '</b><div class="bdbar"><i style="width:' + Math.round(100 * (M.lv || 0) / SIM_MAX) + '%"></i></div><small>' + kkL('İksir, tılsım ve büyü demler', 'Brews potions, charms and spells') + '</small></div></div>';
+  let h = '<div class="simUst"><img loading="lazy" class="simUi" src="' + simRes(simKademe(Math.max(1, M.lv || 0))).yol + '" alt=""><div class="simUb"><b>' + (M.lv ? kkL('Sv ', 'Lv ') + M.lv + ' / ' + SIM_MAX : kkL('Kurulmadı', 'Not built')) + '</b><div class="bdbar"><i style="width:' + Math.round(100 * (M.lv || 0) / SIM_MAX) + '%"></i></div><small>' + kkL('İksir, tılsım ve büyü demler', 'Brews potions, charms and spells') + '</small></div></div>';
   h += simDetHtml();
   if (!simAcik()) return h + '<p class="eff" style="margin:0">🔒 ' + kkL('Kasaba çağında açılır: iksir ve tılsımları kendin üret.', 'Opens in the Town age: brew your own potions and charms.') + '</p>';
   if (M.up) h += '<p class="eff" style="margin:0 0 6px">🔨 ' + kkL('Sv ' + (M.lv + 1) + ' yapılıyor · ', 'Lv ' + (M.lv + 1) + ' under way · ') + tm(Math.max(0, (M.up - now) / 1000)) + '</p>';
@@ -124,17 +124,18 @@ let _simSek = 0;
    Görünüm seviyeyle değişir: simya-1 (Sv 1–6), simya-2 (7–13), simya-3 (14–20); oran = resimde taban ortasının yüksekliği.
    Kule kurulunca (ya da ilk kuruluşu sürerken) görünür; dokununca kulenin penceresi açılır (17.192). */
 const SIM_ARSA = [330, 930], SIM_EN = 72, SIM_RES = [null, { o: .707, hw: .92 }, { o: .76, hw: 1.066 }, { o: .763, hw: 1.123 }];
+function simRes(kd) { return (typeof bnOzel === 'function' && bnOzel('simya-' + kd)) || { yol: 'kucuk-krallik/sahne/simya-' + kd + '.webp?v=1', o: SIM_RES[kd].o, hw: SIM_RES[kd].hw }; } // 17.413: halka göre
 function simKademe(lv) { return lv >= 14 ? 3 : lv >= 7 ? 2 : 1; }
 function simSahne() {
   const sv = document.querySelector('svg.scene.kkkoy'); if (!sv || typeof S === 'undefined' || !S) return;
   const M = S.sim || {}, var_ = (M.lv || 0) >= 1 || !!M.up; let g = sv.querySelector('g.kiSim');
   if (!var_) { if (g) g.remove(); return; }
-  const kd = simKademe(Math.max(1, M.lv || 0)), R = SIM_RES[kd], w = SIM_EN, h = w * R.hw, x = SIM_ARSA[0] / 2, y = SIM_ARSA[1] / 2;
+  const kd = simKademe(Math.max(1, M.lv || 0)), R = simRes(kd), w = SIM_EN, h = w * R.hw, x = SIM_ARSA[0] / 2, y = SIM_ARSA[1] / 2;
   if (!g) {
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'kiSim'); g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
     g.innerHTML = '<ellipse class="kkgol" cx="' + (w * .05).toFixed(1) + '" cy="' + (-w * .07).toFixed(1) + '" rx="' + (w * .44).toFixed(1) + '" ry="' + (w * .13).toFixed(1) + '" filter="url(#kkGolF)"/><image class="kkres kiYeni kiSimR" preserveAspectRatio="none"/><g class="kiSimZ"><circle r="7.4"/><text y=".35" text-anchor="middle" dominant-baseline="middle"></text></g>';
   }
-  const im = g.querySelector('.kiSimR'), yol = 'kucuk-krallik/sahne/simya-' + kd + '.webp?v=1';
+  const im = g.querySelector('.kiSimR'), yol = R.yol;
   if (im.getAttribute('href') !== yol) { im.setAttribute('href', yol); im.setAttribute('x', -w / 2); im.setAttribute('y', (-h * R.o).toFixed(1)); im.setAttribute('width', w); im.setAttribute('height', h.toFixed(1)); }
   const z = g.querySelector('.kiSimZ'); z.classList.add('kzRz'); z.setAttribute('data-rx', (w * .36).toFixed(1)); z.setAttribute('data-ry', (-w * .04).toFixed(1));
   const tx = (M.lv || 0) + (M.up ? '↑' : ''); if (z.lastChild.textContent !== tx) z.lastChild.textContent = tx;
@@ -188,7 +189,7 @@ function simKartHtml() {
     if (lv >= SIM_MAX) { ust = kkL('En üst seviye', 'Max level'); dug = '<button data-simk="1" class="sm g">' + kkL('Aç', 'Open') + '</button>'; }
     else { const c = simUpBedel(lv); ust = simBedelYaz(c) + ' · ' + tm(simUpSure(lv)); dug = '<button data-siu="1"' + (simYeter(c) ? '' : ' disabled') + '>' + (lv ? kkL('Yükselt', 'Upgrade') : kkL('Kur', 'Build')) + '</button>'; }
   }
-  return '<img class="bimg" src="kucuk-krallik/sahne/simya-' + simKademe(Math.max(1, lv)) + '.webp?v=1" alt="" loading="lazy" decoding="async"><div class="top"><h3>' + kkL('Simya kulesi', 'Alchemy tower') + '</h3><span class="lv">' + (lv ? kkL('Sv ', 'Lv ') + lv : kkL('kurulmadı', 'not built')) + (M.up ? ' ↑' : '') + '</span></div><p class="eff">' + ef + '</p><div class="foot"><span class="cost">' + ust + '</span><span class="btns">' + dug + '</span></div>' +
+  return '<img class="bimg" src="' + simRes(simKademe(Math.max(1, lv))).yol + '" alt="" loading="lazy" decoding="async"><div class="top"><h3>' + kkL('Simya kulesi', 'Alchemy tower') + '</h3><span class="lv">' + (lv ? kkL('Sv ', 'Lv ') + lv : kkL('kurulmadı', 'not built')) + (M.up ? ' ↑' : '') + '</span></div><p class="eff">' + ef + '</p><div class="foot"><span class="cost">' + ust + '</span><span class="btns">' + dug + '</span></div>' +
     '<span class="bkD' + (M.up ? ' vur' : '') + '">' + (M.up ? '🔨 ' + ust : M.k.length ? '🫕 ' + M.k.length + '/' + simKazan() : lv >= SIM_MAX ? kkL('Kazan boş', 'Cauldron free') : '⏱ ' + tm(simUpSure(lv))) + '</span>'; // 17.387 üçlü kutunun durum satırı
 }
 function simKartCiz() {

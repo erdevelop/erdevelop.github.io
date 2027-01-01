@@ -63,11 +63,17 @@ const BN_YENI2 = ['wood', 'saw', 'farm', 'meclis']; // 17.410: Büyücülerin il
 const BN_HALK = { elf: BN_LISTE, ork: BN_LISTE, buyucu: BN_LISTE };
 /* binanın halka göre resim yolu; halkın resmi yoksa '' */
 function bnHalkYol(tur, k) { const h = typeof frkK === 'function' ? frkK() : ''; return h && Object.prototype.hasOwnProperty.call(BN_HALK, h) && BN_HALK[h].indexOf(k) >= 0 ? 'kucuk-krallik/' + tur + '/' + h + '-' + k + '.webp?v=' + (h === 'buyucu' && BN_YENI2.indexOf(k) >= 0 ? 2 : 1) : ''; }
+/* 17.413: Büyücü salonu (mage) ve Simya kulesinin üç hâli (simya-1..3), halka göre. Resim sahne/<halk>-<ad>.webp, 512 geniş, taban tam genişlik;
+   [o: taban ortasının yüksekliği, hw: boy/en]. Kesme betiği /mnt/project-files/kucuk-krallik/halk-binalar/kes5.py yazar. */
+const BN_OZEL = { elf: { 'mage': [0.695, 0.936], 'simya-1': [0.637, 0.787], 'simya-2': [0.706, 0.971], 'simya-3': [0.738, 1.092] }, ork: { 'mage': [0.706, 0.973], 'simya-1': [0.638, 0.791], 'simya-2': [0.707, 0.975], 'simya-3': [0.719, 1.016] }, buyucu: { 'mage': [0.716, 1.008], 'simya-1': [0.649, 0.814], 'simya-2': [0.698, 0.947], 'simya-3': [0.726, 1.043] } };
+function bnOzel(ad) { const h = typeof frkK === 'function' ? frkK() : '', H = h && Object.prototype.hasOwnProperty.call(BN_OZEL, h) && BN_OZEL[h], r = H && H[ad]; return r ? { yol: 'kucuk-krallik/sahne/' + h + '-' + ad + '.webp?v=1', o: r[0], hw: r[1] } : null; }
 /* yel değirmeni: 12 karelik dönen şerit (3840x320), halka göre (17.413) */
 function bnDegirmenYol() { const h = typeof frkK === 'function' ? frkK() : ''; return 'kucuk-krallik/sus/degirmen-' + (h && Object.prototype.hasOwnProperty.call(BN_HALK, h) ? h : 'kare') + '.webp?v=1'; }
 /* şehirdeki resimler: halk seçilince ya da değişince (klUygula çağırır) */
 function bnHalkUygula() {
   const dg = document.querySelector('svg.scene image.kiDeg'), dy = bnDegirmenYol(); if (dg && dg.getAttribute('href') !== dy) dg.setAttribute('href', dy);
+  try { bycSahne(); simSahne(); } catch (e) { }
+  const bm = document.querySelector('#c-mage>.bimg'), my = binaResimYol('mage'); if (bm && bm.getAttribute('src') !== my) bm.setAttribute('src', my);
   for (const k in KOY_YER) {
     if (k === 'main') continue; const g = $('g-' + k), im = g && g.querySelector('image.kkres'); if (!im) continue;
     const y = bnHalkYol('sahne', k) || koySahneYol(k); if (im.getAttribute('href') !== y) im.setAttribute('href', y);

@@ -118,7 +118,7 @@ function ynkListe() {
   try {
     (typeof ORDER !== 'undefined' ? ORDER : []).forEach(function (k) {
       if (!D[k] || D[k].req || !YNK_BINA[k]) return;
-      L.push({ id: 'b-' + k, k: k, r: YNK_BINA_RES[k] || (typeof binaResimYol === 'function' ? binaResimYol(k) : ''), e: YNK_BINA_E[k] || '🏠', ad: [D[k].n, null], d: YNK_BINA[k],
+      L.push({ id: 'b-' + k, k: k, r: (k !== 'mage' && YNK_BINA_RES[k]) || (typeof binaResimYol === 'function' ? binaResimYol(k) : ''), e: YNK_BINA_E[k] || '🏠', ad: [D[k].n, null], d: YNK_BINA[k],
         ac: function () { return !((D[k].lock && stg(S.lv) < D[k].lock) || (typeof arsKilit === 'function' && arsKilit(k))); } });
     });
   } catch (e) { }
