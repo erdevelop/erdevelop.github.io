@@ -16,7 +16,8 @@ const k2 = n => String(n).padStart(2, '0'), saatY = t => k2(Math.floor(t % GUN /
 const resim = (i, s = '') => `<img class="yuz" alt="" src="${yuz[sim.ad(i)] || ''}" ${s}>`;
 
 /* ---------- kayıt ---------- */
-function kaydet() { try { localStorage.setItem(AN, JSON.stringify({ z: Date.now(), d: sim.d, ilk })); } catch (e) { } }
+let yuklu = false; /* hesaptan inen kasaba açılırken eskisi üstüne yazılmasın */
+function kaydet() { if (yuklu) return; try { localStorage.setItem(AN, JSON.stringify({ z: Date.now(), d: sim.d, ilk })); } catch (e) { } }
 function yukle() { try { const k = JSON.parse(localStorage.getItem(AN)); if (k && k.d && k.d.v === 1) { k.d.kisi.forEach(p => { if (p.ey && p.yol && p.ey.son == null) p.ey.son = 1e12; }); return k; } } catch (e) { } return null; }
 function bildir(m) { const o = $('bildir').lastChild; if (o && o.textContent === m) o.remove(); const p = document.createElement('p'); p.textContent = m; $('bildir').append(p); while ($('bildir').children.length > 2) $('bildir').firstChild.remove(); setTimeout(() => p.remove(), 4200); }
 
@@ -251,7 +252,7 @@ function benHayat(p) {
 /* ---------- açılış: bir aileye doğmak, kısa sahnelerle büyümek ---------- */
 let DG = null; const rs = l => l[Math.floor(Math.random() * l.length)];
 function acilis() {
-  DG = { e: 'giris' }; pencere(`<div class="res">${[0, 12, 4, 13, 6].map(i => resim(i)).join('')}</div><div class="mt"><h2>Larkmoor'da bir hayatın olacak</h2><p>Bu kasaba kendi kendine yaşıyor: insanlar işe gider, âşık olur, küser, iflas eder. Sen de onlardan biri olarak doğacak, büyüyecek ve kendi hayatını kuracaksın.</p><p>Ömrün bittiğinde kasabayı bırakmayacaksın. Herkesi gören ve her şeye dokunabilen bir güce dönüşeceksin.</p><div class="satir"><button class="dg ana" data-dz="bebek">Bebek olarak doğ</button><button class="dg" data-dz="hazir">Yetişkin başla</button></div></div>`, 'hos zor');
+  DG = { e: 'giris' }; pencere(`<div class="res">${[0, 12, 4, 13, 6].map(i => resim(i)).join('')}</div><div class="mt"><h2>Larkmoor'da bir hayatın olacak</h2><p>Bu kasaba kendi kendine yaşıyor: insanlar işe gider, âşık olur, küser, iflas eder. Sen de onlardan biri olarak doğacak, büyüyecek ve kendi hayatını kuracaksın.</p><p>Ömrün bittiğinde kasabayı bırakmayacaksın. Herkesi gören ve her şeye dokunabilen bir güce dönüşeceksin.</p><div class="satir"><button class="dg ana" data-dz="bebek">Bebek olarak doğ</button><button class="dg" data-dz="hazir">Yetişkin başla</button></div>${HS.var ? `<button class="hsu" data-hsa>${HS.kul ? 'Hesabın' : 'Hesabında kasaban varsa giriş yap'}</button>` : ''}</div>`, 'hos zor');
 }
 function dgGor() { const a = sim.dogumAile()[DG.aile], t = DG.ten ? a[1] : a[0]; DG.g = { ten: t.g.ten, sac: DG.sac, stil: DG.stil, ust: DG.ust, alt: DG.c === 'k' ? '#4a3d66' : '#3d5a80' }; Object.assign(yuz, LM.Dunya.portreler([{ ad: '_on', c: DG.c, g: DG.g }])); }
 function dgKar() { DG.stil = rs(LM.DOGSTIL[DG.c].filter(x => x !== DG.stil)); DG.sac = rs(LM.DOGRENK.sac); DG.ust = rs(LM.DOGRENK.ust.filter(x => x !== DG.ust)); DG.ten = Math.random() < .5; }
@@ -281,6 +282,29 @@ function dgBitir() {
   const i = sim.dogumBitir(), p = sim.d.kisi[i], h = p.huy.map((v, n) => [Math.abs(v - .5), v >= .5 ? LM.HUYAD[n] : LM.HUYTERS[n]]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]), is = Object.keys(p.km || {}).map(k => Y[k].ad)[0];
   document.body.classList.remove('dogum'); benKapat(); yuzTamam(); kaydet(); akis(); dun.git(Y[p.yer].x, Y[p.yer].z, 34);
   pencere(`<div class="frm"><div class="satir" style="align-items:center;gap:14px">${resim(i, 'style="width:84px;height:84px"')}<div><h2>${kac(p.ad)} on sekizinde</h2><p>Artık kararlar senin.</p></div></div><div class="kt"><span>Huyu</span><b>${h.join(', ')}</b><span>Hayali</span><b>${LM.HAYAL[p.hayal.tip].ad}</b>${is ? `<span>Eli yatkın olduğu iş</span><b>${is}</b>` : ''}<span>Bilgisi</span><b>${Math.round(p.bil || 0)}/100</b><span>Cebinde</span><b>${alt(p.para)}</b><span>Evi</span><b>${p.ev === sim.d.kisi[p.anne].ev ? 'Ailesinin yanında' : 'Kiraladığı ilk ev'}</b></div><p>Kasabada iki günde bir yaş alırsın. İşini, evini, sevdiğini sen seçersin.</p><div><button class="dg ana" data-gec="${i}">Hayatına başla</button></div></div>`, 'zor'); sim.d.bekGec = i; kaydet();
+}
+/* ---------- hesap ---------- */
+const HS = LM.Hesap, hsZ = z => z ? new Date(z).toLocaleString('tr', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+function hsIk() { const e = $('hesik'); e.innerHTML = HS.var ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/></svg>' : ''; e.className = HS.kul ? 'ok' : ''; }
+function hsAc(don) {
+  hsAc.don = don; const geriB = don ? '<button type="button" class="dg" data-dz="ac">Geri</button>' : '<button type="button" class="dg" data-pk>Kapat</button>', ms = `<p class="hsm" role="status">${kac(HS.mesaj)}</p>`, y = HS.var && HS.yedek(), yd = y ? `<div class="kt" style="grid-template-columns:1fr"><span>Yedekte duran kasaba: ${hsOz(y)}</span></div><div><button type="button" class="dg" data-hsy>Yedeği aç</button></div>` : ''; let h;
+  if (!HS.var) h = '<h2>Hesap</h2><p>Hesapla giriş erdevelop.com\'daki sürümde çalışır. Buradaki kasaban bu tarayıcıda kayıtlı.</p><div class="satir">' + geriB + '</div>';
+  else if (HS.kul) h = `<h2>Hesabın</h2><div class="kt"><span>Giriş yapan</span><b style="overflow-wrap:anywhere">${kac(HS.kul.email || '')}</b><span>Son kayıt</span><b>${HS.son ? hsZ(HS.son) : 'Bekleniyor'}</b></div><p>Kasaban hesabına kendiliğinden kaydediliyor. Aynı hesapla girdiğin her cihazda kaldığın yerden sürer.</p>${ms}${yd}<div class="satir"><button class="dg ana" data-hsk>Şimdi kaydet</button><button class="dg" data-hsc>Çıkış yap</button>${geriB}</div>`;
+  else h = `<h2>Hesabına giriş yap</h2><p>Kasaban kaybolmaz, telefonda ve bilgisayarda aynı yerden sürer. erdevelop.com'daki diğer oyunlarla aynı hesap. Girişsiz de oynayabilirsin.</p><form id="hsf" class="hsf"><label class="dga">E-posta<input id="hse" type="email" autocomplete="username" inputmode="email" required></label><label class="dga">Şifre<input id="hsp" type="password" autocomplete="current-password" required></label>${ms}<div class="satir"><button class="dg ana" ${HS.mesgul ? 'disabled' : ''}>${HS.mesgul ? 'Bekle' : 'Giriş yap'}</button><button type="button" class="dg" data-hsr ${HS.mesgul ? 'disabled' : ''}>Hesap aç</button>${geriB}</div><button type="button" class="hsu" data-hsu>Şifremi unuttum</button></form>${yd}`;
+  const e = $('hse') ? $('hse').value : '', p = $('hsp') ? $('hsp').value : ''; pencere(`<div class="frm hsp">${h}</div>`, don ? 'zor' : ''); if ($('hse')) { $('hse').value = e; $('hsp').value = p; }
+}
+const hsOz = o => `${o.g || 1}. gün${o.ad ? ', ' + kac(o.ad) : ''}`;
+function hsSor(a, b) { const kt = (x, s, t) => `<button class="sc hss" data-hss="${s}"><small>${t}</small><b>${hsOz(x)}</b>${x.z ? `<small>Son oynama ${hsZ(x.z)}</small>` : ''}</button>`; pencere(`<div class="frm"><h2>Hangi kasaba sürsün?</h2><p>Bu cihazda ve hesabında iki ayrı kasaba var. Seçmediğin silinmez, hesap ekranında yedek olarak durur.</p><div class="scl">${kt(a, 'yerel', 'Bu cihazdaki')}${kt(b, 'bulut', 'Hesabındaki')}</div></div>`, 'zor'); }
+function hsTik(v, q) {
+  const g = () => [$('hse').value.trim(), $('hsp').value];
+  if (v('hes')) { if (!sim.d.dogum && !$('perde').querySelector('.zor')) hsAc(); } else if (v('hsa')) hsAc(1); else if (v('hsk')) HS.gonder(1).then(t => t && bildir('Kasaban hesabına kaydedildi')); else if (v('hsc')) HS.cikis(); else if (v('hsy')) HS.yedekAc();
+  else if (v('hsr')) { const [e, p] = g(); if (!e || !p) { HS.mesaj = 'E-postanı ve en az 6 karakterli bir şifre yaz.'; hsAc(hsAc.don); } else HS.kayit(e, p); } else if (v('hsu')) { const [e] = g(); if (!e) { HS.mesaj = 'Önce e-postanı yaz.'; hsAc(hsAc.don); } else HS.sifre(e); }
+  else if (v('hss')) { if (q.hss === 'yerel') { pencereKapat(); if (sim.d.acilis) acilis(); } else document.querySelectorAll('.hss').forEach(b => { b.disabled = true; }); HS.sec(q.hss); } else return false; return true;
+}
+document.addEventListener('submit', o => { if (o.target.id !== 'hsf') return; o.preventDefault(); HS.giris($('hse').value.trim(), $('hsp').value); });
+function hsBagla(ilkT) {
+  hsIk(); HS.bagla({ ilkT, al() { if (!sim || sim.d.acilis) return null; kaydet(); try { const k = JSON.parse(localStorage.getItem(AN)); return k && k.d ? k : null; } catch (e) { return null; } },
+    yaz(s) { try { localStorage.setItem(AN, s); localStorage.removeItem(AN + '-geri'); yuklu = true; return true; } catch (e) { return false; } }, sor: hsSor, bildir, degisti() { hsIk(); if ($('perde').querySelector('.hsp')) hsAc(hsAc.don); } });
 }
 /* ömrü biten oyuncu kasabanın görünmez gücüne dönüşür */
 function ruhOl() { const d = sim.d; d.ruh = (d.ruh || 0) + 1; d.etki = Math.max(d.etki, 10); d.arama = Math.max(d.arama || 0, 1); dun.git(0, 2, innerWidth < 820 ? 88 : 74); cubuk(); akis(); kaydet(); pencere(`<div class="frm"><h2>Artık kasabanın kendisisin</h2><p>Kimse seni görmüyor ama sen herkesi görüyorsun. Akıllarına fikir fısıldayabilir, duygularını değiştirebilir, evlerinin içine girebilirsin.</p><p>Gücünü on etkiyle dolu buldun, her sabah yenilenir. Çok dokunursan birinin onları yönettiğini anlarlar.</p><p>İstediğin an birinin yerine geçip yeniden yaşayabilirsin.</p><div><button class="dg ana" data-pk>Kasabaya yukarıdan bak</button></div></div>`); }
@@ -398,12 +422,12 @@ function guc(k) {
 }
 function keseVer(i) { if (sim.kese(i)) { pencereKapat(); bildir(`Kese ${ek(sim.ad(i), 'in')} kapısında.`); cubuk(); gorev(); kaydet(); tazele(); } }
 function tazele() { akis(); if (acikP === 'kisi') kisiAc(sec, 1); else if (acikP === 'yer') yerAc(secYer, 1); }
-function yeniKasaba() { try { localStorage.removeItem(AN); localStorage.removeItem(AN + '-geri'); } catch (e) { } sim = LM.Sim.yeni((Math.random() * 2 ** 31) | 0); for (const i in dun.kisi) { dun.s.remove(dun.kisi[i].m); } dun.kisi = {}; sek = 'simdi'; if (document.body.classList.contains('ben')) benKapat(); icKapat(); sonGun = sim.gun; gazeteYeni = true; pencereKapat(); panelKapat(); dun.git(0, 2, 74); cubuk(); akis(); yuzTamam(); kaydet(); acilis(); }
+function yeniKasaba() { try { localStorage.removeItem(AN); localStorage.removeItem(AN + '-geri'); } catch (e) { } sim = LM.Sim.yeni((Math.random() * 2 ** 31) | 0); sim.d.kid = Math.random().toString(36).slice(2, 10); for (const i in dun.kisi) { dun.s.remove(dun.kisi[i].m); } dun.kisi = {}; sek = 'simdi'; if (document.body.classList.contains('ben')) benKapat(); icKapat(); sonGun = sim.gun; gazeteYeni = true; pencereKapat(); panelKapat(); dun.git(0, 2, 74); cubuk(); akis(); yuzTamam(); kaydet(); acilis(); }
 
 /* ---------- tıklamalar ---------- */
 document.addEventListener('click', o => {
   const b = o.target.closest('button'); if (!b) { if (sim.d.ben && cekDar() && o.target.closest('#ben .bs') && performance.now() - cekZ > 350) return cek(!cekAcik()); if (o.target === $('perde') && !form && !F && !$('perde').querySelector('.zor')) pencereKapat(); return; } const q = b.dataset, v = k => q[k] !== undefined;
-  if (v('dz')) return dgTik(q.dz); if (v('dc')) return dgSec(+q.dc); if (v('ruh')) { pencereKapat(); return ruhOl(); } if (sim.d.dogum && !v('pk') && !v('bcek')) return; if (sim.d.dogum && v('bcek')) return cek(!cekAcik());
+  if (hsTik(v, q)) return; if (v('dz')) return dgTik(q.dz); if (v('dc')) return dgSec(+q.dc); if (v('ruh')) { pencereKapat(); return ruhOl(); } if (sim.d.dogum && !v('pk') && !v('bcek')) return; if (sim.d.dogum && v('bcek')) return cek(!cekAcik());
   if (!sim.d.ben && v('bgeri')) return benGeri(+q.bgeri); if (!sim.d.ben && v('bdev')) { pencereKapat(); return benGir(+q.bdev); } if (v('bbek')) { const c = +q.bbek, C = sim.d.cocuk.find(x => x.id === c); if (!C) return; pencereKapat(); sim.canli = false; for (let n = 0; n < 45 && sim.d.cocuk.some(x => x.id === c); n++) sim.ilerle(GUN); sonGun = sim.gun; yuzTamam(); for (const i in dun.kisi) dun.kisi[i].yeni = 1; const y = sim.d.kisi.find(x => x.ad === C.ad && !x.gitti); return y ? benGir(y.i) : bildir(`${C.ad} bulunamadı`); }
   if (sim.d.ben && benTik(v, q)) return; if (v('gec')) { pencereKapat(); benGir(+q.gec); }
   else if (v('h')) { if (q.h === 's') { atla = true; if (!$('perde').hidden) pencereKapat(); bildir('Zaman akıyor'); } else { hiz = +q.h; atla = false; cubuk(); } }
@@ -424,7 +448,7 @@ document.addEventListener('click', o => {
   else if (v('yap')) { const r = q.yap === 'firtina' ? sim.firtina() : q.yap === 'karanlik' ? sim.karanlik() : sim.senlikYap(); pencereKapat(); bildir(r ? ({ firtina: 'Ufuk kararıyor', karanlik: 'Santral sustu', senlik: 'Meydana fenerler asılıyor' })[q.yap] : 'Şu an olmuyor, zaten sürüyor.'); if (r) { icKapat(); gorev('dokun'); } if (r) { dun.izle = null; dun.git(0, 2, 60); } cubuk(); tazele(); kaydet(); }
   else if (v('yab')) { if (sim.yabanci(q.yab)) { pencereKapat(); icKapat(); panelKapat(); dun.git(0, 34, 34); bildir(`${LM.MISAFIR[q.yab].ad} iskelede`); cubuk(); akis(); kaydet(); } else bildir('Bu yabancı zaten kasabada yaşıyor.'); }
   else if (v('pay')) { navigator.clipboard.writeText(hikaye()).then(() => bildir('Hikâye kopyalandı'), () => bildir('Kopyalanamadı')); }
-  else if (v('yeni')) pencere('<div class="frm"><h2>Yeni kasaba kurulsun mu?</h2><p>Bu kasaba silinir. Yenisinde sırlar, hayaller ve küslükler değişir.</p><div class="satir"><button class="dg ana" data-yenie>Evet, yenisini kur</button><button class="dg" data-pk>Vazgeç</button></div></div>'); else if (v('yenie')) yeniKasaba();
+  else if (v('yeni')) pencere('<div class="frm"><h2>Yeni kasaba kurulsun mu?</h2><p>Bu kasaba silinir' + (HS.kul ? ', hesabındaki kayıt da yenisiyle değişir' : '') + '. Yenisinde sırlar, hayaller ve küslükler değişir.</p><div class="satir"><button class="dg ana" data-yenie>Evet, yenisini kur</button><button class="dg" data-pk>Vazgeç</button></div></div>'); else if (v('yenie')) yeniKasaba();
   else if (v('bas')) { ilk = ilk || {}; pencereKapat(); gorev(); gazete(); }
 });
 document.addEventListener('change', o => { if (o.target.id === 'serbest') { sim.d.serbest = o.target.checked; cubuk(); kaydet(); tumGuc(); bildir(sim.d.serbest ? 'Gücün artık sınırsız' : 'Etki yeniden harcanıyor'); } });
@@ -465,14 +489,15 @@ function dongu(z) {
 async function basla() {
   const ad = (m, y) => { $('yuklem').textContent = m; $('cubuk').style.width = y + '%'; return new Promise(r => setTimeout(r, 30)); };
   try { await Promise.race([Promise.all([document.fonts.load('40px "Young Serif"', 'Çiçekçi ğış'), document.fonts.load('700 16px Figtree', 'ğış')]), new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
-  await ad('Kasabalılar uyanıyor', 35); const k = yukle(); let yok = '';
+  await ad('Kasabalılar uyanıyor', 35); const k = yukle(), ilkT = k ? k.d.t : null; let yok = '';
   if (k) { if (k.d.serbest == null) k.d.serbest = false; if (k.d.arama == null) { k.d.arama = 1; k.d.etki = Math.max(k.d.etki, 6); } sim = new LM.Sim(k.d); ilk = k.ilk; const sa = (Date.now() - k.z) / 36e5; if (sa > 2 && !sim.d.acilis && !sim.d.dogum && sim.d.bekGec == null) { const g = Math.min(3, 1 + Math.floor(sa / 8)); const hedef = (sim.gun - 1 + g) * GUN + 360; sim.ilerle(Math.max(0, hedef - sim.d.t)); yok = `Sen yokken kasabada ${g} gün geçti.`; } } else sim = LM.Sim.yeni((Math.random() * 2 ** 31) | 0);
-  sonGun = sim.saat < 6 ? sim.gun - 1 : sim.gun;
+  if (!sim.d.kid) sim.d.kid = Math.random().toString(36).slice(2, 10); sonGun = sim.saat < 6 ? sim.gun - 1 : sim.gun;
   try { yuz = LM.Dunya.portreler(LM.KISI.concat(Object.values(LM.MISAFIR))); await ad('Ada kuruluyor', 60); dun = new LM.Dunya($('sahne')); } catch (e) { $('yuklem').textContent = 'Bu cihaz 3D çizimi açamadı. Tarayıcında WebGL kapalı olabilir.'; console.error(e); return; }
   await ad('Işıklar yanıyor', 90); dun.tik = (t, i, n) => { if (sim.d.dogum) return; if (sim.d.ben) benDokun(t, i, n); else if (t === 'kisi') kisiAc(i); else if (t === 'yer') yerAc(i); else if (acikP) panelKapat(); };
   addEventListener('resize', () => { dun.boyut(); bosluk(); }); addEventListener('pagehide', kaydet); document.addEventListener('visibilitychange', () => { if (document.hidden) kaydet(); });
   if (innerWidth < 820) dun.cam.d = dun.cam.hd = 88; window.LMOYUN = { get sim() { return sim; }, dun, set hiz(v) { hiz = v; cubuk(); }, set atla(v) { atla = v; }, gor() { delete sim.d.acilis; pencereKapat(); } };
   yuzTamam(); cubuk(); saatYaz(); akis(); gorev(); if (sim.d.ben) { sim.canli = true; try { const g = JSON.parse(localStorage.getItem(AN + '-geri')); if (g && g.g <= sim.gun) sim.sabah = [g]; } catch (e) { } if (!sim.d.ben.nor || sim.d.ben.nor.g !== sim.gun) sim.benNormal(); document.body.classList.add('ben'); benCiz(); benBak(); } dun.ciz(sim, .016, 0, 0); requestAnimationFrame(dongu); $('yukle').style.opacity = 0; setTimeout(() => $('yukle').remove(), 550);
+  hsBagla(ilkT);
   if (sim.d.dogum) { if (!sim.dogumC()) sim.d.dogum = null; else return dgBasla(); } if (sim.d.acilis) acilis(); else if (sim.d.bekGec != null && !sim.d.ben) benGir(sim.d.bekGec); else if (yok) gazete(undefined, yok);
 }
 basla();
