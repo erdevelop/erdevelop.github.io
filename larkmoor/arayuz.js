@@ -205,8 +205,15 @@ function yonYap() {
 let benYz = '', benLis = null, BE = { e: 'ana' }, benHiz = false, benCik = null, benKon = '';
 const benP = () => sim.benKisi, emk = t => saatY(t % GUN);
 function benGir(i) { if (sim.d.ben) return; if (!sim.gec(i)) return bildir('Şu an olmuyor.'); benBasla(i); }
+/* telefonda çekmece: kapalıyken ince şerit, seçim anında açılır */
+let cekZ = 0, cekY = null; const cekDar = () => innerWidth <= 820;
+function cek(ac) { const el = $('ben'); ac = !!ac; el.classList.toggle('kapali', !ac); const g = el.querySelector('.gv'), t = el.querySelector('.tut'); if (g) g.inert = !ac && cekDar(); if (t) { t.setAttribute('aria-expanded', ac); t.setAttribute('aria-label', ac ? 'Seçenekleri indir' : 'Seçenekleri aç'); } }
+const cekAcik = () => !$('ben').classList.contains('kapali');
+new ResizeObserver(() => { if (!$('ben').hidden) bosluk(); }).observe($('ben'));
+document.addEventListener('pointerdown', o => { cekY = cekDar() && o.target.closest && o.target.closest('#ben .bs') ? o.clientY : null; });
+document.addEventListener('pointerup', o => { if (cekY === null) return; const y = o.clientY - cekY; cekY = null; if (Math.abs(y) > 22) { cekZ = performance.now(); cek(y < 0); } });
 function benBasla(i) {
-  if (!sim.d.ben) return bildir('Şu an olmuyor.'); BE = { e: 'ana' }; benCik = null; benHiz = false; icKapat(); panelKapat(); if (!hiz) hiz = 1; atla = false; dun.cam.hd = Math.min(dun.cam.hd, 30);
+  if (!sim.d.ben) return bildir('Şu an olmuyor.'); cek(1); BE = { e: 'ana' }; benCik = null; benHiz = false; icKapat(); panelKapat(); if (!hiz) hiz = 1; atla = false; dun.cam.hd = Math.min(dun.cam.hd, 30);
   document.body.classList.add('ben'); bildir(`Artık ${ek(sim.ad(i), 'in')} yerindesin. Yürümek için yere dokun${innerWidth > 820 ? ' ya da W A S D tuşlarını kullan' : ''}`); cubuk(); benCiz(); benBak(); kaydet();
 }
 function benCikis() {
@@ -278,9 +285,9 @@ function benCiz(zor) {
     h = `<div class="dv"><b>${kac(LM.bb(sim.durum(p)))}</b><i><u id="benc"></u></i></div>${kn ? `<div class="defter"><p><b style="display:inline">${p.kon.b ? p.ad : sim.ad(p.kon.k)}</b> ${kac(kn[0])}</p><p><b style="display:inline">${p.kon.b ? sim.ad(p.kon.k) : p.ad}</b> ${kac(kn[1])}</p></div>` : ''}${liste(p)}${oe ? `<button class="so" data-ev="${oe.id}">${kac(oe.metin)}</button>` : ''}<div class="satir"><button class="dg ana" data-bdur>Başka bir şey yap</button><button class="dg" data-bhiz aria-pressed="${benHiz}">${ik('hafta')}${benHiz ? 'Geçiliyor' : 'Hızlı geç'}</button></div>`;
   }
   const ol = [['Keyfi', p.nes], ['Enerjisi', p.en], ['Tokluğu', p.tok], ['Sohbeti', p.sos]];
-  const bas = `<header>${resim(p.i)}<div><h2>${p.ad}</h2><p>${Math.round(p.para)} altın</p></div><button class="dg" data-bgun>Günü</button><button class="dg bk" data-bcik>Kontrolü bırak</button></header><div class="ol4">${ol.map(([a, v]) => `<div class="${v < 25 ? 'az' : ''}"><span>${a}</span><i><u style="width:${Math.round(v / 4) * 4}%"></u></i></div>`).join('')}</div>`;
+  const bas = `<header><button class="tut" data-bcek aria-expanded="${cekAcik()}" aria-label="${cekAcik() ? 'Seçenekleri indir' : 'Seçenekleri aç'}"></button>${resim(p.i)}<div><h2>${p.ad}</h2><p class="alt">${Math.round(p.para)} altın</p><p class="ne">${bek ? 'Seni bekliyor' : kac(LM.bb(sim.durum(p)))}</p></div>${bek || q || b.kriz ? '<button class="dg kb sc1" data-bcek>Seç</button>' : `<button class="dg kb" data-bhiz aria-pressed="${benHiz}" aria-label="Hızlı geç">${ik('hafta')}</button><button class="dg kb" data-bdur>Değiştir</button>`}<button class="dg" data-bgun>Günü</button><button class="dg bk" data-bcik>Kontrolü bırak</button></header><div class="ol4">${ol.map(([a, v]) => `<div class="${v < 25 ? 'az' : ''}"><span>${a}</span><i><u style="width:${Math.round(v / 4) * 4}%"></u></i></div>`).join('')}</div>`;
   const an = e + BE.e + (BE.k ?? '') + bek + (q ? q.k + q.tip : ''), ym = an !== el.dataset.an; if (el.dataset.h !== h) { const c = el.querySelector('.gv'), y = !ym && c ? c.scrollTop : 0; el.dataset.h = h; el.innerHTML = `<div class="bs">${bas}</div><div class="gv">${h}</div>`; el.dataset.b = bas; el.querySelector('.gv').scrollTop = y; } else if (el.dataset.b !== bas) { el.dataset.b = bas; el.querySelector('.bs').innerHTML = bas; }
-  el.dataset.an = an; const c = $('benc'); if (c) { const o = p.yol ? 1 - p.yol.kalan / p.yol.top : p.kon ? 1 - Math.max(0, p.kon.son - d.t) / 22 : p.ey.sure ? 1 - Math.max(0, p.ey.son - d.t) / p.ey.sure : 0; c.style.width = Math.round(Math.max(0, Math.min(1, o)) * 100) + '%'; }
+  if (ym) cek(cekAcik() || e === 'soru' || e === 'kriz'); el.dataset.an = an; const c = $('benc'); if (c) { const o = p.yol ? 1 - p.yol.kalan / p.yol.top : p.kon ? 1 - Math.max(0, p.kon.son - d.t) / 22 : p.ey.sure ? 1 - Math.max(0, p.ey.son - d.t) / p.ey.sure : 0; c.style.width = Math.round(Math.max(0, Math.min(1, o)) * 100) + '%'; }
   if (el.hidden || ym) { el.hidden = false; bosluk(); }
 }
 /* kamera kişiyi izler, evine girince içerisi görünür */
@@ -290,13 +297,14 @@ function benBak() {
 }
 /* alışverişte ve yemekte neyin yapıldığı */
 function liste(p) { const A = sim.adim(p), e = p.ey; if (!A) return ''; if (e.lis && e.lis.length) return `<div class="fis">${e.lis.map((k, n) => `<span class="${n < A.al.length ? 'ok' : n === A.al.length ? 'sim' : ''}"><i style="background:${LM.URUN[k][2]}"></i>${LM.bb(LM.URUN[k][0])}<small>${LM.URUN[k][1]}</small></span>`).join('')}<b>Toplam ${LM.listeTut(e.lis)} altın</b></div>`; return e.yem && e.yem.l.length && p.yer === p.ev ? `<div class="fis">${e.yem.l.map(k => `<span class="ok"><i style="background:${LM.URUN[k][2]}"></i>${LM.bb(LM.URUN[k][0])}</span>`).join('')}</div>` : ''; }
-function benSonra() { benLis = null; BE = { e: 'ana' }; benCiz(); benBak(); }
+function benSonra() { benLis = null; BE = { e: 'ana' }; benCiz(); cek(sim.sorar() || sim.d.ben && sim.d.ben.soru); benBak(); }
 function benDokun(t, i, n) {
-  const p = benP(), b = sim.d.ben; if (b.soru || b.kriz) return; if (n && (!t || t === 'yer' && Y[i].acik)) { if (!hiz) { hiz = 1; cubuk(); } if (!LM.Yuru.git(sim, dun, ...n)) bildir('Oraya yürünmüyor.'); else benCiz(); return; }
-  if (t === 'yer' && dun.bina[i]) { if (!hiz) { hiz = 1; cubuk(); } if (LM.Yuru.git(sim, dun, ...dun.kapiOnu(i), i)) { benCiz(); return; } }
-  if (t === 'kisi' && i !== p.i) { if (!sim.sorar()) sim.d.ben.sec = 1; BE = { e: 'soz', k: i }; } else if (t === 'yer') { if (!sim.sorar()) sim.d.ben.sec = 1; BE = { e: 'yer', k: i }; } else return; benCiz(); }
+  const p = benP(), b = sim.d.ben; if (b.soru || b.kriz) return; if (n && (!t || t === 'yer' && Y[i].acik)) { if (!hiz) { hiz = 1; cubuk(); } if (!LM.Yuru.git(sim, dun, ...n)) bildir('Oraya yürünmüyor.'); else { benCiz(); cek(0); } return; }
+  if (t === 'yer' && dun.bina[i]) { if (!hiz) { hiz = 1; cubuk(); } if (LM.Yuru.git(sim, dun, ...dun.kapiOnu(i), i)) { benCiz(); cek(0); return; } }
+  if (t === 'kisi' && i !== p.i) { if (!sim.sorar()) sim.d.ben.sec = 1; BE = { e: 'soz', k: i }; } else if (t === 'yer') { if (!sim.sorar()) sim.d.ben.sec = 1; BE = { e: 'yer', k: i }; } else return; benCiz(); cek(1); }
 function benTik(v, q) {
   const b = sim.d.ben;
+  if (v('bcek')) { if (performance.now() - cekZ > 350) cek(!cekAcik()); return true; }
   if (v('bn')) { sim.benNormalSec(); benSonra(); } else if (v('bdev') && !q.bdev) { b.sec = 0; benSonra(); } else if (v('bdur')) { b.sec = 1; benHiz = false; benSonra(); } else if (v('bhiz')) { benHiz = !benHiz; benCiz(); }
   else if (v('bur')) { benLis.push(q.bur); benCiz(); } else if (v('burbos')) { benLis = []; benCiz(); } else if (v('bural')) { const l = benLis; if (sim.benYap({ tip: 'market', yer: 'bakkal', lis: l })) { b.ileri = null; benSonra(); } }
   else if (v('be')) { BE = { e: q.be, k: q.k || undefined }; benCiz(); } else if (v('bkabul')) { b.kriz = null; benSonra(); } else if (v('bgeri')) benGeri(+q.bgeri); else if (v('bk')) { BE = { e: 'soz', k: +q.bk }; benCiz(); } else if (v('bc')) { sim.cevap(q.bc); if (b.cev && b.cev.e) { const e = sim.bul(b.cev.e); e && bildir(e.metin); } akis(); benSonra(); }
@@ -358,7 +366,7 @@ function yeniKasaba() { try { localStorage.removeItem(AN); localStorage.removeIt
 
 /* ---------- tıklamalar ---------- */
 document.addEventListener('click', o => {
-  const b = o.target.closest('button'); if (!b) { if (o.target === $('perde') && !form && !F) pencereKapat(); return; } const q = b.dataset, v = k => q[k] !== undefined;
+  const b = o.target.closest('button'); if (!b) { if (sim.d.ben && cekDar() && o.target.closest('#ben .bs') && performance.now() - cekZ > 350) return cek(!cekAcik()); if (o.target === $('perde') && !form && !F) pencereKapat(); return; } const q = b.dataset, v = k => q[k] !== undefined;
   if (!sim.d.ben && v('bgeri')) return benGeri(+q.bgeri); if (!sim.d.ben && v('bdev')) { pencereKapat(); return benGir(+q.bdev); } if (v('bbek')) { const c = +q.bbek, C = sim.d.cocuk.find(x => x.id === c); if (!C) return; pencereKapat(); sim.canli = false; for (let n = 0; n < 45 && sim.d.cocuk.some(x => x.id === c); n++) sim.ilerle(GUN); sonGun = sim.gun; yuzTamam(); for (const i in dun.kisi) dun.kisi[i].yeni = 1; const y = sim.d.kisi.find(x => x.ad === C.ad && !x.gitti); return y ? benGir(y.i) : bildir(`${C.ad} bulunamadı`); }
   if (sim.d.ben && benTik(v, q)) return; if (v('gec')) { pencereKapat(); benGir(+q.gec); }
   else if (v('h')) { if (q.h === 's') { atla = true; if (!$('perde').hidden) pencereKapat(); bildir('Zaman akıyor'); } else { hiz = +q.h; atla = false; cubuk(); } }
@@ -408,9 +416,9 @@ let son = 0, kare = 0, yavas = 0, sonKay = 0;
 function dongu(z) {
   requestAnimationFrame(dongu); const dt = Math.min(.1, (z - son) / 1000 || 0); son = z; let v = 0;
   if (!durak) {
-    const B = sim.d.ben && benP(); sim.canli = !!B && !atla; v = atla ? 420 : B && sim.sorar() ? 0 : B && hiz && (benHiz || B.ey.tip === 'uyu' && !B.yol) ? 170 : HIZ[hiz]; if (B && !benHiz && v && v < 170 && sim.adim(B)) v *= .5; const yu = LM.Yuru.kare(sim, dun, dt); dun.benNo = sim.d.ben ? sim.d.ben.i : null; if (yu) { if (yu === 'dur' || yu === 'gir') { const k = benP().yer; BE = yu === 'gir' ? { e: 'yer', k } : { e: 'ana' }; if (yu === 'gir') benCik = null; benCiz(); benBak(); } else if (!$('ben').hidden && benYz !== yu) { benCiz(); } benYz = yu; } birik += v * dt; let n = Math.floor(birik); birik -= n;
+    const B = sim.d.ben && benP(); sim.canli = !!B && !atla; v = atla ? 420 : B && sim.sorar() ? 0 : B && hiz && (benHiz || B.ey.tip === 'uyu' && !B.yol) ? 170 : HIZ[hiz]; if (B && !benHiz && v && v < 170 && sim.adim(B)) v *= .5; const yu = LM.Yuru.kare(sim, dun, dt); dun.benNo = sim.d.ben ? sim.d.ben.i : null; if (yu) { if (yu === 'dur' || yu === 'gir') { const k = benP().yer; BE = yu === 'gir' ? { e: 'yer', k } : { e: 'ana' }; if (yu === 'gir') { benCik = null; cek(1); } benCiz(); benBak(); } else if (!$('ben').hidden && benYz !== yu) { benCiz(); if (yu === 'yuru') cek(0); } benYz = yu; } birik += v * dt; let n = Math.floor(birik); birik -= n;
     if (sim.benBitti) { n = 0; benSon(); }
-    while (n-- > 0) { sim.tik(); if (sim.benBitti) { n = birik = 0; benSon(); } if (sim.sorar()) { n = birik = 0; benHiz = false; BE = { e: 'ana' }; benCiz(); benBak(); } if (sim.d.t % GUN === 360 && sonGun !== sim.gun) { sonGun = sim.gun; gazeteYeni = true; cubuk(); kaydet(); if (atla) { atla = false; birik = 0; setTimeout(() => gazete(), 350); break; } else bildir('Sabah gazetesi çıktı'); } }
+    while (n-- > 0) { sim.tik(); if (sim.benBitti) { n = birik = 0; benSon(); } if (sim.sorar()) { n = birik = 0; benHiz = false; BE = { e: 'ana' }; benCiz(); cek(1); benBak(); } if (sim.d.t % GUN === 360 && sonGun !== sim.gun) { sonGun = sim.gun; gazeteYeni = true; cubuk(); kaydet(); if (atla) { atla = false; birik = 0; setTimeout(() => gazete(), 350); break; } else bildir('Sabah gazetesi çıktı'); } }
   }
   dun.ciz(sim, dt, birik, v); etiketler();
   if (z - sonPanel > 500) { sonPanel = z; saatYaz(); if (sim.d.ben && !durak) { const N = sim.d.ben.not; while (N.length) bildir(N.shift()); if (sim.sabahYeni) { sim.sabahYeni = 0; try { localStorage.setItem(AN + '-geri', JSON.stringify(sim.sabah[0])); } catch (e) { } } if (!(basili && z - basili < 3000)) benCiz(); benBak(); } if (dun.ic) icUst(); const e = sim.d.ev[sim.d.ev.length - 1]; if (e && e.id !== sonEvT) { const yn = sim.d.ev.filter(x => x.id > sonEvT && x.tip === 'hikaye' && sonEvT); sonEvT = e.id; akis(); yuzTamam(); if (yn.length) { cubuk(); if (!sim.d.ben) bildir(sim.d.hik.some(h => h.sor && !h.sec) ? 'Bir hikâye ilerledi, yönünü seçebilirsin' : 'Bir hikâye ilerledi'); } } if (acikP === 'kisi' && !durak && !(basili && z - basili < 3000)) kisiAc(sec, 1); else if (acikP === 'yer' && !durak) yerAc(secYer, 1); }
