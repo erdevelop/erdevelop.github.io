@@ -138,9 +138,9 @@ class Sim {
     if (!uy) { p.sos = kis(p.sos - .05 * (.5 + p.huy[0]), 0, 100); p.nes = kis(p.nes + (46 - p.nes) * .0016, 0, 100); }
     if (p.kon) { if (this.d.t >= p.kon.son) { const q = this.d.kisi[p.kon.k]; p.kon = null; p.sonKon = this.d.t; if (p.ey.son < this.d.t + 5) p.ey.son = this.d.t + Math.round(this.ar(2, 12)); if (q && q.kon && q.kon.k === p.i) q.kon = null; } return; }
     if (p.fis && !p.yol) { this.fisTik(p); return; }
-    if (p.yol) { if (--p.yol.kalan <= 0) { p.yer = p.yol.b; p.yol = null; p.nok = this.bosNokta(p); p.ey.son = this.d.t + p.ey.sure; } return; }
+    if (p.yol) { if (--p.yol.kalan <= 0) { p.yer = p.yol.b; p.yol = null; p.nok = this.bosNokta(p); p.ey.son = this.d.t + p.ey.sure; if (p.ey.hed) p.ey.son = Math.min(p.ey.son, Math.max(this.d.t + 8, p.ey.hed)); } return; }
     const e = p.ey.tip;
-    if (e === 'calis') { p.calisma++; p.nes = kis(p.nes - .01, 0, 100); }
+    if (e === 'calis') { p.calisma += this.gun % 7 === 6 ? 1.7 : 1; p.nes = kis(p.nes - .01, 0, 100); }
     else if (e === 'gez' || e === 'senlik') p.nes = kis(p.nes + .05, 0, 100);
     else if (e === 'hayal') { p.nes = kis(p.nes + .05, 0, 100); }
     if (this.d.t >= p.ey.son) { this.bitir(p); this.karar(p); }
@@ -159,28 +159,27 @@ class Sim {
 
   /* ---------- zihin: seçenekleri tart, birini seç ---------- */
   karar(p) {
-    const d = this.d, s = this.saat, h = p.huy, o = [], gece = s >= 21.5 || s < 5.5, i = p.i;
+    const d = this.d, s = this.saat, h = p.huy, o = [], R = this.duzen ? this.duzen(p) : { kal: 5.5, yat: 21.5 }, tatil = this.gun % 7 === 0, kal = R.kal + (tatil ? .8 : 0), gece = s >= R.yat || s < kal - .1, i = p.i;
     const firt = d.hava === 'firtina';
     const ekle = (tip, yer, w, neden, sure, x) => { if (w > 0 && (!Y[yer].acik || !firt)) o.push(Object.assign({ tip, yer, w, neden, sure }, x)); };
     const dusman = yer => this.burada.reduce((t, q) => t + (q !== p && q.yer === yer && !q.yol && this.kusmu(i, q.i) ? 1 : 0), 0);
     const kac = yer => dusman(yer) ? .25 : 1;
     /* uyku */
-    let wu = Math.max(0, 62 - p.en) * 2; if (gece) wu += 90 + (100 - p.en); else if (s > 9 && s < 20) wu *= .2;
-    const kalk = (s >= 20 ? (30 - s) : (6 - s)) * 60 + this.ar(0, 80);
-    ekle('uyu', p.ev, wu, gece ? 'Vakit geç oldu' : 'Çok yorgun', gece ? Math.max(60, Math.round(kalk)) : 80);
+    let wu = Math.max(0, 62 - p.en) * 2; if (gece) wu += 90 + (100 - p.en); else if (s < 20) wu *= s < kal + 3 ? .12 : .2;
+    const kalk = ((s >= 20 ? 24 : 0) + (s >= 20 && this.gun % 7 === 6 ? R.kal + .8 : kal) - s) * 60 + this.ar(-8, 14) + Math.max(0, 40 - p.en) * .5;
+    ekle('uyu', p.ev, wu, gece ? 'Vakit geç oldu' : 'Çok yorgun', gece ? Math.max(20, Math.round(kalk)) : 80);
     /* yemek */
-    const ac = Math.max(0, 75 - p.tok) * 1.5;
-    ekle('ye', p.ev, ac * .8, 'Karnı aç, evde yiyecek', 35);
+    const ac = Math.max(0, 75 - p.tok) * 1.5 + (this.acMi ? this.acMi(p, s) : 0), on = this.ogun && this.ogun(s), ON = on ? { k: 'Kahvaltı', o: 'Öğle yemeği', a: 'Akşam yemeği' }[on] : 'Karnı aç', dl = this.evHal ? this.evHal(p.ev).dolap : 5;
+    ekle('ye', p.ev, ac * (on === 'o' && p.yer !== p.ev ? .5 : p.es != null && on === 'a' ? 1.5 : .95) * (dl < 1 ? .25 : 1), ON + ', evde yiyecek', on === 'k' ? 25 : 40);
     if (s > 6 && s < 23) for (const k of ['kafe', 'firin', 'han']) if (d.yer[k].acik && p.para > Y[k].fiyat + 4) {
       if (k === 'han' && s < 11 || k === 'firin' && s > 18) continue;
-      ekle('ye', k, ac * .5 * (d.yer[k].un / 50) * kac(k), 'Karnı aç, ' + Y[k].de + ' yiyecek', 40);
+      ekle('ye', k, ac * (on === 'o' ? .8 : on === 'k' ? .3 : .5) * (d.yer[k].un / 50) * kac(k), ON + ', ' + Y[k].de + ' yiyecek', on === 'k' ? 25 : 40);
     }
     /* iş */
-    const gunTip = this.gun % 7, izin = gunTip === 0;
+    const izin = tatil, M = LM.mesai ? LM.mesai(p, this.gun) : [8, 17.5];
     if (p.is) {
-      const han = p.is === 'han', bas = han ? 11 : p.is === 'firin' ? 6 : 8, son = han ? 22 : 17.5;
-      if (s >= bas && s < son && !izin && d.yer[p.is].acik) {
-        const uz = p.dert ? p.dert.g : 0; ekle('calis', p.is, (85 + h[1] * 50) * (1 - uz / 130), 'İş saati', Math.round(this.ar(70, 130)));
+      if (M && s >= M[0] - .1 && s < M[1] - .1 && !(this.hastaMi && this.hastaMi(p)) && d.yer[p.is].acik) {
+        const uz = p.dert ? p.dert.g : 0; ekle('calis', p.is, (120 + h[1] * 60) * (1 - uz / 130) * (p.calisma < 1 ? 2.4 : 1) * (on === 'o' && R.ogun && R.ogun.o !== this.gun && s > 12 ? .3 : 1), 'İş saati', Math.round(Math.min(this.ar(70, 130), (M[1] - s) * 60 + 4)));
         if (uz > 40) ekle('surat', p.ev, uz * 1.1, 'Canı kimseyi görmek istemiyor', 90, { ev: p.dert.e });
       }
     } else if (!p.misafir && s >= 9 && s < 17) ekle('isara', this.acikIs(p) || 'meydan', 70 + h[1] * 30, 'İşsiz, iş arıyor', 50);
@@ -204,6 +203,7 @@ class Sim {
       /* hayal */
       if (p.hayal && !p.hayal.bitti) { const H = LM.HAYAL[p.hayal.tip]; ekle('hayal', H.yer, (14 + h[1] * 44 + (p.coskun > d.t ? 60 : 0)) * (s > 16 || izin ? 1.3 : .5), `Hayali için: ${H.is}`, 70); }
     }
+    if (this.gunluk) this.gunluk(p, ekle, s);
     if (d.senlik && d.t >= d.senlik.bas) ekle('senlik', 'meydan', 260 - (p.dert ? p.dert.g : 0), 'Meydanda şenlik var', 60);
     /* sır */
     if (p.sir && !p.sir.acik) {
@@ -220,6 +220,8 @@ class Sim {
     if (!p.akil.some(x => x.s)) p.akil[p.akil.length - 1] = { n: c.neden, tip: c.tip, giz: c.giz ? 1 : 0, y: Math.max(1, Math.round(gor[c.tip === 'sir' ? 'sir' : c.neden].y * 100)), s: true };
     if (c.tip === 'sir') p.sirGun = this.gun;
     p.ey = { tip: c.tip, neden: c.neden, sure: c.sure, son: d.t + c.sure, k: c.k, ev: c.ev };
+    if (c.al) p.ey.al = c.al; if (c.hk != null) p.ey.hk = c.hk;
+    if (this.sonraki && !['uyu', 'alis', 'hazirlan', 'ye', 'sir'].includes(c.tip)) { const v = Math.max(12, Math.round(this.sonraki(p, s))); p.ey.hed = d.t + v; if (v < c.sure) { p.ey.sure = v; p.ey.son = d.t + v; } }
     if (c.yer !== p.yer) { const y = LM.yol(p.yer, c.yer); p.yol = { a: p.yer, b: c.yer, top: y.d / 1.05, kalan: y.d / 1.05 }; p.ey.son = 1e12; }
   }
   acikIs(p) { const d = this.d, l = DUKKAN.filter(k => d.yer[k].acik && d.yer[k].sahip != null && d.yer[k].sahip !== p.i && !this.kusmu(p.i, d.yer[k].sahip) && d.kisi.filter(q => q.is === k && !q.gitti).length < 3); return l.length ? this.sec(l) : null; }
