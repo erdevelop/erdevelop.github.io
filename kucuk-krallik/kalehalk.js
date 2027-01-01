@@ -63,8 +63,11 @@ const BN_YENI2 = ['wood', 'saw', 'farm', 'meclis']; // 17.410: Büyücülerin il
 const BN_HALK = { elf: BN_LISTE, ork: BN_LISTE, buyucu: BN_LISTE };
 /* binanın halka göre resim yolu; halkın resmi yoksa '' */
 function bnHalkYol(tur, k) { const h = typeof frkK === 'function' ? frkK() : ''; return h && Object.prototype.hasOwnProperty.call(BN_HALK, h) && BN_HALK[h].indexOf(k) >= 0 ? 'kucuk-krallik/' + tur + '/' + h + '-' + k + '.webp?v=' + (h === 'buyucu' && BN_YENI2.indexOf(k) >= 0 ? 2 : 1) : ''; }
+/* yel değirmeni: 12 karelik dönen şerit (3840x320), halka göre (17.413) */
+function bnDegirmenYol() { const h = typeof frkK === 'function' ? frkK() : ''; return 'kucuk-krallik/sus/degirmen-' + (h && Object.prototype.hasOwnProperty.call(BN_HALK, h) ? h : 'kare') + '.webp?v=1'; }
 /* şehirdeki resimler: halk seçilince ya da değişince (klUygula çağırır) */
 function bnHalkUygula() {
+  const dg = document.querySelector('svg.scene image.kiDeg'), dy = bnDegirmenYol(); if (dg && dg.getAttribute('href') !== dy) dg.setAttribute('href', dy);
   for (const k in KOY_YER) {
     if (k === 'main') continue; const g = $('g-' + k), im = g && g.querySelector('image.kkres'); if (!im) continue;
     const y = bnHalkYol('sahne', k) || koySahneYol(k); if (im.getAttribute('href') !== y) im.setAttribute('href', y);

@@ -363,7 +363,7 @@ function kiTarlaCiz() {
   const R = { b: ['tarla-bugday', 640, 389, .527], s: ['tarla-sebze', 640, 386, .514], k: ['korkuluk', 160, 218, .97], m: ['saman', 256, 166, .72] }; // 17.93: k korkuluk (tarlanın içinde), m saman yığını ve el arabası (çiftliğin eski yeri)
   return KI_TARLA.slice().sort(function (a, b) { return a[2] - b[2]; }).map(function (t) {
     const w = t[3];
-    if (t[0] === 'd') return '<svg class="kiKare" data-n="12" data-w="320" x="' + (t[1] - w * .556).toFixed(1) + '" y="' + (t[2] - w * .943).toFixed(1) + '" width="' + w + '" height="' + w + '" viewBox="0 0 320 320" overflow="hidden"><image href="kucuk-krallik/sus/degirmen-kare.webp?v=1" x="0" y="0" width="3840" height="320"/></svg>';
+    if (t[0] === 'd') return '<svg class="kiKare" data-n="12" data-w="320" x="' + (t[1] - w * .556).toFixed(1) + '" y="' + (t[2] - w * .943).toFixed(1) + '" width="' + w + '" height="' + w + '" viewBox="0 0 320 320" overflow="hidden"><image class="kiDeg" href="' + (typeof bnDegirmenYol === 'function' ? bnDegirmenYol() : 'kucuk-krallik/sus/degirmen-kare.webp?v=1') + '" x="0" y="0" width="3840" height="320"/></svg>';
     const r = R[t[0]], h = w * r[2] / r[1];
     return '<image class="kiTy" href="kucuk-krallik/sus/' + r[0] + '.webp?v=1" x="' + (t[1] - w / 2).toFixed(1) + '" y="' + (t[2] - h * r[3]).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>';
   }).join('');
