@@ -43,7 +43,8 @@ function bycHitSar() {
    tarlaların (koy.js KI_TARLA) üstüne biniyordu; şimdi alt terasın doğu ucunda, vergi dairesinin sağı, yol ile
    güney sur arasındaki boş çimen (köşe kulesi ile kapı kulesinin arası). Resim tek kademe, boyu seviyeyle değişmez. Resim sahne/buyucu.webp (512 geniş, taban tam genişlik; o = taban ortasının yüksekliği, hw = boy/en).
    Salon kurulunca (ya da kuruluşu sürerken) görünür; dokununca bina penceresi (binaDetayAc('mage')) açılır. */
-const BYC_ARSA = [1298, 1100], BYC_EN = 72, BYC_RES = { yol: 'kucuk-krallik/sahne/buyucu.webp', o: .673, hw: .837 };
+const BYC_ARSA = [1298, 1100], BYC_EN = 72, BYC_RES = { yol: 'kucuk-krallik/sahne/buyucu.webp?v=1', o: .673, hw: .837 };
+function bycRes() { return (typeof bnOzel === 'function' && bnOzel('mage')) || BYC_RES; }
 function bycSahne() {
   const sv = document.querySelector('svg.scene.kkkoy'); if (!sv || typeof S === 'undefined' || !S || !S.lv) return;
   const lv = S.lv.mage || 0, var_ = lv >= 1 || !!(S.up && S.up.mage); let g = sv.querySelector('g.kiByc');
@@ -51,11 +52,11 @@ function bycSahne() {
   const w = BYC_EN, x = BYC_ARSA[0] / 2, y = BYC_ARSA[1] / 2;
   if (!g) {
     g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'kiByc'); g.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
-    const h = w * BYC_RES.hw;
     g.innerHTML = '<ellipse class="kkgol" cx="' + (w * .05).toFixed(1) + '" cy="' + (-w * .07).toFixed(1) + '" rx="' + (w * .44).toFixed(1) + '" ry="' + (w * .13).toFixed(1) + '" filter="url(#kkGolF)"/>' +
-      '<image class="kkres kiYeni" preserveAspectRatio="none" href="' + BYC_RES.yol + '?v=1" x="' + (-w / 2) + '" y="' + (-h * BYC_RES.o).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) + '"/>' +
+      '<image class="kkres kiYeni" preserveAspectRatio="none" x="' + (-w / 2) + '" width="' + w + '"/>' +
       '<g class="kiBycZ kzRz" data-rx="' + (w * .36).toFixed(1) + '" data-ry="' + (-w * .04).toFixed(1) + '" transform="translate(' + (w * .36).toFixed(1) + ' ' + (-w * .04).toFixed(1) + ')"><circle r="7.4"/><text y=".35" text-anchor="middle" dominant-baseline="middle"></text></g>';
   }
+  const R = bycRes(), im = g.querySelector('image'), h = w * R.hw; if (im.getAttribute('href') !== R.yol) { im.setAttribute('href', R.yol); im.setAttribute('y', (-h * R.o).toFixed(1)); im.setAttribute('height', h.toFixed(1)); } // 17.413: halka göre
   const z = g.querySelector('.kiBycZ'), tx = lv + (S.up && S.up.mage ? '↑' : ''); if (z.lastChild.textContent !== tx) z.lastChild.textContent = tx;
   // 17.232: yakınlaşınca ad etiketi ve sabit boy rozet (koy.js kzEtiket)
   let ay = kkL('Büyücü salonu', 'Mage hall'); try { if (typeof D !== 'undefined' && D.mage) ay = kkT(D.mage.n); } catch (e) { }
