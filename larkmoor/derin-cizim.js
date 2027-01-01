@@ -39,9 +39,10 @@ function adim(m, x, z, dt, hiz, zip) {
 }
 W.cocukCiz = function (sim, dt, hiz) {
   const M = this.cocuk = this.cocuk || {}, d = sim.d, var1 = {}, z = this.zaman;
-  for (const c of d.cocuk) { var1[c.id] = 1; const k = sim.cKonum(c), y = sim.cYas(c); let m = M[c.id]; if (!m) { m = M[c.id] = cocukModel(c); this.s.add(m); m.position.set(0, 0, 900); } m.scale.setScalar(olcek(y)); m.visible = !!k.a || !!Y[k.yer].acik; if (!m.visible) { m.position.z = 900; continue; }
+  let oyS = 0; for (const c of d.cocuk) { var1[c.id] = 1; const k = sim.cKonum(c), y = sim.cYas(c); let m = M[c.id]; if (!m) { m = M[c.id] = cocukModel(c); this.s.add(m); m.position.set(0, 0, 900); } m.scale.setScalar(olcek(y)); m.visible = !!k.a || !!Y[k.yer].acik || !!k.dis; if (!m.visible) { m.position.z = 900; continue; }
+    if (k.yer === 'oyun' && this.oyunM) { this.oyunCiz(sim, c, m, oyS++); m.userData.oy = 1; continue; } if (m.userData.oy) { m.userData.oy = 0; m.rotation.set(0, 0, 0); m.position.y = 0; }
     if (k.a) { const [x, q] = yolda(k.a, k.b, k.k); adim(m, x + .5, q + .4, dt, Math.max(3.2, hiz * 1.3)); }
-    else { const o = Y[k.yer], a = z * .55 + c.id * 2.1, r = k.yer === 'meydan' ? 5.4 : k.yer === 'park' ? 4 : 0; if (r) adim(m, o.x * (k.yer === 'meydan' ? 0 : 1) + Math.cos(a) * r, o.z * (k.yer === 'meydan' ? 0 : 1) + Math.sin(a) * r, dt, 3, Math.sin(z * .7 + c.id) > .2); if (k.yer === 'meydan') { const h = Math.hypot(m.position.x, m.position.z); if (h < 3.6 && h > .01) { m.position.x *= 3.6 / h; m.position.z *= 3.6 / h; } } if (!r) { const [x, q] = LM.nokta(k.yer, 8 + c.id % 4); adim(m, x, q, dt, 3); } } }
+    else { const o = Y[k.yer], a = z * .55 + c.id * 2.1, r = k.yer === 'meydan' ? 5.4 : k.yer === 'park' ? 4 : 0; if (k.dis) { const q = LM.nokta('okul', 4); adim(m, q[0] + Math.cos(a * 1.6) * 2.6, q[1] + Math.sin(a * 2.3) * 1.5, dt, 3.4, Math.sin(z + c.id) > .5); continue; } if (r) adim(m, o.x * (k.yer === 'meydan' ? 0 : 1) + Math.cos(a) * r, o.z * (k.yer === 'meydan' ? 0 : 1) + Math.sin(a) * r, dt, 3, Math.sin(z * .7 + c.id) > .2); if (k.yer === 'meydan') { const h = Math.hypot(m.position.x, m.position.z); if (h < 3.6 && h > .01) { m.position.x *= 3.6 / h; m.position.z *= 3.6 / h; } } if (!r) { const [x, q] = LM.nokta(k.yer, 8 + c.id % 4); adim(m, x, q, dt, 3); } } }
   for (const i in M) if (!var1[i]) { this.s.remove(M[i]); delete M[i]; }
 };
 W.cocukEkran = function (id) { const I = this.ic, m = I ? (I.cocuk || {})[id] : (this.cocuk || {})[id]; if (!m || !m.visible || m.position.z > 800) return null; return this.ekran(m.position.x, m.position.y + (m.userData.yat ? 1 : 3.2 * m.scale.y + .1), m.position.z); };
@@ -112,8 +113,8 @@ W.icGir = function (id, sim) {
 const icz0 = W.icCiz;
 const evImza = (sim, id) => sim.d.kisi.filter(p => p.ev === id && !p.gitti).map(p => p.i).join() + '|' + sim.d.cocuk.filter(c => sim.cEv(c) === id).map(c => c.id + (sim.cYas(c) < 3 ? 'b' : '')).join() + (sim.evHal ? '|' + (sim.evHal(id).kir > 80 ? 2 : sim.evHal(id).kir > 58 ? 1 : 0) : '');
 W.icCiz = function (sim, dt, ...a) {
-  if (Y[this.ic.id].ev !== undefined) { const e = this.ic, im = evImza(sim, e.id); if (e.evI === undefined) e.evI = im; else if (e.evI !== im) { this.icGir(e.id, sim); if (!this.ic) return; for (const k of ['a', 'ha', 'p', 'hp', 'z', 'hz']) this.ic[k] = e[k]; this.ic.evI = im; } }
-  const I = this.ic, z = this.zaman; for (const c of sim.d.cocuk) { const m = I.cocuk && I.cocuk[c.id]; if (!m) continue; const k = sim.cKonum(c), u = m.userData; m.visible = !k.a && k.yer === I.id; if (!m.visible) { u.yat = 0; continue; }
+  if (Y[this.ic.id].ev !== undefined) { const e = this.ic, im = evImza(sim, e.id); if (e.evI === undefined) e.evI = im; else if (e.evI !== im) { this.icGir(e.id, sim); if (!this.ic) return; this.ic.poz = {}; for (const i in e.kisi) this.ic.poz[i] = e.kisi[i].m.position.clone(); for (const k of ['a', 'ha', 'p', 'hp', 'z', 'hz']) this.ic[k] = e[k]; this.ic.evI = im; } }
+  const I = this.ic, z = this.zaman; for (const c of sim.d.cocuk) { const m = I.cocuk && I.cocuk[c.id]; if (!m || !m.userData.yatak) continue; const k = sim.cKonum(c), u = m.userData; m.visible = !k.a && k.yer === I.id; if (!m.visible) { u.yat = 0; continue; }
     if (k.uyu || u.yatak[2]) { u.yat = 1; m.rotation.set(-PI / 2, 0, 0); if (u.yatak[2]) m.rotation.z = PI / 2; m.position.set(u.yatak[0] + (u.yatak[2] ? .42 : 0), u.yatak[2] ? .78 : .72, u.yatak[1] + (u.yatak[2] ? 0 : .7)); u.bacak.concat(u.kol).forEach((q, i) => { q.rotation.x = u.yatak[2] && !k.uyu ? Math.sin(z * 5 + i * 2) * .5 : 0; }); } else { if (u.yat) { u.yat = 0; m.rotation.set(0, 0, 0); m.position.y = 0; } const t = Math.floor(z / 4 + c.id) % 3; adim(m, [-1.4, .5, -.3][t], [1.5, 1.7, 1.2][t], dt, 1.5, t === 1); } }
   icz0.call(this, sim, dt, ...a);
 };

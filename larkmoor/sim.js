@@ -508,7 +508,8 @@ class Sim {
       const c = bu.map(e => LM.gunlukCumle(this, p, e)).filter(Boolean);
       if (!c.length) { const on = p.gunluk.flatMap(g => g.m); let m, n = 0; do m = LM.gunlukBos(this, p); while (on.includes(m) && n++ < 6); c.push(m); }
       else if (this.r() < .4) c.push(LM.gunlukDuygu(this, p));
-      if (p.fisG === this.gun) c.push(this.sec(['Bugün içimden bir ses konuştu. Benim sesim değildi.', 'O an neden öyle yaptım, hâlâ bilmiyorum.', 'Sanki birisi elimden tutup beni götürdü.']));
+      if (p.benG === this.gun) c.push(this.sec(['Bugün yaptıklarımı uzaktan izledim sanki. Ellerim benimdi, kararlar değildi.', 'Akşam olunca düşündüm: bunların hiçbirini yapacak değildim bugün.', 'Bugün başka biri gibiydim. Fena da değildi.']));
+      else if (p.fisG === this.gun) c.push(this.sec(['Bugün içimden bir ses konuştu. Benim sesim değildi.', 'O an neden öyle yaptım, hâlâ bilmiyorum.', 'Sanki birisi elimden tutup beni götürdü.']));
       let ip = null; if (!p.sir.acik && this.r() < .6) { const l = [0, 1, 2].filter(i => !p.sir.ip[i] && !p.gunluk.some(g => g.ip === i)); if (l.length) { ip = l[0]; } }
       p.gunluk.push({ g: this.gun, m: c, ip, ev: bu.map(e => e.id) }); if (p.gunluk.length > 6) p.gunluk.shift();
     }
@@ -658,7 +659,7 @@ class Sim {
   yuru(p, yer, tip, neden, sure, x) { if (p.yer !== yer) { const y = LM.yol(p.yer, yer); p.yol = { a: p.yer, b: yer, top: y.d / 1.4, kalan: y.d / 1.4 }; } p.ey = { tip, neden, sure, son: p.yol ? 1e12 : this.d.t + sure, ...x }; }
   fisTik(p) {
     const d = this.d, f = p.fis, bit = () => { p.fis = null; }; if (d.t - f.t > 420) { bit(); p.ey.son = d.t; return; }
-    const N = `İçinden bir ses: "${f.soz}"`, zorla = g => { this.zor = f.sen; try { g(); } finally { this.zor = null; } };
+    const N = f.ben ? f.soz : `İçinden bir ses: "${f.soz}"`, zorla = g => { this.zor = f.sen; try { g(); } finally { this.zor = null; } };
     if (f.k != null) {
       const q = d.kisi[f.k]; if (q.gitti) { bit(); p.ey.son = d.t; return; } const he = q.yol ? q.yol.b : q.yer;
       if (p.yer !== he) return this.yuru(p, he, 'ziyaret', N, 30, { k: q.i }); p.ey.tip = 'ziyaret'; p.ey.neden = N; if (q.yol || q.kon) return;
@@ -667,7 +668,7 @@ class Sim {
       zorla(() => {
         if (f.tip === 'ozur' && !this.kusmu(i, j)) { this.af(j, i, 16); this.af(i, j, 8); this.sonEv = this.olay('fisozur', [i, j], `${p.ad} ${ek(q.ad, 'in')} gönlünü aldı.`, { onem: 2, yer: p.yer, bas: `${p.ad} ilk adımı attı` }); }
         else { if (f.tip === 'flort') { this.lo(i, j, 10); } this['k_' + f.tip](p, q); }
-        if (!this.sonEv) this.sonEv = this.olay('fis', [i, j], { sohbet: `${p.ad} durup dururken ${ek(q.ad, 'in')} yanına gitti, uzun uzun konuştular.`, flort: `${p.ad} ${ek(q.ad, 'e')} kur yaptı, ${q.ad} konuyu değiştirdi.` }[f.tip] || `${p.ad} ile ${q.ad} uzun uzun konuştu.`, { onem: 2, yer: p.yer });
+        if (!this.sonEv && !f.ben) this.sonEv = this.olay('fis', [i, j], { sohbet: `${p.ad} durup dururken ${ek(q.ad, 'in')} yanına gitti, uzun uzun konuştular.`, flort: `${p.ad} ${ek(q.ad, 'e')} kur yaptı, ${q.ad} konuyu değiştirdi.` }[f.tip] || `${p.ad} ile ${q.ad} uzun uzun konuştu.`, { onem: 2, yer: p.yer });
       }); p.kon.e = q.kon.e = this.sonEv; this.sonEv = null; return;
     }
     if (f.tip === 'hayal') { bit(); p.coskun = Math.max(p.coskun || 0, d.t + 600); return this.yuru(p, p.hayal ? LM.HAYAL[p.hayal.tip].yer : 'park', 'hayal', N, 120); }
@@ -723,7 +724,7 @@ class Sim {
   durum(p) {
     if (p.gitti) return 'Kasabada değil'; const E = p.ey, yr = id => { const y = Y[id]; if (y.ev === undefined) return id === 'bos' && this.d.yer.bos.tabela ? { e: `${ek(this.d.yer.bos.tabela, 'in')} dükkânına`, de: `${ek(this.d.yer.bos.tabela, 'in')} dükkânında` } : y; const s = this.d.kisi.filter(q => q.ev === id); return id === p.ev ? { e: 'evine', de: 'evinde' } : s.length ? { e: `${ek(s[0].ad, 'in')} evine`, de: `${ek(s[0].ad, 'in')} evinde` } : { e: 'boş bir eve', de: 'boş bir evde' }; };
     if (p.kon) { const q = this.ad(p.kon.k); return `${ek(q, 'le')} ${{ tartis: 'tartışıyor', yuzles: 'kavga ediyor', flort: 'bakışıyor', ilan: 'çok özel bir şey konuşuyor', evlen: 'el ele', ayril: 'ağır bir şey konuşuyor', dert: 'dertleşiyor', soylenti: 'fısıldaşıyor', sirac: 'fısıldaşıyor', ozur: 'bir şey çözmeye çalışıyor', soguk: 'göz göze gelmemeye çalışıyor', sevgi: 'sarılıyor', saka: 'gülüşüyor' }[p.kon.t] || 'sohbet ediyor'}`; }
-    if (p.yol) return `${yr(p.yol.b).e} gidiyor${p.fis ? ', nedenini bilmeden' : ''}`;
+    if (p.yol) return `${yr(p.yol.b).e} gidiyor${p.fis && !p.fis.ben ? ', nedenini bilmeden' : ''}`;
     const y = yr(p.yer).de; const Yb = y[0].toLocaleUpperCase('tr') + y.slice(1);
     return { uyu: 'Uyuyor', ye: `${Yb} yemek yiyor`, calis: `${Yb} çalışıyor`, hayal: p.hayal ? `${Yb} ${LM.HAYAL[p.hayal.tip].is}` : Yb, sir: `${Yb}, tek başına`, surat: 'Evine kapandı', sigin: `${Yb} fırtınadan saklanıyor`, isara: `${Yb} iş soruyor`, alisveris: `${Yb} alışverişte`, senlik: 'Şenlikte', evde: 'Evinde' }[E.tip] || `${Yb} vakit geçiriyor`;
   }
