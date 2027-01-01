@@ -9,9 +9,10 @@ const al = k => { try { return localStorage.getItem(k); } catch (e) { return nul
 async function sik(s) { if (!window.CompressionStream) return s; const a = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let b = ''; for (let i = 0; i < a.length; i += 32768) b += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return 'gz:' + btoa(b); }
 async function ac(s) { if (!s.startsWith('gz:')) return s; if (!window.DecompressionStream) throw new Error('eski'); const b = atob(s.slice(3)), a = Uint8Array.from(b, c => c.charCodeAt(0)); return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
 
+LM.sik = sik; LM.ac = ac;
 const betik = src => { const c = window.__erJs = window.__erJs || {}; return c[src] || (c[src] = new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { delete c[src]; e.remove(); no(new Error('ag')); }; document.head.append(e); })); };
 let O = null, soz = null, auth = null, db = null, ref = null, hazir = false, gidiyor = false, bulut = null, sonV = '';
-const H = LM.Hesap = { var: /(^|\.)erdevelop\.com$/.test(location.hostname) || !!window.LM_DENEME, kul: null, son: 0, mesgul: false, mesaj: '', bekle: false, bagla, giris, kayit, sifre, cikis, gonder, sec, yedek: () => { const y = obj(YEDEK); return y.v ? y.o : null; }, yedekAc };
+const H = LM.Hesap = { var: /(^|\.)erdevelop\.com$/.test(location.hostname) || !!window.LM_DENEME, kul: null, son: 0, mesgul: false, mesaj: '', bekle: false, bagla, giris, kayit, sifre, cikis, gonder, sec, odalar, odaYaz, odaVt, yedek: () => { const y = obj(YEDEK); return y.v ? y.o : null; }, yedekAc };
 const degis = () => O && O.degisti();
 function fb() {
   return soz || (soz = (async () => {
@@ -57,6 +58,12 @@ async function is(f) { H.mesgul = true; H.mesaj = ''; degis(); let ok = false; t
 function giris(e, p) { return is(() => auth.signInWithEmailAndPassword(e, p)); }
 function kayit(e, p) { return is(async () => { const c = await auth.createUserWithEmailAndPassword(e, p); try { await db.collection('users').doc(c.user.uid).set({ email: c.user.email }, { merge: true }); } catch (x) { } }); }
 async function sifre(e) { if (await is(() => auth.sendPasswordResetEmail(e))) { H.mesaj = 'Bu adrese ait bir hesap varsa şifre yenileme bağlantısı gönderildi.'; degis(); } }
+/* ---------- ortak kasabalar: hangi kasabada hangi koltuktasın, hesapta durur ---------- */
+const OD = { apiKey: 'AIzaSyCQly5YyU9TNMfvZNBVA1UPZuglO8Rzogo', authDomain: 'mesaj1-fc2c5.firebaseapp.com', databaseURL: 'https://mesaj1-fc2c5-default-rtdb.firebaseio.com', projectId: 'mesaj1-fc2c5', appId: '1:835014166916:web:f47e7f8ec1641bc44c75d1' };
+async function odalar() { if (!ref) return []; const s = await ref.get(), v = s.exists ? s.data() : null, l = v && v.seri && v.seri.lmo && v.seri.lmo.l; return Array.isArray(l) ? l.filter(x => x && x.kod && x.s) : []; }
+async function odaYaz(l) { if (!ref) throw new Error('hesap'); await ref.set({ seri: { lmo: { l: JSON.parse(JSON.stringify(l)), t: Date.now() } } }, { merge: true }); }
+let vt = null;
+function odaVt() { return vt || (vt = (async () => { if (window.LM_DENEME) return window.LM_DENEME.oda(); await betik(SDK + 'database-compat.js'); const app = firebase.apps.find(a => a.name === 'larkmoor') || firebase.initializeApp(OD, 'larkmoor'), c = await app.auth().signInAnonymously(), db = app.database(); let f = 0; db.ref('.info/serverTimeOffset').on('value', s => { f = s.val() || 0; }); return { db, uid: c.user.uid, zaman: () => Date.now() + f, TS: firebase.database.ServerValue.TIMESTAMP }; })().catch(e => { vt = null; throw e; })); }
 async function cikis() { await gonder(); await is(() => auth.signOut()); }
 function giriste() {
   if (window.LM_DENEME || al(IPUCU) === '1') return Promise.resolve(true);

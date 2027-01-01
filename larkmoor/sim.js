@@ -275,7 +275,7 @@ class Sim {
     if (a.ey.tip === 'yuzles' || a.ey.tip === 'ozur') a.ey.tip = 'sohbet';
     a.sos = kis(a.sos + 14, 0, 100); b.sos = kis(b.sos + 14, 0, 100);
     this['k_' + c.t](a, b, c.x);
-    a.kon.e = b.kon.e = this.sonEv; this.sonEv = null;
+    a.kon.e = b.kon.e = this.sonEv || null; this.sonEv = null;
   }
   tanik(a, b, f) { for (const q of this.d.kisi) if (!q.gitti && q !== a && q !== b && q.yer === a.yer && !q.yol && q.ey.tip !== 'uyu') f(q); }
   k_sohbet(a, b) { const u = 1 - Math.abs(a.huy[0] - b.huy[0]) - Math.abs(a.huy[2] - b.huy[2]) * .6, n = this.ar(-2.6, 3.1) + u * 1.5; this.af(a.i, b.i, n); this.af(b.i, a.i, n * this.ar(.5, 1.2)); a.nes = kis(a.nes + 2, 0, 100); b.nes = kis(b.nes + 2, 0, 100); if (this.uygun(a.i, b.i) && this.d.A[a.i][b.i] > 20) { this.lo(a.i, b.i, a.huy[4] * 1.3); this.lo(b.i, a.i, b.huy[4] * 1.3); } }
@@ -669,7 +669,7 @@ class Sim {
         if (f.tip === 'ozur' && !this.kusmu(i, j)) { this.af(j, i, 16); this.af(i, j, 8); this.sonEv = this.olay('fisozur', [i, j], `${p.ad} ${ek(q.ad, 'in')} gönlünü aldı.`, { onem: 2, yer: p.yer, bas: `${p.ad} ilk adımı attı` }); }
         else { if (f.tip === 'flort') { this.lo(i, j, 10); } this['k_' + f.tip](p, q); }
         if (!this.sonEv && !f.ben) this.sonEv = this.olay('fis', [i, j], { sohbet: `${p.ad} durup dururken ${ek(q.ad, 'in')} yanına gitti, uzun uzun konuştular.`, flort: `${p.ad} ${ek(q.ad, 'e')} kur yaptı, ${q.ad} konuyu değiştirdi.` }[f.tip] || `${p.ad} ile ${q.ad} uzun uzun konuştu.`, { onem: 2, yer: p.yer });
-      }); p.kon.e = q.kon.e = this.sonEv; this.sonEv = null; return;
+      }); p.kon.e = q.kon.e = this.sonEv || null; this.sonEv = null; return;
     }
     if (f.tip === 'hayal') { bit(); p.coskun = Math.max(p.coskun || 0, d.t + 600); return this.yuru(p, p.hayal ? LM.HAYAL[p.hayal.tip].yer : 'park', 'hayal', N, 120); }
     if (f.tip === 'uyu') { bit(); p.en = Math.min(p.en, 30); return this.yuru(p, p.ev, 'uyu', N, 360); }

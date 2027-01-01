@@ -300,7 +300,7 @@ c=mix(c,uf,smoothstep(95.,330.,uz));gl_FragColor=vec4(c,1.);
   }
 
   /* ---------- her kare ---------- */
-  icerde(p, koyu) { if (p.yol || p.ey.ser) return false; if (['muayene', 'hasta'].includes(p.ey.tip) || p.yer === 'okul' && p.ey.tip === 'calis') return true; const ev = p.yer.startsWith('ev'); return p.ey.tip === 'uyu' || ev && (koyu || ['surat', 'ye', 'evde', 'hazirlan', 'temizlik', 'bakim'].includes(p.ey.tip)) && !(p.ey.tip === 'sir') || this.firt && !Y[p.yer].acik; }
+  icerde(p, koyu) { if (p.yol || p.ey.ser && !(this.simS && this.simS.d.ortak && (b => b && b.icp)(LM.oyuncu(this.simS.d, p.i)))) return false; if (['muayene', 'hasta'].includes(p.ey.tip) || p.yer === 'okul' && p.ey.tip === 'calis') return true; const ev = p.yer.startsWith('ev'); return p.ey.tip === 'uyu' || ev && (koyu || ['surat', 'ye', 'evde', 'hazirlan', 'temizlik', 'bakim'].includes(p.ey.tip)) && !(p.ey.tip === 'sir') || this.firt && !Y[p.yer].acik; }
   ciz(sim, dt, kesir, hiz) {
     const d = sim.d, t = (d.t % 1440 + kesir) / 60, K = this.cam; this.zaman += dt; const z = this.zaman; this.firt = d.hava === 'firtina';
     /* güneş ve renkler */
@@ -342,8 +342,8 @@ c=mix(c,uf,smoothstep(95.,330.,uz));gl_FragColor=vec4(c,1.);
     let x, z, yu = false; const s0 = LM.nokta(p.yer, p.nok);
     if (p.yol) { const y = LM.yol(p.yol.a, p.yol.b), git = kis(1 - (p.yol.kalan - kesir) / p.yol.top, 0, 1) * y.d; let k = git; x = y.p[y.p.length - 1][0]; z = y.p[y.p.length - 1][1]; for (let i = 0; i + 1 < y.p.length; i++) { const a = y.p[i], b = y.p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (k <= l) { x = lerp(a[0], b[0], k / l); z = lerp(a[1], b[1], k / l); break; } k -= l; } const sp = ((p.i * 37) % 7 - 3) * .16; x += sp; z += sp * .7; yu = true; }
     else { [x, z] = s0; if (p.kon && p.kon.b) { const q = d.kisi[p.kon.k]; if (!q.yol && q.yer === p.yer) { const s1 = LM.nokta(q.yer, q.nok), L = Math.hypot(s1[0] - x, s1[1] - z); if (L > 1.5) { x = s1[0] + (x - s1[0]) / L * 1.35; z = s1[1] + (z - s1[1]) / L * 1.35; } } } }
-    const ser = d.ben && d.ben.i === p.i && d.ben.ser; if (ser) { x = ser.x; z = ser.z; } if (o.yeni || hiz > 30) { m.position.set(x, 0, z); o.yeni = 0; }
-    const dx = x - m.position.x, dz = z - m.position.z, L = Math.hypot(dx, dz), v = ser ? Math.max(3, L * 13) * dt : Math.max(3.2, L * 2.2, hiz * 1.3) * dt; let git = 0; if (L > .02) { const k = Math.min(1, v / L); m.position.x += dx * k; m.position.z += dz * k; git = Math.min(L, v); }
+    const ser = d.ben && d.ben.i === p.i ? d.ben.ser : d.ortak && p.ey.ser && (q => q && q.ser)(LM.oyuncu(d, p.i)); if (ser) { x = ser.x; z = ser.z; } if (o.yeni || hiz > 30) { m.position.set(x, 0, z); o.yeni = 0; }
+    const dx = x - m.position.x, dz = z - m.position.z, L = Math.hypot(dx, dz), v = ser ? (d.ben && d.ben.i === p.i ? Math.max(3, L * 13) : Math.max(6.5, L * 1.6)) * dt : Math.max(3.2, L * 2.2, hiz * 1.3) * dt; let git = 0; if (L > .02) { const k = Math.min(1, v / L); m.position.x += dx * k; m.position.z += dz * k; git = Math.min(L, v); }
     if (p.yer === 'iskele' && m.position.z > 36) m.position.y = .2; else m.position.y = ser ? Math.max(0, yuk(m.position.x, m.position.z)) : 0;
     let yon = o.yon || 0; if (git > .01 && L > .06) yon = Math.atan2(dx, dz); else if (ser) yon = o.yon || 0; else if (p.kon && this.kisi[p.kon.k]) { const q = this.kisi[p.kon.k].m.position; yon = Math.atan2(q.x - m.position.x, q.z - m.position.z); } else if (p.ey.tip === 'senlik' || p.yer === 'meydan') yon = Math.atan2(-m.position.x, -m.position.z); else if (p.yer === 'iskele' || p.yer === 'fener') yon = p.yer === 'iskele' ? .3 : 1.2; else if (!yu) yon = Y[p.yer].yon + (p.ey.tip === 'calis' ? 0 : Math.PI * .8) + (p.nok % 3 - 1) * .5;
     let f = yon - m.rotation.y; f = Math.atan2(Math.sin(f), Math.cos(f)); m.rotation.y += f * Math.min(1, dt * 9); o.yon = yon;

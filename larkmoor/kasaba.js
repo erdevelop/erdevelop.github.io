@@ -62,13 +62,13 @@ const grup = l => UK.filter(k => l.includes(k)).map(k => { const n = l.filter(x 
 LM.listeYaz = l => ve(grup(l)); LM.listeTut = l => l.reduce((t, k) => t + URUN[k][1], 0);
 /* dolaptaki ürünler her zaman dolap sayısı kadardır */
 P.kiler = function (ev) {
-  const H = this.evHal(ev), u = H.ur = H.ur || {}, n = Math.max(0, Math.round(H.dolap)); let t = UK.reduce((a, k) => a + (u[k] || 0), 0), z = ev.length * 5 + ev.charCodeAt(ev.length - 1); while (t < n) { const k = UK[(z += 5) % UK.length]; u[k] = (u[k] || 0) + 1; t++; } while (t > n) { const k = UK.filter(q => u[q]).sort((a, b) => u[b] - u[a])[0]; u[k]--; t--; } return u;
+  const H = this.evHal(ev), bak = this.d.ortak && !this.icTik, u = bak ? { ...H.ur } : H.ur = H.ur || {}, n = Math.max(0, Math.round(H.dolap)); let t = UK.reduce((a, k) => a + (u[k] || 0), 0), z = ev.length * 5 + ev.charCodeAt(ev.length - 1); while (t < n) { const k = UK[(z += 5) % UK.length]; u[k] = (u[k] || 0) + 1; t++; } while (t > n) { const k = UK.filter(q => u[q]).sort((a, b) => u[b] - u[a])[0]; u[k]--; t--; } return u;
 };
 P.kilerYaz = function (ev) { const u = this.kiler(ev), l = UK.flatMap(k => Array(u[k] || 0).fill(k)); return l.length ? LM.listeYaz(l) : ''; };
 P.listeYap = function (p) { const u = { ...this.kiler(p.ev) }, l = [], n = 5 + Math.round(this.r() * 2); let b = p.para - 4; while (l.length < n) { const k = UK.filter(q => URUN[q][1] <= b).map(q => [(u[q] || 0) * 3 + this.r() * 2.5, q]).sort((x, y) => x[0] - y[0])[0]; if (!k) break; l.push(k[1]); u[k[1]] = (u[k[1]] || 0) + 1; b -= URUN[k[1]][1]; } return l.sort((x, y) => UK.indexOf(x) - UK.indexOf(y)); };
 P.alisverisYap = function (p) {
   const d = this.d, u = this.kiler(p.ev), H = this.evHal(p.ev), paz = p.ey.tip === 'pazar', l = []; let f = 0; for (const k of p.ey.lis || this.listeYap(p)) if (f + URUN[k][1] <= p.para) { l.push(k); f += URUN[k][1]; u[k] = (u[k] || 0) + 1; } if (!l.length) return; H.dolap += l.length; p.para -= f; this.yaz(p, 'Bakkal', -f); const b = d.yer.bakkal; if (b.acik && !paz) { b.kasa += f; b.satis += l.length; } p.posetT = d.t + 45;
-  p.sonAl = { l, f, t: d.t, paz }; this.gNot(p, p.ey.tip, `${paz ? 'pazardan' : 'bakkaldan'} ${LM.listeYaz(l)} aldı, ${f} altın ödedi`); if (this.canli && d.ben && d.ben.i === p.i) d.ben.not.push(`${LM.bb(LM.listeYaz(l))} aldın, ${f} altın ödedin.`);
+  p.sonAl = { l, f, t: d.t, paz }; this.gNot(p, p.ey.tip, `${paz ? 'pazardan' : 'bakkaldan'} ${LM.listeYaz(l)} aldı, ${f} altın ödedi`); if (d.ortak ? this.oyb(p.i, 1) : this.canli && d.ben && d.ben.i === p.i) this.benNot(p, `${LM.bb(LM.listeYaz(l))} aldın, ${f} altın ödedin.`);
 };
 P.gNot = function (p, c, m) { const g = this.duzen(p).gunce, x = g.slice().reverse().find(z => z.c === c); if (x) x.d = m; };
 P.yemekSec = function (p) {

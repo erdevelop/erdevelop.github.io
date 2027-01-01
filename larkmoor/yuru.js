@@ -143,8 +143,8 @@ YN.kare = function (sim, D, dt) {
     sim.benSerbest(x, z, ic); D.izle = p.i; YN.dur = .25; YN.tuslu = 1; if (ic && x > 4.05 && z > 1.3 && dx > .3) { YN.cik(sim, D); return 'cik'; }
     if (!ic) { for (const k in D.bina) { const [kx, kz] = D.kapiOnu(k); const uz = Math.hypot(kx - x, kz - z); if (YN.ciktim === k) { if (uz > 2) YN.ciktim = null; else continue; } if (uz < .9 && dx * Y[k].dx + dy * Y[k].dz < -.75) { YN.dur = 0; sim.benDur(k); return 'gir'; } } } return 'yuru';
   }
-  if (YN.yol) { if (!p.ey.ser) { YN.yol = null; return null; } let v = (ic ? 4.4 : 6.5) * dt, [x, z] = yerim(sim, D); while (v > 0 && YN.yol.length) { const [a, c] = YN.yol[0], l = Math.hypot(a - x, c - z); if (l <= v) { x = a; z = c; v -= l; YN.yol.shift(); } else { x += (a - x) / l * v; z += (c - z) / l * v; v = 0; } } sim.benSerbest(x, z, ic); if (YN.yol.length) return 'yuru'; YN.yol = null; if (YN.cikis) { const k = YN.cikis; YN.cik(sim, D, k); return 'cik'; } const k = YN.kapi; YN.kapi = null; sim.benDur(k); return k ? 'gir' : 'dur'; }
-  if (YN.dur > 0 && (YN.dur -= dt) <= 0) { YN.dur = 0; if (p.ey.ser) { sim.benDur(); return 'dur'; } } return null;
+  if (YN.yol) { if (!p.ey.ser && !sim.ys) { YN.yol = null; return null; } let v = (ic ? 4.4 : 6.5) * dt, [x, z] = yerim(sim, D); while (v > 0 && YN.yol.length) { const [a, c] = YN.yol[0], l = Math.hypot(a - x, c - z); if (l <= v) { x = a; z = c; v -= l; YN.yol.shift(); } else { x += (a - x) / l * v; z += (c - z) / l * v; v = 0; } } sim.benSerbest(x, z, ic); if (YN.yol.length) return 'yuru'; YN.yol = null; if (YN.cikis) { const k = YN.cikis; YN.cik(sim, D, k); return 'cik'; } const k = YN.kapi; YN.kapi = null; sim.benDur(k); return k ? 'gir' : 'dur'; }
+  if (YN.dur > 0 && (YN.dur -= dt) <= 0) { YN.dur = 0; if (p.ey.ser || sim.ys) { sim.benDur(); return 'dur'; } } return null;
 };
 /* oyuncunun kişisini örten bina saydamlaşır */
 const ray = new T.Raycaster(), vk = new T.Vector3();

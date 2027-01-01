@@ -48,7 +48,10 @@ P.kisiTik = function (p) {
 const ft0 = P.fisTik; P.fisTik = function (p) { this.dog = 1; try { return ft0.call(this, p); } finally { this.dog = 0; } };
 const tik0 = P.tik;
 P.tik = function () {
-  const b = ben(this); if (b && b.soru && !this.canli) this.cevap('normal'); tik0.call(this); if (!b || !this.d.ben) return; const d = this.d, p = this.benKisi, dk = d.t % GUN;
+  const b = ben(this); if (b && b.soru && !this.canli) this.cevap('normal'); tik0.call(this); if (!b || !this.d.ben) return; this.benTik(b);
+};
+P.benTik = function (b) {
+  const d = this.d, p = this.benKisi, dk = d.t % GUN;
   if (p.gitti) { d.ben = null; this.canli = false; this.benBitti = { b, ad: p.ad }; return; }
   for (let k = d.ev.length - 1; k >= 0 && d.ev[k].id >= (b.gor || b.ev0); k--) if (d.ev[k].kim.includes(b.i) && d.ev[k].tip !== 'vefat') d.bilinen[d.ev[k].id] = 1; b.gor = d.evNo;
   if (this.canli && p.ey.tip === 'sir' && !p.yol && p.sir && !d.cozulen[p.i]) { const k = this.gozle(p.i); if (k !== null) b.not.push(`${ek(p.ad, 'in')} sırrına dair yeni bir ipucu yakaladın.`); }
@@ -116,7 +119,7 @@ const CEVAP = {
   flort: [['evet', 'Karşılık ver'], ['hayir', 'Konuyu değiştir']], ilan: [['evet', '"Ben de" de'], ['hayir', 'Kırmadan reddet']], evlen: [['evet', 'Kabul et'], ['hayir', '"Daha erken" de']], cocuk: [['evet', 'Sen de iste'], ['hayir', 'Sus']],
   ozur: [['evet', 'Affet'], ['hayir', 'Arkanı dön']], tartis: [['evet', 'Karşılık ver'], ['hayir', 'Alttan al']], yuzles: [['evet', 'Kabul edip özür dile'], ['hayir', 'Sen de bağır']], borc: [['evet', '50 altın ver'], ['hayir', 'Verme']], soylenti: [['evet', 'Dinle'], ['hayir', 'Sustur']]
 };
-LM.BASLA = { flort: 'sana kur yapıyor', ilan: 'sana aşkını söylüyor', evlen: 'sana evlenme teklif ediyor', cocuk: 'çocuk istediğini söylüyor', ozur: 'senden özür diliyor', tartis: 'sana çatıyor', yuzles: 'senden hesap soruyor', borc: 'senden 50 altın borç istiyor', soylenti: 'sana bir dedikodu anlatmak istiyor' };
+LM.CEVAP = CEVAP; LM.BASLA = { flort: 'sana kur yapıyor', ilan: 'sana aşkını söylüyor', evlen: 'sana evlenme teklif ediyor', cocuk: 'çocuk istediğini söylüyor', ozur: 'senden özür diliyor', tartis: 'sana çatıyor', yuzles: 'senden hesap soruyor', borc: 'senden 50 altın borç istiyor', soylenti: 'sana bir dedikodu anlatmak istiyor' };
 P.dogal = function (t, a, b, x) { const d = this.d, A = d.A[b.i][a.i], L = d.L[b.i][a.i];
   return { flort: () => A + L * .6 + b.huy[4] * 25 - (b.es != null ? 55 * b.huy[2] + 15 : 0) > 25, ilan: () => b.es == null && L + A * .35 > 45, evlen: () => L > 52, cocuk: () => L > 30, ozur: () => .35 + b.huy[6] * .35 + (100 + A) / 300 > .5, tartis: () => true, yuzles: () => b.huy[2] > .5, borc: () => true, soylenti: () => true }[t]() ? 'evet' : 'hayir'; };
 for (const t of Object.keys(LM.SOZ)) {
@@ -124,7 +127,7 @@ for (const t of Object.keys(LM.SOZ)) {
   P['k_' + t] = function (a, b, x) {
     const B = ben(this), ic = !this.dog && this.canli && B && !B.soru && a.kon && b.kon && a.kon.k === b.i; if (!ic || a.i !== B.i && b.i !== B.i) return f0.call(this, a, b, x);
     const bas = a.i === B.i, git = bas && a.ey.k === b.i; if (bas ? KUCUK.includes(t) && !git : !CEVAP[t]) return f0.call(this, a, b, x);
-    const kx = x && x.huy ? x.i : undefined; B.soru = { k: bas ? b.i : a.i, bas: bas ? 1 : 0, tip: t, x: kx === undefined ? x : undefined, kx, nat: bas ? t : this.dogal(t, a, b, x) }; this._x = x; a.kon.son = b.kon.son = UZUN; this.sonEv = null;
+    const kx = x && x.huy ? x.i : undefined; B.soru = { k: bas ? b.i : a.i, bas: bas ? 1 : 0, tip: t, x: kx === undefined ? x : undefined, kx, nat: bas ? t : this.dogal(t, a, b, x) }; this._x = this.d.ortak ? null : x; if (this.d.ortak && B.soru.x) B.soru.x = JSON.parse(JSON.stringify(x)); B.soru.t = this.d.t; a.kon.son = b.kon.son = UZUN; this.sonEv = null;
   };
   P['k_' + t].as = f0;
 }
@@ -140,7 +143,7 @@ P.cevap = function (c) {
   /* verilen cevap tutsun diye duygular bir anlığına ayarlanır, sonra yalnız farkı kalır */
   const ile = (l, af, r, f) => { const l0 = L[j][i], a0 = A[j][i]; if (l != null) L[j][i] = l; if (af != null) A[j][i] = af; const l1 = L[j][i], a1 = A[j][i]; this.r = () => r; try { f(); } finally { if (r0) this.r = r0; else delete this.r; } if (l != null) L[j][i] = kis(l0 + L[j][i] - l1, 0, 100); if (af != null) A[j][i] = kis(a0 + A[j][i] - a1, -100, 100); };
   try {
-    if (q.bas) { t = c; if (c !== q.tip && c === 'ozur' && !this.kusmu(i, j)) { this.af(j, i, 16); this.af(i, j, 8); t = 'dert'; } else calis(c, c === q.tip ? x : undefined); }
+    if (q.bas) { t = c; if (c !== q.tip && c === 'ozur' && !this.kusmu(i, j)) { this.af(j, i, 16); this.af(i, j, 8); t = 'dert'; } else { if (this.oyaSor && this.oyaSor(a, b, c)) { B.cev = { k: q.k, t: c, e: null }; return true; } calis(c, c === q.tip ? x : undefined); } }
     else if (t === 'flort') c === 'evet' ? ile(70, 70, 0, () => calis(t)) : ile(5, -60, .999, () => calis(t));
     else if (t === 'ilan') c === 'evet' && p.es == null ? ile(70, 40, 0, () => calis(t)) : ile(10, -30, .999, () => calis(t));
     else if (t === 'evlen') c === 'evet' ? ile(75, null, .5, () => calis(t)) : ile(30, null, .5, () => calis(t));
@@ -156,11 +159,11 @@ P.cevap = function (c) {
 
 /* ---------- karışmasaydın: kasabanın kopyasında aynı gün ---------- */
 P.benKopya = function (en) {
-  const b = ben(this); if (!b) return []; const z = new LM.Sim(JSON.parse(JSON.stringify(this.d))), p = z.benKisi, t0 = z.d.t, ev = z.d.evNo, R = z.duzen(p); z.canli = false; R.gunce = [];
+  const b = ben(this); if (!b) return []; const z = new LM.Sim(JSON.parse(JSON.stringify(this.d.ortak ? { ...this.d, ortak: null } : this.d))), p = z.benKisi, t0 = z.d.t, ev = z.d.evNo, R = z.duzen(p); z.canli = false; R.gunce = [];
   if (p.ey.tip !== 'bekle' && !b.soru) z.gunceYaz(p); for (let n = 0; n < en && !p.gitti; n++) { z.tik(); if (n > 30 && p.ey.tip === 'uyu' && !p.yol && (z.saat > 20.5 || z.saat < 4)) break; }
   return { l: R.gunce.map(x => ({ t: x.t, c: x.c, y: x.y, a: x.a, k: x.k })), e: z.d.ev.filter(e => e.id >= ev && e.kim[0] === p.i && e.onem >= 2 && !['yenialis'].includes(e.tip)).slice(-5).map(e => ({ t: e.t, m: e.metin })), t0 };
 };
-P.benNormal = function () { const b = ben(this); b.nor = this.benKopya(1380); b.nor.g = this.gun; b.bas0 = this.d.t; };
+P.benNormal = function () { const b = ben(this); if (this.d.ortak) { b.bas0 = this.d.t; return; } b.nor = this.benKopya(1380); b.nor.g = this.gun; b.bas0 = this.d.t; };
 /* mastarla anlatım: "Fırında çalışmak" */
 P.benNe = function (p, x) {
   const c = x.c || x.tip, y = Y[x.y || x.yer || p.ev], evi = (x.y || x.yer || p.ev) === p.ev, de = y.ev === undefined ? y.de : evi ? 'evde' : 'bir evde', e = y.ev === undefined ? y.e : 'bir eve', k = x.k != null ? this.ad(x.k) : x.hk != null ? this.ad(x.hk) : 'biri', al = x.a || x.al;
