@@ -772,7 +772,12 @@ html[data-mode=light] #er-ara .bx{background:#fff;color:#1a2233;border-color:rgb
     const izinli = h => !h || BIZ.test(h) || SERBEST.test(h);
     const altbilgi = () => {
       const f = [...D.querySelectorAll('footer')].pop();
-      if (!f || f.querySelector('.er-telif') || /©|\(c\)\s*20\d\d/i.test(f.textContent)) return;
+      if (!f || f.querySelector('.er-telif')) return;
+      if (/©|\(c\)\s*20\d\d/i.test(f.textContent)) {   /* sayfada yazılı yıl geride kaldıysa bu yıla çek (her ocakta yüzlerce sayfa elle değişmesin) */
+        const y = new Date().getFullYear(), w = D.createTreeWalker(f, NodeFilter.SHOW_TEXT);
+        while (w.nextNode()) { const n = w.currentNode, v = n.nodeValue.replace(/(©\s*(?:20\d\d\s*[–-]\s*)?)(20\d\d)(?!\s*[–-]\s*20)/, (h, a, b) => +b < y ? a + y : h); if (v !== n.nodeValue) n.nodeValue = v; }
+        return;
+      }
       const s = D.createElement('small'); s.className = 'er-telif';
       s.style.cssText = 'display:block;flex-basis:100%;width:100%;margin-top:6px;font-size:12px;opacity:.7';
       s.innerHTML = '<a href="/kullanim.html" style="color:inherit;text-decoration:none">© 2022–' + new Date().getFullYear() + ' erdevelop · <span>Tüm hakları saklıdır</span></a>';
