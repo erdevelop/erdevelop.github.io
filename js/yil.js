@@ -26,8 +26,7 @@
       /* kesin: Asgari Ücret Tespit Komisyonu Kararı 2026/1, Resmî Gazete 25.12.2026 / 33471 (günlük brüt 1.432,20) */
       asgariBrut: 42966, asgariNet: 36521.10, sgkTavan: 386694,
       sgk: { isci: .14, issizlik: .01, isveren: .2175, isverenIssizlik: .02 }, damga: .00759,
-      /* BEKLENEN dilimler: 2026 tarifesi × %27,83 yeniden değerleme. Gelir Vergisi Genel Tebliği yayımlanınca kesin tutarları yaz ve gvBeklenen satırını sil. */
-      gvBeklenen: true,
+      /* kesin: Gelir Vergisi Genel Tebliği (Seri No: 337), Resmî Gazete 31.12.2026 / 33477 (5. Mükerrer) */
       gvUcret: [[240000, .15], [500000, .20], [1900000, .27], [6700000, .35], [Infinity, .40]],
       gvDiger: [[240000, .15], [500000, .20], [1270000, .27], [6700000, .35], [Infinity, .40]],
       asgariKurumlar: .10, kurumlar: .25
