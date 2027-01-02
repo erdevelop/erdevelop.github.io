@@ -5,7 +5,7 @@ const LM = G.LM || require('./yerine.js'), ek = LM.ek, Y = LM.YER, GUN = 1440, P
 const DUKKAN = LM.DUKKAN = Object.keys(Y).filter(k => Y[k].dukkan), EVLER = Object.keys(Y).filter(k => Y[k].ev !== undefined), YEMEK = ['kafe', 'han', 'firin'];
 const KAD = LM.KADEME = { firin: ['fırın çırağı', 'kalfa', 'fırın ustası', 'baş fırıncı'], kafe: ['garson', 'barista', 'salon şefi', 'kafe müdürü'], han: ['hancı yardımcısı', 'aşçı', 'şef', 'han müdürü'], cicekci: ['çiçekçi çırağı', 'çiçekçi', 'buket ustası', 'baş tasarımcı'], atolye: ['atölye çırağı', 'marangoz', 'usta marangoz', 'atölye şefi'], bakkal: ['tezgâhtar', 'kasiyer', 'depo sorumlusu', 'mağaza müdürü'], okul: ['yardımcı öğretmen', 'öğretmen', 'kıdemli öğretmen', 'okul müdürü'], bos: ['tezgâhtar', 'satıcı', 'kıdemli satıcı', 'mağaza müdürü'], kutuphane: ['kütüphane görevlisi', 'kütüphaneci', 'arşiv uzmanı', 'kütüphane müdürü'], klinik: ['hasta bakıcı', 'hemşire', 'doktor', 'başhekim'], gazete: ['stajyer muhabir', 'muhabir', 'editör', 'yayın yönetmeni'], fener: ['fener çırağı', 'fener bekçisi', 'başfenerci', 'liman reisi'], belediye: ['belediye memuru', 'şef', 'müdür', 'genel sekreter'] };
 const BILGI = LM.BILGI = { kutuphane: 20, gazete: 30, belediye: 40, klinik: 60, okul: 50 }, ESIK = [4, 11, 22], CARP = [1, 1.25, 1.55, 1.9], FYT = LM.FYT = ['Ucuz', 'Normal', 'Pahalı'];
-const hs = (i, k) => { const s = Math.sin((i + 1) * 57.3 + k * 19.7) * 43758.5; return s - Math.floor(s); }, sen = (s, p) => s.canli && s.d.ben && s.d.ben.i === p.i;
+const hs = (i, k) => { const s = Math.sin((i + 1) * 57.3 + k * 19.7) * 43758.5; return s - Math.floor(s); }, sen = (s, p) => s.d.ortak ? !!s.oyb(p.i, 1) : s.canli && s.d.ben && s.d.ben.i === p.i;
 
 const derin0 = P.derin;
 P.derin = function () { derin0.call(this); this.konut(); };
@@ -17,7 +17,7 @@ P.konut = function () {
 LM.kira = e => Math.max(3, Math.round(e.deger / 90));
 /* meslek kademesi ve deneyimi */
 P.meslek = function (p, k = p.is) { if (!k) return null; p.km = p.km || {}; return p.km[k] = p.km[k] || (p.is === k && !p.dogan && this.gun < 3 ? { k: p.yas > 52 ? 2 : p.yas > 34 ? 1 : 0, d: p.yas > 52 ? 11 : p.yas > 34 ? 4 : 0 } : { k: 0, d: 0 }); };
-P.yaz = function (p, ad, n) { if (this.d.ben && this.d.ben.i === p.i && n) { const h = p.hes && p.hes.g === this.gun ? p.hes : (p.hes = { g: this.gun, l: [], eski: p.hes && p.hes.l }); h.l.push([ad, Math.round(n)]); } };
+P.yaz = function (p, ad, n) { if ((this.d.ortak ? this.oyb(p.i) : this.d.ben && this.d.ben.i === p.i) && n) { const h = p.hes && p.hes.g === this.gun ? p.hes : (p.hes = { g: this.gun, l: [], eski: p.hes && p.hes.l }); h.l.push([ad, Math.round(n)]); } };
 P.sahibi = function (i) { return DUKKAN.filter(k => this.d.yer[k].sahip === i && this.d.yer[k].acik); };
 P.evleri = function (i) { return EVLER.filter(k => this.d.konut[k].sahip === i); };
 P.dukkanDeger = function (k) { const y = this.d.yer[k]; return y.acik ? Math.round((220 + y.un * 5 + Math.max(0, y.kasa)) / 10) * 10 : 150; };
@@ -39,7 +39,7 @@ P.hesap = function () {
     for (const q of cal) { const u = Math.round(9 + q.calisma / 480 * 20 * ver(q)); y.kasa -= u; q.para += u; gid += u; this.yaz(q, 'Maaş', u); } y.gid = gid;
     if (y.kasa > 90) { const c = Math.round((y.kasa - 90) * .22 + 12); y.kasa -= c; sh.para += c; this.yaz(sh, `${LM.bb(Y[k].in)} kârı`, c); } else if (y.kasa < 0 && sh.para > 60) { const c = Math.min(40, Math.round(sh.para) - 40); sh.para -= c; y.kasa += c; this.yaz(sh, `${LM.bb(Y[k].in)} zararı`, -c); }
     const dr = sh.dert && sh.dert.g > 25 ? sh.dert.e : null;
-    if (y.kasa < -60 && !y.zor) { y.zor = this.olay('zor', [sh.i], `${LM.bb(Y[k].in)} kasası boşalıyor. ${sh.ad} bunu kimseye söylemedi.`, { onem: 2, ozel: 1, neden: [dr || y.dert, y.hasarE], yer: k, bas: `${Y[k].ad} erken kapanmaya başladı` }); this.uz(sh.i, y.zor, 25); if (sen(this, sh)) d.ben.not.push(`${LM.bb(Y[k].in)} kasası eksiye düştü. Böyle giderse batar.`); }
+    if (y.kasa < -60 && !y.zor) { y.zor = this.olay('zor', [sh.i], `${LM.bb(Y[k].in)} kasası boşalıyor. ${sh.ad} bunu kimseye söylemedi.`, { onem: 2, ozel: 1, neden: [dr || y.dert, y.hasarE], yer: k, bas: `${Y[k].ad} erken kapanmaya başladı` }); this.uz(sh.i, y.zor, 25); if (sen(this, sh)) this.benNot(sh, `${LM.bb(Y[k].in)} kasası eksiye düştü. Böyle giderse batar.`); }
     if (y.kasa > 20) y.zor = 0; if (dr) y.dert = dr;
     if (y.kasa < -110 && !sh.kredi && !sen(this, sh) && this.r() < .5) { this.krediVer(sh, 150); sh.para -= 150; y.kasa += 150; this.olay('kredi', [sh.i], `${sh.ad} ${Y[k].i} kurtarmak için bankadan borç aldı.`, { onem: 2, ozel: 1, yer: k, neden: [y.zor] }); }
     if (y.kasa < -170) this.iflas(k); y.satis = 0;
@@ -47,12 +47,12 @@ P.hesap = function () {
   const odeyen = {}; for (const p of this.burada) if (!p.misafir) { const o = odeyen[p.ev]; if (!o || p.para > o.para) odeyen[p.ev] = p; }
   for (const p of d.kisi) {
     if (p.gitti) continue;
-    if (p.is) { const m = this.meslek(p), o = d.yer[p.is].sahip === p.i; if (!Y[p.is].dukkan) { const u = Math.round(8 + Math.min(1, p.calisma / 400) * 16 * CARP[m.k]); p.para += u; this.yaz(p, 'Maaş', u); } if (p.calisma > 230) { m.d += 1 + (p.bil || 0) / 250; if (m.k < 3 && m.d >= ESIK[m.k]) { if (o) m.k++; else if (sen(this, p)) { if (!m.hb) d.ben.not.push('Terfi isteyecek kadar deneyimin oldu.'); m.hb = 1; } else if (this.r() < .3) this.terfi(p); } } }
+    if (p.is) { const m = this.meslek(p), o = d.yer[p.is].sahip === p.i; if (!Y[p.is].dukkan) { const u = Math.round(8 + Math.min(1, p.calisma / 400) * 16 * CARP[m.k]); p.para += u; this.yaz(p, 'Maaş', u); } if (p.calisma > 230) { m.d += 1 + (p.bil || 0) / 250; if (m.k < 3 && m.d >= ESIK[m.k]) { if (o) m.k++; else if (sen(this, p)) { if (!m.hb) this.benNot(p, 'Terfi isteyecek kadar deneyimin oldu.'); m.hb = 1; } else if (this.r() < .3) this.terfi(p); } } }
     if (p.misafir) p.para += 15; const g = Math.min(p.para, 7); p.para -= g; this.yaz(p, 'Günlük masraf', -g); if (p.sir && p.sir.tip === 'borc' && !p.sir.acik) { const z = Math.min(p.para, 7); p.para -= z; this.yaz(p, 'Gizli borcun taksiti', -z); } p.calisma = 0;
     /* kira */
-    const E = d.konut[p.ev]; if (E && odeyen[p.ev] === p && !(E.sahip != null && d.kisi[E.sahip].ev === p.ev && !d.kisi[E.sahip].gitti) && E.sahip !== p.i && !(E.sahip != null && p.es === E.sahip)) { const n = LM.kira(E), sh = E.sahip != null ? d.kisi[E.sahip] : null; if (p.para >= n) { p.para -= n; p.kb = Math.max(0, (p.kb || 0) - .5); this.yaz(p, 'Kira', -n); if (sh && !sh.gitti) { sh.para += n; this.yaz(sh, `${ek(p.ad, 'den')} kira`, n); } } else { p.kb = (p.kb || 0) + 1; if (sh) this.af(sh.i, p.i, -5); if (sen(this, p)) d.ben.not.push(`Kirayı ödeyemedin. ${Math.max(1, Math.ceil(5 - p.kb))} gün daha idare edersin.`); if (p.kb >= (sen(this, p) ? 5 : 9)) this.evsiz(p); } } else p.kb = 0;
+    const E = d.konut[p.ev]; if (E && odeyen[p.ev] === p && !(E.sahip != null && d.kisi[E.sahip].ev === p.ev && !d.kisi[E.sahip].gitti) && E.sahip !== p.i && !(E.sahip != null && p.es === E.sahip)) { const n = LM.kira(E), sh = E.sahip != null ? d.kisi[E.sahip] : null; if (p.para >= n) { p.para -= n; p.kb = Math.max(0, (p.kb || 0) - .5); this.yaz(p, 'Kira', -n); if (sh && !sh.gitti) { sh.para += n; this.yaz(sh, `${ek(p.ad, 'den')} kira`, n); } } else { p.kb = (p.kb || 0) + 1; if (sh) this.af(sh.i, p.i, -5); if (sen(this, p)) this.benNot(p, `Kirayı ödeyemedin. ${Math.max(1, Math.ceil(5 - p.kb))} gün daha idare edersin.`); if (p.kb >= (sen(this, p) ? 5 : 9)) this.evsiz(p); } } else p.kb = 0;
     /* banka taksiti */
-    if (p.kredi) { const K = p.kredi, n = Math.min(K.tak, K.n); if (p.para >= n) { p.para -= n; K.n -= n; K.kac = 0; this.yaz(p, 'Banka taksiti', -n); if (K.n <= 0) { p.kredi = null; if (sen(this, p)) d.ben.not.push('Banka borcun bitti.'); } } else { K.kac++; if (sen(this, p)) d.ben.not.push(`Taksidi ödeyemedin. ${4 - K.kac} kez daha olursa haciz gelir.`); if (K.kac >= 4) this.haciz(p); } }
+    if (p.kredi) { const K = p.kredi, n = Math.min(K.tak, K.n); if (p.para >= n) { p.para -= n; K.n -= n; K.kac = 0; this.yaz(p, 'Banka taksiti', -n); if (K.n <= 0) { p.kredi = null; if (sen(this, p)) this.benNot(p, 'Banka borcun bitti.'); } } else { K.kac++; if (sen(this, p)) this.benNot(p, `Taksidi ödeyemedin. ${4 - K.kac} kez daha olursa haciz gelir.`); if (K.kac >= 4) this.haciz(p); } }
     if (p.borc && d.t - p.borc.t > 8 * GUN) { const b = p.borc.k; p.borc.t = d.t; this.af(b, p.i, -22); const e = this.olay('odemedi', [p.i, b], `${p.ad} ${ek(this.ad(b), 'e')} olan borcunu hâlâ ödemedi.`, { onem: 2, ozel: 1, neden: [this.sonOlay(p.i, b, ['borc'], 20)] }); d.kisi[b].inanc.push({ tip: 'kotu', k: p.i, e, t: d.t }); }
   }
   for (const p of this.burada) this.ekoGece(p);
@@ -80,7 +80,7 @@ P.terfi = function (p) { const m = this.meslek(p), sh = this.d.yer[p.is].sahip; 
 
 /* ---------- belediyede, dükkânda, iş yerinde bitirilen işler ---------- */
 P.islem = function (p, x) {
-  const d = this.d, B = d.ben && d.ben.i === p.i ? d.ben : null, N = m => { if (B) B.not.push(m); return false; }, sebep = this.zor; this.zor = { t: 'sen', m: `${ek(p.ad, 'in')} yerindeydin, bunu sen seçtin.` };
+  const d = this.d, B = d.ortak ? this.oyb(p.i) : d.ben && d.ben.i === p.i ? d.ben : null, N = m => { if (B) B.not.push(m); return false; }, sebep = this.zor; this.zor = { t: 'sen', m: `${ek(p.ad, 'in')} yerindeydin, bunu sen seçtin.` };
   try {
     if (x.n === 'basvur') { const k = x.k, y = d.yer[k], sh = y.sahip; if (this.kadro(k).length >= 3) return N('Kadro dolmuş.'); if ((p.bil || 0) < (BILGI[k] || 0)) return N('Bilgin henüz yetmiyor.'); if (sh != null && (d.A[sh][p.i] < -12 || this.kusmu(sh, p.i) || this.r() > .78 + d.A[sh][p.i] / 200)) { p.nes -= 5; return N(`${this.ad(sh)} "Seni ararız" dedi.`); } const esk = p.is; if (esk && d.yer[esk].sahip != null && d.yer[esk].sahip !== p.i) this.af(d.yer[esk].sahip, p.i, -15); this.yeni(p, k); this.olay('is', sh != null ? [p.i, sh] : [p.i], `${p.ad} ${Y[k].de} işe başladı: ${p.rol}.`, { onem: 3, yer: k, bas: `${p.ad} yeni işinde` }); }
     else if (x.n === 'terfi') { const m = this.meslek(p), sh = d.yer[p.is].sahip; if (!p.is || m.d < ESIK[m.k]) return; if (sh != null && this.r() > .6 + d.A[sh][p.i] / 110) { p.trf = this.gun; this.af(p.i, sh, -4); return N(`${this.ad(sh)} "Biraz daha bekle" dedi.`); } if (sh == null && this.r() > .75) { p.trf = this.gun; return N('"Dosyanız inceleniyor" dediler.'); } this.terfi(p); }
@@ -102,7 +102,7 @@ const bitir0 = P.bitir;
 P.bitir = function (p) {
   const e = p.ey, d = this.d; bitir0.call(this, p);
   if (e.tip === 'islem' && e.ism) this.islem(p, e.ism);
-  else if (e.tip === 'ders') { const o = p.bil || 0; p.bil = Math.min(100, o + 9 + p.huy[1] * 4); if (sen(this, p)) for (const k in BILGI) if (o < BILGI[k] && p.bil >= BILGI[k]) d.ben.not.push(`Artık ${Y[k].de} iş bulacak kadar bilgilisin.`); }
+  else if (e.tip === 'ders') { const o = p.bil || 0; p.bil = Math.min(100, o + 9 + p.huy[1] * 4); if (sen(this, p)) for (const k in BILGI) if (o < BILGI[k] && p.bil >= BILGI[k]) this.benNot(p, `Artık ${Y[k].de} iş bulacak kadar bilgilisin.`); }
   else if (e.tip === 'cocukla') { const c = d.cocuk.find(z => z.id === e.coc); if (c) { p.nes = kis(p.nes + 12, 0, 100); c.yak = (c.yak || 0) + 1; if (e.nas === 'isogret' && p.is) { c.den = c.den || {}; c.den[p.is] = (c.den[p.is] || 0) + 1.5; this.cAn(c, `${p.ad} ona ${Y[p.is].de} iş öğretti.`); } else if (e.nas === 'oku') { c.bil = Math.min(60, (c.bil || 0) + 6); this.cAn(c, `${ek(p.ad, 'le')} birlikte kitap okudu.`); } else { c.huy[0] = kis(c.huy[0] + .04, .05, .98); c.huy[6] = kis(c.huy[6] + .02, .05, .98); this.cAn(c, this.sec([`${ek(p.ad, 'le')} sahilde taş sektirdi.`, `${p.ad} onu omzunda meydanda gezdirdi.`, `${ek(p.ad, 'le')} uçurtma uçurdu, ip ağaca takıldı.`])); } if (p.es != null) this.lo(p.es, p.i, 3); } }
   else if ((e.tip === 'evde' || e.tip === 'uyu') && d.konut[p.ev] && d.konut[p.ev].sev) p.nes = kis(p.nes + d.konut[p.ev].sev * 2.5, 0, 100);
 };
@@ -141,7 +141,9 @@ P.benAninda = function (o) { const d = this.d, p = this.benKisi; if (o.f !== und
 
 /* ---------- bir hayatın hedefleri ve kuşaklar ---------- */
 LM.HEDEF = [['usta', 'Mesleğinde ustalaş', (s, p) => p.is && s.meslek(p).k >= 2], ['ev', 'Kendi evini al', (s, p) => s.evleri(p.i).length > 0], ['es', 'Evlen', (s, p) => p.evli], ['cocuk', 'Bir çocuğun olsun', (s, p) => s.cocuklari(p.i).length + s.yetiskinCocuk(p.i).length > 0], ['dukkan', 'Kendi dükkânını işlet', (s, p) => s.sahibi(p.i).length > 0], ['bin', '1000 altının olsun', (s, p) => p.para >= 1000], ['uc', 'Üç dükkânın olsun', (s, p) => s.sahibi(p.i).length >= 3], ['buyut', 'Çocuğunu yetişkin gör', (s, p) => s.yetiskinCocuk(p.i).length > 0], ['hepsi', 'Bütün dükkânlar senin olsun', (s, p) => DUKKAN.every(k => s.d.yer[k].sahip === p.i)]];
-P.hedefBak = function (p, sessiz) { p.hed = p.hed || {}; for (const [k, a, f] of LM.HEDEF) if (!p.hed[k] && f(this, p)) { p.hed[k] = this.gun; if (!sessiz) { this.d.ben.not.push(`Hayat hedefi tamam: ${a}`); p.nes = kis(p.nes + 10, 0, 100); } } };
+P.hedefBak = function (p, sessiz) { p.hed = p.hed || {}; for (const [k, a, f] of LM.HEDEF) if (!p.hed[k] && f(this, p)) { p.hed[k] = this.gun; if (!sessiz) { this.benNot(p, `Hayat hedefi tamam: ${a}`); p.nes = kis(p.nes + 10, 0, 100); } } };
+/* ortak kasabada her oyuncunun kendi kaydı vardır (ortak.js) */
+P.oyb = P.oyb || (() => null); P.benNot = function (p, m) { const b = this.d.ortak ? this.oyb(p.i) : this.d.ben; if (b) { b.not.push(m); if (b.not.length > 12) b.not.shift(); } };
 const gec0 = P.gec; P.gec = function (i) { const r = gec0.call(this, i); if (r) { const p = this.benKisi; if (!p.hed) this.hedefBak(p, 1); } return r; };
 P.varisler = function (p) { const d = this.d, l = this.yetiskinCocuk(p.i).filter(q => !q.gitti).map(q => ({ i: q.i, ne: q.cins === 'k' ? 'kızın' : 'oğlun' })); const k = this.cocuklari(p.i).map(c => ({ c: c.id, ad: c.ad, ne: c.c === 'k' ? 'kızın' : 'oğlun', yas: this.cYas(c) })); return { l, k }; };
 P.ozetHayat = function (p) { const D = this.sahibi(p.i).length; return { ad: p.ad, yas: p.yas, g: this.gun, rol: p.rol, hed: Object.keys(p.hed || {}).length, coc: this.cocuklari(p.i).length + this.yetiskinCocuk(p.i).length, duk: D }; };
@@ -156,7 +158,7 @@ P.tik = function () {
   const b = this.d.ben, no = this.d.evNo, p = this.benKisi; if (b && p && this.canli && !p.gitti) b.oz = b.oz || 0; const oz = b && this.canli ? null : null;
   if (b && this.d.t % GUN === 299) this.sonOzet = this.ozetHayat(p);
   tik0.call(this); const d = this.d; if (!b) return; if (this.benBitti) { if (!this.benBitti.oz) this.benBitti.oz = this.sonOzet && this.sonOzet.ad === p.ad ? this.sonOzet : this.ozetHayat(p); this.benBitti.p = this.sonBen = p.i; return; }
-  if (!d.ben) return; if (this.canli && d.t % GUN === 330) { this.sabah = [{ g: this.gun, s: JSON.stringify(d) }].concat((this.sabah || []).filter(x => x.g !== this.gun)).slice(0, 2); this.sabahYeni = 1; }
+  if (!d.ben) return; if (this.canli && !d.ortak && d.t % GUN === 330) { this.sabah = [{ g: this.gun, s: JSON.stringify(d) }].concat((this.sabah || []).filter(x => x.g !== this.gun)).slice(0, 2); this.sabahYeni = 1; }
   if (d.t % 60 === 0 && this.canli) this.hedefBak(p);
   if (this.canli && d.evNo > no && !b.kriz) { for (let k = d.ev.length - 1; k >= 0 && d.ev[k].id >= no; k--) { const e = d.ev[k]; if (KRIZ[e.tip] && e.kim[0] === b.i || e.tip === 'ayrilik' && e.kim.includes(b.i) || e.tip === 'vefat' && e.kim[1] === b.i) { if (e.tip === 'kovul' && e.kim[0] !== b.i) continue; b.kriz = { e: e.id, tip: e.tip, m: e.metin }; break; } } }
 };
