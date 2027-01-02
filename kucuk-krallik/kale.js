@@ -159,10 +159,17 @@ function klAl(id) {
   K.a[id] = 1; try { _kkPG.t = 0; } catch (e) { } try { sfx('coin'); } catch (e) { }
   klSec(id);
 }
+// 17.414: mücevher yetmiyorsa eksik kadarı ve mağazanın Mücevher sekmesi (magaza.js)
+function klMcEksik(id) {
+  const B = KL[id], n = fmt(B.mc - (S.mc || 0));
+  kkMAc(B.i + ' ' + kkL(B.n[0], B.n[1]), '<div class="klal"><img src="kucuk-krallik/bina/kale-' + id + '.webp?v=3" alt=""><p class="eff">' + kkL('Seçiliyken: ', 'While selected: ') + '<b>' + kkL(B.d[0], B.d[1]) + ' ' + klYuzde(B.m) + '</b><br>' + kkL('Fiyatı ', 'Price ') + '<b>💎 ' + fmt(B.mc) + '</b><br>' + kkL('<b>' + n + ' 💎</b> eksiğin var', 'You are <b>' + n + ' 💎</b> short') + '</p></div><div class="btns" style="justify-content:flex-end"><button class="sm g" data-mx="1">' + kkL('Vazgeç', 'Cancel') + '</button><button class="sm" data-klmc="1">' + kkL('Mücevher al', 'Get gems') + '</button></div>',
+    function (e, b) { if (b && b.dataset.klmc) mgzAc('mc'); });
+}
 function klSec(id) {
   const K = kale(), B = KL[id]; if (!B) return;
   if (!K.a[id]) {
     if (!B.mc && !B.al) { const I = klIler(id); return toast('🔒 ' + kkL(B.ac[0], B.ac[1]) + (I ? ' · ' + fmt(I[0]) + ' / ' + fmt(I[1]) : '')); }
+    if (B.mc && (S.mc || 0) < B.mc && typeof mgzAc === 'function') return klMcEksik(id); // 17.414
     if (klEksik(B)) return toast(klEksik(B));
     // yanlış dokunuşla satın alınmasın: önce sorulur
     return kkMAc(B.i + ' ' + kkL(B.n[0], B.n[1]), '<div class="klal"><img src="kucuk-krallik/bina/kale-' + id + '.webp?v=3" alt=""><p class="eff">' + kkL('Seçiliyken: ', 'While selected: ') + '<b>' + kkL(B.d[0], B.d[1]) + ' ' + klYuzde(B.m) + '</b><br>' +
@@ -183,7 +190,7 @@ function klHtml() {
   h += '<p class="klkol">' + kkL('Koleksiyonun: ', 'Your collection: ') + '<b>' + klSayi() + kkL(' görünüm', ' looks') + '</b> · ' + kkL('tüm üretim ', 'all output ') + '<b>' + klOnda(klKol()) + '</b></p>';
   const kart = function (id) {
     const B = KL[id], ac = !!K.a[id], sec = K.s === id, sat = !ac && !!(B.mc || B.al), I = ac || sat ? null : klIler(id);
-    return '<button class="klk' + (sec ? ' kls' : '') + (ac || (sat && B.oz) ? '' : ' klz') + '" data-kls="' + id + '"><span class="klo">' + klOnizle(id) + '</span><b>' + klIk(id) + ' ' + kkL(B.n[0], B.n[1]) + '</b><small>' + (B.d ? kkL(B.d[0], B.d[1]) + ' <span style="white-space:nowrap">' + klYuzde(B.m) + '</span>' : kkL('etki yok', 'no effect')) + '</small><small class="kla">' + (sec ? '✓ ' + kkL('Seçili', 'Selected') : ac ? kkL('Seç', 'Select') : (sat ? '' : '🔒 ') + kkL(B.ac[0], B.ac[1]) + (I ? '<br>' + fmt(I[0]) + ' / ' + fmt(I[1]) : '')) + '</small></button>';
+    return '<button class="klk' + (sec ? ' kls' : '') + (ac || (sat && B.oz) ? '' : ' klz') + '" data-kls="' + id + '"><span class="klo">' + klOnizle(id) + '</span><b>' + klIk(id) + ' ' + kkL(B.n[0], B.n[1]) + '</b><small>' + (B.d ? kkL(B.d[0], B.d[1]) + ' <span style="white-space:nowrap">' + klYuzde(B.m) + '</span>' : kkL('etki yok', 'no effect')) + '</small><small class="kla">' + (sec ? '✓ ' + kkL('Seçili', 'Selected') : ac ? kkL('Seç', 'Select') : (sat ? '' : '🔒 ') + kkL(B.ac[0], B.ac[1]) + (sat && B.mc && (S.mc || 0) < B.mc ? '<br>' + kkL(fmt(B.mc - (S.mc || 0)) + ' eksik', fmt(B.mc - (S.mc || 0)) + ' short') : '') + (I ? '<br>' + fmt(I[0]) + ' / ' + fmt(I[1]) : '')) + '</small></button>';
   }, ids = Object.keys(KL), oz = ids.filter(function (id) { return KL[id].oz; }), ob = ids.filter(function (id) { return !KL[id].oz; });
   h += '<h4 class="klb">✨ ' + kkL('Özel kaleler', 'Special castles') + '</h4><div class="klg klozg">' + oz.map(kart).join('') + '</div>';
   return h + '<h4 class="klb">' + kkL('Öbür görünümler', 'Other looks') + '</h4><div class="klg">' + ob.map(kart).join('') + '</div>';
@@ -202,7 +209,7 @@ function klKur(deneme) {
 }
 function klInit() {
   const st = document.createElement('style');
-  st.textContent = '#klv .klg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#klv .klk{min-width:0;overflow-wrap:anywhere}#klv .klk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;line-height:1.2;cursor:pointer}#klv .klk.kls{box-shadow:0 0 0 2px #c9a227;background:rgba(201,162,39,.12)}#klv .klk.klz .klo{opacity:.45;filter:grayscale(.6)}#klv .klo{width:64px;height:64px;display:block}#klv .klo svg,#klv .klo img{width:100%;height:100%;display:block;object-fit:contain}#klv .klk b{font-size:12px}#klv .klk small{font-size:10.5px;color:var(--mute)}#klv .klk .kla{color:inherit;font-weight:600}#klv .klb{margin:10px 0 6px;font-size:14px}#klv .klkol{margin:0 0 4px;font-size:12.5px}#klv .klozg .klo{width:84px;height:84px}#klv .klozg .klk.klz .klo{opacity:.75;filter:none}.klal{display:flex;align-items:center;gap:12px;margin:0 0 12px}.klal img{width:112px;height:112px;object-fit:contain;flex:none}.klal p{margin:0}';
+  st.textContent = '#klv .klg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#klv .klk{min-width:0;overflow-wrap:anywhere}#klv .klk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:center;line-height:1.2;cursor:pointer}#klv .klk.kls{box-shadow:0 0 0 2px #c9a227;background:rgba(201,162,39,.12)}#klv .klk.klz .klo{opacity:.45;filter:grayscale(.6)}#klv .klo{width:64px;height:64px;display:block}#klv .klo svg,#klv .klo img{width:100%;height:100%;display:block;object-fit:contain}#klv .klk b{font-size:12px}#klv .klk small{font-size:10.5px;color:var(--mute)}#klv .klk .kla{color:inherit;font-weight:600}#klv .klb{margin:10px 0 6px;font-size:14px}#klv .klkol{margin:0 0 4px;font-size:12.5px}#klv .klozg .klo{width:84px;height:84px}#klv .klozg .klk.klz .klo{opacity:.75;filter:none}.klal{display:flex;align-items:center;gap:12px;margin:0 0 12px}.klal>img{width:112px;height:112px;object-fit:contain;flex:none}.klal p{margin:0}';
   document.head.appendChild(st);
   const s2 = document.createElement('style');
   s2.textContent = '#klKut{position:fixed;z-index:130;left:50%;top:56%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:8px 18px 8px 10px;border-radius:16px;border:2px solid #d9b25c;background:rgba(36,24,14,.94);color:#f6ead0;font:inherit;text-align:left;box-shadow:0 8px 28px rgba(0,0,0,.45);cursor:pointer;animation:klKut .5s ease-out both}#klKut img{width:84px;height:84px;object-fit:contain;flex:none}#klKut span{display:flex;flex-direction:column;gap:2px;min-width:0}#klKut b{font-size:18px;color:#ffe9a8}#klKut small{font-size:12px;color:#f6ead0}@keyframes klKut{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}@media(prefers-reduced-motion:reduce){#klKut{animation:none}}';

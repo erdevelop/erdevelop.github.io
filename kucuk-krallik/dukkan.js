@@ -71,12 +71,12 @@ function dkAl(id) {
   toast('🛒 ' + esyaAd(id) + kkL(' çantaya eklendi', ' added to your bag'));
   save(); render();
 }
-function dkHtml() {
+function dkHtml(yalin) { // yalin: süzgeçsiz (magaza.js)
   const fr = dkFirsat();
   const ust = '<div class="dkust"><span><span class="kkAltin"><i class="ic g"></i> ' + fmt(Math.floor(S.g || 0)) + '</span>' + ' · 🏺 ' + fmt(S.rel || 0) + '</span><small>' + kkL('Sınırlar her gün yenilenir', 'Limits reset daily') + '</small></div>';
   const L = DUKKAN.slice().sort(function (a, b) { return (b.id === fr) - (a.id === fr); }).filter(function (x) { return ESYA[x.id]; });
   // 17.182: süzgeç (canta.js cntBarHtml) — tür çipleri + arama
-  const sz = typeof cntBarHtml === 'function', ids = L.map(function (x) { return x.id; });
+  const sz = !yalin && typeof cntBarHtml === 'function', ids = L.map(function (x) { return x.id; });
   const bar = sz ? cntBarHtml(ids) : '', bos = bar ? cntBosHtml(!ids.some(function (id) { return cntUyar(cntKat(id), kkL(ESYA[id].n[0], ESYA[id].n[1])); })) : '';
   return ust + bar + '<div class="cntg kutg kut4">' + L.map(function (x) {
     const E = ESYA[x.id]; if (!E) return '';
